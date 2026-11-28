@@ -1,5 +1,6 @@
 
 import React, { useMemo, useState } from "react";
+import JSZip from "jszip";
 import {
   createWebsiteSchema,
   addWebsitePage,
@@ -18,6 +19,7 @@ export default function WebsiteBuilderV2() {
   const [notice, setNotice] = useState("");
   const [aiPrompt, setAiPrompt] = useState("");
   const [generating, setGenerating] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const activePage =
     website.pages.find(page => page.id === activePageId) ||
@@ -181,6 +183,115 @@ export default function WebsiteBuilderV2() {
     setNotice("HTML page downloaded.");
   }
 
+  async function exportCompleteWebsite() {
+    if (!website.pages || website.pages.length === 0) {
+      setNotice("There are no pages to export.");
+      return;
+    }
+
+    setExporting(true);
+    setNotice("Preparing your complete website ZIP...");
+
+    try {
+      const zip = new JSZip();
+      const usedPaths = new Set();
+
+      website.pages.forEach((page, index) => {
+        const rawSlug = String(page.slug || "").trim();
+        const cleanSlug = rawSlug
+          .replace(/^\/+|\/+$/g, "")
+          .split("/")
+          .filter(Boolean)
+          .map(part =>
+            part
+              .replace(/[^a-zA-Z0-9_-]/g, "-")
+              .replace(/-+/g, "-")
+          )
+          .filter(Boolean)
+          .join("/");
+
+        const isHome =
+          rawSlug === "/" ||
+          cleanSlug === "" ||
+          page.id === "home";
+
+        let filePath = isHome
+          ? "index.html"
+          : `${cleanSlug}/index.html`;
+
+        if (usedPaths.has(filePath)) {
+          throw new Error(
+            `Duplicate page URL found: ${page.slug}. Please give each page a unique URL slug.`
+          );
+        }
+
+        usedPaths.add(filePath);
+
+        const html = renderWebsiteHTML(website, page.id);
+
+        if (!html || typeof html !== "string") {
+          throw new Error(
+            `Could not generate HTML for page: ${page.title || index + 1}`
+          );
+        }
+
+        zip.file(filePath, html);
+      });
+
+      zip.file(
+        "README.txt",
+        [
+          `${website.name || "My Website"}`,
+          "",
+          "Complete website export",
+          "",
+          "How to publish:",
+          "1. Extract this ZIP file.",
+          "2. Upload the extracted website files to your static hosting provider.",
+          "3. Keep the folder structure unchanged.",
+          "",
+          "The home page is index.html.",
+          "Other pages are stored in their own folders.",
+          "Example: register/index.html"
+        ].join("\n")
+      );
+
+      const blob = await zip.generateAsync({
+        type: "blob",
+        compression: "DEFLATE",
+        compressionOptions: {
+          level: 6
+        }
+      });
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      const safeName = String(website.name || "my-website")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "my-website";
+
+      link.href = url;
+      link.download = `${safeName}-complete-website.zip`;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+      setNotice(
+        `Complete website ZIP downloaded successfully (${website.pages.length} pages).`
+      );
+    } catch (error) {
+      setNotice(error.message || "Complete website export failed.");
+    } finally {
+      setExporting(false);
+    }
+  }
+
   const inputStyle = {
     width: "100%",
     padding: "11px",
@@ -218,7 +329,6 @@ export default function WebsiteBuilderV2() {
         Create pages, edit sections and preview your website.
       </p>
 
-      {/* AI WEBSITE GENERATOR */}
       <div
         style={{
           padding: "18px",
@@ -551,6 +661,21 @@ export default function WebsiteBuilderV2() {
               style={buttonStyle}
             >
               Download This Page
+            </button>
+
+            <button
+              onClick={exportCompleteWebsite}
+              disabled={exporting || website.pages.length === 0}
+              style={{
+                ...buttonStyle,
+                background: "#16734a",
+                border: "none",
+                opacity: exporting ? 0.6 : 1
+              }}
+            >
+              {exporting
+                ? "Preparing ZIP..."
+                : "Download Complete Website (ZIP)"}
             </button>
           </div>
 
