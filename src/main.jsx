@@ -9,19 +9,14 @@ import {
   FolderOpen,
   LayoutDashboard,
   Settings,
-  Rocket,
-  WandSparkles,
-  Code2,
-  Menu,
-  Plus,
   ArrowRight,
   Crown,
-  Monitor,
-  Play,
+  WandSparkles,
   ShieldCheck,
   UserCircle
 } from "lucide-react";
-import WebsiteStudio from "./WebsiteStudio";
+
+import WebsiteBuilderV2 from "./studio/WebsiteBuilderV2";
 import AdminDashboard from "./AdminDashboard";
 import PlayerAuth from "./PlayerAuth";
 import "./style.css";
@@ -104,6 +99,7 @@ function App() {
               Explore Plans <ArrowRight size={15}/>
             </button>
           </div>
+
           <div className="user-profile">
             <div className="avatar">AU</div>
             <div>
@@ -119,9 +115,11 @@ function App() {
           <div className="mobile-brand">
             <Sparkles size={22}/> AI CREATION UNIVERSE
           </div>
+
           <div className="breadcrumb">
             Workspace <span>/</span> {active}
           </div>
+
           <div className="top-actions">
             <span className="credits">
               <Sparkles size={15}/> Free Credits
@@ -133,7 +131,7 @@ function App() {
         <div className="content">
 
           {active === "Website Studio" ? (
-            <WebsiteStudio onBack={() => setActive("Overview")} />
+            <WebsiteBuilderV2 />
           ) : active === "Admin Dashboard" ? (
             <AdminDashboard onBack={() => setActive("Overview")} />
           ) : active === "Player Account" ? (
@@ -145,13 +143,16 @@ function App() {
                   <span className="eyebrow">
                     <Sparkles size={14}/> YOUR CREATIVE UNIVERSE
                   </span>
+
                   <h1>
                     Turn your ideas into <span>reality.</span>
                   </h1>
+
                   <p>
                     Create websites, games and apps with the power of AI.
                   </p>
                 </div>
+
                 <div className="welcome-art">
                   <WandSparkles size={75}/>
                 </div>
@@ -162,13 +163,16 @@ function App() {
                   <Sparkles size={20}/>
                   <strong>What do you want to create today?</strong>
                 </div>
+
                 <textarea
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
                   placeholder="Describe your dream website, game or app..."
                 />
+
                 <div className="prompt-footer">
                   <span>AI-powered creation starts with an idea.</span>
+
                   <button
                     onClick={() => setActive("AI Assistant")}
                     disabled={!prompt.trim()}
@@ -188,13 +192,16 @@ function App() {
               <section className="studio-grid">
                 {studios.map((studio) => {
                   const Icon = studio.icon;
+
                   return (
                     <article className="studio-card" key={studio.name}>
                       <div className={"studio-icon " + studio.color}>
                         <Icon size={26}/>
                       </div>
+
                       <h3>{studio.name}</h3>
                       <p>{studio.description}</p>
+
                       <button onClick={() => setActive(studio.action)}>
                         Open Studio <ArrowRight size={16}/>
                       </button>
@@ -207,10 +214,12 @@ function App() {
                 <div className="panel">
                   <div className="panel-heading">
                     <h2>Recent Projects</h2>
+
                     <button onClick={() => setActive("My Projects")}>
                       View all
                     </button>
                   </div>
+
                   <div className="empty-state">
                     <FolderOpen size={35}/>
                     <strong>No projects yet</strong>
@@ -220,12 +229,15 @@ function App() {
 
                 <div className="panel quick-panel">
                   <h2>Quick Start</h2>
+
                   <button onClick={() => setActive("Website Studio")}>
                     <Globe/> Create a Website <ArrowRight/>
                   </button>
+
                   <button onClick={() => setActive("Game Studio")}>
                     <Gamepad2/> Create a Game <ArrowRight/>
                   </button>
+
                   <button onClick={() => setActive("App Studio")}>
                     <Smartphone/> Create an App <ArrowRight/>
                   </button>
@@ -237,10 +249,13 @@ function App() {
               <span className="eyebrow">
                 <Sparkles size={14}/> AI CREATION UNIVERSE
               </span>
+
               <h1>{active}</h1>
+
               <p className="workspace-description">
                 Welcome to your {active}. Your creative workspace is ready.
               </p>
+
               <div className="workspace-placeholder">
                 {active === "Game Studio" ? <Gamepad2 size={55}/> :
                  active === "App Studio" ? <Smartphone size={55}/> :
@@ -253,9 +268,11 @@ function App() {
                     ? "Your AI creative assistant"
                     : "Your workspace"}
                 </h2>
+
                 <p>
                   Advanced tools and project features will be connected in upcoming development steps.
                 </p>
+
                 <button onClick={() => setActive("Overview")}>
                   Back to Overview <ArrowRight size={16}/>
                 </button>
