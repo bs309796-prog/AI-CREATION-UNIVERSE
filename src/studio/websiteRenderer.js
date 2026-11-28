@@ -11,21 +11,85 @@ function escapeHTML(value = "") {
   })[char]);
 }
 
-function renderSection(section, theme) {
+function safeColor(value, fallback) {
+  return typeof value === "string" &&
+    /^#[0-9a-fA-F]{6}$/.test(value)
+    ? value
+    : fallback;
+}
+
+function safeSlug(value, fallback = "#") {
+  const slug = String(value || "").trim();
+
+  if (
+    !slug ||
+    slug.startsWith("//") ||
+    /^[a-z][a-z0-9+.-]*:/i.test(slug)
+  ) {
+    return fallback;
+  }
+
+  return escapeHTML(slug);
+}
+
+function safeImage(value) {
+  const image = String(value || "").trim();
+
+  if (
+    /^https?:\/\//i.test(image) ||
+    /^\/(?!\/)/.test(image)
+  ) {
+    return escapeHTML(image);
+  }
+
+  return "";
+}
+
+function findRegistrationPage(pages) {
+  return pages.find(page =>
+    /register|registration|signup|sign-up|join/i.test(
+      `${page.title} ${page.slug}`
+    )
+  );
+}
+
+function findContactPage(pages) {
+  return pages.find(page =>
+    /contact|support|help/i.test(
+      `${page.title} ${page.slug}`
+    )
+  );
+}
+
+function renderSection(section, registrationUrl, contactUrl) {
   const title = escapeHTML(section.title || "");
   const content = escapeHTML(section.content || "");
   const subtitle = escapeHTML(section.subtitle || "");
-  const buttonText = escapeHTML(section.buttonText || "Learn More");
+  const buttonText = escapeHTML(
+    section.buttonText || "Get Started"
+  );
 
   if (section.type === "hero") {
+    const buttonUrl = registrationUrl || contactUrl;
+
     return `
       <section class="hero">
         <div class="hero-content">
+          <span class="eyebrow">WELCOME</span>
           <h1>${title}</h1>
           <p>${subtitle}</p>
-          <a class="button" href="#contact">${buttonText}</a>
+          ${
+            buttonUrl
+              ? `<a class="button" href="${buttonUrl}">${buttonText}</a>`
+              : ""
+          }
         </div>
-        ${section.image ? `<img class="hero-image" src="${escapeHTML(section.image)}" alt="">` : ""}
+
+        ${
+          safeImage(section.image)
+            ? `<img class="hero-image" src="${safeImage(section.image)}" alt="${title}">`
+            : ""
+        }
       </section>
     `;
   }
@@ -33,26 +97,32 @@ function renderSection(section, theme) {
   if (section.type === "about") {
     return `
       <section class="section">
-        <h2>${title}</h2>
-        <p>${content}</p>
+        <div class="section-inner">
+          <h2>${title}</h2>
+          <p>${content}</p>
+        </div>
       </section>
     `;
   }
 
   if (section.type === "features") {
     const items = Array.isArray(section.items)
-      ? section.items
+      ? section.items.slice(0, 30)
       : [];
 
     return `
       <section class="section">
-        <h2>${title}</h2>
-        <div class="feature-grid">
-          ${items.map(item => `
-            <article class="feature-card">
-              <h3>${escapeHTML(item)}</h3>
-            </article>
-          `).join("")}
+        <div class="section-inner">
+          <h2>${title}</h2>
+
+          <div class="feature-grid">
+            ${items.map(item => `
+              <article class="feature-card">
+                <span class="feature-mark">✦</span>
+                <h3>${escapeHTML(item)}</h3>
+              </article>
+            `).join("")}
+          </div>
         </div>
       </section>
     `;
@@ -61,17 +131,26 @@ function renderSection(section, theme) {
   if (section.type === "contact") {
     return `
       <section class="section contact" id="contact">
-        <h2>${title}</h2>
-        <p>${content}</p>
-        <a class="button" href="mailto:hello@example.com">Contact Us</a>
+        <div class="section-inner">
+          <h2>${title}</h2>
+          <p>${content}</p>
+
+          ${
+            registrationUrl
+              ? `<a class="button" href="${registrationUrl}">Register Now</a>`
+              : ""
+          }
+        </div>
       </section>
     `;
   }
 
   return `
     <section class="section">
-      <h2>${title || "New Section"}</h2>
-      <p>${content}</p>
+      <div class="section-inner">
+        <h2>${title || "New Section"}</h2>
+        <p>${content}</p>
+      </div>
     </section>
   `;
 }
@@ -79,105 +158,326 @@ function renderSection(section, theme) {
 export function renderWebsiteHTML(input, pageId) {
   const website = normalizeWebsiteSchema(input);
 
-  const page = website.pages.find(item => item.id === pageId)
-    || website.pages[0];
+  const pages = Array.isArray(website.pages)
+    ? website.pages
+    : [];
 
-  const theme = website.theme;
-  const sections = page.sections
-    .map(section => renderSection(section, theme))
+  const page =
+    pages.find(item => item.id === pageId) ||
+    pages[0];
+
+  if (!page) {
+    return "<!DOCTYPE html><html><body><h1>No website page found.</h1></body></html>";
+  }
+
+  const theme = website.theme || {};
+
+  const background = safeColor(
+    theme.background,
+    "#0b1020"
+  );
+
+  const surface = safeColor(
+    theme.surface,
+    "#151d32"
+  );
+
+  const textColor = safeColor(
+    theme.text,
+    "#ffffff"
+  );
+
+  const accent = safeColor(
+    theme.accent,
+    "#7c5cff"
+  );
+
+  const registrationPage = findRegistrationPage(pages);
+  const contactPage = findContactPage(pages);
+
+  const registrationUrl = registrationPage
+    ? safeSlug(registrationPage.slug)
+    : "";
+
+  const contactUrl = contactPage
+    ? safeSlug(contactPage.slug)
+    : "#contact";
+
+  const sections = (Array.isArray(page.sections)
+    ? page.sections
+    : [])
+    .map(section =>
+      renderSection(
+        section,
+        registrationUrl,
+        contactUrl
+      )
+    )
     .join("\n");
 
-  const navigation = website.pages.map(item => `
-    <a href="${escapeHTML(item.slug)}">${escapeHTML(item.title)}</a>
-  `).join("");
+  const navigation = pages.map(item => {
+    const active = item.id === page.id;
+
+    return `
+      <a
+        href="${safeSlug(item.slug)}"
+        ${active ? 'aria-current="page"' : ""}
+      >
+        ${escapeHTML(item.title)}
+      </a>
+    `;
+  }).join("");
+
+  const description = escapeHTML(
+    website.settings?.seo?.description ||
+    website.description ||
+    "A website created with AI Creation Universe."
+  );
+
+  const font = "Arial, Helvetica, sans-serif";
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="${escapeHTML(website.settings.seo.description)}">
+
+  <meta name="description" content="${description}">
+  <meta name="theme-color" content="${background}">
+
   <title>${escapeHTML(page.title)} | ${escapeHTML(website.name)}</title>
+
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       margin: 0;
-      background: ${theme.background};
-      color: ${theme.text};
-      font-family: ${theme.font}, Arial, sans-serif;
-      line-height: 1.6;
+      background: ${background};
+      color: ${textColor};
+      font-family: ${font};
+      line-height: 1.7;
     }
+
+    a {
+      transition: opacity 0.2s ease;
+    }
+
+    a:hover {
+      opacity: 0.82;
+    }
+
     header {
+      position: relative;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 20px;
+      gap: 22px;
       padding: 20px 7%;
-      background: ${theme.surface};
+      background: ${surface};
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .brand {
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
       flex-wrap: wrap;
     }
-    .brand { font-size: 21px; font-weight: 800; }
-    nav { display: flex; gap: 18px; flex-wrap: wrap; }
-    nav a { color: ${theme.text}; text-decoration: none; }
+
+    nav a {
+      color: ${textColor};
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    nav a[aria-current="page"] {
+      color: ${accent};
+    }
+
     .hero {
-      min-height: 420px;
+      min-height: 440px;
       padding: 90px 8%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 35px;
+      gap: 40px;
       flex-wrap: wrap;
-      background: linear-gradient(135deg, ${theme.surface}, ${theme.background});
+      background: linear-gradient(
+        135deg,
+        ${surface},
+        ${background}
+      );
     }
-    .hero-content { max-width: 650px; }
-    h1 { font-size: clamp(38px, 7vw, 68px); line-height: 1.1; }
-    h2 { font-size: 32px; }
-    .hero p { font-size: 19px; }
+
+    .hero-content {
+      max-width: 680px;
+    }
+
+    .eyebrow {
+      color: ${accent};
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    h1 {
+      font-size: clamp(36px, 7vw, 68px);
+      line-height: 1.12;
+      margin: 14px 0;
+    }
+
+    h2 {
+      font-size: clamp(26px, 4vw, 38px);
+      line-height: 1.25;
+    }
+
+    h3 {
+      line-height: 1.4;
+    }
+
+    .hero p {
+      font-size: 19px;
+      max-width: 650px;
+      opacity: 0.85;
+    }
+
     .hero-image {
-      max-width: 42%;
-      max-height: 320px;
+      width: min(42%, 480px);
+      max-height: 340px;
       object-fit: cover;
-      border-radius: 18px;
+      border-radius: 20px;
     }
+
     .button {
       display: inline-block;
-      margin-top: 15px;
-      padding: 13px 24px;
+      margin-top: 18px;
+      padding: 13px 25px;
       border-radius: 9px;
-      background: ${theme.accent};
-      color: white;
+      background: ${accent};
+      color: #ffffff;
       text-decoration: none;
-      font-weight: 700;
+      font-weight: 800;
     }
-    .section { padding: 65px 8%; }
-    .section p { max-width: 800px; }
+
+    .section {
+      padding: 70px 8%;
+    }
+
+    .section-inner {
+      max-width: 1150px;
+      margin: 0 auto;
+    }
+
+    .section p {
+      max-width: 850px;
+      opacity: 0.88;
+      white-space: pre-line;
+    }
+
     .feature-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(
+        auto-fit,
+        minmax(210px, 1fr)
+      );
+      gap: 20px;
+      margin-top: 28px;
     }
+
     .feature-card {
-      padding: 25px;
-      border-radius: 14px;
-      background: ${theme.surface};
+      padding: 26px;
+      border-radius: 15px;
+      background: ${surface};
+      border: 1px solid rgba(255,255,255,0.08);
     }
-    .contact { text-align: center; }
-    footer {
-      padding: 25px;
+
+    .feature-mark {
+      color: ${accent};
+      font-size: 25px;
+    }
+
+    .contact {
       text-align: center;
-      background: ${theme.surface};
+      background: ${surface};
     }
-    @media (max-width: 650px) {
-      header { align-items: flex-start; }
-      .hero-image { max-width: 100%; }
-      .section { padding: 45px 6%; }
+
+    .contact .section-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    footer {
+      padding: 28px 7%;
+      text-align: center;
+      background: ${surface};
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 14px;
+      opacity: 0.85;
+    }
+
+    @media (max-width: 700px) {
+      header {
+        padding: 18px 6%;
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      nav {
+        gap: 12px 17px;
+      }
+
+      .hero {
+        padding: 60px 6%;
+        min-height: auto;
+      }
+
+      .hero-image {
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .section {
+        padding: 48px 6%;
+      }
+
+      .feature-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      * {
+        transition: none !important;
+      }
     }
   </style>
 </head>
+
 <body>
   <header>
     <div class="brand">${escapeHTML(website.name)}</div>
-    <nav>${navigation}</nav>
+    <nav aria-label="Main navigation">
+      ${navigation}
+    </nav>
   </header>
 
   <main>
@@ -185,7 +485,9 @@ export function renderWebsiteHTML(input, pageId) {
   </main>
 
   <footer>
-    © ${new Date().getFullYear()} ${escapeHTML(website.name)}
+    © ${new Date().getFullYear()}
+    ${escapeHTML(website.name)}.
+    All rights reserved.
   </footer>
 </body>
 </html>`;
