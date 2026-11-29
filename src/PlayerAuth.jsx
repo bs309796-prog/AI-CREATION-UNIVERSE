@@ -3,7 +3,7 @@ import React from "react";
 import {
   UserCircle, LogIn, UserPlus, LogOut, RefreshCw,
   Trophy, Users, Gamepad2, Copy, CalendarDays,
-  ShieldCheck, ArrowRight, Plus, Swords, Medal
+  ShieldCheck, ArrowRight, Plus, Swords, Medal, Camera, ImagePlus, Pencil
 } from "lucide-react";
 
 export default function PlayerAuth({ onBack }) {
@@ -28,6 +28,8 @@ export default function PlayerAuth({ onBack }) {
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState("");
   const [message, setMessage] = React.useState("");
+  const [mediaLoading, setMediaLoading] = React.useState("");
+  const [mediaVersion, setMediaVersion] = React.useState(Date.now());
   const [profileForm, setProfileForm] = React.useState({
     displayName: "",
     gamingUsername: "",
@@ -206,6 +208,35 @@ export default function PlayerAuth({ onBack }) {
       setError(err.message);
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function uploadProfileImage(file, asset) {
+    if (!file) return;
+    setError("");
+    setMessage("");
+    setMediaLoading(asset);
+    try {
+      const body = new FormData();
+      body.append("asset", asset);
+      body.append("file", file);
+      const response = await fetch("/api/player/media", {
+        method: "POST",
+        credentials: "same-origin",
+        body
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || "Image upload failed.");
+      }
+      setMediaVersion(Date.now());
+      setMessage(data.message || "Image updated successfully.");
+      await loadDashboard();
+      setMediaVersion(Date.now());
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setMediaLoading("");
     }
   }
 
@@ -546,6 +577,12 @@ export default function PlayerAuth({ onBack }) {
         <div>
           <button
             style={buttonStyle(false)}
+            onClick={() => setTab("profile")}
+          >
+            <Pencil size={16} /> Edit Profile
+          </button>
+          <button
+            style={buttonStyle(false)}
             onClick={loadDashboard}
             disabled={loading}
           >
@@ -634,7 +671,7 @@ export default function PlayerAuth({ onBack }) {
               style={buttonStyle(false)}
               onClick={() => setTab("profile")}
             >
-              View Profile <ArrowRight size={16} />
+              <Pencil size={16} /> Edit Profile <ArrowRight size={16} />
             </button>
           </div>
 
@@ -1070,8 +1107,47 @@ export default function PlayerAuth({ onBack }) {
 
       {tab === "profile" && (
         <div style={styles.card}>
-          <UserCircle size={45} />
-          <h2>My Player Profile</h2>
+          <div style={{
+            height: "170px",
+            borderRadius: "12px",
+            background: `linear-gradient(110deg,rgba(15,23,42,.25),rgba(15,23,42,.7)), url("/api/player/media?asset=cover&v=${mediaVersion}") center/cover, linear-gradient(120deg,#312e81,#0f172a,#581c87)`,
+            border: "1px solid #38445f",
+            position: "relative",
+            marginBottom: "58px"
+          }}>
+            <div style={{
+              position: "absolute",
+              left: "18px",
+              bottom: "-48px",
+              width: "104px",
+              height: "104px",
+              borderRadius: "50%",
+              border: "4px solid #151b2e",
+              background: "#202a40",
+              overflow: "hidden",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center"
+            }}>
+              <img
+                src={`/api/player/media?asset=avatar&v=${mediaVersion}`}
+                alt="Profile"
+                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+              />
+            </div>
+          </div>
+          <h2>Edit Profile</h2>
+          <p style={styles.muted}>अपनी Profile Picture और Cover Background लगाएँ। JPG, PNG, WEBP या GIF — अधिकतम 5 MB।</p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", margin: "12px 0 20px" }}>
+            <label style={{ ...styles.button, cursor: "pointer" }}>
+              <Camera size={16} /> {mediaLoading === "avatar" ? "Uploading..." : "Change Profile Picture"}
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={Boolean(mediaLoading)} onChange={e => { uploadProfileImage(e.target.files?.[0], "avatar"); e.target.value = ""; }} style={{ display: "none" }} />
+            </label>
+            <label style={{ ...styles.button, background: "#334155", cursor: "pointer" }}>
+              <ImagePlus size={16} /> {mediaLoading === "cover" ? "Uploading..." : "Change Cover Image"}
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={Boolean(mediaLoading)} onChange={e => { uploadProfileImage(e.target.files?.[0], "cover"); e.target.value = ""; }} style={{ display: "none" }} />
+            </label>
+          </div>
           <form onSubmit={saveProfile}>
             <label style={styles.muted}>Full Name</label>
             <input
