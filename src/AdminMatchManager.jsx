@@ -143,6 +143,30 @@ export default function AdminMatchManager() {
     }
   }
 
+  async function updateMatchStatus(match) {
+    setUpdatingMatchId(match.id);
+    setError("");
+    setMessage("");
+
+    try {
+      await api("/api/admin/matches", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          matchId: match.id,
+          matchStatus: match.match_status
+        })
+      });
+
+      setMessage(`Match #${match.match_number} status updated to ${match.match_status}.`);
+      await loadData();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setUpdatingMatchId(null);
+    }
+  }
+
   return (
     <div>
       <div style={cardStyle}>
