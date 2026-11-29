@@ -474,7 +474,8 @@ export default function WebsiteStudio({ onBack }) {
     a.href = url;
     a.download = `${slugify(website.name)}-project.json`;
     a.click();
-    URL.revokeObjectURL(url);
+    // Keep the object URL alive long enough for mobile browsers to start the download.
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const importProject = async (event) => {
@@ -512,7 +513,8 @@ export default function WebsiteStudio({ onBack }) {
       a.href = url;
       a.download = `${slugify(website.name)}-website.zip`;
       a.click();
-      URL.revokeObjectURL(url);
+      // Delay cleanup so the browser can finish opening the generated ZIP download.
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       setMessage("Website ZIP exported successfully.");
     } catch (error) {
       setMessage("ZIP export failed: " + error.message);
