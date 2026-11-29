@@ -9,6 +9,18 @@ const SECTION_TYPES = [
 ];
 
 const makeId = () => Math.random().toString(36).slice(2, 10);
+const makeProjectId = () => {
+  if (!globalThis.crypto?.randomUUID) throw new Error("Secure ID generation is unavailable in this browser.");
+  return globalThis.crypto.randomUUID();
+};
+const makeOwnerKey = () => {
+  if (!globalThis.crypto?.getRandomValues) throw new Error("Secure key generation is unavailable in this browser.");
+  const bytes = new Uint8Array(32);
+  globalThis.crypto.getRandomValues(bytes);
+  let binary = "";
+  bytes.forEach(byte => { binary += String.fromCharCode(byte); });
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+};
 const slugify = (value) =>
   String(value || "page").toLowerCase().trim()
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "page";
@@ -41,6 +53,8 @@ const safeFontFamily = (value) => {
 };
 
 const starterWebsite = () => ({
+  projectId: makeProjectId(),
+  ownerKey: makeOwnerKey(),
   name: "My Website",
   theme: {
     background: "#ffffff",
@@ -123,6 +137,8 @@ function normalizeWebsite(input) {
     : base.pages;
 
   return {
+    projectId: typeof input.projectId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.projectId) ? input.projectId : base.projectId,
+    ownerKey: typeof input.ownerKey === "string" && /^[A-Za-z0-9_-]{40,64}$/.test(input.ownerKey) ? input.ownerKey : base.ownerKey,
     name: String(input.name || input.siteName || base.name).slice(0, 100),
     theme: {
       background: safeThemeColor(input.theme?.background, base.theme.background),
@@ -244,6 +260,10 @@ export default function WebsiteStudio({ onBack }) {
   const [showSEO, setShowSEO] = useState(false);
   const [showTheme, setShowTheme] = useState(false);
   const [projectName, setProjectName] = useState("My Website Project");
+  const [inboxMessages, setInboxMessages] = useState([]);
+  const [inboxLoading, setInboxLoading] = useState(false);
+  const [ownerKeyVisible, setOwnerKeyVisible] = useState(false);
+  const [inboxActivated, setInboxActivated] = useState(false);
   const importRef = useRef(null);
   const imageRef = useRef(null);
 
@@ -441,6 +461,63 @@ export default function WebsiteStudio({ onBack }) {
     } finally {
       setLoading(false);
     }
+  };
+
+  const activateOwnerInbox = async () => {
+    try {
+      const response = await fetch("/api/contact-inbox/claim", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ projectId: website.projectId, ownerKey: website.ownerKey, siteName: website.name })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) throw new Error(data.error || "Inbox activation failed.");
+      setInboxActivated(true);
+      setMessage("Owner Inbox activated. अब private Project JSON backup सुरक्षित रखें।");
+    } catch (error) {
+      setMessage(error.message || "Owner Inbox could not be activated.");
+    }
+  };
+
+  const loadOwnerInbox = async () => {
+    setInboxLoading(true);
+    try {
+      const response = await fetch("/api/contact-inbox/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${website.ownerKey}` },
+        body: JSON.stringify({ projectId: website.projectId })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) throw new Error(data.error || "Inbox could not be loaded.");
+      setInboxMessages(Array.isArray(data.messages) ? data.messages : []);
+      setInboxActivated(true);
+      setMessage(`Inbox loaded: ${(data.messages || []).length} message(s).`);
+    } catch (error) {
+      setMessage(error.message || "Inbox could not be loaded.");
+    } finally {
+      setInboxLoading(false);
+    }
+  };
+
+  const copyOwnerKey = async () => {
+    try {
+      await navigator.clipboard.writeText(website.ownerKey);
+      setMessage("Private Owner Key copied. इसे किसी के साथ share न करें।");
+    } catch {
+      setOwnerKeyVisible(true);
+      setMessage("Copy unavailable. Owner Key को manually copy करें और सुरक्षित रखें।");
+    }
+  };
+
+  const downloadPrivateBackup = () => {
+    const blob = new Blob([JSON.stringify(website, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${slugify(website.name)}-PRIVATE-project-backup.json`;
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setMessage("Private backup downloaded. इसमें Owner Key है—इसे public website/ZIP में upload न करें।");
   };
 
   const saveProject = () => {
@@ -693,6 +770,28 @@ export default function WebsiteStudio({ onBack }) {
       </div>
 
       {message && <div style={{ padding: 10, background: "#eef2ff", borderRadius: 8, marginBottom: 12 }}>{message}</div>}
+
+      <div className="studio-panel" style={{ marginBottom: 18 }}>
+        <h3>🔐 Website Owner Inbox</h3>
+        <p style={{ fontSize: 13 }}>हर website का अलग private Owner Key होता है। पहले Inbox activate करें, फिर private JSON backup सुरक्षित रखें। Owner Key public HTML या Website ZIP में शामिल नहीं किया जाएगा।</p>
+        <p style={{ fontSize: 12, overflowWrap: "anywhere" }}>Website ID: {website.projectId}</p>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button style={buttonStyle} onClick={activateOwnerInbox}>Activate Owner Inbox</button>
+          <button style={buttonStyle} onClick={loadOwnerInbox} disabled={inboxLoading}>{inboxLoading ? "Loading..." : "Refresh Inbox"}</button>
+          <button style={buttonStyle} onClick={downloadPrivateBackup}>Download Private Backup</button>
+          <button style={buttonStyle} onClick={copyOwnerKey}>Copy Owner Key</button>
+          <button style={buttonStyle} onClick={() => setOwnerKeyVisible(v => !v)}>{ownerKeyVisible ? "Hide Key" : "Show Key"}</button>
+        </div>
+        {ownerKeyVisible && <p style={{ padding: 10, background: "#fff", color: "#111827", overflowWrap: "anywhere", borderRadius: 8 }}>{website.ownerKey}</p>}
+        <p style={{ fontSize: 12, color: "#fbbf24" }}>महत्वपूर्ण: Owner Key खोने पर Inbox access वापस पाना संभव नहीं हो सकता। इसे private रखें। अभी database migration लागू न होने पर activation असफल हो सकता है।</p>
+        {inboxMessages.length > 0 ? inboxMessages.map(item => (
+          <div key={item.id} style={{ marginTop: 10, padding: 12, border: "1px solid #64748b", borderRadius: 8 }}>
+            <strong>{item.name}</strong> · <a href={`mailto:${encodeURIComponent(item.email)}`}>{item.email}</a>
+            <p style={{ whiteSpace: "pre-wrap" }}>{item.message}</p>
+            <small>{item.createdAt ? new Date(item.createdAt).toLocaleString() : ""}</small>
+          </div>
+        )) : <p style={{ fontSize: 13 }}>अभी inbox में कोई message दिखाई नहीं दे रहा।</p>}
+      </div>
 
       <div className="studio-columns">
         <div className="studio-panel">
