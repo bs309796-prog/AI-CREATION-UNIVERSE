@@ -711,9 +711,9 @@ export default function WebsiteStudio({ onBack }) {
                 onClick={() => { setActivePageId(page.id); setActiveSectionId(null); }}>
                 {page.title} <small>/{page.slug === "index" ? "" : page.slug}</small>
               </button>
-              <button style={buttonStyle} title="Rename" onClick={() => renamePage(page.id)}>✎</button>
-              <button style={buttonStyle} title="Duplicate" onClick={() => duplicatePage(page.id)}>⧉</button>
-              <button style={buttonStyle} title="Delete" onClick={() => deletePage(page.id)}>×</button>
+              <button type="button" style={buttonStyle} title="Rename page" aria-label={`Rename page ${page.title}`} onClick={() => renamePage(page.id)}>✎</button>
+              <button type="button" style={buttonStyle} title="Duplicate page" aria-label={`Duplicate page ${page.title}`} onClick={() => duplicatePage(page.id)}>⧉</button>
+              <button type="button" style={buttonStyle} title="Delete page" aria-label={`Delete page ${page.title}`} onClick={() => deletePage(page.id)}>×</button>
             </div>
           ))}
           <button style={{ ...buttonStyle, width: "100%" }} onClick={addPage}>+ Add Page</button>
@@ -734,12 +734,12 @@ export default function WebsiteStudio({ onBack }) {
                 onClick={() => setActiveSectionId(section.id)}>
                 ⠿ {section.type}: {section.title || "Untitled"}
               </button>
-              <button style={buttonStyle} onClick={() => moveSection(index, -1)}>↑</button>
-              <button style={buttonStyle} onClick={() => moveSection(index, 1)}>↓</button>
+              <button type="button" style={buttonStyle} title="Move section up" aria-label={`Move ${section.type} section up`} disabled={index === 0} onClick={() => moveSection(index, -1)}>↑</button>
+              <button type="button" style={buttonStyle} title="Move section down" aria-label={`Move ${section.type} section down`} disabled={index === activePage.sections.length - 1} onClick={() => moveSection(index, 1)}>↓</button>
               <button style={buttonStyle} title="Duplicate section" aria-label="Duplicate section"
                 disabled={activePage.sections.length >= 20}
                 onClick={() => duplicateSection(section.id)}>⧉</button>
-              <button style={buttonStyle} onClick={() => removeSection(section.id)}>×</button>
+              <button type="button" style={buttonStyle} title="Delete section" aria-label={`Delete ${section.type} section`} onClick={() => removeSection(section.id)}>×</button>
             </div>
           ))}
           <small>Sections को ऊपर/नीचे खिसकाएँ या drag करके क्रम बदलें।</small>
@@ -799,7 +799,7 @@ export default function WebsiteStudio({ onBack }) {
                     alt="Selected section background preview"
                     style={{ display: "block", width: "100%", maxHeight: 180, objectFit: "cover", borderRadius: 8, margin: "8px 0" }}
                   />
-                  <button style={buttonStyle} onClick={() => updateSection(activeSection.id, activeSection.type === "hero"
+                  <button type="button" style={buttonStyle} aria-label="Remove section image" onClick={() => updateSection(activeSection.id, activeSection.type === "hero"
                     ? { heroBackgroundImage: "", image: "" }
                     : { image: "" })}>Remove Image</button>
                 </>
@@ -813,7 +813,7 @@ export default function WebsiteStudio({ onBack }) {
             {(activeSection.items || []).map((item, index) => (
               <div key={index} style={{ display: "flex", gap: 5 }}>
                 <input style={inputStyle} value={item} onChange={e => updateItem(index, e.target.value)} />
-                <button style={buttonStyle} onClick={() => updateSection(activeSection.id, { items: activeSection.items.filter((_, i) => i !== index) })}>×</button>
+                <button type="button" style={buttonStyle} title="Remove item" aria-label={`Remove item ${index + 1}`} onClick={() => updateSection(activeSection.id, { items: activeSection.items.filter((_, i) => i !== index) })}>×</button>
               </div>
             ))}
             <button style={buttonStyle} disabled={(activeSection.items || []).length >= 12} onClick={() => updateSection(activeSection.id, { items: [...(activeSection.items || []), "New item"] })}>+ Add Item</button>
