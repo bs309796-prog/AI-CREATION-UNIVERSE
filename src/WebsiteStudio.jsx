@@ -84,10 +84,17 @@ function normalizeWebsite(input) {
   if (!input || typeof input !== "object") return base;
 
   const usedSlugs = new Set();
+  const usedIds = new Set();
+  const nextId = (value) => {
+    let id = typeof value === "string" && value.trim() ? value.trim().slice(0, 80) : makeId();
+    while (usedIds.has(id)) id = makeId();
+    usedIds.add(id);
+    return id;
+  };
   const pages = Array.isArray(input.pages) && input.pages.length
     ? input.pages.slice(0, 8).map((page, index) => {
-        const id = page.id || makeId();
-        const title = String(page.title || `Page ${index + 1}`);
+        const id = nextId(page.id);
+        const title = String(page.title || `Page ${index + 1}`).slice(0, 100);
         let slug = index === 0 ? "index" : slugify(page.slug || page.title);
         if (index > 0 && slug === "index") slug = "page";
         const baseSlug = slug;
@@ -101,12 +108,12 @@ function normalizeWebsite(input) {
           sections: (Array.isArray(page.sections) ? page.sections : [])
             .slice(0, 20)
             .map(section => ({
-              id: section.id || makeId(),
+              id: nextId(section.id),
               type: SECTION_TYPES.includes(section.type) ? section.type : "about",
-              title: String(section.title || ""),
-              subtitle: String(section.subtitle || ""),
-              content: String(section.content || ""),
-              buttonText: String(section.buttonText || ""),
+              title: String(section.title || "").slice(0, 150),
+              subtitle: String(section.subtitle || "").slice(0, 500),
+              content: String(section.content || "").slice(0, 3000),
+              buttonText: String(section.buttonText || "").slice(0, 80),
               image: safeImageSource(section.image),
               heroBackgroundImage: safeImageSource(section.heroBackgroundImage),
               items: Array.isArray(section.items) ? section.items.map(String).slice(0, 12) : []
@@ -116,7 +123,7 @@ function normalizeWebsite(input) {
     : base.pages;
 
   return {
-    name: String(input.name || input.siteName || base.name),
+    name: String(input.name || input.siteName || base.name).slice(0, 100),
     theme: {
       background: safeThemeColor(input.theme?.background, base.theme.background),
       surface: safeThemeColor(input.theme?.surface, base.theme.surface),
@@ -124,7 +131,10 @@ function normalizeWebsite(input) {
       accent: safeThemeColor(input.theme?.accent, base.theme.accent),
       font: safeFontFamily(input.theme?.font)
     },
-    seo: { ...base.seo, ...(input.seo || {}) },
+    seo: {
+      title: String(input.seo?.title || base.seo.title).slice(0, 150),
+      description: String(input.seo?.description || base.seo.description).slice(0, 300)
+    },
     pages
   };
 }
