@@ -99,9 +99,11 @@ const safeImageSource = (value) => {
 
 function makePageHTML(website, page) {
   const theme = website.theme || {};
-  const nav = website.pages.map(p =>
-    `<a href="${p.slug === "index" ? "index.html" : `${escapeHTML(p.slug)}.html`}">${escapeHTML(p.title)}</a>`
-  ).join("");
+  const nav = website.pages.map(p => {
+    // Keep navigation targets identical to the filenames written into the ZIP.
+    const targetFile = p.slug === "index" ? "index.html" : `${slugify(p.slug)}.html`;
+    return `<a href="./${escapeHTML(targetFile)}">${escapeHTML(p.title)}</a>`;
+  }).join("");
 
   const sections = page.sections.map(section => {
     const title = section.title ? `<h2>${escapeHTML(section.title)}</h2>` : "";
