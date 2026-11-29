@@ -205,7 +205,14 @@ function makePageHTML(website, page) {
       return `<section>${title}${content}${image}${items}</section>`;
     }
     if (section.type === "contact" || section.type === "form") {
-      return `<section id="contact">${title}${content}<form class="contact-form" onsubmit="event.preventDefault();alert('Demo only: this form is not connected to a message service yet.');"><p role="note">Demo form: messages are not sent or stored yet.</p><label>Your name<input required aria-label="Your name" placeholder="Your name"></label><label>Email address<input required type="email" aria-label="Email address" placeholder="Email address"></label><label>Your message<textarea required aria-label="Your message" placeholder="Your message"></textarea></label><button type="submit">Submit demo</button></form></section>`;
+      return `<section id="contact">${title}${content}<form class="contact-form" data-contact-form>
+        <input type="hidden" name="projectId" value="${escapeHTML(website.projectId)}">
+        <label>Your name<input name="name" required maxlength="100" autocomplete="name" placeholder="Your name"></label>
+        <label>Email address<input name="email" required type="email" maxlength="254" autocomplete="email" placeholder="Email address"></label>
+        <label>Your message<textarea name="message" required maxlength="5000" placeholder="Your message"></textarea></label>
+        <label class="contact-trap" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label>
+        <button type="submit">Send Message</button><p class="contact-status" role="status" aria-live="polite"></p>
+      </form></section>`;
     }
     if (section.type === "cta") return `<section class="cta">${title}${content}${button}</section>`;
     if (section.type === "image") return `<section>${title}${image}${content}</section>`;
@@ -236,7 +243,9 @@ p{font-size:18px;line-height:1.7}.cta-button,button{display:inline-block;backgro
 .items{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;margin-top:25px}
 .items article{background:${theme.surface || "#f3f4f6"};padding:25px;border-radius:12px}
 .section-image{max-width:100%;max-height:420px;object-fit:cover;border-radius:12px}
-.contact-form{max-width:500px;margin:25px auto;display:grid;gap:12px}
+.contact-form{max-width:500px;margin:25px auto;display:grid;gap:12px;text-align:left}
+.contact-form label{display:grid;gap:6px;text-align:left}.contact-form button:disabled{opacity:.6;cursor:wait}
+.contact-status{font-size:14px;margin:4px 0}.contact-trap{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
 input,textarea{width:100%;padding:13px;border:1px solid #ccc;border-radius:7px;font:inherit}
 textarea{min-height:120px}footer{padding:30px;text-align:center;background:${theme.surface || "#f3f4f6"}}
 @media(max-width:600px){section{padding:45px 5%}nav{gap:12px}.hero{min-height:520px;padding:82px 6%}.hero h1{font-size:clamp(34px,10vw,52px)}.hero p{font-size:16px}.hero .cta-button{width:min(100%,280px);text-align:center}}
@@ -245,6 +254,26 @@ textarea{min-height:120px}footer{padding:30px;text-align:center;background:${the
 <body>
 <nav><strong>${escapeHTML(website.name)}</strong>${nav}</nav>
 <main>${sections}</main>
+<script>
+document.querySelectorAll("[data-contact-form]").forEach(form => {
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = form.querySelector('button[type="submit"]');
+    const status = form.querySelector(".contact-status");
+    button.disabled = true; status.textContent = "Sending...";
+    const values = Object.fromEntries(new FormData(form).entries());
+    try {
+      const response = await fetch("https://ai-creation-universe.pages.dev/api/contact-submit", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(values)
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.success) throw new Error(result.error || "Message could not be sent.");
+      form.reset(); status.textContent = "Message sent successfully.";
+    } catch (error) { status.textContent = error.message || "Please try again later."; }
+    finally { button.disabled = false; }
+  });
+});
+</script>
 </body></html>`;
 }
 
@@ -610,7 +639,7 @@ export default function WebsiteStudio({ onBack }) {
         zip.file(`${slugify(page.slug)}.html`, makePageHTML(website, page));
       });
       zip.file("README.txt",
-        `${website.name}\n\nWebsite exported from AI Creation Universe.\nOpen index.html to view your website.\n\nContact and registration forms in this static export are demo forms and do not store submissions.`
+        `${website.name}\n\nWebsite exported from AI Creation Universe.\nOpen index.html to view your website.\n\nContact forms send messages to the AI Creation Universe contact service and require the website owner's inbox to be activated first. The exported form contains the public Website ID only; never put your private Owner Key in public files.`
       );
       const blob = await zip.generateAsync({ type: "blob" });
       const url = URL.createObjectURL(blob);
@@ -704,13 +733,31 @@ export default function WebsiteStudio({ onBack }) {
               </>
             )}
             {(section.type === "contact" || section.type === "form") && (
-              <form onSubmit={e => { e.preventDefault(); alert("Demo only: this form is not connected to a message service yet."); }}
-                style={{ maxWidth: 400, margin: "15px auto", display: "grid", gap: 10 }}>
-                <p role="note">Demo form: messages are not sent or stored yet.</p>
-                <label>Your name<input required aria-label="Your name" placeholder="Your name" /></label>
-                <label>Email address<input required type="email" aria-label="Email address" placeholder="Email address" /></label>
-                <label>Your message<textarea aria-label="Your message" placeholder="Your message" /></label>
-                <button type="submit">Submit demo</button>
+              <form onSubmit={async e => {
+                e.preventDefault();
+                const form = e.currentTarget;
+                const button = form.querySelector('button[type="submit"]');
+                const status = form.querySelector('[role="status"]');
+                const values = Object.fromEntries(new FormData(form).entries());
+                button.disabled = true; status.textContent = "Sending...";
+                try {
+                  const response = await fetch("/api/contact-submit", {
+                    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(values)
+                  });
+                  const result = await response.json().catch(() => ({}));
+                  if (!response.ok || !result.success) throw new Error(result.error || "Message could not be sent.");
+                  form.reset(); status.textContent = "Message sent successfully.";
+                } catch (error) { status.textContent = error.message || "Please try again later."; }
+                finally { button.disabled = false; }
+              }}
+                onClick={e => e.stopPropagation()}
+                style={{ maxWidth: 400, margin: "15px auto", display: "grid", gap: 10, textAlign: "left" }}>
+                <input type="hidden" name="projectId" value={website.projectId} />
+                <label>Your name<input name="name" required maxLength="100" aria-label="Your name" placeholder="Your name" /></label>
+                <label>Email address<input name="email" required type="email" maxLength="254" aria-label="Email address" placeholder="Email address" /></label>
+                <label>Your message<textarea name="message" required maxLength="5000" aria-label="Your message" placeholder="Your message" /></label>
+                <label aria-hidden="true" style={{ position: "absolute", left: "-10000px" }}>Leave empty<input name="website" tabIndex="-1" autoComplete="off" /></label>
+                <button type="submit">Send Message</button><p role="status" aria-live="polite"></p>
               </form>
             )}
           </section>
