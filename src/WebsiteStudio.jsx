@@ -378,8 +378,18 @@ export default function WebsiteStudio({ onBack }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt: prompt.trim(), mode: "fullWebsite" })
       });
-      const data = await response.json();
-      if (!response.ok || !data.success) throw new Error(data.error || "Website generation failed.");
+      const contentType = response.headers.get("content-type") || "";
+      const data = contentType.includes("application/json")
+        ? await response.json()
+        : null;
+      if (!data) {
+        throw new Error(response.ok
+          ? "AI server returned an unexpected response. Please try again."
+          : `AI server request failed (HTTP ${response.status}). Please check the API deployment.`);
+      }
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || `Website generation failed (HTTP ${response.status}).`);
+      }
       const generated = normalizeWebsite(data.website || data);
       setWebsite(generated);
       setActivePageId(generated.pages[0].id);
