@@ -662,10 +662,11 @@ export default function WebsiteStudio({ onBack }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${slugify(website.name)}-project.json`;
+    a.download = `${slugify(website.name)}-PRIVATE-project-backup.json`;
     a.click();
     // Keep the object URL alive long enough for mobile browsers to start the download.
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setMessage("Private JSON backup exported. इसमें Owner Key है—इसे public website/ZIP या किसी के साथ share न करें।");
   };
 
   const importProject = async (event) => {
@@ -878,7 +879,7 @@ export default function WebsiteStudio({ onBack }) {
         <button style={buttonStyle} onClick={redoWebsiteChange} disabled={!redoStack.length} title="Redo undone website change">↷ Redo</button>
         <button style={buttonStyle} onClick={saveProject}>Save</button>
         <button style={buttonStyle} onClick={loadProject}>Load</button>
-        <button style={buttonStyle} onClick={downloadProjectJSON}>Export JSON</button>
+        <button style={buttonStyle} onClick={downloadProjectJSON} title="Exports a private backup that includes the Owner Key">Export Private JSON</button>
         <button style={buttonStyle} onClick={() => importRef.current?.click()}>Import JSON</button>
         <button style={{ ...buttonStyle, background: "#6c5ce7", color: "#fff" }} onClick={exportWebsite}>Export Website ZIP</button>
         <input ref={importRef} type="file" accept=".json,application/json" hidden onChange={importProject} />
