@@ -25,8 +25,7 @@ export async function onRequestGet({ request, env }) {
         t.starts_at,
         t.registration_status AS tournament_registration_status,
         t.tournament_status,
-        tp.registration_status,
-        tp.created_at AS joined_at
+        tp.registration_status
       FROM tournament_players tp
       JOIN tournaments t ON t.id = tp.tournament_id
       WHERE tp.player_id = ?
