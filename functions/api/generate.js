@@ -73,6 +73,7 @@ function buildWebsiteSchema(data) {
   };
 
   const rawPages = Array.isArray(data.pages) ? data.pages : [];
+  const usedSlugs = new Set();
 
   const pages = rawPages.slice(0, 8).map((page, pageIndex) => {
     const rawSections = Array.isArray(page.sections)
@@ -102,12 +103,17 @@ function buildWebsiteSchema(data) {
 
     const title = cleanText(page.title, `Page ${pageIndex + 1}`, 100);
 
+    let slug = pageIndex === 0 ? "index" : slugify(page.slug || title);
+    if (pageIndex > 0 && slug === "index") slug = "page";
+    const baseSlug = slug;
+    let suffix = 2;
+    while (usedSlugs.has(slug)) slug = baseSlug + "-" + suffix++;
+    usedSlugs.add(slug);
+
     return {
       id: crypto.randomUUID(),
       title,
-      slug: pageIndex === 0
-        ? "index"
-        : slugify(page.slug || title),
+      slug,
       sections
     };
   });
