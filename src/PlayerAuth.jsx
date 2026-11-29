@@ -791,8 +791,48 @@ export default function PlayerAuth({ onBack }) {
                   Game: {team.game_name} · Mode: {team.game_mode}
                 </p>
                 <p style={styles.muted}>
-                  Members: {team.member_count}
+                  Captain: <strong>{team.captain_name}</strong>
                 </p>
+                <p style={styles.muted}>
+                  Members: {team.member_count} / {team.maximum_members}
+                </p>
+                <div style={{
+                  margin: "12px 0",
+                  padding: "12px",
+                  borderRadius: "9px",
+                  background: "#151b2e",
+                  border: "1px solid #303951"
+                }}>
+                  <strong>Team Members</strong>
+                  {(team.members || []).map(member => (
+                    <div key={member.player_id} style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      gap: "10px",
+                      flexWrap: "wrap",
+                      padding: "9px 0",
+                      borderBottom: "1px solid #303951"
+                    }}>
+                      <div>
+                        <strong>{member.display_name}</strong>
+                        <p style={styles.muted}>
+                          {member.gaming_username || "Gaming username not added"}
+                        </p>
+                      </div>
+                      <span style={{
+                        color: member.member_role === "captain" ? "#c4b5fd" : "#93c5fd",
+                        fontSize: "12px",
+                        textTransform: "capitalize"
+                      }}>
+                        {member.member_role}
+                      </span>
+                    </div>
+                  ))}
+                  {(!team.members || team.members.length === 0) && (
+                    <p style={styles.muted}>Member details are not available.</p>
+                  )}
+                </div>
                 <p style={styles.muted}>
                   Invite Code: <strong>{team.invite_code}</strong>
                 </p>
