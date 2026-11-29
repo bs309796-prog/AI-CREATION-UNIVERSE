@@ -12,6 +12,7 @@ export default function PlayerAuth({ onBack }) {
   const [player, setPlayer] = React.useState(null);
   const [tournaments, setTournaments] = React.useState([]);
   const [myTournaments, setMyTournaments] = React.useState([]);
+  const [matches, setMatches] = React.useState([]);
   const [teams, setTeams] = React.useState([]);
   const [leaderboard, setLeaderboard] = React.useState([]);
   const [form, setForm] = React.useState({
@@ -50,7 +51,7 @@ export default function PlayerAuth({ onBack }) {
 
       setPlayer(data.player);
 
-      const [tournamentResponse, myTournamentResponse, teamResponse, leaderboardResponse] =
+      const [tournamentResponse, myTournamentResponse, teamResponse, leaderboardResponse, matchResponse] =
         await Promise.all([
           fetch("/api/tournaments", { cache: "no-store" }),
           fetch("/api/player/tournaments", {
@@ -63,12 +64,19 @@ export default function PlayerAuth({ onBack }) {
           }),
           fetch("/api/leaderboard", {
             cache: "no-store"
+          }).catch(() => null),
+          fetch("/api/player/matches", {
+            credentials: "same-origin",
+            cache: "no-store"
           }).catch(() => null)
         ]);
 
       const tournamentData = await tournamentResponse.json();
       const myTournamentData = await myTournamentResponse.json();
       const teamData = await teamResponse.json();
+      const matchData = matchResponse && matchResponse.ok
+        ? await matchResponse.json().catch(() => null)
+        : null;
 
       if (tournamentData.success) {
         setTournaments(tournamentData.tournaments || []);
@@ -83,6 +91,8 @@ export default function PlayerAuth({ onBack }) {
       if (teamData.success) {
         setTeams(teamData.teams || []);
       }
+
+      setMatches(matchData?.success ? (matchData.matches || []) : []);
 
       if (leaderboardResponse && leaderboardResponse.ok) {
         try {
@@ -173,6 +183,7 @@ export default function PlayerAuth({ onBack }) {
       setTeams([]);
       setTournaments([]);
       setMyTournaments([]);
+      setMatches([]);
       setLeaderboard([]);
       setMode("login");
       setTab("overview");
@@ -506,6 +517,7 @@ export default function PlayerAuth({ onBack }) {
         {[
           ["overview", "Overview"],
           ["tournaments", "Tournaments"],
+          ["matches", "My Matches"],
           ["teams", "My Teams"],
           ["leaderboard", "Leaderboard"],
           ["profile", "My Profile"]
@@ -687,6 +699,74 @@ export default function PlayerAuth({ onBack }) {
 
           {tournaments.length === 0 && (
             <p style={styles.muted}>No tournaments available right now.</p>
+          )}
+        </div>
+      )}
+
+      {tab === "matches" && (
+        <div style={styles.card}>
+          <div style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "10px"
+          }}>
+            <div>
+              <h2><Swords size={22} /> My Matches</h2>
+              <p style={styles.muted}>
+                आपके approved tournaments के मैच, schedule और room details
+              </p>
+            </div>
+            <button
+              style={buttonStyle(false)}
+              onClick={loadDashboard}
+              disabled={loading}
+            >
+              <RefreshCw size={15} /> Refresh Matches
+            </button>
+          </div>
+
+          {matches.length > 0 ? matches.map(match => (
+            <article key={match.id} style={{
+              background: "#0e1425",
+              border: "1px solid #303951",
+              borderRadius: "12px",
+              padding: "15px",
+              margin: "12px 0"
+            }}>
+              <h3>{match.tournament_title} — Match #{match.match_number}</h3>
+              <p style={styles.muted}>
+                {match.game_name} · {match.round_name || "Match"}
+              </p>
+              <p>
+                Match Status: <strong style={{
+                  color: match.match_status === "live" ? "#4ade80" :
+                    match.match_status === "completed" ? "#c4b5fd" :
+                    match.match_status === "cancelled" ? "#fca5a5" : "#fbbf24"
+                }}>{match.match_status}</strong>
+              </p>
+              <p style={styles.muted}>
+                Schedule: {formatDate(match.scheduled_at)}
+              </p>
+              <p style={styles.muted}>
+                Room ID: {match.room_id || "Not announced yet"}
+              </p>
+            </article>
+          )) : (
+            <div style={{
+              textAlign: "center",
+              padding: "30px 15px",
+              background: "#0e1425",
+              borderRadius: "12px",
+              marginTop: "15px"
+            }}>
+              <Swords size={38} color="#c4b5fd" />
+              <h3>No Matches Yet</h3>
+              <p style={styles.muted}>
+                आपके approved tournament के मैच Admin द्वारा बनाए जाने पर यहाँ दिखाई देंगे।
+              </p>
+            </div>
           )}
         </div>
       )}
