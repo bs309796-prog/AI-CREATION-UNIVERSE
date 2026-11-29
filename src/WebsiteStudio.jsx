@@ -13,6 +13,20 @@ const slugify = (value) =>
   String(value || "page").toLowerCase().trim()
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "page";
 
+const uniquePageSlug = (value, pages, excludeId = null) => {
+  let base = slugify(value);
+  if (base === "index") base = "page";
+  const used = new Set(
+    pages.filter(page => page.id !== excludeId).map(page => slugify(page.slug))
+  );
+  let candidate = base;
+  let suffix = 2;
+  while (used.has(candidate) || candidate === "index") {
+    candidate = base + "-" + suffix++;
+  }
+  return candidate;
+};
+
 const starterWebsite = () => ({
   name: "My Website",
   theme: {
@@ -56,25 +70,36 @@ function normalizeWebsite(input) {
   const base = starterWebsite();
   if (!input || typeof input !== "object") return base;
 
+  const usedSlugs = new Set();
   const pages = Array.isArray(input.pages) && input.pages.length
-    ? input.pages.slice(0, 8).map((page, index) => ({
-        id: page.id || makeId(),
-        title: String(page.title || `Page ${index + 1}`),
-        slug: index === 0 ? "index" : slugify(page.slug || page.title),
-        sections: (Array.isArray(page.sections) ? page.sections : [])
-          .slice(0, 20)
-          .map(section => ({
-            id: section.id || makeId(),
-            type: SECTION_TYPES.includes(section.type) ? section.type : "about",
-            title: String(section.title || ""),
-            subtitle: String(section.subtitle || ""),
-            content: String(section.content || ""),
-            buttonText: String(section.buttonText || ""),
-            image: String(section.image || ""),
-            heroBackgroundImage: String(section.heroBackgroundImage || ""),
-            items: Array.isArray(section.items) ? section.items.map(String).slice(0, 12) : []
-          }))
-      }))
+    ? input.pages.slice(0, 8).map((page, index) => {
+        const id = page.id || makeId();
+        const title = String(page.title || `Page ${index + 1}`);
+        let slug = index === 0 ? "index" : slugify(page.slug || page.title);
+        if (index > 0 && slug === "index") slug = "page";
+        const baseSlug = slug;
+        let suffix = 2;
+        while (usedSlugs.has(slug)) slug = baseSlug + "-" + suffix++;
+        usedSlugs.add(slug);
+        return {
+          id,
+          title,
+          slug,
+          sections: (Array.isArray(page.sections) ? page.sections : [])
+            .slice(0, 20)
+            .map(section => ({
+              id: section.id || makeId(),
+              type: SECTION_TYPES.includes(section.type) ? section.type : "about",
+              title: String(section.title || ""),
+              subtitle: String(section.subtitle || ""),
+              content: String(section.content || ""),
+              buttonText: String(section.buttonText || ""),
+              image: String(section.image || ""),
+              heroBackgroundImage: String(section.heroBackgroundImage || ""),
+              items: Array.isArray(section.items) ? section.items.map(String).slice(0, 12) : []
+            }))
+        };
+      })
     : base.pages;
 
   return {
@@ -243,7 +268,7 @@ export default function WebsiteStudio({ onBack }) {
     if (website.pages.length >= 8) return setMessage("Maximum 8 pages allowed.");
     const title = `New Page ${website.pages.length}`;
     const page = {
-      id: makeId(), title, slug: slugify(title) + "-" + website.pages.length,
+      id: makeId(), title, slug: uniquePageSlug(title, website.pages),
       sections: [{ id: makeId(), type: "hero", title, subtitle: "Add your page content here.", buttonText: "" }]
     };
     updateWebsite({ pages: [...website.pages, page] });
@@ -255,7 +280,7 @@ export default function WebsiteStudio({ onBack }) {
     const page = website.pages.find(p => p.id === pageId);
     const title = window.prompt("Enter page name:", page?.title || "");
     if (!title?.trim()) return;
-    updatePage(pageId, { title: title.trim(), slug: pageId === website.pages[0].id ? "index" : slugify(title) });
+    updatePage(pageId, { title: title.trim(), slug: pageId === website.pages[0].id ? "index" : uniquePageSlug(title, website.pages, pageId) });
   };
 
   const duplicatePage = (pageId) => {
@@ -266,7 +291,7 @@ export default function WebsiteStudio({ onBack }) {
       ...JSON.parse(JSON.stringify(page)),
       id: makeId(),
       title: `${page.title} Copy`,
-      slug: `${slugify(page.title)}-copy-${website.pages.length}`,
+      slug: uniquePageSlug(page.title + "-copy", website.pages),,
       sections: page.sections.map(s => ({ ...s, id: makeId() }))
     };
     updateWebsite({ pages: [...website.pages, copy] });
