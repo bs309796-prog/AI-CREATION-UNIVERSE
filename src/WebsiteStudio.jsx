@@ -747,6 +747,16 @@ export default function WebsiteStudio({ onBack }) {
     updateSection(activeSection.id, { items });
   };
 
+  const duplicateItem = (index) => {
+    if (!activeSection) return;
+    const items = [...(activeSection.items || [])];
+    if (items.length >= 12) return setMessage("Maximum 12 items per section.");
+    if (index < 0 || index >= items.length) return;
+    items.splice(index + 1, 0, items[index]);
+    updateSection(activeSection.id, { items });
+    setMessage("Item duplicated successfully.");
+  };
+
   const previewPage = (page) => {
     const theme = website.theme;
     return (
@@ -1027,8 +1037,9 @@ export default function WebsiteStudio({ onBack }) {
             </div>
             <h4>Items / Cards</h4>
             {(activeSection.items || []).map((item, index) => (
-              <div key={index} style={{ display: "flex", gap: 5 }}>
+              <div key={index} style={{ display: "flex", gap: 5, alignItems: "center" }}>
                 <input style={inputStyle} value={item} onChange={e => updateItem(index, e.target.value)} />
+                <button type="button" style={buttonStyle} title="Duplicate item" aria-label={`Duplicate item ${index + 1}`} disabled={(activeSection.items || []).length >= 12} onClick={() => duplicateItem(index)}>⧉</button>
                 <button type="button" style={buttonStyle} title="Remove item" aria-label={`Remove item ${index + 1}`} onClick={() => updateSection(activeSection.id, { items: activeSection.items.filter((_, i) => i !== index) })}>×</button>
               </div>
             ))}
