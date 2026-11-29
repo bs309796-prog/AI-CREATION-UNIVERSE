@@ -16,7 +16,7 @@ import {
   UserCircle
 } from "lucide-react";
 
-import WebsiteBuilderV2 from "./studio/WebsiteBuilderV2";
+import WebsiteStudio from "./WebsiteStudio";
 import AdminDashboard from "./AdminDashboard";
 import PlayerAuth from "./PlayerAuth";
 import "./style.css";
@@ -131,7 +131,7 @@ function App() {
         <div className="content">
 
           {active === "Website Studio" ? (
-            <WebsiteBuilderV2 />
+            <WebsiteStudio onBack={() => setActive("Overview")} />
           ) : active === "Admin Dashboard" ? (
             <AdminDashboard onBack={() => setActive("Overview")} />
           ) : active === "Player Account" ? (
