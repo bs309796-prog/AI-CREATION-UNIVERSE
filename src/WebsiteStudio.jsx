@@ -367,6 +367,26 @@ export default function WebsiteStudio({ onBack }) {
     setActiveSectionId(null);
   };
 
+  const duplicateSection = (sectionId) => {
+    if (!activePage) return;
+    if (activePage.sections.length >= 20) {
+      return setMessage("Maximum 20 sections per page.");
+    }
+    const sourceIndex = activePage.sections.findIndex(section => section.id === sectionId);
+    if (sourceIndex < 0) return;
+    const source = activePage.sections[sourceIndex];
+    const duplicate = {
+      ...source,
+      id: makeId(),
+      items: Array.isArray(source.items) ? [...source.items] : []
+    };
+    const sections = [...activePage.sections];
+    sections.splice(sourceIndex + 1, 0, duplicate);
+    updatePage(activePage.id, { sections });
+    setActiveSectionId(duplicate.id);
+    setMessage("Section duplicated successfully.");
+  };
+
   const moveSection = (index, direction) => {
     if (!activePage) return;
     const sections = [...activePage.sections];
@@ -688,6 +708,9 @@ export default function WebsiteStudio({ onBack }) {
               </button>
               <button style={buttonStyle} onClick={() => moveSection(index, -1)}>↑</button>
               <button style={buttonStyle} onClick={() => moveSection(index, 1)}>↓</button>
+              <button style={buttonStyle} title="Duplicate section" aria-label="Duplicate section"
+                disabled={activePage.sections.length >= 20}
+                onClick={() => duplicateSection(section.id)}>⧉</button>
               <button style={buttonStyle} onClick={() => removeSection(section.id)}>×</button>
             </div>
           ))}
