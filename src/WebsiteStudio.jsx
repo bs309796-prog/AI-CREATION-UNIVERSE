@@ -189,7 +189,7 @@ function makePageHTML(website, page) {
       return `<section>${title}${content}${image}${items}</section>`;
     }
     if (section.type === "contact" || section.type === "form") {
-      return `<section id="contact">${title}${content}<form class="contact-form" onsubmit="event.preventDefault();alert('Thank you! Your message has been noted.');"><input required placeholder="Your name"><input required type="email" placeholder="Email address"><textarea required placeholder="Your message"></textarea><button>Submit</button></form></section>`;
+      return `<section id="contact">${title}${content}<form class="contact-form" onsubmit="event.preventDefault();alert('Demo only: this form is not connected to a message service yet.');"><p role="note">Demo form: messages are not sent or stored yet.</p><label>Your name<input required aria-label="Your name" placeholder="Your name"></label><label>Email address<input required type="email" aria-label="Email address" placeholder="Email address"></label><label>Your message<textarea required aria-label="Your message" placeholder="Your message"></textarea></label><button type="submit">Submit demo</button></form></section>`;
     }
     if (section.type === "cta") return `<section class="cta">${title}${content}${button}</section>`;
     if (section.type === "image") return `<section>${title}${image}${content}</section>`;
@@ -627,12 +627,13 @@ export default function WebsiteStudio({ onBack }) {
               </>
             )}
             {(section.type === "contact" || section.type === "form") && (
-              <form onSubmit={e => { e.preventDefault(); alert("Demo form submitted."); }}
+              <form onSubmit={e => { e.preventDefault(); alert("Demo only: this form is not connected to a message service yet."); }}
                 style={{ maxWidth: 400, margin: "15px auto", display: "grid", gap: 10 }}>
-                <input required placeholder="Your name" />
-                <input required type="email" placeholder="Email address" />
-                <textarea placeholder="Your message" />
-                <button type="submit">Submit</button>
+                <p role="note">Demo form: messages are not sent or stored yet.</p>
+                <label>Your name<input required aria-label="Your name" placeholder="Your name" /></label>
+                <label>Email address<input required type="email" aria-label="Email address" placeholder="Email address" /></label>
+                <label>Your message<textarea aria-label="Your message" placeholder="Your message" /></label>
+                <button type="submit">Submit demo</button>
               </form>
             )}
           </section>
