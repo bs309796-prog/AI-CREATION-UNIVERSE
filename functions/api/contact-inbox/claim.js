@@ -31,10 +31,14 @@ export async function onRequestPost({ request, env }) {
       `).bind(projectId, siteName, ownerKeyHash, new Date().toISOString()).run();
     } catch (error) {
       const existing = await env.DB.prepare(`
-        SELECT project_id FROM website_contact_owners WHERE project_id = ? LIMIT 1
+        SELECT project_id, owner_key_hash FROM website_contact_owners WHERE project_id = ? LIMIT 1
       `).bind(projectId).first();
       if (existing) {
-        return contactJson({ success: false, error: "This website ID has already been claimed. The existing owner key cannot be replaced." }, 409);
+        // Repeated activation with the same key is safe and idempotent.
+        if (existing.owner_key_hash === ownerKeyHash) {
+          return contactJson({ success: true, message: "Website inbox is already activated for this owner key." });
+        }
+        return contactJson({ success: false, error: "This website ID is already claimed with a different owner key. Restore the matching private backup; do not generate a new key." }, 409);
       }
       throw error;
     }
