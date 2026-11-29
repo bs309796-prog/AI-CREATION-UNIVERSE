@@ -642,16 +642,44 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const inputStyle = {
-    width: "100%", padding: 10, border: "1px solid #d1d5db",
-    borderRadius: 7, margin: "5px 0 12px", boxSizing: "border-box"
+    width: "100%", padding: "12px 14px", border: "1px solid #94a3b8",
+    borderRadius: 9, margin: "7px 0 14px", boxSizing: "border-box",
+    background: "#ffffff", color: "#111827", fontSize: 16, lineHeight: 1.45,
+    minHeight: 46
   };
   const buttonStyle = {
-    padding: "9px 12px", border: "1px solid #d1d5db",
-    borderRadius: 7, background: "#fff", color: "#111827", cursor: "pointer"
+    padding: "11px 14px", border: "1px solid #cbd5e1",
+    borderRadius: 9, background: "#fff", color: "#111827", cursor: "pointer",
+    fontSize: 15, fontWeight: 600, minHeight: 44
   };
 
   return (
-    <div style={{ padding: 16, color: "var(--text, #111827)", maxWidth: 1500, margin: "auto" }}>
+    <div className="website-studio-workspace" style={{ padding: 16, color: "#f8fafc", maxWidth: 1500, margin: "auto", width: "100%", boxSizing: "border-box" }}>
+      <style>{`
+        .website-studio-workspace, .website-studio-workspace * { box-sizing: border-box; }
+        .website-studio-workspace h2, .website-studio-workspace h3,
+        .website-studio-workspace h4, .website-studio-workspace label,
+        .website-studio-workspace small, .website-studio-workspace p {
+          color: #f8fafc;
+        }
+        .website-studio-workspace h3 { font-size: 20px; line-height: 1.3; font-weight: 800; margin: 14px 0 12px; }
+        .website-studio-workspace label { display: block; font-size: 15px; font-weight: 700; margin: 10px 0 4px; }
+        .website-studio-workspace input, .website-studio-workspace textarea,
+        .website-studio-workspace select { font-size: 16px; color: #111827; background: #fff; }
+        .website-studio-workspace button { touch-action: manipulation; }
+        .website-studio-workspace .studio-panel { min-width: 0; width: 100%; padding: 18px; border: 1px solid #64748b; border-radius: 14px; background: rgba(15,23,42,.96); }
+        .website-studio-workspace .studio-columns { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 18px; align-items: start; }
+        .website-studio-workspace .studio-section-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: stretch; }
+        .website-studio-workspace .studio-section-row button { min-width: 44px; }
+        .website-studio-workspace .studio-section-row .studio-section-name { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+        @media (max-width: 900px) {
+          .website-studio-workspace { padding: 12px !important; }
+          .website-studio-workspace .studio-columns { grid-template-columns: minmax(0,1fr) !important; }
+          .website-studio-workspace .studio-panel { padding: 16px; }
+          .website-studio-workspace h2 { font-size: 24px; }
+          .website-studio-workspace h3 { font-size: 21px; }
+        }
+      `}</style>
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 18 }}>
         <button style={buttonStyle} onClick={onBack}>← Back</button>
         <h2 style={{ margin: 0, flex: 1 }}>Website Studio</h2>
@@ -665,8 +693,8 @@ export default function WebsiteStudio({ onBack }) {
 
       {message && <div style={{ padding: 10, background: "#eef2ff", borderRadius: 8, marginBottom: 12 }}>{message}</div>}
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: 16 }}>
-        <div style={{ border: "1px solid #ddd", borderRadius: 12, padding: 14, minWidth: 0 }}>
+      <div className="studio-columns">
+        <div className="studio-panel">
           <h3>AI Website Generator</h3>
           <input style={inputStyle} value={projectName} onChange={e => setProjectName(e.target.value)} placeholder="Project name for saving" />
           <textarea style={{ ...inputStyle, minHeight: 100 }} value={prompt}
@@ -697,12 +725,12 @@ export default function WebsiteStudio({ onBack }) {
             {SECTION_TYPES.map(type => <option key={type} value={type}>{type.toUpperCase()}</option>)}
           </select>
           {activePage?.sections.map((section, index) => (
-            <div key={section.id} draggable
+            <div className="studio-section-row" key={section.id} draggable
               onDragStart={e => e.dataTransfer.setData("section-index", String(index))}
               onDragOver={e => e.preventDefault()}
               onDrop={e => onSectionDrop(e, index)}
-              style={{ display: "flex", gap: 5, marginBottom: 6, alignItems: "center" }}>
-              <button style={{ ...buttonStyle, flex: 1, textAlign: "left", background: activeSectionId === section.id ? "#ede9fe" : "#fff" }}
+              style={{}}>
+              <button className="studio-section-name" style={{ ...buttonStyle, background: activeSectionId === section.id ? "#ede9fe" : "#fff" }}
                 onClick={() => setActiveSectionId(section.id)}>
                 ⠿ {section.type}: {section.title || "Untitled"}
               </button>
