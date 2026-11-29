@@ -393,30 +393,54 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const saveProject = () => {
+    const name = projectName.trim().slice(0, 80);
+    if (!name) return setMessage("Please enter a project name before saving.");
+
     try {
       const key = "acu-website-projects";
-      const saved = JSON.parse(localStorage.getItem(key) || "{}");
-      saved[projectName] = website;
+      const raw = localStorage.getItem(key);
+      const saved = raw ? JSON.parse(raw) : {};
+      if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
+        throw new Error("Saved project list is invalid.");
+      }
+      Object.defineProperty(saved, name, {
+        value: website,
+        enumerable: true,
+        configurable: true,
+        writable: true
+      });
       localStorage.setItem(key, JSON.stringify(saved));
-      setMessage("Project saved on this device.");
-    } catch {
-      setMessage("Save failed. Images may be too large; try smaller images.");
+      setProjectName(name);
+      setMessage("Project saved on this device. It is not cloud-synced.");
+    } catch (error) {
+      setMessage(error?.name === "QuotaExceededError"
+        ? "Device storage is full. Export JSON or remove large images."
+        : "Save failed. Please export a JSON backup and try again.");
     }
   };
 
   const loadProject = () => {
     try {
-      const saved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      const raw = localStorage.getItem("acu-website-projects");
+      const saved = raw ? JSON.parse(raw) : {};
+      if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
+        throw new Error("Saved project list is invalid.");
+      }
       const names = Object.keys(saved);
       if (!names.length) return setMessage("No saved projects found on this device.");
-      const choice = window.prompt("Saved projects:\n" + names.join("\n") + "\n\nType project name to load:", names[0]);
-      if (!choice || !saved[choice]) return;
+      const choice = window.prompt("Saved projects on this device:\n" + names.join("\n") + "\n\nType project name to load:", names[0]);
+      if (!choice) return;
+      if (!Object.prototype.hasOwnProperty.call(saved, choice)) {
+        return setMessage("Project name not found. Please choose an exact saved name.");
+      }
       const loaded = normalizeWebsite(saved[choice]);
       setWebsite(loaded);
       setActivePageId(loaded.pages[0].id);
-      setMessage("Project loaded.");
+      setActiveSectionId(null);
+      setProjectName(choice);
+      setMessage("Project loaded from this device.");
     } catch {
-      setMessage("Could not load saved project.");
+      setMessage("Could not load saved project. The local project data may be damaged.");
     }
   };
 
