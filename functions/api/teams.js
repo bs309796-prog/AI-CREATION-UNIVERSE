@@ -1,4 +1,3 @@
-
 import { getPlayer, json } from "./player/_auth.js";
 
 function makeInviteCode() {
@@ -38,21 +37,62 @@ export async function onRequestGet({ request, env }) {
         tr.title AS tournament_title,
         tr.game_name,
         tr.game_mode,
-        COUNT(tm.id) AS member_count
+        captain.display_name AS captain_name,
+        tm2.player_id AS member_player_id,
+        member.display_name AS member_display_name,
+        member.gaming_username AS member_gaming_username,
+        tm2.member_role AS member_role
       FROM team_members mine
       JOIN teams t ON t.id = mine.team_id
       JOIN tournaments tr ON tr.id = t.tournament_id
-      LEFT JOIN team_members tm ON tm.team_id = t.id
+      LEFT JOIN players captain ON captain.id = t.captain_player_id
+      LEFT JOIN team_members tm2 ON tm2.team_id = t.id
+      LEFT JOIN players member ON member.id = tm2.player_id
       WHERE mine.player_id = ?
-      GROUP BY t.id
-      ORDER BY t.created_at DESC
-      LIMIT 100
+      ORDER BY t.created_at DESC, tm2.member_role ASC, member.display_name ASC
+      LIMIT 400
     `).bind(player.id).all();
 
-    return json({
-      success: true,
-      teams: result.results || []
-    });
+    const teamMap = new Map();
+
+    for (const row of result.results || []) {
+      let team = teamMap.get(row.team_id);
+
+      if (!team) {
+        team = {
+          team_id: row.team_id,
+          tournament_id: row.tournament_id,
+          team_name: row.team_name,
+          captain_player_id: row.captain_player_id,
+          captain_name: row.captain_name || "Team Captain",
+          invite_code: row.invite_code,
+          created_at: row.created_at,
+          tournament_title: row.tournament_title,
+          game_name: row.game_name,
+          game_mode: row.game_mode,
+          member_count: 0,
+          maximum_members: teamLimit(row.game_mode),
+          members: []
+        };
+        teamMap.set(row.team_id, team);
+      }
+
+      if (row.member_player_id != null) {
+        team.members.push({
+          player_id: row.member_player_id,
+          display_name: row.member_display_name || "Player",
+          gaming_username: row.member_gaming_username || "",
+          member_role: row.member_role || "member"
+        });
+      }
+    }
+
+    const teams = Array.from(teamMap.values()).map(team => ({
+      ...team,
+      member_count: team.members.length
+    }));
+
+    return json({ success: true, teams });
   } catch {
     return json({ success: false, error: "Could not load teams." }, 500);
   }
@@ -177,7 +217,7 @@ export async function onRequestPost({ request, env }) {
       }
     }, 201);
 
-  } catch (error) {
+  } catch {
     return json({
       success: false,
       error: "Could not create team. The team name may already be in use."
