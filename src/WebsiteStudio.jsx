@@ -361,7 +361,10 @@ export default function WebsiteStudio({ onBack }) {
   const onSectionDrop = (event, targetIndex) => {
     event.preventDefault();
     const sourceIndex = Number(event.dataTransfer.getData("section-index"));
-    if (!Number.isInteger(sourceIndex) || !activePage) return;
+    if (!Number.isInteger(sourceIndex) || !activePage ||
+        sourceIndex < 0 || sourceIndex >= activePage.sections.length ||
+        targetIndex < 0 || targetIndex >= activePage.sections.length ||
+        sourceIndex === targetIndex) return;
     const sections = [...activePage.sections];
     const [moved] = sections.splice(sourceIndex, 1);
     sections.splice(targetIndex, 0, moved);
@@ -513,15 +516,22 @@ export default function WebsiteStudio({ onBack }) {
     if (file.size > 2 * 1024 * 1024) return setMessage("Image must be smaller than 2 MB.");
     const reader = new FileReader();
     reader.onload = () => {
+      if (typeof reader.result !== "string" || !safeImageSource(reader.result)) {
+        setMessage("Image could not be read. Please choose a valid PNG, JPG, WebP or GIF.");
+        return;
+      }
       const field = activeSection.type === "hero" ? "heroBackgroundImage" : "image";
-      updateSection(activeSection.id, { [field]: String(reader.result) });
+      updateSection(activeSection.id, { [field]: reader.result });
+      setMessage("Image added to the selected section.");
     };
+    reader.onerror = () => setMessage("Image upload failed. Please try another image.");
     reader.readAsDataURL(file);
     event.target.value = "";
   };
 
   const updateItem = (index, value) => {
-    const items = [...(activeSection?.items || [])];
+    if (!activeSection || index < 0 || index >= (activeSection.items || []).length) return;
+    const items = [...(activeSection.items || [])];
     items[index] = value;
     updateSection(activeSection.id, { items });
   };
@@ -735,7 +745,8 @@ export default function WebsiteStudio({ onBack }) {
                 <button style={buttonStyle} onClick={() => updateSection(activeSection.id, { items: activeSection.items.filter((_, i) => i !== index) })}>×</button>
               </div>
             ))}
-            <button style={buttonStyle} onClick={() => updateSection(activeSection.id, { items: [...(activeSection.items || []), "New item"] })}>+ Add Item</button>
+            <button style={buttonStyle} disabled={(activeSection.items || []).length >= 12} onClick={() => updateSection(activeSection.id, { items: [...(activeSection.items || []), "New item"] })}>+ Add Item</button>
+            {(activeSection.items || []).length >= 12 && <small>Maximum 12 items per section.</small>}
           </> : <p>Select a section from the Section Manager to edit it.</p>}
 
           <hr />
