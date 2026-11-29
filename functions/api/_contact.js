@@ -29,6 +29,11 @@ export async function readContactBody(request, maxBytes = 16 * 1024) {
     throw new Error("REQUEST_TOO_LARGE");
   }
 
+  const contentType = request.headers.get("Content-Type") || "";
+  if (contentType.includes("application/x-www-form-urlencoded")) {
+    return Object.fromEntries(new URLSearchParams(raw).entries());
+  }
+
   try {
     return JSON.parse(raw);
   } catch {
