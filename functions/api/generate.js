@@ -93,6 +93,7 @@ function buildWebsiteSchema(data) {
         content: cleanText(section.content, "", 3000),
         buttonText: cleanText(section.buttonText, "", 80),
         image: cleanText(section.image, "", 1500),
+        heroBackgroundImage: cleanText(section.heroBackgroundImage, "", 1500),
         items: Array.isArray(section.items)
           ? section.items.slice(0, 12).map(item =>
               cleanText(String(item), "", 300)
@@ -230,6 +231,8 @@ Required JSON structure:
           "subtitle": "Supporting text",
           "content": "",
           "buttonText": "Get Started",
+          "image": "",
+          "heroBackgroundImage": "",
           "items": []
         }
       ]
@@ -246,7 +249,8 @@ RULES:
    hero, about, features, services, gallery, testimonials,
    pricing, faq, stats, team, contact, form, cta, image, footer.
 6. Every section must include type, title, subtitle, content,
-   buttonText and items. Unused values can be empty.
+   buttonText, image, heroBackgroundImage and items. Unused values can be empty.
+   Use image fields only for valid HTTPS image URLs; otherwise return empty strings.
 7. For features, services, gallery, testimonials, pricing,
    faq, stats and team, provide useful items as an array of strings.
 8. Do not invent real customer reviews, business addresses,
