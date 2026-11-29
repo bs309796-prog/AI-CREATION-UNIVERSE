@@ -71,6 +71,7 @@ function normalizeWebsite(input) {
             content: String(section.content || ""),
             buttonText: String(section.buttonText || ""),
             image: String(section.image || ""),
+            heroBackgroundImage: String(section.heroBackgroundImage || ""),
             items: Array.isArray(section.items) ? section.items.map(String).slice(0, 12) : []
           }))
       }))
@@ -89,6 +90,18 @@ const escapeHTML = (value) =>
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[char]));
 
+const safeImageSource = (value) => {
+  const source = String(value || "").trim();
+  const isDataImage = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=]+$/i.test(source);
+  const isHttpsImage = /^https:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[a-z0-9._~!const escapeHTML = (value) =>
+  String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[char]));
+
+function makePageHTML'*+,;=:@%/?-]*)?$/i.test(source);
+  return isDataImage || isHttpsImage ? source : "";
+};
+
 function makePageHTML(website, page) {
   const theme = website.theme || {};
   const nav = website.pages.map(p =>
@@ -105,7 +118,18 @@ function makePageHTML(website, page) {
       ? `<a class="cta-button" href="#contact">${escapeHTML(section.buttonText)}</a>` : "";
 
     if (section.type === "hero") {
-      return `<section class="hero">${image}<h1>${escapeHTML(section.title)}</h1><p>${escapeHTML(section.subtitle)}</p>${button}</section>`;
+      const heroSource = safeImageSource(section.heroBackgroundImage || section.image);
+      const heroStyle = heroSource
+        ? ` style="--hero-background-image:url(&quot;${escapeHTML(heroSource)}&quot;)"`
+        : "";
+      return `<section class="hero"${heroStyle}>
+        <div class="hero-overlay" aria-hidden="true"></div>
+        <div class="hero-content">
+          <h1>${escapeHTML(section.title)}</h1>
+          <p>${escapeHTML(section.subtitle)}</p>
+          ${button}
+        </div>
+      </section>`;
     }
     if (section.type === "features" || section.type === "services" ||
         section.type === "gallery" || section.type === "team" ||
@@ -134,17 +158,21 @@ function makePageHTML(website, page) {
 nav{display:flex;gap:20px;flex-wrap:wrap;align-items:center;padding:18px 6%;background:${theme.surface || "#f3f4f6"}}
 nav a{color:${theme.text || "#172033"};text-decoration:none;font-weight:bold}
 section{padding:65px 7%;text-align:center}section:nth-child(even){background:${theme.surface || "#f3f4f6"}}
-.hero{padding:110px 7%;background:${theme.accent || "#6c5ce7"};color:white}
+.hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:clamp(430px,68vh,760px);padding:clamp(76px,11vw,150px) 7%;background-color:${theme.accent || "#6c5ce7"};background-image:linear-gradient(110deg,rgba(5,9,18,.82),rgba(5,9,18,.48)),var(--hero-background-image,none);background-size:cover;background-position:center;background-repeat:no-repeat;color:white}
+.hero-overlay{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 75% 45%,rgba(25,217,255,.12),transparent 45%)}
+.hero-content{position:relative;z-index:1;width:min(100%,980px);margin:auto;text-align:center}
+.hero h1{max-width:950px;margin:0 auto 18px;font-size:clamp(36px,6.5vw,76px);line-height:1.05;letter-spacing:-.04em;text-shadow:0 4px 28px rgba(0,0,0,.35)}
+.hero p{max-width:760px;margin:0 auto 28px;color:rgba(255,255,255,.9);font-size:clamp(16px,2vw,21px);line-height:1.65}
 h1{font-size:clamp(32px,5vw,58px);margin:10px 0}h2{font-size:32px}
 p{font-size:18px;line-height:1.7}.cta-button,button{display:inline-block;background:${theme.accent || "#6c5ce7"};color:white;padding:13px 24px;border:0;border-radius:8px;text-decoration:none;cursor:pointer}
-.hero .cta-button{background:white;color:${theme.accent || "#6c5ce7"}}
+.hero .cta-button{background:#fff;color:#172033;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.22)}
 .items{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;margin-top:25px}
 .items article{background:${theme.surface || "#f3f4f6"};padding:25px;border-radius:12px}
 .section-image{max-width:100%;max-height:420px;object-fit:cover;border-radius:12px}
 .contact-form{max-width:500px;margin:25px auto;display:grid;gap:12px}
 input,textarea{width:100%;padding:13px;border:1px solid #ccc;border-radius:7px;font:inherit}
 textarea{min-height:120px}footer{padding:30px;text-align:center;background:${theme.surface || "#f3f4f6"}}
-@media(max-width:600px){section{padding:45px 5%}nav{gap:12px}}
+@media(max-width:600px){section{padding:45px 5%}nav{gap:12px}.hero{min-height:520px;padding:82px 6%}.hero h1{font-size:clamp(34px,10vw,52px)}.hero p{font-size:16px}.hero .cta-button{width:min(100%,280px);text-align:center}}
 </style>
 </head>
 <body>
@@ -161,6 +189,7 @@ export default function WebsiteStudio({ onBack }) {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [device, setDevice] = useState("desktop");
+  const [imageStatus, setImageStatus] = useState("");
   const [showSEO, setShowSEO] = useState(false);
   const [showTheme, setShowTheme] = useState(false);
   const [projectName, setProjectName] = useState("My Website Project");
@@ -173,6 +202,27 @@ export default function WebsiteStudio({ onBack }) {
   useEffect(() => {
     if (!activePageId && website.pages[0]) setActivePageId(website.pages[0].id);
   }, [website.pages, activePageId]);
+
+  useEffect(() => {
+    const source = activeSection?.type === "hero"
+      ? activeSection.heroBackgroundImage || activeSection.image
+      : activeSection?.image;
+    if (!source) {
+      setImageStatus("");
+      return;
+    }
+    let mounted = true;
+    setImageStatus("checking");
+    const probe = new Image();
+    probe.onload = () => mounted && setImageStatus("ready");
+    probe.onerror = () => mounted && setImageStatus("error");
+    probe.src = source;
+    return () => {
+      mounted = false;
+      probe.onload = null;
+      probe.onerror = null;
+    };
+  }, [activeSection?.id, activeSection?.heroBackgroundImage, activeSection?.image]);
 
   const updateWebsite = (changes) => setWebsite(current => ({ ...current, ...changes }));
 
@@ -382,7 +432,10 @@ export default function WebsiteStudio({ onBack }) {
     if (!file.type.startsWith("image/")) return setMessage("Please select an image file.");
     if (file.size > 2 * 1024 * 1024) return setMessage("Image must be smaller than 2 MB.");
     const reader = new FileReader();
-    reader.onload = () => updateSection(activeSection.id, { image: String(reader.result) });
+    reader.onload = () => {
+      const field = activeSection.type === "hero" ? "heroBackgroundImage" : "image";
+      updateSection(activeSection.id, { [field]: String(reader.result) });
+    };
     reader.readAsDataURL(file);
     event.target.value = "";
   };
@@ -409,21 +462,40 @@ export default function WebsiteStudio({ onBack }) {
         {page.sections.map(section => (
           <section key={section.id} onClick={() => setActiveSectionId(section.id)}
             style={{
-              padding: 28, textAlign: "center", cursor: "pointer",
-              background: section.type === "hero" ? theme.accent : "transparent",
+              position: "relative", overflow: "hidden",
+              padding: section.type === "hero" ? "clamp(72px, 11vw, 140px) 24px" : 28,
+              minHeight: section.type === "hero" ? 360 : undefined,
+              display: section.type === "hero" ? "flex" : "block",
+              flexDirection: "column", alignItems: "center", justifyContent: "center",
+              textAlign: "center", cursor: "pointer",
+              backgroundColor: section.type === "hero" ? theme.accent : "transparent",
+              backgroundImage: section.type === "hero" && (section.heroBackgroundImage || section.image)
+                ? `linear-gradient(110deg,rgba(5,9,18,.82),rgba(5,9,18,.48)),url("${section.heroBackgroundImage || section.image}")`
+                : undefined,
+              backgroundSize: "cover", backgroundPosition: "center",
               color: section.type === "hero" ? "#fff" : theme.text,
               border: activeSectionId === section.id ? "2px solid #f59e0b" : "2px solid transparent"
             }}>
-            {section.image && <img src={section.image} alt="" style={{ maxWidth: "100%", maxHeight: 220, objectFit: "cover", borderRadius: 10 }} />}
-            {section.title && <h2>{section.title}</h2>}
-            {section.subtitle && <p>{section.subtitle}</p>}
-            {section.content && <p style={{ whiteSpace: "pre-wrap" }}>{section.content}</p>}
-            {section.items?.length > 0 && (
-              <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
-                {section.items.map((item, i) => <div key={i} style={{ background: theme.surface, padding: 15, borderRadius: 8 }}>{item}</div>)}
+            {section.type === "hero" ? (
+              <div style={{ width: "min(100%, 900px)", position: "relative", zIndex: 1 }}>
+                {section.title && <h1 style={{ fontSize: "clamp(34px, 6vw, 64px)", lineHeight: 1.08, textShadow: "0 3px 18px #0008" }}>{section.title}</h1>}
+                {section.subtitle && <p style={{ fontSize: "clamp(15px, 2vw, 20px)", textShadow: "0 2px 12px #0008" }}>{section.subtitle}</p>}
+                {section.buttonText && <button style={{ background: "#fff", color: "#172033", border: 0, padding: "13px 24px", borderRadius: 8, fontWeight: 800 }}>{section.buttonText}</button>}
               </div>
+            ) : (
+              <>
+                {section.image && <img src={section.image} alt="" style={{ maxWidth: "100%", maxHeight: 220, objectFit: "cover", borderRadius: 10 }} />}
+                {section.title && <h2>{section.title}</h2>}
+                {section.subtitle && <p>{section.subtitle}</p>}
+                {section.content && <p style={{ whiteSpace: "pre-wrap" }}>{section.content}</p>}
+                {section.items?.length > 0 && (
+                  <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
+                    {section.items.map((item, i) => <div key={i} style={{ background: theme.surface, padding: 15, borderRadius: 8 }}>{item}</div>)}
+                  </div>
+                )}
+                {section.buttonText && <button style={{ background: theme.accent, color: "white", border: 0, padding: "10px 18px", borderRadius: 7 }}>{section.buttonText}</button>}
+              </>
             )}
-            {section.buttonText && <button style={{ background: theme.accent, color: "white", border: 0, padding: "10px 18px", borderRadius: 7 }}>{section.buttonText}</button>}
             {(section.type === "contact" || section.type === "form") && (
               <form onSubmit={e => { e.preventDefault(); alert("Demo form submitted."); }}
                 style={{ maxWidth: 400, margin: "15px auto", display: "grid", gap: 10 }}>
@@ -543,9 +615,16 @@ export default function WebsiteStudio({ onBack }) {
             <label>Button Text</label>
             <input style={inputStyle} value={activeSection.buttonText || ""}
               onChange={e => updateSection(activeSection.id, { buttonText: e.target.value })} />
-            <label>Section Image</label>
-            <input ref={imageRef} type="file" accept="image/*" onChange={uploadImage} style={inputStyle} />
-            {activeSection.image && <button style={buttonStyle} onClick={() => updateSection(activeSection.id, { image: "" })}>Remove Image</button>}
+            <label>{activeSection.type === "hero" ? "Hero Background Image" : "Section Image"}</label>
+            <input ref={imageRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={uploadImage} style={inputStyle} />
+            {(activeSection.type === "hero" ? activeSection.heroBackgroundImage || activeSection.image : activeSection.image) && (
+              <button style={buttonStyle} onClick={() => updateSection(activeSection.id, activeSection.type === "hero"
+                ? { heroBackgroundImage: "", image: "" }
+                : { image: "" })}>Remove Image</button>
+            )}
+            {imageStatus === "checking" && <p style={{ fontSize: 12, color: "#64748b" }}>Checking image load...</p>}
+            {imageStatus === "ready" && <p role="status" style={{ fontSize: 12, color: "#16a34a" }}>Image loaded successfully.</p>}
+            {imageStatus === "error" && <p role="alert" style={{ fontSize: 12, color: "#dc2626" }}>Image could not load. Please choose another image.</p>}
             <h4>Items / Cards</h4>
             {(activeSection.items || []).map((item, index) => (
               <div key={index} style={{ display: "flex", gap: 5 }}>
