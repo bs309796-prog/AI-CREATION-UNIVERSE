@@ -153,26 +153,45 @@ async function callGemini(apiKey, prompt, env) {
   const endpoint =
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": apiKey
-    },
-    body: JSON.stringify({
-      contents: [{
-        role: "user",
-        parts: [{ text: prompt }]
-      }],
-      generationConfig: {
-        temperature: 0.7,
-        responseMimeType: "application/json",
-        maxOutputTokens: 8192
-      }
-    })
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 45000);
+  let response;
+  let result;
 
-  const result = await response.json();
+  try {
+    response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey
+      },
+      signal: controller.signal,
+      body: JSON.stringify({
+        contents: [{
+          role: "user",
+          parts: [{ text: prompt }]
+        }],
+        generationConfig: {
+          temperature: 0.7,
+          responseMimeType: "application/json",
+          maxOutputTokens: 8192
+        }
+      })
+    });
+  } catch (error) {
+    if (error?.name === "AbortError") {
+      throw new Error("AI request timed out after 45 seconds. Please try again.");
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error("AI provider returned an invalid response. Please try again.");
+  }
 
   if (!response.ok) {
     const message = result?.error?.message ||
@@ -304,12 +323,24 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    let body;
+    const contentLength = Number(request.headers.get("content-length") || 0);
+    if (contentLength > 64 * 1024) {
+      return jsonError("Request is too large. Please keep your website idea under 5,000 characters.", 413);
+    }
 
+    let body;
     try {
-      body = await request.json();
+      const rawBody = await request.text();
+      if (rawBody.length > 64 * 1024) {
+        return jsonError("Request is too large. Please keep your website idea under 5,000 characters.", 413);
+      }
+      body = JSON.parse(rawBody);
     } catch {
       return jsonError("Request body must be valid JSON.", 400);
+    }
+
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return jsonError("Request body must be a JSON object.", 400);
     }
 
     const userIdea = cleanText(
