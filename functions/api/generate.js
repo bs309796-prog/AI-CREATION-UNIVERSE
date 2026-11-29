@@ -1,5 +1,11 @@
 
-function jsonError(message, status = 500, details = undefined) {
+const SECTION_TYPES = [
+  "hero", "about", "features", "services", "gallery",
+  "testimonials", "pricing", "faq", "stats", "team",
+  "contact", "form", "cta", "image", "footer"
+];
+
+function jsonError(message, status = 500, details) {
   return Response.json(
     { success: false, error: message, ...(details ? { details } : {}) },
     { status }
@@ -19,117 +25,261 @@ function validColor(value, fallback) {
 }
 
 function parseAIJSON(text) {
-  const cleaned = String(text || "")
-    .replace(/^```json\s*/i, "")
-    .replace(/^```\s*/i, "")
-    .replace(/\s*```$/, "")
-    .trim();
+  if (typeof text !== "string" || !text.trim()) {
+    throw new Error("AI returned an empty response.");
+  }
 
-  return JSON.parse(cleaned);
+  let cleaned = text.trim();
+  cleaned = cleaned.replace(/^```(?:json)?\s*/i, "");
+  cleaned = cleaned.replace(/\s*```$/, "");
+
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    const start = cleaned.indexOf("{");
+    const end = cleaned.lastIndexOf("}");
+    if (start === -1 || end <= start) {
+      throw new Error("AI response was not valid JSON.");
+    }
+    return JSON.parse(cleaned.slice(start, end + 1));
+  }
+}
+
+function slugify(value) {
+  return String(value || "page")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") || "page";
 }
 
 function buildWebsiteSchema(data) {
-  if (!data || typeof data !== "object") {
-    throw new Error("AI returned invalid website data.");
-  }
+  const defaultTheme = {
+    background: "#ffffff",
+    surface: "#f3f4f6",
+    text: "#172033",
+    accent: "#6c5ce7",
+    font: "Arial, sans-serif"
+  };
 
-  const name = cleanText(data.name, "My AI Website", 100);
   const rawPages = Array.isArray(data.pages) ? data.pages : [];
 
-  if (!rawPages.length) {
-    throw new Error("AI did not generate any website pages.");
-  }
-
   const pages = rawPages.slice(0, 8).map((page, pageIndex) => {
+    const rawSections = Array.isArray(page.sections)
+      ? page.sections
+      : [];
+
+    const sections = rawSections.slice(0, 20).map(section => {
+      const type = SECTION_TYPES.includes(section.type)
+        ? section.type
+        : "about";
+
+      return {
+        id: crypto.randomUUID(),
+        type,
+        title: cleanText(section.title, "Section", 150),
+        subtitle: cleanText(section.subtitle, "", 500),
+        content: cleanText(section.content, "", 3000),
+        buttonText: cleanText(section.buttonText, "", 80),
+        image: cleanText(section.image, "", 1500),
+        items: Array.isArray(section.items)
+          ? section.items.slice(0, 12).map(item =>
+              cleanText(String(item), "", 300)
+            )
+          : []
+      };
+    });
+
     const title = cleanText(page.title, `Page ${pageIndex + 1}`, 100);
-    const slugText = cleanText(page.slug, `page-${pageIndex + 1}`, 100)
-      .toLowerCase()
-      .replace(/[^a-z0-9-]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-
-    const sections = (Array.isArray(page.sections) ? page.sections : [])
-      .slice(0, 20)
-      .map((section, sectionIndex) => {
-        const type = ["hero", "about", "features", "contact"]
-          .includes(section.type)
-          ? section.type
-          : "about";
-
-        const result = {
-          id: `section_${pageIndex + 1}_${sectionIndex + 1}`,
-          type,
-          title: cleanText(section.title, "Section", 150)
-        };
-
-        if (type === "hero") {
-          result.subtitle = cleanText(section.subtitle, "", 1000);
-          result.buttonText = cleanText(
-            section.buttonText,
-            "Get Started",
-            60
-          );
-        }
-
-        if (type === "about" || type === "contact") {
-          result.content = cleanText(section.content, "", 3000);
-        }
-
-        if (type === "features") {
-          result.items = Array.isArray(section.items)
-            ? section.items
-                .slice(0, 12)
-                .map(item => cleanText(item, "", 180))
-                .filter(Boolean)
-            : [];
-        }
-
-        return result;
-      });
 
     return {
-      id: pageIndex === 0 ? "home" : `page_${pageIndex + 1}`,
+      id: crypto.randomUUID(),
       title,
       slug: pageIndex === 0
-        ? "/"
-        : `/${slugText || `page-${pageIndex + 1}`}`,
+        ? "index"
+        : slugify(page.slug || title),
       sections
     };
   });
 
-  const description = cleanText(
-    data.description,
-    "A website created with AI Creation Universe.",
-    300
-  );
+  if (!pages.length) {
+    throw new Error("AI did not create any website pages.");
+  }
+
+  const theme = data.theme || {};
+  const seo = data.seo || {};
 
   return {
-    id: `site_${Date.now()}`,
-    name,
-    description,
+    name: cleanText(data.name, "My Website", 100),
     theme: {
-      mode: "dark",
-      background: validColor(data.theme?.background, "#0b1020"),
-      surface: validColor(data.theme?.surface, "#151d32"),
-      text: validColor(data.theme?.text, "#ffffff"),
-      accent: validColor(data.theme?.accent, "#7c5cff"),
-      font: "Arial"
+      background: validColor(theme.background, defaultTheme.background),
+      surface: validColor(theme.surface, defaultTheme.surface),
+      text: validColor(theme.text, defaultTheme.text),
+      accent: validColor(theme.accent, defaultTheme.accent),
+      font: cleanText(theme.font, defaultTheme.font, 80)
     },
-    pages,
-    settings: {
-      responsive: true,
-      seo: {
-        title: cleanText(data.seo?.title, name, 100),
-        description: cleanText(data.seo?.description, description, 300)
-      }
-    }
+    seo: {
+      title: cleanText(seo.title, data.name || "My Website", 150),
+      description: cleanText(seo.description, "", 300)
+    },
+    pages
   };
+}
+
+async function callGemini(apiKey, prompt, env) {
+  const model = cleanText(
+    env.GEMINI_MODEL,
+    "gemini-3.5-flash-lite",
+    100
+  );
+
+  const endpoint =
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": apiKey
+    },
+    body: JSON.stringify({
+      contents: [{
+        role: "user",
+        parts: [{ text: prompt }]
+      }],
+      generationConfig: {
+        temperature: 0.7,
+        responseMimeType: "application/json",
+        maxOutputTokens: 8192
+      }
+    })
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    const message = result?.error?.message ||
+      `Gemini API request failed (${response.status}).`;
+    throw new Error(message);
+  }
+
+  const text = result?.candidates?.[0]?.content?.parts
+    ?.map(part => part.text || "")
+    .join("");
+
+  if (!text) {
+    const reason = result?.candidates?.[0]?.finishReason;
+    throw new Error(
+      reason
+        ? `AI did not return usable content. Finish reason: ${reason}`
+        : "Gemini returned an empty response."
+    );
+  }
+
+  return parseAIJSON(text);
+}
+
+function buildFullWebsitePrompt(userIdea) {
+  return `
+You are a professional full-stack website designer and website content creator.
+
+Create a complete, polished, modern, responsive website based on this user idea:
+
+${userIdea}
+
+Return ONLY valid JSON. Do not use Markdown or code fences.
+
+Required JSON structure:
+{
+  "name": "Website name",
+  "theme": {
+    "background": "#ffffff",
+    "surface": "#f3f4f6",
+    "text": "#172033",
+    "accent": "#6c5ce7",
+    "font": "Arial, sans-serif"
+  },
+  "seo": {
+    "title": "SEO page title",
+    "description": "SEO description"
+  },
+  "pages": [
+    {
+      "title": "Home",
+      "slug": "index",
+      "sections": [
+        {
+          "type": "hero",
+          "title": "Main heading",
+          "subtitle": "Supporting text",
+          "content": "",
+          "buttonText": "Get Started",
+          "items": []
+        }
+      ]
+    }
+  ]
+}
+
+RULES:
+1. Create between 1 and 5 useful pages. Never exceed 8.
+2. First page must be Home with slug "index".
+3. Other pages must have unique, simple URL slugs.
+4. Each page should have meaningful sections, normally 3 to 8.
+5. Use only these section types:
+   hero, about, features, services, gallery, testimonials,
+   pricing, faq, stats, team, contact, form, cta, image, footer.
+6. Every section must include type, title, subtitle, content,
+   buttonText and items. Unused values can be empty.
+7. For features, services, gallery, testimonials, pricing,
+   faq, stats and team, provide useful items as an array of strings.
+8. Do not invent real customer reviews, business addresses,
+   phone numbers, certifications or company claims.
+9. Use attractive, readable color combinations.
+10. Write all website text in the language requested by the user.
+    If no language is specified, use clear English.
+11. Do not return HTML, JavaScript, CSS, explanations or extra text.
+12. Make the content specific to the user's idea, not generic filler.
+`;
+}
+
+function buildLegacyPrompt(userIdea, body) {
+  return `
+Create a polished, responsive, single-page website design.
+
+User idea: ${userIdea}
+Website type: ${cleanText(body.storyType, "General Website", 80)}
+
+Return ONLY valid JSON with these exact fields:
+{
+  "siteName": "Website name",
+  "heading": "Main heading",
+  "description": "Website description",
+  "buttonText": "Button label",
+  "bgColor": "#ffffff",
+  "accent": "#6c5ce7"
+}
+
+Use relevant, original content. Use valid six-digit hex colors.
+Do not return HTML or Markdown.
+`;
+}
+
+export async function onRequestGet() {
+  return Response.json({
+    success: true,
+    status: "API Connected",
+    message: "AI Creation Universe Generate API चालू है"
+  });
 }
 
 export async function onRequestPost({ request, env }) {
   try {
-    if (!env.GEMINI_API_KEY) {
+    const apiKey = env.GEMINI_API_KEY;
+
+    if (!apiKey) {
       return jsonError(
-        "Gemini API Key is missing in Cloudflare.",
+        "GEMINI_API_KEY is missing. Add it in Cloudflare environment variables.",
         500
       );
     }
@@ -139,213 +289,50 @@ export async function onRequestPost({ request, env }) {
     try {
       body = await request.json();
     } catch {
-      return jsonError("Invalid request body.", 400);
+      return jsonError("Request body must be valid JSON.", 400);
     }
 
-    const prompt = String(body.prompt || body.idea || "").trim();
+    const userIdea = cleanText(
+      body.prompt || body.idea,
+      "",
+      5000
+    );
 
-    if (!prompt) {
+    if (!userIdea) {
       return jsonError("Please enter your website idea.", 400);
-    }
-
-    if (prompt.length > 5000) {
-      return jsonError("Website idea is too long. Maximum 5000 characters.", 400);
     }
 
     const fullWebsiteMode = body.mode === "fullWebsite";
 
-    const aiPrompt = fullWebsiteMode
-      ? `You are a senior professional website designer and content strategist.
+    const prompt = fullWebsiteMode
+      ? buildFullWebsitePrompt(userIdea)
+      : buildLegacyPrompt(userIdea, body);
 
-Create a complete, original, modern, responsive website based on this user idea:
-
-"${prompt}"
-
-Generate a useful website with 1 to 5 pages.
-The first page must be the Home page with slug "/".
-Add other pages only when useful for this idea.
-
-Every page should contain suitable sections.
-Use only these section types:
-- hero: title, subtitle, buttonText
-- about: title, content
-- features: title, items (array of strings)
-- contact: title, content
-
-The Home page should normally contain a hero section and other useful sections.
-Write specific, meaningful content for the user's idea. Do not use generic filler.
-Use professional, consistent colors.
-
-Return ONLY valid JSON in exactly this structure:
-{
-  "name": "Website name",
-  "description": "Short website description",
-  "theme": {
-    "background": "#0b1020",
-    "surface": "#151d32",
-    "text": "#ffffff",
-    "accent": "#7c5cff"
-  },
-  "seo": {
-    "title": "SEO title",
-    "description": "SEO description"
-  },
-  "pages": [
-    {
-      "title": "Home",
-      "slug": "/",
-      "sections": [
-        {
-          "type": "hero",
-          "title": "Main heading",
-          "subtitle": "Introduction",
-          "buttonText": "Get Started"
-        },
-        {
-          "type": "features",
-          "title": "Our Features",
-          "items": ["Feature one", "Feature two"]
-        },
-        {
-          "type": "about",
-          "title": "About Us",
-          "content": "About content"
-        },
-        {
-          "type": "contact",
-          "title": "Contact Us",
-          "content": "Contact information or invitation"
-        }
-      ]
-    }
-  ]
-}
-
-Rules:
-- Return valid JSON only. No Markdown or explanation.
-- Use only the four allowed section types.
-- All colors must be six-digit hex colors.
-- Keep content relevant to the user's idea.
-- Do not include HTML, JavaScript, CSS, scripts or external links.`
-      : `You are an expert professional website designer.
-
-Create a unique, modern, professional website design based on this idea:
-
-${prompt}
-
-Return ONLY valid JSON with these exact fields:
-{
-  "siteName": "Website name",
-  "heading": "Main heading",
-  "description": "Website description",
-  "buttonText": "Button text",
-  "bgColor": "#111827",
-  "accent": "#7c3aed"
-}
-
-Use attractive original content. Colors must be valid hex colors.
-Do not include Markdown or explanations.`;
-
-    const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": env.GEMINI_API_KEY
-        },
-        body: JSON.stringify({
-          contents: [
-            {
-              role: "user",
-              parts: [{ text: aiPrompt }]
-            }
-          ],
-          generationConfig: {
-            responseMimeType: "application/json",
-            temperature: 0.7,
-            maxOutputTokens: fullWebsiteMode ? 8192 : 1024
-          }
-        })
-      }
-    );
-
-    let data;
-
-    try {
-      data = await response.json();
-    } catch {
-      return jsonError("Gemini returned an invalid response.", 502);
-    }
-
-    if (!response.ok) {
-      return jsonError(
-        data.error?.message || "Gemini API request failed.",
-        response.status
-      );
-    }
-
-    const generatedText = (
-      data.candidates?.[0]?.content?.parts || []
-    )
-      .map(part => part.text || "")
-      .join("")
-      .trim();
-
-    if (!generatedText) {
-      return jsonError(
-        "Gemini returned an empty response.",
-        502,
-        data.candidates?.[0]?.finishReason || "No text returned."
-      );
-    }
-
-    const result = parseAIJSON(generatedText);
+    const aiData = await callGemini(apiKey, prompt, env);
 
     if (fullWebsiteMode) {
-      const website = buildWebsiteSchema(result);
+      const website = buildWebsiteSchema(aiData);
 
       return Response.json({
         success: true,
+        mode: "fullWebsite",
         website
       });
     }
 
-    const requiredFields = [
-      "siteName",
-      "heading",
-      "description",
-      "buttonText",
-      "bgColor",
-      "accent"
-    ];
-
-    for (const field of requiredFields) {
-      if (
-        typeof result[field] !== "string" ||
-        !result[field].trim()
-      ) {
-        throw new Error(`Invalid or missing field: ${field}`);
-      }
-    }
-
-    const colorPattern = /^#[0-9a-fA-F]{6}$/;
-
-    if (
-      !colorPattern.test(result.bgColor) ||
-      !colorPattern.test(result.accent)
-    ) {
-      throw new Error("Gemini returned invalid color values.");
-    }
-
     return Response.json({
       success: true,
-      ...result
+      siteName: cleanText(aiData.siteName, "My Website", 100),
+      heading: cleanText(aiData.heading, "Welcome to Our Website", 200),
+      description: cleanText(aiData.description, "", 1000),
+      buttonText: cleanText(aiData.buttonText, "Get Started", 80),
+      bgColor: validColor(aiData.bgColor, "#ffffff"),
+      accent: validColor(aiData.accent, "#6c5ce7")
     });
 
   } catch (error) {
     return jsonError(
-      error.message || "Something went wrong.",
+      error.message || "Website generation failed.",
       500
     );
   }
