@@ -308,6 +308,11 @@ export default function WebsiteStudio({ onBack }) {
   const [inboxLoading, setInboxLoading] = useState(false);
   const [ownerKeyVisible, setOwnerKeyVisible] = useState(false);
   const [inboxActivated, setInboxActivated] = useState(false);
+  const [undoStack, setUndoStack] = useState([]);
+  const [redoStack, setRedoStack] = useState([]);
+  const historyReadyRef = useRef(false);
+  const previousWebsiteRef = useRef(null);
+  const skipHistoryRef = useRef(false);
   const importRef = useRef(null);
   const imageRef = useRef(null);
 
@@ -317,6 +322,45 @@ export default function WebsiteStudio({ onBack }) {
   useEffect(() => {
     if (!activePageId && website.pages[0]) setActivePageId(website.pages[0].id);
   }, [website.pages, activePageId]);
+
+  // Keep up to 50 website snapshots for reliable Undo / Redo.
+  useEffect(() => {
+    if (!historyReadyRef.current) {
+      historyReadyRef.current = true;
+      previousWebsiteRef.current = website;
+      return;
+    }
+    if (skipHistoryRef.current) {
+      skipHistoryRef.current = false;
+      previousWebsiteRef.current = website;
+      return;
+    }
+    setUndoStack(stack => [...stack, previousWebsiteRef.current].filter(Boolean).slice(-50));
+    setRedoStack([]);
+    previousWebsiteRef.current = website;
+  }, [website]);
+
+  const undoWebsiteChange = () => {
+    if (!undoStack.length) return;
+    const previous = undoStack[undoStack.length - 1];
+    skipHistoryRef.current = true;
+    previousWebsiteRef.current = previous;
+    setRedoStack(stack => [...stack, website].slice(-50));
+    setUndoStack(stack => stack.slice(0, -1));
+    setWebsite(previous);
+    setMessage("Last change undone.");
+  };
+
+  const redoWebsiteChange = () => {
+    if (!redoStack.length) return;
+    const next = redoStack[redoStack.length - 1];
+    skipHistoryRef.current = true;
+    previousWebsiteRef.current = next;
+    setUndoStack(stack => [...stack, website].slice(-50));
+    setRedoStack(stack => stack.slice(0, -1));
+    setWebsite(next);
+    setMessage("Change restored.");
+  };
 
   // Keep the current project (including its stable Website ID and private Owner Key)
   // on this device so a reload or route remount does not silently create a new identity.
@@ -843,6 +887,8 @@ export default function WebsiteStudio({ onBack }) {
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 18 }}>
         <button style={buttonStyle} onClick={onBack}>← Back</button>
         <h2 style={{ margin: 0, flex: 1 }}>Website Studio</h2>
+        <button style={buttonStyle} onClick={undoWebsiteChange} disabled={!undoStack.length} title="Undo last website change">↶ Undo</button>
+        <button style={buttonStyle} onClick={redoWebsiteChange} disabled={!redoStack.length} title="Redo undone website change">↷ Redo</button>
         <button style={buttonStyle} onClick={saveProject}>Save</button>
         <button style={buttonStyle} onClick={loadProject}>Load</button>
         <button style={buttonStyle} onClick={downloadProjectJSON}>Export JSON</button>
