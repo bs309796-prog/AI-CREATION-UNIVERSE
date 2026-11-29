@@ -52,9 +52,11 @@ const safeFontFamily = (value) => {
   return allowed.includes(value) ? value : "Arial, sans-serif";
 };
 
-const starterWebsite = () => ({
-  projectId: makeProjectId(),
-  ownerKey: makeOwnerKey(),
+const starterWebsite = (createIdentity = true) => ({
+  // Generate a private identity only when a genuinely new project is created.
+  // Normalizing/importing an existing project must never mint replacement credentials.
+  projectId: createIdentity ? makeProjectId() : "",
+  ownerKey: createIdentity ? makeOwnerKey() : "",
   name: "My Website",
   theme: {
     background: "#ffffff",
@@ -93,9 +95,13 @@ const starterWebsite = () => ({
   }]
 });
 
-function normalizeWebsite(input) {
-  const base = starterWebsite();
+function normalizeWebsite(input, identityFallback = null) {
+  const base = starterWebsite(false);
   if (!input || typeof input !== "object") return base;
+  const validProjectId = value => typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+  const validOwnerKey = value => typeof value === "string" &&
+    /^[A-Za-z0-9_-]{40,64}$/.test(value);
 
   const usedSlugs = new Set();
   const usedIds = new Set();
@@ -137,8 +143,8 @@ function normalizeWebsite(input) {
     : base.pages;
 
   return {
-    projectId: typeof input.projectId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.projectId) ? input.projectId : base.projectId,
-    ownerKey: typeof input.ownerKey === "string" && /^[A-Za-z0-9_-]{40,64}$/.test(input.ownerKey) ? input.ownerKey : base.ownerKey,
+    projectId: validProjectId(input.projectId) ? input.projectId : (validProjectId(identityFallback?.projectId) ? identityFallback.projectId : ""),
+    ownerKey: validOwnerKey(input.ownerKey) ? input.ownerKey : (validOwnerKey(identityFallback?.ownerKey) ? identityFallback.ownerKey : ""),
     name: String(input.name || input.siteName || base.name).slice(0, 100),
     theme: {
       background: safeThemeColor(input.theme?.background, base.theme.background),
@@ -498,7 +504,7 @@ export default function WebsiteStudio({ onBack }) {
       if (!response.ok || !data.success) {
         throw new Error(data.error || `Website generation failed (HTTP ${response.status}).`);
       }
-      const generated = normalizeWebsite(data.website || data);
+      const generated = normalizeWebsite(data.website || data, website);
       setWebsite(generated);
       setActivePageId(generated.pages[0].id);
       setActiveSectionId(null);
@@ -608,7 +614,7 @@ export default function WebsiteStudio({ onBack }) {
       if (!Object.prototype.hasOwnProperty.call(saved, choice)) {
         return setMessage("Project name not found. Please choose an exact saved name.");
       }
-      const loaded = normalizeWebsite(saved[choice]);
+      const loaded = normalizeWebsite(saved[choice], website);
       setWebsite(loaded);
       setActivePageId(loaded.pages[0].id);
       setActiveSectionId(null);
@@ -637,7 +643,15 @@ export default function WebsiteStudio({ onBack }) {
       if (file.size > 10 * 1024 * 1024) {
         throw new Error("Project file is larger than 10 MB.");
       }
-      const imported = normalizeWebsite(JSON.parse(await file.text()));
+      const rawProject = JSON.parse(await file.text());
+      if (!rawProject || typeof rawProject !== "object" ||
+          typeof rawProject.projectId !== "string" ||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(rawProject.projectId) ||
+          typeof rawProject.ownerKey !== "string" ||
+          !/^[A-Za-z0-9_-]{40,64}$/.test(rawProject.ownerKey)) {
+        throw new Error("This backup is missing its original Website ID or private Owner Key. No replacement key was created.");
+      }
+      const imported = normalizeWebsite(rawProject);
       setWebsite(imported);
       setActivePageId(imported.pages[0].id);
       setMessage("Project imported successfully.");
