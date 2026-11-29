@@ -10,6 +10,7 @@ export default function AdminMatchManager() {
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState("");
   const [message, setMessage] = React.useState("");
+  const [updatingMatchId, setUpdatingMatchId] = React.useState(null);
 
   const [form, setForm] = React.useState({
     tournamentId: "",
@@ -316,9 +317,31 @@ export default function AdminMatchManager() {
               Room ID: {match.room_id || "Not assigned"}
             </p>
 
-            <p>
-              Status: <strong>{match.match_status}</strong>
-            </p>
+            <label htmlFor={`match-status-${match.id}`}>Match Status</label>
+            <select
+              id={`match-status-${match.id}`}
+              style={inputStyle}
+              value={match.match_status}
+              disabled={updatingMatchId === match.id}
+              onChange={e => setMatches(current => current.map(item =>
+                item.id === match.id
+                  ? { ...item, match_status: e.target.value }
+                  : item
+              ))}
+            >
+              <option value="scheduled">Scheduled</option>
+              <option value="live">Live</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            <button
+              type="button"
+              style={buttonStyle}
+              onClick={() => updateMatchStatus(match)}
+              disabled={updatingMatchId === match.id}
+            >
+              {updatingMatchId === match.id ? "Saving..." : "Update Match Status"}
+            </button>
 
             <p style={muted}>
               Results: {match.results_count || 0} ·
