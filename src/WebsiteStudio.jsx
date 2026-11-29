@@ -27,6 +27,19 @@ const uniquePageSlug = (value, pages, excludeId = null) => {
   return candidate;
 };
 
+const safeThemeColor = (value, fallback) =>
+  typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback;
+
+const safeFontFamily = (value) => {
+  const allowed = [
+    "Arial, sans-serif",
+    "Georgia, serif",
+    "'Trebuchet MS', sans-serif",
+    "Verdana, sans-serif"
+  ];
+  return allowed.includes(value) ? value : "Arial, sans-serif";
+};
+
 const starterWebsite = () => ({
   name: "My Website",
   theme: {
@@ -104,7 +117,13 @@ function normalizeWebsite(input) {
 
   return {
     name: String(input.name || input.siteName || base.name),
-    theme: { ...base.theme, ...(input.theme || {}) },
+    theme: {
+      background: safeThemeColor(input.theme?.background, base.theme.background),
+      surface: safeThemeColor(input.theme?.surface, base.theme.surface),
+      text: safeThemeColor(input.theme?.text, base.theme.text),
+      accent: safeThemeColor(input.theme?.accent, base.theme.accent),
+      font: safeFontFamily(input.theme?.font)
+    },
     seo: { ...base.seo, ...(input.seo || {}) },
     pages
   };
