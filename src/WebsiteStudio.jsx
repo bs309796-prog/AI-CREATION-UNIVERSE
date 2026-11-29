@@ -610,6 +610,10 @@ export default function WebsiteStudio({ onBack }) {
       if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
         throw new Error("Saved project list is invalid.");
       }
+      const alreadyExists = Object.prototype.hasOwnProperty.call(saved, name);
+      if (alreadyExists && !window.confirm(`A project named "${name}" already exists. Overwrite its saved version?`)) {
+        return setMessage("Save cancelled. The existing saved project was kept unchanged.");
+      }
       Object.defineProperty(saved, name, {
         value: website,
         enumerable: true,
@@ -618,7 +622,9 @@ export default function WebsiteStudio({ onBack }) {
       });
       localStorage.setItem(key, JSON.stringify(saved));
       setProjectName(name);
-      setMessage("Project saved on this device. It is not cloud-synced.");
+      setMessage(alreadyExists
+        ? "Existing project updated on this device. It is not cloud-synced."
+        : "New project saved on this device. It is not cloud-synced.");
     } catch (error) {
       setMessage(error?.name === "QuotaExceededError"
         ? "Device storage is full. Export JSON or remove large images."
