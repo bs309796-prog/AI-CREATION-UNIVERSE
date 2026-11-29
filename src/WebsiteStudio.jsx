@@ -270,7 +270,7 @@ document.querySelectorAll("[data-contact-form]").forEach(form => {
     const values = Object.fromEntries(new FormData(form).entries());
     try {
       const response = await fetch("${escapeHTML(window.location.origin)}/api/contact-submit", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(values)
+        method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify(values)
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.success) throw new Error(result.error || "Message could not be sent.");
