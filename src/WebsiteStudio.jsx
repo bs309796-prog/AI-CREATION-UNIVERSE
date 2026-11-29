@@ -93,12 +93,7 @@ const escapeHTML = (value) =>
 const safeImageSource = (value) => {
   const source = String(value || "").trim();
   const isDataImage = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=]+$/i.test(source);
-  const isHttpsImage = /^https:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[a-z0-9._~!const escapeHTML = (value) =>
-  String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[char]));
-
-function makePageHTML'*+,;=:@%/?-]*)?$/i.test(source);
+  const isHttpsImage = /^https:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[a-z0-9._~!$&'()*+,;=:@%/?#-]*)?$/i.test(source);
   return isDataImage || isHttpsImage ? source : "";
 };
 
