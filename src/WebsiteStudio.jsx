@@ -107,8 +107,8 @@ function normalizeWebsite(input) {
               subtitle: String(section.subtitle || ""),
               content: String(section.content || ""),
               buttonText: String(section.buttonText || ""),
-              image: String(section.image || ""),
-              heroBackgroundImage: String(section.heroBackgroundImage || ""),
+              image: safeImageSource(section.image),
+              heroBackgroundImage: safeImageSource(section.heroBackgroundImage),
               items: Array.isArray(section.items) ? section.items.map(String).slice(0, 12) : []
             }))
         };
@@ -468,12 +468,17 @@ export default function WebsiteStudio({ onBack }) {
     const file = event.target.files?.[0];
     if (!file) return;
     try {
+      if (file.size > 10 * 1024 * 1024) {
+        throw new Error("Project file is larger than 10 MB.");
+      }
       const imported = normalizeWebsite(JSON.parse(await file.text()));
       setWebsite(imported);
       setActivePageId(imported.pages[0].id);
       setMessage("Project imported successfully.");
-    } catch {
-      setMessage("Invalid project JSON file.");
+    } catch (error) {
+      setMessage(error.message === "Project file is larger than 10 MB."
+        ? error.message
+        : "Invalid project JSON file.");
     }
     event.target.value = "";
   };
