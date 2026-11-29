@@ -28,6 +28,13 @@ export default function PlayerAuth({ onBack }) {
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState("");
   const [message, setMessage] = React.useState("");
+  const [profileForm, setProfileForm] = React.useState({
+    displayName: "",
+    gamingUsername: "",
+    gameName: "",
+    mobileNumber: "",
+    bio: ""
+  });
 
   const update = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -50,6 +57,13 @@ export default function PlayerAuth({ onBack }) {
       }
 
       setPlayer(data.player);
+      setProfileForm({
+        displayName: data.player.displayName || "",
+        gamingUsername: data.player.gamingUsername || "",
+        gameName: data.player.gameName || "",
+        mobileNumber: data.player.mobileNumber || "",
+        bio: data.player.bio || ""
+      });
 
       const [tournamentResponse, myTournamentResponse, teamResponse, leaderboardResponse, matchResponse] =
         await Promise.all([
@@ -188,6 +202,41 @@ export default function PlayerAuth({ onBack }) {
       setMode("login");
       setTab("overview");
       setMessage("You have logged out.");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function saveProfile(e) {
+    e.preventDefault();
+    setError("");
+    setMessage("");
+    setLoading(true);
+
+    try {
+      const response = await fetch("/api/player/profile", {
+        method: "PATCH",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(profileForm)
+      });
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || "Profile update failed.");
+      }
+
+      setPlayer(data.player);
+      setProfileForm({
+        displayName: data.player.displayName || "",
+        gamingUsername: data.player.gamingUsername || "",
+        gameName: data.player.gameName || "",
+        mobileNumber: data.player.mobileNumber || "",
+        bio: data.player.bio || ""
+      });
+      setMessage(data.message || "Profile updated successfully.");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -1023,17 +1072,50 @@ export default function PlayerAuth({ onBack }) {
         <div style={styles.card}>
           <UserCircle size={45} />
           <h2>My Player Profile</h2>
-          <p><strong>Name:</strong> {player.displayName}</p>
-          <p><strong>Email:</strong> {player.email}</p>
-          <p><strong>Gaming Username:</strong> {player.gamingUsername || "Not added"}</p>
-          <p><strong>Favourite Game:</strong> {player.gameName || "Not added"}</p>
-          <p><strong>Mobile:</strong> {player.mobileNumber || "Not added"}</p>
-          <p style={styles.muted}>
-            Profile information is currently displayed from your registered account.
-          </p>
-          <button style={buttonStyle(false)} onClick={onBack}>
-            Back to Overview
-          </button>
+          <form onSubmit={saveProfile}>
+            <label style={styles.muted}>Full Name</label>
+            <input
+              style={styles.input}
+              value={profileForm.displayName}
+              onChange={e => setProfileForm({ ...profileForm, displayName: e.target.value })}
+              maxLength={100}
+              required
+            />
+            <label style={styles.muted}>Gaming Username</label>
+            <input
+              style={styles.input}
+              value={profileForm.gamingUsername}
+              onChange={e => setProfileForm({ ...profileForm, gamingUsername: e.target.value })}
+              maxLength={50}
+            />
+            <label style={styles.muted}>Favourite Game</label>
+            <input
+              style={styles.input}
+              value={profileForm.gameName}
+              onChange={e => setProfileForm({ ...profileForm, gameName: e.target.value })}
+              maxLength={80}
+            />
+            <label style={styles.muted}>Mobile Number</label>
+            <input
+              style={styles.input}
+              type="tel"
+              value={profileForm.mobileNumber}
+              onChange={e => setProfileForm({ ...profileForm, mobileNumber: e.target.value })}
+              maxLength={20}
+            />
+            <label style={styles.muted}>Bio</label>
+            <textarea
+              style={{ ...styles.input, minHeight: "90px", resize: "vertical" }}
+              value={profileForm.bio}
+              onChange={e => setProfileForm({ ...profileForm, bio: e.target.value })}
+              maxLength={300}
+            />
+            <p><strong>Email:</strong> {player.email}</p>
+            <p style={styles.muted}>Email cannot be changed from this form.</p>
+            <button style={styles.button} type="submit" disabled={loading}>
+              {loading ? "Saving..." : "Save Profile"}
+            </button>
+          </form>
         </div>
       )}
 
