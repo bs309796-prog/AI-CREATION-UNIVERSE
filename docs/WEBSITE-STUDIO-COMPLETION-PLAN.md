@@ -11,7 +11,7 @@ Work branch: website-studio-completion
 - `src/WebsiteStudio.jsx` is the active, more feature-rich editor. It includes AI generation via `POST /api/generate`, page and section management, section reordering, image upload as data URLs, theme settings, SEO settings, device preview, local-device save/load, JSON import/export, and ZIP export.
 - `src/studio/WebsiteBuilderV2.jsx` exists but is not imported by the app entry point. It is not the active Builder.
 - V2 uses a separate schema and renderer (`websiteSchema.js`, `websiteRenderer.js`). Its current editor has fewer section editing controls than the active Builder. Do not switch the app to V2 until feature parity and migration tests are complete.
-- `functions/api/generate.js` contains a Gemini-backed website generation endpoint and schema normalization. The endpoint and real AI generation have not yet been runtime-tested as part of this audit.
+- `functions/api/generate.js` contains a Gemini-backed website generation endpoint and schema normalization. The endpoint health response and a real Hindi full-website generation were runtime-tested successfully in the development preview.
 - `package.json` includes React, Vite and JSZip. Supabase client is installed, but installation alone does not prove that project storage/auth is configured.
 
 ## Verified source capabilities (not yet end-to-end tested)
@@ -77,5 +77,32 @@ Work branch: website-studio-completion
 
 - Initial source audit: completed.
 - Active Builder selection: keep `src/WebsiteStudio.jsx` active for now.
-- Runtime/build verification: pending.
-- Overall Website Studio completion: not complete.
+
+
+## Runtime verification recorded in development preview
+
+The following user-observed tests have passed on the website-studio-completion Cloudflare preview:
+
+- API health endpoint returned a successful API-connected response.
+- AI generated a five-page Hindi bakery website (Home, About, Products, Gallery, Contact).
+- Local project Save and Load were tested; the user confirmed the saved project loaded.
+- JSON export downloaded; JSON import reported success.
+- Website ZIP export downloaded with index.html, about.html, products.html, gallery.html, contact.html, and README.txt.
+- Page rename, duplicate and delete actions were tested; a new page was added.
+- FAQ section add, edit, reorder and delete were tested.
+- Image section add and image upload were exercised.
+- Theme and SEO settings were edited and reflected in preview.
+- Item/card add, independent edit and delete were tested.
+- Section duplicate was tested; the duplicate was renamed to Gallery Image Copy, shown in Live Preview, then saved and recovered after reload and Load.
+- Mobile editor layout/readability update was build-tested successfully (commit 64b6cb0c94887efe8a31525792bca30e349ee0b8) and the user confirmed the development preview now displays the mobile layout clearly without zoom.
+
+These are development-preview tests, not production deployment verification. Desktop/tablet visual parity, accessibility, generated ZIP behavior in external browsers, and other edge cases still require additional testing.
+
+## Current status
+
+- Initial source audit: completed.
+- Active Builder selection: keep src/WebsiteStudio.jsx active for now.
+- Build verification: successful for the latest mobile-readability commit.
+- Development-preview runtime checks: several core workflows passed as listed above.
+- Production main branch: intentionally unchanged; no merge or production deployment authorized.
+- Overall Website Studio completion: not complete; continue WS-01 through WS-06 and record evidence before completion.
