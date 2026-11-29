@@ -615,16 +615,39 @@ export default function WebsiteStudio({ onBack }) {
             <label>Button Text</label>
             <input style={inputStyle} value={activeSection.buttonText || ""}
               onChange={e => updateSection(activeSection.id, { buttonText: e.target.value })} />
-            <label>{activeSection.type === "hero" ? "Hero Background Image" : "Section Image"}</label>
-            <input ref={imageRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={uploadImage} style={inputStyle} />
-            {(activeSection.type === "hero" ? activeSection.heroBackgroundImage || activeSection.image : activeSection.image) && (
-              <button style={buttonStyle} onClick={() => updateSection(activeSection.id, activeSection.type === "hero"
-                ? { heroBackgroundImage: "", image: "" }
-                : { image: "" })}>Remove Image</button>
-            )}
-            {imageStatus === "checking" && <p style={{ fontSize: 12, color: "#64748b" }}>Checking image load...</p>}
-            {imageStatus === "ready" && <p role="status" style={{ fontSize: 12, color: "#16a34a" }}>Image loaded successfully.</p>}
-            {imageStatus === "error" && <p role="alert" style={{ fontSize: 12, color: "#dc2626" }}>Image could not load. Please choose another image.</p>}
+            <div style={{ margin: "14px 0", padding: 14, border: "2px solid #6c5ce7", borderRadius: 12, background: "#f5f3ff" }}>
+              <h4 style={{ margin: "0 0 8px", color: "#4c1d95" }}>
+                {activeSection.type === "hero" ? "🖼️ HERO BACKGROUND IMAGE" : "🖼️ SECTION IMAGE"}
+              </h4>
+              <p style={{ margin: "0 0 10px", fontSize: 13, color: "#4b5563" }}>
+                {activeSection.type === "hero"
+                  ? "Upload the large background photo for your website's hero banner."
+                  : "Upload an image for this section."}
+              </p>
+              <input
+                ref={imageRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                onChange={uploadImage}
+                style={{ ...inputStyle, padding: 10, background: "#fff", border: "1px solid #8b5cf6" }}
+              />
+              {(activeSection.type === "hero" ? activeSection.heroBackgroundImage || activeSection.image : activeSection.image) && (
+                <>
+                  <img
+                    src={activeSection.type === "hero" ? activeSection.heroBackgroundImage || activeSection.image : activeSection.image}
+                    alt="Selected section background preview"
+                    style={{ display: "block", width: "100%", maxHeight: 180, objectFit: "cover", borderRadius: 8, margin: "8px 0" }}
+                  />
+                  <button style={buttonStyle} onClick={() => updateSection(activeSection.id, activeSection.type === "hero"
+                    ? { heroBackgroundImage: "", image: "" }
+                    : { image: "" })}>Remove Image</button>
+                </>
+              )}
+              {imageStatus === "checking" && <p style={{ fontSize: 12, color: "#64748b" }}>Checking image load...</p>}
+              {imageStatus === "ready" && <p role="status" style={{ fontSize: 12, color: "#16a34a" }}>Image loaded successfully.</p>}
+              {imageStatus === "error" && <p role="alert" style={{ fontSize: 12, color: "#dc2626" }}>Image could not load. Please choose another image.</p>}
+              <small style={{ color: "#6b7280" }}>PNG, JPG, WebP or GIF · Maximum 2 MB</small>
+            </div>
             <h4>Items / Cards</h4>
             {(activeSection.items || []).map((item, index) => (
               <div key={index} style={{ display: "flex", gap: 5 }}>
