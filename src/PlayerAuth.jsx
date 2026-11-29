@@ -11,6 +11,7 @@ export default function PlayerAuth({ onBack }) {
   const [tab, setTab] = React.useState("overview");
   const [player, setPlayer] = React.useState(null);
   const [tournaments, setTournaments] = React.useState([]);
+  const [myTournaments, setMyTournaments] = React.useState([]);
   const [teams, setTeams] = React.useState([]);
   const [leaderboard, setLeaderboard] = React.useState([]);
   const [form, setForm] = React.useState({
@@ -49,9 +50,13 @@ export default function PlayerAuth({ onBack }) {
 
       setPlayer(data.player);
 
-      const [tournamentResponse, teamResponse, leaderboardResponse] =
+      const [tournamentResponse, myTournamentResponse, teamResponse, leaderboardResponse] =
         await Promise.all([
           fetch("/api/tournaments", { cache: "no-store" }),
+          fetch("/api/player/tournaments", {
+            credentials: "same-origin",
+            cache: "no-store"
+          }),
           fetch("/api/teams", {
             credentials: "same-origin",
             cache: "no-store"
@@ -62,10 +67,17 @@ export default function PlayerAuth({ onBack }) {
         ]);
 
       const tournamentData = await tournamentResponse.json();
+      const myTournamentData = await myTournamentResponse.json();
       const teamData = await teamResponse.json();
 
       if (tournamentData.success) {
         setTournaments(tournamentData.tournaments || []);
+      }
+
+      if (myTournamentData.success) {
+        setMyTournaments(myTournamentData.tournaments || []);
+      } else {
+        setMyTournaments([]);
       }
 
       if (teamData.success) {
@@ -160,6 +172,7 @@ export default function PlayerAuth({ onBack }) {
       setPlayer(null);
       setTeams([]);
       setTournaments([]);
+      setMyTournaments([]);
       setLeaderboard([]);
       setMode("login");
       setTab("overview");
@@ -336,8 +349,8 @@ export default function PlayerAuth({ onBack }) {
       : parsed.toLocaleString("en-IN");
   };
 
-  const registered = tournaments.filter(t =>
-    ["open", "upcoming"].includes(t.tournament_status)
+  const registered = myTournaments.filter(t =>
+    ["upcoming", "live"].includes(t.tournament_status)
   );
 
   if (!player) {
@@ -538,7 +551,7 @@ export default function PlayerAuth({ onBack }) {
             <div style={styles.card}>
               <Trophy color="#c4b5fd" />
               <h2>{registered.length}</h2>
-              <p style={styles.muted}>Open / Upcoming Tournaments</p>
+              <p style={styles.muted}>My Upcoming Tournaments</p>
             </div>
             <div style={styles.card}>
               <Users color="#60a5fa" />
@@ -565,7 +578,7 @@ export default function PlayerAuth({ onBack }) {
           </div>
 
           <div style={styles.card}>
-            <h2><CalendarDays size={20} /> Upcoming Tournaments</h2>
+            <h2><CalendarDays size={20} /> My Upcoming Tournaments</h2>
             {registered.slice(0, 4).map(t => (
               <div key={t.id} style={{
                 borderTop: "1px solid #303951",
@@ -597,6 +610,9 @@ export default function PlayerAuth({ onBack }) {
             const open =
               t.registration_status === "open" &&
               t.tournament_status === "upcoming";
+            const myRegistration = myTournaments.find(
+              item => Number(item.id) === Number(t.id)
+            );
 
             const teamMode = ["duo", "squad"].includes(t.game_mode);
 
@@ -631,14 +647,18 @@ export default function PlayerAuth({ onBack }) {
                   Registration: {t.registration_status}
                 </p>
 
-                {open && (
+                {myRegistration ? (
+                  <p style={{ ...styles.muted, color: "#86efac" }}>
+                    Your registration: {myRegistration.registration_status}
+                  </p>
+                ) : open ? (
                   <button
                     style={styles.button}
                     onClick={() => joinTournament(t.id)}
                   >
                     <Trophy size={16} /> Join Tournament
                   </button>
-                )}
+                ) : null}
 
                 {teamMode && open && (
                   <div style={{ marginTop: "12px" }}>
