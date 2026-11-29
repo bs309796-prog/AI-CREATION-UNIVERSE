@@ -260,27 +260,8 @@ textarea{min-height:120px}footer{padding:30px;text-align:center;background:${the
 <body>
 <nav><strong>${escapeHTML(website.name)}</strong>${nav}</nav>
 <main>${sections}</main>
-<script>
-document.querySelectorAll("[data-contact-form]").forEach(form => {
-  form.addEventListener("submit", async event => {
-    if (window.location.protocol === "file:") return;
-    event.preventDefault();
-    const button = form.querySelector('button[type="submit"]');
-    const status = form.querySelector(".contact-status");
-    button.disabled = true; status.textContent = "Sending...";
-    const values = Object.fromEntries(new FormData(form).entries());
-    try {
-      const response = await fetch("https://website-studio-completion.ai-creation-universe.pages.dev/api/contact-submit", {
-        method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify(values)
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || !result.success) throw new Error(result.error || "Message could not be sent.");
-      form.reset(); status.textContent = "Message sent successfully.";
-    } catch (error) { status.textContent = error.message || "Please try again later."; }
-    finally { button.disabled = false; }
-  });
-});
-</script>
+<!-- Native form submission is intentional: it works from Android file/content URIs
+     where cross-origin fetch may be blocked. The endpoint returns a confirmation page. -->
 </body></html>`;
 }
 
