@@ -268,3 +268,85 @@ export async function onRequestPost({ request, env }) {
     );
   }
 }
+
+
+// PATCH: Update an existing match status
+export async function onRequestPatch({ request, env }) {
+  try {
+    const denied = await authorize(request, env);
+    if (denied) return denied;
+
+    const body = await request.json();
+    const matchId = Number(body.matchId);
+    const matchStatus = String(body.matchStatus || "").toLowerCase();
+
+    if (!Number.isSafeInteger(matchId) || matchId < 1) {
+      return response(
+        { success: false, error: "Valid match ID is required." },
+        400
+      );
+    }
+
+    if (!validStatuses.includes(matchStatus)) {
+      return response(
+        { success: false, error: "Invalid match status." },
+        400
+      );
+    }
+
+    const match = await env.DB.prepare(`
+      SELECT id, tournament_id, match_number, match_status
+      FROM matches
+      WHERE id = ?
+      LIMIT 1
+    `).bind(matchId).first();
+
+    if (!match) {
+      return response(
+        { success: false, error: "Match not found." },
+        404
+      );
+    }
+
+    await env.DB.prepare(`
+      UPDATE matches
+      SET match_status = ?
+      WHERE id = ?
+    `).bind(matchStatus, matchId).run();
+
+    try {
+      await env.DB.prepare(`
+        INSERT INTO admin_audit_logs (
+          action,
+          target_type,
+          target_id,
+          details
+        )
+        VALUES (?, 'match', ?, ?)
+      `).bind(
+        "match_status_updated",
+        matchId,
+        JSON.stringify({
+          tournamentId: match.tournament_id,
+          matchNumber: match.match_number,
+          previousStatus: match.match_status,
+          newStatus: matchStatus
+        })
+      ).run();
+    } catch {
+      // Audit failure does not undo the status update.
+    }
+
+    return response({
+      success: true,
+      message: "Match status updated successfully.",
+      matchId,
+      matchStatus
+    });
+  } catch {
+    return response(
+      { success: false, error: "Could not update match status." },
+      500
+    );
+  }
+}
