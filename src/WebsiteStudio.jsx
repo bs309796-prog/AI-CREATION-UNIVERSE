@@ -286,11 +286,16 @@ export default function WebsiteStudio({ onBack }) {
 
   const updateSection = (sectionId, changes) => {
     if (!activePage) return;
-    updatePage(activePage.id, {
-      sections: activePage.sections.map(section =>
-        section.id === sectionId ? { ...section, ...changes } : section
-      )
-    });
+    const pageId = activePage.id;
+    setWebsite(current => ({
+      ...current,
+      pages: current.pages.map(page => page.id !== pageId ? page : ({
+        ...page,
+        sections: page.sections.map(section =>
+          section.id === sectionId ? { ...section, ...changes } : section
+        )
+      }))
+    }));
   };
 
   const addPage = () => {
@@ -331,9 +336,12 @@ export default function WebsiteStudio({ onBack }) {
     if (website.pages.length <= 1) return setMessage("At least one page is required.");
     if (!window.confirm("Delete this page?")) return;
     const pages = website.pages.filter(p => p.id !== pageId);
+    if (pages.length === website.pages.length) return;
     updateWebsite({ pages });
-    setActivePageId(pages[0].id);
-    setActiveSectionId(null);
+    if (activePageId === pageId) {
+      setActivePageId(pages[0].id);
+      setActiveSectionId(null);
+    }
   };
 
   const addSection = (type) => {
