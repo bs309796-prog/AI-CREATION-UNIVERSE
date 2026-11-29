@@ -278,7 +278,15 @@ document.querySelectorAll("[data-contact-form]").forEach(form => {
 }
 
 export default function WebsiteStudio({ onBack }) {
-  const [website, setWebsite] = useState(starterWebsite);
+  const [website, setWebsite] = useState(() => {
+    try {
+      const current = localStorage.getItem("acu-website-current-project");
+      if (current) return normalizeWebsite(JSON.parse(current));
+    } catch (error) {
+      console.warn("Could not restore the current Website Studio project:", error?.message || error);
+    }
+    return starterWebsite();
+  });
   const [activePageId, setActivePageId] = useState(null);
   const [activeSectionId, setActiveSectionId] = useState(null);
   const [prompt, setPrompt] = useState("");
@@ -302,6 +310,16 @@ export default function WebsiteStudio({ onBack }) {
   useEffect(() => {
     if (!activePageId && website.pages[0]) setActivePageId(website.pages[0].id);
   }, [website.pages, activePageId]);
+
+  // Keep the current project (including its stable Website ID and private Owner Key)
+  // on this device so a reload or route remount does not silently create a new identity.
+  useEffect(() => {
+    try {
+      localStorage.setItem("acu-website-current-project", JSON.stringify(website));
+    } catch (error) {
+      console.warn("Could not persist the current Website Studio project:", error?.message || error);
+    }
+  }, [website]);
 
   useEffect(() => {
     const source = activeSection?.type === "hero"
