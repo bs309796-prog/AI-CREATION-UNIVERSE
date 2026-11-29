@@ -291,7 +291,7 @@ export default function WebsiteStudio({ onBack }) {
       ...JSON.parse(JSON.stringify(page)),
       id: makeId(),
       title: `${page.title} Copy`,
-      slug: uniquePageSlug(page.title + "-copy", website.pages),,
+      slug: uniquePageSlug(page.title + "-copy", website.pages),
       sections: page.sections.map(s => ({ ...s, id: makeId() }))
     };
     updateWebsite({ pages: [...website.pages, copy] });
