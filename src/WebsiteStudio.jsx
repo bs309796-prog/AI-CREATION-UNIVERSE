@@ -269,7 +269,7 @@ document.querySelectorAll("[data-contact-form]").forEach(form => {
     button.disabled = true; status.textContent = "Sending...";
     const values = Object.fromEntries(new FormData(form).entries());
     try {
-      const response = await fetch("${escapeHTML(window.location.origin)}/api/contact-submit", {
+      const response = await fetch("https://website-studio-completion.ai-creation-universe.pages.dev/api/contact-submit", {
         method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify(values)
       });
       const result = await response.json().catch(() => ({}));
