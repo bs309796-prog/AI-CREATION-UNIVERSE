@@ -1,10 +1,3 @@
-export async function onRequestGet() {
-  return contactJson({
-    status: "API Connected",
-    message: "Website contact-submit endpoint is deployed."
-  }, 200, { ...contactCorsHeaders(), "Content-Type": "application/json" });
-}
-
 import {
   contactJson,
   contactCorsHeaders,
@@ -13,6 +6,13 @@ import {
   validProjectId,
   sha256Hex
 } from "./_contact.js";
+
+export async function onRequestGet() {
+  return contactJson({
+    status: "API Connected",
+    message: "Website contact-submit endpoint is deployed."
+  }, 200, { ...contactCorsHeaders(), "Content-Type": "application/json" });
+}
 
 export async function onRequestOptions() {
   return contactOptionsResponse();
