@@ -24,6 +24,16 @@ function validColor(value, fallback) {
     : fallback;
 }
 
+function validFont(value) {
+  const allowed = [
+    "Arial, sans-serif",
+    "Georgia, serif",
+    "'Trebuchet MS', sans-serif",
+    "Verdana, sans-serif"
+  ];
+  return allowed.includes(value) ? value : "Arial, sans-serif";
+}
+
 function parseAIJSON(text) {
   if (typeof text !== "string" || !text.trim()) {
     throw new Error("AI returned an empty response.");
@@ -116,7 +126,7 @@ function buildWebsiteSchema(data) {
       surface: validColor(theme.surface, defaultTheme.surface),
       text: validColor(theme.text, defaultTheme.text),
       accent: validColor(theme.accent, defaultTheme.accent),
-      font: cleanText(theme.font, defaultTheme.font, 80)
+      font: validFont(theme.font)
     },
     seo: {
       title: cleanText(seo.title, data.name || "My Website", 150),
