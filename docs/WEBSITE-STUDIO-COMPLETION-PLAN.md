@@ -1,0 +1,257 @@
+# Website Studio Completion Plan
+
+Repository: bs309796-prog/AI-CREATION-UNIVERSE
+Baseline branch: main
+Baseline commit: 90894b0bf00f9abb8256423eb32df022d85ce210
+Work branch: website-studio-completion
+
+## Current architecture verified from source
+
+- `src/main.jsx` routes the Website Studio menu to `src/WebsiteStudio.jsx`.
+- `src/WebsiteStudio.jsx` is the active, more feature-rich editor. It includes AI generation via `POST /api/generate`, page and section management, section reordering, image upload as data URLs, theme settings, SEO settings, device preview, local-device save/load, JSON import/export, and ZIP export.
+- `src/studio/WebsiteBuilderV2.jsx` exists but is not imported by the app entry point. It is not the active Builder.
+- V2 uses a separate schema and renderer (`websiteSchema.js`, `websiteRenderer.js`). Its current editor has fewer section editing controls than the active Builder. Do not switch the app to V2 until feature parity and migration tests are complete.
+- `functions/api/generate.js` contains a Gemini-backed website generation endpoint and schema normalization. The endpoint health response and a real Hindi full-website generation were runtime-tested successfully in the development preview.
+- `package.json` includes React, Vite and JSZip. Supabase client is installed, but installation alone does not prove that project storage/auth is configured.
+
+## Verified source capabilities (not yet end-to-end tested)
+
+1. AI website generation request from the active Builder.
+2. Up to 8 pages and 20 sections per page in the active Builder.
+3. Page create, rename, duplicate and delete.
+4. Section add, edit, delete, move and drag reorder.
+5. Section image upload: up to 5 MB original, optimized to WebP/JPEG up to 300 KB; animated GIFs are preserved up to 300 KB.
+6. Theme colors and font controls.
+7. SEO title and description controls.
+8. Desktop, tablet and mobile preview.
+9. Save/load in browser localStorage on the current device only.
+10. JSON project import/export.
+11. Static multi-page HTML ZIP export.
+
+## Known gaps / risks
+
+- Project save/load is local to one browser/device; there is no verified cloud project persistence or account ownership integration.
+- The active Builder's contact/form preview and static export are demo-only; they do not submit to a real backend.
+- ZIP export produces static HTML. It does not deploy or publish a live site.
+- AI generation, export output, responsive behavior and import compatibility still require runtime/build testing.
+- The active Builder and V2 have different data shapes. Active Builder uses `seo`; V2 uses `settings.seo`. They must not be mixed without an explicit migration/normalization layer.
+- V2 is incomplete relative to the active Builder (for example, narrower section editing UI and fewer editing controls); keep it disconnected for now.
+- No claim of completion is made by this source audit.
+
+## Completion sequence
+
+### WS-01 — Stabilize current active Builder
+- Preserve existing functionality.
+- Resolve data-shape inconsistencies and validate AI response normalization.
+- Verify page/section limits and unique slugs.
+- Verify image size/type handling and preview behavior.
+- Verify ZIP page paths and navigation links.
+
+### WS-02 — Complete editing experience
+- Improve section-specific controls and component settings.
+- Add undo/redo, duplicate section, and safer reorder behavior.
+- Improve mobile editor usability and preview accuracy.
+- Add accessibility and validation checks.
+
+### WS-03 — Project management
+- Keep local save/import/export reliable.
+- Implement authenticated cloud save/load only after confirming a configured database/storage provider.
+- Add project listing, rename, duplicate, delete, and version history.
+
+### WS-04 — AI creation
+- Test generation endpoint against configured provider.
+- Add robust validation, clear error handling, retry behavior, and safe limits.
+- Preserve a provider-neutral interface for future multi-AI support.
+
+### WS-05 — Publish and production features
+- Add real publishing/deployment workflow with user consent.
+- Implement real form submission integrations where requested.
+- Add SEO/social metadata, custom domain guidance, and production checks.
+
+### WS-06 — Final verification
+- Run production build.
+- Test each editor action, AI generation, save/load, import/export, preview breakpoints, and generated ZIP.
+- Record actual pass/fail evidence before marking any item complete.
+
+## Status
+
+- Initial source audit: completed.
+- Active Builder selection: keep `src/WebsiteStudio.jsx` active for now.
+
+
+## Runtime verification recorded in development preview
+
+The following user-observed tests have passed on the website-studio-completion Cloudflare preview:
+
+- API health endpoint returned a successful API-connected response.
+- AI generated a five-page Hindi bakery website (Home, About, Products, Gallery, Contact).
+- Local project Save and Load were tested; the user confirmed the saved project loaded.
+- JSON export downloaded; JSON import reported success.
+- Website ZIP export downloaded with index.html, about.html, products.html, gallery.html, contact.html, and README.txt.
+- Page rename, duplicate and delete actions were tested; a new page was added.
+- FAQ section add, edit, reorder and delete were tested.
+- Image section add and image upload were exercised.
+- Theme and SEO settings were edited and reflected in preview.
+- Item/card add, independent edit and delete were tested.
+- Section duplicate was tested; the duplicate was renamed to Gallery Image Copy, shown in Live Preview, then saved and recovered after reload and Load.
+- Mobile editor layout/readability update was build-tested successfully (commit 64b6cb0c94887efe8a31525792bca30e349ee0b8) and the user confirmed the development preview now displays the mobile layout clearly without zoom.
+
+These are development-preview tests, not production deployment verification. Desktop/tablet visual parity, accessibility, generated ZIP behavior in external browsers, and other edge cases still require additional testing.
+
+## Current status
+
+- Initial source audit: completed.
+- Active Builder selection: keep src/WebsiteStudio.jsx active for now.
+- Build verification: successful for the latest mobile-readability commit.
+- Development-preview runtime checks: several core workflows passed as listed above.
+- Production main branch: intentionally unchanged; no merge or production deployment authorized.
+- Overall Website Studio completion: not complete; continue WS-01 through WS-06 and record evidence before completion.
+
+
+## Follow-up work recorded — 2026-11-30
+
+- Fixed `functions/api/contact-submit.js` GET health check: it no longer references an undefined `request` variable and now returns a JSON health response with CORS headers.
+- Added Node's built-in test runner and eight regression tests covering the contact API health response, CORS preflight, missing D1 binding, invalid email, unactivated inbox, honeypot handling, successful message storage, and rate limiting.
+- Added the regression test command to the Website Studio GitHub Actions workflow before the production build.
+- Verification: latest CI run for commit `a9b9f4f8901b242f5e5e8290e4ad0b1284b74072` completed successfully; regression-test step and Vite production build both passed.
+- Changes are confined to `website-studio-completion`; production `main` remains unchanged.
+- Remaining deployment verification: confirm the Cloudflare Preview deployment picks up the latest branch commit and verify the D1 binding/migration in the actual Preview environment.
+
+
+### Exported-form regression coverage — 2026-11-30
+
+- Extended contact API regression coverage to 10 tests, including the URL-encoded native form used by exported website ZIPs and the HTML confirmation response.
+- Latest verification commit: `b41bcd4a1288827ea243ac25409bdf8874267567`.
+- GitHub Actions run `46373916822`: all 10 regression tests passed and the Vite production build passed.
+
+
+## Advanced source-code editor and AI code generation — 2026-11-30
+
+- Added an Advanced Code Editor to Website Studio for custom HTML, CSS, JavaScript and React JSX.
+- Added a sandboxed Rendered Website preview mode for the actual exported HTML output; the iframe allows scripts/forms but does not grant same-origin access to the editor.
+- Extended the ZIP export with editable `source/custom.html`, `source/styles.css`, `source/script.js`, and (when React code is supplied) a runnable Vite React starter under `react-source/`.
+- Added `mode: "fullCode"` to the Gemini generation endpoint and a matching UI action to generate HTML/CSS/JS/React code from the user's website idea.
+- Added API validation so incomplete AI code responses fail with a clear 502 response instead of being saved as a successful result.
+- Added four generator API regression tests (successful source generation, missing API key, empty prompt, incomplete AI response).
+- Verification: commit `be4de16b41ad348324804fdafbe702cab45cf2a2` passed the full regression suite and Vite production build in GitHub Actions run `46374321912`.
+- Important limitation still requiring real Preview verification: the generated code mode has been tested with a mocked Gemini provider in CI; a real Gemini request and the rendered iframe need a runtime test on Cloudflare Preview.
+
+
+## Cloud projects, publishing and custom domains — 2026-11-30
+
+- Added D1 migration `migrations/0002_website_cloud_projects.sql` for cloud project records and version snapshots. Wrangler now explicitly points to `migrations/`.
+- Added authenticated cloud save/load/rename/duplicate/delete and restore-version actions. The private Owner Key is stored only as a SHA-256 hash; it is not included in cloud project JSON. Up to 20 cloud versions are retained. A single cloud project JSON is limited to 1.5 MB.
+- Added local version history with up to five device-only snapshots.
+- Added Cloudflare Pages direct publishing/update API. It creates a separate Pages project for each Website Studio site, uploads static HTML assets, and returns its `pages.dev` URL. Publishing first saves the project to D1.
+- Added a custom-domain API and UI. It attaches a fully qualified domain to the Pages project and returns DNS/verification information; HTTPS activation still depends on Cloudflare completing validation.
+- Added SEO language selection, Open Graph/Twitter metadata, `sitemap.xml`, and `robots.txt` to exported and published websites.
+- GitHub Actions checks are in place for contact forms, AI code generation, cloud project security/versioning, Cloudflare Pages publishing and custom-domain attachment. The individual API tests use mocked D1/Cloudflare/Gemini responses; real provider/runtime verification remains required.
+- Required Cloudflare configuration before runtime verification: apply migrations `0001_website_contact.sql` and `0002_website_cloud_projects.sql` to D1 database `acu-main-db`; confirm the Pages Functions `DB` binding; add encrypted `CLOUDFLARE_API_TOKEN` (Pages Write permission) and `CLOUDFLARE_ACCOUNT_ID` secrets to Preview and Production. Never paste the token into chat.
+- Hosting capacity note: this first publishing implementation creates one Pages project per site. Cloudflare Pages currently limits an account to 100 projects; a larger public multi-user platform will need a shared Workers/Workers for Platforms hosting architecture.
+- Production `main` remains unchanged; all new code is isolated to `website-studio-completion`.
+
+
+## Final local-project, accessibility and verification pass — 2026-11-30
+
+- Added a My Projects panel for opening, renaming, duplicating and deleting device-saved projects. Local deletion explicitly leaves cloud copies and published sites untouched.
+- Cloud save now also activates/updates the public contact-inbox owner record using the same hashed Owner Key. Generated, previewed and exported contact forms use the origin of the active Website Studio deployment, so Preview forms reach Preview Functions and Production forms reach Production Functions. The private Owner Key is never embedded in public HTML.
+- Added editable image alt text and a pre-publish check for SEO title/description, H1 presence, common image-alt omissions, and theme text/button contrast.
+- Uploaded PNG/JPG/WebP images are resized and compressed to WebP/JPEG (up to 300 KB); animated GIFs are preserved but limited to 300 KB to help keep D1 cloud projects within the 1.5 MB project limit.
+- Custom-domain controls now support add, status refresh and verification retry, with DNS/TXT details shown in the UI.
+- Fixed Pages publishing project identity to remain stable if a user renames the website. The account project limit is checked before creating a new Pages project.
+- Latest verified CI commit: `aa465d9e5c348794f68efe8b33051fa10797a1a6`; GitHub Actions run `46376649320`: **40 tests passed, 0 failed; production build passed**.
+- Still not considered launch-verified until the Cloudflare Preview runtime is checked with the actual D1 binding/migrations, Gemini key, and Pages API secrets. Production `main` has not been changed.
+
+
+### Canonical SEO URLs and latest CI — 2026-11-30
+
+- Published HTML now emits canonical URLs for each page, preferring a verified active custom domain and otherwise using the site's Pages URL.
+- Sitemap and robots.txt use the same verified canonical base URL.
+- Latest branch commit `e98de271184e2020b2840ed16bde52fad6d68ad0` passed GitHub Actions run `46376900181`: all 40 regression tests passed and the Vite production build passed.
+
+
+### Additional hardening — 2026-11-30
+
+- Added dedicated contact-inbox regression tests for owner claim, idempotent activation, wrong-key rejection, and message privacy.
+- Added custom-domain status refresh and verification retry controls; the API now enforces an 8 KB request limit and returns clear malformed/oversized request errors.
+- Added custom-domain status/retry tests and Cloudflare Pages 100-project-limit protection tests.
+- Fixed Cloudflare Pages Direct Upload manifest generation to use relative asset paths and to validate the same `index.html` key.
+- Added canonical URL and Open Graph URL metadata per page. Verified active custom domains are preferred as canonical origins; otherwise the site's Pages URL is used.
+- Image uploads now optimize PNG/JPG/WebP to WebP/JPEG (maximum 300 KB output), preserve small animated GIFs, and enforce a 900 KB total embedded-image budget to reduce D1 cloud-save failures.
+- Project switching/import now refreshes publish/domain panel state and resets inbox activation where a new project identity is loaded.
+- Remaining external checks: Cloudflare Preview runtime, actual D1 migration/binding, Gemini request, Pages API token, live publish/update, real contact submission, and DNS verification. These require the Cloudflare account configuration; GitHub CI mocks do not prove the live services.
+
+
+### Contact-inbox restore consistency — 2026-11-30
+
+- Restoring a cloud project version now also synchronizes the Owner Inbox display name with the restored website name.
+- Latest verified commit: `2bdd850`; GitHub Actions run `46377100461`: **40 tests passed, 0 failed; Vite production build passed**.
+
+
+### Starter templates and latest build verification — 2026-11-30
+
+- Added six ready-to-edit starter templates: Business/Agency, Personal Portfolio, Restaurant/Cafe, SaaS/App Landing Page, Blog/Publication, and Online Store Showcase.
+- Applying a template asks for confirmation, keeps the current Website ID/Owner Key and published domain identity, and creates normal editable sections that can be saved, previewed, exported, or published.
+- Latest verified commit: `a61b0e84d32b2acdd415795565af6f6dcbb95769`; GitHub Actions run `46377200447`: all regression tests passed and the Vite production build passed.
+- Published/exported contact form actions now resolve against the active Website Studio origin: branch-preview sites use the Preview API, and sites generated from Production use the Production API. After the feature branch is merged, previously preview-published websites should be republished from Production so their form endpoint points to Production.
+
+
+### Starter templates and final code status — 2026-11-30
+
+- Added six editable starter templates: Business/Agency, Personal Portfolio, Restaurant/Cafe, SaaS/App Landing Page, Blog/Publication and Online Store Showcase.
+- Template sections remain editable in the visual editor and are included in preview/export/publishing.
+- The latest template commit `d32f6c8` passed the Website Studio regression suite and Vite production build.
+- The implementation branch currently contains the editor, AI website/code generation, custom code/React source export, local and cloud projects, version history, Owner Inbox/contact forms, SEO/accessibility checks, optimized images, ZIP/JSON export, Cloudflare Pages publish/update and custom-domain management.
+
+
+## Independent launch-risk audit — 2026-11-30
+
+The latest branch head at the time of this audit is `867626feb401d4537ef69b981f4d7ca6505e92c7`. GitHub Actions run `46377299812` completed successfully: all 40 Node regression tests passed, and the Vite production build completed successfully.
+
+The following are explicitly **not** treated as verified or launch-ready until they are closed with real-environment evidence:
+
+1. **Cloudflare Preview environment:** the latest feature-branch deployment URL and runtime have not been independently verified. The Preview environment must be checked for the Pages Functions deployment and the `DB` D1 binding.
+2. **D1 production/preview readiness:** apply and verify both migrations (`0001_website_contact.sql`, `0002_website_cloud_projects.sql`) against the intended D1 database in each environment. A checked-in migration file is not proof that the remote database has been migrated.
+3. **Secrets and permissions:** confirm encrypted `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, and a least-privilege `CLOUDFLARE_API_TOKEN` with Pages write permission in Preview and Production. Never put secrets in Git or chat.
+4. **Live provider calls:** mocked Gemini tests do not prove real AI website generation or full-code generation. Run both against the configured Gemini API and record actual response success, latency, output completeness, and quota/error handling.
+5. **Live publish/update:** mocked Cloudflare API tests do not prove project creation, asset upload, deployment, or update in the user's Cloudflare account. Verify a real test site and its returned URL before enabling public launch.
+6. **Real contact form:** submit a form from a separately published site and verify the message appears only in the matching Owner Inbox. Test rate-limit behavior on the live D1-backed endpoint.
+7. **Public API abuse controls:** the AI generation endpoint currently has no application-level per-IP/account quota or authenticated usage gate. The contact form has a per-project/IP hourly count, but concurrent requests can race the count-then-insert check. Add/verify platform-level rate limits and usage controls before exposing paid or unrestricted public usage.
+8. **Hosting scale limit:** the current publisher provisions one Cloudflare Pages project per user website. The code protects against the account's 100-project ceiling, but this architecture is not suitable for an open-ended multi-user website-hosting service. A shared hosting architecture and abuse/quota policy are required before scale-up.
+9. **Generated source validation:** CI validates response shape with mocked Gemini output, not whether arbitrary AI-generated HTML/CSS/JS/React is syntactically valid, secure, or functionally correct. Keep the rendered sandbox preview and manual review as required gates; add automated source parsing/security checks before describing generated code as production-safe.
+10. **End-user acceptance:** verify the exported ZIP on Android and desktop, page navigation, image rendering, responsive breakpoints, keyboard/screen-reader basics, and contact submission. Existing development-preview checks do not cover every external browser or production environment.
+
+No production merge, production deployment, Cloudflare account mutation, or real customer-site publication was performed by this audit. These are separate launch gates, not assumed successes.
+
+
+## Follow-up fixes and verification — 2026-11-30
+
+- Cloud project deletion now removes the associated Owner Inbox messages and owner record as well as cloud versions/project data. A regression test covers the cleanup. The UI clears stale inbox state after deletion and explicitly warns that an already-published Pages site/custom domain remains online; its contact inbox is removed.
+- Corrected the local-history panel copy so it no longer says cloud version history is disconnected; corrected the image-upload hint to match the actual 5 MB input / 300 KB optimized-output limits.
+- Increased the Gemini output-token budget for full website and full-code generation to 16,384 (legacy single-page mode remains 2,048) and added a regression assertion for the full-code setting.
+- Latest verified branch head before this documentation update: `fcf1e63b0558ff3473d4dd570ab991a87ddc7b69`. GitHub Actions run `46380927886` passed: **41 tests passed, 0 failed; Vite production build passed**.
+- These fixes improve the feature branch but do not close the external Cloudflare Preview/D1/secrets/live-provider/live-publish/contact-form gates or the public API rate-limit and 100-project scaling risks listed above.
+
+
+## CTA and stable publishing URL improvements — 2026-11-30
+
+- Section buttons now have an editable optional destination. AI website generation includes `buttonUrl`; rendered/exported HTML supports HTTPS, mailto, tel, in-page anchors and safe relative page links. Script/data URLs and traversal-style destinations fall back safely. The pre-publish audit warns when a CTA would point to a missing contact section.
+- Extracted CTA URL validation into a small independently tested module. Added regression coverage for allowed destinations, unsafe destinations, fallbacks, and AI-generated CTA preservation.
+- Publishing now prefers the stable `<project>.pages.dev` alias when Cloudflare returns both a deployment-specific URL and stable aliases, avoiding canonical/sitemap links changing to a hash URL after each update.
+- Latest verified branch head before this documentation update: `d82dd30e759bc68649c0f558824ec1c2ffe27f4f`. GitHub Actions run `46381440231` passed: **45 tests passed, 0 failed; Vite production build passed**.
+
+
+## Pages asset-cache publishing flow — 2026-11-30
+
+- The publisher now calls Cloudflare Pages `check-missing` with the asset hashes, uploads only assets Cloudflare reports missing, then registers the complete hash set and creates the deployment manifest. This avoids re-uploading unchanged site assets on every update.
+- The regression test now verifies the missing-asset check, authenticated upload, hash registration, deployment manifest, and stable project URL.
+- Latest verified branch head before this documentation update: `aaa148daea30fdbd3a2c33fc609199d0db09245a`. GitHub Actions run `46381766863` passed: **45 tests passed, 0 failed; Vite production build passed**.
+
+
+## Preview database isolation finding — 2026-11-30
+
+The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-db` and has no `env.preview.d1_databases` override. Cloudflare Pages Wrangler configuration is shared across environments unless explicitly overridden, so Preview and Production can use the same D1 database. **Before routine Preview testing or public beta, create a separate Preview D1 database, add an `env.preview.d1_databases` binding, and apply the migrations to both databases.** Until then, treat Preview actions as writes to the same database as Production and avoid destructive or real-customer testing there.
+
+**Preview access control:** Cloudflare Pages preview deployments are public by default. Protect the Website Studio completion-branch preview with Cloudflare Access, or disable preview deployments until D1 isolation and runtime checks are complete. Do not treat an unlisted preview URL as private.
+
+**Visitor-data privacy gate:** contact submissions store visitor name, email, message, timestamp and a hashed IP identifier in D1. The current Owner Inbox has no per-message delete/export or automatic retention workflow; deleting the whole cloud project removes its inbox records. Before public launch, publish a clear privacy notice/terms, define a retention period, and provide an owner workflow for deleting or exporting individual messages.
