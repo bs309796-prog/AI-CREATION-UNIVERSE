@@ -69,6 +69,7 @@ const starterWebsite = (createIdentity = true) => ({
     title: "My Website",
     description: "Welcome to my website."
   },
+  customCode: { html: "", css: "", js: "", react: "" },
   pages: [{
     id: makeId(),
     title: "Home",
@@ -157,6 +158,12 @@ function normalizeWebsite(input, identityFallback = null) {
       title: String(input.seo?.title || base.seo.title).slice(0, 150),
       description: String(input.seo?.description || base.seo.description).slice(0, 300)
     },
+    customCode: {
+      html: typeof input.customCode?.html === "string" ? input.customCode.html.slice(0, 100000) : "",
+      css: typeof input.customCode?.css === "string" ? input.customCode.css.slice(0, 100000) : "",
+      js: typeof input.customCode?.js === "string" ? input.customCode.js.slice(0, 50000) : "",
+      react: typeof input.customCode?.react === "string" ? input.customCode.react.slice(0, 100000) : ""
+    },
     pages
   };
 }
@@ -175,6 +182,10 @@ const safeImageSource = (value) => {
 
 function makePageHTML(website, page) {
   const theme = website.theme || {};
+  const customCode = website.customCode || {};
+  const customHTML = typeof customCode.html === "string" ? customCode.html : "";
+  const customCSS = typeof customCode.css === "string" ? customCode.css : "";
+  const customJS = typeof customCode.js === "string" ? customCode.js : "";
   const nav = website.pages.map(p => {
     // Keep navigation targets identical to the filenames written into the ZIP.
     const targetFile = p.slug === "index" ? "index.html" : `${slugify(p.slug)}.html`;
@@ -255,13 +266,15 @@ p{font-size:18px;line-height:1.7}.cta-button,button{display:inline-block;backgro
 input,textarea{width:100%;padding:13px;border:1px solid #ccc;border-radius:7px;font:inherit}
 textarea{min-height:120px}footer{padding:30px;text-align:center;background:${theme.surface || "#f3f4f6"}}
 @media(max-width:600px){section{padding:45px 5%}nav{gap:12px}.hero{min-height:520px;padding:82px 6%}.hero h1{font-size:clamp(34px,10vw,52px)}.hero p{font-size:16px}.hero .cta-button{width:min(100%,280px);text-align:center}}
+${customCSS}
 </style>
 </head>
 <body>
 <nav><strong>${escapeHTML(website.name)}</strong>${nav}</nav>
-<main>${sections}</main>
+<main>${sections}${customHTML}</main>
 <!-- Native form submission is intentional: it works from Android file/content URIs
      where cross-origin fetch may be blocked. The endpoint returns a confirmation page. -->
+<script>${customJS}</script>
 </body></html>`;
 }
 
@@ -284,6 +297,8 @@ export default function WebsiteStudio({ onBack }) {
   const [imageStatus, setImageStatus] = useState("");
   const [showSEO, setShowSEO] = useState(false);
   const [showTheme, setShowTheme] = useState(false);
+  const [showCode, setShowCode] = useState(false);
+  const [previewMode, setPreviewMode] = useState("visual");
   const [projectName, setProjectName] = useState("My Website Project");
   const [inboxMessages, setInboxMessages] = useState([]);
   const [inboxLoading, setInboxLoading] = useState(false);
@@ -1078,23 +1093,68 @@ export default function WebsiteStudio({ onBack }) {
             <textarea style={inputStyle} value={website.seo.description}
               onChange={e => updateWebsite({ seo: { ...website.seo, description: e.target.value } })} />
           </div>}
+
+          <hr />
+          <button style={buttonStyle} onClick={() => setShowCode(!showCode)}>{"</>"} Advanced Code Editor</button>
+          {showCode && <div style={{ marginTop: 12 }}>
+            <p style={{ fontSize: 13 }}>Custom HTML, CSS and JavaScript are included in the live HTML preview and exported website. React component code is exported separately as a Vite starter source file.</p>
+            <label>Custom HTML</label>
+            <textarea style={{ ...inputStyle, minHeight: 180, fontFamily: "monospace" }}
+              value={website.customCode?.html || ""}
+              onChange={e => updateWebsite({ customCode: { ...(website.customCode || {}), html: e.target.value } })}
+              placeholder="<section><h2>My custom section</h2></section>" />
+            <label>Custom CSS</label>
+            <textarea style={{ ...inputStyle, minHeight: 160, fontFamily: "monospace" }}
+              value={website.customCode?.css || ""}
+              onChange={e => updateWebsite({ customCode: { ...(website.customCode || {}), css: e.target.value } })}
+              placeholder=".my-section { padding: 40px; }" />
+            <label>Custom JavaScript</label>
+            <textarea style={{ ...inputStyle, minHeight: 160, fontFamily: "monospace" }}
+              value={website.customCode?.js || ""}
+              onChange={e => updateWebsite({ customCode: { ...(website.customCode || {}), js: e.target.value } })}
+              placeholder="document.addEventListener('DOMContentLoaded', () => { console.log('Website ready'); });" />
+            <label>React Component (JSX)</label>
+            <textarea style={{ ...inputStyle, minHeight: 180, fontFamily: "monospace" }}
+              value={website.customCode?.react || ""}
+              onChange={e => updateWebsite({ customCode: { ...(website.customCode || {}), react: e.target.value } })}
+              placeholder="export default function App() { return <main><h1>Hello world</h1></main>; }" />
+          </div>}
         </div>
       </div>
 
       <div style={{ border: "1px solid #ddd", borderRadius: 12, padding: 14, marginTop: 18 }}>
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 12 }}>
           <h3 style={{ margin: 0, flex: 1 }}>Live Website Preview</h3>
+          <button style={{ ...buttonStyle, background: previewMode === "visual" ? "#ede9fe" : "#fff" }}
+            onClick={() => setPreviewMode("visual")}>Visual Editor</button>
+          <button style={{ ...buttonStyle, background: previewMode === "rendered" ? "#ede9fe" : "#fff" }}
+            onClick={() => setPreviewMode("rendered")}>Rendered Website</button>
           {["desktop", "tablet", "mobile"].map(size => (
             <button key={size} style={{ ...buttonStyle, background: device === size ? "#ede9fe" : "#fff" }}
               onClick={() => setDevice(size)}>{size}</button>
           ))}
         </div>
-        <div style={{
-          margin: "auto", width: device === "mobile" ? "375px" : device === "tablet" ? "768px" : "100%",
-          maxWidth: "100%", border: "1px solid #aaa", borderRadius: 8, overflow: "auto"
-        }}>
-          {activePage && previewPage(activePage)}
-        </div>
+        {previewMode === "visual" ? (
+          <div style={{
+            margin: "auto", width: device === "mobile" ? "375px" : device === "tablet" ? "768px" : "100%",
+            maxWidth: "100%", border: "1px solid #aaa", borderRadius: 8, overflow: "auto"
+          }}>
+            {activePage && previewPage(activePage)}
+          </div>
+        ) : (
+          <iframe
+            title="Rendered website preview"
+            sandbox="allow-scripts allow-forms"
+            referrerPolicy="no-referrer"
+            srcDoc={activePage ? makePageHTML(website, activePage) : ""}
+            style={{
+              display: "block", margin: "auto",
+              width: device === "mobile" ? "375px" : device === "tablet" ? "768px" : "100%",
+              maxWidth: "100%", height: 650, border: "1px solid #aaa", borderRadius: 8,
+              background: "#fff"
+            }}
+          />
+        )}
         <p style={{ fontSize: 12, opacity: .7 }}>
           Preview mode: select a page or section to edit. Export ZIP creates standalone HTML pages and shared navigation.
         </p>
