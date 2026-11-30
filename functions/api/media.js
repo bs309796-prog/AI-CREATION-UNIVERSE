@@ -137,6 +137,8 @@ export async function onRequestPost({ request, env }) {
     payload = {
       model,
       input: prompt,
+      background: true,
+      store: true,
       response_format: {
         type: "video",
         aspect_ratio: aspectRatio === "9:16" ? "9:16" : "16:9",
@@ -169,7 +171,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 230000);
+  const timeout = setTimeout(() => controller.abort(), 25000);
   let upstream;
   let result;
   try {
@@ -192,6 +194,10 @@ export async function onRequestPost({ request, env }) {
     return json({ success: false, error: "Gemini service से संपर्क नहीं हो पाया।" }, 502);
   } finally {
     clearTimeout(timeout);
+  }
+
+  if (type === "video" && upstream.ok && result?.id && result?.status !== "completed") {
+    return json({ success: true, type: "video", status: "processing", interactionId: result.id, model }, 202);
   }
 
   if (!upstream.ok) {
@@ -228,7 +234,46 @@ export async function onRequestPost({ request, env }) {
   return json({ success: true, type, model, mimeType, data: mediaData });
 }
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
+  const interactionId = new URL(request.url).searchParams.get("id");
+  if (interactionId) {
+    if (!/^v1_[A-Za-z0-9_-]{8,180}$/.test(interactionId)) {
+      return json({ success: false, error: "Invalid video job ID." }, 400);
+    }
+    if (!env?.GEMINI_API_KEY) {
+      return json({ success: false, error: "GEMINI_API_KEY secret is not configured." }, 503);
+    }
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25000);
+    let upstream;
+    let result;
+    try {
+      upstream = await fetch(`${ENDPOINT}/${encodeURIComponent(interactionId)}`, {
+        headers: { "x-goog-api-key": env.GEMINI_API_KEY, "Api-Revision": "2026-05-20" },
+        signal: controller.signal
+      });
+      result = await upstream.json();
+    } catch {
+      return json({ success: false, error: "Video job status could not be checked. Please retry." }, 502);
+    } finally {
+      clearTimeout(timeout);
+    }
+    if (!upstream.ok) {
+      return json({ success: false, error: (result?.error?.message || "Video job lookup failed.").slice(0, 500) }, 502);
+    }
+    if (result?.status === "failed" || result?.status === "cancelled") {
+      return json({ success: false, error: (result?.error?.message || "Video generation failed.").slice(0, 500), status: result.status }, 502);
+    }
+    if (result?.status !== "completed") {
+      return json({ success: true, status: "processing", interactionId, model: result?.model || MODELS.video });
+    }
+    const block = outputBlock(result, "video");
+    if (!block?.data || block.data.length > 18_000_000) {
+      return json({ success: false, error: "Completed video output is missing or exceeds the response limit." }, 502);
+    }
+    return json({ success: true, type: "video", status: "completed", model: result.model || MODELS.video, mimeType: block.mime_type || "video/mp4", data: block.data });
+  }
+
   return json({
     success: true,
     service: "AI Creation Universe Media API",
