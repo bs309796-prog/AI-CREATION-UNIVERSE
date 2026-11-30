@@ -106,3 +106,13 @@ These are development-preview tests, not production deployment verification. Des
 - Development-preview runtime checks: several core workflows passed as listed above.
 - Production main branch: intentionally unchanged; no merge or production deployment authorized.
 - Overall Website Studio completion: not complete; continue WS-01 through WS-06 and record evidence before completion.
+
+
+## Follow-up work recorded — 2026-11-30
+
+- Fixed `functions/api/contact-submit.js` GET health check: it no longer references an undefined `request` variable and now returns a JSON health response with CORS headers.
+- Added Node's built-in test runner and eight regression tests covering the contact API health response, CORS preflight, missing D1 binding, invalid email, unactivated inbox, honeypot handling, successful message storage, and rate limiting.
+- Added the regression test command to the Website Studio GitHub Actions workflow before the production build.
+- Verification: latest CI run for commit `a9b9f4f8901b242f5e5e8290e4ad0b1284b74072` completed successfully; regression-test step and Vite production build both passed.
+- Changes are confined to `website-studio-completion`; production `main` remains unchanged.
+- Remaining deployment verification: confirm the Cloudflare Preview deployment picks up the latest branch commit and verify the D1 binding/migration in the actual Preview environment.
