@@ -366,16 +366,17 @@ function auditWebsite(website) {
   return findings;
 }
 
-function makePageHTML(website, page) {
+function makePageHTML(website, page, canonicalOverride = "") {
   const theme = website.theme || {};
   const customCode = website.customCode || {};
   const customHTML = typeof customCode.html === "string" ? customCode.html : "";
   const customCSS = typeof customCode.css === "string" ? customCode.css : "";
   const customJS = typeof customCode.js === "string" ? customCode.js : "";
   const contactApiUrl = `${window.location.origin}/api/contact-submit`;
-  const canonicalBase = website.customDomain?.status === "active" && website.customDomain?.domain
-    ? `https://${website.customDomain.domain}`
-    : website.publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`;
+  const canonicalBase = canonicalOverride ||
+    (website.customDomain?.status === "active" && website.customDomain?.domain
+      ? `https://${website.customDomain.domain}`
+      : website.publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`);
   const canonicalPath = page.slug === "index" ? "/" : `/${slugify(page.slug)}.html`;
   const canonicalOrigin = canonicalBase.endsWith("/") ? canonicalBase.slice(0, -1) : canonicalBase;
   const canonicalUrl = `${canonicalOrigin}${canonicalPath}`;
@@ -1047,12 +1048,12 @@ export default function WebsiteStudio({ onBack }) {
       const files = [
         {
           path: "index.html",
-          content: makePageHTML(website, website.pages[0]),
+          content: makePageHTML(website, website.pages[0], seoBaseUrl),
           contentType: "text/html; charset=utf-8"
         },
         ...website.pages.slice(1).map(page => ({
           path: `${slugify(page.slug)}.html`,
-          content: makePageHTML(website, page),
+          content: makePageHTML(website, page, seoBaseUrl),
           contentType: "text/html; charset=utf-8"
         })),
         { path: "sitemap.xml", content: seoFiles.sitemap, contentType: "application/xml; charset=utf-8" },
