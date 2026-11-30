@@ -985,19 +985,46 @@ export default function WebsiteStudio({ onBack }) {
         { path: "sitemap.xml", content: seoFiles.sitemap, contentType: "application/xml; charset=utf-8" },
         { path: "robots.txt", content: seoFiles.robots, contentType: "text/plain; charset=utf-8" }
       ];
-      const response = await fetch("/api/publish-website", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          projectId: website.projectId,
-          ownerKey: website.ownerKey,
-          projectName: website.name || projectName,
-          files
-        })
+      const hostingResponse = await fetch("/api/publish-shared-website", {
+        method: "GET",
+        cache: "no-store"
       });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || !data.success || !data.url) {
-        throw new Error(data.error || `Publishing failed (HTTP ${response.status}).`);
+      const hostingStatus = await hostingResponse.json().catch(() => ({}));
+      if (hostingStatus.enabled && !hostingStatus.ready) {
+        throw new Error(hostingStatus.message || "Shared hosting is enabled but not ready. Existing Pages publishing was not attempted.");
+      }
+
+      let data;
+      if (hostingStatus.ready) {
+        const sharedResponse = await fetch("/api/publish-shared-website", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            projectId: website.projectId,
+            ownerKey: website.ownerKey,
+            projectName: website.name || projectName,
+            files: files.map(file => ({ path: file.path, content: file.content }))
+          })
+        });
+        data = await sharedResponse.json().catch(() => ({}));
+        if (!sharedResponse.ok || !data.success || !data.url) {
+          throw new Error(data.error || `Shared hosting publish failed (HTTP ${sharedResponse.status}).`);
+        }
+      } else {
+        const response = await fetch("/api/publish-website", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            projectId: website.projectId,
+            ownerKey: website.ownerKey,
+            projectName: website.name || projectName,
+            files
+          })
+        });
+        data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.success || !data.url) {
+          throw new Error(data.error || `Publishing failed (HTTP ${response.status}).`);
+        }
       }
       setPublishedUrl(data.url);
       const publishedProject = { ...website, publishedUrl: data.url };
