@@ -392,6 +392,8 @@ export default function WebsiteStudio({ onBack }) {
   const [inboxActivated, setInboxActivated] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [versionHistory, setVersionHistory] = useState([]);
+  const [showProjects, setShowProjects] = useState(false);
+  const [savedProjects, setSavedProjects] = useState([]);
   const [cloudHistory, setCloudHistory] = useState([]);
   const [cloudLoading, setCloudLoading] = useState(false);
   const [showCloudHistory, setShowCloudHistory] = useState(false);
@@ -972,6 +974,98 @@ export default function WebsiteStudio({ onBack }) {
     setMessage("Private backup downloaded. इसमें Owner Key है—इसे public website/ZIP में upload न करें।");
   };
 
+  const refreshSavedProjects = () => {
+    try {
+      const raw = localStorage.getItem("acu-website-projects");
+      const saved = raw ? JSON.parse(raw) : {};
+      const entries = saved && typeof saved === "object" && !Array.isArray(saved)
+        ? Object.entries(saved).map(([name, project]) => ({ name, project }))
+        : [];
+      setSavedProjects(entries.sort((a, b) => a.name.localeCompare(b.name)));
+    } catch {
+      setSavedProjects([]);
+      setMessage("Could not read saved projects on this device.");
+    }
+  };
+
+  const openSavedProject = (name) => {
+    const entry = savedProjects.find(item => item.name === name);
+    if (!entry) return;
+    const loaded = normalizeWebsite(entry.project, website);
+    setWebsite(loaded);
+    setProjectName(name);
+    setActivePageId(loaded.pages[0]?.id || null);
+    setActiveSectionId(null);
+    setInboxActivated(false);
+    setShowProjects(false);
+    setMessage(`Opened "${name}" from this device.`);
+  };
+
+  const renameSavedProject = (name) => {
+    const nextName = window.prompt("Enter a new project name:", name)?.trim().slice(0, 80);
+    if (!nextName || nextName === name) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      if (Object.prototype.hasOwnProperty.call(saved, nextName)) return setMessage("A project with that name already exists.");
+      Object.defineProperty(saved, nextName, { value: saved[name], enumerable: true, configurable: true, writable: true });
+      delete saved[name];
+      localStorage.setItem("acu-website-projects", JSON.stringify(saved));
+      const oldHistoryKey = `acu-website-history-${slugify(name)}`;
+      const newHistoryKey = `acu-website-history-${slugify(nextName)}`;
+      const oldHistory = localStorage.getItem(oldHistoryKey);
+      if (oldHistory) {
+        localStorage.setItem(newHistoryKey, oldHistory);
+        localStorage.removeItem(oldHistoryKey);
+      }
+      if (projectName === name) setProjectName(nextName);
+      refreshSavedProjects();
+      setMessage("Local project renamed.");
+    } catch {
+      setMessage("Could not rename the local project.");
+    }
+  };
+
+  const duplicateSavedProject = (name) => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      const original = saved[name];
+      if (!original) return;
+      let nextName = `${name} Copy`.slice(0, 80);
+      let suffix = 2;
+      while (Object.prototype.hasOwnProperty.call(saved, nextName)) {
+        nextName = `${name} Copy ${suffix++}`.slice(0, 80);
+      }
+      const duplicate = normalizeWebsite({
+        ...original,
+        projectId: makeProjectId(),
+        ownerKey: makeOwnerKey(),
+        name: `${original.name} Copy`,
+        publishedUrl: "",
+        customDomain: null
+      }, website);
+      Object.defineProperty(saved, nextName, { value: duplicate, enumerable: true, configurable: true, writable: true });
+      localStorage.setItem("acu-website-projects", JSON.stringify(saved));
+      refreshSavedProjects();
+      setMessage(`Created local copy "${nextName}". Save it to Cloud separately if needed.`);
+    } catch {
+      setMessage("Could not duplicate the local project. Device storage may be full.");
+    }
+  };
+
+  const deleteSavedProject = (name) => {
+    if (!window.confirm(`Delete the local saved copy "${name}"? This does not delete its cloud copy or published website.`)) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      delete saved[name];
+      localStorage.setItem("acu-website-projects", JSON.stringify(saved));
+      localStorage.removeItem(`acu-website-history-${slugify(name)}`);
+      refreshSavedProjects();
+      setMessage("Local saved copy deleted. Cloud copy and published website are unchanged.");
+    } catch {
+      setMessage("Could not delete the local saved copy.");
+    }
+  };
+
   const loadVersionHistory = (name = projectName) => {
     try {
       const historyKey = `acu-website-history-${slugify(name)}`;
@@ -1340,6 +1434,7 @@ export default function WebsiteStudio({ onBack }) {
         <button style={buttonStyle} onClick={redoWebsiteChange} disabled={!redoStack.length} title="Redo undone website change">↷ Redo</button>
         <button style={buttonStyle} onClick={saveProject}>Save Local</button>
         <button style={buttonStyle} onClick={loadProject}>Load Local</button>
+        <button style={buttonStyle} onClick={() => { refreshSavedProjects(); setShowProjects(true); }}>My Projects</button>
         <button style={buttonStyle} onClick={saveCloudProject} disabled={cloudLoading}>{cloudLoading ? "Cloud..." : "Save to Cloud"}</button>
         <button style={buttonStyle} onClick={loadCloudProject} disabled={cloudLoading}>Load from Cloud</button>
         <button style={buttonStyle} onClick={loadCloudHistory} disabled={cloudLoading}>Cloud Versions</button>
@@ -1380,6 +1475,26 @@ export default function WebsiteStudio({ onBack }) {
           {customDomainResult.validation?.txt_name && <p>TXT name: <strong>{customDomainResult.validation.txt_name}</strong><br />TXT value: <strong>{customDomainResult.validation.txt_value}</strong></p>}
           <p>HTTPS certificate activates after Cloudflare verifies the domain and DNS.</p>
         </div>}
+      </div>}
+
+      {showProjects && <div className="studio-panel" style={{ marginBottom: 18 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+          <h3 style={{ margin: 0 }}>My Saved Projects</h3>
+          <button style={buttonStyle} onClick={() => setShowProjects(false)}>Close</button>
+        </div>
+        <p style={{ fontSize: 13 }}>These are saved on this device. Each project can also be saved to Cloud using its private Owner Key.</p>
+        {savedProjects.length ? savedProjects.map(entry => (
+          <div key={entry.name} style={{ padding: 10, marginTop: 8, border: "1px solid #64748b", borderRadius: 9 }}>
+            <strong>{entry.name}</strong>
+            <p style={{ margin: "4px 0 8px", fontSize: 13 }}>{entry.project?.name || "Website"} · {entry.project?.pages?.length || 0} page(s) {entry.project?.publishedUrl ? "· Published" : ""}</p>
+            <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
+              <button style={buttonStyle} onClick={() => openSavedProject(entry.name)}>Open</button>
+              <button style={buttonStyle} onClick={() => renameSavedProject(entry.name)}>Rename</button>
+              <button style={buttonStyle} onClick={() => duplicateSavedProject(entry.name)}>Duplicate</button>
+              <button style={buttonStyle} onClick={() => deleteSavedProject(entry.name)}>Delete Local</button>
+            </div>
+          </div>
+        )) : <p style={{ fontSize: 13 }}>No local projects saved yet. Use Save Local to create one.</p>}
       </div>}
 
       {showCloudHistory && <div className="studio-panel" style={{ marginBottom: 18 }}>
