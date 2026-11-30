@@ -55,13 +55,21 @@ export async function onRequestPost({ request, env }) {
 
     const projectName = getPagesProjectName(body.projectName, projectId);
     const endpoint = `${API_BASE}/accounts/${accountId}/pages/projects/${projectName}/domains`;
-    const response = await fetch(endpoint, {
-      method: "POST",
+    const action = String(body.action || "add");
+    if (!["add", "status", "retry"].includes(action)) {
+      return reply({ success: false, error: "Unsupported custom-domain action." }, 400);
+    }
+    const requestUrl = action === "add"
+      ? endpoint
+      : `${endpoint}/${encodeURIComponent(domain)}`;
+    const response = await fetch(requestUrl, {
+      method: action === "add" ? "POST" : action === "retry" ? "PATCH" : "GET",
       headers: {
         Authorization: `Bearer ${apiToken}`,
-        "Content-Type": "application/json"
+        ...(action === "add" || action === "retry" ? { "Content-Type": "application/json" } : {})
       },
-      body: JSON.stringify({ name: domain })
+      ...(action === "add" ? { body: JSON.stringify({ name: domain }) } :
+        action === "retry" ? { body: "{}" } : {})
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.success) {
@@ -80,7 +88,11 @@ export async function onRequestPost({ request, env }) {
       verification: result.verification_data || null,
       pagesProject: projectName,
       cnameTarget: `${projectName}.pages.dev`,
-      message: "Custom domain added to Cloudflare Pages. Complete any DNS verification shown below; HTTPS activates after Cloudflare validates the domain."
+      message: action === "status"
+        ? "Latest custom-domain verification status loaded."
+        : action === "retry"
+          ? "Cloudflare has been asked to retry custom-domain validation."
+          : "Custom domain added to Cloudflare Pages. Complete any DNS verification shown below; HTTPS activates after Cloudflare validates the domain."
     });
   } catch (error) {
     console.error("WEBSITE_CUSTOM_DOMAIN_ERROR:", error?.message || "Unknown error");
