@@ -1487,3 +1487,66 @@ footer { color: #7783aa; }
   .studio-card-title { align-items: center; }
   .studio-status { margin-bottom: 7px; }
 }
+
+
+/* Signature 3D-inspired hero treatment */
+.welcome-art {
+  position: relative;
+  isolation: isolate;
+  transform: perspective(700px) rotateY(-12deg) rotateX(7deg);
+  animation: acuHeroFloat 6s ease-in-out infinite;
+}
+.welcome-art::before,
+.welcome-art::after {
+  content: "";
+  position: absolute;
+  inset: -15px;
+  z-index: -1;
+  border: 1px solid rgba(156,139,255,.35);
+  border-radius: 34px;
+  transform: rotate(22deg) scale(.92);
+  box-shadow: 0 0 25px rgba(111,92,255,.12);
+}
+.welcome-art::after {
+  inset: -28px;
+  border-color: rgba(83,196,255,.18);
+  transform: rotate(-18deg) scale(.91);
+  animation: acuOrbit 16s linear infinite;
+}
+.welcome-art svg {
+  filter: drop-shadow(0 0 14px rgba(179,158,255,.75));
+  animation: acuIconGlow 3.5s ease-in-out infinite alternate;
+}
+@keyframes acuHeroFloat {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -9px; }
+}
+@keyframes acuOrbit {
+  to { rotate: 360deg; }
+}
+@keyframes acuIconGlow {
+  from { filter: drop-shadow(0 0 8px rgba(179,158,255,.45)); }
+  to { filter: drop-shadow(0 0 20px rgba(83,196,255,.72)); }
+}
+.brand-icon { position: relative; overflow: hidden; }
+.brand-icon::after {
+  content: "";
+  position: absolute; inset: -60% -30%;
+  background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,.28), transparent 60%);
+  transform: translateX(-65%) rotate(15deg);
+  animation: acuBrandShine 7s ease-in-out infinite;
+}
+@keyframes acuBrandShine {
+  0%, 55%, 100% { transform: translateX(-65%) rotate(15deg); }
+  75% { transform: translateX(65%) rotate(15deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-art, .welcome-art::after, .welcome-art svg, .brand-icon::after {
+    animation: none !important;
+  }
+}
+@media (max-width: 700px) {
+  .welcome-art { transform: none; animation: none; }
+  .welcome-art::before { inset: -7px; }
+  .welcome-art::after { inset: -13px; }
+}
