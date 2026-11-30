@@ -67,7 +67,8 @@ const starterWebsite = (createIdentity = true) => ({
   },
   seo: {
     title: "My Website",
-    description: "Welcome to my website."
+    description: "Welcome to my website.",
+    language: "en"
   },
   customCode: { html: "", css: "", js: "", react: "" },
   pages: [{
@@ -156,7 +157,10 @@ function normalizeWebsite(input, identityFallback = null) {
     },
     seo: {
       title: String(input.seo?.title || base.seo.title).slice(0, 150),
-      description: String(input.seo?.description || base.seo.description).slice(0, 300)
+      description: String(input.seo?.description || base.seo.description).slice(0, 300),
+      language: ["en", "hi", "en-IN", "hi-IN"].includes(input.seo?.language)
+        ? input.seo.language
+        : base.seo.language
     },
     customCode: {
       html: typeof input.customCode?.html === "string" ? input.customCode.html.slice(0, 100000) : "",
@@ -179,6 +183,23 @@ const safeImageSource = (value) => {
   const isHttpsImage = /^https:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[a-z0-9._~!$&'()*+,;=:@%/?#-]*)?$/i.test(source);
   return isDataImage || isHttpsImage ? source : "";
 };
+
+function getPagesProjectName(siteName, projectId) {
+  const slug = String(siteName || "website").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 20) || "website";
+  return `acu-${slug}-${String(projectId).replace(/-/g, "").slice(0, 8)}`;
+}
+
+function buildSeoFiles(website, baseUrl) {
+  const urls = website.pages.map(page => {
+    const path = page.slug === "index" ? "/" : `/${slugify(page.slug)}.html`;
+    return `  <url><loc>${escapeHTML(baseUrl + path)}</loc></url>`;
+  }).join("\n");
+  return {
+    sitemap: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+    robots: `User-agent: *\nAllow: /\nSitemap: ${baseUrl}/sitemap.xml\n`
+  };
+}
 
 function makePageHTML(website, page) {
   const theme = website.theme || {};
@@ -238,12 +259,20 @@ function makePageHTML(website, page) {
   }).join("\n");
 
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${escapeHTML(website.seo?.language || "en")}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHTML(website.seo?.title || website.name)}</title>
 <meta name="description" content="${escapeHTML(website.seo?.description || "")}">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="${escapeHTML(theme.accent || "#2563eb")}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${escapeHTML(website.seo?.title || website.name)}">
+<meta property="og:description" content="${escapeHTML(website.seo?.description || "")}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="${escapeHTML(website.seo?.title || website.name)}">
+<meta name="twitter:description" content="${escapeHTML(website.seo?.description || "")}">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:${theme.font || "Arial,sans-serif"};background:${theme.background || "#fff"};color:${theme.text || "#172033"}}
 nav{display:flex;gap:20px;flex-wrap:wrap;align-items:center;padding:18px 6%;background:${theme.surface || "#f3f4f6"}}
@@ -1457,6 +1486,14 @@ export default function WebsiteStudio({ onBack }) {
             <label>SEO Description</label>
             <textarea style={inputStyle} value={website.seo.description}
               onChange={e => updateWebsite({ seo: { ...website.seo, description: e.target.value } })} />
+            <label>Website Language</label>
+            <select style={inputStyle} value={website.seo.language || "en"}
+              onChange={e => updateWebsite({ seo: { ...website.seo, language: e.target.value } })}>
+              <option value="en">English</option>
+              <option value="hi">Hindi</option>
+              <option value="en-IN">English (India)</option>
+              <option value="hi-IN">Hindi (India)</option>
+            </select>
           </div>}
 
           <hr />
