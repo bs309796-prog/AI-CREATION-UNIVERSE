@@ -116,7 +116,7 @@ export async function onRequestPost({ request, env }) {
       return reply({ success: false, error: "Publish requires between 1 and 100 website files." }, 400);
     }
 
-    const platformSlug = `site-${projectId.replace(/-/g, "").slice(0, 12)}`;
+    const platformSlug = `site-${projectId.toLowerCase()}`;
     const hostname = `${platformSlug}.${baseDomain}`;
     const existingDomain = await env.DB.prepare(`
       SELECT project_id
