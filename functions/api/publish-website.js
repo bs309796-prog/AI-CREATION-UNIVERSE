@@ -154,6 +154,16 @@ export async function onRequestPost({ request, env }) {
 
     const existingResponse = await fetch(projectUrl, { headers: authHeaders });
     if (existingResponse.status === 404) {
+      const projects = await cloudflareJson(`${API_BASE}/accounts/${accountId}/pages/projects?per_page=100`, {
+        method: "GET",
+        headers: authHeaders
+      }, "List Pages projects");
+      if (Array.isArray(projects) && projects.length >= 100) {
+        return reply({
+          success: false,
+          error: "This Cloudflare account has reached the 100 Pages project limit. More than 100 hosted sites requires a shared Workers/Workers for Platforms hosting setup."
+        }, 429);
+      }
       await cloudflareJson(`${API_BASE}/accounts/${accountId}/pages/projects`, {
         method: "POST",
         headers: { ...authHeaders, "Content-Type": "application/json" },
