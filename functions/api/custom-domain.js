@@ -1,5 +1,6 @@
 import {
   validProjectId,
+  readContactBody,
   sha256Hex,
   constantTimeEqual
 } from "./_contact.js";
@@ -33,7 +34,10 @@ export async function onRequestPost({ request, env }) {
       return reply({ success: false, error: "Cloudflare Pages API credentials and D1 binding must be configured." }, 503);
     }
 
-    const body = await request.json();
+    const body = await readContactBody(request, 8 * 1024);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return reply({ success: false, error: "Request body must be a JSON object." }, 400);
+    }
     const projectId = String(body?.projectId || "");
     const ownerKey = String(body?.ownerKey || "");
     const domain = normalizeDomain(body?.domain);
@@ -95,7 +99,14 @@ export async function onRequestPost({ request, env }) {
           : "Custom domain added to Cloudflare Pages. Complete any DNS verification shown below; HTTPS activates after Cloudflare validates the domain."
     });
   } catch (error) {
-    console.error("WEBSITE_CUSTOM_DOMAIN_ERROR:", error?.message || "Unknown error");
-    return reply({ success: false, error: "Could not add the custom domain. Check the domain and Cloudflare Pages permissions." }, 502);
+    const status = error?.message === "REQUEST_TOO_LARGE" ? 413 :
+      error?.message === "INVALID_JSON" ? 400 : 502;
+    if (status === 502) console.error("WEBSITE_CUSTOM_DOMAIN_ERROR:", error?.message || "Unknown error");
+    return reply({
+      success: false,
+      error: status === 413 ? "Request is too large." :
+        status === 400 ? "Request body must be valid JSON." :
+          "Could not add the custom domain. Check the domain and Cloudflare Pages permissions."
+    }, status);
   }
 }
