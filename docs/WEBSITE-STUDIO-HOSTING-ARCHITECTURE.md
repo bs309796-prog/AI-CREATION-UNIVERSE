@@ -140,4 +140,6 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 - Uses a single D1 batch to archive the current release, reactivate the selected release, and update the active-release pointer.
 - Rejects failed or incomplete uploads and returns an idempotent success when the requested release is already active.
 - Added regression tests for successful rollback, wrong Owner Key, failed release rejection, missing hostname, idempotency, and disabled feature flag.
-- The endpoint is not yet connected to a release-history UI and has not been run against a real D1 database. Rollback remains unavailable until isolated Preview migrations and Worker routing are configured and verified.
+- Added an Owner Key-authenticated release-list action in the same POST endpoint; the Owner Key is sent in the request body rather than a URL.
+- Connected Website Studio to a Shared Release History panel with Restore controls. Restoring saves the selected release URL/provider back into the cloud project record.
+- The release history and rollback UI/API have not been run against a real D1 database. Rollback remains unavailable until isolated Preview migrations and Worker routing are configured and verified.
