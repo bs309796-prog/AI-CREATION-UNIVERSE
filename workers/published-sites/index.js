@@ -79,7 +79,9 @@ export async function handlePublishedSiteRequest(request, env) {
     `).bind(hostname).first();
     if (!domain) return json({ success: false, error: "Website domain is not active." }, 404);
 
-    if (request.method === "OPTIONS") return contactOptions();\n\n    const type = request.headers.get("Content-Type") || "";
+    if (request.method === "OPTIONS") return contactOptions();
+
+    const type = request.headers.get("Content-Type") || "";
     const raw = await request.text();
     let body;
     try {
