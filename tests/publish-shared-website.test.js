@@ -1,0 +1,139 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { onRequestGet, onRequestPost } from "../functions/api/publish-shared-website.js";
+import { sha256Hex } from "../functions/api/_contact.js";
+
+const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
+const OWNER_KEY = "A".repeat(48);
+
+async function makeEnv({ putError = false } = {}) {
+  const calls = [];
+  const ownerKeyHash = await sha256Hex(OWNER_KEY);
+  const DB = {
+    prepare(sql) {
+      return {
+        bind(...values) {
+          return {
+            async first() {
+              calls.push({ type: "first", sql, values });
+              if (sql.includes("website_cloud_projects")) return { owner_key_hash: ownerKeyHash };
+              return null;
+            },
+            async run() {
+              calls.push({ type: "run", sql, values });
+              return { success: true };
+            }
+          };
+        }
+      };
+    },
+    async batch(statements) {
+      calls.push({ type: "batch", statements });
+      return [];
+    }
+  };
+  const objects = [];
+  const SITE_ASSETS = {
+    async put(key, value, options) {
+      if (putError) throw new Error("R2 write failed");
+      objects.push({ key, value, options });
+    }
+  };
+  return { env: { DB, SITE_ASSETS }, calls, objects };
+}
+
+function makeRequest(body) {
+  return new Request("https://studio.example.test/api/publish-shared-website", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+}
+
+function validBody(overrides = {}) {
+  return {
+    projectId: PROJECT_ID,
+    ownerKey: OWNER_KEY,
+    projectName: "Example",
+    files: [
+      { path: "index.html", content: "<h1>Hello</h1>" },
+      { path: "assets/site.css", content: "body{margin:0}" }
+    ],
+    ...overrides
+  };
+}
+
+test("GET reports shared publishing unavailable until both bindings exist", async () => {
+  const response = await onRequestGet({ env: {} });
+  assert.equal(response.status, 503);
+});
+
+test("POST stores immutable R2 objects and atomically activates the new release", async () => {
+  const { env, calls, objects } = await makeEnv();
+  const response = await onRequestPost({ request: makeRequest(validBody()), env });
+  const data = await response.json();
+  assert.equal(response.status, 201);
+  assert.equal(data.success, true);
+  assert.equal(data.fileCount, 2);
+  assert.equal(objects.length, 2);
+  assert.ok(objects.every(item => item.key.includes(`sites/${PROJECT_ID}/releases/${data.releaseId}/`)));
+  const batch = calls.find(call => call.type === "batch");
+  assert.ok(batch);
+  assert.equal(batch.statements.length, 3);
+  assert.ok(batch.statements[2].sql.includes("website_site_settings"));
+});
+
+test("POST rejects an incorrect Owner Key before writing any objects", async () => {
+  const { env, objects } = await makeEnv();
+  const response = await onRequestPost({
+    request: makeRequest(validBody({ ownerKey: "B".repeat(48) })),
+    env
+  });
+  assert.equal(response.status, 401);
+  assert.equal(objects.length, 0);
+});
+
+test("POST rejects traversal and reserved API paths", async () => {
+  const { env, objects } = await makeEnv();
+  const traversal = await onRequestPost({
+    request: makeRequest(validBody({
+      files: [
+        { path: "index.html", content: "ok" },
+        { path: "../secret.txt", content: "no" }
+      ]
+    })),
+    env
+  });
+  const reserved = await onRequestPost({
+    request: makeRequest(validBody({
+      files: [
+        { path: "index.html", content: "ok" },
+        { path: "api/contact-submit", content: "shadow" }
+      ]
+    })),
+    env
+  });
+  assert.equal(traversal.status, 400);
+  assert.equal(reserved.status, 400);
+  assert.equal(objects.length, 0);
+});
+
+test("POST requires index.html in every release", async () => {
+  const { env, objects } = await makeEnv();
+  const response = await onRequestPost({
+    request: makeRequest(validBody({
+      files: [{ path: "about.html", content: "about" }]
+    })),
+    env
+  });
+  assert.equal(response.status, 400);
+  assert.equal(objects.length, 0);
+});
+
+test("POST marks an incomplete release failed when an R2 upload fails", async () => {
+  const { env, calls, objects } = await makeEnv({ putError: true });
+  const response = await onRequestPost({ request: makeRequest(validBody()), env });
+  assert.equal(response.status, 502);
+  assert.equal(objects.length, 0);
+  assert.ok(calls.some(call => call.type === "run" && call.sql.includes("SET status = 'failed'")));
+});
