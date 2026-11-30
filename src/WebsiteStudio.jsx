@@ -1509,10 +1509,6 @@ export default function WebsiteStudio({ onBack }) {
             <button style={buttonStyle} onClick={() => refreshCustomDomain("retry")} disabled={cloudLoading}>Retry Verification</button>
           </div>
           <p>Domain: <strong>{customDomainResult.domain}</strong> · Status: <strong>{customDomainResult.status}</strong></p>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button style={buttonStyle} onClick={() => refreshCustomDomain("status")} disabled={cloudLoading}>Check Domain Status</button>
-            {customDomainResult.status !== "active" && <button style={buttonStyle} onClick={() => refreshCustomDomain("retry")} disabled={cloudLoading}>Retry Verification</button>}
-          </div>
           <p>For a subdomain, create this DNS record: CNAME <strong>{customDomainResult.domain}</strong> → <strong>{customDomainResult.cnameTarget}</strong>.</p>
           <p>For an apex/root domain (example.com), add the domain as a Cloudflare zone and point its nameservers to Cloudflare. Follow any TXT/HTTP validation shown here. Cloudflare activates HTTPS after verification.</p>
           {customDomainResult.validation?.txt_name && <p>TXT name: <strong>{customDomainResult.validation.txt_name}</strong><br />TXT value: <strong>{customDomainResult.validation.txt_value}</strong></p>}
