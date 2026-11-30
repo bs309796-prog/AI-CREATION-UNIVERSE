@@ -121,7 +121,7 @@ test("POST rate-limits an IP after five messages in the current UTC hour", async
   });
   assert.equal(response.status, 429);
   assert.equal(calls.filter(call => call.type === "run").length, 0);
-  assert.match(calls.find(call => call.sql.includes("website_contact_rate_limits")).sql, /ON CONFLICT[\\s\\S]*RETURNING request_count/);
+  assert.match(calls.find(call => call.sql.includes("website_contact_rate_limits")).sql, /ON CONFLICT[\s\S]*RETURNING request_count/);
 });
 
 test("POST accepts the URL-encoded form used by exported websites", async () => {
@@ -187,6 +187,6 @@ test("POST atomically increments the per-project hourly rate counter", async () 
   assert.equal(response.status, 201);
   const counter = calls.find(call => call.sql.includes("website_contact_rate_limits"));
   assert.ok(counter);
-  assert.match(counter.sql, /request_count = website_contact_rate_limits\\.request_count \\+ 1/);
+  assert.match(counter.sql, /request_count = website_contact_rate_limits\.request_count \+ 1/);
   assert.match(counter.sql, /RETURNING request_count/);
 });
