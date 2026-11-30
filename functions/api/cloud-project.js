@@ -221,11 +221,17 @@ export async function onRequestPost({ request, env }) {
 
       const now = new Date().toISOString();
       const nextVersion = Number(owner.current_version || 0) + 1;
+      const restoredProject = JSON.parse(snapshot.project_json);
+      const restoredSiteName = cleanName(restoredProject?.name, "Website");
       await env.DB.prepare(`
         UPDATE website_cloud_projects
         SET project_json = ?, current_version = ?, updated_at = ?
         WHERE project_id = ?
       `).bind(snapshot.project_json, nextVersion, now, projectId).run();
+      await env.DB.prepare(`
+        UPDATE website_contact_owners SET site_name = ?
+        WHERE project_id = ?
+      `).bind(restoredSiteName, projectId).run();
       await env.DB.prepare(`
         INSERT INTO website_cloud_project_versions
           (project_id, version, project_json, created_at)
@@ -236,7 +242,7 @@ export async function onRequestPost({ request, env }) {
         success: true,
         version: nextVersion,
         restoredFrom: version,
-        project: JSON.parse(snapshot.project_json),
+        project: restoredProject,
         message: `Version ${version} restored as new cloud version ${nextVersion}.`
       });
     }
