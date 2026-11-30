@@ -16,7 +16,7 @@ function makeRequest(body, headers = {}) {
   });
 }
 
-function makeDatabase({ owner = { project_id: PROJECT_ID }, count = 0 } = {}) {
+function makeDatabase({ owner = { project_id: PROJECT_ID }, count = 0, rateError = false } = {}) {
   const calls = [];
   const db = {
     prepare(sql) {
@@ -25,7 +25,7 @@ function makeDatabase({ owner = { project_id: PROJECT_ID }, count = 0 } = {}) {
           return {
             async first() {
               calls.push({ type: "first", sql, values });
-              if (sql.includes("INSERT INTO website_contact_rate_limits")) return { request_count: count + 1 };
+              if (sql.includes("INSERT INTO website_contact_rate_limits")) {\n                if (rateError) throw new Error("rate limit table unavailable");\n                return { request_count: count + 1 };\n              }
               if (sql.includes("website_contact_owners")) return owner;
               return null;
             },
@@ -189,4 +189,17 @@ test("POST atomically increments the per-project hourly rate counter", async () 
   assert.ok(counter);
   assert.match(counter.sql, /request_count = website_contact_rate_limits\.request_count \+ 1/);
   assert.match(counter.sql, /RETURNING request_count/);
+});
+
+
+test("POST fails closed with 503 when atomic rate-limit storage is unavailable", async () => {
+  const { db, calls } = makeDatabase({ rateError: true });
+  const response = await onRequestPost({
+    request: makeRequest(validBody, { "CF-Connecting-IP": "203.0.113.13" }),
+    env: { DB: db }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.match(data.error, /temporarily unavailable/i);
+  assert.equal(calls.filter(call => call.type === "run").length, 0);
 });
