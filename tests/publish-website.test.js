@@ -88,7 +88,7 @@ test("publish API creates a Pages project, uploads assets and deploys the site",
       assert.ok(manifest["index.html"]);
       return cfResponse({
         id: "deployment-123",
-        url: "https://acu-site-123e4567.pages.dev",
+        url: "https://deployment-abc.acu-site-123e4567.pages.dev",
         aliases: ["https://acu-site-123e4567.pages.dev"]
       });
     }
