@@ -95,3 +95,27 @@ Not yet implemented or verified:
 - Preview-only D1/R2 resources, migration application, and runtime test execution.
 
 This runtime is not connected to Production and cannot serve sites until the external bindings, database migration, domain records, and deployment are configured in isolated Preview.
+
+
+## 8. Shared R2 publishing endpoint — implementation update
+
+Draft endpoint: `functions/api/publish-shared-website.js`.
+
+Implemented in source:
+- Require both D1 and the private R2 `SITE_ASSETS` binding; return 503 when either is absent.
+- Authenticate publishing with the existing project Owner Key hash stored in `website_cloud_projects`.
+- Enforce the 20 MB total upload limit, 100-file limit, valid relative paths, duplicate-path rejection, reserved `api/` path protection, and mandatory `index.html`.
+- Derive content types from validated file extensions instead of trusting caller-supplied MIME values.
+- Upload immutable per-release objects under `sites/<project-id>/releases/<release-id>/...`.
+- Record the release manifest, then use a D1 batch to archive the previous published release, mark the new release published, and switch the active release pointer.
+- Mark a failed release and attempt to remove partial R2 objects if upload or activation fails.
+- Add regression tests for successful activation, wrong Owner Key, traversal/reserved paths, missing index, and R2 failure.
+
+Remaining before this path is usable:
+- Bind the same isolated Preview R2 bucket as `SITE_ASSETS` to both the Pages Functions publisher and the shared Worker.
+- Create and verify hostname records for platform subdomains and customer domains.
+- Connect the Website Studio UI to the shared publisher behind a feature flag.
+- Execute the automated test suite and deploy the shared Worker in Preview.
+- Confirm the active-release switch and rollback under runtime conditions.
+
+No R2 bucket, database migration, DNS record, or Worker deployment has been created or changed.
