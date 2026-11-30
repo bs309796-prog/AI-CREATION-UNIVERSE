@@ -263,3 +263,10 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Added regression coverage for successful deletion and rejection when an incorrect Owner Key is supplied.
 - Verification on pull request #6: **55 tests passed, 0 failed; Vite production build passed**.
 - The changes are isolated to `website-studio-inbox-management` and have not been merged or deployed to Production.
+
+
+## Owner Inbox CSV spreadsheet-safety hardening — 2026-11-30
+
+- CSV export now neutralizes spreadsheet formula prefixes in visitor-controlled fields before quoting cells, preventing values beginning with =, +, - or @ (including after leading whitespace/control characters) from being interpreted as formulas by spreadsheet software.
+- Added focused unit tests for formula-prefix neutralization, normal text, quotes, commas and multiline values.
+- This is a defensive export-format safeguard; the Owner Inbox deletion and CSV export remain unmerged until PR review and branch CI verification.
