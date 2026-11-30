@@ -59,3 +59,22 @@ test("generation API rejects an empty website prompt", async () => {
   });
   assert.equal(response.status, 400);
 });
+
+test("fullCode mode rejects incomplete AI source instead of returning an unusable project", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: JSON.stringify({ html: "<main>Only HTML</main>" }) }] } }]
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a business website", mode: "fullCode" }),
+      env: { GEMINI_API_KEY: "test-only-key" }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 502);
+    assert.match(data.error, /incomplete website source code/i);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
