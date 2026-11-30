@@ -97,7 +97,7 @@ test("raw Gemini PCM speech is wrapped in a browser-playable WAV container", asy
     candidates: [{ finishReason: "STOP", content: { parts: [{ inlineData: { mimeType: "audio/pcm;rate=24000", data: "AQACAA==" } }] } }]
   });
   try {
-    const response = await onRequestPost({ request: request({ type: "voice", prompt: "Test narration" }), env: { GEMINI_API_KEY: "test-key" } });
+    const response = await onRequestPost({ request: request({ type: "voice", prompt: "Test narration" }), env: { GEMINI_API_KEY: "test-key", DB: database() } });
     const data = await response.json();
     assert.equal(response.status, 200);
     assert.equal(data.mimeType, "audio/wav");
