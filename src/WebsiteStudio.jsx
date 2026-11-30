@@ -525,6 +525,10 @@ export default function WebsiteStudio({ onBack }) {
   const [cloudHistory, setCloudHistory] = useState([]);
   const [cloudLoading, setCloudLoading] = useState(false);
   const [showCloudHistory, setShowCloudHistory] = useState(false);
+  const [sharedReleases, setSharedReleases] = useState([]);
+  const [currentSharedReleaseId, setCurrentSharedReleaseId] = useState("");
+  const [showSharedReleases, setShowSharedReleases] = useState(false);
+  const [sharedReleaseLoading, setSharedReleaseLoading] = useState(false);
   const [qualityReport, setQualityReport] = useState([]);
   const [showQualityReport, setShowQualityReport] = useState(false);
   const [publishedUrl, setPublishedUrl] = useState(website.publishedUrl || "");
@@ -569,6 +573,9 @@ export default function WebsiteStudio({ onBack }) {
     setPublishedUrl(website.publishedUrl || "");
     setCustomDomainResult(website.customDomain || null);
     setCustomDomainInput("");
+    setSharedReleases([]);
+    setCurrentSharedReleaseId("");
+    setShowSharedReleases(false);
   }, [website.projectId, website.publishedUrl, website.customDomain]);
 
   // Keep up to 50 website snapshots for reliable Undo / Redo.
@@ -961,6 +968,56 @@ export default function WebsiteStudio({ onBack }) {
       throw new Error(data.error || `Cloud project ${action} failed (HTTP ${response.status}).`);
     }
     return data;
+  };
+
+  const sharedReleaseAction = async (action, releaseId = "") => {
+    const response = await fetch("/api/rollback-shared-website", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action,
+        projectId: website.projectId,
+        ownerKey: website.ownerKey,
+        ...(releaseId ? { releaseId } : {})
+      })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || `Shared release ${action} failed (HTTP ${response.status}).`);
+    }
+    return data;
+  };
+
+  const loadSharedReleases = async () => {
+    setSharedReleaseLoading(true);
+    try {
+      const data = await sharedReleaseAction("list");
+      setSharedReleases(data.releases || []);
+      setCurrentSharedReleaseId(data.currentReleaseId || "");
+      setShowSharedReleases(true);
+    } catch (error) {
+      setMessage(error.message || "Could not load shared website releases.");
+    } finally {
+      setSharedReleaseLoading(false);
+    }
+  };
+
+  const restoreSharedRelease = async (releaseId) => {
+    if (!window.confirm("Restore this website release? The current release will remain available in history for another rollback.")) return;
+    setCloudLoading(true);
+    try {
+      const data = await sharedReleaseAction("rollback", releaseId);
+      const restoredProject = { ...website, publishedUrl: data.url, hostingProvider: "shared" };
+      updateWebsite({ publishedUrl: data.url, hostingProvider: "shared" });
+      setPublishedUrl(data.url);
+      await cloudProjectAction("save", { projectName, project: restoredProject });
+      setMessage(data.message || "Website release restored.");
+      await loadSharedReleases();
+    } catch (error) {
+      setMessage(error.message || "Could not restore the selected website release.");
+    } finally {
+      setCloudLoading(false);
+    }
   };
 
   const publishWebsite = async () => {
@@ -1798,11 +1855,32 @@ export default function WebsiteStudio({ onBack }) {
         <button style={buttonStyle} onClick={() => importRef.current?.click()}>Import JSON</button>
         <button style={{ ...buttonStyle, background: "#6c5ce7", color: "#fff" }} onClick={exportWebsite}>Export Website ZIP</button>
         <button style={{ ...buttonStyle, background: "#0f766e", color: "#fff" }} onClick={publishWebsite} disabled={cloudLoading}>{cloudLoading ? "Publishing..." : "Publish / Update Website"}</button>
+        {website.hostingProvider === "shared" && <button style={buttonStyle} onClick={loadSharedReleases} disabled={sharedReleaseLoading || cloudLoading}>{sharedReleaseLoading ? "Loading releases..." : "Shared Release History"}</button>}
         <button style={buttonStyle} onClick={runWebsiteAudit}>Pre-publish Quality Check</button>
         <input ref={importRef} type="file" accept=".json,application/json" hidden onChange={importProject} />
       </div>
 
       {message && <div style={{ padding: 10, background: "#eef2ff", borderRadius: 8, marginBottom: 12 }}>{message}</div>}
+      {showSharedReleases && <div className="studio-panel" style={{ marginBottom: 14 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+          <h3 style={{ margin: 0 }}>Shared Website Releases</h3>
+          <button style={buttonStyle} onClick={() => setShowSharedReleases(false)}>Close</button>
+        </div>
+        <p style={{ fontSize: 13 }}>Restore a previous published version. The current version is kept in history.</p>
+        {sharedReleases.length ? sharedReleases.map(release => (
+          <div key={release.releaseId} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", padding: 10, marginTop: 8, border: "1px solid #64748b", borderRadius: 8 }}>
+            <div style={{ minWidth: 0 }}>
+              <strong>{release.status === "published" ? "Active release" : "Previous release"}</strong>
+              <p style={{ margin: "4px 0 0", fontSize: 12, overflowWrap: "anywhere" }}>{new Date(release.createdAt).toLocaleString()} · {release.releaseId}</p>
+            </div>
+            <button style={buttonStyle} onClick={() => restoreSharedRelease(release.releaseId)}
+              disabled={cloudLoading || release.releaseId === currentSharedReleaseId}>
+              {release.releaseId === currentSharedReleaseId ? "Currently Live" : "Restore"}
+            </button>
+          </div>
+        )) : <p style={{ fontSize: 13 }}>No completed shared-hosting releases were found.</p>}
+      </div>}
+
       {showQualityReport && <div className="studio-panel" style={{ marginBottom: 14 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
           <h3 style={{ margin: 0 }}>Pre-publish Quality Check</h3>
