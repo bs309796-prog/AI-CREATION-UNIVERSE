@@ -22,6 +22,7 @@ test("fullCode mode returns bounded HTML, CSS, JavaScript and React source", asy
   globalThis.fetch = async (_url, options) => {
     const body = JSON.parse(options.body);
     assert.equal(body.generationConfig.responseMimeType, "application/json");
+    assert.equal(body.generationConfig.maxOutputTokens, 16384);
     return new Response(JSON.stringify({
       candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
     }), { status: 200, headers: { "Content-Type": "application/json" } });
