@@ -139,6 +139,18 @@ export async function onRequestPost({ request, env }) {
         `).bind(projectId, ownerKeyHash, projectName, projectJson, nextVersion, now, now).run();
       }
 
+      // Activate the public contact inbox whenever the owner saves the website.
+      // The same private key already authenticated this cloud-project operation.
+      const ownerKeyHash = await sha256Hex(ownerKey);
+      await env.DB.prepare(`
+        INSERT INTO website_contact_owners
+          (project_id, site_name, owner_key_hash, created_at)
+        VALUES (?, ?, ?, ?)
+        ON CONFLICT(project_id) DO UPDATE SET
+          site_name = excluded.site_name,
+          owner_key_hash = excluded.owner_key_hash
+      `).bind(projectId, cleanName(project.name, projectName), ownerKeyHash, now).run();
+
       await env.DB.prepare(`
         INSERT INTO website_cloud_project_versions
           (project_id, version, project_json, created_at)
