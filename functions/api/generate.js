@@ -24,6 +24,16 @@ function validColor(value, fallback) {
     : fallback;
 }
 
+function validFont(value) {
+  const allowed = [
+    "Arial, sans-serif",
+    "Georgia, serif",
+    "'Trebuchet MS', sans-serif",
+    "Verdana, sans-serif"
+  ];
+  return allowed.includes(value) ? value : "Arial, sans-serif";
+}
+
 function parseAIJSON(text) {
   if (typeof text !== "string" || !text.trim()) {
     throw new Error("AI returned an empty response.");
@@ -63,6 +73,7 @@ function buildWebsiteSchema(data) {
   };
 
   const rawPages = Array.isArray(data.pages) ? data.pages : [];
+  const usedSlugs = new Set();
 
   const pages = rawPages.slice(0, 8).map((page, pageIndex) => {
     const rawSections = Array.isArray(page.sections)
@@ -81,7 +92,9 @@ function buildWebsiteSchema(data) {
         subtitle: cleanText(section.subtitle, "", 500),
         content: cleanText(section.content, "", 3000),
         buttonText: cleanText(section.buttonText, "", 80),
+        buttonUrl: cleanText(section.buttonUrl, "", 2048),
         image: cleanText(section.image, "", 1500),
+        heroBackgroundImage: cleanText(section.heroBackgroundImage, "", 1500),
         items: Array.isArray(section.items)
           ? section.items.slice(0, 12).map(item =>
               cleanText(String(item), "", 300)
@@ -92,12 +105,17 @@ function buildWebsiteSchema(data) {
 
     const title = cleanText(page.title, `Page ${pageIndex + 1}`, 100);
 
+    let slug = pageIndex === 0 ? "index" : slugify(page.slug || title);
+    if (pageIndex > 0 && slug === "index") slug = "page";
+    const baseSlug = slug;
+    let suffix = 2;
+    while (usedSlugs.has(slug)) slug = baseSlug + "-" + suffix++;
+    usedSlugs.add(slug);
+
     return {
       id: crypto.randomUUID(),
       title,
-      slug: pageIndex === 0
-        ? "index"
-        : slugify(page.slug || title),
+      slug,
       sections
     };
   });
@@ -116,7 +134,7 @@ function buildWebsiteSchema(data) {
       surface: validColor(theme.surface, defaultTheme.surface),
       text: validColor(theme.text, defaultTheme.text),
       accent: validColor(theme.accent, defaultTheme.accent),
-      font: cleanText(theme.font, defaultTheme.font, 80)
+      font: validFont(theme.font)
     },
     seo: {
       title: cleanText(seo.title, data.name || "My Website", 150),
@@ -126,7 +144,7 @@ function buildWebsiteSchema(data) {
   };
 }
 
-async function callGemini(apiKey, prompt, env) {
+async function callGemini(apiKey, prompt, env, maxOutputTokens = 8192) {
   const model = cleanText(
     env.GEMINI_MODEL,
     "gemini-3.5-flash-lite",
@@ -136,26 +154,45 @@ async function callGemini(apiKey, prompt, env) {
   const endpoint =
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": apiKey
-    },
-    body: JSON.stringify({
-      contents: [{
-        role: "user",
-        parts: [{ text: prompt }]
-      }],
-      generationConfig: {
-        temperature: 0.7,
-        responseMimeType: "application/json",
-        maxOutputTokens: 8192
-      }
-    })
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 45000);
+  let response;
+  let result;
 
-  const result = await response.json();
+  try {
+    response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey
+      },
+      signal: controller.signal,
+      body: JSON.stringify({
+        contents: [{
+          role: "user",
+          parts: [{ text: prompt }]
+        }],
+        generationConfig: {
+          temperature: 0.7,
+          responseMimeType: "application/json",
+          maxOutputTokens
+        }
+      })
+    });
+  } catch (error) {
+    if (error?.name === "AbortError") {
+      throw new Error("AI request timed out after 45 seconds. Please try again.");
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error("AI provider returned an invalid response. Please try again.");
+  }
 
   if (!response.ok) {
     const message = result?.error?.message ||
@@ -214,6 +251,9 @@ Required JSON structure:
           "subtitle": "Supporting text",
           "content": "",
           "buttonText": "Get Started",
+          "buttonUrl": "#contact",
+          "image": "",
+          "heroBackgroundImage": "",
           "items": []
         }
       ]
@@ -230,7 +270,10 @@ RULES:
    hero, about, features, services, gallery, testimonials,
    pricing, faq, stats, team, contact, form, cta, image, footer.
 6. Every section must include type, title, subtitle, content,
-   buttonText and items. Unused values can be empty.
+   buttonText, buttonUrl, image, heroBackgroundImage and items. Unused values can be empty.
+   Use #contact for a contact call-to-action, ./page-slug.html for another page,
+   or a valid HTTPS, mailto: or tel: URL. Never use javascript: or data: links.
+   Use image fields only for valid HTTPS image URLs; otherwise return empty strings.
 7. For features, services, gallery, testimonials, pricing,
    faq, stats and team, provide useful items as an array of strings.
 8. Do not invent real customer reviews, business addresses,
@@ -240,6 +283,32 @@ RULES:
     If no language is specified, use clear English.
 11. Do not return HTML, JavaScript, CSS, explanations or extra text.
 12. Make the content specific to the user's idea, not generic filler.
+`;
+}
+
+function buildCodeWebsitePrompt(userIdea) {
+  return `
+You are an expert web developer. Create production-quality website source code from this idea:
+${userIdea}
+
+Return ONLY valid JSON with exactly these string fields:
+{
+  "html": "A semantic HTML body fragment only (no html, head, body, style or script wrapper tags).",
+  "css": "Complete responsive CSS for the HTML fragment.",
+  "js": "Vanilla JavaScript for real interactions. Use safe DOM APIs and DOMContentLoaded.",
+  "react": "A complete default-export React JSX component for the same website."
+}
+
+Requirements:
+1. Make the design modern, polished, accessible and responsive on mobile, tablet and desktop.
+2. HTML must be a body fragment using semantic elements and unique class names prefixed with acu-custom-.
+3. CSS must style every HTML component and include responsive breakpoints.
+4. JavaScript must implement meaningful interactions for visible buttons and controls. Do not use alert() as a substitute for real functionality.
+5. React code must be a self-contained valid JSX component using React only, without external packages or imports other than React.
+6. Use realistic placeholder copy, but do not invent real company addresses, phone numbers, reviews or certifications.
+7. Do not include remote scripts, tracking pixels, API keys, secrets or hidden network requests.
+8. Do not return Markdown fences, comments outside code strings, explanations or extra JSON fields.
+9. Escape JSON string values correctly. Return valid JSON only.
 `;
 }
 
@@ -284,12 +353,24 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    let body;
+    const contentLength = Number(request.headers.get("content-length") || 0);
+    if (contentLength > 64 * 1024) {
+      return jsonError("Request is too large. Please keep your website idea under 5,000 characters.", 413);
+    }
 
+    let body;
     try {
-      body = await request.json();
+      const rawBody = await request.text();
+      if (rawBody.length > 64 * 1024) {
+        return jsonError("Request is too large. Please keep your website idea under 5,000 characters.", 413);
+      }
+      body = JSON.parse(rawBody);
     } catch {
       return jsonError("Request body must be valid JSON.", 400);
+    }
+
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return jsonError("Request body must be a JSON object.", 400);
     }
 
     const userIdea = cleanText(
@@ -303,12 +384,32 @@ export async function onRequestPost({ request, env }) {
     }
 
     const fullWebsiteMode = body.mode === "fullWebsite";
+    const fullCodeMode = body.mode === "fullCode";
 
     const prompt = fullWebsiteMode
       ? buildFullWebsitePrompt(userIdea)
-      : buildLegacyPrompt(userIdea, body);
+      : fullCodeMode
+        ? buildCodeWebsitePrompt(userIdea)
+        : buildLegacyPrompt(userIdea, body);
 
-    const aiData = await callGemini(apiKey, prompt, env);
+    const aiData = await callGemini(apiKey, prompt, env, fullWebsiteMode || fullCodeMode ? 16384 : 2048);
+
+    if (fullCodeMode) {
+      const customCode = {
+        html: cleanText(aiData.html, "", 100000),
+        css: cleanText(aiData.css, "", 100000),
+        js: cleanText(aiData.js, "", 50000),
+        react: cleanText(aiData.react, "", 100000)
+      };
+      if (!customCode.html || !customCode.css || !customCode.js || !customCode.react) {
+        return jsonError("AI returned incomplete website source code. Please try again.", 502);
+      }
+      return Response.json({
+        success: true,
+        mode: "fullCode",
+        customCode
+      });
+    }
 
     if (fullWebsiteMode) {
       const website = buildWebsiteSchema(aiData);
