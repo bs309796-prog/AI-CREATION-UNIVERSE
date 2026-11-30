@@ -138,7 +138,7 @@ export async function onRequestPost({ request, env }) {
 
       const hash = (await sha256Hex(content)).slice(0, 32);
       const contentType = contentTypeFor(path, file.contentType);
-      manifest[path] = hash;
+      // Match Wrangler's Pages deployment manifest format: keys start with a slash.\n      manifest[`/${path}`] = hash;
       files.push({ path, hash, size: bytes.byteLength });
       assets.push({
         base64: true,
@@ -148,7 +148,7 @@ export async function onRequestPost({ request, env }) {
       });
     }
 
-    if (!Object.prototype.hasOwnProperty.call(manifest, "index.html")) {
+    if (!Object.prototype.hasOwnProperty.call(manifest, "/index.html")) {
       return reply({ success: false, error: "The website export must include index.html." }, 400);
     }
 
