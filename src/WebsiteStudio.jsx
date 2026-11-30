@@ -419,7 +419,8 @@ export default function WebsiteStudio({ onBack }) {
   useEffect(() => {
     setPublishedUrl(website.publishedUrl || "");
     setCustomDomainResult(website.customDomain || null);
-  }, [website.publishedUrl, website.customDomain]);
+    setCustomDomainInput("");
+  }, [website.projectId, website.publishedUrl, website.customDomain]);
 
   // Keep up to 50 website snapshots for reliable Undo / Redo.
   useEffect(() => {
