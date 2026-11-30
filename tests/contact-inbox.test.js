@@ -1,0 +1,142 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { onRequestPost as claimInbox } from "../functions/api/contact-inbox/claim.js";
+import { onRequestPost as loadInbox } from "../functions/api/contact-inbox/messages.js";
+import { sha256Hex } from "../functions/api/_contact.js";
+
+const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
+const OWNER_KEY = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijk";
+
+function request(url, body, headers = {}) {
+  return new Request(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...headers },
+    body: JSON.stringify(body)
+  });
+}
+
+function makeDb() {
+  const owners = new Map();
+  const messages = new Map();
+  const db = {
+    prepare(sql) {
+      const query = sql.replace(/\s+/g, " ").trim();
+      return {
+        bind(...values) {
+          return {
+            async first() {
+              if (query.includes("FROM website_contact_owners")) {
+                return owners.get(values[0]) || null;
+              }
+              return null;
+            },
+            async all() {
+              if (query.includes("FROM website_contact_messages")) {
+                return { results: messages.get(values[0]) || [] };
+              }
+              return { results: [] };
+            },
+            async run() {
+              if (query.startsWith("INSERT INTO website_contact_owners")) {
+                const [projectId, site_name, owner_key_hash, created_at] = values;
+                if (owners.has(projectId)) throw new Error("UNIQUE constraint failed");
+                owners.set(projectId, { project_id: projectId, site_name, owner_key_hash, created_at });
+                return { success: true };
+              }
+              throw new Error("Unexpected SQL: " + query);
+            }
+          };
+        }
+      };
+    }
+  };
+  return { db, owners, messages };
+}
+
+test("owner inbox claim creates a hashed owner record", async () => {
+  const { db, owners } = makeDb();
+  const response = await claimInbox({
+    request: request("https://example.test/api/contact-inbox/claim", {
+      projectId: PROJECT_ID, ownerKey: OWNER_KEY, siteName: "Demo Website"
+    }),
+    env: { DB: db }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 201);
+  assert.equal(data.success, true);
+  assert.equal(owners.get(PROJECT_ID).site_name, "Demo Website");
+  assert.equal(owners.get(PROJECT_ID).owner_key_hash, await sha256Hex(OWNER_KEY));
+  assert.notEqual(owners.get(PROJECT_ID).owner_key_hash, OWNER_KEY);
+});
+
+test("owner inbox claim is idempotent for the same private key", async () => {
+  const { db } = makeDb();
+  const body = { projectId: PROJECT_ID, ownerKey: OWNER_KEY, siteName: "Demo Website" };
+  await claimInbox({ request: request("https://example.test/api/contact-inbox/claim", body), env: { DB: db } });
+  const response = await claimInbox({
+    request: request("https://example.test/api/contact-inbox/claim", body),
+    env: { DB: db }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.success, true);
+});
+
+test("owner inbox claim rejects an already claimed project with another key", async () => {
+  const { db } = makeDb();
+  await claimInbox({
+    request: request("https://example.test/api/contact-inbox/claim", {
+      projectId: PROJECT_ID, ownerKey: OWNER_KEY, siteName: "Demo Website"
+    }),
+    env: { DB: db }
+  });
+  const response = await claimInbox({
+    request: request("https://example.test/api/contact-inbox/claim", {
+      projectId: PROJECT_ID, ownerKey: OWNER_KEY + "different", siteName: "Other"
+    }),
+    env: { DB: db }
+  });
+  assert.equal(response.status, 409);
+});
+
+test("owner inbox returns messages only to the matching owner key", async () => {
+  const { db, owners, messages } = makeDb();
+  owners.set(PROJECT_ID, {
+    project_id: PROJECT_ID,
+    site_name: "Demo Website",
+    owner_key_hash: await sha256Hex(OWNER_KEY)
+  });
+  messages.set(PROJECT_ID, [{
+    id: 7, sender_name: "Visitor", sender_email: "visitor@example.com",
+    message: "Please contact me.", is_read: 0, created_at: "2026-11-30T07:00:00.000Z"
+  }]);
+
+  const response = await loadInbox({
+    request: request("https://example.test/api/contact-inbox/messages", { projectId: PROJECT_ID }, {
+      Authorization: `Bearer ${OWNER_KEY}`
+    }),
+    env: { DB: db }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.siteName, "Demo Website");
+  assert.equal(data.messages.length, 1);
+  assert.equal(data.messages[0].name, "Visitor");
+  assert.equal(data.messages[0].email, "visitor@example.com");
+});
+
+test("owner inbox rejects an incorrect private key", async () => {
+  const { db, owners } = makeDb();
+  owners.set(PROJECT_ID, {
+    project_id: PROJECT_ID,
+    site_name: "Demo Website",
+    owner_key_hash: await sha256Hex(OWNER_KEY)
+  });
+  const response = await loadInbox({
+    request: request("https://example.test/api/contact-inbox/messages", { projectId: PROJECT_ID }, {
+      Authorization: `Bearer ${OWNER_KEY}wrong`
+    }),
+    env: { DB: db }
+  });
+  assert.equal(response.status, 401);
+});
