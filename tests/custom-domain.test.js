@@ -75,6 +75,65 @@ test("custom domain API attaches a domain to the published Pages project", async
   }
 });
 
+test("custom domain API checks verification status", async () => {
+  const originalFetch = globalThis.fetch;
+  let calledUrl = "";
+  globalThis.fetch = async (url, options) => {
+    calledUrl = String(url);
+    assert.equal(options.method, "GET");
+    return new Response(JSON.stringify({
+      success: true,
+      result: { name: "www.example.com", status: "active" }
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ ...validBody, action: "status" }),
+      env: {
+        DB: await makeDb(),
+        CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
+        CLOUDFLARE_API_TOKEN: "test-pages-token"
+      }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.status, "active");
+    assert.ok(calledUrl.endsWith("/domains/www.example.com"));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("custom domain API retries verification", async () => {
+  const originalFetch = globalThis.fetch;
+  let calledMethod = "";
+  globalThis.fetch = async (url, options) => {
+    calledMethod = options.method;
+    assert.ok(String(url).endsWith("/domains/www.example.com"));
+    assert.equal(options.body, "{}");
+    return new Response(JSON.stringify({
+      success: true,
+      result: { name: "www.example.com", status: "pending" }
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ ...validBody, action: "retry" }),
+      env: {
+        DB: await makeDb(),
+        CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
+        CLOUDFLARE_API_TOKEN: "test-pages-token"
+      }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(calledMethod, "PATCH");
+    assert.equal(data.status, "pending");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("custom domain API rejects URLs and invalid hostnames", async () => {
   const response = await onRequestPost({
     request: makeRequest({ ...validBody, domain: "https://www.example.com/path" }),
