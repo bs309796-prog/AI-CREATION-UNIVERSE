@@ -189,10 +189,8 @@ const safeImageSource = (value) => {
   return isDataImage || isHttpsImage ? source : "";
 };
 
-function getPagesProjectName(siteName, projectId) {
-  const slug = String(siteName || "website").toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 20) || "website";
-  return `acu-${slug}-${String(projectId).replace(/-/g, "").slice(0, 8)}`;
+function getPagesProjectName(_siteName, projectId) {
+  return `acu-site-${String(projectId).replace(/-/g, "").slice(0, 8)}`;
 }
 
 function buildSeoFiles(website, baseUrl) {
