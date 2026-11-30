@@ -980,7 +980,7 @@ export default function WebsiteStudio({ onBack }) {
       // Keep already-custom-domain Pages sites on their existing publisher until
       // shared-hosting custom-domain verification and TLS are implemented.
       const useSharedHosting = Boolean(hostingStatus.ready && website.customDomain?.status !== "active");
-      const sharedHostname = `site-${website.projectId.replace(/-/g, "").slice(0, 12)}.${hostingStatus.baseDomain || ""}`;
+      const sharedHostname = `site-${website.projectId.toLowerCase()}.${hostingStatus.baseDomain || ""}`;
       const seoBaseUrl = useSharedHosting
         ? `https://${sharedHostname}`
         : website.customDomain?.status === "active" && website.customDomain?.domain
