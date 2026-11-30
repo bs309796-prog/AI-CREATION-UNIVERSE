@@ -232,13 +232,21 @@ export async function onRequestPost({ request, env }) {
       try { return new URL(alias).hostname === `${projectName}.pages.dev`; }
       catch { return false; }
     }) || aliases[0] || deployment.url || stableProjectUrl;
+    const deploymentStatus = String(deployment.latest_stage?.status || deployment.status || "unknown").toLowerCase();
+    if (["failure", "canceled"].includes(deploymentStatus)) {
+      throw new Error(`Cloudflare accepted the upload but the deployment ended with status: ${deploymentStatus}.`);
+    }
+    const isLive = deploymentStatus === "success";
     return reply({
       success: true,
       projectName,
       url,
       aliases: deployment.aliases || [],
       deploymentId: deployment.id || null,
-      message: "Website published successfully. Use Publish again to update this website."
+      deploymentStatus,
+      message: isLive
+        ? "Website is live. Use Publish again to update this website."
+        : "Cloudflare accepted the deployment request. The website URL is ready; allow the deployment a moment to finish before sharing it."
     }, 200);
   } catch (error) {
     console.error("WEBSITE_PUBLISH_ERROR:", error?.message || "Unknown error");
