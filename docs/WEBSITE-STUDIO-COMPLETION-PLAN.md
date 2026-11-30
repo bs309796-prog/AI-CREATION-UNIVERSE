@@ -161,3 +161,10 @@ These are development-preview tests, not production deployment verification. Des
 - Fixed Pages publishing project identity to remain stable if a user renames the website. The account project limit is checked before creating a new Pages project.
 - Latest verified CI commit: `aa465d9e5c348794f68efe8b33051fa10797a1a6`; GitHub Actions run `46376649320`: **40 tests passed, 0 failed; production build passed**.
 - Still not considered launch-verified until the Cloudflare Preview runtime is checked with the actual D1 binding/migrations, Gemini key, and Pages API secrets. Production `main` has not been changed.
+
+
+### Canonical SEO URLs and latest CI — 2026-11-30
+
+- Published HTML now emits canonical URLs for each page, preferring a verified active custom domain and otherwise using the site's Pages URL.
+- Sitemap and robots.txt use the same verified canonical base URL.
+- Latest branch commit `e98de271184e2020b2840ed16bde52fad6d68ad0` passed GitHub Actions run `46376900181`: all 40 regression tests passed and the Vite production build passed.
