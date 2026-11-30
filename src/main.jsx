@@ -17,7 +17,12 @@ import {
   Search,
   Bell,
   Plus,
-  ChevronDown
+  ChevronDown,
+  FileText,
+  Store,
+  BarChart3,
+  CircleHelp,
+  Wallet
 } from "lucide-react";
 
 import WebsiteStudio from "./WebsiteStudio";
@@ -27,18 +32,23 @@ import PlayerAuth from "./PlayerAuth";
 import "./style.css";
 
 function App() {
-  const [active, setActive] = React.useState("Overview");
+  const [active, setActive] = React.useState("Dashboard");
   const [prompt, setPrompt] = React.useState("");
 
   const menu = [
-    { name: "Overview", icon: LayoutDashboard },
+    { name: "Dashboard", icon: LayoutDashboard },
     { name: "Website Studio", icon: Globe },
     { name: "Game Studio", icon: Gamepad2 },
     { name: "App Studio", icon: Smartphone },
     { name: "My Projects", icon: FolderOpen },
     { name: "AI Assistant", icon: Sparkles },
+    { name: "Templates", icon: FileText },
+    { name: "Marketplace", icon: Store },
+    { name: "Analytics", icon: BarChart3 },
+    { name: "Earnings", icon: Wallet },
     { name: "Player Account", icon: UserCircle },
     { name: "Admin Dashboard", icon: ShieldCheck },
+    { name: "Help & Support", icon: CircleHelp },
     { name: "Settings", icon: Settings }
   ];
 
@@ -148,12 +158,12 @@ function App() {
         <div className="content">
 
           {active === "Website Studio" ? (
-            <WebsiteStudio onBack={() => setActive("Overview")} />
+            <WebsiteStudio onBack={() => setActive("Dashboard")} />
           ) : active === "Admin Dashboard" ? (
-            <AdminDashboard onBack={() => setActive("Overview")} />
+            <AdminDashboard onBack={() => setActive("Dashboard")} />
           ) : active === "Player Account" ? (
-            <PlayerAuth onBack={() => setActive("Overview")} />
-          ) : active === "Overview" ? (
+            <PlayerAuth onBack={() => setActive("Dashboard")} />
+          ) : active === "Dashboard" ? (
             <DashboardHome onNavigate={setActive} prompt={prompt} setPrompt={setPrompt} />
           ) : (
             <section className="workspace-page">
@@ -184,7 +194,7 @@ function App() {
                   Advanced tools and project features will be connected in upcoming development steps.
                 </p>
 
-                <button onClick={() => setActive("Overview")}>
+                <button onClick={() => setActive("Dashboard")}>
                   Back to Overview <ArrowRight size={16}/>
                 </button>
               </div>
