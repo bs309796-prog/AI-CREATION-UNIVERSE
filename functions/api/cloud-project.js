@@ -59,6 +59,8 @@ export async function onRequestGet({ env }) {
   try {
     await env.DB.prepare("SELECT project_id FROM website_cloud_projects LIMIT 1").bind().first();
     await env.DB.prepare("SELECT project_id FROM website_cloud_project_versions LIMIT 1").bind().first();
+    await env.DB.prepare("SELECT project_id FROM website_contact_owners LIMIT 1").bind().first();
+    await env.DB.prepare("SELECT id FROM website_contact_messages LIMIT 1").bind().first();
     return reply({
       success: true,
       status: "API Connected",
@@ -69,7 +71,7 @@ export async function onRequestGet({ env }) {
     return reply({
       success: false,
       status: "Migration required",
-      error: "Apply migrations/0002_website_cloud_projects.sql to the acu-main-db D1 database."
+      error: "Apply migrations/0001_website_contact.sql and 0002_website_cloud_projects.sql to the acu-main-db D1 database."
     }, 503);
   }
 }
