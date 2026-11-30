@@ -50,6 +50,7 @@ function App() {
       description: "Explore the Game Studio workspace. Advanced game tools are in development.",
       icon: Gamepad2,
       color: "purple",
+      status: "In development",
       action: "Game Studio"
     },
     {
@@ -57,6 +58,7 @@ function App() {
       description: "Explore the App Studio workspace. App-building tools are in development.",
       icon: Smartphone,
       color: "green",
+      status: "In development",
       action: "App Studio"
     }
   ];
@@ -203,13 +205,13 @@ function App() {
                 />
 
                 <div className="prompt-footer">
-                  <span>AI-powered creation starts with an idea.</span>
+                  <span>Describe your idea and explore the AI workspace.</span>
 
                   <button
                     onClick={() => setActive("AI Assistant")}
                     disabled={!prompt.trim()}
                   >
-                    Generate with AI <ArrowRight size={17}/>
+                    Open AI Assistant <ArrowRight size={17}/>
                   </button>
                 </div>
               </section>
@@ -231,7 +233,10 @@ function App() {
                         <Icon size={26}/>
                       </div>
 
-                      <h3>{studio.name}</h3>
+                      <div className="studio-card-title">
+                        <h3>{studio.name}</h3>
+                        {studio.status && <span className="studio-status">{studio.status}</span>}
+                      </div>
                       <p>{studio.description}</p>
 
                       <button onClick={() => setActive(studio.action)}>
