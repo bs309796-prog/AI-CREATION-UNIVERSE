@@ -882,7 +882,7 @@ export default function WebsiteStudio({ onBack }) {
       ["Name", "Email", "Message", "Received At"],
       ...inboxMessages.map(item => [item.name, item.email, item.message, item.createdAt])
     ];
-    const csv = "\\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\\r\\n");
+    const csv = "\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\r\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
