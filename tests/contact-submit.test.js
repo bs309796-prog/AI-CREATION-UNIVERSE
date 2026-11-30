@@ -25,7 +25,7 @@ function makeDatabase({ owner = { project_id: PROJECT_ID }, count = 0 } = {}) {
           return {
             async first() {
               calls.push({ type: "first", sql, values });
-              if (sql.includes("COUNT(*)")) return { total: count };
+              if (sql.includes("INSERT INTO website_contact_rate_limits")) return { request_count: count + 1 };
               if (sql.includes("website_contact_owners")) return owner;
               return null;
             },
@@ -113,7 +113,7 @@ test("POST stores a valid message and returns 201", async () => {
   assert.equal(calls.filter(call => call.type === "run").length, 1);
 });
 
-test("POST rate-limits an IP after five messages in one hour", async () => {
+test("POST rate-limits an IP after five messages in the current UTC hour", async () => {
   const { db, calls } = makeDatabase({ count: 5 });
   const response = await onRequestPost({
     request: makeRequest(validBody, { "CF-Connecting-IP": "203.0.113.11" }),
@@ -121,6 +121,7 @@ test("POST rate-limits an IP after five messages in one hour", async () => {
   });
   assert.equal(response.status, 429);
   assert.equal(calls.filter(call => call.type === "run").length, 0);
+  assert.match(calls.find(call => call.sql.includes("website_contact_rate_limits")).sql, /ON CONFLICT[\\s\\S]*RETURNING request_count/);
 });
 
 test("POST accepts the URL-encoded form used by exported websites", async () => {
@@ -159,4 +160,33 @@ test("HTML confirmation explains unavailable contact service", async () => {
   assert.equal(response.status, 503);
   assert.match(html, /Message could not be sent/);
   assert.match(html, /temporarily unavailable/);
+});
+
+
+test("POST ignores caller-controlled X-Forwarded-For for rate-limit identity", async () => {
+  const { db, calls } = makeDatabase();
+  await onRequestPost({
+    request: makeRequest(validBody, { "X-Forwarded-For": "198.51.100.10" }),
+    env: { DB: db }
+  });
+  await onRequestPost({
+    request: makeRequest(validBody, { "X-Forwarded-For": "203.0.113.99" }),
+    env: { DB: db }
+  });
+  const rateCalls = calls.filter(call => call.sql.includes("website_contact_rate_limits"));
+  assert.equal(rateCalls.length, 2);
+  assert.equal(rateCalls[0].values[1], rateCalls[1].values[1]);
+});
+
+test("POST atomically increments the per-project hourly rate counter", async () => {
+  const { db, calls } = makeDatabase();
+  const response = await onRequestPost({
+    request: makeRequest(validBody, { "CF-Connecting-IP": "203.0.113.12" }),
+    env: { DB: db, CONTACT_RATE_LIMIT_SALT: "test-salt" }
+  });
+  assert.equal(response.status, 201);
+  const counter = calls.find(call => call.sql.includes("website_contact_rate_limits"));
+  assert.ok(counter);
+  assert.match(counter.sql, /request_count = website_contact_rate_limits\\.request_count \\+ 1/);
+  assert.match(counter.sql, /RETURNING request_count/);
 });
