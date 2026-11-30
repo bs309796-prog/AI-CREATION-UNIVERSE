@@ -309,6 +309,7 @@ export default function WebsiteStudio({ onBack }) {
   const [cloudHistory, setCloudHistory] = useState([]);
   const [cloudLoading, setCloudLoading] = useState(false);
   const [showCloudHistory, setShowCloudHistory] = useState(false);
+  const [publishedUrl, setPublishedUrl] = useState("");
   const [undoStack, setUndoStack] = useState([]);
   const [redoStack, setRedoStack] = useState([]);
   const historyReadyRef = useRef(false);
@@ -658,6 +659,46 @@ export default function WebsiteStudio({ onBack }) {
       throw new Error(data.error || `Cloud project ${action} failed (HTTP ${response.status}).`);
     }
     return data;
+  };
+
+  const publishWebsite = async () => {
+    if (!website.pages.length) return setMessage("Add at least one page before publishing.");
+    setCloudLoading(true);
+    try {
+      await cloudProjectAction("save", { projectName, project: website });
+      const files = [
+        {
+          path: "index.html",
+          content: makePageHTML(website, website.pages[0]),
+          contentType: "text/html; charset=utf-8"
+        },
+        ...website.pages.slice(1).map(page => ({
+          path: `${slugify(page.slug)}.html`,
+          content: makePageHTML(website, page),
+          contentType: "text/html; charset=utf-8"
+        }))
+      ];
+      const response = await fetch("/api/publish-website", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          projectId: website.projectId,
+          ownerKey: website.ownerKey,
+          projectName: website.name || projectName,
+          files
+        })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success || !data.url) {
+        throw new Error(data.error || `Publishing failed (HTTP ${response.status}).`);
+      }
+      setPublishedUrl(data.url);
+      setMessage(data.message || "Website published successfully.");
+    } catch (error) {
+      setMessage(error.message || "Website publishing failed. Check Cloudflare Pages configuration.");
+    } finally {
+      setCloudLoading(false);
+    }
   };
 
   const saveCloudProject = async () => {
@@ -1157,10 +1198,12 @@ export default function WebsiteStudio({ onBack }) {
         <button style={buttonStyle} onClick={downloadProjectJSON} title="Exports a private backup that includes the Owner Key">Export Private JSON</button>
         <button style={buttonStyle} onClick={() => importRef.current?.click()}>Import JSON</button>
         <button style={{ ...buttonStyle, background: "#6c5ce7", color: "#fff" }} onClick={exportWebsite}>Export Website ZIP</button>
+        <button style={{ ...buttonStyle, background: "#0f766e", color: "#fff" }} onClick={publishWebsite} disabled={cloudLoading}>{cloudLoading ? "Publishing..." : "Publish / Update Website"}</button>
         <input ref={importRef} type="file" accept=".json,application/json" hidden onChange={importProject} />
       </div>
 
       {message && <div style={{ padding: 10, background: "#eef2ff", borderRadius: 8, marginBottom: 12 }}>{message}</div>}
+      {publishedUrl && <p style={{ margin: "0 0 12px", overflowWrap: "anywhere" }}>Published website: <a href={publishedUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#7dd3fc" }}>{publishedUrl}</a></p>}
 
       {showCloudHistory && <div className="studio-panel" style={{ marginBottom: 18 }}>
         <h3>Cloud Version History</h3>
