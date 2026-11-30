@@ -14,6 +14,8 @@ async function makeEnv({ putError = false } = {}) {
       return {
         bind(...values) {
           return {
+            sql,
+            values,
             async first() {
               calls.push({ type: "first", sql, values });
               if (sql.includes("website_cloud_projects")) return { owner_key_hash: ownerKeyHash };
