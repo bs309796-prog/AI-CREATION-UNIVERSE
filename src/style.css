@@ -1843,3 +1843,19 @@ footer {color:#6e83b7!important;}
 .acu-admin-panel th{background:#142453!important;color:#dce9ff!important}
 .acu-admin-panel td{background:rgba(7,17,43,.78)!important;color:#d7e2f7!important;border-color:rgba(112,153,255,.13)!important}
 @media(max-width:700px){.acu-studio-card{min-height:225px;grid-template-columns:1.08fr .82fr}.acu-studio-content{padding:17px 0 16px 16px}.acu-studio-card h3{font-size:16px}.acu-studio-card p{font-size:9px}.acu-studio-art{min-height:210px}.art-browser{transform:scale(.83) perspective(500px) rotateY(-17deg)}.art-gamepad{transform:rotate(-14deg) scale(.85)}.art-phone{transform:rotate(10deg) scale(.85)}.workspace-placeholder{padding:22px!important}.acu-admin-panel{overflow-x:auto}}
+
+/* Player account / admin panels: finish the shared premium surface treatment */
+.acu-player-page{max-width:1450px!important;padding:18px 12px 35px!important}
+.acu-player-page>div{background:linear-gradient(145deg,rgba(16,28,68,.97),rgba(7,16,42,.98))!important;border:1px solid rgba(107,155,255,.28)!important;border-radius:20px!important;box-shadow:0 17px 42px rgba(0,0,0,.28)!important}
+.acu-player-page h2,.acu-player-page h3{color:#f7f9ff!important}
+.acu-player-page p{color:#a9badd}
+.acu-player-page input,.acu-player-page textarea,.acu-player-page select{background:rgba(4,12,34,.95)!important;border:1px solid rgba(110,157,255,.3)!important;color:#f5f8ff!important;border-radius:10px!important}
+.acu-player-page button{border-radius:10px!important}
+.acu-player-dashboard>div{background:transparent!important;border:0!important;box-shadow:none!important}
+.acu-player-dashboard>div>div{background:linear-gradient(145deg,rgba(17,29,70,.96),rgba(7,16,42,.98))!important;border:1px solid rgba(102,149,255,.25)!important;border-radius:16px!important}
+.acu-admin-panel>div{border-radius:15px}
+.acu-admin-panel form{max-width:100%}
+.acu-admin-panel [role="alert"]{border-radius:12px}
+.acu-admin-login .workspace-placeholder{max-width:500px}
+.acu-admin-login .workspace-placeholder form{max-width:100%}
+@media(max-width:700px){.acu-player-page{padding:10px 0 25px!important}.acu-player-page>div{padding:15px!important}.acu-player-dashboard>div>div{overflow-x:auto}.acu-admin-panel{padding:0 2px}}
