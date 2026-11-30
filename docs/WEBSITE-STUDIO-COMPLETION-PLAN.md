@@ -194,3 +194,11 @@ These are development-preview tests, not production deployment verification. Des
 - Applying a template asks for confirmation, keeps the current Website ID/Owner Key and published domain identity, and creates normal editable sections that can be saved, previewed, exported, or published.
 - Latest verified commit: `a61b0e84d32b2acdd415795565af6f6dcbb95769`; GitHub Actions run `46377200447`: all regression tests passed and the Vite production build passed.
 - Published/exported contact form actions now resolve against the active Website Studio origin: branch-preview sites use the Preview API, and sites generated from Production use the Production API. After the feature branch is merged, previously preview-published websites should be republished from Production so their form endpoint points to Production.
+
+
+### Starter templates and final code status — 2026-11-30
+
+- Added six editable starter templates: Business/Agency, Personal Portfolio, Restaurant/Cafe, SaaS/App Landing Page, Blog/Publication and Online Store Showcase.
+- Template sections remain editable in the visual editor and are included in preview/export/publishing.
+- The latest template commit `d32f6c8` passed the Website Studio regression suite and Vite production build.
+- The implementation branch currently contains the editor, AI website/code generation, custom code/React source export, local and cloud projects, version history, Owner Inbox/contact forms, SEO/accessibility checks, optimized images, ZIP/JSON export, Cloudflare Pages publish/update and custom-domain management.
