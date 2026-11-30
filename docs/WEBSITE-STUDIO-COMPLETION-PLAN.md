@@ -319,3 +319,13 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Routed contact form POST/OPTIONS requests through the existing contact handler, deriving the project ID from the verified hostname instead of trusting visitor-supplied project IDs.
 - Added `migrations/0005_shared_site_hosting.sql` and Worker regression tests.
 - The runtime is source-only and not deployed. The R2 upload/publish path, domain verification lifecycle, Wrangler bindings, Preview resources, and runtime tests remain outstanding. Migration 0005 has not been applied.
+
+
+## Shared R2 publishing — development update
+
+- Added `functions/api/publish-shared-website.js` for Owner Key-authenticated, immutable R2 releases.
+- Enforces the upload size/file-count limits, path traversal and duplicate-path rejection, reserved API paths, and mandatory `index.html`.
+- Derives MIME types from validated extensions, stores a release manifest, and activates a new release using a D1 batch that archives the previous release and switches the active pointer.
+- Attempts to mark failed releases and remove partial R2 objects when upload/activation fails.
+- Added regression tests for successful activation, authentication rejection, unsafe paths, missing entry page, and R2 failure.
+- Endpoint is not connected to the Website Studio UI or deployed. It requires isolated Preview D1 migration 0005 and the `SITE_ASSETS` R2 binding; neither has been applied/provisioned.
