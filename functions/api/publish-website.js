@@ -138,7 +138,7 @@ export async function onRequestPost({ request, env }) {
 
       const hash = (await sha256Hex(content)).slice(0, 32);
       const contentType = contentTypeFor(path, file.contentType);
-      manifest[path] = hash;
+      manifest[`/${path}`] = hash;
       files.push({ path, hash, size: bytes.byteLength });
       assets.push({
         base64: true,
@@ -175,7 +175,7 @@ export async function onRequestPost({ request, env }) {
       headers: authHeaders
     }, "Get Pages upload token");
 
-    const uploadResult = await cloudflareJson(`${API_BASE}/pages/assets/upload`, {
+    await cloudflareJson(`${API_BASE}/pages/assets/upload`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${tokenResult.jwt}`,
@@ -184,7 +184,14 @@ export async function onRequestPost({ request, env }) {
       body: JSON.stringify(assets)
     }, "Upload website assets");
 
-    if (!uploadResult.jwt) throw new Error("Cloudflare did not return the upload completion token.");
+    await cloudflareJson(`${API_BASE}/pages/assets/upsert-hashes`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${tokenResult.jwt}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ hashes: files.map(file => file.hash) })
+    }, "Register uploaded website assets");
 
     const form = new FormData();
     form.set("manifest", JSON.stringify(manifest));
@@ -194,7 +201,7 @@ export async function onRequestPost({ request, env }) {
 
     const deployment = await cloudflareJson(`${projectUrl}/deployments`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${uploadResult.jwt}` },
+      headers: { Authorization: `Bearer ${apiToken}` },
       body: form
     }, "Create Pages deployment");
 
