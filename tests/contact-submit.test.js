@@ -25,7 +25,10 @@ function makeDatabase({ owner = { project_id: PROJECT_ID }, count = 0, rateError
           return {
             async first() {
               calls.push({ type: "first", sql, values });
-              if (sql.includes("INSERT INTO website_contact_rate_limits")) {\n                if (rateError) throw new Error("rate limit table unavailable");\n                return { request_count: count + 1 };\n              }
+              if (sql.includes("INSERT INTO website_contact_rate_limits")) {
+                if (rateError) throw new Error("rate limit table unavailable");
+                return { request_count: count + 1 };
+              }
               if (sql.includes("website_contact_owners")) return owner;
               return null;
             },
