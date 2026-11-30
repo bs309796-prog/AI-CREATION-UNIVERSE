@@ -219,6 +219,7 @@ function normalizeWebsite(input, identityFallback = null) {
               subtitle: String(section.subtitle || "").slice(0, 500),
               content: String(section.content || "").slice(0, 3000),
               buttonText: String(section.buttonText || "").slice(0, 80),
+              buttonUrl: safeLinkTarget(section.buttonUrl, ""),
               image: safeImageSource(section.image),
               imageAlt: String(section.imageAlt || "").slice(0, 300),
               heroBackgroundImage: safeImageSource(section.heroBackgroundImage),
@@ -266,8 +267,25 @@ const escapeHTML = (value) =>
 const safeImageSource = (value) => {
   const source = String(value || "").trim();
   const isDataImage = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=]+$/i.test(source);
+  const isHttpsImage = /^https:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[a-z0-9._~!const safeImageSource = (value) => {
+  const source = String(value || "").trim();
+  const isDataImage = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=]+$/i.test(source);
   const isHttpsImage = /^https:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[a-z0-9._~!$&'()*+,;=:@%/?#-]*)?$/i.test(source);
   return isDataImage || isHttpsImage ? source : "";
+};'()*+,;=:@%/?#-]*)?$/i.test(source);
+  return isDataImage || isHttpsImage ? source : "";
+};
+
+const safeLinkTarget = (value, fallback = "#contact") => {
+  const target = String(value || "").trim().slice(0, 2048);
+  if (!target) return fallback;
+  if (/^https:\/\/[^\\s"'<>]+$/i.test(target)) return target;
+  if (/^mailto:[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/i.test(target)) return target;
+  if (/^tel:\\+?[0-9(). -]{3,30}$/i.test(target)) return target;
+  if (/^#[A-Za-z][A-Za-z0-9_-]{0,80}$/.test(target)) return target;
+  if (/^\\.\\/[A-Za-z0-9_-]+(?:\\/[A-Za-z0-9_-]+)*(?:\\.html)?$/.test(target)) return target;
+  if (/^\\/[A-Za-z0-9_-]+(?:\\/[A-Za-z0-9_-]+)*(?:\\.html)?$/.test(target)) return target;
+  return fallback;
 };
 
 function getPagesProjectName(_siteName, projectId) {
@@ -321,7 +339,11 @@ function auditWebsite(website) {
       /<h1\b/i.test(website.customCode?.html || "");
     if (!hasH1) add("warning", "Add a clear main heading (H1).", page.title || `Page ${pageIndex + 1}`);
 
+    const hasContactSection = page.sections.some(section => section.type === "contact" || section.type === "form");
     page.sections.forEach(section => {
+      if (section.buttonText?.trim() && !section.buttonUrl?.trim() && !hasContactSection) {
+        add("warning", "This button defaults to #contact, but this page has no contact section. Add a contact section or set a button link.", section.title || page.title);
+      }
       if (section.image && section.type !== "hero" && !section.imageAlt?.trim()) {
         add("warning", "Add descriptive alt text to this image.", section.title || page.title);
       }
@@ -363,7 +385,7 @@ function makePageHTML(website, page) {
     const items = Array.isArray(section.items) && section.items.length
       ? `<div class="items">${section.items.map(item => `<article>${escapeHTML(item)}</article>`).join("")}</div>` : "";
     const button = section.buttonText
-      ? `<a class="cta-button" href="#contact">${escapeHTML(section.buttonText)}</a>` : "";
+      ? `<a class="cta-button" href="${escapeHTML(safeLinkTarget(section.buttonUrl, "#contact"))}">${escapeHTML(section.buttonText)}</a>` : "";
 
     if (section.type === "hero") {
       const heroSource = safeImageSource(section.heroBackgroundImage || section.image);
@@ -1877,6 +1899,10 @@ export default function WebsiteStudio({ onBack }) {
             <label>Button Text</label>
             <input style={inputStyle} value={activeSection.buttonText || ""}
               onChange={e => updateSection(activeSection.id, { buttonText: e.target.value })} />
+            <label>Button Link (optional)</label>
+            <input style={inputStyle} value={activeSection.buttonUrl || ""}
+              onChange={e => updateSection(activeSection.id, { buttonUrl: e.target.value.slice(0, 2048) })}
+              placeholder="#contact, ./about.html, https://example.com, mailto:you@example.com" />
             <div style={{ margin: "14px 0", padding: 14, border: "2px solid #6c5ce7", borderRadius: 12, background: "#f5f3ff" }}>
               <h4 style={{ margin: "0 0 8px", color: "#4c1d95" }}>
                 {activeSection.type === "hero" ? "🖼️ HERO BACKGROUND IMAGE" : "🖼️ SECTION IMAGE"}
