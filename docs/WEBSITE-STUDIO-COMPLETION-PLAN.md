@@ -222,3 +222,12 @@ The following are explicitly **not** treated as verified or launch-ready until t
 10. **End-user acceptance:** verify the exported ZIP on Android and desktop, page navigation, image rendering, responsive breakpoints, keyboard/screen-reader basics, and contact submission. Existing development-preview checks do not cover every external browser or production environment.
 
 No production merge, production deployment, Cloudflare account mutation, or real customer-site publication was performed by this audit. These are separate launch gates, not assumed successes.
+
+
+## Follow-up fixes and verification — 2026-11-30
+
+- Cloud project deletion now removes the associated Owner Inbox messages and owner record as well as cloud versions/project data. A regression test covers the cleanup. The UI clears stale inbox state after deletion and explicitly warns that an already-published Pages site/custom domain remains online; its contact inbox is removed.
+- Corrected the local-history panel copy so it no longer says cloud version history is disconnected; corrected the image-upload hint to match the actual 5 MB input / 300 KB optimized-output limits.
+- Increased the Gemini output-token budget for full website and full-code generation to 16,384 (legacy single-page mode remains 2,048) and added a regression assertion for the full-code setting.
+- Latest verified branch head before this documentation update: `fcf1e63b0558ff3473d4dd570ab991a87ddc7b69`. GitHub Actions run `46380927886` passed: **41 tests passed, 0 failed; Vite production build passed**.
+- These fixes improve the feature branch but do not close the external Cloudflare Preview/D1/secrets/live-provider/live-publish/contact-form gates or the public API rate-limit and 100-project scaling risks listed above.
