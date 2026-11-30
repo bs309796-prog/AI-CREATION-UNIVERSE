@@ -60,7 +60,18 @@ export async function onRequestGet({ env }) {
   const enabled = env?.SHARED_HOSTING_ENABLED === "true";
   const baseDomain = String(env?.SHARED_HOSTING_DOMAIN || "").trim().toLowerCase().replace(/^\.+|\.+$/g, "");
   const validDomain = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(baseDomain);
-  const ready = enabled && Boolean(env?.DB && env?.SITE_ASSETS && validDomain);
+  let schemaReady = false;
+  if (enabled && env?.DB && env?.SITE_ASSETS && validDomain) {
+    try {
+      await env.DB.prepare("SELECT project_id FROM website_site_releases LIMIT 1").first();
+      await env.DB.prepare("SELECT project_id FROM website_site_settings LIMIT 1").first();
+      await env.DB.prepare("SELECT hostname FROM website_site_domains LIMIT 1").first();
+      schemaReady = true;
+    } catch {
+      schemaReady = false;
+    }
+  }
+  const ready = enabled && Boolean(env?.DB && env?.SITE_ASSETS && validDomain && schemaReady);
   const status = !enabled ? "disabled" : ready ? "ready" : "configuration_required";
   return reply({
     success: ready,
