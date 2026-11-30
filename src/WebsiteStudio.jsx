@@ -697,6 +697,8 @@ export default function WebsiteStudio({ onBack }) {
     setCloudLoading(true);
     try {
       await cloudProjectAction("save", { projectName, project: website });
+      const seoBaseUrl = publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`;
+      const seoFiles = buildSeoFiles(website, seoBaseUrl);
       const files = [
         {
           path: "index.html",
@@ -707,7 +709,9 @@ export default function WebsiteStudio({ onBack }) {
           path: `${slugify(page.slug)}.html`,
           content: makePageHTML(website, page),
           contentType: "text/html; charset=utf-8"
-        }))
+        })),
+        { path: "sitemap.xml", content: seoFiles.sitemap, contentType: "application/xml; charset=utf-8" },
+        { path: "robots.txt", content: seoFiles.robots, contentType: "text/plain; charset=utf-8" }
       ];
       const response = await fetch("/api/publish-website", {
         method: "POST",
@@ -1030,6 +1034,10 @@ export default function WebsiteStudio({ onBack }) {
       website.pages.slice(1).forEach(page => {
         zip.file(`${slugify(page.slug)}.html`, makePageHTML(website, page));
       });
+      const seoBaseUrl = publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`;
+      const seoFiles = buildSeoFiles(website, seoBaseUrl);
+      zip.file("sitemap.xml", seoFiles.sitemap);
+      zip.file("robots.txt", seoFiles.robots);
 
       const customCode = website.customCode || {};
       zip.file("source/custom.html", customCode.html || "");
