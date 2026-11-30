@@ -1603,6 +1603,7 @@ export default function WebsiteStudio({ onBack }) {
           <p>For an apex/root domain (example.com), add the domain as a Cloudflare zone and point its nameservers to Cloudflare. Follow any TXT/HTTP validation shown here. Cloudflare activates HTTPS after verification.</p>
           {customDomainResult.validation?.txt_name && <p>TXT name: <strong>{customDomainResult.validation.txt_name}</strong><br />TXT value: <strong>{customDomainResult.validation.txt_value}</strong></p>}
           <p>HTTPS certificate activates after Cloudflare verifies the domain and DNS.</p>
+          <p>After the domain status becomes active, click Publish / Update Website once more so each page's canonical URL and sitemap use your custom domain.</p>
         </div>}
       </div>}
 
