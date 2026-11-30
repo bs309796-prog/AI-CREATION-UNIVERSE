@@ -99,6 +99,87 @@ const starterWebsite = (createIdentity = true) => ({
   }]
 });
 
+const WEBSITE_TEMPLATES = [
+  {
+    id: "business", label: "Business / Agency", name: "Business Website",
+    theme: { background: "#ffffff", surface: "#f1f5f9", text: "#0f172a", accent: "#2563eb", font: "Arial, sans-serif" },
+    seo: { title: "Business Website", description: "Professional services for growing businesses.", language: "en" },
+    sections: [
+      { type: "hero", title: "Grow Your Business With Confidence", subtitle: "Practical expertise, thoughtful service, and measurable results for your next stage of growth.", buttonText: "Book a Consultation" },
+      { type: "features", title: "Why Choose Us", items: ["Experienced team", "Clear communication", "Results you can measure"] },
+      { type: "services", title: "Our Services", items: ["Strategy and consulting", "Creative solutions", "Ongoing support"] },
+      { type: "about", title: "Built Around Your Goals", content: "Tell visitors who you help, what makes your approach different, and how you make their work easier." },
+      { type: "testimonials", title: "What Clients Say", items: ["A thoughtful partner from the first conversation.", "Professional service and a great experience."] },
+      { type: "contact", title: "Let's Talk", content: "Share what you are working on and our team will get back to you." }
+    ]
+  },
+  {
+    id: "portfolio", label: "Personal Portfolio", name: "Creative Portfolio",
+    theme: { background: "#0f172a", surface: "#1e293b", text: "#f8fafc", accent: "#a78bfa", font: "Georgia, serif" },
+    seo: { title: "Creative Portfolio", description: "Selected work, experience, and creative projects.", language: "en" },
+    sections: [
+      { type: "hero", title: "Hello, I'm Alex", subtitle: "Designer, maker, and problem solver. I turn thoughtful ideas into useful digital experiences.", buttonText: "Explore My Work" },
+      { type: "about", title: "A Little About Me", content: "Introduce yourself, your background, the problems you enjoy solving, and the people you love working with." },
+      { type: "gallery", title: "Selected Projects", items: ["Brand identity redesign", "Responsive website concept", "Mobile app experience"] },
+      { type: "features", title: "What I Do", items: ["Visual design", "Web development", "Creative direction"] },
+      { type: "testimonials", title: "Kind Words", items: ["Creative, reliable, and detail-oriented.", "Made the whole process feel easy."] },
+      { type: "contact", title: "Work With Me", content: "Have a project in mind? Send a short note and let's start a conversation." }
+    ]
+  },
+  {
+    id: "restaurant", label: "Restaurant / Cafe", name: "Restaurant Website",
+    theme: { background: "#fffaf0", surface: "#fef0d8", text: "#3b2416", accent: "#c2410c", font: "Georgia, serif" },
+    seo: { title: "Restaurant and Cafe", description: "Fresh food, warm hospitality, and memorable moments.", language: "en" },
+    sections: [
+      { type: "hero", title: "Fresh Flavours, Made With Love", subtitle: "Seasonal ingredients, comforting favourites, and a welcoming table for everyone.", buttonText: "View Our Menu" },
+      { type: "about", title: "Our Story", content: "Share the story behind your kitchen, the ingredients you love, and the hospitality guests can expect." },
+      { type: "features", title: "Guest Favourites", items: ["Freshly prepared daily", "Locally sourced ingredients", "Vegetarian-friendly choices"] },
+      { type: "gallery", title: "A Taste of Our Place", items: ["Signature dishes", "Freshly baked treats", "A warm and welcoming space"] },
+      { type: "pricing", title: "Popular Menu Picks", items: ["Breakfast special — ₹199", "Chef's choice — ₹299", "Dessert and coffee — ₹149"] },
+      { type: "contact", title: "Visit or Contact Us", content: "Add your address, opening hours, and reservation details here." }
+    ]
+  },
+  {
+    id: "saas", label: "SaaS / App Landing Page", name: "Product Landing Page",
+    theme: { background: "#ffffff", surface: "#eef2ff", text: "#111827", accent: "#4f46e5", font: "Arial, sans-serif" },
+    seo: { title: "Product Landing Page", description: "A clearer, faster way to get important work done.", language: "en" },
+    sections: [
+      { type: "hero", title: "Work Smarter. Move Faster.", subtitle: "One simple workspace to organise your work, collaborate with your team, and make progress.", buttonText: "Get Started" },
+      { type: "features", title: "Everything You Need", items: ["One organised workspace", "Simple team collaboration", "Useful insights at a glance"] },
+      { type: "stats", title: "Designed for Momentum", items: ["Save time every week", "Keep projects organised", "Bring your team together"] },
+      { type: "pricing", title: "Simple Plans", items: ["Starter — Free", "Pro — ₹499/month", "Team — ₹999/month"] },
+      { type: "faq", title: "Frequently Asked Questions", items: ["How do I get started? Create an account and follow the setup guide.", "Can I change plans? Yes, update your plan whenever you need."] },
+      { type: "cta", title: "Ready to Get Started?", subtitle: "Try a simpler way to move your work forward.", buttonText: "Start Now" },
+      { type: "contact", title: "Talk to Our Team", content: "Send your question and we will help you find the right plan." }
+    ]
+  },
+  {
+    id: "blog", label: "Blog / Publication", name: "Personal Blog",
+    theme: { background: "#ffffff", surface: "#f8fafc", text: "#1f2937", accent: "#0f766e", font: "Georgia, serif" },
+    seo: { title: "Personal Blog", description: "Stories, insights, and ideas worth sharing.", language: "en" },
+    sections: [
+      { type: "hero", title: "Ideas Worth Sharing", subtitle: "Notes, stories, and practical lessons from the things I explore.", buttonText: "Read the Latest" },
+      { type: "about", title: "Welcome to My Blog", content: "Introduce the topics you write about and the readers you hope to help." },
+      { type: "gallery", title: "Featured Articles", items: ["A practical guide for beginners", "Lessons learned from a new project", "Ideas that changed how I work"] },
+      { type: "features", title: "Topics I Cover", items: ["Technology and creativity", "Personal growth", "Useful how-to guides"] },
+      { type: "contact", title: "Stay in Touch", content: "Invite readers to share feedback, questions, and story ideas." }
+    ]
+  },
+  {
+    id: "store", label: "Online Store Showcase", name: "Online Store",
+    theme: { background: "#ffffff", surface: "#f5f5f4", text: "#292524", accent: "#0f766e", font: "Arial, sans-serif" },
+    seo: { title: "Online Store", description: "Discover useful products selected with care.", language: "en" },
+    sections: [
+      { type: "hero", title: "Find Something You'll Love", subtitle: "Explore a considered collection of products chosen for quality, value, and everyday use.", buttonText: "Explore Collection" },
+      { type: "features", title: "Shop With Confidence", items: ["Carefully selected products", "Helpful customer support", "Clear product information"] },
+      { type: "gallery", title: "Featured Collection", items: ["Everyday essentials", "New arrivals", "Customer favourites"] },
+      { type: "pricing", title: "Featured Offers", items: ["Everyday pick — ₹499", "Popular choice — ₹899", "Premium selection — ₹1,499"] },
+      { type: "testimonials", title: "Customer Feedback", items: ["Great quality and helpful support.", "Easy to browse and a smooth experience."] },
+      { type: "contact", title: "Need Help Choosing?", content: "Ask us about products, availability, or your order." }
+    ]
+  }
+];
+
 function normalizeWebsite(input, identityFallback = null) {
   const base = starterWebsite(false);
   if (!input || typeof input !== "object") return base;
@@ -393,6 +474,7 @@ export default function WebsiteStudio({ onBack }) {
   const [showCode, setShowCode] = useState(false);
   const [previewMode, setPreviewMode] = useState("visual");
   const [projectName, setProjectName] = useState("My Website Project");
+  const [selectedTemplate, setSelectedTemplate] = useState("business");
   const [inboxMessages, setInboxMessages] = useState([]);
   const [inboxLoading, setInboxLoading] = useState(false);
   const [ownerKeyVisible, setOwnerKeyVisible] = useState(false);
@@ -416,6 +498,25 @@ export default function WebsiteStudio({ onBack }) {
   const skipHistoryRef = useRef(false);
   const importRef = useRef(null);
   const imageRef = useRef(null);
+
+  const applyTemplate = () => {
+    const template = WEBSITE_TEMPLATES.find(item => item.id === selectedTemplate);
+    if (!template) return;
+    if (!window.confirm("Apply this template? It replaces the current page content and custom code. Duplicate or save your current project first if you want to keep it.")) return;
+    const nextWebsite = normalizeWebsite({
+      ...website,
+      name: template.name,
+      theme: template.theme,
+      seo: template.seo,
+      customCode: { html: "", css: "", js: "", react: "" },
+      pages: [{ title: "Home", slug: "index", sections: template.sections }]
+    }, website);
+    setWebsite(nextWebsite);
+    setProjectName(`${template.name} Project`.slice(0, 80));
+    setActivePageId(nextWebsite.pages[0]?.id || null);
+    setActiveSectionId(null);
+    setMessage(`${template.label} template applied. Edit the content, then save or publish your website.`);
+  };
 
   const activePage = website.pages.find(p => p.id === activePageId) || website.pages[0];
   const activeSection = activePage?.sections.find(s => s.id === activeSectionId);
@@ -1675,6 +1776,18 @@ export default function WebsiteStudio({ onBack }) {
             <small>{item.createdAt ? new Date(item.createdAt).toLocaleString() : ""}</small>
           </div>
         )) : <p style={{ fontSize: 13 }}>अभी inbox में कोई message दिखाई नहीं दे रहा।</p>}
+      </div>
+
+      <div className="studio-panel" style={{ marginBottom: 14 }}>
+        <h3 style={{ marginTop: 0 }}>Start from a Website Template</h3>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <select style={{ ...inputStyle, flex: "1 1 220px", margin: 0 }} value={selectedTemplate}
+            onChange={e => setSelectedTemplate(e.target.value)}>
+            {WEBSITE_TEMPLATES.map(template => <option key={template.id} value={template.id}>{template.label}</option>)}
+          </select>
+          <button style={buttonStyle} onClick={applyTemplate}>Apply Template</button>
+        </div>
+        <p style={{ fontSize: 12, marginBottom: 0 }}>Choose a ready-made layout for a business, portfolio, restaurant, SaaS, blog, or store. Applying it replaces the current page content.</p>
       </div>
 
       <div className="studio-columns">
