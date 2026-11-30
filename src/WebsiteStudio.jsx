@@ -718,8 +718,39 @@ export default function WebsiteStudio({ onBack }) {
       website.pages.slice(1).forEach(page => {
         zip.file(`${slugify(page.slug)}.html`, makePageHTML(website, page));
       });
+
+      const customCode = website.customCode || {};
+      zip.file("source/custom.html", customCode.html || "");
+      zip.file("source/styles.css", customCode.css || "");
+      zip.file("source/script.js", customCode.js || "");
+      if (customCode.react?.trim()) {
+        zip.file("react-source/src/App.jsx", customCode.react);
+        zip.file("react-source/src/main.jsx",
+          'import React from "react";\nimport { createRoot } from "react-dom/client";\nimport App from "./App.jsx";\nimport "./style.css";\ncreateRoot(document.getElementById("root")).render(<React.StrictMode><App /></React.StrictMode>);\n'
+        );
+        zip.file("react-source/src/style.css", "/* Add your React app styles here. */\n");
+        zip.file("react-source/index.html",
+          '<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>React Website</title></head><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>\n'
+        );
+        zip.file("react-source/package.json", JSON.stringify({
+          name: slugify(website.name) + "-react-source",
+          version: "1.0.0",
+          private: true,
+          type: "module",
+          scripts: { dev: "vite", build: "vite build", preview: "vite preview" },
+          dependencies: { "@vitejs/plugin-react": "^4.3.4", vite: "^6.0.5", react: "^19.0.0", "react-dom": "^19.0.0" },
+          devDependencies: {}
+        }, null, 2));
+        zip.file("react-source/vite.config.js",
+          'import { defineConfig } from "vite";\nimport react from "@vitejs/plugin-react";\nexport default defineConfig({ plugins: [react()] });\n'
+        );
+        zip.file("react-source/README.txt",
+          "React source starter. Install Node.js, run npm install, then npm run dev. Edit src/App.jsx to customize your React website.\n"
+        );
+      }
+
       zip.file("README.txt",
-        `${website.name}\n\nWebsite exported from AI Creation Universe.\nOpen index.html to view your website.\n\nContact forms send messages to the AI Creation Universe contact service and require the website owner's inbox to be activated first. The exported form contains the public Website ID only; never put your private Owner Key in public files.`
+        `${website.name}\n\nWebsite exported from AI Creation Universe.\nOpen index.html to view your website.\n\nThe source folder contains editable custom HTML, CSS and JavaScript. If a React component was added, the react-source folder contains a Vite React starter project.\n\nContact forms send messages to the AI Creation Universe contact service and require the website owner's inbox to be activated first. The exported form contains the public Website ID only; never put your private Owner Key in public files.`
       );
       const blob = await zip.generateAsync({ type: "blob" });
       const url = URL.createObjectURL(blob);
