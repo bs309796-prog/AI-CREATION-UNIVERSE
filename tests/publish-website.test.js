@@ -71,7 +71,9 @@ test("publish API creates a Pages project, uploads assets and deploys the site",
       return cfResponse({});
     }
     if (String(url).endsWith("/pages/assets/upsert-hashes")) {
-      assert.deepEqual(JSON.parse(options.body), { hashes: [Object.keys(JSON.parse(JSON.stringify({})))[0]] });
+      const upsert = JSON.parse(options.body);
+      assert.equal(upsert.hashes.length, 1);
+      assert.match(upsert.hashes[0], /^[a-f0-9]{32}$/);
       return cfResponse({});
     }
     if (String(url).endsWith("/deployments")) {
