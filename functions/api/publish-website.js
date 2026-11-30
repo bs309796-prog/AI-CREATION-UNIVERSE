@@ -181,14 +181,29 @@ export async function onRequestPost({ request, env }) {
       headers: authHeaders
     }, "Get Pages upload token");
 
-    await cloudflareJson(`${API_BASE}/pages/assets/upload`, {
+    const missingHashes = await cloudflareJson(`${API_BASE}/pages/assets/check-missing`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${tokenResult.jwt}`,
         "Content-Type": "application/json"
       },
-      body: JSON.stringify(assets)
-    }, "Upload website assets");
+      body: JSON.stringify({ hashes: files.map(file => file.hash) })
+    }, "Check missing website assets");
+    if (!Array.isArray(missingHashes)) {
+      throw new Error("Cloudflare returned an invalid missing-assets response.");
+    }
+    const missingHashSet = new Set(missingHashes);
+    const missingAssets = assets.filter(asset => missingHashSet.has(asset.key));
+    if (missingAssets.length) {
+      await cloudflareJson(`${API_BASE}/pages/assets/upload`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${tokenResult.jwt}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(missingAssets)
+      }, "Upload website assets");
+    }
 
     await cloudflareJson(`${API_BASE}/pages/assets/upsert-hashes`, {
       method: "POST",
