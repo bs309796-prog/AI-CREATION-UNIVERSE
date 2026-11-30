@@ -27,6 +27,7 @@ import {
 
 import WebsiteStudio from "./WebsiteStudio";
 import DashboardHome from "./DashboardHome";
+import WorkspacePages from "./WorkspacePages";
 import AdminDashboard from "./AdminDashboard";
 import PlayerAuth from "./PlayerAuth";
 import "./style.css";
@@ -166,39 +167,7 @@ function App() {
           ) : active === "Dashboard" ? (
             <DashboardHome onNavigate={setActive} prompt={prompt} setPrompt={setPrompt} />
           ) : (
-            <section className="workspace-page">
-              <span className="eyebrow">
-                <Sparkles size={14}/> AI CREATION UNIVERSE
-              </span>
-
-              <h1>{active}</h1>
-
-              <p className="workspace-description">
-                Welcome to your {active}. Your creative workspace is ready.
-              </p>
-
-              <div className="workspace-placeholder">
-                {active === "Game Studio" ? <Gamepad2 size={55}/> :
-                 active === "App Studio" ? <Smartphone size={55}/> :
-                 active === "AI Assistant" ? <WandSparkles size={55}/> :
-                 active === "My Projects" ? <FolderOpen size={55}/> :
-                 <Settings size={55}/>}
-
-                <h2>
-                  {active === "AI Assistant"
-                    ? "Your AI creative assistant"
-                    : "Your workspace"}
-                </h2>
-
-                <p>
-                  Advanced tools and project features will be connected in upcoming development steps.
-                </p>
-
-                <button onClick={() => setActive("Dashboard")}>
-                  Back to Overview <ArrowRight size={16}/>
-                </button>
-              </div>
-            </section>
+            <WorkspacePages page={active} onNavigate={setActive} />
           )}
 
           <footer>
