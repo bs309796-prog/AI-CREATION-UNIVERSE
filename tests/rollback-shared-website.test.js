@@ -1,0 +1,106 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { onRequestPost } from "../functions/api/rollback-shared-website.js";
+import { sha256Hex } from "../functions/api/_contact.js";
+
+const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
+const OWNER_KEY = "A".repeat(48);
+const RELEASE_ID = "223e4567-e89b-42d3-a456-426614174000";
+
+async function makeEnv({ ownerHash = null, releaseStatus = "archived", currentReleaseId = "323e4567-e89b-42d3-a456-426614174000", domain = "site.example.test" } = {}) {
+  const calls = [];
+  const expectedHash = ownerHash || await sha256Hex(OWNER_KEY);
+  const DB = {
+    prepare(sql) {
+      return {
+        bind(...values) {
+          return {
+            sql,
+            values,
+            async first() {
+              calls.push({ type: "first", sql, values });
+              if (sql.includes("website_cloud_projects")) return { owner_key_hash: expectedHash };
+              if (sql.includes("website_site_releases")) return { status: releaseStatus };
+              if (sql.includes("website_site_domains")) return domain ? { hostname: domain } : null;
+              if (sql.includes("website_site_settings")) return { current_release_id: currentReleaseId };
+              return null;
+            }
+          };
+        }
+      };
+    },
+    async batch(statements) {
+      calls.push({ type: "batch", statements });
+      return [];
+    }
+  };
+  return { env: { DB, SHARED_HOSTING_ENABLED: "true" }, calls };
+}
+
+function request(body) {
+  return new Request("https://studio.example.test/api/rollback-shared-website", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+}
+
+const body = (overrides = {}) => ({
+  projectId: PROJECT_ID,
+  ownerKey: OWNER_KEY,
+  releaseId: RELEASE_ID,
+  ...overrides
+});
+
+test("owner can atomically restore an archived release", async () => {
+  const { env, calls } = await makeEnv();
+  const response = await onRequestPost({ request: request(body()), env });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.success, true);
+  assert.equal(data.releaseId, RELEASE_ID);
+  assert.equal(data.url, "https://site.example.test");
+  const batch = calls.find(call => call.type === "batch");
+  assert.equal(batch.statements.length, 3);
+  assert.ok(batch.statements[0].sql.includes("SET status = 'archived'"));
+  assert.ok(batch.statements[1].sql.includes("SET status = 'published'"));
+  assert.ok(batch.statements[2].sql.includes("current_release_id = ?"));
+});
+
+test("rollback rejects an incorrect Owner Key", async () => {
+  const { env, calls } = await makeEnv();
+  const response = await onRequestPost({ request: request(body({ ownerKey: "B".repeat(48) })), env });
+  assert.equal(response.status, 401);
+  assert.equal(calls.some(call => call.type === "batch"), false);
+});
+
+test("rollback rejects failed or incomplete releases", async () => {
+  const { env, calls } = await makeEnv({ releaseStatus: "failed" });
+  const response = await onRequestPost({ request: request(body()), env });
+  assert.equal(response.status, 409);
+  assert.equal(calls.some(call => call.type === "batch"), false);
+});
+
+test("rollback requires an active verified platform hostname", async () => {
+  const { env, calls } = await makeEnv({ domain: null });
+  const response = await onRequestPost({ request: request(body()), env });
+  assert.equal(response.status, 409);
+  assert.equal(calls.some(call => call.type === "batch"), false);
+});
+
+test("rollback is idempotent when the requested release is already active", async () => {
+  const { env, calls } = await makeEnv({ releaseStatus: "published", currentReleaseId: RELEASE_ID });
+  const response = await onRequestPost({ request: request(body()), env });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.unchanged, true);
+  assert.equal(calls.some(call => call.type === "batch"), false);
+});
+
+test("rollback is unavailable while shared hosting is disabled", async () => {
+  const { env, calls } = await makeEnv();
+  env.SHARED_HOSTING_ENABLED = "false";
+  const response = await onRequestPost({ request: request(body()), env });
+  assert.equal(response.status, 404);
+  assert.equal(calls.some(call => call.type === "batch"), false);
+});
