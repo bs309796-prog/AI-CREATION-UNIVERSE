@@ -110,7 +110,7 @@ test("custom domain API retries verification", async () => {
   globalThis.fetch = async (url, options) => {
     calledMethod = options.method;
     assert.ok(String(url).endsWith("/domains/www.example.com"));
-    assert.equal(options.body, "{}");
+    assert.equal(options.body, undefined);
     return new Response(JSON.stringify({
       success: true,
       result: { name: "www.example.com", status: "pending" }
