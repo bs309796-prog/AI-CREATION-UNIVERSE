@@ -83,18 +83,27 @@ export async function onRequestPost({ request, env }) {
     )).toISOString();
 
     // One atomic UPSERT prevents parallel requests from bypassing the per-hour cap.
-    const rate = await env.DB.prepare(`
-      INSERT INTO website_contact_rate_limits
-        (project_id, ip_hash, window_start, request_count, updated_at)
-      VALUES (?, ?, ?, 1, ?)
-      ON CONFLICT(project_id, ip_hash, window_start)
-      DO UPDATE SET
-        request_count = website_contact_rate_limits.request_count + 1,
-        updated_at = excluded.updated_at
-      RETURNING request_count
-    `).bind(projectId, ipHash, windowStart, now.toISOString()).first();
+    let rate;
+    try {
+      rate = await env.DB.prepare(`
+        INSERT INTO website_contact_rate_limits
+          (project_id, ip_hash, window_start, request_count, updated_at)
+        VALUES (?, ?, ?, 1, ?)
+        ON CONFLICT(project_id, ip_hash, window_start)
+        DO UPDATE SET
+          request_count = website_contact_rate_limits.request_count + 1,
+          updated_at = excluded.updated_at
+        RETURNING request_count
+      `).bind(projectId, ipHash, windowStart, now.toISOString()).first();
+    } catch (error) {
+      console.error("WEBSITE_CONTACT_RATE_LIMIT_ERROR:", error?.message || "Unknown error");
+      return contactReply(request, { success: false, error: "Contact service is temporarily unavailable." }, 503, headers);
+    }
 
-    if (!rate || Number(rate.request_count) > 5) {
+    if (!rate || !Number.isFinite(Number(rate.request_count))) {
+      return contactReply(request, { success: false, error: "Contact service is temporarily unavailable." }, 503, headers);
+    }
+    if (Number(rate.request_count) > 5) {
       return contactReply(request, { success: false, error: "Too many messages. Please try again later." }, 429, headers);
     }
 
