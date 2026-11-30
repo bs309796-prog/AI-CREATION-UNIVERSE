@@ -57,6 +57,9 @@ test("publish API creates a Pages project, uploads assets and deploys the site",
     if (String(url).endsWith("/pages/projects/acu-site-123e4567")) {
       return cfResponse(null, 404, false);
     }
+    if (String(url).endsWith("/pages/projects?per_page=100")) {
+      return cfResponse([]);
+    }
     if (String(url).endsWith("/pages/projects")) {
       return cfResponse({ name: "acu-site-123e4567" });
     }
@@ -105,7 +108,7 @@ test("publish API creates a Pages project, uploads assets and deploys the site",
     assert.equal(response.status, 200, JSON.stringify(data));
     assert.equal(data.success, true);
     assert.equal(data.url, "https://acu-site-123e4567.pages.dev");
-    assert.equal(calls.length, 6);
+    assert.equal(calls.length, 7);
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -141,4 +144,36 @@ test("publish API refuses a website without index.html", async () => {
     }
   });
   assert.equal(response.status, 400);
+});
+
+test("publish API stops before project creation when the Pages account limit is reached", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url, options = {}) => {
+    calls.push(String(url));
+    if (String(url).endsWith("/pages/projects/acu-site-123e4567")) {
+      return cfResponse(null, 404, false);
+    }
+    if (String(url).endsWith("/pages/projects?per_page=100")) {
+      return cfResponse(Array.from({ length: 100 }, (_, index) => ({ name: "existing-" + index })));
+    }
+    throw new Error("No further Cloudflare requests should be made.");
+  };
+
+  try {
+    const response = await onRequestPost({
+      request: makeRequest(validBody),
+      env: {
+        DB: await makeDb(),
+        CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
+        CLOUDFLARE_API_TOKEN: "test-pages-write-token"
+      }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 429);
+    assert.match(data.error, /100 Pages project limit/);
+    assert.equal(calls.length, 2);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
