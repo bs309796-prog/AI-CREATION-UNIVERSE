@@ -262,6 +262,7 @@ function makePageHTML(website, page) {
   const customHTML = typeof customCode.html === "string" ? customCode.html : "";
   const customCSS = typeof customCode.css === "string" ? customCode.css : "";
   const customJS = typeof customCode.js === "string" ? customCode.js : "";
+  const contactApiUrl = `${window.location.origin}/api/contact-submit`;
   const canonicalBase = website.customDomain?.status === "active" && website.customDomain?.domain
     ? `https://${website.customDomain.domain}`
     : website.publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`;
@@ -304,7 +305,7 @@ function makePageHTML(website, page) {
       return `<section>${title}${content}${image}${items}</section>`;
     }
     if (section.type === "contact" || section.type === "form") {
-      return `<section id="contact">${title}${content}<form class="contact-form" data-contact-form method="POST" action="https://ai-creation-universe.pages.dev/api/contact-submit" enctype="application/x-www-form-urlencoded">
+      return `<section id="contact">${title}${content}<form class="contact-form" data-contact-form method="POST" action="${escapeHTML(contactApiUrl)}" enctype="application/x-www-form-urlencoded">
         <input type="hidden" name="projectId" value="${escapeHTML(website.projectId)}">
         <label>Your name<input name="name" required maxlength="100" autocomplete="name" placeholder="Your name"></label>
         <label>Email address<input name="email" required type="email" maxlength="254" autocomplete="email" placeholder="Email address"></label>
