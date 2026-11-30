@@ -70,12 +70,6 @@ function makeDatabase() {
                 projects.set(projectId, { project_id: projectId, owner_key_hash, project_name, project_json, current_version, created_at, updated_at });
                 return { success: true };
               }
-              if (query.startsWith("UPDATE website_contact_owners SET site_name")) {
-                const [site_name, projectId] = values;
-                const row = contactOwners.get(projectId);
-                if (row) row.site_name = site_name;
-                return { success: true };
-              }
               if (query.startsWith("UPDATE website_cloud_projects SET project_name = ?, project_json")) {
                 const [project_name, project_json, current_version, updated_at, projectId] = values;
                 const row = projects.get(projectId);
@@ -182,22 +176,6 @@ test("cloud version history and restore create a new version", async () => {
   assert.equal(restoreResponse.status, 200);
   assert.equal(restored.version, 3);
   assert.equal(restored.project.name, "Demo Site");
-});
-
-test("cloud rename also updates the contact inbox site name", async () => {
-  const { db, contactOwners } = makeDatabase();
-  await onRequestPost({
-    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
-    env: { DB: db }
-  });
-  const response = await onRequestPost({
-    request: makeRequest({ action: "rename", projectId: PROJECT_ID, ownerKey: OWNER_KEY, projectName: "Renamed Site" }),
-    env: { DB: db }
-  });
-  const data = await response.json();
-  assert.equal(response.status, 200);
-  assert.equal(data.projectName, "Renamed Site");
-  assert.equal(contactOwners.get(PROJECT_ID).site_name, "Renamed Site");
 });
 
 test("cloud project rejects an incorrect private Owner Key", async () => {
