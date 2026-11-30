@@ -1,8 +1,8 @@
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
 const MODELS = {
-  image: "gemini-3.1-flash-image",
+  image: "@cf/black-forest-labs/flux-1-schnell",
   video: "gemini-omni-1.2-flash",
-  voice: "gemini-3.8-flash-tts"
+  voice: "gemini-3.8-flash-lite-tts"
 };
 
 function json(data, status = 200) {
@@ -23,10 +23,6 @@ function outputBlock(payload, type) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!env?.GEMINI_API_KEY) {
-    return json({ success: false, error: "Cloudflare में GEMINI_API_KEY secret सेट नहीं है।" }, 503);
-  }
-
   const contentLength = Number(request.headers.get("content-length") || 0);
   if (contentLength > 16000) {
     return json({ success: false, error: "Request बहुत बड़ी है। Prompt छोटा करें।" }, 413);
@@ -44,9 +40,31 @@ export async function onRequestPost({ request, env }) {
   if (!["image", "video", "voice"].includes(type)) {
     return json({ success: false, error: "अमान्य media type." }, 400);
   }
-  const maxPrompt = type === "voice" ? 8000 : 4000;
+  const maxPrompt = type === "image" ? 2048 : type === "voice" ? 8000 : 4000;
   if (!prompt || prompt.length > maxPrompt) {
     return json({ success: false, error: `Prompt 1 से ${maxPrompt} characters के बीच होना चाहिए।` }, 400);
+  }
+
+  if (type === "image") {
+    if (typeof env?.AI?.run !== "function") {
+      return json({ success: false, error: "Cloudflare Workers AI binding अभी कनेक्ट नहीं है। Pages Settings में AI binding जोड़कर redeploy करें।" }, 503);
+    }
+    try {
+      const generated = await env.AI.run(MODELS.image, { prompt, steps: 4 });
+      if (!generated?.image || typeof generated.image !== "string") {
+        return json({ success: false, error: "Cloudflare AI ने image data नहीं लौटाया। Daily quota या model availability जाँचें।" }, 502);
+      }
+      if (generated.image.length > 18_000_000) {
+        return json({ success: false, error: "Generated image response limit से बड़ी है। छोटा prompt आज़माएँ।" }, 413);
+      }
+      return json({ success: true, type: "image", model: MODELS.image, mimeType: "image/jpeg", data: generated.image });
+    } catch (error) {
+      return json({ success: false, error: (error?.message || "Cloudflare Workers AI image generation failed.").slice(0, 700) }, 502);
+    }
+  }
+
+  if (!env?.GEMINI_API_KEY) {
+    return json({ success: false, error: "Cloudflare में GEMINI_API_KEY secret सेट नहीं है। यह key केवल server-side रखी जाती है।" }, 503);
   }
 
   const model = typeof env[`GEMINI_${type.toUpperCase()}_MODEL`] === "string"
@@ -169,7 +187,11 @@ export async function onRequestGet({ env }) {
   return json({
     success: true,
     service: "AI Creation Universe Media API",
-    configured: Boolean(env?.GEMINI_API_KEY),
+    configured: {
+      image: typeof env?.AI?.run === "function",
+      video: Boolean(env?.GEMINI_API_KEY),
+      voice: Boolean(env?.GEMINI_API_KEY)
+    },
     supported: ["image", "video", "voice"],
     models: MODELS
   });
