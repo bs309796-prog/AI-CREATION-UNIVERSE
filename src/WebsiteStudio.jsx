@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from "react";
 import JSZip from "jszip";
 import { safeLinkTarget } from "./studio/website-links.js";
 import { csvCell } from "./studio/csv.js";
+import { normalizeSectionDesign } from "./studio/section-design.js";
 
 const SECTION_TYPES = [
   "hero", "about", "features", "services", "gallery",
@@ -224,6 +225,7 @@ function normalizeWebsite(input, identityFallback = null) {
               buttonUrl: safeLinkTarget(section.buttonUrl, ""),
               image: safeImageSource(section.image),
               imageAlt: String(section.imageAlt || "").slice(0, 300),
+              ...normalizeSectionDesign(section),
               heroBackgroundImage: safeImageSource(section.heroBackgroundImage),
               items: Array.isArray(section.items) ? section.items.map(String).slice(0, 12) : []
             }))
@@ -375,12 +377,22 @@ function makePageHTML(website, page) {
       ? `<div class="items">${section.items.map(item => `<article>${escapeHTML(item)}</article>`).join("")}</div>` : "";
     const button = section.buttonText
       ? `<a class="cta-button" href="${escapeHTML(safeLinkTarget(section.buttonUrl, "#contact"))}">${escapeHTML(section.buttonText)}</a>` : "";
+    const design = normalizeSectionDesign(section);
+    const designStyles = [
+      design.backgroundColor ? `background-color:${design.backgroundColor}` : "",
+      design.textColor ? `color:${design.textColor}` : "",
+      `text-align:${design.textAlign}`,
+      `padding-block:${design.paddingY}px`
+    ].filter(Boolean);
+    const designStyle = designStyles.length ? ` style="${escapeHTML(designStyles.join(";"))}"` : "";
 
     if (section.type === "hero") {
       const heroSource = safeImageSource(section.heroBackgroundImage || section.image);
-      const heroStyle = heroSource
-        ? ` style="--hero-background-image:url(&quot;${escapeHTML(heroSource)}&quot;)"`
-        : "";
+      const heroStyles = [
+        heroSource ? `--hero-background-image:url(&quot;${escapeHTML(heroSource)}&quot;)` : "",
+        ...designStyles
+      ].filter(Boolean);
+      const heroStyle = heroStyles.length ? ` style="${escapeHTML(heroStyles.join(";"))}"` : "";
       return `<section class="hero"${heroStyle}>
         <div class="hero-overlay" aria-hidden="true"></div>
         <div class="hero-content">
@@ -394,10 +406,10 @@ function makePageHTML(website, page) {
         section.type === "gallery" || section.type === "team" ||
         section.type === "testimonials" || section.type === "pricing" ||
         section.type === "faq" || section.type === "stats") {
-      return `<section>${title}${content}${image}${items}${button}</section>`;
+      return `<section${designStyle}>${title}${content}${image}${items}${button}</section>`;
     }
     if (section.type === "contact" || section.type === "form") {
-      return `<section id="contact">${title}${content}<form class="contact-form" data-contact-form method="POST" action="${escapeHTML(contactApiUrl)}" enctype="application/x-www-form-urlencoded">
+      return `<section id="contact"${designStyle}>${title}${content}<form class="contact-form" data-contact-form method="POST" action="${escapeHTML(contactApiUrl)}" enctype="application/x-www-form-urlencoded">
         <input type="hidden" name="projectId" value="${escapeHTML(website.projectId)}">
         <label>Your name<input name="name" required maxlength="100" autocomplete="name" placeholder="Your name"></label>
         <label>Email address<input name="email" required type="email" maxlength="254" autocomplete="email" placeholder="Email address"></label>
@@ -406,10 +418,10 @@ function makePageHTML(website, page) {
         <button type="submit">${escapeHTML(section.buttonText || "Send Message")}</button><p class="contact-status" role="status" aria-live="polite"></p>
       </form></section>`;
     }
-    if (section.type === "cta") return `<section class="cta">${title}${content}${button}</section>`;
-    if (section.type === "image") return `<section>${title}${image}${content}${button}</section>`;
-    if (section.type === "footer") return `<footer>${content || escapeHTML(website.name)}</footer>`;
-    return `<section>${title}${content}${image}${items}${button}</section>`;
+    if (section.type === "cta") return `<section class="cta"${designStyle}>${title}${content}${button}</section>`;
+    if (section.type === "image") return `<section${designStyle}>${title}${image}${content}${button}</section>`;
+    if (section.type === "footer") return `<footer${designStyle}>${content || escapeHTML(website.name)}</footer>`;
+    return `<section${designStyle}>${title}${content}${image}${items}${button}</section>`;
   }).join("\n");
 
   return `<!DOCTYPE html>
@@ -1943,6 +1955,24 @@ export default function WebsiteStudio({ onBack }) {
             <label>Content</label>
             <textarea style={{ ...inputStyle, minHeight: 100 }} value={activeSection.content || ""}
               onChange={e => updateSection(activeSection.id, { content: e.target.value })} />
+            <h4>Section Design</h4>
+            <label>Section Background Color</label>
+            <input type="color" style={{ ...inputStyle, height: 46, padding: 4 }}
+              value={activeSection.backgroundColor || website.theme.surface || "#ffffff"}
+              onChange={e => updateSection(activeSection.id, { backgroundColor: e.target.value })} />
+            <label>Section Text Color</label>
+            <input type="color" style={{ ...inputStyle, height: 46, padding: 4 }}
+              value={activeSection.textColor || website.theme.text || "#172033"}
+              onChange={e => updateSection(activeSection.id, { textColor: e.target.value })} />
+            <label>Text Alignment</label>
+            <select style={inputStyle} value={activeSection.textAlign || "center"}
+              onChange={e => updateSection(activeSection.id, { textAlign: e.target.value })}>
+              <option value="left">Left</option><option value="center">Center</option><option value="right">Right</option>
+            </select>
+            <label>Vertical Spacing: {activeSection.paddingY ?? 65}px</label>
+            <input type="range" min="24" max="160" step="1" style={{ ...inputStyle, padding: 0 }}
+              value={activeSection.paddingY ?? 65}
+              onChange={e => updateSection(activeSection.id, { paddingY: Number(e.target.value) })} />
             {activeSection.type !== "footer" && <>
               <label>{["contact", "form"].includes(activeSection.type) ? "Submit Button Text" : "Button Text"}</label>
               <input style={inputStyle} value={activeSection.buttonText || ""}
