@@ -393,7 +393,7 @@ function makePageHTML(website, page) {
         section.type === "gallery" || section.type === "team" ||
         section.type === "testimonials" || section.type === "pricing" ||
         section.type === "faq" || section.type === "stats") {
-      return `<section>${title}${content}${image}${items}</section>`;
+      return `<section>${title}${content}${image}${items}${button}</section>`;
     }
     if (section.type === "contact" || section.type === "form") {
       return `<section id="contact">${title}${content}<form class="contact-form" data-contact-form method="POST" action="${escapeHTML(contactApiUrl)}" enctype="application/x-www-form-urlencoded">
@@ -402,13 +402,13 @@ function makePageHTML(website, page) {
         <label>Email address<input name="email" required type="email" maxlength="254" autocomplete="email" placeholder="Email address"></label>
         <label>Your message<textarea name="message" required maxlength="5000" placeholder="Your message"></textarea></label>
         <label class="contact-trap" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label>
-        <button type="submit">Send Message</button><p class="contact-status" role="status" aria-live="polite"></p>
+        <button type="submit">${escapeHTML(section.buttonText || "Send Message")}</button><p class="contact-status" role="status" aria-live="polite"></p>
       </form></section>`;
     }
     if (section.type === "cta") return `<section class="cta">${title}${content}${button}</section>`;
-    if (section.type === "image") return `<section>${title}${image}${content}</section>`;
+    if (section.type === "image") return `<section>${title}${image}${content}${button}</section>`;
     if (section.type === "footer") return `<footer>${content || escapeHTML(website.name)}</footer>`;
-    return `<section>${title}${content}${image}${items}</section>`;
+    return `<section>${title}${content}${image}${items}${button}</section>`;
   }).join("\n");
 
   return `<!DOCTYPE html>
