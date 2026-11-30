@@ -291,3 +291,12 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Added a direct HTTPS image URL field alongside local image upload in the section editor.
 - URL values are validated with the existing safe image-source allowlist before being applied to the section; unsupported schemes are rejected with a clear editor message.
 - The field supports both normal section images and hero background images, while preserving the existing upload/optimization path.
+
+
+## Contact form abuse protection — development update
+
+- Replaced the count-then-insert hourly IP check with one atomic D1 UPSERT and `RETURNING request_count`, preventing concurrent submissions from bypassing the five-message hourly cap.
+- Uses only Cloudflare's edge-provided `CF-Connecting-IP`; caller-controlled `X-Forwarded-For` is no longer trusted for rate-limit identity.
+- Stores a salted SHA-256 client identifier scoped to the website project, never the raw IP address. The salt can be configured with `CONTACT_RATE_LIMIT_SALT`.
+- Adds migration `0004_contact_rate_limits.sql` and regression tests for atomic counter SQL, hourly blocking, and spoofed forwarding headers.
+- The new migration has not been applied. Preview D1 isolation remains required before migrations or runtime tests; Production D1 has not been changed.
