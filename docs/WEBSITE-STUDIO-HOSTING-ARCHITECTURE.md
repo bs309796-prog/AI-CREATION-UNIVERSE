@@ -130,3 +130,14 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 - The shared publisher derives a stable platform hostname from the project ID, checks for hostname ownership collisions, and records the verified platform hostname alongside the active release. This assumes the operator has already provisioned wildcard DNS, Worker routing, and wildcard TLS for the configured platform domain before enabling the feature flag.
 - Added regression coverage for disabled mode, readiness detection, platform URL generation, and invalid domain configuration.
 - This is source-level integration only. No R2 bucket, Worker, DNS, wildcard certificate, D1 migration, or feature flag has been configured or deployed. Keep the flag disabled until isolated Preview infrastructure and runtime tests pass.
+
+
+## 10. Owner-authenticated release rollback — development update
+
+- Added `functions/api/rollback-shared-website.js` for restoring a previously published immutable release.
+- Requires the project's private Owner Key and checks that the target release belongs to the same project and is already published or archived.
+- Requires an active, verified primary platform hostname before changing the release pointer.
+- Uses a single D1 batch to archive the current release, reactivate the selected release, and update the active-release pointer.
+- Rejects failed or incomplete uploads and returns an idempotent success when the requested release is already active.
+- Added regression tests for successful rollback, wrong Owner Key, failed release rejection, missing hostname, idempotency, and disabled feature flag.
+- The endpoint is not yet connected to a release-history UI and has not been run against a real D1 database. Rollback remains unavailable until isolated Preview migrations and Worker routing are configured and verified.
