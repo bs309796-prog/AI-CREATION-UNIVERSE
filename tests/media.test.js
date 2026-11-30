@@ -86,3 +86,19 @@ test("media status reports whether the server key is configured", async () => {
   const missingData = await missing.json();
   assert.deepEqual(missingData.configured, { image: false, video: false, voice: false });
 });
+
+test("raw Gemini PCM speech is wrapped in a browser-playable WAV container", async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({
+    candidates: [{ finishReason: "STOP", content: { parts: [{ inlineData: { mimeType: "audio/pcm;rate=24000", data: "AQACAA==" } }] } }]
+  });
+  try {
+    const response = await onRequestPost({ request: request({ type: "voice", prompt: "Test narration" }), env: { GEMINI_API_KEY: "test-key" } });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.mimeType, "audio/wav");
+    assert.equal(atob(data.data).slice(0, 4), "RIFF");
+  } finally {
+    globalThis.fetch = original;
+  }
+});
