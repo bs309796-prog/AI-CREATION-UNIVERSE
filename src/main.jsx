@@ -47,14 +47,14 @@ function App() {
     },
     {
       name: "AI Game Builder",
-      description: "Design and create your own 2D and 3D games.",
+      description: "Explore the Game Studio workspace. Advanced game tools are in development.",
       icon: Gamepad2,
       color: "purple",
       action: "Game Studio"
     },
     {
       name: "AI App Builder",
-      description: "Build your own mobile application.",
+      description: "Explore the App Studio workspace. App-building tools are in development.",
       icon: Smartphone,
       color: "green",
       action: "App Studio"
@@ -128,6 +128,23 @@ function App() {
           </div>
         </header>
 
+        <nav className="mobile-nav" aria-label="Workspace navigation">
+          {menu.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={"mobile-" + item.name}
+                className={active === item.name ? "mobile-nav-item active" : "mobile-nav-item"}
+                onClick={() => setActive(item.name)}
+                aria-current={active === item.name ? "page" : undefined}
+              >
+                <Icon size={17} />
+                <span>{item.name}</span>
+              </button>
+            );
+          })}
+        </nav>
+
         <div className="content">
 
           {active === "Website Studio" ? (
@@ -156,6 +173,21 @@ function App() {
                 <div className="welcome-art">
                   <WandSparkles size={75}/>
                 </div>
+              </section>
+
+              <section className="dashboard-highlights" aria-label="Platform highlights">
+                <article className="highlight-card">
+                  <span className="highlight-icon violet"><Globe size={18}/></span>
+                  <div><strong>03</strong><span>Creation Studios</span></div>
+                </article>
+                <article className="highlight-card">
+                  <span className="highlight-icon blue"><LayoutDashboard size={18}/></span>
+                  <div><strong>06</strong><span>Website Templates</span></div>
+                </article>
+                <article className="highlight-card">
+                  <span className="highlight-icon mint"><Sparkles size={18}/></span>
+                  <div><strong>AI</strong><span>Assisted Creation</span></div>
+                </article>
               </section>
 
               <section className="prompt-box">
