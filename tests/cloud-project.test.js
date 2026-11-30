@@ -24,6 +24,7 @@ function makeDatabase() {
   const projects = new Map();
   const versions = new Map();
   const contactOwners = new Map();
+  const inboxRows = new Map();
 
   const db = {
     prepare(sql) {
@@ -101,6 +102,8 @@ function makeDatabase() {
                 versions.set(projectId, list);
                 return { success: true };
               }
+              if (query.startsWith("DELETE FROM website_contact_messages")) { inboxRows.delete(values[0]); return { success: true }; }
+              if (query.startsWith("DELETE FROM website_contact_owners")) { contactOwners.delete(values[0]); return { success: true }; }
               if (query.startsWith("DELETE FROM website_cloud_project_versions") && query.includes("version <=")) {
                 const [projectId, maxVersion] = values;
                 versions.set(projectId, (versions.get(projectId) || []).filter(item => item.version > maxVersion));
@@ -121,7 +124,7 @@ function makeDatabase() {
       };
     }
   };
-  return { db, projects, versions, contactOwners };
+  return { db, projects, versions, contactOwners, inboxRows };
 }
 
 test("cloud save creates a private project and first version", async () => {
@@ -226,4 +229,18 @@ test("cloud project health check verifies D1 tables", async () => {
 test("cloud project health check reports missing D1 binding", async () => {
   const response = await onRequestGet({ env: {} });
   assert.equal(response.status, 503);
+});
+
+test("cloud delete clears linked inbox records", async () => {
+  const { db, projects, versions, contactOwners, inboxRows } = makeDatabase();
+  await onRequestPost({ request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }), env: { DB: db } });
+  inboxRows.set(PROJECT_ID, [{ id: 1 }]);
+  const response = await onRequestPost({ request: makeRequest({ action: "delete", projectId: PROJECT_ID, ownerKey: OWNER_KEY }), env: { DB: db } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.success, true);
+  assert.equal(projects.has(PROJECT_ID), false);
+  assert.equal(versions.has(PROJECT_ID), false);
+  assert.equal(contactOwners.has(PROJECT_ID), false);
+  assert.equal(inboxRows.has(PROJECT_ID), false);
 });
