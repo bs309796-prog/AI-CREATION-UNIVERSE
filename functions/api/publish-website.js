@@ -1,0 +1,217 @@
+import {
+  validProjectId,
+  sha256Hex,
+  constantTimeEqual
+} from "./_contact.js";
+
+const API_BASE = "https://api.cloudflare.com/client/v4";
+const MAX_BODY_BYTES = 20 * 1024 * 1024;
+const MAX_FILES = 100;
+
+function reply(data, status = 200) {
+  return Response.json(data, {
+    status,
+    headers: { "Cache-Control": "no-store" }
+  });
+}
+
+function bytesToBase64(bytes) {
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+function contentTypeFor(path, supplied) {
+  if (typeof supplied === "string" && /^[\w.+-]+\/[\w.+-]+(?:;\s*charset=[\w-]+)?$/i.test(supplied)) return supplied;
+  const ext = path.split(".").pop().toLowerCase();
+  return ({
+    html: "text/html; charset=utf-8",
+    css: "text/css; charset=utf-8",
+    js: "text/javascript; charset=utf-8",
+    json: "application/json; charset=utf-8",
+    svg: "image/svg+xml",
+    png: "image/png",
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    webp: "image/webp",
+    gif: "image/gif",
+    ico: "image/x-icon",
+    txt: "text/plain; charset=utf-8"
+  })[ext] || "application/octet-stream";
+}
+
+async function cloudflareJson(url, init, label) {
+  const response = await fetch(url, init);
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.success) {
+    const message = Array.isArray(data.errors)
+      ? data.errors.map(item => item.message).filter(Boolean).join("; ")
+      : "";
+    throw new Error(message || `${label} failed with HTTP ${response.status}.`);
+  }
+  return data.result;
+}
+
+function pagesProjectName(projectName, projectId) {
+  const slug = String(projectName || "website")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 20) || "website";
+  return `acu-${slug}-${projectId.replace(/-/g, "").slice(0, 8)}`;
+}
+
+export async function onRequestGet({ env }) {
+  const configured = Boolean(env?.CLOUDFLARE_API_TOKEN && env?.CLOUDFLARE_ACCOUNT_ID && env?.DB);
+  return reply({
+    success: configured,
+    status: configured ? "Ready for publish" : "Configuration required",
+    message: configured
+      ? "Cloudflare Pages publishing credentials and D1 binding are configured."
+      : "Set CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and the D1 DB binding."
+  }, configured ? 200 : 503);
+}
+
+export async function onRequestPost({ request, env }) {
+  try {
+    const accountId = String(env?.CLOUDFLARE_ACCOUNT_ID || "");
+    const apiToken = String(env?.CLOUDFLARE_API_TOKEN || "");
+    if (!/^[a-f0-9]{32}$/i.test(accountId) || !apiToken) {
+      return reply({ success: false, error: "Cloudflare publishing is not configured. Add the Pages Write API token and account ID as encrypted Preview/Production secrets." }, 503);
+    }
+    if (!env.DB) {
+      return reply({ success: false, error: "D1 project storage is not configured. Apply the Website Studio cloud-project migration first." }, 503);
+    }
+
+    const declared = Number(request.headers.get("content-length") || 0);
+    if (declared > MAX_BODY_BYTES) return reply({ success: false, error: "Website upload exceeds the 20 MB publishing limit." }, 413);
+    const raw = await request.text();
+    if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) {
+      return reply({ success: false, error: "Website upload exceeds the 20 MB publishing limit." }, 413);
+    }
+
+    let body;
+    try { body = JSON.parse(raw); }
+    catch { return reply({ success: false, error: "Invalid publish request." }, 400); }
+
+    const projectId = String(body.projectId || "");
+    const ownerKey = String(body.ownerKey || "");
+    if (!validProjectId(projectId) || !/^[A-Za-z0-9_-]{40,64}$/.test(ownerKey)) {
+      return reply({ success: false, error: "Valid Website ID and private Owner Key are required." }, 400);
+    }
+
+    const owner = await env.DB.prepare(`
+      SELECT owner_key_hash FROM website_cloud_projects WHERE project_id = ? LIMIT 1
+    `).bind(projectId).first();
+    if (!owner) return reply({ success: false, error: "Save this project to Cloud first, then publish it." }, 404);
+    const suppliedHash = await sha256Hex(ownerKey);
+    if (!constantTimeEqual(owner.owner_key_hash, suppliedHash)) {
+      return reply({ success: false, error: "Owner authentication failed." }, 401);
+    }
+
+    if (!Array.isArray(body.files) || body.files.length < 1 || body.files.length > MAX_FILES) {
+      return reply({ success: false, error: "Publish requires between 1 and 100 website files." }, 400);
+    }
+
+    const files = [];
+    const manifest = {};
+    const assets = [];
+    let totalBytes = 0;
+
+    for (const file of body.files) {
+      const path = String(file?.path || "");
+      const content = file?.content;
+      if (!/^[A-Za-z0-9._/-]{1,200}$/.test(path) ||
+          path.startsWith("/") || path.split("/").some(part => !part || part === "." || part === "..") ||
+          typeof content !== "string") {
+        return reply({ success: false, error: "A website file path or content is invalid." }, 400);
+      }
+
+      const bytes = new TextEncoder().encode(content);
+      totalBytes += bytes.byteLength;
+      if (totalBytes > MAX_BODY_BYTES) {
+        return reply({ success: false, error: "Website upload exceeds the 20 MB publishing limit." }, 413);
+      }
+
+      const hash = (await sha256Hex(content)).slice(0, 32);
+      const contentType = contentTypeFor(path, file.contentType);
+      manifest[path] = hash;
+      files.push({ path, hash, size: bytes.byteLength });
+      assets.push({
+        base64: true,
+        key: hash,
+        metadata: { contentType },
+        value: bytesToBase64(bytes)
+      });
+    }
+
+    if (!Object.prototype.hasOwnProperty.call(manifest, "index.html")) {
+      return reply({ success: false, error: "The website export must include index.html." }, 400);
+    }
+
+    const projectName = pagesProjectName(body.projectName, projectId);
+    const authHeaders = { Authorization: `Bearer ${apiToken}` };
+    const projectUrl = `${API_BASE}/accounts/${accountId}/pages/projects/${projectName}`;
+
+    const existingResponse = await fetch(projectUrl, { headers: authHeaders });
+    if (existingResponse.status === 404) {
+      await cloudflareJson(`${API_BASE}/accounts/${accountId}/pages/projects`, {
+        method: "POST",
+        headers: { ...authHeaders, "Content-Type": "application/json" },
+        body: JSON.stringify({ name: projectName, production_branch: "main" })
+      }, "Create Pages project");
+    } else {
+      const existing = await existingResponse.json().catch(() => ({}));
+      if (!existingResponse.ok || !existing.success) {
+        throw new Error("Could not access the Cloudflare Pages project. Check the Pages Write token permission.");
+      }
+    }
+
+    const tokenResult = await cloudflareJson(`${projectUrl}/upload-token`, {
+      method: "GET",
+      headers: authHeaders
+    }, "Get Pages upload token");
+
+    const uploadResult = await cloudflareJson(`${API_BASE}/pages/assets/upload`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${tokenResult.jwt}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(assets)
+    }, "Upload website assets");
+
+    if (!uploadResult.jwt) throw new Error("Cloudflare did not return the upload completion token.");
+
+    const form = new FormData();
+    form.set("manifest", JSON.stringify(manifest));
+    form.set("branch", "main");
+    form.set("commit_dirty", "false");
+    form.set("commit_message", `Publish Website Studio project ${projectId.slice(0, 8)}`);
+
+    const deployment = await cloudflareJson(`${projectUrl}/deployments`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${uploadResult.jwt}` },
+      body: form
+    }, "Create Pages deployment");
+
+    const url = deployment.url || deployment.aliases?.[0] || `https://${projectName}.pages.dev`;
+    return reply({
+      success: true,
+      projectName,
+      url,
+      aliases: deployment.aliases || [],
+      deploymentId: deployment.id || null,
+      message: "Website published successfully. Use Publish again to update this website."
+    }, 200);
+  } catch (error) {
+    console.error("WEBSITE_PUBLISH_ERROR:", error?.message || "Unknown error");
+    return reply({
+      success: false,
+      error: error?.message || "Website publishing failed. Check Cloudflare API permissions and try again."
+    }, 502);
+  }
+}
