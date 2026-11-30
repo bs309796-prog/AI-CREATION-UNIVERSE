@@ -1239,6 +1239,7 @@ export default function WebsiteStudio({ onBack }) {
       const imported = normalizeWebsite(rawProject);
       setWebsite(imported);
       setInboxActivated(false);
+      setProjectName(`${imported.name || "Website"} Project`.slice(0, 80));
       setActivePageId(imported.pages[0].id);
       setMessage("Project imported successfully.");
     } catch (error) {
