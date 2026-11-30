@@ -1,14 +1,16 @@
 
+import { consumeGenerationQuota } from "./_generation-quota.js";
+
 const SECTION_TYPES = [
   "hero", "about", "features", "services", "gallery",
   "testimonials", "pricing", "faq", "stats", "team",
   "contact", "form", "cta", "image", "footer"
 ];
 
-function jsonError(message, status = 500, details) {
+function jsonError(message, status = 500, details, headers = {}) {
   return Response.json(
     { success: false, error: message, ...(details ? { details } : {}) },
-    { status }
+    { status, headers }
   );
 }
 
@@ -381,6 +383,28 @@ export async function onRequestPost({ request, env }) {
 
     if (!userIdea) {
       return jsonError("Please enter your website idea.", 400);
+    }
+
+    const quota = await consumeGenerationQuota({
+      db: env.DB,
+      request,
+      salt: env.GENERATION_RATE_LIMIT_SALT || env.CLOUDFLARE_ACCOUNT_ID || "acu-generation-v1"
+    });
+
+    if (quota.unavailable) {
+      return jsonError(
+        "AI generation is temporarily unavailable because its usage-limit database is not configured. Please try again later.",
+        503
+      );
+    }
+
+    if (!quota.allowed) {
+      return jsonError(
+        "Daily AI generation limit reached for this network. Please try again after the reset time.",
+        429,
+        { limit: quota.limit, resetAt: quota.resetAt },
+        { "Retry-After": String(quota.retryAfterSeconds) }
+      );
     }
 
     const fullWebsiteMode = body.mode === "fullWebsite";
