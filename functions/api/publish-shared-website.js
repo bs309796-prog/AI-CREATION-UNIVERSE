@@ -10,11 +10,7 @@ function reply(data, status = 200) {
   });
 }
 
-function getContentType(path, supplied) {
-  if (typeof supplied === "string" &&
-      /^[\\w.+-]+\\/[\\w.+-]+(?:;\\s*charset=[\\w-]+)?$/i.test(supplied)) {
-    return supplied;
-  }
+function getContentType(path) {
   const ext = path.split(".").pop().toLowerCase();
   return ({
     html: "text/html; charset=utf-8",
@@ -39,7 +35,7 @@ function getContentType(path, supplied) {
 function validatePath(value) {
   const path = String(value || "");
   if (!/^[A-Za-z0-9._/-]{1,200}$/.test(path) || path.startsWith("/") ||
-      path.includes("\\\\") || path.split("/").some(part => !part || part === "." || part === "..")) {
+      path.split("/").some(part => !part || part === "." || part === "..")) {
     return "";
   }
   if (path === "api" || path.startsWith("api/")) return "";
@@ -127,7 +123,7 @@ export async function onRequestPost({ request, env }) {
         path,
         bytes,
         size: bytes.byteLength,
-        contentType: getContentType(path, file.contentType),
+        contentType: getContentType(path),
         sha256: await sha256Hex(file.content)
       });
     }
