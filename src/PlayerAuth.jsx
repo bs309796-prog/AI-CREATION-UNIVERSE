@@ -448,7 +448,7 @@ export default function PlayerAuth({ onBack }) {
 
   if (!player) {
     return (
-      <section style={styles.page}>
+      <section className="acu-player-page" style={styles.page}>
         <button style={buttonStyle(false)} onClick={onBack}>
           ← Back to Overview
         </button>
