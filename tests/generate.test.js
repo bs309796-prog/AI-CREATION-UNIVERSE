@@ -2,6 +2,18 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { onRequestPost } from "../functions/api/generate.js";
 
+function makeQuotaDb() {
+  return {
+    prepare() {
+      return {
+        bind() {
+          return { first: async () => ({ request_count: 1 }) };
+        }
+      };
+    }
+  };
+}
+
 function makeRequest(body) {
   return new Request("https://example.test/api/generate", {
     method: "POST",
@@ -31,7 +43,7 @@ test("fullCode mode returns bounded HTML, CSS, JavaScript and React source", asy
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Create a portfolio website", mode: "fullCode" }),
-      env: { GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test" }
+      env: { GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 200);
@@ -70,7 +82,7 @@ test("fullCode mode rejects incomplete AI source instead of returning an unusabl
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Create a business website", mode: "fullCode" }),
-      env: { GEMINI_API_KEY: "test-only-key" }
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 502);
