@@ -8,10 +8,14 @@ import {
 } from "./_contact.js";
 
 export async function onRequestGet() {
-  return contactReply(request, {
+  return contactJson({
+    success: true,
     status: "API Connected",
     message: "Website contact-submit endpoint is deployed."
-  }, 200, { ...contactCorsHeaders(), "Content-Type": "application/json" });
+  }, 200, {
+    ...contactCorsHeaders(),
+    "Content-Type": "application/json"
+  });
 }
 
 export async function onRequestOptions() {
@@ -57,7 +61,7 @@ export async function onRequestPost({ request, env }) {
     if (name.length > 100 || email.length > 254 || message.length > 5000) {
       return contactReply(request, { success: false, error: "Please shorten the submitted details." }, 400, headers);
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
       return contactReply(request, { success: false, error: "Please enter a valid email address." }, 400, headers);
     }
 
