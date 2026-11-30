@@ -114,6 +114,38 @@ test("publish API creates a Pages project, uploads assets and deploys the site",
   }
 });
 
+test("publish API stops before project creation at the Cloudflare Pages account limit", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url, options = {}) => {
+    calls.push(String(url));
+    if (String(url).endsWith("/pages/projects/acu-site-123e4567")) {
+      return cfResponse(null, 404, false);
+    }
+    if (String(url).includes("/pages/projects?per_page=100")) {
+      return cfResponse(Array.from({ length: 100 }, (_, index) => ({ name: `site-${index}` })));
+    }
+    throw new Error("Unexpected Cloudflare API request: " + url);
+  };
+
+  try {
+    const response = await onRequestPost({
+      request: makeRequest(validBody),
+      env: {
+        DB: await makeDb(),
+        CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
+        CLOUDFLARE_API_TOKEN: "test-pages-write-token"
+      }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 429);
+    assert.match(data.error, /100 Pages project limit/);
+    assert.equal(calls.length, 2);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("publish API requires Cloudflare Pages credentials", async () => {
   const response = await onRequestPost({
     request: makeRequest(validBody),
