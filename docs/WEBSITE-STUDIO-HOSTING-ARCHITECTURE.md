@@ -74,3 +74,24 @@ Not yet provisioned or changed:
 - Any production hostname or DNS records.
 
 No bucket name, account feature entitlement, database ID, route, or DNS record is assumed. Do not create or apply these resources without the user's explicit approval. Existing Pages publishing must remain available until shared hosting passes Preview verification and a controlled migration is approved.
+
+
+## 7. Shared Worker runtime — implementation update
+
+Draft runtime code now exists at `workers/published-sites/index.js` and its D1 schema is in `migrations/0005_shared_site_hosting.sql`.
+
+Implemented in source:
+- Resolve an incoming hostname only when its domain record is verified, TLS is active, and the website is published.
+- Resolve the active release and serve site objects from the private `SITE_ASSETS` R2 binding.
+- Normalize root and trailing-slash routes to `index.html`; reject malformed paths, encoded separators, and traversal segments.
+- Add MIME types, ETags, cache policy, and basic security response headers.
+- Route contact submissions through the existing contact handler using the verified hostname's project ID, overriding any visitor-supplied project ID; support CORS preflight.
+- Add worker tests for published asset delivery, nested routes, unknown domains, unsafe paths, missing bindings, tenant-isolated contact submission, and CORS preflight.
+
+Not yet implemented or verified:
+- R2 upload/publish endpoint and atomic release activation.
+- Domain registration, DNS ownership verification, TLS lifecycle, and platform-subdomain provisioning.
+- Wrangler Worker deployment configuration and actual `SITE_ASSETS` binding.
+- Preview-only D1/R2 resources, migration application, and runtime test execution.
+
+This runtime is not connected to Production and cannot serve sites until the external bindings, database migration, domain records, and deployment are configured in isolated Preview.
