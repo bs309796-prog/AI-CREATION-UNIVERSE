@@ -1,0 +1,174 @@
+const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
+const MODELS = {
+  image: "gemini-nano-banana-2.1",
+  video: "gemini-omni-1.1-eap",
+  voice: "gemini-3.8-flash-tts"
+};
+
+function json(data, status = 200) {
+  return Response.json(data, {
+    status,
+    headers: { "Cache-Control": "no-store" }
+  });
+}
+
+function outputBlock(payload, type) {
+  if (type === "image" && payload?.output_image?.data) return payload.output_image;
+  if (type === "video" && payload?.output_video?.data) return payload.output_video;
+  if (type === "audio" && payload?.output_audio?.data) return payload.output_audio;
+  const blocks = (Array.isArray(payload?.steps) ? payload.steps : [])
+    .filter(step => step?.type === "model_output")
+    .flatMap(step => Array.isArray(step.content) ? step.content : []);
+  return blocks.reverse().find(block => block?.type === type && typeof block.data === "string");
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!env?.GEMINI_API_KEY) {
+    return json({ success: false, error: "Cloudflare में GEMINI_API_KEY secret सेट नहीं है।" }, 503);
+  }
+
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > 16000) {
+    return json({ success: false, error: "Request बहुत बड़ी है। Prompt छोटा करें।" }, 413);
+  }
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ success: false, error: "Request JSON सही नहीं है।" }, 400);
+  }
+
+  const type = body?.type;
+  const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";
+  if (!["image", "video", "voice"].includes(type)) {
+    return json({ success: false, error: "अमान्य media type." }, 400);
+  }
+  const maxPrompt = type === "voice" ? 8000 : 4000;
+  if (!prompt || prompt.length > maxPrompt) {
+    return json({ success: false, error: `Prompt 1 से ${maxPrompt} characters के बीच होना चाहिए।` }, 400);
+  }
+
+  const model = typeof env[`GEMINI_${type.toUpperCase()}_MODEL`] === "string"
+    ? env[`GEMINI_${type.toUpperCase()}_MODEL`].trim().slice(0, 100)
+    : MODELS[type];
+  const aspectRatio = ["1:1", "16:9", "9:16", "4:3", "3:2"].includes(body.aspectRatio)
+    ? body.aspectRatio
+    : "16:9";
+
+  let payload;
+  if (type === "image") {
+    const imageSize = ["1K", "2K", "4K"].includes(body.resolution) ? body.resolution : "1K";
+    payload = {
+      model,
+      input: prompt,
+      response_format: {
+        type: "image",
+        mime_type: "image/png",
+        aspect_ratio: aspectRatio,
+        image_size: imageSize
+      }
+    };
+  } else if (type === "video") {
+    const resolution = ["360p", "720p", "1080p", "4k"].includes(body.resolution)
+      ? body.resolution
+      : "360p";
+    payload = {
+      model,
+      input: prompt,
+      response_format: {
+        type: "video",
+        aspect_ratio: aspectRatio === "9:16" ? "9:16" : "16:9",
+        resolution
+      }
+    };
+  } else {
+    const voices = ["Kore", "Puck", "Charon", "Aoede", "Fenrir", "Zephyr", "Leda", "Orus"];
+    const voice = voices.includes(body.voice) ? body.voice : "Kore";
+    const style = typeof body.voiceStyle === "string"
+      ? body.voiceStyle.trim().slice(0, 160)
+      : "Natural narration";
+    payload = {
+      model,
+      input: [{
+        type: "user_input",
+        content: [{
+          type: "text",
+          text: prompt,
+          annotations: [{
+            type: "speech_metadata",
+            style
+          }]
+        }]
+      }],
+      response_format: { type: "audio" },
+      generation_config: {
+        speech_config: [{ voice }]
+      }
+    };
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 230000);
+  let upstream;
+  let result;
+  try {
+    upstream = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": env.GEMINI_API_KEY,
+        "Api-Revision": "2026-05-20"
+      },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+    result = await upstream.json();
+  } catch (error) {
+    if (error?.name === "AbortError") {
+      return json({ success: false, error: "Generation में समय अधिक लग रहा है। कृपया थोड़ी देर बाद दोबारा कोशिश करें।" }, 504);
+    }
+    return json({ success: false, error: "Gemini service से संपर्क नहीं हो पाया।" }, 502);
+  } finally {
+    clearTimeout(timeout);
+  }
+
+  if (!upstream.ok) {
+    const providerMessage = result?.error?.message || `Gemini request failed (${upstream.status}).`;
+    return json({
+      success: false,
+      error: providerMessage.slice(0, 700),
+      providerStatus: upstream.status,
+      model
+    }, upstream.status === 429 ? 429 : 502);
+  }
+
+  const block = outputBlock(result, type === "voice" ? "audio" : type);
+  if (!block?.data) {
+    return json({ success: false, error: "Gemini ने usable media output नहीं लौटाया। Model access और API response जाँचें।", model }, 502);
+  }
+  if (block.data.length > 18_000_000) {
+    return json({ success: false, error: "Generated file इस workspace की response limit से बड़ी है। कम resolution चुनें।" }, 413);
+  }
+
+  const mimeType = typeof block.mime_type === "string"
+    ? block.mime_type
+    : type === "image" ? "image/png" : type === "video" ? "video/mp4" : "audio/wav";
+
+  return json({
+    success: true,
+    type,
+    model,
+    mimeType,
+    data: block.data
+  });
+}
+
+export async function onRequestGet() {
+  return json({
+    success: true,
+    service: "AI Creation Universe Media API",
+    configured: true,
+    supported: ["image", "video", "voice"]
+  });
+}
