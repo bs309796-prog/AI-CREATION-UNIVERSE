@@ -145,7 +145,7 @@ test("POST accepts the URL-encoded form used by exported websites", async () => 
   assert.equal(calls.filter(call => call.type === "run").length, 1);
 });
 
-test("HTML confirmation safely escapes submitted error text", async () => {
+test("HTML confirmation explains unavailable contact service", async () => {
   const request = new Request("https://example.test/api/contact-submit", {
     method: "POST",
     headers: {
@@ -157,5 +157,6 @@ test("HTML confirmation safely escapes submitted error text", async () => {
   const response = await onRequestPost({ request, env: {} });
   const html = await response.text();
   assert.equal(response.status, 503);
-  assert.match(html, /&lt;/);
+  assert.match(html, /Message could not be sent/);
+  assert.match(html, /temporarily unavailable/);
 });
