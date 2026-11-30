@@ -68,8 +68,8 @@ test("custom domain API attaches a domain to the published Pages project", async
     const data = await response.json();
     assert.equal(response.status, 200);
     assert.equal(data.domain, "www.example.com");
-    assert.equal(data.cnameTarget, "acu-demo-site-123e4567.pages.dev");
-    assert.ok(calledUrl.endsWith("/pages/projects/acu-demo-site-123e4567/domains"));
+    assert.equal(data.cnameTarget, "acu-site-123e4567.pages.dev");
+    assert.ok(calledUrl.endsWith("/pages/projects/acu-site-123e4567/domains"));
   } finally {
     globalThis.fetch = originalFetch;
   }
