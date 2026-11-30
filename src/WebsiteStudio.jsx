@@ -266,7 +266,8 @@ function makePageHTML(website, page) {
     ? `https://${website.customDomain.domain}`
     : website.publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`;
   const canonicalPath = page.slug === "index" ? "/" : `/${slugify(page.slug)}.html`;
-  const canonicalUrl = `${canonicalBase.replace(/\/+$/, "")}${canonicalPath}`;
+  const canonicalOrigin = canonicalBase.endsWith("/") ? canonicalBase.slice(0, -1) : canonicalBase;
+  const canonicalUrl = `${canonicalOrigin}${canonicalPath}`;
   const nav = website.pages.map(p => {
     // Keep navigation targets identical to the filenames written into the ZIP.
     const targetFile = p.slug === "index" ? "index.html" : `${slugify(p.slug)}.html`;
