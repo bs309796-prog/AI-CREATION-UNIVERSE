@@ -6,7 +6,8 @@ import {
   CircleDollarSign, LifeBuoy, Bot, Code2, Layers3, Search, Bell,
   Plus, Rocket, Monitor, Palette, MessageSquare, Download, Clock3,
   CheckCircle2, CircleHelp, Send, ChevronRight, Zap, Cpu, Database,
-  LockKeyhole, SlidersHorizontal, ExternalLink, RefreshCw, Menu, X
+  LockKeyhole, SlidersHorizontal, ExternalLink, RefreshCw, Menu, X,
+  Video, Image as ImageIcon, AudioLines, CreditCard, Wand2
 } from "lucide-react";
 import WebsiteStudio from "./WebsiteStudio";
 import AdminDashboard from "./AdminDashboard";
@@ -19,8 +20,12 @@ const menu = [
   { name: "Game Studio", icon: Gamepad2, group: "CREATE" },
   { name: "App Studio", icon: Smartphone, group: "CREATE" },
   { name: "AI Studio", icon: Cpu, group: "CREATE" },
+  { name: "AI Video Studio", icon: Video, group: "CREATE" },
+  { name: "AI Image Studio", icon: ImageIcon, group: "CREATE" },
+  { name: "AI Voice Studio", icon: AudioLines, group: "CREATE" },
   { name: "My Projects", icon: FolderOpen, group: "MANAGE" },
   { name: "Earnings Dashboard", icon: CircleDollarSign, group: "MANAGE" },
+  { name: "Premium Plans", icon: Crown, group: "MANAGE" },
   { name: "AI Assistant", icon: Bot, group: "MANAGE" },
   { name: "Player Account", icon: UserCircle, group: "ACCOUNT" },
   { name: "Admin Dashboard", icon: ShieldCheck, group: "ACCOUNT" },
@@ -67,6 +72,15 @@ function HeroDashboard({ setActive }) {
     <section className="dashboard-lower">
       <div className="lower-panel recent-panel"><div className="panel-top"><div><span className="acu-kicker">YOUR ACTIVITY</span><h3>Recent projects</h3></div><button onClick={() => setActive("My Projects")}>View projects <ArrowRight size={15}/></button></div><div className="dashboard-empty"><FolderOpen size={26}/><strong>Your project space is ready</strong><p>Projects you save in the studios will be organized here.</p><button onClick={() => setActive("Website Studio")}>Create your first project <Plus size={15}/></button></div></div>
       <div className="lower-panel quick-panel-new"><span className="acu-kicker">QUICK ACCESS</span><h3>Go straight to work</h3><button onClick={() => setActive("AI Studio")}><Cpu/> AI Studio <ChevronRight/></button><button onClick={() => setActive("Earnings Dashboard")}><CircleDollarSign/> Earnings <ChevronRight/></button><button onClick={() => setActive("Help & Support")}><LifeBuoy/> Help & Support <ChevronRight/></button></div>
+    </section>
+    <section className="media-universe-section">
+      <div className="section-title-row"><div><span className="acu-kicker">AI CREATION TOOLS</span><h2>Bring every idea to life</h2><p>Dedicated workspaces for visual, video and audio creation.</p></div><span className="section-count">04 — 07</span></div>
+      <div className="media-universe-grid">
+        <button className="media-universe-card video" onClick={() => setActive("AI Video Studio")}><span className="media-card-icon"><Video/></span><span className="media-card-tag">VIDEO GENERATION</span><h3>AI Video Studio</h3><p>Plan text-to-video and image-to-video projects with a clear generation workflow.</p><span className="media-card-link">Open Video Studio <ArrowRight size={15}/></span><div className="media-card-art"><Video/></div></button>
+        <button className="media-universe-card image" onClick={() => setActive("AI Image Studio")}><span className="media-card-icon"><ImageIcon/></span><span className="media-card-tag">IMAGE GENERATION</span><h3>AI Image Studio</h3><p>Prepare image prompts, styles, aspect ratios and reusable visual briefs.</p><span className="media-card-link">Open Image Studio <ArrowRight size={15}/></span><div className="media-card-art"><ImageIcon/></div></button>
+        <button className="media-universe-card voice" onClick={() => setActive("AI Voice Studio")}><span className="media-card-icon"><AudioLines/></span><span className="media-card-tag">VOICE & AUDIO</span><h3>AI Voice Studio</h3><p>Set narration text, language, voice direction and audio output preferences.</p><span className="media-card-link">Open Voice Studio <ArrowRight size={15}/></span><div className="media-card-art"><AudioLines/></div></button>
+      </div>
+      <div className="dashboard-premium-banner"><div className="premium-banner-icon"><Crown/></div><div><span className="acu-kicker">UNLOCK THE FULL UNIVERSE</span><h2>More power for your next big idea.</h2><p>Explore future Creator and Pro benefits, usage limits and premium tools.</p></div><button onClick={() => setActive("Premium Plans")}>Explore Premium <ArrowRight size={16}/></button></div>
     </section>
   </>;
 }
@@ -155,6 +169,38 @@ function HelpPage() {
  </StudioShell>;
 }
 
+function MediaStudio({kind}) {
+ const configs={
+  "AI Video Studio":{icon:Video,accent:"video",eyebrow:"MOTION CREATION WORKSPACE",title:"Turn a scene into a video.",desc:"Generate a short video from a text prompt using the connected Gemini video model.",placeholder:"Describe the scene, camera movement, subject, lighting and mood...",formats:["16:9 Landscape","9:16 Portrait"],lengths:["Draft 360p","Standard 720p"],voice:"Kore"},
+  "AI Image Studio":{icon:ImageIcon,accent:"image",eyebrow:"VISUAL GENERATION WORKSPACE",title:"Create the image you imagine.",desc:"Generate original visuals from a detailed prompt, with aspect ratio and resolution controls.",placeholder:"Describe the subject, composition, lighting, style and details...",formats:["1:1 Square","16:9 Landscape","9:16 Portrait","4:3","3:2"],lengths:["1K","2K","4K"],voice:"Kore"},
+  "AI Voice Studio":{icon:AudioLines,accent:"voice",eyebrow:"VOICE & NARRATION WORKSPACE",title:"Give your words a voice.",desc:"Convert narration into natural speech with controllable delivery and voice selection.",placeholder:"Paste the narration or script you want to turn into speech...",formats:["Kore — warm female","Puck — upbeat male","Charon — deep male","Aoede — expressive female","Fenrir — bold male","Zephyr — bright female"],lengths:["Natural narration","Warm and emotional","Dramatic storytelling","Calm and soothing"],voice:"Kore"}
+ };
+ const c=configs[kind]||configs["AI Image Studio"]; const Icon=c.icon;
+ const [prompt,setPrompt]=React.useState(""); const [format,setFormat]=React.useState(c.formats[0]); const [style,setStyle]=React.useState(c.lengths[0]); const [loading,setLoading]=React.useState(false); const [error,setError]=React.useState(""); const [result,setResult]=React.useState(null);
+ const aspect=({"1:1 Square":"1:1","16:9 Landscape":"16:9","9:16 Portrait":"9:16","4:3":"4:3","3:2":"3:2"})[format]||"16:9";
+ const voice=(format.split(" — ")[0]||"Kore").trim();
+ async function generate(){if(!prompt.trim()||loading)return;setLoading(true);setError("");setResult(null);try{const response=await fetch("/api/media",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:kind==="AI Video Studio"?"video":kind==="AI Voice Studio"?"voice":"image",prompt:prompt.trim(),aspectRatio:aspect,resolution:style.includes("360p")?"360p":style.includes("720p")?"720p":style,voice,voiceStyle:style})});const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||"Generation failed.");setResult(data);const key="acu-media-history";let history=[];try{history=JSON.parse(localStorage.getItem(key)||"[]")}catch{}history.unshift({id:Date.now(),kind,prompt:prompt.trim(),createdAt:new Date().toISOString(),mimeType:data.mimeType,mediaType:data.type});localStorage.setItem(key,JSON.stringify(history.slice(0,5)));}catch(e){setError(e.message||"Could not generate media. Please try again.");}finally{setLoading(false);}}
+ const dataUrl=result?("data:"+(result.mimeType||"application/octet-stream")+";base64,"+result.data):"";
+ return <StudioShell kind={kind} icon={Icon} subtitle={c.desc} accent={"media-module "+c.accent}>
+  <div className="media-studio-hero"><div><span className="acu-kicker">{c.eyebrow}</span><h2>{c.title}</h2><p>{c.desc}</p><div className="media-capabilities"><span><CheckCircle2/> Live generation endpoint</span><span><CheckCircle2/> Preview & download</span><span><LockKeyhole/> Server-side API key</span></div></div><div className="media-hero-art"><Icon size={74}/><span/></div></div>
+  <div className="media-studio-layout"><div className="module-card media-prompt-card"><div className="card-eyebrow">01 / CREATION PROMPT</div><label>{kind==="AI Voice Studio"?"Narration text":"Describe what you want to create"}</label><textarea value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder={c.placeholder}/><div className="media-field-grid"><div><label>{kind==="AI Voice Studio"?"Voice":"Aspect ratio"}</label><select value={format} onChange={e=>setFormat(e.target.value)}>{c.formats.map(x=><option key={x}>{x}</option>)}</select></div><div><label>{kind==="AI Voice Studio"?"Delivery style":kind==="AI Video Studio"?"Render resolution":"Image resolution"}</label><select value={style} onChange={e=>setStyle(e.target.value)}>{c.lengths.map(x=><option key={x}>{x}</option>)}</select></div></div><button className="primary-action" disabled={!prompt.trim()||loading} onClick={generate}>{loading?"Generating…":kind==="AI Voice Studio"?"Generate Voice":kind==="AI Video Studio"?"Generate Video":"Generate Image"} <WandSparkles size={16}/></button>{loading&&<p className="media-progress-note">Your request is being processed by the connected Gemini model. Video generation may take longer.</p>}{error&&<p className="media-error-notice"><CircleHelp size={16}/>{error}</p>}</div>
+   <aside className="media-status-panel"><div className="media-status-orb"><Icon size={30}/></div><span className="card-eyebrow">GENERATION ENGINE</span><h3>Google Gemini API</h3><p>The API key stays on the Cloudflare server. Generated files are returned to this browser. Recent activity details are saved locally on this device.</p><div className="media-status-row"><span>Model</span><b>{kind==="AI Video Studio"?"Gemini Omni 1.2 Flash":kind==="AI Voice Studio"?"Gemini Flash TTS":"Gemini 3.1 Flash Image"}</b></div><div className="media-status-row"><span>Credential</span><b>GEMINI_API_KEY</b></div><div className="media-status-row"><span>Current request</span><b className={loading?"status-warning":"status-ready"}>{loading?"Processing":result?"Completed":"Ready to test"}</b></div><small>Model access, quotas and charges depend on your Google AI Studio project. Video generation requires an eligible paid Gemini API tier and may incur per-generation charges. Image and voice availability depends on model access and quotas.</small></aside>
+  </div>
+  {result&&<section className="media-result-panel"><div className="panel-top"><div><span className="acu-kicker">GENERATION RESULT</span><h3>Your {result.type} is ready</h3></div><a className="media-download-link" href={dataUrl} download={"acu-generated-"+result.type+(result.type==="image"?".png":result.type==="video"?".mp4":".wav")}><Download size={15}/> Download</a></div>{result.type==="image"?<img className="media-result-image" src={dataUrl} alt="AI generated image"/>:result.type==="video"?<video className="media-result-video" src={dataUrl} controls playsInline/>:<audio className="media-result-audio" src={dataUrl} controls/>}<p className="media-result-meta">Generated with {result.model||"Gemini"} · {result.mimeType}</p></section>}
+ </StudioShell>;
+}
+
+function PremiumPage() {
+ const [billing,setBilling]=React.useState("Monthly");
+ const plans=[{name:"Free",tag:"Start creating",features:["Access to workspace dashboard","Website Studio starter workflow","Local project briefs","Basic account workspace"]},{name:"Creator",tag:"For regular creators",features:["Higher AI creation allowances","AI Image, Video and Voice tools","Cloud project storage","Priority generation queue"]},{name:"Pro",tag:"For power users",features:["Highest available usage limits","Advanced AI model options","Team and collaboration tools","Priority support and exports"]}];
+ return <StudioShell kind="Premium Plans" icon={Crown} subtitle="Compare membership levels and understand what unlocks as the platform grows." accent="premium-module">
+  <div className="premium-page-hero"><div><span className="acu-kicker">MEMBERSHIP & BILLING</span><h2>Choose how far you want to create.</h2><p>Plan features are displayed for product planning. Checkout will activate only after the payment gateway is configured and verified.</p></div><Crown size={76}/></div>
+  <div className="premium-billing-toggle"><span>Billing view</span><button className={billing==="Monthly"?"selected":""} onClick={()=>setBilling("Monthly")}>Monthly</button><button className={billing==="Yearly"?"selected":""} onClick={()=>setBilling("Yearly")}>Yearly</button></div>
+  <div className="premium-plan-grid">{plans.map((p,i)=><article className={"premium-plan-card "+(i===1?"featured":"")} key={p.name}><span className="card-eyebrow">0{i+1} / MEMBERSHIP</span><h3>{p.name}</h3><p>{p.tag}</p><div className="premium-price">{i===0?"Free":"Pricing to be announced"}<small>{i===0?"":"Gateway setup pending"}</small></div><ul>{p.features.map(f=><li key={f}><CheckCircle2 size={16}/>{f}</li>)}</ul><button className={i===0?"secondary-action":"primary-action"} disabled>{i===0?"Current entry plan":"Checkout not configured"}</button></article>)}</div>
+  <div className="premium-setup-note"><LockKeyhole/><div><strong>Paid checkout is safely locked until setup is complete</strong><p>These are planned membership tiers, not active paid subscriptions. Payments will only be enabled after a gateway account, server-side order verification, signed webhooks, refund handling and end-to-end production tests are configured.</p></div><button className="secondary-action" onClick={()=>window.dispatchEvent(new CustomEvent("acu-open-studio",{detail:"Help & Support"}))}>Ask about Premium</button></div>
+ </StudioShell>;
+}
+
 function App() {
  const [active,setActive]=React.useState("Overview");
  const [mobileNav,setMobileNav]=React.useState(false);
@@ -169,6 +215,8 @@ function App() {
   if(active==="Game Studio")return <GameStudio/>;
   if(active==="App Studio")return <AppStudio/>;
   if(active==="AI Studio")return <AIStudio/>;
+  if(active==="AI Video Studio"||active==="AI Image Studio"||active==="AI Voice Studio")return <MediaStudio kind={active}/>;
+  if(active==="Premium Plans")return <PremiumPage/>;
   if(active==="My Projects")return <ProjectsPage/>;
   if(active==="Earnings Dashboard")return <EarningsPage/>;
   if(active==="AI Assistant")return <AssistantPage/>;
