@@ -872,7 +872,9 @@ export default function WebsiteStudio({ onBack }) {
         ...website,
         projectId: makeProjectId(),
         ownerKey: makeOwnerKey(),
-        name: `${website.name} Copy`
+        name: `${website.name} Copy`,
+        publishedUrl: "",
+        customDomain: null
       };
       const duplicateName = `${projectName.trim() || "Website Project"} Copy`.slice(0, 80);
       const data = await cloudProjectAction("save", {
