@@ -23,6 +23,27 @@ function outputBlock(payload, type) {
 }
 
 
+
+async function consumeMediaQuota(env, request, type) {
+  if (!env?.DB) return { ok: false, status: 503, error: "Media quota database is not configured. Check the D1 binding named DB." };
+  const ip = request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For")?.split(",")[0]?.trim() || "unknown";
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
+  const ipHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+  const day = new Date().toISOString().slice(0, 10);
+  const limit = type === "video" ? 1 : 5;
+  try {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS acu_media_usage (ip_hash TEXT NOT NULL, usage_day TEXT NOT NULL, media_type TEXT NOT NULL, request_count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (ip_hash, usage_day, media_type))").run();
+    const result = await env.DB.prepare("INSERT INTO acu_media_usage (ip_hash, usage_day, media_type, request_count) VALUES (?1, ?2, ?3, 1) ON CONFLICT(ip_hash, usage_day, media_type) DO UPDATE SET request_count = request_count + 1 WHERE request_count < ?4")
+      .bind(ipHash, day, type, limit).run();
+    if (result?.meta?.changes === 0) {
+      return { ok: false, status: 429, error: `आज की ${type} generation limit पूरी हो गई है। कृपया कल फिर कोशिश करें।` };
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, status: 503, error: "Media quota check unavailable. Request सुरक्षित रखने के लिए generation रोक दी गई है।" };
+  }
+}
+
 function pcmToWavBase64(base64, mimeType) {
   if (!/audio\/(?:pcm|l16)/i.test(mimeType || "")) return base64;
   const rate = Number((mimeType.match(/rate=(\d+)/i) || [])[1]) || 24000;
@@ -63,6 +84,9 @@ export async function onRequestPost({ request, env }) {
   if (!prompt || prompt.length > maxPrompt) {
     return json({ success: false, error: `Prompt 1 से ${maxPrompt} characters के बीच होना चाहिए।` }, 400);
   }
+
+  const quota = await consumeMediaQuota(env, request, type);
+  if (!quota.ok) return json({ success: false, error: quota.error }, quota.status);
 
   if (type === "image") {
     if (typeof env?.AI?.run !== "function") {
