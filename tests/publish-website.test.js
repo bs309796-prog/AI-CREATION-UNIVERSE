@@ -54,11 +54,11 @@ test("publish API creates a Pages project, uploads assets and deploys the site",
   const calls = [];
   globalThis.fetch = async (url, options = {}) => {
     calls.push({ url: String(url), method: options.method || "GET", headers: options.headers || {}, body: options.body });
-    if (String(url).endsWith("/pages/projects/acu-demo-site-123e4567")) {
+    if (String(url).endsWith("/pages/projects/acu-site-123e4567")) {
       return cfResponse(null, 404, false);
     }
     if (String(url).endsWith("/pages/projects")) {
-      return cfResponse({ name: "acu-demo-site-123e4567" });
+      return cfResponse({ name: "acu-site-123e4567" });
     }
     if (String(url).endsWith("/upload-token")) {
       return cfResponse({ jwt: "mock-upload-token" });
@@ -85,8 +85,8 @@ test("publish API creates a Pages project, uploads assets and deploys the site",
       assert.ok(manifest["index.html"]);
       return cfResponse({
         id: "deployment-123",
-        url: "https://acu-demo-site-123e4567.pages.dev",
-        aliases: ["https://acu-demo-site-123e4567.pages.dev"]
+        url: "https://acu-site-123e4567.pages.dev",
+        aliases: ["https://acu-site-123e4567.pages.dev"]
       });
     }
     throw new Error("Unexpected Cloudflare API request: " + url);
@@ -104,7 +104,7 @@ test("publish API creates a Pages project, uploads assets and deploys the site",
     const data = await response.json();
     assert.equal(response.status, 200, JSON.stringify(data));
     assert.equal(data.success, true);
-    assert.equal(data.url, "https://acu-demo-site-123e4567.pages.dev");
+    assert.equal(data.url, "https://acu-site-123e4567.pages.dev");
     assert.equal(calls.length, 6);
   } finally {
     globalThis.fetch = originalFetch;
