@@ -246,3 +246,8 @@ No production merge, production deployment, Cloudflare account mutation, or real
 - The publisher now calls Cloudflare Pages `check-missing` with the asset hashes, uploads only assets Cloudflare reports missing, then registers the complete hash set and creates the deployment manifest. This avoids re-uploading unchanged site assets on every update.
 - The regression test now verifies the missing-asset check, authenticated upload, hash registration, deployment manifest, and stable project URL.
 - Latest verified branch head before this documentation update: `aaa148daea30fdbd3a2c33fc609199d0db09245a`. GitHub Actions run `46381766863` passed: **45 tests passed, 0 failed; Vite production build passed**.
+
+
+## Preview database isolation finding — 2026-11-30
+
+The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-db` and has no `env.preview.d1_databases` override. Cloudflare Pages Wrangler configuration is shared across environments unless explicitly overridden, so Preview and Production can use the same D1 database. **Before routine Preview testing or public beta, create a separate Preview D1 database, add an `env.preview.d1_databases` binding, and apply the migrations to both databases.** Until then, treat Preview actions as writes to the same database as Production and avoid destructive or real-customer testing there.
