@@ -66,6 +66,12 @@ test("publish API creates a Pages project, uploads assets and deploys the site",
     if (String(url).endsWith("/upload-token")) {
       return cfResponse({ jwt: "mock-upload-token" });
     }
+    if (String(url).endsWith("/pages/assets/check-missing")) {
+      assert.equal(options.headers.Authorization, "Bearer mock-upload-token");
+      const check = JSON.parse(options.body);
+      assert.equal(check.hashes.length, 1);
+      return cfResponse(check.hashes);
+    }
     if (String(url).endsWith("/pages/assets/upload")) {
       assert.equal(options.headers.Authorization, "Bearer mock-upload-token");
       const assets = JSON.parse(options.body);
@@ -108,7 +114,7 @@ test("publish API creates a Pages project, uploads assets and deploys the site",
     assert.equal(response.status, 200, JSON.stringify(data));
     assert.equal(data.success, true);
     assert.equal(data.url, "https://acu-site-123e4567.pages.dev");
-    assert.equal(calls.length, 7);
+    assert.equal(calls.length, 8);
   } finally {
     globalThis.fetch = originalFetch;
   }
