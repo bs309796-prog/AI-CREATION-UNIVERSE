@@ -1817,6 +1817,9 @@ export default function WebsiteStudio({ onBack }) {
       </div>}
       {publishedUrl && <div className="studio-panel" style={{ marginBottom: 14 }}>
         <p style={{ margin: "0 0 12px", overflowWrap: "anywhere" }}>Published website: <a href={publishedUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#7dd3fc" }}>{publishedUrl}</a></p>
+        {website.hostingProvider === "shared" ? (
+          <p style={{ fontSize: 13 }}>Custom-domain connection for shared-hosted websites is not enabled yet. Your platform subdomain remains active.</p>
+        ) : <>
         <label>Custom Domain</label>
         <input style={inputStyle} value={customDomainInput} onChange={e => setCustomDomainInput(e.target.value)}
           placeholder="www.example.com or example.com" />
@@ -1839,6 +1842,7 @@ export default function WebsiteStudio({ onBack }) {
           <p>HTTPS certificate activates after Cloudflare verifies the domain and DNS.</p>
           <p>After the domain status becomes active, click Publish / Update Website once more so each page's canonical URL and sitemap use your custom domain.</p>
         </div>}
+        </>}
       </div>}
 
       {showProjects && <div className="studio-panel" style={{ marginBottom: 18 }}>
