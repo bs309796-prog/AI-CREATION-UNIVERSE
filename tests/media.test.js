@@ -28,21 +28,23 @@ test("image generation uses Cloudflare Workers AI free-tier binding", async () =
   } finally {}
 });
 
-test("voice generation sends TTS model, voice and style", async () => {
+test("voice generation uses Gemini generateContent TTS schema", async () => {
   const original = globalThis.fetch;
-  globalThis.fetch = async (_url, options) => {
+  globalThis.fetch = async (url, options) => {
     const sent = JSON.parse(options.body);
-    assert.equal(sent.model, "gemini-3.8-flash-lite-tts");
-    assert.equal(sent.generation_config.speech_config[0].voice, "Puck");
-    assert.equal(sent.input[0].content[0].annotations[0].style, "Dramatic storytelling");
-    return Response.json({ steps: [{ type: "model_output", content: [{ type: "audio", mime_type: "audio/wav", data: "YXVkaW8=" }] }] });
+    assert.match(url, /gemini-3\.8-flash-lite-tts:generateContent$/);
+    assert.equal(sent.contents[0].parts[0].text, "नमस्ते दुनिया");
+    assert.equal(sent.contents[0].parts[0].speechMetadata.style, "Dramatic storytelling");
+    assert.equal(sent.generationConfig.responseModalities[0], "AUDIO");
+    assert.equal(sent.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName, "Puck");
+    return Response.json({ candidates: [{ finishReason: "STOP", content: { parts: [{ inlineData: { mimeType: "audio/wav", data: "UklGRg==" } }] } }] });
   };
   try {
     const response = await onRequestPost({ request: request({ type: "voice", prompt: "नमस्ते दुनिया", voice: "Puck", voiceStyle: "Dramatic storytelling" }), env: { GEMINI_API_KEY: "test-key" } });
     const data = await response.json();
     assert.equal(response.status, 200);
     assert.equal(data.mimeType, "audio/wav");
-    assert.equal(data.data, "YXVkaW8=");
+    assert.equal(data.data, "UklGRg==");
   } finally { globalThis.fetch = original; }
 });
 
@@ -82,5 +84,5 @@ test("media status reports whether the server key is configured", async () => {
 
   const missing = await onRequestGet({ env: {} });
   const missingData = await missing.json();
-  assert.equal(missingData.configured, false);
+  assert.deepEqual(missingData.configured, { image: false, video: false, voice: false });
 });
