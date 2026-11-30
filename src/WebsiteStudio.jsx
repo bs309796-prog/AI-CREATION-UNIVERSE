@@ -371,7 +371,7 @@ function auditWebsite(website) {
   return findings;
 }
 
-function makePageHTML(website, page) {
+function makePageHTML(website, page, isPreview = false) {
   const theme = website.theme || {};
   const customCode = website.customCode || {};
   const customHTML = typeof customCode.html === "string" ? customCode.html : "";
@@ -387,7 +387,12 @@ function makePageHTML(website, page) {
   const pageSeoTitle = String(page.seoTitle || page.title || website.seo?.title || website.name).trim();
   const pageSeoDescription = String(page.seoDescription || website.seo?.description || "").trim();
   const nav = website.pages.map(p => {
-    // Keep navigation targets identical to the filenames written into the ZIP.
+    // In the embedded preview, route navigation through the parent editor instead
+    // of letting relative links escape to the Website Studio / app route.
+    if (isPreview) {
+      return `<a href="#acu-preview-${escapeHTML(p.id)}" data-acu-preview-page="${escapeHTML(p.id)}">${escapeHTML(p.title)}</a>`;
+    }
+    // Keep published/exported navigation targets identical to the ZIP filenames.
     const targetFile = p.slug === "index" ? "index.html" : `${slugify(p.slug)}.html`;
     return `<a href="./${escapeHTML(targetFile)}">${escapeHTML(p.title)}</a>`;
   }).join("");
@@ -485,6 +490,17 @@ ${customCSS}
 <!-- Native form submission is intentional: it works from Android file/content URIs
      where cross-origin fetch may be blocked. The endpoint returns a confirmation page. -->
 <script>${customJS}</script>
+${isPreview ? `<script>
+document.addEventListener("click", function(event) {
+  const link = event.target.closest("a[data-acu-preview-page]");
+  if (!link) return;
+  event.preventDefault();
+  parent.postMessage({
+    type: "acu-website-preview:navigate",
+    pageId: link.getAttribute("data-acu-preview-page")
+  }, "*");
+});
+</script>` : ""}
 </body></html>`;
 }
 
@@ -534,6 +550,7 @@ export default function WebsiteStudio({ onBack }) {
   const skipHistoryRef = useRef(false);
   const importRef = useRef(null);
   const imageRef = useRef(null);
+  const previewFrameRef = useRef(null);
 
   const applyTemplate = () => {
     const template = WEBSITE_TEMPLATES.find(item => item.id === selectedTemplate);
@@ -567,6 +584,21 @@ export default function WebsiteStudio({ onBack }) {
     setCustomDomainResult(website.customDomain || null);
     setCustomDomainInput("");
   }, [website.projectId, website.publishedUrl, website.customDomain]);
+
+  // Keep Rendered Website preview navigation inside the editor. Only accept
+  // messages from this exact sandboxed iframe and only for pages in this project.
+  useEffect(() => {
+    const handlePreviewNavigation = (event) => {
+      if (event.source !== previewFrameRef.current?.contentWindow) return;
+      if (event.data?.type !== "acu-website-preview:navigate") return;
+      const targetPage = website.pages.find(page => page.id === event.data.pageId);
+      if (!targetPage) return;
+      setActivePageId(targetPage.id);
+      setActiveSectionId(null);
+    };
+    window.addEventListener("message", handlePreviewNavigation);
+    return () => window.removeEventListener("message", handlePreviewNavigation);
+  }, [website.pages]);
 
   // Keep up to 50 website snapshots for reliable Undo / Redo.
   useEffect(() => {
@@ -2088,10 +2120,11 @@ export default function WebsiteStudio({ onBack }) {
           </div>
         ) : (
           <iframe
+            ref={previewFrameRef}
             title="Rendered website preview"
             sandbox="allow-scripts allow-forms"
             referrerPolicy="no-referrer"
-            srcDoc={activePage ? makePageHTML(website, activePage) : ""}
+            srcDoc={activePage ? makePageHTML(website, activePage, true) : ""}
             style={{
               display: "block", margin: "auto",
               width: device === "mobile" ? "375px" : device === "tablet" ? "768px" : "100%",
