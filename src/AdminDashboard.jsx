@@ -281,7 +281,7 @@ export default function AdminDashboard({ onBack }) {
 
   if (!loggedIn) {
     return (
-      <section className="workspace-page">
+      <section className="workspace-page acu-admin-login">
         <button onClick={onBack}>← Back to Overview</button>
 
         <div className="workspace-placeholder">
@@ -313,7 +313,7 @@ export default function AdminDashboard({ onBack }) {
   }
 
   return (
-    <section className="workspace-page" style={{ color: "#f8fafc" }}>
+    <section className="workspace-page acu-admin-panel" style={{ color: "#f8fafc" }}>
       <div style={{
         display: "flex",
         justifyContent: "space-between",
