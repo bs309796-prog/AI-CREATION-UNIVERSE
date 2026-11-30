@@ -102,7 +102,7 @@ test("publish API creates a Pages project, uploads assets and deploys the site",
       }
     });
     const data = await response.json();
-    assert.equal(response.status, 200);
+    assert.equal(response.status, 200, JSON.stringify(data));
     assert.equal(data.success, true);
     assert.equal(data.url, "https://acu-demo-site-123e4567.pages.dev");
     assert.equal(calls.length, 6);
