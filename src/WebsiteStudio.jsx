@@ -415,6 +415,12 @@ export default function WebsiteStudio({ onBack }) {
     if (!activePageId && website.pages[0]) setActivePageId(website.pages[0].id);
   }, [website.pages, activePageId]);
 
+  // Keep publish and custom-domain panels in sync when another project is loaded.
+  useEffect(() => {
+    setPublishedUrl(website.publishedUrl || "");
+    setCustomDomainResult(website.customDomain || null);
+  }, [website.publishedUrl, website.customDomain]);
+
   // Keep up to 50 website snapshots for reliable Undo / Redo.
   useEffect(() => {
     if (!historyReadyRef.current) {
