@@ -1348,10 +1348,23 @@ export default function WebsiteStudio({ onBack }) {
         <button style={buttonStyle} onClick={() => importRef.current?.click()}>Import JSON</button>
         <button style={{ ...buttonStyle, background: "#6c5ce7", color: "#fff" }} onClick={exportWebsite}>Export Website ZIP</button>
         <button style={{ ...buttonStyle, background: "#0f766e", color: "#fff" }} onClick={publishWebsite} disabled={cloudLoading}>{cloudLoading ? "Publishing..." : "Publish / Update Website"}</button>
+        <button style={buttonStyle} onClick={runWebsiteAudit}>Pre-publish Quality Check</button>
         <input ref={importRef} type="file" accept=".json,application/json" hidden onChange={importProject} />
       </div>
 
       {message && <div style={{ padding: 10, background: "#eef2ff", borderRadius: 8, marginBottom: 12 }}>{message}</div>}
+      {showQualityReport && <div className="studio-panel" style={{ marginBottom: 14 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+          <h3 style={{ margin: 0 }}>Pre-publish Quality Check</h3>
+          <button style={buttonStyle} onClick={() => setShowQualityReport(false)}>Close</button>
+        </div>
+        <p style={{ fontSize: 13 }}>This automated check covers common SEO and accessibility issues; it does not replace real-device or browser testing.</p>
+        {qualityReport.map((item, index) => (
+          <div key={index} style={{ padding: 9, marginTop: 7, border: "1px solid #64748b", borderRadius: 8 }}>
+            <strong>{item.level.toUpperCase()}</strong> · {item.location}<p style={{ margin: "4px 0 0", fontSize: 13 }}>{item.message}</p>
+          </div>
+        ))}
+      </div>}
       {publishedUrl && <div className="studio-panel" style={{ marginBottom: 14 }}>
         <p style={{ margin: "0 0 12px", overflowWrap: "anywhere" }}>Published website: <a href={publishedUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#7dd3fc" }}>{publishedUrl}</a></p>
         <label>Custom Domain</label>
