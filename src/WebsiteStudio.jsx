@@ -304,6 +304,8 @@ export default function WebsiteStudio({ onBack }) {
   const [inboxLoading, setInboxLoading] = useState(false);
   const [ownerKeyVisible, setOwnerKeyVisible] = useState(false);
   const [inboxActivated, setInboxActivated] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const [versionHistory, setVersionHistory] = useState([]);
   const [undoStack, setUndoStack] = useState([]);
   const [redoStack, setRedoStack] = useState([]);
   const historyReadyRef = useRef(false);
@@ -648,6 +650,28 @@ export default function WebsiteStudio({ onBack }) {
     setMessage("Private backup downloaded. इसमें Owner Key है—इसे public website/ZIP में upload न करें।");
   };
 
+  const loadVersionHistory = (name = projectName) => {
+    try {
+      const historyKey = `acu-website-history-${slugify(name)}`;
+      const raw = localStorage.getItem(historyKey);
+      const history = raw ? JSON.parse(raw) : [];
+      setVersionHistory(Array.isArray(history) ? history.slice().reverse() : []);
+    } catch {
+      setVersionHistory([]);
+      setMessage("Could not read local version history.");
+    }
+  };
+
+  const restoreHistoryVersion = (entry) => {
+    if (!entry?.project || !window.confirm(`Restore version ${entry.version}? The current editor content will be replaced. Save a backup first if needed.`)) return;
+    const restored = normalizeWebsite(entry.project, website);
+    setWebsite(restored);
+    setActivePageId(restored.pages[0]?.id || null);
+    setActiveSectionId(null);
+    setShowHistory(false);
+    setMessage(`Version ${entry.version} restored in the editor. Press Save to update the saved project.`);
+  };
+
   const saveProject = () => {
     const name = projectName.trim().slice(0, 80);
     if (!name) return setMessage("Please enter a project name before saving.");
@@ -663,6 +687,7 @@ export default function WebsiteStudio({ onBack }) {
       if (alreadyExists && !window.confirm(`A project named "${name}" already exists. Overwrite its saved version?`)) {
         return setMessage("Save cancelled. The existing saved project was kept unchanged.");
       }
+      const previousVersion = alreadyExists ? saved[name] : website;
       Object.defineProperty(saved, name, {
         value: website,
         enumerable: true,
@@ -670,10 +695,30 @@ export default function WebsiteStudio({ onBack }) {
         writable: true
       });
       localStorage.setItem(key, JSON.stringify(saved));
+
+      let historyMessage = "";
+      try {
+        const historyKey = `acu-website-history-${slugify(name)}`;
+        const rawHistory = localStorage.getItem(historyKey);
+        const history = rawHistory ? JSON.parse(rawHistory) : [];
+        const safeHistory = Array.isArray(history) ? history : [];
+        const nextVersion = (safeHistory[safeHistory.length - 1]?.version || 0) + 1;
+        safeHistory.push({
+          version: nextVersion,
+          savedAt: new Date().toISOString(),
+          project: previousVersion
+        });
+        localStorage.setItem(historyKey, JSON.stringify(safeHistory.slice(-5)));
+        historyMessage = " Version history updated.";
+      } catch {
+        historyMessage = " Version history could not be stored because device storage is limited.";
+      }
+
       setProjectName(name);
-      setMessage(alreadyExists
+      setShowHistory(false);
+      setMessage((alreadyExists
         ? "Existing project updated on this device. It is not cloud-synced."
-        : "New project saved on this device. It is not cloud-synced.");
+        : "New project saved on this device. It is not cloud-synced.") + historyMessage);
     } catch (error) {
       setMessage(error?.name === "QuotaExceededError"
         ? "Device storage is full. Export JSON or remove large images."
@@ -969,6 +1014,7 @@ export default function WebsiteStudio({ onBack }) {
         <button style={buttonStyle} onClick={redoWebsiteChange} disabled={!redoStack.length} title="Redo undone website change">↷ Redo</button>
         <button style={buttonStyle} onClick={saveProject}>Save</button>
         <button style={buttonStyle} onClick={loadProject}>Load</button>
+        <button style={buttonStyle} onClick={() => { const next = !showHistory; setShowHistory(next); if (next) loadVersionHistory(); }}>Version History</button>
         <button style={buttonStyle} onClick={downloadProjectJSON} title="Exports a private backup that includes the Owner Key">Export Private JSON</button>
         <button style={buttonStyle} onClick={() => importRef.current?.click()}>Import JSON</button>
         <button style={{ ...buttonStyle, background: "#6c5ce7", color: "#fff" }} onClick={exportWebsite}>Export Website ZIP</button>
@@ -976,6 +1022,17 @@ export default function WebsiteStudio({ onBack }) {
       </div>
 
       {message && <div style={{ padding: 10, background: "#eef2ff", borderRadius: 8, marginBottom: 12 }}>{message}</div>}
+
+      {showHistory && <div className="studio-panel" style={{ marginBottom: 18 }}>
+        <h3>Local Version History</h3>
+        <p style={{ fontSize: 13 }}>Up to five saved snapshots are kept on this device. Cloud version history is not connected yet.</p>
+        {versionHistory.length ? versionHistory.map(entry => (
+          <div key={entry.version + "-" + entry.savedAt} style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", padding: 9, borderBottom: "1px solid #475569" }}>
+            <span>Version {entry.version} · {entry.savedAt ? new Date(entry.savedAt).toLocaleString() : ""}</span>
+            <button style={buttonStyle} onClick={() => restoreHistoryVersion(entry)}>Restore</button>
+          </div>
+        )) : <p style={{ fontSize: 13 }}>No saved versions yet. Save the project to create a version snapshot.</p>}
+      </div>}
 
       <div className="studio-panel" style={{ marginBottom: 18 }}>
         <h3>🔐 Website Owner Inbox</h3>
