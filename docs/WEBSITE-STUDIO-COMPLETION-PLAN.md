@@ -239,3 +239,10 @@ No production merge, production deployment, Cloudflare account mutation, or real
 - Extracted CTA URL validation into a small independently tested module. Added regression coverage for allowed destinations, unsafe destinations, fallbacks, and AI-generated CTA preservation.
 - Publishing now prefers the stable `<project>.pages.dev` alias when Cloudflare returns both a deployment-specific URL and stable aliases, avoiding canonical/sitemap links changing to a hash URL after each update.
 - Latest verified branch head before this documentation update: `d82dd30e759bc68649c0f558824ec1c2ffe27f4f`. GitHub Actions run `46381440231` passed: **45 tests passed, 0 failed; Vite production build passed**.
+
+
+## Pages asset-cache publishing flow — 2026-11-30
+
+- The publisher now calls Cloudflare Pages `check-missing` with the asset hashes, uploads only assets Cloudflare reports missing, then registers the complete hash set and creates the deployment manifest. This avoids re-uploading unchanged site assets on every update.
+- The regression test now verifies the missing-asset check, authenticated upload, hash registration, deployment manifest, and stable project URL.
+- Latest verified branch head before this documentation update: `aaa148daea30fdbd3a2c33fc609199d0db09245a`. GitHub Actions run `46381766863` passed: **45 tests passed, 0 failed; Vite production build passed**.
