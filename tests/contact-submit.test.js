@@ -122,3 +122,40 @@ test("POST rate-limits an IP after five messages in one hour", async () => {
   assert.equal(response.status, 429);
   assert.equal(calls.filter(call => call.type === "run").length, 0);
 });
+
+test("POST accepts the URL-encoded form used by exported websites", async () => {
+  const { db, calls } = makeDatabase();
+  const form = new URLSearchParams({
+    ...validBody,
+    website: ""
+  });
+  const request = new Request("https://example.test/api/contact-submit", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Accept": "text/html"
+    },
+    body: form.toString()
+  });
+  const response = await onRequestPost({ request, env: { DB: db } });
+  const html = await response.text();
+  assert.equal(response.status, 201);
+  assert.match(response.headers.get("Content-Type"), /text\/html/);
+  assert.match(html, /Message sent successfully/);
+  assert.equal(calls.filter(call => call.type === "run").length, 1);
+});
+
+test("HTML confirmation safely escapes submitted error text", async () => {
+  const request = new Request("https://example.test/api/contact-submit", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Accept": "text/html"
+    },
+    body: new URLSearchParams({}).toString()
+  });
+  const response = await onRequestPost({ request, env: {} });
+  const html = await response.text();
+  assert.equal(response.status, 503);
+  assert.match(html, /&lt;/);
+});
