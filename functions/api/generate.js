@@ -385,11 +385,20 @@ export async function onRequestPost({ request, env }) {
       return jsonError("Please enter your website idea.", 400);
     }
 
-    const quota = await consumeGenerationQuota({
-      db: env.DB,
-      request,
-      salt: env.GENERATION_RATE_LIMIT_SALT || env.CLOUDFLARE_ACCOUNT_ID || "acu-generation-v1"
-    });
+    let quota;
+    try {
+      quota = await consumeGenerationQuota({
+        db: env.DB,
+        request,
+        salt: env.GENERATION_RATE_LIMIT_SALT || env.CLOUDFLARE_ACCOUNT_ID || "acu-generation-v1"
+      });
+    } catch (quotaError) {
+      console.error("Website Studio generation quota storage is unavailable:", quotaError?.message || quotaError);
+      return jsonError(
+        "AI generation is temporarily unavailable because its usage-limit storage could not be accessed. Please try again later.",
+        503
+      );
+    }
 
     if (quota.unavailable) {
       return jsonError(
