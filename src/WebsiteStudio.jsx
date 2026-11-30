@@ -859,9 +859,16 @@ export default function WebsiteStudio({ onBack }) {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) throw new Error(data.error || `Custom domain ${action} failed (HTTP ${response.status}).`);
-      setCustomDomainResult(data);
-      const domainProject = { ...website, customDomain: data };
-      updateWebsite({ customDomain: data });
+      const updatedDomain = {
+        ...customDomainResult,
+        ...data,
+        validation: data.validation || customDomainResult?.validation || null,
+        verification: data.verification || customDomainResult?.verification || null,
+        cnameTarget: data.cnameTarget || customDomainResult?.cnameTarget || ""
+      };
+      setCustomDomainResult(updatedDomain);
+      const domainProject = { ...website, customDomain: updatedDomain };
+      updateWebsite({ customDomain: updatedDomain });
       await cloudProjectAction("save", { projectName, project: domainProject });
       setMessage(data.message || "Custom domain status updated.");
     } catch (error) {
