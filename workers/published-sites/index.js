@@ -11,9 +11,9 @@ function json(data, status = 200) {
 }
 
 function normalizeHostname(value) {
-  const host = String(value || "").trim().toLowerCase().replace(/\\.$/, "");
-  if (!host || host.length > 253 || host.includes(":") || /^\\d+(?:\\.\\d+){3}$/.test(host)) return "";
-  if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/.test(host)) return "";
+  const host = String(value || "").trim().toLowerCase().replace(/\.$/, "");
+  if (!host || host.length > 253 || host.includes(":") || /^\d+(?:\.\d+){3}$/.test(host)) return "";
+  if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(host)) return "";
   return host;
 }
 
