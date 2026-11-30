@@ -23,6 +23,59 @@ async function readBody(request) {
   }
 }
 
+export async function onRequestGet({ request, env }) {
+  if (env?.SHARED_HOSTING_ENABLED !== "true") {
+    return reply({ success: false, error: "Shared hosting release history is disabled." }, 404);
+  }
+  if (!env?.DB) return reply({ success: false, error: "Shared hosting database is not configured." }, 503);
+
+  const url = new URL(request.url);
+  const projectId = String(url.searchParams.get("projectId") || "");
+  const ownerKey = String(url.searchParams.get("ownerKey") || "");
+  if (!validProjectId(projectId) || !/^[A-Za-z0-9_-]{40,64}$/.test(ownerKey)) {
+    return reply({ success: false, error: "Valid Website ID and private Owner Key are required." }, 400);
+  }
+
+  try {
+    const owner = await env.DB.prepare(`
+      SELECT owner_key_hash
+      FROM website_cloud_projects
+      WHERE project_id = ?
+      LIMIT 1
+    `).bind(projectId).first();
+    if (!owner) return reply({ success: false, error: "Cloud project not found." }, 404);
+    const suppliedHash = await sha256Hex(ownerKey);
+    if (!constantTimeEqual(owner.owner_key_hash, suppliedHash)) {
+      return reply({ success: false, error: "Owner authentication failed." }, 401);
+    }
+
+    const current = await env.DB.prepare(`
+      SELECT current_release_id
+      FROM website_site_settings
+      WHERE project_id = ?
+      LIMIT 1
+    `).bind(projectId).first();
+    const rows = await env.DB.prepare(`
+      SELECT release_id, status, created_at
+      FROM website_site_releases
+      WHERE project_id = ? AND status IN ('published', 'archived')
+      ORDER BY created_at DESC
+      LIMIT 20
+    `).bind(projectId).all();
+    return reply({
+      success: true,
+      currentReleaseId: current?.current_release_id || "",
+      releases: (rows.results || []).map(row => ({
+        releaseId: row.release_id,
+        status: row.status,
+        createdAt: row.created_at
+      }))
+    });
+  } catch {
+    return reply({ success: false, error: "Shared website release history is unavailable. Check the D1 migration." }, 503);
+  }
+}
+
 export async function onRequestPost({ request, env }) {
   try {
     if (env?.SHARED_HOSTING_ENABLED !== "true") {
