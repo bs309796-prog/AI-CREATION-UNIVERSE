@@ -642,14 +642,14 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
-  const cloudProjectAction = async (action, extra = {}) => {
+  const cloudProjectAction = async (action, extra = {}, identity = website) => {
     const response = await fetch("/api/cloud-project", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         action,
-        projectId: website.projectId,
-        ownerKey: website.ownerKey,
+        projectId: identity.projectId,
+        ownerKey: identity.ownerKey,
         ...extra
       })
     });
@@ -744,6 +744,32 @@ export default function WebsiteStudio({ onBack }) {
       setMessage(data.message || "Cloud project deleted.");
     } catch (error) {
       setMessage(error.message || "Cloud project deletion failed.");
+    } finally {
+      setCloudLoading(false);
+    }
+  };
+
+  const duplicateCloudProject = async () => {
+    setCloudLoading(true);
+    try {
+      const duplicate = {
+        ...website,
+        projectId: makeProjectId(),
+        ownerKey: makeOwnerKey(),
+        name: `${website.name} Copy`
+      };
+      const duplicateName = `${projectName.trim() || "Website Project"} Copy`.slice(0, 80);
+      const data = await cloudProjectAction("save", {
+        projectName: duplicateName,
+        project: duplicate
+      }, duplicate);
+      setWebsite(duplicate);
+      setProjectName(duplicateName);
+      setShowCloudHistory(false);
+      setOwnerKeyVisible(true);
+      setMessage(`Cloud project duplicated as version ${data.version}. Download a new private backup to protect its new Owner Key.`);
+    } catch (error) {
+      setMessage(error.message || "Cloud project duplication failed.");
     } finally {
       setCloudLoading(false);
     }
@@ -1147,6 +1173,7 @@ export default function WebsiteStudio({ onBack }) {
         )) : <p style={{ fontSize: 13 }}>No cloud versions found. Save this project to cloud first.</p>}
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
           <button style={buttonStyle} onClick={renameCloudProject} disabled={cloudLoading}>Rename Cloud Project</button>
+          <button style={buttonStyle} onClick={duplicateCloudProject} disabled={cloudLoading}>Duplicate Cloud Project</button>
           <button style={buttonStyle} onClick={deleteCloudProject} disabled={cloudLoading}>Delete Cloud Project</button>
           <button style={buttonStyle} onClick={() => setShowCloudHistory(false)}>Close</button>
         </div>
