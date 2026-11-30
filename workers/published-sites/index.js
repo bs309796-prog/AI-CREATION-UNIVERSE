@@ -19,7 +19,7 @@ function normalizeHostname(value) {
 
 function normalizePath(pathname) {
   const rawPath = pathname || "/";
-  if (rawPath.includes("\\\\") || /%(?:2f|5c)/i.test(rawPath)) return null;
+  if (rawPath.includes("\\") || /%(?:2f|5c)/i.test(rawPath)) return null;
   const trailingSlash = rawPath.endsWith("/");
   let segments;
   try {
@@ -28,11 +28,11 @@ function normalizePath(pathname) {
     return null;
   }
   if (segments.some(part =>
-    part === "." || part === ".." || part.includes("/") || part.includes("\\\\") ||
-    /[\\u0000-\\u001f\\u007f]/.test(part)
+    part === "." || part === ".." || part.includes("/") || part.includes("\\") ||
+    /[\u0000-\u001f\u007f]/.test(part)
   )) return null;
   const safe = segments.length ? segments.join("/") : "index.html";
-  return trailingSlash ? `${safe}/index.html` : safe;
+  return trailingSlash ? safe + "/index.html" : safe;
 }
 
 function contentTypeFor(path) {
