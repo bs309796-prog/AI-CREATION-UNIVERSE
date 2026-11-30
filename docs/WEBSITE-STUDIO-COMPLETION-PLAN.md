@@ -149,3 +149,15 @@ These are development-preview tests, not production deployment verification. Des
 - Required Cloudflare configuration before runtime verification: apply migration `0002_website_cloud_projects.sql` to D1 database `acu-main-db`; confirm the Pages Functions `DB` binding; add encrypted `CLOUDFLARE_API_TOKEN` (Pages Write permission) and `CLOUDFLARE_ACCOUNT_ID` secrets to Preview and Production. Never paste the token into chat.
 - Hosting capacity note: this first publishing implementation creates one Pages project per site. Cloudflare Pages currently limits an account to 100 projects; a larger public multi-user platform will need a shared Workers/Workers for Platforms hosting architecture.
 - Production `main` remains unchanged; all new code is isolated to `website-studio-completion`.
+
+
+## Final local-project, accessibility and verification pass — 2026-11-30
+
+- Added a My Projects panel for opening, renaming, duplicating and deleting device-saved projects. Local deletion explicitly leaves cloud copies and published sites untouched.
+- Cloud save now also activates/updates the public contact-inbox owner record using the same hashed Owner Key. Published website contact forms post to the platform's production contact API; preview editor forms continue to use the current Preview deployment.
+- Added editable image alt text and a pre-publish check for SEO title/description, H1 presence, common image-alt omissions, and theme text/button contrast.
+- Uploaded PNG/JPG/WebP images are resized and compressed to WebP/JPEG (up to 300 KB); animated GIFs are preserved but limited to 300 KB to help keep D1 cloud projects within the 1.5 MB project limit.
+- Custom-domain controls now support add, status refresh and verification retry, with DNS/TXT details shown in the UI.
+- Fixed Pages publishing project identity to remain stable if a user renames the website. The account project limit is checked before creating a new Pages project.
+- Latest verified CI commit: `aa465d9e5c348794f68efe8b33051fa10797a1a6`; GitHub Actions run `46376649320`: **40 tests passed, 0 failed; production build passed**.
+- Still not considered launch-verified until the Cloudflare Preview runtime is checked with the actual D1 binding/migrations, Gemini key, and Pages API secrets. Production `main` has not been changed.
