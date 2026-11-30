@@ -78,8 +78,8 @@ const starterWebsite = (createIdentity = true) => ({
     id: makeId(),
     title: "Home",
     slug: "index",
-    seoTitle: "My Website",
-    seoDescription: "Welcome to my website.",
+    seoTitle: "",
+    seoDescription: "",
     sections: [
       {
         id: makeId(), type: "hero", title: "Create Something Amazing",
@@ -213,8 +213,8 @@ function normalizeWebsite(input, identityFallback = null) {
           id,
           title,
           slug,
-          seoTitle: String(page.seoTitle || page.seo?.title || input.seo?.title || title).slice(0, 150),
-          seoDescription: String(page.seoDescription || page.seo?.description || input.seo?.description || "").slice(0, 300),
+          seoTitle: String(page.seoTitle || page.seo?.title || "").slice(0, 150),
+          seoDescription: String(page.seoDescription || page.seo?.description || "").slice(0, 300),
           sections: (Array.isArray(page.sections) ? page.sections : [])
             .slice(0, 20)
             .map(section => ({
@@ -324,7 +324,7 @@ function auditWebsite(website) {
 
   website.pages.forEach((page, pageIndex) => {
     const pageLocation = page.title || `Page ${pageIndex + 1}`;
-    const pageSeoTitle = String(page.seoTitle || website.seo?.title || "").trim();
+    const pageSeoTitle = String(page.seoTitle || page.title || website.seo?.title || "").trim();
     const pageSeoDescription = String(page.seoDescription || website.seo?.description || "").trim();
     if (!pageSeoTitle) add("error", "Add an SEO title for this page.", pageLocation);
     if (!pageSeoDescription) add("error", "Add an SEO description for this page.", pageLocation);
@@ -372,7 +372,7 @@ function makePageHTML(website, page) {
   const canonicalPath = page.slug === "index" ? "/" : `/${slugify(page.slug)}.html`;
   const canonicalOrigin = canonicalBase.endsWith("/") ? canonicalBase.slice(0, -1) : canonicalBase;
   const canonicalUrl = `${canonicalOrigin}${canonicalPath}`;
-  const pageSeoTitle = String(page.seoTitle || website.seo?.title || website.name).trim();
+  const pageSeoTitle = String(page.seoTitle || page.title || website.seo?.title || website.name).trim();
   const pageSeoDescription = String(page.seoDescription || website.seo?.description || "").trim();
   const nav = website.pages.map(p => {
     // Keep navigation targets identical to the filenames written into the ZIP.
@@ -659,8 +659,8 @@ export default function WebsiteStudio({ onBack }) {
     const title = `New Page ${website.pages.length}`;
     const page = {
       id: makeId(), title, slug: uniquePageSlug(title, website.pages),
-      seoTitle: title,
-      seoDescription: website.seo?.description || "",
+      seoTitle: "",
+      seoDescription: "",
       sections: [{ id: makeId(), type: "hero", title, subtitle: "Add your page content here.", buttonText: "" }]
     };
     updateWebsite({ pages: [...website.pages, page] });
