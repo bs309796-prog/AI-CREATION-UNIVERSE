@@ -391,15 +391,19 @@ export async function onRequestPost({ request, env }) {
     const aiData = await callGemini(apiKey, prompt, env);
 
     if (fullCodeMode) {
+      const customCode = {
+        html: cleanText(aiData.html, "", 100000),
+        css: cleanText(aiData.css, "", 100000),
+        js: cleanText(aiData.js, "", 50000),
+        react: cleanText(aiData.react, "", 100000)
+      };
+      if (!customCode.html || !customCode.css || !customCode.js || !customCode.react) {
+        return jsonError("AI returned incomplete website source code. Please try again.", 502);
+      }
       return Response.json({
         success: true,
         mode: "fullCode",
-        customCode: {
-          html: cleanText(aiData.html, "", 100000),
-          css: cleanText(aiData.css, "", 100000),
-          js: cleanText(aiData.js, "", 50000),
-          react: cleanText(aiData.react, "", 100000)
-        }
+        customCode
       });
     }
 
