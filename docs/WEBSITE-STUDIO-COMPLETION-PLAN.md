@@ -267,3 +267,11 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Returns HTTP 429 with a `Retry-After` header and reset timestamp after the limit; fails closed with HTTP 503 if D1/quota storage is unavailable.
 - Added migration `0003_website_generation_limits.sql` and unit coverage for quota cap, concurrency-safe upsert behavior, IP isolation, UTC reset, and missing D1.
 - This is an implementation milestone, not yet a runtime/production verification. Migration 0003 must be applied to an isolated Preview database and then Production only during the final rollout. The existing Wrangler configuration still needs Preview D1 isolation before safe Preview runtime testing.
+
+
+## Owner Inbox privacy and data portability — development update
+
+- Added per-message deletion through the existing private Owner Key authentication flow; the database delete is scoped to both the message ID and the matching website project.
+- Added CSV export for currently loaded Owner Inbox messages, with formula-prefix neutralization for visitor-controlled fields to prevent spreadsheet formula injection.
+- Added regression cases for owner-authorized deletion, wrong-key rejection, CSV quoting, multiline values, empty cells and formula-like values.
+- This improves owner control of submitted visitor data. Automatic retention/deletion schedules and public privacy/terms disclosures remain launch requirements and are not claimed complete.
