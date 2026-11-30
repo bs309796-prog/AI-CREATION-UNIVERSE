@@ -119,7 +119,8 @@ test("owner can list published and archived shared releases without exposing the
   assert.equal(response.status, 200);
   assert.equal(data.success, true);
   assert.equal(data.releases.length, 2);
-  assert.equal(data.releases[0].releaseId, RELEASE_ID);
+  assert.equal(data.releases[0].status, "published");
+  assert.equal(data.releases[1].releaseId, RELEASE_ID);
 });
 
 test("release history rejects a wrong Owner Key", async () => {
