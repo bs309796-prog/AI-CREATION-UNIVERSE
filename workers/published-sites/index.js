@@ -1,4 +1,4 @@
-import { onRequestPost as submitContact } from "../../functions/api/contact-submit.js";
+import { onRequestPost as submitContact, onRequestOptions as contactOptions } from "../../functions/api/contact-submit.js";
 
 function json(data, status = 200) {
   return Response.json(data, {
@@ -68,7 +68,7 @@ export async function handlePublishedSiteRequest(request, env) {
   const path = normalizePath(url.pathname);
   if (!path || path.length > 1024) return json({ success: false, error: "Invalid website path." }, 400);
 
-  if (path === "api/contact-submit" && request.method === "POST") {
+  if (path === "api/contact-submit" && (request.method === "POST" || request.method === "OPTIONS")) {
     const domain = await env.DB.prepare(`
       SELECT d.project_id
       FROM website_site_domains d
@@ -79,7 +79,7 @@ export async function handlePublishedSiteRequest(request, env) {
     `).bind(hostname).first();
     if (!domain) return json({ success: false, error: "Website domain is not active." }, 404);
 
-    const type = request.headers.get("Content-Type") || "";
+    if (request.method === "OPTIONS") return contactOptions();\n\n    const type = request.headers.get("Content-Type") || "";
     const raw = await request.text();
     let body;
     try {
