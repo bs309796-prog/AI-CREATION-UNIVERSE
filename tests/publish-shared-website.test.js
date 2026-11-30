@@ -85,8 +85,9 @@ test("POST stores immutable R2 objects and atomically activates the new release"
   assert.ok(objects.every(item => item.key.includes(`sites/${PROJECT_ID}/releases/${data.releaseId}/`)));
   const batch = calls.find(call => call.type === "batch");
   assert.ok(batch);
-  assert.equal(batch.statements.length, 3);
+  assert.equal(batch.statements.length, 4);
   assert.ok(batch.statements[2].sql.includes("website_site_settings"));
+  assert.ok(batch.statements[3].sql.includes("website_site_domains"));
 });
 
 test("POST rejects an incorrect Owner Key before writing any objects", async () => {
