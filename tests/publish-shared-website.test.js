@@ -6,7 +6,7 @@ import { sha256Hex } from "../functions/api/_contact.js";
 const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
 const OWNER_KEY = "A".repeat(48);
 
-async function makeEnv({ putError = false } = {}) {
+async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.example.test" } = {}) {
   const calls = [];
   const ownerKeyHash = await sha256Hex(OWNER_KEY);
   const DB = {
@@ -41,7 +41,7 @@ async function makeEnv({ putError = false } = {}) {
       objects.push({ key, value, options });
     }
   };
-  return { env: { DB, SITE_ASSETS }, calls, objects };
+  return { env: { DB, SITE_ASSETS, SHARED_HOSTING_ENABLED: enabled ? "true" : "false", SHARED_HOSTING_DOMAIN: baseDomain }, calls, objects };
 }
 
 function makeRequest(body) {
@@ -67,7 +67,10 @@ function validBody(overrides = {}) {
 
 test("GET reports shared publishing unavailable until both bindings exist", async () => {
   const response = await onRequestGet({ env: {} });
-  assert.equal(response.status, 503);
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.enabled, false);
+  assert.equal(data.ready, false);
 });
 
 test("POST stores immutable R2 objects and atomically activates the new release", async () => {
@@ -77,6 +80,7 @@ test("POST stores immutable R2 objects and atomically activates the new release"
   assert.equal(response.status, 201);
   assert.equal(data.success, true);
   assert.equal(data.fileCount, 2);
+  assert.equal(data.url, `https://site-${PROJECT_ID.replace(/-/g, "").slice(0, 12)}.sites.example.test`);
   assert.equal(objects.length, 2);
   assert.ok(objects.every(item => item.key.includes(`sites/${PROJECT_ID}/releases/${data.releaseId}/`)));
   const batch = calls.find(call => call.type === "batch");
@@ -138,4 +142,28 @@ test("POST marks an incomplete release failed when an R2 upload fails", async ()
   assert.equal(response.status, 502);
   assert.equal(objects.length, 0);
   assert.ok(calls.some(call => call.type === "run" && call.sql.includes("SET status = 'failed'")));
+});
+
+test("GET reports ready only when the feature flag and all shared-hosting bindings exist", async () => {
+  const { env } = await makeEnv();
+  const response = await onRequestGet({ env });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.enabled, true);
+  assert.equal(data.ready, true);
+  assert.equal(data.baseDomain, "sites.example.test");
+});
+
+test("POST refuses to publish when the shared-hosting feature flag is disabled", async () => {
+  const { env, objects } = await makeEnv({ enabled: false });
+  const response = await onRequestPost({ request: makeRequest(validBody()), env });
+  assert.equal(response.status, 404);
+  assert.equal(objects.length, 0);
+});
+
+test("POST requires a valid platform domain before uploading", async () => {
+  const { env, objects } = await makeEnv({ baseDomain: "not a domain" });
+  const response = await onRequestPost({ request: makeRequest(validBody()), env });
+  assert.equal(response.status, 503);
+  assert.equal(objects.length, 0);
 });
