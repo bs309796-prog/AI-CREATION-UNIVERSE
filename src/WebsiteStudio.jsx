@@ -78,6 +78,8 @@ const starterWebsite = (createIdentity = true) => ({
     id: makeId(),
     title: "Home",
     slug: "index",
+    seoTitle: "My Website",
+    seoDescription: "Welcome to my website.",
     sections: [
       {
         id: makeId(), type: "hero", title: "Create Something Amazing",
@@ -211,6 +213,8 @@ function normalizeWebsite(input, identityFallback = null) {
           id,
           title,
           slug,
+          seoTitle: String(page.seoTitle || page.seo?.title || input.seo?.title || title).slice(0, 150),
+          seoDescription: String(page.seoDescription || page.seo?.description || input.seo?.description || "").slice(0, 300),
           sections: (Array.isArray(page.sections) ? page.sections : [])
             .slice(0, 20)
             .map(section => ({
@@ -319,9 +323,17 @@ function auditWebsite(website) {
   if (buttonContrast !== null && buttonContrast < 4.5) add("warning", `White text on the accent color has ${buttonContrast.toFixed(2)}:1 contrast.`, "Accessibility");
 
   website.pages.forEach((page, pageIndex) => {
+    const pageLocation = page.title || `Page ${pageIndex + 1}`;
+    const pageSeoTitle = String(page.seoTitle || website.seo?.title || "").trim();
+    const pageSeoDescription = String(page.seoDescription || website.seo?.description || "").trim();
+    if (!pageSeoTitle) add("error", "Add an SEO title for this page.", pageLocation);
+    if (!pageSeoDescription) add("error", "Add an SEO description for this page.", pageLocation);
+    else if (pageSeoDescription.length < 50 || pageSeoDescription.length > 160) {
+      add("warning", "Aim for a page SEO description between 50 and 160 characters.", pageLocation);
+    }
     const hasH1 = page.sections.some(section => section.type === "hero" && section.title?.trim()) ||
       /<h1\b/i.test(website.customCode?.html || "");
-    if (!hasH1) add("warning", "Add a clear main heading (H1).", page.title || `Page ${pageIndex + 1}`);
+    if (!hasH1) add("warning", "Add a clear main heading (H1).", pageLocation);
 
     const hasContactSection = page.sections.some(section => section.type === "contact" || section.type === "form");
     page.sections.forEach(section => {
@@ -360,6 +372,8 @@ function makePageHTML(website, page) {
   const canonicalPath = page.slug === "index" ? "/" : `/${slugify(page.slug)}.html`;
   const canonicalOrigin = canonicalBase.endsWith("/") ? canonicalBase.slice(0, -1) : canonicalBase;
   const canonicalUrl = `${canonicalOrigin}${canonicalPath}`;
+  const pageSeoTitle = String(page.seoTitle || website.seo?.title || website.name).trim();
+  const pageSeoDescription = String(page.seoDescription || website.seo?.description || "").trim();
   const nav = website.pages.map(p => {
     // Keep navigation targets identical to the filenames written into the ZIP.
     const targetFile = p.slug === "index" ? "index.html" : `${slugify(p.slug)}.html`;
@@ -416,18 +430,18 @@ function makePageHTML(website, page) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHTML(website.seo?.title || website.name)}</title>
-<meta name="description" content="${escapeHTML(website.seo?.description || "")}">
+<title>${escapeHTML(pageSeoTitle)}</title>
+<meta name="description" content="${escapeHTML(pageSeoDescription)}">
 <link rel="canonical" href="${escapeHTML(canonicalUrl)}">
 <meta property="og:url" content="${escapeHTML(canonicalUrl)}">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="${escapeHTML(theme.accent || "#2563eb")}">
 <meta property="og:type" content="website">
-<meta property="og:title" content="${escapeHTML(website.seo?.title || website.name)}">
-<meta property="og:description" content="${escapeHTML(website.seo?.description || "")}">
+<meta property="og:title" content="${escapeHTML(pageSeoTitle)}">
+<meta property="og:description" content="${escapeHTML(pageSeoDescription)}">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="${escapeHTML(website.seo?.title || website.name)}">
-<meta name="twitter:description" content="${escapeHTML(website.seo?.description || "")}">
+<meta name="twitter:title" content="${escapeHTML(pageSeoTitle)}">
+<meta name="twitter:description" content="${escapeHTML(pageSeoDescription)}">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:${theme.font || "Arial,sans-serif"};background:${theme.background || "#fff"};color:${theme.text || "#172033"}}
 nav{display:flex;gap:20px;flex-wrap:wrap;align-items:center;padding:18px 6%;background:${theme.surface || "#f3f4f6"}}
@@ -645,6 +659,8 @@ export default function WebsiteStudio({ onBack }) {
     const title = `New Page ${website.pages.length}`;
     const page = {
       id: makeId(), title, slug: uniquePageSlug(title, website.pages),
+      seoTitle: title,
+      seoDescription: website.seo?.description || "",
       sections: [{ id: makeId(), type: "hero", title, subtitle: "Add your page content here.", buttonText: "" }]
     };
     updateWebsite({ pages: [...website.pages, page] });
@@ -1985,9 +2001,22 @@ export default function WebsiteStudio({ onBack }) {
             <label>SEO Title</label>
             <input style={inputStyle} value={website.seo.title}
               onChange={e => updateWebsite({ seo: { ...website.seo, title: e.target.value } })} />
-            <label>SEO Description</label>
+            <label>SEO Description (site-wide fallback)</label>
             <textarea style={inputStyle} value={website.seo.description}
               onChange={e => updateWebsite({ seo: { ...website.seo, description: e.target.value } })} />
+            {activePage && <>
+              <hr />
+              <h4 style={{ marginBottom: 6 }}>SEO for {activePage.title}</h4>
+              <small>These values are used only on the selected page. Leave blank to use the site-wide fallback.</small>
+              <label>Page SEO Title</label>
+              <input style={inputStyle} maxLength={150} value={activePage.seoTitle || ""}
+                onChange={e => updatePage(activePage.id, { seoTitle: e.target.value.slice(0, 150) })}
+                placeholder={activePage.title || "Page title"} />
+              <label>Page SEO Description</label>
+              <textarea style={inputStyle} maxLength={300} value={activePage.seoDescription || ""}
+                onChange={e => updatePage(activePage.id, { seoDescription: e.target.value.slice(0, 300) })}
+                placeholder="Write a unique 50–160 character description for this page." />
+            </>}
             <label>Website Language</label>
             <select style={inputStyle} value={website.seo.language || "en"}
               onChange={e => updateWebsite({ seo: { ...website.seo, language: e.target.value } })}>
