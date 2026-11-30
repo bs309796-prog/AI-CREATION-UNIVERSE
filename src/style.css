@@ -1814,3 +1814,32 @@ footer {color:#6e83b7!important;}
 .content :is(.studio-shell,.website-studio,.studio-container){color:#f5f8ff}
 @media(max-width:850px){.ws-hero{grid-template-columns:1fr .55fr;padding:26px}.ws-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ws-art-icon{width:100px;height:100px}.ws-art-icon svg{width:62px}}
 @media(max-width:700px){.ws-breadcrumb{font-size:8px;margin-bottom:12px}.ws-hero{grid-template-columns:1fr;padding:22px 18px;min-height:0}.ws-hero-art{grid-row:1;height:150px}.ws-art-icon{width:82px;height:82px;border-radius:25px}.ws-art-icon svg{width:50px}.ws-art-orbit{width:150px;height:65px}.ws-art-orbit.second{width:175px;height:80px}.ws-hero h1{font-size:30px;margin:10px 0}.ws-hero p{font-size:11px}.ws-page-heading{align-items:flex-start;flex-direction:column;margin-top:24px}.ws-page-heading h2{font-size:19px}.ws-feature-grid{grid-template-columns:1fr;gap:10px}.ws-feature-card{min-height:150px;padding:16px}.ws-status-panel{align-items:flex-start;flex-wrap:wrap;padding:14px}.ws-status-chip{margin-left:58px}.ws-quick-links{align-items:stretch;flex-direction:column}.ws-quick-links>div{margin:0 0 6px}.ws-quick-links button{justify-content:space-between}.ws-action{font-size:10px}}
+
+/* Refined studio cards and authenticated dashboards */
+.acu-studio-card{min-height:270px;grid-template-columns:1.03fr .97fr;border-radius:22px;background:linear-gradient(132deg,rgba(18,31,78,.98),rgba(7,15,41,.99));}
+.acu-studio-card::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,rgba(255,255,255,.055),transparent 36%),radial-gradient(circle at 85% 40%,rgba(63,156,255,.13),transparent 35%);}
+.acu-studio-card.violet::before{background:linear-gradient(120deg,rgba(255,255,255,.055),transparent 36%),radial-gradient(circle at 85% 40%,rgba(186,62,255,.2),transparent 40%)}
+.acu-studio-card.cyan::before{background:linear-gradient(120deg,rgba(255,255,255,.055),transparent 36%),radial-gradient(circle at 85% 40%,rgba(26,227,255,.17),transparent 40%)}
+.acu-studio-content{padding:25px 0 23px 24px}.acu-studio-card h3{font-size:20px;letter-spacing:-.5px}.acu-studio-card p{font-size:11px;line-height:1.75;max-width:230px}.acu-studio-content button{padding:11px 15px;font-size:10px;box-shadow:0 8px 22px rgba(88,64,255,.32)}
+.acu-studio-art{min-height:240px}.acu-studio-art .art-glow{width:225px;height:225px;filter:blur(12px)}
+.art-browser{width:190px;height:135px;transform:perspective(500px) rotateY(-17deg) rotateX(7deg) translateY(-3px);box-shadow:0 25px 40px rgba(0,0,0,.48),0 0 28px rgba(49,149,255,.2)}
+.art-browser-screen{height:108px}.art-gamepad{filter:drop-shadow(0 0 23px rgba(45,147,255,.85));transform:rotate(-14deg) scale(1.08)}.art-phone{width:88px;height:160px;transform:rotate(10deg) scale(1.02)}
+.acu-studio-art .acu-art-orbit{width:205px;height:94px;border-width:1.5px;box-shadow:0 0 25px rgba(58,160,255,.22)}
+.acu-studio-card:hover .acu-art-orbit{transform:rotate(-18deg) scale(1.08);transition:transform .35s}
+.workspace-page{max-width:1450px;margin:0 auto;padding:10px 0 25px;color:#f6f8ff}
+.workspace-page>h1,.workspace-page h1{font-size:clamp(28px,3vw,42px);font-weight:900;letter-spacing:-1.3px;color:#fff;margin:12px 0}
+.workspace-page>p{color:#9fb1d5}
+.workspace-placeholder{position:relative;overflow:hidden;max-width:760px;margin:25px auto;padding:36px!important;border:1px solid rgba(112,155,255,.32)!important;border-radius:22px!important;background:radial-gradient(circle at 50% 0%,rgba(92,75,255,.2),transparent 50%),linear-gradient(145deg,#111d49,#09142f)!important;box-shadow:0 20px 55px rgba(0,0,0,.3)!important;text-align:center}
+.workspace-placeholder>svg{color:#75dfff;filter:drop-shadow(0 0 18px rgba(46,168,255,.5));margin-bottom:12px}
+.workspace-placeholder h2{font-size:22px!important;color:#fff!important}.workspace-placeholder p{max-width:520px;margin:10px auto 20px;color:#9fb3d9!important;line-height:1.7}
+.workspace-placeholder button,.workspace-page>button{border:1px solid rgba(171,125,255,.4);border-radius:11px;padding:12px 17px;background:linear-gradient(100deg,#b72aff,#3d61ff);color:#fff;font-weight:800}
+.workspace-placeholder input{max-width:100%;min-height:44px;border:1px solid rgba(112,155,255,.3)!important;border-radius:10px!important;background:#07132f!important;color:#fff!important;padding:12px!important}
+.acu-player-page{max-width:1450px!important;margin:0 auto!important;color:#f4f7ff!important}
+.acu-player-page>div{border-color:rgba(104,151,255,.24)!important}
+.acu-admin-panel{max-width:1450px!important;margin:0 auto!important}
+.acu-admin-panel h1{font-size:clamp(28px,3vw,40px)!important;letter-spacing:-1px}
+.acu-admin-panel button,.acu-player-page button{border-radius:10px!important}
+.acu-admin-panel table{border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:13px}
+.acu-admin-panel th{background:#142453!important;color:#dce9ff!important}
+.acu-admin-panel td{background:rgba(7,17,43,.78)!important;color:#d7e2f7!important;border-color:rgba(112,153,255,.13)!important}
+@media(max-width:700px){.acu-studio-card{min-height:225px;grid-template-columns:1.08fr .82fr}.acu-studio-content{padding:17px 0 16px 16px}.acu-studio-card h3{font-size:16px}.acu-studio-card p{font-size:9px}.acu-studio-art{min-height:210px}.art-browser{transform:scale(.83) perspective(500px) rotateY(-17deg)}.art-gamepad{transform:rotate(-14deg) scale(.85)}.art-phone{transform:rotate(10deg) scale(.85)}.workspace-placeholder{padding:22px!important}.acu-admin-panel{overflow-x:auto}}
