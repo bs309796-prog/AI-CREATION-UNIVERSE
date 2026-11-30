@@ -13,10 +13,15 @@ import {
   Crown,
   WandSparkles,
   ShieldCheck,
-  UserCircle
+  UserCircle,
+  Search,
+  Bell,
+  Plus,
+  ChevronDown
 } from "lucide-react";
 
 import WebsiteStudio from "./WebsiteStudio";
+import DashboardHome from "./DashboardHome";
 import AdminDashboard from "./AdminDashboard";
 import PlayerAuth from "./PlayerAuth";
 import "./style.css";
@@ -113,20 +118,13 @@ function App() {
       </aside>
 
       <main className="main-area">
-        <header className="topbar">
-          <div className="mobile-brand">
-            <Sparkles size={22}/> AI CREATION UNIVERSE
-          </div>
-
-          <div className="breadcrumb">
-            Workspace <span>/</span> {active}
-          </div>
-
-          <div className="top-actions">
-            <span className="credits">
-              <Sparkles size={15}/> Free Credits
-            </span>
-            <button className="avatar small">AU</button>
+        <header className="topbar acu-topbar">
+          <div className="mobile-brand"><Sparkles size={22}/> AI CREATION UNIVERSE</div>
+          <div className="acu-top-search"><Search size={19}/><input aria-label="Search workspace" placeholder="Search anything... (Ctrl + K)" /></div>
+          <div className="acu-top-actions">
+            <button className="acu-create-btn" onClick={() => setActive("Website Studio")}><Plus size={17}/> Create New</button>
+            <button className="acu-notify" aria-label="Notifications"><Bell size={19}/><i/></button>
+            <button className="acu-account" onClick={() => setActive("Player Account")}><span className="acu-avatar">AU</span><span><strong>Creator</strong><small>Free Workspace</small></span><ChevronDown size={15}/></button>
           </div>
         </header>
 
@@ -156,131 +154,7 @@ function App() {
           ) : active === "Player Account" ? (
             <PlayerAuth onBack={() => setActive("Overview")} />
           ) : active === "Overview" ? (
-            <>
-              <section className="welcome">
-                <div>
-                  <span className="eyebrow">
-                    <Sparkles size={14}/> YOUR CREATIVE UNIVERSE
-                  </span>
-
-                  <h1>
-                    Turn your ideas into <span>reality.</span>
-                  </h1>
-
-                  <p>
-                    Create websites, games and apps with the power of AI.
-                  </p>
-                </div>
-
-                <div className="welcome-art">
-                  <WandSparkles size={75}/>
-                </div>
-              </section>
-
-              <section className="dashboard-highlights" aria-label="Platform highlights">
-                <article className="highlight-card">
-                  <span className="highlight-icon violet"><Globe size={18}/></span>
-                  <div><strong>03</strong><span>Creation Studios</span></div>
-                </article>
-                <article className="highlight-card">
-                  <span className="highlight-icon blue"><LayoutDashboard size={18}/></span>
-                  <div><strong>06</strong><span>Website Templates</span></div>
-                </article>
-                <article className="highlight-card">
-                  <span className="highlight-icon mint"><Sparkles size={18}/></span>
-                  <div><strong>AI</strong><span>Assisted Creation</span></div>
-                </article>
-              </section>
-
-              <section className="prompt-box">
-                <div className="prompt-heading">
-                  <Sparkles size={20}/>
-                  <strong>What do you want to create today?</strong>
-                </div>
-
-                <textarea
-                  value={prompt}
-                  onChange={(e) => setPrompt(e.target.value)}
-                  placeholder="Describe your dream website, game or app..."
-                />
-
-                <div className="prompt-footer">
-                  <span>Describe your idea and explore the AI workspace.</span>
-
-                  <button
-                    onClick={() => setActive("AI Assistant")}
-                    disabled={!prompt.trim()}
-                  >
-                    Open AI Assistant <ArrowRight size={17}/>
-                  </button>
-                </div>
-              </section>
-
-              <div className="section-heading">
-                <div>
-                  <h2>Creation Studios</h2>
-                  <p>Choose your creative workspace</p>
-                </div>
-              </div>
-
-              <section className="studio-grid">
-                {studios.map((studio) => {
-                  const Icon = studio.icon;
-
-                  return (
-                    <article className="studio-card" key={studio.name}>
-                      <div className={"studio-icon " + studio.color}>
-                        <Icon size={26}/>
-                      </div>
-
-                      <div className="studio-card-title">
-                        <h3>{studio.name}</h3>
-                        {studio.status && <span className="studio-status">{studio.status}</span>}
-                      </div>
-                      <p>{studio.description}</p>
-
-                      <button onClick={() => setActive(studio.action)}>
-                        Open Studio <ArrowRight size={16}/>
-                      </button>
-                    </article>
-                  );
-                })}
-              </section>
-
-              <section className="bottom-grid">
-                <div className="panel">
-                  <div className="panel-heading">
-                    <h2>Recent Projects</h2>
-
-                    <button onClick={() => setActive("My Projects")}>
-                      View all
-                    </button>
-                  </div>
-
-                  <div className="empty-state">
-                    <FolderOpen size={35}/>
-                    <strong>No projects yet</strong>
-                    <span>Your creations will appear here.</span>
-                  </div>
-                </div>
-
-                <div className="panel quick-panel">
-                  <h2>Quick Start</h2>
-
-                  <button onClick={() => setActive("Website Studio")}>
-                    <Globe/> Create a Website <ArrowRight/>
-                  </button>
-
-                  <button onClick={() => setActive("Game Studio")}>
-                    <Gamepad2/> Create a Game <ArrowRight/>
-                  </button>
-
-                  <button onClick={() => setActive("App Studio")}>
-                    <Smartphone/> Create an App <ArrowRight/>
-                  </button>
-                </div>
-              </section>
-            </>
+            <DashboardHome onNavigate={setActive} prompt={prompt} setPrompt={setPrompt} />
           ) : (
             <section className="workspace-page">
               <span className="eyebrow">
