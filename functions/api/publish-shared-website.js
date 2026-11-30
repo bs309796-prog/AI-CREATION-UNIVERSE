@@ -178,6 +178,9 @@ export async function onRequestPost({ request, env }) {
       ];
       await env.DB.batch(statements);
     } catch (error) {
+      await Promise.all(uploadedKeys.map(async key => {
+        try { await env.SITE_ASSETS.delete(key); } catch {}
+      }));
       try {
         await env.DB.prepare(`
           UPDATE website_site_releases
