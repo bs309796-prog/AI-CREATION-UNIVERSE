@@ -325,8 +325,12 @@ function auditWebsite(website) {
 
     const hasContactSection = page.sections.some(section => section.type === "contact" || section.type === "form");
     page.sections.forEach(section => {
-      if (section.buttonText?.trim() && !section.buttonUrl?.trim() && !hasContactSection) {
-        add("warning", "This button defaults to #contact, but this page has no contact section. Add a contact section or set a button link.", section.title || page.title);
+      const safeButtonUrl = safeLinkTarget(section.buttonUrl, "");
+      if (section.buttonText?.trim() && section.buttonUrl?.trim() && !safeButtonUrl) {
+        add("warning", "This button link is not supported and will fall back to the contact section.", section.title || page.title);
+      }
+      if (section.buttonText?.trim() && !safeButtonUrl && !hasContactSection) {
+        add("warning", "This button defaults to #contact, but this page has no contact section. Add a contact section or set a supported button link.", section.title || page.title);
       }
       if (section.image && section.type !== "hero" && !section.imageAlt?.trim()) {
         add("warning", "Add descriptive alt text to this image.", section.title || page.title);
