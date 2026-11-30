@@ -231,3 +231,11 @@ No production merge, production deployment, Cloudflare account mutation, or real
 - Increased the Gemini output-token budget for full website and full-code generation to 16,384 (legacy single-page mode remains 2,048) and added a regression assertion for the full-code setting.
 - Latest verified branch head before this documentation update: `fcf1e63b0558ff3473d4dd570ab991a87ddc7b69`. GitHub Actions run `46380927886` passed: **41 tests passed, 0 failed; Vite production build passed**.
 - These fixes improve the feature branch but do not close the external Cloudflare Preview/D1/secrets/live-provider/live-publish/contact-form gates or the public API rate-limit and 100-project scaling risks listed above.
+
+
+## CTA and stable publishing URL improvements — 2026-11-30
+
+- Section buttons now have an editable optional destination. AI website generation includes `buttonUrl`; rendered/exported HTML supports HTTPS, mailto, tel, in-page anchors and safe relative page links. Script/data URLs and traversal-style destinations fall back safely. The pre-publish audit warns when a CTA would point to a missing contact section.
+- Extracted CTA URL validation into a small independently tested module. Added regression coverage for allowed destinations, unsafe destinations, fallbacks, and AI-generated CTA preservation.
+- Publishing now prefers the stable `<project>.pages.dev` alias when Cloudflare returns both a deployment-specific URL and stable aliases, avoiding canonical/sitemap links changing to a hash URL after each update.
+- Latest verified branch head before this documentation update: `d82dd30e759bc68649c0f558824ec1c2ffe27f4f`. GitHub Actions run `46381440231` passed: **45 tests passed, 0 failed; Vite production build passed**.
