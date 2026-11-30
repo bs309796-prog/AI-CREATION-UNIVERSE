@@ -706,6 +706,7 @@ export default function WebsiteStudio({ onBack }) {
     setCloudLoading(true);
     try {
       await cloudProjectAction("save", { projectName, project: website });
+      setInboxActivated(true);
       const seoBaseUrl = publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`;
       const seoFiles = buildSeoFiles(website, seoBaseUrl);
       const files = [
@@ -780,6 +781,7 @@ export default function WebsiteStudio({ onBack }) {
     setCloudLoading(true);
     try {
       const data = await cloudProjectAction("save", { projectName, project: website });
+      setInboxActivated(true);
       setMessage(`Cloud save successful — version ${data.version}.`);
     } catch (error) {
       setMessage(error.message || "Cloud save failed. Check D1 setup and try again.");
@@ -794,6 +796,7 @@ export default function WebsiteStudio({ onBack }) {
       const data = await cloudProjectAction("load");
       const loaded = normalizeWebsite(data.project, website);
       setWebsite(loaded);
+      setInboxActivated(true);
       setActivePageId(loaded.pages[0]?.id || null);
       setActiveSectionId(null);
       setProjectName(data.projectName || projectName);
@@ -882,6 +885,7 @@ export default function WebsiteStudio({ onBack }) {
         project: duplicate
       }, duplicate);
       setWebsite(duplicate);
+      setInboxActivated(true);
       setProjectName(duplicateName);
       setShowCloudHistory(false);
       setOwnerKeyVisible(true);
@@ -1331,17 +1335,17 @@ export default function WebsiteStudio({ onBack }) {
 
       <div className="studio-panel" style={{ marginBottom: 18 }}>
         <h3>🔐 Website Owner Inbox</h3>
-        <p style={{ fontSize: 13 }}>हर website का अलग private Owner Key होता है। पहले Inbox activate करें, फिर private JSON backup सुरक्षित रखें। Owner Key public HTML या Website ZIP में शामिल नहीं किया जाएगा।</p>
+        <p style={{ fontSize: 13 }}>हर website का अलग private Owner Key होता है। Save to Cloud करने पर Owner Inbox अपने-आप activate हो जाता है। Private JSON backup सुरक्षित रखें। Owner Key public HTML या Website ZIP में शामिल नहीं किया जाएगा।</p>
         <p style={{ fontSize: 12, overflowWrap: "anywhere" }}>Website ID: {website.projectId}</p>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button style={buttonStyle} onClick={activateOwnerInbox}>Activate Owner Inbox</button>
+          {!inboxActivated && <button style={buttonStyle} onClick={activateOwnerInbox}>Activate Owner Inbox</button>}
           <button style={buttonStyle} onClick={loadOwnerInbox} disabled={inboxLoading}>{inboxLoading ? "Loading..." : "Refresh Inbox"}</button>
           <button style={buttonStyle} onClick={downloadPrivateBackup}>Download Private Backup</button>
           <button style={buttonStyle} onClick={copyOwnerKey}>Copy Owner Key</button>
           <button style={buttonStyle} onClick={() => setOwnerKeyVisible(v => !v)}>{ownerKeyVisible ? "Hide Key" : "Show Key"}</button>
         </div>
         {ownerKeyVisible && <p style={{ padding: 10, background: "#fff", color: "#111827", overflowWrap: "anywhere", borderRadius: 8 }}>{website.ownerKey}</p>}
-        <p style={{ fontSize: 12, color: "#fbbf24" }}>महत्वपूर्ण: Owner Key खोने पर Inbox access वापस पाना संभव नहीं हो सकता। इसे private रखें। अभी database migration लागू न होने पर activation असफल हो सकता है।</p>
+        <p style={{ fontSize: 12, color: "#fbbf24" }}>महत्वपूर्ण: Owner Key खोने पर Inbox access वापस पाना संभव नहीं हो सकता। इसे private रखें। Cloud Save या Inbox activation के लिए D1 migration और binding सही होना जरूरी है।</p>
         {inboxMessages.length > 0 ? inboxMessages.map(item => (
           <div key={item.id} style={{ marginTop: 10, padding: 12, border: "1px solid #64748b", borderRadius: 8 }}>
             <strong>{item.name}</strong> · <a href={`mailto:${encodeURIComponent(item.email)}`}>{item.email}</a>
