@@ -2014,6 +2014,18 @@ export default function WebsiteStudio({ onBack }) {
                 onChange={uploadImage}
                 style={{ ...inputStyle, padding: 10, background: "#fff", border: "1px solid #8b5cf6" }}
               />
+              <label>Image URL (HTTPS)</label>
+              <input key={activeSection.id + "-image-url"} type="url" style={inputStyle}
+                defaultValue={activeSection.type === "hero" ? activeSection.heroBackgroundImage || activeSection.image || "" : activeSection.image || ""}
+                placeholder="https://example.com/your-image.webp"
+                onBlur={e => {
+                  const safeUrl = safeImageSource(e.target.value);
+                  updateSection(activeSection.id, activeSection.type === "hero"
+                    ? { heroBackgroundImage: safeUrl, image: safeUrl }
+                    : { image: safeUrl });
+                  if (e.target.value && !safeUrl) setMessage("Please use a valid HTTPS image URL or upload an image file.");
+                }} />
+              <small style={{ color: "#6b7280" }}>Paste a direct HTTPS image link, or upload an image file above.</small>
               {(activeSection.type === "hero" ? activeSection.heroBackgroundImage || activeSection.image : activeSection.image) && (
                 <>
                   <img
