@@ -1009,7 +1009,7 @@ export default function WebsiteStudio({ onBack }) {
           <button disabled={loading} style={{ ...buttonStyle, background: "#6c5ce7", color: "#fff", width: "100%", opacity: loading ? .6 : 1 }}
             onClick={generateWebsite}>{loading ? "Generating..." : "✨ Generate Full Website with AI"}</button>
           <button disabled={loading} style={{ ...buttonStyle, width: "100%", marginTop: 8, opacity: loading ? .6 : 1 }}
-            onClick={generateCodeWebsite}>{loading ? "Generating..." : "{"</>"} Generate HTML / CSS / JS / React Code"}</button>
+            onClick={generateCodeWebsite}>{loading ? "Generating..." : "</> Generate HTML / CSS / JS / React Code"}</button>
 
           <hr />
           <h3>Pages Manager</h3>
