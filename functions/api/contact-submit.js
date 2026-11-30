@@ -72,17 +72,29 @@ export async function onRequestPost({ request, env }) {
       return contactReply(request, { success: false, error: "This website's contact inbox has not been activated by its owner." }, 409, headers);
     }
 
-    const ip = request.headers.get("CF-Connecting-IP") ||
-      (request.headers.get("X-Forwarded-For") || "unknown").split(",")[0].trim();
-    const ipHash = await sha256Hex(projectId + ":" + ip);
-    const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-    const recent = await env.DB.prepare(`
-      SELECT COUNT(*) AS total
-      FROM website_contact_messages
-      WHERE project_id = ? AND ip_hash = ? AND created_at >= ?
-    `).bind(projectId, ipHash, since).first();
+    // Use only Cloudflare's edge-provided client IP. Never trust caller-controlled
+    // X-Forwarded-For values for abuse controls.
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    const rateLimitSalt = env.CONTACT_RATE_LIMIT_SALT || env.CLOUDFLARE_ACCOUNT_ID || "acu-contact-rate-limit";
+    const ipHash = await sha256Hex(rateLimitSalt + ":" + projectId + ":" + ip);
+    const now = new Date();
+    const windowStart = new Date(Date.UTC(
+      now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), now.getUTCHours()
+    )).toISOString();
 
-    if (Number(recent?.total || 0) >= 5) {
+    // One atomic UPSERT prevents parallel requests from bypassing the per-hour cap.
+    const rate = await env.DB.prepare(`
+      INSERT INTO website_contact_rate_limits
+        (project_id, ip_hash, window_start, request_count, updated_at)
+      VALUES (?, ?, ?, 1, ?)
+      ON CONFLICT(project_id, ip_hash, window_start)
+      DO UPDATE SET
+        request_count = website_contact_rate_limits.request_count + 1,
+        updated_at = excluded.updated_at
+      RETURNING request_count
+    `).bind(projectId, ipHash, windowStart, now.toISOString()).first();
+
+    if (!rate || Number(rate.request_count) > 5) {
       return contactReply(request, { success: false, error: "Too many messages. Please try again later." }, 429, headers);
     }
 
