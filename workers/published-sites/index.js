@@ -18,16 +18,19 @@ function normalizeHostname(value) {
 }
 
 function normalizePath(pathname) {
-  let raw;
+  const rawPath = pathname || "/";
+  if (rawPath.includes("\\\\") || /%(?:2f|5c)/i.test(rawPath)) return null;
+  const trailingSlash = rawPath.endsWith("/");
+  let segments;
   try {
-    raw = decodeURIComponent(pathname || "/");
+    segments = rawPath.split("/").filter(Boolean).map(part => decodeURIComponent(part));
   } catch {
     return null;
   }
-  if (raw.includes("\\") || /[\\u0000-\\u001f\\u007f]/.test(raw)) return null;
-  const trailingSlash = raw.endsWith("/");
-  const segments = raw.split("/").filter(Boolean);
-  if (segments.some(part => part === "." || part === ".." || part.includes("/") || part.includes("\\"))) return null;
+  if (segments.some(part =>
+    part === "." || part === ".." || part.includes("/") || part.includes("\\\\") ||
+    /[\\u0000-\\u001f\\u007f]/.test(part)
+  )) return null;
   const safe = segments.length ? segments.join("/") : "index.html";
   return trailingSlash ? `${safe}/index.html` : safe;
 }
