@@ -119,3 +119,14 @@ Remaining before this path is usable:
 - Confirm the active-release switch and rollback under runtime conditions.
 
 No R2 bucket, database migration, DNS record, or Worker deployment has been created or changed.
+
+
+## 9. Website Studio feature-flag integration — development update
+
+- The Website Studio Publish / Update action now checks the shared publisher's non-mutating readiness endpoint before selecting a publishing backend.
+- If `SHARED_HOSTING_ENABLED=true` and the D1, private R2, and `SHARED_HOSTING_DOMAIN` configuration are present, it publishes immutable files through the shared R2 endpoint and stores the returned platform URL.
+- If shared hosting is disabled, the existing per-site Cloudflare Pages publisher remains the default and is unchanged.
+- If the feature flag is enabled but configuration is incomplete, publishing stops with a clear error rather than silently falling back to a different backend.
+- The shared publisher derives a stable platform hostname from the project ID, checks for hostname ownership collisions, and records the verified platform hostname alongside the active release. This assumes the operator has already provisioned wildcard DNS, Worker routing, and wildcard TLS for the configured platform domain before enabling the feature flag.
+- Added regression coverage for disabled mode, readiness detection, platform URL generation, and invalid domain configuration.
+- This is source-level integration only. No R2 bucket, Worker, DNS, wildcard certificate, D1 migration, or feature flag has been configured or deployed. Keep the flag disabled until isolated Preview infrastructure and runtime tests pass.
