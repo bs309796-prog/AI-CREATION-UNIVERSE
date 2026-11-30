@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 620" fill="none">
+<defs>
+ <linearGradient id="armor" x1="190" y1="70" x2="590" y2="560" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".34" stop-color="#b9d7ff"/><stop offset=".68" stop-color="#4169a9"/><stop offset="1" stop-color="#101d42"/></linearGradient>
+ <linearGradient id="blue" x1="280" y1="150" x2="650" y2="540" gradientUnits="userSpaceOnUse"><stop stop-color="#67eaff"/><stop offset=".5" stop-color="#227aff"/><stop offset="1" stop-color="#763cff"/></linearGradient>
+ <linearGradient id="visor" x1="280" y1="160" x2="500" y2="300" gradientUnits="userSpaceOnUse"><stop stop-color="#07172f"/><stop offset=".55" stop-color="#0c3f78"/><stop offset="1" stop-color="#051126"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#24cfff" stop-opacity=".65"/><stop offset="1" stop-color="#2875ff" stop-opacity="0"/></radialGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="22"/></filter>
+ <filter id="shadow"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<ellipse cx="450" cy="330" rx="270" ry="260" fill="url(#glow)" opacity=".7" filter="url(#blur)"/>
+<circle cx="270" cy="270" r="118" stroke="#37cfff" stroke-width="3" opacity=".8"/><circle cx="270" cy="270" r="101" stroke="#6c8cff" stroke-width="1.5" opacity=".6"/>
+<ellipse cx="270" cy="270" rx="118" ry="40" stroke="#3abfff" stroke-width="2" transform="rotate(-28 270 270)"/><path d="M155 270h230M270 152c-32 35-48 74-48 118s16 83 48 118M270 152c32 35 48 74 48 118s-16 83-48 118" stroke="#4b9cff" opacity=".42"/>
+<path d="M210 226c25-28 59-44 98-44M204 300c20 31 50 51 91 58" stroke="#9defff" stroke-width="3" stroke-linecap="round"/>
+<path d="M430 85c62-18 128 13 146 73l18 63-22 78c-11 39-48 68-91 70l-93-3c-45-2-80-38-78-83l3-102c2-44 37-83 81-96l36-10Z" fill="url(#armor)" stroke="#d5eaff" stroke-width="5"/>
+<path d="M388 184c6-29 31-52 62-56l70-7c28-3 55 16 62 43l9 38-23 58c-10 25-34 42-61 43l-73 3c-29 1-55-19-60-47l-7-35 21-40Z" fill="url(#visor)" stroke="#6bdcff" stroke-width="4"/>
+<path d="M418 204c20-17 42-23 68-21M520 188l29 9" stroke="#6beaff" stroke-width="7" stroke-linecap="round"/>
+<circle cx="550" cy="160" r="25" fill="#0a244c" stroke="#5edfff" stroke-width="7"/><circle cx="550" cy="160" r="10" fill="#50e8ff"/>
+<path d="M416 304c28 14 58 18 91 9" stroke="#9ccfff" stroke-width="5" stroke-linecap="round"/>
+<path d="M390 338c-42 24-70 56-87 99l-31 103c-8 26 6 51 32 58l78 19c25 6 50-7 58-31l39-108 89-20c26-6 43-31 36-57l-14-55c-6-22-27-36-50-33l-150 25Z" fill="url(#armor)" stroke="#9ecaff" stroke-width="5"/>
+<path d="m348 420 87 28 40 67M311 515l98 25M457 370l49 91 86-24" stroke="#5ed9ff" stroke-width="7" opacity=".8" stroke-linecap="round"/>
+<path d="M306 430c-40-6-72-30-91-65l-28-52c-11-21-2-47 20-56 19-8 40 0 51 18l32 50 42 20" fill="url(#armor)" stroke="#b8dcff" stroke-width="5"/>
+<path d="m199 317 30-23 26 15M221 359l34-22 28 14" stroke="#4ccfff" stroke-width="6" stroke-linecap="round"/>
+<path d="M473 355c43-8 80 7 109 44l39 52c13 18 7 43-12 54-17 10-40 5-52-11l-37-45-61-7" fill="url(#armor)" stroke="#b8dcff" stroke-width="5"/>
+<path d="m598 438 29-19M620 470l-32 14" stroke="#53d9ff" stroke-width="6" stroke-linecap="round"/>
+<path d="M356 582c89 19 187-6 257-66" stroke="#238cff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+<circle cx="642" cy="114" r="4" fill="#fff"/><circle cx="125" cy="170" r="3" fill="#54dcff"/><circle cx="680" cy="330" r="3" fill="#9b72ff"/>
+</svg>
