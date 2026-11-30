@@ -135,3 +135,17 @@ These are development-preview tests, not production deployment verification. Des
 - Added four generator API regression tests (successful source generation, missing API key, empty prompt, incomplete AI response).
 - Verification: commit `be4de16b41ad348324804fdafbe702cab45cf2a2` passed the full regression suite and Vite production build in GitHub Actions run `46374321912`.
 - Important limitation still requiring real Preview verification: the generated code mode has been tested with a mocked Gemini provider in CI; a real Gemini request and the rendered iframe need a runtime test on Cloudflare Preview.
+
+
+## Cloud projects, publishing and custom domains — 2026-11-30
+
+- Added D1 migration `migrations/0002_website_cloud_projects.sql` for cloud project records and version snapshots. Wrangler now explicitly points to `migrations/`.
+- Added authenticated cloud save/load/rename/duplicate/delete and restore-version actions. The private Owner Key is stored only as a SHA-256 hash; it is not included in cloud project JSON. Up to 20 cloud versions are retained. A single cloud project JSON is limited to 1.5 MB.
+- Added local version history with up to five device-only snapshots.
+- Added Cloudflare Pages direct publishing/update API. It creates a separate Pages project for each Website Studio site, uploads static HTML assets, and returns its `pages.dev` URL. Publishing first saves the project to D1.
+- Added a custom-domain API and UI. It attaches a fully qualified domain to the Pages project and returns DNS/verification information; HTTPS activation still depends on Cloudflare completing validation.
+- Added SEO language selection, Open Graph/Twitter metadata, `sitemap.xml`, and `robots.txt` to exported and published websites.
+- GitHub Actions checks are in place for contact forms, AI code generation, cloud project security/versioning, Cloudflare Pages publishing and custom-domain attachment. The individual API tests use mocked D1/Cloudflare/Gemini responses; real provider/runtime verification remains required.
+- Required Cloudflare configuration before runtime verification: apply migration `0002_website_cloud_projects.sql` to D1 database `acu-main-db`; confirm the Pages Functions `DB` binding; add encrypted `CLOUDFLARE_API_TOKEN` (Pages Write permission) and `CLOUDFLARE_ACCOUNT_ID` secrets to Preview and Production. Never paste the token into chat.
+- Hosting capacity note: this first publishing implementation creates one Pages project per site. Cloudflare Pages currently limits an account to 100 projects; a larger public multi-user platform will need a shared Workers/Workers for Platforms hosting architecture.
+- Production `main` remains unchanged; all new code is isolated to `website-studio-completion`.
