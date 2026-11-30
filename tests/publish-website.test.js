@@ -64,6 +64,7 @@ test("publish API creates a Pages project, uploads assets and deploys the site",
       return cfResponse({ jwt: "mock-upload-token" });
     }
     if (String(url).endsWith("/pages/assets/upload")) {
+      assert.equal(options.headers.Authorization, "Bearer mock-upload-token");
       const assets = JSON.parse(options.body);
       assert.equal(assets.length, 1);
       assert.equal(assets[0].base64, true);
@@ -71,6 +72,7 @@ test("publish API creates a Pages project, uploads assets and deploys the site",
       return cfResponse({});
     }
     if (String(url).endsWith("/pages/assets/upsert-hashes")) {
+      assert.equal(options.headers.Authorization, "Bearer mock-upload-token");
       const upsert = JSON.parse(options.body);
       assert.equal(upsert.hashes.length, 1);
       assert.match(upsert.hashes[0], /^[a-f0-9]{32}$/);
