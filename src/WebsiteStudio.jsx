@@ -778,7 +778,9 @@ export default function WebsiteStudio({ onBack }) {
     try {
       await cloudProjectAction("save", { projectName, project: website });
       setInboxActivated(true);
-      const seoBaseUrl = publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`;
+      const seoBaseUrl = website.customDomain?.status === "active" && website.customDomain?.domain
+        ? `https://${website.customDomain.domain}`
+        : publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`;
       const seoFiles = buildSeoFiles(website, seoBaseUrl);
       const files = [
         {
@@ -1257,7 +1259,9 @@ export default function WebsiteStudio({ onBack }) {
       website.pages.slice(1).forEach(page => {
         zip.file(`${slugify(page.slug)}.html`, makePageHTML(website, page));
       });
-      const seoBaseUrl = publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`;
+      const seoBaseUrl = website.customDomain?.status === "active" && website.customDomain?.domain
+        ? `https://${website.customDomain.domain}`
+        : publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`;
       const seoFiles = buildSeoFiles(website, seoBaseUrl);
       zip.file("sitemap.xml", seoFiles.sitemap);
       zip.file("robots.txt", seoFiles.robots);
