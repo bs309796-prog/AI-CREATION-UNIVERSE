@@ -309,3 +309,13 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - The design includes immutable releases, atomic active-release switching, rollback, private object access, hostname verification, custom-domain/TLS prerequisites, upload/path security, cleanup, and a safe Pages-to-shared-hosting migration.
 - This is an architecture/documentation milestone only. No R2 bucket, Worker route, DNS record, custom-hostname product, or database resource has been provisioned or changed.
 - Existing per-site Pages publishing must remain active until isolated Preview hosting passes end-to-end verification.
+
+
+## Shared hosting Worker runtime — development update
+
+- Added `workers/published-sites/index.js`, an initial shared Worker runtime for hostname-based tenant routing and private R2 object delivery.
+- Added verified-domain, active-TLS, published-site, and published-release checks before serving site files.
+- Added path normalization, encoded-separator/traversal rejection, MIME handling, ETags, cache policy, and basic security headers.
+- Routed contact form POST/OPTIONS requests through the existing contact handler, deriving the project ID from the verified hostname instead of trusting visitor-supplied project IDs.
+- Added `migrations/0005_shared_site_hosting.sql` and Worker regression tests.
+- The runtime is source-only and not deployed. The R2 upload/publish path, domain verification lifecycle, Wrangler bindings, Preview resources, and runtime tests remain outstanding. Migration 0005 has not been applied.
