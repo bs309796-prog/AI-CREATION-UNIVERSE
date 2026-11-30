@@ -70,10 +70,9 @@ export async function onRequestPost({ request, env }) {
       method: action === "add" ? "POST" : action === "retry" ? "PATCH" : "GET",
       headers: {
         Authorization: `Bearer ${apiToken}`,
-        ...(action === "add" || action === "retry" ? { "Content-Type": "application/json" } : {})
+        ...(action === "add" ? { "Content-Type": "application/json" } : {})
       },
-      ...(action === "add" ? { body: JSON.stringify({ name: domain }) } :
-        action === "retry" ? { body: "{}" } : {})
+      ...(action === "add" ? { body: JSON.stringify({ name: domain }) } : {})
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.success) {
