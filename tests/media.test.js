@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { onRequestPost } from "../functions/api/media.js";
+import { onRequestGet, onRequestPost } from "../functions/api/media.js";
 
 function request(body) {
   return new Request("https://acu.test/api/media", {
@@ -70,4 +70,16 @@ test("media API rejects missing key, invalid type and empty prompt", async () =>
   assert.equal(invalid.status, 400);
   const empty = await onRequestPost({ request: request({ type: "voice", prompt: " " }), env: { GEMINI_API_KEY: "test-key" } });
   assert.equal(empty.status, 400);
+});
+
+test("media status reports whether the server key is configured", async () => {
+  const configured = await onRequestGet({ env: { GEMINI_API_KEY: "test-key" } });
+  const configuredData = await configured.json();
+  assert.equal(configuredData.configured, true);
+  assert.equal(configuredData.models.image, "gemini-3.1-flash-image");
+  assert.equal(configuredData.models.video, "gemini-omni-1.2-flash");
+
+  const missing = await onRequestGet({ env: {} });
+  const missingData = await missing.json();
+  assert.equal(missingData.configured, false);
 });
