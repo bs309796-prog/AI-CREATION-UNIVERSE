@@ -23,6 +23,7 @@ function makeRequest(body) {
 function makeDatabase() {
   const projects = new Map();
   const versions = new Map();
+  const contactOwners = new Map();
 
   const db = {
     prepare(sql) {
@@ -59,6 +60,11 @@ function makeDatabase() {
               return { results: [] };
             },
             async run() {
+              if (query.startsWith("INSERT INTO website_contact_owners")) {
+                const [projectId, site_name, owner_key_hash, created_at] = values;
+                contactOwners.set(projectId, { project_id: projectId, site_name, owner_key_hash, created_at });
+                return { success: true };
+              }
               if (query.startsWith("INSERT INTO website_cloud_projects")) {
                 const [projectId, owner_key_hash, project_name, project_json, current_version, created_at, updated_at] = values;
                 projects.set(projectId, { project_id: projectId, owner_key_hash, project_name, project_json, current_version, created_at, updated_at });
@@ -109,11 +115,11 @@ function makeDatabase() {
       };
     }
   };
-  return { db, projects, versions };
+  return { db, projects, versions, contactOwners };
 }
 
 test("cloud save creates a private project and first version", async () => {
-  const { db, projects, versions } = makeDatabase();
+  const { db, projects, versions, contactOwners } = makeDatabase();
   const response = await onRequestPost({
     request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, projectName: "Demo Project", project: PROJECT }),
     env: { DB: db }
@@ -124,6 +130,8 @@ test("cloud save creates a private project and first version", async () => {
   assert.equal(projects.get(PROJECT_ID).project_name, "Demo Project");
   assert.equal(JSON.parse(projects.get(PROJECT_ID).project_json).ownerKey, undefined);
   assert.equal(versions.get(PROJECT_ID).length, 1);
+  assert.equal(contactOwners.get(PROJECT_ID).site_name, "Demo Site");
+  assert.ok(contactOwners.get(PROJECT_ID).owner_key_hash);
 });
 
 test("cloud load restores project data without exposing the private Owner Key", async () => {
