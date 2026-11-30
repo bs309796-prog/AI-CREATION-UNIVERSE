@@ -284,3 +284,10 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Applies those design settings to rendered/exported section HTML, including hero, content, CTA, contact, image and footer sections.
 - Added unit coverage for valid values, unsafe color/alignment rejection, and spacing bounds.
 - Added a dedicated Gaming / Esports starter template to cover the original roadmap's gaming website category.
+
+
+## Section image URL support — development update
+
+- Added a direct HTTPS image URL field alongside local image upload in the section editor.
+- URL values are validated with the existing safe image-source allowlist before being applied to the section; unsupported schemes are rejected with a clear editor message.
+- The field supports both normal section images and hero background images, while preserving the existing upload/optimization path.
