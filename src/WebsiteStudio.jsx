@@ -1074,7 +1074,7 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const deleteCloudProject = async () => {
-    if (!window.confirm("Permanently delete this cloud project and all its cloud versions? Local copies and private backups are not deleted.")) return;
+    if (!window.confirm("Delete this cloud project, its saved versions, and its Owner Inbox messages? Local copies and private backups will remain. Any already-published website and custom domain will stay online, but its contact inbox will be removed and its forms will stop storing messages.")) return;
     setCloudLoading(true);
     try {
       const data = await cloudProjectAction("delete");
