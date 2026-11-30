@@ -380,15 +380,16 @@ export default function PlayerAuth({ onBack }) {
   const styles = {
     page: {
       color: "#f8fafc",
-      padding: "12px",
-      maxWidth: "1150px",
+      padding: "22px",
+      maxWidth: "1200px",
       margin: "auto"
     },
     card: {
-      background: "#151b2e",
-      border: "1px solid #293149",
-      borderRadius: "14px",
-      padding: "18px",
+      background: "linear-gradient(145deg, rgba(24,30,58,.96), rgba(11,17,37,.98))",
+      border: "1px solid rgba(157,145,255,.24)",
+      borderRadius: "18px",
+      padding: "22px",
+      boxShadow: "0 18px 45px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.04)",
       marginBottom: "15px",
       minWidth: 0
     },
@@ -397,8 +398,8 @@ export default function PlayerAuth({ onBack }) {
       padding: "12px",
       margin: "7px 0",
       borderRadius: "8px",
-      border: "1px solid #38445f",
-      background: "#0b1020",
+      border: "1px solid rgba(157,145,255,.25)",
+      background: "rgba(7,12,29,.92)",
       color: "white",
       boxSizing: "border-box"
     },
@@ -406,8 +407,9 @@ export default function PlayerAuth({ onBack }) {
       padding: "11px 15px",
       border: 0,
       borderRadius: "8px",
-      background: "#7c3aed",
+      background: "linear-gradient(105deg, #7654f6, #398ff4)",
       color: "white",
+      boxShadow: "0 8px 22px rgba(104,91,255,.22)",
       cursor: "pointer",
       display: "inline-flex",
       alignItems: "center",
@@ -424,7 +426,7 @@ export default function PlayerAuth({ onBack }) {
 
   const buttonStyle = (active) => ({
     ...styles.button,
-    background: active ? "#7c3aed" : "#202a40"
+    background: active ? "linear-gradient(105deg, #7654f6, #398ff4)" : "linear-gradient(145deg, rgba(43,51,88,.95), rgba(22,30,58,.98))"
   });
 
   const formatMoney = (paise) => {
