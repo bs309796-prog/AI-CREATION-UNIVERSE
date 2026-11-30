@@ -139,6 +139,7 @@ function normalizeWebsite(input, identityFallback = null) {
               content: String(section.content || "").slice(0, 3000),
               buttonText: String(section.buttonText || "").slice(0, 80),
               image: safeImageSource(section.image),
+              imageAlt: String(section.imageAlt || "").slice(0, 300),
               heroBackgroundImage: safeImageSource(section.heroBackgroundImage),
               items: Array.isArray(section.items) ? section.items.map(String).slice(0, 12) : []
             }))
@@ -220,7 +221,7 @@ function makePageHTML(website, page) {
   const sections = page.sections.map(section => {
     const title = section.title ? `<h2>${escapeHTML(section.title)}</h2>` : "";
     const content = section.content ? `<p>${escapeHTML(section.content).replace(/\n/g, "<br>")}</p>` : "";
-    const image = section.image ? `<img class="section-image" src="${escapeHTML(section.image)}" alt="">` : "";
+    const image = section.image ? `<img class="section-image" src="${escapeHTML(section.image)}" alt="${escapeHTML(section.imageAlt || section.title || "")}">` : "";
     const items = Array.isArray(section.items) && section.items.length
       ? `<div class="items">${section.items.map(item => `<article>${escapeHTML(item)}</article>`).join("")}</div>` : "";
     const button = section.buttonText
@@ -1182,7 +1183,7 @@ export default function WebsiteStudio({ onBack }) {
               </div>
             ) : (
               <>
-                {section.image && <img src={section.image} alt="" style={{ maxWidth: "100%", maxHeight: 220, objectFit: "cover", borderRadius: 10 }} />}
+                {section.image && <img src={section.image} alt={section.imageAlt || section.title || ""} style={{ maxWidth: "100%", maxHeight: 220, objectFit: "cover", borderRadius: 10 }} />}
                 {section.title && <h2>{section.title}</h2>}
                 {section.subtitle && <p>{section.subtitle}</p>}
                 {section.content && <p style={{ whiteSpace: "pre-wrap" }}>{section.content}</p>}
@@ -1468,6 +1469,13 @@ export default function WebsiteStudio({ onBack }) {
                     : { image: "" })}>Remove Image</button>
                 </>
               )}
+              {activeSection.type !== "hero" && activeSection.image && <>
+                <label>Image Alt Text (Accessibility)</label>
+                <input style={inputStyle} value={activeSection.imageAlt || ""}
+                  onChange={e => updateSection(activeSection.id, { imageAlt: e.target.value.slice(0, 300) })}
+                  placeholder="Describe what this image shows" />
+                <small style={{ color: "#6b7280" }}>Describe the image for screen readers and accessibility.</small>
+              </>}
               {imageStatus === "checking" && <p style={{ fontSize: 12, color: "#64748b" }}>Checking image load...</p>}
               {imageStatus === "ready" && <p role="status" style={{ fontSize: 12, color: "#16a34a" }}>Image loaded successfully.</p>}
               {imageStatus === "error" && <p role="alert" style={{ fontSize: 12, color: "#dc2626" }}>Image could not load. Please choose another image.</p>}
