@@ -20,7 +20,7 @@ function makeDb() {
   const messages = new Map();
   const db = {
     prepare(sql) {
-      const query = sql.replace(/\\s+/g, " ").trim();
+      const query = sql.replace(/\s+/g, " ").trim();
       return {
         bind(...values) {
           return {
