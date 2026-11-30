@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { onRequestPost } from "../functions/api/rollback-shared-website.js";
+import { onRequestGet, onRequestPost } from "../functions/api/rollback-shared-website.js";
 import { sha256Hex } from "../functions/api/_contact.js";
 
 const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
@@ -24,6 +24,13 @@ async function makeEnv({ ownerHash = null, releaseStatus = "archived", currentRe
               if (sql.includes("website_site_domains")) return domain ? { hostname: domain } : null;
               if (sql.includes("website_site_settings")) return { current_release_id: currentReleaseId };
               return null;
+            },
+            async all() {
+              calls.push({ type: "all", sql, values });
+              return { results: [
+                { release_id: RELEASE_ID, status: "archived", created_at: "2026-11-30T10:00:00.000Z" },
+                { release_id: "323e4567-e89b-42d3-a456-426614174000", status: "published", created_at: "2026-11-30T11:00:00.000Z" }
+              ] };
             }
           };
         }
@@ -103,4 +110,26 @@ test("rollback is unavailable while shared hosting is disabled", async () => {
   const response = await onRequestPost({ request: request(body()), env });
   assert.equal(response.status, 404);
   assert.equal(calls.some(call => call.type === "batch"), false);
+});
+
+test("owner can list only published and archived shared releases", async () => {
+  const { env } = await makeEnv();
+  const url = new URL("https://studio.example.test/api/rollback-shared-website");
+  url.searchParams.set("projectId", PROJECT_ID);
+  url.searchParams.set("ownerKey", OWNER_KEY);
+  const response = await onRequestGet({ request: new Request(url), env });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.success, true);
+  assert.equal(data.releases.length, 2);
+  assert.equal(data.releases[0].releaseId, RELEASE_ID);
+});
+
+test("release history rejects a wrong Owner Key", async () => {
+  const { env } = await makeEnv();
+  const url = new URL("https://studio.example.test/api/rollback-shared-website");
+  url.searchParams.set("projectId", PROJECT_ID);
+  url.searchParams.set("ownerKey", "B".repeat(48));
+  const response = await onRequestGet({ request: new Request(url), env });
+  assert.equal(response.status, 401);
 });
