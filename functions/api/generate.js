@@ -143,7 +143,7 @@ function buildWebsiteSchema(data) {
   };
 }
 
-async function callGemini(apiKey, prompt, env) {
+async function callGemini(apiKey, prompt, env, maxOutputTokens = 8192) {
   const model = cleanText(
     env.GEMINI_MODEL,
     "gemini-3.5-flash-lite",
@@ -174,7 +174,7 @@ async function callGemini(apiKey, prompt, env) {
         generationConfig: {
           temperature: 0.7,
           responseMimeType: "application/json",
-          maxOutputTokens: 8192
+          maxOutputTokens
         }
       })
     });
@@ -388,7 +388,7 @@ export async function onRequestPost({ request, env }) {
         ? buildCodeWebsitePrompt(userIdea)
         : buildLegacyPrompt(userIdea, body);
 
-    const aiData = await callGemini(apiKey, prompt, env);
+    const aiData = await callGemini(apiKey, prompt, env, fullWebsiteMode || fullCodeMode ? 16384 : 2048);
 
     if (fullCodeMode) {
       const customCode = {
