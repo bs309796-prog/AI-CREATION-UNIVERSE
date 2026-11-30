@@ -282,6 +282,32 @@ RULES:
 `;
 }
 
+function buildCodeWebsitePrompt(userIdea) {
+  return `
+You are an expert web developer. Create production-quality website source code from this idea:
+${userIdea}
+
+Return ONLY valid JSON with exactly these string fields:
+{
+  "html": "A semantic HTML body fragment only (no html, head, body, style or script wrapper tags).",
+  "css": "Complete responsive CSS for the HTML fragment.",
+  "js": "Vanilla JavaScript for real interactions. Use safe DOM APIs and DOMContentLoaded.",
+  "react": "A complete default-export React JSX component for the same website."
+}
+
+Requirements:
+1. Make the design modern, polished, accessible and responsive on mobile, tablet and desktop.
+2. HTML must be a body fragment using semantic elements and unique class names prefixed with acu-custom-.
+3. CSS must style every HTML component and include responsive breakpoints.
+4. JavaScript must implement meaningful interactions for visible buttons and controls. Do not use alert() as a substitute for real functionality.
+5. React code must be a self-contained valid JSX component using React only, without external packages or imports other than React.
+6. Use realistic placeholder copy, but do not invent real company addresses, phone numbers, reviews or certifications.
+7. Do not include remote scripts, tracking pixels, API keys, secrets or hidden network requests.
+8. Do not return Markdown fences, comments outside code strings, explanations or extra JSON fields.
+9. Escape JSON string values correctly. Return valid JSON only.
+`;
+}
+
 function buildLegacyPrompt(userIdea, body) {
   return `
 Create a polished, responsive, single-page website design.
@@ -354,12 +380,28 @@ export async function onRequestPost({ request, env }) {
     }
 
     const fullWebsiteMode = body.mode === "fullWebsite";
+    const fullCodeMode = body.mode === "fullCode";
 
     const prompt = fullWebsiteMode
       ? buildFullWebsitePrompt(userIdea)
-      : buildLegacyPrompt(userIdea, body);
+      : fullCodeMode
+        ? buildCodeWebsitePrompt(userIdea)
+        : buildLegacyPrompt(userIdea, body);
 
     const aiData = await callGemini(apiKey, prompt, env);
+
+    if (fullCodeMode) {
+      return Response.json({
+        success: true,
+        mode: "fullCode",
+        customCode: {
+          html: cleanText(aiData.html, "", 100000),
+          css: cleanText(aiData.css, "", 100000),
+          js: cleanText(aiData.js, "", 50000),
+          react: cleanText(aiData.react, "", 100000)
+        }
+      });
+    }
 
     if (fullWebsiteMode) {
       const website = buildWebsiteSchema(aiData);
