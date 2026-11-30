@@ -52,20 +52,34 @@ test("voice generation uses Gemini generateContent TTS schema", async () => {
   } finally { globalThis.fetch = original; }
 });
 
-test("video generation returns actual mp4 response data", async () => {
+test("video generation starts a background job and retrieves the completed mp4", async () => {
   const original = globalThis.fetch;
-  globalThis.fetch = async (_url, options) => {
-    const sent = JSON.parse(options.body);
-    assert.equal(sent.model, "gemini-omni-1.2-flash");
-    assert.equal(sent.response_format.resolution, "720p");
-    return Response.json({ steps: [{ type: "model_output", content: [{ type: "video", mime_type: "video/mp4", data: "dmlkZW8=" }] }] });
+  let calls = 0;
+  globalThis.fetch = async (url, options) => {
+    calls++;
+    if (calls === 1) {
+      const sent = JSON.parse(options.body);
+      assert.equal(sent.model, "gemini-omni-1.2-flash");
+      assert.equal(sent.background, true);
+      assert.equal(sent.store, true);
+      assert.equal(sent.response_format.resolution, "720p");
+      return Response.json({ id: "v1_12345678", status: "in_progress", model: "gemini-omni-1.2-flash" });
+    }
+    assert.match(url, /\/v1beta\/interactions\/v1_12345678$/);
+    return Response.json({ id: "v1_12345678", status: "completed", model: "gemini-omni-1.2-flash", steps: [{ type: "model_output", content: [{ type: "video", mime_type: "video/mp4", data: "dmlkZW8=" }] }] });
   };
   try {
-    const response = await onRequestPost({ request: request({ type: "video", prompt: "A cinematic sunrise over Jaipur", resolution: "720p" }), env: { GEMINI_API_KEY: "test-key", DB: database() } });
-    const data = await response.json();
-    assert.equal(response.status, 200);
+    const env = { GEMINI_API_KEY: "test-key", DB: database() };
+    const started = await onRequestPost({ request: request({ type: "video", prompt: "A cinematic sunrise over Jaipur", resolution: "720p" }), env });
+    const job = await started.json();
+    assert.equal(started.status, 202);
+    assert.equal(job.status, "processing");
+    const completed = await onRequestGet({ request: new Request("https://acu.test/api/media?id=v1_12345678"), env });
+    const data = await completed.json();
+    assert.equal(completed.status, 200);
     assert.equal(data.type, "video");
     assert.equal(data.mimeType, "video/mp4");
+    assert.equal(data.data, "dmlkZW8=");
   } finally { globalThis.fetch = original; }
 });
 
@@ -79,14 +93,14 @@ test("media API rejects missing key, invalid type and empty prompt", async () =>
 });
 
 test("media status reports whether the server key is configured", async () => {
-  const configured = await onRequestGet({ env: { GEMINI_API_KEY: "test-key" } });
+  const configured = await onRequestGet({ request: new Request("https://acu.test/api/media"), env: { GEMINI_API_KEY: "test-key" } });
   const configuredData = await configured.json();
   assert.equal(configuredData.configured.image, false);
   assert.equal(configuredData.configured.voice, true);
   assert.equal(configuredData.models.image, "@cf/black-forest-labs/flux-1-schnell");
   assert.equal(configuredData.models.video, "gemini-omni-1.2-flash");
 
-  const missing = await onRequestGet({ env: {} });
+  const missing = await onRequestGet({ request: new Request("https://acu.test/api/media"), env: {} });
   const missingData = await missing.json();
   assert.deepEqual(missingData.configured, { image: false, video: false, voice: false });
 });
