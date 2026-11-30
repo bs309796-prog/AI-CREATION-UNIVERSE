@@ -108,21 +108,19 @@ export async function onRequestPost({ request, env }) {
       ? body.voiceStyle.trim().slice(0, 160)
       : "Natural narration";
     payload = {
-      model,
-      input: [{
-        type: "user_input",
-        content: [{
-          type: "text",
+      contents: [{
+        parts: [{
           text: prompt,
-          annotations: [{
-            type: "speech_metadata",
-            style
-          }]
+          speechMetadata: { style }
         }]
       }],
-      response_format: { type: "audio" },
-      generation_config: {
-        speech_config: [{ voice }]
+      generationConfig: {
+        responseModalities: ["AUDIO"],
+        speechConfig: {
+          voiceConfig: {
+            prebuiltVoiceConfig: { voiceName: voice }
+          }
+        }
       }
     };
   }
@@ -132,12 +130,13 @@ export async function onRequestPost({ request, env }) {
   let upstream;
   let result;
   try {
-    upstream = await fetch(ENDPOINT, {
+    const endpoint = type === "voice" ? `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent` : ENDPOINT;
+    upstream = await fetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "x-goog-api-key": env.GEMINI_API_KEY,
-        "Api-Revision": "2026-05-20"
+        ...(type === "voice" ? {} : { "Api-Revision": "2026-05-20" })
       },
       body: JSON.stringify(payload),
       signal: controller.signal
@@ -162,7 +161,17 @@ export async function onRequestPost({ request, env }) {
     }, upstream.status === 429 ? 429 : 502);
   }
 
-  const block = outputBlock(result, type === "voice" ? "audio" : type);
+  let block;
+  if (type === "voice") {
+    const candidate = result?.candidates?.[0];
+    if (candidate?.finishReason && candidate.finishReason !== "STOP") {
+      return json({ success: false, error: (candidate.finishMessage || `Speech generation ended with ${candidate.finishReason}.`).slice(0, 500), model }, 502);
+    }
+    const inline = candidate?.content?.parts?.find(part => part?.inlineData?.data)?.inlineData;
+    block = inline ? { data: inline.data, mime_type: inline.mimeType } : null;
+  } else {
+    block = outputBlock(result, type);
+  }
   if (!block?.data) {
     return json({ success: false, error: "Gemini ने usable media output नहीं लौटाया। Model access और API response जाँचें।", model }, 502);
   }
