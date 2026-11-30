@@ -37,6 +37,13 @@ function makeDb() {
               return { results: [] };
             },
             async run() {
+              if (query.startsWith("DELETE FROM website_contact_messages")) {
+                const [messageId, projectId] = values;
+                const existing = messages.get(projectId) || [];
+                const remaining = existing.filter(message => message.id !== messageId);
+                messages.set(projectId, remaining);
+                return { success: true, meta: { changes: existing.length - remaining.length } };
+              }
               if (query.startsWith("INSERT INTO website_contact_owners")) {
                 const [projectId, site_name, owner_key_hash, created_at] = values;
                 if (owners.has(projectId)) throw new Error("UNIQUE constraint failed");
@@ -136,6 +143,42 @@ test("owner inbox rejects an incorrect private key", async () => {
     request: request("https://example.test/api/contact-inbox/messages", { projectId: PROJECT_ID }, {
       Authorization: `Bearer ${OWNER_KEY}wrong`
     }),
+    env: { DB: db }
+  });
+  assert.equal(response.status, 401);
+});
+
+
+test("owner can delete one contact message from their own inbox", async () => {
+  const { db, owners, messages } = makeDb();
+  owners.set(PROJECT_ID, {
+    project_id: PROJECT_ID,
+    site_name: "Demo Website",
+    owner_key_hash: await sha256Hex(OWNER_KEY)
+  });
+  messages.set(PROJECT_ID, [
+    { id: 7, sender_name: "Visitor", sender_email: "visitor@example.com", message: "Remove me", is_read: 0, created_at: "2026-11-30T07:00:00.000Z" },
+    { id: 8, sender_name: "Another", sender_email: "another@example.com", message: "Keep me", is_read: 0, created_at: "2026-11-30T07:01:00.000Z" }
+  ]);
+  const response = await loadInbox({
+    request: request("https://example.test/api/contact-inbox/messages", { projectId: PROJECT_ID, action: "delete", messageId: 7 }, { Authorization: `Bearer ${OWNER_KEY}` }),
+    env: { DB: db }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.deletedMessageId, 7);
+  assert.deepEqual(messages.get(PROJECT_ID).map(item => item.id), [8]);
+});
+
+test("owner inbox deletion rejects an incorrect private key", async () => {
+  const { db, owners } = makeDb();
+  owners.set(PROJECT_ID, {
+    project_id: PROJECT_ID,
+    site_name: "Demo Website",
+    owner_key_hash: await sha256Hex(OWNER_KEY)
+  });
+  const response = await loadInbox({
+    request: request("https://example.test/api/contact-inbox/messages", { projectId: PROJECT_ID, action: "delete", messageId: 7 }, { Authorization: `Bearer ${OWNER_KEY}wrong` }),
     env: { DB: db }
   });
   assert.equal(response.status, 401);
