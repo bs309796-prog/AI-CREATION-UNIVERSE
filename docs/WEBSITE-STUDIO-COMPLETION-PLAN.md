@@ -255,3 +255,15 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 **Preview access control:** Cloudflare Pages preview deployments are public by default. Protect the Website Studio completion-branch preview with Cloudflare Access, or disable preview deployments until D1 isolation and runtime checks are complete. Do not treat an unlisted preview URL as private.
 
 **Visitor-data privacy gate:** contact submissions store visitor name, email, message, timestamp and a hashed IP identifier in D1. The current Owner Inbox has no per-message delete/export or automatic retention workflow; deleting the whole cloud project removes its inbox records. Before public launch, publish a clear privacy notice/terms, define a retention period, and provide an owner workflow for deleting or exporting individual messages.
+
+
+## AI generation abuse protection — development update
+
+- Added a D1-backed atomic daily quota for anonymous Website Studio AI generation requests.
+- Default limit: 10 successful quota reservations per Cloudflare client IP per UTC day, shared across full-website, full-code, and legacy generation modes.
+- Uses the Cloudflare edge-provided `CF-Connecting-IP` header only; does not trust caller-controlled forwarding headers.
+- Persists only a salted SHA-256 identifier, UTC date bucket, request count, and update timestamp. Raw IP addresses are not stored.
+- Quota reservation uses a single SQLite UPSERT with a conditional update and `RETURNING`, preventing concurrent requests from exceeding the configured cap.
+- Returns HTTP 429 with a `Retry-After` header and reset timestamp after the limit; fails closed with HTTP 503 if D1/quota storage is unavailable.
+- Added migration `0003_website_generation_limits.sql` and unit coverage for quota cap, concurrency-safe upsert behavior, IP isolation, UTC reset, and missing D1.
+- This is an implementation milestone, not yet a runtime/production verification. Migration 0003 must be applied to an isolated Preview database and then Production only during the final rollout. The existing Wrangler configuration still needs Preview D1 isolation before safe Preview runtime testing.
