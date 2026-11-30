@@ -557,6 +557,40 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
+  const generateCodeWebsite = async () => {
+    if (!prompt.trim()) return setMessage("पहले अपनी website का idea लिखें।");
+    setLoading(true);
+    setMessage("AI HTML, CSS, JavaScript और React source तैयार कर रहा है...");
+    try {
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: prompt.trim(), mode: "fullCode" })
+      });
+      const contentType = response.headers.get("content-type") || "";
+      const data = contentType.includes("application/json") ? await response.json() : null;
+      if (!data) {
+        throw new Error(response.ok
+          ? "AI server returned an unexpected response. Please try again."
+          : `AI server request failed (HTTP ${response.status}).`);
+      }
+      if (!response.ok || !data.success || !data.customCode) {
+        throw new Error(data.error || `AI code generation failed (HTTP ${response.status}).`);
+      }
+      setWebsite(current => ({
+        ...current,
+        customCode: { ...(current.customCode || {}), ...data.customCode }
+      }));
+      setShowCode(true);
+      setPreviewMode("rendered");
+      setMessage("AI ने HTML, CSS, JavaScript और React source तैयार कर दिया है। Preview जाँचें और ZIP export करें।");
+    } catch (error) {
+      setMessage(error.message || "AI code generation failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const activateOwnerInbox = async () => {
     try {
       const response = await fetch("/api/contact-inbox/claim", {
@@ -974,6 +1008,8 @@ export default function WebsiteStudio({ onBack }) {
             placeholder="Describe your website. Example: Create a modern gaming website with Home, About, Services, Gallery and Contact pages..." />
           <button disabled={loading} style={{ ...buttonStyle, background: "#6c5ce7", color: "#fff", width: "100%", opacity: loading ? .6 : 1 }}
             onClick={generateWebsite}>{loading ? "Generating..." : "✨ Generate Full Website with AI"}</button>
+          <button disabled={loading} style={{ ...buttonStyle, width: "100%", marginTop: 8, opacity: loading ? .6 : 1 }}
+            onClick={generateCodeWebsite}>{loading ? "Generating..." : "{"</>"} Generate HTML / CSS / JS / React Code"}</button>
 
           <hr />
           <h3>Pages Manager</h3>
