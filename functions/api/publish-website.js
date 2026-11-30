@@ -138,7 +138,8 @@ export async function onRequestPost({ request, env }) {
 
       const hash = (await sha256Hex(content)).slice(0, 32);
       const contentType = contentTypeFor(path, file.contentType);
-      // Match Wrangler's Pages deployment manifest format: keys start with a slash.\n      manifest[`/${path}`] = hash;
+      // Cloudflare Pages Direct Upload manifests use relative asset paths.
+      manifest[path] = hash;
       files.push({ path, hash, size: bytes.byteLength });
       assets.push({
         base64: true,
