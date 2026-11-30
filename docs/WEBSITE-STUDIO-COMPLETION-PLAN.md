@@ -202,3 +202,23 @@ These are development-preview tests, not production deployment verification. Des
 - Template sections remain editable in the visual editor and are included in preview/export/publishing.
 - The latest template commit `d32f6c8` passed the Website Studio regression suite and Vite production build.
 - The implementation branch currently contains the editor, AI website/code generation, custom code/React source export, local and cloud projects, version history, Owner Inbox/contact forms, SEO/accessibility checks, optimized images, ZIP/JSON export, Cloudflare Pages publish/update and custom-domain management.
+
+
+## Independent launch-risk audit — 2026-11-30
+
+The latest branch head at the time of this audit is `867626feb401d4537ef69b981f4d7ca6505e92c7`. GitHub Actions run `46377299812` completed successfully: all 40 Node regression tests passed, and the Vite production build completed successfully.
+
+The following are explicitly **not** treated as verified or launch-ready until they are closed with real-environment evidence:
+
+1. **Cloudflare Preview environment:** the latest feature-branch deployment URL and runtime have not been independently verified. The Preview environment must be checked for the Pages Functions deployment and the `DB` D1 binding.
+2. **D1 production/preview readiness:** apply and verify both migrations (`0001_website_contact.sql`, `0002_website_cloud_projects.sql`) against the intended D1 database in each environment. A checked-in migration file is not proof that the remote database has been migrated.
+3. **Secrets and permissions:** confirm encrypted `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, and a least-privilege `CLOUDFLARE_API_TOKEN` with Pages write permission in Preview and Production. Never put secrets in Git or chat.
+4. **Live provider calls:** mocked Gemini tests do not prove real AI website generation or full-code generation. Run both against the configured Gemini API and record actual response success, latency, output completeness, and quota/error handling.
+5. **Live publish/update:** mocked Cloudflare API tests do not prove project creation, asset upload, deployment, or update in the user's Cloudflare account. Verify a real test site and its returned URL before enabling public launch.
+6. **Real contact form:** submit a form from a separately published site and verify the message appears only in the matching Owner Inbox. Test rate-limit behavior on the live D1-backed endpoint.
+7. **Public API abuse controls:** the AI generation endpoint currently has no application-level per-IP/account quota or authenticated usage gate. The contact form has a per-project/IP hourly count, but concurrent requests can race the count-then-insert check. Add/verify platform-level rate limits and usage controls before exposing paid or unrestricted public usage.
+8. **Hosting scale limit:** the current publisher provisions one Cloudflare Pages project per user website. The code protects against the account's 100-project ceiling, but this architecture is not suitable for an open-ended multi-user website-hosting service. A shared hosting architecture and abuse/quota policy are required before scale-up.
+9. **Generated source validation:** CI validates response shape with mocked Gemini output, not whether arbitrary AI-generated HTML/CSS/JS/React is syntactically valid, secure, or functionally correct. Keep the rendered sandbox preview and manual review as required gates; add automated source parsing/security checks before describing generated code as production-safe.
+10. **End-user acceptance:** verify the exported ZIP on Android and desktop, page navigation, image rendering, responsive breakpoints, keyboard/screen-reader basics, and contact submission. Existing development-preview checks do not cover every external browser or production environment.
+
+No production merge, production deployment, Cloudflare account mutation, or real customer-site publication was performed by this audit. These are separate launch gates, not assumed successes.
