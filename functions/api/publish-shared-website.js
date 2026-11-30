@@ -58,8 +58,8 @@ async function readBody(request) {
 
 export async function onRequestGet({ env }) {
   const enabled = env?.SHARED_HOSTING_ENABLED === "true";
-  const baseDomain = String(env?.SHARED_HOSTING_DOMAIN || "").trim().toLowerCase().replace(/^\\.+|\\.+$/g, "");
-  const validDomain = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/.test(baseDomain);
+  const baseDomain = String(env?.SHARED_HOSTING_DOMAIN || "").trim().toLowerCase().replace(/^\.+|\.+$/g, "");
+  const validDomain = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(baseDomain);
   const ready = enabled && Boolean(env?.DB && env?.SITE_ASSETS && validDomain);
   const status = !enabled ? "disabled" : ready ? "ready" : "configuration_required";
   return reply({
@@ -81,9 +81,9 @@ export async function onRequestPost({ request, env }) {
     if (env?.SHARED_HOSTING_ENABLED !== "true") {
       return reply({ success: false, error: "Shared website publishing is disabled." }, 404);
     }
-    const baseDomain = String(env?.SHARED_HOSTING_DOMAIN || "").trim().toLowerCase().replace(/^\\.+|\\.+$/g, "");
+    const baseDomain = String(env?.SHARED_HOSTING_DOMAIN || "").trim().toLowerCase().replace(/^\.+|\.+$/g, "");
     if (!env?.DB || !env?.SITE_ASSETS ||
-        !/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/.test(baseDomain)) {
+        !/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(baseDomain)) {
       return reply({ success: false, error: "Shared website publishing is not fully configured." }, 503);
     }
 
