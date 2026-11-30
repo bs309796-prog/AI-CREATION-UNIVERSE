@@ -148,7 +148,7 @@ export async function onRequestPost({ request, env }) {
       });
     }
 
-    if (!Object.prototype.hasOwnProperty.call(manifest, "index.html")) {
+    if (!Object.prototype.hasOwnProperty.call(manifest, "/index.html")) {
       return reply({ success: false, error: "The website export must include index.html." }, 400);
     }
 
