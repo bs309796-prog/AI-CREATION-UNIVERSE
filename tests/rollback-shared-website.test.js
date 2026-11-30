@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { onRequestGet, onRequestPost } from "../functions/api/rollback-shared-website.js";
+import { onRequestPost } from "../functions/api/rollback-shared-website.js";
 import { sha256Hex } from "../functions/api/_contact.js";
 
 const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
@@ -112,12 +112,9 @@ test("rollback is unavailable while shared hosting is disabled", async () => {
   assert.equal(calls.some(call => call.type === "batch"), false);
 });
 
-test("owner can list only published and archived shared releases", async () => {
+test("owner can list published and archived shared releases without exposing the Owner Key in a URL", async () => {
   const { env } = await makeEnv();
-  const url = new URL("https://studio.example.test/api/rollback-shared-website");
-  url.searchParams.set("projectId", PROJECT_ID);
-  url.searchParams.set("ownerKey", OWNER_KEY);
-  const response = await onRequestGet({ request: new Request(url), env });
+  const response = await onRequestPost({ request: request(body({ action: "list" })), env });
   const data = await response.json();
   assert.equal(response.status, 200);
   assert.equal(data.success, true);
@@ -127,9 +124,9 @@ test("owner can list only published and archived shared releases", async () => {
 
 test("release history rejects a wrong Owner Key", async () => {
   const { env } = await makeEnv();
-  const url = new URL("https://studio.example.test/api/rollback-shared-website");
-  url.searchParams.set("projectId", PROJECT_ID);
-  url.searchParams.set("ownerKey", "B".repeat(48));
-  const response = await onRequestGet({ request: new Request(url), env });
+  const response = await onRequestPost({
+    request: request(body({ action: "list", ownerKey: "B".repeat(48) })),
+    env
+  });
   assert.equal(response.status, 401);
 });
