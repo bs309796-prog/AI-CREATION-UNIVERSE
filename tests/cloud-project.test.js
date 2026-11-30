@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { onRequestPost } from "../functions/api/cloud-project.js";
+import { onRequestGet, onRequestPost } from "../functions/api/cloud-project.js";
 
 const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
 const OWNER_KEY = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijk";
@@ -197,5 +197,18 @@ test("cloud project reports missing D1 binding", async () => {
     request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
     env: {}
   });
+  assert.equal(response.status, 503);
+});
+
+test("cloud project health check verifies D1 tables", async () => {
+  const { db } = makeDatabase();
+  const response = await onRequestGet({ env: { DB: db } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.database, "ready");
+});
+
+test("cloud project health check reports missing D1 binding", async () => {
+  const response = await onRequestGet({ env: {} });
   assert.equal(response.status, 503);
 });
