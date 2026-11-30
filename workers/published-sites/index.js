@@ -75,9 +75,11 @@ export async function handlePublishedSiteRequest(request, env) {
     const domain = await env.DB.prepare(`
       SELECT d.project_id
       FROM website_site_domains d
+      INNER JOIN website_site_settings s ON s.project_id = d.project_id
       WHERE d.hostname = ?
         AND d.verification_status = 'verified'
         AND d.tls_status = 'active'
+        AND s.site_status = 'published'
       LIMIT 1
     `).bind(hostname).first();
     if (!domain) return json({ success: false, error: "Website domain is not active." }, 404);
@@ -97,6 +99,7 @@ export async function handlePublishedSiteRequest(request, env) {
     // The tenant identity comes from the verified hostname, never from visitor input.
     body.projectId = domain.project_id;
     const headers = new Headers(request.headers);
+    headers.delete("Content-Length");
     headers.set("Content-Type", type.includes("application/x-www-form-urlencoded")
       ? "application/x-www-form-urlencoded"
       : "application/json");
