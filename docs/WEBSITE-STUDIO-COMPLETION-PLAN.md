@@ -329,3 +329,10 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Attempts to mark failed releases and remove partial R2 objects when upload/activation fails.
 - Added regression tests for successful activation, authentication rejection, unsafe paths, missing entry page, and R2 failure.
 - Endpoint is not connected to the Website Studio UI or deployed. It requires isolated Preview D1 migration 0005 and the `SITE_ASSETS` R2 binding; neither has been applied/provisioned.
+
+
+## Feature-branch automated validation — development update
+
+- Added `.github/workflows/website-studio-validation.yml` to run the full Node regression suite and Vite production build on pushes to `website-studio-generation-quotas` and relevant pull-request updates targeting `website-studio-completion`.
+- The workflow installs dependencies with Node.js 20, runs `npm test`, then `npm run build`.
+- A workflow run/result has not yet been returned by the GitHub status interface; tests and build are therefore still unverified.
