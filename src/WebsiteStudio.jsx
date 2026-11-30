@@ -1080,6 +1080,8 @@ export default function WebsiteStudio({ onBack }) {
       const data = await cloudProjectAction("delete");
       setShowCloudHistory(false);
       setCloudHistory([]);
+      setInboxActivated(false);
+      setInboxMessages([]);
       setMessage(data.message || "Cloud project deleted.");
     } catch (error) {
       setMessage(error.message || "Cloud project deletion failed.");
