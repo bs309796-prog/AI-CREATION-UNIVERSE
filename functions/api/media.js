@@ -22,6 +22,25 @@ function outputBlock(payload, type) {
   return blocks.reverse().find(block => block?.type === type && typeof block.data === "string");
 }
 
+
+function pcmToWavBase64(base64, mimeType) {
+  if (!/audio\/(?:pcm|l16)/i.test(mimeType || "")) return base64;
+  const rate = Number((mimeType.match(/rate=(\d+)/i) || [])[1]) || 24000;
+  const binary = atob(base64);
+  const pcm = Uint8Array.from(binary, character => character.charCodeAt(0));
+  const header = new ArrayBuffer(44);
+  const view = new DataView(header);
+  const write = (offset, value) => { for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i)); };
+  write(0, "RIFF"); view.setUint32(4, 36 + pcm.length, true); write(8, "WAVE"); write(12, "fmt ");
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  write(36, "data"); view.setUint32(40, pcm.length, true);
+  const wav = new Uint8Array(44 + pcm.length); wav.set(new Uint8Array(header), 0); wav.set(pcm, 44);
+  let encoded = "";
+  for (let offset = 0; offset < wav.length; offset += 0x8000) encoded += String.fromCharCode(...wav.subarray(offset, offset + 0x8000));
+  return btoa(encoded);
+}
+
 export async function onRequestPost({ request, env }) {
   const contentLength = Number(request.headers.get("content-length") || 0);
   if (contentLength > 16000) {
@@ -179,17 +198,10 @@ export async function onRequestPost({ request, env }) {
     return json({ success: false, error: "Generated file इस workspace की response limit से बड़ी है। कम resolution चुनें।" }, 413);
   }
 
-  const mimeType = typeof block.mime_type === "string"
-    ? block.mime_type
-    : type === "image" ? "image/png" : type === "video" ? "video/mp4" : "audio/wav";
-
-  return json({
-    success: true,
-    type,
-    model,
-    mimeType,
-    data: block.data
-  });
+  let mimeType = typeof block.mime_type === "string" ? block.mime_type : type === "image" ? "image/jpeg" : type === "video" ? "video/mp4" : "audio/wav";
+  let mediaData = block.data;
+  if (type === "voice" && /audio\/(?:pcm|l16)/i.test(mimeType)) { mediaData = pcmToWavBase64(mediaData, mimeType); mimeType = "audio/wav"; }
+  return json({ success: true, type, model, mimeType, data: mediaData });
 }
 
 export async function onRequestGet({ env }) {
