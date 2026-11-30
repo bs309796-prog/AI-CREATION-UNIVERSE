@@ -389,13 +389,13 @@ function makePageHTML(website, page) {
     if (section.type === "hero") {
       const heroSource = safeImageSource(section.heroBackgroundImage || section.image);
       const heroStyles = [
-        heroSource ? `--hero-background-image:url(&quot;${escapeHTML(heroSource)}&quot;)` : "",
+        heroSource ? \`--hero-background-image:url('\${heroSource}')\` : "",
         ...designStyles
       ].filter(Boolean);
       const heroStyle = heroStyles.length ? ` style="${escapeHTML(heroStyles.join(";"))}"` : "";
       return `<section class="hero"${heroStyle}>
         <div class="hero-overlay" aria-hidden="true"></div>
-        <div class="hero-content">
+        <div class="hero-content" style="text-align:${design.textAlign}">
           <h1>${escapeHTML(section.title)}</h1>
           <p>${escapeHTML(section.subtitle)}</p>
           ${button}
