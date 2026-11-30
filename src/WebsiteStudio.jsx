@@ -389,7 +389,7 @@ function makePageHTML(website, page) {
     if (section.type === "hero") {
       const heroSource = safeImageSource(section.heroBackgroundImage || section.image);
       const heroStyles = [
-        heroSource ? \`--hero-background-image:url('\${heroSource}')\` : "",
+        heroSource ? `--hero-background-image:url('${heroSource}')` : "",
         ...designStyles
       ].filter(Boolean);
       const heroStyle = heroStyles.length ? ` style="${escapeHTML(heroStyles.join(";"))}"` : "";
