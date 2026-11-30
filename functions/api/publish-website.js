@@ -138,7 +138,7 @@ export async function onRequestPost({ request, env }) {
 
       const hash = (await sha256Hex(content)).slice(0, 32);
       const contentType = contentTypeFor(path, file.contentType);
-      manifest[path] = hash;
+      manifest[`/${path}`] = hash;
       files.push({ path, hash, size: bytes.byteLength });
       assets.push({
         base64: true,
