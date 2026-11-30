@@ -180,6 +180,20 @@ const WEBSITE_TEMPLATES = [
       { type: "testimonials", title: "Customer Feedback", items: ["Great quality and helpful support.", "Easy to browse and a smooth experience."] },
       { type: "contact", title: "Need Help Choosing?", content: "Ask us about products, availability, or your order." }
     ]
+  },
+  {
+    id: "gaming", label: "Gaming / Esports", name: "Gaming Community",
+    theme: { background: "#080d1b", surface: "#141d35", text: "#f8fafc", accent: "#22d3ee", font: "Arial, sans-serif" },
+    seo: { title: "Gaming and Esports Community", description: "A home for competitive gaming, community events, teams, and updates.", language: "en" },
+    sections: [
+      { type: "hero", title: "Enter the Arena", subtitle: "Discover tournaments, meet your squad, follow the latest community events, and level up together.", buttonText: "Join the Community", buttonUrl: "#contact" },
+      { type: "features", title: "Built for Every Player", items: ["Community tournaments", "Team and player spotlights", "Guides, updates, and events"] },
+      { type: "stats", title: "The Community at a Glance", items: ["Weekly community events", "Open team recruitment", "Players of every skill level"] },
+      { type: "gallery", title: "Moments from the Arena", items: ["Tournament highlights", "Team showcases", "Community game nights"] },
+      { type: "team", title: "Meet the Squad", items: ["Team Captain", "Community Manager", "Tournament Organizer"] },
+      { type: "faq", title: "Player FAQ", items: ["How can I join? Send a message through the contact form.", "Can new players participate? Community events can welcome players of different skill levels."] },
+      { type: "contact", title: "Join the Next Match", content: "Tell us your player name, favourite game, and how you would like to participate." }
+    ]
   }
 ];
 
