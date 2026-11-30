@@ -322,14 +322,26 @@ function auditWebsite(website) {
   const buttonContrast = contrastRatio("#ffffff", website.theme?.accent);
   if (buttonContrast !== null && buttonContrast < 4.5) add("warning", `White text on the accent color has ${buttonContrast.toFixed(2)}:1 contrast.`, "Accessibility");
 
+  const seenPageSeoTitles = new Set();
+  const seenPageSeoDescriptions = new Set();
   website.pages.forEach((page, pageIndex) => {
     const pageLocation = page.title || `Page ${pageIndex + 1}`;
     const pageSeoTitle = String(page.seoTitle || page.title || website.seo?.title || "").trim();
     const pageSeoDescription = String(page.seoDescription || website.seo?.description || "").trim();
     if (!pageSeoTitle) add("error", "Add an SEO title for this page.", pageLocation);
+    else {
+      const titleKey = pageSeoTitle.toLowerCase();
+      if (seenPageSeoTitles.has(titleKey)) add("warning", "This page shares its SEO title with another page. Give each page a unique title.", pageLocation);
+      seenPageSeoTitles.add(titleKey);
+    }
     if (!pageSeoDescription) add("error", "Add an SEO description for this page.", pageLocation);
-    else if (pageSeoDescription.length < 50 || pageSeoDescription.length > 160) {
-      add("warning", "Aim for a page SEO description between 50 and 160 characters.", pageLocation);
+    else {
+      if (pageSeoDescription.length < 50 || pageSeoDescription.length > 160) {
+        add("warning", "Aim for a page SEO description between 50 and 160 characters.", pageLocation);
+      }
+      const descriptionKey = pageSeoDescription.toLowerCase();
+      if (seenPageSeoDescriptions.has(descriptionKey)) add("warning", "This page shares its SEO description with another page. Write a unique description.", pageLocation);
+      seenPageSeoDescriptions.add(descriptionKey);
     }
     const hasH1 = page.sections.some(section => section.type === "hero" && section.title?.trim()) ||
       /<h1\b/i.test(website.customCode?.html || "");
