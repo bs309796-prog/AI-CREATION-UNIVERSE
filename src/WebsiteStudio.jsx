@@ -75,6 +75,7 @@ const starterWebsite = (createIdentity = true) => ({
   },
   customCode: { html: "", css: "", js: "", react: "" },
   publishedUrl: "",
+  hostingProvider: "pages",
   customDomain: null,
   pages: [{
     id: makeId(),
@@ -272,6 +273,7 @@ function normalizeWebsite(input, identityFallback = null) {
       react: typeof input.customCode?.react === "string" ? input.customCode.react.slice(0, 100000) : ""
     },
     publishedUrl: typeof input.publishedUrl === "string" ? input.publishedUrl.slice(0, 2048) : "",
+    hostingProvider: input.hostingProvider === "shared" ? "shared" : "pages",
     customDomain: input.customDomain && typeof input.customDomain === "object" ? input.customDomain : null,
     pages
   };
@@ -967,9 +969,23 @@ export default function WebsiteStudio({ onBack }) {
     try {
       await cloudProjectAction("save", { projectName, project: website });
       setInboxActivated(true);
-      const seoBaseUrl = website.customDomain?.status === "active" && website.customDomain?.domain
-        ? `https://${website.customDomain.domain}`
-        : publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`;
+      const hostingResponse = await fetch("/api/publish-shared-website", {
+        method: "GET",
+        cache: "no-store"
+      });
+      const hostingStatus = await hostingResponse.json().catch(() => ({}));
+      if (hostingStatus.enabled && !hostingStatus.ready) {
+        throw new Error(hostingStatus.message || "Shared hosting is enabled but not ready. Existing Pages publishing was not attempted.");
+      }
+      // Keep already-custom-domain Pages sites on their existing publisher until
+      // shared-hosting custom-domain verification and TLS are implemented.
+      const useSharedHosting = Boolean(hostingStatus.ready && website.customDomain?.status !== "active");
+      const sharedHostname = `site-${website.projectId.replace(/-/g, "").slice(0, 12)}.${hostingStatus.baseDomain || ""}`;
+      const seoBaseUrl = useSharedHosting
+        ? `https://${sharedHostname}`
+        : website.customDomain?.status === "active" && website.customDomain?.domain
+          ? `https://${website.customDomain.domain}`
+          : publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`;
       const seoFiles = buildSeoFiles(website, seoBaseUrl);
       const files = [
         {
@@ -985,17 +1001,8 @@ export default function WebsiteStudio({ onBack }) {
         { path: "sitemap.xml", content: seoFiles.sitemap, contentType: "application/xml; charset=utf-8" },
         { path: "robots.txt", content: seoFiles.robots, contentType: "text/plain; charset=utf-8" }
       ];
-      const hostingResponse = await fetch("/api/publish-shared-website", {
-        method: "GET",
-        cache: "no-store"
-      });
-      const hostingStatus = await hostingResponse.json().catch(() => ({}));
-      if (hostingStatus.enabled && !hostingStatus.ready) {
-        throw new Error(hostingStatus.message || "Shared hosting is enabled but not ready. Existing Pages publishing was not attempted.");
-      }
-
       let data;
-      if (hostingStatus.ready) {
+      if (useSharedHosting) {
         const sharedResponse = await fetch("/api/publish-shared-website", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1027,8 +1034,12 @@ export default function WebsiteStudio({ onBack }) {
         }
       }
       setPublishedUrl(data.url);
-      const publishedProject = { ...website, publishedUrl: data.url };
-      updateWebsite({ publishedUrl: data.url });
+      const publishedProject = {
+        ...website,
+        publishedUrl: data.url,
+        hostingProvider: useSharedHosting ? "shared" : "pages"
+      };
+      updateWebsite({ publishedUrl: data.url, hostingProvider: publishedProject.hostingProvider });
       await cloudProjectAction("save", { projectName, project: publishedProject });
       setMessage(data.message || "Website published successfully.");
     } catch (error) {
@@ -1039,6 +1050,9 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const addCustomDomain = async () => {
+    if (website.hostingProvider === "shared") {
+      return setMessage("Custom domains for shared-hosted websites are not enabled yet. This website remains safely published on its platform subdomain.");
+    }
     if (!publishedUrl) return setMessage("Publish the website before connecting a custom domain.");
     setCloudLoading(true);
     try {
