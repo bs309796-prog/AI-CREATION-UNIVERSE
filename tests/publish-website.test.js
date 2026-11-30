@@ -82,7 +82,7 @@ test("publish API creates a Pages project, uploads assets and deploys the site",
       assert.equal(options.headers.Authorization, "Bearer test-pages-write-token");
       assert.ok(options.body instanceof FormData);
       const manifest = JSON.parse(options.body.get("manifest"));
-      assert.ok(manifest["/index.html"]);
+      assert.ok(manifest["index.html"]);
       return cfResponse({
         id: "deployment-123",
         url: "https://acu-demo-site-123e4567.pages.dev",
