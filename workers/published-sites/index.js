@@ -1,0 +1,189 @@
+import { onRequestPost as submitContact } from "../../functions/api/contact-submit.js";
+
+function json(data, status = 200) {
+  return Response.json(data, {
+    status,
+    headers: {
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff"
+    }
+  });
+}
+
+function normalizeHostname(value) {
+  const host = String(value || "").trim().toLowerCase().replace(/\\.$/, "");
+  if (!host || host.length > 253 || host.includes(":") || /^\\d+(?:\\.\\d+){3}$/.test(host)) return "";
+  if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/.test(host)) return "";
+  return host;
+}
+
+function normalizePath(pathname) {
+  let raw;
+  try {
+    raw = decodeURIComponent(pathname || "/");
+  } catch {
+    return null;
+  }
+  if (raw.includes("\\") || /[\\u0000-\\u001f\\u007f]/.test(raw)) return null;
+  const trailingSlash = raw.endsWith("/");
+  const segments = raw.split("/").filter(Boolean);
+  if (segments.some(part => part === "." || part === ".." || part.includes("/") || part.includes("\\"))) return null;
+  const safe = segments.length ? segments.join("/") : "index.html";
+  return trailingSlash ? `${safe}/index.html` : safe;
+}
+
+function contentTypeFor(path) {
+  const ext = path.split(".").pop().toLowerCase();
+  return ({
+    html: "text/html; charset=utf-8",
+    css: "text/css; charset=utf-8",
+    js: "text/javascript; charset=utf-8",
+    mjs: "text/javascript; charset=utf-8",
+    json: "application/json; charset=utf-8",
+    xml: "application/xml; charset=utf-8",
+    txt: "text/plain; charset=utf-8",
+    svg: "image/svg+xml",
+    png: "image/png",
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    webp: "image/webp",
+    gif: "image/gif",
+    ico: "image/x-icon",
+    woff: "font/woff",
+    woff2: "font/woff2",
+    ttf: "font/ttf",
+    pdf: "application/pdf"
+  })[ext] || "application/octet-stream";
+}
+
+export async function handlePublishedSiteRequest(request, env) {
+  if (!env?.DB || !env?.SITE_ASSETS) {
+    return json({ success: false, error: "Shared website hosting is not configured." }, 503);
+  }
+
+  const url = new URL(request.url);
+  const hostname = normalizeHostname(url.hostname);
+  if (!hostname) return json({ success: false, error: "Invalid hostname." }, 400);
+
+  const path = normalizePath(url.pathname);
+  if (!path || path.length > 1024) return json({ success: false, error: "Invalid website path." }, 400);
+
+  if (path === "api/contact-submit" && request.method === "POST") {
+    const domain = await env.DB.prepare(`
+      SELECT d.project_id
+      FROM website_site_domains d
+      WHERE d.hostname = ?
+        AND d.verification_status = 'verified'
+        AND d.tls_status = 'active'
+      LIMIT 1
+    `).bind(hostname).first();
+    if (!domain) return json({ success: false, error: "Website domain is not active." }, 404);
+
+    const type = request.headers.get("Content-Type") || "";
+    const raw = await request.text();
+    let body;
+    try {
+      body = type.includes("application/x-www-form-urlencoded")
+        ? Object.fromEntries(new URLSearchParams(raw).entries())
+        : JSON.parse(raw);
+    } catch {
+      return json({ success: false, error: "Invalid contact form submission." }, 400);
+    }
+    // The tenant identity comes from the verified hostname, never from visitor input.
+    body.projectId = domain.project_id;
+    const headers = new Headers(request.headers);
+    headers.set("Content-Type", type.includes("application/x-www-form-urlencoded")
+      ? "application/x-www-form-urlencoded"
+      : "application/json");
+    const trustedRequest = new Request(request.url, {
+      method: "POST",
+      headers,
+      body: type.includes("application/x-www-form-urlencoded")
+        ? new URLSearchParams(body).toString()
+        : JSON.stringify(body)
+    });
+    return submitContact({ request: trustedRequest, env });
+  }
+
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response("Method Not Allowed", {
+      status: 405,
+      headers: { Allow: "GET, HEAD", "Cache-Control": "no-store" }
+    });
+  }
+
+  const domain = await env.DB.prepare(`
+    SELECT d.project_id, s.current_release_id, s.site_status
+    FROM website_site_domains d
+    INNER JOIN website_site_settings s ON s.project_id = d.project_id
+    WHERE d.hostname = ?
+      AND d.verification_status = 'verified'
+      AND d.tls_status = 'active'
+    LIMIT 1
+  `).bind(hostname).first();
+
+  if (!domain || domain.site_status !== "published" || !domain.current_release_id) {
+    return new Response("Website not found", {
+      status: 404,
+      headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }
+    });
+  }
+
+  const release = await env.DB.prepare(`
+    SELECT status
+    FROM website_site_releases
+    WHERE project_id = ? AND release_id = ?
+    LIMIT 1
+  `).bind(domain.project_id, domain.current_release_id).first();
+
+  if (!release || release.status !== "published") {
+    return new Response("Website release not found", {
+      status: 404,
+      headers: { "Cache-Control": "no-store" }
+    });
+  }
+
+  const key = `sites/${domain.project_id}/releases/${domain.current_release_id}/${path}`;
+  const object = await env.SITE_ASSETS.get(key);
+  if (!object) {
+    return new Response("Page not found", {
+      status: 404,
+      headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }
+    });
+  }
+
+  const etag = object.httpEtag || object.etag;
+  if (etag && request.headers.get("If-None-Match") === etag) {
+    return new Response(null, { status: 304, headers: { ETag: etag } });
+  }
+
+  const isHtml = path.endsWith(".html");
+  const headers = new Headers({
+    "Content-Type": object.httpMetadata?.contentType || contentTypeFor(path),
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Cache-Control": isHtml
+      ? "public, max-age=60, s-maxage=300"
+      : "public, max-age=31536000, immutable"
+  });
+  if (etag) headers.set("ETag", etag);
+  if (object.httpMetadata?.contentDisposition) {
+    headers.set("Content-Disposition", object.httpMetadata.contentDisposition);
+  }
+
+  return new Response(request.method === "HEAD" ? null : object.body, {
+    status: 200,
+    headers
+  });
+}
+
+export default {
+  async fetch(request, env) {
+    try {
+      return await handlePublishedSiteRequest(request, env);
+    } catch (error) {
+      console.error("PUBLISHED_SITE_REQUEST_ERROR:", error?.message || "Unknown error");
+      return json({ success: false, error: "Published website is temporarily unavailable." }, 503);
+    }
+  }
+};
