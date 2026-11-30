@@ -68,13 +68,17 @@ test("publish API creates a Pages project, uploads assets and deploys the site",
       assert.equal(assets.length, 1);
       assert.equal(assets[0].base64, true);
       assert.equal(assets[0].metadata.contentType, "text/html; charset=utf-8");
-      return cfResponse({ jwt: "mock-completion-token" });
+      return cfResponse({});
+    }
+    if (String(url).endsWith("/pages/assets/upsert-hashes")) {
+      assert.deepEqual(JSON.parse(options.body), { hashes: [Object.keys(JSON.parse(JSON.stringify({})))[0]] });
+      return cfResponse({});
     }
     if (String(url).endsWith("/deployments")) {
-      assert.equal(options.headers.Authorization, "Bearer mock-completion-token");
+      assert.equal(options.headers.Authorization, "Bearer test-pages-write-token");
       assert.ok(options.body instanceof FormData);
       const manifest = JSON.parse(options.body.get("manifest"));
-      assert.ok(manifest["index.html"]);
+      assert.ok(manifest["/index.html"]);
       return cfResponse({
         id: "deployment-123",
         url: "https://acu-demo-site-123e4567.pages.dev",
@@ -97,7 +101,7 @@ test("publish API creates a Pages project, uploads assets and deploys the site",
     assert.equal(response.status, 200);
     assert.equal(data.success, true);
     assert.equal(data.url, "https://acu-demo-site-123e4567.pages.dev");
-    assert.equal(calls.length, 5);
+    assert.equal(calls.length, 6);
   } finally {
     globalThis.fetch = originalFetch;
   }
