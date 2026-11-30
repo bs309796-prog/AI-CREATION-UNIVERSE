@@ -1373,6 +1373,17 @@ export default function WebsiteStudio({ onBack }) {
         throw new Error("Optimized image format is not supported.");
       }
       const field = activeSection.type === "hero" ? "heroBackgroundImage" : "image";
+      const embeddedImageBytes = website.pages.reduce((total, page) =>
+        total + (page.sections || []).reduce((pageTotal, section) =>
+          pageTotal + ["image", "heroBackgroundImage"].reduce((sectionTotal, imageField) => {
+            const source = section[imageField];
+            return sectionTotal + (typeof source === "string" && source.startsWith("data:image/") ? source.length : 0);
+          }, 0), 0), 0);
+      const previousImage = typeof activeSection[field] === "string" && activeSection[field].startsWith("data:image/")
+        ? activeSection[field].length : 0;
+      if (embeddedImageBytes - previousImage + dataUrl.length > 900000) {
+        throw new Error("Keep all uploaded images in this project under 900 KB total for reliable Cloud Save. Use image URLs for additional images.");
+      }
       updateSection(activeSection.id, { [field]: dataUrl });
       setMessage(`Image optimized to ${Math.round(outputBlob.size / 1024)} KB and added to the selected section.`);
     } catch (error) {
