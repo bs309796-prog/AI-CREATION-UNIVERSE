@@ -450,7 +450,7 @@ export default function PlayerAuth({ onBack }) {
     return (
       <section className="acu-player-page" style={styles.page}>
         <button style={buttonStyle(false)} onClick={onBack}>
-          ← Back to Overview
+          ← Back to Dashboard
         </button>
 
         <div style={{
@@ -560,7 +560,7 @@ export default function PlayerAuth({ onBack }) {
   }
 
   return (
-    <section style={styles.page}>
+    <section className="acu-player-page acu-player-dashboard" style={styles.page}>
       <div style={{
         display: "flex",
         justifyContent: "space-between",
