@@ -247,6 +247,10 @@ export async function onRequestPost({ request, env }) {
         UPDATE website_cloud_projects SET project_name = ?, updated_at = ?
         WHERE project_id = ?
       `).bind(projectName, now, projectId).run();
+      await env.DB.prepare(`
+        UPDATE website_contact_owners SET site_name = ?
+        WHERE project_id = ?
+      `).bind(projectName, projectId).run();
       return reply({ success: true, projectName, updatedAt: now });
     }
 
