@@ -206,6 +206,58 @@ function buildSeoFiles(website, baseUrl) {
   };
 }
 
+function colorLuminance(hex) {
+  const value = String(hex || "").replace("#", "");
+  if (!/^(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)) return null;
+  const expanded = value.length === 3 ? value.split("").map(char => char + char).join("") : value;
+  const channels = [0, 2, 4].map(index => parseInt(expanded.slice(index, index + 2), 16) / 255)
+    .map(channel => channel <= 0.04045 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4));
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function contrastRatio(first, second) {
+  const a = colorLuminance(first);
+  const b = colorLuminance(second);
+  if (a === null || b === null) return null;
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+function auditWebsite(website) {
+  const findings = [];
+  const add = (level, message, location = "Website") => findings.push({ level, message, location });
+
+  if (!website.seo?.title?.trim()) add("error", "Add an SEO title.", "SEO");
+  if (!website.seo?.description?.trim()) add("error", "Add an SEO description.", "SEO");
+  else if (website.seo.description.trim().length < 50 || website.seo.description.trim().length > 160) {
+    add("warning", "Aim for an SEO description between 50 and 160 characters.", "SEO");
+  }
+
+  const textContrast = contrastRatio(website.theme?.text, website.theme?.background);
+  if (textContrast !== null && textContrast < 4.5) add("warning", `Text/background contrast is ${textContrast.toFixed(2)}:1; aim for at least 4.5:1.`, "Accessibility");
+  const buttonContrast = contrastRatio("#ffffff", website.theme?.accent);
+  if (buttonContrast !== null && buttonContrast < 4.5) add("warning", `White text on the accent color has ${buttonContrast.toFixed(2)}:1 contrast.`, "Accessibility");
+
+  website.pages.forEach((page, pageIndex) => {
+    const hasH1 = page.sections.some(section => section.type === "hero" && section.title?.trim()) ||
+      /<h1\b/i.test(website.customCode?.html || "");
+    if (!hasH1) add("warning", "Add a clear main heading (H1).", page.title || `Page ${pageIndex + 1}`);
+
+    page.sections.forEach(section => {
+      if (section.image && section.type !== "hero" && !section.imageAlt?.trim()) {
+        add("warning", "Add descriptive alt text to this image.", section.title || page.title);
+      }
+    });
+  });
+
+  const missingCustomAlt = (website.customCode?.html || "").match(/<img\b(?![^>]*\balt\s*=)[^>]*>/gi) || [];
+  if (missingCustomAlt.length) add("warning", `${missingCustomAlt.length} custom HTML image(s) are missing alt attributes.`, "Custom HTML");
+  if (website.customCode?.js?.trim()) add("info", "Review custom JavaScript in Rendered Website preview before publishing.", "Custom Code");
+  if (website.pages.length > 1) add("info", `Sitemap includes ${website.pages.length} pages.`, "SEO");
+
+  if (!findings.length) add("success", "No common SEO or accessibility issues were detected.", "Website");
+  return findings;
+}
+
 function makePageHTML(website, page) {
   const theme = website.theme || {};
   const customCode = website.customCode || {};
@@ -343,6 +395,8 @@ export default function WebsiteStudio({ onBack }) {
   const [cloudHistory, setCloudHistory] = useState([]);
   const [cloudLoading, setCloudLoading] = useState(false);
   const [showCloudHistory, setShowCloudHistory] = useState(false);
+  const [qualityReport, setQualityReport] = useState([]);
+  const [showQualityReport, setShowQualityReport] = useState(false);
   const [publishedUrl, setPublishedUrl] = useState(website.publishedUrl || "");
   const [customDomainInput, setCustomDomainInput] = useState("");
   const [customDomainResult, setCustomDomainResult] = useState(website.customDomain || null);
@@ -682,6 +736,15 @@ export default function WebsiteStudio({ onBack }) {
       setOwnerKeyVisible(true);
       setMessage("Copy unavailable. Owner Key को manually copy करें और सुरक्षित रखें।");
     }
+  };
+
+  const runWebsiteAudit = () => {
+    const report = auditWebsite(website);
+    setQualityReport(report);
+    setShowQualityReport(true);
+    const errors = report.filter(item => item.level === "error").length;
+    const warnings = report.filter(item => item.level === "warning").length;
+    setMessage(`Pre-publish check complete: ${errors} error(s), ${warnings} warning(s).`);
   };
 
   const cloudProjectAction = async (action, extra = {}, identity = website) => {
