@@ -52,12 +52,26 @@ async function authenticate(db, projectId, ownerKey) {
   return { owner, exists: true };
 }
 
-export async function onRequestGet() {
-  return reply({
-    success: true,
-    status: "API Connected",
-    message: "Website Studio Cloud Projects API is deployed."
-  });
+export async function onRequestGet({ env }) {
+  if (!env?.DB) {
+    return reply({ success: false, status: "DB unavailable", error: "Cloud project D1 binding is missing." }, 503);
+  }
+  try {
+    await env.DB.prepare("SELECT project_id FROM website_cloud_projects LIMIT 1").first();
+    await env.DB.prepare("SELECT project_id FROM website_cloud_project_versions LIMIT 1").first();
+    return reply({
+      success: true,
+      status: "API Connected",
+      database: "ready",
+      message: "Website Studio Cloud Projects API and D1 tables are ready."
+    });
+  } catch {
+    return reply({
+      success: false,
+      status: "Migration required",
+      error: "Apply migrations/0002_website_cloud_projects.sql to the acu-main-db D1 database."
+    }, 503);
+  }
 }
 
 export async function onRequestPost({ request, env }) {
