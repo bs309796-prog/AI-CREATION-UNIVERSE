@@ -80,7 +80,7 @@ test("POST stores immutable R2 objects and atomically activates the new release"
   assert.equal(response.status, 201);
   assert.equal(data.success, true);
   assert.equal(data.fileCount, 2);
-  assert.equal(data.url, `https://site-${PROJECT_ID.replace(/-/g, "").slice(0, 12)}.sites.example.test`);
+  assert.equal(data.url, `https://site-${PROJECT_ID}.sites.example.test`);
   assert.equal(objects.length, 2);
   assert.ok(objects.every(item => item.key.includes(`sites/${PROJECT_ID}/releases/${data.releaseId}/`)));
   const batch = calls.find(call => call.type === "batch");
