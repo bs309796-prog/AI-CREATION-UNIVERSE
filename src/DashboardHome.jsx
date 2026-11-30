@@ -8,7 +8,7 @@ import {
 const studios = [
   { title: "Website Studio", text: "Design and publish beautiful, responsive websites with a powerful visual workspace.", icon: Globe, tone: "violet", art: "browser", tag: "BUILD WEBSITES" },
   { title: "Game Studio", text: "Bring interactive worlds and game ideas to life in your creative workspace.", icon: Gamepad2, tone: "blue", art: "game", tag: "CREATE GAMES" },
-  { title: "App Studio", text: "Shape mobile app experiences for the platforms you want to reach.", icon: Smartphone, tone: "cyan", art: "phone", tag: "BUILD APPS", status: "IN DEVELOPMENT" }
+  { title: "App Studio", text: "Shape mobile app experiences for the platforms you want to reach.", icon: Smartphone, tone: "cyan", art: "phone", tag: "BUILD APPS" }
 ];
 
 const tools = [
@@ -42,8 +42,7 @@ export default function DashboardHome({ onNavigate, prompt, setPrompt }) {
         <div className="acu-hero-visual">
           <div className="acu-planet-ring ring-one" />
           <div className="acu-planet-ring ring-two" />
-          <img src="/acu-hero-robot.svg" alt="Full-body futuristic AI robot presenting a glowing globe of Earth" />
-          <img src="/acu-hero-robot.svg" alt="Futuristic AI robot holding a holographic globe" />
+          <img src="/acu-hero-robot.svg" alt="Full-body futuristic AI robot holding a holographic globe of Earth" />
           <div className="acu-float-label label-top"><Sparkles size={15}/> DREAM BIGGER</div>
           <div className="acu-float-label label-bottom"><Zap size={15}/> CREATE WITHOUT LIMITS</div>
         </div>
