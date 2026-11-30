@@ -1309,24 +1309,76 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
-  const uploadImage = (event) => {
+  const uploadImage = async (event) => {
     const file = event.target.files?.[0];
     if (!file || !activeSection) return;
-    if (!file.type.startsWith("image/")) return setMessage("Please select an image file.");
-    if (file.size > 2 * 1024 * 1024) return setMessage("Image must be smaller than 2 MB.");
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result !== "string" || !safeImageSource(reader.result)) {
-        setMessage("Image could not be read. Please choose a valid PNG, JPG, WebP or GIF.");
-        return;
+    if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type)) {
+      event.target.value = "";
+      return setMessage("Choose a PNG, JPG, WebP or GIF image.");
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      event.target.value = "";
+      return setMessage("Original image must be smaller than 5 MB.");
+    }
+
+    setMessage("Optimizing image for fast loading and cloud storage...");
+    try {
+      let outputBlob = file;
+      if (file.type !== "image/gif") {
+        const objectUrl = URL.createObjectURL(file);
+        try {
+          const image = new Image();
+          image.src = objectUrl;
+          await new Promise((resolve, reject) => {
+            image.onload = resolve;
+            image.onerror = () => reject(new Error("Image could not be decoded."));
+          });
+          const drawScaled = (maxDimension) => {
+            const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+            canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+            const context = canvas.getContext("2d");
+            if (!context) throw new Error("Image optimization is unavailable in this browser.");
+            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+            return canvas;
+          };
+          let canvas = drawScaled(1400);
+          outputBlob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.78));
+          if (!outputBlob) outputBlob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.76));
+          if (!outputBlob) throw new Error("Image could not be compressed.");
+          if (outputBlob.size > 300 * 1024) {
+            canvas = drawScaled(1000);
+            outputBlob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.64));
+            if (!outputBlob) outputBlob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.62));
+          }
+        } finally {
+          URL.revokeObjectURL(objectUrl);
+        }
+      } else if (file.size > 300 * 1024) {
+        throw new Error("Animated GIFs must be smaller than 300 KB. Use an optimized GIF.");
+      }
+
+      if (!outputBlob || outputBlob.size > 300 * 1024) {
+        throw new Error("Image is still too large after optimization. Choose a smaller image.");
+      }
+      const reader = new FileReader();
+      const dataUrl = await new Promise((resolve, reject) => {
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Image upload failed. Please try again."));
+        reader.readAsDataURL(outputBlob);
+      });
+      if (typeof dataUrl !== "string" || !safeImageSource(dataUrl)) {
+        throw new Error("Optimized image format is not supported.");
       }
       const field = activeSection.type === "hero" ? "heroBackgroundImage" : "image";
-      updateSection(activeSection.id, { [field]: reader.result });
-      setMessage("Image added to the selected section.");
-    };
-    reader.onerror = () => setMessage("Image upload failed. Please try another image.");
-    reader.readAsDataURL(file);
-    event.target.value = "";
+      updateSection(activeSection.id, { [field]: dataUrl });
+      setMessage(`Image optimized to ${Math.round(outputBlob.size / 1024)} KB and added to the selected section.`);
+    } catch (error) {
+      setMessage(error.message || "Image upload failed. Please try another image.");
+    } finally {
+      event.target.value = "";
+    }
   };
 
   const updateItem = (index, value) => {
