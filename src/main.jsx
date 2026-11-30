@@ -6,7 +6,8 @@ import {
   CircleDollarSign, LifeBuoy, Bot, Code2, Layers3, Search, Bell,
   Plus, Rocket, Monitor, Palette, MessageSquare, Download, Clock3,
   CheckCircle2, CircleHelp, Send, ChevronRight, Zap, Cpu, Database,
-  LockKeyhole, SlidersHorizontal, ExternalLink, RefreshCw, Menu, X
+  LockKeyhole, SlidersHorizontal, ExternalLink, RefreshCw, Menu, X,
+  Video, Image as ImageIcon, AudioLines, CreditCard, Wand2
 } from "lucide-react";
 import WebsiteStudio from "./WebsiteStudio";
 import AdminDashboard from "./AdminDashboard";
@@ -19,8 +20,12 @@ const menu = [
   { name: "Game Studio", icon: Gamepad2, group: "CREATE" },
   { name: "App Studio", icon: Smartphone, group: "CREATE" },
   { name: "AI Studio", icon: Cpu, group: "CREATE" },
+  { name: "AI Video Studio", icon: Video, group: "CREATE" },
+  { name: "AI Image Studio", icon: ImageIcon, group: "CREATE" },
+  { name: "AI Voice Studio", icon: AudioLines, group: "CREATE" },
   { name: "My Projects", icon: FolderOpen, group: "MANAGE" },
   { name: "Earnings Dashboard", icon: CircleDollarSign, group: "MANAGE" },
+  { name: "Premium Plans", icon: Crown, group: "MANAGE" },
   { name: "AI Assistant", icon: Bot, group: "MANAGE" },
   { name: "Player Account", icon: UserCircle, group: "ACCOUNT" },
   { name: "Admin Dashboard", icon: ShieldCheck, group: "ACCOUNT" },
@@ -67,6 +72,15 @@ function HeroDashboard({ setActive }) {
     <section className="dashboard-lower">
       <div className="lower-panel recent-panel"><div className="panel-top"><div><span className="acu-kicker">YOUR ACTIVITY</span><h3>Recent projects</h3></div><button onClick={() => setActive("My Projects")}>View projects <ArrowRight size={15}/></button></div><div className="dashboard-empty"><FolderOpen size={26}/><strong>Your project space is ready</strong><p>Projects you save in the studios will be organized here.</p><button onClick={() => setActive("Website Studio")}>Create your first project <Plus size={15}/></button></div></div>
       <div className="lower-panel quick-panel-new"><span className="acu-kicker">QUICK ACCESS</span><h3>Go straight to work</h3><button onClick={() => setActive("AI Studio")}><Cpu/> AI Studio <ChevronRight/></button><button onClick={() => setActive("Earnings Dashboard")}><CircleDollarSign/> Earnings <ChevronRight/></button><button onClick={() => setActive("Help & Support")}><LifeBuoy/> Help & Support <ChevronRight/></button></div>
+    </section>
+    <section className="media-universe-section">
+      <div className="section-title-row"><div><span className="acu-kicker">AI CREATION TOOLS</span><h2>Bring every idea to life</h2><p>Dedicated workspaces for visual, video and audio creation.</p></div><span className="section-count">04 — 07</span></div>
+      <div className="media-universe-grid">
+        <button className="media-universe-card video" onClick={() => setActive("AI Video Studio")}><span className="media-card-icon"><Video/></span><span className="media-card-tag">VIDEO GENERATION</span><h3>AI Video Studio</h3><p>Plan text-to-video and image-to-video projects with a clear generation workflow.</p><span className="media-card-link">Open Video Studio <ArrowRight size={15}/></span><div className="media-card-art"><Video/></div></button>
+        <button className="media-universe-card image" onClick={() => setActive("AI Image Studio")}><span className="media-card-icon"><ImageIcon/></span><span className="media-card-tag">IMAGE GENERATION</span><h3>AI Image Studio</h3><p>Prepare image prompts, styles, aspect ratios and reusable visual briefs.</p><span className="media-card-link">Open Image Studio <ArrowRight size={15}/></span><div className="media-card-art"><ImageIcon/></div></button>
+        <button className="media-universe-card voice" onClick={() => setActive("AI Voice Studio")}><span className="media-card-icon"><AudioLines/></span><span className="media-card-tag">VOICE & AUDIO</span><h3>AI Voice Studio</h3><p>Set narration text, language, voice direction and audio output preferences.</p><span className="media-card-link">Open Voice Studio <ArrowRight size={15}/></span><div className="media-card-art"><AudioLines/></div></button>
+      </div>
+      <div className="dashboard-premium-banner"><div className="premium-banner-icon"><Crown/></div><div><span className="acu-kicker">UNLOCK THE FULL UNIVERSE</span><h2>More power for your next big idea.</h2><p>Explore future Creator and Pro benefits, usage limits and premium tools.</p></div><button onClick={() => setActive("Premium Plans")}>Explore Premium <ArrowRight size={16}/></button></div>
     </section>
   </>;
 }
@@ -155,6 +169,34 @@ function HelpPage() {
  </StudioShell>;
 }
 
+function MediaStudio({kind}) {
+ const configs={
+  "AI Video Studio":{icon:Video,accent:"video",eyebrow:"MOTION CREATION WORKSPACE",title:"Turn a scene into a video brief.",desc:"Prepare text-to-video or image-to-video instructions, duration and framing.",placeholder:"Describe the scene, camera movement, subject and mood...",modes:["Text to video","Image to video"],formats:["16:9 Landscape","9:16 Portrait","1:1 Square"],lengths:["5 seconds","10 seconds","15 seconds","30 seconds"],env:"VIDEO_PROVIDER_API_KEY"},
+  "AI Image Studio":{icon:ImageIcon,accent:"image",eyebrow:"VISUAL GENERATION WORKSPACE",title:"Create the image you imagine.",desc:"Prepare a detailed visual prompt with style, aspect ratio and output quality.",placeholder:"Describe the subject, composition, lighting, style and details...",modes:["Text to image","Image variation"],formats:["1:1 Square","16:9 Landscape","9:16 Portrait","4:3"],lengths:["Standard","High detail","Ultra detail"],env:"IMAGE_PROVIDER_API_KEY"},
+  "AI Voice Studio":{icon:AudioLines,accent:"voice",eyebrow:"VOICE & NARRATION WORKSPACE",title:"Give your words a voice.",desc:"Prepare narration with language, voice direction and delivery style.",placeholder:"Paste the narration or script you want to turn into speech...",modes:["Text to speech","Voice style transfer"],formats:["Hindi","English","Hinglish","Other language"],lengths:["Natural","Warm narration","Dramatic","Calm"],env:"VOICE_PROVIDER_API_KEY"}
+ };
+ const c=configs[kind]||configs["AI Image Studio"]; const Icon=c.icon;
+ const [prompt,setPrompt]=React.useState(""); const [mode,setMode]=React.useState(c.modes[0]); const [format,setFormat]=React.useState(c.formats[0]); const [style,setStyle]=React.useState(c.lengths[0]); const [saved,setSaved]=React.useState(false);
+ const saveBrief=()=>{const key="acu-media-briefs";let list=[];try{list=JSON.parse(localStorage.getItem(key)||"[]");}catch{};list.unshift({id:Date.now(),kind,prompt:prompt.trim(),mode,format,style,createdAt:new Date().toISOString(),status:"Provider connection required"});localStorage.setItem(key,JSON.stringify(list.slice(0,50)));setSaved(true);};
+ return <StudioShell kind={kind} icon={Icon} subtitle={c.desc} accent={"media-module "+c.accent}>
+  <div className="media-studio-hero"><div><span className="acu-kicker">{c.eyebrow}</span><h2>{c.title}</h2><p>{c.desc}</p><div className="media-capabilities"><span><CheckCircle2/> Prompt workspace</span><span><CheckCircle2/> Project brief saving</span><span><LockKeyhole/> Server-side provider key</span></div></div><div className="media-hero-art"><Icon size={74}/><span/></div></div>
+  <div className="media-studio-layout"><div className="module-card media-prompt-card"><div className="card-eyebrow">01 / CREATION PROMPT</div><label>{kind==="AI Voice Studio"?"Narration text":"Describe what you want to create"}</label><textarea value={prompt} onChange={e=>{setPrompt(e.target.value);setSaved(false);}} placeholder={c.placeholder}/><div className="media-field-grid"><div><label>Creation mode</label><select value={mode} onChange={e=>setMode(e.target.value)}>{c.modes.map(x=><option key={x}>{x}</option>)}</select></div><div><label>{kind==="AI Voice Studio"?"Language":"Aspect ratio / output"}</label><select value={format} onChange={e=>setFormat(e.target.value)}>{c.formats.map(x=><option key={x}>{x}</option>)}</select></div><div><label>{kind==="AI Voice Studio"?"Voice direction":"Quality / duration"}</label><select value={style} onChange={e=>setStyle(e.target.value)}>{c.lengths.map(x=><option key={x}>{x}</option>)}</select></div></div><button className="primary-action" disabled={!prompt.trim()} onClick={saveBrief}>Save Creation Brief <ArrowRight size={16}/></button>{saved&&<p className="media-saved-notice"><CheckCircle2 size={16}/> Brief saved on this device. Generation is not started.</p>}</div>
+   <aside className="media-status-panel"><div className="media-status-orb"><Icon size={30}/></div><span className="card-eyebrow">GENERATION STATUS</span><h3>Provider connection required</h3><p>This workspace is ready to collect your settings, but it will not claim to generate media until a real provider is connected and tested.</p><div className="media-status-row"><span>Required server secret</span><code>{c.env}</code></div><div className="media-status-row"><span>API key storage</span><b>Cloudflare encrypted secret</b></div><div className="media-status-row"><span>Current state</span><b className="status-warning">Not connected</b></div><small>Never paste provider API keys into this page or into public GitHub files.</small></aside>
+  </div>
+ </StudioShell>;
+}
+
+function PremiumPage() {
+ const [billing,setBilling]=React.useState("Monthly");
+ const plans=[{name:"Free",tag:"Start creating",features:["Access to workspace dashboard","Website Studio starter workflow","Local project briefs","Basic account workspace"]},{name:"Creator",tag:"For regular creators",features:["Higher AI creation allowances","AI Image, Video and Voice tools","Cloud project storage","Priority generation queue"]},{name:"Pro",tag:"For power users",features:["Highest available usage limits","Advanced AI model options","Team and collaboration tools","Priority support and exports"]}];
+ return <StudioShell kind="Premium Plans" icon={Crown} subtitle="Compare membership levels and understand what unlocks as the platform grows." accent="premium-module">
+  <div className="premium-page-hero"><div><span className="acu-kicker">MEMBERSHIP & BILLING</span><h2>Choose how far you want to create.</h2><p>Plan features are displayed for product planning. Checkout will activate only after the payment gateway is configured and verified.</p></div><Crown size={76}/></div>
+  <div className="premium-billing-toggle"><span>Billing view</span><button className={billing==="Monthly"?"selected":""} onClick={()=>setBilling("Monthly")}>Monthly</button><button className={billing==="Yearly"?"selected":""} onClick={()=>setBilling("Yearly")}>Yearly</button></div>
+  <div className="premium-plan-grid">{plans.map((p,i)=><article className={"premium-plan-card "+(i===1?"featured":"")} key={p.name}><span className="card-eyebrow">0{i+1} / MEMBERSHIP</span><h3>{p.name}</h3><p>{p.tag}</p><div className="premium-price">{i===0?"Free":"Pricing to be announced"}<small>{i===0?"":"Gateway setup pending"}</small></div><ul>{p.features.map(f=><li key={f}><CheckCircle2 size={16}/>{f}</li>)}</ul><button className={i===0?"secondary-action":"primary-action"} onClick={()=>window.alert(i===0?"You are viewing the Free workspace plan.":"Paid checkout is not enabled yet. Razorpay account credentials and verified webhook setup are required before taking payments.")}>{i===0?"Current entry plan":"Coming soon"}</button></article>)}</div>
+  <div className="premium-setup-note"><LockKeyhole/><div><strong>Secure payments are not enabled yet</strong><p>No money will be collected until Razorpay credentials, order verification, webhook handling, refund policy and production tests are completed.</p></div></div>
+ </StudioShell>;
+}
+
 function App() {
  const [active,setActive]=React.useState("Overview");
  const [mobileNav,setMobileNav]=React.useState(false);
@@ -169,6 +211,8 @@ function App() {
   if(active==="Game Studio")return <GameStudio/>;
   if(active==="App Studio")return <AppStudio/>;
   if(active==="AI Studio")return <AIStudio/>;
+  if(active==="AI Video Studio"||active==="AI Image Studio"||active==="AI Voice Studio")return <MediaStudio kind={active}/>;
+  if(active==="Premium Plans")return <PremiumPage/>;
   if(active==="My Projects")return <ProjectsPage/>;
   if(active==="Earnings Dashboard")return <EarningsPage/>;
   if(active==="AI Assistant")return <AssistantPage/>;
