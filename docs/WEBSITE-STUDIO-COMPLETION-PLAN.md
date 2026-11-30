@@ -300,3 +300,12 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Stores a salted SHA-256 client identifier scoped to the website project, never the raw IP address. The salt can be configured with `CONTACT_RATE_LIMIT_SALT`.
 - Adds migration `0004_contact_rate_limits.sql` and regression tests for atomic counter SQL, hourly blocking, and spoofed forwarding headers.
 - The new migration has not been applied. Preview D1 isolation remains required before migrations or runtime tests; Production D1 has not been changed.
+
+
+## Scalable multi-tenant hosting — architecture milestone
+
+- Audited the current publisher: `publish-website.js` provisions one Cloudflare Pages project per customer website and explicitly stops at the 100-project account limit.
+- Added `docs/WEBSITE-STUDIO-HOSTING-ARCHITECTURE.md` describing the target shared Worker + private R2 + D1 release/hostname routing design.
+- The design includes immutable releases, atomic active-release switching, rollback, private object access, hostname verification, custom-domain/TLS prerequisites, upload/path security, cleanup, and a safe Pages-to-shared-hosting migration.
+- This is an architecture/documentation milestone only. No R2 bucket, Worker route, DNS record, custom-hostname product, or database resource has been provisioned or changed.
+- Existing per-site Pages publishing must remain active until isolated Preview hosting passes end-to-end verification.
