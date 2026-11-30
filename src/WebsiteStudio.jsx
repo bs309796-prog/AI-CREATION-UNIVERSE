@@ -1583,7 +1583,7 @@ export default function WebsiteStudio({ onBack }) {
                     {section.items.map((item, i) => <div key={i} style={{ background: theme.surface, padding: 15, borderRadius: 8 }}>{item}</div>)}
                   </div>
                 )}
-                {section.buttonText && <button style={{ background: theme.accent, color: "white", border: 0, padding: "10px 18px", borderRadius: 7 }}>{section.buttonText}</button>}
+                {section.buttonText && !["contact", "form", "footer"].includes(section.type) && <button style={{ background: theme.accent, color: "white", border: 0, padding: "10px 18px", borderRadius: 7 }}>{section.buttonText}</button>}
               </>
             )}
             {(section.type === "contact" || section.type === "form") && (
@@ -1613,7 +1613,7 @@ export default function WebsiteStudio({ onBack }) {
                 <label>Email address<input name="email" required type="email" maxLength="254" aria-label="Email address" placeholder="Email address" /></label>
                 <label>Your message<textarea name="message" required maxLength="5000" aria-label="Your message" placeholder="Your message" /></label>
                 <label aria-hidden="true" style={{ position: "absolute", left: "-10000px" }}>Leave empty<input name="website" tabIndex="-1" autoComplete="off" /></label>
-                <button type="submit">Send Message</button><p role="status" aria-live="polite"></p>
+                <button type="submit">{section.buttonText || "Send Message"}</button><p role="status" aria-live="polite"></p>
               </form>
             )}
           </section>
