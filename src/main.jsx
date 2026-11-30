@@ -29,40 +29,11 @@ const menu = [
 ];
 
 function RobotGlobe() {
-  return <svg className="robot-globe" viewBox="0 0 440 390" role="img" aria-label="AI robot holding a glowing globe">
-    <defs>
-      <linearGradient id="botMetal" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#e9f7ff"/><stop offset=".38" stopColor="#829db9"/><stop offset=".72" stopColor="#344e6b"/><stop offset="1" stopColor="#d6e9f8"/></linearGradient>
-      <linearGradient id="botDark" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#263c56"/><stop offset="1" stopColor="#091827"/></linearGradient>
-      <linearGradient id="globe" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#76f5ff"/><stop offset=".45" stopColor="#258ce8"/><stop offset="1" stopColor="#263bba"/></linearGradient>
-      <radialGradient id="glow"><stop stopColor="#63eaff" stopOpacity=".45"/><stop offset="1" stopColor="#2b8cff" stopOpacity="0"/></radialGradient>
-      <filter id="softGlow"><feGaussianBlur stdDeviation="8"/></filter>
-    </defs>
-    <ellipse cx="270" cy="190" rx="165" ry="160" fill="url(#glow)"/>
-    <circle cx="295" cy="112" r="76" fill="#3bdcff" opacity=".16" filter="url(#softGlow)"/>
-    <path d="M174 310c-3-38 9-74 37-94l28-17 91 8 36 37 17 66z" fill="url(#botDark)" stroke="#6485a6" strokeWidth="3"/>
-    <path d="M208 226l-28 35 8 60h44l12-70z" fill="url(#botMetal)" stroke="#8db8d5" strokeWidth="3"/>
-    <path d="M329 221l40 17 23 54-31 17-39-48z" fill="url(#botMetal)" stroke="#8db8d5" strokeWidth="3"/>
-    <path d="M218 120c0-46 30-77 76-77s75 31 75 77v53c0 43-30 72-75 72s-76-29-76-72z" fill="url(#botMetal)" stroke="#b6d8ed" strokeWidth="4"/>
-    <path d="M230 132c0-29 22-50 64-50s64 21 64 50v26c0 31-22 48-64 48s-64-17-64-48z" fill="url(#botDark)" stroke="#5c86a8" strokeWidth="2"/>
-    <path d="M251 142h23m29 0h23" stroke="#72efff" strokeWidth="8" strokeLinecap="round"/>
-    <path d="M286 174h19" stroke="#8ca9c4" strokeWidth="4" strokeLinecap="round"/>
-    <path d="M293 42V23m-12 0h24" stroke="#8bdfff" strokeWidth="5" strokeLinecap="round"/>
-    <circle cx="294" cy="19" r="7" fill="#73edff"/>
-    <path d="M215 140l-21 8v32l23 6m154-46 22 8v32l-23 6" fill="url(#botMetal)" stroke="#8db8d5" strokeWidth="3"/>
-    <path d="M212 236l-41 26-12 45 28 10 28-41m151-35 34 23 16 39-27 12-31-34" fill="none" stroke="url(#botMetal)" strokeWidth="22" strokeLinecap="round" strokeLinejoin="round"/>
-    <path d="M179 300c-5 13 3 25 18 27l20 1 11-14-14-18z" fill="url(#botMetal)" stroke="#9cc7df" strokeWidth="3"/>
-    <path d="M367 298c-1 13-12 21-27 18l-18-5-6-17 19-13z" fill="url(#botMetal)" stroke="#9cc7df" strokeWidth="3"/>
-    <path d="M230 288c22-17 45-23 68-18 18 4 29 16 36 32l-14 24H245z" fill="url(#botDark)" stroke="#6485a6" strokeWidth="3"/>
-    <path d="M245 308c17-10 42-12 63-4" stroke="#70eaff" strokeWidth="3" opacity=".8" fill="none"/>
-    <circle cx="302" cy="286" r="61" fill="#42cfff" opacity=".22" filter="url(#softGlow)"/>
-    <circle cx="302" cy="286" r="43" fill="url(#globe)" stroke="#8af3ff" strokeWidth="3"/>
-    <path d="M278 254l10 7 4 14-9 8-2 15 12 14 8-5 4-15 14-9 9-18-14-10-15 4-9-9z" fill="#8dffdf" opacity=".95"/>
-    <path d="M267 282c19 10 48 12 70 3M278 247c-11 20-12 51 1 77m43-75c13 23 13 48 0 71" fill="none" stroke="#c5fbff" strokeWidth="1.6" opacity=".6"/>
-    <path d="M265 236c18-8 48-11 70-1" fill="none" stroke="#8cf2ff" strokeWidth="2" opacity=".6"/>
-    <path d="M110 345h250" stroke="#48dfff" strokeWidth="2" opacity=".25"/>
-    <circle cx="132" cy="95" r="4" fill="#66eaff"/><circle cx="390" cy="115" r="3" fill="#66eaff"/><circle cx="382" cy="205" r="5" fill="#66eaff"/>
-    <path d="M96 165l14-14m-14 0 14 14M384 54l11-11m-11 0 11 11" stroke="#6cecff" strokeWidth="2" opacity=".55"/>
-  </svg>;
+  return <img
+    className="robot-globe"
+    src="/acu-hero-robot.svg"
+    alt="Full-body futuristic AI robot presenting a glowing globe of Earth"
+  />;
 }
 
 function HeroDashboard({ setActive }) {
