@@ -1,0 +1,61 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { onRequestPost } from "../functions/api/generate.js";
+
+function makeRequest(body) {
+  return new Request("https://example.test/api/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+}
+
+test("fullCode mode returns bounded HTML, CSS, JavaScript and React source", async () => {
+  const originalFetch = globalThis.fetch;
+  const generated = {
+    html: "<section class='acu-custom-hero'><h1>Welcome</h1></section>",
+    css: ".acu-custom-hero { padding: 3rem; }",
+    js: "document.addEventListener('DOMContentLoaded', () => {});",
+    react: "export default function App() { return <main>Hello</main>; };"
+  };
+
+  globalThis.fetch = async (_url, options) => {
+    const body = JSON.parse(options.body);
+    assert.equal(body.generationConfig.responseMimeType, "application/json");
+    return new Response(JSON.stringify({
+      candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a portfolio website", mode: "fullCode" }),
+      env: { GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test" }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.success, true);
+    assert.equal(data.mode, "fullCode");
+    assert.deepEqual(data.customCode, generated);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("generation API rejects requests when the Gemini key is missing", async () => {
+  const response = await onRequestPost({
+    request: makeRequest({ prompt: "Create a portfolio", mode: "fullCode" }),
+    env: {}
+  });
+  assert.equal(response.status, 500);
+  const data = await response.json();
+  assert.match(data.error, /GEMINI_API_KEY is missing/);
+});
+
+test("generation API rejects an empty website prompt", async () => {
+  const response = await onRequestPost({
+    request: makeRequest({ prompt: "   ", mode: "fullCode" }),
+    env: { GEMINI_API_KEY: "test-only-key" }
+  });
+  assert.equal(response.status, 400);
+});
