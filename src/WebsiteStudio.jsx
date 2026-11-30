@@ -310,6 +310,8 @@ export default function WebsiteStudio({ onBack }) {
   const [cloudLoading, setCloudLoading] = useState(false);
   const [showCloudHistory, setShowCloudHistory] = useState(false);
   const [publishedUrl, setPublishedUrl] = useState("");
+  const [customDomainInput, setCustomDomainInput] = useState("");
+  const [customDomainResult, setCustomDomainResult] = useState(null);
   const [undoStack, setUndoStack] = useState([]);
   const [redoStack, setRedoStack] = useState([]);
   const historyReadyRef = useRef(false);
@@ -696,6 +698,31 @@ export default function WebsiteStudio({ onBack }) {
       setMessage(data.message || "Website published successfully.");
     } catch (error) {
       setMessage(error.message || "Website publishing failed. Check Cloudflare Pages configuration.");
+    } finally {
+      setCloudLoading(false);
+    }
+  };
+
+  const addCustomDomain = async () => {
+    if (!publishedUrl) return setMessage("Publish the website before connecting a custom domain.");
+    setCloudLoading(true);
+    try {
+      const response = await fetch("/api/custom-domain", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          projectId: website.projectId,
+          ownerKey: website.ownerKey,
+          projectName: website.name || projectName,
+          domain: customDomainInput
+        })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) throw new Error(data.error || `Custom domain setup failed (HTTP ${response.status}).`);
+      setCustomDomainResult(data);
+      setMessage(data.message || "Custom domain added.");
+    } catch (error) {
+      setMessage(error.message || "Could not connect the custom domain.");
     } finally {
       setCloudLoading(false);
     }
@@ -1203,7 +1230,22 @@ export default function WebsiteStudio({ onBack }) {
       </div>
 
       {message && <div style={{ padding: 10, background: "#eef2ff", borderRadius: 8, marginBottom: 12 }}>{message}</div>}
-      {publishedUrl && <p style={{ margin: "0 0 12px", overflowWrap: "anywhere" }}>Published website: <a href={publishedUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#7dd3fc" }}>{publishedUrl}</a></p>}
+      {publishedUrl && <div className="studio-panel" style={{ marginBottom: 14 }}>
+        <p style={{ margin: "0 0 12px", overflowWrap: "anywhere" }}>Published website: <a href={publishedUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#7dd3fc" }}>{publishedUrl}</a></p>
+        <label>Custom Domain</label>
+        <input style={inputStyle} value={customDomainInput} onChange={e => setCustomDomainInput(e.target.value)}
+          placeholder="www.example.com or example.com" />
+        <button style={buttonStyle} onClick={addCustomDomain} disabled={cloudLoading || !customDomainInput.trim()}>
+          {cloudLoading ? "Connecting..." : "Connect Custom Domain"}
+        </button>
+        {customDomainResult && <div style={{ marginTop: 10, fontSize: 13 }}>
+          <p>Domain: <strong>{customDomainResult.domain}</strong> · Status: <strong>{customDomainResult.status}</strong></p>
+          <p>For a subdomain, create this DNS record: CNAME <strong>{customDomainResult.domain}</strong> → <strong>{customDomainResult.cnameTarget}</strong>.</p>
+          {customDomainInput.trim().split(".").length === 2 && <p>For an apex/root domain, add the domain as a Cloudflare zone and point its nameservers to Cloudflare.</p>}
+          {customDomainResult.validation?.txt_name && <p>TXT name: <strong>{customDomainResult.validation.txt_name}</strong><br />TXT value: <strong>{customDomainResult.validation.txt_value}</strong></p>}
+          <p>HTTPS certificate activates after Cloudflare verifies the domain and DNS.</p>
+        </div>}
+      </div>}
 
       {showCloudHistory && <div className="studio-panel" style={{ marginBottom: 18 }}>
         <h3>Cloud Version History</h3>
