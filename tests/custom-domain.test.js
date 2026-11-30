@@ -146,6 +146,38 @@ test("custom domain API rejects URLs and invalid hostnames", async () => {
   assert.equal(response.status, 400);
 });
 
+test("custom domain API rejects malformed JSON", async () => {
+  const response = await onRequestPost({
+    request: new Request("https://example.test/api/custom-domain", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{"
+    }),
+    env: {
+      DB: await makeDb(),
+      CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
+      CLOUDFLARE_API_TOKEN: "test-pages-token"
+    }
+  });
+  assert.equal(response.status, 400);
+});
+
+test("custom domain API rejects oversized requests", async () => {
+  const response = await onRequestPost({
+    request: new Request("https://example.test/api/custom-domain", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...validBody, extra: "x".repeat(9000) })
+    }),
+    env: {
+      DB: await makeDb(),
+      CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
+      CLOUDFLARE_API_TOKEN: "test-pages-token"
+    }
+  });
+  assert.equal(response.status, 413);
+});
+
 test("custom domain API requires Pages credentials", async () => {
   const response = await onRequestPost({
     request: makeRequest(validBody),
