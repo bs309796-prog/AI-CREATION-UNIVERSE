@@ -154,7 +154,7 @@ These are development-preview tests, not production deployment verification. Des
 ## Final local-project, accessibility and verification pass — 2026-11-30
 
 - Added a My Projects panel for opening, renaming, duplicating and deleting device-saved projects. Local deletion explicitly leaves cloud copies and published sites untouched.
-- Cloud save now also activates/updates the public contact-inbox owner record using the same hashed Owner Key. Published website contact forms post to the platform's production contact API; preview editor forms continue to use the current Preview deployment.
+- Cloud save now also activates/updates the public contact-inbox owner record using the same hashed Owner Key. Generated, previewed and exported contact forms use the origin of the active Website Studio deployment, so Preview forms reach Preview Functions and Production forms reach Production Functions. The private Owner Key is never embedded in public HTML.
 - Added editable image alt text and a pre-publish check for SEO title/description, H1 presence, common image-alt omissions, and theme text/button contrast.
 - Uploaded PNG/JPG/WebP images are resized and compressed to WebP/JPEG (up to 300 KB); animated GIFs are preserved but limited to 300 KB to help keep D1 cloud projects within the 1.5 MB project limit.
 - Custom-domain controls now support add, status refresh and verification retry, with DNS/TXT details shown in the UI.
@@ -168,3 +168,15 @@ These are development-preview tests, not production deployment verification. Des
 - Published HTML now emits canonical URLs for each page, preferring a verified active custom domain and otherwise using the site's Pages URL.
 - Sitemap and robots.txt use the same verified canonical base URL.
 - Latest branch commit `e98de271184e2020b2840ed16bde52fad6d68ad0` passed GitHub Actions run `46376900181`: all 40 regression tests passed and the Vite production build passed.
+
+
+### Additional hardening — 2026-11-30
+
+- Added dedicated contact-inbox regression tests for owner claim, idempotent activation, wrong-key rejection, and message privacy.
+- Added custom-domain status refresh and verification retry controls; the API now enforces an 8 KB request limit and returns clear malformed/oversized request errors.
+- Added custom-domain status/retry tests and Cloudflare Pages 100-project-limit protection tests.
+- Fixed Cloudflare Pages Direct Upload manifest generation to use relative asset paths and to validate the same `index.html` key.
+- Added canonical URL and Open Graph URL metadata per page. Verified active custom domains are preferred as canonical origins; otherwise the site's Pages URL is used.
+- Image uploads now optimize PNG/JPG/WebP to WebP/JPEG (maximum 300 KB output), preserve small animated GIFs, and enforce a 900 KB total embedded-image budget to reduce D1 cloud-save failures.
+- Project switching/import now refreshes publish/domain panel state and resets inbox activation where a new project identity is loaded.
+- Remaining external checks: Cloudflare Preview runtime, actual D1 migration/binding, Gemini request, Pages API token, live publish/update, real contact submission, and DNS verification. These require the Cloudflare account configuration; GitHub CI mocks do not prove the live services.
