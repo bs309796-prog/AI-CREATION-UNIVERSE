@@ -55,13 +55,8 @@ async function cloudflareJson(url, init, label) {
   return data.result;
 }
 
-function pagesProjectName(projectName, projectId) {
-  const slug = String(projectName || "website")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 20) || "website";
-  return `acu-${slug}-${projectId.replace(/-/g, "").slice(0, 8)}`;
+function pagesProjectName(_projectName, projectId) {
+  return `acu-site-${projectId.replace(/-/g, "").slice(0, 8)}`;
 }
 
 export async function onRequestGet({ env }) {
