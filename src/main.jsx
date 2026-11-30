@@ -7,9 +7,12 @@ import {
   Plus, Rocket, Monitor, Palette, MessageSquare, Download, Clock3,
   CheckCircle2, CircleHelp, Send, ChevronRight, Zap, Cpu, Database,
   LockKeyhole, SlidersHorizontal, ExternalLink, RefreshCw, Menu, X,
-  Video, Image as ImageIcon, AudioLines, CreditCard, Wand2
+  Video, Image as ImageIcon, AudioLines, CreditCard, Wand2,
+  LayoutTemplate, Store, BarChart3
 } from "lucide-react";
 import WebsiteStudio from "./WebsiteStudio";
+import DashboardHome from "./DashboardHome";
+import WorkspacePages from "./WorkspacePages";
 import AdminDashboard from "./AdminDashboard";
 import PlayerAuth from "./PlayerAuth";
 import "./style.css";
@@ -26,6 +29,9 @@ const menu = [
   { name: "My Projects", icon: FolderOpen, group: "MANAGE" },
   { name: "Earnings Dashboard", icon: CircleDollarSign, group: "MANAGE" },
   { name: "Premium Plans", icon: Crown, group: "MANAGE" },
+  { name: "Templates", icon: LayoutTemplate, group: "MANAGE" },
+  { name: "Marketplace", icon: Store, group: "MANAGE" },
+  { name: "Analytics", icon: BarChart3, group: "MANAGE" },
   { name: "AI Assistant", icon: Bot, group: "MANAGE" },
   { name: "Player Account", icon: UserCircle, group: "ACCOUNT" },
   { name: "Admin Dashboard", icon: ShieldCheck, group: "ACCOUNT" },
@@ -207,11 +213,12 @@ function PremiumPage() {
 function App() {
  const [active,setActive]=React.useState("Overview");
  const [mobileNav,setMobileNav]=React.useState(false);
+ const [prompt,setPrompt]=React.useState("");
  React.useEffect(()=>{const handler=e=>setActive(e.detail);window.addEventListener("acu-open-studio",handler);return()=>window.removeEventListener("acu-open-studio",handler);},[]);
  const activeIcon=menu.find(x=>x.name===active)?.icon||LayoutDashboard;
  const PageIcon=activeIcon;
  const renderPage=()=>{
-  if(active==="Overview")return <HeroDashboard setActive={setActive}/>;
+  if(active==="Overview")return <DashboardHome onNavigate={setActive} prompt={prompt} setPrompt={setPrompt}/>;
   if(active==="Website Studio")return <WebsiteStudio onBack={()=>setActive("Overview")}/>;
   if(active==="Admin Dashboard")return <AdminDashboard onBack={()=>setActive("Overview")}/>;
   if(active==="Player Account")return <PlayerAuth onBack={()=>setActive("Overview")}/>;
@@ -224,6 +231,7 @@ function App() {
   if(active==="Earnings Dashboard")return <EarningsPage/>;
   if(active==="AI Assistant")return <AssistantPage/>;
   if(active==="Settings")return <SettingsPage/>;
+  if(active==="Templates"||active==="Marketplace"||active==="Analytics")return <WorkspacePages page={active} onNavigate={setActive}/>;
   return <HelpPage/>;
  };
  return <div className="acu-app">
