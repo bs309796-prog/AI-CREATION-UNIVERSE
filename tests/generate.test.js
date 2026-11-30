@@ -115,7 +115,7 @@ test("fullWebsite mode preserves a generated CTA link", async () => {
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Create a portfolio website", mode: "fullWebsite" }),
-      env: { GEMINI_API_KEY: "test-only-key" }
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 200);
@@ -123,4 +123,14 @@ test("fullWebsite mode preserves a generated CTA link", async () => {
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test("generation API fails closed when the quota database is not configured", async () => {
+  const response = await onRequestPost({
+    request: makeRequest({ prompt: "Create a portfolio website", mode: "fullWebsite" }),
+    env: { GEMINI_API_KEY: "test-only-key" }
+  });
+  assert.equal(response.status, 503);
+  const data = await response.json();
+  assert.match(data.error, /usage-limit database is not configured/i);
 });
