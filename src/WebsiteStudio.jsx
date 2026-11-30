@@ -1747,7 +1747,7 @@ export default function WebsiteStudio({ onBack }) {
 
       {showHistory && <div className="studio-panel" style={{ marginBottom: 18 }}>
         <h3>Local Version History</h3>
-        <p style={{ fontSize: 13 }}>Up to five saved snapshots are kept on this device. Cloud version history is not connected yet.</p>
+        <p style={{ fontSize: 13 }}>Up to five saved snapshots are kept on this device. Cloud snapshots are available separately under Cloud Version History.</p>
         {versionHistory.length ? versionHistory.map(entry => (
           <div key={entry.version + "-" + entry.savedAt} style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", padding: 9, borderBottom: "1px solid #475569" }}>
             <span>Version {entry.version} · {entry.savedAt ? new Date(entry.savedAt).toLocaleString() : ""}</span>
