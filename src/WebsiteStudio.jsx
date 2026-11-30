@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import JSZip from "jszip";
 import { safeLinkTarget } from "./studio/website-links.js";
+import { triggerBlobDownload } from "./studio/zip-download.js";
 
 const SECTION_TYPES = [
   "hero", "about", "features", "services", "gallery",
@@ -1482,17 +1483,12 @@ export default function WebsiteStudio({ onBack }) {
         `${website.name}\n\nWebsite exported from AI Creation Universe.\nOpen index.html to view your website.\n\nThe source folder contains editable custom HTML, CSS and JavaScript. If a React component was added, the react-source folder contains a Vite React starter project.\n\nContact forms send messages to the AI Creation Universe contact service and require the website owner's inbox to be activated first. The exported form contains the public Website ID only; never put your private Owner Key in public files.`
       );
       const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${slugify(website.name)}-website.zip`;
-      a.style.display = "none";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      // Mobile browsers may start reading the Blob after the click handler returns.
-      // Keep the object URL alive long enough for the download hand-off to complete.
-      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+      triggerBlobDownload(blob, `${slugify(website.name)}-website.zip`, {
+        documentRef: document,
+        urlApi: URL,
+        schedule: window.setTimeout.bind(window),
+        revokeDelayMs: 60000
+      });
       setMessage("Website ZIP exported successfully.");
     } catch (error) {
       setMessage("ZIP export failed: " + error.message);
