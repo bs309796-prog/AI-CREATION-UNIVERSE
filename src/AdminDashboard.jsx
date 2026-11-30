@@ -36,8 +36,8 @@ export default function AdminDashboard({ onBack }) {
     padding: "12px",
     margin: "7px 0",
     borderRadius: "8px",
-    border: "1px solid #38445f",
-    background: "#0b1020",
+    border: "1px solid rgba(157,145,255,.25)",
+    background: "rgba(7,12,29,.92)",
     color: "white",
     boxSizing: "border-box"
   };
@@ -46,8 +46,9 @@ export default function AdminDashboard({ onBack }) {
     padding: "11px 15px",
     border: 0,
     borderRadius: "8px",
-    background: "#7c3aed",
+    background: "linear-gradient(105deg, #7654f6, #398ff4)",
     color: "white",
+    boxShadow: "0 8px 22px rgba(104,91,255,.22)",
     cursor: "pointer",
     display: "inline-flex",
     alignItems: "center",
@@ -56,10 +57,11 @@ export default function AdminDashboard({ onBack }) {
   };
 
   const cardStyle = {
-    background: "#151b2e",
-    border: "1px solid #293149",
-    borderRadius: "13px",
-    padding: "17px",
+    background: "linear-gradient(145deg, rgba(24,30,58,.96), rgba(11,17,37,.98))",
+    border: "1px solid rgba(157,145,255,.22)",
+    borderRadius: "16px",
+    padding: "19px",
+    boxShadow: "0 14px 34px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.035)",
     marginBottom: "15px"
   };
 
@@ -279,7 +281,7 @@ export default function AdminDashboard({ onBack }) {
 
   if (!loggedIn) {
     return (
-      <section className="workspace-page">
+      <section className="workspace-page acu-admin-login">
         <button onClick={onBack}>← Back to Overview</button>
 
         <div className="workspace-placeholder">
@@ -311,7 +313,7 @@ export default function AdminDashboard({ onBack }) {
   }
 
   return (
-    <section className="workspace-page" style={{ color: "#f8fafc" }}>
+    <section className="workspace-page acu-admin-panel" style={{ color: "#f8fafc" }}>
       <div style={{
         display: "flex",
         justifyContent: "space-between",
@@ -382,7 +384,7 @@ export default function AdminDashboard({ onBack }) {
         <button
           style={{
             ...buttonStyle,
-            background: tab === "tournaments" ? "#7c3aed" : "#202a40"
+            background: tab === "tournaments" ? "linear-gradient(105deg, #7654f6, #398ff4)" : "linear-gradient(145deg, rgba(43,51,88,.95), rgba(22,30,58,.98))"
           }}
           onClick={() => setTab("tournaments")}
         >
@@ -392,7 +394,7 @@ export default function AdminDashboard({ onBack }) {
         <button
           style={{
             ...buttonStyle,
-            background: tab === "create" ? "#7c3aed" : "#202a40"
+            background: tab === "create" ? "linear-gradient(105deg, #7654f6, #398ff4)" : "linear-gradient(145deg, rgba(43,51,88,.95), rgba(22,30,58,.98))"
           }}
           onClick={() => setTab("create")}
         >
@@ -402,7 +404,7 @@ export default function AdminDashboard({ onBack }) {
         <button
           style={{
             ...buttonStyle,
-            background: tab === "matches" ? "#7c3aed" : "#202a40"
+            background: tab === "matches" ? "linear-gradient(105deg, #7654f6, #398ff4)" : "linear-gradient(145deg, rgba(43,51,88,.95), rgba(22,30,58,.98))"
           }}
           onClick={() => setTab("matches")}
         >
@@ -412,7 +414,7 @@ export default function AdminDashboard({ onBack }) {
         <button
           style={{
             ...buttonStyle,
-            background: tab === "results" ? "#7c3aed" : "#202a40"
+            background: tab === "results" ? "linear-gradient(105deg, #7654f6, #398ff4)" : "linear-gradient(145deg, rgba(43,51,88,.95), rgba(22,30,58,.98))"
           }}
           onClick={() => setTab("results")}
         >
@@ -422,7 +424,7 @@ export default function AdminDashboard({ onBack }) {
         <button
           style={{
             ...buttonStyle,
-            background: tab === "registrations" ? "#7c3aed" : "#202a40"
+            background: tab === "registrations" ? "linear-gradient(105deg, #7654f6, #398ff4)" : "linear-gradient(145deg, rgba(43,51,88,.95), rgba(22,30,58,.98))"
           }}
           onClick={() => setTab("registrations")}
         >

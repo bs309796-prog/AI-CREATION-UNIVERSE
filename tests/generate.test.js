@@ -1,0 +1,114 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { onRequestPost } from "../functions/api/generate.js";
+
+function makeRequest(body) {
+  return new Request("https://example.test/api/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+}
+
+test("fullCode mode returns bounded HTML, CSS, JavaScript and React source", async () => {
+  const originalFetch = globalThis.fetch;
+  const generated = {
+    html: "<section class='acu-custom-hero'><h1>Welcome</h1></section>",
+    css: ".acu-custom-hero { padding: 3rem; }",
+    js: "document.addEventListener('DOMContentLoaded', () => {});",
+    react: "export default function App() { return <main>Hello</main>; };"
+  };
+
+  globalThis.fetch = async (_url, options) => {
+    const body = JSON.parse(options.body);
+    assert.equal(body.generationConfig.responseMimeType, "application/json");
+    assert.equal(body.generationConfig.maxOutputTokens, 16384);
+    return new Response(JSON.stringify({
+      candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a portfolio website", mode: "fullCode" }),
+      env: { GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test" }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.success, true);
+    assert.equal(data.mode, "fullCode");
+    assert.deepEqual(data.customCode, generated);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("generation API rejects requests when the Gemini key is missing", async () => {
+  const response = await onRequestPost({
+    request: makeRequest({ prompt: "Create a portfolio", mode: "fullCode" }),
+    env: {}
+  });
+  assert.equal(response.status, 500);
+  const data = await response.json();
+  assert.match(data.error, /GEMINI_API_KEY is missing/);
+});
+
+test("generation API rejects an empty website prompt", async () => {
+  const response = await onRequestPost({
+    request: makeRequest({ prompt: "   ", mode: "fullCode" }),
+    env: { GEMINI_API_KEY: "test-only-key" }
+  });
+  assert.equal(response.status, 400);
+});
+
+test("fullCode mode rejects incomplete AI source instead of returning an unusable project", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: JSON.stringify({ html: "<main>Only HTML</main>" }) }] } }]
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a business website", mode: "fullCode" }),
+      env: { GEMINI_API_KEY: "test-only-key" }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 502);
+    assert.match(data.error, /incomplete website source code/i);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("fullWebsite mode preserves a generated CTA link", async () => {
+  const originalFetch = globalThis.fetch;
+  const generated = {
+    name: "Portfolio",
+    theme: {},
+    seo: { title: "Portfolio", description: "A creative portfolio website." },
+    pages: [{
+      title: "Home",
+      slug: "index",
+      sections: [{
+        type: "hero",
+        title: "Hello",
+        buttonText: "View Work",
+        buttonUrl: "https://example.com/work"
+      }]
+    }]
+  };
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a portfolio website", mode: "fullWebsite" }),
+      env: { GEMINI_API_KEY: "test-only-key" }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.website.pages[0].sections[0].buttonUrl, "https://example.com/work");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

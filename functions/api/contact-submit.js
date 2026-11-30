@@ -1,0 +1,106 @@
+import {
+  contactJson,
+  contactCorsHeaders,
+  contactOptionsResponse,
+  readContactBody,
+  validProjectId,
+  sha256Hex
+} from "./_contact.js";
+
+export async function onRequestGet() {
+  return contactJson({
+    success: true,
+    status: "API Connected",
+    message: "Website contact-submit endpoint is deployed."
+  }, 200, {
+    ...contactCorsHeaders(),
+    "Content-Type": "application/json"
+  });
+}
+
+export async function onRequestOptions() {
+  return contactOptionsResponse();
+}
+
+function contactReply(request, data, status, headers) {
+  const acceptsHtml = (request.headers.get("Accept") || "").includes("text/html");
+  if (!acceptsHtml) return contactJson(data, status, headers);
+  const heading = data.success ? "Message sent successfully" : "Message could not be sent";
+  const detail = String(data.message || data.error || "Please try again later.")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${heading}</title><body style="font-family:Arial,sans-serif;max-width:620px;margin:12vh auto;padding:24px;line-height:1.6"><h1>${heading}</h1><p>${detail}</p><p>You can close this page and return to the website.</p></body></html>`, {
+    status, headers: { ...headers, "Content-Type": "text/html; charset=utf-8" }
+  });
+}
+
+export async function onRequestPost({ request, env }) {
+  const headers = contactCorsHeaders();
+
+  try {
+    if (!env.DB) {
+      return contactReply(request, { success: false, error: "Contact service is temporarily unavailable." }, 503, headers);
+    }
+
+    const body = await readContactBody(request);
+    const projectId = String(body.projectId || "");
+    const name = String(body.name || "").trim();
+    const email = String(body.email || "").trim().toLowerCase();
+    const message = String(body.message || "").trim();
+    const honeypot = String(body.website || "").trim();
+
+    // Quietly accept automated honeypot submissions without storing them.
+    if (honeypot) return contactReply(request, { success: true, message: "Message submitted." }, 200, headers);
+
+    if (!validProjectId(projectId)) {
+      return contactReply(request, { success: false, error: "This contact form is not configured correctly." }, 400, headers);
+    }
+    if (!name || !email || !message) {
+      return contactReply(request, { success: false, error: "Name, email and message are required." }, 400, headers);
+    }
+    if (name.length > 100 || email.length > 254 || message.length > 5000) {
+      return contactReply(request, { success: false, error: "Please shorten the submitted details." }, 400, headers);
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return contactReply(request, { success: false, error: "Please enter a valid email address." }, 400, headers);
+    }
+
+    const owner = await env.DB.prepare(`
+      SELECT project_id FROM website_contact_owners WHERE project_id = ? LIMIT 1
+    `).bind(projectId).first();
+    if (!owner) {
+      return contactReply(request, { success: false, error: "This website's contact inbox has not been activated by its owner." }, 409, headers);
+    }
+
+    const ip = request.headers.get("CF-Connecting-IP") ||
+      (request.headers.get("X-Forwarded-For") || "unknown").split(",")[0].trim();
+    const ipHash = await sha256Hex(projectId + ":" + ip);
+    const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const recent = await env.DB.prepare(`
+      SELECT COUNT(*) AS total
+      FROM website_contact_messages
+      WHERE project_id = ? AND ip_hash = ? AND created_at >= ?
+    `).bind(projectId, ipHash, since).first();
+
+    if (Number(recent?.total || 0) >= 5) {
+      return contactReply(request, { success: false, error: "Too many messages. Please try again later." }, 429, headers);
+    }
+
+    await env.DB.prepare(`
+      INSERT INTO website_contact_messages
+        (project_id, sender_name, sender_email, message, ip_hash, created_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).bind(projectId, name, email, message, ipHash, new Date().toISOString()).run();
+
+    return contactReply(request, { success: true, message: "Your message has been sent to the website owner." }, 201, headers);
+  } catch (error) {
+    const status = error?.message === "REQUEST_TOO_LARGE" ? 413 :
+      error?.message === "INVALID_JSON" ? 400 : 500;
+    if (status === 500) console.error("WEBSITE_CONTACT_SUBMIT_ERROR:", error?.message || "Unknown error");
+    return contactReply(request, {
+      success: false,
+      error: status === 413 ? "Request is too large." :
+        status === 400 ? "Invalid request." : "Could not submit your message. Please try again."
+    }, status, headers);
+  }
+}

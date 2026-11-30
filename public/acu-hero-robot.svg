@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 620" fill="none" role="img" aria-labelledby="title desc">
+<title id="title">AI robot presenting planet Earth</title><desc id="desc">A full-body futuristic silver and blue robot facing forward, extending one hand to present a glowing globe of Earth.</desc>
+<defs>
+ <linearGradient id="shell" x1="240" y1="65" x2="550" y2="590" gradientUnits="userSpaceOnUse"><stop stop-color="#F5FCFF"/><stop offset=".28" stop-color="#B9D8F5"/><stop offset=".62" stop-color="#557FAE"/><stop offset="1" stop-color="#172A50"/></linearGradient>
+ <linearGradient id="edge" x1="300" y1="100" x2="620" y2="500" gradientUnits="userSpaceOnUse"><stop stop-color="#9DF5FF"/><stop offset=".48" stop-color="#398EFF"/><stop offset="1" stop-color="#7862FF"/></linearGradient>
+ <linearGradient id="visor" x1="320" y1="140" x2="500" y2="280" gradientUnits="userSpaceOnUse"><stop stop-color="#07182E"/><stop offset=".55" stop-color="#0B4779"/><stop offset="1" stop-color="#06142A"/></linearGradient>
+ <radialGradient id="earth" cx="0" cy="0" r="1" gradientTransform="matrix(90 20 -20 90 590 130)" gradientUnits="userSpaceOnUse"><stop stop-color="#BDFBFF"/><stop offset=".25" stop-color="#39D7FF"/><stop offset=".68" stop-color="#1764C9"/><stop offset="1" stop-color="#092653"/></radialGradient>
+ <radialGradient id="aura"><stop stop-color="#25D7FF" stop-opacity=".35"/><stop offset="1" stop-color="#236BFF" stop-opacity="0"/></radialGradient>
+ <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="12"/></filter>
+ <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="15"/></filter>
+ <clipPath id="earthClip"><circle cx="585" cy="123" r="53"/></clipPath>
+</defs>
+<ellipse cx="420" cy="318" rx="315" ry="285" fill="url(#aura)"/>
+<ellipse cx="402" cy="579" rx="218" ry="22" fill="#020A1B" opacity=".7" filter="url(#shadow)"/>
+<!-- subtle orbital rings -->
+<ellipse cx="420" cy="322" rx="290" ry="112" stroke="#52DFFF" stroke-opacity=".23" stroke-width="2" transform="rotate(-19 420 322)"/>
+<ellipse cx="420" cy="322" rx="320" ry="155" stroke="#8B83FF" stroke-opacity=".18" stroke-width="1.5" transform="rotate(22 420 322)"/>
+<!-- legs, standing full body -->
+<path d="M322 402 300 515 290 565Q286 582 305 585L366 585Q382 584 384 568L397 459 421 459 437 568Q440 584 457 585L518 585Q537 583 531 565L505 402Z" fill="url(#shell)" stroke="#9FD8FF" stroke-width="5"/>
+<path d="m321 447 70 12-10 48-68-9M432 459l69-12 12 50-71 10" fill="#19365D" stroke="#4EBDF2" stroke-width="4"/>
+<path d="m305 561 78 2-3 19h-79q-12-5 4-21ZM438 563l78-2 16 19q-1 7-15 7h-77Z" fill="#142A4B" stroke="#66CFFF" stroke-width="4"/>
+<path d="m338 476-8 67m115-67 10 67" stroke="#8DEBFF" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+<!-- torso -->
+<path d="M300 258Q302 230 335 222L390 205 456 205 511 222Q542 232 545 264L527 408Q524 433 497 440L355 440Q328 437 322 412Z" fill="url(#shell)" stroke="#C7E8FF" stroke-width="5"/>
+<path d="m348 245 72-20 76 20 21 53-29 91H356l-29-91Z" fill="#102D51" stroke="#5BD8FF" stroke-width="4"/>
+<path d="M366 270h108l19 44-20 46H367l-20-46Z" fill="#0B1D36" stroke="#327FBB" stroke-width="3"/>
+<path d="M385 292h70M376 311h87M389 330h61" stroke="#66DDF8" stroke-width="5" stroke-linecap="round"/>
+<path d="M420 351v53" stroke="#5BE7FF" stroke-width="6" stroke-linecap="round"/>
+<circle cx="420" cy="381" r="15" fill="#0B2445" stroke="#6CEBFF" stroke-width="4"/><circle cx="420" cy="381" r="5" fill="#8AF6FF"/>
+<path d="m328 259-28 54 22 67 31 14 20-23-18-61 23-35Z" fill="#9DBFE0" stroke="#D4EEFF" stroke-width="4"/>
+<path d="m510 259 28 54-22 67-31 14-20-23 18-61-23-35Z" fill="#9DBFE0" stroke="#D4EEFF" stroke-width="4"/>
+<!-- neck and head -->
+<path d="M385 197v24q35 18 70 0v-24" fill="#284B72" stroke="#9CDFFF" stroke-width="4"/>
+<path d="M340 104Q345 65 386 54L421 47 459 55Q501 67 505 108L500 181Q495 218 461 230L384 230Q349 217 344 181Z" fill="url(#shell)" stroke="#D5EEFF" stroke-width="5"/>
+<path d="M356 116Q363 83 394 79L451 79Q484 84 490 116L482 166Q477 190 452 194L391 194Q366 189 360 166Z" fill="url(#visor)" stroke="#66DFFF" stroke-width="4"/>
+<path d="M376 131q20-15 42-7M423 124q24-8 45 7" stroke="#72EFFF" stroke-width="8" stroke-linecap="round"/>
+<circle cx="365" cy="106" r="11" fill="#173D69" stroke="#71E6FF" stroke-width="4"/><circle cx="481" cy="106" r="11" fill="#173D69" stroke="#71E6FF" stroke-width="4"/>
+<path d="M391 207q29 14 59 0" stroke="#6BE7FF" stroke-width="5" stroke-linecap="round"/>
+<path d="m406 58 14-18 14 18" stroke="#78EAFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- left arm, relaxed -->
+<path d="M316 267q-33 4-51 35l-35 75q-12 25 9 42l23 16q24 15 41-8l47-66-18-48Z" fill="url(#shell)" stroke="#B9DEFA" stroke-width="5"/>
+<path d="m249 380 42 24 24-34" stroke="#56CFFF" stroke-width="6" stroke-linecap="round"/>
+<path d="m241 421-15 22q-10 17 5 29l18 13q16 10 29-5l17-21-32-35Z" fill="#203F68" stroke="#7DDFFF" stroke-width="4"/>
+<!-- right arm reaching forward to present globe -->
+<path d="M526 266q40 1 59 32l39 66q14 24-5 44l-22 21q-22 20-43 0l-62-58 8-71Z" fill="url(#shell)" stroke="#B9DEFA" stroke-width="5"/>
+<path d="m568 337 42 43-29 30-49-43" stroke="#4CCFFF" stroke-width="7" stroke-linecap="round"/>
+<path d="m600 415 32 9q22 7 20 29l-3 20q-3 19-24 18l-47-7q-20-4-18-23l4-20q4-25 36-26Z" fill="url(#shell)" stroke="#BFEAFF" stroke-width="5"/>
+<!-- open palm and fingers -->
+<path d="M575 466q-24-2-34 12l-14 20q-9 13 3 22 10 8 20-3l18-17 11 23q8 15 22 7 12-8 5-23l-10-24 18 10q14 7 22-6 7-13-6-21l-31-18Z" fill="#B9D8F3" stroke="#77DFFF" stroke-width="4" stroke-linejoin="round"/>
+<path d="m547 493 23-18m7 40 11-21m-47 4-12 12" stroke="#2C75B1" stroke-width="4" stroke-linecap="round"/>
+<!-- Earth floating just above open palm -->
+<g transform="translate(20 272)">
+<circle cx="585" cy="123" r="75" fill="#24CFFF" opacity=".16" filter="url(#glow)"/>
+<circle cx="585" cy="123" r="57" fill="url(#earth)" stroke="#9AF5FF" stroke-width="3"/>
+<g clip-path="url(#earthClip)">
+ <path d="m546 89 20-12 18 8 8 17-14 9-4 16-15 5-9-16-16-4ZM596 77l22-4 17 16-9 17-17-3-10-13ZM577 135l18-10 19 8 5 21-16 19-17-8-3-17ZM625 126l15 4 8 18-14 11-13-13Z" fill="#58E4A7" opacity=".92"/>
+ <path d="M532 123q50-24 107-4M546 157q42-19 79-7M572 68q-16 48 1 108M603 67q-15 54 5 112" stroke="#A4F4FF" stroke-opacity=".32" stroke-width="2"/>
+</g>
+<path d="M546 102q35-36 77-12" stroke="#D2FCFF" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+<path d="M567 188q23 8 42-1" stroke="#70E9FF" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+<path d="M582 202q-3 22-5 35" stroke="#73E9FF" stroke-width="2" stroke-dasharray="4 6" opacity=".7"/>
+</g>
+<!-- floating interface accents -->
+<circle cx="190" cy="170" r="4" fill="#6DEBFF"/><circle cx="610" cy="278" r="4" fill="#A99AFF"/><circle cx="245" cy="235" r="3" fill="#72E9FF"/>
+<path d="M145 211h45m-22-22v44M634 292h42m-21-21v42" stroke="#59DFFF" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>
+</svg>

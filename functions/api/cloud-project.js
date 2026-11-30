@@ -1,0 +1,282 @@
+import {
+  validProjectId,
+  sha256Hex,
+  constantTimeEqual
+} from "./_contact.js";
+
+const MAX_PROJECT_BYTES = 1500 * 1024;
+const MAX_VERSIONS = 20;
+
+function reply(data, status = 200) {
+  return Response.json(data, {
+    status,
+    headers: { "Cache-Control": "no-store" }
+  });
+}
+
+async function readBody(request) {
+  const declared = Number(request.headers.get("content-length") || 0);
+  if (declared > MAX_PROJECT_BYTES + 16 * 1024) {
+    throw Object.assign(new Error("REQUEST_TOO_LARGE"), { status: 413 });
+  }
+  const raw = await request.text();
+  if (new TextEncoder().encode(raw).byteLength > MAX_PROJECT_BYTES + 16 * 1024) {
+    throw Object.assign(new Error("REQUEST_TOO_LARGE"), { status: 413 });
+  }
+  try {
+    return JSON.parse(raw);
+  } catch {
+    throw Object.assign(new Error("INVALID_JSON"), { status: 400 });
+  }
+}
+
+function cleanName(value, fallback = "My Website Project") {
+  return typeof value === "string" && value.trim()
+    ? value.trim().slice(0, 80)
+    : fallback;
+}
+
+async function authenticate(db, projectId, ownerKey) {
+  const owner = await db.prepare(`
+    SELECT project_id, owner_key_hash, project_name, current_version, created_at, updated_at
+    FROM website_cloud_projects
+    WHERE project_id = ?
+    LIMIT 1
+  `).bind(projectId).first();
+
+  if (!owner) return { owner: null, exists: false };
+  const suppliedHash = await sha256Hex(ownerKey);
+  if (!constantTimeEqual(owner.owner_key_hash, suppliedHash)) {
+    return { owner: null, exists: true };
+  }
+  return { owner, exists: true };
+}
+
+export async function onRequestGet({ env }) {
+  if (!env?.DB) {
+    return reply({ success: false, status: "DB unavailable", error: "Cloud project D1 binding is missing." }, 503);
+  }
+  try {
+    await env.DB.prepare("SELECT project_id FROM website_cloud_projects LIMIT 1").bind().first();
+    await env.DB.prepare("SELECT project_id FROM website_cloud_project_versions LIMIT 1").bind().first();
+    await env.DB.prepare("SELECT project_id FROM website_contact_owners LIMIT 1").bind().first();
+    await env.DB.prepare("SELECT id FROM website_contact_messages LIMIT 1").bind().first();
+    return reply({
+      success: true,
+      status: "API Connected",
+      database: "ready",
+      message: "Website Studio Cloud Projects API and D1 tables are ready."
+    });
+  } catch {
+    return reply({
+      success: false,
+      status: "Migration required",
+      error: "Apply migrations/0001_website_contact.sql and 0002_website_cloud_projects.sql to the acu-main-db D1 database."
+    }, 503);
+  }
+}
+
+export async function onRequestPost({ request, env }) {
+  try {
+    if (!env.DB) {
+      return reply({ success: false, error: "Cloud project storage is not configured. Check the D1 DB binding." }, 503);
+    }
+
+    const body = await readBody(request);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return reply({ success: false, error: "Request must be a JSON object." }, 400);
+    }
+
+    const action = String(body.action || "");
+    const projectId = String(body.projectId || "");
+    const ownerKey = String(body.ownerKey || "");
+
+    if (!validProjectId(projectId)) {
+      return reply({ success: false, error: "Invalid Website ID." }, 400);
+    }
+    if (!/^[A-Za-z0-9_-]{40,64}$/.test(ownerKey)) {
+      return reply({ success: false, error: "A valid private Owner Key is required." }, 400);
+    }
+    if (!["save", "load", "history", "restore", "rename", "delete"].includes(action)) {
+      return reply({ success: false, error: "Unsupported cloud project action." }, 400);
+    }
+
+    const { owner, exists } = await authenticate(env.DB, projectId, ownerKey);
+    if (exists && !owner) {
+      return reply({ success: false, error: "Owner authentication failed. Restore the original private project backup and Owner Key." }, 401);
+    }
+    if (!exists && action !== "save") {
+      return reply({ success: false, error: "No cloud copy exists for this Website ID yet." }, 404);
+    }
+
+    if (action === "save") {
+      const project = body.project;
+      if (!project || typeof project !== "object" || Array.isArray(project) ||
+          project.projectId !== projectId || !Array.isArray(project.pages)) {
+        return reply({ success: false, error: "The project data is invalid or does not match this Website ID." }, 400);
+      }
+
+      const { ownerKey: ignoredOwnerKey, ...safeProject } = project;
+      const projectJson = JSON.stringify(safeProject);
+      if (new TextEncoder().encode(projectJson).byteLength > MAX_PROJECT_BYTES) {
+        return reply({ success: false, error: "This project is too large for cloud storage. Reduce or optimize uploaded images and try again." }, 413);
+      }
+
+      const now = new Date().toISOString();
+      const projectName = cleanName(body.projectName, cleanName(project.name));
+      const nextVersion = exists ? Number(owner.current_version || 0) + 1 : 1;
+
+      if (exists) {
+        await env.DB.prepare(`
+          UPDATE website_cloud_projects
+          SET project_name = ?, project_json = ?, current_version = ?, updated_at = ?
+          WHERE project_id = ?
+        `).bind(projectName, projectJson, nextVersion, now, projectId).run();
+      } else {
+        const ownerKeyHash = await sha256Hex(ownerKey);
+        await env.DB.prepare(`
+          INSERT INTO website_cloud_projects
+            (project_id, owner_key_hash, project_name, project_json, current_version, created_at, updated_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?)
+        `).bind(projectId, ownerKeyHash, projectName, projectJson, nextVersion, now, now).run();
+      }
+
+      // Activate the public contact inbox whenever the owner saves the website.
+      // The same private key already authenticated this cloud-project operation.
+      const ownerKeyHash = await sha256Hex(ownerKey);
+      await env.DB.prepare(`
+        INSERT INTO website_contact_owners
+          (project_id, site_name, owner_key_hash, created_at)
+        VALUES (?, ?, ?, ?)
+        ON CONFLICT(project_id) DO UPDATE SET
+          site_name = excluded.site_name,
+          owner_key_hash = excluded.owner_key_hash
+      `).bind(projectId, cleanName(project.name, projectName), ownerKeyHash, now).run();
+
+      await env.DB.prepare(`
+        INSERT INTO website_cloud_project_versions
+          (project_id, version, project_json, created_at)
+        VALUES (?, ?, ?, ?)
+      `).bind(projectId, nextVersion, projectJson, now).run();
+
+      await env.DB.prepare(`
+        DELETE FROM website_cloud_project_versions
+        WHERE project_id = ? AND version <= ?
+      `).bind(projectId, Math.max(0, nextVersion - MAX_VERSIONS)).run();
+
+      return reply({
+        success: true,
+        action,
+        version: nextVersion,
+        savedAt: now,
+        message: "Project saved securely to cloud storage."
+      }, exists ? 200 : 201);
+    }
+
+    if (action === "load") {
+      const row = await env.DB.prepare(`
+        SELECT project_name, project_json, current_version, updated_at
+        FROM website_cloud_projects
+        WHERE project_id = ?
+        LIMIT 1
+      `).bind(projectId).first();
+      if (!row) return reply({ success: false, error: "Cloud project not found." }, 404);
+      return reply({
+        success: true,
+        projectName: row.project_name,
+        version: row.current_version,
+        updatedAt: row.updated_at,
+        project: JSON.parse(row.project_json)
+      });
+    }
+
+    if (action === "history") {
+      const rows = await env.DB.prepare(`
+        SELECT version, created_at
+        FROM website_cloud_project_versions
+        WHERE project_id = ?
+        ORDER BY version DESC
+        LIMIT ?
+      `).bind(projectId, MAX_VERSIONS).all();
+      return reply({
+        success: true,
+        versions: (rows.results || []).map(row => ({
+          version: row.version,
+          savedAt: row.created_at
+        }))
+      });
+    }
+
+    if (action === "restore") {
+      const version = Number(body.version);
+      if (!Number.isInteger(version) || version < 1) {
+        return reply({ success: false, error: "A valid version number is required." }, 400);
+      }
+      const snapshot = await env.DB.prepare(`
+        SELECT project_json FROM website_cloud_project_versions
+        WHERE project_id = ? AND version = ?
+        LIMIT 1
+      `).bind(projectId, version).first();
+      if (!snapshot) return reply({ success: false, error: "That version is no longer available." }, 404);
+
+      const now = new Date().toISOString();
+      const nextVersion = Number(owner.current_version || 0) + 1;
+      const restoredProject = JSON.parse(snapshot.project_json);
+      const restoredSiteName = cleanName(restoredProject?.name, "Website");
+      await env.DB.prepare(`
+        UPDATE website_cloud_projects
+        SET project_json = ?, current_version = ?, updated_at = ?
+        WHERE project_id = ?
+      `).bind(snapshot.project_json, nextVersion, now, projectId).run();
+      await env.DB.prepare(`
+        UPDATE website_contact_owners SET site_name = ?
+        WHERE project_id = ?
+      `).bind(restoredSiteName, projectId).run();
+      await env.DB.prepare(`
+        INSERT INTO website_cloud_project_versions
+          (project_id, version, project_json, created_at)
+        VALUES (?, ?, ?, ?)
+      `).bind(projectId, nextVersion, snapshot.project_json, now).run();
+
+      return reply({
+        success: true,
+        version: nextVersion,
+        restoredFrom: version,
+        project: restoredProject,
+        message: `Version ${version} restored as new cloud version ${nextVersion}.`
+      });
+    }
+
+    if (action === "rename") {
+      const projectName = cleanName(body.projectName, "");
+      if (!projectName) return reply({ success: false, error: "Project name is required." }, 400);
+      const now = new Date().toISOString();
+      await env.DB.prepare(`
+        UPDATE website_cloud_projects SET project_name = ?, updated_at = ?
+        WHERE project_id = ?
+      `).bind(projectName, now, projectId).run();
+      return reply({ success: true, projectName, updatedAt: now });
+    }
+
+    if (action === "delete") {
+      // Remove private inbox content with the cloud project to avoid orphaned
+      // owner records and retained visitor messages after project deletion.
+      await env.DB.prepare("DELETE FROM website_contact_messages WHERE project_id = ?").bind(projectId).run();
+      await env.DB.prepare("DELETE FROM website_contact_owners WHERE project_id = ?").bind(projectId).run();
+      await env.DB.prepare("DELETE FROM website_cloud_project_versions WHERE project_id = ?").bind(projectId).run();
+      await env.DB.prepare("DELETE FROM website_cloud_projects WHERE project_id = ?").bind(projectId).run();
+      return reply({ success: true, message: "Cloud project, saved versions, and its Owner Inbox messages were deleted." });
+    }
+
+    return reply({ success: false, error: "Unsupported action." }, 400);
+  } catch (error) {
+    const status = error?.status || 500;
+    if (status === 500) console.error("WEBSITE_CLOUD_PROJECT_ERROR:", error?.message || "Unknown error");
+    return reply({
+      success: false,
+      error: status === 413 ? "Request is too large." :
+        status === 400 ? "Invalid JSON request." :
+        "Cloud project operation failed. Check the D1 database migration and try again."
+    }, status);
+  }
+}
