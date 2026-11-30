@@ -306,6 +306,9 @@ export default function WebsiteStudio({ onBack }) {
   const [inboxActivated, setInboxActivated] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [versionHistory, setVersionHistory] = useState([]);
+  const [cloudHistory, setCloudHistory] = useState([]);
+  const [cloudLoading, setCloudLoading] = useState(false);
+  const [showCloudHistory, setShowCloudHistory] = useState(false);
   const [undoStack, setUndoStack] = useState([]);
   const [redoStack, setRedoStack] = useState([]);
   const historyReadyRef = useRef(false);
@@ -636,6 +639,113 @@ export default function WebsiteStudio({ onBack }) {
     } catch {
       setOwnerKeyVisible(true);
       setMessage("Copy unavailable. Owner Key को manually copy करें और सुरक्षित रखें।");
+    }
+  };
+
+  const cloudProjectAction = async (action, extra = {}) => {
+    const response = await fetch("/api/cloud-project", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action,
+        projectId: website.projectId,
+        ownerKey: website.ownerKey,
+        ...extra
+      })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || `Cloud project ${action} failed (HTTP ${response.status}).`);
+    }
+    return data;
+  };
+
+  const saveCloudProject = async () => {
+    setCloudLoading(true);
+    try {
+      const data = await cloudProjectAction("save", { projectName, project: website });
+      setMessage(`Cloud save successful — version ${data.version}.`);
+    } catch (error) {
+      setMessage(error.message || "Cloud save failed. Check D1 setup and try again.");
+    } finally {
+      setCloudLoading(false);
+    }
+  };
+
+  const loadCloudProject = async () => {
+    setCloudLoading(true);
+    try {
+      const data = await cloudProjectAction("load");
+      const loaded = normalizeWebsite(data.project, website);
+      setWebsite(loaded);
+      setActivePageId(loaded.pages[0]?.id || null);
+      setActiveSectionId(null);
+      setProjectName(data.projectName || projectName);
+      setMessage(`Cloud project loaded — version ${data.version}.`);
+    } catch (error) {
+      setMessage(error.message || "Cloud load failed. Import the private backup first if this is a new device.");
+    } finally {
+      setCloudLoading(false);
+    }
+  };
+
+  const loadCloudHistory = async () => {
+    setCloudLoading(true);
+    try {
+      const data = await cloudProjectAction("history");
+      setCloudHistory(Array.isArray(data.versions) ? data.versions : []);
+      setShowCloudHistory(true);
+      setMessage(`Cloud version history loaded: ${(data.versions || []).length} version(s).`);
+    } catch (error) {
+      setMessage(error.message || "Could not load cloud version history.");
+    } finally {
+      setCloudLoading(false);
+    }
+  };
+
+  const restoreCloudVersion = async (version) => {
+    if (!window.confirm(`Restore cloud version ${version}? This creates a new current version.`)) return;
+    setCloudLoading(true);
+    try {
+      const data = await cloudProjectAction("restore", { version });
+      const restored = normalizeWebsite(data.project, website);
+      setWebsite(restored);
+      setActivePageId(restored.pages[0]?.id || null);
+      setActiveSectionId(null);
+      setShowCloudHistory(false);
+      setMessage(data.message || `Cloud version ${version} restored.`);
+    } catch (error) {
+      setMessage(error.message || "Cloud version restore failed.");
+    } finally {
+      setCloudLoading(false);
+    }
+  };
+
+  const renameCloudProject = async () => {
+    setCloudLoading(true);
+    try {
+      const data = await cloudProjectAction("rename", { projectName });
+      setProjectName(data.projectName || projectName);
+      setMessage("Cloud project renamed successfully.");
+    } catch (error) {
+      setMessage(error.message || "Cloud project rename failed.");
+    } finally {
+      setCloudLoading(false);
+    }
+  };
+
+  const deleteCloudProject = async () => {
+    if (!window.confirm("Permanently delete this cloud project and all its cloud versions? Local copies and private backups are not deleted.")) return;
+    setCloudLoading(true);
+    try {
+      const data = await cloudProjectAction("delete");
+      setShowCloudHistory(false);
+      setCloudHistory([]);
+      setMessage(data.message || "Cloud project deleted.");
+    } catch (error) {
+      setMessage(error.message || "Cloud project deletion failed.");
+    } finally {
+      setCloudLoading(false);
     }
   };
 
@@ -1012,9 +1122,12 @@ export default function WebsiteStudio({ onBack }) {
         <h2 style={{ margin: 0, flex: 1 }}>Website Studio</h2>
         <button style={buttonStyle} onClick={undoWebsiteChange} disabled={!undoStack.length} title="Undo last website change">↶ Undo</button>
         <button style={buttonStyle} onClick={redoWebsiteChange} disabled={!redoStack.length} title="Redo undone website change">↷ Redo</button>
-        <button style={buttonStyle} onClick={saveProject}>Save</button>
-        <button style={buttonStyle} onClick={loadProject}>Load</button>
-        <button style={buttonStyle} onClick={() => { const next = !showHistory; setShowHistory(next); if (next) loadVersionHistory(); }}>Version History</button>
+        <button style={buttonStyle} onClick={saveProject}>Save Local</button>
+        <button style={buttonStyle} onClick={loadProject}>Load Local</button>
+        <button style={buttonStyle} onClick={saveCloudProject} disabled={cloudLoading}>{cloudLoading ? "Cloud..." : "Save to Cloud"}</button>
+        <button style={buttonStyle} onClick={loadCloudProject} disabled={cloudLoading}>Load from Cloud</button>
+        <button style={buttonStyle} onClick={loadCloudHistory} disabled={cloudLoading}>Cloud Versions</button>
+        <button style={buttonStyle} onClick={() => { const next = !showHistory; setShowHistory(next); if (next) loadVersionHistory(); }}>Local History</button>
         <button style={buttonStyle} onClick={downloadProjectJSON} title="Exports a private backup that includes the Owner Key">Export Private JSON</button>
         <button style={buttonStyle} onClick={() => importRef.current?.click()}>Import JSON</button>
         <button style={{ ...buttonStyle, background: "#6c5ce7", color: "#fff" }} onClick={exportWebsite}>Export Website ZIP</button>
@@ -1022,6 +1135,22 @@ export default function WebsiteStudio({ onBack }) {
       </div>
 
       {message && <div style={{ padding: 10, background: "#eef2ff", borderRadius: 8, marginBottom: 12 }}>{message}</div>}
+
+      {showCloudHistory && <div className="studio-panel" style={{ marginBottom: 18 }}>
+        <h3>Cloud Version History</h3>
+        <p style={{ fontSize: 13 }}>Up to 20 cloud snapshots are retained for this Website ID. Restore creates a new current version.</p>
+        {cloudHistory.length ? cloudHistory.map(entry => (
+          <div key={entry.version} style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", padding: 9, borderBottom: "1px solid #475569" }}>
+            <span>Version {entry.version} · {entry.savedAt ? new Date(entry.savedAt).toLocaleString() : ""}</span>
+            <button style={buttonStyle} onClick={() => restoreCloudVersion(entry.version)} disabled={cloudLoading}>Restore</button>
+          </div>
+        )) : <p style={{ fontSize: 13 }}>No cloud versions found. Save this project to cloud first.</p>}
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+          <button style={buttonStyle} onClick={renameCloudProject} disabled={cloudLoading}>Rename Cloud Project</button>
+          <button style={buttonStyle} onClick={deleteCloudProject} disabled={cloudLoading}>Delete Cloud Project</button>
+          <button style={buttonStyle} onClick={() => setShowCloudHistory(false)}>Close</button>
+        </div>
+      </div>}
 
       {showHistory && <div className="studio-panel" style={{ marginBottom: 18 }}>
         <h3>Local Version History</h3>
