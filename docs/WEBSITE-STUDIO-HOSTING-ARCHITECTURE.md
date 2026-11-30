@@ -1,0 +1,76 @@
+# Website Studio — Scalable Hosting Architecture
+
+Status: design approved for implementation planning; infrastructure is NOT provisioned and the current Pages publisher remains active.
+
+## 1. Current implementation and scale limit
+
+- `functions/api/publish-website.js` creates one Cloudflare Pages project per Website Studio project, named `acu-site-<project-id-prefix>`.
+- Each publish uploads the site's files to that Pages project and creates a deployment.
+- The publisher checks the account's Pages project count and returns an explicit error when it reaches 100 projects.
+- This is a workable early-stage path, but it is not the long-term multi-tenant hosting architecture for a SaaS product.
+- Existing custom-domain support is coupled to each individual Pages project. Do not assume it can be transferred to a shared Worker without a separate domain-routing and certificate design.
+
+## 2. Target shared-hosting architecture
+
+Use one shared Cloudflare Worker for published websites, one shared R2 bucket for immutable site assets, and D1 records for tenant routing and release metadata.
+
+### Request flow
+
+1. A visitor requests a published hostname and path.
+2. The shared Worker normalizes the hostname and path and looks up an active hostname-to-project mapping in D1.
+3. The Worker resolves the current published release for that project.
+4. It reads the matching object from R2 using an immutable key:
+   `sites/<project-id>/releases/<release-id>/<normalized-path>`.
+5. It returns the stored bytes with the recorded content type, safe cache headers, and an appropriate not-found response.
+6. Contact form submissions are routed to the platform's existing contact API logic; the tenant's project ID is derived from the trusted hostname mapping, not accepted as an arbitrary visitor-supplied project ID.
+
+### Data model (proposed; not migrated)
+
+- `website_site_releases`: project ID, release ID, status, created time, and published manifest metadata.
+- `website_site_domains`: normalized hostname, project ID, verification state, TLS state, and primary-domain flag.
+- `website_site_settings`: project ID, current release ID, site visibility/status, and optional platform subdomain.
+- R2 object keys are immutable per release. A publish creates a new release and then atomically switches the project's active release pointer. Rollback changes that pointer; it does not overwrite the prior release.
+
+## 3. Domain strategy
+
+- Platform subdomains should be provisioned under one platform-owned zone and routed to the shared Worker.
+- Customer-owned custom domains need explicit hostname ownership verification and managed TLS.
+- Before implementing external customer domains, confirm Cloudflare account eligibility and configuration for Cloudflare for SaaS / Custom Hostnames (or the selected supported multi-tenant product). A normal Pages custom-domain binding is not equivalent.
+- Never mark a domain active until ownership verification and certificate status are confirmed.
+- Prevent hostname takeover by enforcing unique normalized hostnames and checking ownership during every domain lifecycle transition.
+
+## 4. Security and reliability requirements
+
+- Keep the R2 bucket private; public access must pass through the Worker.
+- Require Owner Key authentication for publish, rollback, domain changes, and deletion.
+- Validate every uploaded relative path; reject traversal, encoded separators, duplicate normalized paths, and reserved platform/API paths.
+- Enforce per-site file-count, per-file, and total-release size limits before writing to R2.
+- Store content type and optional content hash with each object; do not trust visitor-supplied metadata.
+- Use immutable release keys, a D1 active-release pointer, and rollback support.
+- Add rate limits to publish and domain-verification endpoints.
+- Keep visitor contact messages isolated by project and retain the current owner-authenticated inbox controls.
+- Add a retention/cleanup process for expired releases and abandoned uploads; do not delete the active release or the rollback window.
+- Log operational identifiers and status codes, not Owner Keys, raw IP addresses, or message contents.
+
+## 5. Safe migration plan
+
+1. Confirm Cloudflare account capabilities, Workers/R2 limits, and the selected customer-domain product.
+2. Provision a dedicated R2 bucket and a separate shared Worker environment. Do not reuse or mutate the Production D1 binding during setup.
+3. Create isolated Preview D1 and R2 resources and bind them only to Preview.
+4. Add D1 migrations for release metadata and hostname mappings.
+5. Implement and test R2 upload, path normalization, host routing, cache behavior, 404 handling, and rollback in Preview.
+6. Add a feature flag so new test projects can use shared hosting while existing Pages-hosted sites continue to work.
+7. Verify platform subdomains and one controlled test custom domain end-to-end.
+8. Add migration tooling to copy existing Pages site assets and metadata to R2 without changing their public URLs prematurely.
+9. Only after complete verification, plan a separately approved gradual production rollout.
+
+## 6. External prerequisites and current safety boundary
+
+Not yet provisioned or changed:
+- R2 bucket and its exact name.
+- Shared Worker deployment and route.
+- Preview-only D1 database and bindings.
+- Cloudflare for SaaS / Custom Hostnames eligibility and configuration.
+- Any production hostname or DNS records.
+
+No bucket name, account feature entitlement, database ID, route, or DNS record is assumed. Do not create or apply these resources without the user's explicit approval. Existing Pages publishing must remain available until shared hosting passes Preview verification and a controlled migration is approved.
