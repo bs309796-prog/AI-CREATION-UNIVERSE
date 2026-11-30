@@ -123,3 +123,15 @@ These are development-preview tests, not production deployment verification. Des
 - Extended contact API regression coverage to 10 tests, including the URL-encoded native form used by exported website ZIPs and the HTML confirmation response.
 - Latest verification commit: `b41bcd4a1288827ea243ac25409bdf8874267567`.
 - GitHub Actions run `46373916822`: all 10 regression tests passed and the Vite production build passed.
+
+
+## Advanced source-code editor and AI code generation — 2026-11-30
+
+- Added an Advanced Code Editor to Website Studio for custom HTML, CSS, JavaScript and React JSX.
+- Added a sandboxed Rendered Website preview mode for the actual exported HTML output; the iframe allows scripts/forms but does not grant same-origin access to the editor.
+- Extended the ZIP export with editable `source/custom.html`, `source/styles.css`, `source/script.js`, and (when React code is supplied) a runnable Vite React starter under `react-source/`.
+- Added `mode: "fullCode"` to the Gemini generation endpoint and a matching UI action to generate HTML/CSS/JS/React code from the user's website idea.
+- Added API validation so incomplete AI code responses fail with a clear 502 response instead of being saved as a successful result.
+- Added four generator API regression tests (successful source generation, missing API key, empty prompt, incomplete AI response).
+- Verification: commit `be4de16b41ad348324804fdafbe702cab45cf2a2` passed the full regression suite and Vite production build in GitHub Actions run `46374321912`.
+- Important limitation still requiring real Preview verification: the generated code mode has been tested with a mocked Gemini provider in CI; a real Gemini request and the rendered iframe need a runtime test on Cloudflare Preview.
