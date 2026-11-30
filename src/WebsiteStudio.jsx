@@ -262,6 +262,11 @@ function makePageHTML(website, page) {
   const customHTML = typeof customCode.html === "string" ? customCode.html : "";
   const customCSS = typeof customCode.css === "string" ? customCode.css : "";
   const customJS = typeof customCode.js === "string" ? customCode.js : "";
+  const canonicalBase = website.customDomain?.status === "active" && website.customDomain?.domain
+    ? `https://${website.customDomain.domain}`
+    : website.publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`;
+  const canonicalPath = page.slug === "index" ? "/" : `/${slugify(page.slug)}.html`;
+  const canonicalUrl = `${canonicalBase.replace(/\\/+$/, "")}${canonicalPath}`;
   const nav = website.pages.map(p => {
     // Keep navigation targets identical to the filenames written into the ZIP.
     const targetFile = p.slug === "index" ? "index.html" : `${slugify(p.slug)}.html`;
@@ -320,6 +325,8 @@ function makePageHTML(website, page) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHTML(website.seo?.title || website.name)}</title>
 <meta name="description" content="${escapeHTML(website.seo?.description || "")}">
+<link rel="canonical" href="${escapeHTML(canonicalUrl)}">
+<meta property="og:url" content="${escapeHTML(canonicalUrl)}">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="${escapeHTML(theme.accent || "#2563eb")}">
 <meta property="og:type" content="website">
