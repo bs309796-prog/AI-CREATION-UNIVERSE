@@ -1,0 +1,96 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { onRequestPost } from "../functions/api/custom-domain.js";
+import { sha256Hex } from "../functions/api/_contact.js";
+
+const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
+const OWNER_KEY = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijk";
+
+function makeRequest(body) {
+  return new Request("https://example.test/api/custom-domain", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+}
+
+async function makeDb() {
+  const owner_key_hash = await sha256Hex(OWNER_KEY);
+  return {
+    prepare() {
+      return {
+        bind() {
+          return {
+            async first() { return { owner_key_hash }; }
+          };
+        }
+      };
+    }
+  };
+}
+
+const validBody = {
+  projectId: PROJECT_ID,
+  ownerKey: OWNER_KEY,
+  projectName: "Demo Site",
+  domain: "www.example.com"
+};
+
+test("custom domain API attaches a domain to the published Pages project", async () => {
+  const originalFetch = globalThis.fetch;
+  let calledUrl = "";
+  globalThis.fetch = async (url, options) => {
+    calledUrl = String(url);
+    assert.equal(options.method, "POST");
+    assert.equal(options.headers.Authorization, "Bearer test-pages-token");
+    const body = JSON.parse(options.body);
+    assert.equal(body.name, "www.example.com");
+    return new Response(JSON.stringify({
+      success: true,
+      result: {
+        name: "www.example.com",
+        status: "pending",
+        validation_data: { method: "http", status: "pending" },
+        verification_data: { status: "pending" }
+      }
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+
+  try {
+    const response = await onRequestPost({
+      request: makeRequest(validBody),
+      env: {
+        DB: await makeDb(),
+        CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
+        CLOUDFLARE_API_TOKEN: "test-pages-token"
+      }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.domain, "www.example.com");
+    assert.equal(data.cnameTarget, "acu-demo-site-123e4567.pages.dev");
+    assert.ok(calledUrl.endsWith("/pages/projects/acu-demo-site-123e4567/domains"));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("custom domain API rejects URLs and invalid hostnames", async () => {
+  const response = await onRequestPost({
+    request: makeRequest({ ...validBody, domain: "https://www.example.com/path" }),
+    env: {
+      DB: await makeDb(),
+      CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
+      CLOUDFLARE_API_TOKEN: "test-pages-token"
+    }
+  });
+  assert.equal(response.status, 400);
+});
+
+test("custom domain API requires Pages credentials", async () => {
+  const response = await onRequestPost({
+    request: makeRequest(validBody),
+    env: { DB: await makeDb() }
+  });
+  assert.equal(response.status, 503);
+});
