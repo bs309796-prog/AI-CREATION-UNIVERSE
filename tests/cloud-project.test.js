@@ -70,6 +70,12 @@ function makeDatabase() {
                 projects.set(projectId, { project_id: projectId, owner_key_hash, project_name, project_json, current_version, created_at, updated_at });
                 return { success: true };
               }
+              if (query.startsWith("UPDATE website_contact_owners SET site_name")) {
+                const [site_name, projectId] = values;
+                const row = contactOwners.get(projectId);
+                if (row) row.site_name = site_name;
+                return { success: true };
+              }
               if (query.startsWith("UPDATE website_cloud_projects SET project_name = ?, project_json")) {
                 const [project_name, project_json, current_version, updated_at, projectId] = values;
                 const row = projects.get(projectId);
@@ -151,7 +157,7 @@ test("cloud load restores project data without exposing the private Owner Key", 
 });
 
 test("cloud version history and restore create a new version", async () => {
-  const { db } = makeDatabase();
+  const { db, contactOwners } = makeDatabase();
   await onRequestPost({
     request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
     env: { DB: db }
@@ -176,6 +182,7 @@ test("cloud version history and restore create a new version", async () => {
   assert.equal(restoreResponse.status, 200);
   assert.equal(restored.version, 3);
   assert.equal(restored.project.name, "Demo Site");
+  assert.equal(contactOwners.get(PROJECT_ID).site_name, "Demo Site");
 });
 
 test("cloud project rejects an incorrect private Owner Key", async () => {
