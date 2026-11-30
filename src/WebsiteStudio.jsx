@@ -267,27 +267,21 @@ const escapeHTML = (value) =>
 const safeImageSource = (value) => {
   const source = String(value || "").trim();
   const isDataImage = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=]+$/i.test(source);
-  const isHttpsImage = /^https:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[a-z0-9._~!const safeImageSource = (value) => {
-  const source = String(value || "").trim();
-  const isDataImage = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=]+$/i.test(source);
   const isHttpsImage = /^https:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[a-z0-9._~!$&'()*+,;=:@%/?#-]*)?$/i.test(source);
-  return isDataImage || isHttpsImage ? source : "";
-};'()*+,;=:@%/?#-]*)?$/i.test(source);
   return isDataImage || isHttpsImage ? source : "";
 };
 
 const safeLinkTarget = (value, fallback = "#contact") => {
   const target = String(value || "").trim().slice(0, 2048);
   if (!target) return fallback;
-  if (/^https:\/\/[^\\s"'<>]+$/i.test(target)) return target;
-  if (/^mailto:[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/i.test(target)) return target;
-  if (/^tel:\\+?[0-9(). -]{3,30}$/i.test(target)) return target;
+  if (/^https:\/\/[^\s"'<>]+$/i.test(target)) return target;
+  if (/^mailto:[^@\s]+@[^@\s]+\.[^@\s]+$/i.test(target)) return target;
+  if (/^tel:\+?[0-9(). -]{3,30}$/i.test(target)) return target;
   if (/^#[A-Za-z][A-Za-z0-9_-]{0,80}$/.test(target)) return target;
-  if (/^\\.\\/[A-Za-z0-9_-]+(?:\\/[A-Za-z0-9_-]+)*(?:\\.html)?$/.test(target)) return target;
-  if (/^\\/[A-Za-z0-9_-]+(?:\\/[A-Za-z0-9_-]+)*(?:\\.html)?$/.test(target)) return target;
+  if (/^\.\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*(?:\.html)?$/.test(target)) return target;
+  if (/^\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*(?:\.html)?$/.test(target)) return target;
   return fallback;
 };
-
 function getPagesProjectName(_siteName, projectId) {
   return `acu-site-${String(projectId).replace(/-/g, "").slice(0, 8)}`;
 }
