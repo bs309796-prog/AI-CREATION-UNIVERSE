@@ -116,3 +116,10 @@ These are development-preview tests, not production deployment verification. Des
 - Verification: latest CI run for commit `a9b9f4f8901b242f5e5e8290e4ad0b1284b74072` completed successfully; regression-test step and Vite production build both passed.
 - Changes are confined to `website-studio-completion`; production `main` remains unchanged.
 - Remaining deployment verification: confirm the Cloudflare Preview deployment picks up the latest branch commit and verify the D1 binding/migration in the actual Preview environment.
+
+
+### Exported-form regression coverage — 2026-11-30
+
+- Extended contact API regression coverage to 10 tests, including the URL-encoded native form used by exported website ZIPs and the HTML confirmation response.
+- Latest verification commit: `b41bcd4a1288827ea243ac25409bdf8874267567`.
+- GitHub Actions run `46373916822`: all 10 regression tests passed and the Vite production build passed.
