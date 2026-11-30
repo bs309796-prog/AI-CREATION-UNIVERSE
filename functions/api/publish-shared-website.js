@@ -57,20 +57,34 @@ async function readBody(request) {
 }
 
 export async function onRequestGet({ env }) {
-  const ready = Boolean(env?.DB && env?.SITE_ASSETS);
+  const enabled = env?.SHARED_HOSTING_ENABLED === "true";
+  const baseDomain = String(env?.SHARED_HOSTING_DOMAIN || "").trim().toLowerCase().replace(/^\\.+|\\.+$/g, "");
+  const validDomain = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/.test(baseDomain);
+  const ready = enabled && Boolean(env?.DB && env?.SITE_ASSETS && validDomain);
+  const status = !enabled ? "disabled" : ready ? "ready" : "configuration_required";
   return reply({
     success: ready,
-    status: ready ? "Shared hosting storage ready" : "Configuration required",
-    message: ready
-      ? "Shared R2 publishing storage and D1 binding are available."
-      : "Configure the DB and SITE_ASSETS bindings in the isolated Preview environment."
-  }, ready ? 200 : 503);
+    enabled,
+    ready,
+    status,
+    baseDomain: validDomain ? baseDomain : "",
+    message: !enabled
+      ? "Shared hosting is disabled; the existing Pages publisher remains active."
+      : ready
+        ? "Shared hosting feature flag, D1, R2, and platform domain configuration are present."
+        : "Shared hosting is enabled but requires DB, SITE_ASSETS, and a valid SHARED_HOSTING_DOMAIN binding."
+  }, enabled && !ready ? 503 : 200);
 }
 
 export async function onRequestPost({ request, env }) {
   try {
-    if (!env?.DB || !env?.SITE_ASSETS) {
-      return reply({ success: false, error: "Shared website publishing is not configured." }, 503);
+    if (env?.SHARED_HOSTING_ENABLED !== "true") {
+      return reply({ success: false, error: "Shared website publishing is disabled." }, 404);
+    }
+    const baseDomain = String(env?.SHARED_HOSTING_DOMAIN || "").trim().toLowerCase().replace(/^\\.+|\\.+$/g, "");
+    if (!env?.DB || !env?.SITE_ASSETS ||
+        !/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/.test(baseDomain)) {
+      return reply({ success: false, error: "Shared website publishing is not fully configured." }, 503);
     }
 
     const parsed = await readBody(request);
@@ -100,6 +114,18 @@ export async function onRequestPost({ request, env }) {
 
     if (!Array.isArray(body.files) || body.files.length < 1 || body.files.length > MAX_FILES) {
       return reply({ success: false, error: "Publish requires between 1 and 100 website files." }, 400);
+    }
+
+    const platformSlug = `site-${projectId.replace(/-/g, "").slice(0, 12)}`;
+    const hostname = `${platformSlug}.${baseDomain}`;
+    const existingDomain = await env.DB.prepare(`
+      SELECT project_id
+      FROM website_site_domains
+      WHERE hostname = ?
+      LIMIT 1
+    `).bind(hostname).first();
+    if (existingDomain && existingDomain.project_id !== projectId) {
+      return reply({ success: false, error: "The generated platform hostname is already assigned." }, 409);
     }
 
     const releaseId = crypto.randomUUID();
@@ -168,13 +194,22 @@ export async function onRequestPost({ request, env }) {
         `).bind(projectId, releaseId),
         env.DB.prepare(`
           INSERT INTO website_site_settings
-            (project_id, current_release_id, site_status, updated_at)
-          VALUES (?, ?, 'published', ?)
+            (project_id, current_release_id, site_status, platform_slug, updated_at)
+          VALUES (?, ?, 'published', ?, ?)
           ON CONFLICT(project_id) DO UPDATE SET
             current_release_id = excluded.current_release_id,
             site_status = 'published',
+            platform_slug = excluded.platform_slug,
             updated_at = excluded.updated_at
-        `).bind(projectId, releaseId, new Date().toISOString())
+        `).bind(projectId, releaseId, platformSlug, new Date().toISOString()),
+        env.DB.prepare(`
+          INSERT INTO website_site_domains
+            (hostname, project_id, domain_type, verification_status, tls_status, is_primary, created_at, verified_at)
+          VALUES (?, ?, 'platform', 'verified', 'active', 1, ?, ?)
+          ON CONFLICT(hostname) DO UPDATE SET
+            is_primary = 1
+          WHERE website_site_domains.project_id = excluded.project_id
+        `).bind(hostname, projectId, createdAt, createdAt)
       ];
       await env.DB.batch(statements);
     } catch (error) {
@@ -194,6 +229,8 @@ export async function onRequestPost({ request, env }) {
     return reply({
       success: true,
       releaseId,
+      url: `https://${hostname}`,
+      hostname,
       fileCount: files.length,
       totalBytes,
       publishedAt: new Date().toISOString(),
