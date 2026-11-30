@@ -79,3 +79,36 @@ test("fullCode mode rejects incomplete AI source instead of returning an unusabl
     globalThis.fetch = originalFetch;
   }
 });
+
+test("fullWebsite mode preserves a generated CTA link", async () => {
+  const originalFetch = globalThis.fetch;
+  const generated = {
+    name: "Portfolio",
+    theme: {},
+    seo: { title: "Portfolio", description: "A creative portfolio website." },
+    pages: [{
+      title: "Home",
+      slug: "index",
+      sections: [{
+        type: "hero",
+        title: "Hello",
+        buttonText: "View Work",
+        buttonUrl: "https://example.com/work"
+      }]
+    }]
+  };
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a portfolio website", mode: "fullWebsite" }),
+      env: { GEMINI_API_KEY: "test-only-key" }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.website.pages[0].sections[0].buttonUrl, "https://example.com/work");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
