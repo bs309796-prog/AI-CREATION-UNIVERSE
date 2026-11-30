@@ -20,7 +20,7 @@ Work branch: website-studio-completion
 2. Up to 8 pages and 20 sections per page in the active Builder.
 3. Page create, rename, duplicate and delete.
 4. Section add, edit, delete, move and drag reorder.
-5. Section image upload, limited to 2 MB in the active Builder.
+5. Section image upload: up to 5 MB original, optimized to WebP/JPEG up to 300 KB; animated GIFs are preserved up to 300 KB.
 6. Theme colors and font controls.
 7. SEO title and description controls.
 8. Desktop, tablet and mobile preview.
@@ -146,7 +146,7 @@ These are development-preview tests, not production deployment verification. Des
 - Added a custom-domain API and UI. It attaches a fully qualified domain to the Pages project and returns DNS/verification information; HTTPS activation still depends on Cloudflare completing validation.
 - Added SEO language selection, Open Graph/Twitter metadata, `sitemap.xml`, and `robots.txt` to exported and published websites.
 - GitHub Actions checks are in place for contact forms, AI code generation, cloud project security/versioning, Cloudflare Pages publishing and custom-domain attachment. The individual API tests use mocked D1/Cloudflare/Gemini responses; real provider/runtime verification remains required.
-- Required Cloudflare configuration before runtime verification: apply migration `0002_website_cloud_projects.sql` to D1 database `acu-main-db`; confirm the Pages Functions `DB` binding; add encrypted `CLOUDFLARE_API_TOKEN` (Pages Write permission) and `CLOUDFLARE_ACCOUNT_ID` secrets to Preview and Production. Never paste the token into chat.
+- Required Cloudflare configuration before runtime verification: apply migrations `0001_website_contact.sql` and `0002_website_cloud_projects.sql` to D1 database `acu-main-db`; confirm the Pages Functions `DB` binding; add encrypted `CLOUDFLARE_API_TOKEN` (Pages Write permission) and `CLOUDFLARE_ACCOUNT_ID` secrets to Preview and Production. Never paste the token into chat.
 - Hosting capacity note: this first publishing implementation creates one Pages project per site. Cloudflare Pages currently limits an account to 100 projects; a larger public multi-user platform will need a shared Workers/Workers for Platforms hosting architecture.
 - Production `main` remains unchanged; all new code is isolated to `website-studio-completion`.
 
@@ -186,3 +186,11 @@ These are development-preview tests, not production deployment verification. Des
 
 - Restoring a cloud project version now also synchronizes the Owner Inbox display name with the restored website name.
 - Latest verified commit: `2bdd850`; GitHub Actions run `46377100461`: **40 tests passed, 0 failed; Vite production build passed**.
+
+
+### Starter templates and latest build verification — 2026-11-30
+
+- Added six ready-to-edit starter templates: Business/Agency, Personal Portfolio, Restaurant/Cafe, SaaS/App Landing Page, Blog/Publication, and Online Store Showcase.
+- Applying a template asks for confirmation, keeps the current Website ID/Owner Key and published domain identity, and creates normal editable sections that can be saved, previewed, exported, or published.
+- Latest verified commit: `a61b0e84d32b2acdd415795565af6f6dcbb95769`; GitHub Actions run `46377200447`: all regression tests passed and the Vite production build passed.
+- Published/exported contact form actions now resolve against the active Website Studio origin: branch-preview sites use the Preview API, and sites generated from Production use the Production API. After the feature branch is merged, previously preview-published websites should be republished from Production so their form endpoint points to Production.
