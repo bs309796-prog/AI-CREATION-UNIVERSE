@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ai-creation-universe",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-11-29",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "acu-main-db",
+      "database_id": "7748e174-b1ff-4d00-ae99-33155bd2dafb",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
