@@ -275,3 +275,12 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Added CSV export for currently loaded Owner Inbox messages, with formula-prefix neutralization for visitor-controlled fields to prevent spreadsheet formula injection.
 - Added regression cases for owner-authorized deletion, wrong-key rejection, CSV quoting, multiline values, empty cells and formula-like values.
 - This improves owner control of submitted visitor data. Automatic retention/deletion schedules and public privacy/terms disclosures remain launch requirements and are not claimed complete.
+
+
+## Visual section design and Gaming template — development update
+
+- Added editable per-section background color, text color, text alignment, and vertical spacing controls in the active visual editor.
+- Normalizes all section design values through a strict allowlist: six-digit hex colors, left/center/right alignment, and bounded 24–160 px vertical spacing.
+- Applies those design settings to rendered/exported section HTML, including hero, content, CTA, contact, image and footer sections.
+- Added unit coverage for valid values, unsafe color/alignment rejection, and spacing bounds.
+- Added a dedicated Gaming / Esports starter template to cover the original roadmap's gaming website category.
