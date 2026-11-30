@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import JSZip from "jszip";
 import { safeLinkTarget } from "./studio/website-links.js";
+import { csvCell } from "./studio/csv.js";
 
 const SECTION_TYPES = [
   "hero", "about", "features", "services", "gallery",
@@ -937,12 +938,11 @@ export default function WebsiteStudio({ onBack }) {
 
   const exportOwnerInboxCSV = () => {
     if (!inboxMessages.length) return setMessage("There are no loaded inbox messages to export.");
-    const cell = value => `"${String(value ?? "").replace(/"/g, '""')}"`;
     const rows = [
       ["Name", "Email", "Message", "Received At"],
       ...inboxMessages.map(item => [item.name, item.email, item.message, item.createdAt])
     ];
-    const csv = "\uFEFF" + rows.map(row => row.map(cell).join(",")).join("\r\n");
+    const csv = "\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\r\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
