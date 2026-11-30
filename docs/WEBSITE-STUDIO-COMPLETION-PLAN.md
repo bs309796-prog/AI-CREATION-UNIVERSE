@@ -180,3 +180,9 @@ These are development-preview tests, not production deployment verification. Des
 - Image uploads now optimize PNG/JPG/WebP to WebP/JPEG (maximum 300 KB output), preserve small animated GIFs, and enforce a 900 KB total embedded-image budget to reduce D1 cloud-save failures.
 - Project switching/import now refreshes publish/domain panel state and resets inbox activation where a new project identity is loaded.
 - Remaining external checks: Cloudflare Preview runtime, actual D1 migration/binding, Gemini request, Pages API token, live publish/update, real contact submission, and DNS verification. These require the Cloudflare account configuration; GitHub CI mocks do not prove the live services.
+
+
+### Contact-inbox restore consistency — 2026-11-30
+
+- Restoring a cloud project version now also synchronizes the Owner Inbox display name with the restored website name.
+- Latest verified commit: `2bdd850`; GitHub Actions run `46377100461`: **40 tests passed, 0 failed; Vite production build passed**.
