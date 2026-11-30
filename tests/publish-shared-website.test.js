@@ -168,3 +168,17 @@ test("POST requires a valid platform domain before uploading", async () => {
   assert.equal(response.status, 503);
   assert.equal(objects.length, 0);
 });
+
+test("GET reports not ready when the shared-hosting D1 migrations are missing", async () => {
+  const { env } = await makeEnv();
+  env.DB = {
+    prepare() {
+      return { async first() { throw new Error("no such table: website_site_releases"); } };
+    }
+  };
+  const response = await onRequestGet({ env });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(data.enabled, true);
+  assert.equal(data.ready, false);
+});
