@@ -211,7 +211,12 @@ export async function onRequestPost({ request, env }) {
       body: form
     }, "Create Pages deployment");
 
-    const url = deployment.url || deployment.aliases?.[0] || `https://${projectName}.pages.dev`;
+    const stableProjectUrl = `https://${projectName}.pages.dev`;
+    const aliases = Array.isArray(deployment.aliases) ? deployment.aliases : [];
+    const url = aliases.find(alias => {
+      try { return new URL(alias).hostname === `${projectName}.pages.dev`; }
+      catch { return false; }
+    }) || aliases[0] || deployment.url || stableProjectUrl;
     return reply({
       success: true,
       projectName,
