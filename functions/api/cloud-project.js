@@ -57,8 +57,8 @@ export async function onRequestGet({ env }) {
     return reply({ success: false, status: "DB unavailable", error: "Cloud project D1 binding is missing." }, 503);
   }
   try {
-    await env.DB.prepare("SELECT project_id FROM website_cloud_projects LIMIT 1").first();
-    await env.DB.prepare("SELECT project_id FROM website_cloud_project_versions LIMIT 1").first();
+    await env.DB.prepare("SELECT project_id FROM website_cloud_projects LIMIT 1").bind().first();
+    await env.DB.prepare("SELECT project_id FROM website_cloud_project_versions LIMIT 1").bind().first();
     return reply({
       success: true,
       status: "API Connected",
