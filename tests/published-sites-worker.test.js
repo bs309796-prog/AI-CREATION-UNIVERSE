@@ -1,0 +1,123 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { handlePublishedSiteRequest } from "../workers/published-sites/index.js";
+
+const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
+const RELEASE_ID = "release-2026-11-30-a1";
+
+function makeEnv({ domain = { project_id: PROJECT_ID, current_release_id: RELEASE_ID, site_status: "published" }, release = { status: "published" }, object = { body: "<h1>Live site</h1>", httpMetadata: { contentType: "text/html; charset=utf-8" }, httpEtag: '"abc123"' } } = {}) {
+  const calls = [];
+  const DB = {
+    prepare(sql) {
+      return {
+        bind(...values) {
+          return {
+            async first() {
+              calls.push({ type: "first", sql, values });
+              if (sql.includes("website_site_domains")) return domain;
+              if (sql.includes("website_site_releases")) return release;
+              if (sql.includes("website_contact_owners")) return { project_id: PROJECT_ID };
+              if (sql.includes("website_contact_rate_limits")) return { request_count: 1 };
+              return null;
+            },
+            async run() {
+              calls.push({ type: "run", sql, values });
+              return { success: true };
+            }
+          };
+        }
+      };
+    }
+  };
+  const R2Calls = [];
+  const SITE_ASSETS = {
+    async get(key) {
+      R2Calls.push(key);
+      return object;
+    }
+  };
+  return { env: { DB, SITE_ASSETS }, calls, R2Calls };
+}
+
+test("serves the current published release from private R2 storage", async () => {
+  const { env, R2Calls } = makeEnv();
+  const response = await handlePublishedSiteRequest(
+    new Request("https://shop.example.com/"),
+    env
+  );
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), "<h1>Live site</h1>");
+  assert.equal(response.headers.get("Content-Type"), "text/html; charset=utf-8");
+  assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
+  assert.deepEqual(R2Calls, [`sites/${PROJECT_ID}/releases/${RELEASE_ID}/index.html`]);
+});
+
+test("maps nested trailing-slash routes to their index.html object", async () => {
+  const { env, R2Calls } = makeEnv();
+  const response = await handlePublishedSiteRequest(
+    new Request("https://shop.example.com/about/"),
+    env
+  );
+  assert.equal(response.status, 200);
+  assert.ok(R2Calls[0].endsWith("/about/index.html"));
+});
+
+test("does not serve an unverified or unknown hostname", async () => {
+  const { env, R2Calls } = makeEnv({ domain: null });
+  const response = await handlePublishedSiteRequest(
+    new Request("https://unverified.example.com/"),
+    env
+  );
+  assert.equal(response.status, 404);
+  assert.equal(R2Calls.length, 0);
+});
+
+test("rejects encoded path separators before accessing R2", async () => {
+  const { env, R2Calls } = makeEnv();
+  const response = await handlePublishedSiteRequest(
+    new Request("https://shop.example.com/assets%2Fprivate.txt"),
+    env
+  );
+  assert.equal(response.status, 400);
+  assert.equal(R2Calls.length, 0);
+});
+
+test("returns 503 when shared hosting bindings are missing", async () => {
+  const response = await handlePublishedSiteRequest(
+    new Request("https://shop.example.com/"),
+    {}
+  );
+  assert.equal(response.status, 503);
+});
+
+test("routes contact submissions using the verified hostname project, not visitor projectId", async () => {
+  const { env, calls } = makeEnv();
+  const request = new Request("https://shop.example.com/api/contact-submit", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "CF-Connecting-IP": "203.0.113.20"
+    },
+    body: JSON.stringify({
+      projectId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      name: "Visitor",
+      email: "visitor@example.com",
+      message: "Please contact me."
+    })
+  });
+  const response = await handlePublishedSiteRequest(request, env);
+  assert.equal(response.status, 201);
+  const insert = calls.find(call => call.sql.includes("INSERT INTO website_contact_messages"));
+  assert.ok(insert);
+  assert.equal(insert.values[0], PROJECT_ID);
+});
+
+test("supports contact form CORS preflight only for verified hostnames", async () => {
+  const { env } = makeEnv();
+  const response = await handlePublishedSiteRequest(
+    new Request("https://shop.example.com/api/contact-submit", { method: "OPTIONS" }),
+    env
+  );
+  assert.equal(response.status, 204);
+  assert.match(response.headers.get("Access-Control-Allow-Methods"), /POST/);
+});
