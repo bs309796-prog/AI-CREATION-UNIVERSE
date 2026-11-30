@@ -1497,6 +1497,10 @@ export default function WebsiteStudio({ onBack }) {
           {cloudLoading ? "Connecting..." : "Connect Custom Domain"}
         </button>
         {customDomainResult && <div style={{ marginTop: 10, fontSize: 13 }}>
+          <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginBottom: 10 }}>
+            <button style={buttonStyle} onClick={() => refreshCustomDomain("status")} disabled={cloudLoading}>Check DNS Status</button>
+            <button style={buttonStyle} onClick={() => refreshCustomDomain("retry")} disabled={cloudLoading}>Retry Verification</button>
+          </div>
           <p>Domain: <strong>{customDomainResult.domain}</strong> · Status: <strong>{customDomainResult.status}</strong></p>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <button style={buttonStyle} onClick={() => refreshCustomDomain("status")} disabled={cloudLoading}>Check Domain Status</button>
