@@ -1328,11 +1328,12 @@ export default function WebsiteStudio({ onBack }) {
         const objectUrl = URL.createObjectURL(file);
         try {
           const image = new Image();
-          image.src = objectUrl;
-          await new Promise((resolve, reject) => {
+          const imageLoaded = new Promise((resolve, reject) => {
             image.onload = resolve;
             image.onerror = () => reject(new Error("Image could not be decoded."));
           });
+          image.src = objectUrl;
+          await imageLoaded;
           const drawScaled = (maxDimension) => {
             const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
             const canvas = document.createElement("canvas");
