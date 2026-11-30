@@ -1661,7 +1661,18 @@ export default function WebsiteStudio({ onBack }) {
           .website-studio-workspace h3 { font-size: 21px; }
         }
       `}</style>
-      <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 18 }}>
+      <section className="ws-studio-intro">
+        <div className="ws-studio-intro-copy">
+          <span className="ws-studio-eyebrow">AI CREATION UNIVERSE / WEBSITE STUDIO</span>
+          <h1>Build a complete website. <em>Your way.</em></h1>
+          <p>Generate with AI, design every page, edit each section, preview every screen size, and publish when your site is ready.</p>
+          <div className="ws-studio-capabilities">
+            <span>✦ AI generation</span><span>◇ Visual editing</span><span>▣ Responsive preview</span><span>↗ Publish & export</span>
+          </div>
+        </div>
+        <div className="ws-studio-intro-art" aria-hidden="true"><div className="ws-studio-orbit"></div><div className="ws-studio-window"><div></div><i></i><i></i><i></i><b></b></div><span>LIVE BUILDER</span></div>
+      </section>
+      <div className="ws-studio-toolbar" style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 18 }}>
         <button style={buttonStyle} onClick={onBack}>← Back</button>
         <h2 style={{ margin: 0, flex: 1 }}>Website Studio</h2>
         <button style={buttonStyle} onClick={undoWebsiteChange} disabled={!undoStack.length} title="Undo last website change">↶ Undo</button>
@@ -1856,8 +1867,8 @@ export default function WebsiteStudio({ onBack }) {
           <small>Sections को ऊपर/नीचे खिसकाएँ या drag करके क्रम बदलें।</small>
         </div>
 
-        <div style={{ border: "1px solid #ddd", borderRadius: 12, padding: 14, minWidth: 0 }}>
-          <h3>Live Editor</h3>
+        <div className="studio-live-editor" style={{ border: "1px solid #ddd", borderRadius: 12, padding: 14, minWidth: 0 }}>
+          <div className="ws-editor-heading"><span className="ws-studio-eyebrow">DESIGN WORKSPACE</span><h3>Live Editor</h3><p>Edit the selected page and section. Changes update your preview.</p></div>
           <label>Website Name</label>
           <input style={inputStyle} value={website.name} onChange={e => updateWebsite({ name: e.target.value })} />
 
@@ -2015,9 +2026,9 @@ export default function WebsiteStudio({ onBack }) {
         </div>
       </div>
 
-      <div style={{ border: "1px solid #ddd", borderRadius: 12, padding: 14, marginTop: 18 }}>
-        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 12 }}>
-          <h3 style={{ margin: 0, flex: 1 }}>Live Website Preview</h3>
+      <div className="studio-preview-panel" style={{ border: "1px solid #ddd", borderRadius: 12, padding: 14, marginTop: 18 }}>
+        <div className="ws-preview-heading" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 12 }}>
+          <div><span className="ws-studio-eyebrow">REAL-TIME RESPONSIVE PREVIEW</span><h3 style={{ margin: "5px 0 0", flex: 1 }}>Live Website Preview</h3></div>
           <button style={{ ...buttonStyle, background: previewMode === "visual" ? "#ede9fe" : "#fff" }}
             onClick={() => setPreviewMode("visual")}>Visual Editor</button>
           <button style={{ ...buttonStyle, background: previewMode === "rendered" ? "#ede9fe" : "#fff" }}
