@@ -2,6 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { onRequestGet, onRequestPost } from "../functions/api/media.js";
 
+function database(changes = 1) {
+  return { prepare() { return { bind() { return { run: async () => ({ success: true, meta: { changes } }) }; }, run: async () => ({ success: true }) }; } };
+}
+
 function request(body) {
   return new Request("https://acu.test/api/media", {
     method: "POST",
@@ -18,7 +22,7 @@ test("image generation uses Cloudflare Workers AI free-tier binding", async () =
     return { image: "aGVsbG8=" };
   } };
   try {
-    const response = await onRequestPost({ request: request({ type: "image", prompt: "A blue glass planet" }), env: { AI } });
+    const response = await onRequestPost({ request: request({ type: "image", prompt: "A blue glass planet" }), env: { AI, DB: database() } });
     const data = await response.json();
     assert.equal(response.status, 200);
     assert.equal(data.success, true);
@@ -40,7 +44,7 @@ test("voice generation uses Gemini generateContent TTS schema", async () => {
     return Response.json({ candidates: [{ finishReason: "STOP", content: { parts: [{ inlineData: { mimeType: "audio/wav", data: "UklGRg==" } }] } }] });
   };
   try {
-    const response = await onRequestPost({ request: request({ type: "voice", prompt: "नमस्ते दुनिया", voice: "Puck", voiceStyle: "Dramatic storytelling" }), env: { GEMINI_API_KEY: "test-key" } });
+    const response = await onRequestPost({ request: request({ type: "voice", prompt: "नमस्ते दुनिया", voice: "Puck", voiceStyle: "Dramatic storytelling" }), env: { GEMINI_API_KEY: "test-key", DB: database() } });
     const data = await response.json();
     assert.equal(response.status, 200);
     assert.equal(data.mimeType, "audio/wav");
@@ -57,7 +61,7 @@ test("video generation returns actual mp4 response data", async () => {
     return Response.json({ steps: [{ type: "model_output", content: [{ type: "video", mime_type: "video/mp4", data: "dmlkZW8=" }] }] });
   };
   try {
-    const response = await onRequestPost({ request: request({ type: "video", prompt: "A cinematic sunrise over Jaipur", resolution: "720p" }), env: { GEMINI_API_KEY: "test-key" } });
+    const response = await onRequestPost({ request: request({ type: "video", prompt: "A cinematic sunrise over Jaipur", resolution: "720p" }), env: { GEMINI_API_KEY: "test-key", DB: database() } });
     const data = await response.json();
     assert.equal(response.status, 200);
     assert.equal(data.type, "video");
@@ -101,4 +105,23 @@ test("raw Gemini PCM speech is wrapped in a browser-playable WAV container", asy
   } finally {
     globalThis.fetch = original;
   }
+});
+
+test("media API enforces per-IP daily limits through D1", async () => {
+  const AI = { run: async () => ({ image: "aGVsbG8=" }) };
+  const response = await onRequestPost({
+    request: request({ type: "image", prompt: "A tree" }),
+    env: { AI, DB: database(0) }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 429);
+  assert.match(data.error, /limit/);
+});
+
+test("media generation fails closed when the D1 quota database is unavailable", async () => {
+  const response = await onRequestPost({
+    request: request({ type: "voice", prompt: "Hello" }),
+    env: { GEMINI_API_KEY: "test-key" }
+  });
+  assert.equal(response.status, 503);
 });
