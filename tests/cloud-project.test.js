@@ -1,0 +1,201 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { onRequestPost } from "../functions/api/cloud-project.js";
+
+const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
+const OWNER_KEY = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijk";
+const PROJECT = {
+  projectId: PROJECT_ID,
+  ownerKey: OWNER_KEY,
+  name: "Demo Site",
+  pages: [{ id: "home", title: "Home", slug: "index", sections: [] }],
+  customCode: { html: "<h1>Hi</h1>", css: "", js: "", react: "" }
+};
+
+function makeRequest(body) {
+  return new Request("https://example.test/api/cloud-project", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+}
+
+function makeDatabase() {
+  const projects = new Map();
+  const versions = new Map();
+
+  const db = {
+    prepare(sql) {
+      const query = sql.replace(/\s+/g, " ").trim();
+      return {
+        bind(...values) {
+          return {
+            async first() {
+              if (query.includes("FROM website_cloud_projects")) {
+                const row = projects.get(values[0]);
+                if (!row) return null;
+                if (query.startsWith("SELECT project_name")) {
+                  return {
+                    project_name: row.project_name,
+                    project_json: row.project_json,
+                    current_version: row.current_version,
+                    updated_at: row.updated_at
+                  };
+                }
+                return { ...row };
+              }
+              if (query.includes("FROM website_cloud_project_versions")) {
+                return (versions.get(values[0]) || []).find(item => item.version === values[1]) || null;
+              }
+              return null;
+            },
+            async all() {
+              if (query.includes("FROM website_cloud_project_versions")) {
+                return {
+                  results: (versions.get(values[0]) || [])
+                    .slice().sort((a, b) => b.version - a.version).slice(0, values[1])
+                };
+              }
+              return { results: [] };
+            },
+            async run() {
+              if (query.startsWith("INSERT INTO website_cloud_projects")) {
+                const [projectId, owner_key_hash, project_name, project_json, current_version, created_at, updated_at] = values;
+                projects.set(projectId, { project_id: projectId, owner_key_hash, project_name, project_json, current_version, created_at, updated_at });
+                return { success: true };
+              }
+              if (query.startsWith("UPDATE website_cloud_projects SET project_name = ?, project_json")) {
+                const [project_name, project_json, current_version, updated_at, projectId] = values;
+                const row = projects.get(projectId);
+                Object.assign(row, { project_name, project_json, current_version, updated_at });
+                return { success: true };
+              }
+              if (query.startsWith("UPDATE website_cloud_projects SET project_json")) {
+                const [project_json, current_version, updated_at, projectId] = values;
+                const row = projects.get(projectId);
+                Object.assign(row, { project_json, current_version, updated_at });
+                return { success: true };
+              }
+              if (query.startsWith("UPDATE website_cloud_projects SET project_name")) {
+                const [project_name, updated_at, projectId] = values;
+                const row = projects.get(projectId);
+                Object.assign(row, { project_name, updated_at });
+                return { success: true };
+              }
+              if (query.startsWith("INSERT INTO website_cloud_project_versions")) {
+                const [projectId, version, project_json, created_at] = values;
+                const list = versions.get(projectId) || [];
+                list.push({ version, project_json, created_at });
+                versions.set(projectId, list);
+                return { success: true };
+              }
+              if (query.startsWith("DELETE FROM website_cloud_project_versions") && query.includes("version <=")) {
+                const [projectId, maxVersion] = values;
+                versions.set(projectId, (versions.get(projectId) || []).filter(item => item.version > maxVersion));
+                return { success: true };
+              }
+              if (query.startsWith("DELETE FROM website_cloud_project_versions")) {
+                versions.delete(values[0]);
+                return { success: true };
+              }
+              if (query.startsWith("DELETE FROM website_cloud_projects")) {
+                projects.delete(values[0]);
+                return { success: true };
+              }
+              throw new Error("Unexpected SQL in test database: " + query);
+            }
+          };
+        }
+      };
+    }
+  };
+  return { db, projects, versions };
+}
+
+test("cloud save creates a private project and first version", async () => {
+  const { db, projects, versions } = makeDatabase();
+  const response = await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, projectName: "Demo Project", project: PROJECT }),
+    env: { DB: db }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 201);
+  assert.equal(data.version, 1);
+  assert.equal(projects.get(PROJECT_ID).project_name, "Demo Project");
+  assert.equal(JSON.parse(projects.get(PROJECT_ID).project_json).ownerKey, undefined);
+  assert.equal(versions.get(PROJECT_ID).length, 1);
+});
+
+test("cloud load restores project data without exposing the private Owner Key", async () => {
+  const { db } = makeDatabase();
+  await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  const response = await onRequestPost({
+    request: makeRequest({ action: "load", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.project.name, "Demo Site");
+  assert.equal(data.project.ownerKey, undefined);
+});
+
+test("cloud version history and restore create a new version", async () => {
+  const { db } = makeDatabase();
+  await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  const secondProject = { ...PROJECT, name: "Updated Demo" };
+  await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: secondProject }),
+    env: { DB: db }
+  });
+  const historyResponse = await onRequestPost({
+    request: makeRequest({ action: "history", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db }
+  });
+  const history = await historyResponse.json();
+  assert.deepEqual(history.versions.map(item => item.version), [2, 1]);
+
+  const restoreResponse = await onRequestPost({
+    request: makeRequest({ action: "restore", projectId: PROJECT_ID, ownerKey: OWNER_KEY, version: 1 }),
+    env: { DB: db }
+  });
+  const restored = await restoreResponse.json();
+  assert.equal(restoreResponse.status, 200);
+  assert.equal(restored.version, 3);
+  assert.equal(restored.project.name, "Demo Site");
+});
+
+test("cloud project rejects an incorrect private Owner Key", async () => {
+  const { db } = makeDatabase();
+  await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  const response = await onRequestPost({
+    request: makeRequest({ action: "load", projectId: PROJECT_ID, ownerKey: OWNER_KEY + "wrong" }),
+    env: { DB: db }
+  });
+  assert.equal(response.status, 401);
+});
+
+test("cloud project refuses data with a mismatched Website ID", async () => {
+  const { db } = makeDatabase();
+  const response = await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: { ...PROJECT, projectId: "223e4567-e89b-42d3-a456-426614174000" } }),
+    env: { DB: db }
+  });
+  assert.equal(response.status, 400);
+});
+
+test("cloud project reports missing D1 binding", async () => {
+  const response = await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: {}
+  });
+  assert.equal(response.status, 503);
+});
