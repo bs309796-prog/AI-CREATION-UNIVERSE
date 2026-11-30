@@ -1915,7 +1915,7 @@ export default function WebsiteStudio({ onBack }) {
               {imageStatus === "checking" && <p style={{ fontSize: 12, color: "#64748b" }}>Checking image load...</p>}
               {imageStatus === "ready" && <p role="status" style={{ fontSize: 12, color: "#16a34a" }}>Image loaded successfully.</p>}
               {imageStatus === "error" && <p role="alert" style={{ fontSize: 12, color: "#dc2626" }}>Image could not load. Please choose another image.</p>}
-              <small style={{ color: "#6b7280" }}>PNG, JPG, WebP or GIF · Maximum 2 MB</small>
+              <small style={{ color: "#6b7280" }}>PNG, JPG, WebP or GIF · Original file up to 5 MB; optimized output up to 300 KB</small>
             </div>
             <h4>Items / Cards</h4>
             {(activeSection.items || []).map((item, index) => (
