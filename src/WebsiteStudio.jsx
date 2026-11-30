@@ -2015,7 +2015,7 @@ export default function WebsiteStudio({ onBack }) {
                 style={{ ...inputStyle, padding: 10, background: "#fff", border: "1px solid #8b5cf6" }}
               />
               <label>Image URL (HTTPS)</label>
-              <input key={activeSection.id + "-image-url"} type="url" style={inputStyle}
+              <input key={activeSection.id + "-image-url-" + (activeSection.type === "hero" ? activeSection.heroBackgroundImage || activeSection.image || "" : activeSection.image || "")} type="url" style={inputStyle}
                 defaultValue={activeSection.type === "hero" ? activeSection.heroBackgroundImage || activeSection.image || "" : activeSection.image || ""}
                 placeholder="https://example.com/your-image.webp"
                 onBlur={e => {
