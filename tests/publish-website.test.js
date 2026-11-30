@@ -95,7 +95,8 @@ test("publish API creates a Pages project, uploads assets and deploys the site",
       return cfResponse({
         id: "deployment-123",
         url: "https://deployment-abc.acu-site-123e4567.pages.dev",
-        aliases: ["https://acu-site-123e4567.pages.dev"]
+        aliases: ["https://acu-site-123e4567.pages.dev"],
+        latest_stage: { status: "success" }
       });
     }
     throw new Error("Unexpected Cloudflare API request: " + url);
@@ -114,6 +115,8 @@ test("publish API creates a Pages project, uploads assets and deploys the site",
     assert.equal(response.status, 200, JSON.stringify(data));
     assert.equal(data.success, true);
     assert.equal(data.url, "https://acu-site-123e4567.pages.dev");
+    assert.equal(data.deploymentStatus, "success");
+    assert.match(data.message, /Website is live/);
     assert.equal(calls.length, 8);
   } finally {
     globalThis.fetch = originalFetch;
