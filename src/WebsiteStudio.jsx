@@ -71,6 +71,8 @@ const starterWebsite = (createIdentity = true) => ({
     language: "en"
   },
   customCode: { html: "", css: "", js: "", react: "" },
+  publishedUrl: "",
+  customDomain: null,
   pages: [{
     id: makeId(),
     title: "Home",
@@ -168,6 +170,8 @@ function normalizeWebsite(input, identityFallback = null) {
       js: typeof input.customCode?.js === "string" ? input.customCode.js.slice(0, 50000) : "",
       react: typeof input.customCode?.react === "string" ? input.customCode.react.slice(0, 100000) : ""
     },
+    publishedUrl: typeof input.publishedUrl === "string" ? input.publishedUrl.slice(0, 2048) : "",
+    customDomain: input.customDomain && typeof input.customDomain === "object" ? input.customDomain : null,
     pages
   };
 }
@@ -338,9 +342,9 @@ export default function WebsiteStudio({ onBack }) {
   const [cloudHistory, setCloudHistory] = useState([]);
   const [cloudLoading, setCloudLoading] = useState(false);
   const [showCloudHistory, setShowCloudHistory] = useState(false);
-  const [publishedUrl, setPublishedUrl] = useState("");
+  const [publishedUrl, setPublishedUrl] = useState(website.publishedUrl || "");
   const [customDomainInput, setCustomDomainInput] = useState("");
-  const [customDomainResult, setCustomDomainResult] = useState(null);
+  const [customDomainResult, setCustomDomainResult] = useState(website.customDomain || null);
   const [undoStack, setUndoStack] = useState([]);
   const [redoStack, setRedoStack] = useState([]);
   const historyReadyRef = useRef(false);
@@ -404,6 +408,11 @@ export default function WebsiteStudio({ onBack }) {
       console.warn("Could not persist the current Website Studio project:", error?.message || error);
     }
   }, [website]);
+
+  useEffect(() => {
+    setPublishedUrl(website.publishedUrl || "");
+    setCustomDomainResult(website.customDomain || null);
+  }, [website.projectId, website.publishedUrl, website.customDomain]);
 
   useEffect(() => {
     const source = activeSection?.type === "hero"
@@ -728,6 +737,9 @@ export default function WebsiteStudio({ onBack }) {
         throw new Error(data.error || `Publishing failed (HTTP ${response.status}).`);
       }
       setPublishedUrl(data.url);
+      const publishedProject = { ...website, publishedUrl: data.url };
+      updateWebsite({ publishedUrl: data.url });
+      await cloudProjectAction("save", { projectName, project: publishedProject });
       setMessage(data.message || "Website published successfully.");
     } catch (error) {
       setMessage(error.message || "Website publishing failed. Check Cloudflare Pages configuration.");
@@ -753,6 +765,9 @@ export default function WebsiteStudio({ onBack }) {
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) throw new Error(data.error || `Custom domain setup failed (HTTP ${response.status}).`);
       setCustomDomainResult(data);
+      const domainProject = { ...website, customDomain: data };
+      updateWebsite({ customDomain: data });
+      await cloudProjectAction("save", { projectName, project: domainProject });
       setMessage(data.message || "Custom domain added.");
     } catch (error) {
       setMessage(error.message || "Could not connect the custom domain.");
