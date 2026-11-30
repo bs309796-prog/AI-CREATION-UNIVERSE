@@ -1884,13 +1884,17 @@ export default function WebsiteStudio({ onBack }) {
             <label>Content</label>
             <textarea style={{ ...inputStyle, minHeight: 100 }} value={activeSection.content || ""}
               onChange={e => updateSection(activeSection.id, { content: e.target.value })} />
-            <label>Button Text</label>
-            <input style={inputStyle} value={activeSection.buttonText || ""}
-              onChange={e => updateSection(activeSection.id, { buttonText: e.target.value })} />
-            <label>Button Link (optional)</label>
-            <input style={inputStyle} value={activeSection.buttonUrl || ""}
-              onChange={e => updateSection(activeSection.id, { buttonUrl: e.target.value.slice(0, 2048) })}
-              placeholder="#contact, ./about.html, https://example.com, mailto:you@example.com" />
+            {activeSection.type !== "footer" && <>
+              <label>{["contact", "form"].includes(activeSection.type) ? "Submit Button Text" : "Button Text"}</label>
+              <input style={inputStyle} value={activeSection.buttonText || ""}
+                onChange={e => updateSection(activeSection.id, { buttonText: e.target.value })} />
+              {!["contact", "form"].includes(activeSection.type) && <>
+                <label>Button Link (optional)</label>
+                <input style={inputStyle} value={activeSection.buttonUrl || ""}
+                  onChange={e => updateSection(activeSection.id, { buttonUrl: e.target.value.slice(0, 2048) })}
+                  placeholder="#contact, ./about.html, https://example.com, mailto:you@example.com" />
+              </>}
+            </>}
             <div style={{ margin: "14px 0", padding: 14, border: "2px solid #6c5ce7", borderRadius: 12, background: "#f5f3ff" }}>
               <h4 style={{ margin: "0 0 8px", color: "#4c1d95" }}>
                 {activeSection.type === "hero" ? "🖼️ HERO BACKGROUND IMAGE" : "🖼️ SECTION IMAGE"}
