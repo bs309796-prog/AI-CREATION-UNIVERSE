@@ -1061,3 +1061,11 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 - Replaced local overwrite confirmation with an explicit dialog; the existing previous-version history capture remains in the save path.
 - Replaced shared release rollback, cloud-version restore and cloud-project deletion native confirms with the shared mobile dialog.
 - Added source-level regression assertions. No test/build/Preview or Android device checks were run; these remain for the final consolidated acceptance phase.
+
+
+## Custom-domain mobile confirmations — source update (2026-12-01)
+
+- Shared-hosted custom-domain removal and primary-domain promotion now use the shared responsive confirmation dialog.
+- Cloudflare Pages custom-domain removal uses the same dialog and retains the notice that the Pages URL remains published.
+- Primary promotion retains the explicit DNS propagation and hostname/TLS-active warning before the action can proceed.
+- Added a source-level regression assertion. No tests, build or runtime verification was performed.
