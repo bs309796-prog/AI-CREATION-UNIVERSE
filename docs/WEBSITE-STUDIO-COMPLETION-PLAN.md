@@ -667,3 +667,11 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Connected Website Studio controls to add, refresh, retry, make-primary, and remove shared-hosted custom domains. The UI displays ownership TXT and certificate validation records and the CNAME target.
 - Updated generated HTML and sitemap/canonical URL selection to use a verified, TLS-active primary shared custom domain.
 - This is source implementation only. Cloudflare for SaaS eligibility, fallback-origin configuration, Preview-only secrets, migration 0008, DNS records, certificate issuance, and real Worker routing are not configured or verified. Keep the feature flag disabled until those prerequisites are provisioned and the consolidated final audit passes.
+
+
+## Provider-neutral AI generation boundary — development update (2026-12-01)
+
+- Added `callAIProvider({ provider, apiKey, prompt, env, maxOutputTokens })` as the provider adapter boundary in `functions/api/generate.js`.
+- The existing Gemini implementation remains the active adapter. `WEBSITE_AI_PROVIDER` selects the adapter; unsupported provider names fail with a clear 503 rather than silently falling back or pretending another model is configured.
+- Quota enforcement, prompt construction, response parsing, and Website Studio schema normalization remain provider-independent so future OpenAI, Claude, DeepSeek, or other adapters can be added without rewriting those flows.
+- This does not claim that additional AI providers are implemented; multi-provider support remains in the later Multi-AI roadmap phase.
