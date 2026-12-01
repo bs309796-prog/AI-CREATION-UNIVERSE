@@ -85,8 +85,12 @@ export async function onRequestPost({ request, env }) {
       return reply({ success: false, error: "A valid release ID is required." }, 400);
     }
 
+    if (!env?.SITE_ASSETS || typeof env.SITE_ASSETS.head !== "function") {
+      return reply({ success: false, error: "Shared website asset storage is not configured." }, 503);
+    }
+
     const release = await env.DB.prepare(`
-      SELECT status
+      SELECT status, manifest_json
       FROM website_site_releases
       WHERE project_id = ? AND release_id = ?
       LIMIT 1
@@ -94,6 +98,35 @@ export async function onRequestPost({ request, env }) {
     if (!release) return reply({ success: false, error: "That website release was not found." }, 404);
     if (release.status !== "archived" && release.status !== "published") {
       return reply({ success: false, error: "Only a completed published or archived release can be restored." }, 409);
+    }
+
+    let manifest;
+    try {
+      manifest = JSON.parse(release.manifest_json || "null");
+    } catch {
+      manifest = null;
+    }
+    if (!Array.isArray(manifest) || manifest.length < 1 || manifest.length > 100 ||
+        !manifest.some(file => file?.path === "index.html") ||
+        manifest.some(file =>
+          !file || typeof file.path !== "string" ||
+          !/^[A-Za-z0-9._/-]{1,200}$/.test(file.path) ||
+          file.path.startsWith("/") ||
+          file.path.split("/").some(part => !part || part === "." || part === "..")
+        )) {
+      return reply({ success: false, error: "The selected release manifest is invalid or incomplete." }, 409);
+    }
+
+    const assetChecks = await Promise.all(manifest.map(async file => {
+      const key = `sites/${projectId}/releases/${releaseId}/${file.path}`;
+      try {
+        return await env.SITE_ASSETS.head(key);
+      } catch {
+        return null;
+      }
+    }));
+    if (assetChecks.some(asset => !asset)) {
+      return reply({ success: false, error: "This release is missing one or more stored files and cannot be restored." }, 409);
     }
 
     const domain = await env.DB.prepare(`
