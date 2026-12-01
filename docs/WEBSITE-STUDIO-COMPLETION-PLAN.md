@@ -16,7 +16,7 @@ Original feature branch: website-studio-completion
 - Publishing source supports the per-project Cloudflare Pages publisher and Pages custom domains, plus shared Worker/R2 publishing, immutable releases, rollback, shared custom-hostname lifecycle, canonical URL selection, and scheduled retention cleanup. Pages publishing still has the account's per-project limit; shared hosting is the intended scalable path.
 - Owner Inbox source includes per-message read/delete, formula-safe CSV export, a configurable 30/90/180/365-day retention policy (90-day default), scheduled cleanup, and tenant-isolated contact routing with Origin/verified-host checks and spam/rate protections.
 - Shared-hosting source remains disabled until isolated Preview D1/R2, Worker configuration, migrations 0005–0010, Cloudflare for SaaS fallback-origin configuration, DNS/TLS, and runtime verification are complete.
-- The feature-branch workflows are temporarily configured for manual dispatch only while implementation continues. Main-branch CI remains active. The final regression suite and production build will be run after Website Studio development reaches the agreed 100% implementation milestone.
+- GitHub Actions feature-branch validation is enabled for pull requests targeting `main`, `website-studio-completion`, and `website-studio-generation-quotas`. It runs Node.js 22 regression tests and the Vite production build; the Cloudflare Preview smoke test remains manual and requires configured Access secrets. Main-branch CI remains active.
 - No production deployment, migration application, shared-hosting infrastructure provisioning, or claim of end-to-end Website Studio completion is implied by source-level implementation.
 
 ## Verified source capabilities (not all end-to-end tested)
@@ -118,7 +118,7 @@ These are development-preview tests, not production deployment verification. Des
 - Development-preview runtime checks: several core workflows passed as listed above.
 - Production main branch: intentionally unchanged; no merge or production deployment authorized.
 - Active development branch: `website-studio-generation-quotas` (PR #8 draft); Production `main` remains unchanged.
-- Feature-branch automated tests/builds are paused until the implementation phase is complete; no manual tests are being run now.
+- Feature-branch automated validation is active for PRs and manual dispatch. This is development CI, not the final browser/Cloudflare runtime acceptance audit.
 - Overall Website Studio source implementation: complete for the currently approved Phase B scope after the 2026-12-01 final source audit updates. The consolidated WS-06 acceptance, bug-fix, build, Preview/runtime, Cloudflare/D1/R2, Android/desktop, and launch-readiness phase has not started and remains required. Do not describe Website Studio as end-to-end or production complete until that phase passes.
 
 
