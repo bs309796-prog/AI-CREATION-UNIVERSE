@@ -26,8 +26,13 @@ function makeDatabase() {
   const contactOwners = new Map();
   const inboxRows = new Map();
   const siteSettings = new Map();
+  const sessions = [];
 
   const db = {
+    withSession(consistency) {
+      sessions.push(consistency);
+      return this;
+    },
     prepare(sql) {
       const query = sql.replace(/\s+/g, " ").trim();
       return {
@@ -182,11 +187,11 @@ function makeDatabase() {
       return [];
     }
   };
-  return { db, projects, versions, contactOwners, inboxRows, siteSettings };
+  return { db, projects, versions, contactOwners, inboxRows, siteSettings, sessions };
 }
 
 test("cloud save creates a private project and first version", async () => {
-  const { db, projects, versions, contactOwners } = makeDatabase();
+  const { db, projects, versions, contactOwners, sessions } = makeDatabase();
   const response = await onRequestPost({
     request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, projectName: "Demo Project", project: PROJECT }),
     env: { DB: db }
@@ -199,6 +204,7 @@ test("cloud save creates a private project and first version", async () => {
   assert.equal(versions.get(PROJECT_ID).length, 1);
   assert.equal(contactOwners.get(PROJECT_ID).site_name, "Demo Site");
   assert.ok(contactOwners.get(PROJECT_ID).owner_key_hash);
+  assert.ok(sessions.includes("first-primary"));
 });
 
 test("cloud saves advance versions atomically and retain only the newest 20 snapshots", async () => {
