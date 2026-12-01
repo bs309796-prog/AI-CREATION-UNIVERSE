@@ -132,3 +132,25 @@ test("release history rejects a wrong Owner Key", async () => {
   });
   assert.equal(response.status, 401);
 });
+
+
+test("rollback rejects oversized streamed requests without Content-Length", async () => {
+  const { env, calls } = await makeEnv();
+  const chunk = new Uint8Array(5 * 1024);
+  const request = new Request("https://studio.example.test/api/rollback-shared-website", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: new ReadableStream({
+      start(controller) {
+        controller.enqueue(chunk);
+        controller.enqueue(chunk);
+      }
+    }),
+    duplex: "half"
+  });
+  const response = await onRequestPost({ request, env });
+  const data = await response.json();
+  assert.equal(response.status, 413);
+  assert.equal(data.success, false);
+  assert.equal(calls.length, 0);
+});
