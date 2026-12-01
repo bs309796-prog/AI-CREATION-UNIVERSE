@@ -41,6 +41,8 @@ test("website renderer permits HTTPS and safe local image paths", () => {
 test("website renderer rejects insecure and unsafe image URLs", () => {
   for (const image of [
     "http://cdn.example.com/hero.webp",
+    "https://user:pass@cdn.example.com/hero.webp",
+    "https://",
     "//evil.example/hero.webp",
     "javascript:alert(1)",
     "data:image/svg+xml,<svg onload=alert(1)>",
