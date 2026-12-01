@@ -926,3 +926,9 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 
 - Removed the iframe sandbox permission that allowed form submissions. Rendered preview can still run the website scripts and display forms, but it cannot submit forms or send preview-entered data to live endpoints.
 - Published/exported websites retain their configured form behavior.
+
+
+## Rendered preview network isolation — development update (2026-12-01)
+
+- Added a preview-only Content Security Policy that blocks fetch/XHR/WebSocket connections, form actions, nested frames and object embeds while still allowing the inline website scripts/styles and HTTPS images/fonts needed to render the design.
+- The policy is not included in published or exported websites; it applies only to the sandboxed editor preview.
