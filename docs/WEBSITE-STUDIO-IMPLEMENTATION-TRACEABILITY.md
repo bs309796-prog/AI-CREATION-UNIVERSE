@@ -10,7 +10,7 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 | Phase B requirement | Source implementation | Current state / remaining work |
 |---|---|---|
 | Prompt-to-website and multi-page generation | `functions/api/generate.js`, `src/WebsiteStudio.jsx` | Implemented in source; real Gemini behavior remains for final audit |
-| Business, portfolio, gaming, e-commerce, blog/news, landing-page templates | `WEBSITE_TEMPLATES` in `src/WebsiteStudio.jsx` | Business, portfolio, restaurant, SaaS/landing, blog, online-store showcase, gaming templates exist |
+| Business, portfolio, gaming, e-commerce, blog/news, landing-page templates | `WEBSITE_TEMPLATES` in `src/WebsiteStudio.jsx` | Business, portfolio, restaurant, SaaS/landing, blog, dedicated news/magazine, online-store showcase, and gaming templates exist |
 | HTML/CSS/JS editor and React source | Advanced Code Editor and full-code generation | Implemented in source; generated code is user-controlled and must be reviewed before publishing |
 | Header/footer editing | Website model, Theme Settings, visual preview and HTML renderer | Editable brand, nav visibility, sticky header, footer text and visibility |
 | Text, image, CTA, color, font, spacing, layout and theme editing | Active Website Studio section controls | Implemented in source |
