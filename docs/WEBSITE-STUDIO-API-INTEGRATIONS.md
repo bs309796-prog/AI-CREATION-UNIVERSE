@@ -116,3 +116,8 @@ Website Studio also supports iterative prompt-based edits through the **Update E
 The revision request sends only the editable website structure and excludes private project credentials, publishing identity, inbox state, custom code, and embedded local image data. The server validates and bounds the submitted structure, then asks the configured Website Studio provider to return a complete revised website schema. The editor retains the current Website ID, Owner Key, hosting/domain state, custom code, header/footer settings, and unchanged image assets when applying the response. Large projects that exceed the bounded revision payload receive a clear message rather than silently truncating the project.
 
 This AI editing capability uses the same configured Website Studio provider, daily quota, request-size protection, and Preview write-isolation guard as initial generation. It does not imply that a real provider key or Preview database has been configured or runtime-verified.
+
+
+## Preview behavior
+
+The sandboxed Rendered Website preview intentionally blocks form submissions and network connections. This prevents test data or custom preview scripts from sending requests to live endpoints while you edit. Supabase/REST calls should be verified only on a controlled published/test deployment; the preview still displays the page layout and controls.
