@@ -313,7 +313,15 @@ export async function onRequestPost({ request, env }) {
       });
     }
 
-    const deleted = await cloudflareRequest(env, itemPath, { method: "DELETE" });
+    let deleted;
+    try {
+      deleted = await cloudflareRequest(env, itemPath, { method: "DELETE" });
+    } catch (deleteError) {
+      // Make removal retryable if Cloudflare already deleted the hostname but
+      // the D1 cleanup in an earlier request did not finish.
+      if (!/HTTP 404/.test(String(deleteError?.message || ""))) throw deleteError;
+      deleted = { alreadyAbsent: true };
+    }
     const platform = await env.DB.prepare(`
       SELECT hostname FROM website_site_domains
       WHERE project_id = ? AND domain_type = 'platform' AND verification_status = 'verified' AND tls_status = 'active'
