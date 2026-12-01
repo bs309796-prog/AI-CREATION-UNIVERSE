@@ -410,6 +410,29 @@ export async function onRequestPost({ request, env }) {
     }
 
     if (action === "delete") {
+      // Cloudflare for SaaS custom hostnames are external provider resources.
+      // Never cascade-delete their D1 records while leaving the provider hostname active.
+      let connectedCustomDomain = null;
+      try {
+        connectedCustomDomain = await env.DB.prepare(`
+          SELECT hostname
+          FROM website_site_domains
+          WHERE project_id = ? AND domain_type = 'custom'
+            AND provider_hostname_id IS NOT NULL
+          LIMIT 1
+        `).bind(projectId).first();
+      } catch (schemaError) {
+        if (env?.SHARED_CUSTOM_DOMAINS_ENABLED === "true") {
+          throw Object.assign(new Error("Shared custom-domain schema is unavailable. Apply migration 0008 before deleting this project."), { status: 503 });
+        }
+      }
+      if (connectedCustomDomain?.hostname) {
+        return reply({
+          success: false,
+          error: `Remove the connected custom domain ${connectedCustomDomain.hostname} first. This prevents an active Cloudflare hostname from being orphaned when the project is deleted.`
+        }, 409);
+      }
+
       // Suspend public delivery and remove every R2 release object before
       // deleting D1 metadata. If cleanup fails, keep the project for a safe retry.
       await removeSharedSiteAssets(env, projectId);
