@@ -1031,3 +1031,11 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 - Delete remains a separate explicit confirmation; the final page cannot be removed.
 - Added source-level regression assertions for dialog semantics, keyboard actions and mobile viewport constraints.
 - This is source implementation only. Focus trapping, screen-reader behavior, soft-keyboard interaction, portrait/landscape layout and real Android browser behavior remain unverified for the final acceptance phase. No tests, build or deployment were run.
+
+
+## Android local-project rename dialog — source update (2026-12-01)
+
+- Replaced the native browser prompt in My Projects local Rename with the existing responsive, labelled in-app dialog.
+- Renaming retains the prior duplicate-name protection and moves the local version-history key along with the saved project.
+- The shared dialog provides keyboard cancellation/save behavior, bounded mobile viewport sizing, and safe-area spacing.
+- Added a source-level regression assertion. No tests, build, Preview/runtime or Android device checks were run.
