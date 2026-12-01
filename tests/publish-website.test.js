@@ -220,6 +220,45 @@ test("publish API stops before project creation when the Pages account limit is 
 });
 
 
+test("publish API does not report success when Cloudflare skips a deployment", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options = {}) => {
+    const target = String(url);
+    if (target.endsWith("/pages/projects/acu-site-123e4567")) {
+      return cfResponse({ name: "acu-site-123e4567" });
+    }
+    if (target.endsWith("/upload-token")) return cfResponse({ jwt: "mock-upload-token" });
+    if (target.endsWith("/pages/assets/check-missing")) return cfResponse([]);
+    if (target.endsWith("/pages/assets/upsert-hashes")) return cfResponse({});
+    if (target.endsWith("/deployments")) {
+      return cfResponse({
+        id: "deployment-skipped",
+        is_skipped: true,
+        skip_reason: "production_deployments_disabled",
+        latest_stage: { name: "deploy", status: "skipped" }
+      });
+    }
+    throw new Error("Unexpected Cloudflare API request: " + target);
+  };
+
+  try {
+    const response = await onRequestPost({
+      request: makeRequest(validBody),
+      env: {
+        DB: await makeDb(),
+        CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
+        CLOUDFLARE_API_TOKEN: "test-pages-write-token"
+      }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 502);
+    assert.equal(data.success, false);
+    assert.match(data.error, /skipped the deployment.*production deployments disabled/i);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("publish API enforces the body limit while streaming without Content-Length", async () => {
   const chunk = new Uint8Array(1024 * 1024);
   const request = new Request("https://example.test/api/publish-website", {
