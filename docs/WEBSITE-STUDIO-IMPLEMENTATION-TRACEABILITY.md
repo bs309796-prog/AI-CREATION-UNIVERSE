@@ -134,7 +134,7 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 
 - Added per-section icon image upload and HTTPS URL support. Icons render in the visual editor preview and generated/exported/published HTML; decorative icons use empty alt text and are hidden from assistive technology.
 - Added custom font upload for WOFF2, WOFF, TTF and OTF files, a font selector, font removal, and generated `@font-face` rules in both the visual preview and exported/published pages.
-- Upload limits: icons up to 120 KB each and included in the existing 900 KB embedded-image budget; up to four custom fonts, 120 KB each, with 360 KB total embedded font data. Fonts are validated by extension and normalized MIME/data URL shape before storage.
+- Upload limits: icons up to 120 KB each and included in the existing 900 KB embedded-image budget; up to four custom fonts, 120 KB each, with 360 KB total embedded font data. Fonts are validated by extension, file signature, and normalized MIME/data URL shape before storage.
 - AI website revisions now preserve existing icon URLs and custom font selections; local custom binary assets remain local project data and are not sent to the AI provider.
 - Source-only implementation. No tests, builds, previews, deployments, migrations, Cloudflare changes or Android checks were run.
 
