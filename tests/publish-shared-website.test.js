@@ -6,7 +6,7 @@ import { sha256Hex } from "../functions/api/_contact.js";
 const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
 const OWNER_KEY = "A".repeat(48);
 
-async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.example.test" } = {}) {
+async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.example.test", quotaBlocked = false, quotaUnavailable = false } = {}) {
   const calls = [];
   const ownerKeyHash = await sha256Hex(OWNER_KEY);
   const DB = {
@@ -20,6 +20,14 @@ async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.e
         async first() {
           calls.push({ type: "first", sql, values: this.values });
           if (sql.includes("website_cloud_projects")) return { owner_key_hash: ownerKeyHash };
+          if (sql.includes("INSERT INTO website_shared_publish_limits")) {
+            if (quotaUnavailable) throw new Error("quota table unavailable");
+            return quotaBlocked ? null : { request_count: 1 };
+          }
+          if (sql.includes("SELECT request_count FROM website_shared_publish_limits")) {
+            if (quotaUnavailable) throw new Error("quota table unavailable");
+            return { request_count: 5 };
+          }
           if (
             sql.includes("SELECT project_id FROM website_site_releases LIMIT 1") ||
             sql.includes("SELECT project_id FROM website_site_settings LIMIT 1") ||
@@ -187,4 +195,23 @@ test("GET reports not ready when the shared-hosting D1 migrations are missing", 
   assert.equal(response.status, 503);
   assert.equal(data.enabled, true);
   assert.equal(data.ready, false);
+});
+
+
+test("POST enforces the hourly per-project publishing limit with Retry-After", async () => {
+  const { env, objects } = await makeEnv({ quotaBlocked: true });
+  const response = await onRequestPost({ request: makeRequest(validBody()), env });
+  const data = await response.json();
+  assert.equal(response.status, 429);
+  assert.equal(response.headers.get("Retry-After"), "3600");
+  assert.equal(data.success, false);
+  assert.equal(data.limit, 5);
+  assert.equal(objects.length, 0);
+});
+
+test("POST fails closed when the shared publishing quota table is unavailable", async () => {
+  const { env, objects } = await makeEnv({ quotaUnavailable: true });
+  const response = await onRequestPost({ request: makeRequest(validBody()), env });
+  assert.equal(response.status, 503);
+  assert.equal(objects.length, 0);
 });
