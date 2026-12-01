@@ -263,3 +263,6 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Updated the AI full-website generation prompt to create product catalog and blog sections and to populate product cards with product name, price and short description, and blog cards with article title and summary.
 - Commits: `2fc4080` (editor section types), followed by AI prompt updates in `ca2d2b2` and the subsequent prompt-guidance commit.
 - This is development progress only; it has not been runtime tested. Per the agreed plan, comprehensive feature testing and bug fixing remain scheduled for the final Website Studio verification phase.
+
+- Extended the Blog / Publication starter template with editable article cards and upgraded the Online Store Showcase starter with an editable product catalog and sample price/description entries. Commits: `c329d8a` and `83a9de1`.
+- These are source-code development changes only; no runtime or end-to-end verification is claimed at this stage.
