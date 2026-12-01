@@ -596,3 +596,10 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Static website assets and the exact Production Pages hostname remain unaffected. The opt-in is allowed only after a dedicated non-Production D1 binding has been verified.
 - Middleware regression tests cover GET, POST, PATCH, DELETE, Preview opt-in, static routes, and Production API routes.
 - Validation commit `8b7caec3cd20a258ed26f365743bd2f3ea4e331b`: **155 tests passed, 0 failed; Vite production build passed**. Cloudflare Pages Preview deployment was still in progress at the time of this note.
+
+
+## Owner Inbox read-state controls — 2026-12-01
+
+- Added owner-authenticated `markRead` action to the contact inbox API and a “Mark as Read” control in Website Studio. The UI updates the selected message state only after the API confirms the D1 update; delete and export remain available.
+- Added regression coverage for the read-state transition.
+- Validation commit `278f5d8c3d43647a34276e3c63d7565abf0ac1a0`: **156 tests passed, 0 failed; Vite production build passed**. Cloudflare Pages Preview deployment was still building at the time of this note.
