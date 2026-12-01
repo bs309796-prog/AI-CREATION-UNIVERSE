@@ -594,6 +594,8 @@ export default function WebsiteStudio({ onBack }) {
       skipHistoryRef.current = false;
       setUndoStack([]);
       setRedoStack([]);
+      setActivePageId(website.pages[0]?.id || null);
+      setActiveSectionId(null);
       return;
     }
     if (skipHistoryRef.current) {
