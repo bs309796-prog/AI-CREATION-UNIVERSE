@@ -51,6 +51,19 @@ const validBody = {
   message: "Hello from the Website Studio test."
 };
 
+test("contact submissions from Preview cannot write to the Production inbox", async () => {
+  const request = new Request("https://website-studio-generation-qu.ai-creation-universe/api/contact-submit", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(validBody)
+  });
+  const response = await onRequestPost({ request, env: {} });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(data.success, false);
+  assert.match(data.error, /isolated Preview D1/);
+});
+
 test("GET health check returns JSON without requiring a Request argument", async () => {
   const response = await onRequestGet();
   const data = await response.json();
