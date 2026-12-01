@@ -167,7 +167,11 @@ export async function onRequestPost({ request, env }) {
         UPDATE website_site_releases
         SET status = 'archived'
         WHERE project_id = ? AND status = 'published'
-      `).bind(projectId),
+          AND NOT EXISTS (
+            SELECT 1 FROM website_site_release_cleanup
+            WHERE project_id = ? AND release_id = ?
+          )
+      `).bind(projectId, projectId, releaseId),
       env.DB.prepare(`
         UPDATE website_site_releases
         SET status = 'published'
