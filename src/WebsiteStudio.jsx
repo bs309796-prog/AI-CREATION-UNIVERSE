@@ -2536,6 +2536,8 @@ export default function WebsiteStudio({ onBack }) {
       }
       setProjectName(trustedCloudProjectName || `${imported.name || "Website"} Project`.slice(0, 80));
       setActivePageId(imported.pages[0].id);
+      setActiveSectionId(null);
+      setShowQualityReport(false);
       setMessage(trustedCloudProject
         ? "Backup imported. Verified cloud hosting settings were restored from your authenticated project."
         : "Backup imported locally. Saved hosting/domain status was not trusted; re-publish and re-verify before using the old URL.");
