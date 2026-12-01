@@ -1,7 +1,9 @@
 import {
   validProjectId,
   sha256Hex,
-  constantTimeEqual
+  constantTimeEqual,
+  previewDatabaseIsolated,
+  previewDatabaseIsolationError
 } from "./_contact.js";
 
 const MAX_PROJECT_BYTES = 1500 * 1024;
@@ -173,6 +175,7 @@ export async function onRequestGet({ env }) {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (!previewDatabaseIsolated(request, env)) return reply(previewDatabaseIsolationError(), 503);
   try {
     if (!env.DB) {
       return reply({ success: false, error: "Cloud project storage is not configured. Check the D1 DB binding." }, 503);
