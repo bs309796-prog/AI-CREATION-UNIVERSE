@@ -2515,6 +2515,22 @@ export default function WebsiteStudio({ onBack }) {
             <label>Page Name</label>
             <input style={inputStyle} value={activePage.title}
               onChange={e => updatePage(activePage.id, { title: e.target.value })} />
+            <label>Page URL Slug</label>
+            <input style={inputStyle} value={activePage.slug === "index" ? "" : activePage.slug}
+              disabled={activePage.id === website.pages[0]?.id}
+              placeholder={activePage.id === website.pages[0]?.id ? "Homepage URL: /" : "about-us"}
+              onChange={e => updatePage(activePage.id, {
+                slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80)
+              })}
+              onBlur={() => {
+                if (activePage.id !== website.pages[0]?.id) {
+                  const slug = uniquePageSlug(activePage.slug || activePage.title, website.pages, activePage.id);
+                  if (slug !== activePage.slug) updatePage(activePage.id, { slug });
+                }
+              }} />
+            <small>{activePage.id === website.pages[0]?.id
+              ? "The first page is always the homepage and uses /."
+              : "Use lowercase letters, numbers and hyphens. The URL is checked for duplicates when you leave this field."}</small>
           </>}
 
           {activeSection ? <>
