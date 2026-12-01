@@ -257,3 +257,10 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 
 - Release cleanup locks older than 10 minutes can be renewed by the next scheduled run, allowing an interrupted Worker execution to resume idempotent R2 deletion.
 - If manifest validation fails before any object deletion, the lock is cleared so rollback remains possible. If R2 deletion or final D1 deletion fails, the lock is retained and rollback remains blocked until a later scheduled retry completes.
+
+
+## Archive-age retention correction
+
+- Migration `0010_shared_release_archive_timestamps.sql` records when a release is archived; existing archived rows receive a new 30-day grace period on migration.
+- Publishing and rollback set/clear `archived_at`; scheduled retention deletes archived releases only after 30 days from that timestamp, while failed/uploading releases still use their creation time for the 24-hour cleanup window.
+- Publish readiness and rollback history require migration 0010. No migration has been applied in Preview or Production.
