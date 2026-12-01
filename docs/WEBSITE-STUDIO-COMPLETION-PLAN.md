@@ -980,3 +980,11 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 - CSV export now retrieves subsequent pages rather than silently exporting only the initially loaded 100 messages. A defensive 5,000-message cap is enforced and the UI explicitly reports when older messages remain beyond the cap.
 - Per-message delete/read actions and project-specific retention remain authenticated with the private Owner Key and scoped to the active project.
 - This is source implementation only. Acceptance tests and actual D1/Preview runtime evidence remain pending the agreed final consolidated testing phase.
+
+
+## Android ZIP multi-page path consistency — 2026-12-01
+
+- The ZIP exporter, generated page navigation, canonical page paths, and `START-HERE.html` now share one filename helper (`src/studio/website-export.js`). The first page remains `index.html`; subsequent pages use sanitized root-level `<slug>.html` names.
+- Added focused regression tests for matching archive/navigation filenames, safe path normalization, and start-page links.
+- This is a source-level correction for path mismatches; it is not proof that Android's archive extractor or local file navigation is fixed. Device/browser acceptance remains outstanding.
+- No tests, build, deployment, or Android runtime checks have been run for this update.
