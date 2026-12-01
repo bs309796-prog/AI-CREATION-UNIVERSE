@@ -121,3 +121,63 @@ test("supports contact form CORS preflight only for verified hostnames", async (
   assert.equal(response.status, 204);
   assert.match(response.headers.get("Access-Control-Allow-Methods"), /POST/);
 });
+
+
+test("rejects oversized shared-site contact bodies from the declared content length", async () => {
+  const { env, calls } = makeEnv();
+  const request = new Request("https://shop.example.com/api/contact-submit", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Content-Length": String(16 * 1024 + 1) },
+    body: "{}"
+  });
+  const response = await handlePublishedSiteRequest(request, env);
+  assert.equal(response.status, 413);
+  assert.equal(calls.some(call => call.sql.includes("INSERT INTO website_contact_messages")), false);
+});
+
+test("rejects streamed shared-site contact bodies above the byte limit", async () => {
+  const { env, calls } = makeEnv();
+  const payload = new Uint8Array(16 * 1024 + 1).fill(97);
+  const request = new Request("https://shop.example.com/api/contact-submit", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: new ReadableStream({
+      start(controller) {
+        controller.enqueue(payload);
+        controller.close();
+      }
+    }),
+    duplex: "half"
+  });
+  const response = await handlePublishedSiteRequest(request, env);
+  assert.equal(response.status, 413);
+  assert.equal(calls.some(call => call.sql.includes("INSERT INTO website_contact_messages")), false);
+});
+
+test("rejects unsupported shared-site contact content types", async () => {
+  const { env, calls } = makeEnv();
+  const response = await handlePublishedSiteRequest(
+    new Request("https://shop.example.com/api/contact-submit", {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: "hello"
+    }),
+    env
+  );
+  assert.equal(response.status, 415);
+  assert.equal(calls.some(call => call.sql.includes("INSERT INTO website_contact_messages")), false);
+});
+
+test("rejects non-object JSON shared-site contact payloads", async () => {
+  const { env, calls } = makeEnv();
+  const response = await handlePublishedSiteRequest(
+    new Request("https://shop.example.com/api/contact-submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "[]"
+    }),
+    env
+  );
+  assert.equal(response.status, 400);
+  assert.equal(calls.some(call => call.sql.includes("INSERT INTO website_contact_messages")), false);
+});
