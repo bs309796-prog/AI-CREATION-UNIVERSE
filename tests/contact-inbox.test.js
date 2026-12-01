@@ -60,6 +60,23 @@ function makeDb() {
   return { db, owners, messages };
 }
 
+test("Preview Owner Inbox claim and read routes are blocked without isolated D1", async () => {
+  const claim = await claimInbox({
+    request: request("https://website-studio-generation-qu.ai-creation-universe.pages.dev/api/contact-inbox/claim", {
+      projectId: PROJECT_ID, ownerKey: OWNER_KEY
+    }),
+    env: {}
+  });
+  const read = await loadInbox({
+    request: request("https://website-studio-generation-qu.ai-creation-universe.pages.dev/api/contact-inbox/messages", {
+      projectId: PROJECT_ID
+    }, { Authorization: `Bearer ${OWNER_KEY}` }),
+    env: {}
+  });
+  assert.equal(claim.status, 503);
+  assert.equal(read.status, 503);
+});
+
 test("owner inbox claim creates a hashed owner record", async () => {
   const { db, owners } = makeDb();
   const response = await claimInbox({
