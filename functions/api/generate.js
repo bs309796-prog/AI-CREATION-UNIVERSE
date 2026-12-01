@@ -21,17 +21,22 @@ function cleanText(value, fallback = "", max = 3000) {
 
 function safeWebsiteLink(value) {
   const candidate = cleanText(value, "", 2048);
-  if (!candidate || /[\\\\\\u0000-\\u001f\\u007f]/.test(candidate) || candidate.startsWith("//")) return "";
+  if (!candidate || candidate.includes(String.fromCharCode(92)) ||
+      /[\u0000-\u001f\u007f]/.test(candidate) || candidate.startsWith("//")) return "";
   if (/^#[A-Za-z][A-Za-z0-9_.:-]*$/.test(candidate)) return candidate;
-  if (/^\\.\\/[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(candidate)) {
-    const segments = candidate.slice(2).split("/");
-    return segments.every(segment => segment && segment !== "." && segment !== "..") ? candidate : "";
+
+  if (candidate.startsWith("./")) {
+    const path = candidate.slice(2);
+    const segments = path.split("/");
+    if (/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(path) &&
+        segments.every(segment => segment && segment !== "." && segment !== "..")) return candidate;
+    return "";
   }
   if (/^mailto:/i.test(candidate)) {
-    return /^mailto:[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/i.test(candidate) ? candidate : "";
+    return /^mailto:[^\s@]+@[^\s@]+[.][^\s@]+$/i.test(candidate) ? candidate : "";
   }
   if (/^tel:/i.test(candidate)) {
-    return /^tel:\\+?[0-9(). -]{5,30}$/i.test(candidate) ? candidate : "";
+    return /^tel:\+?[0-9(). -]{5,30}$/i.test(candidate) ? candidate : "";
   }
   try {
     const parsed = new URL(candidate);
