@@ -243,3 +243,12 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 - Website Studio now displays both ownership TXT and certificate validation records, CNAME instructions, retry/status controls, primary-domain selection, and removal. Canonical URLs and sitemap generation now prefer a verified, TLS-active primary shared custom domain.
 - Required Preview-only settings: `SHARED_HOSTING_ENABLED=true`, `SHARED_CUSTOM_DOMAINS_ENABLED=true`, `CLOUDFLARE_ZONE_ID`, secret `CLOUDFLARE_API_TOKEN` (SSL and Certificates Write), and `SHARED_HOSTING_CNAME_TARGET`. The Cloudflare for SaaS zone must have the correct fallback origin configured before DNS is changed.
 - No external Cloudflare resources, secrets, DNS records, certificates, or Production settings were changed. The feature remains disabled until Cloudflare for SaaS eligibility and isolated Preview infrastructure are confirmed.
+
+
+## 14. Shared release retention and rollback safety — implementation update
+
+- Added `migrations/0009_shared_release_retention.sql` to coordinate release deletion with concurrent rollback attempts.
+- The shared Worker daily Cron now cleans archived releases older than 30 days and failed/abandoned uploads older than 24 hours. It never selects the active release pointer.
+- Before deleting R2 assets, the Worker acquires a D1 cleanup lock for that exact project/release pair and validates the immutable manifest. Invalid manifests or R2 errors preserve the release metadata and clear the lock so cleanup can be retried.
+- Rollback checks for cleanup locks and its final D1 activation statement is conditional on the lock still being absent. This closes the race where rollback could restore a release after the cleanup process had started deleting its assets.
+- Shared publishing readiness checks for the cleanup-lock table. The Worker Cron and migration are source-only until isolated Preview D1/R2 resources are provisioned and verified.
