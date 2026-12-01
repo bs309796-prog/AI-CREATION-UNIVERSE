@@ -602,6 +602,45 @@ function makePageHTML(website, page, canonicalOverride = "", publishContext = {}
   const supabaseBootstrap = supabaseUrl && supabaseAnonKey
     ? `<script>window.acuSupabaseReady=import("https://esm.sh/@supabase/supabase-js@2").then(({createClient})=>{window.acuSupabase=createClient(${safeScriptJSON(supabaseUrl)},${safeScriptJSON(supabaseAnonKey)});return window.acuSupabase;}).catch(error=>{console.error("Supabase integration could not initialize:",error);throw error;});</script>`
     : "";
+  const supabaseAuthConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+  const supabaseAuthBootstrap = supabaseAuthConfigured
+    ? `<script>
+document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const status=form.querySelector("[data-acu-auth-status]");
+    const button=form.querySelector("button[type=submit]");
+    const fields=new FormData(form);
+    const email=String(fields.get("email")||"").trim();
+    const password=String(fields.get("password")||"");
+    const action=form.dataset.acuAuthForm;
+    if(status)status.textContent=action==="register"?"Creating your account...":"Signing you in...";
+    if(button)button.disabled=true;
+    try{
+      if(!window.acuSupabaseReady)throw new Error("Authentication is not configured for this website.");
+      const client=await window.acuSupabaseReady;
+      let result;
+      if(action==="register"){
+        const confirmPassword=String(fields.get("confirmPassword")||"");
+        if(password!==confirmPassword)throw new Error("Passwords do not match.");
+        result=await client.auth.signUp({email,password});
+      }else{
+        result=await client.auth.signInWithPassword({email,password});
+      }
+      if(result.error)throw result.error;
+      if(status)status.textContent=action==="register"
+        ? "Registration submitted. Check your email if confirmation is required."
+        : "You are signed in successfully.";
+      form.reset();
+    }catch(error){
+      if(status)status.textContent=error?.message||"Authentication could not be completed.";
+    }finally{
+      if(button)button.disabled=false;
+    }
+  });
+});
+</script>`
+    : "";
   const restBaseUrl = safePublicHttpsBase(website.integrations?.rest?.baseUrl);
   const restBootstrap = restBaseUrl
     ? `<script>window.acuApiRequest=async function(path,options={}){const base=new URL(${safeScriptJSON(restBaseUrl)});if(!base.pathname.endsWith("/"))base.pathname+="/";const target=new URL(String(path||"").replace(/^\\/+/, ""),base);if(target.origin!==base.origin||!target.pathname.startsWith(base.pathname))throw new Error("API request must stay inside the configured HTTPS API base path.");const method=String(options.method||"GET").toUpperCase();if(!["GET","POST","PUT","PATCH","DELETE"].includes(method))throw new Error("Unsupported API method.");const headers={"Accept":"application/json",...(options.headers||{})};const body=options.body===undefined?undefined:(typeof options.body==="string"?options.body:JSON.stringify(options.body));if(body!==undefined&&!Object.keys(headers).some(key=>key.toLowerCase()==="content-type"))headers["Content-Type"]="application/json";const response=await fetch(target.toString(),{...options,method,headers,body});if(!response.ok)throw new Error("API request failed (HTTP "+response.status+").");const type=response.headers.get("content-type")||"";return type.includes("application/json")?response.json():response.text();};</script>`
@@ -692,6 +731,21 @@ function makePageHTML(website, page, canonicalOverride = "", publishContext = {}
         section.type === "faq" || section.type === "stats") {
       return `<section${designStyle}>${title}${content}${image}${items}${button}</section>`;
     }
+    if (section.type === "login" || section.type === "register") {
+      const action = section.type;
+      const configured = supabaseAuthConfigured;
+      const label = action === "register" ? "Create Account" : "Sign In";
+      return `<section class="auth-section"${designStyle}>${title}${content}
+        <form class="auth-form" data-acu-auth-form="${action}">
+          <label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"></label>
+          <label>Password<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="${action === "register" ? "new-password" : "current-password"}" placeholder="At least 8 characters"></label>
+          ${action === "register" ? '<label>Confirm password<input name="confirmPassword" type="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="Enter password again"></label>' : ""}
+          <button type="submit" ${configured ? "" : "disabled"}>${escapeHTML(section.buttonText || label)}</button>
+          <p class="auth-status" data-acu-auth-status role="status" aria-live="polite">${configured ? "" : "Website owner must configure Supabase Auth before this form can be used."}</p>
+          <p class="auth-privacy-note">Your credentials are securely handled by the website owner's configured Supabase Auth project. Use a unique password.</p>
+        </form>
+      </section>`;
+    }
     if (section.type === "contact" || section.type === "form") {
       return `<section id="contact"${designStyle}>${title}${content}<form class="contact-form" data-contact-form method="POST" action="${escapeHTML(contactApiUrl)}" enctype="application/x-www-form-urlencoded">
         <input type="hidden" name="projectId" value="${escapeHTML(website.projectId)}">
@@ -745,8 +799,10 @@ p{font-size:18px;line-height:1.7}.cta-button,button{display:inline-block;backgro
 .items{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;margin-top:25px}
 .items article{background:${theme.surface || "#f3f4f6"};padding:25px;border-radius:12px}
 .section-image{max-width:100%;max-height:420px;object-fit:cover;border-radius:12px}
-.contact-form{max-width:500px;margin:25px auto;display:grid;gap:12px;text-align:left}
-.contact-form label{display:grid;gap:6px;text-align:left}.contact-form button:disabled{opacity:.6;cursor:wait}
+.contact-form,.auth-form{max-width:500px;margin:25px auto;display:grid;gap:12px;text-align:left}
+.contact-form label,.auth-form label{display:grid;gap:6px;text-align:left}
+.contact-form button:disabled,.auth-form button:disabled{opacity:.6;cursor:not-allowed}
+.auth-status{font-size:14px;margin:4px 0}.auth-privacy-note{font-size:12px;opacity:.78;margin:0}
 .contact-status{font-size:14px;margin:4px 0}.contact-preview-note{font-size:13px;padding:10px;background:#fff7ed;color:#9a3412;border-radius:7px}.contact-privacy-note{font-size:12px;opacity:.78;margin:0}.contact-trap{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
 input,textarea{width:100%;padding:13px;border:1px solid #ccc;border-radius:7px;font:inherit}
 textarea{min-height:120px}footer,.site-footer{padding:30px;text-align:center;background:${theme.surface || "#f3f4f6"};color:${theme.text || "#172033"}}
@@ -763,6 +819,7 @@ ${footerHTML}
 <!-- Native form submission is intentional: it works from Android file/content URIs
      where cross-origin fetch may be blocked. The endpoint returns a confirmation page. -->
 ${supabaseBootstrap}
+${supabaseAuthBootstrap}
 ${restBootstrap}
 <script>${customJS}</script>
 </body></html>`;
