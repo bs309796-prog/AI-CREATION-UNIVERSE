@@ -2324,9 +2324,9 @@ export default function WebsiteStudio({ onBack }) {
       const report = auditWebsite(website, { inboxActivated });
       setQualityReport(report);
       setShowQualityReport(true);
-      const privateKeyLeaks = report.filter(item => item.level === "error" && item.location === "Security");
-      if (privateKeyLeaks.length) {
-        setMessage("ZIP export blocked: remove the private Website Owner Key from public page content or custom code first.");
+      const securityErrors = report.filter(item => item.level === "error" && item.location === "Security");
+      if (securityErrors.length) {
+        setMessage("ZIP export blocked: remove the private Website Owner Key or exposed private credentials from public content first.");
         return;
       }
       const zip = new JSZip();
