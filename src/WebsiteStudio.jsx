@@ -2715,7 +2715,18 @@ export default function WebsiteStudio({ onBack }) {
         zip.file("react-source/src/main.jsx",
           'import React from "react";\nimport { createRoot } from "react-dom/client";\nimport App from "./App.jsx";\nimport "./style.css";\ncreateRoot(document.getElementById("root")).render(<React.StrictMode><App /></React.StrictMode>);\n'
         );
-        zip.file("react-source/src/style.css", "/* Add your React app styles here. */\n");
+        const reactFontCSS = (website.customFonts || []).map((font, index) => {
+          const extension = font.format === "woff2" ? "woff2"
+            : font.format === "woff" ? "woff"
+              : font.format === "truetype" ? "ttf"
+                : font.format === "opentype" ? "otf" : "";
+          const base64 = String(font.dataUrl || "").match(/^data:font\/(?:woff2|woff|ttf|otf);base64,([A-Za-z0-9+/]+={0,2})$/)?.[1];
+          if (!extension || !base64) return "";
+          const fileName = `font-${index + 1}-${slugify(font.name)}.${extension}`;
+          zip.file(`react-source/public/fonts/${fileName}`, base64, { base64: true });
+          return `@font-face{font-family:"${font.name}";src:url("/fonts/${fileName}") format("${font.format}");font-display:swap;}`;
+        }).filter(Boolean).join("\n");
+        zip.file("react-source/src/style.css", `${reactFontCSS}\nbody{font-family:${website.theme?.font || "Arial, sans-serif"};}\n`);
         zip.file("react-source/index.html",
           '<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>React Website</title></head><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>\n'
         );
