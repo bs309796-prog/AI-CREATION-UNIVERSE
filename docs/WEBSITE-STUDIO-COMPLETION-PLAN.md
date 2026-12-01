@@ -510,3 +510,13 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - GitHub Actions runs [46572761462](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46572761462), [46572764757](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46572764757), and [46572768600](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46572768600) all completed successfully. The Vite validation workflow passed.
 - Cloudflare Preview deployment for commit `5a8dc423c0fe5cb65d6f4e83133e723b3f2f279d` succeeded: [Preview](https://9018ae2f.ai-creation-universe.pages.dev). Branch Preview alias: [website-studio-generation-qu](https://website-studio-generation-qu.ai-creation-universe.pages.dev).
 - This validates the Pages Preview build/deployment only; the shared Worker is not provisioned, no D1 migration or R2 resource was applied/created, and Production remains unchanged.
+
+
+## Shared-site rollback integrity check — 2026-12-01
+
+- Source audit found that rollback previously checked the target release status but did not verify that its manifest was valid or that every referenced object still existed in private R2 before switching the active release.
+- Rollback now fails closed when the private `SITE_ASSETS` binding is missing, validates the release manifest (including `index.html` and safe relative paths), and checks each release object with R2 `head()` before any D1 batch changes the active release.
+- Added regression tests for a missing release asset and an unavailable R2 binding; both assert that no D1 batch/activation occurs.
+- GitHub Actions validation succeeded for code commit `7a17ecbd911726419a790d6f8084b5d241e00c97` (run [46573104866](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46573104866)) and test commit `78f3f9c5e4d09db6ee1b415ee30234d7d5f488f6` (run [46573111522](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46573111522)): **122 tests passed, 0 failed; Vite production build passed**.
+- Cloudflare Pages Preview deployment succeeded for commit `78f3f9c`: [Preview](https://b08c7132.ai-creation-universe.pages.dev). This is a Pages Preview deployment, not a live shared-hosting Worker/R2 end-to-end test.
+- Shared Hosting Preview D1/R2/Worker resources remain unprovisioned; no migrations or Production changes were made.
