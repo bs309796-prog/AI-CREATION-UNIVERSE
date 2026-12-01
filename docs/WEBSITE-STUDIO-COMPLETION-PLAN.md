@@ -394,3 +394,11 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - For a shared-hosted project, the confirmation explains that the public site, platform subdomain, and release files will be removed. After successful deletion, the local editor state clears the stale published URL/provider marker.
 - For a Pages-published project, the confirmation correctly explains that the Pages site/custom domain remains online while its Owner Inbox is removed.
 - Verification: commit `1635b5c3d61c503499b360f3a9eae0ced9bb5fc9`, GitHub Actions run `46562408439`: **90 tests passed, 0 failed; Vite production build passed**.
+
+
+## Shared publish abuse protection — 2026-12-01
+
+- Added an atomic per-project shared publishing quota: five authenticated publish attempts per UTC hour, stored as a salted SHA-256 project hash rather than a raw Owner Key or client IP.
+- The endpoint checks ownership and validates release file paths before consuming quota; blocked attempts return HTTP 429 and a precise `Retry-After` value.
+- Missing quota storage fails closed with HTTP 503. Added migration `0006_shared_publish_limits.sql` and tests for hourly reset, project isolation, limit enforcement, and D1 failure.
+- This migration is not applied to any database; Preview-only application and verification remain required.
