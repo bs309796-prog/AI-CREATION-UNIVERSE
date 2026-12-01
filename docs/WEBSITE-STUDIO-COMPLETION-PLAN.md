@@ -907,3 +907,9 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 
 - Restored page navigation inside the sandboxed rendered preview. Preview links now send a page ID to the parent editor, which accepts messages only from its own iframe and only for pages in the active project.
 - Published/exported navigation remains ordinary relative links to the generated HTML filenames.
+
+
+## Authenticated backup hosting restore — refinement (2026-12-01)
+
+- Refined the import trust boundary: a private backup's original project ID/Owner Key is first authenticated against D1. If the cloud project exists, its saved hosting provider, published URL and domain state are restored from the authenticated cloud record, not from the user-controlled file.
+- If the backup is offline or does not match a cloud project, its provider status is not trusted; shared-hosted URLs/domains are cleared and custom domains remain pending until verified.
