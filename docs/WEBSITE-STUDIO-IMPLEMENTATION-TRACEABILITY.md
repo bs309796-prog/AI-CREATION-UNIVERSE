@@ -149,3 +149,5 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 
 
 - Added a client-side serialized project-size estimate to the pre-publish audit and Cloud Save action. It warns near 1.35 MB and blocks publish/Cloud Save above the server's 1.5 MB project limit, with guidance to reduce embedded assets or custom code.
+
+- AI revision requests now identify locally uploaded image/icon assets without sending their binary data to the provider. Explicit remove flags let the AI clear an image, hero background or icon when requested while preserving existing local assets for ordinary edits.
