@@ -1021,7 +1021,7 @@ function parseImportedExistingHTML(source, fileName) {
     warnings: [
       "JavaScript and embedded frames were removed for safety. Review and add trusted scripts manually in Advanced Code Editor.",
       linkedStyles.length ? "External HTTPS stylesheets were retained as CSS imports; review their sources before publishing." : "",
-      unbundledAssetCount ? `${unbundledAssetCount} relative image or media asset reference(s) were found. A single HTML import cannot copy those files; upload the assets separately and update their paths before publishing.` : ""
+      unbundledAssetCount ? `${unbundledAssetCount} relative image or media asset reference(s) were found. Use the companion uploader for PNG, JPG, WebP or GIF images; host video, audio and other files separately, then update their paths before publishing.` : ""
     ].filter(Boolean)
   };
 }
