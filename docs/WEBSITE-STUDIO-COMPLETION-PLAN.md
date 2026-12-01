@@ -57,6 +57,12 @@ Original feature branch: website-studio-completion
 - The Advanced Code Editor now has explicitly associated labels and spellcheck disabled for HTML/CSS/JavaScript/React fields, preventing mobile keyboard autocorrection from altering source code. Preview mode/device controls expose their selected state with `aria-pressed`.
 - These are source changes only. The Android `ERR_FILE_NOT_FOUND` issue remains unverified and must not be marked resolved until extracted ZIP navigation is tested on a real Android device/browser. No tests, build, Preview or Production deployment were run.
 
+## Mobile ZIP fallback follow-up — 2026-12-01
+
+- A visible `Download Website ZIP` link now appears after archive creation, in addition to the automatic download attempt. The generated Blob URL remains valid for up to ten minutes to give Android users time to tap the fallback link.
+- The fallback link is automatically cleared when its object URL is revoked, avoiding a stale download link being left on screen.
+- This is not a verified resolution of Android `ERR_FILE_NOT_FOUND`; real-device download, extraction and multi-page navigation checks remain outstanding. No tests/build/runtime checks were run.
+
 ## Completion sequence
 
 ### WS-01 — Stabilize current active Builder
