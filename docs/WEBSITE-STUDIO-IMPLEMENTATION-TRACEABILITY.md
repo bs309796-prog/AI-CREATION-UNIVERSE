@@ -231,3 +231,11 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Added `tests/website-export.test.js` for homepage naming, multi-page filename consistency, path traversal resistance, and start-page link mapping.
 - This closes a source-level path drift risk that could produce missing sibling-page links after extraction. It does not establish that Android archive extraction or file-URI navigation works on every device; real Android testing remains mandatory.
 - Tests/build/device checks have not yet been run for this update.
+
+
+## Responsive editor panels and disclosure accessibility — source update (2026-12-01)
+
+- Added explicit `aria-expanded` and `aria-controls` state to Theme, Database/API Integrations, SEO, and Advanced Code Editor disclosure controls, with named region containers for assistive technology.
+- Improved editor control sizing and narrow-screen behavior: 44px minimum button targets, bounded input/textarea/select widths, and min-width-safe accordion content. Existing one-column mobile editor layout remains in place.
+- Added `tests/website-studio-panels.test.js` to check disclosure wiring, named regions, touch targets, and responsive overflow safeguards.
+- Source-only change. Automated tests, Vite build, Android device testing, and browser verification have not yet been run. No deployment or Production change was made.
