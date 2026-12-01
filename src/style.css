@@ -1819,3 +1819,24 @@ footer {color:#6e83b7!important;}
     pointer-events: none;
   }
 }
+
+
+/* Keep project actions reachable while the long editor is scrolled on Android. */
+@media (max-width: 760px) {
+  .website-studio-workspace {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .website-studio-workspace .ws-studio-toolbar {
+    position: sticky;
+    top: calc(59px + env(safe-area-inset-top, 0px));
+    z-index: 22;
+    background: rgba(8, 19, 35, .97) !important;
+    border: 1px solid rgba(110, 205, 244, .32) !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .42);
+    backdrop-filter: blur(16px);
+  }
+  .website-studio-workspace .ws-studio-toolbar:focus-visible {
+    outline: 2px solid #6edcf4;
+    outline-offset: 2px;
+  }
+}
