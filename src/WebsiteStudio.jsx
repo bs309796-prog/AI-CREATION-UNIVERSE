@@ -2629,8 +2629,8 @@ export default function WebsiteStudio({ onBack }) {
               onDragStart={e => e.dataTransfer.setData("page-index", String(index))}
               onDragOver={e => e.preventDefault()}
               onDrop={e => onPageDrop(e, index)}
-              style={{ display: "flex", gap: 5, marginBottom: 7, alignItems: "center" }}>
-              <button type="button" style={{ ...buttonStyle, flex: 1, textAlign: "left", background: activePage?.id === page.id ? "#ede9fe" : "#fff" }}
+              style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 7, alignItems: "center" }}>
+              <button type="button" style={{ ...buttonStyle, flex: 1, minWidth: 120, textAlign: "left", background: activePage?.id === page.id ? "#ede9fe" : "#fff" }}
                 aria-current={activePage?.id === page.id ? "page" : undefined}
                 onClick={() => { setActivePageId(page.id); setActiveSectionId(null); }}>
                 ⠿ {page.title} <small>/{page.slug === "index" ? "" : page.slug}</small>
