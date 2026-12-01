@@ -116,3 +116,5 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Added a pre-publish quality-check error when auth sections exist without a Supabase Project URL and public publishable/anon key. Added setup guidance for Email/Password provider, Auth Site URL/redirect allowlist and RLS.
 - Passwords go directly to the website owner's Supabase Auth project; they are not written to Website Studio D1 or Owner Inbox. No service-role/private key is embedded in generated site code.
 - Live Supabase Auth, email confirmation, redirect allowlist, RLS and actual sign-in/sign-up flows remain for the final consolidated runtime audit. No tests/build/preview/deployment were run during this source phase.
+
+- Follow-up source reconciliation: login/register sections are excluded from the generic CTA-link quality warnings because they submit to Supabase Auth rather than navigate to a contact anchor. This keeps the pre-publish audit focused on the correct integration requirement.
