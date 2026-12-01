@@ -2778,7 +2778,7 @@ ${startPageLinks}
 
       const customCode = website.customCode || {};
       (website.customAssets || []).forEach(asset => {
-        const match = String(asset.dataUrl || "").match(/^data:image\\/(?:png|jpeg|webp|gif);base64,([A-Za-z0-9+/]+={0,2})$/);
+        const match = String(asset.dataUrl || "").match(/^data:image\/(?:png|jpeg|webp|gif);base64,([A-Za-z0-9+/]+={0,2})$/);
         const safePath = normalizeWebsiteAssetPath(asset.path);
         if (match && safePath) zip.file(safePath, match[1], { base64: true });
       });
