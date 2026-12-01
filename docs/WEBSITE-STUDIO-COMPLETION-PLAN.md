@@ -788,3 +788,8 @@ The following source changes were made after the previously recorded 163-test/pr
 - Shared release-retention/rollback coordination, custom-domain operational safeguards, and associated documentation updates.
 
 **No tests, production build, Preview deployment, D1 migration, or runtime browser/API checks were run for these post-snapshot changes.** The previously recorded 163-test/build result applies only to its recorded earlier commit, not this current branch head. Keep PR #8 in Draft and do not merge or deploy these changes until the agreed final audit.
+
+
+## Private backup download hardening — development update (2026-12-01)
+
+- The same attached-anchor and 60-second Blob URL cleanup helper is now used for private JSON backups as well as website ZIP exports, improving Android/mobile download handoff reliability.
