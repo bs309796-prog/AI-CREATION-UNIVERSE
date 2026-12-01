@@ -134,3 +134,60 @@ test("generation API fails closed when the quota database is not configured", as
   const data = await response.json();
   assert.match(data.error, /usage-limit database is not configured/i);
 });
+
+
+test("fullWebsite mode removes unsafe AI-generated links and non-HTTPS images", async () => {
+  const originalFetch = globalThis.fetch;
+  const generated = {
+    name: "Safe Portfolio",
+    theme: {},
+    seo: { title: "Safe Portfolio", description: "A portfolio." },
+    pages: [{
+      title: "Home",
+      slug: "index",
+      sections: [
+        {
+          type: "hero",
+          title: "Unsafe CTA",
+          buttonText: "Click",
+          buttonUrl: "javascript:alert(1)",
+          image: "data:image/svg+xml,<svg onload=alert(1)>",
+          heroBackgroundImage: "http://insecure.example/image.jpg"
+        },
+        {
+          type: "cta",
+          title: "Safe CTA",
+          buttonText: "View Work",
+          buttonUrl: "./work.html",
+          image: "https://cdn.example.test/work.jpg"
+        },
+        {
+          type: "contact",
+          title: "Contact",
+          buttonText: "Email",
+          buttonUrl: "mailto:hello@example.test"
+        }
+      ]
+    }]
+  };
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a portfolio website", mode: "fullWebsite" }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    const [unsafe, safe, contact] = data.website.pages[0].sections;
+    assert.equal(unsafe.buttonUrl, "");
+    assert.equal(unsafe.image, "");
+    assert.equal(unsafe.heroBackgroundImage, "");
+    assert.equal(safe.buttonUrl, "./work.html");
+    assert.equal(safe.image, "https://cdn.example.test/work.jpg");
+    assert.equal(contact.buttonUrl, "mailto:hello@example.test");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
