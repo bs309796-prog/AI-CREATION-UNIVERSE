@@ -24,9 +24,36 @@ export async function readContactBody(request, maxBytes = 16 * 1024) {
     throw new Error("REQUEST_TOO_LARGE");
   }
 
-  const raw = await request.text();
-  if (encoder.encode(raw).byteLength > maxBytes) {
-    throw new Error("REQUEST_TOO_LARGE");
+  if (!request.body) return {};
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        throw new Error("REQUEST_TOO_LARGE");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  let raw;
+  try {
+    raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    throw new Error("INVALID_JSON");
   }
 
   const contentType = request.headers.get("Content-Type") || "";
