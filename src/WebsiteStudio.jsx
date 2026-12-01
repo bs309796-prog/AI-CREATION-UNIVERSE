@@ -2733,6 +2733,36 @@ export default function WebsiteStudio({ onBack }) {
       zip.file("sitemap.xml", seoFiles.sitemap);
       zip.file("robots.txt", seoFiles.robots);
 
+      // A touch-friendly local start page gives Android users a clear entry point
+      // after extracting the archive, without changing the site's actual homepage.
+      const startPageLinks = website.pages.map((page, index) => {
+        const fileName = index === 0 ? "index.html" : `${slugify(page.slug)}.html`;
+        return `<a class="page-link" href="./${escapeHTML(fileName)}"><span>${escapeHTML(page.title || `Page ${index + 1}`)}</span><small>${escapeHTML(fileName)}</small></a>`;
+      }).join("\\n");
+      zip.file("START-HERE.html", `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Open ${escapeHTML(website.name)}</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 40px;font:16px/1.55 system-ui,sans-serif;background:#101827;color:#f4f7fb}
+main{max-width:720px;margin:0 auto}h1{font-size:clamp(26px,6vw,38px);line-height:1.15}p{color:#b8c6d8}
+.primary,.page-link{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:13px 16px;margin:10px 0;border:1px solid #43536b;border-radius:12px;background:#1b2a3d;color:#fff;text-decoration:none;overflow-wrap:anywhere}
+.primary{justify-content:center;background:#2563eb;border-color:#2563eb;font-weight:800}
+small{color:#b8c6d8;font-size:12px;text-align:right}.help{margin-top:24px;padding:16px;border:1px solid #43536b;border-radius:12px;background:#172235}
+</style>
+</head>
+<body><main>
+<h1>${escapeHTML(website.name)}</h1>
+<p>Your website files are ready. If you are on Android, extract the complete ZIP into one folder first, then open this page from that extracted folder.</p>
+<a class="primary" href="./index.html">Open Website Homepage</a>
+<h2>Website pages</h2>
+${startPageLinks}
+<section class="help"><strong>Android help</strong><p>If you see ERR_FILE_NOT_FOUND, the ZIP may still be open in the archive viewer. Return to Downloads, choose Extract, open the extracted folder, and launch START-HERE.html or index.html from there. Keep all exported files together in the same folder.</p></section>
+</main></body></html>`);
+
       const customCode = website.customCode || {};
       zip.file("source/custom.html", customCode.html || "");
       zip.file("source/styles.css", customCode.css || "");
