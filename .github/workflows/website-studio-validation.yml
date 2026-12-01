@@ -49,4 +49,7 @@ jobs:
 
       - name: Smoke test deployed Cloudflare Preview
         if: github.event_name == 'push'
+        env:
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: node scripts/preview-smoke.mjs
