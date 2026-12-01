@@ -318,7 +318,7 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Added path normalization, encoded-separator/traversal rejection, MIME handling, ETags, cache policy, and basic security headers.
 - Routed contact form POST/OPTIONS requests through the existing contact handler, deriving the project ID from the verified hostname instead of trusting visitor-supplied project IDs.
 - Added `migrations/0005_shared_site_hosting.sql` and Worker regression tests.
-- The runtime is source-only and not deployed. The R2 upload/publish path, domain verification lifecycle, Wrangler bindings, Preview resources, and runtime tests remain outstanding. Migration 0005 has not been applied.
+- The runtime is source-only and not deployed. The R2 upload/publish endpoint and Website Studio feature-flag integration were added in later milestones below. Domain verification lifecycle, actual Preview bindings/resources, migration application, and runtime tests remain outstanding. Migration 0005 has not been applied.
 
 
 ## Shared R2 publishing — development update
@@ -328,7 +328,7 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Derives MIME types from validated extensions, stores a release manifest, and activates a new release using a D1 batch that archives the previous release and switches the active pointer.
 - Attempts to mark failed releases and remove partial R2 objects when upload/activation fails.
 - Added regression tests for successful activation, authentication rejection, unsafe paths, missing entry page, and R2 failure.
-- Endpoint is not connected to the Website Studio UI or deployed. It requires isolated Preview D1 migration 0005 and the `SITE_ASSETS` R2 binding; neither has been applied/provisioned.
+- The endpoint was subsequently connected to the Website Studio Publish / Update flow behind the shared-hosting readiness check and feature flag (see hosting architecture section 9). It is not deployed or enabled in Preview/Production. It requires isolated Preview D1 migration 0005 and the `SITE_ASSETS` R2 binding; neither has been applied/provisioned.
 
 
 ## Feature-branch automated validation — development update
