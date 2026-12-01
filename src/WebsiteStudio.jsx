@@ -3780,23 +3780,23 @@ ${startPageLinks}
           <button style={buttonStyle} onClick={() => setShowCode(!showCode)}>{"</>"} Advanced Code Editor</button>
           {showCode && <div style={{ marginTop: 12 }}>
             <p style={{ fontSize: 13 }}>Custom HTML, CSS and JavaScript are included in the live HTML preview and exported website. React component code is exported separately as a Vite starter source file.</p>
-            <label>Custom HTML</label>
-            <textarea style={{ ...inputStyle, minHeight: 180, fontFamily: "monospace" }}
+            <label htmlFor="ws-custom-html">Custom HTML</label>
+            <textarea id="ws-custom-html" spellCheck={false} style={{ ...inputStyle, minHeight: 180, fontFamily: "monospace" }}
               value={website.customCode?.html || ""}
               onChange={e => updateWebsite({ customCode: { ...(website.customCode || {}), html: e.target.value } })}
               placeholder="<section><h2>My custom section</h2></section>" />
-            <label>Custom CSS</label>
-            <textarea style={{ ...inputStyle, minHeight: 160, fontFamily: "monospace" }}
+            <label htmlFor="ws-custom-css">Custom CSS</label>
+            <textarea id="ws-custom-css" spellCheck={false} style={{ ...inputStyle, minHeight: 160, fontFamily: "monospace" }}
               value={website.customCode?.css || ""}
               onChange={e => updateWebsite({ customCode: { ...(website.customCode || {}), css: e.target.value } })}
               placeholder=".my-section { padding: 40px; }" />
-            <label>Custom JavaScript</label>
-            <textarea style={{ ...inputStyle, minHeight: 160, fontFamily: "monospace" }}
+            <label htmlFor="ws-custom-js">Custom JavaScript</label>
+            <textarea id="ws-custom-js" spellCheck={false} style={{ ...inputStyle, minHeight: 160, fontFamily: "monospace" }}
               value={website.customCode?.js || ""}
               onChange={e => updateWebsite({ customCode: { ...(website.customCode || {}), js: e.target.value } })}
               placeholder="document.addEventListener('DOMContentLoaded', () => { console.log('Website ready'); });" />
-            <label>React Component (JSX)</label>
-            <textarea style={{ ...inputStyle, minHeight: 180, fontFamily: "monospace" }}
+            <label htmlFor="ws-custom-react">React Component (JSX)</label>
+            <textarea id="ws-custom-react" spellCheck={false} style={{ ...inputStyle, minHeight: 180, fontFamily: "monospace" }}
               value={website.customCode?.react || ""}
               onChange={e => updateWebsite({ customCode: { ...(website.customCode || {}), react: e.target.value } })}
               placeholder="export default function App() { return <main><h1>Hello world</h1></main>; }" />
@@ -3807,13 +3807,13 @@ ${startPageLinks}
       <div className="studio-preview-panel" style={{ border: "1px solid #ddd", borderRadius: 12, padding: 14, marginTop: 18 }}>
         <div className="ws-preview-heading" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 12 }}>
           <div><span className="ws-studio-eyebrow">REAL-TIME RESPONSIVE PREVIEW</span><h3 style={{ margin: "5px 0 0", flex: 1 }}>Live Website Preview</h3></div>
-          <button style={{ ...buttonStyle, background: previewMode === "visual" ? "#ede9fe" : "#fff" }}
-            onClick={() => setPreviewMode("visual")}>Visual Editor</button>
-          <button style={{ ...buttonStyle, background: previewMode === "rendered" ? "#ede9fe" : "#fff" }}
-            onClick={() => setPreviewMode("rendered")}>Rendered Website</button>
+          <button type="button" style={{ ...buttonStyle, background: previewMode === "visual" ? "#ede9fe" : "#fff" }}
+            aria-pressed={previewMode === "visual"} onClick={() => setPreviewMode("visual")}>Visual Editor</button>
+          <button type="button" style={{ ...buttonStyle, background: previewMode === "rendered" ? "#ede9fe" : "#fff" }}
+            aria-pressed={previewMode === "rendered"} onClick={() => setPreviewMode("rendered")}>Rendered Website</button>
           {["desktop", "tablet", "mobile"].map(size => (
-            <button key={size} style={{ ...buttonStyle, background: device === size ? "#ede9fe" : "#fff" }}
-              onClick={() => setDevice(size)}>{size}</button>
+            <button type="button" key={size} style={{ ...buttonStyle, background: device === size ? "#ede9fe" : "#fff" }}
+              aria-pressed={device === size} onClick={() => setDevice(size)}>{size}</button>
           ))}
         </div>
         {previewMode === "visual" ? (
