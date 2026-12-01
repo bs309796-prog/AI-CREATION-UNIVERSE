@@ -6,8 +6,9 @@ import { sha256Hex } from "../functions/api/_contact.js";
 const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
 const OWNER_KEY = "A".repeat(48);
 
-async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.example.test", quotaBlocked = false, quotaUnavailable = false, quotaSchemaMissing = false } = {}) {
+async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.example.test", quotaBlocked = false, quotaUnavailable = false, quotaSchemaMissing = false, activationRace = false } = {}) {
   const calls = [];
+  let activeReleaseId = null;
   const ownerKeyHash = await sha256Hex(OWNER_KEY);
   const DB = {
     prepare(sql) {
@@ -20,6 +21,9 @@ async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.e
         async first() {
           calls.push({ type: "first", sql, values: this.values });
           if (sql.includes("website_cloud_projects")) return { owner_key_hash: ownerKeyHash };
+          if (sql.includes("SELECT current_release_id FROM website_site_settings")) {
+            return activeReleaseId ? { current_release_id: activeReleaseId } : null;
+          }
           if (sql.includes("INSERT INTO website_shared_publish_limits")) {
             if (quotaUnavailable) throw new Error("quota table unavailable");
             return quotaBlocked ? null : { request_count: 1 };
@@ -49,17 +53,22 @@ async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.e
     },
     async batch(statements) {
       calls.push({ type: "batch", statements });
+      if (!activationRace) activeReleaseId = statements[2].values[1];
       return [];
     }
   };
   const objects = [];
+  const deletedKeys = [];
   const SITE_ASSETS = {
     async put(key, value, options) {
       if (putError) throw new Error("R2 write failed");
       objects.push({ key, value, options });
+    },
+    async delete(key) {
+      deletedKeys.push(key);
     }
   };
-  return { env: { DB, SITE_ASSETS, SHARED_HOSTING_ENABLED: enabled ? "true" : "false", SHARED_HOSTING_DOMAIN: baseDomain }, calls, objects };
+  return { env: { DB, SITE_ASSETS, SHARED_HOSTING_ENABLED: enabled ? "true" : "false", SHARED_HOSTING_DOMAIN: baseDomain }, calls, objects, deletedKeys };
 }
 
 function makeRequest(body) {
@@ -106,6 +115,18 @@ test("POST stores immutable R2 objects and atomically activates the new release"
   assert.equal(batch.statements.length, 4);
   assert.ok(batch.statements[2].sql.includes("website_site_settings"));
   assert.ok(batch.statements[3].sql.includes("website_site_domains"));
+});
+
+test("POST returns a conflict and cleans up when another update wins activation", async () => {
+  const { env, calls, objects, deletedKeys } = await makeEnv({ activationRace: true });
+  const response = await onRequestPost({ request: makeRequest(validBody()), env });
+  const data = await response.json();
+  assert.equal(response.status, 409);
+  assert.equal(data.success, false);
+  assert.match(data.error, /Another publish or rollback changed the active website/);
+  assert.equal(objects.length, 2);
+  assert.equal(deletedKeys.length, 2);
+  assert.ok(calls.some(call => call.type === "run" && call.sql.includes("SET status = 'failed'")));
 });
 
 test("POST rejects an incorrect Owner Key before writing any objects", async () => {
