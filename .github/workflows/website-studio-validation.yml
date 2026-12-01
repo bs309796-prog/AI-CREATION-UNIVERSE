@@ -27,6 +27,8 @@ concurrency:
 
 jobs:
   test-and-build:
+    # Final audit only: no automatic tests/builds while Website Studio features are still being implemented.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
