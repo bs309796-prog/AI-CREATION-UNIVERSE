@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import JSZip from "jszip";
 import { safeLinkTarget } from "./studio/website-links.js";
+import { safePublishedUrl } from "./studio/website-urls.js";
 import { csvCell } from "./studio/csv.js";
 import { normalizeSectionDesign } from "./studio/section-design.js";
 
@@ -272,7 +273,7 @@ function normalizeWebsite(input, identityFallback = null) {
       js: typeof input.customCode?.js === "string" ? input.customCode.js.slice(0, 50000) : "",
       react: typeof input.customCode?.react === "string" ? input.customCode.react.slice(0, 100000) : ""
     },
-    publishedUrl: typeof input.publishedUrl === "string" ? input.publishedUrl.slice(0, 2048) : "",
+    publishedUrl: safePublishedUrl(input.publishedUrl),
     hostingProvider: input.hostingProvider === "shared" ? "shared" : "pages",
     customDomain: input.customDomain && typeof input.customDomain === "object" ? input.customDomain : null,
     pages
