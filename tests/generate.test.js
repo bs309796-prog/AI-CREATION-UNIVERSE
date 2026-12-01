@@ -77,7 +77,7 @@ test("generation API rejects requests when the Gemini key is missing", async () 
   });
   assert.equal(response.status, 503);
   const data = await response.json();
-  assert.match(data.error, /isolated Preview D1/);
+  assert.match(data.error, /GEMINI_API_KEY is missing/);
 });
 
 test("generation API rejects an empty website prompt", async () => {
