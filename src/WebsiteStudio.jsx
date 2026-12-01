@@ -1040,6 +1040,7 @@ export default function WebsiteStudio({ onBack }) {
   currentWebsiteRef.current = website;
   const [activePageId, setActivePageId] = useState(null);
   const [activeSectionId, setActiveSectionId] = useState(null);
+  const [pageDialog, setPageDialog] = useState(null);
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
   const [generationError, setGenerationError] = useState("");
@@ -1346,10 +1347,23 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const renamePage = (pageId) => {
-    const page = website.pages.find(p => p.id === pageId);
-    const title = window.prompt("Enter page name:", page?.title || "");
-    if (!title?.trim()) return;
-    updatePage(pageId, { title: title.trim(), slug: pageId === website.pages[0].id ? "index" : uniquePageSlug(title, website.pages, pageId) });
+    const page = website.pages.find(item => item.id === pageId);
+    if (!page) return;
+    setPageDialog({ type: "rename", pageId, value: page.title || "" });
+  };
+
+  const submitPageRename = () => {
+    if (!pageDialog || pageDialog.type !== "rename") return;
+    const title = String(pageDialog.value || "").trim().slice(0, 80);
+    if (!title) return setMessage("Enter a page name before saving.");
+    const page = website.pages.find(item => item.id === pageDialog.pageId);
+    if (!page) return setPageDialog(null);
+    updatePage(page.id, {
+      title,
+      slug: page.id === website.pages[0].id ? "index" : uniquePageSlug(title, website.pages, page.id)
+    });
+    setPageDialog(null);
+    setMessage("Page name updated.");
   };
 
   const duplicatePage = (pageId) => {
@@ -1369,14 +1383,24 @@ export default function WebsiteStudio({ onBack }) {
 
   const deletePage = (pageId) => {
     if (website.pages.length <= 1) return setMessage("At least one page is required.");
-    if (!window.confirm("Delete this page?")) return;
-    const pages = website.pages.filter(p => p.id !== pageId);
-    if (pages.length === website.pages.length) return;
+    const page = website.pages.find(item => item.id === pageId);
+    if (!page) return;
+    setPageDialog({ type: "delete", pageId, value: page.title || "this page" });
+  };
+
+  const confirmPageDelete = () => {
+    if (!pageDialog || pageDialog.type !== "delete") return;
+    const pageId = pageDialog.pageId;
+    const pages = website.pages.filter(page => page.id !== pageId);
+    if (pages.length === website.pages.length) return setPageDialog(null);
+    if (!pages.length) return setMessage("At least one page is required.");
     updateWebsite({ pages });
     if (activePageId === pageId) {
       setActivePageId(pages[0].id);
       setActiveSectionId(null);
     }
+    setPageDialog(null);
+    setMessage("Page deleted.");
   };
 
   const addSection = (type) => {
@@ -3881,6 +3905,68 @@ ${startPageLinks}
           </div>}
         </div>
       </div>
+
+      {pageDialog && (
+        <div
+          className="ws-dialog-backdrop"
+          onMouseDown={event => { if (event.target === event.currentTarget) setPageDialog(null); }}
+          style={{
+            position: "fixed", inset: 0, zIndex: 10000, display: "flex",
+            alignItems: "center", justifyContent: "center", padding: "max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom))",
+            background: "rgba(2, 6, 23, .76)", overflowY: "auto"
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ws-page-dialog-title"
+            aria-describedby="ws-page-dialog-description"
+            onMouseDown={event => event.stopPropagation()}
+            onKeyDown={event => {
+              if (event.key === "Escape") setPageDialog(null);
+              if (event.key === "Enter" && pageDialog.type === "rename" && event.target.tagName === "INPUT") submitPageRename();
+            }}
+            style={{
+              width: "min(100%, 440px)", maxHeight: "min(90dvh, 620px)", overflowY: "auto",
+              padding: 20, borderRadius: 16, border: "1px solid #64748b",
+              background: "#0f172a", color: "#f8fafc", boxShadow: "0 24px 70px rgba(0,0,0,.45)"
+            }}
+          >
+            <h3 id="ws-page-dialog-title" style={{ margin: "0 0 8px", color: "#f8fafc" }}>
+              {pageDialog.type === "rename" ? "Rename page" : "Delete page?"}
+            </h3>
+            <p id="ws-page-dialog-description" style={{ margin: "0 0 14px", fontSize: 14, color: "#cbd5e1", overflowWrap: "anywhere" }}>
+              {pageDialog.type === "rename"
+                ? "Choose a name for this page. Its URL slug will be updated automatically."
+                : "This will permanently remove “" + pageDialog.value + "” from the current project."}
+            </p>
+            {pageDialog.type === "rename" && (
+              <label htmlFor="ws-page-rename-input" style={{ display: "block", color: "#f8fafc", fontWeight: 700 }}>
+                Page name
+                <input
+                  id="ws-page-rename-input"
+                  autoFocus
+                  maxLength={80}
+                  value={pageDialog.value}
+                  onChange={event => setPageDialog(current => current ? { ...current, value: event.target.value } : current)}
+                  style={{ width: "100%", minHeight: 48, marginTop: 8, padding: "12px 14px", border: "1px solid #94a3b8", borderRadius: 9, background: "#fff", color: "#111827", fontSize: 16 }}
+                />
+              </label>
+            )}
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: 10, marginTop: 18 }}>
+              <button type="button" style={buttonStyle} onClick={() => setPageDialog(null)}>Cancel</button>
+              <button
+                type="button"
+                style={{ ...buttonStyle, background: pageDialog.type === "delete" ? "#b91c1c" : "#2563eb", color: "#fff", borderColor: "transparent" }}
+                onClick={pageDialog.type === "rename" ? submitPageRename : confirmPageDelete}
+                disabled={pageDialog.type === "rename" && !String(pageDialog.value || "").trim()}
+              >
+                {pageDialog.type === "rename" ? "Save name" : "Delete page"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
 
       <div className="studio-preview-panel" style={{ border: "1px solid #ddd", borderRadius: 12, padding: 14, marginTop: 18 }}>
         <div className="ws-preview-heading" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 12 }}>
