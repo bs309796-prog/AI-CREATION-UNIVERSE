@@ -1,5 +1,6 @@
 
 import { consumeGenerationQuota } from "./_generation-quota.js";
+import { previewDatabaseIsolated, previewDatabaseIsolationError } from "./_contact.js";
 
 const SECTION_TYPES = [
   "hero", "about", "features", "services", "gallery",
@@ -423,6 +424,7 @@ export async function onRequestGet() {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (!previewDatabaseIsolated(request, env)) return jsonError(previewDatabaseIsolationError().error, 503);
   try {
     const apiKey = env.GEMINI_API_KEY;
 
