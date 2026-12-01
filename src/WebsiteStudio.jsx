@@ -486,7 +486,7 @@ function auditWebsite(website, { inboxActivated = false } = {}) {
   return findings;
 }
 
-function makePageHTML(website, page, canonicalOverride = "") {
+function makePageHTML(website, page, canonicalOverride = "", publishContext = {}) {
   const theme = website.theme || {};
   const customCode = website.customCode || {};
   const customHTML = typeof customCode.html === "string" ? customCode.html : "";
@@ -503,7 +503,6 @@ function makePageHTML(website, page, canonicalOverride = "") {
   const restBootstrap = restBaseUrl
     ? `<script>window.acuApiRequest=async function(path,options={}){const base=new URL(${safeScriptJSON(restBaseUrl)});if(!base.pathname.endsWith("/"))base.pathname+="/";const target=new URL(String(path||"").replace(/^\\/+/, ""),base);if(target.origin!==base.origin||!target.pathname.startsWith(base.pathname))throw new Error("API request must stay inside the configured HTTPS API base path.");const method=String(options.method||"GET").toUpperCase();if(!["GET","POST","PUT","PATCH","DELETE"].includes(method))throw new Error("Unsupported API method.");const headers={"Accept":"application/json",...(options.headers||{})};const body=options.body===undefined?undefined:(typeof options.body==="string"?options.body:JSON.stringify(options.body));if(body!==undefined&&!Object.keys(headers).some(key=>key.toLowerCase()==="content-type"))headers["Content-Type"]="application/json";const response=await fetch(target.toString(),{...options,method,headers,body});if(!response.ok)throw new Error("API request failed (HTTP "+response.status+").");const type=response.headers.get("content-type")||"";return type.includes("application/json")?response.json():response.text();};</script>`
     : "";
-  const contactApiUrl = getContactSubmitUrl(window.location.origin);
   const activeSharedDomain = website.sharedDomain?.status === "verified" &&
     website.sharedDomain?.tlsStatus === "active" && website.sharedDomain?.isPrimary &&
     website.sharedDomain?.domain ? website.sharedDomain.domain : "";
@@ -515,6 +514,12 @@ function makePageHTML(website, page, canonicalOverride = "") {
         : website.publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`);
   const canonicalPath = page.slug === "index" ? "/" : `/${slugify(page.slug)}.html`;
   const canonicalOrigin = canonicalBase.endsWith("/") ? canonicalBase.slice(0, -1) : canonicalBase;
+  // Shared-hosted published forms must go through the same-host Worker route,
+  // which derives the tenant from its verified hostname. Pages-hosted forms
+  // use the central endpoint, which independently checks the browser Origin.
+  const contactApiUrl = publishContext.hostingProvider === "shared"
+    ? `${canonicalOrigin}/api/contact-submit`
+    : getContactSubmitUrl(window.location.origin);
   const canonicalUrl = `${canonicalOrigin}${canonicalPath}`;
   const header = website.header || {};
   const footer = website.footer || {};
@@ -1339,12 +1344,12 @@ export default function WebsiteStudio({ onBack }) {
       const files = [
         {
           path: "index.html",
-          content: makePageHTML(website, website.pages[0], seoBaseUrl),
+          content: makePageHTML(website, website.pages[0], seoBaseUrl, { hostingProvider: useSharedHosting ? "shared" : "pages" }),
           contentType: "text/html; charset=utf-8"
         },
         ...website.pages.slice(1).map(page => ({
           path: `${slugify(page.slug)}.html`,
-          content: makePageHTML(website, page, seoBaseUrl),
+          content: makePageHTML(website, page, seoBaseUrl, { hostingProvider: useSharedHosting ? "shared" : "pages" }),
           contentType: "text/html; charset=utf-8"
         })),
         { path: "sitemap.xml", content: seoFiles.sitemap, contentType: "application/xml; charset=utf-8" },
