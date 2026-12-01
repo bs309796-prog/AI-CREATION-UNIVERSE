@@ -651,7 +651,7 @@ function sanitizePreviewCustomHTML(source) {
       .replace(/<(?:object|embed)\b[^>]*\/?>/gi, "")
       .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
       .replace(/\s+(srcdoc|formaction|action|method|target)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-      .replace(/(?:href|src)\s*=\s*(["'])\s*(?:javascript:|data:text\/html)[\s\S]*?\1/gi, "");
+      .replace(/(?:href|src)\s*=\s*(["'])\s*(?:javascript:|data:text\/html|vbscript:|file:)[\s\S]*?\1/gi, "");
   }
   const parsed = new DOMParser().parseFromString(html, "text/html");
   parsed.querySelectorAll("script, iframe, object, embed").forEach(node => node.remove());
@@ -669,7 +669,7 @@ function sanitizePreviewCustomHTML(source) {
       const name = attribute.name.toLowerCase();
       const value = attribute.value.trim();
       if (name.startsWith("on") || name === "srcdoc" || name === "formaction" ||
-          ((name === "href" || name === "src" || name === "xlink:href") && /^javascript:/i.test(value))) {
+          ((name === "href" || name === "src" || name === "xlink:href") && /^(?:javascript:|data:text\/html|vbscript:|file:)/i.test(value))) {
         node.removeAttribute(attribute.name);
       }
     }
