@@ -38,7 +38,8 @@ jobs:
         run: npm run build
 
       - name: Smoke test deployed Cloudflare Preview
-        if: github.event_name == 'push'
+        # This workflow has no push trigger; manual dispatch is the supported way to run the smoke check.
+        if: github.event_name == 'workflow_dispatch'
         env:
           CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
           CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}

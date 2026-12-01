@@ -17,30 +17,32 @@ async function makeEnv({ ownerHash = null, releaseStatus = "archived", currentRe
       return this;
     },
     prepare(sql) {
-      return {
+      const statement = {
+        sql,
+        values: [],
         bind(...values) {
-          return {
-            sql,
-            values,
-            async first() {
-              calls.push({ type: "first", sql, values });
-              if (sql.includes("website_cloud_projects")) return { owner_key_hash: expectedHash };
-              if (sql.includes("SELECT current_release_id")) return { current_release_id: activeReleaseId };
-              if (sql.includes("website_site_releases")) return { status: releaseStatus, manifest_json: JSON.stringify([{ path: "index.html" }, { path: "assets/site.css" }]) };
-              if (sql.includes("website_site_domains")) return domain ? { hostname: domain } : null;
-              if (sql.includes("website_site_settings")) return { current_release_id: currentReleaseId };
-              return null;
-            },
-            async all() {
-              calls.push({ type: "all", sql, values });
-              return { results: [
-                { release_id: "323e4567-e89b-42d3-a456-426614174000", status: "published", created_at: "2026-11-30T11:00:00.000Z" },
-                { release_id: RELEASE_ID, status: "archived", created_at: "2026-11-30T10:00:00.000Z" }
-              ] };
-            }
-          };
+          return { ...statement, values };
+        },
+        async first() {
+          calls.push({ type: "first", sql, values: this.values });
+          if (sql.includes("SELECT archived_at FROM website_site_releases")) return { archived_at: null };
+          if (sql.includes("website_site_release_cleanup")) return null;
+          if (sql.includes("website_cloud_projects")) return { owner_key_hash: expectedHash };
+          if (sql.includes("SELECT current_release_id")) return { current_release_id: activeReleaseId };
+          if (sql.includes("website_site_releases")) return { status: releaseStatus, manifest_json: JSON.stringify([{ path: "index.html" }, { path: "assets/site.css" }]) };
+          if (sql.includes("website_site_domains")) return domain ? { hostname: domain } : null;
+          if (sql.includes("website_site_settings")) return { current_release_id: currentReleaseId };
+          return null;
+        },
+        async all() {
+          calls.push({ type: "all", sql, values: this.values });
+          return { results: [
+            { release_id: "323e4567-e89b-42d3-a456-426614174000", status: "published", created_at: "2026-11-30T11:00:00.000Z" },
+            { release_id: RELEASE_ID, status: "archived", created_at: "2026-11-30T10:00:00.000Z" }
+          ] };
         }
       };
+      return statement;
     },
     async batch(statements) {
       calls.push({ type: "batch", statements });

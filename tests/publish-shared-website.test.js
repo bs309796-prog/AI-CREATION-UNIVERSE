@@ -252,7 +252,7 @@ test("GET reports ready only when the feature flag and all shared-hosting bindin
   assert.equal(data.enabled, true);
   assert.equal(data.ready, true);
   assert.equal(data.baseDomain, "sites.example.test");
-  assert.equal(calls.filter(call => call.type === "first").length, 9);
+  assert.equal(calls.filter(call => call.type === "first").length, 11);
 });
 
 test("GET reports not ready when required contact inbox or rate-limit tables are missing", async () => {

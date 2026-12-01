@@ -1046,6 +1046,7 @@ export default function WebsiteStudio({ onBack }) {
   const [projectName, setProjectName] = useState("My Website Project");
   const [selectedTemplate, setSelectedTemplate] = useState("business");
   const [inboxMessages, setInboxMessages] = useState([]);
+  const [inboxHasMore, setInboxHasMore] = useState(false);
   const [inboxRetentionDays, setInboxRetentionDays] = useState("90");
   const [inboxLoading, setInboxLoading] = useState(false);
   const [ownerKeyVisible, setOwnerKeyVisible] = useState(false);
@@ -1179,6 +1180,7 @@ export default function WebsiteStudio({ onBack }) {
   // project's already-active inbox is not incorrectly reset after the load.
   useEffect(() => {
     setInboxMessages([]);
+    setInboxHasMore(false);
     setInboxRetentionDays("90");
   }, [website.projectId]);
 
@@ -1714,20 +1716,28 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
-  const loadOwnerInbox = async () => {
+  const fetchOwnerInboxPage = async (beforeId = null) => {
+    const response = await fetch("/api/contact-inbox/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + website.ownerKey },
+      body: JSON.stringify({ projectId: website.projectId, limit: 100, beforeId })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) throw new Error(data.error || "Inbox could not be loaded.");
+    return data;
+  };
+
+  const loadOwnerInbox = async ({ append = false } = {}) => {
     setInboxLoading(true);
     try {
-      const response = await fetch("/api/contact-inbox/messages", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${website.ownerKey}` },
-        body: JSON.stringify({ projectId: website.projectId })
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || !data.success) throw new Error(data.error || "Inbox could not be loaded.");
-      setInboxMessages(Array.isArray(data.messages) ? data.messages : []);
+      const beforeId = append && inboxMessages.length ? inboxMessages[inboxMessages.length - 1].id : null;
+      const data = await fetchOwnerInboxPage(beforeId);
+      const page = Array.isArray(data.messages) ? data.messages : [];
+      setInboxMessages(current => append ? [...current, ...page] : page);
+      setInboxHasMore(Boolean(data.hasMore));
       setInboxRetentionDays(String(data.retentionDays || 90));
       setInboxActivated(true);
-      setMessage(`Inbox loaded: ${(data.messages || []).length} message(s).`);
+      setMessage("Inbox loaded: " + ((append ? inboxMessages.length : 0) + page.length) + " message(s).");
     } catch (error) {
       setMessage(error.message || "Inbox could not be loaded.");
     } finally {
@@ -1800,26 +1810,38 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
-  const exportOwnerInboxCSV = () => {
-    if (!inboxMessages.length) return setMessage("There are no loaded inbox messages to export.");
-    const rows = [
-      ["Name", "Email", "Message", "Received At"],
-      ...inboxMessages.map(item => [item.name, item.email, item.message, item.createdAt])
-    ];
-    const csv = "\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\r\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${slugify(website.name || "website")}-contact-inbox.csv`;
-    document.body.appendChild(link);
+  const exportOwnerInboxCSV = async () => {
+    if (!inboxMessages.length) return setMessage("There are no inbox messages to export.");
+    setInboxLoading(true);
     try {
-      link.click();
+      const allMessages = [...inboxMessages];
+      let beforeId = allMessages[allMessages.length - 1]?.id ?? null;
+      let hasMore = inboxHasMore;
+      // Fetch older pages so export is not silently limited to the first 100 messages.
+      // A hard cap protects the editor from unbounded memory use.
+      while (hasMore && allMessages.length < 5000) {
+        const data = await fetchOwnerInboxPage(beforeId);
+        const page = Array.isArray(data.messages) ? data.messages : [];
+        if (!page.length) break;
+        allMessages.push(...page);
+        beforeId = page[page.length - 1].id;
+        hasMore = Boolean(data.hasMore);
+      }
+      const rows = [["Name", "Email", "Message", "Received At"], ...allMessages.map(item => [item.name, item.email, item.message, item.createdAt])];
+      const csv = "\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = slugify(website.name || "website") + "-contact-inbox.csv";
+      document.body.appendChild(link);
+      try { link.click(); } finally { link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 60000); }
+      setMessage(hasMore ? "Exported latest " + allMessages.length + " messages. Older messages remain; load older messages and export again." : "Exported all " + allMessages.length + " contact message(s) to CSV.");
+    } catch (error) {
+      setMessage(error.message || "Inbox export failed.");
     } finally {
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+      setInboxLoading(false);
     }
-    setMessage(`Exported ${inboxMessages.length} loaded contact message(s) to CSV.`);
   };
 
   const copyOwnerKey = async () => {
@@ -2296,6 +2318,7 @@ export default function WebsiteStudio({ onBack }) {
       setCloudHistory([]);
       setInboxActivated(false);
       setInboxMessages([]);
+      setInboxHasMore(false);
       if (website.hostingProvider === "shared") {
         updateWebsite({ publishedUrl: "", hostingProvider: "pages" });
         setPublishedUrl("");
@@ -3298,7 +3321,7 @@ export default function WebsiteStudio({ onBack }) {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {!inboxActivated && <button style={buttonStyle} onClick={activateOwnerInbox}>Activate Owner Inbox</button>}
           <button style={buttonStyle} onClick={loadOwnerInbox} disabled={inboxLoading}>{inboxLoading ? "Loading..." : "Refresh Inbox"}</button>
-          <button style={buttonStyle} onClick={exportOwnerInboxCSV} disabled={!inboxMessages.length}>Export Inbox CSV</button>
+          <button style={buttonStyle} onClick={exportOwnerInboxCSV} disabled={!inboxMessages.length || inboxLoading}>{inboxLoading ? "Working..." : "Export All Inbox CSV"}</button>
           <button style={buttonStyle} onClick={downloadPrivateBackup}>Download Private Backup</button>
           <button style={buttonStyle} onClick={copyOwnerKey}>Copy Owner Key</button>
           <button style={buttonStyle} onClick={() => setOwnerKeyVisible(v => !v)}>{ownerKeyVisible ? "Hide Key" : "Show Key"}</button>
@@ -3320,7 +3343,7 @@ export default function WebsiteStudio({ onBack }) {
         </div>
         <p style={{ fontSize: 12, opacity: 0.8 }}>Expired messages are removed automatically every day. You can export messages before their retention period ends.</p>
         <p style={{ fontSize: 12, color: "#fbbf24" }}>महत्वपूर्ण: Owner Key खोने पर Inbox access वापस पाना संभव नहीं हो सकता। इसे private रखें। Cloud Save या Inbox activation के लिए D1 migration और binding सही होना जरूरी है।</p>
-        {inboxMessages.length > 0 ? inboxMessages.map(item => (
+        {inboxMessages.length > 0 ? <>{inboxMessages.map(item => (
           <div key={item.id} style={{ marginTop: 10, padding: 12, border: "1px solid #64748b", borderRadius: 8 }}>
             <strong>{item.name}</strong> · <a href={`mailto:${encodeURIComponent(item.email)}`}>{item.email}</a>
             <p style={{ whiteSpace: "pre-wrap" }}>{item.message}</p>
@@ -3332,7 +3355,7 @@ export default function WebsiteStudio({ onBack }) {
                 disabled={inboxLoading} onClick={() => deleteOwnerInboxMessage(item.id)}>Delete Message</button>
             </div>
           </div>
-        )) : <p style={{ fontSize: 13 }}>अभी inbox में कोई message दिखाई नहीं दे रहा।</p>}
+        ))}{inboxHasMore && <button type="button" style={{ ...buttonStyle, width: "100%", marginTop: 10 }} disabled={inboxLoading} onClick={() => loadOwnerInbox({ append: true })}>{inboxLoading ? "Loading..." : "Load Older Messages"}</button>}</> : <p style={{ fontSize: 13 }}>अभी inbox में कोई message दिखाई नहीं दे रहा।</p>}
       </div>
 
       <div className="studio-panel" style={{ marginBottom: 14 }}>

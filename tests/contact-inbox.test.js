@@ -32,7 +32,12 @@ function makeDb() {
             },
             async all() {
               if (query.includes("FROM website_contact_messages")) {
-                return { results: messages.get(values[0]) || [] };
+                const projectMessages = [...(messages.get(values[0]) || [])].sort((a, b) => b.id - a.id);
+                const hasCursor = query.includes("AND id < ?");
+                const beforeId = hasCursor ? values[1] : null;
+                const limit = Number(values[hasCursor ? 2 : 1]) || 100;
+                const filtered = beforeId === null ? projectMessages : projectMessages.filter(item => item.id < beforeId);
+                return { results: filtered.slice(0, limit) };
               }
               return { results: [] };
             },
@@ -249,4 +254,76 @@ test("owner inbox deletion rejects an incorrect private key", async () => {
     env: { DB: db }
   });
   assert.equal(response.status, 401);
+});
+
+
+test("owner inbox returns a bounded newest-first first page and cursor for older messages", async () => {
+  const { db, owners, messages } = makeDb();
+  owners.set(PROJECT_ID, {
+    project_id: PROJECT_ID,
+    site_name: "Paged Site",
+    owner_key_hash: await sha256Hex(OWNER_KEY)
+  });
+  messages.set(PROJECT_ID, Array.from({ length: 5 }, (_, index) => ({
+    id: index + 1,
+    sender_name: "Visitor " + (index + 1),
+    sender_email: "visitor" + (index + 1) + "@example.com",
+    message: "Message " + (index + 1),
+    is_read: 0,
+    created_at: "2026-12-01T00:00:00.000Z"
+  })));
+
+  const first = await loadInbox({
+    request: request("https://example.test/api/contact-inbox/messages", { projectId: PROJECT_ID, limit: 2 }, {
+      Authorization: `Bearer ${OWNER_KEY}`
+    }),
+    env: { DB: db }
+  });
+  const firstData = await first.json();
+  assert.equal(first.status, 200);
+  assert.deepEqual(firstData.messages.map(item => item.id), [5, 4]);
+  assert.equal(firstData.hasMore, true);
+  assert.equal(firstData.nextBeforeId, 4);
+
+  const second = await loadInbox({
+    request: request("https://example.test/api/contact-inbox/messages", {
+      projectId: PROJECT_ID, limit: 2, beforeId: firstData.nextBeforeId
+    }, { Authorization: `Bearer ${OWNER_KEY}` }),
+    env: { DB: db }
+  });
+  const secondData = await second.json();
+  assert.equal(second.status, 200);
+  assert.deepEqual(secondData.messages.map(item => item.id), [3, 2]);
+  assert.equal(secondData.hasMore, true);
+  assert.equal(secondData.nextBeforeId, 2);
+
+  const third = await loadInbox({
+    request: request("https://example.test/api/contact-inbox/messages", {
+      projectId: PROJECT_ID, limit: 2, beforeId: secondData.nextBeforeId
+    }, { Authorization: `Bearer ${OWNER_KEY}` }),
+    env: { DB: db }
+  });
+  const thirdData = await third.json();
+  assert.equal(third.status, 200);
+  assert.deepEqual(thirdData.messages.map(item => item.id), [1]);
+  assert.equal(thirdData.hasMore, false);
+  assert.equal(thirdData.nextBeforeId, null);
+});
+
+test("owner inbox rejects invalid pagination cursors", async () => {
+  const { db, owners } = makeDb();
+  owners.set(PROJECT_ID, {
+    project_id: PROJECT_ID,
+    site_name: "Paged Site",
+    owner_key_hash: await sha256Hex(OWNER_KEY)
+  });
+  for (const beforeId of [0, -1, 1.5, "not-a-number"]) {
+    const response = await loadInbox({
+      request: request("https://example.test/api/contact-inbox/messages", {
+        projectId: PROJECT_ID, beforeId
+      }, { Authorization: `Bearer ${OWNER_KEY}` }),
+      env: { DB: db }
+    });
+    assert.equal(response.status, 400);
+  }
 });

@@ -154,3 +154,28 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 
 - Custom fonts are also copied into the optional Vite React source ZIP export under `public/fonts/`, with matching `@font-face` rules in the React starter stylesheet.
 - Fixed the initial full-website AI schema so it retains the unique page-level SEO title and description fields requested by the generator prompt; previously those fields were normalized only for iterative revisions.
+
+
+## 2026-12-01 — Owner Inbox complete paging and CSV export source update
+
+- The Owner Inbox API now supports bounded cursor pagination (maximum 100 rows per page), ordered by descending message ID, with `hasMore` and `nextBeforeId` metadata.
+- Website Studio now provides a Load Older Messages action and resets pagination state when the active project changes.
+- CSV export now fetches all remaining pages before generating the download, up to a defensive 5,000-message cap; if older messages remain beyond the cap, the UI reports that the export is partial instead of claiming it exported everything.
+- Existing per-message read/delete actions and per-project retention settings remain owner-key authenticated and project-scoped.
+- Source implementation only. No tests, build, Preview/runtime, D1 migration, deployment, or Production changes were run. Acceptance evidence is still pending the later consolidated testing phase.
+
+
+## Acceptance phase started — 2026-12-01
+
+- Re-enabled the Website Studio validation workflow for pull requests targeting `website-studio-generation-quotas`; it runs the Node.js regression suite and Vite production build only. It does not deploy or run the Preview smoke step on pull-request events.
+- Added focused Owner Inbox cursor-pagination regression cases for newest-first paging, cursor continuation, terminal-page metadata, and invalid cursors.
+- Actual CI execution and all runtime/browser acceptance evidence remain pending; no Production deployment or merge is authorized by this change.
+
+
+## First automated acceptance run — 2026-12-01
+
+- GitHub Actions run `46607662027` on the Owner Inbox acceptance branch completed successfully after updating stale test expectations/mocks uncovered by the first run.
+- Regression suite: **179 passed, 0 failed**.
+- Vite production asset build: **passed** (`vite v6.4.6`, build completed successfully).
+- The run was pull-request-triggered, so the Cloudflare Preview smoke-test step was skipped by design. This result does not verify Cloudflare D1/R2 bindings, real Gemini credentials, publishing/custom-domain services, contact delivery, Android ZIP navigation, or desktop/mobile browser behavior.
+- No Production deployment, D1 migration, Preview resource provisioning, or PR merge was performed.
