@@ -90,6 +90,16 @@ export async function onRequestPost({ request, env }) {
       return reply({ success: false, error: "Shared website asset storage is not configured." }, 503);
     }
 
+    const cleanupLock = await env.DB.prepare(`
+      SELECT locked_at
+      FROM website_site_release_cleanup
+      WHERE project_id = ? AND release_id = ?
+      LIMIT 1
+    `).bind(projectId, releaseId).first();
+    if (cleanupLock) {
+      return reply({ success: false, error: "This release is being removed by scheduled retention cleanup and can no longer be restored." }, 409);
+    }
+
     const release = await env.DB.prepare(`
       SELECT status, manifest_json
       FROM website_site_releases
@@ -162,7 +172,11 @@ export async function onRequestPost({ request, env }) {
         UPDATE website_site_releases
         SET status = 'published'
         WHERE project_id = ? AND release_id = ? AND status IN ('archived', 'published')
-      `).bind(projectId, releaseId),
+          AND NOT EXISTS (
+            SELECT 1 FROM website_site_release_cleanup
+            WHERE project_id = ? AND release_id = ?
+          )
+      `).bind(projectId, releaseId, projectId, releaseId),
       env.DB.prepare(`
         UPDATE website_site_settings
         SET current_release_id = ?, site_status = 'published', updated_at = ?
