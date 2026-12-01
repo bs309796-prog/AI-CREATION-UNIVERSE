@@ -272,6 +272,8 @@ function normalizeWebsite(input, identityFallback = null) {
           id,
           title,
           slug,
+          seoTitle: String(page.seoTitle || "").slice(0, 150),
+          seoDescription: String(page.seoDescription || "").slice(0, 300),
           sections: (Array.isArray(page.sections) ? page.sections : [])
             .slice(0, 20)
             .map(section => ({
@@ -422,6 +424,13 @@ function auditWebsite(website, { inboxActivated = false } = {}) {
   let hasContactForms = false;
   website.pages.forEach((page, pageIndex) => {
     if (!page.title?.trim()) add("warning", "Give this page a descriptive name.", `Page ${pageIndex + 1}`);
+    if (page.seoTitle?.trim() && page.seoTitle.trim().length > 60) {
+      add("warning", "Keep this page's SEO title near 60 characters where practical.", page.title || `Page ${pageIndex + 1}`);
+    }
+    if (page.seoDescription?.trim() &&
+        (page.seoDescription.trim().length < 50 || page.seoDescription.trim().length > 160)) {
+      add("warning", "Aim for this page's SEO description between 50 and 160 characters.", page.title || `Page ${pageIndex + 1}`);
+    }
     if (page.slug !== "index" && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(page.slug || "")) {
       add("error", "This page URL slug is invalid. Use lowercase letters, numbers and hyphens.", page.title || `Page ${pageIndex + 1}`);
     }
@@ -532,6 +541,10 @@ function makePageHTML(website, page, canonicalOverride = "", publishContext = {}
         ? `https://${website.customDomain.domain}`
         : website.publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`);
   const canonicalPath = page.slug === "index" ? "/" : `/${slugify(page.slug)}.html`;
+  const pageSeoTitle = page.seoTitle?.trim() || (page.slug === "index"
+    ? website.seo?.title || website.name
+    : `${page.title} | ${website.name}`);
+  const pageSeoDescription = page.seoDescription?.trim() || website.seo?.description || "";
   const canonicalOrigin = canonicalBase.endsWith("/") ? canonicalBase.slice(0, -1) : canonicalBase;
   // Shared-hosted published forms must go through the same-host Worker route,
   // which derives the tenant from its verified hostname. Pages-hosted forms
@@ -618,18 +631,18 @@ function makePageHTML(website, page, canonicalOverride = "", publishContext = {}
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHTML(website.seo?.title || website.name)}</title>
-<meta name="description" content="${escapeHTML(website.seo?.description || "")}">
+<title>${escapeHTML(pageSeoTitle)}</title>
+<meta name="description" content="${escapeHTML(pageSeoDescription)}">
 <link rel="canonical" href="${escapeHTML(canonicalUrl)}">
 <meta property="og:url" content="${escapeHTML(canonicalUrl)}">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="${escapeHTML(theme.accent || "#2563eb")}">
 <meta property="og:type" content="website">
-<meta property="og:title" content="${escapeHTML(website.seo?.title || website.name)}">
-<meta property="og:description" content="${escapeHTML(website.seo?.description || "")}">
+<meta property="og:title" content="${escapeHTML(pageSeoTitle)}">
+<meta property="og:description" content="${escapeHTML(pageSeoDescription)}">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="${escapeHTML(website.seo?.title || website.name)}">
-<meta name="twitter:description" content="${escapeHTML(website.seo?.description || "")}">
+<meta name="twitter:title" content="${escapeHTML(pageSeoTitle)}">
+<meta name="twitter:description" content="${escapeHTML(pageSeoDescription)}">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:${theme.font || "Arial,sans-serif"};background:${theme.background || "#fff"};color:${theme.text || "#172033"}}
 nav{display:flex;gap:20px;flex-wrap:wrap;align-items:center;padding:18px 6%;background:${theme.surface || "#f3f4f6"}}
@@ -2659,6 +2672,15 @@ export default function WebsiteStudio({ onBack }) {
             <small>{activePage.id === website.pages[0]?.id
               ? "The first page is always the homepage and uses /."
               : "Use lowercase letters, numbers and hyphens. The URL is checked for duplicates when you leave this field."}</small>
+            <label>Page SEO Title (optional)</label>
+            <input style={inputStyle} value={activePage.seoTitle || ""} maxLength={150}
+              onChange={e => updatePage(activePage.id, { seoTitle: e.target.value.slice(0, 150) })}
+              placeholder={activePage.slug === "index" ? website.seo.title : `${activePage.title} | ${website.name}`} />
+            <label>Page SEO Description (optional)</label>
+            <textarea style={inputStyle} rows={3} value={activePage.seoDescription || ""} maxLength={300}
+              onChange={e => updatePage(activePage.id, { seoDescription: e.target.value.slice(0, 300) })}
+              placeholder={website.seo.description || "Describe this page for search engines."} />
+            <small>Leave these blank to use the website-wide SEO defaults.</small>
           </>}
 
           {activeSection ? <>
