@@ -26,8 +26,12 @@ for (let attempt = 1; attempt <= 18; attempt += 1) {
       throw error;
     }
     const html = await page.text();
-    if (!html.includes("<title>AI Creation Universe</title>") || !html.includes('id="root"')) {
-      throw permanentError("Preview homepage did not contain the expected app shell.");
+    const pageTitle = html.match(/<title>([^<]*)<\/title>/i)?.[1]?.trim() || "";
+    const hasRoot = html.includes('id="root"');
+    console.log(`Preview shell title: "${pageTitle || "(missing)"}"; root element present: ${hasRoot}`);
+    if (!/AI Creation Universe/i.test(pageTitle) || !hasRoot) {
+      console.log(`Preview HTML excerpt: ${html.slice(0, 600)}`);
+      throw permanentError("Preview homepage did not contain the expected AI Creation Universe app shell.");
     }
 
     const scriptPath = html.match(/<script[^>]+src="([^"]+\.js)"/i)?.[1];
