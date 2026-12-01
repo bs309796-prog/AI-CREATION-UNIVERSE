@@ -950,3 +950,11 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 
 - Website sections now include real Supabase Auth login and registration forms. The published/exported site initializes the configured Supabase client and calls `signInWithPassword` / `signUp`; the rendered preview keeps these forms disabled.
 - The pre-publish audit blocks login/register sections until the website owner configures a Supabase Project URL and public publishable/anon key. This is distinct from AI Creation Universe platform account authentication, which remains a later Phase G dependency.
+
+
+## Archive-age retention correction — development update (2026-12-01)
+
+- Added migration `0010_shared_release_archive_timestamps.sql` with an `archived_at` timestamp. Existing archived releases receive a fresh 30-day grace period when the migration is applied.
+- Shared publish and rollback now stamp the time a release becomes archived and clear the timestamp when it is restored.
+- Scheduled cleanup now starts the 30-day rollback-retention window from `archived_at`, not the original release creation date. Publish readiness and rollback history require migration 0010.
+- This corrects the earlier implementation, which could have removed a long-lived release too soon after it was archived. No tests or migrations were run/applied.
