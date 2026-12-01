@@ -1014,3 +1014,11 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 - Limits: 50 assets, 300 KB per uploaded file, and 900 KB total embedded asset data. Normalization also enforces the total storage cap when restoring a project.
 - Added path safety and storage-budget regression tests in `tests/website-assets.test.js`.
 - Scope note: companion upload currently covers image files only; it does not automatically import video/audio or CSS background assets. Android multi-file selection, directory path preservation, import/preview and extracted ZIP behavior require device testing. Tests/build have not been run. No deployment or Production change was made.
+
+
+## Android native picker touch targets — source update (2026-12-01)
+
+- Visible Website Studio file inputs (image, icon, custom font, and companion asset pickers) now receive a full-width 48px minimum touch area on coarse-pointer devices, with a styled native file-selector button.
+- Section and theme colour inputs receive a 44px minimum touch area on Android/touch devices, including landscape and larger touch tablets.
+- Hidden project/HTML import inputs remain hidden and are not forced into the layout.
+- Added source-level regression assertions for the file and colour picker touch styles. No tests, build, Preview/runtime, or Android device checks have been run; actual native picker presentation and keyboard behavior remain part of consolidated acceptance.
