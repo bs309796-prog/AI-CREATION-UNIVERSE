@@ -1005,3 +1005,12 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 - The importer can now accurately warn users to upload relative assets separately and update the corresponding paths.
 - Added a focused regression assertion for the count-before-sanitization ordering and retained warning text.
 - This does not bundle companion asset folders automatically. Android file picker behavior, asset relinking, and actual browser import remain unverified. Tests/build have not yet been run; no deployment or Production change was made.
+
+
+## Imported HTML companion image assets — source update (2026-12-01)
+
+- Safe relative image paths (including `./assets/...`) are retained during HTML import; traversal paths, absolute paths, URLs, and unsupported file types are rejected by a shared helper.
+- Added a companion image uploader in Advanced Code Editor. PNG/JPG/WebP/GIF files are stored with their relative paths, listed/removable in the project, and inserted into the exported ZIP at those paths.
+- Limits: 50 assets, 300 KB per uploaded file, and 900 KB total embedded asset data. Normalization also enforces the total storage cap when restoring a project.
+- Added path safety and storage-budget regression tests in `tests/website-assets.test.js`.
+- Scope note: companion upload currently covers image files only; it does not automatically import video/audio or CSS background assets. Android multi-file selection, directory path preservation, import/preview and extracted ZIP behavior require device testing. Tests/build have not been run. No deployment or Production change was made.
