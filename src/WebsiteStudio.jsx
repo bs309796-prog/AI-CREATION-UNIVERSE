@@ -460,10 +460,29 @@ function auditWebsite(website, { inboxActivated = false } = {}) {
   }
 
   const customHTML = website.customCode?.html || "";
+  const customCSS = website.customCode?.css || "";
   const customJS = website.customCode?.js || "";
   const customReact = website.customCode?.react || "";
   const missingCustomAlt = customHTML.match(/<img\b(?![^>]*\balt\s*=)[^>]*>/gi) || [];
   if (missingCustomAlt.length) add("warning", `${missingCustomAlt.length} custom HTML image(s) are missing alt attributes.`, "Custom HTML");
+
+  const customAnchors = [...customHTML.matchAll(/<a\b([^>]*)>/gi)];
+  let invalidCustomLinks = 0;
+  let unsafeBlankLinks = 0;
+  for (const match of customAnchors) {
+    const attributes = match[1] || "";
+    const href = attributes.match(/\bhref\s*=\s*(["'])(.*?)\1/i)?.[2];
+    if (href && !safeLinkTarget(href, "")) invalidCustomLinks += 1;
+    if (/\btarget\s*=\s*(["'])_blank\1/i.test(attributes) &&
+        !/\brel\s*=\s*(["'])[^"']*\b(?:noopener|noreferrer)\b[^"']*\1/i.test(attributes)) {
+      unsafeBlankLinks += 1;
+    }
+  }
+  if (invalidCustomLinks) add("warning", `${invalidCustomLinks} custom HTML link(s) use unsupported or unsafe destinations.`, "Custom HTML");
+  if (unsafeBlankLinks) add("warning", `${unsafeBlankLinks} custom HTML link(s) open a new tab without rel="noopener" or rel="noreferrer".`, "Custom HTML");
+  if (/@import\s+(?:url\s*\()?\s*["']?https?:\/\//i.test(customCSS)) {
+    add("info", "Custom CSS imports an external stylesheet. Verify its source, availability and privacy implications.", "Custom CSS");
+  }
   if (/<form\b/i.test(customHTML)) {
     add("info", "Custom HTML forms are not automatically connected to Owner Inbox. Configure and secure your own backend endpoint.", "Custom HTML");
   }
