@@ -15,6 +15,42 @@ function reply(data, status = 200) {
   });
 }
 
+async function readBoundedText(request, maxBytes) {
+  const declaredLength = Number(request.headers.get("content-length") || 0);
+  if (declaredLength > maxBytes) throw new Error("REQUEST_TOO_LARGE");
+  if (!request.body) return "";
+
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        throw new Error("REQUEST_TOO_LARGE");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    throw new Error("INVALID_UTF8");
+  }
+}
+
 function bytesToBase64(bytes) {
   let binary = "";
   const chunkSize = 0x8000;
@@ -81,11 +117,17 @@ export async function onRequestPost({ request, env }) {
       return reply({ success: false, error: "D1 project storage is not configured. Apply the Website Studio cloud-project migration first." }, 503);
     }
 
-    const declared = Number(request.headers.get("content-length") || 0);
-    if (declared > MAX_BODY_BYTES) return reply({ success: false, error: "Website upload exceeds the 20 MB publishing limit." }, 413);
-    const raw = await request.text();
-    if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) {
-      return reply({ success: false, error: "Website upload exceeds the 20 MB publishing limit." }, 413);
+    let raw;
+    try {
+      raw = await readBoundedText(request, MAX_BODY_BYTES);
+    } catch (error) {
+      if (error?.message === "REQUEST_TOO_LARGE") {
+        return reply({ success: false, error: "Website upload exceeds the 20 MB publishing limit." }, 413);
+      }
+      if (error?.message === "INVALID_UTF8") {
+        return reply({ success: false, error: "Publish request must contain valid UTF-8 text." }, 400);
+      }
+      throw error;
     }
 
     let body;
