@@ -71,7 +71,7 @@ const starterWebsite = (createIdentity = true) => ({
     description: "Welcome to my website.",
     language: "en"
   },
-  headerFooter: { showBrand: true, brandText: "My Website", layout: "standard", sticky: false, showFooter: true, footerText: "© 2026 My Website. All rights reserved." },
+  headerFooter: { showBrand: true, brandText: "My Website", layout: "standard", sticky: false, headerBackgroundColor: "#f3f4f6", headerTextColor: "#172033", showFooter: true, footerText: "© 2026 My Website. All rights reserved.", footerBackgroundColor: "#f3f4f6", footerTextColor: "#172033" },
   customCode: { html: "", css: "", js: "", react: "" },
   publishedUrl: "",
   customDomain: null,
@@ -255,8 +255,12 @@ function normalizeWebsite(input, identityFallback = null) {
       brandText: String(input.headerFooter?.brandText || input.name || base.name).slice(0, 100),
       layout: ["standard", "centered", "minimal"].includes(input.headerFooter?.layout) ? input.headerFooter.layout : "standard",
       sticky: input.headerFooter?.sticky === true,
+      headerBackgroundColor: safeThemeColor(input.headerFooter?.headerBackgroundColor, base.theme.surface),
+      headerTextColor: safeThemeColor(input.headerFooter?.headerTextColor, base.theme.text),
       showFooter: input.headerFooter?.showFooter !== false,
-      footerText: String(input.headerFooter?.footerText || ("© 2026 " + (input.name || base.name) + ". All rights reserved.")).slice(0, 500)
+      footerText: String(input.headerFooter?.footerText || ("© 2026 " + (input.name || base.name) + ". All rights reserved.")).slice(0, 500),
+      footerBackgroundColor: safeThemeColor(input.headerFooter?.footerBackgroundColor, base.theme.surface),
+      footerTextColor: safeThemeColor(input.headerFooter?.footerTextColor, base.theme.text)
     },
     customCode: {
       html: typeof input.customCode?.html === "string" ? input.customCode.html.slice(0, 100000) : "",
@@ -381,7 +385,7 @@ function makePageHTML(website, page) {
     (headerFooter.showBrand !== false ? '<a class="site-brand" href="./index.html">' + escapeHTML(headerFooter.brandText || website.name) + '</a>' : '') +
     '<nav aria-label="Main navigation">' + nav + '</nav></header>';
   const globalFooter = headerFooter.showFooter === false ? "" :
-    '<footer class="site-footer">' + escapeHTML(headerFooter.footerText || ("© 2026 " + website.name + ". All rights reserved.")) + '</footer>';
+    '<footer class="site-footer" style="background:${safeThemeColor(headerFooter.footerBackgroundColor, theme.surface || "#f3f4f6")};color:${safeThemeColor(headerFooter.footerTextColor, theme.text || "#172033")}">' + escapeHTML(headerFooter.footerText || ("© 2026 " + website.name + ". All rights reserved.")) + '</footer>';
 
   const sections = page.sections.map(section => {
     const title = section.title ? `<h2>${escapeHTML(section.title)}</h2>` : "";
@@ -459,14 +463,14 @@ function makePageHTML(website, page) {
 <meta name="twitter:description" content="${escapeHTML(website.seo?.description || "")}">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:${theme.font || "Arial,sans-serif"};background:${theme.background || "#fff"};color:${theme.text || "#172033"}}
-.site-header{display:flex;gap:24px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:18px 6%;background:${theme.surface || "#f3f4f6"}}
+.site-header{display:flex;gap:24px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:18px 6%;background:${safeThemeColor(headerFooter.headerBackgroundColor, theme.surface || "#f3f4f6")}}
 .site-header.is-sticky{position:sticky;top:0;z-index:1000}
 .site-header.layout-centered{justify-content:center;flex-direction:column;gap:12px;text-align:center}
 .site-header.layout-centered nav{justify-content:center}
 .site-header.layout-minimal{padding-top:12px;padding-bottom:12px}
-.site-brand{color:${theme.text || "#172033"};font-size:20px;font-weight:800;text-decoration:none;letter-spacing:-.02em}
+.site-brand{color:${safeThemeColor(headerFooter.headerTextColor, theme.text || "#172033")};font-size:20px;font-weight:800;text-decoration:none;letter-spacing:-.02em}
 .site-header nav{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
-.site-header nav a{color:${theme.text || "#172033"};text-decoration:none;font-weight:bold}
+.site-header nav a{color:${safeThemeColor(headerFooter.headerTextColor, theme.text || "#172033")};text-decoration:none;font-weight:bold}
 .site-header nav a:hover{text-decoration:underline;text-underline-offset:4px}
 section{padding:65px 7%;text-align:center}section:nth-child(even){background:${theme.surface || "#f3f4f6"}}
 .hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:clamp(430px,68vh,760px);padding:clamp(76px,11vw,150px) 7%;background-color:${theme.accent || "#6c5ce7"};background-image:linear-gradient(110deg,rgba(5,9,18,.82),rgba(5,9,18,.48)),var(--hero-background-image,none);background-size:cover;background-position:center;background-repeat:no-repeat;color:white}
