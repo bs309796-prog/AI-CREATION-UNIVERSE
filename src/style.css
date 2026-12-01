@@ -1660,3 +1660,142 @@ footer {color:#6e83b7!important;}
 .website-studio-workspace .ws-generation-bar{width:34%;height:100%;border-radius:99px;background:linear-gradient(90deg,#48c5ed,#a5f3fc);animation:ws-generation-indeterminate 1.35s ease-in-out infinite}
 @keyframes ws-generation-indeterminate{0%{transform:translateX(-120%)}100%{transform:translateX(360%)}}
 @media(prefers-reduced-motion:reduce){.website-studio-workspace .ws-generation-bar{width:100%;animation:none}}
+
+/* Website Studio — Android-first touch workspace refinements.
+   Keep every existing action available; the action rail scrolls horizontally on phones. */
+.website-studio-workspace,
+.website-studio-workspace * {
+  -webkit-tap-highlight-color: transparent;
+}
+.website-studio-workspace button,
+.website-studio-workspace select,
+.website-studio-workspace input,
+.website-studio-workspace textarea {
+  touch-action: manipulation;
+}
+.website-studio-workspace .studio-columns,
+.website-studio-workspace .studio-columns > *,
+.website-studio-workspace .studio-live-editor,
+.website-studio-workspace .studio-preview-panel {
+  min-width: 0;
+  max-width: 100%;
+}
+.website-studio-workspace .studio-preview-panel iframe {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}
+@media (max-width: 760px) {
+  .website-studio-workspace {
+    width: 100%;
+    max-width: 100%;
+    padding: 9px !important;
+    overflow-x: clip;
+  }
+  .website-studio-workspace .ws-studio-toolbar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100%;
+    max-width: 100%;
+    padding: 9px !important;
+    margin: 0 0 13px !important;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scroll-snap-type: x proximity;
+  }
+  .website-studio-workspace .ws-studio-toolbar h2 {
+    display: none;
+  }
+  .website-studio-workspace .ws-studio-toolbar button {
+    flex: 0 0 auto;
+    min-height: 44px !important;
+    min-width: 44px;
+    padding: 10px 12px !important;
+    font-size: 12px !important;
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
+  .website-studio-workspace .studio-columns {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+    width: 100%;
+  }
+  .website-studio-workspace .studio-columns > .studio-panel,
+  .website-studio-workspace .studio-live-editor,
+  .website-studio-workspace .studio-preview-panel {
+    width: 100%;
+    padding: 13px !important;
+    border-radius: 13px !important;
+  }
+  .website-studio-workspace .studio-panel input:not([type=file]):not([type=color]),
+  .website-studio-workspace .studio-panel textarea,
+  .website-studio-workspace .studio-panel select,
+  .website-studio-workspace .studio-live-editor input:not([type=file]):not([type=color]),
+  .website-studio-workspace .studio-live-editor textarea,
+  .website-studio-workspace .studio-live-editor select {
+    min-height: 44px !important;
+    font-size: 16px !important;
+    line-height: 1.4;
+  }
+  .website-studio-workspace .studio-panel textarea,
+  .website-studio-workspace .studio-live-editor textarea {
+    min-height: 110px !important;
+  }
+  .website-studio-workspace .studio-panel button,
+  .website-studio-workspace .studio-live-editor button,
+  .website-studio-workspace .studio-preview-panel button {
+    min-height: 44px !important;
+    padding: 10px 12px !important;
+    font-size: 12px !important;
+  }
+  .website-studio-workspace .studio-page-row,
+  .website-studio-workspace .studio-section-row {
+    gap: 6px !important;
+    touch-action: pan-y;
+  }
+  .website-studio-workspace .studio-page-row button,
+  .website-studio-workspace .studio-section-row button {
+    min-height: 44px !important;
+    min-width: 44px !important;
+    padding: 9px !important;
+    font-size: 12px !important;
+  }
+  .website-studio-workspace .studio-page-row .studio-section-name,
+  .website-studio-workspace .studio-section-row .studio-section-name {
+    flex: 1 1 100%;
+    min-width: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .website-studio-workspace .ws-preview-heading {
+    flex-wrap: wrap;
+    gap: 10px !important;
+  }
+  .website-studio-workspace .ws-preview-heading > div {
+    min-width: 0;
+    width: 100%;
+  }
+  .website-studio-workspace .studio-preview-panel iframe {
+    min-width: 0 !important;
+  }
+}
+@media (max-width: 420px) {
+  .website-studio-workspace .ws-studio-toolbar {
+    margin-left: -1px;
+    margin-right: -1px;
+  }
+  .website-studio-workspace .ws-studio-toolbar button {
+    min-height: 46px !important;
+    padding: 10px !important;
+  }
+  .website-studio-workspace .studio-panel,
+  .website-studio-workspace .studio-live-editor {
+    padding: 11px !important;
+  }
+}
