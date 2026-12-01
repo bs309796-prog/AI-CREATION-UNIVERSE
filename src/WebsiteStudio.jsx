@@ -174,7 +174,8 @@ const WEBSITE_TEMPLATES = [
       { type: "hero", title: "Find Something You'll Love", subtitle: "Explore a considered collection of products chosen for quality, value, and everyday use.", buttonText: "Explore Collection" },
       { type: "features", title: "Shop With Confidence", items: ["Carefully selected products", "Helpful customer support", "Clear product information"] },
       { type: "gallery", title: "Featured Collection", items: ["Everyday essentials", "New arrivals", "Customer favourites"] },
-      { type: "pricing", title: "Featured Offers", items: ["Everyday pick — ₹499", "Popular choice — ₹899", "Premium selection — ₹1,499"] },
+      { type: "products", title: "Featured Products", content: "Add your real product names, prices, and descriptions before publishing.", items: ["Everyday Essentials | ₹499 | A useful everyday pick", "Popular Choice | ₹899 | A customer favourite", "Premium Selection | ₹1,499 | A premium option"] },
+      { type: "pricing", title: "Special Offers", items: ["Seasonal collection", "Bundle savings", "New arrivals"] },
       { type: "testimonials", title: "Customer Feedback", items: ["Great quality and helpful support.", "Easy to browse and a smooth experience."] },
       { type: "contact", title: "Need Help Choosing?", content: "Ask us about products, availability, or your order." }
     ]
