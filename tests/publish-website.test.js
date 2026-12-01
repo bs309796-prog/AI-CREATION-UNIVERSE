@@ -50,7 +50,7 @@ const validBody = {
 };
 
 test("Pages publishing is blocked from Preview until D1 isolation is enabled", async () => {
-  const request = new Request("https://website-studio-generation-qu.ai-creation-universe/api/publish-website", {
+  const request = new Request("https://website-studio-generation-qu.ai-creation-universe.pages.dev/api/publish-website", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(validBody)
