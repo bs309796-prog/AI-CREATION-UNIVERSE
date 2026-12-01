@@ -288,3 +288,12 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 Do not describe the Website Studio as complete until the development scope above is implemented and the final verification gates are recorded. Production `main` remains untouched.
 
 - Improved catalog card editing format: Products now accept `Name | Price | Description`; Blog articles accept `Title | Summary | Optional details`. Both the live editor preview and standalone published/exported HTML render the fields as separate headings/details, with product price emphasized. Commit: `de322af`.
+
+
+## Global Header and Footer Builder — 2026-12-01
+
+- Added backward-compatible `headerFooter` project settings with safe defaults and validation during project normalization/import.
+- Added editable brand/logo text, show/hide brand, standard/centered/minimal navigation layout, sticky header toggle, global footer visibility and footer text.
+- Wired the global header/footer into the visual editor preview and standalone HTML renderer used by ZIP export and Cloudflare Pages publishing. Header navigation continues to use the existing multi-page page-slug targets.
+- Commits: `2a1ac72` (project settings and normalization), `956cf3f` (export/publish renderer), `871b662` (visual preview), `d4b950d` (editor controls).
+- Development source changes only. Runtime/build verification is intentionally deferred to the consolidated final Website Studio test phase. Production `main` remains untouched.
