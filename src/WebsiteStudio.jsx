@@ -810,6 +810,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+${isPreviewDocument ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https: data:; style-src 'self' 'unsafe-inline' https: data:; img-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'">` : ""}
 <title>${escapeHTML(pageSeoTitle)}</title>
 <meta name="description" content="${escapeHTML(pageSeoDescription)}">
 <link rel="canonical" href="${escapeHTML(canonicalUrl)}">
