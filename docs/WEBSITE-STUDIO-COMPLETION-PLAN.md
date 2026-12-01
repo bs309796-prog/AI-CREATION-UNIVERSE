@@ -3,18 +3,20 @@
 Repository: bs309796-prog/AI-CREATION-UNIVERSE
 Baseline branch: main
 Baseline commit: 90894b0bf00f9abb8256423eb32df022d85ce210
-Work branch: website-studio-completion
+Current implementation branch: website-studio-generation-quotas
+Original feature branch: website-studio-completion
 
 ## Current architecture verified from source
 
 - `src/main.jsx` keeps `src/WebsiteStudio.jsx` as the active Website Studio and lazy-loads it when opened. `src/studio/WebsiteBuilderV2.jsx` remains disconnected because it has a separate, less-complete schema/editor.
-- The active editor includes multi-page/section editing, section duplication/reorder, 50-snapshot Undo/Redo, image upload/compression, theme and SEO settings, responsive preview, local Save/Load, JSON import/export, static multi-page ZIP export, Advanced Code Editor, and a sandboxed rendered-export preview.
-- AI generation supports structured multi-page websites (`fullWebsite`) and source-code output (`fullCode`) through `functions/api/generate.js`. The endpoint includes daily quota enforcement, bounded request-body parsing, schema normalization, safe URL/image validation for generated website data, and clear provider error handling. Real Gemini/Cloudflare runtime behavior still requires Preview verification.
+- The active editor includes multi-page/section editing, section duplication/reorder, 50-snapshot Undo/Redo, image upload/compression and URL support, theme/SEO settings, editable global header/footer, responsive preview, local Save/Load, JSON import/export, static multi-page ZIP export, Advanced Code Editor, and a sandboxed rendered-export preview.
+- AI generation supports structured multi-page websites (`fullWebsite`) and source-code output (`fullCode`) through `functions/api/generate.js`. The endpoint includes daily quota enforcement, bounded request-body parsing, schema normalization, safe URL/image validation, and a provider-neutral adapter boundary. Gemini is the only active provider adapter; additional providers remain in the later Multi-AI phase.
+- Database/API integration options now include a Supabase browser client using a public publishable/anon key and a same-origin HTTPS REST helper. The UI explicitly prohibits service-role keys, database passwords, and private API secrets in browser code; private credentials must remain on a secured backend.
 - Cloud project source supports Owner-Key-authenticated save/load/list/rename/duplicate/delete and version restore through `functions/api/cloud-project.js`. Owner Keys are hashed in D1; project JSON is capped at 1.5 MB and up to 20 versions are retained. Actual availability depends on the correct D1 binding and migrations being applied in the target environment.
-- Publishing source supports the existing per-project Cloudflare Pages publisher, custom-domain add/status/retry through Cloudflare Pages APIs, SEO/social metadata, sitemap and robots files. Pages publishing creates one Pages project per Website Studio site and is constrained by the account's Pages project limit.
-- Shared-hosting source now includes a private-R2 Worker runtime, immutable release publishing, owner-authenticated release history/rollback, readiness checks, per-project publish quotas, and tenant-scoped contact routing. It is source-only and remains disabled until isolated Preview D1/R2, Worker configuration, DNS/TLS and runtime verification are complete.
-- Contact form submissions use the deployment's API; the shared Worker resolves the tenant from a verified hostname and bounds contact request bodies before parsing. The private Owner Key is not embedded in public HTML.
-- The feature branch has a GitHub Actions validation workflow using Node.js 22, checkout/setup-node v5, regression tests and a Vite production build. Latest source validation evidence is recorded in the dated sections below.
+- Publishing source supports the per-project Cloudflare Pages publisher and Pages custom domains, plus shared Worker/R2 publishing, immutable releases, rollback, shared custom-hostname lifecycle, canonical URL selection, and scheduled retention cleanup. Pages publishing still has the account's per-project limit; shared hosting is the intended scalable path.
+- Owner Inbox source includes per-message read/delete, CSV export, a configurable 30/90/180/365-day retention policy (90-day default), daily cleanup, and tenant-isolated contact routing with spam/rate protections.
+- Shared-hosting source remains disabled until isolated Preview D1/R2, Worker configuration, migrations 0005–0009, Cloudflare for SaaS fallback-origin configuration, DNS/TLS, and runtime verification are complete.
+- The feature-branch workflows are temporarily configured for manual dispatch only while implementation continues. Main-branch CI remains active. The final regression suite and production build will be run after Website Studio development reaches the agreed 100% implementation milestone.
 - No production deployment, migration application, shared-hosting infrastructure provisioning, or claim of end-to-end Website Studio completion is implied by source-level implementation.
 
 ## Verified source capabilities (not all end-to-end tested)
@@ -33,12 +35,15 @@ Work branch: website-studio-completion
 12. Owner-Key-authenticated D1 cloud project save/load/list/rename/duplicate/delete and version restore (requires configured D1/migrations).
 13. Cloudflare Pages publishing and Pages custom-domain management (requires Cloudflare credentials and target environment configuration).
 14. Shared-hosting Worker/R2 release publishing and rollback source (requires isolated Preview resources, migrations, DNS/TLS and deployment).
+15. Owner Inbox retention controls and scheduled message/release cleanup (requires migrations 0007/0009 and the Preview Worker Cron).
+16. Editable header/footer settings and Database/API integration setup (Supabase public key and public REST API; private secrets remain server-side).
+17. Shared custom-domain lifecycle source (requires migration 0008, Cloudflare for SaaS eligibility, API secrets, fallback origin and DNS/TLS).
 
 ## Known gaps / risks
 
 - Real Gemini generation, Cloudflare Pages publishing, custom-domain verification, cloud persistence and contact delivery need runtime verification against the actual Preview environment; mocked CI tests do not prove provider credentials or Cloudflare bindings are correct.
 - The active Builder's ZIP export is static output; it does not itself host or deploy a site. Android extracted-ZIP navigation still requires the planned final browser audit.
-- Shared hosting is not provisioned: Preview D1/R2 resources, Worker deployment/configuration, migrations 0005/0006, wildcard routing/DNS/TLS, and platform hostname runtime checks remain outstanding. Keep the feature flag off and preserve Pages publishing.
+- Shared hosting is not provisioned: Preview D1/R2 resources, Worker deployment/configuration, migrations 0005–0009, wildcard routing/DNS/TLS, Cloudflare for SaaS fallback origin, and platform/custom-hostname runtime checks remain outstanding. Keep both shared-hosting feature flags off and preserve Pages publishing.
 - Custom-domain integration currently targets Cloudflare Pages. A custom-domain lifecycle for the shared Worker/tenant-hosting architecture is not yet implemented or runtime-verified.
 - Cloud project features require D1 migrations/bindings and Owner Key handling; they are not an account-login system. User accounts/subscriptions/billing remain outside Website Studio completion scope.
 - The active Builder and V2 have different data shapes. Active Builder uses `seo`; V2 uses `settings.seo`. Do not mix them without an explicit migration/normalization layer.
@@ -112,7 +117,9 @@ These are development-preview tests, not production deployment verification. Des
 - Build verification: successful for the latest mobile-readability commit.
 - Development-preview runtime checks: several core workflows passed as listed above.
 - Production main branch: intentionally unchanged; no merge or production deployment authorized.
-- Overall Website Studio completion: not complete; continue WS-01 through WS-06 and record evidence before completion.
+- Active development branch: `website-studio-generation-quotas` (PR #8 draft); Production `main` remains unchanged.
+- Feature-branch automated tests/builds are paused until the implementation phase is complete; no manual tests are being run now.
+- Overall Website Studio completion: not complete; continue the remaining source implementation first, then perform WS-06 final verification and record evidence before completion.
 
 
 ## Follow-up work recorded — 2026-11-30
