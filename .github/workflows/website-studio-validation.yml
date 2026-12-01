@@ -44,4 +44,4 @@ jobs:
         run: npm run build
 
       - name: Smoke test deployed Cloudflare Preview
-        run: node scripts/preview-smoke-test.mjs
+        run: node scripts/preview-smoke.mjs
