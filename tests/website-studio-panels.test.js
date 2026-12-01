@@ -57,3 +57,11 @@ test("page rename and delete use an accessible in-app dialog instead of native b
   assert.match(source, /const submitPageRename/);
   assert.match(source, /const confirmPageDelete/);
 });
+
+
+test("local project rename uses the responsive in-app name dialog", () => {
+  assert.match(source, /setPageDialog\(\{ type: "rename-local-project", projectName: name, value: name \}\)/);
+  assert.match(source, /rename-local-project/);
+  assert.match(source, /local version history will be moved with it/);
+  assert.doesNotMatch(source, /window\.prompt\("Enter a new project name:/);
+});
