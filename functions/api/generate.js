@@ -19,6 +19,41 @@ function cleanText(value, fallback = "", max = 3000) {
   return value.trim().slice(0, max);
 }
 
+function safeWebsiteLink(value) {
+  const candidate = cleanText(value, "", 2048);
+  if (!candidate || /[\\\\\\u0000-\\u001f\\u007f]/.test(candidate) || candidate.startsWith("//")) return "";
+  if (/^#[A-Za-z][A-Za-z0-9_.:-]*$/.test(candidate)) return candidate;
+  if (/^\\.\\/[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(candidate)) {
+    const segments = candidate.slice(2).split("/");
+    return segments.every(segment => segment && segment !== "." && segment !== "..") ? candidate : "";
+  }
+  if (/^mailto:/i.test(candidate)) {
+    return /^mailto:[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/i.test(candidate) ? candidate : "";
+  }
+  if (/^tel:/i.test(candidate)) {
+    return /^tel:\\+?[0-9(). -]{5,30}$/i.test(candidate) ? candidate : "";
+  }
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "https:" || !parsed.hostname || parsed.username || parsed.password) return "";
+    return parsed.href;
+  } catch {
+    return "";
+  }
+}
+
+function safeImageUrl(value) {
+  const candidate = cleanText(value, "", 1500);
+  if (!candidate) return "";
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "https:" || !parsed.hostname || parsed.username || parsed.password) return "";
+    return parsed.href;
+  } catch {
+    return "";
+  }
+}
+
 function validColor(value, fallback) {
   return typeof value === "string" &&
     /^#[0-9a-fA-F]{6}$/.test(value)
@@ -94,9 +129,9 @@ function buildWebsiteSchema(data) {
         subtitle: cleanText(section.subtitle, "", 500),
         content: cleanText(section.content, "", 3000),
         buttonText: cleanText(section.buttonText, "", 80),
-        buttonUrl: cleanText(section.buttonUrl, "", 2048),
-        image: cleanText(section.image, "", 1500),
-        heroBackgroundImage: cleanText(section.heroBackgroundImage, "", 1500),
+        buttonUrl: safeWebsiteLink(section.buttonUrl),
+        image: safeImageUrl(section.image),
+        heroBackgroundImage: safeImageUrl(section.heroBackgroundImage),
         items: Array.isArray(section.items)
           ? section.items.slice(0, 12).map(item =>
               cleanText(String(item), "", 300)
