@@ -11,28 +11,28 @@ async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.e
   const ownerKeyHash = await sha256Hex(OWNER_KEY);
   const DB = {
     prepare(sql) {
-      return {
+      const statement = {
+        sql,
+        values: [],
         bind(...values) {
-          return {
-            sql,
-            values,
-            async first() {
-              calls.push({ type: "first", sql, values });
-              if (sql.includes("website_cloud_projects")) return { owner_key_hash: ownerKeyHash };
-              if (
-                sql.includes("SELECT project_id FROM website_site_releases LIMIT 1") ||
-                sql.includes("SELECT project_id FROM website_site_settings LIMIT 1") ||
-                sql.includes("SELECT hostname FROM website_site_domains LIMIT 1")
-              ) return { ready: 1 };
-              return null;
-            },
-            async run() {
-              calls.push({ type: "run", sql, values });
-              return { success: true };
-            }
-          };
+          return { ...statement, values };
+        },
+        async first() {
+          calls.push({ type: "first", sql, values: statement.values });
+          if (sql.includes("website_cloud_projects")) return { owner_key_hash: ownerKeyHash };
+          if (
+            sql.includes("SELECT project_id FROM website_site_releases LIMIT 1") ||
+            sql.includes("SELECT project_id FROM website_site_settings LIMIT 1") ||
+            sql.includes("SELECT hostname FROM website_site_domains LIMIT 1")
+          ) return { ready: 1 };
+          return null;
+        },
+        async run() {
+          calls.push({ type: "run", sql, values: statement.values });
+          return { success: true };
         }
       };
+      return statement;
     },
     async batch(statements) {
       calls.push({ type: "batch", statements });
@@ -151,13 +151,14 @@ test("POST marks an incomplete release failed when an R2 upload fails", async ()
 });
 
 test("GET reports ready only when the feature flag and all shared-hosting bindings exist", async () => {
-  const { env } = await makeEnv();
+  const { env, calls } = await makeEnv();
   const response = await onRequestGet({ env });
   const data = await response.json();
   assert.equal(response.status, 200);
   assert.equal(data.enabled, true);
   assert.equal(data.ready, true);
   assert.equal(data.baseDomain, "sites.example.test");
+  assert.equal(calls.filter(call => call.type === "first").length, 3);
 });
 
 test("POST refuses to publish when the shared-hosting feature flag is disabled", async () => {
