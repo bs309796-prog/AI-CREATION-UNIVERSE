@@ -25,3 +25,14 @@ test("asset normalization accepts only bounded image data and deduplicates paths
   assert.equal(normalized[0].path, "assets/photo.png");
   assert.equal(normalized[0].dataUrl, "data:image/webp;base64,AQ==");
 });
+
+test("asset normalization enforces the shared 900 KB project budget", () => {
+  const payload = "A".repeat(400000);
+  const normalized = normalizeWebsiteAssets([
+    { path: "one.png", dataUrl: "data:image/png;base64," + payload },
+    { path: "two.png", dataUrl: "data:image/png;base64," + payload },
+    { path: "three.png", dataUrl: "data:image/png;base64,AA==" }
+  ]);
+  assert.equal(normalized.length, 2);
+  assert.ok(normalized.reduce((sum, item) => sum + item.dataUrl.length, 0) <= 900000);
+});
