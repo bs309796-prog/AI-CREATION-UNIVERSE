@@ -425,10 +425,15 @@ function makePageHTML(website, page, canonicalOverride = "") {
     ? `<script>window.acuApiRequest=async function(path,options={}){const base=new URL(${safeScriptJSON(restBaseUrl)});const target=new URL(String(path||""),base);if(target.origin!==base.origin)throw new Error("API request must stay on the configured HTTPS origin.");const method=String(options.method||"GET").toUpperCase();if(!["GET","POST","PUT","PATCH","DELETE"].includes(method))throw new Error("Unsupported API method.");const headers={"Accept":"application/json",...(options.headers||{})};const body=options.body===undefined?undefined:(typeof options.body==="string"?options.body:JSON.stringify(options.body));if(body!==undefined&&!Object.keys(headers).some(key=>key.toLowerCase()==="content-type"))headers["Content-Type"]="application/json";const response=await fetch(target.toString(),{...options,method,headers,body});if(!response.ok)throw new Error("API request failed (HTTP "+response.status+").");const type=response.headers.get("content-type")||"";return type.includes("application/json")?response.json():response.text();};</script>`
     : "";
   const contactApiUrl = getContactSubmitUrl(window.location.origin);
+  const activeSharedDomain = website.sharedDomain?.status === "verified" &&
+    website.sharedDomain?.tlsStatus === "active" && website.sharedDomain?.isPrimary &&
+    website.sharedDomain?.domain ? website.sharedDomain.domain : "";
   const canonicalBase = canonicalOverride ||
-    (website.customDomain?.status === "active" && website.customDomain?.domain
-      ? `https://${website.customDomain.domain}`
-      : website.publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`);
+    (activeSharedDomain
+      ? `https://${activeSharedDomain}`
+      : website.customDomain?.status === "active" && website.customDomain?.domain
+        ? `https://${website.customDomain.domain}`
+        : website.publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`);
   const canonicalPath = page.slug === "index" ? "/" : `/${slugify(page.slug)}.html`;
   const canonicalOrigin = canonicalBase.endsWith("/") ? canonicalBase.slice(0, -1) : canonicalBase;
   const canonicalUrl = `${canonicalOrigin}${canonicalPath}`;
@@ -1174,8 +1179,11 @@ export default function WebsiteStudio({ onBack }) {
       // shared-hosting custom-domain verification and TLS are implemented.
       const useSharedHosting = Boolean(hostingStatus.ready && website.customDomain?.status !== "active");
       const sharedHostname = `site-${website.projectId.toLowerCase()}.${hostingStatus.baseDomain || ""}`;
+      const activeSharedDomain = website.sharedDomain?.status === "verified" &&
+        website.sharedDomain?.tlsStatus === "active" && website.sharedDomain?.isPrimary &&
+        website.sharedDomain?.domain ? website.sharedDomain.domain : "";
       const seoBaseUrl = useSharedHosting
-        ? `https://${sharedHostname}`
+        ? activeSharedDomain ? `https://${activeSharedDomain}` : `https://${sharedHostname}`
         : website.customDomain?.status === "active" && website.customDomain?.domain
           ? `https://${website.customDomain.domain}`
           : publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`;
@@ -1768,9 +1776,14 @@ export default function WebsiteStudio({ onBack }) {
       website.pages.slice(1).forEach(page => {
         zip.file(`${slugify(page.slug)}.html`, makePageHTML(website, page));
       });
-      const seoBaseUrl = website.customDomain?.status === "active" && website.customDomain?.domain
-        ? `https://${website.customDomain.domain}`
-        : publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`;
+      const activeSharedDomain = website.sharedDomain?.status === "verified" &&
+        website.sharedDomain?.tlsStatus === "active" && website.sharedDomain?.isPrimary &&
+        website.sharedDomain?.domain ? website.sharedDomain.domain : "";
+      const seoBaseUrl = activeSharedDomain
+        ? `https://${activeSharedDomain}`
+        : website.customDomain?.status === "active" && website.customDomain?.domain
+          ? `https://${website.customDomain.domain}`
+          : publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`;
       const seoFiles = buildSeoFiles(website, seoBaseUrl);
       zip.file("sitemap.xml", seoFiles.sitemap);
       zip.file("robots.txt", seoFiles.robots);
