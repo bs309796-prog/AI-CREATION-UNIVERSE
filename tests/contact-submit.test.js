@@ -38,6 +38,10 @@ function makeDatabase({
               if (sql.includes("website_cloud_projects")) return project;
               return null;
             },
+            async all() {
+              calls.push({ type: "all", sql, values });
+              return { results: [] };
+            },
             async run() {
               calls.push({ type: "run", sql, values });
               return { success: true };
