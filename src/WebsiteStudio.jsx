@@ -63,6 +63,8 @@ const starterWebsite = (createIdentity = true) => ({
   projectId: createIdentity ? makeProjectId() : "",
   ownerKey: createIdentity ? makeOwnerKey() : "",
   name: "My Website",
+  header: { brandText: "My Website", showBrand: true, showNavigation: true, sticky: false },
+  footer: { text: "© My Website. All rights reserved.", show: true },
   theme: {
     background: "#ffffff",
     surface: "#f3f4f6",
@@ -254,6 +256,16 @@ function normalizeWebsite(input, identityFallback = null) {
     projectId: validProjectId(input.projectId) ? input.projectId : (validProjectId(identityFallback?.projectId) ? identityFallback.projectId : ""),
     ownerKey: validOwnerKey(input.ownerKey) ? input.ownerKey : (validOwnerKey(identityFallback?.ownerKey) ? identityFallback.ownerKey : ""),
     name: String(input.name || input.siteName || base.name).slice(0, 100),
+    header: {
+      brandText: String(input.header?.brandText ?? input.name ?? input.siteName ?? base.name).slice(0, 100),
+      showBrand: input.header?.showBrand !== false,
+      showNavigation: input.header?.showNavigation !== false,
+      sticky: input.header?.sticky === true
+    },
+    footer: {
+      text: String(input.footer?.text ?? `© ${input.name || input.siteName || base.name}. All rights reserved.`).slice(0, 300),
+      show: input.footer?.show !== false
+    },
     theme: {
       background: safeThemeColor(input.theme?.background, base.theme.background),
       surface: safeThemeColor(input.theme?.surface, base.theme.surface),
@@ -375,11 +387,16 @@ function makePageHTML(website, page, canonicalOverride = "") {
   const canonicalPath = page.slug === "index" ? "/" : `/${slugify(page.slug)}.html`;
   const canonicalOrigin = canonicalBase.endsWith("/") ? canonicalBase.slice(0, -1) : canonicalBase;
   const canonicalUrl = `${canonicalOrigin}${canonicalPath}`;
-  const nav = website.pages.map(p => {
+  const header = website.header || {};
+  const footer = website.footer || {};
+  const nav = header.showNavigation === false ? "" : website.pages.map(p => {
     // Keep navigation targets identical to the filenames written into the ZIP.
     const targetFile = p.slug === "index" ? "index.html" : `${slugify(p.slug)}.html`;
     return `<a href="./${escapeHTML(targetFile)}">${escapeHTML(p.title)}</a>`;
   }).join("");
+  const headerBrand = header.showBrand === false ? "" : `<strong>${escapeHTML(header.brandText || website.name)}</strong>`;
+  const headerStyle = header.sticky === true ? "position:sticky;top:0;z-index:20;" : "";
+  const footerHTML = footer.show === false ? "" : `<footer class="site-footer">${escapeHTML(footer.text || website.name)}</footer>`;
 
   const sections = page.sections.map(section => {
     const title = section.title ? `<h2>${escapeHTML(section.title)}</h2>` : "";
@@ -474,14 +491,15 @@ p{font-size:18px;line-height:1.7}.cta-button,button{display:inline-block;backgro
 .contact-form label{display:grid;gap:6px;text-align:left}.contact-form button:disabled{opacity:.6;cursor:wait}
 .contact-status{font-size:14px;margin:4px 0}.contact-trap{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
 input,textarea{width:100%;padding:13px;border:1px solid #ccc;border-radius:7px;font:inherit}
-textarea{min-height:120px}footer{padding:30px;text-align:center;background:${theme.surface || "#f3f4f6"}}
+textarea{min-height:120px}.site-footer{padding:30px;text-align:center;background:${theme.surface || "#f3f4f6"};color:${theme.text || "#172033"}}
 @media(max-width:600px){section{padding:45px 5%}nav{gap:12px}.hero{min-height:520px;padding:82px 6%}.hero h1{font-size:clamp(34px,10vw,52px)}.hero p{font-size:16px}.hero .cta-button{width:min(100%,280px);text-align:center}}
 ${customCSS}
 </style>
 </head>
 <body>
-<nav><strong>${escapeHTML(website.name)}</strong>${nav}</nav>
+<nav style="${headerStyle}">${headerBrand}${nav}</nav>
 <main>${sections}${customHTML}</main>
+${footerHTML}
 <!-- Native form submission is intentional: it works from Android file/content URIs
      where cross-origin fetch may be blocked. The endpoint returns a confirmation page. -->
 <script>${customJS}</script>
@@ -2318,6 +2336,36 @@ export default function WebsiteStudio({ onBack }) {
               <option value="'Trebuchet MS', sans-serif">Trebuchet</option>
               <option value="Verdana, sans-serif">Verdana</option>
             </select>
+            <hr />
+            <h4>Header Settings</h4>
+            <label>Header Brand / Logo Text</label>
+            <input style={inputStyle} maxLength={100} value={website.header?.brandText ?? website.name}
+              onChange={e => updateWebsite({ header: { ...(website.header || {}), brandText: e.target.value } })} />
+            <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <input type="checkbox" checked={website.header?.showBrand !== false}
+                onChange={e => updateWebsite({ header: { ...(website.header || {}), showBrand: e.target.checked } })} />
+              Show brand text
+            </label>
+            <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <input type="checkbox" checked={website.header?.showNavigation !== false}
+                onChange={e => updateWebsite({ header: { ...(website.header || {}), showNavigation: e.target.checked } })} />
+              Show page navigation
+            </label>
+            <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <input type="checkbox" checked={website.header?.sticky === true}
+                onChange={e => updateWebsite({ header: { ...(website.header || {}), sticky: e.target.checked } })} />
+              Keep header visible while scrolling
+            </label>
+            <hr />
+            <h4>Footer Settings</h4>
+            <label>Footer Text</label>
+            <textarea style={inputStyle} maxLength={300} value={website.footer?.text ?? ""}
+              onChange={e => updateWebsite({ footer: { ...(website.footer || {}), text: e.target.value } })} />
+            <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <input type="checkbox" checked={website.footer?.show !== false}
+                onChange={e => updateWebsite({ footer: { ...(website.footer || {}), show: e.target.checked } })} />
+              Show site footer
+            </label>
           </div>}
 
           <hr />
