@@ -405,3 +405,11 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 
 
 - Verification: code commit `5559f09a0a7da111ba738e26e2932223fa92a89a`, GitHub Actions run [46562810254](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46562810254): **97 tests passed, 0 failed; Vite production build passed**. The main JS bundle remains 319.57 kB and Website Studio is split into a 187.34 kB lazy-loaded chunk.
+
+
+## Shared publishing readiness and deletion safety — 2026-12-01
+
+- The shared-publishing readiness endpoint now checks the `website_shared_publish_limits` table from migration 0006 as well as the hosting tables from migration 0005. A partial migration cannot be reported as fully ready.
+- Cloud Project deletion now checks for an existing shared-hosting settings record even when the shared-hosting feature flag is off. If that project still has shared-hosting metadata but the R2 binding is absent, deletion fails closed and preserves the project so its public assets are not orphaned.
+- A missing `website_site_settings` table is treated as no shared-hosting records only while the feature flag is disabled; unexpected D1 read failures fail closed.
+- Added regression tests for missing quota schema readiness and missing-R2 deletion with an existing shared-hosted project. Automated validation is pending for these latest changes.
