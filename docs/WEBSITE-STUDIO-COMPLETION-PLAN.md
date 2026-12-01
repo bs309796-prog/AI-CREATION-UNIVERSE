@@ -817,3 +817,10 @@ The following source changes were made after the previously recorded 163-test/pr
 ## AI prompt input limits — development update (2026-12-01)
 
 - The generation prompt field now enforces the same 5,000-character limit as the server and displays a live character count before submission.
+
+
+## Imported hosting-state trust boundary — development update (2026-12-01)
+
+- Private JSON imports no longer trust a saved claim that a shared custom domain is already verified or TLS-active.
+- Imported shared-hosted projects clear the old shared published URL/provider state and require republishing; custom domains are reintroduced as pending and must be checked through the live provider workflow.
+- This prevents a user-edited backup file from presenting a fabricated shared hostname as verified in the editor or canonical metadata.
