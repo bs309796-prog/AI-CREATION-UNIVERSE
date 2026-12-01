@@ -1366,6 +1366,8 @@ export default function WebsiteStudio({ onBack }) {
     if (pending.action === "restore-shared-release") return restoreSharedRelease(pending.releaseId, true);
     if (pending.action === "restore-cloud-version") return restoreCloudVersion(pending.version, true);
     if (pending.action === "delete-cloud-project") return deleteCloudProject(true);
+    if (pending.action === "manage-shared-domain") return manageSharedDomain(pending.domainAction, true);
+    if (pending.action === "remove-pages-custom-domain") return refreshCustomDomain("remove", true);
   };
 
   const submitPageRename = () => {
@@ -2159,15 +2161,21 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
-  const manageSharedDomain = async (action = "add") => {
+  const manageSharedDomain = async (action = "add", confirmed = false) => {
     const domain = String(action === "add" ? sharedDomainInput : sharedDomainResult?.domain || sharedDomainInput).trim();
     if (!domain) return setMessage("Enter a custom domain first.");
-    if (action === "remove" && !window.confirm(
-      `Remove ${domain} from this shared-hosted website? Its platform subdomain will remain available. You must also remove the old DNS CNAME and validation TXT records.`
-    )) return;
-    if (action === "primary" && !window.confirm(
-      `Have you already pointed ${domain} to the displayed CNAME target and allowed DNS to propagate? Only confirm after both hostname and TLS statuses are active.`
-    )) return;
+    if ((action === "remove" || action === "primary") && !confirmed) {
+      setPageDialog({
+        type: "confirm-action",
+        action: "manage-shared-domain",
+        domainAction: action,
+        title: action === "remove" ? "Remove shared custom domain?" : "Set primary custom domain?",
+        description: action === "remove"
+          ? `Remove ${domain} from this shared-hosted website? Its platform subdomain will remain available. You must also remove the old DNS CNAME and validation TXT records.`
+          : `Have you already pointed ${domain} to the displayed CNAME target and allowed DNS to propagate? Only confirm after both hostname and TLS statuses are active.`
+      });
+      return;
+    }
     setCloudLoading(true);
     try {
       const response = await fetch("/api/shared-domain", {
@@ -2242,15 +2250,21 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
-  const refreshCustomDomain = async (action = "status") => {
+  const refreshCustomDomain = async (action = "status", confirmed = false) => {
     if (website.hostingProvider === "shared") {
-      return manageSharedDomain(action);
+      return manageSharedDomain(action, confirmed);
     }
     const domain = customDomainResult?.domain || customDomainInput;
     if (!domain) return setMessage("Enter or add a custom domain first.");
-    if (action === "remove" && !window.confirm(
-      `Remove ${domain} from this Cloudflare Pages website? The website will remain published at its Pages URL.`
-    )) return;
+    if (action === "remove" && !confirmed) {
+      setPageDialog({
+        type: "confirm-action",
+        action: "remove-pages-custom-domain",
+        title: "Remove custom domain?",
+        description: `Remove ${domain} from this Cloudflare Pages website? The website will remain published at its Pages URL.`
+      });
+      return;
+    }
     setCloudLoading(true);
     try {
       const response = await fetch("/api/custom-domain", {
