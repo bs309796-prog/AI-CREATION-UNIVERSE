@@ -192,6 +192,7 @@ function buildWebsiteSchema(data, preserveIds = false) {
         buttonText: cleanText(section.buttonText, "", 80),
         buttonUrl: safeWebsiteLink(section.buttonUrl),
         image: safeImageUrl(section.image),
+        iconImage: safeImageUrl(section.iconImage),
         heroBackgroundImage: safeImageUrl(section.heroBackgroundImage),
         items: Array.isArray(section.items)
           ? section.items.slice(0, 12)
@@ -391,6 +392,7 @@ Required JSON structure:
           "buttonText": "Get Started",
           "buttonUrl": "#contact",
           "image": "",
+          "iconImage": "",
           "heroBackgroundImage": "",
           "items": []
         }
@@ -409,7 +411,8 @@ RULES:
    pricing, faq, stats, team, contact, form, login, register, cta, image, footer.
 6. Login and register sections must use the dedicated login/register types. They are Supabase Auth forms and require the website owner to configure a Supabase project URL and public publishable/anon key in the editor. Do not invent credentials or add private API keys.
 7. Every section must include type, title, subtitle, content,
-   buttonText, buttonUrl, image, heroBackgroundImage and items. Unused values can be empty.
+   buttonText, buttonUrl, image, iconImage, heroBackgroundImage and items. Unused values can be empty.
+   Use iconImage only for a valid HTTPS icon image URL; otherwise return an empty string.
    Use #contact for a contact call-to-action, ./page-slug.html for another page,
    or a valid HTTPS, mailto: or tel: URL. Never use javascript: or data: links.
    Use image fields only for valid HTTPS image URLs; otherwise return empty strings.
@@ -463,6 +466,7 @@ Return ONLY a complete valid JSON website object with the same schema used for f
           "buttonText": "",
           "buttonUrl": "",
           "image": "",
+          "iconImage": "",
           "heroBackgroundImage": "",
           "imageAlt": "",
           "backgroundColor": "#ffffff",
@@ -485,8 +489,9 @@ EDITING RULES:
 5. If the user asks to change the design, update theme and relevant section content while preserving the website's purpose and information.
 6. Preserve all existing safe HTTPS image URLs exactly when they are unchanged. Never invent image URLs, credentials, real testimonials, addresses, phone numbers or certifications.
 7. Keep all website text in the language already used unless the user requests a language change.
-8. Use only supported section types: hero, about, features, services, gallery, testimonials, pricing, faq, stats, team, contact, form, login, register, cta, image, footer. Login/register sections must use Supabase Auth and must not contain credentials.
-9. Return the entire revised website, not a patch, explanation, HTML, Markdown or code fence. Use meaningful, specific content and valid six-digit hex colors.
+8. Preserve existing iconImage URLs unless the user explicitly asks to replace or remove an icon. Never invent image or icon URLs.
+9. Use only supported section types: hero, about, features, services, gallery, testimonials, pricing, faq, stats, team, contact, form, login, register, cta, image, footer. Login/register sections must use Supabase Auth and must not contain credentials.
+10. Return the entire revised website, not a patch, explanation, HTML, Markdown or code fence. Use meaningful, specific content and valid six-digit hex colors.
 `;
 }
 
@@ -655,6 +660,7 @@ export async function onRequestPost({ request, env }) {
             buttonText: cleanText(section?.buttonText, "", 80),
             buttonUrl: safeWebsiteLink(section?.buttonUrl),
             image: safeImageUrl(section?.image),
+            iconImage: safeImageUrl(section?.iconImage),
             heroBackgroundImage: safeImageUrl(section?.heroBackgroundImage),
             imageAlt: cleanText(section?.imageAlt, "", 300),
             backgroundColor: validColor(section?.backgroundColor, ""),
