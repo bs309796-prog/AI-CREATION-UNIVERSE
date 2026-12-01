@@ -255,3 +255,11 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 **Preview access control:** Cloudflare Pages preview deployments are public by default. Protect the Website Studio completion-branch preview with Cloudflare Access, or disable preview deployments until D1 isolation and runtime checks are complete. Do not treat an unlisted preview URL as private.
 
 **Visitor-data privacy gate:** contact submissions store visitor name, email, message, timestamp and a hashed IP identifier in D1. The current Owner Inbox has no per-message delete/export or automatic retention workflow; deleting the whole cloud project removes its inbox records. Before public launch, publish a clear privacy notice/terms, define a retention period, and provide an owner workflow for deleting or exporting individual messages.
+
+
+## Website Studio development continuation — 2026-12-01
+
+- Added editable `products` and `blog` section types to the active Website Studio visual editor. Both use the existing section item editor, duplicate/reorder controls, preview, save, import/export and published HTML rendering paths.
+- Updated the AI full-website generation prompt to create product catalog and blog sections and to populate product cards with product name, price and short description, and blog cards with article title and summary.
+- Commits: `2fc4080` (editor section types), followed by AI prompt updates in `ca2d2b2` and the subsequent prompt-guidance commit.
+- This is development progress only; it has not been runtime tested. Per the agreed plan, comprehensive feature testing and bug fixing remain scheduled for the final Website Studio verification phase.
