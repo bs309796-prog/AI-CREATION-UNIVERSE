@@ -3044,7 +3044,7 @@ export default function WebsiteStudio({ onBack }) {
           <h1>Build a complete website. <em>Your way.</em></h1>
           <p>Generate with AI, design every page, edit each section, preview every screen size, and publish when your site is ready.</p>
           <div className="ws-studio-capabilities">
-            <span>✦ AI generation</span><span>◇ Visual editing</span><span>▣ Responsive preview</span><span>↗ Publish & export</span>
+            <span>✦ AI generation & editing</span><span>◇ Visual editing</span><span>▣ Responsive preview</span><span>▧ Images, icons & fonts</span><span>✓ Forms & authentication</span><span>↗ Publish & export</span>
           </div>
         </div>
         <div className="ws-studio-intro-art" aria-hidden="true"><div className="ws-studio-orbit"></div><div className="ws-studio-window"><div></div><i></i><i></i><i></i><b></b></div><span>LIVE BUILDER</span></div>
