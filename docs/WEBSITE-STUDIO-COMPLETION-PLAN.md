@@ -1046,3 +1046,10 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 - Replaced the native browser confirmation for applying a Website Studio template with the responsive in-app dialog.
 - The dialog clearly warns that current pages and custom code are replaced; applying remains an explicit separate action.
 - Added a source-level regression assertion. Tests, build, Preview/runtime and Android device checks remain deferred to the consolidated acceptance phase.
+
+
+## Android local-project deletion dialog — source update (2026-12-01)
+
+- Replaced the native confirmation for deleting a locally saved Website Studio project with the responsive in-app dialog.
+- The confirmation explains that only the device-local copy and its local version history are deleted; its cloud copy and published website remain unchanged.
+- Added a source-level regression assertion. No tests, build or Android runtime checks were run.
