@@ -2317,6 +2317,7 @@ export default function WebsiteStudio({ onBack }) {
       setCloudHistory([]);
       setInboxActivated(false);
       setInboxMessages([]);
+      setInboxHasMore(false);
       if (website.hostingProvider === "shared") {
         updateWebsite({ publishedUrl: "", hostingProvider: "pages" });
         setPublishedUrl("");
