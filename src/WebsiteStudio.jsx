@@ -430,8 +430,12 @@ function makePageHTML(website, page) {
       const catalog = `<div class="catalog-grid">${cards.map((item, index) => {
         const fields = String(item).split("|").map(part => part.trim());
         const heading = fields[0] || (cardLabel + " " + (index + 1));
-        const detail = fields.slice(2).join(" | ");
-        return `<article class="${cardClass}"><span class="catalog-label">${cardLabel} ${index + 1}</span><h3>${escapeHTML(heading)}</h3>${section.type === "products" && fields[1] ? `<strong class="catalog-price">${escapeHTML(fields[1])}</strong>` : ""}${detail ? `<p>${escapeHTML(detail)}</p>` : fields[1] && section.type === "blog" ? `<p>${escapeHTML(fields[1])}</p>` : ""}</article>`;
+        const detail = section.type === "products" ? fields[2] : fields.slice(1).join(" | ");
+        const comparePrice = section.type === "products" ? fields[3] : "";
+        const productAction = section.type === "products" && fields[4]
+          ? `<a class="catalog-action" href="${escapeHTML(safeLinkTarget(fields[4], "#contact"))}" rel="noopener noreferrer">${escapeHTML(fields[5] || "View Product")}</a>`
+          : "";
+        return `<article class="${cardClass}"><span class="catalog-label">${cardLabel} ${index + 1}</span><h3>${escapeHTML(heading)}</h3>${section.type === "products" && fields[1] ? `<strong class="catalog-price">${escapeHTML(fields[1])}</strong>` : ""}${comparePrice ? `<del class="catalog-compare-price">${escapeHTML(comparePrice)}</del>` : ""}${detail ? `<p>${escapeHTML(detail)}</p>` : fields[1] && section.type === "blog" ? `<p>${escapeHTML(fields[1])}</p>` : ""}${productAction}</article>`;
       }).join("")}</div>`;
       return `<section class="${section.type}-section">${title}${content}${image}${catalog}${button}</section>`;
     }
@@ -509,6 +513,8 @@ p{font-size:18px;line-height:1.7}.cta-button,button{display:inline-block;backgro
 .catalog-price{display:block;margin-top:10px;font-size:20px;color:${theme.accent || "#6c5ce7"}}
 .product-card{box-shadow:0 8px 24px rgba(15,23,42,.07)}
 .article-card{border-left:4px solid ${theme.accent || "#6c5ce7"}}
+.catalog-compare-price{display:block;color:#64748b;font-size:13px;margin-top:3px}
+.catalog-action{display:inline-block;margin-top:14px;padding:9px 14px;border-radius:8px;background:${theme.accent || "#6c5ce7"};color:#fff;text-decoration:none;font-weight:700}
 .section-image{max-width:100%;max-height:420px;object-fit:cover;border-radius:12px}
 .contact-form{max-width:500px;margin:25px auto;display:grid;gap:12px;text-align:left}
 .contact-form label{display:grid;gap:6px;text-align:left}.contact-form button:disabled{opacity:.6;cursor:wait}
@@ -1658,7 +1664,9 @@ export default function WebsiteStudio({ onBack }) {
                           {["products", "blog"].includes(section.type) && <small style={{ color: theme.accent, fontWeight: 800 }}>{section.type === "products" ? `PRODUCT ${i + 1}` : `ARTICLE ${i + 1}`}</small>}
                           <h3 style={{ margin: "8px 0" }}>{fields[0] || `Item ${i + 1}`}</h3>
                           {section.type === "products" && fields[1] && <strong style={{ display: "block", color: theme.accent, fontSize: 19 }}>{fields[1]}</strong>}
-                          {(section.type === "blog" ? fields.slice(1) : fields.slice(2)).join(" | ") && <p style={{ margin: "8px 0 0", fontSize: 14 }}>{(section.type === "blog" ? fields.slice(1) : fields.slice(2)).join(" | ")}</p>}
+                          {section.type === "products" && fields[3] && <del style={{ display: "block", color: "#64748b", fontSize: 13 }}>{fields[3]}</del>}
+                          {(section.type === "blog" ? fields.slice(1) : [fields[2]]).filter(Boolean).join(" | ") && <p style={{ margin: "8px 0 0", fontSize: 14 }}>{(section.type === "blog" ? fields.slice(1) : [fields[2]]).filter(Boolean).join(" | ")}</p>}
+                          {section.type === "products" && fields[4] && <a href={safeLinkTarget(fields[4], "#contact")} target="_blank" rel="noreferrer" style={{ display: "inline-block", marginTop: 12, padding: "8px 12px", borderRadius: 7, background: theme.accent, color: "#fff", textDecoration: "none", fontWeight: 700 }}>{fields[5] || "View Product"}</a>}
                         </article>
                       );
                     })}
@@ -2030,8 +2038,8 @@ export default function WebsiteStudio({ onBack }) {
               {imageStatus === "error" && <p role="alert" style={{ fontSize: 12, color: "#dc2626" }}>Image could not load. Please choose another image.</p>}
               <small style={{ color: "#6b7280" }}>PNG, JPG, WebP or GIF · Original file up to 5 MB; optimized output up to 300 KB</small>
             </div>
-            <h4>{activeSection.type === "products" ? "Products (Name | Price | Description)" : activeSection.type === "blog" ? "Articles (Title | Summary | Optional details)" : "Items / Cards"}</h4>
-            {["products", "blog"].includes(activeSection.type) && <small style={{ display: "block", marginBottom: 10, color: "#64748b" }}>{activeSection.type === "products" ? "Example: Classic T-Shirt | ₹799 | Soft cotton, available in multiple sizes." : "Example: How to Start a Blog | A beginner-friendly guide to publishing your first article."}</small>}
+            <h4>{activeSection.type === "products" ? "Products (Name | Price | Description | Compare-at Price | CTA URL | CTA Label)" : activeSection.type === "blog" ? "Articles (Title | Summary | Optional details)" : "Items / Cards"}</h4>
+            {["products", "blog"].includes(activeSection.type) && <small style={{ display: "block", marginBottom: 10, color: "#64748b" }}>{activeSection.type === "products" ? "Example: Classic T-Shirt | ₹799 | Soft cotton, available in multiple sizes | ₹999 | https://example.com/product | Buy Now" : "Example: How to Start a Blog | A beginner-friendly guide to publishing your first article."}</small>}
             {(activeSection.items || []).map((item, index) => (
               <div key={index} style={{ display: "flex", gap: 5, alignItems: "center" }}>
                 <input style={inputStyle} value={item} onChange={e => updateItem(index, e.target.value)} />
