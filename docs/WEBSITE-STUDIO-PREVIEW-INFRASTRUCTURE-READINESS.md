@@ -1,0 +1,92 @@
+# Website Studio — Preview Infrastructure Readiness
+
+Status: preparation only. This document does not provision resources, apply migrations, deploy a Worker, create routes/DNS records, or change Production.
+
+## Safety rules
+
+1. Keep all work on `website-studio-preview-infrastructure-prep` until reviewed.
+2. Never point Preview at the Production D1 database `acu-main-db`.
+3. Do not run mutating Preview API tests until the Preview D1 binding is verified as a separate database.
+4. Do not enable shared hosting until the Preview D1 schema, private R2 bucket, Worker, secrets, and hostname routing have all passed their isolated runtime checks.
+5. Keep the existing Pages publishing path available until shared hosting is proven in Preview and a separate rollout is approved.
+6. Never commit API tokens, account secrets, database credentials, or real customer data.
+
+## Resource inventory to provision in Cloudflare (Preview only)
+
+| Resource | Required value | Safety requirement |
+|---|---|---|
+| Pages Preview D1 | Dedicated database name and ID | Must not be `acu-main-db` or share Production data |
+| Pages Preview D1 binding | `DB` | Bind only the dedicated Preview database |
+| Shared Hosting Preview D1 | Dedicated database name and ID | Separate from Production; use only for the Preview shared Worker |
+| Private Preview R2 bucket | Bucket name for `SITE_ASSETS` | Private; no public bucket URL |
+| Preview shared-sites Worker | `acu-published-sites-preview` | No Production route or customer hostname |
+| Preview Worker bindings | `DB`, `SITE_ASSETS` | Both point to Preview-only resources |
+| Preview Worker variables | `SHARED_HOSTING_ENABLED=false` initially; Preview hostname | Keep disabled until readiness gates pass |
+| Preview API secrets | Gemini and least-privilege Cloudflare credentials as needed | Store as encrypted Cloudflare secrets, never in Git |
+| Preview access protection | Cloudflare Access policy | Protect branch Preview before enabling owner-only workflows |
+
+Do not copy the Production D1 ID from the root `wrangler.jsonc` into any Preview configuration.
+
+## Migration sequence
+
+The repository contains migrations `0001` through `0010`. Apply them sequentially to the dedicated Preview D1 database only, after verifying the database identity and binding:
+
+1. `0001_website_contact.sql`
+2. `0002_website_cloud_projects.sql`
+3. `0003_website_generation_limits.sql`
+4. `0004_contact_rate_limits.sql`
+5. `0005_shared_site_hosting.sql`
+6. `0006_shared_publish_limits.sql`
+7. `0007_website_contact_retention.sql`
+8. `0008_shared_custom_domains.sql`
+9. `0009_shared_release_retention.sql`
+10. `0010_shared_release_archive_timestamps.sql`
+
+After migration, verify every expected table, index, foreign key, and column against the SQL files and the Worker/API readiness checks. A checked-in migration file is not evidence that it has been applied remotely.
+
+## Configuration gates
+
+### Pages Preview
+
+- Add a Preview-specific `DB` binding to the dedicated Pages Preview D1 database.
+- Confirm the Preview deployment cannot write to Production D1.
+- Keep `PREVIEW_DB_ISOLATED` unset until the separate binding and all required migrations are verified. Set it to `true` only after that verification.
+- Add only the Preview secrets needed by the Pages Functions.
+- Protect branch Preview with Cloudflare Access before using real owner/project data.
+
+### Shared Hosting Preview Worker
+
+Use `workers/published-sites/wrangler.preview.example.jsonc` as a template only. Replace placeholders only after creating the dedicated Preview D1 and private R2 resources. Verify:
+
+- `DB` points to the shared-hosting Preview D1 database.
+- `SITE_ASSETS` points to a private Preview R2 bucket.
+- `SHARED_HOSTING_ENABLED` remains `false` until all checks pass.
+- No Production route, wildcard DNS, customer hostname, or Production secret is attached.
+- Worker deployment is isolated and cannot receive Production customer traffic.
+
+### Custom domains
+
+Before configuring Cloudflare for SaaS / Custom Hostnames, confirm account eligibility and the exact fallback-origin design. Do not create customer DNS records or enable public custom-domain onboarding during this preparation stage.
+
+## Runtime acceptance gates (later Final Testing phase)
+
+- Pages Preview health/API checks use the dedicated Preview D1.
+- Cloud project save/load/rename/duplicate/delete/version restore work in Preview.
+- Contact form submissions appear only in the correct Preview Owner Inbox; rate limits and retention work.
+- Real Gemini generation succeeds using an encrypted Preview secret and server-side quota enforcement.
+- Shared Worker serves only published Preview tenant assets from private R2; traversal, unknown host, missing binding, and disabled-mode cases fail closed.
+- Publish, update, release history, rollback, cleanup, and domain status transitions pass against Preview resources.
+- Android extracted ZIP navigation and desktop/tablet browser acceptance pass.
+- No test has written to Production D1, Production R2, Production routes, or Production customer domains.
+
+## Current verified source facts
+
+- Root `wrangler.jsonc` binds `DB` to Production database `acu-main-db`; it does not currently define a separate Pages Preview D1 binding.
+- `workers/published-sites/wrangler.preview.example.jsonc` is a placeholder template, not a deployable configuration.
+- Migrations `0001`–`0010` exist in the repository; remote application has not been verified.
+- Shared Worker, Preview R2, Preview D1, DNS/TLS, and Cloudflare for SaaS routing are not provisioned/verified by this source document.
+- The Preview API write-isolation guard must remain closed until a dedicated Preview D1 is configured and verified.
+
+## Completion rule
+
+This preparation task is complete only when the Preview resource identifiers and bindings are verified in Cloudflare, migrations are applied to Preview only, and a human-reviewed configuration record confirms no Production resource was reused. Runtime tests remain a separate, later phase.
