@@ -675,3 +675,13 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - The existing Gemini implementation remains the active adapter. `WEBSITE_AI_PROVIDER` selects the adapter; unsupported provider names fail with a clear 503 rather than silently falling back or pretending another model is configured.
 - Quota enforcement, prompt construction, response parsing, and Website Studio schema normalization remain provider-independent so future OpenAI, Claude, DeepSeek, or other adapters can be added without rewriting those flows.
 - This does not claim that additional AI providers are implemented; multi-provider support remains in the later Multi-AI roadmap phase.
+
+
+## Shared release retention and rollback coordination — development update (2026-12-01)
+
+- Added migration `0009_shared_release_retention.sql` with per-release cleanup locks.
+- The shared Worker daily Cron now removes archived releases after 30 days and failed/abandoned uploading releases after 24 hours, while preserving the active release pointer.
+- Cleanup validates stored manifests before deleting the corresponding immutable R2 objects. If validation or object deletion fails, release metadata is retained and the cleanup lock is cleared for a safe retry.
+- Updated rollback to reject a release already locked for cleanup and to conditionally activate only when no cleanup lock exists. This prevents a scheduled R2 deletion from racing a rollback and restoring a release whose files are being removed.
+- Shared-hosting readiness now requires the cleanup-lock schema. The Preview Worker Cron remains disabled until isolated Preview D1/R2 resources and migrations are provisioned.
+- No tests or runtime cleanup were run in this development step; these changes are queued for the consolidated final audit.
