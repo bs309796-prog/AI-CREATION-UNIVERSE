@@ -446,7 +446,9 @@ function makePageHTML(website, page, canonicalOverride = "") {
   }).join("");
   const headerBrand = header.showBrand === false ? "" : `<strong>${escapeHTML(header.brandText || website.name)}</strong>`;
   const headerStyle = header.sticky === true ? "position:sticky;top:0;z-index:20;" : "";
-  const footerHTML = footer.show === false ? "" : `<footer class="site-footer">${escapeHTML(footer.text || `© ${website.name}. All rights reserved.`)}</footer>`;
+  const footerHTML = footer.show === false || page.sections.some(section => section.type === "footer")
+    ? ""
+    : `<footer class="site-footer">${escapeHTML(footer.text || `© ${website.name}. All rights reserved.`)}</footer>`;
 
   const sections = page.sections.map(section => {
     const title = section.title ? `<h2>${escapeHTML(section.title)}</h2>` : "";
@@ -541,7 +543,7 @@ p{font-size:18px;line-height:1.7}.cta-button,button{display:inline-block;backgro
 .contact-form label{display:grid;gap:6px;text-align:left}.contact-form button:disabled{opacity:.6;cursor:wait}
 .contact-status{font-size:14px;margin:4px 0}.contact-trap{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
 input,textarea{width:100%;padding:13px;border:1px solid #ccc;border-radius:7px;font:inherit}
-textarea{min-height:120px}.site-footer{padding:30px;text-align:center;background:${theme.surface || "#f3f4f6"};color:${theme.text || "#172033"}}
+textarea{min-height:120px}footer,.site-footer{padding:30px;text-align:center;background:${theme.surface || "#f3f4f6"};color:${theme.text || "#172033"}}
 @media(max-width:600px){section{padding:45px 5%}nav{gap:12px}.hero{min-height:520px;padding:82px 6%}.hero h1{font-size:clamp(34px,10vw,52px)}.hero p{font-size:16px}.hero .cta-button{width:min(100%,280px);text-align:center}}
 ${customCSS}
 </style>
@@ -2027,7 +2029,7 @@ export default function WebsiteStudio({ onBack }) {
             )}
           </section>
         ))}
-        {website.footer?.show !== false && (
+        {website.footer?.show !== false && !page.sections.some(section => section.type === "footer") && (
           <footer style={{ padding: 24, background: theme.surface, color: theme.text, textAlign: "center" }}>
             {website.footer?.text || `© ${website.name}. All rights reserved.`}
           </footer>
