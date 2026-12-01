@@ -354,3 +354,10 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - It now warns against previewing `index.html` from inside the ZIP archive, because some Android file managers do not resolve sibling HTML pages in archive-preview mode.
 - Verified source commit `d6626e811ecb11d49f9619d16b6ffd0edd204091` with GitHub Actions run `46561011742`: **87 tests passed, 0 failed; Vite production build passed**.
 - This clarifies the correct ZIP usage workflow; it does not claim that every Android file manager has been runtime-verified. Final Audit must still test a fully extracted ZIP in a normal browser.
+
+
+## Shared-hosting schema integrity hardening — 2026-12-01
+
+- Hardened the not-yet-applied migration 0005: release, settings, and hostname records now reference the owning cloud project with cascading cleanup.
+- Added a tenant-scoped release-history index on project, status, and creation time to support the Owner release-list query.
+- Migration 0005 remains unapplied. These constraints will be validated against an isolated Preview D1 database before any runtime rollout.
