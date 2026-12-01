@@ -254,3 +254,25 @@ export default {
     }
   }
 };
+
+
+/**
+ * Daily privacy-retention cleanup for contact messages across all websites.
+ * Projects without an explicit preference use the 90-day default.
+ * Configure this handler with a daily Cloudflare Cron Trigger.
+ */
+export async function scheduled(_controller, env) {
+  if (!env?.DB) throw new Error("D1 binding is required for contact retention cleanup.");
+  return env.DB.prepare(`
+    DELETE FROM website_contact_messages
+    WHERE created_at < strftime(
+      '%Y-%m-%dT%H:%M:%fZ',
+      'now',
+      '-' || COALESCE((
+        SELECT retention_days
+        FROM website_contact_retention
+        WHERE project_id = website_contact_messages.project_id
+      ), 90) || ' days'
+    )
+  `).run();
+}
