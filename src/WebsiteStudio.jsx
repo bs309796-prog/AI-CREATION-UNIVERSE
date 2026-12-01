@@ -1439,9 +1439,13 @@ export default function WebsiteStudio({ onBack }) {
         theme: website.theme,
         seo: website.seo,
         pages: website.pages.map(page => ({
+          id: page.id,
           title: page.title,
           slug: page.slug,
+          seoTitle: page.seoTitle || "",
+          seoDescription: page.seoDescription || "",
           sections: page.sections.map(section => ({
+            id: section.id,
             type: section.type,
             title: String(section.title || "").slice(0, 150),
             subtitle: String(section.subtitle || "").slice(0, 500),
@@ -1450,6 +1454,11 @@ export default function WebsiteStudio({ onBack }) {
             buttonUrl: String(section.buttonUrl || "").slice(0, 2048),
             image: /^https:\/\//i.test(section.image || "") ? section.image : "",
             heroBackgroundImage: /^https:\/\//i.test(section.heroBackgroundImage || "") ? section.heroBackgroundImage : "",
+            imageAlt: String(section.imageAlt || "").slice(0, 300),
+            backgroundColor: section.backgroundColor || "",
+            textColor: section.textColor || "",
+            textAlign: section.textAlign || "center",
+            paddingY: section.paddingY,
             items: Array.isArray(section.items) ? section.items.slice(0, 12).map(item => String(item).slice(0, 300)) : []
           }))
         }))
@@ -1475,21 +1484,41 @@ export default function WebsiteStudio({ onBack }) {
 
       const current = currentWebsiteRef.current;
       const revisedPages = data.website.pages.map((page, pageIndex) => {
-        const previousPage = current.pages.find(item => item.slug === page.slug) ||
+        const previousPage = current.pages.find(item => item.id === page.id) ||
+          current.pages.find(item => item.slug === page.slug) ||
           (pageIndex === 0 ? current.pages[0] : null);
+        const claimedSectionIds = new Set();
+        const revisedSections = page.sections.map(section => {
+          const sectionTitle = String(section.title || "").trim().toLowerCase();
+          let previousSection = previousPage?.sections?.find(item =>
+            item.id === section.id && !claimedSectionIds.has(item.id)
+          );
+          if (!previousSection && sectionTitle) {
+            previousSection = previousPage?.sections?.find(item =>
+              !claimedSectionIds.has(item.id) &&
+              item.type === section.type &&
+              String(item.title || "").trim().toLowerCase() === sectionTitle
+            );
+          }
+          if (previousSection?.id) claimedSectionIds.add(previousSection.id);
+          const imageChanged = Boolean(section.image && section.image !== previousSection?.image);
+          return {
+            ...(previousSection || {}),
+            ...section,
+            id: previousSection?.id || section.id,
+            image: section.image || previousSection?.image || "",
+            imageAlt: imageChanged
+              ? (section.imageAlt || "")
+              : (section.imageAlt ?? previousSection?.imageAlt ?? ""),
+            heroBackgroundImage: section.heroBackgroundImage || previousSection?.heroBackgroundImage || ""
+          };
+        });
         return {
           ...page,
           id: previousPage?.id || page.id,
-          sections: page.sections.map((section, sectionIndex) => {
-            const previousSection = previousPage?.sections?.[sectionIndex];
-            return {
-              ...(previousSection || {}),
-              ...section,
-              id: previousSection?.id || section.id,
-              image: section.image || previousSection?.image || "",
-              heroBackgroundImage: section.heroBackgroundImage || previousSection?.heroBackgroundImage || ""
-            };
-          })
+          seoTitle: page.seoTitle ?? previousPage?.seoTitle ?? "",
+          seoDescription: page.seoDescription ?? previousPage?.seoDescription ?? "",
+          sections: revisedSections
         };
       });
       const revised = normalizeWebsite({
