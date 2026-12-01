@@ -752,14 +752,15 @@ function parseImportedExistingHTML(source, fileName) {
     .filter(Boolean);
   const linkedStyles = Array.from(document.querySelectorAll('link[rel~="stylesheet"]'))
     .map(node => node.getAttribute("href") || "")
-    .filter(href => {
+    .map(href => {
       try {
-        const url = new URL(href, window.location.href);
-        return url.protocol === "https:" && !url.username && !url.password;
+        const url = new URL(href);
+        return url.protocol === "https:" && !url.username && !url.password ? url.href : "";
       } catch {
-        return false;
+        return "";
       }
-    });
+    })
+    .filter(Boolean);
   document.querySelectorAll("style, link[rel~=\"stylesheet\"]").forEach(node => node.remove());
 
   document.body.querySelectorAll("*").forEach(element => {
@@ -791,13 +792,13 @@ function parseImportedExistingHTML(source, fileName) {
   const bodyHTML = document.body.innerHTML.trim();
   const css = [
     ...inlineStyles,
-    ...linkedStyles.map(href => `@import url("${href.replace(/["\\\\]/g, "")}");`)
+    ...linkedStyles.map(href => `@import url(${JSON.stringify(href)});`)
   ].join("\n\n");
   if (!bodyHTML) throw new Error("The selected HTML file has no page content to import.");
   if (bodyHTML.length > 100000 || css.length > 100000) {
     throw new Error("Imported HTML or CSS is larger than the 100 KB editor limit. Reduce the file size and try again.");
   }
-  const fallbackName = String(fileName || "Imported Website").replace(/\\.(html?|xhtml)$/i, "");
+  const fallbackName = String(fileName || "Imported Website").replace(/\.(html?|xhtml)$/i, "");
   return {
     name: String(document.title || fallbackName || "Imported Website").trim().slice(0, 100),
     description: String(document.querySelector('meta[name="description"]')?.getAttribute("content") || "").trim().slice(0, 300),
