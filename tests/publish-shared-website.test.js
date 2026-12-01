@@ -117,7 +117,7 @@ test("POST stores immutable R2 objects and atomically activates the new release"
   assert.ok(batch.statements[3].sql.includes("website_site_domains"));
 });
 
-test("POST returns a conflict and cleans up when another update wins activation", async () => {
+test("POST preserves release objects and returns a conflict when another update wins activation", async () => {
   const { env, calls, objects, deletedKeys } = await makeEnv({ activationRace: true });
   const response = await onRequestPost({ request: makeRequest(validBody()), env });
   const data = await response.json();
@@ -125,8 +125,8 @@ test("POST returns a conflict and cleans up when another update wins activation"
   assert.equal(data.success, false);
   assert.match(data.error, /Another publish or rollback changed the active website/);
   assert.equal(objects.length, 2);
-  assert.equal(deletedKeys.length, 2);
-  assert.ok(calls.some(call => call.type === "run" && call.sql.includes("SET status = 'failed'")));
+  assert.equal(deletedKeys.length, 0);
+  assert.equal(calls.some(call => call.type === "run" && call.sql.includes("SET status = 'failed'")), false);
 });
 
 test("POST rejects an incorrect Owner Key before writing any objects", async () => {
