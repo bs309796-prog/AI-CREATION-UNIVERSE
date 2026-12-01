@@ -88,3 +88,10 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 
 - The single-file HTML importer now counts relative image/media references and warns that those local files are not bundled by a single-file import. Users are told to upload the assets separately and update paths before publishing.
 - This is a source-only usability safeguard; no tests, build, browser preview, or deployment were run. It remains queued for the consolidated final audit.
+
+
+## Existing HTML import wiring review — source update (2026-12-01)
+
+- A follow-up source inspection found that the new HTML import button and file input referenced a React ref that had not been declared. Added the missing `existingHtmlImportRef` hook so the button and hidden file input share the same ref.
+- Reconciled every `*.current` ref usage in the active Website Studio component against its `useRef` declarations; no remaining undeclared ref names were found in that source inspection.
+- This was a static source review only, not a test or build. Full behavior validation remains deferred until the Website Studio implementation phase is complete.
