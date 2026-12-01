@@ -247,3 +247,12 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - The import warning now receives the pre-sanitization count, so users are told when relative media files need to be uploaded separately and their paths updated.
 - Added a regression assertion that the count happens before sanitization and the warning remains present.
 - Source-only; automated tests and Vite build have not been executed. Actual Android file-picker, HTML import, and asset relinking still require device acceptance. No deployment or Production change was made.
+
+
+## Companion image assets for imported HTML — source update (2026-12-01)
+
+- Added `src/studio/website-assets.js` to normalize relative image paths, reject absolute/URL/traversal paths and unsupported extensions, deduplicate stored assets, and enforce a 900 KB aggregate storage budget.
+- HTML import now retains safe relative image `src` / `poster` paths instead of stripping them, allowing matching companion files to resolve after ZIP extraction.
+- Advanced Code Editor now includes a multi-file companion image uploader (PNG/JPG/WebP/GIF), a list/removal control, and per-file (300 KB), count (50), and project-total (900 KB) limits. Uploaded files are added to the project model and exported into their relative ZIP paths.
+- Added `tests/website-assets.test.js` for path safety, dot-relative paths, deduplication, allowed data URLs, and storage budget enforcement.
+- This does not automatically import video/audio, CSS background assets, or non-image files. Browser folder-path behavior and Android multi-file selection still require real-device acceptance. Tests/build have not been run; no deployment or Production change was made.
