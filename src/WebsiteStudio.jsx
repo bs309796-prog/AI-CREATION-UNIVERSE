@@ -1564,7 +1564,10 @@ export default function WebsiteStudio({ onBack }) {
     if (!response.ok || !data.success) {
       throw new Error(data.error || `Cloud project ${action} failed (HTTP ${response.status}).`);
     }
-    if (action === "save") rememberCloudProject(extra.project || identity, extra.projectName || projectName);
+    if (action === "save") {
+      rememberCloudProject(extra.project || identity, extra.projectName || projectName);
+      setInboxActivated(true);
+    }
     return data;
   };
 
