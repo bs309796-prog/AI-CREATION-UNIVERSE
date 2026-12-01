@@ -101,17 +101,22 @@ export async function onRequestPost({ request, env }) {
 
     const result = data.result;
     const confirmedDomain = normalizeDomain(result?.name);
+    const domainStatus = String(result?.status || "").toLowerCase();
+    const allowedDomainStatuses = new Set([
+      "initializing", "pending", "active", "deactivated", "blocked", "error"
+    ]);
     if (!result || typeof result !== "object" || Array.isArray(result) ||
-        !confirmedDomain || confirmedDomain !== domain) {
+        !confirmedDomain || confirmedDomain !== domain ||
+        !allowedDomainStatuses.has(domainStatus)) {
       return reply({
         success: false,
-        error: "Cloudflare returned an incomplete or mismatched domain record. The custom domain was not confirmed."
+        error: "Cloudflare returned an incomplete, mismatched, or unrecognized domain record. The custom domain status was not confirmed."
       }, 502);
     }
     return reply({
       success: true,
       domain: confirmedDomain,
-      status: result.status || "pending",
+      status: domainStatus,
       validation: result.validation_data || null,
       verification: result.verification_data || null,
       pagesProject: projectName,
