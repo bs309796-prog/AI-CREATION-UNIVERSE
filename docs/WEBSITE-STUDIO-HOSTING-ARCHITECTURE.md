@@ -195,7 +195,7 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 ## 15. Preview D1 write-isolation guard — 2026-12-01
 
 - Since the Pages Preview environment currently has no separate D1 binding, all Website Studio mutation endpoints now reject requests from branch/hash `*.ai-creation-universe.pages.dev` hosts with HTTP 503 by default.
-- The guard permits the Production Pages hostname, local development, and custom domains. A Preview environment may opt in only by setting `PREVIEW_DB_ISOLATED=true` after its D1 binding is verified to be a dedicated Preview database and migrations 0001–0006 are applied.
+- The guard permits the Production Pages hostname, local development, and custom domains. A Preview or local development environment may opt in only by setting `PREVIEW_DB_ISOLATED=true` after its D1 binding is verified to be a dedicated non-Production database and migrations 0001–0006 are applied.
 - Guarded operations include AI quota/generation, cloud project mutations, contact submissions and Owner Inbox operations, Pages publishing, custom-domain lifecycle changes, shared publish, and rollback.
 - Latest validation: 145 tests passed, 0 failed; Vite production build and Cloudflare Pages Preview deployment succeeded. Shared Worker, private R2, Preview D1, migrations, DNS, and TLS remain unprovisioned.
 
@@ -210,3 +210,10 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 - The shared publisher's platform-hostname upsert now fails atomically if the hostname is already owned by another project. The failed batch does not switch the active release or reassign the hostname; partial uploaded R2 objects are cleaned and the endpoint returns HTTP 409.
 - Contact form HTML generated on a Pages Preview host now posts to that same Preview host, where the D1 isolation guard blocks writes by default. Production and custom Studio hosts continue to use the Production contact endpoint.
 - Regression suite: 152 passed, 0 failed; Vite production build passed. Preview deployment for the latest commit was still in progress at documentation time.
+
+## 18. Local/Preview contact API routing — 2026-12-01
+
+- Generated contact forms now use the matching Studio origin for Production Pages, branch/hash Preview, and local development. This prevents a Preview/local form from bypassing the write-isolation guard by sending directly to Production.
+- Custom Studio domains continue to route to the stable Production contact endpoint.
+- Local development write routes are guarded by the same `PREVIEW_DB_ISOLATED` opt-in as Preview deployments.
+- Validation: 152 tests passed, 0 failed; Vite production build passed.
