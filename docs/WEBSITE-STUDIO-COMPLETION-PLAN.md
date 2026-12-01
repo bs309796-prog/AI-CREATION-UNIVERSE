@@ -764,3 +764,10 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Added an accessible indeterminate progress indicator for website and source-code generation.
 - The UI explains that generation time depends on prompt complexity and provider, and intentionally avoids fabricated percentage estimates.
 - Reduced-motion preferences are respected.
+
+
+## Mobile ZIP download hardening — development update (2026-12-01)
+
+- Website ZIP export now uses an attached temporary anchor and retains its Blob URL for 60 seconds before cleanup, improving handoff reliability on Android/mobile browsers.
+- ZIP generation uses DEFLATE compression.
+- Added regression tests for correct anchor attachment, delayed cleanup, and cleanup when the browser click throws. These tests have not been run during the implementation phase.
