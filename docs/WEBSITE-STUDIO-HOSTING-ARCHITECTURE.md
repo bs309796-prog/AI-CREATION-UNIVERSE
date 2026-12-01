@@ -223,3 +223,9 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 - A Pages Functions root middleware now blocks every `/api/*` request from branch/hash Preview and local development hosts unless `PREVIEW_DB_ISOLATED=true` is explicitly set after a dedicated non-Production D1 binding is verified.
 - This guard executes before individual route handlers and protects all API namespaces, not only Website Studio. Production Pages and static asset requests remain available.
 - Regression suite: 155 passed, 0 failed; Vite production build passed. Preview deployment for this source commit was still in progress at documentation time.
+
+## 20. Owner Inbox read-state action — 2026-12-01
+
+- The Owner Inbox API supports an owner-authenticated `markRead` action, and the Studio UI exposes a “Mark as Read” control alongside delete/export.
+- The UI marks the message as read only after the API confirms the D1 update.
+- Regression suite: 156 passed, 0 failed; Vite production build passed.
