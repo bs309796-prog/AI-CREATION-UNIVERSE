@@ -190,6 +190,19 @@ function makeDatabase() {
   return { db, projects, versions, contactOwners, inboxRows, siteSettings, sessions };
 }
 
+test("cloud project writes are blocked on Preview until D1 isolation is enabled", async () => {
+  const request = new Request("https://website-studio-generation-qu.ai-creation-universe.pages.dev/api/cloud-project", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT })
+  });
+  const response = await onRequestPost({ request, env: {} });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(data.success, false);
+  assert.match(data.error, /isolated Preview D1/);
+});
+
 test("cloud save creates a private project and first version", async () => {
   const { db, projects, versions, contactOwners, sessions } = makeDatabase();
   const response = await onRequestPost({
