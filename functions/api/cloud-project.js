@@ -28,7 +28,7 @@ async function removeSharedSiteAssets(env, projectId) {
       return;
     } catch (error) {
       if (error?.status === 503) throw error;
-      if (/no such table:\\s*website_site_settings/i.test(String(error?.message || ""))) return;
+      if (/no such table:\s*website_site_settings/i.test(String(error?.message || ""))) return;
       throw Object.assign(new Error("Shared-hosting status could not be verified. The project was not deleted; retry after checking D1."), { status: 503 });
     }
   }
