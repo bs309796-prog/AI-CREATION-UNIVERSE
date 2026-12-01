@@ -140,6 +140,60 @@ test("fullWebsite mode preserves a generated CTA link", async () => {
   }
 });
 
+test("fullWebsite mode ignores malformed nested AI page and section entries", async () => {
+  const originalFetch = globalThis.fetch;
+  const generated = {
+    name: "Resilient Site",
+    theme: null,
+    seo: [],
+    pages: [
+      null,
+      {
+        title: "Home",
+        slug: "index",
+        sections: [
+          null,
+          { type: "hero", title: "Welcome", items: ["One", { unsafe: true }, "Two"] }
+        ]
+      }
+    ]
+  };
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a resilient website", mode: "fullWebsite" }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.website.pages.length, 1);
+    assert.equal(data.website.pages[0].sections.length, 1);
+    assert.deepEqual(data.website.pages[0].sections[0].items, ["One", "Two"]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("fullWebsite mode rejects a non-object AI website response", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: "null" }] } }]
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a website", mode: "fullWebsite" }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    assert.equal(response.status, 502);
+    const data = await response.json();
+    assert.match(data.error, /invalid website structure/i);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("generation API fails closed when the quota database is not configured", async () => {
   const response = await onRequestPost({
     request: makeRequest({ prompt: "Create a portfolio website", mode: "fullWebsite" }),
