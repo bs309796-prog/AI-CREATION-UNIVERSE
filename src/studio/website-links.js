@@ -1,10 +1,21 @@
 export const CONTACT_SUBMIT_URL = "https://ai-creation-universe.pages.dev/api/contact-submit";
 
-export function getContactSubmitUrl(hostname = "") {
-  const host = String(hostname || "").trim().toLowerCase();
-  if (host === "ai-creation-universe.pages.dev" ||
-      host.endsWith(".ai-creation-universe.pages.dev")) {
-    return `https://${host}/api/contact-submit`;
+export function getContactSubmitUrl(origin = "") {
+  try {
+    const url = new URL(origin);
+    const host = url.hostname.toLowerCase();
+    if (
+      host === "ai-creation-universe.pages.dev" ||
+      host.endsWith(".ai-creation-universe.pages.dev") ||
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host === "[::1]" ||
+      host === "::1"
+    ) {
+      return `${url.origin}/api/contact-submit`;
+    }
+  } catch {
+    // Non-URL or custom-domain input uses the stable Production API.
   }
   return CONTACT_SUBMIT_URL;
 }
