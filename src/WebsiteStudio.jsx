@@ -478,10 +478,10 @@ function auditWebsite(website, { inboxActivated = false } = {}) {
     if (hasContactSection) hasContactForms = true;
     page.sections.forEach(section => {
       const safeButtonUrl = safeLinkTarget(section.buttonUrl, "");
-      if (!["contact", "form", "footer"].includes(section.type) && section.buttonText?.trim() && section.buttonUrl?.trim() && !safeButtonUrl) {
+      if (!["contact", "form", "login", "register", "footer"].includes(section.type) && section.buttonText?.trim() && section.buttonUrl?.trim() && !safeButtonUrl) {
         add("warning", "This button link is not supported and will fall back to the contact section.", section.title || page.title);
       }
-      if (!["contact", "form", "footer"].includes(section.type) && section.buttonText?.trim() && !safeButtonUrl && !hasContactSection) {
+      if (!["contact", "form", "login", "register", "footer"].includes(section.type) && section.buttonText?.trim() && !safeButtonUrl && !hasContactSection) {
         add("warning", "This button defaults to #contact, but this page has no contact section. Add a contact section or set a supported button link.", section.title || page.title);
       }
       if (section.image && section.type !== "hero" && !section.imageAlt?.trim()) {
@@ -2709,7 +2709,7 @@ export default function WebsiteStudio({ onBack }) {
                     {section.items.map((item, i) => <div key={i} style={{ background: theme.surface, padding: 15, borderRadius: 8 }}>{item}</div>)}
                   </div>
                 )}
-                {section.buttonText && !["contact", "form", "footer"].includes(section.type) && <button style={{ background: theme.accent, color: "white", border: 0, padding: "10px 18px", borderRadius: 7 }}>{section.buttonText}</button>}
+                {section.buttonText && !["contact", "form", "login", "register", "footer"].includes(section.type) && <button style={{ background: theme.accent, color: "white", border: 0, padding: "10px 18px", borderRadius: 7 }}>{section.buttonText}</button>}
               </>
             )}
             {(section.type === "contact" || section.type === "form") && (
