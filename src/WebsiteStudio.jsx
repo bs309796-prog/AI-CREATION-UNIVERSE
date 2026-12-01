@@ -753,6 +753,8 @@ export default function WebsiteStudio({ onBack }) {
   const [activeSectionId, setActiveSectionId] = useState(null);
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
+  const [generationError, setGenerationError] = useState("");
+  const [lastGenerationMode, setLastGenerationMode] = useState("");
   const [message, setMessage] = useState("");
   const [device, setDevice] = useState("desktop");
   const [imageStatus, setImageStatus] = useState("");
@@ -1161,6 +1163,8 @@ export default function WebsiteStudio({ onBack }) {
 
   const generateWebsite = async () => {
     if (!prompt.trim()) return setMessage("पहले अपनी website का idea लिखें।");
+    setLastGenerationMode("website");
+    setGenerationError("");
     setLoading(true);
     setMessage("AI आपकी पूरी वेबसाइट बना रहा है...");
     try {
@@ -1193,9 +1197,12 @@ export default function WebsiteStudio({ onBack }) {
       setWebsite(generated);
       setActivePageId(generated.pages[0].id);
       setActiveSectionId(null);
+      setGenerationError("");
       setMessage("AI Website successfully generated!");
     } catch (error) {
-      setMessage(error.message || "AI generation failed. Please try again.");
+      const errorMessage = error.message || "AI generation failed. Please try again.";
+      setGenerationError(errorMessage);
+      setMessage(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -1203,6 +1210,8 @@ export default function WebsiteStudio({ onBack }) {
 
   const generateCodeWebsite = async () => {
     if (!prompt.trim()) return setMessage("पहले अपनी website का idea लिखें।");
+    setLastGenerationMode("code");
+    setGenerationError("");
     setLoading(true);
     setMessage("AI HTML, CSS, JavaScript और React source तैयार कर रहा है...");
     try {
@@ -1227,9 +1236,12 @@ export default function WebsiteStudio({ onBack }) {
       }));
       setShowCode(true);
       setPreviewMode("rendered");
+      setGenerationError("");
       setMessage("AI ने HTML, CSS, JavaScript और React source तैयार कर दिया है। Preview जाँचें और ZIP export करें।");
     } catch (error) {
-      setMessage(error.message || "AI code generation failed. Please try again.");
+      const errorMessage = error.message || "AI code generation failed. Please try again.";
+      setGenerationError(errorMessage);
+      setMessage(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -2685,6 +2697,12 @@ export default function WebsiteStudio({ onBack }) {
           {loading && <div className="ws-generation-status" role="status" aria-live="polite" aria-busy="true">
             <div className="ws-generation-track"><div className="ws-generation-bar" /></div>
             <p>AI is generating and validating your website/code. No fixed percentage is shown because generation time depends on the request and provider. Keep this tab open.</p>
+          </div>}
+          {generationError && <div role="alert" style={{ margin: "10px 0", padding: 10, border: "1px solid #b45309", borderRadius: 8 }}>
+            <p style={{ margin: "0 0 8px", fontSize: 12 }}>Generation failed. You can retry the same request.</p>
+            <button type="button" style={buttonStyle} onClick={() => lastGenerationMode === "code" ? generateCodeWebsite() : generateWebsite()} disabled={loading}>
+              Retry {lastGenerationMode === "code" ? "Code Generation" : "Website Generation"}
+            </button>
           </div>}
 
           <hr />
