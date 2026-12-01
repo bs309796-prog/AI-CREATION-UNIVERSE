@@ -368,3 +368,42 @@ test("cloud delete remains compatible with databases that do not have shared-hos
   assert.equal(data.success, true);
   assert.equal(projects.has(PROJECT_ID), false);
 });
+
+
+test("cloud project rejects oversized streamed bodies without Content-Length before buffering", async () => {
+  const { db, projects } = makeDatabase();
+  let cancelled = false;
+  const chunk = new Uint8Array(1024 * 1024);
+  const request = new Request("https://example.test/api/cloud-project", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: new ReadableStream({
+      start(controller) {
+        controller.enqueue(chunk);
+        controller.enqueue(chunk);
+        controller.close();
+      },
+      cancel() { cancelled = true; }
+    }),
+    duplex: "half"
+  });
+  const response = await onRequestPost({ request, env: { DB: db } });
+  const data = await response.json();
+  assert.equal(response.status, 413);
+  assert.equal(data.success, false);
+  assert.equal(projects.size, 0);
+});
+
+test("cloud project rejects malformed UTF-8 before processing the request", async () => {
+  const { db, projects } = makeDatabase();
+  const request = new Request("https://example.test/api/cloud-project", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: new Uint8Array([0xc3, 0x28])
+  });
+  const response = await onRequestPost({ request, env: { DB: db } });
+  const data = await response.json();
+  assert.equal(response.status, 400);
+  assert.equal(data.success, false);
+  assert.equal(projects.size, 0);
+});
