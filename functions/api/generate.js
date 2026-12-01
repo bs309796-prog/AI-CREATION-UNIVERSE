@@ -389,6 +389,61 @@ RULES:
 `;
 }
 
+function buildWebsiteRevisionPrompt(userIdea, currentWebsite) {
+  return `
+You are editing an existing website inside a professional visual website builder.
+
+USER'S REQUESTED CHANGE:
+${userIdea}
+
+CURRENT WEBSITE (authoritative source to modify):
+${JSON.stringify(currentWebsite)}
+
+Return ONLY a complete valid JSON website object with the same schema used for full website generation:
+{
+  "name": "Website name",
+  "theme": {
+    "background": "#ffffff",
+    "surface": "#f3f4f6",
+    "text": "#172033",
+    "accent": "#6c5ce7",
+    "font": "Arial, sans-serif"
+  },
+  "seo": { "title": "SEO title", "description": "SEO description" },
+  "pages": [
+    {
+      "title": "Page title",
+      "slug": "index",
+      "sections": [
+        {
+          "type": "hero",
+          "title": "Heading",
+          "subtitle": "",
+          "content": "",
+          "buttonText": "",
+          "buttonUrl": "",
+          "image": "",
+          "heroBackgroundImage": "",
+          "items": []
+        }
+      ]
+    }
+  ]
+}
+
+EDITING RULES:
+1. Apply the requested changes to the existing website; do not start over or replace unrelated content.
+2. Preserve every page, section, text, URL, theme choice and structure unless the user's request explicitly asks to change, remove, add or redesign it.
+3. Keep all unchanged page slugs unique and preserve the homepage slug as "index".
+4. If the user asks to add a page or section, retain all existing ones and add only the requested content. Never exceed 8 pages or 20 sections per page.
+5. If the user asks to change the design, update theme and relevant section content while preserving the website's purpose and information.
+6. Preserve all existing safe HTTPS image URLs exactly when they are unchanged. Never invent image URLs, credentials, real testimonials, addresses, phone numbers or certifications.
+7. Keep all website text in the language already used unless the user requests a language change.
+8. Use only supported section types: hero, about, features, services, gallery, testimonials, pricing, faq, stats, team, contact, form, cta, image, footer.
+9. Return the entire revised website, not a patch, explanation, HTML, Markdown or code fence. Use meaningful, specific content and valid six-digit hex colors.
+`;
+}
+
 function buildCodeWebsitePrompt(userIdea) {
   return `
 You are an expert web developer. Create production-quality website source code from this idea:
@@ -517,19 +572,63 @@ export async function onRequestPost({ request, env }) {
 
     const fullWebsiteMode = body.mode === "fullWebsite";
     const fullCodeMode = body.mode === "fullCode";
+    const reviseWebsiteMode = body.mode === "reviseWebsite";
+    let revisionSource = null;
 
-    const prompt = fullWebsiteMode
-      ? buildFullWebsitePrompt(userIdea)
-      : fullCodeMode
-        ? buildCodeWebsitePrompt(userIdea)
-        : buildLegacyPrompt(userIdea, body);
+    if (reviseWebsiteMode) {
+      const input = body.website;
+      if (!input || typeof input !== "object" || Array.isArray(input) ||
+          !Array.isArray(input.pages) || input.pages.length < 1 || input.pages.length > 8) {
+        return jsonError("A valid current website with 1–8 pages is required for AI editing.", 400);
+      }
+      revisionSource = {
+        name: cleanText(input.name, "My Website", 100),
+        theme: input.theme && typeof input.theme === "object" ? {
+          background: validColor(input.theme.background, "#ffffff"),
+          surface: validColor(input.theme.surface, "#f3f4f6"),
+          text: validColor(input.theme.text, "#172033"),
+          accent: validColor(input.theme.accent, "#6c5ce7"),
+          font: validFont(input.theme.font)
+        } : {},
+        seo: input.seo && typeof input.seo === "object" ? {
+          title: cleanText(input.seo.title, "", 150),
+          description: cleanText(input.seo.description, "", 300)
+        } : {},
+        pages: input.pages.map((page, pageIndex) => ({
+          title: cleanText(page?.title, `Page ${pageIndex + 1}`, 100),
+          slug: pageIndex === 0 ? "index" : slugify(page?.slug || page?.title),
+          sections: Array.isArray(page?.sections) ? page.sections.slice(0, 20).map(section => ({
+            type: SECTION_TYPES.includes(section?.type) ? section.type : "about",
+            title: cleanText(section?.title, "Section", 150),
+            subtitle: cleanText(section?.subtitle, "", 500),
+            content: cleanText(section?.content, "", 3000),
+            buttonText: cleanText(section?.buttonText, "", 80),
+            buttonUrl: safeWebsiteLink(section?.buttonUrl),
+            image: safeImageUrl(section?.image),
+            heroBackgroundImage: safeImageUrl(section?.heroBackgroundImage),
+            items: Array.isArray(section?.items) ? section.items.slice(0, 12).map(item => cleanText(String(item), "", 300)) : []
+          })) : []
+        }))
+      };
+      if (JSON.stringify(revisionSource).length > 42000) {
+        return jsonError("The current website is too large for an AI revision request. Reduce its content or images and try again.", 413);
+      }
+    }
+
+    const prompt = reviseWebsiteMode
+      ? buildWebsiteRevisionPrompt(userIdea, revisionSource)
+      : fullWebsiteMode
+        ? buildFullWebsitePrompt(userIdea)
+        : fullCodeMode
+          ? buildCodeWebsitePrompt(userIdea)
+          : buildLegacyPrompt(userIdea, body);
 
     const aiData = await callAIProvider({
       provider,
       apiKey,
       prompt,
       env,
-      maxOutputTokens: fullWebsiteMode || fullCodeMode ? 16384 : 2048
+      maxOutputTokens: fullWebsiteMode || fullCodeMode || reviseWebsiteMode ? 16384 : 2048
     });
 
     if (fullCodeMode) {
@@ -549,7 +648,7 @@ export async function onRequestPost({ request, env }) {
       });
     }
 
-    if (fullWebsiteMode) {
+    if (fullWebsiteMode || reviseWebsiteMode) {
       let website;
       try {
         website = buildWebsiteSchema(aiData);
@@ -562,7 +661,7 @@ export async function onRequestPost({ request, env }) {
 
       return Response.json({
         success: true,
-        mode: "fullWebsite",
+        mode: reviseWebsiteMode ? "reviseWebsite" : "fullWebsite",
         website
       });
     }
