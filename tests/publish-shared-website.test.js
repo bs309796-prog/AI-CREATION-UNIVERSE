@@ -18,7 +18,7 @@ async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.e
           return { ...statement, values };
         },
         async first() {
-          calls.push({ type: "first", sql, values: statement.values });
+          calls.push({ type: "first", sql, values: this.values });
           if (sql.includes("website_cloud_projects")) return { owner_key_hash: ownerKeyHash };
           if (
             sql.includes("SELECT project_id FROM website_site_releases LIMIT 1") ||
@@ -28,7 +28,7 @@ async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.e
           return null;
         },
         async run() {
-          calls.push({ type: "run", sql, values: statement.values });
+          calls.push({ type: "run", sql, values: this.values });
           return { success: true };
         }
       };
