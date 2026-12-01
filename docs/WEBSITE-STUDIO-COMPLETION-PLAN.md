@@ -9,7 +9,7 @@ Original feature branch: website-studio-completion
 ## Current architecture verified from source
 
 - `src/main.jsx` keeps `src/WebsiteStudio.jsx` as the active Website Studio and lazy-loads it when opened. `src/studio/WebsiteBuilderV2.jsx` remains disconnected because it has a separate, less-complete schema/editor.
-- The active editor includes multi-page/section editing, page and section drag/drop reorder, editable page slugs, 50-snapshot Undo/Redo, image upload/compression and URL support, global and per-page SEO settings, editable global header/footer, responsive preview, local Save/Load, JSON import/export, safe existing-HTML import, static multi-page ZIP export, mobile-safe file downloads, Advanced Code Editor, and a sandboxed rendered-export preview.
+- The active editor includes multi-page/section editing, page and section drag/drop reorder, editable page slugs, 50-snapshot Undo/Redo, optimized image upload/URL support, per-section icon upload/URL support, custom WOFF2/WOFF/TTF/OTF font upload and embedding, global and per-page SEO settings, editable global header/footer, responsive preview, local Save/Load, JSON import/export, safe existing-HTML import, static multi-page ZIP export, mobile-safe file downloads, Advanced Code Editor, and a sandboxed rendered-export preview.
 - AI generation supports structured multi-page websites (`fullWebsite`) and source-code output (`fullCode`) through `functions/api/generate.js`. The endpoint includes daily quota enforcement, bounded request-body parsing, schema normalization, safe URL/image validation, and a provider-neutral adapter boundary. Gemini is the only active provider adapter; additional providers remain in the later Multi-AI phase.
 - Database/API integration options now include a Supabase browser client using a public publishable/anon key and a same-origin HTTPS REST helper. The UI explicitly prohibits service-role keys, database passwords, and private API secrets in browser code; private credentials must remain on a secured backend.
 - Cloud project source supports Owner-Key-authenticated save/load/rename/delete and version restore through `functions/api/cloud-project.js`; duplication creates a new project and Owner Key. Owner Keys are hashed in D1; project JSON is capped at 1.5 MB and up to 20 versions are retained. A separate device-local directory remembers up to 50 cloud projects for reopening; account-wide listing/sync is deferred to Phase G. Actual availability depends on the correct D1 binding and migrations being applied in the target environment.
@@ -932,3 +932,10 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 
 - Added a preview-only Content Security Policy that blocks fetch/XHR/WebSocket connections, form actions, nested frames and object embeds while still allowing the inline website scripts/styles and HTTPS images/fonts needed to render the design.
 - The policy is not included in published or exported websites; it applies only to the sandboxed editor preview.
+
+
+### Additional source implementation — editor assets and AI revision preservation (2026-12-01)
+
+- The active editor now supports uploaded section icons and custom font files, and includes those assets in the visual preview and generated/exported/published website output. Upload limits are enforced to protect cloud project size.
+- AI revisions now carry stable page/section IDs and editor metadata, preserve page-level SEO and match sections by identity rather than array position. Existing local icon assets and uploaded custom font family choices are preserved without sending local binary assets to the AI provider.
+- This remains source implementation only; the agreed consolidated acceptance and runtime phase has not started.
