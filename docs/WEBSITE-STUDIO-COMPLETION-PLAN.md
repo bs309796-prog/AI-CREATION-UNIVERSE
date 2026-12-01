@@ -723,3 +723,10 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - For shared hosting, the endpoint can also consult verified, TLS-active hostnames in `website_site_domains`; the check safely falls back to the saved project domains when the shared-hosting table is not installed in the Pages environment.
 - Shared-hosted export now points contact forms at the same published hostname's `/api/contact-submit` route. The shared Worker derives the tenant project ID from its verified hostname mapping and overwrites any visitor-supplied project ID.
 - Added regression cases for forged/missing/opaque origins and an active custom domain. These tests were authored but intentionally not run during the implementation phase.
+
+
+## Contact-form preview and export behavior — development update (2026-12-01)
+
+- Visual and rendered previews now disable contact-form submission and clearly explain that the website must be published before live submissions can be tested. This prevents test clicks from writing to a real customer inbox.
+- Published shared-hosting forms post to the same site's Worker route; published Pages forms use the central contact API with the published-origin check.
+- ZIP exports explain that the platform Owner Inbox works only from the project's saved platform-published URL or a verified custom domain. Third-party hosting on an unrelated domain requires the site's own configured backend endpoint.
