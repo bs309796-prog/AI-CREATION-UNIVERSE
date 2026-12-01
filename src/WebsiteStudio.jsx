@@ -161,7 +161,7 @@ const WEBSITE_TEMPLATES = [
     sections: [
       { type: "hero", title: "Ideas Worth Sharing", subtitle: "Notes, stories, and practical lessons from the things I explore.", buttonText: "Read the Latest" },
       { type: "about", title: "Welcome to My Blog", content: "Introduce the topics you write about and the readers you hope to help." },
-      { type: "gallery", title: "Featured Articles", items: ["A practical guide for beginners", "Lessons learned from a new project", "Ideas that changed how I work"] },
+      { type: "blog", title: "Featured Articles", content: "Add your article titles and short summaries here.", items: ["A practical guide for beginners | A clear introduction to the topic.", "Lessons learned from a new project | Useful takeaways from real experience.", "Ideas that changed how I work | Practical inspiration for readers."] },
       { type: "features", title: "Topics I Cover", items: ["Technology and creativity", "Personal growth", "Useful how-to guides"] },
       { type: "contact", title: "Stay in Touch", content: "Invite readers to share feedback, questions, and story ideas." }
     ]
