@@ -286,3 +286,5 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Final external verification gates remain: Preview/Production D1 separation and migrations, encrypted provider/publisher secrets, live Gemini calls, live Pages publish/update, real contact submission, custom-domain DNS/HTTPS validation, Android/desktop ZIP checks and accessibility/responsive audit.
 
 Do not describe the Website Studio as complete until the development scope above is implemented and the final verification gates are recorded. Production `main` remains untouched.
+
+- Improved catalog card editing format: Products now accept `Name | Price | Description`; Blog articles accept `Title | Summary | Optional details`. Both the live editor preview and standalone published/exported HTML render the fields as separate headings/details, with product price emphasized. Commit: `de322af`.
