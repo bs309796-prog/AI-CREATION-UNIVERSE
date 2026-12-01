@@ -88,11 +88,11 @@ Implemented in source:
 - Route contact submissions through the existing contact handler using the verified hostname's project ID, overriding any visitor-supplied project ID; support CORS preflight.
 - Add worker tests for published asset delivery, nested routes, unknown domains, unsafe paths, missing bindings, tenant-isolated contact submission, and CORS preflight.
 
-Not yet implemented or verified:
-- R2 upload/publish endpoint and atomic release activation.
-- Domain registration, DNS ownership verification, TLS lifecycle, and platform-subdomain provisioning.
-- Wrangler Worker deployment configuration and actual `SITE_ASSETS` binding.
-- Preview-only D1/R2 resources, migration application, and runtime test execution.
+Implemented in source but not runtime verified:
+- R2 upload/publish endpoint, immutable release manifests, atomic activation, owner-authenticated release history, and rollback.
+- Domain registration, DNS ownership verification, TLS lifecycle, and platform-subdomain provisioning remain outstanding.
+- Wrangler Worker deployment configuration and actual `SITE_ASSETS` binding remain unconfigured.
+- Preview-only D1/R2 resources, migration application, and runtime test execution remain outstanding.
 
 This runtime is not connected to Production and cannot serve sites until the external bindings, database migration, domain records, and deployment are configured in isolated Preview.
 
@@ -108,7 +108,7 @@ Implemented in source:
 - Derive content types from validated file extensions instead of trusting caller-supplied MIME values.
 - Upload immutable per-release objects under `sites/<project-id>/releases/<release-id>/...`.
 - Record the release manifest, then use a D1 batch to archive the previous published release, mark the new release published, and switch the active release pointer.
-- Mark a failed release and attempt to remove partial R2 objects if upload or activation fails.
+- Mark a failed release and remove partial R2 objects when upload or the D1 activation batch fails. If activation committed but a concurrent publish/rollback wins or final verification is unavailable, retain immutable objects; deleting them could race with a rollback that has already checked those objects.
 - Add regression tests for successful activation, wrong Owner Key, traversal/reserved paths, missing index, and R2 failure.
 
 Remaining before this path is usable:
@@ -143,6 +143,7 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 - Added an Owner Key-authenticated release-list action in the same POST endpoint; the Owner Key is sent in the request body rather than a URL.
 - Connected Website Studio to a Shared Release History panel with Restore controls. Restoring saves the selected release URL/provider back into the cloud project record.
 - The release history and rollback UI/API have not been run against a real D1 database. Rollback remains unavailable until isolated Preview migrations and Worker routing are configured and verified.
+- Publish and rollback now verify the active pointer after their atomic D1 batch using a `first-primary` D1 session. A concurrent winner produces HTTP 409 rather than a false success. Rollback validates the target manifest and checks every R2 object before changing the pointer.
 
 
 ## 11. Isolated Preview Worker configuration template
@@ -173,3 +174,12 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 - Shared Worker contact submissions are read with a bounded 16 KiB stream before parsing or forwarding. Unsupported media types, malformed UTF-8/JSON, non-object JSON, and oversized bodies are rejected before the contact-message handler is invoked.
 
 - AI-generated website schema URLs are validated before reaching the editor: navigation targets are restricted to HTTPS, same-site relative links, fragments, `mailto:`, or `tel:`; generated image/background URLs must be HTTPS. Unsafe schemes such as `javascript:` and `data:` are removed.
+
+
+## 13. Release concurrency and cloud project transaction hardening — 2026-12-01
+
+- Shared publish/rollback activation checks now read from the D1 primary after the atomic batch. This avoids relying on a potentially lagging read replica for the success/conflict decision.
+- Publish preserves immutable R2 objects after a committed activation if a concurrent operation wins or verification becomes unavailable; it does not delete data that a rollback may already have preflighted.
+- Cloud project save and restore now increment version numbers, update the Owner Inbox metadata, create snapshots, and prune history in atomic D1 batches. Deleting a cloud project also removes its D1 records atomically after shared asset cleanup.
+- Validation commit `2a8324e`: 130 regression tests passed, 0 failed; Vite production build passed. Cloudflare Pages Preview build deployed successfully at [Preview](https://4712c17a.ai-creation-universe.pages.dev).
+- These checks do not provision or exercise the shared Worker, private R2 bucket, Preview D1, migrations 0005/0006, DNS, or TLS. The root Pages config still has no Preview D1 override; treat Preview D1 writes as potentially Production writes until isolation is provisioned.
