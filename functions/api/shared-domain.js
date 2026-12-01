@@ -77,10 +77,11 @@ function readiness(env) {
   const zoneId = String(env?.CLOUDFLARE_ZONE_ID || "");
   const token = String(env?.CLOUDFLARE_API_TOKEN || "");
   const cnameTarget = normalizeHostname(env?.SHARED_HOSTING_CNAME_TARGET);
-  const enabled = env?.SHARED_HOSTING_ENABLED === "true" &&
-    env?.SHARED_CUSTOM_DOMAINS_ENABLED === "true";
+  const enabled = env?.SHARED_HOSTING_ENABLED === "true";
+  const creationEnabled = env?.SHARED_CUSTOM_DOMAINS_ENABLED === "true";
   return {
     enabled,
+    creationEnabled,
     ready: enabled && /^[a-f0-9]{32}$/i.test(zoneId) && Boolean(token) && Boolean(cnameTarget) && Boolean(env?.DB),
     cnameTarget
   };
@@ -157,15 +158,18 @@ export async function onRequestGet({ request, env }) {
   return reply({
     success: ready,
     enabled: state.enabled,
+    creationEnabled: state.creationEnabled,
     ready,
     cnameTarget: state.cnameTarget,
     message: !state.enabled
-      ? "Shared custom domains are disabled. Existing Pages custom domains are unaffected."
-      : ready
-        ? "Cloudflare for SaaS custom-hostname credentials and migration 0008 are configured."
-        : state.ready
-          ? "Apply shared custom-domain migration 0008 before using this feature."
-          : "Configure CLOUDFLARE_ZONE_ID, CLOUDFLARE_API_TOKEN, and SHARED_HOSTING_CNAME_TARGET before enabling shared custom domains."
+      ? "Shared hosting is disabled. Existing Pages custom domains are unaffected."
+      : ready && !state.creationEnabled
+        ? "Existing shared custom domains can still be checked or removed; new domain connections are disabled."
+        : ready
+          ? "Cloudflare for SaaS custom-hostname credentials and migration 0008 are configured."
+          : state.ready
+            ? "Apply shared custom-domain migration 0008 before using this feature."
+            : "Configure CLOUDFLARE_ZONE_ID, CLOUDFLARE_API_TOKEN, and SHARED_HOSTING_CNAME_TARGET before enabling shared custom domains."
   }, state.enabled && !ready ? 503 : 200);
 }
 
@@ -173,7 +177,7 @@ export async function onRequestPost({ request, env }) {
   if (!previewDatabaseIsolated(request, env)) return reply(previewDatabaseIsolationError(), 503);
   try {
     const state = readiness(env);
-    if (!state.enabled) return reply({ success: false, error: "Shared custom-domain management is disabled." }, 404);
+    if (!state.enabled) return reply({ success: false, error: "Shared hosting is disabled." }, 404);
     if (!state.ready || !env?.DB) {
       return reply({ success: false, error: "Shared custom-domain credentials, D1, or CNAME target are not configured." }, 503);
     }
@@ -195,6 +199,9 @@ export async function onRequestPost({ request, env }) {
     }
     if (!["add", "status", "retry", "remove", "primary"].includes(action)) {
       return reply({ success: false, error: "Unsupported custom-domain action." }, 400);
+    }
+    if (["add", "primary"].includes(action) && !state.creationEnabled) {
+      return reply({ success: false, error: "New shared custom-domain connections and primary-domain changes are disabled. Existing domains can still be checked or removed." }, 404);
     }
     if (!hostname) return reply({ success: false, error: "Enter a valid hostname, for example www.example.com." }, 400);
 
