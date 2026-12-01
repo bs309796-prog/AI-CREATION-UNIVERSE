@@ -2169,6 +2169,15 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const saveCloudProject = async () => {
+    try {
+      const projectBytes = new TextEncoder().encode(JSON.stringify(website)).length;
+      if (projectBytes > 1500 * 1024) {
+        setMessage("Cloud Save limit is 1.5 MB. Reduce embedded images, icons, custom fonts or custom code, then try again.");
+        return;
+      }
+    } catch {
+      return setMessage("Project size could not be estimated. Export a private JSON backup before trying Cloud Save.");
+    }
     setCloudLoading(true);
     try {
       const data = await cloudProjectAction("save", { projectName, project: website });
