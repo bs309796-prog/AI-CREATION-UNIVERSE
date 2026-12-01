@@ -1069,3 +1069,10 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 - Cloudflare Pages custom-domain removal uses the same dialog and retains the notice that the Pages URL remains published.
 - Primary promotion retains the explicit DNS propagation and hostname/TLS-active warning before the action can proceed.
 - Added a source-level regression assertion. No tests, build or runtime verification was performed.
+
+
+## Owner Inbox and local history confirmations — source update (2026-12-01)
+
+- Owner Inbox message deletion now requires confirmation in the shared mobile dialog.
+- Restoring a local version now uses the same dialog and retains the warning that current editor content will be replaced.
+- Added source-level regression assertions. Runtime and test execution remain deferred.
