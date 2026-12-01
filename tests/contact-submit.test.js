@@ -52,7 +52,7 @@ const validBody = {
 };
 
 test("contact submissions from Preview cannot write to the Production inbox", async () => {
-  const request = new Request("https://website-studio-generation-qu.ai-creation-universe/api/contact-submit", {
+  const request = new Request("https://website-studio-generation-qu.ai-creation-universe.pages.dev/api/contact-submit", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(validBody)
