@@ -90,9 +90,9 @@ Implemented in source:
 
 Implemented in source but not runtime verified:
 - R2 upload/publish endpoint, immutable release manifests, atomic activation, owner-authenticated release history, and rollback.
-- Domain registration, DNS ownership verification, TLS lifecycle, and platform-subdomain provisioning remain outstanding.
-- Wrangler Worker deployment configuration and actual `SITE_ASSETS` binding remain unconfigured.
-- Preview-only D1/R2 resources, migration application, and runtime test execution remain outstanding.
+- Domain registration, ownership/TLS state transitions, platform-subdomain routing, and release rollback now have source implementations; they have not been exercised against a real Cloudflare for SaaS zone or live DNS/certificates.
+- The Preview Worker configuration template exists, but actual Preview D1/R2 resources, bindings, secrets, Worker deployment, routes, wildcard DNS/TLS, and migration application remain outstanding.
+- Runtime test execution and end-to-end verification remain deferred to the final Website Studio audit.
 
 This runtime is not connected to Production and cannot serve sites until the external bindings, database migration, domain records, and deployment are configured in isolated Preview.
 
@@ -112,11 +112,10 @@ Implemented in source:
 - Add regression tests for successful activation, wrong Owner Key, traversal/reserved paths, missing index, and R2 failure.
 
 Remaining before this path is usable:
-- Bind the same isolated Preview R2 bucket as `SITE_ASSETS` to both the Pages Functions publisher and the shared Worker.
-- Create and verify hostname records for platform subdomains and customer domains.
-- Connect the Website Studio UI to the shared publisher behind a feature flag.
-- Execute the automated test suite and deploy the shared Worker in Preview.
-- Confirm the active-release switch and rollback under runtime conditions.
+- Provision isolated Preview D1 and R2 resources; bind the private R2 bucket as `SITE_ASSETS` to both the Pages Functions publisher and shared Worker.
+- Apply migrations 0005–0009 to Preview only and verify all required tables and indexes.
+- Configure the Cloudflare for SaaS fallback origin, platform hostname zone, wildcard DNS/TLS, Worker routes, and Preview-only API secrets.
+- Deploy the shared Worker in Preview, then execute the automated suite and verify publish, contact routing, domain lifecycle, retention and rollback under runtime conditions.
 
 No R2 bucket, database migration, DNS record, or Worker deployment has been created or changed.
 
@@ -129,7 +128,7 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 - If the feature flag is enabled but configuration is incomplete, publishing stops with a clear error rather than silently falling back to a different backend.
 - The shared publisher derives a stable platform hostname from the project ID, checks for hostname ownership collisions, and records the verified platform hostname alongside the active release. This assumes the operator has already provisioned wildcard DNS, Worker routing, and wildcard TLS for the configured platform domain before enabling the feature flag.
 - Added regression coverage for disabled mode, readiness detection, platform URL generation, and invalid domain configuration.
-- This is source-level integration only. No R2 bucket, Worker, DNS, wildcard certificate, D1 migration, or feature flag has been configured or deployed. Keep the flag disabled until isolated Preview infrastructure and runtime tests pass.
+- The Website Studio UI is connected to the source-level shared publishing and release-history endpoints. No R2 bucket, Worker, DNS, wildcard certificate, D1 migration, or feature flag has been configured or deployed. Keep the flag disabled until isolated Preview infrastructure and runtime tests pass.
 
 
 ## 10. Owner-authenticated release rollback — development update
