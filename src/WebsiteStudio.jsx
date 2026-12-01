@@ -85,7 +85,7 @@ const safeFontFamily = (value, customFonts = []) => {
 function buildCustomFontFaceCSS(customFonts = []) {
   return normalizeCustomFonts(customFonts).map(font =>
     `@font-face{font-family:"${font.name}";src:url("${font.dataUrl}") format("${font.format}");font-display:swap}`
-  ).join("\\n");
+  ).join("\n");
 }
 
 const starterWebsite = (createIdentity = true) => ({
