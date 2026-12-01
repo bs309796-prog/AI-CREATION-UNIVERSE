@@ -681,7 +681,11 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
   const header = website.header || {};
   const footer = website.footer || {};
   const nav = header.showNavigation === false ? "" : website.pages.map(p => {
-    // Keep navigation targets identical to the filenames written into the ZIP.
+    // In the rendered preview, route navigation through the parent editor.
+    if (isPreviewDocument) {
+      return `<a href="#acu-preview-${escapeHTML(p.id)}" data-acu-preview-page="${escapeHTML(p.id)}">${escapeHTML(p.title)}</a>`;
+    }
+    // Keep published/exported navigation targets identical to the ZIP filenames.
     const targetFile = p.slug === "index" ? "index.html" : `${slugify(p.slug)}.html`;
     return `<a href="./${escapeHTML(targetFile)}">${escapeHTML(p.title)}</a>`;
   }).join("");
@@ -822,6 +826,17 @@ ${supabaseBootstrap}
 ${supabaseAuthBootstrap}
 ${restBootstrap}
 <script>${customJS}</script>
+${isPreviewDocument ? `<script>
+document.addEventListener("click", function(event) {
+  const link = event.target.closest("a[data-acu-preview-page]");
+  if (!link) return;
+  event.preventDefault();
+  parent.postMessage({
+    type: "acu-website-preview:navigate",
+    pageId: link.getAttribute("data-acu-preview-page")
+  }, "*");
+});
+</script>` : ""}
 </body></html>`;
 }
 
@@ -989,6 +1004,7 @@ export default function WebsiteStudio({ onBack }) {
   const skipHistoryRef = useRef(false);
   const importRef = useRef(null);
   const existingHtmlImportRef = useRef(null);
+  const previewFrameRef = useRef(null);
   const imageRef = useRef(null);
 
   const applyTemplate = () => {
@@ -1047,6 +1063,21 @@ export default function WebsiteStudio({ onBack }) {
       });
     return () => { current = false; };
   }, [website.projectId, website.hostingProvider, publishedUrl]);
+
+  // Keep Rendered Website preview navigation inside the editor. Only accept
+  // messages from this exact sandboxed iframe and only for pages in this project.
+  useEffect(() => {
+    const handlePreviewNavigation = event => {
+      if (event.source !== previewFrameRef.current?.contentWindow) return;
+      if (event.data?.type !== "acu-website-preview:navigate") return;
+      const targetPage = website.pages.find(page => page.id === event.data.pageId);
+      if (!targetPage) return;
+      setActivePageId(targetPage.id);
+      setActiveSectionId(null);
+    };
+    window.addEventListener("message", handlePreviewNavigation);
+    return () => window.removeEventListener("message", handlePreviewNavigation);
+  }, [website.pages]);
 
   // Inbox messages and retention controls are project-scoped. Activation is set
   // explicitly by cloud load/save versus local/import flows so a cloud-loaded
@@ -3435,6 +3466,7 @@ export default function WebsiteStudio({ onBack }) {
           </div>
         ) : (
           <iframe
+            ref={previewFrameRef}
             title="Rendered website preview"
             sandbox="allow-scripts allow-forms"
             referrerPolicy="no-referrer"
