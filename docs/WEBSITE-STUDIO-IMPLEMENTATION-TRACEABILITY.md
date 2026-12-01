@@ -23,7 +23,7 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 | Login/registration | Not added as a fake Studio feature | Platform account authentication is a separate later Phase G dependency; cloud project operations currently use project Owner Keys |
 | Database/API integrations and secret safety | Supabase public client and HTTPS REST helper in Website Studio | Public-key/public-API options implemented. Private credentials must be stored on a separately secured server/Worker; see `WEBSITE-STUDIO-API-INTEGRATIONS.md` |
 | Local save/load and authenticated cloud projects | Local project store and `functions/api/cloud-project.js` | Implemented in source; Owner Key authentication and D1 migrations/binding required |
-| List/open/rename/duplicate/delete and version history/restore | Cloud project API and Studio UI | Implemented in source |
+| List/open/rename/duplicate/delete and version history/restore | Cloud project API, Studio UI and device-local cloud-project directory | Current project supports cloud load/rename/duplicate/delete/history/restore; this device can remember/open up to 50 cloud projects using locally stored Owner Keys. Account-wide cross-device listing remains a Phase G dependency |
 | JSON import/export and HTML/CSS/JS/source ZIP | Local project and ZIP export | Implemented in source; Android extracted-ZIP navigation remains a known final-audit item |
 | Independent exported-site validation | Not yet run in this development pass | Deferred until all implementation work is complete |
 | Stable publish/update URL | Pages publisher and shared R2 publisher | Implemented in source; real provider setup/runtime evidence remains |
@@ -35,6 +35,7 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 
 ## Latest source implementation update — 2026-12-01
 
+- Added a device-local cloud-project directory for up to 50 known projects, with Open and Forget-on-this-device actions. It stores Owner Keys locally and is explicitly not presented as account-wide or cross-device sync; the full account-wide directory remains tied to Phase G identity.
 - Added page-level drag-and-drop reordering and up/down controls, matching the existing section reorder behavior.
 - Added editable page URL slugs with duplicate-safe normalization; the first page retains the homepage `/` path when page order changes.
 - Expanded pre-publish review to include unsafe custom HTML link destinations, external links opening new tabs without `noopener`/`noreferrer`, and external CSS imports.
