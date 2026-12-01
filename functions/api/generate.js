@@ -5,7 +5,7 @@ import { previewDatabaseIsolated, previewDatabaseIsolationError } from "./_conta
 const SECTION_TYPES = [
   "hero", "about", "features", "services", "gallery",
   "testimonials", "pricing", "faq", "stats", "team",
-  "contact", "form", "cta", "image", "footer"
+  "contact", "form", "login", "register", "cta", "image", "footer"
 ];
 
 function jsonError(message, status = 500, details, headers = {}) {
@@ -371,8 +371,9 @@ RULES:
 4. Each page should have meaningful sections, normally 3 to 8.
 5. Use only these section types:
    hero, about, features, services, gallery, testimonials,
-   pricing, faq, stats, team, contact, form, cta, image, footer.
-6. Every section must include type, title, subtitle, content,
+   pricing, faq, stats, team, contact, form, login, register, cta, image, footer.
+6. Login and register sections must use the dedicated login/register types. They are Supabase Auth forms and require the website owner to configure a Supabase project URL and public publishable/anon key in the editor. Do not invent credentials or add private API keys.
+7. Every section must include type, title, subtitle, content,
    buttonText, buttonUrl, image, heroBackgroundImage and items. Unused values can be empty.
    Use #contact for a contact call-to-action, ./page-slug.html for another page,
    or a valid HTTPS, mailto: or tel: URL. Never use javascript: or data: links.
