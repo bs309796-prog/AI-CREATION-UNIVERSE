@@ -251,3 +251,9 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 - Before deleting R2 assets, the Worker acquires a D1 cleanup lock for that exact project/release pair and validates the immutable manifest. Invalid manifests or R2 errors preserve the release metadata and clear the lock so cleanup can be retried.
 - Rollback checks for cleanup locks and its final D1 activation statement is conditional on the lock still being absent. This closes the race where rollback could restore a release after the cleanup process had started deleting its assets.
 - Shared publishing readiness checks for the cleanup-lock table. The Worker Cron and migration are source-only until isolated Preview D1/R2 resources are provisioned and verified.
+
+
+## Interrupted retention cleanup recovery
+
+- Release cleanup locks older than 10 minutes can be renewed by the next scheduled run, allowing an interrupted Worker execution to resume idempotent R2 deletion.
+- If manifest validation fails before any object deletion, the lock is cleared so rollback remains possible. If R2 deletion or final D1 deletion fails, the lock is retained and rollback remains blocked until a later scheduled retry completes.
