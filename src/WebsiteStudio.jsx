@@ -5,6 +5,7 @@ import { getContactSubmitUrl, safeLinkTarget } from "./studio/website-links.js";
 import { safePublishedUrl } from "./studio/website-urls.js";
 import { csvCell } from "./studio/csv.js";
 import { normalizeSectionDesign } from "./studio/section-design.js";
+import { safeImageSource } from "./studio/website-images.js";
 
 const SECTION_TYPES = [
   "hero", "about", "features", "services", "gallery",
@@ -285,13 +286,6 @@ const escapeHTML = (value) =>
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[char]));
 
-const safeImageSource = (value) => {
-  const source = String(value || "").trim();
-  const isDataImage = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=]+$/i.test(source);
-  const isHttpsImage = /^https:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[a-z0-9._~!$&'()*+,;=:@%/?#-]*)?$/i.test(source);
-  return isDataImage || isHttpsImage ? source : "";
-};
-
 function getPagesProjectName(_siteName, projectId) {
   return `acu-site-${String(projectId).replace(/-/g, "").slice(0, 8)}`;
 }
@@ -390,7 +384,8 @@ function makePageHTML(website, page, canonicalOverride = "") {
   const sections = page.sections.map(section => {
     const title = section.title ? `<h2>${escapeHTML(section.title)}</h2>` : "";
     const content = section.content ? `<p>${escapeHTML(section.content).replace(/\n/g, "<br>")}</p>` : "";
-    const image = section.image ? `<img class="section-image" src="${escapeHTML(section.image)}" alt="${escapeHTML(section.imageAlt || section.title || "")}">` : "";
+    const imageSource = safeImageSource(section.image);
+    const image = imageSource ? `<img class="section-image" src="${escapeHTML(imageSource)}" alt="${escapeHTML(section.imageAlt || section.title || "")}">` : "";
     const items = Array.isArray(section.items) && section.items.length
       ? `<div class="items">${section.items.map(item => `<article>${escapeHTML(item)}</article>`).join("")}</div>` : "";
     const button = section.buttonText
