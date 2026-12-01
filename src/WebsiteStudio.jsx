@@ -11,7 +11,7 @@ import { triggerBlobDownload } from "./studio/zip-download.js";
 const SECTION_TYPES = [
   "hero", "about", "features", "services", "gallery",
   "testimonials", "pricing", "faq", "stats", "team",
-  "contact", "form", "cta", "image", "footer"
+  "contact", "form", "login", "register", "cta", "image", "footer"
 ];
 
 const makeId = () => Math.random().toString(36).slice(2, 10);
@@ -498,6 +498,12 @@ function auditWebsite(website, { inboxActivated = false } = {}) {
 
   if (hasContactForms && !inboxActivated) {
     add("warning", "Save this website to Cloud and activate its private Owner Inbox before publishing. Contact submissions are not delivered until the inbox is active.", "Contact Forms");
+  }
+  const hasAuthForms = website.pages.some(page =>
+    page.sections.some(section => section.type === "login" || section.type === "register")
+  );
+  if (hasAuthForms && !(website.integrations?.supabase?.url && website.integrations?.supabase?.anonKey)) {
+    add("error", "Login and registration sections require a Supabase Project URL and public publishable/anon key in Database & API Integrations. Configure Supabase Auth before publishing these forms.", "Login / Registration");
   }
 
   const customHTML = website.customCode?.html || "";
