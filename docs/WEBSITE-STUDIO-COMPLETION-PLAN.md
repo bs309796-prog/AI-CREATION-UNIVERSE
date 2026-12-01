@@ -456,3 +456,12 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Oversized streamed requests return HTTP 413; malformed UTF-8/JSON returns HTTP 400 before quota consumption or provider calls.
 - Added regression coverage for oversized streamed requests without a `Content-Length` header.
 - Verification: code commit `fa862c84ebe254fe572616cf6f5fe9180e66409f`, GitHub Actions run [46564580986](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46564580986): **107 tests passed, 0 failed; Vite production build passed**.
+
+## Custom-domain lifecycle and imported-project trust hardening — 2026-12-01
+
+- The Pages custom-domain API now supports owner-authenticated removal using Cloudflare's domain DELETE endpoint. A successful removal clears the project's saved custom-domain state while keeping its Pages-hosted website online; the UI requires explicit confirmation before removal.
+- Added regression coverage for successful removal, including the exact DELETE method, tenant Pages endpoint, and success response when Cloudflare returns no result object.
+- Hardened project import: a domain found in a user-supplied JSON backup is retained only as a syntactically valid hostname with a pending status. Imported JSON can no longer claim that Cloudflare DNS/TLS verification is already active.
+- Hardened AI generation: provider-generated data cannot overwrite the current Website ID, private Owner Key, published URL, hosting provider, or trusted custom-domain state.
+- Verification: commit `76ff87b1950546bc2504a55cc69ccc9ce7aaaaf1`, GitHub Actions run [46568573127](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46568573127): **117 regression tests passed, 0 failed; Vite production build passed**.
+- These are source-level and mocked-API checks. Real Cloudflare domain add/status/retry/remove, D1 persistence, DNS/TLS, and Preview runtime behavior still require isolated Preview credentials/resources and end-to-end verification.
