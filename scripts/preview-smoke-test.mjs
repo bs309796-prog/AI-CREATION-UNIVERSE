@@ -5,12 +5,12 @@ const sleep = milliseconds => new Promise(resolve => setTimeout(resolve, millise
 async function fetchWithTimeout(url) {
   return fetch(url, {
     headers: { "Cache-Control": "no-cache" },
-    signal: AbortSignal.timeout(15000)
+    signal: AbortSignal.timeout(8000)
   });
 }
 
 let lastError = null;
-for (let attempt = 1; attempt <= 30; attempt += 1) {
+for (let attempt = 1; attempt <= 18; attempt += 1) {
   try {
     const page = await fetchWithTimeout(baseUrl);
     if (!page.ok) throw new Error(`Preview homepage returned HTTP ${page.status}`);
@@ -41,11 +41,11 @@ for (let attempt = 1; attempt <= 30; attempt += 1) {
     process.exit(0);
   } catch (error) {
     lastError = error;
-    if (attempt < 30) {
-      console.log(`Preview is not ready yet (attempt ${attempt}/30): ${error.message}`);
+    if (attempt < 18) {
+      console.log(`Preview is not ready yet (attempt ${attempt}/18): ${error.message}`);
       await sleep(10000);
     }
   }
 }
 
-throw new Error(`Preview smoke test failed after 30 attempts: ${lastError?.message || "unknown error"}`);
+throw new Error(`Preview smoke test failed after 18 attempts: ${lastError?.message || "unknown error"}`);
