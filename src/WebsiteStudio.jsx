@@ -2612,17 +2612,30 @@ export default function WebsiteStudio({ onBack }) {
       }
       const names = Object.keys(saved);
       if (!names.length) return setMessage("No saved projects found on this device.");
-      const choice = window.prompt("Saved projects on this device:\n" + names.join("\n") + "\n\nType project name to load:", names[0]);
-      if (!choice) return;
-      if (!Object.prototype.hasOwnProperty.call(saved, choice)) {
-        return setMessage("Project name not found. Please choose an exact saved name.");
+      setPageDialog({ type: "load-local-project", projectNames: names, value: names[0] });
+    } catch {
+      setMessage("Could not read saved projects. The local project data may be damaged.");
+    }
+  };
+
+  const confirmLoadLocalProject = () => {
+    if (!pageDialog || pageDialog.type !== "load-local-project") return;
+    try {
+      const raw = localStorage.getItem("acu-website-projects");
+      const saved = raw ? JSON.parse(raw) : {};
+      const choice = pageDialog.value;
+      if (!saved || typeof saved !== "object" || Array.isArray(saved) ||
+          !Object.prototype.hasOwnProperty.call(saved, choice)) {
+        setPageDialog(null);
+        return setMessage("Project not found. Refresh the saved project list and try again.");
       }
       const loaded = normalizeWebsite(saved[choice], website);
       setWebsite(loaded);
       setInboxActivated(false);
-      setActivePageId(loaded.pages[0].id);
+      setActivePageId(loaded.pages[0]?.id || null);
       setActiveSectionId(null);
       setProjectName(choice);
+      setPageDialog(null);
       setMessage("Project loaded from this device.");
     } catch {
       setMessage("Could not load saved project. The local project data may be damaged.");
@@ -3957,7 +3970,7 @@ ${startPageLinks}
             }}
           >
             <h3 id="ws-page-dialog-title" style={{ margin: "0 0 8px", color: "#f8fafc" }}>
-              {pageDialog.type === "delete" ? "Delete page?" : pageDialog.type === "confirm-delete-local-project" ? "Delete local project?" : pageDialog.type === "confirm-template" ? "Replace current content?" : pageDialog.type === "rename-local-project" ? "Rename local project" : "Rename page"}
+              {pageDialog.type === "delete" ? "Delete page?" : pageDialog.type === "confirm-delete-local-project" ? "Delete local project?" : pageDialog.type === "confirm-template" ? "Replace current content?" : pageDialog.type === "load-local-project" ? "Load a saved project" : pageDialog.type === "rename-local-project" ? "Rename local project" : "Rename page"}
             </h3>
             <p id="ws-page-dialog-description" style={{ margin: "0 0 14px", fontSize: 14, color: "#cbd5e1", overflowWrap: "anywhere" }}>
               {pageDialog.type === "delete"
@@ -3966,10 +3979,26 @@ ${startPageLinks}
                   ? "Delete the local saved copy “" + pageDialog.value + "”? Its local version history will also be removed. Its cloud copy and published website will remain unchanged."
                   : pageDialog.type === "confirm-template"
                     ? "Applying the " + pageDialog.value + " template replaces the current pages and custom code. Save or duplicate your project first if you need to keep this work."
-                    : pageDialog.type === "rename-local-project"
-                      ? "Choose a new name for this saved project. Its local version history will be moved with it."
-                      : "Choose a name for this page. Its URL slug will be updated automatically."}
+                    : pageDialog.type === "load-local-project"
+                      ? "Choose which project saved on this device you want to open. The current editor content will be replaced."
+                      : pageDialog.type === "rename-local-project"
+                        ? "Choose a new name for this saved project. Its local version history will be moved with it."
+                        : "Choose a name for this page. Its URL slug will be updated automatically."}
             </p>
+            {pageDialog.type === "load-local-project" && (
+              <label htmlFor="ws-load-local-project-select" style={{ display: "block", color: "#f8fafc", fontWeight: 700 }}>
+                Saved projects
+                <select
+                  id="ws-load-local-project-select"
+                  autoFocus
+                  value={pageDialog.value}
+                  onChange={event => setPageDialog(current => current ? { ...current, value: event.target.value } : current)}
+                  style={{ width: "100%", minHeight: 48, marginTop: 8, padding: "12px 14px", border: "1px solid #94a3b8", borderRadius: 9, background: "#fff", color: "#111827", fontSize: 16 }}
+                >
+                  {(pageDialog.projectNames || []).map(name => <option key={name} value={name}>{name}</option>)}
+                </select>
+              </label>
+            )}
             {["rename", "rename-local-project"].includes(pageDialog.type) && (
               <label htmlFor="ws-page-rename-input" style={{ display: "block", color: "#f8fafc", fontWeight: 700 }}>
                 {pageDialog.type === "rename-local-project" ? "Project name" : "Page name"}
@@ -3988,10 +4017,10 @@ ${startPageLinks}
               <button
                 type="button"
                 style={{ ...buttonStyle, background: pageDialog.type === "delete" ? "#b91c1c" : "#2563eb", color: "#fff", borderColor: "transparent" }}
-                onClick={pageDialog.type === "delete" ? confirmPageDelete : pageDialog.type === "confirm-delete-local-project" ? confirmDeleteSavedProject : pageDialog.type === "confirm-template" ? confirmApplyTemplate : submitPageRename}
+                onClick={pageDialog.type === "delete" ? confirmPageDelete : pageDialog.type === "confirm-delete-local-project" ? confirmDeleteSavedProject : pageDialog.type === "confirm-template" ? confirmApplyTemplate : pageDialog.type === "load-local-project" ? confirmLoadLocalProject : submitPageRename}
                 disabled={["rename", "rename-local-project"].includes(pageDialog.type) && !String(pageDialog.value || "").trim()}
               >
-                {pageDialog.type === "delete" ? "Delete page" : pageDialog.type === "confirm-delete-local-project" ? "Delete local project" : pageDialog.type === "confirm-template" ? "Apply template" : "Save name"}
+                {pageDialog.type === "delete" ? "Delete page" : pageDialog.type === "confirm-delete-local-project" ? "Delete local project" : pageDialog.type === "confirm-template" ? "Apply template" : pageDialog.type === "load-local-project" ? "Load project" : "Save name"}
               </button>
             </div>
           </section>
