@@ -649,6 +649,9 @@ export default function WebsiteStudio({ onBack }) {
     setCustomDomainInput("");
     setSharedDomainInput("");
     setSharedDomainResult(website.sharedDomain || null);
+    setInboxMessages([]);
+    setInboxRetentionDays("90");
+    setInboxActivated(false);
     setSharedReleases([]);
     setCurrentSharedReleaseId("");
     setShowSharedReleases(false);
