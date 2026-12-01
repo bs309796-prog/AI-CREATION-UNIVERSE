@@ -2738,7 +2738,7 @@ export default function WebsiteStudio({ onBack }) {
       const startPageLinks = website.pages.map((page, index) => {
         const fileName = index === 0 ? "index.html" : `${slugify(page.slug)}.html`;
         return `<a class="page-link" href="./${escapeHTML(fileName)}"><span>${escapeHTML(page.title || `Page ${index + 1}`)}</span><small>${escapeHTML(fileName)}</small></a>`;
-      }).join("\\n");
+      }).join("\n");
       zip.file("START-HERE.html", `<!doctype html>
 <html lang="en">
 <head>
