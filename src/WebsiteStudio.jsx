@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import JSZip from "jszip";
-import { CONTACT_SUBMIT_URL, safeLinkTarget } from "./studio/website-links.js";
+import { getContactSubmitUrl, safeLinkTarget } from "./studio/website-links.js";
 import { safePublishedUrl } from "./studio/website-urls.js";
 import { csvCell } from "./studio/csv.js";
 import { normalizeSectionDesign } from "./studio/section-design.js";
@@ -373,7 +373,7 @@ function makePageHTML(website, page, canonicalOverride = "") {
   const customHTML = typeof customCode.html === "string" ? customCode.html : "";
   const customCSS = typeof customCode.css === "string" ? customCode.css : "";
   const customJS = typeof customCode.js === "string" ? customCode.js : "";
-  const contactApiUrl = CONTACT_SUBMIT_URL;
+  const contactApiUrl = getContactSubmitUrl(window.location.hostname);
   const canonicalBase = canonicalOverride ||
     (website.customDomain?.status === "active" && website.customDomain?.domain
       ? `https://${website.customDomain.domain}`
