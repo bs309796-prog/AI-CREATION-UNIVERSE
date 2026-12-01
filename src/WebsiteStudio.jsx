@@ -394,9 +394,12 @@ function makePageHTML(website, page) {
       const cardClass = section.type === "products" ? "product-card" : "article-card";
       const cardLabel = section.type === "products" ? "Product" : "Article";
       const cards = Array.isArray(section.items) ? section.items.slice(0, 20) : [];
-      const catalog = `<div class="catalog-grid">${cards.map((item, index) =>
-        `<article class="${cardClass}"><span class="catalog-label">${cardLabel} ${index + 1}</span><h3>${escapeHTML(item)}</h3></article>`
-      ).join("")}</div>`;
+      const catalog = `<div class="catalog-grid">${cards.map((item, index) => {
+        const fields = String(item).split("|").map(part => part.trim());
+        const heading = fields[0] || (cardLabel + " " + (index + 1));
+        const detail = fields.slice(2).join(" | ");
+        return `<article class="${cardClass}"><span class="catalog-label">${cardLabel} ${index + 1}</span><h3>${escapeHTML(heading)}</h3>${section.type === "products" && fields[1] ? `<strong class="catalog-price">${escapeHTML(fields[1])}</strong>` : ""}${detail ? `<p>${escapeHTML(detail)}</p>` : fields[1] && section.type === "blog" ? `<p>${escapeHTML(fields[1])}</p>` : ""}</article>`;
+      }).join("")}</div>`;
       return `<section class="${section.type}-section">${title}${content}${image}${catalog}${button}</section>`;
     }
     if (section.type === "features" || section.type === "services" ||
@@ -457,6 +460,7 @@ p{font-size:18px;line-height:1.7}.cta-button,button{display:inline-block;backgro
 .product-card,.article-card{background:${theme.surface || "#f3f4f6"};padding:22px;border-radius:14px;border:1px solid rgba(100,116,139,.18);min-width:0}
 .product-card h3,.article-card h3{font-size:18px;line-height:1.45;margin:12px 0 0;overflow-wrap:anywhere}
 .catalog-label{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:${theme.accent || "#6c5ce7"}}
+.catalog-price{display:block;margin-top:10px;font-size:20px;color:${theme.accent || "#6c5ce7"}}
 .product-card{box-shadow:0 8px 24px rgba(15,23,42,.07)}
 .article-card{border-left:4px solid ${theme.accent || "#6c5ce7"}}
 .section-image{max-width:100%;max-height:420px;object-fit:cover;border-radius:12px}
@@ -1596,12 +1600,17 @@ export default function WebsiteStudio({ onBack }) {
                 {section.content && <p style={{ whiteSpace: "pre-wrap" }}>{section.content}</p>}
                 {section.items?.length > 0 && (
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12, width: "100%", maxWidth: 1000, margin: "18px auto" }}>
-                    {section.items.map((item, i) => (
-                      <article key={i} style={{ background: theme.surface, padding: 18, borderRadius: 10, border: section.type === "products" ? `1px solid ${theme.accent}55` : "1px solid transparent", textAlign: "left" }}>
-                        {["products", "blog"].includes(section.type) && <small style={{ color: theme.accent, fontWeight: 800 }}>{section.type === "products" ? `PRODUCT ${i + 1}` : `ARTICLE ${i + 1}`}</small>}
-                        <div style={{ marginTop: 6 }}>{item}</div>
-                      </article>
-                    ))}
+                    {section.items.map((item, i) => {
+                      const fields = String(item).split("|").map(part => part.trim());
+                      return (
+                        <article key={i} style={{ background: theme.surface, padding: 18, borderRadius: 10, border: section.type === "products" ? `1px solid ${theme.accent}55` : "1px solid transparent", textAlign: "left" }}>
+                          {["products", "blog"].includes(section.type) && <small style={{ color: theme.accent, fontWeight: 800 }}>{section.type === "products" ? `PRODUCT ${i + 1}` : `ARTICLE ${i + 1}`}</small>}
+                          <h3 style={{ margin: "8px 0" }}>{fields[0] || `Item ${i + 1}`}</h3>
+                          {section.type === "products" && fields[1] && <strong style={{ display: "block", color: theme.accent, fontSize: 19 }}>{fields[1]}</strong>}
+                          {(section.type === "blog" ? fields.slice(1) : fields.slice(2)).join(" | ") && <p style={{ margin: "8px 0 0", fontSize: 14 }}>{(section.type === "blog" ? fields.slice(1) : fields.slice(2)).join(" | ")}</p>}
+                        </article>
+                      );
+                    })}
                   </div>
                 )}
                 {section.buttonText && !["contact", "form", "footer"].includes(section.type) && <button style={{ background: theme.accent, color: "white", border: 0, padding: "10px 18px", borderRadius: 7 }}>{section.buttonText}</button>}
@@ -1967,7 +1976,8 @@ export default function WebsiteStudio({ onBack }) {
               {imageStatus === "error" && <p role="alert" style={{ fontSize: 12, color: "#dc2626" }}>Image could not load. Please choose another image.</p>}
               <small style={{ color: "#6b7280" }}>PNG, JPG, WebP or GIF · Original file up to 5 MB; optimized output up to 300 KB</small>
             </div>
-            <h4>Items / Cards</h4>
+            <h4>{activeSection.type === "products" ? "Products (Name | Price | Description)" : activeSection.type === "blog" ? "Articles (Title | Summary | Optional details)" : "Items / Cards"}</h4>
+            {["products", "blog"].includes(activeSection.type) && <small style={{ display: "block", marginBottom: 10, color: "#64748b" }}>{activeSection.type === "products" ? "Example: Classic T-Shirt | ₹799 | Soft cotton, available in multiple sizes." : "Example: How to Start a Blog | A beginner-friendly guide to publishing your first article."}</small>}
             {(activeSection.items || []).map((item, index) => (
               <div key={index} style={{ display: "flex", gap: 5, alignItems: "center" }}>
                 <input style={inputStyle} value={item} onChange={e => updateItem(index, e.target.value)} />
