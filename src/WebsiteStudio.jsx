@@ -3121,6 +3121,7 @@ export default function WebsiteStudio({ onBack }) {
       <div className="ws-studio-toolbar" role="toolbar" aria-label="Website project actions" aria-description="On a phone, swipe horizontally to access all actions." tabIndex={0} style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 18 }}>
         <button style={buttonStyle} onClick={onBack}>← Back</button>
         <h2 style={{ margin: 0, flex: 1 }}>Website Studio</h2>
+        <span className="ws-toolbar-swipe-hint" aria-hidden="true">Swipe for more →</span>
         <button style={buttonStyle} onClick={undoWebsiteChange} disabled={!undoStack.length} title="Undo last website change">↶ Undo</button>
         <button style={buttonStyle} onClick={redoWebsiteChange} disabled={!redoStack.length} title="Redo undone website change">↷ Redo</button>
         <button style={buttonStyle} onClick={saveProject}>Save Local</button>
