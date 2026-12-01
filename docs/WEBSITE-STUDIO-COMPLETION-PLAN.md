@@ -797,7 +797,7 @@ The following source changes were made after the previously recorded 163-test/pr
 
 ## Pre-publish security gate — development update (2026-12-01)
 
-- The pre-publish audit now detects the project's exact private Owner Key in custom HTML/CSS/JavaScript/React source and treats it as a blocking error.
+- The pre-publish audit now detects the project's exact private Owner Key anywhere in exported page content or custom HTML/CSS/JavaScript/React source and treats it as a blocking error.
 - It also flags common API-key/token formats and insecure custom-code patterns for review.
 - Publishing now runs the audit automatically and blocks only on error-level findings; warnings remain visible for the owner to review and may be accepted.
 
