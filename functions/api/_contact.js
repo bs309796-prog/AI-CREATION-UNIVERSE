@@ -7,7 +7,13 @@ export function previewDatabaseIsolated(request, env) {
   // Hash and branch Preview hosts must opt in only after a separate Preview D1
   // binding has been provisioned and verified by the operator.
   if (hostname === "ai-creation-universe.pages.dev") return true;
-  if (hostname.endsWith(".ai-creation-universe.pages.dev")) {
+  if (
+    hostname.endsWith(".ai-creation-universe.pages.dev") ||
+    hostname === "localhost" ||
+    hostname === "127.0.0.1" ||
+    hostname === "[::1]" ||
+    hostname === "::1"
+  ) {
     return env?.PREVIEW_DB_ISOLATED === "true";
   }
   return true;
