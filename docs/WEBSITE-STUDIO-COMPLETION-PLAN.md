@@ -540,3 +540,12 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Cloud project authentication, load, history, restore snapshot lookup, and post-save/restore verification now use a D1 `first-primary` session where supported, avoiding stale replica reads immediately after writes.
 - Validation for commit `da1a0c850079e3e544a8b3226ca9e29cb024ee38`: GitHub Actions run [46575588383](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46575588383) completed with **134 tests passed, 0 failed; Vite production build passed**. Cloudflare Pages Preview deployment was still building at the time of this note.
 - These changes improve source-level safety and regression coverage. They do not replace the outstanding isolated Preview D1/R2/Worker provisioning, real provider credentials, and end-to-end browser/API tests listed in the Known gaps section.
+
+
+## Preview write-isolation safety gate — 2026-12-01
+
+- The root Pages configuration has no isolated Preview D1 binding, so branch/hash Preview hosts could otherwise write to the Production D1 database. Added a server-side guard to all Website Studio mutating APIs: AI generation/quota, cloud project save/restore/delete, contact submissions, Owner Inbox claim/read/delete, Pages publish, custom-domain changes, shared publish, and rollback.
+- The Production Pages hostname and local/custom domains remain available. Branch/hash hosts under `*.ai-creation-universe.pages.dev` now return HTTP 503 for mutations unless the Preview environment explicitly sets `PREVIEW_DB_ISOLATED=true` after a separate Preview D1 binding has been created and verified.
+- Added regression tests for hostname detection and blocked Preview writes across AI generation, cloud saves, contact submissions, Owner Inbox, Pages publishing, custom-domain changes, shared publishing, and rollback.
+- Verification: commit `eea106c55de678667e6b44370989d90ad3d8ca0a`, GitHub Actions run [46576089614](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46576089614): **145 tests passed, 0 failed; Vite production build passed**. Cloudflare Pages Preview deployment succeeded: [Preview](https://9203ee9a.ai-creation-universe.pages.dev).
+- The Preview guard is intentionally active because no isolated Preview D1 is provisioned. Do not set `PREVIEW_DB_ISOLATED=true` until the Preview binding points to a separate database and migrations 0001–0006 have been applied there.
