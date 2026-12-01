@@ -217,3 +217,9 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 - Custom Studio domains continue to route to the stable Production contact endpoint.
 - Local development write routes are guarded by the same `PREVIEW_DB_ISOLATED` opt-in as Preview deployments.
 - Validation: 152 tests passed, 0 failed; Vite production build passed.
+
+## 19. Global Preview API isolation middleware — 2026-12-01
+
+- A Pages Functions root middleware now blocks every `/api/*` request from branch/hash Preview and local development hosts unless `PREVIEW_DB_ISOLATED=true` is explicitly set after a dedicated non-Production D1 binding is verified.
+- This guard executes before individual route handlers and protects all API namespaces, not only Website Studio. Production Pages and static asset requests remain available.
+- Regression suite: 155 passed, 0 failed; Vite production build passed. Preview deployment for this source commit was still in progress at documentation time.
