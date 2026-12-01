@@ -32,7 +32,7 @@ Original feature branch: website-studio-completion
 9. JSON project import/export.
 10. Static multi-page HTML ZIP export.
 11. Advanced source editor and sandboxed rendered export preview.
-12. Owner-Key-authenticated D1 cloud project save/load/list/rename/duplicate/delete and version restore (requires configured D1/migrations).
+12. Owner-Key-authenticated D1 cloud project save/load/rename/delete/version restore; duplicate creates a new cloud project. A device-local directory can list/open up to 50 remembered projects; account-wide cloud listing/sync remains a Phase G dependency (requires configured D1/migrations).
 13. Cloudflare Pages publishing and Pages custom-domain management (requires Cloudflare credentials and target environment configuration).
 14. Shared-hosting Worker/R2 release publishing and rollback source (requires isolated Preview resources, migrations, DNS/TLS and deployment).
 15. Owner Inbox retention controls and scheduled message/release cleanup (requires migrations 0007/0009 and the Preview Worker Cron).
