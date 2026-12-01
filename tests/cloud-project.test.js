@@ -239,6 +239,79 @@ test("cloud project health check reports missing D1 binding", async () => {
   assert.equal(response.status, 503);
 });
 
+test("cloud delete suspends and removes all shared-hosting R2 assets before deleting the project", async () => {
+  const { db, projects, siteSettings } = makeDatabase();
+  await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  siteSettings.set(PROJECT_ID, { site_status: "published" });
+  const deletedKeys = [];
+  const listedPrefixes = [];
+  const SITE_ASSETS = {
+    async list(options) {
+      listedPrefixes.push(options.prefix);
+      return {
+        objects: [
+          { key: `sites/${PROJECT_ID}/releases/release-1/index.html` },
+          { key: `sites/${PROJECT_ID}/releases/release-2/index.html` }
+        ],
+        truncated: false
+      };
+    },
+    async delete(keys) { deletedKeys.push(...keys); }
+  };
+  const response = await onRequestPost({
+    request: makeRequest({ action: "delete", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db, SITE_ASSETS }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.success, true);
+  assert.equal(projects.has(PROJECT_ID), false);
+  assert.equal(siteSettings.get(PROJECT_ID).site_status, "suspended");
+  assert.deepEqual(listedPrefixes, [`sites/${PROJECT_ID}/`]);
+  assert.equal(deletedKeys.length, 2);
+});
+
+test("cloud delete keeps the project suspended and retryable when R2 cleanup fails", async () => {
+  const { db, projects, siteSettings } = makeDatabase();
+  await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  siteSettings.set(PROJECT_ID, { site_status: "published" });
+  const SITE_ASSETS = {
+    async list() {
+      return { objects: [{ key: `sites/${PROJECT_ID}/releases/release-1/index.html` }], truncated: false };
+    },
+    async delete() { throw new Error("R2 unavailable"); }
+  };
+  const response = await onRequestPost({
+    request: makeRequest({ action: "delete", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db, SITE_ASSETS }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(data.success, false);
+  assert.equal(projects.has(PROJECT_ID), true);
+  assert.equal(siteSettings.get(PROJECT_ID).site_status, "suspended");
+});
+
+test("cloud delete refuses shared-hosting cleanup when its R2 binding is missing", async () => {
+  const { db, projects } = makeDatabase();
+  await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  const response = await onRequestPost({
+    request: makeRequest({ action: "delete", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db, SHARED_HOSTING_ENABLED: "true" }
+  });
+  assert.equal(response.status, 503);
+  assert.equal(projects.has(PROJECT_ID), true);
+});
+
 test("cloud delete clears linked inbox records", async () => {
   const { db, projects, versions, contactOwners, inboxRows } = makeDatabase();
   await onRequestPost({ request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }), env: { DB: db } });
