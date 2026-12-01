@@ -1,5 +1,5 @@
 
-import { normalizeWebsiteSchema } from "./websiteSchema";
+import { normalizeWebsiteSchema } from "./websiteSchema.js";
 
 function escapeHTML(value = "") {
   return String(value).replace(/[&<>"']/g, char => ({
