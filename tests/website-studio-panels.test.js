@@ -13,15 +13,15 @@ const panels = [
 
 test("editor disclosure controls expose their expanded state and target region", () => {
   for (const [label, id, regionLabel] of panels) {
-    assert.match(source, new RegExp('aria-expanded=\\{show(?:Theme|Integrations|SEO|Code)\\}[^>]*aria-controls="' + id + '"'), label);
+    assert.match(source, new RegExp('aria-expanded=\{show(?:Theme|Integrations|SEO|Code)\\}[^>]*aria-controls="' + id + '"'), label);
     assert.ok(source.includes('id="' + id + '"'), label + " region id");
     assert.ok(source.includes('aria-label="' + regionLabel + '"'), label + " accessible region name");
   }
 });
 
 test("mobile editor controls retain usable touch targets and prevent horizontal overflow", () => {
-  assert.match(source, /button\\s*\\{[^}]*min-height:\\s*44px/s);
-  assert.match(source, /input, \\.website-studio-workspace textarea, \\.website-studio-workspace select \\{[^}]*max-width:\\s*100%/s);
-  assert.match(source, /\\.studio-accordion-content \\{[^}]*min-width:\\s*0/);
-  assert.match(source, /@media \\(max-width:\\s*900px\\)/);
+  assert.match(source, /button\s*\{[^}]*min-height:\s*44px/s);
+  assert.match(source, /input, \.website-studio-workspace textarea, \.website-studio-workspace select \{[^}]*max-width:\s*100%/s);
+  assert.match(source, /\.studio-accordion-content \{[^}]*min-width:\s*0/);
+  assert.match(source, /@media \(max-width:\s*900px\)/);
 });
