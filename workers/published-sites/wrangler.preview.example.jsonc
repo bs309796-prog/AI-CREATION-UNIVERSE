@@ -20,6 +20,10 @@
       "bucket_name": "REPLACE_WITH_PREVIEW_R2_BUCKET_NAME"
     }
   ],
+  "triggers": {
+    // Daily cleanup of expired Owner Inbox messages (UTC).
+    "crons": ["17 3 * * *"]
+  },
   "vars": {
     "SHARED_HOSTING_ENABLED": "false",
     "SHARED_HOSTING_DOMAIN": "preview.example.invalid"
