@@ -205,6 +205,11 @@ function buildWebsiteSchema(data, preserveIds = false, customFontNames = []) {
       if (preserveIds && typeof section.imageAlt === "string") {
         normalizedSection.imageAlt = cleanText(section.imageAlt, "", 300);
       }
+      if (preserveIds) {
+        normalizedSection.removeImage = section.removeImage === true;
+        normalizedSection.removeHeroBackgroundImage = section.removeHeroBackgroundImage === true;
+        normalizedSection.removeIconImage = section.removeIconImage === true;
+      }
       if (preserveIds && /^#[0-9a-fA-F]{6}$/.test(String(section.backgroundColor || ""))) {
         normalizedSection.backgroundColor = section.backgroundColor;
       }
@@ -474,6 +479,9 @@ Return ONLY a complete valid JSON website object with the same schema used for f
           "iconImage": "",
           "heroBackgroundImage": "",
           "imageAlt": "",
+          "removeImage": false,
+          "removeHeroBackgroundImage": false,
+          "removeIconImage": false,
           "backgroundColor": "#ffffff",
           "textColor": "#172033",
           "textAlign": "center",
@@ -493,9 +501,9 @@ EDITING RULES:
 5. Keep all unchanged page slugs unique and preserve the homepage slug as "index".
 6. If the user asks to add a page or section, retain all existing ones and add only the requested content. Never exceed 8 pages or 20 sections per page.
 7. If the user asks to change the design, update theme and relevant section content while preserving the website's purpose and information.
-8. Preserve all existing safe HTTPS image URLs exactly when they are unchanged. Never invent image URLs, credentials, real testimonials, addresses, phone numbers or certifications.
+8. Preserve all existing safe HTTPS image URLs exactly when they are unchanged. If the user explicitly asks to remove an image, set removeImage or removeHeroBackgroundImage to true for the relevant field. Preserve locally uploaded assets when their hasLocal* flags are true unless the user explicitly asks to remove them. Never invent image URLs, credentials, real testimonials, addresses, phone numbers or certifications.
 9. Keep all website text in the language already used unless the user requests a language change.
-10. Preserve existing iconImage URLs unless the user explicitly asks to replace or remove an icon. Never invent image or icon URLs.
+10. Preserve existing iconImage URLs unless the user explicitly asks to replace or remove an icon. Set removeIconImage to true only when the user explicitly requests removal. Never invent image or icon URLs.
 11. Use only supported section types: hero, about, features, services, gallery, testimonials, pricing, faq, stats, team, contact, form, login, register, cta, image, footer. Login/register sections must use Supabase Auth and must not contain credentials.
 12. Return the entire revised website, not a patch, explanation, HTML, Markdown or code fence. Use meaningful, specific content and valid six-digit hex colors.
 `;
@@ -671,6 +679,9 @@ export async function onRequestPost({ request, env }) {
             image: safeImageUrl(section?.image),
             iconImage: safeImageUrl(section?.iconImage),
             heroBackgroundImage: safeImageUrl(section?.heroBackgroundImage),
+            hasLocalImage: section?.hasLocalImage === true,
+            hasLocalHeroBackgroundImage: section?.hasLocalHeroBackgroundImage === true,
+            hasLocalIconImage: section?.hasLocalIconImage === true,
             imageAlt: cleanText(section?.imageAlt, "", 300),
             backgroundColor: validColor(section?.backgroundColor, ""),
             textColor: validColor(section?.textColor, ""),
