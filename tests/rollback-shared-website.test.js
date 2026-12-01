@@ -72,6 +72,17 @@ const body = (overrides = {}) => ({
   ...overrides
 });
 
+test("shared rollback mutations are blocked on Preview without isolated D1", async () => {
+  const request = new Request("https://website-studio-generation-qu.ai-creation-universe.pages.dev/api/rollback-shared-website", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({})
+  });
+  const response = await onRequestPost({ request, env: {} });
+  assert.equal(response.status, 503);
+  assert.match((await response.json()).error, /isolated Preview D1/);
+});
+
 test("owner can atomically restore an archived release", async () => {
   const { env, calls } = await makeEnv();
   const response = await onRequestPost({ request: request(body()), env });
