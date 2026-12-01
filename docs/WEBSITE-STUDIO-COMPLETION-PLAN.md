@@ -317,3 +317,12 @@ Do not describe the Website Studio as complete until the development scope above
 - Expanded Design Controls with independent heading font, body font size (14–22 px), and section spacing (32–100 px); settings apply to both visual preview and exported/published HTML.
 - Commits: `515de4b` and `5a5bd5c` (advanced navigation), `4f8098d` and `bde9b9b` (typography and spacing).
 - Source-level checks only; full build, browser and export verification remain reserved for the consolidated final test phase. Production `main` remains untouched.
+
+
+## Product card commerce fields — 2026-12-01
+
+- Extended the backward-compatible product card format to accept `Name | Price | Description | Compare-at Price | CTA URL | CTA Label`.
+- Added compare-at price display and a configurable product action link in both the editor's visual preview and standalone HTML used for ZIP export and Cloudflare Pages publishing.
+- Product CTA destinations pass through the existing safe-link validator; old three-field product entries continue to render without changes.
+- Implementation commit: `4edacd1ab60bf8fc9a12a0c9d09c582ca91c25fa`.
+- This is source implementation only. Automated tests, build, Preview rendering and real link behavior have not yet been verified; do not treat this feature as accepted until those checks pass.
