@@ -96,27 +96,46 @@ export async function onRequestPost({ request, env }) {
         AND created_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-' || ? || ' days')
     `).bind(projectId, retentionDays).run();
 
-    const rows = await env.DB.prepare(`
-      SELECT id, sender_name, sender_email, message, is_read, created_at
-      FROM website_contact_messages
-      WHERE project_id = ?
-      ORDER BY created_at DESC, id DESC
-      LIMIT 100
-    `).bind(projectId).all();
+    const requestedLimit = Number(body.limit || 100);
+    const limit = Number.isSafeInteger(requestedLimit) ? Math.min(100, Math.max(1, requestedLimit)) : 100;
+    const beforeId = body.beforeId == null ? null : Number(body.beforeId);
+    if (beforeId !== null && (!Number.isSafeInteger(beforeId) || beforeId < 1)) {
+      return contactJson({ success: false, error: "Invalid inbox page cursor." }, 400);
+    }
+    const rows = beforeId === null
+      ? await env.DB.prepare(`
+          SELECT id, sender_name, sender_email, message, is_read, created_at
+          FROM website_contact_messages
+          WHERE project_id = ?
+          ORDER BY id DESC
+          LIMIT ?
+        `).bind(projectId, limit + 1).all()
+      : await env.DB.prepare(`
+          SELECT id, sender_name, sender_email, message, is_read, created_at
+          FROM website_contact_messages
+          WHERE project_id = ? AND id < ?
+          ORDER BY id DESC
+          LIMIT ?
+        `).bind(projectId, beforeId, limit + 1).all();
+    const pageRows = rows.results || [];
+    const hasMore = pageRows.length > limit;
+    const messages = pageRows.slice(0, limit).map(row => ({
+      id: row.id,
+      name: row.sender_name,
+      email: row.sender_email,
+      message: row.message,
+      isRead: Boolean(row.is_read),
+      createdAt: row.created_at
+    }));
 
     return contactJson({
       success: true,
       siteName: owner.site_name,
       retentionDays,
       expiredDeleted: Number(cleanup?.meta?.changes || 0),
-      messages: (rows.results || []).map(row => ({
-        id: row.id,
-        name: row.sender_name,
-        email: row.sender_email,
-        message: row.message,
-        isRead: Boolean(row.is_read),
-        createdAt: row.created_at
-      }))
+      messages,
+      hasMore,
+      nextBeforeId: hasMore && messages.length ? messages[messages.length - 1].id : null
     });
   } catch (error) {
     const status = error?.message === "REQUEST_TOO_LARGE" ? 413 :
