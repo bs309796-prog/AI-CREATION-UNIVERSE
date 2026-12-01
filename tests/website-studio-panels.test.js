@@ -73,3 +73,11 @@ test("template replacement uses the accessible in-app confirmation dialog", () =
   assert.match(source, /Applying the " \+ pageDialog\.value \+ " template replaces the current pages and custom code/);
   assert.doesNotMatch(source, /window\.confirm\("Apply this template\?/);
 });
+
+
+test("local project deletion uses a scoped mobile confirmation dialog", () => {
+  assert.match(source, /type: "confirm-delete-local-project"/);
+  assert.match(source, /const confirmDeleteSavedProject/);
+  assert.match(source, /Its cloud copy and published website will remain unchanged/);
+  assert.doesNotMatch(source, /window\.confirm\(\`Delete the local saved copy/);
+});
