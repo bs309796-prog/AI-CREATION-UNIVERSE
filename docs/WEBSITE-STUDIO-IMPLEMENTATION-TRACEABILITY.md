@@ -46,6 +46,13 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Hardened contact submission so a public Website ID alone cannot route messages across tenants. The Pages contact endpoint checks the browser Origin against the project's saved published URL/custom domain and verified shared-domain records. Shared-hosted exported forms now post to their own hostname so the Worker can derive the tenant from its verified domain record.
 - These source changes have not been tested or deployed; they remain part of the later consolidated final audit.
 
+## Android ZIP export usability — source update (2026-12-01)
+
+- Added visible ZIP-compression progress to the Website Studio export action so Android users can tell that a large archive is still being prepared.
+- Disabled the export action while a ZIP is being generated to prevent accidental repeated taps and competing large in-memory ZIP jobs on mobile devices.
+- The export busy state is reset in a `finally` path after success or failure, and errors now use a safe fallback message when no error text is available.
+- This improves feedback and reduces duplicate work but does not establish that Android extraction or local multi-page navigation is fixed. No tests, build, browser checks, Preview deployment or device checks were run.
+
 ## Development sequencing
 
 1. Finish any remaining source-level gaps in Phase B without running the acceptance suite.
