@@ -373,7 +373,7 @@ function makePageHTML(website, page, canonicalOverride = "") {
   const customHTML = typeof customCode.html === "string" ? customCode.html : "";
   const customCSS = typeof customCode.css === "string" ? customCode.css : "";
   const customJS = typeof customCode.js === "string" ? customCode.js : "";
-  const contactApiUrl = getContactSubmitUrl(window.location.hostname);
+  const contactApiUrl = getContactSubmitUrl(window.location.origin);
   const canonicalBase = canonicalOverride ||
     (website.customDomain?.status === "active" && website.customDomain?.domain
       ? `https://${website.customDomain.domain}`
