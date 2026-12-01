@@ -3662,7 +3662,7 @@ export default function WebsiteStudio({ onBack }) {
           <iframe
             ref={previewFrameRef}
             title="Rendered website preview"
-            sandbox="allow-scripts allow-forms"
+            sandbox="allow-scripts"
             referrerPolicy="no-referrer"
             srcDoc={activePage ? makePageHTML(website, activePage) : ""}
             style={{
