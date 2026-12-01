@@ -131,6 +131,12 @@ function makeDatabase() {
                 Object.assign(row, { project_name, project_json, current_version, updated_at });
                 return { success: true };
               }
+              if (query.startsWith("UPDATE website_cloud_projects SET project_json = ?, current_version = current_version + 1")) {
+                const [project_json, updated_at, projectId] = values;
+                const row = projects.get(projectId);
+                if (row) Object.assign(row, { project_json, current_version: row.current_version + 1, updated_at });
+                return { success: true };
+              }
               if (query.startsWith("UPDATE website_cloud_projects SET project_json")) {
                 const [project_json, current_version, updated_at, projectId] = values;
                 const row = projects.get(projectId);
