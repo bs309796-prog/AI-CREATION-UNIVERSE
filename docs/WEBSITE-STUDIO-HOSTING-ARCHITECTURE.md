@@ -162,3 +162,6 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 - If the quota table is missing or D1 is unavailable, shared publishing fails closed with HTTP 503 rather than allowing unmetered uploads.
 - Added `migrations/0006_shared_publish_limits.sql` and regression tests for hourly reset, project isolation, blocking, and fail-closed behavior.
 - Migration 0006 is not applied anywhere. The quota is source-only until isolated Preview D1 is provisioned and the migration is safely applied there.
+
+
+- Shared-hosting readiness now also checks for the publish-quota table introduced by migration 0006. The UI therefore reports the backend as not ready until both hosting schema (0005) and publishing protection schema (0006) are present; it cannot advertise a ready state only to fail the first publish.
