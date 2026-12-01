@@ -43,6 +43,9 @@ export async function onRequestPost({ request, env }) {
     }
 
     const body = await readContactBody(request);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return contactReply(request, { success: false, error: "Contact form submission must be an object." }, 400, headers);
+    }
     const projectId = String(body.projectId || "");
     const name = String(body.name || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
