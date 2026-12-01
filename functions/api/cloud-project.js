@@ -216,50 +216,76 @@ export async function onRequestPost({ request, env }) {
 
       const now = new Date().toISOString();
       const projectName = cleanName(body.projectName, cleanName(project.name));
-      const nextVersion = exists ? Number(owner.current_version || 0) + 1 : 1;
+      const ownerKeyHash = await sha256Hex(ownerKey);
+      const statements = [];
 
       if (exists) {
-        await env.DB.prepare(`
+        // Increment the version inside the same atomic D1 batch as the snapshot.
+        // Concurrent saves therefore cannot select and overwrite the same version.
+        statements.push(env.DB.prepare(`
           UPDATE website_cloud_projects
-          SET project_name = ?, project_json = ?, current_version = ?, updated_at = ?
+          SET project_name = ?, project_json = ?,
+              current_version = current_version + 1, updated_at = ?
           WHERE project_id = ?
-        `).bind(projectName, projectJson, nextVersion, now, projectId).run();
+        `).bind(projectName, projectJson, now, projectId));
       } else {
-        const ownerKeyHash = await sha256Hex(ownerKey);
-        await env.DB.prepare(`
+        statements.push(env.DB.prepare(`
           INSERT INTO website_cloud_projects
             (project_id, owner_key_hash, project_name, project_json, current_version, created_at, updated_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?)
-        `).bind(projectId, ownerKeyHash, projectName, projectJson, nextVersion, now, now).run();
+          VALUES (?, ?, ?, ?, 1, ?, ?)
+        `).bind(projectId, ownerKeyHash, projectName, projectJson, now, now));
       }
 
-      // Activate the public contact inbox whenever the owner saves the website.
-      // The same private key already authenticated this cloud-project operation.
-      const ownerKeyHash = await sha256Hex(ownerKey);
-      await env.DB.prepare(`
+      // Keep inbox activation and the version snapshot in the same transaction
+      // as the project write, so partial saves cannot leave mismatched records.
+      statements.push(env.DB.prepare(`
         INSERT INTO website_contact_owners
           (project_id, site_name, owner_key_hash, created_at)
-        VALUES (?, ?, ?, ?)
+        SELECT project_id, ?, ?, ?
+        FROM website_cloud_projects
+        WHERE project_id = ?
         ON CONFLICT(project_id) DO UPDATE SET
           site_name = excluded.site_name,
           owner_key_hash = excluded.owner_key_hash
-      `).bind(projectId, cleanName(project.name, projectName), ownerKeyHash, now).run();
+      `).bind(cleanName(project.name, projectName), ownerKeyHash, now, projectId));
 
-      await env.DB.prepare(`
+      statements.push(env.DB.prepare(`
         INSERT INTO website_cloud_project_versions
           (project_id, version, project_json, created_at)
-        VALUES (?, ?, ?, ?)
-      `).bind(projectId, nextVersion, projectJson, now).run();
+        SELECT project_id, current_version, project_json, ?
+        FROM website_cloud_projects
+        WHERE project_id = ?
+      `).bind(now, projectId));
 
-      await env.DB.prepare(`
+      statements.push(env.DB.prepare(`
         DELETE FROM website_cloud_project_versions
-        WHERE project_id = ? AND version <= ?
-      `).bind(projectId, Math.max(0, nextVersion - MAX_VERSIONS)).run();
+        WHERE project_id = ?
+          AND version <= (
+            SELECT current_version - ?
+            FROM website_cloud_projects
+            WHERE project_id = ?
+          )
+      `).bind(projectId, MAX_VERSIONS, projectId));
+
+      await env.DB.batch(statements);
+
+      const verificationDb = typeof env.DB.withSession === "function"
+        ? env.DB.withSession("first-primary")
+        : env.DB;
+      const saved = await verificationDb.prepare(`
+        SELECT current_version
+        FROM website_cloud_projects
+        WHERE project_id = ?
+        LIMIT 1
+      `).bind(projectId).first();
+      if (!saved) {
+        return reply({ success: false, error: "The cloud project changed during this save. Refresh the project list and try again." }, 409);
+      }
 
       return reply({
         success: true,
         action,
-        version: nextVersion,
+        version: Number(saved.current_version),
         savedAt: now,
         message: "Project saved securely to cloud storage."
       }, exists ? 200 : 201);
