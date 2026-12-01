@@ -35,17 +35,17 @@ export async function consumeGenerationQuota({ db, request, salt, now = new Date
   ).bind(ipHash, day, updatedAt, limit).first();
 
   let requestCount = consumed?.request_count;
+  const allowed = consumed != null;
   if (requestCount == null) {
     const existing = await db.prepare(
       "SELECT request_count FROM website_generation_limits WHERE ip_hash = ? AND window_start = ?"
     ).bind(ipHash, day).first();
-    requestCount = Number(existing?.request_count || limit);
+    requestCount = Number(existing?.request_count ?? limit);
   }
 
   const nextReset = new Date(`${day}T00:00:00.000Z`);
   nextReset.setUTCDate(nextReset.getUTCDate() + 1);
   const retryAfterSeconds = Math.max(1, Math.ceil((nextReset.getTime() - now.getTime()) / 1000));
-  const allowed = Number(requestCount) <= limit;
 
   return {
     allowed,
