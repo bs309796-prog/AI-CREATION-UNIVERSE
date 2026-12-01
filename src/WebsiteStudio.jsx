@@ -652,7 +652,7 @@ export default function WebsiteStudio({ onBack }) {
     setSharedReleases([]);
     setCurrentSharedReleaseId("");
     setShowSharedReleases(false);
-  }, [website.projectId, website.publishedUrl, website.customDomain]);
+  }, [website.projectId, website.publishedUrl, website.customDomain, website.sharedDomain]);
 
   // Keep up to 50 website snapshots for reliable Undo / Redo.
   useEffect(() => {
