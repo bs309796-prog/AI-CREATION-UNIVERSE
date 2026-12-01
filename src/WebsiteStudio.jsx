@@ -703,6 +703,18 @@ export default function WebsiteStudio({ onBack }) {
   const [showProjects, setShowProjects] = useState(false);
   const [savedProjects, setSavedProjects] = useState([]);
   const [cloudHistory, setCloudHistory] = useState([]);
+  const [cloudProjects, setCloudProjects] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("acu-website-cloud-project-index") || "[]");
+      return Array.isArray(saved) ? saved.filter(item =>
+        item && typeof item.projectId === "string" &&
+        typeof item.ownerKey === "string" && /^[A-Za-z0-9_-]{40,64}$/.test(item.ownerKey)
+      ).slice(0, 50) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [showCloudProjects, setShowCloudProjects] = useState(false);
   const [cloudLoading, setCloudLoading] = useState(false);
   const [showCloudHistory, setShowCloudHistory] = useState(false);
   const [sharedReleases, setSharedReleases] = useState([]);
@@ -839,6 +851,16 @@ export default function WebsiteStudio({ onBack }) {
     setWebsite(next);
     setMessage("Change restored.");
   };
+
+  // A device-local directory remembers which Owner-Key-protected cloud projects
+  // this browser can reopen. It is not an account-wide or cross-device project list.
+  useEffect(() => {
+    try {
+      localStorage.setItem("acu-website-cloud-project-index", JSON.stringify(cloudProjects.slice(0, 50)));
+    } catch (error) {
+      console.warn("Could not save the local cloud-project directory:", error?.message || error);
+    }
+  }, [cloudProjects]);
 
   // Keep the current project (including its stable Website ID and private Owner Key)
   // on this device so a reload or route remount does not silently create a new identity.
@@ -1273,6 +1295,52 @@ export default function WebsiteStudio({ onBack }) {
     setMessage(`Pre-publish check complete: ${errors} error(s), ${warnings} warning(s).`);
   };
 
+  const rememberCloudProject = (project, name = projectName) => {
+    if (!project?.projectId || !/^[A-Za-z0-9_-]{40,64}$/.test(String(project.ownerKey || ""))) return;
+    const entry = {
+      projectId: project.projectId,
+      ownerKey: project.ownerKey,
+      projectName: String(name || project.name || "Website Project").slice(0, 80),
+      websiteName: String(project.name || "Website").slice(0, 100),
+      publishedUrl: safePublishedUrl(project.publishedUrl || ""),
+      updatedAt: new Date().toISOString()
+    };
+    setCloudProjects(current => [entry, ...current.filter(item => item.projectId !== entry.projectId)].slice(0, 50));
+  };
+
+  const forgetCloudProject = (projectId) => {
+    setCloudProjects(current => current.filter(item => item.projectId !== projectId));
+    setMessage("Removed this cloud-project shortcut from this device. The cloud project itself was not deleted.");
+  };
+
+  const openCloudProjectEntry = async (entry) => {
+    setCloudLoading(true);
+    try {
+      const data = await cloudProjectAction("load", {}, {
+        projectId: entry.projectId,
+        ownerKey: entry.ownerKey
+      });
+      const loaded = normalizeWebsite({
+        ...data.project,
+        projectId: entry.projectId,
+        ownerKey: entry.ownerKey
+      }, website);
+      setWebsite(loaded);
+      setProjectName(data.projectName || entry.projectName || "Website Project");
+      setActivePageId(loaded.pages[0]?.id || null);
+      setActiveSectionId(null);
+      setInboxActivated(true);
+      rememberCloudProject(loaded, data.projectName || entry.projectName);
+      setShowCloudProjects(false);
+      setShowCloudHistory(false);
+      setMessage(`Cloud project opened — version ${data.version}.`);
+    } catch (error) {
+      setMessage(error.message || "Could not open this cloud project. Restore its private backup and Owner Key if needed.");
+    } finally {
+      setCloudLoading(false);
+    }
+  };
+
   const cloudProjectAction = async (action, extra = {}, identity = website) => {
     const response = await fetch("/api/cloud-project", {
       method: "POST",
@@ -1288,6 +1356,7 @@ export default function WebsiteStudio({ onBack }) {
     if (!response.ok || !data.success) {
       throw new Error(data.error || `Cloud project ${action} failed (HTTP ${response.status}).`);
     }
+    if (action === "save") rememberCloudProject(extra.project || identity, extra.projectName || projectName);
     return data;
   };
 
@@ -1584,8 +1653,9 @@ export default function WebsiteStudio({ onBack }) {
     setCloudLoading(true);
     try {
       const data = await cloudProjectAction("load");
-      const loaded = normalizeWebsite(data.project, website);
+      const loaded = normalizeWebsite({ ...data.project, ownerKey: website.ownerKey }, website);
       setWebsite(loaded);
+      rememberCloudProject(loaded, data.projectName || projectName);
       setInboxActivated(true);
       setActivePageId(loaded.pages[0]?.id || null);
       setActiveSectionId(null);
@@ -1635,6 +1705,7 @@ export default function WebsiteStudio({ onBack }) {
     try {
       const data = await cloudProjectAction("rename", { projectName });
       setProjectName(data.projectName || projectName);
+      rememberCloudProject(website, data.projectName || projectName);
       setMessage("Cloud project renamed successfully.");
     } catch (error) {
       setMessage(error.message || "Cloud project rename failed.");
@@ -1651,6 +1722,7 @@ export default function WebsiteStudio({ onBack }) {
     setCloudLoading(true);
     try {
       const data = await cloudProjectAction("delete");
+      setCloudProjects(current => current.filter(item => item.projectId !== website.projectId));
       setShowCloudHistory(false);
       setCloudHistory([]);
       setInboxActivated(false);
@@ -2263,6 +2335,7 @@ export default function WebsiteStudio({ onBack }) {
         <button style={buttonStyle} onClick={loadProject}>Load Local</button>
         <button style={buttonStyle} onClick={() => { refreshSavedProjects(); setShowProjects(true); }}>My Projects</button>
         <button style={buttonStyle} onClick={saveCloudProject} disabled={cloudLoading}>{cloudLoading ? "Cloud..." : "Save to Cloud"}</button>
+        <button style={buttonStyle} onClick={() => setShowCloudProjects(true)}>My Cloud Projects ({cloudProjects.length})</button>
         <button style={buttonStyle} onClick={loadCloudProject} disabled={cloudLoading}>Load from Cloud</button>
         <button style={buttonStyle} onClick={loadCloudHistory} disabled={cloudLoading}>Cloud Versions</button>
         <button style={buttonStyle} onClick={() => { const next = !showHistory; setShowHistory(next); if (next) loadVersionHistory(); }}>Local History</button>
@@ -2394,6 +2467,25 @@ export default function WebsiteStudio({ onBack }) {
             </div>
           </div>
         )) : <p style={{ fontSize: 13 }}>No local projects saved yet. Use Save Local to create one.</p>}
+      </div>}
+
+      {showCloudProjects && <div className="studio-panel" style={{ marginBottom: 18 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+          <h3 style={{ margin: 0 }}>My Cloud Projects on This Device</h3>
+          <button style={buttonStyle} onClick={() => setShowCloudProjects(false)}>Close</button>
+        </div>
+        <p style={{ fontSize: 13 }}>This private device-only list remembers the cloud projects and Owner Keys available in this browser. It is not an account-wide list and does not sync to other devices. Keep your private JSON backups safe.</p>
+        {cloudProjects.length ? cloudProjects.map(entry => (
+          <div key={entry.projectId} style={{ padding: 10, marginTop: 8, border: "1px solid #64748b", borderRadius: 9 }}>
+            <strong>{entry.projectName}</strong>
+            <p style={{ margin: "4px 0 8px", fontSize: 13 }}>{entry.websiteName} · {entry.publishedUrl ? "Published" : "Not published"} · Updated locally {new Date(entry.updatedAt).toLocaleString()}</p>
+            <p style={{ margin: "4px 0 8px", fontSize: 12, overflowWrap: "anywhere" }}>Website ID: {entry.projectId}</p>
+            <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
+              <button style={buttonStyle} onClick={() => openCloudProjectEntry(entry)} disabled={cloudLoading}>Open Cloud Project</button>
+              <button style={buttonStyle} onClick={() => forgetCloudProject(entry.projectId)} disabled={cloudLoading}>Forget on This Device</button>
+            </div>
+          </div>
+        )) : <p style={{ fontSize: 13 }}>No cloud projects are remembered on this device yet. Open a project and choose Save to Cloud.</p>}
       </div>}
 
       {showCloudHistory && <div className="studio-panel" style={{ marginBottom: 18 }}>
