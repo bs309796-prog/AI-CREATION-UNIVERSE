@@ -2310,6 +2310,14 @@ export default function WebsiteStudio({ onBack }) {
 
   const exportWebsite = async () => {
     try {
+      const report = auditWebsite(website, { inboxActivated });
+      setQualityReport(report);
+      setShowQualityReport(true);
+      const privateKeyLeaks = report.filter(item => item.level === "error" && item.location === "Security");
+      if (privateKeyLeaks.length) {
+        setMessage("ZIP export blocked: remove the private Website Owner Key from public page content or custom code first.");
+        return;
+      }
       const zip = new JSZip();
       zip.file("index.html", makePageHTML(website, website.pages[0], "", { mode: "export" }));
       website.pages.slice(1).forEach(page => {
