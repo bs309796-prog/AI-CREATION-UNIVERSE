@@ -271,9 +271,11 @@ export async function onRequestPost({ request, env }) {
     const stableProjectUrl = `https://${projectName}.pages.dev`;
     const aliases = Array.isArray(deployment.aliases) ? deployment.aliases : [];
     const url = aliases.find(alias => {
-      try { return new URL(alias).hostname === `${projectName}.pages.dev`; }
-      catch { return false; }
-    }) || aliases[0] || deployment.url || stableProjectUrl;
+      try {
+        const parsed = new URL(alias);
+        return parsed.protocol === "https:" && parsed.hostname === `${projectName}.pages.dev`;
+      } catch { return false; }
+    }) || stableProjectUrl;
     const deploymentStatus = String(deployment.latest_stage?.status || deployment.status || "unknown").toLowerCase();
     if (["failure", "canceled"].includes(deploymentStatus)) {
       throw new Error(`Cloudflare accepted the upload but the deployment ended with status: ${deploymentStatus}.`);
