@@ -338,3 +338,11 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Validation initially exposed a D1 test-double mismatch: the readiness handler calls `prepare(sql).first()` directly, while the mock exposed `first()` only after `bind()`. Updated the mock to support both D1 call forms and added an assertion that all three readiness schema checks execute.
 - Verification: commit `b164b09acf7e9551e2579ac623d826a6e06a0cd1`, GitHub Actions run `46560670462`: **87 tests passed, 0 failed; Vite production build passed**.
 - The workflow emitted a non-blocking Node.js 20 deprecation warning from GitHub Actions runtime dependencies; the build and tests succeeded. Upgrade workflow actions/runtime in a separate compatibility change after confirming supported versions.
+
+
+## Preview infrastructure preparation — 2026-12-01
+
+- Added `workers/published-sites/wrangler.preview.example.jsonc` as an isolated Worker configuration template with D1 `DB` and R2 `SITE_ASSETS` bindings.
+- The template keeps shared hosting disabled, has no Worker route, and uses explicit placeholders for the Preview database and R2 bucket. It is not deployable until isolated resources and routing/TLS prerequisites are provisioned and verified.
+- Updated the hosting architecture document with the safety boundary. No Cloudflare resource was created or changed; no migration was applied; Production `main` and its D1 database remain untouched.
+- This infrastructure preparation does not mark shared hosting complete. Runtime provisioning, domain verification/TLS, Preview migration application, and end-to-end runtime checks remain outstanding.
