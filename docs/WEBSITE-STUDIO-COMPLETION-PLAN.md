@@ -824,3 +824,11 @@ The following source changes were made after the previously recorded 163-test/pr
 - Private JSON imports no longer trust a saved claim that a shared custom domain is already verified or TLS-active.
 - Imported shared-hosted projects clear the old shared published URL/provider state and require republishing; custom domains are reintroduced as pending and must be checked through the live provider workflow.
 - This prevents a user-edited backup file from presenting a fabricated shared hostname as verified in the editor or canonical metadata.
+
+
+## Existing website HTML import — development update (2026-12-01)
+
+- Added `Import Existing HTML` for `.html` / `.htm` files (maximum 5 MB), creating a fresh project identity and keeping imported content separate from the source website's Owner Key, published URL, and domain ownership.
+- Extracts page title, meta description, language, body HTML, inline CSS, and safe HTTPS stylesheet references. Imported markup and styles can be edited through Advanced Code Editor and flow through the existing preview, ZIP export, and publishing renderer.
+- Removes scripts, embedded frames/objects, base/refresh elements, inline event handlers, unsafe link/image URLs, and form submission destinations. Scripts are not automatically imported or executed; users can review and add trusted JavaScript manually.
+- Source implementation only. No tests, build, browser preview, or deployment were run for this addition; include it in the consolidated final audit.
