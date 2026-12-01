@@ -25,12 +25,13 @@ import {
   Wallet
 } from "lucide-react";
 
-const WebsiteStudio = React.lazy(() => import("./WebsiteStudio"));
 import DashboardHome from "./DashboardHome";
 import WorkspacePages from "./WorkspacePages";
 import AdminDashboard from "./AdminDashboard";
 import PlayerAuth from "./PlayerAuth";
 import "./style.css";
+
+const WebsiteStudio = React.lazy(() => import("./WebsiteStudio"));
 
 function App() {
   const [active, setActive] = React.useState("Dashboard");
