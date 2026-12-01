@@ -730,3 +730,11 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Visual and rendered previews now disable contact-form submission and clearly explain that the website must be published before live submissions can be tested. This prevents test clicks from writing to a real customer inbox.
 - Published shared-hosting forms post to the same site's Worker route; published Pages forms use the central contact API with the published-origin check.
 - ZIP exports explain that the platform Owner Inbox works only from the project's saved platform-published URL or a verified custom domain. Third-party hosting on an unrelated domain requires the site's own configured backend endpoint.
+
+
+## Device-local cloud project directory — development update (2026-12-01)
+
+- Added a private local directory that remembers up to 50 cloud Website Studio projects known to the current browser.
+- Users can reopen a remembered project with its per-project Owner Key or forget the local shortcut without deleting the cloud project.
+- The directory stores Owner Keys in this browser's local storage, so it is private to the device/browser profile; the UI explicitly warns that it is not an account-wide or cross-device project list.
+- A secure account-wide cloud project library remains dependent on the platform identity/account system in Master Product Plan Phase G and is not claimed as complete here.
