@@ -13,8 +13,8 @@ function makeDb() {
         bind(...values) {
           return {
             async first() {
-              const [hash, window, updatedAt, limit] = values;
-              const key = `${hash}:${window}`;
+              const [projectId, window, updatedAt, limit] = values;
+              const key = `${projectId}:${window}`;
               const current = rows.get(key);
               if (sql.includes("INSERT INTO website_shared_publish_limits")) {
                 if (!current) {
@@ -61,7 +61,7 @@ test("shared publish quota blocks the sixth publish without incrementing the cou
   assert.equal([...db.rows.values()][0].request_count, 5);
 });
 
-test("shared publish quota isolates projects using hashed identifiers", async () => {
+test("shared publish quota isolates projects by Website ID", async () => {
   const db = makeDb();
   const now = new Date("2026-12-01T10:15:00.000Z");
   await consumeSharedPublishQuota({ db, projectId: PROJECT_ID, now });
