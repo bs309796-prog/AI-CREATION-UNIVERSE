@@ -62,6 +62,19 @@ test("Pages publishing is blocked from Preview until D1 isolation is enabled", a
   assert.match(data.error, /isolated Preview D1/);
 });
 
+test("Pages publish API rejects null, arrays and primitive JSON before database access", async () => {
+  const env = {
+    DB: await makeDb(),
+    CLOUDFLARE_ACCOUNT_ID: "a".repeat(32),
+    CLOUDFLARE_API_TOKEN: "mock-token"
+  };
+  for (const payload of [null, [], "invalid", 42]) {
+    const response = await onRequestPost({ request: makeRequest(payload), env });
+    assert.equal(response.status, 400);
+    assert.match((await response.json()).error, /JSON object/);
+  }
+});
+
 test("publish API creates a Pages project, uploads assets and deploys the site", async () => {
   const originalFetch = globalThis.fetch;
   const calls = [];
