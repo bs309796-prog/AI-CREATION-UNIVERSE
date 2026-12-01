@@ -17,7 +17,7 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 | Visual editing and drag/drop | Active section/page editor | Implemented in source |
 | Desktop/tablet/mobile and rendered-site preview | Preview controls and sandboxed rendered export | Implemented in source; browser/device acceptance remains deferred |
 | Undo/redo and safe editing history | 50-snapshot local history | Implemented in source |
-| Image upload/URL, optimization, alt text and validation | Image handling and `src/studio/website-images.js` | Implemented in source; acceptance remains deferred |
+| Image, icon and custom-font upload | Image handling, section `iconImage`, optimized raster uploads, and embedded `.woff2` / `.woff` / `.ttf` / `.otf` custom fonts in `src/WebsiteStudio.jsx` | Image upload/URL, icon upload/URL and custom font upload are implemented in source; files are size-limited and included in preview/export. Browser, ZIP, cloud-size and cross-device acceptance remains deferred |
 | Contact/lead forms and real backend submission | `functions/api/contact-submit.js`, exported native forms, shared Worker route | Implemented in source; Pages submissions validate the browser Origin against the saved published domains; shared-hosted forms route through the verified-host Worker. Real D1 runtime remains unverified |
 | Owner Inbox, spam/rate protection, privacy, retention, delete/export | Contact Inbox APIs, migrations 0001/0004/0007, Worker Cron | Implemented in source; migration and Cron runtime setup remain |
 | Generated-site login/registration | Dedicated `login` and `register` section types in the active Website Studio and AI schema; exported forms use the configured Supabase Auth public client | Implemented in source; actual email/password sign-up, sign-in, confirmation redirects and RLS remain final Preview/runtime acceptance items. Platform account authentication for AI Creation Universe itself remains a separate Phase G dependency |
@@ -128,3 +128,11 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - The revision request now includes the existing page and section IDs, page-level SEO fields, image alt text and per-section background/text colors, alignment and spacing. The revision prompt explicitly requires stable IDs for unchanged content and unique IDs only for new content.
 - The API validates and preserves safe existing IDs and normalizes the optional editor metadata. The client now matches pages/sections by stable ID first, then by page slug or exact section type/title as a compatibility fallback; page SEO and unchanged image/section metadata remain attached to their original content.
 - This is source-only implementation. No tests, builds, previews, deployments, migrations, Cloudflare changes or Android checks were run.
+
+## Image, icon and custom font uploads — source update (2026-12-01)
+
+- Added per-section icon image upload and HTTPS URL support. Icons render in the visual editor preview and generated/exported/published HTML; decorative icons use empty alt text and are hidden from assistive technology.
+- Added custom font upload for WOFF2, WOFF, TTF and OTF files, a font selector, font removal, and generated `@font-face` rules in both the visual preview and exported/published pages.
+- Upload limits: icons up to 120 KB each and included in the existing 900 KB embedded-image budget; up to four custom fonts, 120 KB each, with 360 KB total embedded font data. Fonts are validated by extension and normalized MIME/data URL shape before storage.
+- AI website revisions now preserve existing icon URLs and custom font selections; local custom binary assets remain local project data and are not sent to the AI provider.
+- Source-only implementation. No tests, builds, previews, deployments, migrations, Cloudflare changes or Android checks were run.
