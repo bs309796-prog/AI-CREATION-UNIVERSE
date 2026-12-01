@@ -878,11 +878,16 @@ export default function WebsiteStudio({ onBack }) {
   // Keep the current project (including its stable Website ID and private Owner Key)
   // on this device so a reload or route remount does not silently create a new identity.
   useEffect(() => {
-    try {
-      localStorage.setItem("acu-website-current-project", JSON.stringify(website));
-    } catch (error) {
-      console.warn("Could not persist the current Website Studio project:", error?.message || error);
-    }
+    // Debounce device autosave so rapid typing does not synchronously serialize
+    // the full project (including compressed images) on every keystroke.
+    const timeoutId = window.setTimeout(() => {
+      try {
+        localStorage.setItem("acu-website-current-project", JSON.stringify(website));
+      } catch (error) {
+        console.warn("Could not persist the current Website Studio project:", error?.message || error);
+      }
+    }, 250);
+    return () => window.clearTimeout(timeoutId);
   }, [website]);
 
   useEffect(() => {
