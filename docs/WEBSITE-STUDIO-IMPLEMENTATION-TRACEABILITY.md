@@ -20,7 +20,7 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 | Image upload/URL, optimization, alt text and validation | Image handling and `src/studio/website-images.js` | Implemented in source; acceptance remains deferred |
 | Contact/lead forms and real backend submission | `functions/api/contact-submit.js`, exported native forms, shared Worker route | Implemented in source; Pages submissions validate the browser Origin against the saved published domains; shared-hosted forms route through the verified-host Worker. Real D1 runtime remains unverified |
 | Owner Inbox, spam/rate protection, privacy, retention, delete/export | Contact Inbox APIs, migrations 0001/0004/0007, Worker Cron | Implemented in source; migration and Cron runtime setup remain |
-| Login/registration | Not added as a fake Studio feature | Platform account authentication is a separate later Phase G dependency; cloud project operations currently use project Owner Keys |
+| Generated-site login/registration | Dedicated `login` and `register` section types in the active Website Studio and AI schema; exported forms use the configured Supabase Auth public client | Implemented in source; actual email/password sign-up, sign-in, confirmation redirects and RLS remain final Preview/runtime acceptance items. Platform account authentication for AI Creation Universe itself remains a separate Phase G dependency |
 | Database/API integrations and secret safety | Supabase public client and HTTPS REST helper in Website Studio | Public-key/public-API options implemented. Private credentials must be stored on a separately secured server/Worker; see `WEBSITE-STUDIO-API-INTEGRATIONS.md` |
 | Local save/load and authenticated cloud projects | Local project store and `functions/api/cloud-project.js` | Implemented in source; Owner Key authentication and D1 migrations/binding required |
 | List/open/rename/duplicate/delete and version history/restore | Cloud project API, Studio UI and device-local cloud-project directory | Current project supports cloud load/rename/duplicate/delete/history/restore; this device can remember/open up to 50 cloud projects using locally stored Owner Keys. Account-wide cross-device listing remains a Phase G dependency |
@@ -120,3 +120,11 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Follow-up source reconciliation: login/register sections are excluded from the generic CTA-link quality warnings because they submit to Supabase Auth rather than navigate to a contact anchor. This keeps the pre-publish audit focused on the correct integration requirement.
 
 - Added the matching disabled login/register form representation to the visual editor preview so the new section types are visible in both visual and rendered/exported website views; authentication remains intentionally unavailable inside the visual-editor mock preview.
+
+
+## AI revision identity and editor-metadata preservation — source update (2026-12-01)
+
+- A second review found that AI revision previously merged existing section metadata by array index. Inserting, deleting or reordering a section could therefore attach an existing section's visual settings and image alt text to the wrong section; page-level SEO overrides could also be dropped.
+- The revision request now includes the existing page and section IDs, page-level SEO fields, image alt text and per-section background/text colors, alignment and spacing. The revision prompt explicitly requires stable IDs for unchanged content and unique IDs only for new content.
+- The API validates and preserves safe existing IDs and normalizes the optional editor metadata. The client now matches pages/sections by stable ID first, then by page slug or exact section type/title as a compatibility fallback; page SEO and unchanged image/section metadata remain attached to their original content.
+- This is source-only implementation. No tests, builds, previews, deployments, migrations, Cloudflare changes or Android checks were run.
