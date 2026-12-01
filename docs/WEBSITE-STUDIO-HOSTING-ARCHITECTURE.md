@@ -171,3 +171,5 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 - The quota helper also prunes per-project hourly counter windows older than seven days during the next publish attempt. Project deletion cascades any remaining quota rows through the migration's foreign key.
 
 - Shared Worker contact submissions are read with a bounded 16 KiB stream before parsing or forwarding. Unsupported media types, malformed UTF-8/JSON, non-object JSON, and oversized bodies are rejected before the contact-message handler is invoked.
+
+- AI-generated website schema URLs are validated before reaching the editor: navigation targets are restricted to HTTPS, same-site relative links, fragments, `mailto:`, or `tel:`; generated image/background URLs must be HTTPS. Unsafe schemes such as `javascript:` and `data:` are removed.
