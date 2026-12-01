@@ -4,6 +4,8 @@ on:
   workflow_dispatch:
   pull_request:
     branches:
+      - main
+      - website-studio-completion
       - website-studio-generation-quotas
 
 permissions:
@@ -15,8 +17,6 @@ concurrency:
 
 jobs:
   test-and-build:
-    # Final audit only: no automatic tests/builds while Website Studio features are still being implemented.
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -38,7 +38,6 @@ jobs:
         run: npm run build
 
       - name: Smoke test deployed Cloudflare Preview
-        # This workflow has no push trigger; manual dispatch is the supported way to run the smoke check.
         if: github.event_name == 'workflow_dispatch'
         env:
           CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
