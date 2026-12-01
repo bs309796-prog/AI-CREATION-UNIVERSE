@@ -144,9 +144,14 @@ function slugify(value) {
     .replace(/^-|-$/g, "") || "page";
 }
 
-function safeRevisionId(value) {
-  const id = typeof value === "string" ? value.trim() : "";
-  return /^[A-Za-z0-9_-]{1,80}$/.test(id) ? id : crypto.randomUUID();
+function safeRevisionId(value, usedIds) {
+  const candidate = typeof value === "string" ? value.trim() : "";
+  let id = /^[A-Za-z0-9_-]{1,80}$/.test(candidate) && !usedIds.has(candidate)
+    ? candidate
+    : crypto.randomUUID();
+  while (usedIds.has(id)) id = crypto.randomUUID();
+  usedIds.add(id);
+  return id;
 }
 
 function buildWebsiteSchema(data, preserveIds = false) {
@@ -166,6 +171,7 @@ function buildWebsiteSchema(data, preserveIds = false) {
     ? data.pages.filter(page => page && typeof page === "object" && !Array.isArray(page))
     : [];
   const usedSlugs = new Set();
+  const usedRevisionIds = new Set();
 
   const pages = rawPages.slice(0, 8).map((page, pageIndex) => {
     const rawSections = Array.isArray(page.sections)
@@ -178,7 +184,7 @@ function buildWebsiteSchema(data, preserveIds = false) {
         : "about";
 
       const normalizedSection = {
-        id: preserveIds ? safeRevisionId(section.id) : crypto.randomUUID(),
+        id: preserveIds ? safeRevisionId(section.id, usedRevisionIds) : crypto.randomUUID(),
         type,
         title: cleanText(section.title, "Section", 150),
         subtitle: cleanText(section.subtitle, "", 500),
@@ -222,7 +228,7 @@ function buildWebsiteSchema(data, preserveIds = false) {
     usedSlugs.add(slug);
 
     const normalizedPage = {
-      id: preserveIds ? safeRevisionId(page.id) : crypto.randomUUID(),
+      id: preserveIds ? safeRevisionId(page.id, usedRevisionIds) : crypto.randomUUID(),
       title,
       slug,
       sections
