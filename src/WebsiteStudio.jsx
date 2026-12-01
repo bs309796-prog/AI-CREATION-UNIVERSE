@@ -2503,13 +2503,24 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const deleteSavedProject = (name) => {
-    if (!window.confirm(`Delete the local saved copy "${name}"? This does not delete its cloud copy or published website.`)) return;
+    if (!savedProjects.some(item => item.name === name)) return;
+    setPageDialog({
+      type: "confirm-delete-local-project",
+      projectName: name,
+      value: name
+    });
+  };
+
+  const confirmDeleteSavedProject = () => {
+    if (!pageDialog || pageDialog.type !== "confirm-delete-local-project") return;
+    const name = pageDialog.projectName;
     try {
       const saved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
       delete saved[name];
       localStorage.setItem("acu-website-projects", JSON.stringify(saved));
       localStorage.removeItem(`acu-website-history-${slugify(name)}`);
       refreshSavedProjects();
+      setPageDialog(null);
       setMessage("Local saved copy deleted. Cloud copy and published website are unchanged.");
     } catch {
       setMessage("Could not delete the local saved copy.");
@@ -3946,16 +3957,18 @@ ${startPageLinks}
             }}
           >
             <h3 id="ws-page-dialog-title" style={{ margin: "0 0 8px", color: "#f8fafc" }}>
-              {pageDialog.type === "delete" ? "Delete page?" : pageDialog.type === "confirm-template" ? "Replace current content?" : pageDialog.type === "rename-local-project" ? "Rename local project" : "Rename page"}
+              {pageDialog.type === "delete" ? "Delete page?" : pageDialog.type === "confirm-delete-local-project" ? "Delete local project?" : pageDialog.type === "confirm-template" ? "Replace current content?" : pageDialog.type === "rename-local-project" ? "Rename local project" : "Rename page"}
             </h3>
             <p id="ws-page-dialog-description" style={{ margin: "0 0 14px", fontSize: 14, color: "#cbd5e1", overflowWrap: "anywhere" }}>
               {pageDialog.type === "delete"
                 ? "This will permanently remove “" + pageDialog.value + "” from the current project."
-                : pageDialog.type === "confirm-template"
-                  ? "Applying the " + pageDialog.value + " template replaces the current pages and custom code. Save or duplicate your project first if you need to keep this work."
-                  : pageDialog.type === "rename-local-project"
-                    ? "Choose a new name for this saved project. Its local version history will be moved with it."
-                    : "Choose a name for this page. Its URL slug will be updated automatically."}
+                : pageDialog.type === "confirm-delete-local-project"
+                  ? "Delete the local saved copy “" + pageDialog.value + "”? Its local version history will also be removed. Its cloud copy and published website will remain unchanged."
+                  : pageDialog.type === "confirm-template"
+                    ? "Applying the " + pageDialog.value + " template replaces the current pages and custom code. Save or duplicate your project first if you need to keep this work."
+                    : pageDialog.type === "rename-local-project"
+                      ? "Choose a new name for this saved project. Its local version history will be moved with it."
+                      : "Choose a name for this page. Its URL slug will be updated automatically."}
             </p>
             {["rename", "rename-local-project"].includes(pageDialog.type) && (
               <label htmlFor="ws-page-rename-input" style={{ display: "block", color: "#f8fafc", fontWeight: 700 }}>
@@ -3975,10 +3988,10 @@ ${startPageLinks}
               <button
                 type="button"
                 style={{ ...buttonStyle, background: pageDialog.type === "delete" ? "#b91c1c" : "#2563eb", color: "#fff", borderColor: "transparent" }}
-                onClick={pageDialog.type === "delete" ? confirmPageDelete : pageDialog.type === "confirm-template" ? confirmApplyTemplate : submitPageRename}
+                onClick={pageDialog.type === "delete" ? confirmPageDelete : pageDialog.type === "confirm-delete-local-project" ? confirmDeleteSavedProject : pageDialog.type === "confirm-template" ? confirmApplyTemplate : submitPageRename}
                 disabled={["rename", "rename-local-project"].includes(pageDialog.type) && !String(pageDialog.value || "").trim()}
               >
-                {pageDialog.type === "delete" ? "Delete page" : pageDialog.type === "confirm-template" ? "Apply template" : "Save name"}
+                {pageDialog.type === "delete" ? "Delete page" : pageDialog.type === "confirm-delete-local-project" ? "Delete local project" : pageDialog.type === "confirm-template" ? "Apply template" : "Save name"}
               </button>
             </div>
           </section>
