@@ -875,11 +875,12 @@ export default function WebsiteStudio({ onBack }) {
     return () => { current = false; };
   }, [website.projectId, website.hostingProvider, publishedUrl]);
 
-  // Private inbox state belongs to one Website ID and must never carry over to another project.
+  // Inbox messages and retention controls are project-scoped. Activation is set
+  // explicitly by cloud load/save versus local/import flows so a cloud-loaded
+  // project's already-active inbox is not incorrectly reset after the load.
   useEffect(() => {
     setInboxMessages([]);
     setInboxRetentionDays("90");
-    setInboxActivated(false);
   }, [website.projectId]);
 
   // Keep up to 50 website snapshots for reliable Undo / Redo.
@@ -2057,6 +2058,7 @@ export default function WebsiteStudio({ onBack }) {
       }
       const loaded = normalizeWebsite(saved[choice], website);
       setWebsite(loaded);
+      setInboxActivated(false);
       setActivePageId(loaded.pages[0].id);
       setActiveSectionId(null);
       setProjectName(choice);
