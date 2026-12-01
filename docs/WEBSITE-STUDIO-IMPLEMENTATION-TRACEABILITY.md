@@ -78,7 +78,7 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Page SEO audit now checks missing and duplicate titles/descriptions as well as common length guidance. Public HTTPS hero/content images supply Open Graph and Twitter sharing-image metadata.
 - Visual and rendered contact-form previews are disabled to prevent accidental writes to a real inbox. Published shared-hosting forms use the same-host Worker endpoint; Pages forms use the central Origin-checked endpoint.
 - Private JSON backups now use the mobile-safe download helper. Local/cloud duplicates receive new project identities and do not inherit old hosting/custom-domain state.
-- Imported shared-hosting status is treated as untrusted: old shared URL/provider/domain state is cleared and must be re-published/re-verified.
+- Imported provider/domain status is restored only from D1 after the backup's Owner Key authenticates the original cloud project; offline/non-cloud backups have provider status reset and require re-publishing/re-verification.
 - Cloud project opening now preserves the already-active Owner Inbox state instead of resetting it after a cloud load.
 - Added a dedicated News/Magazine template and removed sample SaaS/store copy that implied account, billing or order-management features not provided by the template.
 - These changes remain source-only. No tests, build, Preview deployment, migration or runtime checks were run for this update.
