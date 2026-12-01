@@ -229,3 +229,8 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 - The Owner Inbox API supports an owner-authenticated `markRead` action, and the Studio UI exposes a “Mark as Read” control alongside delete/export.
 - The UI marks the message as read only after the API confirms the D1 update.
 - Regression suite: 156 passed, 0 failed; Vite production build passed.
+
+## 21. Owner Inbox request-shape validation — 2026-12-01
+
+- Owner Inbox claim and message routes reject non-object JSON bodies (null, arrays, strings, and numbers) with HTTP 400 before reading fields or touching D1.
+- Regression suite: 157 passed, 0 failed; Vite production build passed.
