@@ -944,3 +944,9 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 ## AI page-level SEO generation — development update (2026-12-01)
 
 - The full-website generation prompt now explicitly requests unique page-specific SEO titles and descriptions for every generated page, with practical title/description length guidance. The response schema already validates and preserves these fields.
+
+
+## Generated-site authentication — development update (2026-12-01)
+
+- Website sections now include real Supabase Auth login and registration forms. The published/exported site initializes the configured Supabase client and calls `signInWithPassword` / `signUp`; the rendered preview keeps these forms disabled.
+- The pre-publish audit blocks login/register sections until the website owner configures a Supabase Project URL and public publishable/anon key. This is distinct from AI Creation Universe platform account authentication, which remains a later Phase G dependency.
