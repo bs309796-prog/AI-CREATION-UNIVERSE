@@ -130,9 +130,9 @@ These are development-preview tests, not production deployment verification. Des
 - Build verification: successful for the latest mobile-readability commit.
 - Development-preview runtime checks: several core workflows passed as listed above.
 - Production main branch: intentionally unchanged; no merge or production deployment authorized.
-- Active development branch: `website-studio-generation-quotas` (PR #8 draft); Production `main` remains unchanged.
+- Active development branch: `website-studio-android-workspace`; Production `main` remains unchanged.
 - Feature-branch automated tests/builds are paused until the implementation phase is complete; no manual tests are being run now.
-- Overall Website Studio source implementation: complete for the currently approved Phase B scope after the 2026-12-01 final source audit updates. The consolidated WS-06 acceptance, bug-fix, build, Preview/runtime, Cloudflare/D1/R2, Android/desktop, and launch-readiness phase has not started and remains required. Do not describe Website Studio as end-to-end or production complete until that phase passes.
+- Overall Website Studio status: source implementation is being continued on `website-studio-android-workspace`; the dialog and Android usability refinements recorded below are source-only. Do not mark source or product 100% complete until the remaining source checklist is reconciled and the consolidated WS-06 acceptance, bug-fix, build, Preview/runtime, Cloudflare/D1/R2, Android/desktop, and launch-readiness phase passes.
 
 
 ## Follow-up work recorded — 2026-11-30
