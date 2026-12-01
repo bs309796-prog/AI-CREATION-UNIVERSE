@@ -286,6 +286,9 @@ export async function onRequestPost({ request, env }) {
     if (["failure", "canceled"].includes(deploymentStatus)) {
       throw new Error(`Cloudflare accepted the upload but the deployment ended with status: ${deploymentStatus}.`);
     }
+    if (!["success", "idle", "active"].includes(deploymentStatus)) {
+      throw new Error(`Cloudflare returned an unrecognized deployment status: ${deploymentStatus}. The website was not confirmed live.`);
+    }
     const isLive = deploymentStatus === "success";
     return reply({
       success: true,
