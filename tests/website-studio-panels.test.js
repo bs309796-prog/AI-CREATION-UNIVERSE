@@ -65,3 +65,11 @@ test("local project rename uses the responsive in-app name dialog", () => {
   assert.match(source, /local version history will be moved with it/);
   assert.doesNotMatch(source, /window\.prompt\("Enter a new project name:/);
 });
+
+
+test("template replacement uses the accessible in-app confirmation dialog", () => {
+  assert.match(source, /setPageDialog\(\{ type: "confirm-template", templateId:/);
+  assert.match(source, /const confirmApplyTemplate/);
+  assert.match(source, /Applying the " \+ pageDialog\.value \+ " template replaces the current pages and custom code/);
+  assert.doesNotMatch(source, /window\.confirm\("Apply this template\?/);
+});
