@@ -157,7 +157,7 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 ## 12. Shared publishing abuse protection
 
 - Added an atomic D1-backed hourly quota for shared website publishes: five authenticated publish attempts per Website ID per UTC hour.
-- The counter is keyed by a salted SHA-256 hash of the project ID, not a visitor-controlled IP address, so rotating client IP headers cannot bypass it and raw Owner Keys are never stored in the limiter.
+- The counter is keyed by the authenticated Website ID, not a visitor-controlled IP address, so rotating client IP headers cannot bypass it. Migration 0006 adds a foreign key with cascading cleanup when the owner deletes the project; raw Owner Keys and IP addresses are never stored in the limiter.
 - The endpoint validates the Owner Key and all release paths before consuming a quota slot. It returns HTTP 429 with `Retry-After`, remaining count, and reset time when the limit is reached.
 - If the quota table is missing or D1 is unavailable, shared publishing fails closed with HTTP 503 rather than allowing unmetered uploads.
 - Added `migrations/0006_shared_publish_limits.sql` and regression tests for hourly reset, project isolation, blocking, and fail-closed behavior.
