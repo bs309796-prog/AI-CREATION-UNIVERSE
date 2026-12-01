@@ -616,28 +616,55 @@ function auditWebsite(website, { inboxActivated = false } = {}) {
   if (/\b(fetch|XMLHttpRequest|WebSocket)\b/i.test(customJS)) {
     add("info", "Custom JavaScript makes network requests. Verify endpoint, CORS, data handling and that no private secret is exposed.", "Custom Code");
   }
-  if (customJS.trim() || customReact.trim()) add("info", "Review custom JavaScript/React source in Rendered Website preview before publishing.", "Custom Code");
+  if (customJS.trim() || customReact.trim()) add("info", "Review custom JavaScript/React source and test it on a controlled published staging site before public launch; custom JavaScript is disabled in the sandboxed preview.", "Custom Code");
   if (website.pages.length > 1) add("info", `Sitemap includes ${website.pages.length} pages.`, "SEO");
 
   if (!findings.length) add("success", "No common SEO or accessibility issues were detected.", "Website");
   return findings;
 }
 
+function sanitizePreviewCustomHTML(source) {
+  const html = typeof source === "string" ? source : "";
+  if (typeof DOMParser === "undefined") {
+    return html
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, "")
+      .replace(/<(iframe|object|embed|form)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
+      .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+      .replace(/\s+(srcdoc|formaction)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+      .replace(/(?:href|src)\s*=\s*(["'])\s*javascript:[\s\S]*?\1/gi, "");
+  }
+  const parsed = new DOMParser().parseFromString(html, "text/html");
+  parsed.querySelectorAll("script, iframe, object, embed, form").forEach(node => node.remove());
+  parsed.querySelectorAll("*").forEach(node => {
+    for (const attribute of [...node.attributes]) {
+      const name = attribute.name.toLowerCase();
+      const value = attribute.value.trim();
+      if (name.startsWith("on") || name === "srcdoc" || name === "formaction" ||
+          ((name === "href" || name === "src" || name === "xlink:href") && /^javascript:/i.test(value))) {
+        node.removeAttribute(attribute.name);
+      }
+    }
+  });
+  return parsed.body.innerHTML;
+}
+
 function makePageHTML(website, page, canonicalOverride = "", publishContext = {}) {
+  const isPreviewDocument = !["publish", "export"].includes(publishContext.mode);
   const theme = website.theme || {};
   const customCode = website.customCode || {};
-  const customHTML = typeof customCode.html === "string" ? customCode.html : "";
+  const rawCustomHTML = typeof customCode.html === "string" ? customCode.html : "";
+  const customHTML = isPreviewDocument ? sanitizePreviewCustomHTML(rawCustomHTML) : rawCustomHTML;
   const customCSS = typeof customCode.css === "string" ? customCode.css : "";
-  const customJS = typeof customCode.js === "string" ? customCode.js : "";
+  const customJS = !isPreviewDocument && typeof customCode.js === "string" ? customCode.js : "";
   const customFontCSS = buildCustomFontFaceCSS(website.customFonts);
   const supabaseUrl = safePublicHttpsOrigin(website.integrations?.supabase?.url);
   const supabaseAnonKey = typeof website.integrations?.supabase?.anonKey === "string"
     ? website.integrations.supabase.anonKey.trim()
     : "";
-  const supabaseBootstrap = supabaseUrl && supabaseAnonKey
+  const supabaseBootstrap = !isPreviewDocument && supabaseUrl && supabaseAnonKey
     ? `<script>window.acuSupabaseReady=import("https://esm.sh/@supabase/supabase-js@2").then(({createClient})=>{window.acuSupabase=createClient(${safeScriptJSON(supabaseUrl)},${safeScriptJSON(supabaseAnonKey)});return window.acuSupabase;}).catch(error=>{console.error("Supabase integration could not initialize:",error);throw error;});</script>`
     : "";
-  const supabaseAuthConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+  const supabaseAuthConfigured = !isPreviewDocument && Boolean(supabaseUrl && supabaseAnonKey);
   const supabaseAuthBootstrap = supabaseAuthConfigured
     ? `<script>
 document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
@@ -677,7 +704,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
 </script>`
     : "";
   const restBaseUrl = safePublicHttpsBase(website.integrations?.rest?.baseUrl);
-  const restBootstrap = restBaseUrl
+  const restBootstrap = !isPreviewDocument && restBaseUrl
     ? `<script>window.acuApiRequest=async function(path,options={}){const base=new URL(${safeScriptJSON(restBaseUrl)});if(!base.pathname.endsWith("/"))base.pathname+="/";const target=new URL(String(path||"").replace(/^\\/+/, ""),base);if(target.origin!==base.origin||!target.pathname.startsWith(base.pathname))throw new Error("API request must stay inside the configured HTTPS API base path.");const method=String(options.method||"GET").toUpperCase();if(!["GET","POST","PUT","PATCH","DELETE"].includes(method))throw new Error("Unsupported API method.");const headers={"Accept":"application/json",...(options.headers||{})};const body=options.body===undefined?undefined:(typeof options.body==="string"?options.body:JSON.stringify(options.body));if(body!==undefined&&!Object.keys(headers).some(key=>key.toLowerCase()==="content-type"))headers["Content-Type"]="application/json";const response=await fetch(target.toString(),{...options,method,headers,body});if(!response.ok)throw new Error("API request failed (HTTP "+response.status+").");const type=response.headers.get("content-type")||"";return type.includes("application/json")?response.json():response.text();};</script>`
     : "";
   const activeSharedDomain = website.sharedDomain?.status === "verified" &&
@@ -706,7 +733,6 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
   // Shared-hosted published forms must go through the same-host Worker route,
   // which derives the tenant from its verified hostname. Pages-hosted forms
   // use the central endpoint, which independently checks the browser Origin.
-  const isPreviewDocument = !["publish", "export"].includes(publishContext.mode);
   const contactApiUrl = isPreviewDocument
     ? "#preview-only"
     : publishContext.mode === "publish" && publishContext.hostingProvider === "shared"
@@ -3675,7 +3701,7 @@ export default function WebsiteStudio({ onBack }) {
           />
         )}
         <p style={{ fontSize: 12, opacity: .7 }}>
-          Preview mode: select a page or section to edit. Rendered preview blocks form submissions and network requests for safety; published/exported sites use their configured integrations. Export ZIP creates standalone HTML pages and shared navigation.
+          Preview mode: select a page or section to edit. Rendered preview disables form submissions, custom JavaScript and live API/auth integrations. External images, fonts and CSS resources may still load. Published/exported sites use configured integrations. Export ZIP creates standalone HTML pages and shared navigation.
         </p>
       </div>
     </div>
