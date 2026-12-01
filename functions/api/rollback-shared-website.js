@@ -150,16 +150,6 @@ export async function onRequestPost({ request, env }) {
       LIMIT 1
     `).bind(projectId).first();
     if (!current) return reply({ success: false, error: "Published website settings were not found." }, 404);
-    if (current.current_release_id === releaseId) {
-      return reply({
-        success: true,
-        releaseId,
-        url: `https://${domain.hostname}`,
-        unchanged: true,
-        message: "That release is already active."
-      });
-    }
-
     const now = new Date().toISOString();
     await env.DB.batch([
       env.DB.prepare(`
@@ -170,7 +160,7 @@ export async function onRequestPost({ request, env }) {
       env.DB.prepare(`
         UPDATE website_site_releases
         SET status = 'published'
-        WHERE project_id = ? AND release_id = ? AND status = 'archived'
+        WHERE project_id = ? AND release_id = ? AND status IN ('archived', 'published')
       `).bind(projectId, releaseId),
       env.DB.prepare(`
         UPDATE website_site_settings
@@ -182,6 +172,21 @@ export async function onRequestPost({ request, env }) {
           )
       `).bind(releaseId, now, projectId, projectId, releaseId)
     ]);
+
+    // Confirm the requested release is still the active pointer after the atomic
+    // batch. A concurrent publish/rollback may have won after the preflight reads.
+    const activated = await env.DB.prepare(`
+      SELECT current_release_id
+      FROM website_site_settings
+      WHERE project_id = ?
+      LIMIT 1
+    `).bind(projectId).first();
+    if (activated?.current_release_id !== releaseId) {
+      return reply({
+        success: false,
+        error: "Another publish or rollback changed the active website. Refresh release history and try again."
+      }, 409);
+    }
 
     return reply({
       success: true,
