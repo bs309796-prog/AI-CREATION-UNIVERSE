@@ -812,3 +812,8 @@ The following source changes were made after the previously recorded 163-test/pr
 
 - Website and code-generation failures now expose an explicit Retry action that repeats the same generation mode with the current prompt.
 - Editing the prompt clears the stale retry state; successful generation clears the error.
+
+
+## AI prompt input limits — development update (2026-12-01)
+
+- The generation prompt field now enforces the same 5,000-character limit as the server and displays a live character count before submission.
