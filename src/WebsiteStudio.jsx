@@ -3845,6 +3845,19 @@ ${startPageLinks}
           <button type="button" style={buttonStyle} aria-expanded={showCode} aria-controls="ws-advanced-code" onClick={() => setShowCode(value => !value)}>{"</>"} Advanced Code Editor <span aria-hidden="true">{showCode ? "−" : "+"}</span></button>
           {showCode && <div id="ws-advanced-code" className="studio-accordion-content" role="region" aria-label="Advanced code editor" style={{ marginTop: 12 }}>
             <p style={{ fontSize: 13 }}>Custom HTML, CSS and JavaScript are included in the live HTML preview and exported website. React component code is exported separately as a Vite starter source file.</p>
+            <div style={{ margin: "12px 0", padding: 12, border: "1px solid #64748b", borderRadius: 10 }}>
+              <strong>Imported companion image assets</strong>
+              <p style={{ fontSize: 12, margin: "6px 0 10px" }}>After importing an HTML file, add its PNG, JPG, WebP or GIF files here. Keep the same relative paths used by your HTML (for example, assets/photo.jpg). These files are added to the exported ZIP beside your pages.</p>
+              <input type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Upload companion image assets" onChange={uploadImportedAssets} style={{ ...inputStyle, padding: 9 }} />
+              <small>Up to 50 files · 300 KB per file · 900 KB total. Folder paths are preserved when your browser provides them; otherwise use root-level filenames or edit the HTML paths.</small>
+              {(website.customAssets || []).length > 0 && <div style={{ marginTop: 8 }}>
+                <strong>{website.customAssets.length} asset(s) attached</strong>
+                {website.customAssets.map(asset => <div key={asset.path} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "5px 0" }}>
+                  <span style={{ fontSize: 12, overflowWrap: "anywhere" }}>{asset.path}</span>
+                  <button type="button" style={buttonStyle} aria-label={`Remove asset ${asset.path}`} onClick={() => updateWebsite({ customAssets: website.customAssets.filter(item => item.path !== asset.path) })}>Remove</button>
+                </div>)}
+              </div>}
+            </div>
             <label htmlFor="ws-custom-html">Custom HTML</label>
             <textarea id="ws-custom-html" spellCheck={false} style={{ ...inputStyle, minHeight: 180, fontFamily: "monospace" }}
               value={website.customCode?.html || ""}
