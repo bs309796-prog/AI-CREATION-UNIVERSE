@@ -48,15 +48,45 @@ const uniquePageSlug = (value, pages, excludeId = null) => {
 const safeThemeColor = (value, fallback) =>
   typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback;
 
-const safeFontFamily = (value) => {
+function normalizeCustomFonts(value) {
+  if (!Array.isArray(value)) return [];
+  const fonts = [];
+  let totalBytes = 0;
+  for (const font of value.slice(0, 4)) {
+    if (!font || typeof font !== "object" || typeof font.dataUrl !== "string") continue;
+    const match = font.dataUrl.match(/^data:font\/(woff2|woff|ttf|otf);base64,([A-Za-z0-9+/]+={0,2})$/);
+    if (!match || font.dataUrl.length > 260000 || totalBytes + font.dataUrl.length > 360000) continue;
+    const name = String(font.name || "Custom Font").replace(/[^A-Za-z0-9 _-]/g, "").trim().replace(/\s+/g, " ").slice(0, 48);
+    if (!name) continue;
+    fonts.push({
+      id: /^[A-Za-z0-9_-]{1,80}$/.test(String(font.id || "")) ? String(font.id) : makeId(),
+      name,
+      format: ({ woff2: "woff2", woff: "woff", ttf: "truetype", otf: "opentype" })[match[1]],
+      dataUrl: font.dataUrl
+    });
+    totalBytes += font.dataUrl.length;
+  }
+  return fonts;
+}
+
+const safeFontFamily = (value, customFonts = []) => {
   const allowed = [
     "Arial, sans-serif",
     "Georgia, serif",
     "'Trebuchet MS', sans-serif",
     "Verdana, sans-serif"
   ];
-  return allowed.includes(value) ? value : "Arial, sans-serif";
+  if (allowed.includes(value)) return value;
+  return customFonts.some(font => value === `"${font.name}", sans-serif`)
+    ? value
+    : "Arial, sans-serif";
 };
+
+function buildCustomFontFaceCSS(customFonts = []) {
+  return normalizeCustomFonts(customFonts).map(font =>
+    `@font-face{font-family:"${font.name}";src:url("${font.dataUrl}") format("${font.format}");font-display:swap}`
+  ).join("\\n");
+}
 
 const starterWebsite = (createIdentity = true) => ({
   // Generate a private identity only when a genuinely new project is created.
@@ -80,6 +110,7 @@ const starterWebsite = (createIdentity = true) => ({
     language: "en"
   },
   customCode: { html: "", css: "", js: "", react: "" },
+  customFonts: [],
   publishedUrl: "",
   hostingProvider: "pages",
   customDomain: null,
@@ -274,6 +305,7 @@ function normalizeWebsite(input, identityFallback = null) {
     usedIds.add(id);
     return id;
   };
+  const customFonts = normalizeCustomFonts(input.customFonts);
   const pages = Array.isArray(input.pages) && input.pages.length
     ? input.pages.slice(0, 8).map((page, index) => {
         const id = nextId(page.id);
@@ -302,6 +334,7 @@ function normalizeWebsite(input, identityFallback = null) {
               buttonUrl: safeLinkTarget(section.buttonUrl, ""),
               image: safeImageSource(section.image),
               imageAlt: String(section.imageAlt || "").slice(0, 300),
+              iconImage: safeImageSource(section.iconImage),
               ...normalizeSectionDesign(section),
               heroBackgroundImage: safeImageSource(section.heroBackgroundImage),
               items: Array.isArray(section.items) ? section.items.map(String).slice(0, 12) : []
@@ -338,8 +371,9 @@ function normalizeWebsite(input, identityFallback = null) {
       surface: safeThemeColor(input.theme?.surface, base.theme.surface),
       text: safeThemeColor(input.theme?.text, base.theme.text),
       accent: safeThemeColor(input.theme?.accent, base.theme.accent),
-      font: safeFontFamily(input.theme?.font)
+      font: safeFontFamily(input.theme?.font, customFonts)
     },
+    customFonts,
     seo: {
       title: String(input.seo?.title || base.seo.title).slice(0, 150),
       description: String(input.seo?.description || base.seo.description).slice(0, 300),
@@ -595,6 +629,7 @@ function makePageHTML(website, page, canonicalOverride = "", publishContext = {}
   const customHTML = typeof customCode.html === "string" ? customCode.html : "";
   const customCSS = typeof customCode.css === "string" ? customCode.css : "";
   const customJS = typeof customCode.js === "string" ? customCode.js : "";
+  const customFontCSS = buildCustomFontFaceCSS(website.customFonts);
   const supabaseUrl = safePublicHttpsOrigin(website.integrations?.supabase?.url);
   const supabaseAnonKey = typeof website.integrations?.supabase?.anonKey === "string"
     ? website.integrations.supabase.anonKey.trim()
@@ -700,6 +735,8 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
     const content = section.content ? `<p>${escapeHTML(section.content).replace(/\n/g, "<br>")}</p>` : "";
     const imageSource = safeImageSource(section.image);
     const image = imageSource ? `<img class="section-image" src="${escapeHTML(imageSource)}" alt="${escapeHTML(section.imageAlt || section.title || "")}">` : "";
+    const iconSource = safeImageSource(section.iconImage);
+    const icon = iconSource ? `<img class="section-icon" src="${escapeHTML(iconSource)}" alt="" aria-hidden="true">` : "";
     const items = Array.isArray(section.items) && section.items.length
       ? `<div class="items">${section.items.map(item => `<article>${escapeHTML(item)}</article>`).join("")}</div>` : "";
     const button = section.buttonText
@@ -723,6 +760,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
       return `<section class="hero"${heroStyle}>
         <div class="hero-overlay" aria-hidden="true"></div>
         <div class="hero-content" style="text-align:${design.textAlign}">
+          ${icon}
           <h1>${escapeHTML(section.title)}</h1>
           <p>${escapeHTML(section.subtitle)}</p>
           ${button}
@@ -733,7 +771,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
         section.type === "gallery" || section.type === "team" ||
         section.type === "testimonials" || section.type === "pricing" ||
         section.type === "faq" || section.type === "stats") {
-      return `<section${designStyle}>${title}${content}${image}${items}${button}</section>`;
+      return `<section${designStyle}>${icon}${title}${content}${image}${items}${button}</section>`;
     }
     if (section.type === "login" || section.type === "register") {
       const action = section.type;
@@ -761,10 +799,10 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
         <button type="submit" ${isPreviewDocument ? "disabled" : ""}>${escapeHTML(section.buttonText || "Send Message")}</button><p class="contact-privacy-note">Your contact details are sent to this website owner so they can respond. Please do not submit sensitive information.</p><p class="contact-status" role="status" aria-live="polite"></p>
       </form></section>`;
     }
-    if (section.type === "cta") return `<section class="cta"${designStyle}>${title}${content}${button}</section>`;
-    if (section.type === "image") return `<section${designStyle}>${title}${image}${content}${button}</section>`;
+    if (section.type === "cta") return `<section class="cta"${designStyle}>${icon}${title}${content}${button}</section>`;
+    if (section.type === "image") return `<section${designStyle}>${icon}${title}${image}${content}${button}</section>`;
     if (section.type === "footer") return `<footer${designStyle}>${content || escapeHTML(website.name)}</footer>`;
-    return `<section${designStyle}>${title}${content}${image}${items}${button}</section>`;
+    return `<section${designStyle}>${icon}${title}${content}${image}${items}${button}</section>`;
   }).join("\n");
 
   return `<!DOCTYPE html>
@@ -788,6 +826,7 @@ ${socialImage ? `<meta property="og:image" content="${escapeHTML(socialImage)}">
 <meta name="twitter:description" content="${escapeHTML(pageSeoDescription)}">
 ${socialImage ? `<meta name="twitter:image" content="${escapeHTML(socialImage)}">` : ""}
 <style>
+${customFontCSS}
 *{box-sizing:border-box}body{margin:0;font-family:${theme.font || "Arial,sans-serif"};background:${theme.background || "#fff"};color:${theme.text || "#172033"}}
 nav{display:flex;gap:20px;flex-wrap:wrap;align-items:center;padding:18px 6%;background:${theme.surface || "#f3f4f6"}}
 nav a{color:${theme.text || "#172033"};text-decoration:none;font-weight:bold}
@@ -802,7 +841,7 @@ p{font-size:18px;line-height:1.7}.cta-button,button{display:inline-block;backgro
 .hero .cta-button{background:#fff;color:#172033;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.22)}
 .items{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;margin-top:25px}
 .items article{background:${theme.surface || "#f3f4f6"};padding:25px;border-radius:12px}
-.section-image{max-width:100%;max-height:420px;object-fit:cover;border-radius:12px}
+.section-image{max-width:100%;max-height:420px;object-fit:cover;border-radius:12px}.section-icon{display:block;width:56px;height:56px;object-fit:contain;margin:0 auto 16px}
 .contact-form,.auth-form{max-width:500px;margin:25px auto;display:grid;gap:12px;text-align:left}
 .contact-form label,.auth-form label{display:grid;gap:6px;text-align:left}
 .contact-form button:disabled,.auth-form button:disabled{opacity:.6;cursor:not-allowed}
@@ -2741,6 +2780,7 @@ export default function WebsiteStudio({ onBack }) {
     const theme = website.theme;
     return (
       <div style={{ background: theme.background, color: theme.text, fontFamily: theme.font, minHeight: 400 }}>
+        <style>{buildCustomFontFaceCSS(website.customFonts)}</style>
         <nav aria-label="Website preview navigation" style={{
           padding: 14, background: theme.surface, display: "flex", flexWrap: "wrap",
           gap: 14, alignItems: "center",
@@ -2776,12 +2816,14 @@ export default function WebsiteStudio({ onBack }) {
             }}>
             {section.type === "hero" ? (
               <div style={{ width: "min(100%, 900px)", position: "relative", zIndex: 1 }}>
+                {section.iconImage && <img src={section.iconImage} alt="" aria-hidden="true" style={{ width: 56, height: 56, objectFit: "contain", margin: "0 auto 16px" }} />}
                 {section.title && <h1 style={{ fontSize: "clamp(34px, 6vw, 64px)", lineHeight: 1.08, textShadow: "0 3px 18px #0008" }}>{section.title}</h1>}
                 {section.subtitle && <p style={{ fontSize: "clamp(15px, 2vw, 20px)", textShadow: "0 2px 12px #0008" }}>{section.subtitle}</p>}
                 {section.buttonText && <button style={{ background: "#fff", color: "#172033", border: 0, padding: "13px 24px", borderRadius: 8, fontWeight: 800 }}>{section.buttonText}</button>}
               </div>
             ) : (
               <>
+                {section.iconImage && <img src={section.iconImage} alt="" aria-hidden="true" style={{ width: 48, height: 48, objectFit: "contain", margin: "0 auto 12px" }} />}
                 {section.image && <img src={section.image} alt={section.imageAlt || section.title || ""} style={{ maxWidth: "100%", maxHeight: 220, objectFit: "cover", borderRadius: 10 }} />}
                 {section.title && <h2>{section.title}</h2>}
                 {section.subtitle && <p>{section.subtitle}</p>}
