@@ -849,3 +849,35 @@ The following source changes were made after the previously recorded 163-test/pr
 
 - High-confidence private credential formats (including common OpenAI, Google, GitHub, Slack, AWS and PEM private-key patterns) are now blocking security errors for publishing and public ZIP export.
 - Generic values labelled as API keys/secrets/tokens remain warnings for owner review to reduce false positives.
+
+## Master roadmap gap reconciliation — source implementation update (2026-12-01)
+
+The original Master Product Plan's Website Studio requirements were reconciled against the active implementation rather than the disconnected src/studio/WebsiteBuilderV2.jsx prototype. The active implementation remains src/WebsiteStudio.jsx.
+
+### Roadmap capability coverage in source
+
+- Prompt-to-website creation with structured multi-page output: implemented in source.
+- Prompt-to-HTML/CSS/JavaScript/React source generation: implemented in source.
+- Iterative AI changes to an existing website without starting over: implemented in source in this update through the reviseWebsite API mode and Update Existing Website with AI editor action. The revision path sends a bounded, sanitized representation of the current site, retains project/owner/hosting identity, and preserves existing local image data and editor-only settings while applying the revised structure.
+- Ready-made templates and editable section library: implemented in source.
+- Page/section create, edit, duplicate, delete, drag/drop reorder, slug controls, section design settings, global header/footer and theme editing: implemented in source.
+- Image upload/compression, HTTPS image URLs, alt text, SEO/social metadata and pre-publish quality guidance: implemented in source.
+- Desktop/tablet/mobile preview, visual and advanced source editing, rendered export preview: implemented in source; parity, accessibility and browser behavior remain final-audit items.
+- Undo/redo, local autosave, local project directory, private JSON backup/import, cloud save/load/rename/duplicate/delete and version restore: implemented in source. Account-wide, cross-device project discovery is deliberately a later account/platform phase, not a blocker for this Website Studio source milestone.
+- Multi-page HTML ZIP export, source files and React starter export: implemented in source. ZIP extraction/navigation and Android file handling remain final-audit items.
+- Existing website editing: safe single-file HTML import is implemented. It is not a complete multi-file asset-folder/ZIP importer; the current import action clearly warns when relative media files cannot be bundled. Do not represent full multi-file website import as implemented.
+- Contact forms and Owner Inbox, Supabase public-key integration and public HTTPS REST integration: implemented in source with documented security boundaries. Arbitrary private API proxying and automatic RLS policy generation are not part of the current Website Studio contract; private integrations require a customer-controlled secure backend.
+- Cloudflare Pages publish/update and Pages custom-domain management: implemented in source, but actual credentials, database binding/migrations, DNS/TLS and provider runtime are final infrastructure/audit dependencies.
+- Shared Worker/R2 hosting, immutable releases, rollback, platform hostnames and shared custom-domain lifecycle: implemented in source behind disabled feature flags. Dedicated Preview D1/R2, Worker deployment, Cloudflare for SaaS fallback origin, routes, DNS/TLS and migrations remain final infrastructure/audit dependencies.
+- Security boundaries, request-size limits, generation/publish/contact quotas, Owner Key isolation, Preview write isolation, retention and cleanup: implemented in source; operational verification remains final audit.
+
+### Explicitly deferred outside Website Studio source completion
+
+- Multi-AI provider selection/fallback, user accounts/identity, subscriptions, billing/credits, account-wide project sync, Game Studio, App Studio, marketplace and platform-wide admin are separate Master Product Plan phases. They must not be pulled into or used to delay the Website Studio-only implementation milestone.
+- Real provider credentials, live Cloudflare resource provisioning, migration application, DNS/TLS activation, production rollout, browser/device checks and the consolidated bug-fix pass are reserved for the single final verification/launch phase after source implementation is complete.
+
+### Remaining source-scope decision
+
+The only known limitation in the existing-site import path is that it imports one standalone HTML file rather than a complete multi-file ZIP/folder with all assets. The source importer now warns about missing relative media and allows separate asset upload. Treat full multi-file import as a distinct enhancement unless the Master Product Plan explicitly requires it; do not claim it is complete based only on the single-file importer.
+
+No tests, builds, browser previews, deployments, Cloudflare resource changes, migrations or Android checks were run for this update. All are deferred to the final consolidated phase as explicitly requested.
