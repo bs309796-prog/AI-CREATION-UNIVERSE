@@ -28,6 +28,22 @@ export async function onRequestPost({ request, env }) {
       return contactJson({ success: false, error: "Owner authentication failed." }, 401);
     }
 
+    if (body.action === "markRead") {
+      const messageId = Number(body.messageId);
+      if (!Number.isSafeInteger(messageId) || messageId < 1) {
+        return contactJson({ success: false, error: "Invalid message ID." }, 400);
+      }
+      const result = await env.DB.prepare(`
+        UPDATE website_contact_messages
+        SET is_read = 1
+        WHERE id = ? AND project_id = ?
+      `).bind(messageId, projectId).run();
+      if (result?.meta?.changes === 0) {
+        return contactJson({ success: false, error: "Message not found." }, 404);
+      }
+      return contactJson({ success: true, readMessageId: messageId });
+    }
+
     if (body.action === "delete") {
       const messageId = Number(body.messageId);
       if (!Number.isSafeInteger(messageId) || messageId < 1) {
