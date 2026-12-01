@@ -134,6 +134,57 @@ test("custom domain API retries verification", async () => {
   }
 });
 
+test("custom domain API preserves Cloudflare rate limits and safe retry guidance", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    success: false,
+    errors: [{ message: "Rate limit exceeded" }]
+  }), {
+    status: 429,
+    headers: { "Content-Type": "application/json", "Retry-After": "30" }
+  });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest(validBody),
+      env: {
+        DB: await makeDb(),
+        CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
+        CLOUDFLARE_API_TOKEN: "test-pages-token"
+      }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 429);
+    assert.equal(response.headers.get("Retry-After"), "30");
+    assert.equal(data.success, false);
+    assert.equal(data.error, "Rate limit exceeded");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("custom domain API maps temporary Cloudflare outages to service unavailable", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    success: false,
+    errors: [{ message: "Upstream unavailable" }]
+  }), { status: 503, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest(validBody),
+      env: {
+        DB: await makeDb(),
+        CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
+        CLOUDFLARE_API_TOKEN: "test-pages-token"
+      }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 503);
+    assert.match(data.error, /temporarily unavailable/i);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("custom domain API rejects URLs and invalid hostnames", async () => {
   const response = await onRequestPost({
     request: makeRequest({ ...validBody, domain: "https://www.example.com/path" }),
