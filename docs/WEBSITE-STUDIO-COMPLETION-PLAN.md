@@ -800,3 +800,9 @@ The following source changes were made after the previously recorded 163-test/pr
 - The pre-publish audit now detects the project's exact private Owner Key in custom HTML/CSS/JavaScript/React source and treats it as a blocking error.
 - It also flags common API-key/token formats and insecure custom-code patterns for review.
 - Publishing now runs the audit automatically and blocks only on error-level findings; warnings remain visible for the owner to review and may be accepted.
+
+
+## Duplicate project isolation — development update (2026-12-01)
+
+- Local and cloud project duplication now create a fresh project identity and Owner Key, clear the previous published URL and custom domains, and reset the hosting provider to Pages.
+- A duplicate therefore cannot accidentally inherit the original project's shared-hosted hostname, custom-domain ownership, or release-routing state.
