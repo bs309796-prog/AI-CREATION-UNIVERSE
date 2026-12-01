@@ -1,4 +1,4 @@
-import { validProjectId, sha256Hex, constantTimeEqual } from "./_contact.js";
+import { validProjectId, sha256Hex, constantTimeEqual, readContactBody } from "./_contact.js";
 import { consumeSharedPublishQuota } from "./_shared-publish-quota.js";
 
 const MAX_BODY_BYTES = 20 * 1024 * 1024;
@@ -44,16 +44,12 @@ function validatePath(value) {
 }
 
 async function readBody(request) {
-  const declared = Number(request.headers.get("content-length") || 0);
-  if (declared > MAX_BODY_BYTES) return { error: "Website upload exceeds the 20 MB publishing limit.", status: 413 };
-  const raw = await request.text();
-  if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) {
-    return { error: "Website upload exceeds the 20 MB publishing limit.", status: 413 };
-  }
   try {
-    return { body: JSON.parse(raw) };
-  } catch {
-    return { error: "Invalid shared publish request.", status: 400 };
+    return { body: await readContactBody(request, MAX_BODY_BYTES) };
+  } catch (error) {
+    return error?.message === "REQUEST_TOO_LARGE"
+      ? { error: "Website upload exceeds the 20 MB publishing limit.", status: 413 }
+      : { error: "Invalid shared publish request.", status: 400 };
   }
 }
 
