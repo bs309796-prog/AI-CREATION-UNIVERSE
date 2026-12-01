@@ -160,7 +160,7 @@ const WEBSITE_TEMPLATES = [
       { type: "features", title: "Everything You Need", items: ["One organised workspace", "Simple team collaboration", "Useful insights at a glance"] },
       { type: "stats", title: "Designed for Momentum", items: ["Save time every week", "Keep projects organised", "Bring your team together"] },
       { type: "pricing", title: "Simple Plans", items: ["Starter — Free", "Pro — ₹499/month", "Team — ₹999/month"] },
-      { type: "faq", title: "Frequently Asked Questions", items: ["How do I get started? Create an account and follow the setup guide.", "Can I change plans? Yes, update your plan whenever you need."] },
+      { type: "faq", title: "Frequently Asked Questions", items: ["How do I get started? Explore the product and contact our team for guidance.", "Can I change plans? Contact our team to discuss available options."] },
       { type: "cta", title: "Ready to Get Started?", subtitle: "Try a simpler way to move your work forward.", buttonText: "Start Now" },
       { type: "contact", title: "Talk to Our Team", content: "Send your question and we will help you find the right plan." }
     ]
