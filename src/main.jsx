@@ -25,7 +25,7 @@ import {
   Wallet
 } from "lucide-react";
 
-import WebsiteStudio from "./WebsiteStudio";
+const WebsiteStudio = React.lazy(() => import("./WebsiteStudio"));
 import DashboardHome from "./DashboardHome";
 import WorkspacePages from "./WorkspacePages";
 import AdminDashboard from "./AdminDashboard";
@@ -159,7 +159,9 @@ function App() {
         <div className="content">
 
           {active === "Website Studio" ? (
-            <WebsiteStudio onBack={() => setActive("Dashboard")} />
+            <React.Suspense fallback={<div role="status" aria-live="polite" style={{ padding: "24px" }}>Loading Website Studio…</div>}>
+              <WebsiteStudio onBack={() => setActive("Dashboard")} />
+            </React.Suspense>
           ) : active === "Admin Dashboard" ? (
             <AdminDashboard onBack={() => setActive("Dashboard")} />
           ) : active === "Player Account" ? (
