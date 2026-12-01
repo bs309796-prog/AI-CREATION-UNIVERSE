@@ -179,3 +179,13 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Vite production asset build: **passed** (`vite v6.4.6`, build completed successfully).
 - The run was pull-request-triggered, so the Cloudflare Preview smoke-test step was skipped by design. This result does not verify Cloudflare D1/R2 bindings, real Gemini credentials, publishing/custom-domain services, contact delivery, Android ZIP navigation, or desktop/mobile browser behavior.
 - No Production deployment, D1 migration, Preview resource provisioning, or PR merge was performed.
+
+## Android-first Website Studio workspace refinements — 2026-12-01 (source-only)
+
+- Added a horizontally scrollable mobile project-action toolbar with an accessible toolbar label, keyboard focus support, and a visible swipe hint; all existing actions remain available.
+- Made the Website Studio workspace and editor columns fit narrow screens without horizontal page overflow.
+- Increased mobile input, select, textarea, page/section reorder, and editor action touch targets to at least 44px; mobile text inputs use 16px to avoid browser auto-zoom.
+- Kept the project action toolbar sticky below the mobile application header while scrolling, with safe-area-aware top/bottom spacing.
+- Clarified that page/section up/down controls are the touch-friendly reorder method on phones; drag-and-drop remains available where supported.
+- Updated the document viewport to support edge-to-edge safe areas and Android Chrome's resize-content behavior when the software keyboard opens.
+- These are source-level layout/accessibility improvements only. Android portrait/landscape, keyboard overlap, touch interactions, preview sizing, and ZIP extraction remain unverified and must be included in the later acceptance phase. The earlier Android ZIP ERR_FILE_NOT_FOUND report is not claimed resolved.
