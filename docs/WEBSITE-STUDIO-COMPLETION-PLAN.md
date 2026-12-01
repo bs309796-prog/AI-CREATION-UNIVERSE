@@ -612,3 +612,10 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 
 - The Owner Inbox messages endpoint now rejects null, array, string, and numeric JSON payloads with HTTP 400 before accessing fields or D1. Claim and message routes have regression coverage for malformed payload shapes.
 - Validation commit `f16007178c487fa77f541e44529f56f7ddc554f5`: **157 tests passed, 0 failed; Vite production build passed**. Cloudflare Pages Preview deployment was still building at the time of this note.
+
+
+## Pages publish request shape validation — 2026-12-01
+
+- The legacy Pages publish endpoint now rejects JSON `null`, arrays, strings, and numbers with HTTP 400 before trying to read project credentials or query D1. This aligns it with the strict object-payload validation already used by Cloud Project, Owner Inbox, shared publish/rollback, custom-domain, generation, and contact APIs.
+- Regression validation at commit `833a3011f10c779275f52b38a013b3aaa91eca8a`: **158 tests passed, 0 failed; Vite production build passed** (GitHub Actions run [46577785277](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46577785277)).
+- Cloudflare Pages Preview deployment succeeded: [Preview](https://449e2e4c.ai-creation-universe.pages.dev). This is a Pages Preview deployment, not a Production merge or real D1/R2/Worker runtime validation.
