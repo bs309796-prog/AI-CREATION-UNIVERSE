@@ -1607,7 +1607,7 @@ export default function WebsiteStudio({ onBack }) {
   const previewPage = (page) => {
     const theme = website.theme;
     return (
-      <div style={{ background: theme.background, color: theme.text, fontFamily: theme.font, minHeight: 400 }}>
+      <div style={{ background: theme.background, color: theme.text, fontFamily: theme.font, fontSize: (theme.bodyFontSize || 18) + "px", minHeight: 400 }}>
         <header style={{ padding: 14, background: website.headerFooter?.headerBackgroundColor || theme.surface, color: website.headerFooter?.headerTextColor || theme.text, display: "flex", flexWrap: "wrap", gap: 14,
           alignItems: "center", justifyContent: website.headerFooter?.layout === "centered" ? "center" : "space-between",
           flexDirection: website.headerFooter?.layout === "centered" ? "column" : "row",
@@ -1624,7 +1624,7 @@ export default function WebsiteStudio({ onBack }) {
           <section key={section.id} onClick={() => setActiveSectionId(section.id)}
             style={{
               position: "relative", overflow: "hidden",
-              padding: section.type === "hero" ? "clamp(72px, 11vw, 140px) 24px" : 28,
+              padding: section.type === "hero" ? "clamp(72px, 11vw, 140px) 24px" : (theme.sectionSpacing || 65) + "px 7%",
               minHeight: section.type === "hero" ? 360 : undefined,
               display: section.type === "hero" ? "flex" : "block",
               flexDirection: "column", alignItems: "center", justifyContent: "center",
@@ -1639,14 +1639,14 @@ export default function WebsiteStudio({ onBack }) {
             }}>
             {section.type === "hero" ? (
               <div style={{ width: "min(100%, 900px)", position: "relative", zIndex: 1 }}>
-                {section.title && <h1 style={{ fontSize: "clamp(34px, 6vw, 64px)", lineHeight: 1.08, textShadow: "0 3px 18px #0008" }}>{section.title}</h1>}
+                {section.title && <h1 style={{ fontFamily: theme.headingFont || theme.font, fontSize: "clamp(34px, 6vw, 64px)", lineHeight: 1.08, textShadow: "0 3px 18px #0008" }}>{section.title}</h1>}
                 {section.subtitle && <p style={{ fontSize: "clamp(15px, 2vw, 20px)", textShadow: "0 2px 12px #0008" }}>{section.subtitle}</p>}
                 {section.buttonText && <button style={{ background: "#fff", color: "#172033", border: 0, padding: "13px 24px", borderRadius: 8, fontWeight: 800 }}>{section.buttonText}</button>}
               </div>
             ) : (
               <>
                 {section.image && <img src={section.image} alt={section.imageAlt || section.title || ""} style={{ maxWidth: "100%", maxHeight: 220, objectFit: "cover", borderRadius: 10 }} />}
-                {section.title && <h2>{section.title}</h2>}
+                {section.title && <h2 style={{ fontFamily: theme.headingFont || theme.font }}>{section.title}</h2>}
                 {section.subtitle && <p>{section.subtitle}</p>}
                 {section.content && <p style={{ whiteSpace: "pre-wrap" }}>{section.content}</p>}
                 {section.items?.length > 0 && (
