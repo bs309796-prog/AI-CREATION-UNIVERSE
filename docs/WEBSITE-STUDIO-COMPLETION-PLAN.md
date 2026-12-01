@@ -606,3 +606,9 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - The Website Studio inbox now shows each message as **New** or **Read** and offers a Mark as Read control for unread messages, alongside existing delete and CSV export actions.
 - Regression validation at commit `198a96fadf8d8cdacb47d747c81e96aa54eda1f1`: **156 tests passed, 0 failed; Vite production build passed** (GitHub Actions run [46577572433](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46577572433)).
 - Cloudflare Pages Preview deployment for this commit was still in progress when recorded; no Production merge or D1 migration was performed.
+
+
+## Owner Inbox payload validation — 2026-12-01
+
+- The Owner Inbox messages endpoint now rejects null, array, string, and numeric JSON payloads with HTTP 400 before accessing fields or D1. Claim and message routes have regression coverage for malformed payload shapes.
+- Validation commit `f16007178c487fa77f541e44529f56f7ddc554f5`: **157 tests passed, 0 failed; Vite production build passed**. Cloudflare Pages Preview deployment was still building at the time of this note.
