@@ -201,6 +201,29 @@ test("cloud save creates a private project and first version", async () => {
   assert.ok(contactOwners.get(PROJECT_ID).owner_key_hash);
 });
 
+test("cloud saves advance versions atomically and retain only the newest 20 snapshots", async () => {
+  const { db, projects, versions } = makeDatabase();
+  for (let index = 1; index <= 22; index++) {
+    const project = { ...PROJECT, name: `Version ${index}` };
+    const response = await onRequestPost({
+      request: makeRequest({
+        action: "save",
+        projectId: PROJECT_ID,
+        ownerKey: OWNER_KEY,
+        projectName: project.name,
+        project
+      }),
+      env: { DB: db }
+    });
+    assert.ok(response.status === 200 || response.status === 201);
+  }
+  assert.equal(projects.get(PROJECT_ID).current_version, 22);
+  const savedVersions = versions.get(PROJECT_ID).map(item => item.version);
+  assert.equal(savedVersions.length, 20);
+  assert.equal(Math.min(...savedVersions), 3);
+  assert.equal(Math.max(...savedVersions), 22);
+});
+
 test("cloud load restores project data without exposing the private Owner Key", async () => {
   const { db } = makeDatabase();
   await onRequestPost({
