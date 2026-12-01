@@ -427,7 +427,7 @@ RULES:
 10. Use attractive, readable color combinations.
 11. Write all website text in the language requested by the user.
     If no language is specified, use clear English.
-12. Give every page a unique seoTitle (aim for 60 characters or fewer) and seoDescription (aim for 50–160 characters), accurately matching that page's content. Do not repeat the same metadata across pages.
+12. Keep the global SEO title to about 60 characters or fewer and its description to about 50–160 characters. Give every page a unique seoTitle (about 60 characters or fewer) and seoDescription (about 50–160 characters), accurately matching that page's content. Do not repeat the same metadata across pages.
 13. Do not return HTML, JavaScript, CSS, explanations or extra text.
 14. Make the content specific to the user's idea, not generic filler.
 `;
