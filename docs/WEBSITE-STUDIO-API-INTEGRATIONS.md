@@ -45,7 +45,7 @@ const result = await window.acuApiRequest("/products", {
 console.log(result);
 ```
 
-The helper rejects requests that leave the configured origin. The remote API still needs its own authentication, authorization, validation, and rate limiting.
+The helper rejects requests that leave the configured HTTPS origin or escape the configured base path. The remote API still needs its own authentication, authorization, validation, and rate limiting.
 
 ## Private API credentials — keep them server-side
 
