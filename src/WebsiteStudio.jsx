@@ -914,6 +914,7 @@ export default function WebsiteStudio({ onBack }) {
   const previousWebsiteRef = useRef(null);
   const skipHistoryRef = useRef(false);
   const importRef = useRef(null);
+  const existingHtmlImportRef = useRef(null);
   const imageRef = useRef(null);
 
   const applyTemplate = () => {
