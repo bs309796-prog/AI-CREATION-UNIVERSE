@@ -1332,6 +1332,78 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
+  const reviseWebsiteWithAI = async () => {
+    if (!prompt.trim()) return setMessage("पहले बताइए कि मौजूदा वेबसाइट में क्या बदलाव चाहिए।");
+    if (!website.pages?.length) return setMessage("AI editing के लिए पहले एक वेबसाइट बनाइए।");
+    setLastGenerationMode("revise");
+    setGenerationError("");
+    setLoading(true);
+    setMessage("AI आपकी मौजूदा वेबसाइट में बताए गए बदलाव कर रहा है...");
+    try {
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: prompt.trim(), mode: "reviseWebsite", website })
+      });
+      const contentType = response.headers.get("content-type") || "";
+      const data = contentType.includes("application/json") ? await response.json() : null;
+      if (!data) {
+        throw new Error(response.ok
+          ? "AI server returned an unexpected response. Please try again."
+          : `AI server request failed (HTTP ${response.status}).`);
+      }
+      if (!response.ok || !data.success || !data.website) {
+        throw new Error(data.error || `Website revision failed (HTTP ${response.status}).`);
+      }
+
+      const current = currentWebsiteRef.current;
+      const revisedPages = data.website.pages.map((page, pageIndex) => {
+        const previousPage = current.pages.find(item => item.slug === page.slug) ||
+          (pageIndex === 0 ? current.pages[0] : null);
+        return {
+          ...page,
+          id: previousPage?.id || page.id,
+          sections: page.sections.map((section, sectionIndex) => {
+            const previousSection = previousPage?.sections?.[sectionIndex];
+            return {
+              ...(previousSection || {}),
+              ...section,
+              id: previousSection?.id || section.id,
+              image: section.image || previousSection?.image || "",
+              heroBackgroundImage: section.heroBackgroundImage || previousSection?.heroBackgroundImage || ""
+            };
+          })
+        };
+      });
+      const revised = normalizeWebsite({
+        ...current,
+        ...data.website,
+        pages: revisedPages,
+        // Preserve the user's private project identity and all hosting/inbox state.
+        projectId: current.projectId,
+        ownerKey: current.ownerKey,
+        publishedUrl: current.publishedUrl,
+        hostingProvider: current.hostingProvider,
+        customDomain: current.customDomain,
+        sharedDomain: current.sharedDomain,
+        customCode: current.customCode,
+        header: current.header,
+        footer: current.footer
+      }, current);
+      setWebsite(revised);
+      setActivePageId(revised.pages[0]?.id || null);
+      setActiveSectionId(null);
+      setGenerationError("");
+      setMessage("AI ने आपकी मौजूदा वेबसाइट में बदलाव लागू कर दिए हैं। बाकी content और project identity सुरक्षित रखी गई है।");
+    } catch (error) {
+      const errorMessage = error.message || "AI website revision failed. Please try again.";
+      setGenerationError(errorMessage);
+      setMessage(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const generateCodeWebsite = async () => {
     if (!prompt.trim()) return setMessage("पहले अपनी website का idea लिखें।");
     setLastGenerationMode("code");
@@ -2891,6 +2963,9 @@ export default function WebsiteStudio({ onBack }) {
           <button disabled={loading} style={{ ...buttonStyle, background: "#6c5ce7", color: "#fff", width: "100%", opacity: loading ? .6 : 1 }}
             onClick={generateWebsite}>{loading ? "Generating..." : "✨ Generate Full Website with AI"}</button>
           <button disabled={loading} style={{ ...buttonStyle, width: "100%", marginTop: 8, opacity: loading ? .6 : 1 }}
+            onClick={reviseWebsiteWithAI}>{loading ? "Updating..." : "✏️ Update Existing Website with AI"}</button>
+          <small style={{ display: "block", marginTop: 4 }}>ऊपर बदलाव लिखें — जैसे नया section जोड़ें, रंग बदलें, Home page सुधारें या Contact page अपडेट करें। AI मौजूदा वेबसाइट को बदलेगा, नई वेबसाइट शुरू नहीं करेगा।</small>
+          <button disabled={loading} style={{ ...buttonStyle, width: "100%", marginTop: 8, opacity: loading ? .6 : 1 }}
             onClick={generateCodeWebsite}>{loading ? "Generating..." : "</> Generate HTML / CSS / JS / React Code"}</button>
           {loading && <div className="ws-generation-status" role="status" aria-live="polite" aria-busy="true">
             <div className="ws-generation-track"><div className="ws-generation-bar" /></div>
@@ -2898,8 +2973,11 @@ export default function WebsiteStudio({ onBack }) {
           </div>}
           {generationError && <div role="alert" style={{ margin: "10px 0", padding: 10, border: "1px solid #b45309", borderRadius: 8 }}>
             <p style={{ margin: "0 0 8px", fontSize: 12 }}>Generation failed. You can retry the same request.</p>
-            <button type="button" style={buttonStyle} onClick={() => lastGenerationMode === "code" ? generateCodeWebsite() : generateWebsite()} disabled={loading}>
-              Retry {lastGenerationMode === "code" ? "Code Generation" : "Website Generation"}
+            <button type="button" style={buttonStyle} onClick={() =>
+              lastGenerationMode === "code" ? generateCodeWebsite() :
+              lastGenerationMode === "revise" ? reviseWebsiteWithAI() : generateWebsite()
+            } disabled={loading}>
+              Retry {lastGenerationMode === "code" ? "Code Generation" : lastGenerationMode === "revise" ? "Website Update" : "Website Generation"}
             </button>
           </div>}
 
