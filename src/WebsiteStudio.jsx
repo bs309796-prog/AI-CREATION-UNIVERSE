@@ -200,7 +200,7 @@ const WEBSITE_TEMPLATES = [
       { type: "gallery", title: "Featured Collection", items: ["Everyday essentials", "New arrivals", "Customer favourites"] },
       { type: "pricing", title: "Featured Offers", items: ["Everyday pick — ₹499", "Popular choice — ₹899", "Premium selection — ₹1,499"] },
       { type: "testimonials", title: "Customer Feedback", items: ["Great quality and helpful support.", "Easy to browse and a smooth experience."] },
-      { type: "contact", title: "Need Help Choosing?", content: "Ask us about products, availability, or your order." }
+      { type: "contact", title: "Need Help Choosing?", content: "Ask us about products, availability, or product details." }
     ]
   },
   {
