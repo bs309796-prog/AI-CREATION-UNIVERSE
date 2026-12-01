@@ -118,3 +118,5 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Live Supabase Auth, email confirmation, redirect allowlist, RLS and actual sign-in/sign-up flows remain for the final consolidated runtime audit. No tests/build/preview/deployment were run during this source phase.
 
 - Follow-up source reconciliation: login/register sections are excluded from the generic CTA-link quality warnings because they submit to Supabase Auth rather than navigate to a contact anchor. This keeps the pre-publish audit focused on the correct integration requirement.
+
+- Added the matching disabled login/register form representation to the visual editor preview so the new section types are visible in both visual and rendered/exported website views; authentication remains intentionally unavailable inside the visual-editor mock preview.
