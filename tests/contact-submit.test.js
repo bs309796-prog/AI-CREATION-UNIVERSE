@@ -19,6 +19,7 @@ function makeRequest(body, headers = {}) {
 function makeDatabase({
   owner = { project_id: PROJECT_ID },
   project = { project_json: JSON.stringify({ publishedUrl: "https://example.test" }) },
+  domains = [],
   count = 0,
   rateError = false
 } = {}) {
@@ -40,7 +41,7 @@ function makeDatabase({
             },
             async all() {
               calls.push({ type: "all", sql, values });
-              return { results: [] };
+              return { results: domains };
             },
             async run() {
               calls.push({ type: "run", sql, values });
@@ -164,6 +165,25 @@ test("POST accepts the active custom domain stored in the cloud project", async 
     request: makeRequest(validBody, {
       Origin: "https://www.example.test",
       "CF-Connecting-IP": "203.0.113.20"
+    }),
+    env: { DB: db }
+  });
+  assert.equal(response.status, 201);
+});
+
+test("POST accepts an additional verified shared hostname from the domain registry", async () => {
+  const { db } = makeDatabase({
+    project: {
+      project_json: JSON.stringify({
+        publishedUrl: "https://site-123.example-platform.test"
+      })
+    },
+    domains: [{ hostname: "contact.example.test" }]
+  });
+  const response = await onRequestPost({
+    request: makeRequest(validBody, {
+      Origin: "https://contact.example.test",
+      "CF-Connecting-IP": "203.0.113.21"
     }),
     env: { DB: db }
   });
