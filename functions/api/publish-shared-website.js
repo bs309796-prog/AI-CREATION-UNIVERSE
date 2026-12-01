@@ -60,6 +60,11 @@ export async function onRequestGet({ env }) {
   let schemaReady = false;
   if (enabled && env?.DB && env?.SITE_ASSETS && validDomain) {
     try {
+      await env.DB.prepare("SELECT project_id FROM website_cloud_projects LIMIT 1").first();
+      await env.DB.prepare("SELECT project_id FROM website_cloud_project_versions LIMIT 1").first();
+      await env.DB.prepare("SELECT project_id FROM website_contact_owners LIMIT 1").first();
+      await env.DB.prepare("SELECT id FROM website_contact_messages LIMIT 1").first();
+      await env.DB.prepare("SELECT project_id FROM website_contact_rate_limits LIMIT 1").first();
       await env.DB.prepare("SELECT project_id FROM website_site_releases LIMIT 1").first();
       await env.DB.prepare("SELECT project_id FROM website_site_settings LIMIT 1").first();
       await env.DB.prepare("SELECT hostname FROM website_site_domains LIMIT 1").first();
