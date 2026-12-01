@@ -939,3 +939,8 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 - The active editor now supports uploaded section icons and custom font files, and includes those assets in the visual preview and generated/exported/published website output. Upload limits are enforced to protect cloud project size.
 - AI revisions now carry stable page/section IDs and editor metadata, preserve page-level SEO and match sections by identity rather than array position. Existing local icon assets and uploaded custom font family choices are preserved without sending local binary assets to the AI provider.
 - This remains source implementation only; the agreed consolidated acceptance and runtime phase has not started.
+
+
+## AI page-level SEO generation — development update (2026-12-01)
+
+- The full-website generation prompt now explicitly requests unique page-specific SEO titles and descriptions for every generated page, with practical title/description length guidance. The response schema already validates and preserves these fields.
