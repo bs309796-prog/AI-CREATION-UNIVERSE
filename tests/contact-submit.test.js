@@ -206,3 +206,24 @@ test("POST fails closed with 503 when atomic rate-limit storage is unavailable",
   assert.match(data.error, /temporarily unavailable/i);
   assert.equal(calls.filter(call => call.type === "run").length, 0);
 });
+
+
+test("POST enforces the contact body limit while streaming without Content-Length", async () => {
+  const { db, calls } = makeDatabase();
+  const chunk = new Uint8Array(8 * 1024);
+  const request = new Request("https://example.test/api/contact-submit", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: new ReadableStream({
+      start(controller) {
+        controller.enqueue(chunk);
+        controller.enqueue(chunk);
+        controller.close();
+      }
+    }),
+    duplex: "half"
+  });
+  const response = await onRequestPost({ request, env: { DB: db } });
+  assert.equal(response.status, 413);
+  assert.equal(calls.length, 0);
+});
