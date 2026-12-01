@@ -16,9 +16,17 @@ function makeEnv({ domain = { project_id: PROJECT_ID, current_release_id: RELEAS
               calls.push({ type: "first", sql, values });
               if (sql.includes("website_site_domains")) return domain;
               if (sql.includes("website_site_releases")) return release;
+              if (sql.includes("website_cloud_projects")) {
+                return { project_json: JSON.stringify({ publishedUrl: "https://shop.example.com" }) };
+              }
               if (sql.includes("website_contact_owners")) return { project_id: PROJECT_ID };
               if (sql.includes("website_contact_rate_limits")) return { request_count: 1 };
               return null;
+            },
+            async all() {
+              calls.push({ type: "all", sql, values });
+              if (sql.includes("website_site_domains")) return { results: [{ hostname: "shop.example.com" }] };
+              return { results: [] };
             },
             async run() {
               calls.push({ type: "run", sql, values });
