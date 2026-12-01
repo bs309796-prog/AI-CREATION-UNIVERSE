@@ -549,3 +549,11 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Added regression tests for hostname detection and blocked Preview writes across AI generation, cloud saves, contact submissions, Owner Inbox, Pages publishing, custom-domain changes, shared publishing, and rollback.
 - Verification: commit `eea106c55de678667e6b44370989d90ad3d8ca0a`, GitHub Actions run [46576089614](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46576089614): **145 tests passed, 0 failed; Vite production build passed**. Cloudflare Pages Preview deployment succeeded: [Preview](https://9203ee9a.ai-creation-universe.pages.dev).
 - The Preview guard is intentionally active because no isolated Preview D1 is provisioned. Do not set `PREVIEW_DB_ISOLATED=true` until the Preview binding points to a separate database and migrations 0001–0006 have been applied there.
+
+
+## Website renderer image-source hardening — 2026-12-01
+
+- The static website renderer now accepts HTTPS image URLs without embedded credentials, safe same-origin asset paths, and bounded base64 raster image data (PNG/JPEG/WebP/GIF) for uploaded images.
+- It rejects HTTP, protocol-relative, script, SVG data, credentialed URLs, control characters, encoded path separators, and dot-segment traversal.
+- Added renderer regression tests for HTML escaping, CTA safety, HTTPS/local image paths, uploaded raster data URLs, and encoded traversal cases.
+- Validation commit `f355fe9b7b2ea08f53da2c173ad3dc80682ca85c`: **148 tests passed, 0 failed; Vite production build passed**. Cloudflare Pages Preview build was still in progress at the time of this note.
