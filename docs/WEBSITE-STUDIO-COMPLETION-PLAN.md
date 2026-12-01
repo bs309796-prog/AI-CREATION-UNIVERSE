@@ -386,3 +386,11 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Added regression tests for successful R2 cleanup, cleanup failure preserving the project for retry, and missing R2 binding rejection.
 - Verification: commit `0df4e2720f45db3a958884267b4b21138a21026a`, GitHub Actions run `46562182008`: **90 tests passed, 0 failed; Vite production build passed**.
 - No D1 migration or Cloudflare resource was applied/created; shared-hosting runtime remains Preview-only preparation and disabled by default.
+
+
+## Cloud deletion confirmation accuracy — 2026-12-01
+
+- Updated the Cloud Project deletion confirmation to distinguish shared hosting from Cloudflare Pages publishing.
+- For a shared-hosted project, the confirmation explains that the public site, platform subdomain, and release files will be removed. After successful deletion, the local editor state clears the stale published URL/provider marker.
+- For a Pages-published project, the confirmation correctly explains that the Pages site/custom domain remains online while its Owner Inbox is removed.
+- Verification: commit `1635b5c3d61c503499b360f3a9eae0ced9bb5fc9`, GitHub Actions run `46562408439`: **90 tests passed, 0 failed; Vite production build passed**.
