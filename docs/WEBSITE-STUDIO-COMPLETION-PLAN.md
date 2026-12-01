@@ -574,3 +574,10 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Regression tests cover the stable exported contact API URL and platform hostname ownership conflict handling.
 - Latest validation at commit `310312e41443f262e7f2ef0aa182492c9687db9b`: **152 tests passed, 0 failed; Vite production build passed** (GitHub Actions run [46577059606](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46577059606)). Cloudflare Pages Preview deployment was still in progress when this note was written.
 - Runtime verification of contact submission from an extracted ZIP and the shared-hostname race still requires isolated Preview D1/R2/Worker resources; these are regression/source checks, not live multi-tenant E2E tests.
+
+
+## Platform hostname and Preview contact-routing hardening — 2026-12-01
+
+- Shared publishing now treats platform hostname ownership conflicts as an atomic D1 failure. If another project already owns the generated hostname, the release activation batch rolls back, partial R2 uploads are cleaned, and the API returns HTTP 409 rather than reassigning another project's hostname.
+- Exported contact forms now use the Production contact API when generated from Production/custom Studio hosts, but route to the matching Pages Preview API when generated from a branch/hash Preview host. This ensures the Preview D1 write-isolation guard cannot be bypassed by a hard-coded Production contact URL.
+- Validation commit `8f44dd5fd2749071e9527be865d1ed4566e5cf8b`: **152 tests passed, 0 failed; Vite production build passed**. Cloudflare Pages Preview deployment was still in progress at the time of this note.
