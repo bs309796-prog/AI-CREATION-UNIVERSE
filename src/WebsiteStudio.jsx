@@ -1477,6 +1477,7 @@ export default function WebsiteStudio({ onBack }) {
         name: website.name,
         theme: website.theme,
         seo: website.seo,
+        customFontNames: (website.customFonts || []).map(font => font.name),
         pages: website.pages.map(page => ({
           id: page.id,
           title: page.title,
