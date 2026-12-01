@@ -920,3 +920,9 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 - Scheduled release cleanup now resumes stale locks after 10 minutes if a Worker execution was interrupted.
 - The lock remains in place when R2 deletion or D1 finalization fails, preventing rollback to a release whose assets may have been partially deleted; a later scheduled run retries idempotently.
 - A malformed manifest clears the lock because no R2 assets were touched, preserving safe rollback.
+
+
+## Rendered preview form isolation — development update (2026-12-01)
+
+- Removed the iframe sandbox permission that allowed form submissions. Rendered preview can still run the website scripts and display forms, but it cannot submit forms or send preview-entered data to live endpoints.
+- Published/exported websites retain their configured form behavior.
