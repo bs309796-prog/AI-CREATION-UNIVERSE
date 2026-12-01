@@ -31,7 +31,8 @@ function normalizePath(pathname) {
     part === "." || part === ".." || part.includes("/") || part.includes("\\") ||
     /[\u0000-\u001f\u007f]/.test(part)
   )) return null;
-  const safe = segments.length ? segments.join("/") : "index.html";
+  if (!segments.length) return "index.html";
+  const safe = segments.join("/");
   return trailingSlash ? safe + "/index.html" : safe;
 }
 
