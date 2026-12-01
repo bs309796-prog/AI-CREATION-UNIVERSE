@@ -777,7 +777,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
       const action = section.type;
       const configured = supabaseAuthConfigured;
       const label = action === "register" ? "Create Account" : "Sign In";
-      return `<section class="auth-section"${designStyle}>${title}${content}
+      return `<section class="auth-section"${designStyle}>${icon}${title}${content}
         <form class="auth-form" data-acu-auth-form="${action}">
           <label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"></label>
           <label>Password<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="${action === "register" ? "new-password" : "current-password"}" placeholder="At least 8 characters"></label>
@@ -789,7 +789,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
       </section>`;
     }
     if (section.type === "contact" || section.type === "form") {
-      return `<section id="contact"${designStyle}>${title}${content}<form class="contact-form" data-contact-form method="POST" action="${escapeHTML(contactApiUrl)}" enctype="application/x-www-form-urlencoded">
+      return `<section id="contact"${designStyle}>${icon}${title}${content}<form class="contact-form" data-contact-form method="POST" action="${escapeHTML(contactApiUrl)}" enctype="application/x-www-form-urlencoded">
         <input type="hidden" name="projectId" value="${escapeHTML(website.projectId)}">
         <label>Your name<input name="name" required maxlength="100" autocomplete="name" placeholder="Your name"></label>
         <label>Email address<input name="email" required type="email" maxlength="254" autocomplete="email" placeholder="Email address"></label>
@@ -1492,6 +1492,7 @@ export default function WebsiteStudio({ onBack }) {
             buttonText: String(section.buttonText || "").slice(0, 80),
             buttonUrl: String(section.buttonUrl || "").slice(0, 2048),
             image: /^https:\/\//i.test(section.image || "") ? section.image : "",
+            iconImage: /^https:\/\//i.test(section.iconImage || "") ? section.iconImage : "",
             heroBackgroundImage: /^https:\/\//i.test(section.heroBackgroundImage || "") ? section.heroBackgroundImage : "",
             imageAlt: String(section.imageAlt || "").slice(0, 300),
             backgroundColor: section.backgroundColor || "",
@@ -1546,6 +1547,7 @@ export default function WebsiteStudio({ onBack }) {
             ...section,
             id: previousSection?.id || section.id,
             image: section.image || previousSection?.image || "",
+            iconImage: section.iconImage || previousSection?.iconImage || "",
             imageAlt: imageChanged
               ? (section.imageAlt || "")
               : (section.imageAlt?.trim() ? section.imageAlt : (previousSection?.imageAlt || "")),
@@ -3462,8 +3464,14 @@ export default function WebsiteStudio({ onBack }) {
               <p style={{ margin: "0 0 10px", fontSize: 12 }}>Upload a small PNG, JPG, WebP or GIF icon, or paste a direct HTTPS icon URL.</p>
               <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" style={{ ...inputStyle, padding: 9 }} onChange={uploadIcon} />
               <label>Icon URL (HTTPS)</label>
-              <input type="url" style={inputStyle} value={activeSection.iconImage?.startsWith("https://") ? activeSection.iconImage : ""} placeholder="https://example.com/icon.webp"
-                onChange={e => updateSection(activeSection.id, { iconImage: safeImageSource(e.target.value) })} />
+              <input type="url" style={inputStyle} key={activeSection.id + "-icon-url-" + (activeSection.iconImage || "")}
+                defaultValue={activeSection.iconImage?.startsWith("https://") ? activeSection.iconImage : ""}
+                placeholder="https://example.com/icon.webp"
+                onBlur={e => {
+                  const safeUrl = safeImageSource(e.target.value);
+                  updateSection(activeSection.id, { iconImage: safeUrl });
+                  if (e.target.value && !safeUrl) setMessage("Please use a valid HTTPS icon URL or upload an icon file.");
+                }} />
               {activeSection.iconImage && <>
                 <img src={activeSection.iconImage} alt="Selected icon preview" style={{ width: 54, height: 54, objectFit: "contain", margin: "8px 0" }} />
                 <button type="button" style={buttonStyle} onClick={() => updateSection(activeSection.id, { iconImage: "" })}>Remove Icon</button>
