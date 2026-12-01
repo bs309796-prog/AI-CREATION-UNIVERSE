@@ -189,3 +189,9 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Clarified that page/section up/down controls are the touch-friendly reorder method on phones; drag-and-drop remains available where supported.
 - Updated the document viewport to support edge-to-edge safe areas and Android Chrome's resize-content behavior when the software keyboard opens.
 - These are source-level layout/accessibility improvements only. Android portrait/landscape, keyboard overlap, touch interactions, preview sizing, and ZIP extraction remain unverified and must be included in the later acceptance phase. The earlier Android ZIP ERR_FILE_NOT_FOUND report is not claimed resolved.
+
+### Exported website mobile defaults — 2026-12-01 (source-only)
+
+- Generated/exported HTML now opts into viewport safe-area support and resize-content behavior for mobile software keyboards.
+- Generated websites apply mobile touch-friendly minimum heights to buttons, links, and form controls; form text uses 16px to avoid mobile browser auto-zoom; long headings and text are allowed to wrap safely.
+- This is a source implementation update only. Real generated-site Android browser behavior and ZIP extraction have not been checked.
