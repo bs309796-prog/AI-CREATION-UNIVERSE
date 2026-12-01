@@ -5,7 +5,7 @@ Repository: `bs309796-prog/AI-CREATION-UNIVERSE`
 Implementation branch: `website-studio-generation-quotas` (Draft PR #8)  
 Production branch: `main` — intentionally unchanged
 
-This checklist maps the approved Master Product Plan's Phase B requirements to source implementation. **Source implementation is not the same as verified completion.** The final acceptance suite, actual Preview integrations, exported-site browser checks, and owner approval remain deferred until the implementation pass is finished.
+This checklist maps the approved Master Product Plan's Phase B requirements to source implementation. **Source implementation is not the same as verified completion.** The source implementation pass is now complete; the consolidated acceptance suite, actual Preview integrations, exported-site browser checks, and owner approval are the next phase and have not been run.
 
 | Phase B requirement | Source implementation | Current state / remaining work |
 |---|---|---|
@@ -26,7 +26,7 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 | List/open/rename/duplicate/delete and version history/restore | Cloud project API, Studio UI and device-local cloud-project directory | Current project supports cloud load/rename/duplicate/delete/history/restore; this device can remember/open up to 50 cloud projects using locally stored Owner Keys. Account-wide cross-device listing remains a Phase G dependency |
 | JSON import/export and HTML/CSS/JS/source ZIP | Local project and ZIP export, `src/studio/zip-download.js` | Implemented in source; ZIP uses an attached download anchor and delayed object-URL cleanup for mobile browsers; Android extracted-ZIP navigation remains a known final-audit item |
 | Import and edit an existing HTML website | `Import Existing HTML` in `src/WebsiteStudio.jsx` | Single-page HTML file import creates a fresh isolated project and loads markup/styles into Advanced Code Editor; unsafe scripts, embedded frames, inline event handlers, and unsafe links/images are stripped; JavaScript is not auto-imported |
-| Independent exported-site validation | Not yet run in this development pass | Deferred until all implementation work is complete |
+| Independent exported-site validation | Not run during source implementation | Required in the consolidated acceptance phase before Website Studio can be described as end-to-end complete |
 | Stable publish/update URL | Pages publisher and shared R2 publisher | Implemented in source; real provider setup/runtime evidence remains |
 | Custom-domain add/status/verification/retry | Pages custom-domain API plus Cloudflare for SaaS shared-domain API | Implemented in source; shared SaaS zone, fallback origin, migration 0008, secrets, DNS and TLS are not provisioned |
 | SEO, canonical, Open Graph, sitemap and robots | Export/publish renderer and SEO file builder | Website-wide defaults plus optional per-page title/description overrides; audit checks missing/duplicate page metadata and common length guidance; canonical, Open Graph, sitemap and robots generated from the publish target |
