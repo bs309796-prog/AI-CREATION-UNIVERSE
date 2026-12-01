@@ -6,7 +6,7 @@ import { safeLinkTarget } from "./studio/website-links.js";
 const SECTION_TYPES = [
   "hero", "about", "features", "services", "gallery",
   "testimonials", "pricing", "faq", "stats", "team",
-  "contact", "form", "cta", "image", "footer"
+  "products", "blog", "contact", "form", "cta", "image", "footer"
 ];
 
 const makeId = () => Math.random().toString(36).slice(2, 10);
