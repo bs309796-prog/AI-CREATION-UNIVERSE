@@ -378,15 +378,15 @@ RULES:
    Use #contact for a contact call-to-action, ./page-slug.html for another page,
    or a valid HTTPS, mailto: or tel: URL. Never use javascript: or data: links.
    Use image fields only for valid HTTPS image URLs; otherwise return empty strings.
-7. For features, services, gallery, testimonials, pricing,
+8. For features, services, gallery, testimonials, pricing,
    faq, stats and team, provide useful items as an array of strings.
-8. Do not invent real customer reviews, business addresses,
+9. Do not invent real customer reviews, business addresses,
    phone numbers, certifications or company claims.
-9. Use attractive, readable color combinations.
-10. Write all website text in the language requested by the user.
+10. Use attractive, readable color combinations.
+11. Write all website text in the language requested by the user.
     If no language is specified, use clear English.
-11. Do not return HTML, JavaScript, CSS, explanations or extra text.
-12. Make the content specific to the user's idea, not generic filler.
+12. Do not return HTML, JavaScript, CSS, explanations or extra text.
+13. Make the content specific to the user's idea, not generic filler.
 `;
 }
 
