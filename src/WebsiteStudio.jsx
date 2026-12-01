@@ -545,6 +545,14 @@ function makePageHTML(website, page, canonicalOverride = "", publishContext = {}
     ? website.seo?.title || website.name
     : `${page.title} | ${website.name}`);
   const pageSeoDescription = page.seoDescription?.trim() || website.seo?.description || "";
+  const socialImageSection = page.sections.find(section =>
+    section.type === "hero" && (section.heroBackgroundImage || section.image)
+  ) || page.sections.find(section => section.image);
+  const socialImageCandidate = socialImageSection?.heroBackgroundImage || socialImageSection?.image || "";
+  const socialImage = /^https:\/\//i.test(socialImageCandidate)
+    ? safeImageSource(socialImageCandidate)
+    : "";
+  const socialImageAlt = socialImageSection?.imageAlt || socialImageSection?.title || page.title || website.name;
   const canonicalOrigin = canonicalBase.endsWith("/") ? canonicalBase.slice(0, -1) : canonicalBase;
   // Shared-hosted published forms must go through the same-host Worker route,
   // which derives the tenant from its verified hostname. Pages-hosted forms
@@ -640,9 +648,12 @@ function makePageHTML(website, page, canonicalOverride = "", publishContext = {}
 <meta property="og:type" content="website">
 <meta property="og:title" content="${escapeHTML(pageSeoTitle)}">
 <meta property="og:description" content="${escapeHTML(pageSeoDescription)}">
-<meta name="twitter:card" content="summary">
+${socialImage ? `<meta property="og:image" content="${escapeHTML(socialImage)}">
+<meta property="og:image:alt" content="${escapeHTML(socialImageAlt)}">` : ""}
+<meta name="twitter:card" content="${socialImage ? "summary_large_image" : "summary"}">
 <meta name="twitter:title" content="${escapeHTML(pageSeoTitle)}">
 <meta name="twitter:description" content="${escapeHTML(pageSeoDescription)}">
+${socialImage ? `<meta name="twitter:image" content="${escapeHTML(socialImage)}">` : ""}
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:${theme.font || "Arial,sans-serif"};background:${theme.background || "#fff"};color:${theme.text || "#172033"}}
 nav{display:flex;gap:20px;flex-wrap:wrap;align-items:center;padding:18px 6%;background:${theme.surface || "#f3f4f6"}}
