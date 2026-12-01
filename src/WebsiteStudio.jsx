@@ -517,9 +517,12 @@ function makePageHTML(website, page, canonicalOverride = "", publishContext = {}
   // Shared-hosted published forms must go through the same-host Worker route,
   // which derives the tenant from its verified hostname. Pages-hosted forms
   // use the central endpoint, which independently checks the browser Origin.
-  const contactApiUrl = publishContext.hostingProvider === "shared"
-    ? `${canonicalOrigin}/api/contact-submit`
-    : getContactSubmitUrl(window.location.origin);
+  const isPreviewDocument = !["publish", "export"].includes(publishContext.mode);
+  const contactApiUrl = isPreviewDocument
+    ? "#preview-only"
+    : publishContext.mode === "publish" && publishContext.hostingProvider === "shared"
+      ? `${canonicalOrigin}/api/contact-submit`
+      : getContactSubmitUrl(window.location.origin);
   const canonicalUrl = `${canonicalOrigin}${canonicalPath}`;
   const header = website.header || {};
   const footer = website.footer || {};
@@ -581,7 +584,8 @@ function makePageHTML(website, page, canonicalOverride = "", publishContext = {}
         <label>Email address<input name="email" required type="email" maxlength="254" autocomplete="email" placeholder="Email address"></label>
         <label>Your message<textarea name="message" required maxlength="5000" placeholder="Your message"></textarea></label>
         <label class="contact-trap" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label>
-        <button type="submit">${escapeHTML(section.buttonText || "Send Message")}</button><p class="contact-privacy-note">Your contact details are sent to this website owner so they can respond. Please do not submit sensitive information.</p><p class="contact-status" role="status" aria-live="polite"></p>
+        ${isPreviewDocument ? "<p class=\"contact-preview-note\">Preview only — publish the website to enable contact submissions.</p>" : ""}
+        <button type="submit" ${isPreviewDocument ? "disabled" : ""}>${escapeHTML(section.buttonText || "Send Message")}</button><p class="contact-privacy-note">Your contact details are sent to this website owner so they can respond. Please do not submit sensitive information.</p><p class="contact-status" role="status" aria-live="polite"></p>
       </form></section>`;
     }
     if (section.type === "cta") return `<section class="cta"${designStyle}>${title}${content}${button}</section>`;
@@ -625,7 +629,7 @@ p{font-size:18px;line-height:1.7}.cta-button,button{display:inline-block;backgro
 .section-image{max-width:100%;max-height:420px;object-fit:cover;border-radius:12px}
 .contact-form{max-width:500px;margin:25px auto;display:grid;gap:12px;text-align:left}
 .contact-form label{display:grid;gap:6px;text-align:left}.contact-form button:disabled{opacity:.6;cursor:wait}
-.contact-status{font-size:14px;margin:4px 0}.contact-privacy-note{font-size:12px;opacity:.78;margin:0}.contact-trap{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+.contact-status{font-size:14px;margin:4px 0}.contact-preview-note{font-size:13px;padding:10px;background:#fff7ed;color:#9a3412;border-radius:7px}.contact-privacy-note{font-size:12px;opacity:.78;margin:0}.contact-trap{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
 input,textarea{width:100%;padding:13px;border:1px solid #ccc;border-radius:7px;font:inherit}
 textarea{min-height:120px}footer,.site-footer{padding:30px;text-align:center;background:${theme.surface || "#f3f4f6"};color:${theme.text || "#172033"}}
 .skip-link{position:absolute;left:-9999px;top:0;padding:10px;background:${theme.accent || "#6c5ce7"};color:#fff;z-index:1000}.skip-link:focus{left:12px;top:12px}
@@ -1344,12 +1348,12 @@ export default function WebsiteStudio({ onBack }) {
       const files = [
         {
           path: "index.html",
-          content: makePageHTML(website, website.pages[0], seoBaseUrl, { hostingProvider: useSharedHosting ? "shared" : "pages" }),
+          content: makePageHTML(website, website.pages[0], seoBaseUrl, { mode: "publish", hostingProvider: useSharedHosting ? "shared" : "pages" }),
           contentType: "text/html; charset=utf-8"
         },
         ...website.pages.slice(1).map(page => ({
           path: `${slugify(page.slug)}.html`,
-          content: makePageHTML(website, page, seoBaseUrl, { hostingProvider: useSharedHosting ? "shared" : "pages" }),
+          content: makePageHTML(website, page, seoBaseUrl, { mode: "publish", hostingProvider: useSharedHosting ? "shared" : "pages" }),
           contentType: "text/html; charset=utf-8"
         })),
         { path: "sitemap.xml", content: seoFiles.sitemap, contentType: "application/xml; charset=utf-8" },
@@ -1928,9 +1932,9 @@ export default function WebsiteStudio({ onBack }) {
   const exportWebsite = async () => {
     try {
       const zip = new JSZip();
-      zip.file("index.html", makePageHTML(website, website.pages[0]));
+      zip.file("index.html", makePageHTML(website, website.pages[0], "", { mode: "export" }));
       website.pages.slice(1).forEach(page => {
-        zip.file(`${slugify(page.slug)}.html`, makePageHTML(website, page));
+        zip.file(`${slugify(page.slug)}.html`, makePageHTML(website, page, "", { mode: "export" }));
       });
       const activeSharedDomain = website.sharedDomain?.status === "verified" &&
         website.sharedDomain?.tlsStatus === "active" && website.sharedDomain?.isPrimary &&
@@ -2150,24 +2154,10 @@ export default function WebsiteStudio({ onBack }) {
               </>
             )}
             {(section.type === "contact" || section.type === "form") && (
-              <form onSubmit={async e => {
+              <form onSubmit={e => {
                 e.preventDefault();
-                const form = e.currentTarget;
-                const button = form.querySelector('button[type="submit"]');
-                const status = form.querySelector('[role="status"]');
-                const values = Object.fromEntries(new FormData(form).entries());
-                button.disabled = true; status.textContent = "Sending...";
-                try {
-                  const response = await fetch("/api/contact-submit", {
-                    method: "POST",
-                    headers: { "Content-Type": "text/plain;charset=UTF-8" },
-                    body: JSON.stringify(values)
-                  });
-                  const result = await response.json().catch(() => ({}));
-                  if (!response.ok || !result.success) throw new Error(result.error || "Message could not be sent.");
-                  form.reset(); status.textContent = "Message sent successfully.";
-                } catch (error) { status.textContent = error.message || "Please try again later."; }
-                finally { button.disabled = false; }
+                const status = e.currentTarget.querySelector('[role="status"]');
+                if (status) status.textContent = "Preview only — publish the website to enable contact submissions.";
               }}
                 onClick={e => e.stopPropagation()}
                 style={{ maxWidth: 400, margin: "15px auto", display: "grid", gap: 10, textAlign: "left" }}>
@@ -2176,7 +2166,7 @@ export default function WebsiteStudio({ onBack }) {
                 <label>Email address<input name="email" required type="email" maxLength="254" aria-label="Email address" placeholder="Email address" /></label>
                 <label>Your message<textarea name="message" required maxLength="5000" aria-label="Your message" placeholder="Your message" /></label>
                 <label aria-hidden="true" style={{ position: "absolute", left: "-10000px" }}>Leave empty<input name="website" tabIndex="-1" autoComplete="off" /></label>
-                <button type="submit">{section.buttonText || "Send Message"}</button><p style={{ fontSize: 12, opacity: 0.78, margin: 0 }}>Your contact details are sent to this website owner so they can respond. Please do not submit sensitive information.</p><p role="status" aria-live="polite"></p>
+                <p style={{ fontSize: 13, padding: 10, background: "#fff7ed", color: "#9a3412", borderRadius: 7 }}>Preview only — publish the website to enable contact submissions.</p><button type="submit" disabled>{section.buttonText || "Send Message"}</button><p style={{ fontSize: 12, opacity: 0.78, margin: 0 }}>Your contact details are sent to this website owner so they can respond. Please do not submit sensitive information.</p><p role="status" aria-live="polite"></p>
               </form>
             )}
           </section>
