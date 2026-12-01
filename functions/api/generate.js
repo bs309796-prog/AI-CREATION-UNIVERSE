@@ -19,6 +19,44 @@ function cleanText(value, fallback = "", max = 3000) {
   return value.trim().slice(0, max);
 }
 
+async function readRequestBody(request, maxBytes = 64 * 1024) {
+  const declaredLength = Number(request.headers.get("Content-Length") || 0);
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    return { error: "Request is too large. Please keep your website idea under 5,000 characters.", status: 413 };
+  }
+
+  const reader = request.body?.getReader();
+  if (!reader) return { error: "Request body must be valid JSON.", status: 400 };
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        return { error: "Request is too large. Please keep your website idea under 5,000 characters.", status: 413 };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { error: "Request body must be valid JSON.", status: 400 };
+  }
+
+  try {
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return { text: new TextDecoder("utf-8", { fatal: true }).decode(bytes) };
+  } catch {
+    return { error: "Request body must be valid UTF-8 JSON.", status: 400 };
+  }
+}
+
 function safeWebsiteLink(value) {
   const candidate = cleanText(value, "", 2048);
   if (!candidate || candidate.includes(String.fromCharCode(92)) ||
@@ -395,18 +433,12 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    const contentLength = Number(request.headers.get("content-length") || 0);
-    if (contentLength > 64 * 1024) {
-      return jsonError("Request is too large. Please keep your website idea under 5,000 characters.", 413);
-    }
+    const parsedBody = await readRequestBody(request);
+    if (parsedBody.error) return jsonError(parsedBody.error, parsedBody.status);
 
     let body;
     try {
-      const rawBody = await request.text();
-      if (rawBody.length > 64 * 1024) {
-        return jsonError("Request is too large. Please keep your website idea under 5,000 characters.", 413);
-      }
-      body = JSON.parse(rawBody);
+      body = JSON.parse(parsedBody.text);
     } catch {
       return jsonError("Request body must be valid JSON.", 400);
     }
