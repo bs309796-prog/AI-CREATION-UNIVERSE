@@ -49,6 +49,19 @@ const validBody = {
   }]
 };
 
+test("Pages publishing is blocked from Preview until D1 isolation is enabled", async () => {
+  const request = new Request("https://website-studio-generation-qu.ai-creation-universe/api/publish-website", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(validBody)
+  });
+  const response = await onRequestPost({ request, env: {} });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(data.success, false);
+  assert.match(data.error, /isolated Preview D1/);
+});
+
 test("publish API creates a Pages project, uploads assets and deploys the site", async () => {
   const originalFetch = globalThis.fetch;
   const calls = [];
