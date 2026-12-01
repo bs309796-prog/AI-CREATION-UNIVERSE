@@ -6,7 +6,7 @@ import { sha256Hex } from "../functions/api/_contact.js";
 const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
 const OWNER_KEY = "A".repeat(48);
 
-async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.example.test", quotaBlocked = false, quotaUnavailable = false, quotaSchemaMissing = false, contactSchemaMissing = false, activationRace = false, activationReadError = false } = {}) {
+async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.example.test", quotaBlocked = false, quotaUnavailable = false, quotaSchemaMissing = false, contactSchemaMissing = false, activationRace = false, activationReadError = false, domainOwnedByOther = false, domainRace = false } = {}) {
   const calls = [];
   let activeReleaseId = null;
   const ownerKeyHash = await sha256Hex(OWNER_KEY);
@@ -25,6 +25,9 @@ async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.e
         async first() {
           calls.push({ type: "first", sql, values: this.values });
           if (sql.includes("website_cloud_projects")) return { owner_key_hash: ownerKeyHash };
+          if (sql.includes("SELECT project_id") && sql.includes("website_site_domains") && sql.includes("WHERE hostname = ?")) {
+            return domainOwnedByOther ? { project_id: "another-project" } : null;
+          }
           if (sql.includes("SELECT current_release_id") && sql.includes("website_site_settings")) {
             if (activationReadError) throw new Error("activation verification unavailable");
             return activeReleaseId ? { current_release_id: activeReleaseId } : null;
@@ -65,6 +68,7 @@ async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.e
     },
     async batch(statements) {
       calls.push({ type: "batch", statements });
+      if (domainRace) throw new Error("NOT NULL constraint failed: website_site_domains.project_id");
       if (!activationRace) activeReleaseId = statements[2].values[1];
       return [];
     }
@@ -121,6 +125,26 @@ test("GET reports shared publishing unavailable until both bindings exist", asyn
   const data = await response.json();
   assert.equal(data.enabled, false);
   assert.equal(data.ready, false);
+});
+
+test("POST rejects a platform hostname already owned by another project before uploading", async () => {
+  const { env, objects } = await makeEnv({ domainOwnedByOther: true });
+  const response = await onRequestPost({ request: makeRequest(validBody()), env });
+  const data = await response.json();
+  assert.equal(response.status, 409);
+  assert.match(data.error, /already assigned/);
+  assert.equal(objects.length, 0);
+});
+
+test("POST atomically aborts activation if another project claims the platform hostname during publish", async () => {
+  const { env, objects, deletedKeys, calls } = await makeEnv({ domainRace: true });
+  const response = await onRequestPost({ request: makeRequest(validBody()), env });
+  const data = await response.json();
+  assert.equal(response.status, 409);
+  assert.match(data.error, /already assigned/);
+  assert.equal(objects.length, 2);
+  assert.equal(deletedKeys.length, 2);
+  assert.ok(calls.some(call => call.type === "batch"));
 });
 
 test("POST stores immutable R2 objects and atomically activates the new release", async () => {
