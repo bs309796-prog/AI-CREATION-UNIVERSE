@@ -135,6 +135,7 @@ test("routes contact submissions using the verified hostname project, not visito
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      "Origin": "https://shop.example.com",
       "CF-Connecting-IP": "203.0.113.20"
     },
     body: JSON.stringify({
