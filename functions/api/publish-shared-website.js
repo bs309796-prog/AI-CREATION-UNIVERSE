@@ -86,6 +86,7 @@ export async function onRequestGet({ env }) {
 }
 
 export async function onRequestPost({ request, env }) {
+  let activationBatchCommitted = false;
   try {
     if (env?.SHARED_HOSTING_ENABLED !== "true") {
       return reply({ success: false, error: "Shared website publishing is disabled." }, 404);
@@ -241,6 +242,7 @@ export async function onRequestPost({ request, env }) {
         `).bind(hostname, projectId, createdAt, createdAt)
       ];
       await env.DB.batch(statements);
+      activationBatchCommitted = true;
 
       // A simultaneous publish/rollback may activate a different release after
       // this batch. Confirm our release is still the active pointer before
@@ -262,16 +264,21 @@ export async function onRequestPost({ request, env }) {
         }, 409);
       }
     } catch (error) {
-      await Promise.all(uploadedKeys.map(async key => {
-        try { await env.SITE_ASSETS.delete(key); } catch {}
-      }));
-      try {
-        await env.DB.prepare(`
-          UPDATE website_site_releases
-          SET status = 'failed'
-          WHERE project_id = ? AND release_id = ?
-        `).bind(projectId, releaseId).run();
-      } catch {}
+      // Once the D1 activation batch commits, never delete the release objects:
+      // the settings pointer may already reference them even if verification
+      // subsequently fails or another operation wins the race.
+      if (!activationBatchCommitted) {
+        await Promise.all(uploadedKeys.map(async key => {
+          try { await env.SITE_ASSETS.delete(key); } catch {}
+        }));
+        try {
+          await env.DB.prepare(`
+            UPDATE website_site_releases
+            SET status = 'failed'
+            WHERE project_id = ? AND release_id = ?
+          `).bind(projectId, releaseId).run();
+        } catch {}
+      }
       throw error;
     }
 
@@ -287,6 +294,12 @@ export async function onRequestPost({ request, env }) {
     }, 201);
   } catch (error) {
     console.error("SHARED_WEBSITE_PUBLISH_ERROR:", error?.message || "Unknown error");
+    if (activationBatchCommitted) {
+      return reply({
+        success: false,
+        error: "The publish activation was committed, but its final status could not be confirmed. Refresh release history before retrying."
+      }, 503);
+    }
     return reply({
       success: false,
       error: error?.message || "Shared website publishing failed."
