@@ -44,7 +44,7 @@ Original feature branch: website-studio-completion
 - Real Gemini generation, Cloudflare Pages publishing, custom-domain verification, cloud persistence and contact delivery need runtime verification against the actual Preview environment; mocked CI tests do not prove provider credentials or Cloudflare bindings are correct.
 - The active Builder's ZIP export is static output; it does not itself host or deploy a site. Android extracted-ZIP navigation still requires the planned final browser audit.
 - Shared hosting is not provisioned: Preview D1/R2 resources, Worker deployment/configuration, migrations 0005–0009, wildcard routing/DNS/TLS, Cloudflare for SaaS fallback origin, and platform/custom-hostname runtime checks remain outstanding. Keep both shared-hosting feature flags off and preserve Pages publishing.
-- Custom-domain integration currently targets Cloudflare Pages. A custom-domain lifecycle for the shared Worker/tenant-hosting architecture is not yet implemented or runtime-verified.
+- Cloudflare Pages custom-domain management and the shared Cloudflare for SaaS custom-hostname lifecycle now have source implementations. The shared zone, fallback origin, credentials, DNS/TLS, migration 0008 and runtime verification are still outstanding.
 - Cloud project features require D1 migrations/bindings and Owner Key handling; they are not an account-login system. User accounts/subscriptions/billing remain outside Website Studio completion scope.
 - The active Builder and V2 have different data shapes. Active Builder uses `seo`; V2 uses `settings.seo`. Do not mix them without an explicit migration/normalization layer.
 - Desktop/tablet parity, accessibility, browser-specific ZIP behavior, generated-code sandbox behavior and complete end-to-end Preview flows remain in the final audit.
@@ -268,7 +268,7 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 
 **Preview access control:** Cloudflare Pages preview deployments are public by default. Protect the Website Studio completion-branch preview with Cloudflare Access, or disable preview deployments until D1 isolation and runtime checks are complete. Do not treat an unlisted preview URL as private.
 
-**Visitor-data privacy gate:** contact submissions store visitor name, email, message, timestamp and a hashed IP identifier in D1. The current Owner Inbox has no per-message delete/export or automatic retention workflow; deleting the whole cloud project removes its inbox records. Before public launch, publish a clear privacy notice/terms, define a retention period, and provide an owner workflow for deleting or exporting individual messages.
+**Visitor-data privacy gate:** contact submissions store visitor name, email, message, timestamp and a hashed IP identifier in D1. The Owner Inbox now has source implementations for per-message deletion, CSV export, configurable 30/90/180/365-day retention, and scheduled cleanup. These controls still require isolated Preview D1 migrations and Worker Cron deployment/runtime verification. Before public launch, publish a clear privacy notice/terms and verify the retention and deletion behavior against real data.
 
 
 ## AI generation abuse protection — development update
@@ -332,7 +332,7 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Added path normalization, encoded-separator/traversal rejection, MIME handling, ETags, cache policy, and basic security headers.
 - Routed contact form POST/OPTIONS requests through the existing contact handler, deriving the project ID from the verified hostname instead of trusting visitor-supplied project IDs.
 - Added `migrations/0005_shared_site_hosting.sql` and Worker regression tests.
-- The runtime is source-only and not deployed. The R2 upload/publish endpoint and Website Studio feature-flag integration were added in later milestones below. Domain verification lifecycle, actual Preview bindings/resources, migration application, and runtime tests remain outstanding. Migration 0005 has not been applied.
+- The runtime is source-only and not deployed. The R2 upload/publish endpoint, Website Studio feature-flag integration, shared custom-domain lifecycle and release-retention safeguards were added in later milestones below. Actual Preview bindings/resources, migrations 0005–0009, DNS/TLS configuration and runtime tests remain outstanding.
 
 
 ## Shared R2 publishing — development update
@@ -536,7 +536,7 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Cloud project saves now increment `current_version`, update the Owner Inbox owner record, create the matching version snapshot, and prune old snapshots in one D1 batch. Restore uses the same atomic version-increment/snapshot pattern. Project deletion now removes D1 owner, inbox, version, and project rows in one batch after shared R2 cleanup.
 - Added regression coverage for publish/rollback activation races, preservation of committed R2 objects, D1 primary-session verification, atomic cloud-version advancement, and the 20-version retention limit.
 - Verification: commit `2a8324e260ab7db0bd2b041650ecdfb569e81d17`, GitHub Actions run [46575169488](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46575169488): **130 tests passed, 0 failed; Vite production build passed**. Cloudflare Pages Preview deployment succeeded: [Preview](https://4712c17a.ai-creation-universe.pages.dev).
-- This is source/CI/Pages Preview build verification, not shared Worker runtime verification. The current root `wrangler.jsonc` still binds `DB` to the Production D1 database without a Preview override; therefore do not run mutating cloud-save, publish, delete, or contact tests on this Preview until a separate Preview D1 is provisioned and bound. Shared Preview R2/Worker, migrations 0005/0006, wildcard DNS/TLS, real Gemini/Pages credentials, and end-to-end runtime checks remain outstanding.
+- This is source/CI/Pages Preview build verification, not shared Worker runtime verification. The current root `wrangler.jsonc` still binds `DB` to the Production D1 database without a Preview override; therefore do not run mutating cloud-save, publish, delete, or contact tests on this Preview until a separate Preview D1 is provisioned and bound. Shared Preview R2/Worker, migrations 0005–0009, wildcard DNS/TLS, Cloudflare for SaaS fallback-origin configuration, real Gemini/Pages credentials, and end-to-end runtime checks remain outstanding.
 - PR #8 remains open and Draft, targeting `website-studio-completion`; it has not been merged to `main`. The branch is substantially diverged from `main`, so no blind merge is safe.
 
 
