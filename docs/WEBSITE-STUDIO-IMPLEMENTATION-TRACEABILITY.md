@@ -18,7 +18,7 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 | Desktop/tablet/mobile and rendered-site preview | Preview controls and sandboxed rendered export | Implemented in source; browser/device acceptance remains deferred |
 | Undo/redo and safe editing history | 50-snapshot local history | Implemented in source |
 | Image upload/URL, optimization, alt text and validation | Image handling and `src/studio/website-images.js` | Implemented in source; acceptance remains deferred |
-| Contact/lead forms and real backend submission | `functions/api/contact-submit.js`, exported native forms | Implemented in source; real D1 runtime remains unverified |
+| Contact/lead forms and real backend submission | `functions/api/contact-submit.js`, exported native forms, shared Worker route | Implemented in source; Pages submissions validate the browser Origin against the saved published domains; shared-hosted forms route through the verified-host Worker. Real D1 runtime remains unverified |
 | Owner Inbox, spam/rate protection, privacy, retention, delete/export | Contact Inbox APIs, migrations 0001/0004/0007, Worker Cron | Implemented in source; migration and Cron runtime setup remain |
 | Login/registration | Not added as a fake Studio feature | Platform account authentication is a separate later Phase G dependency; cloud project operations currently use project Owner Keys |
 | Database/API integrations and secret safety | Supabase public client and HTTPS REST helper in Website Studio | Public-key/public-API options implemented. Private credentials must be stored on a separately secured server/Worker; see `WEBSITE-STUDIO-API-INTEGRATIONS.md` |
@@ -37,6 +37,7 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 
 - Added page-level drag-and-drop reordering and up/down controls, matching the existing section reorder behavior.
 - Added editable page URL slugs with duplicate-safe normalization; the first page retains the homepage `/` path when page order changes.
+- Hardened contact submission so a public Website ID alone cannot route messages across tenants. The Pages contact endpoint checks the browser Origin against the project's saved published URL/custom domain and verified shared-domain records. Shared-hosted exported forms now post to their own hostname so the Worker can derive the tenant from its verified domain record.
 - These source changes have not been tested or deployed; they remain part of the later consolidated final audit.
 
 ## Development sequencing
