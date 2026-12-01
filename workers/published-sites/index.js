@@ -285,7 +285,7 @@ export async function scheduled(_controller, env) {
     SELECT r.project_id, r.release_id, r.status, r.manifest_json
     FROM website_site_releases r
     WHERE (
-      (r.status = 'archived' AND r.created_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-30 days'))
+      (r.status = 'archived' AND r.archived_at IS NOT NULL AND r.archived_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-30 days'))
       OR
       (r.status IN ('failed', 'uploading') AND r.created_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-1 day'))
     )
@@ -293,7 +293,7 @@ export async function scheduled(_controller, env) {
       SELECT 1 FROM website_site_settings s
       WHERE s.project_id = r.project_id AND s.current_release_id = r.release_id
     )
-    ORDER BY r.created_at ASC
+    ORDER BY CASE WHEN r.status = 'archived' THEN r.archived_at ELSE r.created_at END ASC
     LIMIT 100
   `).all();
 
