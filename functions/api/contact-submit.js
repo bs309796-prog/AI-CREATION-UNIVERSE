@@ -24,6 +24,87 @@ export async function onRequestOptions() {
   return contactOptionsResponse();
 }
 
+function normalizeHttpsOrigin(value) {
+  try {
+    const url = new URL(String(value || ""));
+    if (url.protocol !== "https:" || !url.hostname || url.username || url.password) return "";
+    return url.origin.toLowerCase();
+  } catch {
+    return "";
+  }
+}
+
+function projectAllowsContactOrigin(projectJson, origin) {
+  let project;
+  try {
+    project = typeof projectJson === "string" ? JSON.parse(projectJson) : projectJson;
+  } catch {
+    return false;
+  }
+  if (!project || typeof project !== "object" || Array.isArray(project)) return false;
+
+  const allowed = new Set();
+  const addOrigin = value => {
+    const normalized = normalizeHttpsOrigin(value);
+    if (normalized) allowed.add(normalized);
+  };
+  addOrigin(project.publishedUrl);
+
+  const pagesDomain = project.customDomain;
+  if (pagesDomain && ["active", "verified"].includes(String(pagesDomain.status || "").toLowerCase())) {
+    addOrigin(String(pagesDomain.domain || "").includes("://")
+      ? pagesDomain.domain
+      : `https://${pagesDomain.domain || ""}`);
+  }
+
+  const sharedDomains = [
+    project.sharedDomain,
+    ...(Array.isArray(project.sharedDomains) ? project.sharedDomains : [])
+  ];
+  for (const domain of sharedDomains) {
+    if (domain && domain.status === "verified" && domain.tlsStatus === "active") {
+      addOrigin(String(domain.domain || "").includes("://")
+        ? domain.domain
+        : `https://${domain.domain || ""}`);
+    }
+  }
+
+  return allowed.has(origin);
+}
+
+async function isPublishedContactOriginAllowed(db, projectId, request) {
+  const origin = normalizeHttpsOrigin(request.headers.get("Origin"));
+  if (!origin) return false;
+
+  const project = await db.prepare(`
+    SELECT project_json
+    FROM website_cloud_projects
+    WHERE project_id = ?
+    LIMIT 1
+  `).bind(projectId).first();
+  if (!project || !projectAllowsContactOrigin(project.project_json, origin)) return false;
+
+  // Shared-hosted projects can have more than one verified custom hostname.
+  // Use the authoritative domain table when its shared-hosting migration exists.
+  try {
+    const domains = await db.prepare(`
+      SELECT hostname
+      FROM website_site_domains
+      WHERE project_id = ?
+        AND verification_status = 'verified'
+        AND tls_status = 'active'
+    `).bind(projectId).all();
+    const hostOrigin = `https://${new URL(origin).hostname}`;
+    if ((domains.results || []).some(row => `https://${String(row.hostname || "").toLowerCase()}` === hostOrigin)) {
+      return true;
+    }
+  } catch (error) {
+    if (!/no such table:\\s*website_site_domains/i.test(String(error?.message || ""))) throw error;
+  }
+
+  return true;
+}
+
 function contactReply(request, data, status, headers) {
   const acceptsHtml = (request.headers.get("Accept") || "").includes("text/html");
   if (!acceptsHtml) return contactJson(data, status, headers);
@@ -76,6 +157,12 @@ export async function onRequestPost({ request, env }) {
     `).bind(projectId).first();
     if (!owner) {
       return contactReply(request, { success: false, error: "This website's contact inbox has not been activated by its owner." }, 409, headers);
+    }
+
+    // A public Website ID is not proof of tenant identity. Accept messages only
+    // when the browser Origin belongs to a currently published domain for this project.
+    if (!await isPublishedContactOriginAllowed(env.DB, projectId, request)) {
+      return contactReply(request, { success: false, error: "This contact form can only be submitted from its published website." }, 403, headers);
     }
 
     // Use only Cloudflare's edge-provided client IP. Never trust caller-controlled
