@@ -198,3 +198,9 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 - The guard permits the Production Pages hostname, local development, and custom domains. A Preview environment may opt in only by setting `PREVIEW_DB_ISOLATED=true` after its D1 binding is verified to be a dedicated Preview database and migrations 0001–0006 are applied.
 - Guarded operations include AI quota/generation, cloud project mutations, contact submissions and Owner Inbox operations, Pages publishing, custom-domain lifecycle changes, shared publish, and rollback.
 - Latest validation: 145 tests passed, 0 failed; Vite production build and Cloudflare Pages Preview deployment succeeded. Shared Worker, private R2, Preview D1, migrations, DNS, and TLS remain unprovisioned.
+
+## 16. Static renderer image-source safety — 2026-12-01
+
+- Website HTML rendering now validates image sources before emitting `src`: HTTPS external sources must be credential-free, local asset paths must be same-origin and traversal-free, and uploaded raster data URLs are bounded to 1 MB.
+- HTTP, protocol-relative, SVG data, malformed, credentialed, encoded-separator, and traversal image sources are rejected.
+- Regression suite: 148 passed, 0 failed; Vite production build passed. Preview build for the same source commit was still in progress at documentation time.
