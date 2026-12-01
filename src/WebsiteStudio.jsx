@@ -390,6 +390,15 @@ function makePageHTML(website, page) {
         </div>
       </section>`;
     }
+    if (section.type === "products" || section.type === "blog") {
+      const cardClass = section.type === "products" ? "product-card" : "article-card";
+      const cardLabel = section.type === "products" ? "Product" : "Article";
+      const cards = Array.isArray(section.items) ? section.items.slice(0, 20) : [];
+      const catalog = `<div class="catalog-grid">${cards.map((item, index) =>
+        `<article class="${cardClass}"><span class="catalog-label">${cardLabel} ${index + 1}</span><h3>${escapeHTML(item)}</h3></article>`
+      ).join("")}</div>`;
+      return `<section class="${section.type}-section">${title}${content}${image}${catalog}${button}</section>`;
+    }
     if (section.type === "features" || section.type === "services" ||
         section.type === "gallery" || section.type === "team" ||
         section.type === "testimonials" || section.type === "pricing" ||
@@ -444,6 +453,12 @@ p{font-size:18px;line-height:1.7}.cta-button,button{display:inline-block;backgro
 .hero .cta-button{background:#fff;color:#172033;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.22)}
 .items{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;margin-top:25px}
 .items article{background:${theme.surface || "#f3f4f6"};padding:25px;border-radius:12px}
+.catalog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin:26px 0}
+.product-card,.article-card{background:${theme.surface || "#f3f4f6"};padding:22px;border-radius:14px;border:1px solid rgba(100,116,139,.18);min-width:0}
+.product-card h3,.article-card h3{font-size:18px;line-height:1.45;margin:12px 0 0;overflow-wrap:anywhere}
+.catalog-label{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:${theme.accent || "#6c5ce7"}}
+.product-card{box-shadow:0 8px 24px rgba(15,23,42,.07)}
+.article-card{border-left:4px solid ${theme.accent || "#6c5ce7"}}
 .section-image{max-width:100%;max-height:420px;object-fit:cover;border-radius:12px}
 .contact-form{max-width:500px;margin:25px auto;display:grid;gap:12px;text-align:left}
 .contact-form label{display:grid;gap:6px;text-align:left}.contact-form button:disabled{opacity:.6;cursor:wait}
@@ -1580,8 +1595,13 @@ export default function WebsiteStudio({ onBack }) {
                 {section.subtitle && <p>{section.subtitle}</p>}
                 {section.content && <p style={{ whiteSpace: "pre-wrap" }}>{section.content}</p>}
                 {section.items?.length > 0 && (
-                  <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
-                    {section.items.map((item, i) => <div key={i} style={{ background: theme.surface, padding: 15, borderRadius: 8 }}>{item}</div>)}
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12, width: "100%", maxWidth: 1000, margin: "18px auto" }}>
+                    {section.items.map((item, i) => (
+                      <article key={i} style={{ background: theme.surface, padding: 18, borderRadius: 10, border: section.type === "products" ? `1px solid ${theme.accent}55` : "1px solid transparent", textAlign: "left" }}>
+                        {["products", "blog"].includes(section.type) && <small style={{ color: theme.accent, fontWeight: 800 }}>{section.type === "products" ? `PRODUCT ${i + 1}` : `ARTICLE ${i + 1}`}</small>}
+                        <div style={{ marginTop: 6 }}>{item}</div>
+                      </article>
+                    ))}
                   </div>
                 )}
                 {section.buttonText && !["contact", "form", "footer"].includes(section.type) && <button style={{ background: theme.accent, color: "white", border: 0, padding: "10px 18px", borderRadius: 7 }}>{section.buttonText}</button>}
