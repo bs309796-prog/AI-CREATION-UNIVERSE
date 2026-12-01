@@ -107,3 +107,12 @@ Replace the example origin and endpoint, add explicit request validation and rat
 - It does not provide a generic server-side proxy or automatic RLS policy generator.
 - Authentication for private user data must be implemented by the connected backend; do not present a public anon-key integration as a substitute for user login.
 - The platform's full user account and identity system is tracked separately in Master Product Plan Phase G.
+
+
+## AI-assisted editing of an existing website
+
+Website Studio also supports iterative prompt-based edits through the **Update Existing Website with AI** action. Enter a specific change in the AI Website Generator prompt (for example, add an FAQ section, rewrite the Home page, or change the site's visual theme), then choose the update action rather than generating a new site.
+
+The revision request sends only the editable website structure and excludes private project credentials, publishing identity, inbox state, custom code, and embedded local image data. The server validates and bounds the submitted structure, then asks the configured Website Studio provider to return a complete revised website schema. The editor retains the current Website ID, Owner Key, hosting/domain state, custom code, header/footer settings, and unchanged image assets when applying the response. Large projects that exceed the bounded revision payload receive a clear message rather than silently truncating the project.
+
+This AI editing capability uses the same configured Website Studio provider, daily quota, request-size protection, and Preview write-isolation guard as initial generation. It does not imply that a real provider key or Preview database has been configured or runtime-verified.
