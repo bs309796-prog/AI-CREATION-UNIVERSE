@@ -3930,7 +3930,7 @@ ${startPageLinks}
             onMouseDown={event => event.stopPropagation()}
             onKeyDown={event => {
               if (event.key === "Escape") setPageDialog(null);
-              if (event.key === "Enter" && pageDialog.type === "rename" && event.target.tagName === "INPUT") submitPageRename();
+              if (event.key === "Enter" && ["rename", "rename-local-project"].includes(pageDialog.type) && event.target.tagName === "INPUT") submitPageRename();
             }}
             style={{
               width: "min(100%, 440px)", maxHeight: "min(90dvh, 620px)", overflowY: "auto",
@@ -3966,7 +3966,7 @@ ${startPageLinks}
               <button
                 type="button"
                 style={{ ...buttonStyle, background: pageDialog.type === "delete" ? "#b91c1c" : "#2563eb", color: "#fff", borderColor: "transparent" }}
-                onClick={pageDialog.type === "rename" ? submitPageRename : confirmPageDelete}
+                onClick={pageDialog.type === "delete" ? confirmPageDelete : submitPageRename}
                 disabled={pageDialog.type !== "delete" && !String(pageDialog.value || "").trim()}
               >
                 {pageDialog.type === "delete" ? "Delete page" : "Save name"}
