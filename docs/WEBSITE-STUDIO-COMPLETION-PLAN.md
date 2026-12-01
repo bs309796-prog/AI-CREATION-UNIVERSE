@@ -837,3 +837,9 @@ The following source changes were made after the previously recorded 163-test/pr
 ## Autosave exit flush — development update (2026-12-01)
 
 - The debounced local autosave now also flushes the latest project on browser page-hide and when navigating away from Website Studio inside the app, reducing the chance that the final keystrokes are lost when the debounce timer is cancelled.
+
+
+## ZIP export security gate — development update (2026-12-01)
+
+- The public website ZIP export now runs the pre-export audit and refuses to create a ZIP if the private Website Owner Key is found anywhere in exported page content or custom code.
+- Other audit findings remain visible for review; the private-key leak is the blocking condition for ZIP export.
