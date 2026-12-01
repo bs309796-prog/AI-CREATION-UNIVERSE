@@ -6,6 +6,7 @@ import { safePublishedUrl } from "./studio/website-urls.js";
 import { csvCell } from "./studio/csv.js";
 import { normalizeSectionDesign } from "./studio/section-design.js";
 import { safeImageSource } from "./studio/website-images.js";
+import { triggerBlobDownload } from "./studio/zip-download.js";
 
 const SECTION_TYPES = [
   "hero", "about", "features", "services", "gallery",
@@ -2123,14 +2124,17 @@ export default function WebsiteStudio({ onBack }) {
       zip.file("README.txt",
         `${website.name}\n\nWebsite exported from AI Creation Universe.\nFirst extract the entire ZIP into one folder, then open the extracted index.html. Do not preview index.html from inside the ZIP archive because some Android file managers cannot resolve sibling pages while browsing an archive.\n\nThe source folder contains editable custom HTML, CSS and JavaScript. If a React component was added, the react-source folder contains a Vite React starter project.\n\nContact forms send messages to the AI Creation Universe contact service and require the website owner's inbox to be activated first. For security, submissions are accepted only from this project's platform-published URL or a verified custom domain saved in Website Studio. If you host this ZIP on an unrelated third-party domain, configure your own backend endpoint in Database & API Integrations. The exported form contains the public Website ID only; never put your private Owner Key in public files.`
       );
-      const blob = await zip.generateAsync({ type: "blob" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${slugify(website.name)}-website.zip`;
-      a.click();
-      // Delay cleanup so the browser can finish opening the generated ZIP download.
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const blob = await zip.generateAsync({
+        type: "blob",
+        compression: "DEFLATE",
+        compressionOptions: { level: 6 }
+      });
+      triggerBlobDownload(blob, `${slugify(website.name)}-website.zip`, {
+        documentRef: document,
+        urlApi: URL,
+        schedule: window.setTimeout.bind(window),
+        revokeDelayMs: 60000
+      });
       setMessage("Website ZIP exported successfully.");
     } catch (error) {
       setMessage("ZIP export failed: " + error.message);
