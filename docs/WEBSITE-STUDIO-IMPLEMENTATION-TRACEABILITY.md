@@ -301,3 +301,10 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Local saved projects are now selected from a responsive in-app select control rather than typed into a browser prompt.
 - Overwrite, release rollback, cloud version restore and cloud project deletion now require explicit confirmation in the shared accessible dialog.
 - Cloud project deletion confirmation retains the hosting-specific warning text. Source assertions were added; runtime validation is deferred.
+
+
+## Custom-domain action confirmations — source-only refinement (2026-12-01)
+
+- Replaced native browser confirms for shared-domain remove/primary and Pages-domain remove with the shared mobile dialog.
+- Preserved action routing and DNS/TLS prerequisite language; actual domain lifecycle remains subject to final end-to-end verification.
+- Added regression assertion for the in-app confirmation path.
