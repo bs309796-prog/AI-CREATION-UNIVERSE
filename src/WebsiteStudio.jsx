@@ -64,7 +64,10 @@ const starterWebsite = (createIdentity = true) => ({
     surface: "#f3f4f6",
     text: "#172033",
     accent: "#6c5ce7",
-    font: "Arial, sans-serif"
+    font: "Arial, sans-serif",
+    headingFont: "Arial, sans-serif",
+    bodyFontSize: 18,
+    sectionSpacing: 65
   },
   seo: {
     title: "My Website",
@@ -241,7 +244,10 @@ function normalizeWebsite(input, identityFallback = null) {
       surface: safeThemeColor(input.theme?.surface, base.theme.surface),
       text: safeThemeColor(input.theme?.text, base.theme.text),
       accent: safeThemeColor(input.theme?.accent, base.theme.accent),
-      font: safeFontFamily(input.theme?.font)
+      font: safeFontFamily(input.theme?.font),
+      headingFont: safeFontFamily(input.theme?.headingFont || input.theme?.font),
+      bodyFontSize: Math.max(14, Math.min(22, Number.isFinite(Number(input.theme?.bodyFontSize)) ? Number(input.theme.bodyFontSize) : 18)),
+      sectionSpacing: Math.max(32, Math.min(100, Number.isFinite(Number(input.theme?.sectionSpacing)) ? Number(input.theme.sectionSpacing) : 65))
     },
     seo: {
       title: String(input.seo?.title || base.seo.title).slice(0, 150),
@@ -469,7 +475,7 @@ function makePageHTML(website, page) {
 <meta name="twitter:title" content="${escapeHTML(website.seo?.title || website.name)}">
 <meta name="twitter:description" content="${escapeHTML(website.seo?.description || "")}">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:${theme.font || "Arial,sans-serif"};background:${theme.background || "#fff"};color:${theme.text || "#172033"}}
+*{box-sizing:border-box}body{margin:0;font-family:${theme.font || "Arial,sans-serif"};font-size:${Math.max(14,Math.min(22,Number(theme.bodyFontSize)||18))}px;background:${theme.background || "#fff"};color:${theme.text || "#172033"}}
 .site-header{display:flex;gap:24px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:18px 6%;background:${safeThemeColor(headerFooter.headerBackgroundColor, theme.surface || "#f3f4f6")}}
 .site-header.is-sticky{position:sticky;top:0;z-index:1000}
 .site-header.layout-centered{justify-content:center;flex-direction:column;gap:12px;text-align:center}
@@ -485,7 +491,7 @@ function makePageHTML(website, page) {
 .site-header nav.nav-style-underline a{padding:8px 2px;border-bottom:2px solid transparent}
 .site-header nav.nav-style-underline a:hover{border-bottom-color:${theme.accent || "#6c5ce7"};text-decoration:none}
 .site-header nav a:hover{text-decoration:underline;text-underline-offset:4px}
-section{padding:65px 7%;text-align:center}section:nth-child(even){background:${theme.surface || "#f3f4f6"}}
+section{padding:${Math.max(32,Math.min(100,Number(theme.sectionSpacing)||65))}px 7%;text-align:center}h1,h2,h3{font-family:${theme.headingFont || theme.font || "Arial,sans-serif"}}h2{font-size:clamp(24px,3vw,34px)}p{font-size:inherit}section:nth-child(even){background:${theme.surface || "#f3f4f6"}}
 .hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:clamp(430px,68vh,760px);padding:clamp(76px,11vw,150px) 7%;background-color:${theme.accent || "#6c5ce7"};background-image:linear-gradient(110deg,rgba(5,9,18,.82),rgba(5,9,18,.48)),var(--hero-background-image,none);background-size:cover;background-position:center;background-repeat:no-repeat;color:white}
 .hero-overlay{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 75% 45%,rgba(25,217,255,.12),transparent 45%)}
 .hero-content{position:relative;z-index:1;width:min(100%,980px);margin:auto;text-align:center}
@@ -2096,6 +2102,14 @@ export default function WebsiteStudio({ onBack }) {
               <option value="'Trebuchet MS', sans-serif">Trebuchet</option>
               <option value="Verdana, sans-serif">Verdana</option>
             </select>
+            <label>Heading Font</label>
+            <select style={inputStyle} value={website.theme.headingFont || website.theme.font} onChange={e => updateWebsite({ theme: { ...website.theme, headingFont: e.target.value } })}>
+              <option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="'Trebuchet MS', sans-serif">Trebuchet</option><option value="Verdana, sans-serif">Verdana</option>
+            </select>
+            <label>Body Font Size ({website.theme.bodyFontSize || 18}px)</label>
+            <input type="range" min="14" max="22" value={website.theme.bodyFontSize || 18} onChange={e => updateWebsite({ theme: { ...website.theme, bodyFontSize: Number(e.target.value) } })} style={{ width: "100%" }} />
+            <label>Section Spacing ({website.theme.sectionSpacing || 65}px)</label>
+            <input type="range" min="32" max="100" step="4" value={website.theme.sectionSpacing || 65} onChange={e => updateWebsite({ theme: { ...website.theme, sectionSpacing: Number(e.target.value) } })} style={{ width: "100%" }} />
           </div>}
 
           <hr />
