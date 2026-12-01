@@ -1264,7 +1264,10 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const deleteCloudProject = async () => {
-    if (!window.confirm("Delete this cloud project, its saved versions, and its Owner Inbox messages? Local copies and private backups will remain. Any already-published website and custom domain will stay online, but its contact inbox will be removed and its forms will stop storing messages.")) return;
+    const hostingNotice = website.hostingProvider === "shared"
+      ? " Its shared-hosted public website, platform subdomain, and release files will also be removed."
+      : " Any Pages-published website and connected custom domain will stay online, but its contact inbox will be removed and its forms will stop storing messages.";
+    if (!window.confirm("Delete this cloud project, its saved versions, and its Owner Inbox messages? Local copies and private backups will remain." + hostingNotice)) return;
     setCloudLoading(true);
     try {
       const data = await cloudProjectAction("delete");
@@ -1272,6 +1275,10 @@ export default function WebsiteStudio({ onBack }) {
       setCloudHistory([]);
       setInboxActivated(false);
       setInboxMessages([]);
+      if (website.hostingProvider === "shared") {
+        updateWebsite({ publishedUrl: "", hostingProvider: "pages" });
+        setPublishedUrl("");
+      }
       setMessage(data.message || "Cloud project deleted.");
     } catch (error) {
       setMessage(error.message || "Cloud project deletion failed.");
