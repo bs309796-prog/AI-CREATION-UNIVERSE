@@ -241,10 +241,10 @@ function buildWebsiteSchema(data, preserveIds = false, customFontNames = []) {
       slug,
       sections
     };
-    if (preserveIds && Object.prototype.hasOwnProperty.call(page, "seoTitle")) {
+    if (Object.prototype.hasOwnProperty.call(page, "seoTitle")) {
       normalizedPage.seoTitle = cleanText(page.seoTitle, "", 150);
     }
-    if (preserveIds && Object.prototype.hasOwnProperty.call(page, "seoDescription")) {
+    if (Object.prototype.hasOwnProperty.call(page, "seoDescription")) {
       normalizedPage.seoDescription = cleanText(page.seoDescription, "", 300);
     }
     return normalizedPage;
