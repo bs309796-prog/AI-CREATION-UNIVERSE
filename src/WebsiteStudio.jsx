@@ -1359,6 +1359,15 @@ export default function WebsiteStudio({ onBack }) {
     setPageDialog({ type: "rename", pageId, value: page.title || "" });
   };
 
+  const confirmDialogAction = () => {
+    if (!pageDialog || pageDialog.type !== "confirm-action") return;
+    const pending = pageDialog;
+    setPageDialog(null);
+    if (pending.action === "restore-shared-release") return restoreSharedRelease(pending.releaseId, true);
+    if (pending.action === "restore-cloud-version") return restoreCloudVersion(pending.version, true);
+    if (pending.action === "delete-cloud-project") return deleteCloudProject(true);
+  };
+
   const submitPageRename = () => {
     if (!pageDialog || !["rename", "rename-local-project"].includes(pageDialog.type)) return;
     const title = String(pageDialog.value || "").trim().slice(0, 80);
@@ -2031,8 +2040,11 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
-  const restoreSharedRelease = async (releaseId) => {
-    if (!window.confirm("Restore this website release? The current release will remain available in history for another rollback.")) return;
+  const restoreSharedRelease = async (releaseId, confirmed = false) => {
+    if (!confirmed) {
+      setPageDialog({ type: "confirm-action", action: "restore-shared-release", releaseId, title: "Restore website release?", description: "Restore this release as the live website. The current release will remain in history so you can roll back again." });
+      return;
+    }
     setCloudLoading(true);
     try {
       const data = await sharedReleaseAction("rollback", releaseId);
@@ -2339,8 +2351,11 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
-  const restoreCloudVersion = async (version) => {
-    if (!window.confirm(`Restore cloud version ${version}? This creates a new current version.`)) return;
+  const restoreCloudVersion = async (version, confirmed = false) => {
+    if (!confirmed) {
+      setPageDialog({ type: "confirm-action", action: "restore-cloud-version", version, title: "Restore cloud version?", description: `Restore cloud version ${version}? This creates a new current version and replaces the current editor project.` });
+      return;
+    }
     setCloudLoading(true);
     try {
       const data = await cloudProjectAction("restore", { version });
@@ -2373,11 +2388,14 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
-  const deleteCloudProject = async () => {
+  const deleteCloudProject = async (confirmed = false) => {
     const hostingNotice = website.hostingProvider === "shared"
       ? " Its shared-hosted public website, platform subdomain, and release files will also be removed. Remove any connected Cloudflare for SaaS custom domains in Publish & Domains before deleting this project."
       : " Any Pages-published website and connected custom domain will stay online, but its contact inbox will be removed and its forms will stop storing messages.";
-    if (!window.confirm("Delete this cloud project, its saved versions, and its Owner Inbox messages? Local copies and private backups will remain." + hostingNotice)) return;
+    if (!confirmed) {
+      setPageDialog({ type: "confirm-action", action: "delete-cloud-project", title: "Delete cloud project?", description: "Delete this cloud project, its saved versions, and its Owner Inbox messages? Local copies and private backups will remain." + hostingNotice });
+      return;
+    }
     setCloudLoading(true);
     try {
       const data = await cloudProjectAction("delete");
@@ -3979,10 +3997,12 @@ ${startPageLinks}
             }}
           >
             <h3 id="ws-page-dialog-title" style={{ margin: "0 0 8px", color: "#f8fafc" }}>
-              {pageDialog.type === "delete" ? "Delete page?" : pageDialog.type === "confirm-delete-local-project" ? "Delete local project?" : pageDialog.type === "confirm-overwrite-local-project" ? "Overwrite saved project?" : pageDialog.type === "confirm-template" ? "Replace current content?" : pageDialog.type === "load-local-project" ? "Load a saved project" : pageDialog.type === "rename-local-project" ? "Rename local project" : "Rename page"}
+              {pageDialog.type === "confirm-action" ? pageDialog.title : pageDialog.type === "delete" ? "Delete page?" : pageDialog.type === "confirm-delete-local-project" ? "Delete local project?" : pageDialog.type === "confirm-overwrite-local-project" ? "Overwrite saved project?" : pageDialog.type === "confirm-template" ? "Replace current content?" : pageDialog.type === "load-local-project" ? "Load a saved project" : pageDialog.type === "rename-local-project" ? "Rename local project" : "Rename page"}
             </h3>
             <p id="ws-page-dialog-description" style={{ margin: "0 0 14px", fontSize: 14, color: "#cbd5e1", overflowWrap: "anywhere" }}>
-              {pageDialog.type === "delete"
+              {pageDialog.type === "confirm-action"
+                ? pageDialog.description
+                : pageDialog.type === "delete"
                 ? "This will permanently remove “" + pageDialog.value + "” from the current project."
                 : pageDialog.type === "confirm-delete-local-project"
                   ? "Delete the local saved copy “" + pageDialog.value + "”? Its local version history will also be removed. Its cloud copy and published website will remain unchanged."
@@ -4028,10 +4048,10 @@ ${startPageLinks}
               <button
                 type="button"
                 style={{ ...buttonStyle, background: pageDialog.type === "delete" ? "#b91c1c" : "#2563eb", color: "#fff", borderColor: "transparent" }}
-                onClick={pageDialog.type === "delete" ? confirmPageDelete : pageDialog.type === "confirm-delete-local-project" ? confirmDeleteSavedProject : pageDialog.type === "confirm-overwrite-local-project" ? confirmOverwriteLocalProject : pageDialog.type === "confirm-template" ? confirmApplyTemplate : pageDialog.type === "load-local-project" ? confirmLoadLocalProject : submitPageRename}
+                onClick={pageDialog.type === "confirm-action" ? confirmDialogAction : pageDialog.type === "delete" ? confirmPageDelete : pageDialog.type === "confirm-delete-local-project" ? confirmDeleteSavedProject : pageDialog.type === "confirm-overwrite-local-project" ? confirmOverwriteLocalProject : pageDialog.type === "confirm-template" ? confirmApplyTemplate : pageDialog.type === "load-local-project" ? confirmLoadLocalProject : submitPageRename}
                 disabled={["rename", "rename-local-project"].includes(pageDialog.type) && !String(pageDialog.value || "").trim()}
               >
-                {pageDialog.type === "delete" ? "Delete page" : pageDialog.type === "confirm-delete-local-project" ? "Delete local project" : pageDialog.type === "confirm-overwrite-local-project" ? "Overwrite project" : pageDialog.type === "confirm-template" ? "Apply template" : pageDialog.type === "load-local-project" ? "Load project" : "Save name"}
+                {pageDialog.type === "confirm-action" ? "Confirm" : pageDialog.type === "delete" ? "Delete page" : pageDialog.type === "confirm-delete-local-project" ? "Delete local project" : pageDialog.type === "confirm-overwrite-local-project" ? "Overwrite project" : pageDialog.type === "confirm-template" ? "Apply template" : pageDialog.type === "load-local-project" ? "Load project" : "Save name"}
               </button>
             </div>
           </section>
