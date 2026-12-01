@@ -71,6 +71,7 @@ const starterWebsite = (createIdentity = true) => ({
     description: "Welcome to my website.",
     language: "en"
   },
+  headerFooter: { showBrand: true, brandText: "My Website", layout: "standard", sticky: false, showFooter: true, footerText: "© 2026 My Website. All rights reserved." },
   customCode: { html: "", css: "", js: "", react: "" },
   publishedUrl: "",
   customDomain: null,
@@ -248,6 +249,14 @@ function normalizeWebsite(input, identityFallback = null) {
       language: ["en", "hi", "en-IN", "hi-IN"].includes(input.seo?.language)
         ? input.seo.language
         : base.seo.language
+    },
+    headerFooter: {
+      showBrand: input.headerFooter?.showBrand !== false,
+      brandText: String(input.headerFooter?.brandText || input.name || base.name).slice(0, 100),
+      layout: ["standard", "centered", "minimal"].includes(input.headerFooter?.layout) ? input.headerFooter.layout : "standard",
+      sticky: input.headerFooter?.sticky === true,
+      showFooter: input.headerFooter?.showFooter !== false,
+      footerText: String(input.headerFooter?.footerText || ("© 2026 " + (input.name || base.name) + ". All rights reserved.")).slice(0, 500)
     },
     customCode: {
       html: typeof input.customCode?.html === "string" ? input.customCode.html.slice(0, 100000) : "",
