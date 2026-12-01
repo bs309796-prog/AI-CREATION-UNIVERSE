@@ -289,3 +289,10 @@ Working rules:
 When this document is shared in a future conversation, treat it as the project's consolidated product vision, appended requirements, status dashboard and handover record. Also consult the original user-approved “ZERO TO FINAL MASTER DEVELOPMENT ROADMAP” and the latest GitHub files/PRs/CI. Do not infer that a listed requirement is complete unless current source, deployment and test evidence support it.
 
 **Owner's core goal:** Build a professional AI Creation Universe that people can use to create websites, games and apps from prompts, edit and publish their work, while the owner operates a sustainable SaaS business with secure payments, subscriptions, credits, marketplace revenue and complete Super Admin control.
+
+
+## Website Studio source implementation follow-up — 2026-12-01
+
+- Continued the Website Studio-only development branch and replaced remaining active-editor native browser dialogs with responsive in-app dialogs, including local project selection/overwrite, cloud release/version rollback, cloud project deletion, custom-domain actions, Owner Inbox deletion, and local-history restore.
+- Added keyboard focus containment and Escape cancellation to the shared dialog, plus source-level regression coverage.
+- This is not a 100% completion declaration. The master completion definition in §5.5 remains in force: consolidated regression/build, real Preview infrastructure isolation, live provider/Cloudflare/D1/R2/form/domain checks, Android/desktop exported-site checks, and owner approval before Production remain mandatory.
