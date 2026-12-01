@@ -29,7 +29,7 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 | Stable publish/update URL | Pages publisher and shared R2 publisher | Implemented in source; real provider setup/runtime evidence remains |
 | Custom-domain add/status/verification/retry | Pages custom-domain API plus Cloudflare for SaaS shared-domain API | Implemented in source; shared SaaS zone, fallback origin, migration 0008, secrets, DNS and TLS are not provisioned |
 | SEO, canonical, Open Graph, sitemap and robots | Export/publish renderer and SEO file builder | Implemented in source, including primary shared-domain canonical selection |
-| Pre-publish content/link/accessibility/SEO/contrast checks | `auditWebsite` | Implemented in source; audit accuracy and false-positive review remain in final audit |
+| Pre-publish content/link/accessibility/SEO/contrast checks | `auditWebsite` | Checks SEO fields, slugs, page content, button destinations, image alt text, text contrast, custom HTML links, unsafe new-tab links, external CSS imports, custom forms and risky custom code; accuracy/false-positive review remains in final audit |
 | Usage quotas, authentication, rate limits and cost controls | Daily IP-hashed generation quota, Owner Key checks, contact and shared-publish rate limits | Source controls implemented; full user-account authentication is Phase G and remains a public multi-user launch dependency |
 | Production-scale hosting beyond one Pages project per site | Shared Worker + private R2 immutable releases, rollback and scheduled retention | Source architecture implemented; isolated Preview D1/R2, Worker deployment, DNS/TLS and Cron provisioning remain |
 
@@ -37,6 +37,7 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 
 - Added page-level drag-and-drop reordering and up/down controls, matching the existing section reorder behavior.
 - Added editable page URL slugs with duplicate-safe normalization; the first page retains the homepage `/` path when page order changes.
+- Expanded pre-publish review to include unsafe custom HTML link destinations, external links opening new tabs without `noopener`/`noreferrer`, and external CSS imports.
 - Hardened contact submission so a public Website ID alone cannot route messages across tenants. The Pages contact endpoint checks the browser Origin against the project's saved published URL/custom domain and verified shared-domain records. Shared-hosted exported forms now post to their own hostname so the Worker can derive the tenant from its verified domain record.
 - These source changes have not been tested or deployed; they remain part of the later consolidated final audit.
 
