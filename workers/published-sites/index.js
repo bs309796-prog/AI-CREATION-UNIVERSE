@@ -227,9 +227,11 @@ export async function handlePublishedSiteRequest(request, env) {
     "Content-Type": object.httpMetadata?.contentType || contentTypeFor(path),
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
+    // Public URLs stay stable across releases, so never mark assets immutable:
+    // a newly published release can replace the bytes at the same path.
     "Cache-Control": isHtml
-      ? "public, max-age=60, s-maxage=300"
-      : "public, max-age=31536000, immutable"
+      ? "public, max-age=0, s-maxage=60"
+      : "public, max-age=300, s-maxage=300"
   });
   if (etag) headers.set("ETag", etag);
   if (object.httpMetadata?.contentDisposition) {
