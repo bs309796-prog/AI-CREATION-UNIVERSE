@@ -997,3 +997,11 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 - Added focused regression checks in `tests/website-studio-panels.test.js`.
 - These changes improve the editor panels but do not constitute full Android acceptance. Run the complete regression suite/build and verify panels, keyboard overlap, and portrait/landscape behavior on a real Android device before considering the work complete.
 - Tests/build/device checks have not yet been run for this update; no deployment or Production change was made.
+
+
+## HTML import asset warning correction — source update (2026-12-01)
+
+- HTML Import now counts relative image/video/audio/source references before sanitization removes unsupported local paths. This fixes a warning-order defect where the post-sanitization count could miss assets that cannot be copied from a single HTML file.
+- The importer can now accurately warn users to upload relative assets separately and update the corresponding paths.
+- Added a focused regression assertion for the count-before-sanitization ordering and retained warning text.
+- This does not bundle companion asset folders automatically. Android file picker behavior, asset relinking, and actual browser import remain unverified. Tests/build have not yet been run; no deployment or Production change was made.
