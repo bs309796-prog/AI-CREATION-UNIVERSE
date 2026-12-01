@@ -527,7 +527,21 @@ function auditWebsite(website, { inboxActivated = false } = {}) {
   if (/<form\b/i.test(customHTML)) {
     add("info", "Custom HTML forms are not automatically connected to Owner Inbox. Configure and secure your own backend endpoint.", "Custom HTML");
   }
-  if (/\beval\s*\(|new\s+Function\s*\(|document\.write\s*\(/i.test(`${customHTML}\n${customJS}\n${customReact}`)) {
+  const customSource = `${customHTML}\n${customCSS}\n${customJS}\n${customReact}`;
+  if (website.ownerKey && customSource.includes(website.ownerKey)) {
+    add("error", "Your private Website Owner Key appears in custom code. Remove it before publishing; never place Owner Keys in public website files.", "Security");
+  }
+  const possibleSecretPatterns = [
+    /\bAIza[0-9A-Za-z_-]{20,}\b/,
+    /\bsk-[A-Za-z0-9_-]{20,}\b/,
+    /\bgh[pousr]_[A-Za-z0-9]{20,}\b/,
+    /\bxox[baprs]-[A-Za-z0-9-]{20,}\b/,
+    /\b(?:api[_-]?key|client[_-]?secret|access[_-]?token)\s*[:=]\s*["'][^"']{16,}["']/i
+  ];
+  if (possibleSecretPatterns.some(pattern => pattern.test(customSource))) {
+    add("warning", "Custom code may contain a private API key or access token. Remove it and store private credentials in a secured server-side Worker secret.", "Security");
+  }
+  if (/\beval\s*\(|new\s+Function\s*\(|document\.write\s*\(/i.test(customSource)) {
     add("warning", "Custom code contains dynamic code execution or document.write. Review it carefully before publishing.", "Custom Code");
   }
   if (/<script\b[^>]*\bsrc\s*=|<iframe\b|<object\b|<embed\b/i.test(customHTML)) {
