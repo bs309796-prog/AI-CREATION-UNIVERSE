@@ -6,7 +6,7 @@ import { sha256Hex } from "../functions/api/_contact.js";
 const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
 const OWNER_KEY = "A".repeat(48);
 
-async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.example.test", quotaBlocked = false, quotaUnavailable = false, quotaSchemaMissing = false, activationRace = false, activationReadError = false } = {}) {
+async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.example.test", quotaBlocked = false, quotaUnavailable = false, quotaSchemaMissing = false, contactSchemaMissing = false, activationRace = false, activationReadError = false } = {}) {
   const calls = [];
   let activeReleaseId = null;
   const ownerKeyHash = await sha256Hex(OWNER_KEY);
@@ -32,6 +32,9 @@ async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.e
           if (sql.includes("INSERT INTO website_shared_publish_limits")) {
             if (quotaUnavailable) throw new Error("quota table unavailable");
             return quotaBlocked ? null : { request_count: 1 };
+          }
+          if (sql.includes("SELECT project_id FROM website_contact_rate_limits") && contactSchemaMissing) {
+            throw new Error("no such table: website_contact_rate_limits");
           }
           if (sql.includes("SELECT project_id FROM website_shared_publish_limits")) {
             if (quotaSchemaMissing) throw new Error("no such table: website_shared_publish_limits");
@@ -215,6 +218,15 @@ test("GET reports ready only when the feature flag and all shared-hosting bindin
   assert.equal(data.ready, true);
   assert.equal(data.baseDomain, "sites.example.test");
   assert.equal(calls.filter(call => call.type === "first").length, 9);
+});
+
+test("GET reports not ready when required contact inbox or rate-limit tables are missing", async () => {
+  const { env } = await makeEnv({ contactSchemaMissing: true });
+  const response = await onRequestGet({ env });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(data.ready, false);
+  assert.equal(data.status, "configuration_required");
 });
 
 test("POST refuses to publish when the shared-hosting feature flag is disabled", async () => {
