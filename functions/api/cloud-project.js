@@ -75,13 +75,45 @@ function reply(data, status = 200) {
 }
 
 async function readBody(request) {
+  const maxBytes = MAX_PROJECT_BYTES + 16 * 1024;
   const declared = Number(request.headers.get("content-length") || 0);
-  if (declared > MAX_PROJECT_BYTES + 16 * 1024) {
+  if (declared > maxBytes) {
     throw Object.assign(new Error("REQUEST_TOO_LARGE"), { status: 413 });
   }
-  const raw = await request.text();
-  if (new TextEncoder().encode(raw).byteLength > MAX_PROJECT_BYTES + 16 * 1024) {
-    throw Object.assign(new Error("REQUEST_TOO_LARGE"), { status: 413 });
+  if (!request.body) {
+    throw Object.assign(new Error("INVALID_JSON"), { status: 400 });
+  }
+
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        throw Object.assign(new Error("REQUEST_TOO_LARGE"), { status: 413 });
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  let raw;
+  try {
+    raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    throw Object.assign(new Error("INVALID_JSON"), { status: 400 });
   }
   try {
     return JSON.parse(raw);
