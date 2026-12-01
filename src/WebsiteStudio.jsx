@@ -711,20 +711,24 @@ export default function WebsiteStudio({ onBack }) {
     if (!activePageId && website.pages[0]) setActivePageId(website.pages[0].id);
   }, [website.pages, activePageId]);
 
-  // Keep publish and custom-domain panels in sync when another project is loaded.
+  // Keep publish/domain panels in sync when the website or its hosting state changes.
   useEffect(() => {
     setPublishedUrl(website.publishedUrl || "");
     setCustomDomainResult(website.customDomain || null);
     setCustomDomainInput("");
-    setSharedDomainInput("");
+    setSharedDomainInput(website.sharedDomain?.domain || "");
     setSharedDomainResult(website.sharedDomain || null);
-    setInboxMessages([]);
-    setInboxRetentionDays("90");
-    setInboxActivated(false);
     setSharedReleases([]);
     setCurrentSharedReleaseId("");
     setShowSharedReleases(false);
   }, [website.projectId, website.publishedUrl, website.customDomain, website.sharedDomain]);
+
+  // Private inbox state belongs to one Website ID and must never carry over to another project.
+  useEffect(() => {
+    setInboxMessages([]);
+    setInboxRetentionDays("90");
+    setInboxActivated(false);
+  }, [website.projectId]);
 
   // Keep up to 50 website snapshots for reliable Undo / Redo.
   useEffect(() => {
