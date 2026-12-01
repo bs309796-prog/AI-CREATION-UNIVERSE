@@ -797,6 +797,12 @@ function parseImportedExistingHTML(source, fileName) {
     }
   });
 
+  const unbundledAssetCount = Array.from(document.querySelectorAll("[src], [poster]"))
+    .filter(element => ["IMG", "VIDEO", "AUDIO", "SOURCE"].includes(element.tagName))
+    .filter(element => {
+      const value = element.getAttribute("src") || element.getAttribute("poster") || "";
+      return value && !/^(?:https:\/\/|data:|blob:|#)/i.test(value.trim());
+    }).length;
   const bodyHTML = document.body.innerHTML.trim();
   const css = [
     ...inlineStyles,
@@ -817,7 +823,8 @@ function parseImportedExistingHTML(source, fileName) {
     css,
     warnings: [
       "JavaScript and embedded frames were removed for safety. Review and add trusted scripts manually in Advanced Code Editor.",
-      linkedStyles.length ? "External HTTPS stylesheets were retained as CSS imports; review their sources before publishing." : ""
+      linkedStyles.length ? "External HTTPS stylesheets were retained as CSS imports; review their sources before publishing." : "",
+      unbundledAssetCount ? `${unbundledAssetCount} relative image or media asset reference(s) were found. A single HTML import cannot copy those files; upload the assets separately and update their paths before publishing.` : ""
     ].filter(Boolean)
   };
 }
