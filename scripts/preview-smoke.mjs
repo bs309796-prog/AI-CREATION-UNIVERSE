@@ -12,6 +12,7 @@ async function fetchWithTimeout(url) {
 let lastError = null;
 for (let attempt = 1; attempt <= 18; attempt += 1) {
   try {
+    console.log(`Preview smoke attempt ${attempt}/18: fetching app shell`);
     const page = await fetchWithTimeout(baseUrl);
     if (!page.ok) throw new Error(`Preview homepage returned HTTP ${page.status}`);
     const html = await page.text();
@@ -29,8 +30,11 @@ for (let attempt = 1; attempt <= 18; attempt += 1) {
     }
 
     const api = await fetchWithTimeout(new URL("/api/tournaments", baseUrl));
+    console.log(`Preview API isolation returned HTTP ${api.status}`);
     if (api.status !== 503) {
-      throw new Error(`Preview API isolation expected HTTP 503, received ${api.status}`);
+      const error = new Error(`Preview API isolation expected HTTP 503, received ${api.status}`);
+      error.permanent = true;
+      throw error;
     }
     const apiData = await api.json();
     if (!/isolated Preview D1/i.test(String(apiData.error || ""))) {
@@ -41,6 +45,7 @@ for (let attempt = 1; attempt <= 18; attempt += 1) {
     process.exit(0);
   } catch (error) {
     lastError = error;
+    if (error?.permanent) throw error;
     if (attempt < 18) {
       console.log(`Preview is not ready yet (attempt ${attempt}/18): ${error.message}`);
       await sleep(10000);
