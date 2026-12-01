@@ -402,3 +402,6 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - The endpoint checks ownership and validates release file paths before consuming quota; blocked attempts return HTTP 429 and a precise `Retry-After` value.
 - Missing quota storage fails closed with HTTP 503. Added migration `0006_shared_publish_limits.sql` and tests for hourly reset, project isolation, limit enforcement, and D1 failure.
 - This migration is not applied to any database; Preview-only application and verification remain required.
+
+
+- Verification: code commit `5559f09a0a7da111ba738e26e2932223fa92a89a`, GitHub Actions run [46562810254](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46562810254): **97 tests passed, 0 failed; Vite production build passed**. The main JS bundle remains 319.57 kB and Website Studio is split into a 187.34 kB lazy-loaded chunk.
