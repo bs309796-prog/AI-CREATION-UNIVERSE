@@ -45,6 +45,10 @@ test("website renderer rejects insecure and unsafe image URLs", () => {
     "javascript:alert(1)",
     "data:image/svg+xml,<svg onload=alert(1)>",
     "/assets/../secret.svg",
+    "/assets/%2e%2e/secret.svg",
+    "/assets/%2Fsecret.svg",
+    "/assets/%5c..%5csecret.svg",
+    "https://user:pass@cdn.example.com/hero.webp",
     "/assets\\\\..\\\\secret.svg"
   ]) {
     const html = renderWithImage(image);
