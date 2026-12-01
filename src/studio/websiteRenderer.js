@@ -34,16 +34,34 @@ function safeSlug(value, fallback = "#") {
 
 function safeImage(value) {
   const image = String(value || "").trim();
-  if (!image || image.length > 2048 || /[\u0000-\u0020\\]/.test(image)) return "";
+  if (!image || image.length > 2048 || /[\u0000-\u0020\\\\]/.test(image)) return "";
 
-  // External images must use HTTPS. Keep same-origin asset paths, but reject
-  // protocol-relative URLs and path traversal segments.
-  if (/^https:\/\/[^\s"'<>]+$/i.test(image)) return escapeHTML(image);
-  if (/^\/(?!\/)[A-Za-z0-9._~!$&'()*+,;=:@%/-]*$/.test(image)) {
-    const segments = image.split("/");
-    if (segments.some(segment => segment === "." || segment === "..")) return "";
+  if (/^https:\/\//i.test(image)) {
+    try {
+      const url = new URL(image);
+      if (url.protocol !== "https:" || !url.hostname || url.username || url.password) return "";
+      return escapeHTML(image);
+    } catch {
+      return "";
+    }
+  }
+
+  // Allow same-origin absolute paths only. Reject protocol-relative URLs,
+  // encoded separators, and traversal segments before returning the path.
+  if (image.startsWith("/") && !image.startsWith("//")) {
+    const rawPath = image.split(/[?#]/, 1)[0];
+    let segments;
+    try {
+      segments = rawPath.split("/").map(segment => decodeURIComponent(segment));
+    } catch {
+      return "";
+    }
+    if (segments.some(segment =>
+      segment === "." || segment === ".." || segment.includes("/") || segment.includes("\\\\")
+    )) return "";
     return escapeHTML(image);
   }
+
   return "";
 }
 
