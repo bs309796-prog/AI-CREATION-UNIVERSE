@@ -2425,28 +2425,50 @@ export default function WebsiteStudio({ onBack }) {
           !/^[A-Za-z0-9_-]{40,64}$/.test(rawProject.ownerKey)) {
         throw new Error("This backup is missing its original Website ID or private Owner Key. No replacement key was created.");
       }
-      // An imported JSON backup is user-controlled: retain a syntactically valid domain
-      // only as pending so it cannot impersonate Cloudflare-verified DNS/TLS state.
+      // A backup file is user-controlled. First authenticate its original
+      // project identity, then restore provider/domain state only from D1.
       const importedDomain = String(rawProject.customDomain?.domain || "").trim().toLowerCase().replace(/\.$/, "");
       const validImportedDomain = importedDomain.length <= 253 &&
         /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(importedDomain) &&
         !importedDomain.endsWith(".pages.dev");
+      let trustedCloudProject = null;
+      let trustedCloudProjectName = "";
+      try {
+        const cloudData = await cloudProjectAction("load", {}, {
+          projectId: rawProject.projectId,
+          ownerKey: rawProject.ownerKey
+        });
+        trustedCloudProject = cloudData.project || null;
+        trustedCloudProjectName = String(cloudData.projectName || "").slice(0, 80);
+      } catch {
+        // An offline or non-cloud backup can still be imported locally, but
+        // provider status from the file itself is never trusted.
+      }
       const imported = normalizeWebsite({
         ...rawProject,
-        // Imported provider/domain status is untrusted. Re-publish and re-verify
-        // shared-hosted domains instead of inheriting a claimed active hostname.
-        publishedUrl: rawProject.hostingProvider === "shared" ? "" : rawProject.publishedUrl,
-        hostingProvider: "pages",
-        sharedDomain: null,
-        customDomain: validImportedDomain
-          ? { domain: importedDomain, status: "pending" }
-          : null
-      });
+        publishedUrl: trustedCloudProject
+          ? trustedCloudProject.publishedUrl || ""
+          : rawProject.hostingProvider === "shared"
+            ? ""
+            : rawProject.publishedUrl,
+        hostingProvider: trustedCloudProject?.hostingProvider || "pages",
+        sharedDomain: trustedCloudProject ? trustedCloudProject.sharedDomain || null : null,
+        customDomain: trustedCloudProject
+          ? trustedCloudProject.customDomain || null
+          : validImportedDomain
+            ? { domain: importedDomain, status: "pending" }
+            : null
+      }, { projectId: rawProject.projectId, ownerKey: rawProject.ownerKey });
       setWebsite(imported);
-      setInboxActivated(false);
-      setProjectName(`${imported.name || "Website"} Project`.slice(0, 80));
+      setInboxActivated(Boolean(trustedCloudProject));
+      if (trustedCloudProject) {
+        rememberCloudProject(imported, trustedCloudProjectName || `${imported.name || "Website"} Project`);
+      }
+      setProjectName(trustedCloudProjectName || `${imported.name || "Website"} Project`.slice(0, 80));
       setActivePageId(imported.pages[0].id);
-      setMessage("Project imported successfully.");
+      setMessage(trustedCloudProject
+        ? "Backup imported. Verified cloud hosting settings were restored from your authenticated project."
+        : "Backup imported locally. Saved hosting/domain status was not trusted; re-publish and re-verify before using the old URL.");
     } catch (error) {
       setMessage(error.message === "Project file is larger than 10 MB."
         ? error.message
