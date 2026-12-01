@@ -346,3 +346,11 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - The template keeps shared hosting disabled, has no Worker route, and uses explicit placeholders for the Preview database and R2 bucket. It is not deployable until isolated resources and routing/TLS prerequisites are provisioned and verified.
 - Updated the hosting architecture document with the safety boundary. No Cloudflare resource was created or changed; no migration was applied; Production `main` and its D1 database remain untouched.
 - This infrastructure preparation does not mark shared hosting complete. Runtime provisioning, domain verification/TLS, Preview migration application, and end-to-end runtime checks remain outstanding.
+
+
+## Android ZIP handoff clarification — 2026-12-01
+
+- Updated the exported `README.txt` to tell Android users to extract the complete ZIP into one folder before opening the extracted `index.html`.
+- It now warns against previewing `index.html` from inside the ZIP archive, because some Android file managers do not resolve sibling HTML pages in archive-preview mode.
+- Verified source commit `d6626e811ecb11d49f9619d16b6ffd0edd204091` with GitHub Actions run `46561011742`: **87 tests passed, 0 failed; Vite production build passed**.
+- This clarifies the correct ZIP usage workflow; it does not claim that every Android file manager has been runtime-verified. Final Audit must still test a fully extracted ZIP in a normal browser.
