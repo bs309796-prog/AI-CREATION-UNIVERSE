@@ -100,7 +100,7 @@ async function isPublishedContactOriginAllowed(db, projectId, request) {
       return true;
     }
   } catch (error) {
-    if (!/no such table:\s*website_site_domains/i.test(String(error?.message || ""))) throw error;
+    if (!/no such table:\s*(?:main\.)?website_site_domains/i.test(String(error?.message || ""))) throw error;
   }
 
   return projectOriginAllowed;
