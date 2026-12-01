@@ -252,14 +252,10 @@ export async function onRequestPost({ request, env }) {
         LIMIT 1
       `).bind(projectId).first();
       if (activated?.current_release_id !== releaseId) {
-        await Promise.all(uploadedKeys.map(async key => {
-          try { await env.SITE_ASSETS.delete(key); } catch {}
-        }));
-        await env.DB.prepare(`
-          UPDATE website_site_releases
-          SET status = 'failed'
-          WHERE project_id = ? AND release_id = ?
-        `).bind(projectId, releaseId).run();
+        // Keep this immutable release and its R2 objects for now. A concurrent
+        // rollback may already have read this release's manifest and be checking
+        // its objects; deleting them here could race with that rollback's commit.
+        // Retention cleanup can remove inactive releases in a separate safe job.
         return reply({
           success: false,
           error: "Another publish or rollback changed the active website. Refresh release history and try again."
