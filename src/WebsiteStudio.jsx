@@ -87,6 +87,8 @@ const starterWebsite = (createIdentity = true) => ({
     id: makeId(),
     title: "Home",
     slug: "index",
+    seoTitle: "",
+    seoDescription: "",
     sections: [
       {
         id: makeId(), type: "hero", title: "Create Something Amazing",
@@ -286,8 +288,8 @@ function normalizeWebsite(input, identityFallback = null) {
           id,
           title,
           slug,
-          seoTitle: String(page.seoTitle || "").slice(0, 150),
-          seoDescription: String(page.seoDescription || "").slice(0, 300),
+          seoTitle: String(page.seoTitle || page.seo?.title || "").slice(0, 150),
+          seoDescription: String(page.seoDescription || page.seo?.description || "").slice(0, 300),
           sections: (Array.isArray(page.sections) ? page.sections : [])
             .slice(0, 20)
             .map(section => ({
@@ -435,15 +437,31 @@ function auditWebsite(website, { inboxActivated = false } = {}) {
   if (buttonContrast !== null && buttonContrast < 4.5) add("warning", `White text on the accent color has ${buttonContrast.toFixed(2)}:1 contrast.`, "Accessibility");
 
   const usedSlugs = new Set();
+  const seenPageSeoTitles = new Set();
+  const seenPageSeoDescriptions = new Set();
   let hasContactForms = false;
   website.pages.forEach((page, pageIndex) => {
+    const pageLocation = page.title || `Page ${pageIndex + 1}`;
     if (!page.title?.trim()) add("warning", "Give this page a descriptive name.", `Page ${pageIndex + 1}`);
-    if (page.seoTitle?.trim() && page.seoTitle.trim().length > 60) {
-      add("warning", "Keep this page's SEO title near 60 characters where practical.", page.title || `Page ${pageIndex + 1}`);
+    const pageSeoTitle = String(page.seoTitle || (page.slug === "index"
+      ? website.seo?.title || website.name
+      : `${page.title} | ${website.name}`)).trim();
+    const pageSeoDescription = String(page.seoDescription || website.seo?.description || "").trim();
+    if (!pageSeoTitle) add("error", "Add an SEO title for this page.", pageLocation);
+    else {
+      if (pageSeoTitle.length > 60) add("warning", "Keep this page's SEO title near 60 characters where practical.", pageLocation);
+      const titleKey = pageSeoTitle.toLowerCase();
+      if (seenPageSeoTitles.has(titleKey)) add("warning", "This page shares its SEO title with another page. Give each page a unique title.", pageLocation);
+      seenPageSeoTitles.add(titleKey);
     }
-    if (page.seoDescription?.trim() &&
-        (page.seoDescription.trim().length < 50 || page.seoDescription.trim().length > 160)) {
-      add("warning", "Aim for this page's SEO description between 50 and 160 characters.", page.title || `Page ${pageIndex + 1}`);
+    if (!pageSeoDescription) add("error", "Add an SEO description for this page or a website-wide fallback.", pageLocation);
+    else {
+      if (pageSeoDescription.length < 50 || pageSeoDescription.length > 160) {
+        add("warning", "Aim for this page's SEO description between 50 and 160 characters.", pageLocation);
+      }
+      const descriptionKey = pageSeoDescription.toLowerCase();
+      if (seenPageSeoDescriptions.has(descriptionKey)) add("warning", "This page shares its SEO description with another page. Write a unique description.", pageLocation);
+      seenPageSeoDescriptions.add(descriptionKey);
     }
     if (page.slug !== "index" && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(page.slug || "")) {
       add("error", "This page URL slug is invalid. Use lowercase letters, numbers and hyphens.", page.title || `Page ${pageIndex + 1}`);
@@ -974,6 +992,8 @@ export default function WebsiteStudio({ onBack }) {
     const title = `New Page ${website.pages.length}`;
     const page = {
       id: makeId(), title, slug: uniquePageSlug(title, website.pages),
+      seoTitle: "",
+      seoDescription: "",
       sections: [{ id: makeId(), type: "hero", title, subtitle: "Add your page content here.", buttonText: "" }]
     };
     updateWebsite({ pages: [...website.pages, page] });
