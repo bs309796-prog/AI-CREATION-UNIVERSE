@@ -104,6 +104,17 @@ function validBody(overrides = {}) {
   };
 }
 
+test("shared publishing mutations are blocked on Preview without isolated D1", async () => {
+  const request = new Request("https://website-studio-generation-qu.ai-creation-universe.pages.dev/api/publish-shared-website", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({})
+  });
+  const response = await onRequestPost({ request, env: {} });
+  assert.equal(response.status, 503);
+  assert.match((await response.json()).error, /isolated Preview D1/);
+});
+
 test("GET reports shared publishing unavailable until both bindings exist", async () => {
   const response = await onRequestGet({ env: {} });
   assert.equal(response.status, 200);
