@@ -152,3 +152,13 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 - `workers_dev` is disabled and no route, custom hostname, DNS record, or TLS certificate is declared. This avoids accidentally exposing the draft runtime.
 - Do not copy the Production D1 ID from the root Pages `wrangler.jsonc`. Do not apply migrations 0003–0005 to Production. Apply the required migrations only after the isolated Preview D1 database and bindings have been confirmed.
 - This config template is preparation only; no Cloudflare resource has been created, deployed, or changed.
+
+
+## 12. Shared publishing abuse protection
+
+- Added an atomic D1-backed hourly quota for shared website publishes: five authenticated publish attempts per Website ID per UTC hour.
+- The counter is keyed by a salted SHA-256 hash of the project ID, not a visitor-controlled IP address, so rotating client IP headers cannot bypass it and raw Owner Keys are never stored in the limiter.
+- The endpoint validates the Owner Key and all release paths before consuming a quota slot. It returns HTTP 429 with `Retry-After`, remaining count, and reset time when the limit is reached.
+- If the quota table is missing or D1 is unavailable, shared publishing fails closed with HTTP 503 rather than allowing unmetered uploads.
+- Added `migrations/0006_shared_publish_limits.sql` and regression tests for hourly reset, project isolation, blocking, and fail-closed behavior.
+- Migration 0006 is not applied anywhere. The quota is source-only until isolated Preview D1 is provisioned and the migration is safely applied there.
