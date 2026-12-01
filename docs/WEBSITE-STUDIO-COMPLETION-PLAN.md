@@ -757,3 +757,10 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 
 - Published pages now include Open Graph and Twitter image metadata when a page has a public HTTPS hero/content image.
 - The image alt text uses the section's descriptive alt text or a safe page/section title fallback; pages without a public image keep text-only sharing metadata.
+
+
+## AI generation progress feedback — development update (2026-12-01)
+
+- Added an accessible indeterminate progress indicator for website and source-code generation.
+- The UI explains that generation time depends on prompt complexity and provider, and intentionally avoids fabricated percentage estimates.
+- Reduced-motion preferences are respected.
