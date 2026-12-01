@@ -277,6 +277,12 @@ export async function onRequestPost({ request, env }) {
       } catch { return false; }
     }) || stableProjectUrl;
     const deploymentStatus = String(deployment.latest_stage?.status || deployment.status || "unknown").toLowerCase();
+    if (deployment.is_skipped || deploymentStatus === "skipped") {
+      const skipReason = String(deployment.skip_reason || "").replace(/_/g, " ");
+      throw new Error(
+        `Cloudflare skipped the deployment${skipReason ? ` (${skipReason})` : ""}. Check the Pages deployment settings and try again.`
+      );
+    }
     if (["failure", "canceled"].includes(deploymentStatus)) {
       throw new Error(`Cloudflare accepted the upload but the deployment ended with status: ${deploymentStatus}.`);
     }
