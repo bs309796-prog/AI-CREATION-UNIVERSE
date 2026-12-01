@@ -440,7 +440,7 @@ EDITING RULES:
 5. If the user asks to change the design, update theme and relevant section content while preserving the website's purpose and information.
 6. Preserve all existing safe HTTPS image URLs exactly when they are unchanged. Never invent image URLs, credentials, real testimonials, addresses, phone numbers or certifications.
 7. Keep all website text in the language already used unless the user requests a language change.
-8. Use only supported section types: hero, about, features, services, gallery, testimonials, pricing, faq, stats, team, contact, form, cta, image, footer.
+8. Use only supported section types: hero, about, features, services, gallery, testimonials, pricing, faq, stats, team, contact, form, login, register, cta, image, footer. Login/register sections must use Supabase Auth and must not contain credentials.
 9. Return the entire revised website, not a patch, explanation, HTML, Markdown or code fence. Use meaningful, specific content and valid six-digit hex colors.
 `;
 }
