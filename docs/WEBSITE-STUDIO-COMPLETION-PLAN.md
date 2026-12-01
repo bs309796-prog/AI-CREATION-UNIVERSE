@@ -692,3 +692,12 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Updated rollback to reject a release already locked for cleanup and to conditionally activate only when no cleanup lock exists. This prevents a scheduled R2 deletion from racing a rollback and restoring a release whose files are being removed.
 - Shared-hosting readiness now requires the cleanup-lock schema. The Preview Worker Cron remains disabled until isolated Preview D1/R2 resources and migrations are provisioned.
 - No tests or runtime cleanup were run in this development step; these changes are queued for the consolidated final audit.
+
+
+## Accessibility, contact transparency and publish-readiness checks — development update (2026-12-01)
+
+- Added keyboard skip links and labelled main navigation to generated HTML; the visual preview now uses semantic navigation and marks the active page.
+- Extended the pre-publish audit with duplicate/invalid page slug checks, empty-page warnings, section-level contrast warnings, missing image-alt warnings, and a warning when contact forms are present but the private Owner Inbox has not been activated.
+- Custom HTML forms are explicitly identified as not automatically connected to Owner Inbox, avoiding a misleading production-ready claim for unconfigured forms.
+- Added a plain-language privacy notice below generated contact forms explaining that contact details are sent to the site owner for a response and asking visitors not to submit sensitive information.
+- These changes are source-only and remain queued for the consolidated final audit.
