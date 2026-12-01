@@ -36,6 +36,64 @@ function normalizePath(pathname) {
   return trailingSlash ? safe + "/index.html" : safe;
 }
 
+async function readContactSubmission(request, maxBytes = 16 * 1024) {
+  const declaredLength = Number(request.headers.get("Content-Length") || 0);
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    return { error: "Contact form submission is too large.", status: 413 };
+  }
+
+  const reader = request.body?.getReader();
+  if (!reader) return { error: "Contact form submission is empty.", status: 400 };
+
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        return { error: "Contact form submission is too large.", status: 413 };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { error: "Contact form submission could not be read.", status: 400 };
+  }
+
+  let raw;
+  try {
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return { error: "Contact form submission must be valid UTF-8.", status: 400 };
+  }
+
+  const contentType = (request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+  if (contentType === "application/x-www-form-urlencoded") {
+    return { body: Object.fromEntries(new URLSearchParams(raw).entries()), contentType };
+  }
+  if (contentType !== "application/json") {
+    return { error: "Contact form must use JSON or URL-encoded form data.", status: 415 };
+  }
+
+  try {
+    const body = JSON.parse(raw);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return { error: "Contact form submission must be a JSON object.", status: 400 };
+    }
+    return { body, contentType };
+  } catch {
+    return { error: "Invalid contact form submission.", status: 400 };
+  }
+}
+
 function contentTypeFor(path) {
   const ext = path.split(".").pop().toLowerCase();
   return ({
@@ -87,27 +145,18 @@ export async function handlePublishedSiteRequest(request, env) {
 
     if (request.method === "OPTIONS") return contactOptions();
 
-    const type = request.headers.get("Content-Type") || "";
-    const raw = await request.text();
-    let body;
-    try {
-      body = type.includes("application/x-www-form-urlencoded")
-        ? Object.fromEntries(new URLSearchParams(raw).entries())
-        : JSON.parse(raw);
-    } catch {
-      return json({ success: false, error: "Invalid contact form submission." }, 400);
-    }
+    const parsed = await readContactSubmission(request);
+    if (parsed.error) return json({ success: false, error: parsed.error }, parsed.status);
+    const body = parsed.body;
     // The tenant identity comes from the verified hostname, never from visitor input.
     body.projectId = domain.project_id;
     const headers = new Headers(request.headers);
     headers.delete("Content-Length");
-    headers.set("Content-Type", type.includes("application/x-www-form-urlencoded")
-      ? "application/x-www-form-urlencoded"
-      : "application/json");
+    headers.set("Content-Type", parsed.contentType);
     const trustedRequest = new Request(request.url, {
       method: "POST",
       headers,
-      body: type.includes("application/x-www-form-urlencoded")
+      body: parsed.contentType === "application/x-www-form-urlencoded"
         ? new URLSearchParams(body).toString()
         : JSON.stringify(body)
     });
