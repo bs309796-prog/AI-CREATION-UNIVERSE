@@ -175,7 +175,11 @@ export async function onRequestPost({ request, env }) {
 
     // Confirm the requested release is still the active pointer after the atomic
     // batch. A concurrent publish/rollback may have won after the preflight reads.
-    const activated = await env.DB.prepare(`
+    // Read from the D1 primary so read-after-write verification cannot be answered by a lagging replica.
+    const verificationDb = typeof env.DB.withSession === "function"
+      ? env.DB.withSession("first-primary")
+      : env.DB;
+    const activated = await verificationDb.prepare(`
       SELECT current_release_id
       FROM website_site_settings
       WHERE project_id = ?
