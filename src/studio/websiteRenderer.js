@@ -57,7 +57,7 @@ function safeImage(value) {
       return "";
     }
     if (segments.some(segment =>
-      segment === "." || segment === ".." || segment.includes("/") || segment.includes("\\\\")
+      segment === "." || segment === ".." || segment.includes("/") || segment.includes(String.fromCharCode(92))
     )) return "";
     return escapeHTML(image);
   }
