@@ -7,7 +7,7 @@ import { csvCell } from "./studio/csv.js";
 import { normalizeSectionDesign } from "./studio/section-design.js";
 import { safeImageSource } from "./studio/website-images.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
-import { getWebsiteExportPageFilename } from "./studio/website-export.js";
+import { getWebsiteExportPageFilename, getWebsiteExportPageLinks } from "./studio/website-export.js";
 
 const SECTION_TYPES = [
   "hero", "about", "features", "services", "gallery",
@@ -2723,8 +2723,9 @@ export default function WebsiteStudio({ onBack }) {
         return;
       }
       const zip = new JSZip();
+      const exportPageFiles = getWebsiteExportPageLinks(website.pages);
       website.pages.forEach((page, pageIndex) => {
-        zip.file(getWebsiteExportPageFilename(page, pageIndex), makePageHTML(website, page, "", { mode: "export" }));
+        zip.file(exportPageFiles[pageIndex].filename, makePageHTML(website, page, "", { mode: "export" }));
       });
       const activeSharedDomain = website.sharedDomain?.status === "verified" &&
         website.sharedDomain?.tlsStatus === "active" && website.sharedDomain?.isPrimary &&
@@ -2740,10 +2741,9 @@ export default function WebsiteStudio({ onBack }) {
 
       // A touch-friendly local start page gives Android users a clear entry point
       // after extracting the archive, without changing the site's actual homepage.
-      const startPageLinks = website.pages.map((page, index) => {
-        const fileName = getWebsiteExportPageFilename(page, index);
-        return `<a class="page-link" href="./${escapeHTML(fileName)}"><span>${escapeHTML(page.title || `Page ${index + 1}`)}</span><small>${escapeHTML(fileName)}</small></a>`;
-      }).join("\n");
+      const startPageLinks = exportPageFiles.map((item, index) =>
+        `<a class="page-link" href="./${escapeHTML(item.filename)}"><span>${escapeHTML(item.title)}</span><small>${escapeHTML(item.filename)}</small></a>`
+      ).join("\n");
       zip.file("START-HERE.html", `<!doctype html>
 <html lang="en">
 <head>
