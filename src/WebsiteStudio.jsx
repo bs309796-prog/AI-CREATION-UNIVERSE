@@ -1544,6 +1544,9 @@ export default function WebsiteStudio({ onBack }) {
             image: /^https:\/\//i.test(section.image || "") ? section.image : "",
             iconImage: /^https:\/\//i.test(section.iconImage || "") ? section.iconImage : "",
             heroBackgroundImage: /^https:\/\//i.test(section.heroBackgroundImage || "") ? section.heroBackgroundImage : "",
+            hasLocalImage: String(section.image || "").startsWith("data:image/"),
+            hasLocalHeroBackgroundImage: String(section.heroBackgroundImage || "").startsWith("data:image/"),
+            hasLocalIconImage: String(section.iconImage || "").startsWith("data:image/"),
             imageAlt: String(section.imageAlt || "").slice(0, 300),
             backgroundColor: section.backgroundColor || "",
             textColor: section.textColor || "",
@@ -1591,17 +1594,23 @@ export default function WebsiteStudio({ onBack }) {
             );
           }
           if (previousSection?.id) claimedSectionIds.add(previousSection.id);
-          const imageChanged = Boolean(section.image && section.image !== previousSection?.image);
+          const removeSectionImage = section.removeImage === true ||
+            (section.removeHeroBackgroundImage === true && section.type === "hero");
+          const imageChanged = removeSectionImage || Boolean(section.image && section.image !== previousSection?.image);
           return {
             ...(previousSection || {}),
             ...section,
             id: previousSection?.id || section.id,
-            image: section.image || previousSection?.image || "",
-            iconImage: section.iconImage || previousSection?.iconImage || "",
-            imageAlt: imageChanged
-              ? (section.imageAlt || "")
-              : (section.imageAlt?.trim() ? section.imageAlt : (previousSection?.imageAlt || "")),
-            heroBackgroundImage: section.heroBackgroundImage || previousSection?.heroBackgroundImage || ""
+            image: removeSectionImage ? "" : (section.image || previousSection?.image || ""),
+            iconImage: section.removeIconImage === true ? "" : (section.iconImage || previousSection?.iconImage || ""),
+            imageAlt: removeSectionImage
+              ? ""
+              : imageChanged
+                ? (section.imageAlt || "")
+                : (section.imageAlt?.trim() ? section.imageAlt : (previousSection?.imageAlt || "")),
+            heroBackgroundImage: section.removeHeroBackgroundImage === true
+              ? ""
+              : (section.heroBackgroundImage || previousSection?.heroBackgroundImage || "")
           };
         });
         return {
