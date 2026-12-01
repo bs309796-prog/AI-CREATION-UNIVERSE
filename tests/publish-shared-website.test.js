@@ -19,6 +19,11 @@ async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.e
             async first() {
               calls.push({ type: "first", sql, values });
               if (sql.includes("website_cloud_projects")) return { owner_key_hash: ownerKeyHash };
+              if (
+                sql.includes("SELECT project_id FROM website_site_releases LIMIT 1") ||
+                sql.includes("SELECT project_id FROM website_site_settings LIMIT 1") ||
+                sql.includes("SELECT hostname FROM website_site_domains LIMIT 1")
+              ) return { ready: 1 };
               return null;
             },
             async run() {
