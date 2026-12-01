@@ -2115,6 +2115,11 @@ export default function WebsiteStudio({ onBack }) {
         !importedDomain.endsWith(".pages.dev");
       const imported = normalizeWebsite({
         ...rawProject,
+        // Imported provider/domain status is untrusted. Re-publish and re-verify
+        // shared-hosted domains instead of inheriting a claimed active hostname.
+        publishedUrl: rawProject.hostingProvider === "shared" ? "" : rawProject.publishedUrl,
+        hostingProvider: "pages",
+        sharedDomain: null,
         customDomain: validImportedDomain
           ? { domain: importedDomain, status: "pending" }
           : null
