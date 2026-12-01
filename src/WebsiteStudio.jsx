@@ -912,11 +912,6 @@ export default function WebsiteStudio({ onBack }) {
   }, [website]);
 
   useEffect(() => {
-    setPublishedUrl(website.publishedUrl || "");
-    setCustomDomainResult(website.customDomain || null);
-  }, [website.projectId, website.publishedUrl, website.customDomain]);
-
-  useEffect(() => {
     const source = activeSection?.type === "hero"
       ? activeSection.heroBackgroundImage || activeSection.image
       : activeSection?.image;
