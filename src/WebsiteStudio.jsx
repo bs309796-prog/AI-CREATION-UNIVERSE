@@ -2240,19 +2240,22 @@ export default function WebsiteStudio({ onBack }) {
             {!sharedDomainCapability?.ready && <p style={{ fontSize: 13, color: "#fbbf24" }}>
               Shared custom domains are not available in this environment yet. {sharedDomainCapability?.message || "Checking configuration..."}
             </p>}
+            {sharedDomainCapability?.ready && !sharedDomainCapability?.creationEnabled && <p style={{ fontSize: 13, color: "#fbbf24" }}>
+              New shared custom-domain connections are disabled. Existing domains can still be checked or removed.
+            </p>}
             <label>Custom Domain</label>
-            <input style={inputStyle} value={sharedDomainInput} disabled={!sharedDomainCapability?.ready}
+            <input style={inputStyle} value={sharedDomainInput} disabled={!sharedDomainCapability?.ready || !sharedDomainCapability?.creationEnabled}
               onChange={e => setSharedDomainInput(e.target.value)}
               placeholder="www.example.com or shop.example.com" />
             <button style={buttonStyle} onClick={() => manageSharedDomain("add")}
-              disabled={cloudLoading || !sharedDomainCapability?.ready || !sharedDomainInput.trim()}>
+              disabled={cloudLoading || !sharedDomainCapability?.ready || !sharedDomainCapability?.creationEnabled || !sharedDomainInput.trim()}>
               {cloudLoading ? "Connecting..." : "Connect Shared Custom Domain"}
             </button>
             {sharedDomainResult && <div style={{ marginTop: 10, fontSize: 13 }}>
               <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginBottom: 10 }}>
                 <button style={buttonStyle} onClick={() => manageSharedDomain("status")} disabled={cloudLoading || !sharedDomainCapability?.ready}>Refresh Domain Status</button>
                 <button style={buttonStyle} onClick={() => manageSharedDomain("retry")} disabled={cloudLoading || !sharedDomainCapability?.ready}>Retry Verification</button>
-                <button style={buttonStyle} onClick={() => manageSharedDomain("primary")} disabled={cloudLoading || !sharedDomainCapability?.ready || sharedDomainResult.status !== "verified" || sharedDomainResult.tlsStatus !== "active"}>Make Primary Domain</button>
+                <button style={buttonStyle} onClick={() => manageSharedDomain("primary")} disabled={cloudLoading || !sharedDomainCapability?.ready || !sharedDomainCapability?.creationEnabled || sharedDomainResult.status !== "verified" || sharedDomainResult.tlsStatus !== "active"}>Make Primary Domain</button>
                 <button style={buttonStyle} onClick={() => manageSharedDomain("remove")} disabled={cloudLoading || !sharedDomainCapability?.ready}>Remove Domain</button>
               </div>
               <p>Domain: <strong>{sharedDomainResult.domain}</strong> · Hostname: <strong>{sharedDomainResult.providerStatus || sharedDomainResult.status}</strong> · TLS: <strong>{sharedDomainResult.sslStatus || sharedDomainResult.tlsStatus}</strong></p>
