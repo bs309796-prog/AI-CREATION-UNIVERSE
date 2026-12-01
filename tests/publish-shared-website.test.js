@@ -11,6 +11,10 @@ async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.e
   let activeReleaseId = null;
   const ownerKeyHash = await sha256Hex(OWNER_KEY);
   const DB = {
+    withSession(consistency) {
+      calls.push({ type: "session", consistency });
+      return this;
+    },
     prepare(sql) {
       const statement = {
         sql,
@@ -107,6 +111,7 @@ test("POST stores immutable R2 objects and atomically activates the new release"
   const data = await response.json();
   assert.equal(response.status, 201);
   assert.equal(data.success, true);
+  assert.ok(calls.some(call => call.type === "session" && call.consistency === "first-primary"));
   assert.equal(data.fileCount, 2);
   assert.equal(data.url, `https://site-${PROJECT_ID}.sites.example.test`);
   assert.equal(objects.length, 2);
