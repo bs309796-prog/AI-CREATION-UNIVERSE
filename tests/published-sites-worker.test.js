@@ -36,7 +36,7 @@ function makeEnv({ domain = { project_id: PROJECT_ID, current_release_id: RELEAS
       return object;
     }
   };
-  return { env: { DB, SITE_ASSETS }, calls, R2Calls };
+  return { env: { DB, SITE_ASSETS, SHARED_HOSTING_ENABLED: "true" }, calls, R2Calls };
 }
 
 test("serves the current published release from private R2 storage", async () => {
@@ -85,9 +85,21 @@ test("rejects encoded path separators before accessing R2", async () => {
 test("returns 503 when shared hosting bindings are missing", async () => {
   const response = await handlePublishedSiteRequest(
     new Request("https://shop.example.com/"),
-    {}
+    { SHARED_HOSTING_ENABLED: "true" }
   );
   assert.equal(response.status, 503);
+});
+
+test("does not serve any tenant site while the shared-hosting feature flag is disabled", async () => {
+  const { env, R2Calls, calls } = makeEnv();
+  env.SHARED_HOSTING_ENABLED = "false";
+  const response = await handlePublishedSiteRequest(
+    new Request("https://shop.example.com/"),
+    env
+  );
+  assert.equal(response.status, 404);
+  assert.equal(R2Calls.length, 0);
+  assert.equal(calls.length, 0);
 });
 
 test("routes contact submissions using the verified hostname project, not visitor projectId", async () => {
