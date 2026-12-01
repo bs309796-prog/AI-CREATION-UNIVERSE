@@ -308,3 +308,10 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Replaced native browser confirms for shared-domain remove/primary and Pages-domain remove with the shared mobile dialog.
 - Preserved action routing and DNS/TLS prerequisite language; actual domain lifecycle remains subject to final end-to-end verification.
 - Added regression assertion for the in-app confirmation path.
+
+
+## Owner Inbox and local version dialogs — source-only refinement (2026-12-01)
+
+- Native confirms for deleting an Owner Inbox message and restoring a local history version were replaced with the shared in-app dialog.
+- The pending action retains the selected message/version and only runs after explicit confirmation.
+- Added source regression coverage; no test/build/device checks were executed.
