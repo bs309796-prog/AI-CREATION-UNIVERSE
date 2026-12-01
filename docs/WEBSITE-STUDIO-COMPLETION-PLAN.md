@@ -901,3 +901,9 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 - This is a compatibility-preservation change only; it does not expand the Website Studio scope or mark other studios complete. No tests/build were run.
 
 - Added the matching disabled login/register form representation to the visual editor preview so these sections are visible in both visual and rendered/exported website views. The visual editor preview intentionally does not perform real authentication; live sign-in/sign-up is reserved for the final runtime audit on a configured published/Preview origin.
+
+
+## Rendered preview navigation — development update (2026-12-01)
+
+- Restored page navigation inside the sandboxed rendered preview. Preview links now send a page ID to the parent editor, which accepts messages only from its own iframe and only for pages in the active project.
+- Published/exported navigation remains ordinary relative links to the generated HTML filenames.
