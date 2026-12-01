@@ -24,7 +24,7 @@ async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.e
             if (quotaUnavailable) throw new Error("quota table unavailable");
             return quotaBlocked ? null : { request_count: 1 };
           }
-          if (sql.includes("SELECT project_hash FROM website_shared_publish_limits")) {
+          if (sql.includes("SELECT project_id FROM website_shared_publish_limits")) {
             if (quotaSchemaMissing) throw new Error("no such table: website_shared_publish_limits");
             return { ready: 1 };
           }
@@ -36,7 +36,7 @@ async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.e
             sql.includes("SELECT project_id FROM website_site_releases LIMIT 1") ||
             sql.includes("SELECT project_id FROM website_site_settings LIMIT 1") ||
             sql.includes("SELECT hostname FROM website_site_domains LIMIT 1") ||
-            sql.includes("SELECT project_hash FROM website_shared_publish_limits LIMIT 1")
+            sql.includes("SELECT project_id FROM website_shared_publish_limits LIMIT 1")
           ) return { ready: 1 };
           return null;
         },
