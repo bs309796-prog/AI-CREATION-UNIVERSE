@@ -119,7 +119,7 @@ These are development-preview tests, not production deployment verification. Des
 - Production main branch: intentionally unchanged; no merge or production deployment authorized.
 - Active development branch: `website-studio-generation-quotas` (PR #8 draft); Production `main` remains unchanged.
 - Feature-branch automated tests/builds are paused until the implementation phase is complete; no manual tests are being run now.
-- Overall Website Studio completion: not complete; continue the remaining source implementation first, then perform WS-06 final verification and record evidence before completion.
+- Overall Website Studio source implementation: complete for the currently approved Phase B scope after the 2026-12-01 final source audit updates. The consolidated WS-06 acceptance, bug-fix, build, Preview/runtime, Cloudflare/D1/R2, Android/desktop, and launch-readiness phase has not started and remains required. Do not describe Website Studio as end-to-end or production complete until that phase passes.
 
 
 ## Follow-up work recorded — 2026-11-30
@@ -142,7 +142,7 @@ These are development-preview tests, not production deployment verification. Des
 ## Advanced source-code editor and AI code generation — 2026-11-30
 
 - Added an Advanced Code Editor to Website Studio for custom HTML, CSS, JavaScript and React JSX.
-- Added a sandboxed Rendered Website preview mode for the actual exported HTML output; the iframe allows scripts/forms but does not grant same-origin access to the editor.
+- Added a sandboxed Rendered Website preview mode for the actual exported HTML output. The iframe grants scripts only for the editor's internal page navigation; it does not grant same-origin or form permissions. Custom JavaScript and live Supabase/REST integrations are disabled in preview, and custom HTML is sanitized before rendering. External images, fonts and CSS resources may still load.
 - Extended the ZIP export with editable `source/custom.html`, `source/styles.css`, `source/script.js`, and (when React code is supplied) a runnable Vite React starter under `react-source/`.
 - Added `mode: "fullCode"` to the Gemini generation endpoint and a matching UI action to generate HTML/CSS/JS/React code from the user's website idea.
 - Added API validation so incomplete AI code responses fail with a clear 502 response instead of being saved as a successful result.
