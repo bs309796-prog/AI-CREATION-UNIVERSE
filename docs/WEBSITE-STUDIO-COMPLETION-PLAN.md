@@ -557,3 +557,11 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - It rejects HTTP, protocol-relative, script, SVG data, credentialed URLs, control characters, encoded path separators, and dot-segment traversal.
 - Added renderer regression tests for HTML escaping, CTA safety, HTTPS/local image paths, uploaded raster data URLs, and encoded traversal cases.
 - Validation commit `f355fe9b7b2ea08f53da2c173ad3dc80682ca85c`: **148 tests passed, 0 failed; Vite production build passed**. Cloudflare Pages Preview build was still in progress at the time of this note.
+
+
+## Website export and preview image-source hardening — 2026-12-01
+
+- Hardened the legacy Website Studio HTML renderer's image-source handling. External images must be valid HTTPS URLs without embedded credentials; same-origin paths reject encoded separators and decoded traversal segments; only bounded base64 raster data images (PNG/JPEG/WebP/GIF) are accepted for uploaded-image preservation. SVG data URLs, insecure HTTP, protocol-relative paths, malformed URLs, credentials, and path traversal are rejected.
+- Added renderer regression tests for HTML text escaping, safe HTTPS/local/data-raster images, credentialed URLs, insecure protocols, SVG data URLs, encoded separators, and traversal paths.
+- Validation: commit `f355fe9b7b2ea08f53da2c173ad3dc80682ca85c`, GitHub Actions run [46576681192](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46576681192): **148 tests passed, 0 failed; Vite production build passed**. Cloudflare Pages Preview deployment succeeded: [Preview](https://9acd93b1.ai-creation-universe.pages.dev).
+- This verifies renderer source behavior and the Pages build/deployment. It does not replace the required visual/browser checks of uploaded images, extracted multi-page ZIP navigation, iframe preview, and published website behavior on Android and desktop.
