@@ -81,3 +81,22 @@ test("local project deletion uses a scoped mobile confirmation dialog", () => {
   assert.match(source, /Its cloud copy and published website will remain unchanged/);
   assert.doesNotMatch(source, /window\.confirm\(\`Delete the local saved copy/);
 });
+
+
+test("saved-project loading and overwrite use responsive in-app dialogs", () => {
+  assert.match(source, /type: "load-local-project", projectNames: names/);
+  assert.match(source, /const confirmLoadLocalProject/);
+  assert.match(source, /type: "confirm-overwrite-local-project"/);
+  assert.match(source, /const confirmOverwriteLocalProject/);
+  assert.doesNotMatch(source, /window\.prompt\("Saved projects on this device:/);
+  assert.doesNotMatch(source, /window\.confirm\(\`A project named/);
+});
+
+test("cloud release restore and project deletion use the shared confirmation dialog", () => {
+  assert.match(source, /action: "restore-shared-release"/);
+  assert.match(source, /action: "restore-cloud-version"/);
+  assert.match(source, /action: "delete-cloud-project"/);
+  assert.match(source, /const confirmDialogAction/);
+  assert.doesNotMatch(source, /window\.confirm\("Restore this website release/);
+  assert.doesNotMatch(source, /window\.confirm\(\`Restore cloud version/);
+});
