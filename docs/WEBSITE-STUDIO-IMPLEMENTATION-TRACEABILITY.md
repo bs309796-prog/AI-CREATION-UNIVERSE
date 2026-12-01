@@ -256,3 +256,11 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Advanced Code Editor now includes a multi-file companion image uploader (PNG/JPG/WebP/GIF), a list/removal control, and per-file (300 KB), count (50), and project-total (900 KB) limits. Uploaded files are added to the project model and exported into their relative ZIP paths.
 - Added `tests/website-assets.test.js` for path safety, dot-relative paths, deduplication, allowed data URLs, and storage budget enforcement.
 - This does not automatically import video/audio, CSS background assets, or non-image files. Browser folder-path behavior and Android multi-file selection still require real-device acceptance. Tests/build have not been run; no deployment or Production change was made.
+
+
+## Android native file and colour picker controls — source-only update (2026-12-01)
+
+- Added coarse-pointer styles for visible file inputs used by section images, section icons, custom fonts, and imported companion assets: full-width layout, 48px minimum control height, readable text, and a larger styled file-selector button.
+- Added 44px minimum colour-picker targets for section and global theme colours. Hidden JSON/HTML import inputs retain their hidden state.
+- Extended `tests/website-studio-panels.test.js` with source assertions for these touch styles.
+- This improves source-level touch sizing only; browser-native picker UI, multi-file selection, folder path preservation, Android keyboard overlap, and portrait/landscape behavior remain unverified. Tests/build/device checks were not run; no deployment or Production change was made.
