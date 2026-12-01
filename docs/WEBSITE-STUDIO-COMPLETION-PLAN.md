@@ -832,3 +832,8 @@ The following source changes were made after the previously recorded 163-test/pr
 - Extracts page title, meta description, language, body HTML, inline CSS, and safe HTTPS stylesheet references. Imported markup and styles can be edited through Advanced Code Editor and flow through the existing preview, ZIP export, and publishing renderer.
 - Removes scripts, embedded frames/objects, base/refresh elements, inline event handlers, unsafe link/image URLs, and form submission destinations. Scripts are not automatically imported or executed; users can review and add trusted JavaScript manually.
 - Source implementation only. No tests, build, browser preview, or deployment were run for this addition; include it in the consolidated final audit.
+
+
+## Autosave exit flush — development update (2026-12-01)
+
+- The debounced local autosave now also flushes the latest project on browser page-hide and when navigating away from Website Studio inside the app, reducing the chance that the final keystrokes are lost when the debounce timer is cancelled.
