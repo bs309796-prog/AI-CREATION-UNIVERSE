@@ -1557,9 +1557,9 @@ export default function WebsiteStudio({ onBack }) {
       }
       // An imported JSON backup is user-controlled: retain a syntactically valid domain
       // only as pending so it cannot impersonate Cloudflare-verified DNS/TLS state.
-      const importedDomain = String(rawProject.customDomain?.domain || "").trim().toLowerCase().replace(/\\.$/, "");
+      const importedDomain = String(rawProject.customDomain?.domain || "").trim().toLowerCase().replace(/\.$/, "");
       const validImportedDomain = importedDomain.length <= 253 &&
-        /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/i.test(importedDomain) &&
+        /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(importedDomain) &&
         !importedDomain.endsWith(".pages.dev");
       const imported = normalizeWebsite({
         ...rawProject,
