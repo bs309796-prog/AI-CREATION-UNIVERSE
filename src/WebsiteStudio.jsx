@@ -7,6 +7,7 @@ import { csvCell } from "./studio/csv.js";
 import { normalizeSectionDesign } from "./studio/section-design.js";
 import { safeImageSource } from "./studio/website-images.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
+import { getWebsiteExportPageFilename } from "./studio/website-export.js";
 
 const SECTION_TYPES = [
   "hero", "about", "features", "services", "gallery",
@@ -745,7 +746,8 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
       : website.customDomain?.status === "active" && website.customDomain?.domain
         ? `https://${website.customDomain.domain}`
         : website.publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`);
-  const canonicalPath = page.slug === "index" ? "/" : `/${slugify(page.slug)}.html`;
+  const pageIndex = website.pages.findIndex(item => item.id === page.id);
+  const canonicalPath = pageIndex === 0 ? "/" : `/${getWebsiteExportPageFilename(page, pageIndex)}`;
   const pageSeoTitle = page.seoTitle?.trim() || (page.slug === "index"
     ? website.seo?.title || website.name
     : `${page.title} | ${website.name}`);
@@ -770,13 +772,13 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
   const canonicalUrl = `${canonicalOrigin}${canonicalPath}`;
   const header = website.header || {};
   const footer = website.footer || {};
-  const nav = header.showNavigation === false ? "" : website.pages.map(p => {
+  const nav = header.showNavigation === false ? "" : website.pages.map((p, pageIndex) => {
     // In the rendered preview, route navigation through the parent editor.
     if (isPreviewDocument) {
       return `<a href="#acu-preview-${escapeHTML(p.id)}" data-acu-preview-page="${escapeHTML(p.id)}">${escapeHTML(p.title)}</a>`;
     }
     // Keep published/exported navigation targets identical to the ZIP filenames.
-    const targetFile = p.slug === "index" ? "index.html" : `${slugify(p.slug)}.html`;
+    const targetFile = getWebsiteExportPageFilename(p, pageIndex);
     return `<a href="./${escapeHTML(targetFile)}">${escapeHTML(p.title)}</a>`;
   }).join("");
   const headerBrand = header.showBrand === false ? "" : `<strong>${escapeHTML(header.brandText || website.name)}</strong>`;
@@ -2721,9 +2723,8 @@ export default function WebsiteStudio({ onBack }) {
         return;
       }
       const zip = new JSZip();
-      zip.file("index.html", makePageHTML(website, website.pages[0], "", { mode: "export" }));
-      website.pages.slice(1).forEach(page => {
-        zip.file(`${slugify(page.slug)}.html`, makePageHTML(website, page, "", { mode: "export" }));
+      website.pages.forEach((page, pageIndex) => {
+        zip.file(getWebsiteExportPageFilename(page, pageIndex), makePageHTML(website, page, "", { mode: "export" }));
       });
       const activeSharedDomain = website.sharedDomain?.status === "verified" &&
         website.sharedDomain?.tlsStatus === "active" && website.sharedDomain?.isPrimary &&
@@ -2740,7 +2741,7 @@ export default function WebsiteStudio({ onBack }) {
       // A touch-friendly local start page gives Android users a clear entry point
       // after extracting the archive, without changing the site's actual homepage.
       const startPageLinks = website.pages.map((page, index) => {
-        const fileName = index === 0 ? "index.html" : `${slugify(page.slug)}.html`;
+        const fileName = getWebsiteExportPageFilename(page, index);
         return `<a class="page-link" href="./${escapeHTML(fileName)}"><span>${escapeHTML(page.title || `Page ${index + 1}`)}</span><small>${escapeHTML(fileName)}</small></a>`;
       }).join("\n");
       zip.file("START-HERE.html", `<!doctype html>
