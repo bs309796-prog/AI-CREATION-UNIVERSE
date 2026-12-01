@@ -1838,12 +1838,12 @@ export default function WebsiteStudio({ onBack }) {
 
   const downloadPrivateBackup = () => {
     const blob = new Blob([JSON.stringify(website, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${slugify(website.name)}-PRIVATE-project-backup.json`;
-    a.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    triggerBlobDownload(blob, `${slugify(website.name)}-PRIVATE-project-backup.json`, {
+      documentRef: document,
+      urlApi: URL,
+      schedule: window.setTimeout.bind(window),
+      revokeDelayMs: 60000
+    });
     setMessage("Private backup downloaded. इसमें Owner Key है—इसे public website/ZIP में upload न करें।");
   };
 
@@ -2042,13 +2042,12 @@ export default function WebsiteStudio({ onBack }) {
 
   const downloadProjectJSON = () => {
     const blob = new Blob([JSON.stringify(website, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${slugify(website.name)}-PRIVATE-project-backup.json`;
-    a.click();
-    // Keep the object URL alive long enough for mobile browsers to start the download.
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    triggerBlobDownload(blob, `${slugify(website.name)}-PRIVATE-project-backup.json`, {
+      documentRef: document,
+      urlApi: URL,
+      schedule: window.setTimeout.bind(window),
+      revokeDelayMs: 60000
+    });
     setMessage("Private JSON backup exported. इसमें Owner Key है—इसे public website/ZIP या किसी के साथ share न करें।");
   };
 
