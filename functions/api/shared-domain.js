@@ -345,7 +345,7 @@ export async function onRequestPost({ request, env }) {
       success: true, domain: hostname, removed: true,
       platformDomain: platform?.hostname || "",
       providerResult: deleted || null,
-      message: "Custom domain removed. The shared platform hostname remains available."
+      message: "Custom domain removed. The shared platform hostname remains available. Remove the old CNAME and Cloudflare validation TXT records from the domain's DNS provider."
     });
   } catch (error) {
     const message = String(error?.message || "");
