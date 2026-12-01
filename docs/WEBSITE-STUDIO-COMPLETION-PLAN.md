@@ -299,3 +299,12 @@ Do not describe the Website Studio as complete until the development scope above
 - Development source changes only. Runtime/build verification is intentionally deferred to the consolidated final Website Studio test phase. Production `main` remains untouched.
 
 - Extended the Global Header/Footer Builder with independent header background/text colors and footer background/text colors. Color values are validated through the existing six-digit theme-color sanitizer and are applied to editor preview plus exported/published HTML. Commits: `a83afdc` (project color settings and HTML styling), `7161730` (editor color controls and preview).
+
+
+## Advanced Navigation — 2026-12-01
+
+- Added project-level navigation settings with backward-compatible defaults and validation: show/hide page navigation, left/center/right alignment, plain/pill/underline link styles, and adjustable 4–48 px link spacing.
+- Applied navigation settings to the standalone HTML renderer used by ZIP export and publishing, including responsive wrapping, and to the visual editor preview.
+- Fixed a static HTML footer-color interpolation issue so configured footer background and text colors are emitted as actual sanitized color values rather than literal template placeholders.
+- Commits: `515de4b` (settings, exported navigation styles, footer color fix), `5a5bd5c` (editor controls and preview).
+- Code inspection confirms settings, normalization, editor controls, preview, export renderer, and CSS are present. Runtime/build tests remain deferred to the consolidated final test phase; production `main` is unchanged.
