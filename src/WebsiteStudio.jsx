@@ -1086,6 +1086,7 @@ export default function WebsiteStudio({ onBack }) {
   const [sharedReleaseLoading, setSharedReleaseLoading] = useState(false);
   const [qualityReport, setQualityReport] = useState([]);
   const [showQualityReport, setShowQualityReport] = useState(false);
+  const [exportingWebsite, setExportingWebsite] = useState(false);
   const [publishedUrl, setPublishedUrl] = useState(website.publishedUrl || "");
   const [customDomainInput, setCustomDomainInput] = useState("");
   const [customDomainResult, setCustomDomainResult] = useState(website.customDomain || null);
@@ -2703,6 +2704,9 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const exportWebsite = async () => {
+    if (exportingWebsite) return;
+    setExportingWebsite(true);
+    setMessage("Preparing website ZIP…");
     try {
       const report = auditWebsite(website, { inboxActivated });
       setQualityReport(report);
@@ -2773,10 +2777,17 @@ export default function WebsiteStudio({ onBack }) {
       zip.file("README.txt",
         `${website.name}\n\nWebsite exported from AI Creation Universe.\nFirst extract the entire ZIP into one folder, then open the extracted index.html. Do not preview index.html from inside the ZIP archive because some Android file managers cannot resolve sibling pages while browsing an archive.\n\nThe source folder contains editable custom HTML, CSS and JavaScript. If a React component was added, the react-source folder contains a Vite React starter project.\n\nContact forms send messages to the AI Creation Universe contact service and require the website owner's inbox to be activated first. For security, submissions are accepted only from this project's platform-published URL or a verified custom domain saved in Website Studio. If you host this ZIP on an unrelated third-party domain, configure your own backend endpoint in Database & API Integrations. The exported form contains the public Website ID only; never put your private Owner Key in public files.`
       );
+      let lastProgress = -1;
       const blob = await zip.generateAsync({
         type: "blob",
         compression: "DEFLATE",
         compressionOptions: { level: 6 }
+      }, metadata => {
+        const progress = Math.max(0, Math.min(100, Math.round(metadata.percent || 0)));
+        if (progress !== lastProgress) {
+          lastProgress = progress;
+          setMessage(`Preparing website ZIP: ${progress}%`);
+        }
       });
       triggerBlobDownload(blob, `${slugify(website.name)}-website.zip`, {
         documentRef: document,
@@ -2786,7 +2797,9 @@ export default function WebsiteStudio({ onBack }) {
       });
       setMessage("Website ZIP exported successfully.");
     } catch (error) {
-      setMessage("ZIP export failed: " + error.message);
+      setMessage("ZIP export failed: " + (error?.message || "Unknown error"));
+    } finally {
+      setExportingWebsite(false);
     }
   };
 
@@ -3135,7 +3148,7 @@ export default function WebsiteStudio({ onBack }) {
         <button style={buttonStyle} onClick={downloadProjectJSON} title="Exports a private backup that includes the Owner Key">Export Private JSON</button>
         <button style={buttonStyle} onClick={() => importRef.current?.click()}>Import JSON</button>
         <button style={buttonStyle} onClick={() => existingHtmlImportRef.current?.click()}>Import Existing HTML</button>
-        <button style={{ ...buttonStyle, background: "#6c5ce7", color: "#fff" }} onClick={exportWebsite}>Export Website ZIP</button>
+        <button style={{ ...buttonStyle, background: "#6c5ce7", color: "#fff" }} onClick={exportWebsite} disabled={exportingWebsite} aria-busy={exportingWebsite}>{exportingWebsite ? "Preparing ZIP…" : "Export Website ZIP"}</button>
         <button style={{ ...buttonStyle, background: "#0f766e", color: "#fff" }} onClick={publishWebsite} disabled={cloudLoading}>{cloudLoading ? "Publishing..." : "Publish / Update Website"}</button>
         {website.hostingProvider === "shared" && <button style={buttonStyle} onClick={loadSharedReleases} disabled={sharedReleaseLoading || cloudLoading}>{sharedReleaseLoading ? "Loading releases..." : "Shared Release History"}</button>}
         <button style={buttonStyle} onClick={runWebsiteAudit}>Pre-publish Quality Check</button>
