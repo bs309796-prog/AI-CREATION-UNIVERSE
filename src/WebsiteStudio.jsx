@@ -1909,6 +1909,7 @@ export default function WebsiteStudio({ onBack }) {
       const restored = normalizeWebsite(data.project, website);
       setWebsite(restored);
       rememberCloudProject(restored, projectName);
+      setInboxActivated(true);
       setActivePageId(restored.pages[0]?.id || null);
       setActiveSectionId(null);
       setShowCloudHistory(false);
