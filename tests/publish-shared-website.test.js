@@ -6,7 +6,7 @@ import { sha256Hex } from "../functions/api/_contact.js";
 const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
 const OWNER_KEY = "A".repeat(48);
 
-async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.example.test", quotaBlocked = false, quotaUnavailable = false, quotaSchemaMissing = false, contactSchemaMissing = false, activationRace = false, activationReadError = false, domainOwnedByOther = false, domainRace = false } = {}) {
+async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.example.test", quotaBlocked = false, quotaUnavailable = false, quotaSchemaMissing = false, contactSchemaMissing = false, activationRace = false, activationReadError = false, hostnameConflict = false, domainOwnedByOther = false, domainRace = false } = {}) {
   const calls = [];
   let activeReleaseId = null;
   const ownerKeyHash = await sha256Hex(OWNER_KEY);
@@ -187,6 +187,18 @@ test("POST never deletes committed release assets when final activation verifica
   assert.equal(objects.length, 2);
   assert.equal(deletedKeys.length, 0);
   assert.equal(calls.some(call => call.type === "run" && call.sql.includes("SET status = 'failed'")), false);
+});
+
+test("POST rejects a platform hostname already owned by another project without changing ownership", async () => {
+  const { env, calls, objects, deletedKeys } = await makeEnv({ hostnameConflict: true });
+  const response = await onRequestPost({ request: makeRequest(validBody()), env });
+  const data = await response.json();
+  assert.equal(response.status, 409);
+  assert.equal(data.success, false);
+  assert.match(data.error, /already assigned to another website/);
+  assert.equal(objects.length, 2);
+  assert.equal(deletedKeys.length, 2);
+  assert.ok(calls.some(call => call.type === "run" && call.sql.includes("SET status = 'failed'")));
 });
 
 test("POST rejects an incorrect Owner Key before writing any objects", async () => {
