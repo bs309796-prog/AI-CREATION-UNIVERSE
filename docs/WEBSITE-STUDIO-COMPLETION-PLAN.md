@@ -958,3 +958,12 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 - Shared publish and rollback now stamp the time a release becomes archived and clear the timestamp when it is restored.
 - Scheduled cleanup now starts the 30-day rollback-retention window from `archived_at`, not the original release creation date. Publish readiness and rollback history require migration 0010.
 - This corrects the earlier implementation, which could have removed a long-lived release too soon after it was archived. No tests or migrations were run/applied.
+
+
+## Owner Inbox pagination and complete CSV export — source refinement (2026-12-01)
+
+- The Owner Inbox API now returns bounded cursor pages (up to 100 messages), ordered by descending message ID, and indicates whether older messages remain.
+- Website Studio exposes a Load Older Messages control and clears pagination state when switching projects.
+- CSV export now retrieves subsequent pages rather than silently exporting only the initially loaded 100 messages. A defensive 5,000-message cap is enforced and the UI explicitly reports when older messages remain beyond the cap.
+- Per-message delete/read actions and project-specific retention remain authenticated with the private Owner Key and scoped to the active project.
+- This is source implementation only. Acceptance tests and actual D1/Preview runtime evidence remain pending the agreed final consolidated testing phase.
