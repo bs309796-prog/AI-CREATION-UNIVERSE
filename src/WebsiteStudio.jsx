@@ -647,14 +647,23 @@ function sanitizePreviewCustomHTML(source) {
     return html
       .replace(/<script\b[^>]*>[\s\S]*?(?:<\/script\s*>|$)/gi, "")
       .replace(/<iframe\b[^>]*>[\s\S]*?<\/iframe\s*>/gi, "")
-      .replace(/<(object|form)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
-      .replace(/<embed\b[^>]*\/?>/gi, "")
+      .replace(/<(object|embed)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
+      .replace(/<(?:object|embed)\b[^>]*\/?>/gi, "")
       .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-      .replace(/\s+(srcdoc|formaction)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+      .replace(/\s+(srcdoc|formaction|action|method|target)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
       .replace(/(?:href|src)\s*=\s*(["'])\s*(?:javascript:|data:text\/html)[\s\S]*?\1/gi, "");
   }
   const parsed = new DOMParser().parseFromString(html, "text/html");
-  parsed.querySelectorAll("script, iframe, object, embed, form").forEach(node => node.remove());
+  parsed.querySelectorAll("script, iframe, object, embed").forEach(node => node.remove());
+  parsed.querySelectorAll("form").forEach(form => {
+    form.removeAttribute("action");
+    form.removeAttribute("method");
+    form.removeAttribute("target");
+    form.setAttribute("data-acu-preview-form", "disabled");
+    form.querySelectorAll("button:not([type]), button[type='submit'], input[type='submit']").forEach(control => {
+      control.setAttribute("disabled", "disabled");
+    });
+  });
   parsed.querySelectorAll("*").forEach(node => {
     for (const attribute of [...node.attributes]) {
       const name = attribute.name.toLowerCase();
