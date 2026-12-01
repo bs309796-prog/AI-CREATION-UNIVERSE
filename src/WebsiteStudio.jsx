@@ -460,12 +460,26 @@ function auditWebsite(website, { inboxActivated = false } = {}) {
   }
 
   const customHTML = website.customCode?.html || "";
+  const customJS = website.customCode?.js || "";
+  const customReact = website.customCode?.react || "";
   const missingCustomAlt = customHTML.match(/<img\b(?![^>]*\balt\s*=)[^>]*>/gi) || [];
   if (missingCustomAlt.length) add("warning", `${missingCustomAlt.length} custom HTML image(s) are missing alt attributes.`, "Custom HTML");
   if (/<form\b/i.test(customHTML)) {
     add("info", "Custom HTML forms are not automatically connected to Owner Inbox. Configure and secure your own backend endpoint.", "Custom HTML");
   }
-  if (website.customCode?.js?.trim()) add("info", "Review custom JavaScript in Rendered Website preview before publishing.", "Custom Code");
+  if (/\beval\s*\(|new\s+Function\s*\(|document\.write\s*\(/i.test(`${customHTML}\n${customJS}\n${customReact}`)) {
+    add("warning", "Custom code contains dynamic code execution or document.write. Review it carefully before publishing.", "Custom Code");
+  }
+  if (/<script\b[^>]*\bsrc\s*=|<iframe\b|<object\b|<embed\b/i.test(customHTML)) {
+    add("warning", "Custom HTML loads external scripts or embedded content. Verify every source and its trustworthiness.", "Custom HTML");
+  }
+  if (/\bon[a-z]+\s*=/i.test(customHTML)) {
+    add("warning", "Custom HTML contains inline event handlers. Review their behavior and security before publishing.", "Custom HTML");
+  }
+  if (/\b(fetch|XMLHttpRequest|WebSocket)\b/i.test(customJS)) {
+    add("info", "Custom JavaScript makes network requests. Verify endpoint, CORS, data handling and that no private secret is exposed.", "Custom Code");
+  }
+  if (customJS.trim() || customReact.trim()) add("info", "Review custom JavaScript/React source in Rendered Website preview before publishing.", "Custom Code");
   if (website.pages.length > 1) add("info", `Sitemap includes ${website.pages.length} pages.`, "SEO");
 
   if (!findings.length) add("success", "No common SEO or accessibility issues were detected.", "Website");
