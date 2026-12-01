@@ -1022,3 +1022,12 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 - Section and theme colour inputs receive a 44px minimum touch area on Android/touch devices, including landscape and larger touch tablets.
 - Hidden project/HTML import inputs remain hidden and are not forced into the layout.
 - Added source-level regression assertions for the file and colour picker touch styles. No tests, build, Preview/runtime, or Android device checks have been run; actual native picker presentation and keyboard behavior remain part of consolidated acceptance.
+
+
+## Android page-management dialogs — source update (2026-12-01)
+
+- Replaced the native browser prompt/confirm used by Pages Manager rename and delete actions with an in-app responsive dialog.
+- The dialog provides a labelled page-name field, explicit Cancel/Save/Delete actions, Escape cancellation, Enter-to-save, a bounded scroll area for short screens, and safe-area-aware overlay padding.
+- Delete remains a separate explicit confirmation; the final page cannot be removed.
+- Added source-level regression assertions for dialog semantics, keyboard actions and mobile viewport constraints.
+- This is source implementation only. Focus trapping, screen-reader behavior, soft-keyboard interaction, portrait/landscape layout and real Android browser behavior remain unverified for the final acceptance phase. No tests, build or deployment were run.
