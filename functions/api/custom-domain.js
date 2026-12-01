@@ -99,10 +99,18 @@ export async function onRequestPost({ request, env }) {
       return reply({ success: false, error }, response.status === 400 ? 400 : 502);
     }
 
-    const result = data.result || {};
+    const result = data.result;
+    const confirmedDomain = normalizeDomain(result?.name);
+    if (!result || typeof result !== "object" || Array.isArray(result) ||
+        !confirmedDomain || confirmedDomain !== domain) {
+      return reply({
+        success: false,
+        error: "Cloudflare returned an incomplete or mismatched domain record. The custom domain was not confirmed."
+      }, 502);
+    }
     return reply({
       success: true,
-      domain: result.name || domain,
+      domain: confirmedDomain,
       status: result.status || "pending",
       validation: result.validation_data || null,
       verification: result.verification_data || null,
