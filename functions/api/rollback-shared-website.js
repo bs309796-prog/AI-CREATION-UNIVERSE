@@ -57,6 +57,9 @@ export async function onRequestPost({ request, env }) {
       return reply({ success: false, error: "Owner authentication failed." }, 401);
     }
 
+    // Require archive timestamp migration before listing or restoring releases.
+    await env.DB.prepare("SELECT archived_at FROM website_site_releases LIMIT 1").first();
+
     if (action === "list") {
       const current = await env.DB.prepare(`
         SELECT current_release_id
