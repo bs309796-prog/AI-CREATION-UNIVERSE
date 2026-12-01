@@ -239,3 +239,11 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Improved editor control sizing and narrow-screen behavior: 44px minimum button targets, bounded input/textarea/select widths, and min-width-safe accordion content. Existing one-column mobile editor layout remains in place.
 - Added `tests/website-studio-panels.test.js` to check disclosure wiring, named regions, touch targets, and responsive overflow safeguards.
 - Source-only change. Automated tests, Vite build, Android device testing, and browser verification have not yet been run. No deployment or Production change was made.
+
+
+## HTML import relative asset detection — source update (2026-12-01)
+
+- Moved relative image/media reference counting to immediately after HTML parsing and before unsafe-node/path sanitization. Previously, unsupported relative `src` / `poster` attributes could be removed before the warning count, causing the importer to miss assets that cannot be bundled from a single HTML file.
+- The import warning now receives the pre-sanitization count, so users are told when relative media files need to be uploaded separately and their paths updated.
+- Added a regression assertion that the count happens before sanitization and the warning remains present.
+- Source-only; automated tests and Vite build have not been executed. Actual Android file-picker, HTML import, and asset relinking still require device acceptance. No deployment or Production change was made.
