@@ -204,3 +204,9 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 - Website HTML rendering now validates image sources before emitting `src`: HTTPS external sources must be credential-free, local asset paths must be same-origin and traversal-free, and uploaded raster data URLs are bounded to 1 MB.
 - HTTP, protocol-relative, SVG data, malformed, credentialed, encoded-separator, and traversal image sources are rejected.
 - Regression suite: 148 passed, 0 failed; Vite production build passed. Preview build for the same source commit was still in progress at documentation time.
+
+## 17. Hostname ownership and Preview contact routing — 2026-12-01
+
+- The shared publisher's platform-hostname upsert now fails atomically if the hostname is already owned by another project. The failed batch does not switch the active release or reassign the hostname; partial uploaded R2 objects are cleaned and the endpoint returns HTTP 409.
+- Contact form HTML generated on a Pages Preview host now posts to that same Preview host, where the D1 isolation guard blocks writes by default. Production and custom Studio hosts continue to use the Production contact endpoint.
+- Regression suite: 152 passed, 0 failed; Vite production build passed. Preview deployment for the latest commit was still in progress at documentation time.
