@@ -1039,3 +1039,10 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 - Renaming retains the prior duplicate-name protection and moves the local version-history key along with the saved project.
 - The shared dialog provides keyboard cancellation/save behavior, bounded mobile viewport sizing, and safe-area spacing.
 - Added a source-level regression assertion. No tests, build, Preview/runtime or Android device checks were run.
+
+
+## Android template confirmation dialog — source update (2026-12-01)
+
+- Replaced the native browser confirmation for applying a Website Studio template with the responsive in-app dialog.
+- The dialog clearly warns that current pages and custom code are replaced; applying remains an explicit separate action.
+- Added a source-level regression assertion. Tests, build, Preview/runtime and Android device checks remain deferred to the consolidated acceptance phase.
