@@ -145,6 +145,10 @@ function slugify(value) {
 }
 
 function buildWebsiteSchema(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new Error("AI returned an invalid website structure.");
+  }
+
   const defaultTheme = {
     background: "#ffffff",
     surface: "#f3f4f6",
@@ -153,12 +157,14 @@ function buildWebsiteSchema(data) {
     font: "Arial, sans-serif"
   };
 
-  const rawPages = Array.isArray(data.pages) ? data.pages : [];
+  const rawPages = Array.isArray(data.pages)
+    ? data.pages.filter(page => page && typeof page === "object" && !Array.isArray(page))
+    : [];
   const usedSlugs = new Set();
 
   const pages = rawPages.slice(0, 8).map((page, pageIndex) => {
     const rawSections = Array.isArray(page.sections)
-      ? page.sections
+      ? page.sections.filter(section => section && typeof section === "object" && !Array.isArray(section))
       : [];
 
     const sections = rawSections.slice(0, 20).map(section => {
@@ -177,9 +183,9 @@ function buildWebsiteSchema(data) {
         image: safeImageUrl(section.image),
         heroBackgroundImage: safeImageUrl(section.heroBackgroundImage),
         items: Array.isArray(section.items)
-          ? section.items.slice(0, 12).map(item =>
-              cleanText(String(item), "", 300)
-            )
+          ? section.items.slice(0, 12)
+              .filter(item => typeof item === "string" || typeof item === "number")
+              .map(item => cleanText(String(item), "", 300))
           : []
       };
     });
@@ -205,8 +211,12 @@ function buildWebsiteSchema(data) {
     throw new Error("AI did not create any website pages.");
   }
 
-  const theme = data.theme || {};
-  const seo = data.seo || {};
+  const theme = data.theme && typeof data.theme === "object" && !Array.isArray(data.theme)
+    ? data.theme
+    : {};
+  const seo = data.seo && typeof data.seo === "object" && !Array.isArray(data.seo)
+    ? data.seo
+    : {};
 
   return {
     name: cleanText(data.name, "My Website", 100),
