@@ -548,6 +548,8 @@ function auditWebsite(website, { inboxActivated = false } = {}) {
     /\bgh[pousr]_[A-Za-z0-9]{20,}\b/,
     /\bgithub_pat_[A-Za-z0-9_]{20,}\b/,
     /\bAKIA[0-9A-Z]{16}\b/,
+    /\b(?:SUPABASE_)?SERVICE_ROLE_KEY\s*[:=]\s*["']?[^"'\s,;]{20,}/i,
+    /\b(?:DATABASE_URL|POSTGRES_URL)\s*[:=]\s*["']?postgres(?:ql)?:\/\/[^\s"'@]+:[^\s"'@]+@/i,
     /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,
     /\bxox[baprs]-[A-Za-z0-9-]{20,}\b/
   ];
