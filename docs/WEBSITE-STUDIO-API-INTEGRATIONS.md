@@ -120,4 +120,4 @@ This AI editing capability uses the same configured Website Studio provider, dai
 
 ## Preview behavior
 
-The sandboxed Rendered Website preview intentionally blocks form submissions and network connections. This prevents test data or custom preview scripts from sending requests to live endpoints while you edit. Supabase/REST calls should be verified only on a controlled published/test deployment; the preview still displays the page layout and controls.
+The sandboxed Rendered Website preview disables form submissions, custom JavaScript, and live Supabase/REST integrations. Custom HTML is sanitized to remove scripts, forms, embedded frames/objects, inline event handlers, and script-bearing URL attributes. The iframe does not grant same-origin or form permissions. External images, fonts, and CSS resources may still load, so this preview should not be described as blocking every network request. Verify live integrations only on a controlled test deployment.
