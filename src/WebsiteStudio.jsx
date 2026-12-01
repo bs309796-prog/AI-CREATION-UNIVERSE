@@ -1368,6 +1368,8 @@ export default function WebsiteStudio({ onBack }) {
     if (pending.action === "delete-cloud-project") return deleteCloudProject(true);
     if (pending.action === "manage-shared-domain") return manageSharedDomain(pending.domainAction, true);
     if (pending.action === "remove-pages-custom-domain") return refreshCustomDomain("remove", true);
+    if (pending.action === "delete-inbox-message") return deleteOwnerInboxMessage(pending.messageId, true);
+    if (pending.action === "restore-local-history-version") return restoreHistoryVersion(pending.entry, true);
   };
 
   const submitPageRename = () => {
@@ -1869,8 +1871,13 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
-  const deleteOwnerInboxMessage = async (messageId) => {
-    if (!window.confirm("Delete this contact message permanently?")) return;
+  const deleteOwnerInboxMessage = async (messageId, confirmed = false) => {
+    if (!confirmed) {
+      const selectedMessage = inboxMessages.find(item => item.id === messageId);
+      if (!selectedMessage) return;
+      setPageDialog({ type: "confirm-action", action: "delete-inbox-message", messageId, title: "Delete contact message?", description: "Permanently delete this contact message from the website Owner Inbox? This cannot be undone." });
+      return;
+    }
     setInboxLoading(true);
     try {
       const response = await fetch("/api/contact-inbox/messages", {
@@ -2571,8 +2578,12 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
-  const restoreHistoryVersion = (entry) => {
-    if (!entry?.project || !window.confirm(`Restore version ${entry.version}? The current editor content will be replaced. Save a backup first if needed.`)) return;
+  const restoreHistoryVersion = (entry, confirmed = false) => {
+    if (!entry?.project) return;
+    if (!confirmed) {
+      setPageDialog({ type: "confirm-action", action: "restore-local-history-version", entry, title: "Restore local version?", description: `Restore version ${entry.version}? The current editor content will be replaced. Save a backup first if needed.` });
+      return;
+    }
     const restored = normalizeWebsite(entry.project, website);
     setWebsite(restored);
     setActivePageId(restored.pages[0]?.id || null);
