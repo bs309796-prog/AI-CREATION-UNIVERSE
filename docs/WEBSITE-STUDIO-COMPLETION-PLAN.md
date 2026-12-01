@@ -771,3 +771,20 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Website ZIP export now uses an attached temporary anchor and retains its Blob URL for 60 seconds before cleanup, improving handoff reliability on Android/mobile browsers.
 - ZIP generation uses DEFLATE compression.
 - Added regression tests for correct anchor attachment, delayed cleanup, and cleanup when the browser click throws. These tests have not been run during the implementation phase.
+
+## Post-verification source implementation — 2026-12-01 (not yet tested)
+
+Current implementation branch head at the time of this note: `c0503629c62b11af9951f4a6bfe8d53dc64506f8`.
+
+The following source changes were made after the previously recorded 163-test/production-build snapshot:
+
+- Page drag/drop and up/down reordering, unique editable URL slugs, and homepage-path preservation when pages move.
+- Device-local directory for up to 50 known cloud projects, with Owner-Key-backed Open and Forget-on-this-device actions. This is not an account-wide or cross-device library; Phase G identity remains a dependency.
+- Per-page SEO title/description overrides, duplicate/missing metadata audit, and social sharing image metadata.
+- Expanded custom HTML link, target=_blank rel-safety, external CSS import, image-alt, contrast, and risky custom-code audit checks.
+- Contact-form Origin validation against saved published domains; shared-hosted forms route through the verified-host Worker. Preview forms are disabled, and ZIP documentation explains the verified-domain requirement.
+- Debounced local autosave and accessible indeterminate AI generation progress.
+- Dedicated News/Magazine template and mobile-safe ZIP downloads using a temporary attached anchor with delayed object-URL cleanup.
+- Shared release-retention/rollback coordination, custom-domain operational safeguards, and associated documentation updates.
+
+**No tests, production build, Preview deployment, D1 migration, or runtime browser/API checks were run for these post-snapshot changes.** The previously recorded 163-test/build result applies only to its recorded earlier commit, not this current branch head. Keep PR #8 in Draft and do not merge or deploy these changes until the agreed final audit.
