@@ -441,3 +441,11 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Generated section images and hero background images now accept HTTPS URLs only; data URLs, HTTP URLs, and malformed URLs are removed.
 - Added regression coverage for unsafe link schemes, relative page links, HTTPS images, and email links.
 - Verification: latest code commit `985fd4643696672f7d07323560dd976b77839a55`, GitHub Actions run [46564430330](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46564430330): **106 tests passed, 0 failed; Vite production build passed**.
+
+
+## AI generation request body protection — 2026-12-01
+
+- The AI generation endpoint now reads request bodies as a bounded stream with a 64 KiB maximum before JSON parsing. This enforces the limit even when callers omit or falsify `Content-Length` and avoids unbounded `request.text()` buffering.
+- Oversized streamed requests return HTTP 413; malformed UTF-8/JSON returns HTTP 400 before quota consumption or provider calls.
+- Added regression coverage for oversized streamed requests without a `Content-Length` header.
+- Verification: code commit `fa862c84ebe254fe572616cf6f5fe9180e66409f`, GitHub Actions run [46564580986](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46564580986): **107 tests passed, 0 failed; Vite production build passed**.
