@@ -109,3 +109,12 @@ test("custom-domain remove and primary actions use explicit in-app confirmations
   assert.match(source, /remove the old DNS CNAME and validation TXT records/);
   assert.doesNotMatch(source, /window\.confirm\(/);
 });
+
+
+test("Owner Inbox deletion and local history restore use explicit mobile confirmations", () => {
+  assert.match(source, /action: "delete-inbox-message"/);
+  assert.match(source, /action: "restore-local-history-version"/);
+  assert.match(source, /const confirmDialogAction/);
+  assert.doesNotMatch(source, /window\.confirm\("Delete this contact message permanently/);
+  assert.doesNotMatch(source, /window\.confirm\(\`Restore version/);
+});
