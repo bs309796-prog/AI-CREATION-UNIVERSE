@@ -16,37 +16,40 @@ async function removeSharedSiteAssets(env, projectId) {
     return;
   }
 
-  // If an R2 binding is present, require the shared-hosting schema before
-  // deleting anything. A missing migration must never silently orphan assets.
-  const settings = await env.DB.prepare(`
-    SELECT site_status
-    FROM website_site_settings
-    WHERE project_id = ?
-    LIMIT 1
-  `).bind(projectId).first();
-
-  if (settings?.site_status === "published") {
-    await env.DB.prepare(`
-      UPDATE website_site_settings
-      SET site_status = 'suspended', updated_at = ?
+  try {
+    // If an R2 binding is present, require the shared-hosting schema before
+    // deleting anything. A missing migration must never silently orphan assets.
+    const settings = await env.DB.prepare(`
+      SELECT site_status
+      FROM website_site_settings
       WHERE project_id = ?
-    `).bind(new Date().toISOString(), projectId).run();
+      LIMIT 1
+    `).bind(projectId).first();
+
+    if (settings?.site_status === "published") {
+      await env.DB.prepare(`
+        UPDATE website_site_settings
+        SET site_status = 'suspended', updated_at = ?
+        WHERE project_id = ?
+      `).bind(new Date().toISOString(), projectId).run();
+    }
+
+    const prefix = `sites/${projectId}/`;
+    let cursor;
+    do {
+      const page = await env.SITE_ASSETS.list({
+        prefix,
+        limit: 1000,
+        ...(cursor ? { cursor } : {})
+      });
+      const keys = (page.objects || []).map(object => object.key).filter(Boolean);
+      if (keys.length) await env.SITE_ASSETS.delete(keys);
+      cursor = page.truncated ? page.cursor : undefined;
+    } while (cursor);
+  } catch {
+    throw Object.assign(new Error("Shared-hosting cleanup could not be completed. The project was not deleted; retry after checking the D1 migration and R2 binding."), { status: 503 });
   }
-
-  const prefix = `sites/${projectId}/`;
-  let cursor;
-  do {
-    const page = await env.SITE_ASSETS.list({
-      prefix,
-      limit: 1000,
-      ...(cursor ? { cursor } : {})
-    });
-    const keys = (page.objects || []).map(object => object.key).filter(Boolean);
-    if (keys.length) await env.SITE_ASSETS.delete(keys);
-    cursor = page.truncated ? page.cursor : undefined;
-  } while (cursor);
 }
-
 function reply(data, status = 200) {
   return Response.json(data, {
     status,
