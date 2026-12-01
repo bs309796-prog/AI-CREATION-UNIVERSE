@@ -13,7 +13,7 @@ const panels = [
 
 test("editor disclosure controls expose their expanded state and target region", () => {
   for (const [label, id, regionLabel] of panels) {
-    assert.match(source, new RegExp('aria-expanded=\{show(?:Theme|Integrations|SEO|Code)\\}[^>]*aria-controls="' + id + '"'), label);
+    assert.match(source, new RegExp('aria-expanded=\\\\{show(?:Theme|Integrations|SEO|Code)\\\\}[^>]*aria-controls="' + id + '"'), label);
     assert.ok(source.includes('id="' + id + '"'), label + " region id");
     assert.ok(source.includes('aria-label="' + regionLabel + '"'), label + " accessible region name");
   }
