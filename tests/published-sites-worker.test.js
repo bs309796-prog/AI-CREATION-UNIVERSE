@@ -49,8 +49,27 @@ test("serves the current published release from private R2 storage", async () =>
   assert.equal(await response.text(), "<h1>Live site</h1>");
   assert.equal(response.headers.get("Content-Type"), "text/html; charset=utf-8");
   assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
+  assert.equal(response.headers.get("Cache-Control"), "public, max-age=0, s-maxage=60");
   assert.deepEqual(R2Calls, [`sites/${PROJECT_ID}/releases/${RELEASE_ID}/index.html`]);
 });
+
+test("does not mark stable public asset paths immutable across website releases", async () => {
+  const { env } = makeEnv({
+    object: {
+      body: "console.log('new release')",
+      httpMetadata: { contentType: "text/javascript; charset=utf-8" },
+      httpEtag: '"asset-v2"'
+    }
+  });
+  const response = await handlePublishedSiteRequest(
+    new Request("https://shop.example.com/assets/app.js"),
+    env
+  );
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Cache-Control"), "public, max-age=300, s-maxage=300");
+  assert.doesNotMatch(response.headers.get("Cache-Control"), /immutable/);
+});
+
 
 test("maps nested trailing-slash routes to their index.html object", async () => {
   const { env, R2Calls } = makeEnv();
