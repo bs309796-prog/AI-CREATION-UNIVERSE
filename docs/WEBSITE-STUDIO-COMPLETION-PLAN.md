@@ -465,3 +465,12 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Hardened AI generation: provider-generated data cannot overwrite the current Website ID, private Owner Key, published URL, hosting provider, or trusted custom-domain state.
 - Verification: commit `76ff87b1950546bc2504a55cc69ccc9ce7aaaaf1`, GitHub Actions run [46568573127](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46568573127): **117 regression tests passed, 0 failed; Vite production build passed**.
 - These are source-level and mocked-API checks. Real Cloudflare domain add/status/retry/remove, D1 persistence, DNS/TLS, and Preview runtime behavior still require isolated Preview credentials/resources and end-to-end verification.
+
+## Cloud project request-body streaming hardening — 2026-12-01
+
+- Replaced the Cloud Projects API's unbounded `request.text()` read with a bounded streaming parser using the existing 1.5 MiB project limit plus 16 KiB request envelope.
+- The parser rejects declared oversize requests before reading, enforces the cap while streaming even when `Content-Length` is absent or inaccurate, cancels oversized streams, and rejects malformed UTF-8/JSON before any database operation.
+- Added regression tests for an oversized streamed body without `Content-Length` and malformed UTF-8.
+- GitHub Actions run [46569620390](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46569620390) completed successfully: **119 tests passed, 0 failed; Vite production build passed**.
+- Code commits: `8fcc320b71b8ffe0582ee52978a5a5b2c740faa5` and `8ae24ae225544224c41e83663b6f6670c0be1723`.
+- Cloudflare Branch Preview deployment for the API code commit `8fcc320` completed successfully. This is still Preview/source validation; Production `main` and the Production D1 database remain unchanged.
