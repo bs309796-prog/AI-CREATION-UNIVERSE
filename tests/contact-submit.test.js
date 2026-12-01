@@ -218,6 +218,7 @@ test("POST enforces the contact body limit while streaming without Content-Lengt
       start(controller) {
         controller.enqueue(chunk);
         controller.enqueue(chunk);
+        controller.enqueue(chunk);
         controller.close();
       }
     }),
