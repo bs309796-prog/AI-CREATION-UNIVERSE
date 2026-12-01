@@ -3,7 +3,7 @@
 Repository: bs309796-prog/AI-CREATION-UNIVERSE
 Baseline branch: main
 Baseline commit: 90894b0bf00f9abb8256423eb32df022d85ce210
-Current implementation branch: website-studio-generation-quotas
+Current implementation branch: website-studio-android-workspace
 Original feature branch: website-studio-completion
 
 ## Current architecture verified from source
@@ -49,6 +49,13 @@ Original feature branch: website-studio-completion
 - The active Builder and V2 have different data shapes. Active Builder uses `seo`; V2 uses `settings.seo`. Do not mix them without an explicit migration/normalization layer.
 - Desktop/tablet parity, accessibility, browser-specific ZIP behavior, generated-code sandbox behavior and complete end-to-end Preview flows remain in the final audit.
 - Overall Website Studio completion is not declared until the full sequence and final audit are complete.
+
+## Latest Android and export source work — 2026-12-01
+
+- Website ZIP generation now reports compression progress and disables repeated export taps while the archive is being prepared; the busy state is always cleared after success or failure.
+- Website ZIP now includes `START-HERE.html`, a responsive landing page with direct links to every exported page and Android guidance for extracting the full archive before opening local HTML files. The actual homepage remains `index.html`.
+- The Advanced Code Editor now has explicitly associated labels and spellcheck disabled for HTML/CSS/JavaScript/React fields, preventing mobile keyboard autocorrection from altering source code. Preview mode/device controls expose their selected state with `aria-pressed`.
+- These are source changes only. The Android `ERR_FILE_NOT_FOUND` issue remains unverified and must not be marked resolved until extracted ZIP navigation is tested on a real Android device/browser. No tests, build, Preview or Production deployment were run.
 
 ## Completion sequence
 
