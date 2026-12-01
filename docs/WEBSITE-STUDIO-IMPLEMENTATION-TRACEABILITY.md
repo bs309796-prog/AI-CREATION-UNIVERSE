@@ -60,6 +60,13 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Page link targets are generated from the same root-level filenames used by the ZIP exporter and are HTML-escaped.
 - This is a source-level usability improvement, not proof that Android file-manager/browser navigation now works. No tests, build, Preview deployment or device checks were run.
 
+## Editor accessibility refinements — source update (2026-12-01)
+
+- Added explicit label-to-control associations for the custom HTML, CSS, JavaScript and React JSX source editors.
+- Disabled spellcheck in source-code fields to avoid mobile keyboard autocorrection corrupting code while editing on Android.
+- Added `aria-pressed` state to Visual Editor, Rendered Website, and responsive device preview selectors so assistive technology can identify the selected mode.
+- Source-only update; no tests, build, browser/device checks or deployment were run.
+
 ## Development sequencing
 
 1. Finish any remaining source-level gaps in Phase B without running the acceptance suite.
