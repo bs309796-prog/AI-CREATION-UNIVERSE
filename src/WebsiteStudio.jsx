@@ -2019,6 +2019,27 @@ export default function WebsiteStudio({ onBack }) {
           </> : <p>Select a section from the Section Manager to edit it.</p>}
 
           <hr />
+          <button style={buttonStyle} onClick={() => setShowHeaderFooter(!showHeaderFooter)}>▤ Global Header & Footer Builder</button>
+          {showHeaderFooter && <div style={{ marginTop: 12, padding: 12, border: "1px solid #cbd5e1", borderRadius: 10 }}>
+            <h4 style={{ marginTop: 0 }}>Global Header</h4>
+            <label><input type="checkbox" checked={website.headerFooter?.showBrand !== false} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, showBrand: e.target.checked } })} /> Show brand / logo text</label>
+            <label>Brand / Logo Text</label>
+            <input style={inputStyle} maxLength={100} value={website.headerFooter?.brandText || website.name} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, brandText: e.target.value } })} />
+            <label>Navigation Layout</label>
+            <select style={inputStyle} value={website.headerFooter?.layout || "standard"} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, layout: e.target.value } })}>
+              <option value="standard">Brand left · Menu right</option>
+              <option value="centered">Centered brand and menu</option>
+              <option value="minimal">Minimal header</option>
+            </select>
+            <label><input type="checkbox" checked={website.headerFooter?.sticky === true} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, sticky: e.target.checked } })} /> Sticky header while scrolling</label>
+            <hr />
+            <h4>Global Footer</h4>
+            <label><input type="checkbox" checked={website.headerFooter?.showFooter !== false} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, showFooter: e.target.checked } })} /> Show footer on every page</label>
+            <label>Footer Text</label>
+            <textarea style={inputStyle} maxLength={500} value={website.headerFooter?.footerText || ""} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, footerText: e.target.value } })} placeholder="© 2026 Your Brand. All rights reserved." />
+            <small style={{ color: "#64748b" }}>Global settings are saved with the project and included in rendered preview, ZIP export and published pages.</small>
+          </div>}
+          <hr />
           <button style={buttonStyle} onClick={() => setShowTheme(!showTheme)}>🎨 Theme Settings</button>
           {showTheme && <div style={{ marginTop: 12 }}>
             {["background", "surface", "text", "accent"].map(key => (
