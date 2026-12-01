@@ -960,6 +960,28 @@ export default function WebsiteStudio({ onBack }) {
     setMessage("Section duplicated successfully.");
   };
 
+  const movePage = (index, direction) => {
+    const target = index + direction;
+    if (target < 0 || target >= website.pages.length) return;
+    const pages = [...website.pages];
+    [pages[index], pages[target]] = [pages[target], pages[index]];
+    setWebsite(old => ({ ...old, pages }));
+    setMessage("Page order updated.");
+  };
+
+  const onPageDrop = (event, targetIndex) => {
+    event.preventDefault();
+    const sourceIndex = Number(event.dataTransfer.getData("page-index"));
+    if (!Number.isInteger(sourceIndex) || sourceIndex < 0 ||
+        sourceIndex >= website.pages.length || targetIndex < 0 ||
+        targetIndex >= website.pages.length || sourceIndex === targetIndex) return;
+    const pages = [...website.pages];
+    const [moved] = pages.splice(sourceIndex, 1);
+    pages.splice(targetIndex, 0, moved);
+    setWebsite(old => ({ ...old, pages }));
+    setMessage("Page order updated.");
+  };
+
   const moveSection = (index, direction) => {
     if (!activePage) return;
     const sections = [...activePage.sections];
@@ -2436,17 +2458,25 @@ export default function WebsiteStudio({ onBack }) {
 
           <hr />
           <h3>Pages Manager</h3>
-          {website.pages.map(page => (
-            <div key={page.id} style={{ display: "flex", gap: 5, marginBottom: 7, alignItems: "center" }}>
-              <button style={{ ...buttonStyle, flex: 1, textAlign: "left", background: activePage?.id === page.id ? "#ede9fe" : "#fff" }}
+          {website.pages.map((page, index) => (
+            <div key={page.id} className="studio-page-row" draggable
+              onDragStart={e => e.dataTransfer.setData("page-index", String(index))}
+              onDragOver={e => e.preventDefault()}
+              onDrop={e => onPageDrop(e, index)}
+              style={{ display: "flex", gap: 5, marginBottom: 7, alignItems: "center" }}>
+              <button type="button" style={{ ...buttonStyle, flex: 1, textAlign: "left", background: activePage?.id === page.id ? "#ede9fe" : "#fff" }}
+                aria-current={activePage?.id === page.id ? "page" : undefined}
                 onClick={() => { setActivePageId(page.id); setActiveSectionId(null); }}>
-                {page.title} <small>/{page.slug === "index" ? "" : page.slug}</small>
+                ⠿ {page.title} <small>/{page.slug === "index" ? "" : page.slug}</small>
               </button>
+              <button type="button" style={buttonStyle} title="Move page up" aria-label={`Move page ${page.title} up`} disabled={index === 0} onClick={() => movePage(index, -1)}>↑</button>
+              <button type="button" style={buttonStyle} title="Move page down" aria-label={`Move page ${page.title} down`} disabled={index === website.pages.length - 1} onClick={() => movePage(index, 1)}>↓</button>
               <button type="button" style={buttonStyle} title="Rename page" aria-label={`Rename page ${page.title}`} onClick={() => renamePage(page.id)}>✎</button>
               <button type="button" style={buttonStyle} title="Duplicate page" aria-label={`Duplicate page ${page.title}`} onClick={() => duplicatePage(page.id)}>⧉</button>
               <button type="button" style={buttonStyle} title="Delete page" aria-label={`Delete page ${page.title}`} onClick={() => deletePage(page.id)}>×</button>
             </div>
           ))}
+          <small>Drag pages to reorder them, or use the up/down buttons.</small>
           <button style={{ ...buttonStyle, width: "100%" }} onClick={addPage}>+ Add Page</button>
 
           <hr />
