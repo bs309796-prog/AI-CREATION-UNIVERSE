@@ -294,3 +294,10 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Local saved-project deletion now uses the shared accessible mobile dialog instead of native `window.confirm`.
 - The message makes the deletion scope explicit: local project and local history only; cloud project and published site remain.
 - Added source regression coverage. Consolidated test/build/device acceptance remains deferred.
+
+
+## Local project selection and cloud action confirmations — source-only refinement (2026-12-01)
+
+- Local saved projects are now selected from a responsive in-app select control rather than typed into a browser prompt.
+- Overwrite, release rollback, cloud version restore and cloud project deletion now require explicit confirmation in the shared accessible dialog.
+- Cloud project deletion confirmation retains the hosting-specific warning text. Source assertions were added; runtime validation is deferred.
