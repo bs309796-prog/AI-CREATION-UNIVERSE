@@ -9,8 +9,13 @@ function permanentError(message) {
 }
 
 async function fetchWithTimeout(url) {
+  const headers = { "Cache-Control": "no-cache" };
+  if (process.env.CF_ACCESS_CLIENT_ID && process.env.CF_ACCESS_CLIENT_SECRET) {
+    headers["CF-Access-Client-Id"] = process.env.CF_ACCESS_CLIENT_ID;
+    headers["CF-Access-Client-Secret"] = process.env.CF_ACCESS_CLIENT_SECRET;
+  }
   return fetch(url, {
-    headers: { "Cache-Control": "no-cache" },
+    headers,
     signal: AbortSignal.timeout(8000)
   });
 }
