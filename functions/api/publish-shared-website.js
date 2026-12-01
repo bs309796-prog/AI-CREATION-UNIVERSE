@@ -175,8 +175,7 @@ export async function onRequestPost({ request, env }) {
     // client addresses cannot bypass the limit. Missing quota storage fails closed.
     const quota = await consumeSharedPublishQuota({
       db: env.DB,
-      projectId,
-      salt: env.SHARED_PUBLISH_QUOTA_SALT || "acu-shared-publish-v1"
+      projectId
     });
     if (quota.unavailable) {
       return reply({ success: false, error: "Publishing protection is temporarily unavailable. Please try again later." }, 503);
