@@ -20,14 +20,25 @@ function safeColor(value, fallback) {
 
 function safeSlug(value, fallback = "#") {
   const slug = String(value || "").trim();
-
   if (
     !slug ||
     slug.startsWith("//") ||
-    /^[a-z][a-z0-9+.-]*:/i.test(slug)
+    /^[a-z][a-z0-9+.-]*:/i.test(slug) ||
+    /[\u0000-\u0020\\\\]/.test(slug)
   ) {
     return fallback;
   }
+
+  const rawPath = slug.split(/[?#]/, 1)[0];
+  let segments;
+  try {
+    segments = rawPath.split("/").map(segment => decodeURIComponent(segment));
+  } catch {
+    return fallback;
+  }
+  if (segments.some(segment =>
+    segment === "." || segment === ".." || segment.includes("/") || segment.includes(String.fromCharCode(92))
+  )) return fallback;
 
   return escapeHTML(slug);
 }
