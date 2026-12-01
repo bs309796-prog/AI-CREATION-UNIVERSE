@@ -13,7 +13,24 @@ async function removeSharedSiteAssets(env, projectId) {
     if (env?.SHARED_HOSTING_ENABLED === "true") {
       throw Object.assign(new Error("Shared hosting storage is unavailable. The project was not deleted."), { status: 503 });
     }
-    return;
+    // Even with the feature flag off, an older shared-hosted site may still have
+    // tenant metadata and R2 objects. Never delete its D1 owner record blindly.
+    try {
+      const existing = await env.DB.prepare(`
+        SELECT site_status
+        FROM website_site_settings
+        WHERE project_id = ?
+        LIMIT 1
+      `).bind(projectId).first();
+      if (existing) {
+        throw Object.assign(new Error("This project still has shared-hosting records, but its R2 binding is missing. The project was not deleted."), { status: 503 });
+      }
+      return;
+    } catch (error) {
+      if (error?.status === 503) throw error;
+      if (/no such table:\\s*website_site_settings/i.test(String(error?.message || ""))) return;
+      throw Object.assign(new Error("Shared-hosting status could not be verified. The project was not deleted; retry after checking D1."), { status: 503 });
+    }
   }
 
   try {
