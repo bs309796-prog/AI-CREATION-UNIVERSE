@@ -1476,7 +1476,9 @@ export default function WebsiteStudio({ onBack }) {
         ownerKey: website.ownerKey,
         publishedUrl: website.publishedUrl,
         hostingProvider: website.hostingProvider,
-        customDomain: website.customDomain
+        customDomain: website.customDomain,
+        // Uploaded project fonts are user-owned assets; a fresh AI design must not discard them.
+        customFonts: website.customFonts || []
       }, website);
       setWebsite(generated);
       setActivePageId(generated.pages[0].id);
