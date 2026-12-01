@@ -1,0 +1,51 @@
+const baseUrl = "https://website-studio-generation-qu.ai-creation-universe.pages.dev";
+
+const sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
+
+async function fetchWithTimeout(url) {
+  return fetch(url, {
+    headers: { "Cache-Control": "no-cache" },
+    signal: AbortSignal.timeout(15000)
+  });
+}
+
+let lastError = null;
+for (let attempt = 1; attempt <= 30; attempt += 1) {
+  try {
+    const page = await fetchWithTimeout(baseUrl);
+    if (!page.ok) throw new Error(`Preview homepage returned HTTP ${page.status}`);
+    const html = await page.text();
+    if (!html.includes("<title>AI Creation Universe</title>") || !html.includes('id="root"')) {
+      throw new Error("Preview homepage did not contain the expected app shell.");
+    }
+
+    const scriptPath = html.match(/<script[^>]+src="([^"]+\.js)"/i)?.[1];
+    if (!scriptPath) throw new Error("Preview homepage did not reference a built JavaScript bundle.");
+    const bundle = await fetchWithTimeout(new URL(scriptPath, baseUrl));
+    if (!bundle.ok) throw new Error(`Preview JavaScript bundle returned HTTP ${bundle.status}`);
+    const bundleType = bundle.headers.get("content-type") || "";
+    if (!/javascript|ecmascript/i.test(bundleType)) {
+      throw new Error("Preview JavaScript bundle has an unexpected content type.");
+    }
+
+    const api = await fetchWithTimeout(new URL("/api/tournaments", baseUrl));
+    if (api.status !== 503) {
+      throw new Error(`Preview API isolation expected HTTP 503, received ${api.status}`);
+    }
+    const apiData = await api.json();
+    if (!/isolated Preview D1/i.test(String(apiData.error || ""))) {
+      throw new Error("Preview API did not return the expected D1 isolation response.");
+    }
+
+    console.log("Preview smoke test passed: app shell, built bundle, and API isolation are live.");
+    process.exit(0);
+  } catch (error) {
+    lastError = error;
+    if (attempt < 30) {
+      console.log(`Preview is not ready yet (attempt ${attempt}/30): ${error.message}`);
+      await sleep(10000);
+    }
+  }
+}
+
+throw new Error(`Preview smoke test failed after 30 attempts: ${lastError?.message || "unknown error"}`);
