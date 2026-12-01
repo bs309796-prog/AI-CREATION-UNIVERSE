@@ -603,3 +603,11 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Added owner-authenticated `markRead` action to the contact inbox API and a “Mark as Read” control in Website Studio. The UI updates the selected message state only after the API confirms the D1 update; delete and export remain available.
 - Added regression coverage for the read-state transition.
 - Validation commit `278f5d8c3d43647a34276e3c63d7565abf0ac1a0`: **156 tests passed, 0 failed; Vite production build passed**. Cloudflare Pages Preview deployment was still building at the time of this note.
+
+
+## Owner Inbox read-state controls — 2026-12-01
+
+- Added owner-authenticated `markRead` action to the private contact inbox API. It updates only the selected message belonging to the authenticated project.
+- The Website Studio inbox now shows each message as **New** or **Read** and offers a Mark as Read control for unread messages, alongside existing delete and CSV export actions.
+- Regression validation at commit `198a96fadf8d8cdacb47d747c81e96aa54eda1f1`: **156 tests passed, 0 failed; Vite production build passed** (GitHub Actions run [46577572433](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46577572433)).
+- Cloudflare Pages Preview deployment for this commit was still in progress when recorded; no Production merge or D1 migration was performed.
