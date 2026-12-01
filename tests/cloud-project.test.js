@@ -109,6 +109,11 @@ function makeDatabase() {
                 contactOwners.set(projectId, { project_id: projectId, site_name, owner_key_hash, created_at });
                 return { success: true };
               }
+              if (query.startsWith("INSERT INTO website_cloud_projects") && query.includes("VALUES (?, ?, ?, ?, 1, ?, ?)")) {
+                const [projectId, owner_key_hash, project_name, project_json, created_at, updated_at] = values;
+                projects.set(projectId, { project_id: projectId, owner_key_hash, project_name, project_json, current_version: 1, created_at, updated_at });
+                return { success: true };
+              }
               if (query.startsWith("INSERT INTO website_cloud_projects")) {
                 const [projectId, owner_key_hash, project_name, project_json, current_version, created_at, updated_at] = values;
                 projects.set(projectId, { project_id: projectId, owner_key_hash, project_name, project_json, current_version, created_at, updated_at });
