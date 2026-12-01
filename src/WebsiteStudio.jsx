@@ -2712,6 +2712,22 @@ export default function WebsiteStudio({ onBack }) {
                 {section.buttonText && !["contact", "form", "login", "register", "footer"].includes(section.type) && <button style={{ background: theme.accent, color: "white", border: 0, padding: "10px 18px", borderRadius: 7 }}>{section.buttonText}</button>}
               </>
             )}
+            {(section.type === "login" || section.type === "register") && (
+              <form onSubmit={e => {
+                e.preventDefault();
+                const status = e.currentTarget.querySelector('[role="status"]');
+                if (status) status.textContent = "Preview only — configure Supabase Auth and publish the website to enable account access.";
+              }}
+                onClick={e => e.stopPropagation()}
+                style={{ maxWidth: 400, margin: "15px auto", display: "grid", gap: 10, textAlign: "left" }}>
+                <label>Email address<input type="email" required disabled placeholder="you@example.com" /></label>
+                <label>Password<input type="password" required minLength={8} disabled placeholder="At least 8 characters" /></label>
+                {section.type === "register" && <label>Confirm password<input type="password" required minLength={8} disabled placeholder="Enter password again" /></label>}
+                <button type="submit" disabled>{section.buttonText || (section.type === "register" ? "Create Account" : "Sign In")}</button>
+                <p style={{ fontSize: 13, padding: 10, background: "#fff7ed", color: "#9a3412", borderRadius: 7 }}>Preview only — configure Supabase Auth and publish the website to enable account access.</p>
+                <p role="status" aria-live="polite"></p>
+              </form>
+            )}
             {(section.type === "contact" || section.type === "form") && (
               <form onSubmit={e => {
                 e.preventDefault();
