@@ -107,3 +107,12 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Existing-site import is currently a safe single-file HTML import, not a complete multi-file ZIP/folder asset importer. Relative local media references are detected and surfaced as a warning; assets can be uploaded separately. Do not mark full-site ZIP import complete.
 - Remaining external/operational items (real Gemini credentials, Preview D1/R2/Worker, migrations, Cloudflare for SaaS/DNS/TLS, Pages credentials, runtime publishing/contact checks, extracted ZIP/browser/Android behavior, accessibility and cross-device visual parity) remain in the single final verification phase. Separate Master Product Plan phases for multi-AI, user accounts, billing, Game/App Studio and marketplace are outside Website Studio scope.
 - Source-only work: no tests, builds, browser previews, deployments, Cloudflare changes, migrations or Android checks were performed.
+
+## Generated-site login and registration — source update (2026-12-01)
+
+- Compared the explicit master-roadmap requirement for website login/registration against the active section library and found that dedicated auth section types were absent.
+- Added `login` and `register` section types to the active Website Studio editor and the AI generation/revision schema.
+- Added accessible exported HTML forms wired to the configured Supabase Auth client (`signInWithPassword` and `signUp`); registration includes client-side password confirmation. Missing Supabase configuration leaves forms disabled with an explicit explanation.
+- Added a pre-publish quality-check error when auth sections exist without a Supabase Project URL and public publishable/anon key. Added setup guidance for Email/Password provider, Auth Site URL/redirect allowlist and RLS.
+- Passwords go directly to the website owner's Supabase Auth project; they are not written to Website Studio D1 or Owner Inbox. No service-role/private key is embedded in generated site code.
+- Live Supabase Auth, email confirmation, redirect allowlist, RLS and actual sign-in/sign-up flows remain for the final consolidated runtime audit. No tests/build/preview/deployment were run during this source phase.
