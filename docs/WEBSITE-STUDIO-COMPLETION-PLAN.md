@@ -629,3 +629,11 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Validation at commit `c74a85254dddc42c7b28adedd88ecaa0523bb9cc`: **163 tests passed, 0 failed; Vite production build passed** (GitHub Actions run [46579010829](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46579010829)). Cloudflare Pages Preview deployment succeeded: [Preview](https://d998e8ae.ai-creation-universe.pages.dev).
 - A Preview runtime smoke attempt reached a Cloudflare Access sign-in page (`Sign in ・ Cloudflare Access`) instead of the app shell. The smoke script now reports this as an explicit skipped runtime check instead of treating an authentication wall as an application failure. No browser/API runtime test was completed. To enable authenticated smoke checks, configure GitHub Actions secrets `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` with a Cloudflare Access service token authorized for the Preview hostname, or provide an approved accessible Preview URL.
 - This work remains on PR #8's feature branch. No Production merge, D1 migration, R2/Worker provisioning, DNS/TLS change, or Production setting change was performed.
+
+
+## Latest verification snapshot — 2026-12-01
+
+- Current feature-branch head `6358e245443d86bcd38b17bb7436b32b36863efb` passed GitHub Actions: **163 tests passed, 0 failed; Vite production build passed** (run [46579554132](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46579554132)).
+- Cloudflare Pages Preview deployment for this exact head succeeded: [Preview](https://bee2f881.ai-creation-universe.pages.dev). The smoke workflow correctly detected that Cloudflare Access protects the branch Preview and explicitly skipped the app/API runtime checks because no Access service token is configured.
+- PR #8 remains open and Draft against `website-studio-completion`; no merge to `main` or Production deployment was performed.
+- Website Studio is **not yet 100% end-to-end verified**. Outstanding blockers are isolated Preview D1/R2/Worker provisioning and migrations, Cloudflare Access service-token setup for runtime smoke checks, real Gemini/Pages credential validation, Android extracted-ZIP navigation, desktop/tablet browser checks, and live custom-domain DNS/TLS and shared-hosting route verification.
