@@ -1589,14 +1589,14 @@ export default function WebsiteStudio({ onBack }) {
     const theme = website.theme;
     return (
       <div style={{ background: theme.background, color: theme.text, fontFamily: theme.font, minHeight: 400 }}>
-        <header style={{ padding: 14, background: theme.surface, display: "flex", flexWrap: "wrap", gap: 14,
+        <header style={{ padding: 14, background: website.headerFooter?.headerBackgroundColor || theme.surface, color: website.headerFooter?.headerTextColor || theme.text, display: "flex", flexWrap: "wrap", gap: 14,
           alignItems: "center", justifyContent: website.headerFooter?.layout === "centered" ? "center" : "space-between",
           flexDirection: website.headerFooter?.layout === "centered" ? "column" : "row",
           position: website.headerFooter?.sticky ? "sticky" : "relative", top: 0, zIndex: 5 }}>
           {website.headerFooter?.showBrand !== false && <strong>{website.headerFooter?.brandText || website.name}</strong>}
           <nav aria-label="Main navigation" style={{ display: "flex", flexWrap: "wrap", gap: 14, justifyContent: "center" }}>
             {website.pages.map(p => <button key={p.id} onClick={() => setActivePageId(p.id)}
-              style={{ border: 0, background: "transparent", color: theme.text, cursor: "pointer" }}>{p.title}</button>)}
+              style={{ border: 0, background: "transparent", color: website.headerFooter?.headerTextColor || theme.text, cursor: "pointer" }}>{p.title}</button>)}
           </nav>
         </header>
         {page.sections.map(section => (
@@ -1678,7 +1678,7 @@ export default function WebsiteStudio({ onBack }) {
             )}
           </section>
         ))}
-        {website.headerFooter?.showFooter !== false && <footer style={{ padding: 24, textAlign: "center", background: theme.surface, color: theme.text }}>
+        {website.headerFooter?.showFooter !== false && <footer style={{ padding: 24, textAlign: "center", background: website.headerFooter?.footerBackgroundColor || theme.surface, color: website.headerFooter?.footerTextColor || theme.text }}>
           {website.headerFooter?.footerText || ("© 2026 " + website.name + ". All rights reserved.")}
         </footer>}
       </div>
@@ -2036,11 +2036,19 @@ export default function WebsiteStudio({ onBack }) {
               <option value="minimal">Minimal header</option>
             </select>
             <label><input type="checkbox" checked={website.headerFooter?.sticky === true} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, sticky: e.target.checked } })} /> Sticky header while scrolling</label>
+            <label>Header Background Color</label>
+            <input type="color" value={website.headerFooter?.headerBackgroundColor || website.theme.surface} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, headerBackgroundColor: e.target.value } })} style={{ display: "block", width: "100%", height: 40 }} />
+            <label>Header Text Color</label>
+            <input type="color" value={website.headerFooter?.headerTextColor || website.theme.text} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, headerTextColor: e.target.value } })} style={{ display: "block", width: "100%", height: 40 }} />
             <hr />
             <h4>Global Footer</h4>
             <label><input type="checkbox" checked={website.headerFooter?.showFooter !== false} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, showFooter: e.target.checked } })} /> Show footer on every page</label>
             <label>Footer Text</label>
             <textarea style={inputStyle} maxLength={500} value={website.headerFooter?.footerText || ""} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, footerText: e.target.value } })} placeholder="© 2026 Your Brand. All rights reserved." />
+            <label>Footer Background Color</label>
+            <input type="color" value={website.headerFooter?.footerBackgroundColor || website.theme.surface} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, footerBackgroundColor: e.target.value } })} style={{ display: "block", width: "100%", height: 40 }} />
+            <label>Footer Text Color</label>
+            <input type="color" value={website.headerFooter?.footerTextColor || website.theme.text} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, footerTextColor: e.target.value } })} style={{ display: "block", width: "100%", height: 40 }} />
             <small style={{ color: "#64748b" }}>Global settings are saved with the project and included in rendered preview, ZIP export and published pages.</small>
           </div>}
           <hr />
