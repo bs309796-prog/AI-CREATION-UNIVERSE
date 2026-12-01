@@ -266,7 +266,13 @@ export async function onRequestPost({ request, env }) {
         // its provider ID; otherwise a retry could create an orphaned duplicate.
         try {
           await cloudflareRequest(env, `${providerPath}/${encodeURIComponent(result.id)}`, { method: "DELETE" });
-        } catch {}
+        } catch (cleanupError) {
+          console.error("SHARED_DOMAIN_CREATE_COMPENSATION_FAILED:", {
+            hostname,
+            providerHostnameId: result.id,
+            error: cleanupError?.message || "Unknown cleanup error"
+          });
+        }
         throw storageError;
       }
       return reply({
