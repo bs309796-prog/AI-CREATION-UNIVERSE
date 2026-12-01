@@ -2,7 +2,7 @@
 const SECTION_TYPES = [
   "hero", "about", "features", "services", "gallery",
   "testimonials", "pricing", "faq", "stats", "team",
-  "contact", "form", "cta", "image", "footer"
+  "products", "blog", "contact", "form", "cta", "image", "footer"
 ];
 
 function jsonError(message, status = 500, details) {
