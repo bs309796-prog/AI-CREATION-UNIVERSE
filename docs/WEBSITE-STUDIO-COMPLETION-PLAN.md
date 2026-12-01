@@ -482,3 +482,11 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Added regression tests for oversized streamed shared-site upload and rollback requests without `Content-Length`.
 - GitHub Actions run [46569809204](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46569809204) completed successfully: **121 tests passed, 0 failed; Vite production build passed**.
 - Changes are isolated to `website-studio-generation-quotas`; no Preview or Production D1 migration was applied and no shared-hosting feature flag/resource was enabled.
+
+### Shared-hosting readiness schema check — 2026-12-01
+
+- Source audit found the shared-publishing readiness endpoint queried `project_hash` from `website_shared_publish_limits`, while migration `0006_shared_publish_limits.sql` defines `project_id`. This would incorrectly report the Preview shared-hosting schema as unavailable after migration.
+- Corrected the readiness query to check `project_id` and aligned the D1 test fixture with the actual migration schema.
+- The published-site Worker now independently enforces `SHARED_HOSTING_ENABLED === "true"` before any D1 or R2 access; added a regression test proving disabled mode returns 404 without touching tenant data.
+- Validation: GitHub Actions run [46571732689](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46571732689) completed successfully: **122 tests passed, 0 failed; Vite production build passed**.
+- Latest code commit at validation: `52ebca9fad670f58d698325044dc0db071574928`. The follow-up documentation change is recorded separately. No Production merge, D1 migration, R2 bucket, Worker route, DNS, or feature-flag activation was performed.
