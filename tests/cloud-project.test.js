@@ -325,3 +325,22 @@ test("cloud delete clears linked inbox records", async () => {
   assert.equal(contactOwners.has(PROJECT_ID), false);
   assert.equal(inboxRows.has(PROJECT_ID), false);
 });
+
+
+test("cloud delete keeps a shared-hosted project when R2 binding is missing even if feature flag is off", async () => {
+  const { db, projects, siteSettings } = makeDatabase();
+  await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  siteSettings.set(PROJECT_ID, { site_status: "published" });
+  const response = await onRequestPost({
+    request: makeRequest({ action: "delete", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db, SHARED_HOSTING_ENABLED: "false" }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(data.success, false);
+  assert.equal(projects.has(PROJECT_ID), true);
+  assert.equal(siteSettings.get(PROJECT_ID).site_status, "published");
+});
