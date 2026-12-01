@@ -65,7 +65,7 @@ export async function onRequestPost({ request, env }) {
         LIMIT 1
       `).bind(projectId).first();
       const rows = await env.DB.prepare(`
-        SELECT release_id, status, created_at
+        SELECT release_id, status, created_at, archived_at
         FROM website_site_releases
         WHERE project_id = ? AND status IN ('published', 'archived')
         ORDER BY created_at DESC
@@ -77,7 +77,8 @@ export async function onRequestPost({ request, env }) {
         releases: (rows.results || []).map(row => ({
           releaseId: row.release_id,
           status: row.status,
-          createdAt: row.created_at
+          createdAt: row.created_at,
+          archivedAt: row.archived_at || null
         }))
       });
     }
@@ -165,16 +166,16 @@ export async function onRequestPost({ request, env }) {
     await env.DB.batch([
       env.DB.prepare(`
         UPDATE website_site_releases
-        SET status = 'archived'
+        SET status = 'archived', archived_at = ?
         WHERE project_id = ? AND status = 'published'
           AND NOT EXISTS (
             SELECT 1 FROM website_site_release_cleanup
             WHERE project_id = ? AND release_id = ?
           )
-      `).bind(projectId, projectId, releaseId),
+      `).bind(now, projectId, projectId, releaseId),
       env.DB.prepare(`
         UPDATE website_site_releases
-        SET status = 'published'
+        SET status = 'published', archived_at = NULL
         WHERE project_id = ? AND release_id = ? AND status IN ('archived', 'published')
           AND NOT EXISTS (
             SELECT 1 FROM website_site_release_cleanup
