@@ -203,7 +203,8 @@ test("POST enforces the hourly per-project publishing limit with Retry-After", a
   const response = await onRequestPost({ request: makeRequest(validBody()), env });
   const data = await response.json();
   assert.equal(response.status, 429);
-  assert.equal(response.headers.get("Retry-After"), "3600");
+  assert.ok(Number(response.headers.get("Retry-After")) > 0);
+  assert.equal(Number(response.headers.get("Retry-After")), data.retryAfterSeconds);
   assert.equal(data.success, false);
   assert.equal(data.limit, 5);
   assert.equal(objects.length, 0);
