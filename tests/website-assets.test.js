@@ -5,7 +5,7 @@ import { normalizeWebsiteAssetPath, normalizeWebsiteAssets } from "../src/studio
 test("asset paths preserve safe relative folder names for HTML and ZIP exports", () => {
   assert.equal(normalizeWebsiteAssetPath("./assets/team photo.jpg"), "assets/team photo.jpg");
   assert.equal(normalizeWebsiteAssetPath("images/logo.webp"), "images/logo.webp");
-  assert.equal(normalizeWebsiteAssetPath("assets\\\\photo.png"), "assets/photo.png");
+  assert.equal(normalizeWebsiteAssetPath("assets\\photo.png"), "assets/photo.png");
 });
 
 test("asset paths reject traversal, absolute paths, URLs, query strings and unsupported extensions", () => {
