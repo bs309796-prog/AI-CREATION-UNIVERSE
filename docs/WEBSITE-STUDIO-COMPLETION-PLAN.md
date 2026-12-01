@@ -745,3 +745,9 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Each page now supports an optional SEO title and meta description override in the page editor.
 - Published/exported pages use their own metadata when supplied, otherwise fall back to the website-wide SEO defaults. Open Graph and Twitter title/description metadata follow the same per-page values.
 - The pre-publish audit warns when page-specific title or description lengths fall outside common search-result guidance.
+
+
+## Local autosave performance — development update (2026-12-01)
+
+- Device recovery autosave is now debounced by 250 ms. Rapid typing no longer serializes the entire project and embedded images synchronously on every keystroke.
+- Cloud saves remain explicit user actions, avoiding a new cloud version for every editor keystroke.
