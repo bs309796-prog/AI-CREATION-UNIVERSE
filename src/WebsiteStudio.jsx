@@ -943,6 +943,14 @@ function parseImportedExistingHTML(source, fileName) {
     throw new Error("This browser does not support HTML import.");
   }
   const document = new DOMParser().parseFromString(source, "text/html");
+  // Count relative media references before sanitization removes unsupported paths.
+  // A single-file import cannot bundle sibling files, so preserve an accurate warning.
+  const unbundledAssetCount = Array.from(document.querySelectorAll("[src], [poster]"))
+    .filter(element => ["IMG", "VIDEO", "AUDIO", "SOURCE"].includes(element.tagName))
+    .filter(element => {
+      const value = element.getAttribute("src") || element.getAttribute("poster") || "";
+      return value && !/^(?:https:\/\/|data:|blob:|#)/i.test(value.trim());
+    }).length;
   document.querySelectorAll("script, iframe, object, embed, base, meta[http-equiv]").forEach(node => node.remove());
 
   const inlineStyles = Array.from(document.querySelectorAll("style"))
@@ -987,12 +995,6 @@ function parseImportedExistingHTML(source, fileName) {
     }
   });
 
-  const unbundledAssetCount = Array.from(document.querySelectorAll("[src], [poster]"))
-    .filter(element => ["IMG", "VIDEO", "AUDIO", "SOURCE"].includes(element.tagName))
-    .filter(element => {
-      const value = element.getAttribute("src") || element.getAttribute("poster") || "";
-      return value && !/^(?:https:\/\/|data:|blob:|#)/i.test(value.trim());
-    }).length;
   const bodyHTML = document.body.innerHTML.trim();
   const css = [
     ...inlineStyles,
