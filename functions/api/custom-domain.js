@@ -60,14 +60,14 @@ export async function onRequestPost({ request, env }) {
     const projectName = getPagesProjectName(body.projectName, projectId);
     const endpoint = `${API_BASE}/accounts/${accountId}/pages/projects/${projectName}/domains`;
     const action = String(body.action || "add");
-    if (!["add", "status", "retry"].includes(action)) {
+    if (!["add", "status", "retry", "remove"].includes(action)) {
       return reply({ success: false, error: "Unsupported custom-domain action." }, 400);
     }
     const requestUrl = action === "add"
       ? endpoint
       : `${endpoint}/${encodeURIComponent(domain)}`;
     const response = await fetch(requestUrl, {
-      method: action === "add" ? "POST" : action === "retry" ? "PATCH" : "GET",
+      method: action === "add" ? "POST" : action === "retry" ? "PATCH" : action === "remove" ? "DELETE" : "GET",
       headers: {
         Authorization: `Bearer ${apiToken}`,
         ...(action === "add" ? { "Content-Type": "application/json" } : {})
@@ -97,6 +97,15 @@ export async function onRequestPost({ request, env }) {
         }, 503);
       }
       return reply({ success: false, error }, response.status === 400 ? 400 : 502);
+    }
+
+    if (action === "remove") {
+      return reply({
+        success: true,
+        domain,
+        status: "removed",
+        message: "Custom domain removed from this Cloudflare Pages project. The Pages website remains published."
+      });
     }
 
     const result = data.result;
