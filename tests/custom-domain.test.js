@@ -310,3 +310,38 @@ test("custom domain API fails closed for an unknown Cloudflare domain status", a
     globalThis.fetch = originalFetch;
   }
 });
+
+test("custom domain API removes a domain from the authenticated Pages project", async () => {
+  const originalFetch = globalThis.fetch;
+  let calledUrl = "";
+  let calledMethod = "";
+  globalThis.fetch = async (url, options) => {
+    calledUrl = String(url);
+    calledMethod = options.method;
+    assert.equal(options.headers.Authorization, "Bearer test-pages-token");
+    assert.equal(options.body, undefined);
+    return new Response(JSON.stringify({ success: true, result: null }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" }
+    });
+  };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ ...validBody, action: "remove" }),
+      env: {
+        DB: await makeDb(),
+        CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
+        CLOUDFLARE_API_TOKEN: "test-pages-token"
+      }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.success, true);
+    assert.equal(data.domain, "www.example.com");
+    assert.equal(data.status, "removed");
+    assert.equal(calledMethod, "DELETE");
+    assert.ok(calledUrl.endsWith("/domains/www.example.com"));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
