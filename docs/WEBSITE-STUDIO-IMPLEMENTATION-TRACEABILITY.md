@@ -315,3 +315,9 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Native confirms for deleting an Owner Inbox message and restoring a local history version were replaced with the shared in-app dialog.
 - The pending action retains the selected message/version and only runs after explicit confirmation.
 - Added source regression coverage; no test/build/device checks were executed.
+
+
+## Shared modal keyboard behavior — source-only refinement (2026-12-01)
+
+- Added focus cycling within the active dialog, Escape cancellation, and safer initial focus for confirmation versus input dialogs.
+- This improves keyboard accessibility at source level; screen-reader behavior and browser-specific focus behavior remain unverified until final acceptance.
