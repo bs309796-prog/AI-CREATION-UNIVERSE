@@ -297,3 +297,5 @@ Do not describe the Website Studio as complete until the development scope above
 - Wired the global header/footer into the visual editor preview and standalone HTML renderer used by ZIP export and Cloudflare Pages publishing. Header navigation continues to use the existing multi-page page-slug targets.
 - Commits: `2a1ac72` (project settings and normalization), `956cf3f` (export/publish renderer), `871b662` (visual preview), `d4b950d` (editor controls).
 - Development source changes only. Runtime/build verification is intentionally deferred to the consolidated final Website Studio test phase. Production `main` remains untouched.
+
+- Extended the Global Header/Footer Builder with independent header background/text colors and footer background/text colors. Color values are validated through the existing six-digit theme-color sanitizer and are applied to editor preview plus exported/published HTML. Commits: `a83afdc` (project color settings and HTML styling), `7161730` (editor color controls and preview).
