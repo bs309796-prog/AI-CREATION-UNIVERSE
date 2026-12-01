@@ -913,3 +913,10 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 
 - Refined the import trust boundary: a private backup's original project ID/Owner Key is first authenticated against D1. If the cloud project exists, its saved hosting provider, published URL and domain state are restored from the authenticated cloud record, not from the user-controlled file.
 - If the backup is offline or does not match a cloud project, its provider status is not trusted; shared-hosted URLs/domains are cleared and custom domains remain pending until verified.
+
+
+## Retention cleanup crash recovery — development update (2026-12-01)
+
+- Scheduled release cleanup now resumes stale locks after 10 minutes if a Worker execution was interrupted.
+- The lock remains in place when R2 deletion or D1 finalization fails, preventing rollback to a release whose assets may have been partially deleted; a later scheduled run retries idempotently.
+- A malformed manifest clears the lock because no R2 assets were touched, preserving safe rollback.
