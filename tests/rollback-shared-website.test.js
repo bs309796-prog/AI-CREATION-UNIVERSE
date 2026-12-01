@@ -12,6 +12,10 @@ async function makeEnv({ ownerHash = null, releaseStatus = "archived", currentRe
   const expectedHash = ownerHash || await sha256Hex(OWNER_KEY);
   let activeReleaseId = currentReleaseId;
   const DB = {
+    withSession(consistency) {
+      calls.push({ type: "session", consistency });
+      return this;
+    },
     prepare(sql) {
       return {
         bind(...values) {
@@ -74,6 +78,7 @@ test("owner can atomically restore an archived release", async () => {
   const data = await response.json();
   assert.equal(response.status, 200);
   assert.equal(data.success, true);
+  assert.ok(calls.some(call => call.type === "session" && call.consistency === "first-primary"));
   assert.equal(data.releaseId, RELEASE_ID);
   assert.equal(data.url, "https://site.example.test");
   const batch = calls.find(call => call.type === "batch");
