@@ -273,3 +273,10 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Delete requires an explicit action and preserves the invariant that at least one page remains.
 - Dialog uses `role="dialog"`, `aria-modal`, labelled/description references, Escape cancellation, Enter-to-save, a scroll-bounded panel, and safe-area-aware overlay spacing.
 - Added regression source assertions in `tests/website-studio-panels.test.js`. Tests/build and actual Android/assistive-technology checks were not run. No Production changes or deployment were made.
+
+
+## Android My Projects rename — source-only refinement (2026-12-01)
+
+- My Projects local Rename now reuses the accessible in-app dialog instead of `window.prompt`.
+- Project-name validation, duplicate protection, localStorage rename and version-history migration remain intact.
+- Added source regression coverage. Consolidated tests/build/device acceptance remain pending; Production is unchanged.
