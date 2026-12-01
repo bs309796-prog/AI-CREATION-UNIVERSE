@@ -1807,7 +1807,7 @@ export default function WebsiteStudio({ onBack }) {
 
   const deleteCloudProject = async () => {
     const hostingNotice = website.hostingProvider === "shared"
-      ? " Its shared-hosted public website, platform subdomain, and release files will also be removed."
+      ? " Its shared-hosted public website, platform subdomain, and release files will also be removed. Remove any connected Cloudflare for SaaS custom domains in Publish & Domains before deleting this project."
       : " Any Pages-published website and connected custom domain will stay online, but its contact inbox will be removed and its forms will stop storing messages.";
     if (!window.confirm("Delete this cloud project, its saved versions, and its Owner Inbox messages? Local copies and private backups will remain." + hostingNotice)) return;
     setCloudLoading(true);
