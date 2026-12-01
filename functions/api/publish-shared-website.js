@@ -1,4 +1,4 @@
-import { validProjectId, sha256Hex, constantTimeEqual, readContactBody } from "./_contact.js";
+import { validProjectId, sha256Hex, constantTimeEqual, readContactBody, previewDatabaseIsolated, previewDatabaseIsolationError } from "./_contact.js";
 import { consumeSharedPublishQuota } from "./_shared-publish-quota.js";
 
 const MAX_BODY_BYTES = 20 * 1024 * 1024;
@@ -91,6 +91,7 @@ export async function onRequestGet({ env }) {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (!previewDatabaseIsolated(request, env)) return reply(previewDatabaseIsolationError(), 503);
   let activationBatchCommitted = false;
   try {
     if (env?.SHARED_HOSTING_ENABLED !== "true") {
