@@ -16,6 +16,9 @@ export async function onRequestPost({ request, env }) {
     }
 
     const body = await readContactBody(request, 4 * 1024);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return contactJson({ success: false, error: "Request body must be a JSON object." }, 400);
+    }
     const projectId = String(body.projectId || "");
     const ownerKey = getBearerToken(request) || String(body.ownerKey || "");
 
