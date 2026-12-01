@@ -338,23 +338,49 @@ export async function onRequestPost({ request, env }) {
       if (!snapshot) return reply({ success: false, error: "That version is no longer available." }, 404);
 
       const now = new Date().toISOString();
-      const nextVersion = Number(owner.current_version || 0) + 1;
       const restoredProject = JSON.parse(snapshot.project_json);
       const restoredSiteName = cleanName(restoredProject?.name, "Website");
-      await env.DB.prepare(`
-        UPDATE website_cloud_projects
-        SET project_json = ?, current_version = ?, updated_at = ?
+      await env.DB.batch([
+        env.DB.prepare(`
+          UPDATE website_cloud_projects
+          SET project_json = ?, current_version = current_version + 1, updated_at = ?
+          WHERE project_id = ?
+        `).bind(snapshot.project_json, now, projectId),
+        env.DB.prepare(`
+          UPDATE website_contact_owners SET site_name = ?
+          WHERE project_id = ?
+        `).bind(restoredSiteName, projectId),
+        env.DB.prepare(`
+          INSERT INTO website_cloud_project_versions
+            (project_id, version, project_json, created_at)
+          SELECT project_id, current_version, project_json, ?
+          FROM website_cloud_projects
+          WHERE project_id = ?
+        `).bind(now, projectId),
+        env.DB.prepare(`
+          DELETE FROM website_cloud_project_versions
+          WHERE project_id = ?
+            AND version <= (
+              SELECT current_version - ?
+              FROM website_cloud_projects
+              WHERE project_id = ?
+            )
+        `).bind(projectId, MAX_VERSIONS, projectId)
+      ]);
+
+      const verificationDb = typeof env.DB.withSession === "function"
+        ? env.DB.withSession("first-primary")
+        : env.DB;
+      const restored = await verificationDb.prepare(`
+        SELECT current_version
+        FROM website_cloud_projects
         WHERE project_id = ?
-      `).bind(snapshot.project_json, nextVersion, now, projectId).run();
-      await env.DB.prepare(`
-        UPDATE website_contact_owners SET site_name = ?
-        WHERE project_id = ?
-      `).bind(restoredSiteName, projectId).run();
-      await env.DB.prepare(`
-        INSERT INTO website_cloud_project_versions
-          (project_id, version, project_json, created_at)
-        VALUES (?, ?, ?, ?)
-      `).bind(projectId, nextVersion, snapshot.project_json, now).run();
+        LIMIT 1
+      `).bind(projectId).first();
+      if (!restored) {
+        return reply({ success: false, error: "The cloud project changed during restore. Refresh the project list and try again." }, 409);
+      }
+      const nextVersion = Number(restored.current_version);
 
       return reply({
         success: true,
