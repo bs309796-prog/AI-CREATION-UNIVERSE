@@ -538,6 +538,7 @@ export default function WebsiteStudio({ onBack }) {
   const [undoStack, setUndoStack] = useState([]);
   const [redoStack, setRedoStack] = useState([]);
   const historyReadyRef = useRef(false);
+  const historyProjectIdRef = useRef(website.projectId);
   const previousWebsiteRef = useRef(null);
   const skipHistoryRef = useRef(false);
   const importRef = useRef(null);
@@ -583,7 +584,16 @@ export default function WebsiteStudio({ onBack }) {
   useEffect(() => {
     if (!historyReadyRef.current) {
       historyReadyRef.current = true;
+      historyProjectIdRef.current = website.projectId;
       previousWebsiteRef.current = website;
+      return;
+    }
+    if (historyProjectIdRef.current !== website.projectId) {
+      historyProjectIdRef.current = website.projectId;
+      previousWebsiteRef.current = website;
+      skipHistoryRef.current = false;
+      setUndoStack([]);
+      setRedoStack([]);
       return;
     }
     if (skipHistoryRef.current) {
