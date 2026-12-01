@@ -3675,7 +3675,7 @@ export default function WebsiteStudio({ onBack }) {
           />
         )}
         <p style={{ fontSize: 12, opacity: .7 }}>
-          Preview mode: select a page or section to edit. Export ZIP creates standalone HTML pages and shared navigation.
+          Preview mode: select a page or section to edit. Rendered preview blocks form submissions and network requests for safety; published/exported sites use their configured integrations. Export ZIP creates standalone HTML pages and shared navigation.
         </p>
       </div>
     </div>
