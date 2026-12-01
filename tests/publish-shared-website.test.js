@@ -6,7 +6,7 @@ import { sha256Hex } from "../functions/api/_contact.js";
 const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
 const OWNER_KEY = "A".repeat(48);
 
-async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.example.test", quotaBlocked = false, quotaUnavailable = false } = {}) {
+async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.example.test", quotaBlocked = false, quotaUnavailable = false, quotaSchemaMissing = false } = {}) {
   const calls = [];
   const ownerKeyHash = await sha256Hex(OWNER_KEY);
   const DB = {
@@ -24,6 +24,10 @@ async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.e
             if (quotaUnavailable) throw new Error("quota table unavailable");
             return quotaBlocked ? null : { request_count: 1 };
           }
+          if (sql.includes("SELECT project_hash FROM website_shared_publish_limits")) {
+            if (quotaSchemaMissing) throw new Error("no such table: website_shared_publish_limits");
+            return { ready: 1 };
+          }
           if (sql.includes("SELECT request_count FROM website_shared_publish_limits")) {
             if (quotaUnavailable) throw new Error("quota table unavailable");
             return { request_count: 5 };
@@ -31,7 +35,8 @@ async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.e
           if (
             sql.includes("SELECT project_id FROM website_site_releases LIMIT 1") ||
             sql.includes("SELECT project_id FROM website_site_settings LIMIT 1") ||
-            sql.includes("SELECT hostname FROM website_site_domains LIMIT 1")
+            sql.includes("SELECT hostname FROM website_site_domains LIMIT 1") ||
+            sql.includes("SELECT project_hash FROM website_shared_publish_limits LIMIT 1")
           ) return { ready: 1 };
           return null;
         },
@@ -166,7 +171,7 @@ test("GET reports ready only when the feature flag and all shared-hosting bindin
   assert.equal(data.enabled, true);
   assert.equal(data.ready, true);
   assert.equal(data.baseDomain, "sites.example.test");
-  assert.equal(calls.filter(call => call.type === "first").length, 3);
+  assert.equal(calls.filter(call => call.type === "first").length, 4);
 });
 
 test("POST refuses to publish when the shared-hosting feature flag is disabled", async () => {
@@ -215,4 +220,15 @@ test("POST fails closed when the shared publishing quota table is unavailable", 
   const response = await onRequestPost({ request: makeRequest(validBody()), env });
   assert.equal(response.status, 503);
   assert.equal(objects.length, 0);
+});
+
+
+test("GET reports not ready when the shared publishing quota migration is missing", async () => {
+  const { env } = await makeEnv({ quotaSchemaMissing: true });
+  const response = await onRequestGet({ env });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(data.enabled, true);
+  assert.equal(data.ready, false);
+  assert.equal(data.status, "configuration_required");
 });
