@@ -1,12 +1,13 @@
 import { validProjectId, sha256Hex, constantTimeEqual } from "./_contact.js";
+import { consumeSharedPublishQuota } from "./_shared-publish-quota.js";
 
 const MAX_BODY_BYTES = 20 * 1024 * 1024;
 const MAX_FILES = 100;
 
-function reply(data, status = 200) {
+function reply(data, status = 200, extraHeaders = {}) {
   return Response.json(data, {
     status,
-    headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }
+    headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...extraHeaders }
   });
 }
 
@@ -167,6 +168,27 @@ export async function onRequestPost({ request, env }) {
 
     if (!seen.has("index.html")) {
       return reply({ success: false, error: "The website release must include index.html." }, 400);
+    }
+
+    // Count authenticated publish attempts per project, not per caller IP, so rotating
+    // client addresses cannot bypass the limit. Missing quota storage fails closed.
+    const quota = await consumeSharedPublishQuota({
+      db: env.DB,
+      projectId,
+      salt: env.SHARED_PUBLISH_QUOTA_SALT || "acu-shared-publish-v1"
+    });
+    if (quota.unavailable) {
+      return reply({ success: false, error: "Publishing protection is temporarily unavailable. Please try again later." }, 503);
+    }
+    if (!quota.allowed) {
+      return reply({
+        success: false,
+        error: "This website has reached its publishing limit. Please try again after the hourly reset.",
+        limit: quota.limit,
+        remaining: quota.remaining,
+        resetAt: quota.resetAt,
+        retryAfterSeconds: quota.retryAfterSeconds
+      }, 429, { "Retry-After": String(quota.retryAfterSeconds) });
     }
 
     const manifest = files.map(file => ({
