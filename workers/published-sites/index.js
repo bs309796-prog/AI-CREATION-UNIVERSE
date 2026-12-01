@@ -119,6 +119,13 @@ function contentTypeFor(path) {
 }
 
 export async function handlePublishedSiteRequest(request, env) {
+  if (env?.SHARED_HOSTING_ENABLED !== "true") {
+    return new Response("Shared website hosting is disabled", {
+      status: 404,
+      headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }
+    });
+  }
+
   if (!env?.DB || !env?.SITE_ASSETS) {
     return json({ success: false, error: "Shared website hosting is not configured." }, 503);
   }
