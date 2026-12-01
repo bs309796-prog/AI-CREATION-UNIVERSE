@@ -321,3 +321,9 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 
 - Added focus cycling within the active dialog, Escape cancellation, and safer initial focus for confirmation versus input dialogs.
 - This improves keyboard accessibility at source level; screen-reader behavior and browser-specific focus behavior remain unverified until final acceptance.
+
+
+## Active editor native-dialog sweep — source-only milestone (2026-12-01)
+
+- Confirmed the active Website Studio component no longer contains native browser prompt/confirm/alert calls.
+- Added a regression guard for this property. The check has been authored but not executed, in accordance with the deferred consolidated test phase.
