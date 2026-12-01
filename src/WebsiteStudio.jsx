@@ -533,6 +533,8 @@ function auditWebsite(website, { inboxActivated = false } = {}) {
     seo: website.seo,
     header: website.header,
     footer: website.footer,
+    theme: website.theme,
+    integrations: website.integrations,
     pages: website.pages,
     customCode: website.customCode
   });
