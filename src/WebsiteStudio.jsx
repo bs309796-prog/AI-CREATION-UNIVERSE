@@ -721,6 +721,7 @@ export default function WebsiteStudio({ onBack }) {
       const saved = JSON.parse(localStorage.getItem("acu-website-cloud-project-index") || "[]");
       return Array.isArray(saved) ? saved.filter(item =>
         item && typeof item.projectId === "string" &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.projectId) &&
         typeof item.ownerKey === "string" && /^[A-Za-z0-9_-]{40,64}$/.test(item.ownerKey)
       ).slice(0, 50) : [];
     } catch {
