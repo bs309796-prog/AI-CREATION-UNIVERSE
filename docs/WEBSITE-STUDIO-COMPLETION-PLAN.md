@@ -474,3 +474,11 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - GitHub Actions run [46569620390](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46569620390) completed successfully: **119 tests passed, 0 failed; Vite production build passed**.
 - Code commits: `8fcc320b71b8ffe0582ee52978a5a5b2c740faa5` and `8ae24ae225544224c41e83663b6f6670c0be1723`.
 - Cloudflare Branch Preview deployment for the API code commit `8fcc320` completed successfully. This is still Preview/source validation; Production `main` and the Production D1 database remain unchanged.
+
+## Shared publishing and rollback request-body streaming hardening — 2026-12-01
+
+- Reused the bounded streaming UTF-8/JSON reader for the shared R2 publishing endpoint (20 MiB maximum) and release history/rollback endpoint (8 KiB maximum).
+- Both endpoints now enforce their body limits while streaming, including requests without `Content-Length`, cancel oversized streams, and reject malformed UTF-8/JSON before authentication, quota use, database mutations, or R2 writes.
+- Added regression tests for oversized streamed shared-site upload and rollback requests without `Content-Length`.
+- GitHub Actions run [46569809204](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46569809204) completed successfully: **121 tests passed, 0 failed; Vite production build passed**.
+- Changes are isolated to `website-studio-generation-quotas`; no Preview or Production D1 migration was applied and no shared-hosting feature flag/resource was enabled.
