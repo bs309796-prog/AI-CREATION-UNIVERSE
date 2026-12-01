@@ -7,7 +7,7 @@ function utcHour(date) {
 export async function consumeSharedPublishQuota({
   db,
   projectId,
-    now = new Date(),
+  now = new Date(),
   limit = HOURLY_PUBLISH_LIMIT
 }) {
   if (!db || typeof db.prepare !== "function") {
