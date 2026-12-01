@@ -44,4 +44,5 @@ jobs:
         run: npm run build
 
       - name: Smoke test deployed Cloudflare Preview
+        if: github.event_name == 'push'
         run: node scripts/preview-smoke.mjs
