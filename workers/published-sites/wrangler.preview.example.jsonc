@@ -21,7 +21,7 @@
     }
   ],
   "triggers": {
-    // Daily cleanup of expired Owner Inbox messages (UTC).
+    // Daily cleanup of expired Owner Inbox messages and inactive shared releases (UTC).
     "crons": ["17 3 * * *"]
   },
   "vars": {
