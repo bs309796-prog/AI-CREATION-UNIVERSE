@@ -34,9 +34,12 @@ function safeSlug(value, fallback = "#") {
 
 function safeImage(value) {
   const image = String(value || "").trim();
-  if (!image || image.length > 2048 || /[\u0000-\u0020\\]/.test(image)) return "";
+  if (!image || /[\u0000-\u0020\\\\]/.test(image)) return "";
 
-  // External images must use HTTPS and must not embed URL credentials.
+  const safeRasterDataImage = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=]+$/i.test(image);
+  if (safeRasterDataImage) return image.length <= 1000000 ? image : "";
+  if (image.length > 2048) return "";
+
   if (/^https:\/\//i.test(image)) {
     try {
       const parsed = new URL(image);
