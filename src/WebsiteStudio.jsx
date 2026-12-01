@@ -566,6 +566,8 @@ export default function WebsiteStudio({ onBack }) {
     const nextWebsite = normalizeWebsite({
       ...website,
       name: template.name,
+      header: { ...(website.header || {}), brandText: template.name },
+      footer: { ...(website.footer || {}), text: `© ${template.name}. All rights reserved.`, show: true },
       theme: template.theme,
       seo: template.seo,
       customCode: { html: "", css: "", js: "", react: "" },
@@ -1821,9 +1823,15 @@ export default function WebsiteStudio({ onBack }) {
     const theme = website.theme;
     return (
       <div style={{ background: theme.background, color: theme.text, fontFamily: theme.font, minHeight: 400 }}>
-        <div style={{ padding: 14, background: theme.surface, display: "flex", flexWrap: "wrap", gap: 14 }}>
-          <strong>{website.name}</strong>
-          {website.pages.map(p => (
+        <div style={{
+          padding: 14, background: theme.surface, display: "flex", flexWrap: "wrap",
+          gap: 14, alignItems: "center",
+          position: website.header?.sticky ? "sticky" : "relative",
+          top: website.header?.sticky ? 0 : undefined,
+          zIndex: website.header?.sticky ? 5 : undefined
+        }}>
+          {website.header?.showBrand !== false && <strong>{website.header?.brandText || website.name}</strong>}
+          {website.header?.showNavigation !== false && website.pages.map(p => (
             <button key={p.id} onClick={() => setActivePageId(p.id)}
               style={{ border: 0, background: "transparent", color: theme.text, cursor: "pointer" }}>
               {p.title}
@@ -1899,6 +1907,11 @@ export default function WebsiteStudio({ onBack }) {
             )}
           </section>
         ))}
+        {website.footer?.show !== false && (
+          <footer style={{ padding: 24, background: theme.surface, color: theme.text, textAlign: "center" }}>
+            {website.footer?.text || website.name}
+          </footer>
+        )}
       </div>
     );
   };
