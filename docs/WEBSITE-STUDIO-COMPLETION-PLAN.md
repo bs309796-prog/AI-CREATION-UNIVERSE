@@ -416,3 +416,5 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 
 
 - Follow-up verification: latest code commit `cee56151156c04f7609d5203218ea61e01308eae`, GitHub Actions run [46563432736](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46563432736): **100 tests passed, 0 failed; Vite production build passed**. This includes project-ID-scoped quota records with cascading project deletion, shared-hosting readiness checks for migration 0006, and deletion compatibility when shared-hosting migrations/R2 are not present.
+
+- Added opportunistic retention cleanup for per-project publish quota windows older than seven days; any remaining quota rows are deleted automatically with their cloud project through the migration foreign key. Regression coverage verifies the retention cutoff.
