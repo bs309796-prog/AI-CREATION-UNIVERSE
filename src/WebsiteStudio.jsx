@@ -1161,6 +1161,9 @@ export default function WebsiteStudio({ onBack }) {
   const refreshCustomDomain = async (action = "status") => {
     const domain = customDomainResult?.domain || customDomainInput;
     if (!domain) return setMessage("Enter or add a custom domain first.");
+    if (action === "remove" && !window.confirm(
+      `Remove ${domain} from this Cloudflare Pages website? The website will remain published at its Pages URL.`
+    )) return;
     setCloudLoading(true);
     try {
       const response = await fetch("/api/custom-domain", {
@@ -1176,6 +1179,17 @@ export default function WebsiteStudio({ onBack }) {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) throw new Error(data.error || `Custom domain ${action} failed (HTTP ${response.status}).`);
+      if (action === "remove") {
+        setCustomDomainResult(null);
+        setCustomDomainInput("");
+        updateWebsite({ customDomain: null });
+        await cloudProjectAction("save", {
+          projectName,
+          project: { ...website, customDomain: null }
+        });
+        setMessage(data.message || "Custom domain removed. Your Pages website remains online.");
+        return;
+      }
       const updatedDomain = {
         ...customDomainResult,
         ...data,
@@ -1947,6 +1961,7 @@ export default function WebsiteStudio({ onBack }) {
           <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginBottom: 10 }}>
             <button style={buttonStyle} onClick={() => refreshCustomDomain("status")} disabled={cloudLoading}>Check DNS Status</button>
             <button style={buttonStyle} onClick={() => refreshCustomDomain("retry")} disabled={cloudLoading}>Retry Verification</button>
+            <button style={buttonStyle} onClick={() => refreshCustomDomain("remove")} disabled={cloudLoading}>Remove Domain</button>
           </div>
           <p>Domain: <strong>{customDomainResult.domain}</strong> · Status: <strong>{customDomainResult.status}</strong></p>
           {customDomainResult.validation?.status && <p>DNS validation: <strong>{customDomainResult.validation.status}</strong></p>}
