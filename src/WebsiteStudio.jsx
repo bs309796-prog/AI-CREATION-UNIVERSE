@@ -3526,7 +3526,7 @@ export default function WebsiteStudio({ onBack }) {
             <div style={{ margin: "14px 0", padding: 14, border: "1px solid #64748b", borderRadius: 12, background: "rgba(15,23,42,.55)" }}>
               <h4>Section Icon</h4>
               <p style={{ margin: "0 0 10px", fontSize: 12 }}>Upload a small PNG, JPG, WebP or GIF icon, or paste a direct HTTPS icon URL.</p>
-              <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" style={{ ...inputStyle, padding: 9 }} onChange={uploadIcon} />
+              <input type="file" aria-label="Upload section icon" accept="image/png,image/jpeg,image/webp,image/gif" style={{ ...inputStyle, padding: 9 }} onChange={uploadIcon} />
               <label>Icon URL (HTTPS)</label>
               <input type="url" style={inputStyle} key={activeSection.id + "-icon-url-" + (activeSection.iconImage || "")}
                 defaultValue={activeSection.iconImage?.startsWith("https://") ? activeSection.iconImage : ""}
@@ -3575,7 +3575,7 @@ export default function WebsiteStudio({ onBack }) {
               {(website.customFonts || []).map(font => <option key={font.id} value={`"${font.name}", sans-serif`}>{font.name} (uploaded)</option>)}
             </select>
             <label>Upload Custom Font (.woff2, .woff, .ttf, .otf)</label>
-            <input type="file" accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf" style={inputStyle} onChange={uploadCustomFont} />
+            <input type="file" aria-label="Upload custom font" accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf" style={inputStyle} onChange={uploadCustomFont} />
             {(website.customFonts || []).map(font => <div key={font.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: 8, border: "1px solid #64748b", borderRadius: 8, marginTop: 7 }}>
               <span style={{ fontSize: 12 }}>{font.name}</span>
               <button type="button" style={buttonStyle} onClick={() => {
