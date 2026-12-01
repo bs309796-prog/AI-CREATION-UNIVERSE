@@ -195,3 +195,4 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Generated/exported HTML now opts into viewport safe-area support and resize-content behavior for mobile software keyboards.
 - Generated websites apply mobile touch-friendly minimum heights to buttons, links, and form controls; form text uses 16px to avoid mobile browser auto-zoom; long headings and text are allowed to wrap safely.
 - This is a source implementation update only. Real generated-site Android browser behavior and ZIP extraction have not been checked.
+- Touch-specific media rules also apply 44px controls and 16px form text on coarse-pointer devices regardless of viewport width, covering Android landscape and larger touch tablets.
