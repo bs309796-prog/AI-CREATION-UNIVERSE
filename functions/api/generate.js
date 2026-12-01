@@ -205,18 +205,18 @@ function buildWebsiteSchema(data, preserveIds = false, customFontNames = []) {
       if (preserveIds && typeof section.imageAlt === "string") {
         normalizedSection.imageAlt = cleanText(section.imageAlt, "", 300);
       }
-      if (preserveIds && Object.prototype.hasOwnProperty.call(section, "backgroundColor")) {
-        normalizedSection.backgroundColor = validColor(section.backgroundColor, "");
+      if (preserveIds && /^#[0-9a-fA-F]{6}$/.test(String(section.backgroundColor || ""))) {
+        normalizedSection.backgroundColor = section.backgroundColor;
       }
-      if (preserveIds && Object.prototype.hasOwnProperty.call(section, "textColor")) {
-        normalizedSection.textColor = validColor(section.textColor, "");
+      if (preserveIds && /^#[0-9a-fA-F]{6}$/.test(String(section.textColor || ""))) {
+        normalizedSection.textColor = section.textColor;
       }
-      if (preserveIds && Object.prototype.hasOwnProperty.call(section, "textAlign")) {
-        normalizedSection.textAlign = ["left", "center", "right"].includes(section.textAlign) ? section.textAlign : "center";
+      if (preserveIds && ["left", "center", "right"].includes(section.textAlign)) {
+        normalizedSection.textAlign = section.textAlign;
       }
-      if (preserveIds && Object.prototype.hasOwnProperty.call(section, "paddingY")) {
+      if (preserveIds && section.paddingY !== null && section.paddingY !== "" && Number.isFinite(Number(section.paddingY))) {
         const paddingY = Number(section.paddingY);
-        normalizedSection.paddingY = Number.isFinite(paddingY) ? Math.min(160, Math.max(24, Math.round(paddingY))) : 65;
+        normalizedSection.paddingY = Math.min(160, Math.max(24, Math.round(paddingY)));
       }
       return normalizedSection;
     });
