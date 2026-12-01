@@ -183,3 +183,11 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 - Cloud project save and restore now increment version numbers, update the Owner Inbox metadata, create snapshots, and prune history in atomic D1 batches. Deleting a cloud project also removes its D1 records atomically after shared asset cleanup.
 - Validation commit `2a8324e`: 130 regression tests passed, 0 failed; Vite production build passed. Cloudflare Pages Preview build deployed successfully at [Preview](https://4712c17a.ai-creation-universe.pages.dev).
 - These checks do not provision or exercise the shared Worker, private R2 bucket, Preview D1, migrations 0005/0006, DNS, or TLS. The root Pages config still has no Preview D1 override; treat Preview D1 writes as potentially Production writes until isolation is provisioned.
+
+## 14. Readiness dependency and imported URL hardening — 2026-12-01
+
+- The shared publisher's readiness endpoint now verifies all prerequisite D1 tables: cloud projects and versions, contact owners/messages/rate limits, shared releases/settings/domains, and shared publishing quotas.
+- Imported project backups now discard unsafe or non-HTTPS published-site URLs; only a valid HTTPS origin is retained.
+- Cloud project reads and post-write verification use D1 primary sessions where available to avoid stale replica results.
+- Latest validation: 134 regression tests passed, 0 failed; Vite production build passed. Preview deployment for the same commit was still in progress at documentation time.
+- No Preview D1/R2/Worker resource, migration, DNS, TLS, or Production setting has been provisioned or changed.
