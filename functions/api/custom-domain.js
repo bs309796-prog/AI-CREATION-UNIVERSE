@@ -7,10 +7,10 @@ import {
 
 const API_BASE = "https://api.cloudflare.com/client/v4";
 
-function reply(data, status = 200) {
+function reply(data, status = 200, extraHeaders = {}) {
   return Response.json(data, {
     status,
-    headers: { "Cache-Control": "no-store" }
+    headers: { "Cache-Control": "no-store", ...extraHeaders }
   });
 }
 
@@ -79,7 +79,24 @@ export async function onRequestPost({ request, env }) {
       const detail = Array.isArray(data.errors)
         ? data.errors.map(item => item.message).filter(Boolean).join("; ")
         : "";
-      return reply({ success: false, error: detail || `Cloudflare rejected the domain (HTTP ${response.status}).` }, response.status === 400 ? 400 : 502);
+      const error = detail || `Cloudflare rejected the domain (HTTP ${response.status}).`;
+      if (response.status === 429) {
+        const retryAfter = response.headers.get("Retry-After") || "";
+        const headers = /^\\d{1,4}$/.test(retryAfter)
+          ? { "Retry-After": retryAfter }
+          : {};
+        return reply({
+          success: false,
+          error: detail || "Cloudflare is rate limiting domain requests. Please wait before trying again."
+        }, 429, headers);
+      }
+      if (response.status >= 500) {
+        return reply({
+          success: false,
+          error: "Cloudflare is temporarily unavailable. Please try the domain request again shortly."
+        }, 503);
+      }
+      return reply({ success: false, error }, response.status === 400 ? 400 : 502);
     }
 
     const result = data.result || {};
