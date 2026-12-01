@@ -2,10 +2,13 @@ import {
   contactJson,
   readContactBody,
   validProjectId,
-  sha256Hex
+  sha256Hex,
+  previewDatabaseIsolated,
+  previewDatabaseIsolationError
 } from "../_contact.js";
 
 export async function onRequestPost({ request, env }) {
+  if (!previewDatabaseIsolated(request, env)) return contactJson(previewDatabaseIsolationError(), 503);
   try {
     if (!env.DB) {
       return contactJson({ success: false, error: "Database unavailable." }, 503);
