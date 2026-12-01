@@ -1362,7 +1362,10 @@ export default function WebsiteStudio({ onBack }) {
     const domain = String(action === "add" ? sharedDomainInput : sharedDomainResult?.domain || sharedDomainInput).trim();
     if (!domain) return setMessage("Enter a custom domain first.");
     if (action === "remove" && !window.confirm(
-      `Remove ${domain} from this shared-hosted website? Its platform subdomain will remain available.`
+      `Remove ${domain} from this shared-hosted website? Its platform subdomain will remain available. You must also remove the old DNS CNAME and validation TXT records.`
+    )) return;
+    if (action === "primary" && !window.confirm(
+      `Have you already pointed ${domain} to the displayed CNAME target and allowed DNS to propagate? Only confirm after both hostname and TLS statuses are active.`
     )) return;
     setCloudLoading(true);
     try {
@@ -2285,7 +2288,7 @@ export default function WebsiteStudio({ onBack }) {
               ))}
               {(sharedDomainResult.verificationErrors || []).map((error, index) => <p key={index} style={{ color: "#fca5a5" }}>{error}</p>)}
               {(sharedDomainResult.sslErrors || []).map((error, index) => <p key={index} style={{ color: "#fca5a5" }}>{error.message || String(error)}</p>)}
-              <p>Do not switch DNS or make this primary until Cloudflare reports hostname <strong>active</strong> and TLS <strong>active</strong>. Then point the CNAME to the target above. Apex/root domains may require Cloudflare DNS flattening or a supported ALIAS record.</p>
+              <p>Wait until Cloudflare reports hostname <strong>active</strong> and TLS <strong>active</strong>. Then point the CNAME to the target above, allow DNS to propagate, and only then make this the primary domain. Apex/root domains may require Cloudflare DNS flattening or a supported ALIAS record.</p>
             </div>}
           </>
         ) : <>
