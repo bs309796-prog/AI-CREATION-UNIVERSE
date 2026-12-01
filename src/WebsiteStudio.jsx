@@ -822,7 +822,15 @@ export default function WebsiteStudio({ onBack }) {
       if (!response.ok || !data.success) {
         throw new Error(data.error || `Website generation failed (HTTP ${response.status}).`);
       }
-      const generated = normalizeWebsite(data.website || data, website);
+      const generated = normalizeWebsite({
+        ...(data.website || data),
+        // Provider output must never overwrite trusted publishing identity or domain state.
+        projectId: website.projectId,
+        ownerKey: website.ownerKey,
+        publishedUrl: website.publishedUrl,
+        hostingProvider: website.hostingProvider,
+        customDomain: website.customDomain
+      }, website);
       setWebsite(generated);
       setActivePageId(generated.pages[0].id);
       setActiveSectionId(null);
@@ -1547,7 +1555,18 @@ export default function WebsiteStudio({ onBack }) {
           !/^[A-Za-z0-9_-]{40,64}$/.test(rawProject.ownerKey)) {
         throw new Error("This backup is missing its original Website ID or private Owner Key. No replacement key was created.");
       }
-      const imported = normalizeWebsite(rawProject);
+      // An imported JSON backup is user-controlled: retain a syntactically valid domain
+      // only as pending so it cannot impersonate Cloudflare-verified DNS/TLS state.
+      const importedDomain = String(rawProject.customDomain?.domain || "").trim().toLowerCase().replace(/\\.$/, "");
+      const validImportedDomain = importedDomain.length <= 253 &&
+        /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/i.test(importedDomain) &&
+        !importedDomain.endsWith(".pages.dev");
+      const imported = normalizeWebsite({
+        ...rawProject,
+        customDomain: validImportedDomain
+          ? { domain: importedDomain, status: "pending" }
+          : null
+      });
       setWebsite(imported);
       setInboxActivated(false);
       setProjectName(`${imported.name || "Website"} Project`.slice(0, 80));
