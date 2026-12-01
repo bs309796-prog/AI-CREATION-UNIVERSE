@@ -701,3 +701,11 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Custom HTML forms are explicitly identified as not automatically connected to Owner Inbox, avoiding a misleading production-ready claim for unconfigured forms.
 - Added a plain-language privacy notice below generated contact forms explaining that contact details are sent to the site owner for a response and asking visitors not to submit sensitive information.
 - These changes are source-only and remain queued for the consolidated final audit.
+
+
+## Shared custom-domain operational safeguards — development update (2026-12-01)
+
+- The shared custom-domain readiness endpoint now reports separate management readiness and creation enablement.
+- Turning off `SHARED_CUSTOM_DOMAINS_ENABLED` prevents new custom-domain registrations and primary-domain changes, but existing domains can still be checked, retried, and removed while shared hosting and the Cloudflare credentials remain configured.
+- The API enforces a maximum of five custom domains per website, compensates by deleting the Cloudflare hostname if D1 persistence fails after creation, makes provider deletion retryable after an upstream 404, and prevents cloud-project deletion while a provider-managed custom hostname remains attached.
+- Website Studio hides/disables unsupported actions when the backend readiness or creation flag is off. The existing Pages custom-domain workflow is unaffected.
