@@ -299,6 +299,7 @@ function normalizeWebsite(input, identityFallback = null) {
     publishedUrl: safePublishedUrl(input.publishedUrl),
     hostingProvider: input.hostingProvider === "shared" ? "shared" : "pages",
     customDomain: input.customDomain && typeof input.customDomain === "object" ? input.customDomain : null,
+    sharedDomain: input.sharedDomain && typeof input.sharedDomain === "object" ? input.sharedDomain : null,
     pages
   };
 }
@@ -597,6 +598,8 @@ export default function WebsiteStudio({ onBack }) {
   const [publishedUrl, setPublishedUrl] = useState(website.publishedUrl || "");
   const [customDomainInput, setCustomDomainInput] = useState("");
   const [customDomainResult, setCustomDomainResult] = useState(website.customDomain || null);
+  const [sharedDomainInput, setSharedDomainInput] = useState("");
+  const [sharedDomainResult, setSharedDomainResult] = useState(website.sharedDomain || null);
   const [undoStack, setUndoStack] = useState([]);
   const [redoStack, setRedoStack] = useState([]);
   const historyReadyRef = useRef(false);
@@ -639,6 +642,8 @@ export default function WebsiteStudio({ onBack }) {
     setPublishedUrl(website.publishedUrl || "");
     setCustomDomainResult(website.customDomain || null);
     setCustomDomainInput("");
+    setSharedDomainInput("");
+    setSharedDomainResult(website.sharedDomain || null);
     setSharedReleases([]);
     setCurrentSharedReleaseId("");
     setShowSharedReleases(false);
@@ -1237,9 +1242,58 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
+  const manageSharedDomain = async (action = "add") => {
+    const domain = String(action === "add" ? sharedDomainInput : sharedDomainResult?.domain || sharedDomainInput).trim();
+    if (!domain) return setMessage("Enter a custom domain first.");
+    if (action === "remove" && !window.confirm(
+      `Remove ${domain} from this shared-hosted website? Its platform subdomain will remain available.`
+    )) return;
+    setCloudLoading(true);
+    try {
+      const response = await fetch("/api/shared-domain", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action,
+          projectId: website.projectId,
+          ownerKey: website.ownerKey,
+          domain
+        })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || `Shared custom-domain ${action} failed (HTTP ${response.status}).`);
+      }
+      if (action === "remove") {
+        setSharedDomainResult(null);
+        setSharedDomainInput("");
+        updateWebsite({ sharedDomain: null });
+        await cloudProjectAction("save", {
+          projectName,
+          project: { ...website, sharedDomain: null }
+        });
+        setMessage(data.message || "Custom domain removed; platform hostname remains active.");
+        return;
+      }
+      const updated = { ...(sharedDomainResult || {}), ...data };
+      setSharedDomainResult(updated);
+      setSharedDomainInput(data.domain || domain);
+      updateWebsite({ sharedDomain: updated });
+      await cloudProjectAction("save", {
+        projectName,
+        project: { ...website, sharedDomain: updated }
+      });
+      setMessage(data.message || "Shared custom-domain status updated.");
+    } catch (error) {
+      setMessage(error.message || "Could not manage the shared custom domain.");
+    } finally {
+      setCloudLoading(false);
+    }
+  };
+
   const addCustomDomain = async () => {
     if (website.hostingProvider === "shared") {
-      return setMessage("Custom domains for shared-hosted websites are not enabled yet. This website remains safely published on its platform subdomain.");
+      return manageSharedDomain("add");
     }
     if (!publishedUrl) return setMessage("Publish the website before connecting a custom domain.");
     setCloudLoading(true);
@@ -1269,6 +1323,9 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const refreshCustomDomain = async (action = "status") => {
+    if (website.hostingProvider === "shared") {
+      return manageSharedDomain(action);
+    }
     const domain = customDomainResult?.domain || customDomainInput;
     if (!domain) return setMessage("Enter or add a custom domain first.");
     if (action === "remove" && !window.confirm(
@@ -2070,7 +2127,38 @@ export default function WebsiteStudio({ onBack }) {
       {publishedUrl && <div className="studio-panel" style={{ marginBottom: 14 }}>
         <p style={{ margin: "0 0 12px", overflowWrap: "anywhere" }}>Published website: <a href={publishedUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#7dd3fc" }}>{publishedUrl}</a></p>
         {website.hostingProvider === "shared" ? (
-          <p style={{ fontSize: 13 }}>Custom-domain connection for shared-hosted websites is not enabled yet. Your platform subdomain remains active.</p>
+          <>
+            <label>Custom Domain</label>
+            <input style={inputStyle} value={sharedDomainInput}
+              onChange={e => setSharedDomainInput(e.target.value)}
+              placeholder="www.example.com or shop.example.com" />
+            <button style={buttonStyle} onClick={() => manageSharedDomain("add")}
+              disabled={cloudLoading || !sharedDomainInput.trim()}>
+              {cloudLoading ? "Connecting..." : "Connect Shared Custom Domain"}
+            </button>
+            {sharedDomainResult && <div style={{ marginTop: 10, fontSize: 13 }}>
+              <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginBottom: 10 }}>
+                <button style={buttonStyle} onClick={() => manageSharedDomain("status")} disabled={cloudLoading}>Refresh Domain Status</button>
+                <button style={buttonStyle} onClick={() => manageSharedDomain("retry")} disabled={cloudLoading}>Retry Verification</button>
+                <button style={buttonStyle} onClick={() => manageSharedDomain("primary")} disabled={cloudLoading || sharedDomainResult.status !== "verified" || sharedDomainResult.tlsStatus !== "active"}>Make Primary Domain</button>
+                <button style={buttonStyle} onClick={() => manageSharedDomain("remove")} disabled={cloudLoading}>Remove Domain</button>
+              </div>
+              <p>Domain: <strong>{sharedDomainResult.domain}</strong> · Hostname: <strong>{sharedDomainResult.providerStatus || sharedDomainResult.status}</strong> · TLS: <strong>{sharedDomainResult.sslStatus || sharedDomainResult.tlsStatus}</strong></p>
+              {sharedDomainResult.isPrimary && <p><strong>Primary custom domain</strong></p>}
+              <p>DNS CNAME: <strong>{sharedDomainResult.domain}</strong> → <strong>{sharedDomainResult.cnameTarget}</strong></p>
+              {sharedDomainResult.ownershipVerification?.name && <p>Ownership TXT name: <strong>{sharedDomainResult.ownershipVerification.name}</strong><br />Ownership TXT value: <strong>{sharedDomainResult.ownershipVerification.value}</strong></p>}
+              {(sharedDomainResult.sslValidationRecords || []).map((record, index) => (
+                <div key={index} style={{ padding: 8, border: "1px solid #64748b", borderRadius: 7, marginTop: 7 }}>
+                  {record.txt_name && <p>Certificate TXT name: <strong>{record.txt_name}</strong></p>}
+                  {record.txt_value && <p>Certificate TXT value: <strong>{record.txt_value}</strong></p>}
+                  {record.cname && <p>Certificate CNAME: <strong>{record.cname}</strong> → <strong>{record.cname_target}</strong></p>}
+                </div>
+              ))}
+              {(sharedDomainResult.verificationErrors || []).map((error, index) => <p key={index} style={{ color: "#fca5a5" }}>{error}</p>)}
+              {(sharedDomainResult.sslErrors || []).map((error, index) => <p key={index} style={{ color: "#fca5a5" }}>{error.message || String(error)}</p>)}
+              <p>Do not switch DNS or make this primary until Cloudflare reports hostname <strong>active</strong> and TLS <strong>active</strong>. Then point the CNAME to the target above. Apex/root domains may require Cloudflare DNS flattening or a supported ALIAS record.</p>
+            </div>}
+          </>
         ) : <>
         <label>Custom Domain</label>
         <input style={inputStyle} value={customDomainInput} onChange={e => setCustomDomainInput(e.target.value)}
