@@ -589,3 +589,10 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Non-Pages custom Studio domains continue to use the stable Production contact API.
 - Local development mutation endpoints also require `PREVIEW_DB_ISOLATED=true` by default; set it only when using a dedicated local/Preview D1 binding.
 - Validation commit `c2c9050b4354e999f7d1729a615751938c960b07`: **152 tests passed, 0 failed; Vite production build passed**.
+
+## Global Preview API isolation middleware — 2026-12-01
+
+- Added `functions/_middleware.js` to block **all** `/api/*` routes on branch/hash Pages Preview and local development hosts until `PREVIEW_DB_ISOLATED=true` is explicitly set. This runs before route handlers, so it also protects API routes outside Website Studio and blocks both reads and writes against the shared Production D1.
+- Static website assets and the exact Production Pages hostname remain unaffected. The opt-in is allowed only after a dedicated non-Production D1 binding has been verified.
+- Middleware regression tests cover GET, POST, PATCH, DELETE, Preview opt-in, static routes, and Production API routes.
+- Validation commit `8b7caec3cd20a258ed26f365743bd2f3ea4e331b`: **155 tests passed, 0 failed; Vite production build passed**. Cloudflare Pages Preview deployment was still in progress at the time of this note.
