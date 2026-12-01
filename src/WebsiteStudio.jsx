@@ -512,6 +512,7 @@ export default function WebsiteStudio({ onBack }) {
   const [projectName, setProjectName] = useState("My Website Project");
   const [selectedTemplate, setSelectedTemplate] = useState("business");
   const [inboxMessages, setInboxMessages] = useState([]);
+  const [inboxRetentionDays, setInboxRetentionDays] = useState("90");
   const [inboxLoading, setInboxLoading] = useState(false);
   const [ownerKeyVisible, setOwnerKeyVisible] = useState(false);
   const [inboxActivated, setInboxActivated] = useState(false);
@@ -899,10 +900,35 @@ export default function WebsiteStudio({ onBack }) {
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) throw new Error(data.error || "Inbox could not be loaded.");
       setInboxMessages(Array.isArray(data.messages) ? data.messages : []);
+      setInboxRetentionDays(String(data.retentionDays || 90));
       setInboxActivated(true);
       setMessage(`Inbox loaded: ${(data.messages || []).length} message(s).`);
     } catch (error) {
       setMessage(error.message || "Inbox could not be loaded.");
+    } finally {
+      setInboxLoading(false);
+    }
+  };
+
+  const saveOwnerInboxRetention = async () => {
+    setInboxLoading(true);
+    try {
+      const response = await fetch("/api/contact-inbox/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${website.ownerKey}` },
+        body: JSON.stringify({
+          projectId: website.projectId,
+          action: "setRetention",
+          retentionDays: Number(inboxRetentionDays)
+        })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) throw new Error(data.error || "Retention setting could not be saved.");
+      setInboxRetentionDays(String(data.retentionDays));
+      setMessage(`Owner Inbox retention saved: ${data.retentionDays} days. ${data.expiredDeleted || 0} expired message(s) removed.`);
+      await loadOwnerInbox();
+    } catch (error) {
+      setMessage(error.message || "Retention setting could not be saved.");
     } finally {
       setInboxLoading(false);
     }
@@ -2055,6 +2081,21 @@ export default function WebsiteStudio({ onBack }) {
           <button style={buttonStyle} onClick={() => setOwnerKeyVisible(v => !v)}>{ownerKeyVisible ? "Hide Key" : "Show Key"}</button>
         </div>
         {ownerKeyVisible && <p style={{ padding: 10, background: "#fff", color: "#111827", overflowWrap: "anywhere", borderRadius: 8 }}>{website.ownerKey}</p>}
+        <div style={{ display: "flex", gap: 8, alignItems: "end", flexWrap: "wrap", marginTop: 12 }}>
+          <label style={{ display: "grid", gap: 6, fontSize: 13, flex: "1 1 220px" }}>
+            Automatic message retention
+            <select style={inputStyle} value={inboxRetentionDays}
+              onChange={event => setInboxRetentionDays(event.target.value)} disabled={!inboxActivated || inboxLoading}>
+              <option value="30">Delete after 30 days</option>
+              <option value="90">Delete after 90 days (default)</option>
+              <option value="180">Delete after 180 days</option>
+              <option value="365">Delete after 365 days</option>
+            </select>
+          </label>
+          <button style={buttonStyle} onClick={saveOwnerInboxRetention}
+            disabled={!inboxActivated || inboxLoading}>Save Retention</button>
+        </div>
+        <p style={{ fontSize: 12, opacity: 0.8 }}>Expired messages are removed automatically every day. You can export messages before their retention period ends.</p>
         <p style={{ fontSize: 12, color: "#fbbf24" }}>महत्वपूर्ण: Owner Key खोने पर Inbox access वापस पाना संभव नहीं हो सकता। इसे private रखें। Cloud Save या Inbox activation के लिए D1 migration और binding सही होना जरूरी है।</p>
         {inboxMessages.length > 0 ? inboxMessages.map(item => (
           <div key={item.id} style={{ marginTop: 10, padding: 12, border: "1px solid #64748b", borderRadius: 8 }}>
