@@ -25,6 +25,7 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 | Local save/load and authenticated cloud projects | Local project store and `functions/api/cloud-project.js` | Implemented in source; Owner Key authentication and D1 migrations/binding required |
 | List/open/rename/duplicate/delete and version history/restore | Cloud project API, Studio UI and device-local cloud-project directory | Current project supports cloud load/rename/duplicate/delete/history/restore; this device can remember/open up to 50 cloud projects using locally stored Owner Keys. Account-wide cross-device listing remains a Phase G dependency |
 | JSON import/export and HTML/CSS/JS/source ZIP | Local project and ZIP export, `src/studio/zip-download.js` | Implemented in source; ZIP uses an attached download anchor and delayed object-URL cleanup for mobile browsers; Android extracted-ZIP navigation remains a known final-audit item |
+| Import and edit an existing HTML website | `Import Existing HTML` in `src/WebsiteStudio.jsx` | Single-page HTML file import creates a fresh isolated project and loads markup/styles into Advanced Code Editor; unsafe scripts, embedded frames, inline event handlers, and unsafe links/images are stripped; JavaScript is not auto-imported |
 | Independent exported-site validation | Not yet run in this development pass | Deferred until all implementation work is complete |
 | Stable publish/update URL | Pages publisher and shared R2 publisher | Implemented in source; real provider setup/runtime evidence remains |
 | Custom-domain add/status/verification/retry | Pages custom-domain API plus Cloudflare for SaaS shared-domain API | Implemented in source; shared SaaS zone, fallback origin, migration 0008, secrets, DNS and TLS are not provisioned |
@@ -60,3 +61,11 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Shared hosting and shared custom domains remain disabled until their isolated Preview infrastructure and secrets are configured.
 - Feature-branch CI is set to manual dispatch while implementation continues; main-branch CI remains active.
 - Do not mark Website Studio 100% based on this source checklist alone.
+
+
+## Existing website HTML import — source implementation (2026-12-01)
+
+- Added an `Import Existing HTML` action for `.html` / `.htm` files up to 5 MB. The import creates a fresh Website ID and Owner Key, so it cannot overwrite the source site's cloud identity, published URL, or custom-domain ownership.
+- Extracts the document title, description, language, body markup, inline styles, and safe HTTPS stylesheet references into the Website Studio project. The imported markup and styles are editable in Advanced Code Editor and included in the normal preview/export/publish pipeline.
+- Removes script elements, embedded frames/objects, base/refresh elements, inline event handlers, unsafe link/image targets, and form submission destinations during import. JavaScript is deliberately not executed or imported automatically; trusted scripts can be reviewed and added manually.
+- This source change has not been tested or deployed; validation remains part of the consolidated final audit.
