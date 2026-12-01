@@ -308,3 +308,12 @@ Do not describe the Website Studio as complete until the development scope above
 - Fixed a static HTML footer-color interpolation issue so configured footer background and text colors are emitted as actual sanitized color values rather than literal template placeholders.
 - Commits: `515de4b` (settings, exported navigation styles, footer color fix), `5a5bd5c` (editor controls and preview).
 - Code inspection confirms settings, normalization, editor controls, preview, export renderer, and CSS are present. Runtime/build tests remain deferred to the consolidated final test phase; production `main` is unchanged.
+
+
+## Advanced Navigation and Design Controls — 2026-12-01
+
+- Advanced navigation now supports show/hide page links, left/center/right alignment, plain/rounded-pill/underline styles, and adjustable spacing (4–48 px). Settings are normalized for old projects and used by both visual preview and exported/published HTML.
+- Fixed exported footer color output to concatenate sanitized color values correctly.
+- Expanded Design Controls with independent heading font, body font size (14–22 px), and section spacing (32–100 px); settings apply to both visual preview and exported/published HTML.
+- Commits: `515de4b` and `5a5bd5c` (advanced navigation), `4f8098d` and `bde9b9b` (typography and spacing).
+- Source-level checks only; full build, browser and export verification remain reserved for the consolidated final test phase. Production `main` remains untouched.
