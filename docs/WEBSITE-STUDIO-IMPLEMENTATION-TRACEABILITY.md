@@ -146,3 +146,6 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - The preview UI now accurately states that external images, fonts and CSS resources may still load; it no longer claims that all network requests are blocked. The iframe remains sandboxed without same-origin or form permissions.
 - AI revision normalization now omits invalid optional section design values rather than overwriting existing settings with defaults.
 - Source-only implementation; no tests/build/preview/deployment were run.
+
+
+- Added a client-side serialized project-size estimate to the pre-publish audit and Cloud Save action. It warns near 1.35 MB and blocks publish/Cloud Save above the server's 1.5 MB project limit, with guidance to reduce embedded assets or custom code.
