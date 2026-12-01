@@ -136,6 +136,9 @@ export async function onRequestPost({ request, env }) {
     let body;
     try { body = JSON.parse(raw); }
     catch { return reply({ success: false, error: "Invalid publish request." }, 400); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return reply({ success: false, error: "Publish request must be a JSON object." }, 400);
+    }
 
     const projectId = String(body.projectId || "");
     const ownerKey = String(body.ownerKey || "");
