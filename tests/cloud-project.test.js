@@ -175,11 +175,11 @@ function makeDatabase() {
             }
           };
         }
-      },
-      async batch(statements) {
-        for (const statement of statements) await statement.run();
-        return [];
-      }
+      };
+    },
+    async batch(statements) {
+      for (const statement of statements) await statement.run();
+      return [];
     }
   };
   return { db, projects, versions, contactOwners, inboxRows, siteSettings };
