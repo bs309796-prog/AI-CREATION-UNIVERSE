@@ -2687,9 +2687,10 @@ export default function WebsiteStudio({ onBack }) {
         <div className="studio-panel">
           <h3>AI Website Generator</h3>
           <input style={inputStyle} value={projectName} onChange={e => setProjectName(e.target.value)} placeholder="Project name for saving" />
-          <textarea style={{ ...inputStyle, minHeight: 100 }} value={prompt}
+          <textarea style={{ ...inputStyle, minHeight: 100 }} value={prompt} maxLength={5000}
             onChange={e => { setPrompt(e.target.value); setGenerationError(""); }}
             placeholder="Describe your website. Example: Create a modern gaming website with Home, About, Services, Gallery and Contact pages..." />
+          <small style={{ display: "block", textAlign: "right", opacity: .75 }}>{prompt.length.toLocaleString()} / 5,000 characters</small>
           <button disabled={loading} style={{ ...buttonStyle, background: "#6c5ce7", color: "#fff", width: "100%", opacity: loading ? .6 : 1 }}
             onClick={generateWebsite}>{loading ? "Generating..." : "✨ Generate Full Website with AI"}</button>
           <button disabled={loading} style={{ ...buttonStyle, width: "100%", marginTop: 8, opacity: loading ? .6 : 1 }}
