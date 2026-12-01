@@ -541,7 +541,7 @@ function auditWebsite(website, { inboxActivated = false } = {}) {
   if (website.ownerKey && publicWebsiteSource.includes(website.ownerKey)) {
     add("error", "Your private Website Owner Key appears in website content or custom code. Remove it before publishing; never place Owner Keys in public website files.", "Security");
   }
-  const possibleSecretPatterns = [
+  const privateCredentialPatterns = [
     /\bAIza[0-9A-Za-z_-]{20,}\b/,
     /\bsk-[A-Za-z0-9_-]{20,}\b/,
     /\bsk_(?:live|test)_[A-Za-z0-9]{20,}\b/,
@@ -549,11 +549,16 @@ function auditWebsite(website, { inboxActivated = false } = {}) {
     /\bgithub_pat_[A-Za-z0-9_]{20,}\b/,
     /\bAKIA[0-9A-Z]{16}\b/,
     /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,
-    /\bxox[baprs]-[A-Za-z0-9-]{20,}\b/,
+    /\bxox[baprs]-[A-Za-z0-9-]{20,}\b/
+  ];
+  if (privateCredentialPatterns.some(pattern => pattern.test(publicWebsiteSource))) {
+    add("error", "A private API/cloud credential appears in public website content. Remove it and store the credential in a secured server-side Worker secret.", "Security");
+  }
+  const possibleSecretPatterns = [
     /\b(?:api[_-]?key|client[_-]?secret|access[_-]?token)\s*[:=]\s*["'][^"']{16,}["']/i
   ];
   if (possibleSecretPatterns.some(pattern => pattern.test(publicWebsiteSource))) {
-    add("warning", "Custom code may contain a private API key or access token. Remove it and store private credentials in a secured server-side Worker secret.", "Security");
+    add("warning", "A value labelled as an API key or access token may be private. Verify it is safe to expose; otherwise move it to a secured server-side Worker secret.", "Security");
   }
   if (/\beval\s*\(|new\s+Function\s*\(|document\.write\s*\(/i.test(customSource)) {
     add("warning", "Custom code contains dynamic code execution or document.write. Review it carefully before publishing.", "Custom Code");
