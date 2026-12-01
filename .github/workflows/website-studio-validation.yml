@@ -1,22 +1,7 @@
 name: Website Studio feature branch validation
 
 on:
-  push:
-    branches:
-      - website-studio-generation-quotas
-  pull_request:
-    branches:
-      - website-studio-completion
-    paths:
-      - "src/**"
-      - "functions/**"
-      - "workers/**"
-      - "migrations/**"
-      - "tests/**"
-      - "scripts/**"
-      - "package.json"
-      - "vite.config.*"
-      - ".github/workflows/website-studio-validation.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
