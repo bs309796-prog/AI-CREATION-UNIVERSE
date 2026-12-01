@@ -843,3 +843,9 @@ The following source changes were made after the previously recorded 163-test/pr
 
 - The public website ZIP export now runs the pre-export audit and refuses to create a ZIP if the private Website Owner Key is found anywhere in exported page content or custom code.
 - Other audit findings remain visible for review; the private-key leak is the blocking condition for ZIP export.
+
+
+## Credential detection severity — development update (2026-12-01)
+
+- High-confidence private credential formats (including common OpenAI, Google, GitHub, Slack, AWS and PEM private-key patterns) are now blocking security errors for publishing and public ZIP export.
+- Generic values labelled as API keys/secrets/tokens remain warnings for owner review to reduce false positives.
