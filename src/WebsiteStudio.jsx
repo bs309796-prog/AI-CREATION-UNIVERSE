@@ -528,8 +528,16 @@ function auditWebsite(website, { inboxActivated = false } = {}) {
     add("info", "Custom HTML forms are not automatically connected to Owner Inbox. Configure and secure your own backend endpoint.", "Custom HTML");
   }
   const customSource = `${customHTML}\n${customCSS}\n${customJS}\n${customReact}`;
-  if (website.ownerKey && customSource.includes(website.ownerKey)) {
-    add("error", "Your private Website Owner Key appears in custom code. Remove it before publishing; never place Owner Keys in public website files.", "Security");
+  const publicWebsiteSource = JSON.stringify({
+    name: website.name,
+    seo: website.seo,
+    header: website.header,
+    footer: website.footer,
+    pages: website.pages,
+    customCode: website.customCode
+  });
+  if (website.ownerKey && publicWebsiteSource.includes(website.ownerKey)) {
+    add("error", "Your private Website Owner Key appears in website content or custom code. Remove it before publishing; never place Owner Keys in public website files.", "Security");
   }
   const possibleSecretPatterns = [
     /\bAIza[0-9A-Za-z_-]{20,}\b/,
@@ -538,7 +546,7 @@ function auditWebsite(website, { inboxActivated = false } = {}) {
     /\bxox[baprs]-[A-Za-z0-9-]{20,}\b/,
     /\b(?:api[_-]?key|client[_-]?secret|access[_-]?token)\s*[:=]\s*["'][^"']{16,}["']/i
   ];
-  if (possibleSecretPatterns.some(pattern => pattern.test(customSource))) {
+  if (possibleSecretPatterns.some(pattern => pattern.test(publicWebsiteSource))) {
     add("warning", "Custom code may contain a private API key or access token. Remove it and store private credentials in a secured server-side Worker secret.", "Security");
   }
   if (/\beval\s*\(|new\s+Function\s*\(|document\.write\s*\(/i.test(customSource)) {
