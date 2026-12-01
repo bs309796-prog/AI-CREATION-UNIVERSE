@@ -1780,6 +1780,7 @@ export default function WebsiteStudio({ onBack }) {
       const data = await cloudProjectAction("restore", { version });
       const restored = normalizeWebsite(data.project, website);
       setWebsite(restored);
+      rememberCloudProject(restored, projectName);
       setActivePageId(restored.pages[0]?.id || null);
       setActiveSectionId(null);
       setShowCloudHistory(false);
