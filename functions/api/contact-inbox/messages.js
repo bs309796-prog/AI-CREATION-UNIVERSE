@@ -31,6 +31,30 @@ export async function onRequestPost({ request, env }) {
       return contactJson({ success: false, error: "Owner authentication failed." }, 401);
     }
 
+    if (body.action === "setRetention") {
+      const retentionDays = Number(body.retentionDays);
+      if (![30, 90, 180, 365].includes(retentionDays)) {
+        return contactJson({ success: false, error: "Choose a retention period of 30, 90, 180, or 365 days." }, 400);
+      }
+      await env.DB.prepare(`
+        INSERT INTO website_contact_retention (project_id, retention_days, updated_at)
+        VALUES (?, ?, ?)
+        ON CONFLICT(project_id) DO UPDATE SET
+          retention_days = excluded.retention_days,
+          updated_at = excluded.updated_at
+      `).bind(projectId, retentionDays, new Date().toISOString()).run();
+      const cleanup = await env.DB.prepare(`
+        DELETE FROM website_contact_messages
+        WHERE project_id = ?
+          AND created_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-' || ? || ' days')
+      `).bind(projectId, retentionDays).run();
+      return contactJson({
+        success: true,
+        retentionDays,
+        expiredDeleted: Number(cleanup?.meta?.changes || 0)
+      });
+    }
+
     if (body.action === "markRead") {
       const messageId = Number(body.messageId);
       if (!Number.isSafeInteger(messageId) || messageId < 1) {
@@ -62,6 +86,16 @@ export async function onRequestPost({ request, env }) {
       return contactJson({ success: true, deletedMessageId: messageId });
     }
 
+    const retention = await env.DB.prepare(`
+      SELECT retention_days FROM website_contact_retention WHERE project_id = ? LIMIT 1
+    `).bind(projectId).first();
+    const retentionDays = Number(retention?.retention_days || 90);
+    const cleanup = await env.DB.prepare(`
+      DELETE FROM website_contact_messages
+      WHERE project_id = ?
+        AND created_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-' || ? || ' days')
+    `).bind(projectId, retentionDays).run();
+
     const rows = await env.DB.prepare(`
       SELECT id, sender_name, sender_email, message, is_read, created_at
       FROM website_contact_messages
@@ -73,6 +107,8 @@ export async function onRequestPost({ request, env }) {
     return contactJson({
       success: true,
       siteName: owner.site_name,
+      retentionDays,
+      expiredDeleted: Number(cleanup?.meta?.changes || 0),
       messages: (rows.results || []).map(row => ({
         id: row.id,
         name: row.sender_name,
