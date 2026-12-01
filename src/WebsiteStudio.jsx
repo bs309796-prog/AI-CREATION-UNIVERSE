@@ -906,7 +906,7 @@ p{font-size:18px;line-height:1.7}.cta-button,button{display:inline-block;backgro
 input,textarea{width:100%;padding:13px;border:1px solid #ccc;border-radius:7px;font:inherit}
 textarea{min-height:120px}footer,.site-footer{padding:30px;text-align:center;background:${theme.surface || "#f3f4f6"};color:${theme.text || "#172033"}}
 .skip-link{position:absolute;left:-9999px;top:0;padding:10px;background:${theme.accent || "#6c5ce7"};color:#fff;z-index:1000}.skip-link:focus{left:12px;top:12px}
-@media(max-width:600px){section{padding:45px 5%}nav{gap:12px}.nav a{min-height:44px;display:inline-flex;align-items:center}.hero{min-height:520px;padding:82px 6%}.hero h1{font-size:clamp(34px,10vw,52px);overflow-wrap:anywhere}.hero p{font-size:16px}.hero .cta-button{width:min(100%,280px);min-height:44px;text-align:center}button,.cta-button{min-height:44px}input,textarea,select{min-height:44px;font-size:16px}input,textarea{padding:12px}h1,h2,h3,p{overflow-wrap:anywhere}}
+@media(max-width:600px){section{padding:45px 5%}nav{gap:12px}nav a{min-height:44px;display:inline-flex;align-items:center}.hero{min-height:520px;padding:82px 6%}.hero h1{font-size:clamp(34px,10vw,52px);overflow-wrap:anywhere}.hero p{font-size:16px}.hero .cta-button{width:min(100%,280px);min-height:44px;text-align:center}button,.cta-button{min-height:44px}input,textarea,select{min-height:44px;font-size:16px}input,textarea{padding:12px}h1,h2,h3,p{overflow-wrap:anywhere}}
 ${customCSS}
 </style>
 </head>
