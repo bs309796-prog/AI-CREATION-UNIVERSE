@@ -806,3 +806,9 @@ The following source changes were made after the previously recorded 163-test/pr
 
 - Local and cloud project duplication now create a fresh project identity and Owner Key, clear the previous published URL and custom domains, and reset the hosting provider to Pages.
 - A duplicate therefore cannot accidentally inherit the original project's shared-hosted hostname, custom-domain ownership, or release-routing state.
+
+
+## AI generation retry experience — development update (2026-12-01)
+
+- Website and code-generation failures now expose an explicit Retry action that repeats the same generation mode with the current prompt.
+- Editing the prompt clears the stale retry state; successful generation clears the error.
