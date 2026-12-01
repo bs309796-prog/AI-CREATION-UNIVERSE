@@ -307,6 +307,18 @@ async function callGemini(apiKey, prompt, env, maxOutputTokens = 8192) {
   return parseAIJSON(text);
 }
 
+// Provider-neutral boundary for Website Studio generation.
+// Gemini is the currently configured adapter; future providers can implement
+// this same contract without changing quota, prompt, or response-normalization logic.
+async function callAIProvider({ provider, apiKey, prompt, env, maxOutputTokens }) {
+  switch (provider) {
+    case "gemini":
+      return callGemini(apiKey, prompt, env, maxOutputTokens);
+    default:
+      throw new Error(`Website AI provider "${provider}" is not implemented yet.`);
+  }
+}
+
 function buildFullWebsitePrompt(userIdea) {
   return `
 You are a professional full-stack website designer and website content creator.
@@ -436,12 +448,15 @@ export async function onRequestGet() {
 export async function onRequestPost({ request, env }) {
   if (!previewDatabaseIsolated(request, env)) return jsonError(previewDatabaseIsolationError().error, 503);
   try {
-    const apiKey = env.GEMINI_API_KEY;
+    const provider = cleanText(env.WEBSITE_AI_PROVIDER, "gemini", 32).toLowerCase();
+    const apiKey = provider === "gemini" ? env.GEMINI_API_KEY : "";
 
     if (!apiKey) {
       return jsonError(
-        "GEMINI_API_KEY is missing. Add it in Cloudflare environment variables.",
-        500
+        provider === "gemini"
+          ? "GEMINI_API_KEY is missing. Add it in Cloudflare environment variables."
+          : `Website AI provider "${provider}" is not configured. Gemini is the currently available provider.`,
+        503
       );
     }
 
@@ -509,7 +524,13 @@ export async function onRequestPost({ request, env }) {
         ? buildCodeWebsitePrompt(userIdea)
         : buildLegacyPrompt(userIdea, body);
 
-    const aiData = await callGemini(apiKey, prompt, env, fullWebsiteMode || fullCodeMode ? 16384 : 2048);
+    const aiData = await callAIProvider({
+      provider,
+      apiKey,
+      prompt,
+      env,
+      maxOutputTokens: fullWebsiteMode || fullCodeMode ? 16384 : 2048
+    });
 
     if (fullCodeMode) {
       const customCode = {
