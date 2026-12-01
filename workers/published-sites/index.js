@@ -257,13 +257,14 @@ export default {
 
 
 /**
- * Daily privacy-retention cleanup for contact messages across all websites.
- * Projects without an explicit preference use the 90-day default.
- * Configure this handler with a daily Cloudflare Cron Trigger.
+ * Daily privacy-retention cleanup for contact messages and inactive shared releases.
+ * Contact messages default to 90 days. Archived releases are kept for 30 days;
+ * abandoned uploads and failed releases are kept for 24 hours.
  */
 export async function scheduled(_controller, env) {
-  if (!env?.DB) throw new Error("D1 binding is required for contact retention cleanup.");
-  return env.DB.prepare(`
+  if (!env?.DB) throw new Error("D1 binding is required for scheduled retention cleanup.");
+
+  const contactCleanup = await env.DB.prepare(`
     DELETE FROM website_contact_messages
     WHERE created_at < strftime(
       '%Y-%m-%dT%H:%M:%fZ',
@@ -275,4 +276,93 @@ export async function scheduled(_controller, env) {
       ), 90) || ' days'
     )
   `).run();
+
+  if (!env?.SITE_ASSETS) {
+    return { contactMessagesDeleted: Number(contactCleanup?.meta?.changes || 0), releasesDeleted: 0 };
+  }
+
+  const candidates = await env.DB.prepare(`
+    SELECT r.project_id, r.release_id, r.status, r.manifest_json
+    FROM website_site_releases r
+    WHERE (
+      (r.status = 'archived' AND r.created_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-30 days'))
+      OR
+      (r.status IN ('failed', 'uploading') AND r.created_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-1 day'))
+    )
+    AND NOT EXISTS (
+      SELECT 1 FROM website_site_settings s
+      WHERE s.project_id = r.project_id AND s.current_release_id = r.release_id
+    )
+    ORDER BY r.created_at ASC
+    LIMIT 100
+  `).all();
+
+  let releasesDeleted = 0;
+  for (const release of candidates.results || []) {
+    const lockedAt = new Date().toISOString();
+    const lock = await env.DB.prepare(`
+      INSERT OR IGNORE INTO website_site_release_cleanup (project_id, release_id, locked_at)
+      SELECT ?, ?, ?
+      WHERE EXISTS (
+        SELECT 1 FROM website_site_releases r
+        WHERE r.project_id = ? AND r.release_id = ? AND r.status = ?
+          AND NOT EXISTS (
+            SELECT 1 FROM website_site_settings s
+            WHERE s.project_id = r.project_id AND s.current_release_id = r.release_id
+          )
+      )
+    `).bind(
+      release.project_id, release.release_id, lockedAt,
+      release.project_id, release.release_id, release.status
+    ).run();
+    if (Number(lock?.meta?.changes || 0) !== 1) continue;
+
+    try {
+      const manifest = JSON.parse(release.manifest_json);
+      if (!Array.isArray(manifest) || manifest.length > 100 ||
+          manifest.some(file => typeof file?.path !== "string" ||
+            !/^[A-Za-z0-9._/-]{1,200}$/.test(file.path) ||
+            file.path.startsWith("/") ||
+            file.path.split("/").some(part => !part || part === "." || part === ".."))) {
+        throw new Error("Release manifest is invalid; cleanup was skipped.");
+      }
+
+      const keys = manifest.map(file =>
+        `sites/${release.project_id}/releases/${release.release_id}/${file.path}`
+      );
+      if (keys.length) await env.SITE_ASSETS.delete(keys);
+
+      await env.DB.batch([
+        env.DB.prepare(`
+          DELETE FROM website_site_releases
+          WHERE project_id = ? AND release_id = ? AND status = ?
+            AND NOT EXISTS (
+              SELECT 1 FROM website_site_settings
+              WHERE project_id = ? AND current_release_id = ?
+            )
+        `).bind(
+          release.project_id, release.release_id, release.status,
+          release.project_id, release.release_id
+        ),
+        env.DB.prepare(`
+          DELETE FROM website_site_release_cleanup
+          WHERE project_id = ? AND release_id = ?
+        `).bind(release.project_id, release.release_id)
+      ]);
+      releasesDeleted += 1;
+    } catch (error) {
+      // Keep the release metadata if object deletion or manifest validation fails.
+      // Removing the lock allows an operator to repair and retry the cleanup later.
+      await env.DB.prepare(`
+        DELETE FROM website_site_release_cleanup
+        WHERE project_id = ? AND release_id = ?
+      `).bind(release.project_id, release.release_id).run();
+      console.error("SHARED_RELEASE_RETENTION_ERROR:", error?.message || "Unknown error");
+    }
+  }
+
+  return {
+    contactMessagesDeleted: Number(contactCleanup?.meta?.changes || 0),
+    releasesDeleted
+  };
 }
