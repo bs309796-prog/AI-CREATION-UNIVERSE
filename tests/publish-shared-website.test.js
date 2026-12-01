@@ -232,3 +232,28 @@ test("GET reports not ready when the shared publishing quota migration is missin
   assert.equal(data.ready, false);
   assert.equal(data.status, "configuration_required");
 });
+
+
+test("POST rejects oversized streamed shared-site uploads without Content-Length", async () => {
+  const { env, objects, calls } = await makeEnv();
+  const chunk = new Uint8Array(10 * 1024 * 1024);
+  const request = new Request("https://studio.example.test/api/publish-shared-website", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: new ReadableStream({
+      start(controller) {
+        controller.enqueue(chunk);
+        controller.enqueue(chunk);
+        controller.enqueue(chunk);
+        controller.close();
+      }
+    }),
+    duplex: "half"
+  });
+  const response = await onRequestPost({ request, env });
+  const data = await response.json();
+  assert.equal(response.status, 413);
+  assert.equal(data.success, false);
+  assert.equal(objects.length, 0);
+  assert.equal(calls.some(call => call.type === "batch"), false);
+});
