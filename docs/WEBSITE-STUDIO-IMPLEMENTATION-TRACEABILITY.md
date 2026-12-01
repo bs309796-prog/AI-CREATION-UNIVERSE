@@ -69,3 +69,16 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Extracts the document title, description, language, body markup, inline styles, and safe HTTPS stylesheet references into the Website Studio project. The imported markup and styles are editable in Advanced Code Editor and included in the normal preview/export/publish pipeline.
 - Removes script elements, embedded frames/objects, base/refresh elements, inline event handlers, unsafe link/image targets, and form submission destinations during import. JavaScript is deliberately not executed or imported automatically; trusted scripts can be reviewed and added manually.
 - This source change has not been tested or deployed; validation remains part of the consolidated final audit.
+
+
+## Additional source hardening — 2026-12-01 (not tested)
+
+- AI generation now has explicit retry actions and a live 5,000-character prompt counter/limit in addition to the indeterminate progress indicator.
+- Pre-publish audit detects the exact private Owner Key and common API-secret patterns in custom HTML/CSS/JS/React. Error-level findings block publishing; warnings remain reviewable.
+- Page SEO audit now checks missing and duplicate titles/descriptions as well as common length guidance. Public HTTPS hero/content images supply Open Graph and Twitter sharing-image metadata.
+- Visual and rendered contact-form previews are disabled to prevent accidental writes to a real inbox. Published shared-hosting forms use the same-host Worker endpoint; Pages forms use the central Origin-checked endpoint.
+- Private JSON backups now use the mobile-safe download helper. Local/cloud duplicates receive new project identities and do not inherit old hosting/custom-domain state.
+- Imported shared-hosting status is treated as untrusted: old shared URL/provider/domain state is cleared and must be re-published/re-verified.
+- Cloud project opening now preserves the already-active Owner Inbox state instead of resetting it after a cloud load.
+- Added a dedicated News/Magazine template and removed sample SaaS/store copy that implied account, billing or order-management features not provided by the template.
+- These changes remain source-only. No tests, build, Preview deployment, migration or runtime checks were run for this update.
