@@ -85,6 +85,24 @@ test("Preview Owner Inbox claim and read routes are blocked without isolated D1"
   assert.equal(read.status, 503);
 });
 
+test("Owner Inbox claim and message routes reject non-object JSON payloads", async () => {
+  const { db } = makeDb();
+  for (const payload of [null, [], "invalid", 42]) {
+    const claim = await claimInbox({
+      request: request("https://example.test/api/contact-inbox/claim", payload),
+      env: { DB: db }
+    });
+    const read = await loadInbox({
+      request: request("https://example.test/api/contact-inbox/messages", payload, {
+        Authorization: `Bearer ${OWNER_KEY}`
+      }),
+      env: { DB: db }
+    });
+    assert.equal(claim.status, 400);
+    assert.equal(read.status, 400);
+  }
+});
+
 test("owner inbox claim creates a hashed owner record", async () => {
   const { db, owners } = makeDb();
   const response = await claimInbox({
