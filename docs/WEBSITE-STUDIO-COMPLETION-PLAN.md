@@ -892,3 +892,10 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 - Documented the required Supabase Email/Password provider, Site URL/redirect allowlist and Row Level Security configuration. Passwords are sent to the customer's Supabase Auth project; they are not stored in Website Studio or Owner Inbox. Service-role keys remain prohibited in browser code.
 - This completes the login/registration source feature only. Real Supabase credentials, redirect settings, email confirmation, auth flows, and data access policies are to be configured and verified in the single final audit/runtime phase.
 - No tests, builds, browser previews, deployments, Cloudflare changes or Android checks were performed for this source update.
+
+
+## Main-branch platform preservation — development update (2026-12-01)
+
+- Synced the merged main-branch dashboard shell, DashboardHome, and shared styles into this feature branch while retaining Website Studio's generation-progress styles.
+- Restored the already-merged Media Studio API, its regression tests/setup guide, and the Cloudflare AI binding required by the existing media UI.
+- This is a compatibility-preservation change only; it does not expand the Website Studio scope or mark other studios complete. No tests/build were run.
