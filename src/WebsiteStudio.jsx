@@ -8,6 +8,7 @@ import { normalizeSectionDesign } from "./studio/section-design.js";
 import { safeImageSource } from "./studio/website-images.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { getWebsiteExportPageFilename, getWebsiteExportPageLinks } from "./studio/website-export.js";
+import { normalizeWebsiteAssetPath, normalizeWebsiteAssets } from "./studio/website-assets.js";
 
 const SECTION_TYPES = [
   "hero", "about", "features", "services", "gallery",
@@ -120,6 +121,7 @@ const starterWebsite = (createIdentity = true) => ({
   },
   customCode: { html: "", css: "", js: "", react: "" },
   customFonts: [],
+  customAssets: [],
   publishedUrl: "",
   hostingProvider: "pages",
   customDomain: null,
@@ -383,6 +385,7 @@ function normalizeWebsite(input, identityFallback = null) {
       font: safeFontFamily(input.theme?.font, customFonts)
     },
     customFonts,
+    customAssets: normalizeWebsiteAssets(input.customAssets),
     seo: {
       title: String(input.seo?.title || base.seo.title).slice(0, 150),
       description: String(input.seo?.description || base.seo.description).slice(0, 300),
@@ -983,7 +986,9 @@ function parseImportedExistingHTML(source, fileName) {
       }
       if (name === "src" || name === "poster") {
         const safe = safeImageSource(attribute.value);
+        const localAssetPath = normalizeWebsiteAssetPath(attribute.value);
         if (safe) element.setAttribute(name, safe);
+        else if (localAssetPath) element.setAttribute(name, localAssetPath);
         else element.removeAttribute(name);
       }
       if (name === "action" || name === "formaction") {
@@ -2681,6 +2686,7 @@ export default function WebsiteStudio({ onBack }) {
           js: "",
           react: ""
         },
+        customAssets: [],
         pages: [{
           id: makeId(),
           title: "Home",
@@ -2771,6 +2777,11 @@ ${startPageLinks}
 </main></body></html>`);
 
       const customCode = website.customCode || {};
+      (website.customAssets || []).forEach(asset => {
+        const match = String(asset.dataUrl || "").match(/^data:image\\/(?:png|jpeg|webp|gif);base64,([A-Za-z0-9+/]+={0,2})$/);
+        const safePath = normalizeWebsiteAssetPath(asset.path);
+        if (match && safePath) zip.file(safePath, match[1], { base64: true });
+      });
       zip.file("source/custom.html", customCode.html || "");
       zip.file("source/styles.css", customCode.css || "");
       zip.file("source/script.js", customCode.js || "");
@@ -2845,6 +2856,40 @@ ${startPageLinks}
       setMessage("ZIP export failed: " + (error?.message || "Unknown error"));
     } finally {
       setExportingWebsite(false);
+    }
+  };
+
+  const uploadImportedAssets = async (event) => {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
+    try {
+      const byPath = new Map((website.customAssets || []).map(asset => [asset.path, asset]));
+      for (const file of files) {
+        const path = normalizeWebsiteAssetPath(file.webkitRelativePath || file.name);
+        if (!path) throw new Error(`Unsupported asset path or file type: ${file.name}. Use PNG, JPG, WebP or GIF files inside safe relative folders.`);
+        if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type)) {
+          throw new Error(`Unsupported image format: ${file.name}. Choose PNG, JPG, WebP or GIF.`);
+        }
+        if (file.size > 300 * 1024) throw new Error(`Asset "${file.name}" is larger than 300 KB. Optimize it and try again.`);
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error(`Could not read asset "${file.name}".`));
+          reader.readAsDataURL(file);
+        });
+        if (typeof dataUrl !== "string" || !safeImageSource(dataUrl)) throw new Error(`Asset "${file.name}" could not be safely encoded.`);
+        byPath.set(path, { path, dataUrl });
+      }
+      const assets = Array.from(byPath.values());
+      const totalBytes = assets.reduce((sum, asset) => sum + asset.dataUrl.length, 0);
+      if (assets.length > 50) throw new Error("A project can include up to 50 imported image assets.");
+      if (totalBytes > 900000) throw new Error("Keep all imported image assets under 900 KB total for reliable Cloud Save.");
+      updateWebsite({ customAssets: assets });
+      setMessage(`Added ${files.length} imported image asset(s). Their relative paths will be included in the website ZIP.`);
+    } catch (error) {
+      setMessage(error.message || "Could not add imported assets.");
+    } finally {
+      event.target.value = "";
     }
   };
 
