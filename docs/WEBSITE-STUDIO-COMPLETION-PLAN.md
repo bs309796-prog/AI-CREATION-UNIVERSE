@@ -988,3 +988,12 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 - Added focused regression tests for matching archive/navigation filenames, safe path normalization, and start-page links.
 - This is a source-level correction for path mismatches; it is not proof that Android's archive extractor or local file navigation is fixed. Device/browser acceptance remains outstanding.
 - No tests, build, deployment, or Android runtime checks have been run for this update.
+
+
+## Mobile editor panels and dialogs — source update (2026-12-01)
+
+- Theme Settings, Database/API Integrations, SEO Settings, and Advanced Code Editor now expose their expanded/collapsed state and controlled content region to assistive technology.
+- Editor controls have safer mobile sizing: 44px minimum button targets, inputs/selects/textareas constrained to the available width, and accordion content that can shrink without forcing horizontal page overflow.
+- Added focused regression checks in `tests/website-studio-panels.test.js`.
+- These changes improve the editor panels but do not constitute full Android acceptance. Run the complete regression suite/build and verify panels, keyboard overlap, and portrait/landscape behavior on a real Android device before considering the work complete.
+- Tests/build/device checks have not yet been run for this update; no deployment or Production change was made.
