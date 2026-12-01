@@ -143,3 +143,12 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 - Added an Owner Key-authenticated release-list action in the same POST endpoint; the Owner Key is sent in the request body rather than a URL.
 - Connected Website Studio to a Shared Release History panel with Restore controls. Restoring saves the selected release URL/provider back into the cloud project record.
 - The release history and rollback UI/API have not been run against a real D1 database. Rollback remains unavailable until isolated Preview migrations and Worker routing are configured and verified.
+
+
+## 11. Isolated Preview Worker configuration template
+
+- Added `workers/published-sites/wrangler.preview.example.jsonc` as a separate Worker configuration template. It declares the `DB` D1 binding, private `SITE_ASSETS` R2 binding, and keeps `SHARED_HOSTING_ENABLED=false` by default.
+- The database ID, database name, and bucket name are intentionally placeholders. The template is not deployable until dedicated Preview resources are created and those placeholders are replaced.
+- `workers_dev` is disabled and no route, custom hostname, DNS record, or TLS certificate is declared. This avoids accidentally exposing the draft runtime.
+- Do not copy the Production D1 ID from the root Pages `wrangler.jsonc`. Do not apply migrations 0003–0005 to Production. Apply the required migrations only after the isolated Preview D1 database and bindings have been confirmed.
+- This config template is preparation only; no Cloudflare resource has been created, deployed, or changed.
