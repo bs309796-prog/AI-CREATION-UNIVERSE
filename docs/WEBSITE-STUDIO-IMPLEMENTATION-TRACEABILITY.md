@@ -170,3 +170,12 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Re-enabled the Website Studio validation workflow for pull requests targeting `website-studio-generation-quotas`; it runs the Node.js regression suite and Vite production build only. It does not deploy or run the Preview smoke step on pull-request events.
 - Added focused Owner Inbox cursor-pagination regression cases for newest-first paging, cursor continuation, terminal-page metadata, and invalid cursors.
 - Actual CI execution and all runtime/browser acceptance evidence remain pending; no Production deployment or merge is authorized by this change.
+
+
+## First automated acceptance run — 2026-12-01
+
+- GitHub Actions run `46607662027` on the Owner Inbox acceptance branch completed successfully after updating stale test expectations/mocks uncovered by the first run.
+- Regression suite: **179 passed, 0 failed**.
+- Vite production asset build: **passed** (`vite v6.4.6`, build completed successfully).
+- The run was pull-request-triggered, so the Cloudflare Preview smoke-test step was skipped by design. This result does not verify Cloudflare D1/R2 bindings, real Gemini credentials, publishing/custom-domain services, contact delivery, Android ZIP navigation, or desktop/mobile browser behavior.
+- No Production deployment, D1 migration, Preview resource provisioning, or PR merge was performed.
