@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+const styles = await readFile(new URL("../src/style.css", import.meta.url), "utf8");
 
 const panels = [
   ["Theme Settings", "ws-theme-settings", "Theme settings"],
@@ -34,4 +35,12 @@ test("HTML import counts relative media assets before sanitization removes unsup
   assert.ok(assetCount > parserStart, "relative asset count is computed inside the parser");
   assert.ok(sanitizer > assetCount, "asset references are counted before unsafe nodes are removed");
   assert.match(source.slice(parserStart, source.indexOf("export default function WebsiteStudio", parserStart)), /relative image or media asset reference/);
+});
+
+
+test("Android touch styles give visible file and colour pickers usable targets", () => {
+  assert.match(styles, /@media \(hover:\s*none\) and \(pointer:\s*coarse\)/);
+  assert.match(styles, /input\[type="file"\]:not\(\[hidden\]\)[\s\S]*?min-height:\s*48px\s*!important/);
+  assert.match(styles, /::file-selector-button[\s\S]*?min-height:\s*36px/);
+  assert.match(styles, /input\[type="color"\][\s\S]*?min-height:\s*44px\s*!important/);
 });
