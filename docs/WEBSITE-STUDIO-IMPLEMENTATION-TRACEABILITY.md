@@ -280,3 +280,10 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - My Projects local Rename now reuses the accessible in-app dialog instead of `window.prompt`.
 - Project-name validation, duplicate protection, localStorage rename and version-history migration remain intact.
 - Added source regression coverage. Consolidated tests/build/device acceptance remain pending; Production is unchanged.
+
+
+## Template replacement confirmation — source-only refinement (2026-12-01)
+
+- Applying a Website Studio template now uses the accessible in-app dialog rather than native `window.confirm`.
+- The confirmation explicitly identifies the destructive scope (current pages and custom code); the existing template normalization and project state update remain in the confirmed handler.
+- Added source regression coverage. No test/build/device execution or Production deployment was performed.
