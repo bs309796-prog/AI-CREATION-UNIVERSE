@@ -251,7 +251,17 @@ export async function onRequestPost({ request, env }) {
           ssl: { method: "txt", type: "dv", settings: { min_tls_version: "1.2", http2: "on", tls_1_3: "on" } }
         })
       });
-      const saved = await persistProviderState(env, projectId, hostname, result.id, result, true);
+      let saved;
+      try {
+        saved = await persistProviderState(env, projectId, hostname, result.id, result, true);
+      } catch (storageError) {
+        // Compensate if Cloudflare created the hostname but D1 could not persist
+        // its provider ID; otherwise a retry could create an orphaned duplicate.
+        try {
+          await cloudflareRequest(env, `${providerPath}/${encodeURIComponent(result.id)}`, { method: "DELETE" });
+        } catch {}
+        throw storageError;
+      }
       return reply({
         success: true, ...saved, cnameTarget: state.cnameTarget,
         message: "Custom hostname registered. Add the ownership TXT and certificate validation records, then refresh status."
