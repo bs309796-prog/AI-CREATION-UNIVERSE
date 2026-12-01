@@ -402,11 +402,12 @@ function contrastRatio(first, second) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-function auditWebsite(website) {
+function auditWebsite(website, { inboxActivated = false } = {}) {
   const findings = [];
   const add = (level, message, location = "Website") => findings.push({ level, message, location });
 
   if (!website.seo?.title?.trim()) add("error", "Add an SEO title.", "SEO");
+  else if (website.seo.title.trim().length > 60) add("warning", "Keep the SEO title near 60 characters where practical.", "SEO");
   if (!website.seo?.description?.trim()) add("error", "Add an SEO description.", "SEO");
   else if (website.seo.description.trim().length < 50 || website.seo.description.trim().length > 160) {
     add("warning", "Aim for an SEO description between 50 and 160 characters.", "SEO");
@@ -417,12 +418,23 @@ function auditWebsite(website) {
   const buttonContrast = contrastRatio("#ffffff", website.theme?.accent);
   if (buttonContrast !== null && buttonContrast < 4.5) add("warning", `White text on the accent color has ${buttonContrast.toFixed(2)}:1 contrast.`, "Accessibility");
 
+  const usedSlugs = new Set();
+  let hasContactForms = false;
   website.pages.forEach((page, pageIndex) => {
+    if (!page.title?.trim()) add("warning", "Give this page a descriptive name.", `Page ${pageIndex + 1}`);
+    if (page.slug !== "index" && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(page.slug || "")) {
+      add("error", "This page URL slug is invalid. Use lowercase letters, numbers and hyphens.", page.title || `Page ${pageIndex + 1}`);
+    }
+    if (usedSlugs.has(page.slug)) add("error", "Two pages use the same URL slug.", page.title || `Page ${pageIndex + 1}`);
+    usedSlugs.add(page.slug);
+
+    if (!page.sections.length) add("warning", "Add at least one content section to this page.", page.title || `Page ${pageIndex + 1}`);
     const hasH1 = page.sections.some(section => section.type === "hero" && section.title?.trim()) ||
       /<h1\b/i.test(website.customCode?.html || "");
     if (!hasH1) add("warning", "Add a clear main heading (H1).", page.title || `Page ${pageIndex + 1}`);
 
     const hasContactSection = page.sections.some(section => section.type === "contact" || section.type === "form");
+    if (hasContactSection) hasContactForms = true;
     page.sections.forEach(section => {
       const safeButtonUrl = safeLinkTarget(section.buttonUrl, "");
       if (!["contact", "form", "footer"].includes(section.type) && section.buttonText?.trim() && section.buttonUrl?.trim() && !safeButtonUrl) {
@@ -434,11 +446,25 @@ function auditWebsite(website) {
       if (section.image && section.type !== "hero" && !section.imageAlt?.trim()) {
         add("warning", "Add descriptive alt text to this image.", section.title || page.title);
       }
+      if (section.backgroundColor && section.textColor) {
+        const sectionContrast = contrastRatio(section.textColor, section.backgroundColor);
+        if (sectionContrast !== null && sectionContrast < 4.5) {
+          add("warning", `Section text/background contrast is ${sectionContrast.toFixed(2)}:1; aim for at least 4.5:1.`, section.title || page.title);
+        }
+      }
     });
   });
 
-  const missingCustomAlt = (website.customCode?.html || "").match(/<img\b(?![^>]*\balt\s*=)[^>]*>/gi) || [];
+  if (hasContactForms && !inboxActivated) {
+    add("warning", "Save this website to Cloud and activate its private Owner Inbox before publishing. Contact submissions are not delivered until the inbox is active.", "Contact Forms");
+  }
+
+  const customHTML = website.customCode?.html || "";
+  const missingCustomAlt = customHTML.match(/<img\b(?![^>]*\balt\s*=)[^>]*>/gi) || [];
   if (missingCustomAlt.length) add("warning", `${missingCustomAlt.length} custom HTML image(s) are missing alt attributes.`, "Custom HTML");
+  if (/<form\b/i.test(customHTML)) {
+    add("info", "Custom HTML forms are not automatically connected to Owner Inbox. Configure and secure your own backend endpoint.", "Custom HTML");
+  }
   if (website.customCode?.js?.trim()) add("info", "Review custom JavaScript in Rendered Website preview before publishing.", "Custom Code");
   if (website.pages.length > 1) add("info", `Sitemap includes ${website.pages.length} pages.`, "SEO");
 
@@ -536,7 +562,7 @@ function makePageHTML(website, page, canonicalOverride = "") {
         <label>Email address<input name="email" required type="email" maxlength="254" autocomplete="email" placeholder="Email address"></label>
         <label>Your message<textarea name="message" required maxlength="5000" placeholder="Your message"></textarea></label>
         <label class="contact-trap" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label>
-        <button type="submit">${escapeHTML(section.buttonText || "Send Message")}</button><p class="contact-status" role="status" aria-live="polite"></p>
+        <button type="submit">${escapeHTML(section.buttonText || "Send Message")}</button><p class="contact-privacy-note">Your contact details are sent to this website owner so they can respond. Please do not submit sensitive information.</p><p class="contact-status" role="status" aria-live="polite"></p>
       </form></section>`;
     }
     if (section.type === "cta") return `<section class="cta"${designStyle}>${title}${content}${button}</section>`;
@@ -580,7 +606,7 @@ p{font-size:18px;line-height:1.7}.cta-button,button{display:inline-block;backgro
 .section-image{max-width:100%;max-height:420px;object-fit:cover;border-radius:12px}
 .contact-form{max-width:500px;margin:25px auto;display:grid;gap:12px;text-align:left}
 .contact-form label{display:grid;gap:6px;text-align:left}.contact-form button:disabled{opacity:.6;cursor:wait}
-.contact-status{font-size:14px;margin:4px 0}.contact-trap{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+.contact-status{font-size:14px;margin:4px 0}.contact-privacy-note{font-size:12px;opacity:.78;margin:0}.contact-trap{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
 input,textarea{width:100%;padding:13px;border:1px solid #ccc;border-radius:7px;font:inherit}
 textarea{min-height:120px}footer,.site-footer{padding:30px;text-align:center;background:${theme.surface || "#f3f4f6"};color:${theme.text || "#172033"}}
 @media(max-width:600px){section{padding:45px 5%}nav{gap:12px}.hero{min-height:520px;padding:82px 6%}.hero h1{font-size:clamp(34px,10vw,52px)}.hero p{font-size:16px}.hero .cta-button{width:min(100%,280px);text-align:center}}
@@ -1129,7 +1155,7 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const runWebsiteAudit = () => {
-    const report = auditWebsite(website);
+    const report = auditWebsite(website, { inboxActivated });
     setQualityReport(report);
     setShowQualityReport(true);
     const errors = report.filter(item => item.level === "error").length;
@@ -2063,7 +2089,7 @@ export default function WebsiteStudio({ onBack }) {
                 <label>Email address<input name="email" required type="email" maxLength="254" aria-label="Email address" placeholder="Email address" /></label>
                 <label>Your message<textarea name="message" required maxLength="5000" aria-label="Your message" placeholder="Your message" /></label>
                 <label aria-hidden="true" style={{ position: "absolute", left: "-10000px" }}>Leave empty<input name="website" tabIndex="-1" autoComplete="off" /></label>
-                <button type="submit">{section.buttonText || "Send Message"}</button><p role="status" aria-live="polite"></p>
+                <button type="submit">{section.buttonText || "Send Message"}</button><p style={{ fontSize: 12, opacity: 0.78, margin: 0 }}>Your contact details are sent to this website owner so they can respond. Please do not submit sensitive information.</p><p role="status" aria-live="polite"></p>
               </form>
             )}
           </section>
