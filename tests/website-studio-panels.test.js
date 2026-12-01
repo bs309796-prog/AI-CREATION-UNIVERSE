@@ -44,3 +44,16 @@ test("Android touch styles give visible file and colour pickers usable targets",
   assert.match(styles, /::file-selector-button[\s\S]*?min-height:\s*36px/);
   assert.match(styles, /input\[type="color"\][\s\S]*?min-height:\s*44px\s*!important/);
 });
+
+
+test("page rename and delete use an accessible in-app dialog instead of native browser prompts", () => {
+  assert.match(source, /setPageDialog\(\{ type: "rename", pageId, value:/);
+  assert.match(source, /setPageDialog\(\{ type: "delete", pageId, value:/);
+  assert.match(source, /role="dialog"[\s\S]*?aria-modal="true"/);
+  assert.match(source, /aria-labelledby="ws-page-dialog-title"/);
+  assert.match(source, /aria-describedby="ws-page-dialog-description"/);
+  assert.match(source, /maxHeight: "min\(90dvh, 620px\)"/);
+  assert.match(source, /safe-area-inset-top/);
+  assert.match(source, /const submitPageRename/);
+  assert.match(source, /const confirmPageDelete/);
+});
