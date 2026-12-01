@@ -2,7 +2,9 @@ import {
   validProjectId,
   readContactBody,
   sha256Hex,
-  constantTimeEqual
+  constantTimeEqual,
+  previewDatabaseIsolated,
+  previewDatabaseIsolationError
 } from "./_contact.js";
 
 const API_BASE = "https://api.cloudflare.com/client/v4";
@@ -27,6 +29,7 @@ function normalizeDomain(value) {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (!previewDatabaseIsolated(request, env)) return reply(previewDatabaseIsolationError(), 503);
   try {
     const accountId = String(env?.CLOUDFLARE_ACCOUNT_ID || "");
     const apiToken = String(env?.CLOUDFLARE_API_TOKEN || "");
