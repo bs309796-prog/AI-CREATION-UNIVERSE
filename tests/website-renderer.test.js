@@ -36,7 +36,7 @@ test("website renderer escapes user-controlled text and blocks script links", ()
 test("website renderer permits HTTPS and safe local image paths", () => {
   assert.match(renderWithImage("https://cdn.example.com/hero.webp"), /src="https:\/\/cdn\.example\.com\/hero\.webp"/);
   assert.match(renderWithImage("/assets/hero.webp"), /src="\/assets\/hero\.webp"/);
-  assert.match(renderWithImage("data:image/png;base64,aGVsbG8="), /src="data:image\\/png;base64,aGVsbG8="/);
+  assert.ok(renderWithImage("data:image/png;base64,aGVsbG8=").includes('src="data:image/png;base64,aGVsbG8="'));
 });
 
 test("website renderer rejects insecure and unsafe image URLs", () => {
