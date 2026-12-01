@@ -376,3 +376,13 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Fixed a project-switching edge case: when a different Website ID is loaded, Undo/Redo stacks are cleared so a user cannot accidentally apply edits from the previous website to the newly opened one.
 - The editor also resets the selected page and section to the new project's first page, avoiding stale selection IDs after a project switch.
 - Verification: commit `39fcb98e1f58df3d3f9a4bf833b09bff3d4f3958`, GitHub Actions run `46561862889`: **87 tests passed, 0 failed; Vite production build passed**.
+
+
+## Shared-hosted project deletion cleanup — 2026-12-01
+
+- Cloud Project deletion now suspends the shared-hosted site before attempting R2 cleanup, then lists and deletes every object under the exact tenant prefix `sites/<projectId>/` (including paginated listings).
+- D1 project, release, settings, and domain metadata are deleted only after R2 cleanup succeeds. Foreign-key cascade removes shared-hosting metadata with the cloud project.
+- If the R2 binding or shared-hosting schema is missing, or object cleanup fails, the API fails closed: it retains the cloud project and leaves a published site suspended so the owner can retry safely.
+- Added regression tests for successful R2 cleanup, cleanup failure preserving the project for retry, and missing R2 binding rejection.
+- Verification: commit `0df4e2720f45db3a958884267b4b21138a21026a`, GitHub Actions run `46562182008`: **90 tests passed, 0 failed; Vite production build passed**.
+- No D1 migration or Cloudflare resource was applied/created; shared-hosting runtime remains Preview-only preparation and disabled by default.
