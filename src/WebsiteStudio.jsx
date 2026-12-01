@@ -4012,8 +4012,34 @@ ${startPageLinks}
             aria-describedby="ws-page-dialog-description"
             onMouseDown={event => event.stopPropagation()}
             onKeyDown={event => {
-              if (event.key === "Escape") setPageDialog(null);
-              if (event.key === "Enter" && ["rename", "rename-local-project"].includes(pageDialog.type) && event.target.tagName === "INPUT") submitPageRename();
+              if (event.key === "Escape") {
+                event.preventDefault();
+                setPageDialog(null);
+                return;
+              }
+              if (event.key === "Enter" && ["rename", "rename-local-project"].includes(pageDialog.type) && event.target.tagName === "INPUT") {
+                event.preventDefault();
+                submitPageRename();
+                return;
+              }
+              if (event.key === "Tab") {
+                const focusable = Array.from(event.currentTarget.querySelectorAll(
+                  'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+                )).filter(element => element.getAttribute("aria-hidden") !== "true");
+                if (!focusable.length) {
+                  event.preventDefault();
+                  return;
+                }
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+                if (event.shiftKey && (document.activeElement === first || !event.currentTarget.contains(document.activeElement))) {
+                  event.preventDefault();
+                  last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                  event.preventDefault();
+                  first.focus();
+                }
+              }
             }}
             style={{
               width: "min(100%, 440px)", maxHeight: "min(90dvh, 620px)", overflowY: "auto",
@@ -4069,7 +4095,7 @@ ${startPageLinks}
               </label>
             )}
             <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: 10, marginTop: 18 }}>
-              <button type="button" style={buttonStyle} onClick={() => setPageDialog(null)}>Cancel</button>
+              <button type="button" autoFocus={!["rename", "rename-local-project", "load-local-project"].includes(pageDialog.type)} style={buttonStyle} onClick={() => setPageDialog(null)}>Cancel</button>
               <button
                 type="button"
                 style={{ ...buttonStyle, background: pageDialog.type === "delete" ? "#b91c1c" : "#2563eb", color: "#fff", borderColor: "transparent" }}
