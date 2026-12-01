@@ -413,3 +413,6 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Cloud Project deletion now checks for an existing shared-hosting settings record even when the shared-hosting feature flag is off. If that project still has shared-hosting metadata but the R2 binding is absent, deletion fails closed and preserves the project so its public assets are not orphaned.
 - A missing `website_site_settings` table is treated as no shared-hosting records only while the feature flag is disabled; unexpected D1 read failures fail closed.
 - Added regression tests for missing quota schema readiness and missing-R2 deletion with an existing shared-hosted project. Automated validation is pending for these latest changes.
+
+
+- Follow-up verification: latest code commit `cee56151156c04f7609d5203218ea61e01308eae`, GitHub Actions run [46563432736](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46563432736): **100 tests passed, 0 failed; Vite production build passed**. This includes project-ID-scoped quota records with cascading project deletion, shared-hosting readiness checks for migration 0006, and deletion compatibility when shared-hosting migrations/R2 are not present.
