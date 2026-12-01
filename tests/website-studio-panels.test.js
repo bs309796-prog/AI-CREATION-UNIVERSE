@@ -125,3 +125,8 @@ test("shared dialogs keep keyboard focus inside and support Escape cancellation"
   assert.match(source, /if \(event\.key === "Tab"\)[\s\S]*?focusable\[0\][\s\S]*?focusable\[focusable\.length - 1\]/);
   assert.match(source, /autoFocus=!\["rename", "rename-local-project", "load-local-project"\]\.includes\(pageDialog\.type\)/);
 });
+
+
+test("active Website Studio component contains no native browser prompt, confirm or alert calls", () => {
+  assert.doesNotMatch(source, /window\.(?:prompt|confirm|alert)\s*\(/);
+});
