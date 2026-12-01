@@ -7,9 +7,10 @@ const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
 const OWNER_KEY = "A".repeat(48);
 const RELEASE_ID = "223e4567-e89b-42d3-a456-426614174000";
 
-async function makeEnv({ ownerHash = null, releaseStatus = "archived", currentReleaseId = "323e4567-e89b-42d3-a456-426614174000", domain = "site.example.test", missingAsset = false } = {}) {
+async function makeEnv({ ownerHash = null, releaseStatus = "archived", currentReleaseId = "323e4567-e89b-42d3-a456-426614174000", domain = "site.example.test", missingAsset = false, batchDoesNotActivate = false } = {}) {
   const calls = [];
   const expectedHash = ownerHash || await sha256Hex(OWNER_KEY);
+  let activeReleaseId = currentReleaseId;
   const DB = {
     prepare(sql) {
       return {
@@ -20,7 +21,7 @@ async function makeEnv({ ownerHash = null, releaseStatus = "archived", currentRe
             async first() {
               calls.push({ type: "first", sql, values });
               if (sql.includes("website_cloud_projects")) return { owner_key_hash: expectedHash };
-              if (sql.includes("SELECT current_release_id")) return { current_release_id: currentReleaseId };
+              if (sql.includes("SELECT current_release_id")) return { current_release_id: activeReleaseId };
               if (sql.includes("website_site_releases")) return { status: releaseStatus, manifest_json: JSON.stringify([{ path: "index.html" }, { path: "assets/site.css" }]) };
               if (sql.includes("website_site_domains")) return domain ? { hostname: domain } : null;
               if (sql.includes("website_site_settings")) return { current_release_id: currentReleaseId };
@@ -39,6 +40,7 @@ async function makeEnv({ ownerHash = null, releaseStatus = "archived", currentRe
     },
     async batch(statements) {
       calls.push({ type: "batch", statements });
+      if (!batchDoesNotActivate) activeReleaseId = statements[2].values[0];
       return [];
     }
   };
@@ -102,13 +104,24 @@ test("rollback requires an active verified platform hostname", async () => {
   assert.equal(calls.some(call => call.type === "batch"), false);
 });
 
-test("rollback is idempotent when the requested release is already active", async () => {
+test("rollback safely revalidates a release that was already active at preflight", async () => {
   const { env, calls } = await makeEnv({ releaseStatus: "published", currentReleaseId: RELEASE_ID });
   const response = await onRequestPost({ request: request(body()), env });
   const data = await response.json();
   assert.equal(response.status, 200);
-  assert.equal(data.unchanged, true);
-  assert.equal(calls.some(call => call.type === "batch"), false);
+  assert.equal(data.success, true);
+  assert.equal(data.releaseId, RELEASE_ID);
+  assert.equal(calls.some(call => call.type === "batch"), true);
+});
+
+test("rollback does not report success when a concurrent change leaves another release active", async () => {
+  const { env, calls } = await makeEnv({ batchDoesNotActivate: true });
+  const response = await onRequestPost({ request: request(body()), env });
+  const data = await response.json();
+  assert.equal(response.status, 409);
+  assert.equal(data.success, false);
+  assert.match(data.error, /Another publish or rollback changed the active website/);
+  assert.equal(calls.some(call => call.type === "batch"), true);
 });
 
 test("rollback is unavailable while shared hosting is disabled", async () => {
