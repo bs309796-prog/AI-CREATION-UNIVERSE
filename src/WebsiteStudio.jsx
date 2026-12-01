@@ -203,6 +203,45 @@ const WEBSITE_TEMPLATES = [
   }
 ];
 
+function normalizeSharedDomain(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const hostname = String(value.domain || "").trim().toLowerCase().replace(/\.$/, "");
+  if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(hostname)) return null;
+  const cleanRecord = record => {
+    if (!record || typeof record !== "object" || Array.isArray(record)) return null;
+    return {
+      type: String(record.type || "txt").slice(0, 20),
+      name: String(record.name || "").slice(0, 253),
+      value: String(record.value || "").slice(0, 500)
+    };
+  };
+  return {
+    domain: hostname,
+    status: ["pending", "verified", "failed"].includes(value.status) ? value.status : "pending",
+    tlsStatus: ["pending", "active", "failed"].includes(value.tlsStatus) ? value.tlsStatus : "pending",
+    isPrimary: value.isPrimary === true,
+    providerStatus: String(value.providerStatus || "").slice(0, 60),
+    sslStatus: String(value.sslStatus || "").slice(0, 60),
+    cnameTarget: String(value.cnameTarget || "").toLowerCase().slice(0, 253),
+    ownershipVerification: cleanRecord(value.ownershipVerification),
+    sslValidationRecords: Array.isArray(value.sslValidationRecords)
+      ? value.sslValidationRecords.slice(0, 10).map(record => ({
+          txt_name: String(record?.txt_name || "").slice(0, 253),
+          txt_value: String(record?.txt_value || "").slice(0, 500),
+          cname: String(record?.cname || "").slice(0, 253),
+          cname_target: String(record?.cname_target || "").slice(0, 253),
+          status: String(record?.status || "").slice(0, 40)
+        }))
+      : [],
+    verificationErrors: Array.isArray(value.verificationErrors)
+      ? value.verificationErrors.slice(0, 10).map(item => String(item).slice(0, 500))
+      : [],
+    sslErrors: Array.isArray(value.sslErrors)
+      ? value.sslErrors.slice(0, 10).map(item => String(item?.message || item).slice(0, 500))
+      : []
+  };
+}
+
 function normalizeWebsite(input, identityFallback = null) {
   const base = starterWebsite(false);
   if (!input || typeof input !== "object") return base;
@@ -299,7 +338,7 @@ function normalizeWebsite(input, identityFallback = null) {
     publishedUrl: safePublishedUrl(input.publishedUrl),
     hostingProvider: input.hostingProvider === "shared" ? "shared" : "pages",
     customDomain: input.customDomain && typeof input.customDomain === "object" ? input.customDomain : null,
-    sharedDomain: input.sharedDomain && typeof input.sharedDomain === "object" ? input.sharedDomain : null,
+    sharedDomain: normalizeSharedDomain(input.sharedDomain),
     pages
   };
 }
