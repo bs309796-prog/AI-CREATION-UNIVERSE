@@ -335,4 +335,6 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 
 - Added `.github/workflows/website-studio-validation.yml` to run the full Node regression suite and Vite production build on pushes to `website-studio-generation-quotas` and relevant pull-request updates targeting `website-studio-completion`.
 - The workflow installs dependencies with Node.js 20, runs `npm test`, then `npm run build`.
-- A workflow run/result has not yet been returned by the GitHub status interface; tests and build are therefore still unverified.
+- Validation initially exposed a D1 test-double mismatch: the readiness handler calls `prepare(sql).first()` directly, while the mock exposed `first()` only after `bind()`. Updated the mock to support both D1 call forms and added an assertion that all three readiness schema checks execute.
+- Verification: commit `b164b09acf7e9551e2579ac623d826a6e06a0cd1`, GitHub Actions run `46560670462`: **87 tests passed, 0 failed; Vite production build passed**.
+- The workflow emitted a non-blocking Node.js 20 deprecation warning from GitHub Actions runtime dependencies; the build and tests succeeded. Upgrade workflow actions/runtime in a separate compatibility change after confirming supported versions.
