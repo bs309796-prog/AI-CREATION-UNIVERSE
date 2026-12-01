@@ -82,7 +82,7 @@ export async function onRequestPost({ request, env }) {
       const error = detail || `Cloudflare rejected the domain (HTTP ${response.status}).`;
       if (response.status === 429) {
         const retryAfter = response.headers.get("Retry-After") || "";
-        const headers = /^\\d{1,4}$/.test(retryAfter)
+        const headers = /^\d{1,4}$/.test(retryAfter)
           ? { "Retry-After": retryAfter }
           : {};
         return reply({
