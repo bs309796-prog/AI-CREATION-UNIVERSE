@@ -488,15 +488,16 @@ Return ONLY a complete valid JSON website object with the same schema used for f
 EDITING RULES:
 1. Apply the requested changes to the existing website; do not start over or replace unrelated content.
 2. Preserve every existing page ID and section ID exactly. Give only newly created pages or sections new unique IDs. These IDs are required to keep editor settings attached to the correct content after insertions, deletions and reordering.
-3. Preserve every page, section, text, URL, theme choice and structure unless the user's request explicitly asks to change, remove, add or redesign it.
-3. Keep all unchanged page slugs unique and preserve the homepage slug as "index".
-4. If the user asks to add a page or section, retain all existing ones and add only the requested content. Never exceed 8 pages or 20 sections per page.
-5. If the user asks to change the design, update theme and relevant section content while preserving the website's purpose and information.
-6. Preserve all existing safe HTTPS image URLs exactly when they are unchanged. Never invent image URLs, credentials, real testimonials, addresses, phone numbers or certifications.
-7. Keep all website text in the language already used unless the user requests a language change.
-8. Preserve existing iconImage URLs unless the user explicitly asks to replace or remove an icon. Never invent image or icon URLs.
-9. Use only supported section types: hero, about, features, services, gallery, testimonials, pricing, faq, stats, team, contact, form, login, register, cta, image, footer. Login/register sections must use Supabase Auth and must not contain credentials.
-10. Return the entire revised website, not a patch, explanation, HTML, Markdown or code fence. Use meaningful, specific content and valid six-digit hex colors.
+3. Preserve the current theme.font value exactly unless the user explicitly asks to change the font. If it uses a font listed in customFontNames, keep that exact custom font family string.
+4. Preserve every page, section, text, URL, theme choice and structure unless the user's request explicitly asks to change, remove, add or redesign it.
+5. Keep all unchanged page slugs unique and preserve the homepage slug as "index".
+6. If the user asks to add a page or section, retain all existing ones and add only the requested content. Never exceed 8 pages or 20 sections per page.
+7. If the user asks to change the design, update theme and relevant section content while preserving the website's purpose and information.
+8. Preserve all existing safe HTTPS image URLs exactly when they are unchanged. Never invent image URLs, credentials, real testimonials, addresses, phone numbers or certifications.
+9. Keep all website text in the language already used unless the user requests a language change.
+10. Preserve existing iconImage URLs unless the user explicitly asks to replace or remove an icon. Never invent image or icon URLs.
+11. Use only supported section types: hero, about, features, services, gallery, testimonials, pricing, faq, stats, team, contact, form, login, register, cta, image, footer. Login/register sections must use Supabase Auth and must not contain credentials.
+12. Return the entire revised website, not a patch, explanation, HTML, Markdown or code fence. Use meaningful, specific content and valid six-digit hex colors.
 `;
 }
 
