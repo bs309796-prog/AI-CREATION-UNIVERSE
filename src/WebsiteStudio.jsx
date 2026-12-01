@@ -2821,10 +2821,14 @@ ${startPageLinks}
           setMessage(`Preparing website ZIP: ${progress}%`);
         }
       });
-      const downloadUrl = triggerBlobDownload(blob, `${slugify(website.name)}-website.zip`, {
+      let downloadUrl = "";
+      downloadUrl = triggerBlobDownload(blob, `${slugify(website.name)}-website.zip`, {
         documentRef: document,
         urlApi: URL,
-        schedule: window.setTimeout.bind(window),
+        schedule: (callback, delay) => window.setTimeout(() => {
+          callback();
+          setExportDownloadUrl(current => current === downloadUrl ? "" : current);
+        }, delay),
         // Keep a manual fallback available while Android finishes preparing large downloads.
         revokeDelayMs: 10 * 60 * 1000
       });
