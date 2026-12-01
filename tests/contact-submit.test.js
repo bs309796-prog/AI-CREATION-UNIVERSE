@@ -208,6 +208,21 @@ test("POST fails closed with 503 when atomic rate-limit storage is unavailable",
 });
 
 
+test("POST rejects null, array, and primitive JSON bodies without database access", async () => {
+  for (const value of [null, [], "not-an-object", 42]) {
+    const { db, calls } = makeDatabase();
+    const response = await onRequestPost({
+      request: makeRequest(value),
+      env: { DB: db }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 400);
+    assert.match(data.error, /must be an object/i);
+    assert.equal(calls.length, 0);
+  }
+});
+
+
 test("POST enforces the contact body limit while streaming without Content-Length", async () => {
   const { db, calls } = makeDatabase();
   const chunk = new Uint8Array(8 * 1024);
