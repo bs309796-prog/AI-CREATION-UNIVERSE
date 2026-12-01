@@ -738,3 +738,10 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Users can reopen a remembered project with its per-project Owner Key or forget the local shortcut without deleting the cloud project.
 - The directory stores Owner Keys in this browser's local storage, so it is private to the device/browser profile; the UI explicitly warns that it is not an account-wide or cross-device project list.
 - A secure account-wide cloud project library remains dependent on the platform identity/account system in Master Product Plan Phase G and is not claimed as complete here.
+
+
+## Per-page SEO metadata — development update (2026-12-01)
+
+- Each page now supports an optional SEO title and meta description override in the page editor.
+- Published/exported pages use their own metadata when supplied, otherwise fall back to the website-wide SEO defaults. Open Graph and Twitter title/description metadata follow the same per-page values.
+- The pre-publish audit warns when page-specific title or description lengths fall outside common search-result guidance.
