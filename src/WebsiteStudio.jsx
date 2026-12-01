@@ -1494,6 +1494,14 @@ export default function WebsiteStudio({ onBack }) {
 
   const publishWebsite = async () => {
     if (!website.pages.length) return setMessage("Add at least one page before publishing.");
+    const report = auditWebsite(website, { inboxActivated });
+    setQualityReport(report);
+    setShowQualityReport(true);
+    const blockingErrors = report.filter(item => item.level === "error");
+    if (blockingErrors.length) {
+      setMessage(`Publishing blocked: fix ${blockingErrors.length} error(s) in the pre-publish report first.`);
+      return;
+    }
     setCloudLoading(true);
     try {
       await cloudProjectAction("save", { projectName, project: website });
