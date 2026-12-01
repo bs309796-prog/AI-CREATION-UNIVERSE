@@ -1799,3 +1799,23 @@ footer {color:#6e83b7!important;}
     padding: 11px !important;
   }
 }
+
+@media (min-width: 761px) {
+  .website-studio-workspace .ws-toolbar-swipe-hint { display: none; }
+}
+@media (max-width: 760px) {
+  .website-studio-workspace .ws-toolbar-swipe-hint {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 1px dashed rgba(110,220,245,.45);
+    border-radius: 8px;
+    color: #9deaff;
+    font-size: 11px;
+    font-weight: 750;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+}
