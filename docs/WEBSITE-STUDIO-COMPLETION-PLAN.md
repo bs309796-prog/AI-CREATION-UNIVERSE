@@ -715,3 +715,11 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 
 - Extended the pre-publish audit to flag dynamic code execution/document.write, external scripts and embedded content, inline HTML event handlers, and custom JavaScript network requests.
 - The audit provides review warnings and does not claim to sandbox or fully prove arbitrary user-authored code safe. The sandboxed preview remains a review aid, not a production security guarantee.
+
+
+## Contact-form tenant-origin isolation — development update (2026-12-01)
+
+- The central Pages contact endpoint now requires a valid HTTPS browser Origin and confirms it belongs to the saved project's published Pages URL or active custom domain.
+- For shared hosting, the endpoint can also consult verified, TLS-active hostnames in `website_site_domains`; the check safely falls back to the saved project domains when the shared-hosting table is not installed in the Pages environment.
+- Shared-hosted export now points contact forms at the same published hostname's `/api/contact-submit` route. The shared Worker derives the tenant project ID from its verified hostname mapping and overwrites any visitor-supplied project ID.
+- Added regression cases for forged/missing/opaque origins and an active custom domain. These tests were authored but intentionally not run during the implementation phase.
