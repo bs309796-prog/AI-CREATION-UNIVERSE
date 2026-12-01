@@ -266,3 +266,23 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 
 - Extended the Blog / Publication starter template with editable article cards and upgraded the Online Store Showcase starter with an editable product catalog and sample price/description entries. Commits: `c329d8a` and `83a9de1`.
 - These are source-code development changes only; no runtime or end-to-end verification is claimed at this stage.
+
+
+## Product and Blog rendering completion — 2026-12-01
+
+- Fixed the server-side AI website schema allow-list so generated `products` and `blog` sections are accepted instead of being normalized away.
+- Added dedicated responsive catalog/article card markup and styling to the standalone HTML renderer used for exported/published websites.
+- Updated the in-editor visual preview to show responsive product/article cards rather than generic inline text items.
+- Commits: `75a63b7` (AI schema allow-list), `4104707` (visual preview + static HTML renderer).
+- Development-only record. This work has not yet been runtime/build tested; final testing remains deferred as requested.
+
+## Remaining Website Studio development and launch gates
+
+- Advanced design controls: reusable global header/footer configuration, navigation layouts, typography/spacing controls, component-level styling and section-specific settings beyond generic text/items.
+- E-commerce depth: product fields (image, price, compare-at price, description, CTA), category/collection organization, cart/checkout/payment integration, order lifecycle and store settings. Current Products section is a presentation catalog only, not a functioning checkout store.
+- Blog/CMS depth: individual article records/pages, categories/tags, author/date metadata, article editor and listing/detail navigation. Current Blog section is an editable article-card presentation, not a full CMS.
+- Hosting scale and monetization controls: shared multi-tenant publishing architecture, authenticated AI quotas/usage limits, and platform abuse controls before open public usage.
+- Privacy/owner operations: per-message inbox export/delete, retention controls and public privacy/terms content.
+- Final external verification gates remain: Preview/Production D1 separation and migrations, encrypted provider/publisher secrets, live Gemini calls, live Pages publish/update, real contact submission, custom-domain DNS/HTTPS validation, Android/desktop ZIP checks and accessibility/responsive audit.
+
+Do not describe the Website Studio as complete until the development scope above is implemented and the final verification gates are recorded. Production `main` remains untouched.
