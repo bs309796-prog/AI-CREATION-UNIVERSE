@@ -3118,7 +3118,7 @@ export default function WebsiteStudio({ onBack }) {
         </div>
         <div className="ws-studio-intro-art" aria-hidden="true"><div className="ws-studio-orbit"></div><div className="ws-studio-window"><div></div><i></i><i></i><i></i><b></b></div><span>LIVE BUILDER</span></div>
       </section>
-      <div className="ws-studio-toolbar" style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 18 }}>
+      <div className="ws-studio-toolbar" role="toolbar" aria-label="Website project actions" aria-description="On a phone, swipe horizontally to access all actions." tabIndex={0} style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 18 }}>
         <button style={buttonStyle} onClick={onBack}>← Back</button>
         <h2 style={{ margin: 0, flex: 1 }}>Website Studio</h2>
         <button style={buttonStyle} onClick={undoWebsiteChange} disabled={!undoStack.length} title="Undo last website change">↶ Undo</button>
@@ -3419,7 +3419,7 @@ export default function WebsiteStudio({ onBack }) {
               <button type="button" style={buttonStyle} title="Delete page" aria-label={`Delete page ${page.title}`} onClick={() => deletePage(page.id)}>×</button>
             </div>
           ))}
-          <small>Drag pages to reorder them, or use the up/down buttons.</small>
+          <small>Drag pages to reorder them. On phones, use the up/down buttons.</small>
           <button style={{ ...buttonStyle, width: "100%" }} onClick={addPage}>+ Add Page</button>
 
           <hr />
@@ -3446,7 +3446,7 @@ export default function WebsiteStudio({ onBack }) {
               <button type="button" style={buttonStyle} title="Delete section" aria-label={`Delete ${section.type} section`} onClick={() => removeSection(section.id)}>×</button>
             </div>
           ))}
-          <small>Sections को ऊपर/नीचे खिसकाएँ या drag करके क्रम बदलें।</small>
+          <small>Sections को ऊपर/नीचे खिसकाएँ या drag करके क्रम बदलें। फोन पर ऊपर/नीचे वाले बटन इस्तेमाल करें।</small>
         </div>
 
         <div className="studio-live-editor" style={{ border: "1px solid #ddd", borderRadius: 12, padding: 14, minWidth: 0 }}>
