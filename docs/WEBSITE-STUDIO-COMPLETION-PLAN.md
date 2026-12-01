@@ -1076,3 +1076,10 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 - Owner Inbox message deletion now requires confirmation in the shared mobile dialog.
 - Restoring a local version now uses the same dialog and retains the warning that current editor content will be replaced.
 - Added source-level regression assertions. Runtime and test execution remain deferred.
+
+
+## Shared dialog keyboard accessibility refinement — source update (2026-12-01)
+
+- Added Tab/Shift+Tab focus containment to the shared dialog so keyboard users do not tab into the obscured editor behind the modal.
+- Escape now cancels the dialog without allowing the key event to continue; confirmation dialogs focus Cancel by default, while rename and project-selection controls retain their own autofocus.
+- Added source-level regression coverage. Screen-reader and real keyboard/device behavior remain for the final acceptance phase.
