@@ -565,3 +565,12 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Added renderer regression tests for HTML text escaping, safe HTTPS/local/data-raster images, credentialed URLs, insecure protocols, SVG data URLs, encoded separators, and traversal paths.
 - Validation: commit `f355fe9b7b2ea08f53da2c173ad3dc80682ca85c`, GitHub Actions run [46576681192](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46576681192): **148 tests passed, 0 failed; Vite production build passed**. Cloudflare Pages Preview deployment succeeded: [Preview](https://9acd93b1.ai-creation-universe.pages.dev).
 - This verifies renderer source behavior and the Pages build/deployment. It does not replace the required visual/browser checks of uploaded images, extracted multi-page ZIP navigation, iframe preview, and published website behavior on Android and desktop.
+
+
+## Exported contact form and shared hostname ownership hardening — 2026-12-01
+
+- Exported websites now submit contact forms to the stable production API endpoint `https://ai-creation-universe.pages.dev/api/contact-submit`, rather than deriving the endpoint from `window.location.origin`. This prevents broken `file://`/Android-extracted ZIP contact forms and keeps custom-domain sites connected to the platform Owner Inbox. The exported form still contains only the public Website ID, never the private Owner Key.
+- Shared publishing now checks platform-hostname ownership before upload and makes the final D1 hostname upsert fail atomically if another project claims that hostname between preflight and activation. A conflict aborts the entire activation batch, cleans up the uncommitted R2 objects, marks the release failed, and returns HTTP 409.
+- Regression tests cover the stable exported contact API URL and platform hostname ownership conflict handling.
+- Latest validation at commit `310312e41443f262e7f2ef0aa182492c9687db9b`: **152 tests passed, 0 failed; Vite production build passed** (GitHub Actions run [46577059606](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46577059606)). Cloudflare Pages Preview deployment was still in progress when this note was written.
+- Runtime verification of contact submission from an extracted ZIP and the shared-hostname race still requires isolated Preview D1/R2/Worker resources; these are regression/source checks, not live multi-tenant E2E tests.
