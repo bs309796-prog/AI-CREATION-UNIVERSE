@@ -11,12 +11,17 @@ const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
 function makeRequest(body, headers = {}) {
   return new Request("https://example.test/api/contact-submit", {
     method: "POST",
-    headers: { "Content-Type": "application/json", ...headers },
+    headers: { "Content-Type": "application/json", Origin: "https://example.test", ...headers },
     body: JSON.stringify(body)
   });
 }
 
-function makeDatabase({ owner = { project_id: PROJECT_ID }, count = 0, rateError = false } = {}) {
+function makeDatabase({
+  owner = { project_id: PROJECT_ID },
+  project = { project_json: JSON.stringify({ publishedUrl: "https://example.test" }) },
+  count = 0,
+  rateError = false
+} = {}) {
   const calls = [];
   const db = {
     prepare(sql) {
@@ -30,6 +35,7 @@ function makeDatabase({ owner = { project_id: PROJECT_ID }, count = 0, rateError
                 return { request_count: count + 1 };
               }
               if (sql.includes("website_contact_owners")) return owner;
+              if (sql.includes("website_cloud_projects")) return project;
               return null;
             },
             async run() {
@@ -117,6 +123,49 @@ test("POST quietly accepts honeypot submissions without database writes", async 
   assert.equal(calls.length, 0);
 });
 
+test("POST rejects a contact submission from a different website origin", async () => {
+  const { db, calls } = makeDatabase();
+  const response = await onRequestPost({
+    request: makeRequest(validBody, { Origin: "https://attacker.example" }),
+    env: { DB: db }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 403);
+  assert.match(data.error, /published website/i);
+  assert.equal(calls.filter(call => call.sql.includes("website_contact_rate_limits")).length, 0);
+});
+
+test("POST rejects missing or opaque browser origins", async () => {
+  for (const origin of ["", "null"]) {
+    const { db, calls } = makeDatabase();
+    const response = await onRequestPost({
+      request: makeRequest(validBody, { Origin: origin }),
+      env: { DB: db }
+    });
+    assert.equal(response.status, 403);
+    assert.equal(calls.filter(call => call.sql.includes("website_contact_rate_limits")).length, 0);
+  }
+});
+
+test("POST accepts the active custom domain stored in the cloud project", async () => {
+  const { db } = makeDatabase({
+    project: {
+      project_json: JSON.stringify({
+        publishedUrl: "https://acu-site-12345678.pages.dev",
+        customDomain: { domain: "www.example.test", status: "active" }
+      })
+    }
+  });
+  const response = await onRequestPost({
+    request: makeRequest(validBody, {
+      Origin: "https://www.example.test",
+      "CF-Connecting-IP": "203.0.113.20"
+    }),
+    env: { DB: db }
+  });
+  assert.equal(response.status, 201);
+});
+
 test("POST stores a valid message and returns 201", async () => {
   const { db, calls } = makeDatabase();
   const response = await onRequestPost({
@@ -150,6 +199,7 @@ test("POST accepts the URL-encoded form used by exported websites", async () => 
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
+      "Origin": "https://example.test",
       "Accept": "text/html"
     },
     body: form.toString()
