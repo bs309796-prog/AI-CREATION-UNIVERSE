@@ -21,7 +21,7 @@ async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.e
         async first() {
           calls.push({ type: "first", sql, values: this.values });
           if (sql.includes("website_cloud_projects")) return { owner_key_hash: ownerKeyHash };
-          if (sql.includes("SELECT current_release_id FROM website_site_settings")) {
+          if (sql.includes("SELECT current_release_id") && sql.includes("website_site_settings")) {
             return activeReleaseId ? { current_release_id: activeReleaseId } : null;
           }
           if (sql.includes("INSERT INTO website_shared_publish_limits")) {
