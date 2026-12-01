@@ -457,6 +457,16 @@ function contrastRatio(first, second) {
 function auditWebsite(website, { inboxActivated = false } = {}) {
   const findings = [];
   const add = (level, message, location = "Website") => findings.push({ level, message, location });
+  try {
+    const projectBytes = new TextEncoder().encode(JSON.stringify(website)).length;
+    if (projectBytes > 1500 * 1024) {
+      add("error", "This project is larger than the 1.5 MB Cloud Save limit. Reduce embedded images, icons, custom fonts or custom code before publishing.", "Project Size");
+    } else if (projectBytes > 1350 * 1024) {
+      add("warning", "This project is close to the 1.5 MB Cloud Save limit. Consider reducing embedded assets before adding more content.", "Project Size");
+    }
+  } catch {
+    add("warning", "Project size could not be estimated. Verify Cloud Save before publishing.", "Project Size");
+  }
 
   if (!website.seo?.title?.trim()) add("error", "Add an SEO title.", "SEO");
   else if (website.seo.title.trim().length > 60) add("warning", "Keep the SEO title near 60 characters where practical.", "SEO");
