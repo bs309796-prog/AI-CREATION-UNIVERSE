@@ -529,7 +529,15 @@ export async function onRequestPost({ request, env }) {
     }
 
     if (fullWebsiteMode) {
-      const website = buildWebsiteSchema(aiData);
+      let website;
+      try {
+        website = buildWebsiteSchema(aiData);
+      } catch (error) {
+        return jsonError(
+          error?.message || "AI returned invalid website data. Please try again.",
+          502
+        );
+      }
 
       return Response.json({
         success: true,
