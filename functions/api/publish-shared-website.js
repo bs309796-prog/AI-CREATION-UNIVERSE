@@ -241,6 +241,22 @@ export async function onRequestPost({ request, env }) {
         `).bind(hostname, projectId, createdAt, createdAt)
       ];
       await env.DB.batch(statements);
+
+      // A simultaneous publish/rollback may activate a different release after
+      // this batch. Confirm our release is still the active pointer before
+      // reporting this publish as successful.
+      const activated = await env.DB.prepare(`
+        SELECT current_release_id
+        FROM website_site_settings
+        WHERE project_id = ?
+        LIMIT 1
+      `).bind(projectId).first();
+      if (activated?.current_release_id !== releaseId) {
+        throw Object.assign(
+          new Error("Another publish or rollback changed the active website. Refresh release history and try again."),
+          { status: 409 }
+        );
+      }
     } catch (error) {
       await Promise.all(uploadedKeys.map(async key => {
         try { await env.SITE_ASSETS.delete(key); } catch {}
