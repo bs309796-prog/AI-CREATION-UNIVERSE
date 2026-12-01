@@ -656,3 +656,14 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Exported sites initialize `window.acuSupabaseReady` / `window.acuSupabase` when Supabase is configured, and expose `window.acuApiRequest(path, options)` for same-origin requests to the configured HTTPS API base URL.
 - The UI explicitly warns that Supabase publishable/anon keys are public, requires Row Level Security policies, and prohibits service-role keys, database passwords, or private API secrets in browser code. Private credentials must remain in a separately secured server/Worker backend.
 - These are implementation updates only. The new integration flows and header/footer output remain queued for the consolidated final testing and audit phase; no tests were run in this development step.
+
+
+## Shared custom-domain lifecycle — development update (2026-12-01)
+
+- Added migration `0008_shared_custom_domains.sql` to store the Cloudflare custom-hostname ID, hostname ownership-verification record, TLS validation records, and update timestamp for shared-hosted websites.
+- Added `functions/api/shared-domain.js` with Owner-Key-authenticated add, status refresh, validation retry, remove, and primary-domain actions through the Cloudflare for SaaS Custom Hostnames API.
+- The API requires the explicit feature flag `SHARED_CUSTOM_DOMAINS_ENABLED=true`, `SHARED_HOSTING_ENABLED=true`, an isolated D1 binding, `CLOUDFLARE_ZONE_ID`, the secret `CLOUDFLARE_API_TOKEN`, and the explicit `SHARED_HOSTING_CNAME_TARGET`. The Cloudflare token must have the SSL and Certificates Write permission. No credentials are stored in project JSON or browser code.
+- Hostname readiness is persisted separately from TLS readiness. The shared Worker only serves a custom hostname when both D1 statuses are active/verified. A custom domain can become primary only after both hostname activation and certificate activation.
+- Connected Website Studio controls to add, refresh, retry, make-primary, and remove shared-hosted custom domains. The UI displays ownership TXT and certificate validation records and the CNAME target.
+- Updated generated HTML and sitemap/canonical URL selection to use a verified, TLS-active primary shared custom domain.
+- This is source implementation only. Cloudflare for SaaS eligibility, fallback-origin configuration, Preview-only secrets, migration 0008, DNS records, certificate issuance, and real Worker routing are not configured or verified. Keep the feature flag disabled until those prerequisites are provisioned and the consolidated final audit passes.
