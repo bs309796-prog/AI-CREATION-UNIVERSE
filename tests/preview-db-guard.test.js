@@ -19,7 +19,9 @@ test("hash and branch Preview hostnames require explicit isolated D1 opt-in", ()
   }
 });
 
-test("non-Preview custom domains and local development are not blocked by the Pages guard", () => {
+test("custom domains remain available while local development requires explicit D1 isolation", () => {
   assert.equal(previewDatabaseIsolated(new Request("https://studio.example.com/api"), {}), true);
-  assert.equal(previewDatabaseIsolated(new Request("http://localhost:5173/api"), {}), true);
+  const localRequest = new Request("http://localhost:5173/api");
+  assert.equal(previewDatabaseIsolated(localRequest, {}), false);
+  assert.equal(previewDatabaseIsolated(localRequest, { PREVIEW_DB_ISOLATED: "true" }), true);
 });
