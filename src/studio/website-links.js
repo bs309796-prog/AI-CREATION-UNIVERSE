@@ -1,5 +1,14 @@
 export const CONTACT_SUBMIT_URL = "https://ai-creation-universe.pages.dev/api/contact-submit";
 
+export function getContactSubmitUrl(hostname = "") {
+  const host = String(hostname || "").trim().toLowerCase();
+  if (host === "ai-creation-universe.pages.dev" ||
+      host.endsWith(".ai-creation-universe.pages.dev")) {
+    return `https://${host}/api/contact-submit`;
+  }
+  return CONTACT_SUBMIT_URL;
+}
+
 export function safeLinkTarget(value, fallback = "#contact") {
   const target = String(value || "").trim().slice(0, 2048);
   if (!target) return fallback;
