@@ -252,10 +252,18 @@ export async function onRequestPost({ request, env }) {
         LIMIT 1
       `).bind(projectId).first();
       if (activated?.current_release_id !== releaseId) {
-        throw Object.assign(
-          new Error("Another publish or rollback changed the active website. Refresh release history and try again."),
-          { status: 409 }
-        );
+        await Promise.all(uploadedKeys.map(async key => {
+          try { await env.SITE_ASSETS.delete(key); } catch {}
+        }));
+        await env.DB.prepare(`
+          UPDATE website_site_releases
+          SET status = 'failed'
+          WHERE project_id = ? AND release_id = ?
+        `).bind(projectId, releaseId).run();
+        return reply({
+          success: false,
+          error: "Another publish or rollback changed the active website. Refresh release history and try again."
+        }, 409);
       }
     } catch (error) {
       await Promise.all(uploadedKeys.map(async key => {
