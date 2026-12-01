@@ -525,6 +525,7 @@ export default function WebsiteStudio({ onBack }) {
   const [imageStatus, setImageStatus] = useState("");
   const [showSEO, setShowSEO] = useState(false);
   const [showTheme, setShowTheme] = useState(false);
+  const [showHeaderFooter, setShowHeaderFooter] = useState(false);
   const [showCode, setShowCode] = useState(false);
   const [previewMode, setPreviewMode] = useState("visual");
   const [projectName, setProjectName] = useState("My Website Project");
@@ -1584,15 +1585,16 @@ export default function WebsiteStudio({ onBack }) {
     const theme = website.theme;
     return (
       <div style={{ background: theme.background, color: theme.text, fontFamily: theme.font, minHeight: 400 }}>
-        <div style={{ padding: 14, background: theme.surface, display: "flex", flexWrap: "wrap", gap: 14 }}>
-          <strong>{website.name}</strong>
-          {website.pages.map(p => (
-            <button key={p.id} onClick={() => setActivePageId(p.id)}
-              style={{ border: 0, background: "transparent", color: theme.text, cursor: "pointer" }}>
-              {p.title}
-            </button>
-          ))}
-        </div>
+        <header style={{ padding: 14, background: theme.surface, display: "flex", flexWrap: "wrap", gap: 14,
+          alignItems: "center", justifyContent: website.headerFooter?.layout === "centered" ? "center" : "space-between",
+          flexDirection: website.headerFooter?.layout === "centered" ? "column" : "row",
+          position: website.headerFooter?.sticky ? "sticky" : "relative", top: 0, zIndex: 5 }}>
+          {website.headerFooter?.showBrand !== false && <strong>{website.headerFooter?.brandText || website.name}</strong>}
+          <nav aria-label="Main navigation" style={{ display: "flex", flexWrap: "wrap", gap: 14, justifyContent: "center" }}>
+            {website.pages.map(p => <button key={p.id} onClick={() => setActivePageId(p.id)}
+              style={{ border: 0, background: "transparent", color: theme.text, cursor: "pointer" }}>{p.title}</button>)}
+          </nav>
+        </header>
         {page.sections.map(section => (
           <section key={section.id} onClick={() => setActiveSectionId(section.id)}
             style={{
@@ -1672,6 +1674,9 @@ export default function WebsiteStudio({ onBack }) {
             )}
           </section>
         ))}
+        {website.headerFooter?.showFooter !== false && <footer style={{ padding: 24, textAlign: "center", background: theme.surface, color: theme.text }}>
+          {website.headerFooter?.footerText || ("© 2026 " + website.name + ". All rights reserved.")}
+        </footer>}
       </div>
     );
   };
