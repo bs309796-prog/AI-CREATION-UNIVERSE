@@ -619,3 +619,13 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - The legacy Pages publish endpoint now rejects JSON `null`, arrays, strings, and numbers with HTTP 400 before trying to read project credentials or query D1. This aligns it with the strict object-payload validation already used by Cloud Project, Owner Inbox, shared publish/rollback, custom-domain, generation, and contact APIs.
 - Regression validation at commit `833a3011f10c779275f52b38a013b3aaa91eca8a`: **158 tests passed, 0 failed; Vite production build passed** (GitHub Actions run [46577785277](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46577785277)).
 - Cloudflare Pages Preview deployment succeeded: [Preview](https://449e2e4c.ai-creation-universe.pages.dev). This is a Pages Preview deployment, not a Production merge or real D1/R2/Worker runtime validation.
+
+
+## Website image and AI response hardening — 2026-12-01
+
+- Centralized Website Studio image-source validation in `src/studio/website-images.js`. Active editor normalization, image inputs, and exported page HTML now share the same policy: valid HTTPS URLs without credentials or bounded PNG/JPEG/WebP/GIF base64 uploads only. Insecure protocols, SVG data URLs, malformed URLs, control characters, backslashes, and oversized values are rejected.
+- Hardened structured AI website normalization against null/primitive page and section entries, malformed theme/SEO values, and non-text feature items. Invalid top-level AI website data now returns HTTP 502 as an upstream response error rather than an internal HTTP 500.
+- Added regression tests for the malformed nested AI output and image URL cases.
+- Validation at commit `c74a85254dddc42c7b28adedd88ecaa0523bb9cc`: **163 tests passed, 0 failed; Vite production build passed** (GitHub Actions run [46579010829](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46579010829)). Cloudflare Pages Preview deployment succeeded: [Preview](https://d998e8ae.ai-creation-universe.pages.dev).
+- A Preview runtime smoke attempt reached a Cloudflare Access sign-in page (`Sign in ・ Cloudflare Access`) instead of the app shell. The smoke script now reports this as an explicit skipped runtime check instead of treating an authentication wall as an application failure. No browser/API runtime test was completed; an authorized Access service token or an approved accessible Preview URL is still required.
+- This work remains on PR #8's feature branch. No Production merge, D1 migration, R2/Worker provisioning, DNS/TLS change, or Production setting change was performed.
