@@ -27,7 +27,8 @@ export async function onRequestOptions() {
 function normalizeHttpsOrigin(value) {
   try {
     const url = new URL(String(value || ""));
-    if (url.protocol !== "https:" || !url.hostname || url.username || url.password || (url.port && url.port !== "443")) return "";
+    if (url.protocol !== "https:" || !url.hostname || url.username || url.password ||
+        url.pathname !== "/" || url.search || url.hash || (url.port && url.port !== "443")) return "";
     return url.origin.toLowerCase();
   } catch {
     return "";
