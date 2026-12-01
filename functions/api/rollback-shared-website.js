@@ -1,4 +1,4 @@
-import { validProjectId, sha256Hex, constantTimeEqual, readContactBody } from "./_contact.js";
+import { validProjectId, sha256Hex, constantTimeEqual, readContactBody, previewDatabaseIsolated, previewDatabaseIsolationError } from "./_contact.js";
 
 const RELEASE_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -20,6 +20,7 @@ async function readBody(request) {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (!previewDatabaseIsolated(request, env)) return reply(previewDatabaseIsolationError(), 503);
   try {
     if (env?.SHARED_HOSTING_ENABLED !== "true") {
       return reply({ success: false, error: "Shared hosting rollback is disabled." }, 404);
