@@ -739,6 +739,80 @@ ${restBootstrap}
 </body></html>`;
 }
 
+
+function parseImportedExistingHTML(source, fileName) {
+  if (typeof DOMParser === "undefined") {
+    throw new Error("This browser does not support HTML import.");
+  }
+  const document = new DOMParser().parseFromString(source, "text/html");
+  document.querySelectorAll("script, iframe, object, embed, base, meta[http-equiv]").forEach(node => node.remove());
+
+  const inlineStyles = Array.from(document.querySelectorAll("style"))
+    .map(node => node.textContent || "")
+    .filter(Boolean);
+  const linkedStyles = Array.from(document.querySelectorAll('link[rel~="stylesheet"]'))
+    .map(node => node.getAttribute("href") || "")
+    .filter(href => {
+      try {
+        const url = new URL(href, window.location.href);
+        return url.protocol === "https:" && !url.username && !url.password;
+      } catch {
+        return false;
+      }
+    });
+  document.querySelectorAll("style, link[rel~=\"stylesheet\"]").forEach(node => node.remove());
+
+  document.body.querySelectorAll("*").forEach(element => {
+    Array.from(element.attributes).forEach(attribute => {
+      const name = attribute.name.toLowerCase();
+      if (name.startsWith("on") || name === "srcset" || name === "srcdoc") {
+        element.removeAttribute(attribute.name);
+        return;
+      }
+      if (name === "href") {
+        const safe = safeLinkTarget(attribute.value, "");
+        if (safe) element.setAttribute("href", safe);
+        else element.removeAttribute("href");
+      }
+      if (name === "src" || name === "poster") {
+        const safe = safeImageSource(attribute.value);
+        if (safe) element.setAttribute(name, safe);
+        else element.removeAttribute(name);
+      }
+      if (name === "action" || name === "formaction") {
+        element.removeAttribute(attribute.name);
+      }
+    });
+    if (element.tagName === "A" && element.getAttribute("target") === "_blank") {
+      element.setAttribute("rel", "noopener noreferrer");
+    }
+  });
+
+  const bodyHTML = document.body.innerHTML.trim();
+  const css = [
+    ...inlineStyles,
+    ...linkedStyles.map(href => `@import url("${href.replace(/["\\\\]/g, "")}");`)
+  ].join("\n\n");
+  if (!bodyHTML) throw new Error("The selected HTML file has no page content to import.");
+  if (bodyHTML.length > 100000 || css.length > 100000) {
+    throw new Error("Imported HTML or CSS is larger than the 100 KB editor limit. Reduce the file size and try again.");
+  }
+  const fallbackName = String(fileName || "Imported Website").replace(/\\.(html?|xhtml)$/i, "");
+  return {
+    name: String(document.title || fallbackName || "Imported Website").trim().slice(0, 100),
+    description: String(document.querySelector('meta[name="description"]')?.getAttribute("content") || "").trim().slice(0, 300),
+    language: ["en", "hi", "en-IN", "hi-IN"].includes(document.documentElement.lang)
+      ? document.documentElement.lang
+      : "en",
+    html: bodyHTML,
+    css,
+    warnings: [
+      "JavaScript and embedded frames were removed for safety. Review and add trusted scripts manually in Advanced Code Editor.",
+      linkedStyles.length ? "External HTTPS stylesheets were retained as CSS imports; review their sources before publishing." : ""
+    ].filter(Boolean)
+  };
+}
+
 export default function WebsiteStudio({ onBack }) {
   const [website, setWebsite] = useState(() => {
     try {
@@ -2137,6 +2211,59 @@ export default function WebsiteStudio({ onBack }) {
     event.target.value = "";
   };
 
+
+  const importExistingHTML = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error("HTML file is larger than 5 MB.");
+      }
+      const imported = parseImportedExistingHTML(await file.text(), file.name);
+      const fresh = starterWebsite();
+      const next = normalizeWebsite({
+        ...fresh,
+        name: imported.name,
+        header: { ...fresh.header, brandText: imported.name },
+        seo: {
+          title: imported.name,
+          description: imported.description || `Welcome to ${imported.name}.`,
+          language: imported.language
+        },
+        customCode: {
+          html: imported.html,
+          css: imported.css,
+          js: "",
+          react: ""
+        },
+        pages: [{
+          id: makeId(),
+          title: "Home",
+          slug: "index",
+          seoTitle: imported.name,
+          seoDescription: imported.description,
+          sections: []
+        }],
+        publishedUrl: "",
+        hostingProvider: "pages",
+        customDomain: null,
+        sharedDomain: null
+      });
+      setWebsite(next);
+      setProjectName(`${imported.name} Project`.slice(0, 80));
+      setActivePageId(next.pages[0].id);
+      setActiveSectionId(null);
+      setInboxActivated(false);
+      setPublishedUrl("");
+      setCustomDomainResult(null);
+      setCustomDomainInput("");
+      setMessage(`Existing HTML imported into a new project. Open Advanced Code Editor to edit its HTML/CSS. ${imported.warnings.join(" ")}`);
+    } catch (error) {
+      setMessage(error.message || "Could not import this HTML file.");
+    }
+    event.target.value = "";
+  };
+
   const exportWebsite = async () => {
     try {
       const zip = new JSZip();
@@ -2457,11 +2584,13 @@ export default function WebsiteStudio({ onBack }) {
         <button style={buttonStyle} onClick={() => { const next = !showHistory; setShowHistory(next); if (next) loadVersionHistory(); }}>Local History</button>
         <button style={buttonStyle} onClick={downloadProjectJSON} title="Exports a private backup that includes the Owner Key">Export Private JSON</button>
         <button style={buttonStyle} onClick={() => importRef.current?.click()}>Import JSON</button>
+        <button style={buttonStyle} onClick={() => existingHtmlImportRef.current?.click()}>Import Existing HTML</button>
         <button style={{ ...buttonStyle, background: "#6c5ce7", color: "#fff" }} onClick={exportWebsite}>Export Website ZIP</button>
         <button style={{ ...buttonStyle, background: "#0f766e", color: "#fff" }} onClick={publishWebsite} disabled={cloudLoading}>{cloudLoading ? "Publishing..." : "Publish / Update Website"}</button>
         {website.hostingProvider === "shared" && <button style={buttonStyle} onClick={loadSharedReleases} disabled={sharedReleaseLoading || cloudLoading}>{sharedReleaseLoading ? "Loading releases..." : "Shared Release History"}</button>}
         <button style={buttonStyle} onClick={runWebsiteAudit}>Pre-publish Quality Check</button>
         <input ref={importRef} type="file" accept=".json,application/json" hidden onChange={importProject} />
+        <input ref={existingHtmlImportRef} type="file" accept=".html,.htm,text/html" hidden onChange={importExistingHTML} />
       </div>
 
       {message && <div style={{ padding: 10, background: "#eef2ff", borderRadius: 8, marginBottom: 12 }}>{message}</div>}
