@@ -142,7 +142,7 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 ## Rendered preview isolation — source update (2026-12-01)
 
 - The rendered preview now disables custom JavaScript and the live Supabase/REST bootstraps. Supabase login/register forms are therefore visibly disabled in preview; contact submissions remain disabled as before.
-- Custom HTML is sanitized for preview by removing scripts, forms, embedded frames/objects, inline event handlers and script-bearing URL attributes. The published/exported HTML retains the owner's custom code, subject to the pre-publish audit warnings.
+- Custom HTML is sanitized for preview by removing scripts and embedded frames/objects, stripping inline event handlers and script-bearing URL attributes, and neutralizing custom forms (their layout remains visible but submit actions are disabled). The published/exported HTML retains the owner's custom code, subject to the pre-publish audit warnings.
 - The preview UI now accurately states that external images, fonts and CSS resources may still load; it no longer claims that all network requests are blocked. The iframe remains sandboxed without same-origin or form permissions.
 - AI revision normalization now omits invalid optional section design values rather than overwriting existing settings with defaults.
 - Source-only implementation; no tests/build/preview/deployment were run.
