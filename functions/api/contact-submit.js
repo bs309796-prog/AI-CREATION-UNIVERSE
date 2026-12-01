@@ -4,7 +4,9 @@ import {
   contactOptionsResponse,
   readContactBody,
   validProjectId,
-  sha256Hex
+  sha256Hex,
+  previewDatabaseIsolated,
+  previewDatabaseIsolationError
 } from "./_contact.js";
 
 export async function onRequestGet() {
@@ -36,6 +38,7 @@ function contactReply(request, data, status, headers) {
 
 export async function onRequestPost({ request, env }) {
   const headers = contactCorsHeaders();
+  if (!previewDatabaseIsolated(request, env)) return contactReply(request, previewDatabaseIsolationError(), 503, headers);
 
   try {
     if (!env.DB) {
