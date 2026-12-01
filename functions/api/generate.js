@@ -105,14 +105,16 @@ function validColor(value, fallback) {
     : fallback;
 }
 
-function validFont(value) {
+function validFont(value, customFontNames = []) {
   const allowed = [
     "Arial, sans-serif",
     "Georgia, serif",
     "'Trebuchet MS', sans-serif",
     "Verdana, sans-serif"
   ];
-  return allowed.includes(value) ? value : "Arial, sans-serif";
+  if (allowed.includes(value)) return value;
+  const customMatch = customFontNames.some(name => value === `"${name}", sans-serif`);
+  return customMatch ? value : "Arial, sans-serif";
 }
 
 function parseAIJSON(text) {
@@ -154,7 +156,7 @@ function safeRevisionId(value, usedIds) {
   return id;
 }
 
-function buildWebsiteSchema(data, preserveIds = false) {
+function buildWebsiteSchema(data, preserveIds = false, customFontNames = []) {
   if (!data || typeof data !== "object" || Array.isArray(data)) {
     throw new Error("AI returned an invalid website structure.");
   }
@@ -261,7 +263,7 @@ function buildWebsiteSchema(data, preserveIds = false) {
       surface: validColor(theme.surface, defaultTheme.surface),
       text: validColor(theme.text, defaultTheme.text),
       accent: validColor(theme.accent, defaultTheme.accent),
-      font: validFont(theme.font)
+      font: validFont(theme.font, preserveIds ? customFontNames : [])
     },
     seo: {
       title: cleanText(seo.title, data.name || "My Website", 150),
@@ -634,6 +636,9 @@ export async function onRequestPost({ request, env }) {
       }
       revisionSource = {
         name: cleanText(input.name, "My Website", 100),
+        customFontNames: Array.isArray(input.customFontNames)
+          ? input.customFontNames.slice(0, 4).map(name => cleanText(name, "", 48).replace(/[^A-Za-z0-9 _-]/g, "").trim())
+          : [],
         theme: input.theme && typeof input.theme === "object" ? {
           background: validColor(input.theme.background, "#ffffff"),
           surface: validColor(input.theme.surface, "#f3f4f6"),
@@ -712,7 +717,7 @@ export async function onRequestPost({ request, env }) {
     if (fullWebsiteMode || reviseWebsiteMode) {
       let website;
       try {
-        website = buildWebsiteSchema(aiData, reviseWebsiteMode);
+        website = buildWebsiteSchema(aiData, reviseWebsiteMode, revisionSource?.customFontNames || []);
       } catch (error) {
         return jsonError(
           error?.message || "AI returned invalid website data. Please try again.",
