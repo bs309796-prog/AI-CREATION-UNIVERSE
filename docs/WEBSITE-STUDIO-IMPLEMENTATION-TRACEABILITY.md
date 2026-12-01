@@ -82,3 +82,9 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Cloud project opening now preserves the already-active Owner Inbox state instead of resetting it after a cloud load.
 - Added a dedicated News/Magazine template and removed sample SaaS/store copy that implied account, billing or order-management features not provided by the template.
 - These changes remain source-only. No tests, build, Preview deployment, migration or runtime checks were run for this update.
+
+
+## Existing HTML import asset transparency — source update (2026-12-01)
+
+- The single-file HTML importer now counts relative image/media references and warns that those local files are not bundled by a single-file import. Users are told to upload the assets separately and update paths before publishing.
+- This is a source-only usability safeguard; no tests, build, browser preview, or deployment were run. It remains queued for the consolidated final audit.
