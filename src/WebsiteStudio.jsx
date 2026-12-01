@@ -1340,10 +1340,33 @@ export default function WebsiteStudio({ onBack }) {
     setLoading(true);
     setMessage("AI आपकी मौजूदा वेबसाइट में बताए गए बदलाव कर रहा है...");
     try {
+      const revisionWebsite = {
+        name: website.name,
+        theme: website.theme,
+        seo: website.seo,
+        pages: website.pages.map(page => ({
+          title: page.title,
+          slug: page.slug,
+          sections: page.sections.map(section => ({
+            type: section.type,
+            title: String(section.title || "").slice(0, 150),
+            subtitle: String(section.subtitle || "").slice(0, 500),
+            content: String(section.content || "").slice(0, 3000),
+            buttonText: String(section.buttonText || "").slice(0, 80),
+            buttonUrl: String(section.buttonUrl || "").slice(0, 2048),
+            image: /^https:\/\//i.test(section.image || "") ? section.image : "",
+            heroBackgroundImage: /^https:\/\//i.test(section.heroBackgroundImage || "") ? section.heroBackgroundImage : "",
+            items: Array.isArray(section.items) ? section.items.slice(0, 12).map(item => String(item).slice(0, 300)) : []
+          }))
+        }))
+      };
+      if (JSON.stringify(revisionWebsite).length > 40000) {
+        throw new Error("यह वेबसाइट AI Update के लिए बहुत बड़ी है। बदलाव को छोटा करें या कुछ content कम करके फिर कोशिश करें।");
+      }
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: prompt.trim(), mode: "reviseWebsite", website })
+        body: JSON.stringify({ prompt: prompt.trim(), mode: "reviseWebsite", website: revisionWebsite })
       });
       const contentType = response.headers.get("content-type") || "";
       const data = contentType.includes("application/json") ? await response.json() : null;
