@@ -398,8 +398,8 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 
 ## Shared publish abuse protection — 2026-12-01
 
-- Added an atomic per-project shared publishing quota: five authenticated publish attempts per UTC hour, stored as a salted SHA-256 project hash rather than a raw Owner Key or client IP.
-- The endpoint checks ownership and validates release file paths before consuming quota; blocked attempts return HTTP 429 and a precise `Retry-After` value.
+- Added an atomic per-project shared publishing quota: five authenticated publish attempts per UTC hour, keyed by the Website ID rather than a client IP. Migration 0006 links quota rows to the cloud project with cascading deletion; no Owner Key or IP address is stored.
+- The endpoint checks ownership and validates release file paths before consuming quota; blocked attempts return HTTP 429 and a precise `Retry-After` value. The quota row is automatically removed when the owner deletes the cloud project.
 - Missing quota storage fails closed with HTTP 503. Added migration `0006_shared_publish_limits.sql` and tests for hourly reset, project isolation, limit enforcement, and D1 failure.
 - This migration is not applied to any database; Preview-only application and verification remain required.
 
