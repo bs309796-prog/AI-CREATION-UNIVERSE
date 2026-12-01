@@ -1607,10 +1607,12 @@ export default function WebsiteStudio({ onBack }) {
           flexDirection: website.headerFooter?.layout === "centered" ? "column" : "row",
           position: website.headerFooter?.sticky ? "sticky" : "relative", top: 0, zIndex: 5 }}>
           {website.headerFooter?.showBrand !== false && <strong>{website.headerFooter?.brandText || website.name}</strong>}
-          <nav aria-label="Main navigation" style={{ display: "flex", flexWrap: "wrap", gap: 14, justifyContent: "center" }}>
+          {website.headerFooter?.showNavigation !== false && <nav aria-label="Main navigation" style={{
+            display: "flex", flexWrap: "wrap", gap: (website.headerFooter?.navGap || 20), justifyContent: website.headerFooter?.navAlignment === "left" ? "flex-start" : website.headerFooter?.navAlignment === "center" ? "center" : "flex-end"
+          }}>
             {website.pages.map(p => <button key={p.id} onClick={() => setActivePageId(p.id)}
-              style={{ border: 0, background: "transparent", color: website.headerFooter?.headerTextColor || theme.text, cursor: "pointer" }}>{p.title}</button>)}
-          </nav>
+              style={{ border: 0, borderBottom: website.headerFooter?.navStyle === "underline" ? "2px solid currentColor" : "0", borderRadius: website.headerFooter?.navStyle === "pills" ? 999 : 0, padding: website.headerFooter?.navStyle === "pills" ? "8px 13px" : "6px 2px", background: website.headerFooter?.navStyle === "pills" ? "rgba(127,127,127,.13)" : "transparent", color: website.headerFooter?.headerTextColor || theme.text, cursor: "pointer" }}>{p.title}</button>)}
+          </nav>}
         </header>
         {page.sections.map(section => (
           <section key={section.id} onClick={() => setActiveSectionId(section.id)}
@@ -2048,6 +2050,17 @@ export default function WebsiteStudio({ onBack }) {
               <option value="centered">Centered brand and menu</option>
               <option value="minimal">Minimal header</option>
             </select>
+            <label><input type="checkbox" checked={website.headerFooter?.showNavigation !== false} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, showNavigation: e.target.checked } })} /> Show page navigation</label>
+            <label>Navigation Alignment</label>
+            <select style={inputStyle} value={website.headerFooter?.navAlignment || "right"} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, navAlignment: e.target.value } })}>
+              <option value="left">Left</option><option value="center">Center</option><option value="right">Right</option>
+            </select>
+            <label>Navigation Link Style</label>
+            <select style={inputStyle} value={website.headerFooter?.navStyle || "plain"} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, navStyle: e.target.value } })}>
+              <option value="plain">Plain Links</option><option value="pills">Rounded Pills</option><option value="underline">Underline on Hover</option>
+            </select>
+            <label>Navigation Spacing ({website.headerFooter?.navGap || 20}px)</label>
+            <input type="range" min="4" max="48" step="2" value={website.headerFooter?.navGap || 20} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, navGap: Number(e.target.value) } })} style={{ width: "100%" }} />
             <label><input type="checkbox" checked={website.headerFooter?.sticky === true} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, sticky: e.target.checked } })} /> Sticky header while scrolling</label>
             <label>Header Background Color</label>
             <input type="color" value={website.headerFooter?.headerBackgroundColor || website.theme.surface} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, headerBackgroundColor: e.target.value } })} style={{ display: "block", width: "100%", height: 40 }} />
