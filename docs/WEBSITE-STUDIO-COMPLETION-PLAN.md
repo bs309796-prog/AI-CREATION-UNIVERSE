@@ -361,3 +361,10 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Hardened the not-yet-applied migration 0005: release, settings, and hostname records now reference the owning cloud project with cascading cleanup.
 - Added a tenant-scoped release-history index on project, status, and creation time to support the Owner release-list query.
 - Migration 0005 remains unapplied. These constraints will be validated against an isolated Preview D1 database before any runtime rollout.
+
+
+## Website Studio loading performance — 2026-12-01
+
+- Changed the app entry point to lazy-load Website Studio only when the user opens that workspace, with an accessible loading status while its chunk is fetched.
+- This reduced the main JavaScript bundle from 507.68 kB to 319.57 kB and placed Website Studio in a separate 186.90 kB chunk (gzip 57.34 kB). The previous >500 kB chunk warning is no longer present.
+- Verification: commit `6f296188271c565f9b05522e9954e912d0d92f0f`, GitHub Actions run `46561362141`: **87 tests passed, 0 failed; Vite production build passed**.
