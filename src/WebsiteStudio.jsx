@@ -51,15 +51,23 @@ const safeThemeColor = (value, fallback) =>
 function normalizeCustomFonts(value) {
   if (!Array.isArray(value)) return [];
   const fonts = [];
+  const usedIds = new Set();
+  const usedNames = new Set();
   let totalBytes = 0;
   for (const font of value.slice(0, 4)) {
     if (!font || typeof font !== "object" || typeof font.dataUrl !== "string") continue;
     const match = font.dataUrl.match(/^data:font\/(woff2|woff|ttf|otf);base64,([A-Za-z0-9+/]+={0,2})$/);
     if (!match || font.dataUrl.length > 260000 || totalBytes + font.dataUrl.length > 360000) continue;
     const name = String(font.name || "Custom Font").replace(/[^A-Za-z0-9 _-]/g, "").trim().replace(/\s+/g, " ").slice(0, 48);
-    if (!name) continue;
+    if (!name || usedNames.has(name.toLowerCase())) continue;
+    let id = /^[A-Za-z0-9_-]{1,80}$/.test(String(font.id || "")) && !usedIds.has(String(font.id))
+      ? String(font.id)
+      : makeId();
+    while (usedIds.has(id)) id = makeId();
+    usedIds.add(id);
+    usedNames.add(name.toLowerCase());
     fonts.push({
-      id: /^[A-Za-z0-9_-]{1,80}$/.test(String(font.id || "")) ? String(font.id) : makeId(),
+      id,
       name,
       format: ({ woff2: "woff2", woff: "woff", ttf: "truetype", otf: "opentype" })[match[1]],
       dataUrl: font.dataUrl
