@@ -144,7 +144,12 @@ function slugify(value) {
     .replace(/^-|-$/g, "") || "page";
 }
 
-function buildWebsiteSchema(data) {
+function safeRevisionId(value) {
+  const id = typeof value === "string" ? value.trim() : "";
+  return /^[A-Za-z0-9_-]{1,80}$/.test(id) ? id : crypto.randomUUID();
+}
+
+function buildWebsiteSchema(data, preserveIds = false) {
   if (!data || typeof data !== "object" || Array.isArray(data)) {
     throw new Error("AI returned an invalid website structure.");
   }
@@ -172,8 +177,8 @@ function buildWebsiteSchema(data) {
         ? section.type
         : "about";
 
-      return {
-        id: crypto.randomUUID(),
+      const normalizedSection = {
+        id: preserveIds ? safeRevisionId(section.id) : crypto.randomUUID(),
         type,
         title: cleanText(section.title, "Section", 150),
         subtitle: cleanText(section.subtitle, "", 500),
@@ -188,6 +193,23 @@ function buildWebsiteSchema(data) {
               .map(item => cleanText(String(item), "", 300))
           : []
       };
+      if (preserveIds && typeof section.imageAlt === "string") {
+        normalizedSection.imageAlt = cleanText(section.imageAlt, "", 300);
+      }
+      if (preserveIds && Object.prototype.hasOwnProperty.call(section, "backgroundColor")) {
+        normalizedSection.backgroundColor = validColor(section.backgroundColor, "");
+      }
+      if (preserveIds && Object.prototype.hasOwnProperty.call(section, "textColor")) {
+        normalizedSection.textColor = validColor(section.textColor, "");
+      }
+      if (preserveIds && Object.prototype.hasOwnProperty.call(section, "textAlign")) {
+        normalizedSection.textAlign = ["left", "center", "right"].includes(section.textAlign) ? section.textAlign : "center";
+      }
+      if (preserveIds && Object.prototype.hasOwnProperty.call(section, "paddingY")) {
+        const paddingY = Number(section.paddingY);
+        normalizedSection.paddingY = Number.isFinite(paddingY) ? Math.min(160, Math.max(24, Math.round(paddingY))) : 65;
+      }
+      return normalizedSection;
     });
 
     const title = cleanText(page.title, `Page ${pageIndex + 1}`, 100);
@@ -199,12 +221,19 @@ function buildWebsiteSchema(data) {
     while (usedSlugs.has(slug)) slug = baseSlug + "-" + suffix++;
     usedSlugs.add(slug);
 
-    return {
-      id: crypto.randomUUID(),
+    const normalizedPage = {
+      id: preserveIds ? safeRevisionId(page.id) : crypto.randomUUID(),
       title,
       slug,
       sections
     };
+    if (preserveIds && Object.prototype.hasOwnProperty.call(page, "seoTitle")) {
+      normalizedPage.seoTitle = cleanText(page.seoTitle, "", 150);
+    }
+    if (preserveIds && Object.prototype.hasOwnProperty.call(page, "seoDescription")) {
+      normalizedPage.seoDescription = cleanText(page.seoDescription, "", 300);
+    }
+    return normalizedPage;
   });
 
   if (!pages.length) {
@@ -413,10 +442,14 @@ Return ONLY a complete valid JSON website object with the same schema used for f
   "seo": { "title": "SEO title", "description": "SEO description" },
   "pages": [
     {
+      "id": "preserve-existing-page-id",
       "title": "Page title",
       "slug": "index",
+      "seoTitle": "Page SEO title",
+      "seoDescription": "Page SEO description",
       "sections": [
         {
+          "id": "preserve-existing-section-id",
           "type": "hero",
           "title": "Heading",
           "subtitle": "",
@@ -425,6 +458,11 @@ Return ONLY a complete valid JSON website object with the same schema used for f
           "buttonUrl": "",
           "image": "",
           "heroBackgroundImage": "",
+          "imageAlt": "",
+          "backgroundColor": "#ffffff",
+          "textColor": "#172033",
+          "textAlign": "center",
+          "paddingY": 65,
           "items": []
         }
       ]
@@ -434,7 +472,8 @@ Return ONLY a complete valid JSON website object with the same schema used for f
 
 EDITING RULES:
 1. Apply the requested changes to the existing website; do not start over or replace unrelated content.
-2. Preserve every page, section, text, URL, theme choice and structure unless the user's request explicitly asks to change, remove, add or redesign it.
+2. Preserve every existing page ID and section ID exactly. Give only newly created pages or sections new unique IDs. These IDs are required to keep editor settings attached to the correct content after insertions, deletions and reordering.
+3. Preserve every page, section, text, URL, theme choice and structure unless the user's request explicitly asks to change, remove, add or redesign it.
 3. Keep all unchanged page slugs unique and preserve the homepage slug as "index".
 4. If the user asks to add a page or section, retain all existing ones and add only the requested content. Never exceed 8 pages or 20 sections per page.
 5. If the user asks to change the design, update theme and relevant section content while preserving the website's purpose and information.
@@ -596,9 +635,13 @@ export async function onRequestPost({ request, env }) {
           description: cleanText(input.seo.description, "", 300)
         } : {},
         pages: input.pages.map((page, pageIndex) => ({
+          id: cleanText(page?.id, "", 80),
           title: cleanText(page?.title, `Page ${pageIndex + 1}`, 100),
           slug: pageIndex === 0 ? "index" : slugify(page?.slug || page?.title),
+          seoTitle: cleanText(page?.seoTitle, "", 150),
+          seoDescription: cleanText(page?.seoDescription, "", 300),
           sections: Array.isArray(page?.sections) ? page.sections.slice(0, 20).map(section => ({
+            id: cleanText(section?.id, "", 80),
             type: SECTION_TYPES.includes(section?.type) ? section.type : "about",
             title: cleanText(section?.title, "Section", 150),
             subtitle: cleanText(section?.subtitle, "", 500),
@@ -607,6 +650,11 @@ export async function onRequestPost({ request, env }) {
             buttonUrl: safeWebsiteLink(section?.buttonUrl),
             image: safeImageUrl(section?.image),
             heroBackgroundImage: safeImageUrl(section?.heroBackgroundImage),
+            imageAlt: cleanText(section?.imageAlt, "", 300),
+            backgroundColor: validColor(section?.backgroundColor, ""),
+            textColor: validColor(section?.textColor, ""),
+            textAlign: ["left", "center", "right"].includes(section?.textAlign) ? section.textAlign : "center",
+            paddingY: Number.isFinite(Number(section?.paddingY)) ? Math.min(160, Math.max(24, Math.round(Number(section.paddingY)))) : 65,
             items: Array.isArray(section?.items) ? section.items.slice(0, 12).map(item => cleanText(String(item), "", 300)) : []
           })) : []
         }))
@@ -652,7 +700,7 @@ export async function onRequestPost({ request, env }) {
     if (fullWebsiteMode || reviseWebsiteMode) {
       let website;
       try {
-        website = buildWebsiteSchema(aiData);
+        website = buildWebsiteSchema(aiData, reviseWebsiteMode);
       } catch (error) {
         return jsonError(
           error?.message || "AI returned invalid website data. Please try again.",
