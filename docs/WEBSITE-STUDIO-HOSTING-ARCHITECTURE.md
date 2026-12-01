@@ -191,3 +191,10 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 - Cloud project reads and post-write verification use D1 primary sessions where available to avoid stale replica results.
 - Latest validation: 134 regression tests passed, 0 failed; Vite production build passed. Preview deployment for the same commit was still in progress at documentation time.
 - No Preview D1/R2/Worker resource, migration, DNS, TLS, or Production setting has been provisioned or changed.
+
+## 15. Preview D1 write-isolation guard — 2026-12-01
+
+- Since the Pages Preview environment currently has no separate D1 binding, all Website Studio mutation endpoints now reject requests from branch/hash `*.ai-creation-universe.pages.dev` hosts with HTTP 503 by default.
+- The guard permits the Production Pages hostname, local development, and custom domains. A Preview environment may opt in only by setting `PREVIEW_DB_ISOLATED=true` after its D1 binding is verified to be a dedicated Preview database and migrations 0001–0006 are applied.
+- Guarded operations include AI quota/generation, cloud project mutations, contact submissions and Owner Inbox operations, Pages publishing, custom-domain lifecycle changes, shared publish, and rollback.
+- Latest validation: 145 tests passed, 0 failed; Vite production build and Cloudflare Pages Preview deployment succeeded. Shared Worker, private R2, Preview D1, migrations, DNS, and TLS remain unprovisioned.
