@@ -6,7 +6,7 @@ import { sha256Hex } from "../functions/api/_contact.js";
 const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
 const OWNER_KEY = "A".repeat(48);
 
-async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.example.test", quotaBlocked = false, quotaUnavailable = false, quotaSchemaMissing = false, activationRace = false } = {}) {
+async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.example.test", quotaBlocked = false, quotaUnavailable = false, quotaSchemaMissing = false, activationRace = false, activationReadError = false } = {}) {
   const calls = [];
   let activeReleaseId = null;
   const ownerKeyHash = await sha256Hex(OWNER_KEY);
@@ -22,6 +22,7 @@ async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.e
           calls.push({ type: "first", sql, values: this.values });
           if (sql.includes("website_cloud_projects")) return { owner_key_hash: ownerKeyHash };
           if (sql.includes("SELECT current_release_id") && sql.includes("website_site_settings")) {
+            if (activationReadError) throw new Error("activation verification unavailable");
             return activeReleaseId ? { current_release_id: activeReleaseId } : null;
           }
           if (sql.includes("INSERT INTO website_shared_publish_limits")) {
@@ -124,6 +125,18 @@ test("POST preserves release objects and returns a conflict when another update 
   assert.equal(response.status, 409);
   assert.equal(data.success, false);
   assert.match(data.error, /Another publish or rollback changed the active website/);
+  assert.equal(objects.length, 2);
+  assert.equal(deletedKeys.length, 0);
+  assert.equal(calls.some(call => call.type === "run" && call.sql.includes("SET status = 'failed'")), false);
+});
+
+test("POST never deletes committed release assets when final activation verification fails", async () => {
+  const { env, calls, objects, deletedKeys } = await makeEnv({ activationReadError: true });
+  const response = await onRequestPost({ request: makeRequest(validBody()), env });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(data.success, false);
+  assert.match(data.error, /activation was committed/);
   assert.equal(objects.length, 2);
   assert.equal(deletedKeys.length, 0);
   assert.equal(calls.some(call => call.type === "run" && call.sql.includes("SET status = 'failed'")), false);
