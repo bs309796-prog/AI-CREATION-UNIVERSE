@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { CONTACT_SUBMIT_URL, safeLinkTarget } from "../src/studio/website-links.js";
+import { CONTACT_SUBMIT_URL, getContactSubmitUrl, safeLinkTarget } from "../src/studio/website-links.js";
 
 test("safe CTA links allow supported destinations", () => {
   assert.equal(safeLinkTarget("https://example.com/path"), "https://example.com/path");
@@ -24,7 +24,16 @@ test("safe CTA links use the requested fallback for empty or invalid values", ()
   assert.equal(safeLinkTarget("javascript:alert(1)", "/"), "/");
 });
 
-test("exported contact forms always use the platform API instead of a file or custom-domain origin", () => {
+test("contact forms use Production API on Production and Preview API on Preview hosts", () => {
   assert.equal(CONTACT_SUBMIT_URL, "https://ai-creation-universe.pages.dev/api/contact-submit");
-  assert.ok(CONTACT_SUBMIT_URL.startsWith("https://"));
+  assert.equal(getContactSubmitUrl("ai-creation-universe.pages.dev"), CONTACT_SUBMIT_URL);
+  assert.equal(
+    getContactSubmitUrl("website-studio-generation-qu.ai-creation-universe.pages.dev"),
+    "https://website-studio-generation-qu.ai-creation-universe.pages.dev/api/contact-submit"
+  );
+  assert.equal(
+    getContactSubmitUrl("9acd93b1.ai-creation-universe.pages.dev"),
+    "https://9acd93b1.ai-creation-universe.pages.dev/api/contact-submit"
+  );
+  assert.equal(getContactSubmitUrl("studio.example.com"), CONTACT_SUBMIT_URL);
 });
