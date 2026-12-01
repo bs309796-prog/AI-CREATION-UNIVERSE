@@ -490,3 +490,13 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - The published-site Worker now independently enforces `SHARED_HOSTING_ENABLED === "true"` before any D1 or R2 access; added a regression test proving disabled mode returns 404 without touching tenant data.
 - Validation: GitHub Actions run [46571732689](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46571732689) completed successfully: **122 tests passed, 0 failed; Vite production build passed**.
 - Latest code commit at validation: `52ebca9fad670f58d698325044dc0db071574928`. The follow-up documentation change is recorded separately. No Production merge, D1 migration, R2 bucket, Worker route, DNS, or feature-flag activation was performed.
+
+
+### Contact form payload shape validation — 2026-12-01
+
+- Additional source audit found that the Pages contact-submit endpoint accessed `body.projectId` immediately after JSON parsing. A valid JSON primitive, `null`, or array therefore fell through to an internal error instead of a controlled client error.
+- The endpoint now rejects null, arrays, and primitive JSON payloads with HTTP 400 before any D1 access. URL-encoded exported-site forms remain supported.
+- Added regression coverage for null, array, string, and numeric JSON bodies; all cases assert that no database calls occur.
+- GitHub Actions run [46572379022](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46572379022) completed successfully: **123 tests passed, 0 failed; Vite production build passed**.
+- Code commits: `2d737a3241ec530e3515f30a465e42697cdbcbea` and `b5458fbf07f1b0f7db2e88308e722e5c03c68917`.
+- This is source/CI validation only; no D1/R2 resources or migrations were provisioned and no Production configuration was changed.
