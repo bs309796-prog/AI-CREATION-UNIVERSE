@@ -581,3 +581,11 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Shared publishing now treats platform hostname ownership conflicts as an atomic D1 failure. If another project already owns the generated hostname, the release activation batch rolls back, partial R2 uploads are cleaned, and the API returns HTTP 409 rather than reassigning another project's hostname.
 - Exported contact forms now use the Production contact API when generated from Production/custom Studio hosts, but route to the matching Pages Preview API when generated from a branch/hash Preview host. This ensures the Preview D1 write-isolation guard cannot be bypassed by a hard-coded Production contact URL.
 - Validation commit `8f44dd5fd2749071e9527be865d1ed4566e5cf8b`: **152 tests passed, 0 failed; Vite production build passed**. Cloudflare Pages Preview deployment was still in progress at the time of this note.
+
+
+## Local/Preview contact API routing verification — 2026-12-01
+
+- Contact form action URLs now follow the Studio origin on Production Pages, branch/hash Preview, and local development. This prevents a Preview/local form from bypassing the D1 isolation guard by posting directly to the Production contact API.
+- Non-Pages custom Studio domains continue to use the stable Production contact API.
+- Local development mutation endpoints also require `PREVIEW_DB_ISOLATED=true` by default; set it only when using a dedicated local/Preview D1 binding.
+- Validation commit `c2c9050b4354e999f7d1729a615751938c960b07`: **152 tests passed, 0 failed; Vite production build passed**.
