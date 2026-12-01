@@ -33,6 +33,12 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 | Usage quotas, authentication, rate limits and cost controls | Daily IP-hashed generation quota, Owner Key checks, contact and shared-publish rate limits | Source controls implemented; full user-account authentication is Phase G and remains a public multi-user launch dependency |
 | Production-scale hosting beyond one Pages project per site | Shared Worker + private R2 immutable releases, rollback and scheduled retention | Source architecture implemented; isolated Preview D1/R2, Worker deployment, DNS/TLS and Cron provisioning remain |
 
+## Latest source implementation update — 2026-12-01
+
+- Added page-level drag-and-drop reordering and up/down controls, matching the existing section reorder behavior.
+- Added editable page URL slugs with duplicate-safe normalization; the first page retains the homepage `/` path when page order changes.
+- These source changes have not been tested or deployed; they remain part of the later consolidated final audit.
+
 ## Development sequencing
 
 1. Finish any remaining source-level gaps in Phase B without running the acceptance suite.
