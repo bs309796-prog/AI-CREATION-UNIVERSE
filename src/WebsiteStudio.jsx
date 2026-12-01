@@ -1587,7 +1587,7 @@ export default function WebsiteStudio({ onBack }) {
       }
 
       zip.file("README.txt",
-        `${website.name}\n\nWebsite exported from AI Creation Universe.\nOpen index.html to view your website.\n\nThe source folder contains editable custom HTML, CSS and JavaScript. If a React component was added, the react-source folder contains a Vite React starter project.\n\nContact forms send messages to the AI Creation Universe contact service and require the website owner's inbox to be activated first. The exported form contains the public Website ID only; never put your private Owner Key in public files.`
+        `${website.name}\n\nWebsite exported from AI Creation Universe.\nFirst extract the entire ZIP into one folder, then open the extracted index.html. Do not preview index.html from inside the ZIP archive because some Android file managers cannot resolve sibling pages while browsing an archive.\n\nThe source folder contains editable custom HTML, CSS and JavaScript. If a React component was added, the react-source folder contains a Vite React starter project.\n\nContact forms send messages to the AI Creation Universe contact service and require the website owner's inbox to be activated first. The exported form contains the public Website ID only; never put your private Owner Key in public files.`
       );
       const blob = await zip.generateAsync({ type: "blob" });
       const url = URL.createObjectURL(blob);
