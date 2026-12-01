@@ -1180,6 +1180,7 @@ export default function WebsiteStudio({ onBack }) {
   // project's already-active inbox is not incorrectly reset after the load.
   useEffect(() => {
     setInboxMessages([]);
+    setInboxHasMore(false);
     setInboxRetentionDays("90");
   }, [website.projectId]);
 
