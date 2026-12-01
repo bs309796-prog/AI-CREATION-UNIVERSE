@@ -1,3 +1,5 @@
+export const CONTACT_SUBMIT_URL = "https://ai-creation-universe.pages.dev/api/contact-submit";
+
 export function safeLinkTarget(value, fallback = "#contact") {
   const target = String(value || "").trim().slice(0, 2048);
   if (!target) return fallback;
