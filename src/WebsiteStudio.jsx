@@ -3093,7 +3093,11 @@ export default function WebsiteStudio({ onBack }) {
           <div key={release.releaseId} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", padding: 10, marginTop: 8, border: "1px solid #64748b", borderRadius: 8 }}>
             <div style={{ minWidth: 0 }}>
               <strong>{release.status === "published" ? "Active release" : "Previous release"}</strong>
-              <p style={{ margin: "4px 0 0", fontSize: 12, overflowWrap: "anywhere" }}>{new Date(release.createdAt).toLocaleString()} · {release.releaseId}</p>
+              <p style={{ margin: "4px 0 0", fontSize: 12, overflowWrap: "anywhere" }}>
+                Created {new Date(release.createdAt).toLocaleString()}
+                {release.archivedAt ? ` · Archived ${new Date(release.archivedAt).toLocaleString()}` : ""}
+                {" · "}{release.releaseId}
+              </p>
             </div>
             <button style={buttonStyle} onClick={() => restoreSharedRelease(release.releaseId)}
               disabled={cloudLoading || release.releaseId === currentSharedReleaseId}>
