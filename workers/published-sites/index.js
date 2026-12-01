@@ -300,23 +300,55 @@ export async function scheduled(_controller, env) {
   let releasesDeleted = 0;
   for (const release of candidates.results || []) {
     const lockedAt = new Date().toISOString();
-    const lock = await env.DB.prepare(`
-      INSERT OR IGNORE INTO website_site_release_cleanup (project_id, release_id, locked_at)
-      SELECT ?, ?, ?
-      WHERE EXISTS (
-        SELECT 1 FROM website_site_releases r
-        WHERE r.project_id = ? AND r.release_id = ? AND r.status = ?
-          AND NOT EXISTS (
-            SELECT 1 FROM website_site_settings s
-            WHERE s.project_id = r.project_id AND s.current_release_id = r.release_id
-          )
-      )
-    `).bind(
-      release.project_id, release.release_id, lockedAt,
-      release.project_id, release.release_id, release.status
-    ).run();
-    if (Number(lock?.meta?.changes || 0) !== 1) continue;
+    const staleLockBefore = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+    const existingLock = await env.DB.prepare(`
+      SELECT locked_at FROM website_site_release_cleanup
+      WHERE project_id = ? AND release_id = ?
+      LIMIT 1
+    `).bind(release.project_id, release.release_id).first();
 
+    let lockAcquired = false;
+    if (existingLock) {
+      // A Worker may terminate after acquiring a lock. Renew stale locks so
+      // interrupted R2 cleanup can resume, while rollback remains blocked.
+      const renewed = await env.DB.prepare(`
+        UPDATE website_site_release_cleanup
+        SET locked_at = ?
+        WHERE project_id = ? AND release_id = ? AND locked_at < ?
+          AND EXISTS (
+            SELECT 1 FROM website_site_releases r
+            WHERE r.project_id = ? AND r.release_id = ? AND r.status = ?
+              AND NOT EXISTS (
+                SELECT 1 FROM website_site_settings s
+                WHERE s.project_id = r.project_id AND s.current_release_id = r.release_id
+              )
+          )
+      `).bind(
+        lockedAt, release.project_id, release.release_id, staleLockBefore,
+        release.project_id, release.release_id, release.status
+      ).run();
+      lockAcquired = Number(renewed?.meta?.changes || 0) === 1;
+    } else {
+      const lock = await env.DB.prepare(`
+        INSERT OR IGNORE INTO website_site_release_cleanup (project_id, release_id, locked_at)
+        SELECT ?, ?, ?
+        WHERE EXISTS (
+          SELECT 1 FROM website_site_releases r
+          WHERE r.project_id = ? AND r.release_id = ? AND r.status = ?
+            AND NOT EXISTS (
+              SELECT 1 FROM website_site_settings s
+              WHERE s.project_id = r.project_id AND s.current_release_id = r.release_id
+            )
+        )
+      `).bind(
+        release.project_id, release.release_id, lockedAt,
+        release.project_id, release.release_id, release.status
+      ).run();
+      lockAcquired = Number(lock?.meta?.changes || 0) === 1;
+    }
+    if (!lockAcquired) continue;
+
+    let manifestValidated = false;
     try {
       const manifest = JSON.parse(release.manifest_json);
       if (!Array.isArray(manifest) || manifest.length > 100 ||
@@ -326,6 +358,7 @@ export async function scheduled(_controller, env) {
             file.path.split("/").some(part => !part || part === "." || part === ".."))) {
         throw new Error("Release manifest is invalid; cleanup was skipped.");
       }
+      manifestValidated = true;
 
       const keys = manifest.map(file =>
         `sites/${release.project_id}/releases/${release.release_id}/${file.path}`
@@ -351,12 +384,15 @@ export async function scheduled(_controller, env) {
       ]);
       releasesDeleted += 1;
     } catch (error) {
-      // Keep the release metadata if object deletion or manifest validation fails.
-      // Removing the lock allows an operator to repair and retry the cleanup later.
-      await env.DB.prepare(`
-        DELETE FROM website_site_release_cleanup
-        WHERE project_id = ? AND release_id = ?
-      `).bind(release.project_id, release.release_id).run();
+      if (!manifestValidated) {
+        // No R2 object was touched, so release rollback can safely be re-enabled.
+        await env.DB.prepare(`
+          DELETE FROM website_site_release_cleanup
+          WHERE project_id = ? AND release_id = ?
+        `).bind(release.project_id, release.release_id).run();
+      }
+      // If R2 deletion or D1 finalization failed, keep the lock. The next daily
+      // run renews it and retries idempotent object deletion before allowing rollback.
       console.error("SHARED_RELEASE_RETENTION_ERROR:", error?.message || "Unknown error");
     }
   }
