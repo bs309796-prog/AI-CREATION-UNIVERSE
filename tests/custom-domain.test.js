@@ -285,3 +285,28 @@ test("custom domain API rejects a Cloudflare record for a different hostname", a
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("custom domain API fails closed for an unknown Cloudflare domain status", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    success: true,
+    result: { name: "www.example.com", status: "mystery" }
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ ...validBody, action: "status" }),
+      env: {
+        DB: await makeDb(),
+        CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
+        CLOUDFLARE_API_TOKEN: "test-pages-token"
+      }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 502);
+    assert.equal(data.success, false);
+    assert.match(data.error, /unrecognized domain record/i);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
