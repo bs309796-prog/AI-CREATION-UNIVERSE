@@ -82,7 +82,8 @@ async function isPublishedContactOriginAllowed(db, projectId, request) {
     WHERE project_id = ?
     LIMIT 1
   `).bind(projectId).first();
-  if (!project || !projectAllowsContactOrigin(project.project_json, origin)) return false;
+  if (!project) return false;
+  const projectOriginAllowed = projectAllowsContactOrigin(project.project_json, origin);
 
   // Shared-hosted projects can have more than one verified custom hostname.
   // Use the authoritative domain table when its shared-hosting migration exists.
@@ -99,10 +100,10 @@ async function isPublishedContactOriginAllowed(db, projectId, request) {
       return true;
     }
   } catch (error) {
-    if (!/no such table:\\s*website_site_domains/i.test(String(error?.message || ""))) throw error;
+    if (!/no such table:\s*website_site_domains/i.test(String(error?.message || ""))) throw error;
   }
 
-  return true;
+  return projectOriginAllowed;
 }
 
 function contactReply(request, data, status, headers) {
