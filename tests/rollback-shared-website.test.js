@@ -7,7 +7,7 @@ const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
 const OWNER_KEY = "A".repeat(48);
 const RELEASE_ID = "223e4567-e89b-42d3-a456-426614174000";
 
-async function makeEnv({ ownerHash = null, releaseStatus = "archived", currentReleaseId = "323e4567-e89b-42d3-a456-426614174000", domain = "site.example.test" } = {}) {
+async function makeEnv({ ownerHash = null, releaseStatus = "archived", currentReleaseId = "323e4567-e89b-42d3-a456-426614174000", domain = "site.example.test", missingAsset = false } = {}) {
   const calls = [];
   const expectedHash = ownerHash || await sha256Hex(OWNER_KEY);
   const DB = {
@@ -21,7 +21,7 @@ async function makeEnv({ ownerHash = null, releaseStatus = "archived", currentRe
               calls.push({ type: "first", sql, values });
               if (sql.includes("website_cloud_projects")) return { owner_key_hash: expectedHash };
               if (sql.includes("SELECT current_release_id")) return { current_release_id: currentReleaseId };
-              if (sql.includes("website_site_releases")) return { status: releaseStatus };
+              if (sql.includes("website_site_releases")) return { status: releaseStatus, manifest_json: JSON.stringify([{ path: "index.html" }, { path: "assets/site.css" }]) };
               if (sql.includes("website_site_domains")) return domain ? { hostname: domain } : null;
               if (sql.includes("website_site_settings")) return { current_release_id: currentReleaseId };
               return null;
@@ -42,7 +42,13 @@ async function makeEnv({ ownerHash = null, releaseStatus = "archived", currentRe
       return [];
     }
   };
-  return { env: { DB, SHARED_HOSTING_ENABLED: "true" }, calls };
+  const SITE_ASSETS = {
+    async head(key) {
+      if (missingAsset && key.endsWith("/assets/site.css")) return null;
+      return { key };
+    }
+  };
+  return { env: { DB, SITE_ASSETS, SHARED_HOSTING_ENABLED: "true" }, calls };
 }
 
 function request(body) {
@@ -153,4 +159,22 @@ test("rollback rejects oversized streamed requests without Content-Length", asyn
   assert.equal(response.status, 413);
   assert.equal(data.success, false);
   assert.equal(calls.length, 0);
+});
+
+
+test("rollback refuses to activate a release when any R2 asset is missing", async () => {
+  const { env, calls } = await makeEnv({ missingAsset: true });
+  const response = await onRequestPost({ request: request(body()), env });
+  const data = await response.json();
+  assert.equal(response.status, 409);
+  assert.match(data.error, /missing one or more stored files/);
+  assert.equal(calls.some(call => call.type === "batch"), false);
+});
+
+test("rollback fails closed when private R2 storage is not configured", async () => {
+  const { env, calls } = await makeEnv();
+  delete env.SITE_ASSETS;
+  const response = await onRequestPost({ request: request(body()), env });
+  assert.equal(response.status, 503);
+  assert.equal(calls.some(call => call.type === "batch"), false);
 });
