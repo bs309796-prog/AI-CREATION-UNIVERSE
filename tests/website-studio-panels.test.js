@@ -118,3 +118,10 @@ test("Owner Inbox deletion and local history restore use explicit mobile confirm
   assert.doesNotMatch(source, /window\.confirm\("Delete this contact message permanently/);
   assert.doesNotMatch(source, /window\.confirm\(\`Restore version/);
 });
+
+
+test("shared dialogs keep keyboard focus inside and support Escape cancellation", () => {
+  assert.match(source, /if \(event\.key === "Escape"\)[\s\S]*?setPageDialog\(null\)/);
+  assert.match(source, /if \(event\.key === "Tab"\)[\s\S]*?focusable\[0\][\s\S]*?focusable\[focusable\.length - 1\]/);
+  assert.match(source, /autoFocus=!\["rename", "rename-local-project", "load-local-project"\]\.includes\(pageDialog\.type\)/);
+});
