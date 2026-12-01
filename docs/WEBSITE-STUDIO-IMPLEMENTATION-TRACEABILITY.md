@@ -154,3 +154,12 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 
 - Custom fonts are also copied into the optional Vite React source ZIP export under `public/fonts/`, with matching `@font-face` rules in the React starter stylesheet.
 - Fixed the initial full-website AI schema so it retains the unique page-level SEO title and description fields requested by the generator prompt; previously those fields were normalized only for iterative revisions.
+
+
+## 2026-12-01 — Owner Inbox complete paging and CSV export source update
+
+- The Owner Inbox API now supports bounded cursor pagination (maximum 100 rows per page), ordered by descending message ID, with `hasMore` and `nextBeforeId` metadata.
+- Website Studio now provides a Load Older Messages action and resets pagination state when the active project changes.
+- CSV export now fetches all remaining pages before generating the download, up to a defensive 5,000-message cap; if older messages remain beyond the cap, the UI reports that the export is partial instead of claiming it exported everything.
+- Existing per-message read/delete actions and per-project retention settings remain owner-key authenticated and project-scoped.
+- Source implementation only. No tests, build, Preview/runtime, D1 migration, deployment, or Production changes were run. Acceptance evidence is still pending the later consolidated testing phase.
