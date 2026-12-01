@@ -275,7 +275,7 @@ RULES:
    or a valid HTTPS, mailto: or tel: URL. Never use javascript: or data: links.
    Use image fields only for valid HTTPS image URLs; otherwise return empty strings.
 7. For features, services, gallery, testimonials, pricing,
-   faq, stats and team, provide useful items as an array of strings.
+   faq, stats, team, products and blog, provide useful items as an array of strings. For products, include product name, price and a short description in each item. For blog, include an article title and short summary.
 8. Do not invent real customer reviews, business addresses,
    phone numbers, certifications or company claims.
 9. Use attractive, readable color combinations.
