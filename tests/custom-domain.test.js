@@ -236,3 +236,52 @@ test("custom domain API requires Pages credentials", async () => {
   });
   assert.equal(response.status, 503);
 });
+
+
+test("custom domain API fails closed when Cloudflare omits the domain record", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ success: true, result: null }), {
+    status: 200,
+    headers: { "Content-Type": "application/json" }
+  });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest(validBody),
+      env: {
+        DB: await makeDb(),
+        CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
+        CLOUDFLARE_API_TOKEN: "test-pages-token"
+      }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 502);
+    assert.equal(data.success, false);
+    assert.match(data.error, /incomplete or mismatched domain record/i);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("custom domain API rejects a Cloudflare record for a different hostname", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    success: true,
+    result: { name: "attacker.example.net", status: "active" }
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest(validBody),
+      env: {
+        DB: await makeDb(),
+        CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
+        CLOUDFLARE_API_TOKEN: "test-pages-token"
+      }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 502);
+    assert.equal(data.success, false);
+    assert.match(data.error, /incomplete or mismatched domain record/i);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
