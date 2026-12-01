@@ -1838,7 +1838,9 @@ export default function WebsiteStudio({ onBack }) {
         ownerKey: makeOwnerKey(),
         name: `${website.name} Copy`,
         publishedUrl: "",
-        customDomain: null
+        hostingProvider: "pages",
+        customDomain: null,
+        sharedDomain: null
       };
       const duplicateName = `${projectName.trim() || "Website Project"} Copy`.slice(0, 80);
       const data = await cloudProjectAction("save", {
@@ -1936,7 +1938,9 @@ export default function WebsiteStudio({ onBack }) {
         ownerKey: makeOwnerKey(),
         name: `${original.name} Copy`,
         publishedUrl: "",
-        customDomain: null
+        hostingProvider: "pages",
+        customDomain: null,
+        sharedDomain: null
       }, website);
       Object.defineProperty(saved, nextName, { value: duplicate, enumerable: true, configurable: true, writable: true });
       localStorage.setItem("acu-website-projects", JSON.stringify(saved));
