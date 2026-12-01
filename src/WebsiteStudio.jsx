@@ -1353,9 +1353,34 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const submitPageRename = () => {
-    if (!pageDialog || pageDialog.type !== "rename") return;
+    if (!pageDialog || !["rename", "rename-local-project"].includes(pageDialog.type)) return;
     const title = String(pageDialog.value || "").trim().slice(0, 80);
-    if (!title) return setMessage("Enter a page name before saving.");
+    if (!title) return setMessage("Enter a name before saving.");
+    if (pageDialog.type === "rename-local-project") {
+      const oldName = pageDialog.projectName;
+      if (title === oldName) return setPageDialog(null);
+      try {
+        const saved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+        if (Object.prototype.hasOwnProperty.call(saved, title)) return setMessage("A project with that name already exists.");
+        Object.defineProperty(saved, title, { value: saved[oldName], enumerable: true, configurable: true, writable: true });
+        delete saved[oldName];
+        localStorage.setItem("acu-website-projects", JSON.stringify(saved));
+        const oldHistoryKey = `acu-website-history-${slugify(oldName)}`;
+        const newHistoryKey = `acu-website-history-${slugify(title)}`;
+        const oldHistory = localStorage.getItem(oldHistoryKey);
+        if (oldHistory) {
+          localStorage.setItem(newHistoryKey, oldHistory);
+          localStorage.removeItem(oldHistoryKey);
+        }
+        if (projectName === oldName) setProjectName(title);
+        refreshSavedProjects();
+        setPageDialog(null);
+        setMessage("Local project renamed.");
+      } catch {
+        setMessage("Could not rename the local project.");
+      }
+      return;
+    }
     const page = website.pages.find(item => item.id === pageDialog.pageId);
     if (!page) return setPageDialog(null);
     updatePage(page.id, {
@@ -2437,27 +2462,8 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const renameSavedProject = (name) => {
-    const nextName = window.prompt("Enter a new project name:", name)?.trim().slice(0, 80);
-    if (!nextName || nextName === name) return;
-    try {
-      const saved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
-      if (Object.prototype.hasOwnProperty.call(saved, nextName)) return setMessage("A project with that name already exists.");
-      Object.defineProperty(saved, nextName, { value: saved[name], enumerable: true, configurable: true, writable: true });
-      delete saved[name];
-      localStorage.setItem("acu-website-projects", JSON.stringify(saved));
-      const oldHistoryKey = `acu-website-history-${slugify(name)}`;
-      const newHistoryKey = `acu-website-history-${slugify(nextName)}`;
-      const oldHistory = localStorage.getItem(oldHistoryKey);
-      if (oldHistory) {
-        localStorage.setItem(newHistoryKey, oldHistory);
-        localStorage.removeItem(oldHistoryKey);
-      }
-      if (projectName === name) setProjectName(nextName);
-      refreshSavedProjects();
-      setMessage("Local project renamed.");
-    } catch {
-      setMessage("Could not rename the local project.");
-    }
+    if (!savedProjects.some(item => item.name === name)) return;
+    setPageDialog({ type: "rename-local-project", projectName: name, value: name });
   };
 
   const duplicateSavedProject = (name) => {
@@ -3933,16 +3939,18 @@ ${startPageLinks}
             }}
           >
             <h3 id="ws-page-dialog-title" style={{ margin: "0 0 8px", color: "#f8fafc" }}>
-              {pageDialog.type === "rename" ? "Rename page" : "Delete page?"}
+              {pageDialog.type === "delete" ? "Delete page?" : pageDialog.type === "rename-local-project" ? "Rename local project" : "Rename page"}
             </h3>
             <p id="ws-page-dialog-description" style={{ margin: "0 0 14px", fontSize: 14, color: "#cbd5e1", overflowWrap: "anywhere" }}>
-              {pageDialog.type === "rename"
-                ? "Choose a name for this page. Its URL slug will be updated automatically."
-                : "This will permanently remove “" + pageDialog.value + "” from the current project."}
+              {pageDialog.type === "delete"
+                ? "This will permanently remove “" + pageDialog.value + "” from the current project."
+                : pageDialog.type === "rename-local-project"
+                  ? "Choose a new name for this saved project. Its local version history will be moved with it."
+                  : "Choose a name for this page. Its URL slug will be updated automatically."}
             </p>
-            {pageDialog.type === "rename" && (
+            {pageDialog.type !== "delete" && (
               <label htmlFor="ws-page-rename-input" style={{ display: "block", color: "#f8fafc", fontWeight: 700 }}>
-                Page name
+                {pageDialog.type === "rename-local-project" ? "Project name" : "Page name"}
                 <input
                   id="ws-page-rename-input"
                   autoFocus
@@ -3959,9 +3967,9 @@ ${startPageLinks}
                 type="button"
                 style={{ ...buttonStyle, background: pageDialog.type === "delete" ? "#b91c1c" : "#2563eb", color: "#fff", borderColor: "transparent" }}
                 onClick={pageDialog.type === "rename" ? submitPageRename : confirmPageDelete}
-                disabled={pageDialog.type === "rename" && !String(pageDialog.value || "").trim()}
+                disabled={pageDialog.type !== "delete" && !String(pageDialog.value || "").trim()}
               >
-                {pageDialog.type === "rename" ? "Save name" : "Delete page"}
+                {pageDialog.type === "delete" ? "Delete page" : "Save name"}
               </button>
             </div>
           </section>
