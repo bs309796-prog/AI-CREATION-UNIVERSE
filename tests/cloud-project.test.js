@@ -344,3 +344,27 @@ test("cloud delete keeps a shared-hosted project when R2 binding is missing even
   assert.equal(projects.has(PROJECT_ID), true);
   assert.equal(siteSettings.get(PROJECT_ID).site_status, "published");
 });
+
+
+test("cloud delete remains compatible with databases that do not have shared-hosting migrations", async () => {
+  const { db, projects } = makeDatabase();
+  await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  const originalPrepare = db.prepare.bind(db);
+  db.prepare = (sql) => {
+    if (sql.includes("FROM website_site_settings")) {
+      return { bind() { return { async first() { throw new Error("no such table: website_site_settings"); } }; } };
+    }
+    return originalPrepare(sql);
+  };
+  const response = await onRequestPost({
+    request: makeRequest({ action: "delete", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db, SHARED_HOSTING_ENABLED: "false" }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.success, true);
+  assert.equal(projects.has(PROJECT_ID), false);
+});
