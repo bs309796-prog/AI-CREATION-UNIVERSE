@@ -2,6 +2,12 @@ const baseUrl = "https://website-studio-generation-qu.ai-creation-universe.pages
 
 const sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 
+function permanentError(message) {
+  const error = new Error(message);
+  error.permanent = true;
+  return error;
+}
+
 async function fetchWithTimeout(url) {
   return fetch(url, {
     headers: { "Cache-Control": "no-cache" },
@@ -14,19 +20,27 @@ for (let attempt = 1; attempt <= 18; attempt += 1) {
   try {
     console.log(`Preview smoke attempt ${attempt}/18: fetching app shell`);
     const page = await fetchWithTimeout(baseUrl);
-    if (!page.ok) throw new Error(`Preview homepage returned HTTP ${page.status}`);
+    if (!page.ok) {
+      const error = new Error(`Preview homepage returned HTTP ${page.status}`);
+      if (![502, 503, 504].includes(page.status)) error.permanent = true;
+      throw error;
+    }
     const html = await page.text();
     if (!html.includes("<title>AI Creation Universe</title>") || !html.includes('id="root"')) {
-      throw new Error("Preview homepage did not contain the expected app shell.");
+      throw permanentError("Preview homepage did not contain the expected app shell.");
     }
 
     const scriptPath = html.match(/<script[^>]+src="([^"]+\.js)"/i)?.[1];
-    if (!scriptPath) throw new Error("Preview homepage did not reference a built JavaScript bundle.");
+    if (!scriptPath) throw permanentError("Preview homepage did not reference a built JavaScript bundle.");
     const bundle = await fetchWithTimeout(new URL(scriptPath, baseUrl));
-    if (!bundle.ok) throw new Error(`Preview JavaScript bundle returned HTTP ${bundle.status}`);
+    if (!bundle.ok) {
+      const error = new Error(`Preview JavaScript bundle returned HTTP ${bundle.status}`);
+      if (![502, 503, 504].includes(bundle.status)) error.permanent = true;
+      throw error;
+    }
     const bundleType = bundle.headers.get("content-type") || "";
     if (!/javascript|ecmascript/i.test(bundleType)) {
-      throw new Error("Preview JavaScript bundle has an unexpected content type.");
+      throw permanentError("Preview JavaScript bundle has an unexpected content type.");
     }
 
     const api = await fetchWithTimeout(new URL("/api/tournaments", baseUrl));
@@ -38,7 +52,7 @@ for (let attempt = 1; attempt <= 18; attempt += 1) {
     }
     const apiData = await api.json();
     if (!/isolated Preview D1/i.test(String(apiData.error || ""))) {
-      throw new Error("Preview API did not return the expected D1 isolation response.");
+      throw permanentError("Preview API did not return the expected D1 isolation response.");
     }
 
     console.log("Preview smoke test passed: app shell, built bundle, and API isolation are live.");
