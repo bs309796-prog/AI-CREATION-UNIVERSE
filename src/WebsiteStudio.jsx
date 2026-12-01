@@ -2741,7 +2741,7 @@ export default function WebsiteStudio({ onBack }) {
       const field = activeSection.type === "hero" ? "heroBackgroundImage" : "image";
       const embeddedImageBytes = website.pages.reduce((total, page) =>
         total + (page.sections || []).reduce((pageTotal, section) =>
-          pageTotal + ["image", "heroBackgroundImage"].reduce((sectionTotal, imageField) => {
+          pageTotal + ["image", "heroBackgroundImage", "iconImage"].reduce((sectionTotal, imageField) => {
             const source = section[imageField];
             return sectionTotal + (typeof source === "string" && source.startsWith("data:image/") ? source.length : 0);
           }, 0), 0), 0);
@@ -2754,6 +2754,72 @@ export default function WebsiteStudio({ onBack }) {
       setMessage(`Image optimized to ${Math.round(outputBlob.size / 1024)} KB and added to the selected section.`);
     } catch (error) {
       setMessage(error.message || "Image upload failed. Please try another image.");
+    } finally {
+      event.target.value = "";
+    }
+  };
+
+  const uploadIcon = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file || !activeSection) return;
+    try {
+      if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type)) {
+        throw new Error("Choose a PNG, JPG, WebP or GIF icon.");
+      }
+      if (file.size > 120 * 1024) throw new Error("Icon files must be smaller than 120 KB.");
+      const reader = new FileReader();
+      const dataUrl = await new Promise((resolve, reject) => {
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Icon upload failed. Please try again."));
+        reader.readAsDataURL(file);
+      });
+      if (typeof dataUrl !== "string" || !safeImageSource(dataUrl)) throw new Error("This icon format is not supported.");
+      const embeddedBytes = website.pages.reduce((total, page) =>
+        total + (page.sections || []).reduce((pageTotal, section) =>
+          pageTotal + ["image", "heroBackgroundImage", "iconImage"].reduce((sectionTotal, field) =>
+            sectionTotal + (typeof section[field] === "string" && section[field].startsWith("data:image/") ? section[field].length : 0), 0), 0), 0);
+      const previous = typeof activeSection.iconImage === "string" && activeSection.iconImage.startsWith("data:image/")
+        ? activeSection.iconImage.length : 0;
+      if (embeddedBytes - previous + dataUrl.length > 900000) {
+        throw new Error("Keep all uploaded images and icons under 900 KB total. Use HTTPS URLs for additional assets.");
+      }
+      updateSection(activeSection.id, { iconImage: dataUrl });
+      setMessage("Icon uploaded and added to the selected section.");
+    } catch (error) {
+      setMessage(error.message || "Icon upload failed.");
+    } finally {
+      event.target.value = "";
+    }
+  };
+
+  const uploadCustomFont = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const extension = String(file.name || "").split(".").pop().toLowerCase();
+      const formats = { woff2: ["font/woff2", "woff2"], woff: ["font/woff", "woff"], ttf: ["font/ttf", "truetype"], otf: ["font/otf", "opentype"] };
+      const format = formats[extension];
+      if (!format) throw new Error("Choose a .woff2, .woff, .ttf or .otf font file.");
+      if (file.size > 120 * 1024) throw new Error("Each custom font file must be smaller than 120 KB.");
+      if ((website.customFonts || []).length >= 4) throw new Error("You can upload up to 4 custom fonts.");
+      const fontName = String(file.name || "Custom Font").replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9 _-]/g, "").trim().replace(/\s+/g, " ").slice(0, 48) || "Custom Font";
+      if ((website.customFonts || []).some(font => font.name.toLowerCase() === fontName.toLowerCase())) {
+        throw new Error("A font with this name is already uploaded. Rename the file and try again.");
+      }
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      let binary = "";
+      for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+      }
+      const dataUrl = `data:${format[0]};base64,${btoa(binary)}`;
+      const total = (website.customFonts || []).reduce((sum, font) => sum + font.dataUrl.length, 0);
+      if (total + dataUrl.length > 360000) throw new Error("Total embedded custom font data must stay under 360 KB.");
+      const font = { id: makeId(), name: fontName, format: format[1], dataUrl };
+      const customFonts = [...(website.customFonts || []), font];
+      updateWebsite({ customFonts, theme: { ...website.theme, font: `"${fontName}", sans-serif` } });
+      setMessage(`Custom font "${fontName}" uploaded and applied to the website.`);
+    } catch (error) {
+      setMessage(error.message || "Custom font upload failed.");
     } finally {
       event.target.value = "";
     }
@@ -3391,6 +3457,19 @@ export default function WebsiteStudio({ onBack }) {
               {imageStatus === "error" && <p role="alert" style={{ fontSize: 12, color: "#dc2626" }}>Image could not load. Please choose another image.</p>}
               <small style={{ color: "#6b7280" }}>PNG, JPG, WebP or GIF · Original file up to 5 MB; optimized output up to 300 KB</small>
             </div>
+            <div style={{ margin: "14px 0", padding: 14, border: "1px solid #64748b", borderRadius: 12, background: "rgba(15,23,42,.55)" }}>
+              <h4>Section Icon</h4>
+              <p style={{ margin: "0 0 10px", fontSize: 12 }}>Upload a small PNG, JPG, WebP or GIF icon, or paste a direct HTTPS icon URL.</p>
+              <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" style={{ ...inputStyle, padding: 9 }} onChange={uploadIcon} />
+              <label>Icon URL (HTTPS)</label>
+              <input type="url" style={inputStyle} value={activeSection.iconImage?.startsWith("https://") ? activeSection.iconImage : ""} placeholder="https://example.com/icon.webp"
+                onChange={e => updateSection(activeSection.id, { iconImage: safeImageSource(e.target.value) })} />
+              {activeSection.iconImage && <>
+                <img src={activeSection.iconImage} alt="Selected icon preview" style={{ width: 54, height: 54, objectFit: "contain", margin: "8px 0" }} />
+                <button type="button" style={buttonStyle} onClick={() => updateSection(activeSection.id, { iconImage: "" })}>Remove Icon</button>
+              </>}
+              <small>Icon uploads are limited to 120 KB and share the project's 900 KB embedded-image budget.</small>
+            </div>
             <h4>Items / Cards</h4>
             {(activeSection.items || []).map((item, index) => (
               <div key={index} style={{ display: "flex", gap: 5, alignItems: "center" }}>
@@ -3421,7 +3500,18 @@ export default function WebsiteStudio({ onBack }) {
               <option value="Georgia, serif">Georgia</option>
               <option value="'Trebuchet MS', sans-serif">Trebuchet</option>
               <option value="Verdana, sans-serif">Verdana</option>
+              {(website.customFonts || []).map(font => <option key={font.id} value={`"${font.name}", sans-serif`}>{font.name} (uploaded)</option>)}
             </select>
+            <label>Upload Custom Font (.woff2, .woff, .ttf, .otf)</label>
+            <input type="file" accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf" style={inputStyle} onChange={uploadCustomFont} />
+            {(website.customFonts || []).map(font => <div key={font.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: 8, border: "1px solid #64748b", borderRadius: 8, marginTop: 7 }}>
+              <span style={{ fontSize: 12 }}>{font.name}</span>
+              <button type="button" style={buttonStyle} onClick={() => {
+                const remaining = website.customFonts.filter(item => item.id !== font.id);
+                updateWebsite({ customFonts: remaining, theme: { ...website.theme, font: website.theme.font === `"${font.name}", sans-serif` ? "Arial, sans-serif" : website.theme.font } });
+              }}>Remove Font</button>
+            </div>)}
+            <small>Upload up to 4 custom fonts. Each file is limited to 120 KB; total embedded font data is limited to 360 KB.</small>
             <hr />
             <h4>Header Settings</h4>
             <label>Header Brand / Logo Text</label>
