@@ -500,3 +500,13 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - GitHub Actions run [46572379022](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46572379022) completed successfully: **123 tests passed, 0 failed; Vite production build passed**.
 - Code commits: `2d737a3241ec530e3515f30a465e42697cdbcbea` and `b5458fbf07f1b0f7db2e88308e722e5c03c68917`.
 - This is source/CI validation only; no D1/R2 resources or migrations were provisioned and no Production configuration was changed.
+
+
+## Shared-site release cache correctness — 2026-12-01
+
+- Source audit found that non-HTML assets were served with a one-year `immutable` cache policy even though their public URLs are stable across releases. Republishing a site can replace the bytes at the same public path, so clients/CDNs could continue serving stale assets after an update.
+- Changed HTML caching to `public, max-age=0, s-maxage=60` and non-HTML asset caching to `public, max-age=300, s-maxage=300`; stable public asset paths are no longer marked immutable.
+- Added a Worker regression test asserting that a stable asset path is not immutable and updated the HTML cache assertion.
+- GitHub Actions runs [46572761462](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46572761462), [46572764757](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46572764757), and [46572768600](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46572768600) all completed successfully. The Vite validation workflow passed.
+- Cloudflare Preview deployment for commit `5a8dc423c0fe5cb65d6f4e83133e723b3f2f279d` succeeded: [Preview](https://9018ae2f.ai-creation-universe.pages.dev). Branch Preview alias: [website-studio-generation-qu](https://website-studio-generation-qu.ai-creation-universe.pages.dev).
+- This validates the Pages Preview build/deployment only; the shared Worker is not provisioned, no D1 migration or R2 resource was applied/created, and Production remains unchanged.
