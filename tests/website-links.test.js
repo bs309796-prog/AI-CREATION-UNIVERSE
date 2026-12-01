@@ -26,14 +26,18 @@ test("safe CTA links use the requested fallback for empty or invalid values", ()
 
 test("contact forms use Production API on Production and Preview API on Preview hosts", () => {
   assert.equal(CONTACT_SUBMIT_URL, "https://ai-creation-universe.pages.dev/api/contact-submit");
-  assert.equal(getContactSubmitUrl("ai-creation-universe.pages.dev"), CONTACT_SUBMIT_URL);
+  assert.equal(getContactSubmitUrl("https://ai-creation-universe.pages.dev"), CONTACT_SUBMIT_URL);
   assert.equal(
-    getContactSubmitUrl("website-studio-generation-qu.ai-creation-universe.pages.dev"),
+    getContactSubmitUrl("https://website-studio-generation-qu.ai-creation-universe.pages.dev"),
     "https://website-studio-generation-qu.ai-creation-universe.pages.dev/api/contact-submit"
   );
   assert.equal(
-    getContactSubmitUrl("9acd93b1.ai-creation-universe.pages.dev"),
+    getContactSubmitUrl("https://9acd93b1.ai-creation-universe.pages.dev"),
     "https://9acd93b1.ai-creation-universe.pages.dev/api/contact-submit"
   );
-  assert.equal(getContactSubmitUrl("studio.example.com"), CONTACT_SUBMIT_URL);
+  assert.equal(getContactSubmitUrl("https://studio.example.com"), CONTACT_SUBMIT_URL);
+  assert.equal(
+    getContactSubmitUrl("http://localhost:5173"),
+    "http://localhost:5173/api/contact-submit"
+  );
 });
