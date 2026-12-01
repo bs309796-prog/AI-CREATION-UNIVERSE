@@ -1,4 +1,4 @@
-import { validProjectId, sha256Hex, constantTimeEqual } from "./_contact.js";
+import { validProjectId, sha256Hex, constantTimeEqual, readContactBody } from "./_contact.js";
 
 const RELEASE_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -10,16 +10,12 @@ function reply(data, status = 200) {
 }
 
 async function readBody(request) {
-  const declared = Number(request.headers.get("content-length") || 0);
-  if (declared > 8 * 1024) return { error: "Rollback request is too large.", status: 413 };
-  const raw = await request.text();
-  if (new TextEncoder().encode(raw).byteLength > 8 * 1024) {
-    return { error: "Rollback request is too large.", status: 413 };
-  }
   try {
-    return { body: JSON.parse(raw) };
-  } catch {
-    return { error: "Invalid rollback request.", status: 400 };
+    return { body: await readContactBody(request, 8 * 1024) };
+  } catch (error) {
+    return error?.message === "REQUEST_TOO_LARGE"
+      ? { error: "Rollback request is too large.", status: 413 }
+      : { error: "Invalid rollback request.", status: 400 };
   }
 }
 
