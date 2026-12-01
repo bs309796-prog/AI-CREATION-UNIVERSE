@@ -141,7 +141,7 @@ test("POST rejects a contact submission from a different website origin", async 
 });
 
 test("POST rejects missing or opaque browser origins", async () => {
-  for (const origin of ["", "null"]) {
+  for (const origin of ["", "null", "https://example.test:8443"]) {
     const { db, calls } = makeDatabase();
     const response = await onRequestPost({
       request: makeRequest(validBody, { Origin: origin }),
