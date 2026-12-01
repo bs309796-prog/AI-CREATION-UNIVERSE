@@ -368,3 +368,11 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Changed the app entry point to lazy-load Website Studio only when the user opens that workspace, with an accessible loading status while its chunk is fetched.
 - This reduced the main JavaScript bundle from 507.68 kB to 319.57 kB and placed Website Studio in a separate 186.90 kB chunk (gzip 57.34 kB). The previous >500 kB chunk warning is no longer present.
 - Verification: commit `6f296188271c565f9b05522e9954e912d0d92f0f`, GitHub Actions run `46561362141`: **87 tests passed, 0 failed; Vite production build passed**.
+
+
+## Editor history isolation — 2026-12-01
+
+- Confirmed that the active Website Studio already has Undo/Redo with up to 50 snapshots; no duplicate history implementation was added.
+- Fixed a project-switching edge case: when a different Website ID is loaded, Undo/Redo stacks are cleared so a user cannot accidentally apply edits from the previous website to the newly opened one.
+- The editor also resets the selected page and section to the new project's first page, avoiding stale selection IDs after a project switch.
+- Verification: commit `39fcb98e1f58df3d3f9a4bf833b09bff3d4f3958`, GitHub Actions run `46561862889`: **87 tests passed, 0 failed; Vite production build passed**.
