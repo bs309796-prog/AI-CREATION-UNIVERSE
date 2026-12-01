@@ -65,6 +65,7 @@ const starterWebsite = (createIdentity = true) => ({
   name: "My Website",
   header: { brandText: "My Website", showBrand: true, showNavigation: true, sticky: false },
   footer: { text: "© My Website. All rights reserved.", show: true },
+  integrations: { supabase: { url: "", anonKey: "" }, rest: { baseUrl: "" } },
   theme: {
     background: "#ffffff",
     surface: "#f3f4f6",
@@ -266,6 +267,15 @@ function normalizeWebsite(input, identityFallback = null) {
       text: String(input.footer?.text ?? `© ${input.name || input.siteName || base.name}. All rights reserved.`).slice(0, 300),
       show: input.footer?.show !== false
     },
+    integrations: {
+      supabase: {
+        url: safePublicHttpsOrigin(input.integrations?.supabase?.url),
+        anonKey: typeof input.integrations?.supabase?.anonKey === "string"
+          ? input.integrations.supabase.anonKey.trim().slice(0, 1200)
+          : ""
+      },
+      rest: { baseUrl: safePublicHttpsBase(input.integrations?.rest?.baseUrl) }
+    },
     theme: {
       background: safeThemeColor(input.theme?.background, base.theme.background),
       surface: safeThemeColor(input.theme?.surface, base.theme.surface),
@@ -297,6 +307,29 @@ const escapeHTML = (value) =>
   String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[char]));
+
+function safePublicHttpsOrigin(value) {
+  try {
+    const url = new URL(String(value || "").trim());
+    if (url.protocol !== "https:" || url.username || url.password || url.hash) return "";
+    return url.origin;
+  } catch {
+    return "";
+  }
+}
+
+function safePublicHttpsBase(value) {
+  try {
+    const url = new URL(String(value || "").trim());
+    if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) return "";
+    return url.toString().replace(/\/$/, "");
+  } catch {
+    return "";
+  }
+}
+
+const safeScriptJSON = value => JSON.stringify(value)
+  .replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
 
 function getPagesProjectName(_siteName, projectId) {
   return `acu-site-${String(projectId).replace(/-/g, "").slice(0, 8)}`;
@@ -379,6 +412,17 @@ function makePageHTML(website, page, canonicalOverride = "") {
   const customHTML = typeof customCode.html === "string" ? customCode.html : "";
   const customCSS = typeof customCode.css === "string" ? customCode.css : "";
   const customJS = typeof customCode.js === "string" ? customCode.js : "";
+  const supabaseUrl = safePublicHttpsOrigin(website.integrations?.supabase?.url);
+  const supabaseAnonKey = typeof website.integrations?.supabase?.anonKey === "string"
+    ? website.integrations.supabase.anonKey.trim()
+    : "";
+  const supabaseBootstrap = supabaseUrl && supabaseAnonKey
+    ? `<script>window.acuSupabaseReady=import("https://esm.sh/@supabase/supabase-js@2").then(({createClient})=>{window.acuSupabase=createClient(${safeScriptJSON(supabaseUrl)},${safeScriptJSON(supabaseAnonKey)});return window.acuSupabase;}).catch(error=>{console.error("Supabase integration could not initialize:",error);throw error;});</script>`
+    : "";
+  const restBaseUrl = safePublicHttpsBase(website.integrations?.rest?.baseUrl);
+  const restBootstrap = restBaseUrl
+    ? `<script>window.acuApiRequest=async function(path,options={}){const base=new URL(${safeScriptJSON(restBaseUrl)});const target=new URL(String(path||""),base);if(target.origin!==base.origin)throw new Error("API request must stay on the configured HTTPS origin.");const method=String(options.method||"GET").toUpperCase();if(!["GET","POST","PUT","PATCH","DELETE"].includes(method))throw new Error("Unsupported API method.");const headers={"Accept":"application/json",...(options.headers||{})};const body=options.body===undefined?undefined:(typeof options.body==="string"?options.body:JSON.stringify(options.body));if(body!==undefined&&!Object.keys(headers).some(key=>key.toLowerCase()==="content-type"))headers["Content-Type"]="application/json";const response=await fetch(target.toString(),{...options,method,headers,body});if(!response.ok)throw new Error("API request failed (HTTP "+response.status+").");const type=response.headers.get("content-type")||"";return type.includes("application/json")?response.json():response.text();};</script>`
+    : "";
   const contactApiUrl = getContactSubmitUrl(window.location.origin);
   const canonicalBase = canonicalOverride ||
     (website.customDomain?.status === "active" && website.customDomain?.domain
@@ -502,6 +546,8 @@ ${customCSS}
 ${footerHTML}
 <!-- Native form submission is intentional: it works from Android file/content URIs
      where cross-origin fetch may be blocked. The endpoint returns a confirmation page. -->
+${supabaseBootstrap}
+${restBootstrap}
 <script>${customJS}</script>
 </body></html>`;
 }
@@ -525,6 +571,7 @@ export default function WebsiteStudio({ onBack }) {
   const [imageStatus, setImageStatus] = useState("");
   const [showSEO, setShowSEO] = useState(false);
   const [showTheme, setShowTheme] = useState(false);
+  const [showIntegrations, setShowIntegrations] = useState(false);
   const [showCode, setShowCode] = useState(false);
   const [previewMode, setPreviewMode] = useState("visual");
   const [projectName, setProjectName] = useState("My Website Project");
@@ -2381,6 +2428,43 @@ export default function WebsiteStudio({ onBack }) {
             </label>
           </div>}
 
+          <hr />
+          <button style={buttonStyle} onClick={() => setShowIntegrations(!showIntegrations)}>🔌 Database & API Integrations</button>
+          {showIntegrations && <div style={{ marginTop: 12 }}>
+            <h4>Supabase Database</h4>
+            <label>Supabase Project URL</label>
+            <input style={inputStyle} type="url" placeholder="https://your-project.supabase.co"
+              value={website.integrations?.supabase?.url || ""}
+              onChange={e => updateWebsite({ integrations: {
+                ...(website.integrations || {}),
+                supabase: { ...(website.integrations?.supabase || {}), url: e.target.value }
+              } })} />
+            <label>Supabase Publishable / Anon Key</label>
+            <textarea style={inputStyle} rows={3} placeholder="sb_publishable_... or legacy anon JWT"
+              value={website.integrations?.supabase?.anonKey || ""}
+              onChange={e => updateWebsite({ integrations: {
+                ...(website.integrations || {}),
+                supabase: { ...(website.integrations?.supabase || {}), anonKey: e.target.value }
+              } })} />
+            <p style={{ fontSize: 12, opacity: 0.85 }}>This key is public by design and will be included in exported website code. Enable Supabase Row Level Security (RLS) and write strict policies for every exposed table. Never enter a service_role key or database password here.</p>
+            <h4>Public REST API</h4>
+            <label>HTTPS API Base URL</label>
+            <input style={inputStyle} type="url" placeholder="https://api.example.com/v1"
+              value={website.integrations?.rest?.baseUrl || ""}
+              onChange={e => updateWebsite({ integrations: {
+                ...(website.integrations || {}),
+                rest: { ...(website.integrations?.rest || {}), baseUrl: e.target.value }
+              } })} />
+            <p style={{ fontSize: 12, opacity: 0.85 }}>The exported site exposes <code>window.acuApiRequest(path, options)</code> for this HTTPS origin. The API must allow browser CORS requests. Configure private API credentials on your own server/Worker; do not put secret keys in Website Studio or custom JavaScript.</p>
+            <button style={buttonStyle} onClick={() => {
+              const example = website.integrations?.supabase?.url && website.integrations?.supabase?.anonKey
+                ? "await window.acuSupabaseReady;\nconst { data, error } = await window.acuSupabase.from('your_table').select('*');\nif (error) throw error;\nconsole.log(data);"
+                : "const data = await window.acuApiRequest('/your-endpoint');\nconsole.log(data);";
+              updateWebsite({ customCode: { ...(website.customCode || {}), js: [website.customCode?.js || "", example].filter(Boolean).join("\n\n") } });
+              setShowCode(true);
+              setMessage("Integration example added to Custom JavaScript. Replace the example table or endpoint before publishing.");
+            }}>Insert JavaScript Example</button>
+          </div>}
           <hr />
           <button style={buttonStyle} onClick={() => setShowSEO(!showSEO)}>🔎 SEO Settings</button>
           {showSEO && <div style={{ marginTop: 12 }}>
