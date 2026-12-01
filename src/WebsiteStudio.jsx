@@ -913,6 +913,27 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
+  const markOwnerInboxMessageRead = async (messageId) => {
+    setInboxLoading(true);
+    try {
+      const response = await fetch("/api/contact-inbox/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${website.ownerKey}` },
+        body: JSON.stringify({ projectId: website.projectId, action: "markRead", messageId })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) throw new Error(data.error || "Message could not be marked as read.");
+      setInboxMessages(current => current.map(item =>
+        item.id === messageId ? { ...item, isRead: true } : item
+      ));
+      setMessage("Message marked as read.");
+    } catch (error) {
+      setMessage(error.message || "Message could not be marked as read.");
+    } finally {
+      setInboxLoading(false);
+    }
+  };
+
   const deleteOwnerInboxMessage = async (messageId) => {
     if (!window.confirm("Delete this contact message permanently?")) return;
     setInboxLoading(true);
@@ -2044,8 +2065,10 @@ export default function WebsiteStudio({ onBack }) {
           <div key={item.id} style={{ marginTop: 10, padding: 12, border: "1px solid #64748b", borderRadius: 8 }}>
             <strong>{item.name}</strong> · <a href={`mailto:${encodeURIComponent(item.email)}`}>{item.email}</a>
             <p style={{ whiteSpace: "pre-wrap" }}>{item.message}</p>
-            <small>{item.createdAt ? new Date(item.createdAt).toLocaleString() : ""}</small>
-            <div style={{ marginTop: 8 }}>
+            <small>{item.isRead ? "Read" : "New"} · {item.createdAt ? new Date(item.createdAt).toLocaleString() : ""}</small>
+            <div style={{ marginTop: 8, display: "flex", gap: 8, flexWrap: "wrap" }}>
+              {!item.isRead && <button type="button" style={buttonStyle}
+                disabled={inboxLoading} onClick={() => markOwnerInboxMessageRead(item.id)}>Mark as Read</button>}
               <button type="button" style={{ ...buttonStyle, background: "#991b1b", color: "#fff" }}
                 disabled={inboxLoading} onClick={() => deleteOwnerInboxMessage(item.id)}>Delete Message</button>
             </div>
