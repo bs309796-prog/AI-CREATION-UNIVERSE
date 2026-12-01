@@ -864,7 +864,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
 <html lang="${escapeHTML(website.seo?.language || "en")}">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 ${isPreviewDocument ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https: data:; img-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'">` : ""}
 <title>${escapeHTML(pageSeoTitle)}</title>
 <meta name="description" content="${escapeHTML(pageSeoDescription)}">
@@ -906,7 +906,7 @@ p{font-size:18px;line-height:1.7}.cta-button,button{display:inline-block;backgro
 input,textarea{width:100%;padding:13px;border:1px solid #ccc;border-radius:7px;font:inherit}
 textarea{min-height:120px}footer,.site-footer{padding:30px;text-align:center;background:${theme.surface || "#f3f4f6"};color:${theme.text || "#172033"}}
 .skip-link{position:absolute;left:-9999px;top:0;padding:10px;background:${theme.accent || "#6c5ce7"};color:#fff;z-index:1000}.skip-link:focus{left:12px;top:12px}
-@media(max-width:600px){section{padding:45px 5%}nav{gap:12px}.hero{min-height:520px;padding:82px 6%}.hero h1{font-size:clamp(34px,10vw,52px)}.hero p{font-size:16px}.hero .cta-button{width:min(100%,280px);text-align:center}}
+@media(max-width:600px){section{padding:45px 5%}nav{gap:12px}.nav a{min-height:44px;display:inline-flex;align-items:center}.hero{min-height:520px;padding:82px 6%}.hero h1{font-size:clamp(34px,10vw,52px);overflow-wrap:anywhere}.hero p{font-size:16px}.hero .cta-button{width:min(100%,280px);min-height:44px;text-align:center}button,.cta-button{min-height:44px}input,textarea,select{min-height:44px;font-size:16px}input,textarea{padding:12px}h1,h2,h3,p{overflow-wrap:anywhere}}
 ${customCSS}
 </style>
 </head>
