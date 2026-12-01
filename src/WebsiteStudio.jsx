@@ -542,7 +542,11 @@ function auditWebsite(website, { inboxActivated = false } = {}) {
   const possibleSecretPatterns = [
     /\bAIza[0-9A-Za-z_-]{20,}\b/,
     /\bsk-[A-Za-z0-9_-]{20,}\b/,
+    /\bsk_(?:live|test)_[A-Za-z0-9]{20,}\b/,
     /\bgh[pousr]_[A-Za-z0-9]{20,}\b/,
+    /\bgithub_pat_[A-Za-z0-9_]{20,}\b/,
+    /\bAKIA[0-9A-Z]{16}\b/,
+    /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,
     /\bxox[baprs]-[A-Za-z0-9-]{20,}\b/,
     /\b(?:api[_-]?key|client[_-]?secret|access[_-]?token)\s*[:=]\s*["'][^"']{16,}["']/i
   ];
