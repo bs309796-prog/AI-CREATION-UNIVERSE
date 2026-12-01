@@ -409,10 +409,12 @@ export async function onRequestPost({ request, env }) {
 
       // Remove private inbox content with the cloud project to avoid orphaned
       // owner records and retained visitor messages after project deletion.
-      await env.DB.prepare("DELETE FROM website_contact_messages WHERE project_id = ?").bind(projectId).run();
-      await env.DB.prepare("DELETE FROM website_contact_owners WHERE project_id = ?").bind(projectId).run();
-      await env.DB.prepare("DELETE FROM website_cloud_project_versions WHERE project_id = ?").bind(projectId).run();
-      await env.DB.prepare("DELETE FROM website_cloud_projects WHERE project_id = ?").bind(projectId).run();
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM website_contact_messages WHERE project_id = ?").bind(projectId),
+        env.DB.prepare("DELETE FROM website_contact_owners WHERE project_id = ?").bind(projectId),
+        env.DB.prepare("DELETE FROM website_cloud_project_versions WHERE project_id = ?").bind(projectId),
+        env.DB.prepare("DELETE FROM website_cloud_projects WHERE project_id = ?").bind(projectId)
+      ]);
       return reply({ success: true, message: "Cloud project, saved versions, Owner Inbox messages, shared-hosting release files, and hosting records were deleted." });
     }
 
