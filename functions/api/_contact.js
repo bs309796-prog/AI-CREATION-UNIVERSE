@@ -1,5 +1,25 @@
 const encoder = new TextEncoder();
 
+export function previewDatabaseIsolated(request, env) {
+  let hostname = "";
+  try { hostname = new URL(request.url).hostname.toLowerCase(); } catch { return false; }
+  // The production Pages hostname is the only known shared-D1 Pages origin.
+  // Hash and branch Preview hosts must opt in only after a separate Preview D1
+  // binding has been provisioned and verified by the operator.
+  if (hostname === "ai-creation-universe.pages.dev") return true;
+  if (hostname.endsWith(".ai-creation-universe.pages.dev")) {
+    return env?.PREVIEW_DB_ISOLATED === "true";
+  }
+  return true;
+}
+
+export function previewDatabaseIsolationError() {
+  return {
+    success: false,
+    error: "Preview writes are disabled until an isolated Preview D1 database is configured."
+  };
+}
+
 export function contactJson(data, status = 200, headers = {}) {
   return Response.json(data, { status, headers });
 }
