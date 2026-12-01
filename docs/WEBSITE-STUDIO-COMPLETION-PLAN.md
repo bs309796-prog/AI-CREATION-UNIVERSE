@@ -646,3 +646,13 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Added a daily scheduled cleanup handler to the shared published-sites Worker and a daily UTC Cron Trigger to its Preview configuration template. The cleanup is tenant-scoped through each message's project ID and applies the configured retention period.
 - Added Website Studio controls to choose and save the Owner Inbox retention period. Existing per-message deletion and CSV export remain available.
 - This is source implementation only. Migration 0007 must be applied to the isolated Preview D1 before runtime use; the Worker Cron requires the Preview Worker and D1 binding to be provisioned. Do not apply migrations to Production or enable shared hosting as part of this development step.
+
+
+## Editable site chrome and database/API integrations — development update (2026-12-01)
+
+- Added editable site-header controls for brand text, brand visibility, page-navigation visibility, and sticky positioning. Added editable global footer text and visibility.
+- Header/footer settings are normalized into the Website Studio project model and are rendered in both the visual editor preview and exported/published HTML.
+- Added a Database & API Integrations panel with a Supabase browser-client setup (HTTPS project URL plus publishable/anon key) and a public HTTPS REST API helper.
+- Exported sites initialize `window.acuSupabaseReady` / `window.acuSupabase` when Supabase is configured, and expose `window.acuApiRequest(path, options)` for same-origin requests to the configured HTTPS API base URL.
+- The UI explicitly warns that Supabase publishable/anon keys are public, requires Row Level Security policies, and prohibits service-role keys, database passwords, or private API secrets in browser code. Private credentials must remain in a separately secured server/Worker backend.
+- These are implementation updates only. The new integration flows and header/footer output remain queued for the consolidated final testing and audit phase; no tests were run in this development step.
