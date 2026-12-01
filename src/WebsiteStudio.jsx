@@ -2617,6 +2617,10 @@ export default function WebsiteStudio({ onBack }) {
             onClick={generateWebsite}>{loading ? "Generating..." : "✨ Generate Full Website with AI"}</button>
           <button disabled={loading} style={{ ...buttonStyle, width: "100%", marginTop: 8, opacity: loading ? .6 : 1 }}
             onClick={generateCodeWebsite}>{loading ? "Generating..." : "</> Generate HTML / CSS / JS / React Code"}</button>
+          {loading && <div className="ws-generation-status" role="status" aria-live="polite" aria-busy="true">
+            <div className="ws-generation-track"><div className="ws-generation-bar" /></div>
+            <p>AI is generating and validating your website/code. No fixed percentage is shown because generation time depends on the request and provider. Keep this tab open.</p>
+          </div>}
 
           <hr />
           <h3>Pages Manager</h3>
