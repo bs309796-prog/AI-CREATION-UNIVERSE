@@ -268,7 +268,7 @@ RULES:
 4. Each page should have meaningful sections, normally 3 to 8.
 5. Use only these section types:
    hero, about, features, services, gallery, testimonials,
-   pricing, faq, stats, team, contact, form, cta, image, footer.
+   pricing, faq, stats, team, products, blog, contact, form, cta, image, footer.
 6. Every section must include type, title, subtitle, content,
    buttonText, buttonUrl, image, heroBackgroundImage and items. Unused values can be empty.
    Use #contact for a contact call-to-action, ./page-slug.html for another page,
