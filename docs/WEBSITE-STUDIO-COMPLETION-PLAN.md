@@ -637,3 +637,12 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Cloudflare Pages Preview deployment for this exact head succeeded: [Preview](https://bee2f881.ai-creation-universe.pages.dev). The smoke workflow correctly detected that Cloudflare Access protects the branch Preview and explicitly skipped the app/API runtime checks because no Access service token is configured.
 - PR #8 remains open and Draft against `website-studio-completion`; no merge to `main` or Production deployment was performed.
 - Website Studio is **not yet 100% end-to-end verified**. Outstanding blockers are isolated Preview D1/R2/Worker provisioning and migrations, Cloudflare Access service-token setup for runtime smoke checks, real Gemini/Pages credential validation, Android extracted-ZIP navigation, desktop/tablet browser checks, and live custom-domain DNS/TLS and shared-hosting route verification.
+
+
+## Owner Inbox automatic retention — development update (2026-12-01)
+
+- Added migration `0007_website_contact_retention.sql` with per-website retention preferences (30, 90, 180 or 365 days); websites without an explicit setting use a 90-day default.
+- Added owner-authenticated retention updates to the private Owner Inbox API. Loading the inbox removes expired messages for that project before returning the latest messages.
+- Added a daily scheduled cleanup handler to the shared published-sites Worker and a daily UTC Cron Trigger to its Preview configuration template. The cleanup is tenant-scoped through each message's project ID and applies the configured retention period.
+- Added Website Studio controls to choose and save the Owner Inbox retention period. Existing per-message deletion and CSV export remain available.
+- This is source implementation only. Migration 0007 must be applied to the isolated Preview D1 before runtime use; the Worker Cron requires the Preview Worker and D1 binding to be provisioned. Do not apply migrations to Production or enable shared hosting as part of this development step.
