@@ -6,7 +6,8 @@ export function normalizeWebsiteAssetPath(value) {
   const raw = value.trim().replace(/\\/g, "/");
   if (!raw || raw.length > MAX_ASSET_PATH_LENGTH || raw.startsWith("/") || /^[a-z][a-z0-9+.-]*:/i.test(raw) || /[?#\u0000-\u001f]/.test(raw)) return "";
   const segments = raw.split("/");
-  if (segments.some(segment => !segment || segment === "." || segment === "..")) return "";
+  while (segments[0] === ".") segments.shift();
+  if (!segments.length || segments.some(segment => !segment || segment === "." || segment === "..")) return "";
   const extension = segments[segments.length - 1].split(".").pop().toLowerCase();
   if (!ALLOWED_ASSET_EXTENSIONS.has(extension)) return "";
   if (segments.some(segment => !/^[a-zA-Z0-9 _.-]+$/.test(segment))) return "";
