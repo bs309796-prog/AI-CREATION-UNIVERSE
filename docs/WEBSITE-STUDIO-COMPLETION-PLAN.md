@@ -881,3 +881,14 @@ The original Master Product Plan's Website Studio requirements were reconciled a
 The only known limitation in the existing-site import path is that it imports one standalone HTML file rather than a complete multi-file ZIP/folder with all assets. The source importer now warns about missing relative media and allows separate asset upload. Treat full multi-file import as a distinct enhancement unless the Master Product Plan explicitly requires it; do not claim it is complete based only on the single-file importer.
 
 No tests, builds, browser previews, deployments, Cloudflare resource changes, migrations or Android checks were run for this update. All are deferred to the final consolidated phase as explicitly requested.
+
+
+## Generated-site authentication forms — master roadmap gap closure (2026-12-01)
+
+- The Master Product Plan explicitly includes login and registration as generated website capabilities. The earlier Website Studio section library did not have dedicated login/register section types; this was a real source-level gap, not merely a final test item.
+- Added login and register section types to the active visual editor and AI website schema. Users can add them directly or request them through AI generation/revision.
+- The static HTML renderer now emits accessible email/password forms and wires them to the configured Supabase Auth client: login uses signInWithPassword; registration uses signUp and browser-side password confirmation.
+- Auth forms remain disabled with an explicit configuration message until the website owner supplies a Supabase Project URL and public publishable/anon key. The pre-publish quality check reports missing Supabase Auth configuration as an error.
+- Documented the required Supabase Email/Password provider, Site URL/redirect allowlist and Row Level Security configuration. Passwords are sent to the customer's Supabase Auth project; they are not stored in Website Studio or Owner Inbox. Service-role keys remain prohibited in browser code.
+- This completes the login/registration source feature only. Real Supabase credentials, redirect settings, email confirmation, auth flows, and data access policies are to be configured and verified in the single final audit/runtime phase.
+- No tests, builds, browser previews, deployments, Cloudflare changes or Android checks were performed for this source update.
