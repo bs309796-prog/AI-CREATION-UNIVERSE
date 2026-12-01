@@ -1083,3 +1083,11 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 - Added Tab/Shift+Tab focus containment to the shared dialog so keyboard users do not tab into the obscured editor behind the modal.
 - Escape now cancels the dialog without allowing the key event to continue; confirmation dialogs focus Cancel by default, while rename and project-selection controls retain their own autofocus.
 - Added source-level regression coverage. Screen-reader and real keyboard/device behavior remain for the final acceptance phase.
+
+
+## Website Studio dialog sweep — source milestone (2026-12-01)
+
+- Completed a source sweep of the active `src/WebsiteStudio.jsx` editor: no native `window.prompt`, `window.confirm`, or `window.alert` calls remain.
+- All previously identified page, local-project, template, cloud rollback/deletion, custom-domain, Owner Inbox, and local-history confirmation paths now use the shared in-app dialog or touch-sized project selector.
+- Added a regression assertion to prevent native browser dialogs from being reintroduced into the active component.
+- This milestone is source-only. It does not establish real keyboard/screen-reader/Android behavior or end-to-end cloud/domain correctness; those remain in the final acceptance and external-configuration gates.
