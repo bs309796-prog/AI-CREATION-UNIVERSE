@@ -1,6 +1,9 @@
 const baseUrl = "https://website-studio-generation-qu.ai-creation-universe.pages.dev";
 
 const sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
+const hasAccessServiceToken = Boolean(
+  process.env.CF_ACCESS_CLIENT_ID && process.env.CF_ACCESS_CLIENT_SECRET
+);
 
 function permanentError(message) {
   const error = new Error(message);
@@ -35,7 +38,11 @@ for (let attempt = 1; attempt <= 18; attempt += 1) {
     const hasRoot = html.includes('id="root"');
     console.log(`Preview shell title: "${pageTitle || "(missing)"}"; root element present: ${hasRoot}`);
     if (/Cloudflare Access/i.test(pageTitle) || /cloudflareaccess\.com/i.test(html.slice(0, 5000))) {
-      console.log("Preview smoke skipped: Cloudflare Access authentication is required. No app, bundle, or API runtime check was performed; configure valid CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET GitHub Actions secrets to enable this check.");
+      console.log(
+        hasAccessServiceToken
+          ? "Preview smoke blocked: Cloudflare Access did not accept the configured service token. No app, bundle, or API runtime check was performed; verify the token's hostname policy and secret values in GitHub Actions."
+          : "Preview smoke skipped: no Cloudflare Access service token is configured. No app, bundle, or API runtime check was performed; add CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET GitHub Actions secrets to enable this check."
+      );
       process.exit(0);
     }
     if (!/AI Creation Universe/i.test(pageTitle) || !hasRoot) {
