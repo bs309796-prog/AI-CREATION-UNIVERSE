@@ -385,6 +385,8 @@ Required JSON structure:
     {
       "title": "Home",
       "slug": "index",
+      "seoTitle": "Unique page SEO title",
+      "seoDescription": "Unique page SEO description",
       "sections": [
         {
           "type": "hero",
@@ -425,8 +427,9 @@ RULES:
 10. Use attractive, readable color combinations.
 11. Write all website text in the language requested by the user.
     If no language is specified, use clear English.
-12. Do not return HTML, JavaScript, CSS, explanations or extra text.
-13. Make the content specific to the user's idea, not generic filler.
+12. Give every page a unique seoTitle (aim for 60 characters or fewer) and seoDescription (aim for 50–160 characters), accurately matching that page's content. Do not repeat the same metadata across pages.
+13. Do not return HTML, JavaScript, CSS, explanations or extra text.
+14. Make the content specific to the user's idea, not generic filler.
 `;
 }
 
