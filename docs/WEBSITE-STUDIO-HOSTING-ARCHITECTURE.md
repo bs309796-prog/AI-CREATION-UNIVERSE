@@ -169,3 +169,5 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 - Cloud Project deletion also verifies that no shared-hosting tenant record remains when the R2 binding is absent, even if the feature flag has since been turned off. It retains the cloud project and returns 503 rather than deleting routing metadata while leaving inaccessible R2 objects behind.
 
 - The quota helper also prunes per-project hourly counter windows older than seven days during the next publish attempt. Project deletion cascades any remaining quota rows through the migration's foreign key.
+
+- Shared Worker contact submissions are read with a bounded 16 KiB stream before parsing or forwarding. Unsupported media types, malformed UTF-8/JSON, non-object JSON, and oversized bodies are rejected before the contact-message handler is invoked.
