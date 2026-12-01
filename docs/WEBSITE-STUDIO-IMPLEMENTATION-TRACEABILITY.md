@@ -1,0 +1,51 @@
+# Website Studio — Phase B implementation traceability
+
+Date: 2026-12-01  
+Repository: `bs309796-prog/AI-CREATION-UNIVERSE`  
+Implementation branch: `website-studio-generation-quotas` (Draft PR #8)  
+Production branch: `main` — intentionally unchanged
+
+This checklist maps the approved Master Product Plan's Phase B requirements to source implementation. **Source implementation is not the same as verified completion.** The final acceptance suite, actual Preview integrations, exported-site browser checks, and owner approval remain deferred until the implementation pass is finished.
+
+| Phase B requirement | Source implementation | Current state / remaining work |
+|---|---|---|
+| Prompt-to-website and multi-page generation | `functions/api/generate.js`, `src/WebsiteStudio.jsx` | Implemented in source; real Gemini behavior remains for final audit |
+| Business, portfolio, gaming, e-commerce, blog/news, landing-page templates | `WEBSITE_TEMPLATES` in `src/WebsiteStudio.jsx` | Business, portfolio, restaurant, SaaS/landing, blog, online-store showcase, gaming templates exist |
+| HTML/CSS/JS editor and React source | Advanced Code Editor and full-code generation | Implemented in source; generated code is user-controlled and must be reviewed before publishing |
+| Header/footer editing | Website model, Theme Settings, visual preview and HTML renderer | Editable brand, nav visibility, sticky header, footer text and visibility |
+| Text, image, CTA, color, font, spacing, layout and theme editing | Active Website Studio section controls | Implemented in source |
+| Visual editing and drag/drop | Active section/page editor | Implemented in source |
+| Desktop/tablet/mobile and rendered-site preview | Preview controls and sandboxed rendered export | Implemented in source; browser/device acceptance remains deferred |
+| Undo/redo and safe editing history | 50-snapshot local history | Implemented in source |
+| Image upload/URL, optimization, alt text and validation | Image handling and `src/studio/website-images.js` | Implemented in source; acceptance remains deferred |
+| Contact/lead forms and real backend submission | `functions/api/contact-submit.js`, exported native forms | Implemented in source; real D1 runtime remains unverified |
+| Owner Inbox, spam/rate protection, privacy, retention, delete/export | Contact Inbox APIs, migrations 0001/0004/0007, Worker Cron | Implemented in source; migration and Cron runtime setup remain |
+| Login/registration | Not added as a fake Studio feature | Platform account authentication is a separate later Phase G dependency; cloud project operations currently use project Owner Keys |
+| Database/API integrations and secret safety | Supabase public client and HTTPS REST helper in Website Studio | Public-key/public-API options implemented. Private credentials must be stored on a separately secured server/Worker; see `WEBSITE-STUDIO-API-INTEGRATIONS.md` |
+| Local save/load and authenticated cloud projects | Local project store and `functions/api/cloud-project.js` | Implemented in source; Owner Key authentication and D1 migrations/binding required |
+| List/open/rename/duplicate/delete and version history/restore | Cloud project API and Studio UI | Implemented in source |
+| JSON import/export and HTML/CSS/JS/source ZIP | Local project and ZIP export | Implemented in source; Android extracted-ZIP navigation remains a known final-audit item |
+| Independent exported-site validation | Not yet run in this development pass | Deferred until all implementation work is complete |
+| Stable publish/update URL | Pages publisher and shared R2 publisher | Implemented in source; real provider setup/runtime evidence remains |
+| Custom-domain add/status/verification/retry | Pages custom-domain API plus Cloudflare for SaaS shared-domain API | Implemented in source; shared SaaS zone, fallback origin, migration 0008, secrets, DNS and TLS are not provisioned |
+| SEO, canonical, Open Graph, sitemap and robots | Export/publish renderer and SEO file builder | Implemented in source, including primary shared-domain canonical selection |
+| Pre-publish content/link/accessibility/SEO/contrast checks | `auditWebsite` | Implemented in source; audit accuracy and false-positive review remain in final audit |
+| Usage quotas, authentication, rate limits and cost controls | Daily IP-hashed generation quota, Owner Key checks, contact and shared-publish rate limits | Source controls implemented; full user-account authentication is Phase G and remains a public multi-user launch dependency |
+| Production-scale hosting beyond one Pages project per site | Shared Worker + private R2 immutable releases, rollback and scheduled retention | Source architecture implemented; isolated Preview D1/R2, Worker deployment, DNS/TLS and Cron provisioning remain |
+
+## Development sequencing
+
+1. Finish any remaining source-level gaps in Phase B without running the acceptance suite.
+2. Reconcile all migrations and Worker/API bindings for isolated Preview.
+3. Only after source implementation is complete, restore/dispatch the GitHub validation workflows.
+4. Run the full regression suite and production build.
+5. Complete real Preview integrations and independent exported-site checks on Android and desktop.
+6. Fix every discovered issue and repeat affected regression checks.
+7. Update this matrix with evidence and ask the owner before any Production merge or deployment.
+
+## Safety state
+
+- No Production deployment or Production D1 migration has been performed by this implementation pass.
+- Shared hosting and shared custom domains remain disabled until their isolated Preview infrastructure and secrets are configured.
+- Feature-branch CI is set to manual dispatch while implementation continues; main-branch CI remains active.
+- Do not mark Website Studio 100% based on this source checklist alone.
