@@ -42,7 +42,7 @@ test("website renderer rejects traversal in generated page navigation", () => {
     sections: []
   });
   const html = renderWebsiteHTML(website, website.pages[0].id);
-  assert.doesNotMatch(html, /href="\\/%2e%2e\\/api"/);
+  assert.equal(html.includes('href="/%2e%2e/api"'), false);
   assert.match(html, /href="#"/);
 });
 
