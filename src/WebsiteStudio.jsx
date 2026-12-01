@@ -63,8 +63,8 @@ const starterWebsite = (createIdentity = true) => ({
   projectId: createIdentity ? makeProjectId() : "",
   ownerKey: createIdentity ? makeOwnerKey() : "",
   name: "My Website",
-  header: { brandText: "My Website", showBrand: true, showNavigation: true, sticky: false },
-  footer: { text: "© My Website. All rights reserved.", show: true },
+  header: { brandText: "", showBrand: true, showNavigation: true, sticky: false },
+  footer: { text: "", show: true },
   integrations: { supabase: { url: "", anonKey: "" }, rest: { baseUrl: "" } },
   theme: {
     background: "#ffffff",
@@ -258,13 +258,13 @@ function normalizeWebsite(input, identityFallback = null) {
     ownerKey: validOwnerKey(input.ownerKey) ? input.ownerKey : (validOwnerKey(identityFallback?.ownerKey) ? identityFallback.ownerKey : ""),
     name: String(input.name || input.siteName || base.name).slice(0, 100),
     header: {
-      brandText: String(input.header?.brandText ?? input.name ?? input.siteName ?? base.name).slice(0, 100),
+      brandText: String(input.header?.brandText ?? "").slice(0, 100),
       showBrand: input.header?.showBrand !== false,
       showNavigation: input.header?.showNavigation !== false,
       sticky: input.header?.sticky === true
     },
     footer: {
-      text: String(input.footer?.text ?? `© ${input.name || input.siteName || base.name}. All rights reserved.`).slice(0, 300),
+      text: String(input.footer?.text ?? "").slice(0, 300),
       show: input.footer?.show !== false
     },
     integrations: {
@@ -446,7 +446,7 @@ function makePageHTML(website, page, canonicalOverride = "") {
   }).join("");
   const headerBrand = header.showBrand === false ? "" : `<strong>${escapeHTML(header.brandText || website.name)}</strong>`;
   const headerStyle = header.sticky === true ? "position:sticky;top:0;z-index:20;" : "";
-  const footerHTML = footer.show === false ? "" : `<footer class="site-footer">${escapeHTML(footer.text || website.name)}</footer>`;
+  const footerHTML = footer.show === false ? "" : `<footer class="site-footer">${escapeHTML(footer.text || `© ${website.name}. All rights reserved.`)}</footer>`;
 
   const sections = page.sections.map(section => {
     const title = section.title ? `<h2>${escapeHTML(section.title)}</h2>` : "";
@@ -2026,7 +2026,7 @@ export default function WebsiteStudio({ onBack }) {
         ))}
         {website.footer?.show !== false && (
           <footer style={{ padding: 24, background: theme.surface, color: theme.text, textAlign: "center" }}>
-            {website.footer?.text || website.name}
+            {website.footer?.text || `© ${website.name}. All rights reserved.`}
           </footer>
         )}
       </div>
@@ -2500,7 +2500,7 @@ export default function WebsiteStudio({ onBack }) {
             <hr />
             <h4>Header Settings</h4>
             <label>Header Brand / Logo Text</label>
-            <input style={inputStyle} maxLength={100} value={website.header?.brandText ?? website.name}
+            <input style={inputStyle} maxLength={100} value={website.header?.brandText || website.name}
               onChange={e => updateWebsite({ header: { ...(website.header || {}), brandText: e.target.value } })} />
             <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
               <input type="checkbox" checked={website.header?.showBrand !== false}
