@@ -609,13 +609,15 @@ p{font-size:18px;line-height:1.7}.cta-button,button{display:inline-block;backgro
 .contact-status{font-size:14px;margin:4px 0}.contact-privacy-note{font-size:12px;opacity:.78;margin:0}.contact-trap{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
 input,textarea{width:100%;padding:13px;border:1px solid #ccc;border-radius:7px;font:inherit}
 textarea{min-height:120px}footer,.site-footer{padding:30px;text-align:center;background:${theme.surface || "#f3f4f6"};color:${theme.text || "#172033"}}
+.skip-link{position:absolute;left:-9999px;top:0;padding:10px;background:${theme.accent || "#6c5ce7"};color:#fff;z-index:1000}.skip-link:focus{left:12px;top:12px}
 @media(max-width:600px){section{padding:45px 5%}nav{gap:12px}.hero{min-height:520px;padding:82px 6%}.hero h1{font-size:clamp(34px,10vw,52px)}.hero p{font-size:16px}.hero .cta-button{width:min(100%,280px);text-align:center}}
 ${customCSS}
 </style>
 </head>
 <body>
-<nav style="${headerStyle}">${headerBrand}${nav}</nav>
-<main>${sections}${customHTML}</main>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<nav aria-label="Main navigation" style="${headerStyle}">${headerBrand}${nav}</nav>
+<main id="main-content">${sections}${customHTML}</main>
 ${footerHTML}
 <!-- Native form submission is intentional: it works from Android file/content URIs
      where cross-origin fetch may be blocked. The endpoint returns a confirmation page. -->
@@ -2010,7 +2012,7 @@ export default function WebsiteStudio({ onBack }) {
     const theme = website.theme;
     return (
       <div style={{ background: theme.background, color: theme.text, fontFamily: theme.font, minHeight: 400 }}>
-        <div style={{
+        <nav aria-label="Website preview navigation" style={{
           padding: 14, background: theme.surface, display: "flex", flexWrap: "wrap",
           gap: 14, alignItems: "center",
           position: website.header?.sticky ? "sticky" : "relative",
@@ -2019,12 +2021,13 @@ export default function WebsiteStudio({ onBack }) {
         }}>
           {website.header?.showBrand !== false && <strong>{website.header?.brandText || website.name}</strong>}
           {website.header?.showNavigation !== false && website.pages.map(p => (
-            <button key={p.id} onClick={() => setActivePageId(p.id)}
+            <button key={p.id} onClick={() => setActivePageId(p.id)} aria-current={p.id === activePageId ? "page" : undefined}
               style={{ border: 0, background: "transparent", color: theme.text, cursor: "pointer" }}>
               {p.title}
             </button>
           ))}
-        </div>
+        </nav>
+        <main id="studio-preview-main">
         {page.sections.map(section => (
           <section key={section.id} onClick={() => setActiveSectionId(section.id)}
             style={{
@@ -2094,6 +2097,7 @@ export default function WebsiteStudio({ onBack }) {
             )}
           </section>
         ))}
+        </main>
         {website.footer?.show !== false && !page.sections.some(section => section.type === "footer") && (
           <footer style={{ padding: 24, background: theme.surface, color: theme.text, textAlign: "center" }}>
             {website.footer?.text || `© ${website.name}. All rights reserved.`}
