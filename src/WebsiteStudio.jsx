@@ -1087,6 +1087,7 @@ export default function WebsiteStudio({ onBack }) {
   const [qualityReport, setQualityReport] = useState([]);
   const [showQualityReport, setShowQualityReport] = useState(false);
   const [exportingWebsite, setExportingWebsite] = useState(false);
+  const [exportDownloadUrl, setExportDownloadUrl] = useState("");
   const [publishedUrl, setPublishedUrl] = useState(website.publishedUrl || "");
   const [customDomainInput, setCustomDomainInput] = useState("");
   const [customDomainResult, setCustomDomainResult] = useState(website.customDomain || null);
@@ -2706,6 +2707,7 @@ export default function WebsiteStudio({ onBack }) {
   const exportWebsite = async () => {
     if (exportingWebsite) return;
     setExportingWebsite(true);
+    setExportDownloadUrl("");
     setMessage("Preparing website ZIP…");
     try {
       const report = auditWebsite(website, { inboxActivated });
@@ -2819,13 +2821,15 @@ ${startPageLinks}
           setMessage(`Preparing website ZIP: ${progress}%`);
         }
       });
-      triggerBlobDownload(blob, `${slugify(website.name)}-website.zip`, {
+      const downloadUrl = triggerBlobDownload(blob, `${slugify(website.name)}-website.zip`, {
         documentRef: document,
         urlApi: URL,
         schedule: window.setTimeout.bind(window),
-        revokeDelayMs: 60000
+        // Keep a manual fallback available while Android finishes preparing large downloads.
+        revokeDelayMs: 10 * 60 * 1000
       });
-      setMessage("Website ZIP exported successfully.");
+      setExportDownloadUrl(downloadUrl);
+      setMessage("Website ZIP is ready. If the automatic download did not start, use the download link below.");
     } catch (error) {
       setMessage("ZIP export failed: " + (error?.message || "Unknown error"));
     } finally {
@@ -3187,6 +3191,7 @@ ${startPageLinks}
       </div>
 
       {message && <div style={{ padding: 10, background: "#eef2ff", borderRadius: 8, marginBottom: 12 }}>{message}</div>}
+      {exportDownloadUrl && <a href={exportDownloadUrl} download={`${slugify(website.name)}-website.zip`} style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: 48, padding: "12px 16px", marginBottom: 12, borderRadius: 10, background: "#0f766e", color: "#fff", fontWeight: 800, textAlign: "center", overflowWrap: "anywhere" }}>Download Website ZIP</a>}
       {showSharedReleases && <div className="studio-panel" style={{ marginBottom: 14 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
           <h3 style={{ margin: 0 }}>Shared Website Releases</h3>
