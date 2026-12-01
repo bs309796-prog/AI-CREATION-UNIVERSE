@@ -243,8 +243,12 @@ export async function onRequestPost({ request, env }) {
             (hostname, project_id, domain_type, verification_status, tls_status, is_primary, created_at, verified_at)
           VALUES (?, ?, 'platform', 'verified', 'active', 1, ?, ?)
           ON CONFLICT(hostname) DO UPDATE SET
+            project_id = CASE
+              WHEN website_site_domains.project_id = excluded.project_id
+                THEN website_site_domains.project_id
+              ELSE NULL
+            END,
             is_primary = 1
-          WHERE website_site_domains.project_id = excluded.project_id
         `).bind(hostname, projectId, createdAt, createdAt)
       ];
       await env.DB.batch(statements);
@@ -304,6 +308,12 @@ export async function onRequestPost({ request, env }) {
     }, 201);
   } catch (error) {
     console.error("SHARED_WEBSITE_PUBLISH_ERROR:", error?.message || "Unknown error");
+    if (/website_site_domains\.project_id/i.test(String(error?.message || ""))) {
+      return reply({
+        success: false,
+        error: "The generated platform hostname is already assigned to another website."
+      }, 409);
+    }
     if (activationBatchCommitted) {
       return reply({
         success: false,
