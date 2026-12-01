@@ -899,3 +899,5 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 - Synced the merged main-branch dashboard shell, DashboardHome, and shared styles into this feature branch while retaining Website Studio's generation-progress styles.
 - Restored the already-merged Media Studio API, its regression tests/setup guide, and the Cloudflare AI binding required by the existing media UI.
 - This is a compatibility-preservation change only; it does not expand the Website Studio scope or mark other studios complete. No tests/build were run.
+
+- Added the matching disabled login/register form representation to the visual editor preview so these sections are visible in both visual and rendered/exported website views. The visual editor preview intentionally does not perform real authentication; live sign-in/sign-up is reserved for the final runtime audit on a configured published/Preview origin.
