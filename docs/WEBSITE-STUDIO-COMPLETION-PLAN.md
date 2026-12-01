@@ -751,3 +751,9 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 
 - Device recovery autosave is now debounced by 250 ms. Rapid typing no longer serializes the entire project and embedded images synchronously on every keystroke.
 - Cloud saves remain explicit user actions, avoiding a new cloud version for every editor keystroke.
+
+
+## Social sharing metadata — development update (2026-12-01)
+
+- Published pages now include Open Graph and Twitter image metadata when a page has a public HTTPS hero/content image.
+- The image alt text uses the section's descriptive alt text or a safe page/section title fallback; pages without a public image keep text-only sharing metadata.
