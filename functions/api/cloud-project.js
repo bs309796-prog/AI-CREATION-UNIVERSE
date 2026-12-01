@@ -128,8 +128,12 @@ function cleanName(value, fallback = "My Website Project") {
     : fallback;
 }
 
+function primaryDatabase(db) {
+  return typeof db?.withSession === "function" ? db.withSession("first-primary") : db;
+}
+
 async function authenticate(db, projectId, ownerKey) {
-  const owner = await db.prepare(`
+  const owner = await primaryDatabase(db).prepare(`
     SELECT project_id, owner_key_hash, project_name, current_version, created_at, updated_at
     FROM website_cloud_projects
     WHERE project_id = ?
@@ -292,7 +296,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     if (action === "load") {
-      const row = await env.DB.prepare(`
+      const row = await primaryDatabase(env.DB).prepare(`
         SELECT project_name, project_json, current_version, updated_at
         FROM website_cloud_projects
         WHERE project_id = ?
@@ -309,7 +313,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     if (action === "history") {
-      const rows = await env.DB.prepare(`
+      const rows = await primaryDatabase(env.DB).prepare(`
         SELECT version, created_at
         FROM website_cloud_project_versions
         WHERE project_id = ?
@@ -330,7 +334,7 @@ export async function onRequestPost({ request, env }) {
       if (!Number.isInteger(version) || version < 1) {
         return reply({ success: false, error: "A valid version number is required." }, 400);
       }
-      const snapshot = await env.DB.prepare(`
+      const snapshot = await primaryDatabase(env.DB).prepare(`
         SELECT project_json FROM website_cloud_project_versions
         WHERE project_id = ? AND version = ?
         LIMIT 1
