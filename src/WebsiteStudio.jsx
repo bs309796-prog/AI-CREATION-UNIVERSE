@@ -3149,7 +3149,11 @@ ${startPageLinks}
         .website-studio-workspace label { display: block; font-size: 15px; font-weight: 700; margin: 10px 0 4px; }
         .website-studio-workspace input, .website-studio-workspace textarea,
         .website-studio-workspace select { font-size: 16px; color: #111827; background: #fff; }
-        .website-studio-workspace button { touch-action: manipulation; }
+        .website-studio-workspace button { touch-action: manipulation; min-height: 44px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+        .website-studio-workspace input, .website-studio-workspace textarea, .website-studio-workspace select { max-width: 100%; min-width: 0; }
+        .website-studio-workspace .studio-panel button[aria-expanded] { width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .website-studio-workspace .studio-accordion-content { min-width: 0; width: 100%; overflow-wrap: anywhere; }
+        .website-studio-workspace .studio-accordion-content textarea { width: 100%; max-width: 100%; }
         .website-studio-workspace .studio-panel { min-width: 0; width: 100%; padding: 18px; border: 1px solid #64748b; border-radius: 14px; background: rgba(15,23,42,.96); }
         .website-studio-workspace .studio-columns { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 18px; align-items: start; }
         .website-studio-workspace .studio-section-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: stretch; }
@@ -3673,8 +3677,8 @@ ${startPageLinks}
           </> : <p>Select a section from the Section Manager to edit it.</p>}
 
           <hr />
-          <button style={buttonStyle} onClick={() => setShowTheme(!showTheme)}>🎨 Theme Settings</button>
-          {showTheme && <div style={{ marginTop: 12 }}>
+          <button type="button" style={buttonStyle} aria-expanded={showTheme} aria-controls="ws-theme-settings" onClick={() => setShowTheme(value => !value)}>🎨 Theme Settings <span aria-hidden="true">{showTheme ? "−" : "+"}</span></button>
+          {showTheme && <div id="ws-theme-settings" className="studio-accordion-content" role="region" aria-label="Theme settings" style={{ marginTop: 12 }}>
             {["background", "surface", "text", "accent"].map(key => (
               <label key={key} style={{ display: "block", marginBottom: 10 }}>
                 {key.toUpperCase()}
@@ -3735,8 +3739,8 @@ ${startPageLinks}
           </div>}
 
           <hr />
-          <button style={buttonStyle} onClick={() => setShowIntegrations(!showIntegrations)}>🔌 Database & API Integrations</button>
-          {showIntegrations && <div style={{ marginTop: 12 }}>
+          <button type="button" style={buttonStyle} aria-expanded={showIntegrations} aria-controls="ws-integration-settings" onClick={() => setShowIntegrations(value => !value)}>🔌 Database & API Integrations <span aria-hidden="true">{showIntegrations ? "−" : "+"}</span></button>
+          {showIntegrations && <div id="ws-integration-settings" className="studio-accordion-content" role="region" aria-label="Database and API integrations" style={{ marginTop: 12 }}>
             <h4>Supabase Database</h4>
             <label>Supabase Project URL</label>
             <input style={inputStyle} type="url" placeholder="https://your-project.supabase.co"
@@ -3772,8 +3776,8 @@ ${startPageLinks}
             }}>Insert JavaScript Example</button>
           </div>}
           <hr />
-          <button style={buttonStyle} onClick={() => setShowSEO(!showSEO)}>🔎 SEO Settings</button>
-          {showSEO && <div style={{ marginTop: 12 }}>
+          <button type="button" style={buttonStyle} aria-expanded={showSEO} aria-controls="ws-seo-settings" onClick={() => setShowSEO(value => !value)}>🔎 SEO Settings <span aria-hidden="true">{showSEO ? "−" : "+"}</span></button>
+          {showSEO && <div id="ws-seo-settings" className="studio-accordion-content" role="region" aria-label="SEO settings" style={{ marginTop: 12 }}>
             <label>SEO Title</label>
             <input style={inputStyle} value={website.seo.title}
               onChange={e => updateWebsite({ seo: { ...website.seo, title: e.target.value } })} />
@@ -3791,8 +3795,8 @@ ${startPageLinks}
           </div>}
 
           <hr />
-          <button style={buttonStyle} onClick={() => setShowCode(!showCode)}>{"</>"} Advanced Code Editor</button>
-          {showCode && <div style={{ marginTop: 12 }}>
+          <button type="button" style={buttonStyle} aria-expanded={showCode} aria-controls="ws-advanced-code" onClick={() => setShowCode(value => !value)}>{"</>"} Advanced Code Editor <span aria-hidden="true">{showCode ? "−" : "+"}</span></button>
+          {showCode && <div id="ws-advanced-code" className="studio-accordion-content" role="region" aria-label="Advanced code editor" style={{ marginTop: 12 }}>
             <p style={{ fontSize: 13 }}>Custom HTML, CSS and JavaScript are included in the live HTML preview and exported website. React component code is exported separately as a Vite starter source file.</p>
             <label htmlFor="ws-custom-html">Custom HTML</label>
             <textarea id="ws-custom-html" spellCheck={false} style={{ ...inputStyle, minHeight: 180, fontFamily: "monospace" }}
