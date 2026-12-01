@@ -70,6 +70,7 @@ export async function onRequestGet({ env }) {
       await env.DB.prepare("SELECT hostname FROM website_site_domains LIMIT 1").first();
       await env.DB.prepare("SELECT project_id FROM website_shared_publish_limits LIMIT 1").first();
       await env.DB.prepare("SELECT project_id FROM website_site_release_cleanup LIMIT 1").first();
+      await env.DB.prepare("SELECT archived_at FROM website_site_releases LIMIT 1").first();
       schemaReady = true;
     } catch {
       schemaReady = false;
@@ -221,7 +222,7 @@ export async function onRequestPost({ request, env }) {
       const statements = [
         env.DB.prepare(`
           UPDATE website_site_releases
-          SET status = 'archived'
+          SET status = 'archived', archived_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
           WHERE project_id = ? AND status = 'published'
         `).bind(projectId),
         env.DB.prepare(`
