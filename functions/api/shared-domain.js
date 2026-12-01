@@ -76,7 +76,7 @@ async function readBody(request) {
 function readiness(env) {
   const zoneId = String(env?.CLOUDFLARE_ZONE_ID || "");
   const token = String(env?.CLOUDFLARE_API_TOKEN || "");
-  const cnameTarget = normalizeHostname(env?.SHARED_HOSTING_CNAME_TARGET || env?.SHARED_HOSTING_DOMAIN);
+  const cnameTarget = normalizeHostname(env?.SHARED_HOSTING_CNAME_TARGET);
   const enabled = env?.SHARED_HOSTING_ENABLED === "true" &&
     env?.SHARED_CUSTOM_DOMAINS_ENABLED === "true";
   return {
@@ -161,9 +161,11 @@ export async function onRequestGet({ request, env }) {
     cnameTarget: state.cnameTarget,
     message: !state.enabled
       ? "Shared custom domains are disabled. Existing Pages custom domains are unaffected."
-      : state.ready
-        ? "Cloudflare for SaaS custom-hostname credentials are configured."
-        : "Configure CLOUDFLARE_ZONE_ID, CLOUDFLARE_API_TOKEN, and SHARED_HOSTING_CNAME_TARGET before enabling shared custom domains."
+      : ready
+        ? "Cloudflare for SaaS custom-hostname credentials and migration 0008 are configured."
+        : state.ready
+          ? "Apply shared custom-domain migration 0008 before using this feature."
+          : "Configure CLOUDFLARE_ZONE_ID, CLOUDFLARE_API_TOKEN, and SHARED_HOSTING_CNAME_TARGET before enabling shared custom domains."
   }, state.enabled && !ready ? 503 : 200);
 }
 
@@ -214,7 +216,7 @@ export async function onRequestPost({ request, env }) {
 
     const baseDomain = normalizeHostname(env.SHARED_HOSTING_DOMAIN);
     if (hostname === baseDomain || hostname.endsWith(`.${baseDomain}`) ||
-        hostname === state.cnameTarget || hostname.endsWith(`.pages.dev`)) {
+        hostname === state.cnameTarget || hostname.endsWith(`.${state.cnameTarget}`) || hostname.endsWith(`.pages.dev`)) {
       return reply({ success: false, error: "This hostname is reserved for platform hosting and cannot be connected as a customer domain." }, 400);
     }
 
