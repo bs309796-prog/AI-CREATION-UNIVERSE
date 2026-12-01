@@ -25,3 +25,13 @@ test("mobile editor controls retain usable touch targets and prevent horizontal 
   assert.match(source, /\.studio-accordion-content \{[^}]*min-width:\s*0/);
   assert.match(source, /@media \(max-width:\s*900px\)/);
 });
+
+test("HTML import counts relative media assets before sanitization removes unsupported paths", () => {
+  const parserStart = source.indexOf("function parseImportedExistingHTML");
+  const assetCount = source.indexOf("const unbundledAssetCount", parserStart);
+  const sanitizer = source.indexOf('document.querySelectorAll("script, iframe, object, embed, base, meta[http-equiv]")', parserStart);
+  assert.ok(parserStart >= 0, "HTML import parser exists");
+  assert.ok(assetCount > parserStart, "relative asset count is computed inside the parser");
+  assert.ok(sanitizer > assetCount, "asset references are counted before unsafe nodes are removed");
+  assert.match(source.slice(parserStart, source.indexOf("export default function WebsiteStudio", parserStart)), /relative image or media asset reference/);
+});
