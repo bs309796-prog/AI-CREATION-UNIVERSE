@@ -1,5 +1,5 @@
 
-import { normalizeWebsiteSchema } from "./websiteSchema.js";
+import { normalizeWebsiteSchema } from "./websiteSchema.js"; // Explicit extension for Node's ESM test runner.
 
 function escapeHTML(value = "") {
   return String(value).replace(/[&<>"']/g, char => ({
