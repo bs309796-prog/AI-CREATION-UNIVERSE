@@ -965,6 +965,15 @@ export default function WebsiteStudio({ onBack }) {
     if (target < 0 || target >= website.pages.length) return;
     const pages = [...website.pages];
     [pages[index], pages[target]] = [pages[target], pages[index]];
+    pages[0] = { ...pages[0], slug: "index" };
+    for (let pageIndex = 1; pageIndex < pages.length; pageIndex += 1) {
+      if (pages[pageIndex].slug === "index") {
+        pages[pageIndex] = {
+          ...pages[pageIndex],
+          slug: uniquePageSlug(pages[pageIndex].title, pages, pages[pageIndex].id)
+        };
+      }
+    }
     setWebsite(old => ({ ...old, pages }));
     setMessage("Page order updated.");
   };
@@ -978,6 +987,15 @@ export default function WebsiteStudio({ onBack }) {
     const pages = [...website.pages];
     const [moved] = pages.splice(sourceIndex, 1);
     pages.splice(targetIndex, 0, moved);
+    pages[0] = { ...pages[0], slug: "index" };
+    for (let pageIndex = 1; pageIndex < pages.length; pageIndex += 1) {
+      if (pages[pageIndex].slug === "index") {
+        pages[pageIndex] = {
+          ...pages[pageIndex],
+          slug: uniquePageSlug(pages[pageIndex].title, pages, pages[pageIndex].id)
+        };
+      }
+    }
     setWebsite(old => ({ ...old, pages }));
     setMessage("Page order updated.");
   };
