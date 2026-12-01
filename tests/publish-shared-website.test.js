@@ -42,6 +42,10 @@ async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.e
             return { request_count: 5 };
           }
           if (
+            sql.includes("SELECT project_id FROM website_cloud_project_versions LIMIT 1") ||
+            sql.includes("SELECT project_id FROM website_contact_owners LIMIT 1") ||
+            sql.includes("SELECT id FROM website_contact_messages LIMIT 1") ||
+            sql.includes("SELECT project_id FROM website_contact_rate_limits LIMIT 1") ||
             sql.includes("SELECT project_id FROM website_site_releases LIMIT 1") ||
             sql.includes("SELECT project_id FROM website_site_settings LIMIT 1") ||
             sql.includes("SELECT hostname FROM website_site_domains LIMIT 1") ||
@@ -210,7 +214,7 @@ test("GET reports ready only when the feature flag and all shared-hosting bindin
   assert.equal(data.enabled, true);
   assert.equal(data.ready, true);
   assert.equal(data.baseDomain, "sites.example.test");
-  assert.equal(calls.filter(call => call.type === "first").length, 4);
+  assert.equal(calls.filter(call => call.type === "first").length, 9);
 });
 
 test("POST refuses to publish when the shared-hosting feature flag is disabled", async () => {
