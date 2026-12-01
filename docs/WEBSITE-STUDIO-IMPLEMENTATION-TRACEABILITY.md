@@ -2,7 +2,7 @@
 
 Date: 2026-12-01  
 Repository: `bs309796-prog/AI-CREATION-UNIVERSE`  
-Implementation branch: `website-studio-generation-quotas` (Draft PR #8)  
+Implementation branch: `website-studio-android-workspace` (active Android/export source work)  
 Production branch: `main` — intentionally unchanged
 
 This checklist maps the approved Master Product Plan's Phase B requirements to source implementation. **Source implementation is not the same as verified completion.** The source implementation pass is now complete; the consolidated acceptance suite, actual Preview integrations, exported-site browser checks, and owner approval are the next phase and have not been run.
@@ -223,3 +223,11 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Generated websites apply mobile touch-friendly minimum heights to buttons, links, and form controls; form text uses 16px to avoid mobile browser auto-zoom; long headings and text are allowed to wrap safely.
 - This is a source implementation update only. Real generated-site Android browser behavior and ZIP extraction have not been checked.
 - Touch-specific media rules also apply 44px controls and 16px form text on coarse-pointer devices regardless of viewport width, covering Android landscape and larger touch tablets.
+
+
+## Android ZIP path consistency — source update (2026-12-01)
+
+- Added `src/studio/website-export.js` as the single source of truth for exported page filenames. ZIP entries, exported-site navigation links, canonical page paths, and `START-HERE.html` links now use the same filename mapping.
+- Added `tests/website-export.test.js` for homepage naming, multi-page filename consistency, path traversal resistance, and start-page link mapping.
+- This closes a source-level path drift risk that could produce missing sibling-page links after extraction. It does not establish that Android archive extraction or file-URI navigation works on every device; real Android testing remains mandatory.
+- Tests/build/device checks have not yet been run for this update.
