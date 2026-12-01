@@ -191,3 +191,26 @@ test("fullWebsite mode removes unsafe AI-generated links and non-HTTPS images", 
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("generation API rejects oversized streamed requests without Content-Length", async () => {
+  const payload = new Uint8Array(64 * 1024 + 1).fill(97);
+  const request = new Request("https://example.test/api/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: new ReadableStream({
+      start(controller) {
+        controller.enqueue(payload);
+        controller.close();
+      }
+    }),
+    duplex: "half"
+  });
+  const response = await onRequestPost({
+    request,
+    env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+  });
+  assert.equal(response.status, 413);
+  const data = await response.json();
+  assert.match(data.error, /request is too large/i);
+});
