@@ -6,11 +6,12 @@ CREATE TABLE IF NOT EXISTS website_site_releases (
   status TEXT NOT NULL CHECK (status IN ('uploading', 'published', 'failed', 'archived')),
   manifest_json TEXT NOT NULL CHECK (json_valid(manifest_json)),
   created_at TEXT NOT NULL,
-  PRIMARY KEY (project_id, release_id)
+  PRIMARY KEY (project_id, release_id),
+  FOREIGN KEY (project_id) REFERENCES website_cloud_projects(project_id) ON DELETE CASCADE
 );
 
-CREATE INDEX IF NOT EXISTS idx_website_site_releases_status
-  ON website_site_releases(status, created_at);
+CREATE INDEX IF NOT EXISTS idx_website_site_releases_project_status_created
+  ON website_site_releases(project_id, status, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS website_site_settings (
   project_id TEXT PRIMARY KEY,
@@ -18,7 +19,8 @@ CREATE TABLE IF NOT EXISTS website_site_settings (
   site_status TEXT NOT NULL DEFAULT 'draft'
     CHECK (site_status IN ('draft', 'published', 'suspended')),
   platform_slug TEXT UNIQUE,
-  updated_at TEXT NOT NULL
+  updated_at TEXT NOT NULL,
+  FOREIGN KEY (project_id) REFERENCES website_cloud_projects(project_id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS website_site_domains (
@@ -31,7 +33,8 @@ CREATE TABLE IF NOT EXISTS website_site_domains (
     CHECK (tls_status IN ('pending', 'active', 'failed')),
   is_primary INTEGER NOT NULL DEFAULT 0 CHECK (is_primary IN (0, 1)),
   created_at TEXT NOT NULL,
-  verified_at TEXT
+  verified_at TEXT,
+  FOREIGN KEY (project_id) REFERENCES website_cloud_projects(project_id) ON DELETE CASCADE
 );
 
 CREATE INDEX IF NOT EXISTS idx_website_site_domains_project
