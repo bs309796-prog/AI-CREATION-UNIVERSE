@@ -175,6 +175,19 @@ const WEBSITE_TEMPLATES = [
     ]
   },
   {
+    id: "news", label: "News / Magazine", name: "News Publication",
+    theme: { background: "#ffffff", surface: "#f1f5f9", text: "#172033", accent: "#b91c1c", font: "Arial, sans-serif" },
+    seo: { title: "News Publication", description: "Latest stories, reporting, analysis, and updates.", language: "en" },
+    sections: [
+      { type: "hero", title: "The Stories That Matter", subtitle: "Independent reporting, useful context, and thoughtful coverage of the latest developments.", buttonText: "Explore Headlines" },
+      { type: "stats", title: "Our Coverage", items: ["Breaking updates", "In-depth explainers", "Local voices and perspectives"] },
+      { type: "gallery", title: "Featured Stories", items: ["Top story of the day", "Latest analysis and opinion", "People making a difference"] },
+      { type: "features", title: "Explore Our Sections", items: ["World and national news", "Business and technology", "Culture, science and community"] },
+      { type: "about", title: "About the Publication", content: "Explain your editorial mission, reporting standards, corrections policy, and how readers can contact the newsroom." },
+      { type: "contact", title: "Contact the Newsroom", content: "Send news tips, corrections, feedback, or questions to the editorial team." }
+    ]
+  },
+  {
     id: "store", label: "Online Store Showcase", name: "Online Store",
     theme: { background: "#ffffff", surface: "#f5f5f4", text: "#292524", accent: "#0f766e", font: "Arial, sans-serif" },
     seo: { title: "Online Store", description: "Discover useful products selected with care.", language: "en" },
