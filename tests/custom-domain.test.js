@@ -256,7 +256,7 @@ test("custom domain API fails closed when Cloudflare omits the domain record", a
     const data = await response.json();
     assert.equal(response.status, 502);
     assert.equal(data.success, false);
-    assert.match(data.error, /incomplete or mismatched domain record/i);
+    assert.match(data.error, /incomplete, mismatched, or unrecognized domain record/i);
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -280,7 +280,7 @@ test("custom domain API rejects a Cloudflare record for a different hostname", a
     const data = await response.json();
     assert.equal(response.status, 502);
     assert.equal(data.success, false);
-    assert.match(data.error, /incomplete or mismatched domain record/i);
+    assert.match(data.error, /incomplete, mismatched, or unrecognized domain record/i);
   } finally {
     globalThis.fetch = originalFetch;
   }
