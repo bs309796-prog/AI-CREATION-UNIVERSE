@@ -264,3 +264,12 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Added 44px minimum colour-picker targets for section and global theme colours. Hidden JSON/HTML import inputs retain their hidden state.
 - Extended `tests/website-studio-panels.test.js` with source assertions for these touch styles.
 - This improves source-level touch sizing only; browser-native picker UI, multi-file selection, folder path preservation, Android keyboard overlap, and portrait/landscape behavior remain unverified. Tests/build/device checks were not run; no deployment or Production change was made.
+
+
+## Android page-management dialog refinement — source-only update (2026-12-01)
+
+- Pages Manager rename and delete no longer rely on native `window.prompt` / `window.confirm`; they open a consistent in-app dialog.
+- The rename field is labelled and capped at 80 characters; page URL slug uniqueness continues to use the existing helper. Empty names cannot be submitted.
+- Delete requires an explicit action and preserves the invariant that at least one page remains.
+- Dialog uses `role="dialog"`, `aria-modal`, labelled/description references, Escape cancellation, Enter-to-save, a scroll-bounded panel, and safe-area-aware overlay spacing.
+- Added regression source assertions in `tests/website-studio-panels.test.js`. Tests/build and actual Android/assistive-technology checks were not run. No Production changes or deployment were made.
