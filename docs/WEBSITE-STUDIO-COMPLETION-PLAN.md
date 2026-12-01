@@ -1053,3 +1053,11 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 - Replaced the native confirmation for deleting a locally saved Website Studio project with the responsive in-app dialog.
 - The confirmation explains that only the device-local copy and its local version history are deleted; its cloud copy and published website remain unchanged.
 - Added a source-level regression assertion. No tests, build or Android runtime checks were run.
+
+
+## Mobile local-project and cloud rollback dialogs — source update (2026-12-01)
+
+- Replaced the local saved-project load prompt with a labelled, touch-sized in-app project selector.
+- Replaced local overwrite confirmation with an explicit dialog; the existing previous-version history capture remains in the save path.
+- Replaced shared release rollback, cloud-version restore and cloud-project deletion native confirms with the shared mobile dialog.
+- Added source-level regression assertions. No test/build/Preview or Android device checks were run; these remain for the final consolidated acceptance phase.
