@@ -136,3 +136,12 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Upload limits: icons up to 120 KB each and included in the existing 900 KB embedded-image budget; up to four custom fonts, 120 KB each, with 360 KB total embedded font data. Fonts are validated by extension and normalized MIME/data URL shape before storage.
 - AI website revisions now preserve existing icon URLs and custom font selections; local custom binary assets remain local project data and are not sent to the AI provider.
 - Source-only implementation. No tests, builds, previews, deployments, migrations, Cloudflare changes or Android checks were run.
+
+
+## Rendered preview isolation — source update (2026-12-01)
+
+- The rendered preview now disables custom JavaScript and the live Supabase/REST bootstraps. Supabase login/register forms are therefore visibly disabled in preview; contact submissions remain disabled as before.
+- Custom HTML is sanitized for preview by removing scripts, forms, embedded frames/objects, inline event handlers and script-bearing URL attributes. The published/exported HTML retains the owner's custom code, subject to the pre-publish audit warnings.
+- The preview UI now accurately states that external images, fonts and CSS resources may still load; it no longer claims that all network requests are blocked. The iframe remains sandboxed without same-origin or form permissions.
+- AI revision normalization now omits invalid optional section design values rather than overwriting existing settings with defaults.
+- Source-only implementation; no tests/build/preview/deployment were run.
