@@ -33,6 +33,19 @@ test("website renderer escapes user-controlled text and blocks script links", ()
   assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
 });
 
+test("website renderer rejects traversal in generated page navigation", () => {
+  const website = createWebsiteSchema("Safe Navigation");
+  website.pages.push({
+    id: "unsafe",
+    title: "Unsafe",
+    slug: "/%2e%2e/api",
+    sections: []
+  });
+  const html = renderWebsiteHTML(website, website.pages[0].id);
+  assert.doesNotMatch(html, /href="\\/%2e%2e\\/api"/);
+  assert.match(html, /href="#"/);
+});
+
 test("website renderer permits HTTPS and safe local image paths", () => {
   assert.match(renderWithImage("https://cdn.example.com/hero.webp"), /src="https:\/\/cdn\.example\.com\/hero\.webp"/);
   assert.match(renderWithImage("/assets/hero.webp"), /src="\/assets\/hero\.webp"/);
