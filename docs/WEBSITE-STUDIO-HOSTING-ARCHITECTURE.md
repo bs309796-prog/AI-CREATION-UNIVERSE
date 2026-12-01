@@ -234,3 +234,12 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 
 - Owner Inbox claim and message routes reject non-object JSON bodies (null, arrays, strings, and numbers) with HTTP 400 before reading fields or touching D1.
 - Regression suite: 157 passed, 0 failed; Vite production build passed.
+## 13. Shared custom-hostname lifecycle — implementation update
+
+- Added `migrations/0008_shared_custom_domains.sql` to retain Cloudflare custom-hostname identifiers and separate ownership/TLS validation records.
+- Added `functions/api/shared-domain.js` to manage Cloudflare for SaaS custom hostnames using an owner-authenticated API: create, status refresh, validation retry, removal, and primary-domain selection.
+- The API uses the Cloudflare Custom Hostnames API and requires an explicitly configured fallback CNAME target. Hostname ownership activation and certificate activation are tracked separately; a hostname is considered ready only when both provider status fields are `active`.
+- The shared Worker already routes only D1 hostnames with verified ownership, active TLS, and published site status. The new API updates those D1 fields after reading the provider status.
+- Website Studio now displays both ownership TXT and certificate validation records, CNAME instructions, retry/status controls, primary-domain selection, and removal. Canonical URLs and sitemap generation now prefer a verified, TLS-active primary shared custom domain.
+- Required Preview-only settings: `SHARED_HOSTING_ENABLED=true`, `SHARED_CUSTOM_DOMAINS_ENABLED=true`, `CLOUDFLARE_ZONE_ID`, secret `CLOUDFLARE_API_TOKEN` (SSL and Certificates Write), and `SHARED_HOSTING_CNAME_TARGET`. The Cloudflare for SaaS zone must have the correct fallback origin configured before DNS is changed.
+- No external Cloudflare resources, secrets, DNS records, certificates, or Production settings were changed. The feature remains disabled until Cloudflare for SaaS eligibility and isolated Preview infrastructure are confirmed.
