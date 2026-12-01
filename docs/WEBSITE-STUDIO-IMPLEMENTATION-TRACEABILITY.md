@@ -287,3 +287,10 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Applying a Website Studio template now uses the accessible in-app dialog rather than native `window.confirm`.
 - The confirmation explicitly identifies the destructive scope (current pages and custom code); the existing template normalization and project state update remain in the confirmed handler.
 - Added source regression coverage. No test/build/device execution or Production deployment was performed.
+
+
+## My Projects local deletion confirmation — source-only refinement (2026-12-01)
+
+- Local saved-project deletion now uses the shared accessible mobile dialog instead of native `window.confirm`.
+- The message makes the deletion scope explicit: local project and local history only; cloud project and published site remain.
+- Added source regression coverage. Consolidated test/build/device acceptance remains deferred.
