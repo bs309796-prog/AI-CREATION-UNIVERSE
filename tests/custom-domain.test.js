@@ -36,6 +36,18 @@ const validBody = {
   domain: "www.example.com"
 };
 
+test("custom-domain mutations are blocked on Preview until D1 isolation is enabled", async () => {
+  const request = new Request("https://website-studio-generation-qu.ai-creation-universe.pages.dev/api/custom-domain", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({})
+  });
+  const response = await onRequestPost({ request, env: {} });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.match(data.error, /isolated Preview D1/);
+});
+
 test("custom domain API attaches a domain to the published Pages project", async () => {
   const originalFetch = globalThis.fetch;
   let calledUrl = "";
