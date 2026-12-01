@@ -6,12 +6,18 @@ const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
 
 function makeDb() {
   const rows = new Map();
+  const calls = [];
   return {
     rows,
+    calls,
     prepare(sql) {
       return {
         bind(...values) {
           return {
+            async run() {
+              calls.push({ sql, values });
+              return { success: true };
+            },
             async first() {
               const [projectId, window, updatedAt, limit] = values;
               const key = `${projectId}:${window}`;
@@ -83,4 +89,17 @@ test("shared publish quota fails closed when D1 is unavailable", async () => {
   const result = await consumeSharedPublishQuota({ db: null, projectId: PROJECT_ID });
   assert.equal(result.allowed, false);
   assert.equal(result.unavailable, true);
+});
+
+
+test("shared publish quota prunes windows older than seven days", async () => {
+  const db = makeDb();
+  await consumeSharedPublishQuota({
+    db,
+    projectId: PROJECT_ID,
+    now: new Date("2026-12-10T10:15:00.000Z")
+  });
+  const cleanup = db.calls.find(call => call.sql.includes("DELETE FROM website_shared_publish_limits"));
+  assert.ok(cleanup);
+  assert.deepEqual(cleanup.values, [PROJECT_ID, "2026-12-03T10"]);
 });
