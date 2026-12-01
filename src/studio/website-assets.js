@@ -24,5 +24,10 @@ export function normalizeWebsiteAssets(value) {
         !/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(dataUrl)) continue;
     byPath.set(path, { path, dataUrl });
   }
-  return Array.from(byPath.values());
+  const assets = Array.from(byPath.values());
+  let totalBytes = 0;
+  return assets.filter(asset => {
+    totalBytes += asset.dataUrl.length;
+    return totalBytes <= 900000;
+  });
 }
