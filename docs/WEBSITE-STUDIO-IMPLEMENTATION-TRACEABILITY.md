@@ -53,6 +53,13 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - The export busy state is reset in a `finally` path after success or failure, and errors now use a safe fallback message when no error text is available.
 - This improves feedback and reduces duplicate work but does not establish that Android extraction or local multi-page navigation is fixed. No tests, build, browser checks, Preview deployment or device checks were run.
 
+## Android export entry page — source update (2026-12-01)
+
+- Website ZIP exports now include a responsive `START-HERE.html` file with a large homepage link, direct links to every exported page, and Android guidance for the known `ERR_FILE_NOT_FOUND` case.
+- The start page explains that the complete ZIP must be extracted into one folder and that `START-HERE.html` or `index.html` must be opened from the extracted folder, not from the archive viewer. It does not replace or rename the actual `index.html` homepage.
+- Page link targets are generated from the same root-level filenames used by the ZIP exporter and are HTML-escaped.
+- This is a source-level usability improvement, not proof that Android file-manager/browser navigation now works. No tests, build, Preview deployment or device checks were run.
+
 ## Development sequencing
 
 1. Finish any remaining source-level gaps in Phase B without running the acceptance suite.
