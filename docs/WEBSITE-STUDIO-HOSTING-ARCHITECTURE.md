@@ -167,3 +167,5 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 - Shared-hosting readiness now also checks for the publish-quota table introduced by migration 0006. The UI therefore reports the backend as not ready until both hosting schema (0005) and publishing protection schema (0006) are present; it cannot advertise a ready state only to fail the first publish.
 
 - Cloud Project deletion also verifies that no shared-hosting tenant record remains when the R2 binding is absent, even if the feature flag has since been turned off. It retains the cloud project and returns 503 rather than deleting routing metadata while leaving inaccessible R2 objects behind.
+
+- The quota helper also prunes per-project hourly counter windows older than seven days during the next publish attempt. Project deletion cascades any remaining quota rows through the migration's foreign key.
