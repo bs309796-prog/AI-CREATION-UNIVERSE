@@ -69,6 +69,7 @@ export async function onRequestGet({ env }) {
       await env.DB.prepare("SELECT project_id FROM website_site_settings LIMIT 1").first();
       await env.DB.prepare("SELECT hostname FROM website_site_domains LIMIT 1").first();
       await env.DB.prepare("SELECT project_id FROM website_shared_publish_limits LIMIT 1").first();
+      await env.DB.prepare("SELECT project_id FROM website_site_release_cleanup LIMIT 1").first();
       schemaReady = true;
     } catch {
       schemaReady = false;
