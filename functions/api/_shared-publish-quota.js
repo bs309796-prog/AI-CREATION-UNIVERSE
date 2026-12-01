@@ -17,6 +17,10 @@ export async function consumeSharedPublishQuota({
   try {
     const windowStart = utcHour(now);
     const updatedAt = now.toISOString();
+    const retentionStart = utcHour(new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000));
+    await db.prepare(
+      "DELETE FROM website_shared_publish_limits WHERE project_id = ? AND window_start < ?"
+    ).bind(projectId, retentionStart).run();
     const consumed = await db.prepare(
       `INSERT INTO website_shared_publish_limits
          (project_id, window_start, request_count, updated_at)
