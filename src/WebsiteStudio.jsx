@@ -829,7 +829,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
     }
     if (section.type === "cta") return `<section class="cta"${designStyle}>${icon}${title}${content}${button}</section>`;
     if (section.type === "image") return `<section${designStyle}>${icon}${title}${image}${content}${button}</section>`;
-    if (section.type === "footer") return `<footer${designStyle}>${content || escapeHTML(website.name)}</footer>`;
+    if (section.type === "footer") return `<footer${designStyle}>${icon}${content || escapeHTML(website.name)}</footer>`;
     return `<section${designStyle}>${icon}${title}${content}${image}${items}${button}</section>`;
   }).join("\n");
 
@@ -2843,6 +2843,13 @@ export default function WebsiteStudio({ onBack }) {
         throw new Error("A font with this name is already uploaded. Rename the file and try again.");
       }
       const bytes = new Uint8Array(await file.arrayBuffer());
+      const signature = String.fromCharCode(...bytes.slice(0, 4));
+      const validSignature = extension === "woff2" ? signature === "wOF2"
+        : extension === "woff" ? signature === "wOFF"
+          : extension === "otf" ? signature === "OTTO"
+            : extension === "ttf" ? (signature === "true" || (bytes[0] === 0 && bytes[1] === 1 && bytes[2] === 0 && bytes[3] === 0))
+              : false;
+      if (!validSignature) throw new Error("The file content does not match its font extension. Choose a valid font file.");
       let binary = "";
       for (let offset = 0; offset < bytes.length; offset += 0x8000) {
         binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
