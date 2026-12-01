@@ -734,7 +734,16 @@ export default function WebsiteStudio({ onBack }) {
         item && typeof item.projectId === "string" &&
         /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.projectId) &&
         typeof item.ownerKey === "string" && /^[A-Za-z0-9_-]{40,64}$/.test(item.ownerKey)
-      ).slice(0, 50) : [];
+      ).slice(0, 50).map(item => ({
+        projectId: item.projectId,
+        ownerKey: item.ownerKey,
+        projectName: typeof item.projectName === "string" ? item.projectName.slice(0, 80) : "Website Project",
+        websiteName: typeof item.websiteName === "string" ? item.websiteName.slice(0, 100) : "Website",
+        publishedUrl: safePublishedUrl(item.publishedUrl || ""),
+        updatedAt: typeof item.updatedAt === "string" && Number.isFinite(Date.parse(item.updatedAt))
+          ? item.updatedAt
+          : new Date(0).toISOString()
+      })) : [];
     } catch {
       return [];
     }
