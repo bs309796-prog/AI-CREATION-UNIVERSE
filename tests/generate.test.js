@@ -22,6 +22,21 @@ function makeRequest(body) {
   });
 }
 
+test("AI generation does not consume Production D1 quota from a Preview hostname", async () => {
+  const response = await onRequestPost({
+    request: new Request("https://website-studio-generation-qu.ai-creation-universe.pages.dev/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: "Create a portfolio website" })
+    }),
+    env: {}
+  });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(data.success, false);
+  assert.match(data.error, /isolated Preview D1/);
+});
+
 test("fullCode mode returns bounded HTML, CSS, JavaScript and React source", async () => {
   const originalFetch = globalThis.fetch;
   const generated = {
