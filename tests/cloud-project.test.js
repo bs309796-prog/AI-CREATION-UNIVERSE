@@ -25,6 +25,7 @@ function makeDatabase() {
   const versions = new Map();
   const contactOwners = new Map();
   const inboxRows = new Map();
+  const siteSettings = new Map();
 
   const db = {
     prepare(sql) {
@@ -46,6 +47,7 @@ function makeDatabase() {
                 }
                 return { ...row };
               }
+              if (query.includes("FROM website_site_settings")) return siteSettings.get(values[0]) || null;
               if (query.includes("FROM website_cloud_project_versions")) {
                 return (versions.get(values[0]) || []).find(item => item.version === values[1]) || null;
               }
@@ -61,6 +63,12 @@ function makeDatabase() {
               return { results: [] };
             },
             async run() {
+              if (query.startsWith("UPDATE website_site_settings SET site_status")) {
+                const [updated_at, projectId] = values;
+                const row = siteSettings.get(projectId);
+                if (row) Object.assign(row, { site_status: "suspended", updated_at });
+                return { success: true };
+              }
               if (query.startsWith("INSERT INTO website_contact_owners")) {
                 const [projectId, site_name, owner_key_hash, created_at] = values;
                 contactOwners.set(projectId, { project_id: projectId, site_name, owner_key_hash, created_at });
@@ -124,7 +132,7 @@ function makeDatabase() {
       };
     }
   };
-  return { db, projects, versions, contactOwners, inboxRows };
+  return { db, projects, versions, contactOwners, inboxRows, siteSettings };
 }
 
 test("cloud save creates a private project and first version", async () => {
