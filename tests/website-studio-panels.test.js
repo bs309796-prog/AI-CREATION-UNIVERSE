@@ -100,3 +100,12 @@ test("cloud release restore and project deletion use the shared confirmation dia
   assert.doesNotMatch(source, /window\.confirm\("Restore this website release/);
   assert.doesNotMatch(source, /window\.confirm\(\`Restore cloud version/);
 });
+
+
+test("custom-domain remove and primary actions use explicit in-app confirmations", () => {
+  assert.match(source, /action: "manage-shared-domain"/);
+  assert.match(source, /action: "remove-pages-custom-domain"/);
+  assert.match(source, /Set primary custom domain\?/);
+  assert.match(source, /remove the old DNS CNAME and validation TXT records/);
+  assert.doesNotMatch(source, /window\.confirm\(/);
+});
