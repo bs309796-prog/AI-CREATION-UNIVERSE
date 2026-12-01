@@ -37,6 +37,14 @@ function makeDb() {
               return { results: [] };
             },
             async run() {
+              if (query.startsWith("UPDATE website_contact_messages SET is_read = 1")) {
+                const [messageId, projectId] = values;
+                const existing = messages.get(projectId) || [];
+                const item = existing.find(message => message.id === messageId);
+                if (!item) return { success: true, meta: { changes: 0 } };
+                item.is_read = 1;
+                return { success: true, meta: { changes: 1 } };
+              }
               if (query.startsWith("DELETE FROM website_contact_messages")) {
                 const [messageId, projectId] = values;
                 const existing = messages.get(projectId) || [];
@@ -147,6 +155,30 @@ test("owner inbox returns messages only to the matching owner key", async () => 
   assert.equal(data.messages.length, 1);
   assert.equal(data.messages[0].name, "Visitor");
   assert.equal(data.messages[0].email, "visitor@example.com");
+});
+
+test("owner can mark a contact message as read", async () => {
+  const { db, owners, messages } = makeDb();
+  owners.set(PROJECT_ID, {
+    project_id: PROJECT_ID,
+    site_name: "Demo Website",
+    owner_key_hash: await sha256Hex(OWNER_KEY)
+  });
+  messages.set(PROJECT_ID, [{
+    id: 17, sender_name: "Visitor", sender_email: "visitor@example.com",
+    message: "Hello", is_read: 0, created_at: "2026-12-01T00:00:00.000Z"
+  }]);
+  const response = await loadInbox({
+    request: request("https://example.test/api/contact-inbox/messages", {
+      projectId: PROJECT_ID, action: "markRead", messageId: 17
+    }, { Authorization: `Bearer ${OWNER_KEY}` }),
+    env: { DB: db }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.success, true);
+  assert.equal(data.readMessageId, 17);
+  assert.equal(messages.get(PROJECT_ID)[0].is_read, 1);
 });
 
 test("owner inbox rejects an incorrect private key", async () => {
