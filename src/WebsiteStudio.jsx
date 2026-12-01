@@ -824,6 +824,8 @@ export default function WebsiteStudio({ onBack }) {
     }
     return starterWebsite();
   });
+  const currentWebsiteRef = useRef(website);
+  currentWebsiteRef.current = website;
   const [activePageId, setActivePageId] = useState(null);
   const [activeSectionId, setActiveSectionId] = useState(null);
   const [prompt, setPrompt] = useState("");
@@ -1034,6 +1036,22 @@ export default function WebsiteStudio({ onBack }) {
     }, 250);
     return () => window.clearTimeout(timeoutId);
   }, [website]);
+
+  useEffect(() => {
+    const flushCurrentProject = () => {
+      try {
+        localStorage.setItem("acu-website-current-project", JSON.stringify(currentWebsiteRef.current));
+      } catch (error) {
+        console.warn("Could not flush the current Website Studio project:", error?.message || error);
+      }
+    };
+    window.addEventListener("pagehide", flushCurrentProject);
+    return () => {
+      window.removeEventListener("pagehide", flushCurrentProject);
+      // Also flush on in-app navigation away from Website Studio.
+      flushCurrentProject();
+    };
+  }, []);
 
   useEffect(() => {
     const source = activeSection?.type === "hero"
