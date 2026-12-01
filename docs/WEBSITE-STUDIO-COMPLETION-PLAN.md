@@ -709,3 +709,9 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Turning off `SHARED_CUSTOM_DOMAINS_ENABLED` prevents new custom-domain registrations and primary-domain changes, but existing domains can still be checked, retried, and removed while shared hosting and the Cloudflare credentials remain configured.
 - The API enforces a maximum of five custom domains per website, compensates by deleting the Cloudflare hostname if D1 persistence fails after creation, makes provider deletion retryable after an upstream 404, and prevents cloud-project deletion while a provider-managed custom hostname remains attached.
 - Website Studio hides/disables unsupported actions when the backend readiness or creation flag is off. The existing Pages custom-domain workflow is unaffected.
+
+
+## Custom-code security review in pre-publish audit — development update (2026-12-01)
+
+- Extended the pre-publish audit to flag dynamic code execution/document.write, external scripts and embedded content, inline HTML event handlers, and custom JavaScript network requests.
+- The audit provides review warnings and does not claim to sandbox or fully prove arbitrary user-authored code safe. The sandboxed preview remains a review aid, not a production security guarantee.
