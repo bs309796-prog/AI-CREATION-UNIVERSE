@@ -433,3 +433,11 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 
 - Upgraded GitHub Actions checkout/setup-node from v4 to v5 and the validation Node.js runtime from 20 to 22, addressing the deprecation warning emitted by the previous CI runs.
 - The workflow change is source-only and will be confirmed by its own CI run. It does not alter the Cloudflare runtime or production deployment.
+
+
+## AI-generated website URL safety — 2026-12-01
+
+- The full-website generation schema now validates AI-provided navigation URLs before returning them to the editor. It accepts safe same-site relative page links, fragment links, HTTPS links, `mailto:` and `tel:` links; it strips `javascript:`, `data:`, protocol-relative, malformed, and other unsupported destinations.
+- Generated section images and hero background images now accept HTTPS URLs only; data URLs, HTTP URLs, and malformed URLs are removed.
+- Added regression coverage for unsafe link schemes, relative page links, HTTPS images, and email links.
+- Verification: latest code commit `985fd4643696672f7d07323560dd976b77839a55`, GitHub Actions run [46564430330](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46564430330): **106 tests passed, 0 failed; Vite production build passed**.
