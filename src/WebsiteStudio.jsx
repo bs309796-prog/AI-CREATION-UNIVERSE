@@ -555,7 +555,9 @@ function auditWebsite(website, { inboxActivated = false } = {}) {
     add("error", "A private API/cloud credential appears in public website content. Remove it and store the credential in a secured server-side Worker secret.", "Security");
   }
   const possibleSecretPatterns = [
-    /\b(?:api[_-]?key|client[_-]?secret|access[_-]?token)\s*[:=]\s*["'][^"']{16,}["']/i
+    /\b(?:api[_-]?key|client[_-]?secret|access[_-]?token|service[_-]?role|secret)\s*[:=]\s*["']?[^"'\s,;]{16,}/i,
+    /[?&](?:api[_-]?key|client[_-]?secret|access[_-]?token)=([^&#\s]{16,})/i,
+    /\bAuthorization\s*:\s*Bearer\s+[A-Za-z0-9._-]{20,}/i
   ];
   if (possibleSecretPatterns.some(pattern => pattern.test(publicWebsiteSource))) {
     add("warning", "A value labelled as an API key or access token may be private. Verify it is safe to expose; otherwise move it to a secured server-side Worker secret.", "Security");
