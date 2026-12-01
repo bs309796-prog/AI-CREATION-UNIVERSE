@@ -50,8 +50,11 @@ function safeImage(value) {
     }
   }
 
-  // Keep same-origin asset paths, but reject protocol-relative URLs and traversal.
-  if (/^\/(?!\/)[A-Za-z0-9._~!$&'()*+,;=:@%/-]*$/.test(image)) {
+  // Keep same-origin asset paths, but reject protocol-relative URLs,
+  // encoded separators and traversal segments before browser URL normalization.
+  if (/%(?:2f|5c)/i.test(image)) return "";
+  if (/^\/(?!\/)[A-Za-z0-9._~!  // Keep same-origin asset paths, but reject protocol-relative URLs and traversal.
+  if (/^\/(?!\/)[A-Za-z0-9._~!$&'()*+,;=:@%/-]*$/.test(image)) {'()*+,;=:@%/-]*$/.test(image)) {
     const segments = image.split("/");
     if (segments.some(segment => segment === "." || segment === ".." || /^%2e/i.test(segment))) return "";
     return escapeHTML(image);
