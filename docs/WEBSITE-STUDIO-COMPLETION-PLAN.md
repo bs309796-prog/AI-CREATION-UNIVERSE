@@ -420,3 +420,16 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 - Added opportunistic retention cleanup for per-project publish quota windows older than seven days; any remaining quota rows are deleted automatically with their cloud project through the migration foreign key. Regression coverage verifies the retention cutoff.
 
 - Latest code verification after adding seven-day quota-window retention: commit `fd72a45880aff77d460ffe887bcd59b123821fd6`, GitHub Actions run [46563736378](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46563736378): **101 tests passed, 0 failed; Vite production build passed**.
+
+
+## Shared Worker contact form request hardening — 2026-12-01
+
+- The shared-site Worker now reads contact submissions as a bounded stream with a 16 KiB byte limit, instead of calling `request.text()` on an unbounded request body before forwarding it to the contact handler.
+- Rejects oversized declared or streamed bodies with HTTP 413, unsupported media types with HTTP 415, malformed UTF-8/JSON, and non-object JSON payloads before any message insert. JSON and URL-encoded form submissions remain supported.
+- Added four regression tests covering declared size, streamed size without Content-Length, unsupported content types, and non-object JSON.
+- Verified code commit `e9736ad3c02021f2678d42657c9ded00b119d671`, GitHub Actions run [46564033124](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46564033124): **105 tests passed, 0 failed; Vite production build passed**.
+
+## Validation workflow runtime maintenance — 2026-12-01
+
+- Upgraded GitHub Actions checkout/setup-node from v4 to v5 and the validation Node.js runtime from 20 to 22, addressing the deprecation warning emitted by the previous CI runs.
+- The workflow change is source-only and will be confirmed by its own CI run. It does not alter the Cloudflare runtime or production deployment.
