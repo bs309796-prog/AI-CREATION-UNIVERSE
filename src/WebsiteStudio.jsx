@@ -1623,7 +1623,8 @@ export default function WebsiteStudio({ onBack }) {
 
   const publishWebsite = async () => {
     if (!website.pages.length) return setMessage("Add at least one page before publishing.");
-    const report = auditWebsite(website, { inboxActivated });
+    // Publishing always saves to Cloud first, which activates the private Owner Inbox.
+    const report = auditWebsite(website, { inboxActivated: true });
     setQualityReport(report);
     setShowQualityReport(true);
     const blockingErrors = report.filter(item => item.level === "error");
