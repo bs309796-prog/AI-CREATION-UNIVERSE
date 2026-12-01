@@ -1509,7 +1509,7 @@ export default function WebsiteStudio({ onBack }) {
             image: section.image || previousSection?.image || "",
             imageAlt: imageChanged
               ? (section.imageAlt || "")
-              : (section.imageAlt ?? previousSection?.imageAlt ?? ""),
+              : (section.imageAlt?.trim() ? section.imageAlt : (previousSection?.imageAlt || "")),
             heroBackgroundImage: section.heroBackgroundImage || previousSection?.heroBackgroundImage || ""
           };
         });
