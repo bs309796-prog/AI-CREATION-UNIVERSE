@@ -247,12 +247,16 @@ export async function onRequestPost({ request, env }) {
       // A simultaneous publish/rollback may activate a different release after
       // this batch. Confirm our release is still the active pointer before
       // reporting this publish as successful.
-      const activated = await env.DB.prepare(`
-        SELECT current_release_id
-        FROM website_site_settings
-        WHERE project_id = ?
-        LIMIT 1
-      `).bind(projectId).first();
+      // Read from the D1 primary so read-after-write verification cannot be answered by a lagging replica.
+    const verificationDb = typeof env.DB.withSession === "function"
+      ? env.DB.withSession("first-primary")
+      : env.DB;
+    const activated = await verificationDb.prepare(`
+      SELECT current_release_id
+      FROM website_site_settings
+      WHERE project_id = ?
+      LIMIT 1
+    `).bind(projectId).first();
       if (activated?.current_release_id !== releaseId) {
         // Keep this immutable release and its R2 objects for now. A concurrent
         // rollback may already have read this release's manifest and be checking
