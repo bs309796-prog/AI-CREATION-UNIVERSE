@@ -113,7 +113,7 @@ Implemented in source:
 
 Remaining before this path is usable:
 - Provision isolated Preview D1 and R2 resources; bind the private R2 bucket as `SITE_ASSETS` to both the Pages Functions publisher and shared Worker.
-- Apply migrations 0005–0009 to Preview only and verify all required tables and indexes.
+- Apply migrations 0005–0010 to Preview only and verify all required tables and indexes.
 - Configure the Cloudflare for SaaS fallback origin, platform hostname zone, wildcard DNS/TLS, Worker routes, and Preview-only API secrets.
 - Deploy the shared Worker in Preview, then execute the automated suite and verify publish, contact routing, domain lifecycle, retention and rollback under runtime conditions.
 
@@ -181,7 +181,7 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 - Publish preserves immutable R2 objects after a committed activation if a concurrent operation wins or verification becomes unavailable; it does not delete data that a rollback may already have preflighted.
 - Cloud project save and restore now increment version numbers, update the Owner Inbox metadata, create snapshots, and prune history in atomic D1 batches. Deleting a cloud project also removes its D1 records atomically after shared asset cleanup.
 - Validation commit `2a8324e`: 130 regression tests passed, 0 failed; Vite production build passed. Cloudflare Pages Preview build deployed successfully at [Preview](https://4712c17a.ai-creation-universe.pages.dev).
-- These checks do not provision or exercise the shared Worker, private R2 bucket, Preview D1, migrations 0005/0006, DNS, or TLS. The root Pages config still has no Preview D1 override; treat Preview D1 writes as potentially Production writes until isolation is provisioned.
+- These checks do not provision or exercise the shared Worker, private R2 bucket, Preview D1, migrations 0005–0010, DNS, or TLS. The root Pages config still has no Preview D1 override; treat Preview D1 writes as potentially Production writes until isolation is provisioned.
 
 ## 14. Readiness dependency and imported URL hardening — 2026-12-01
 
