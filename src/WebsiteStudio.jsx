@@ -1008,7 +1008,9 @@ export default function WebsiteStudio({ onBack }) {
 
   const onPageDrop = (event, targetIndex) => {
     event.preventDefault();
-    const sourceIndex = Number(event.dataTransfer.getData("page-index"));
+    const rawSourceIndex = event.dataTransfer.getData("page-index");
+    if (rawSourceIndex === "") return;
+    const sourceIndex = Number(rawSourceIndex);
     if (!Number.isInteger(sourceIndex) || sourceIndex < 0 ||
         sourceIndex >= website.pages.length || targetIndex < 0 ||
         targetIndex >= website.pages.length || sourceIndex === targetIndex) return;
@@ -1039,7 +1041,9 @@ export default function WebsiteStudio({ onBack }) {
 
   const onSectionDrop = (event, targetIndex) => {
     event.preventDefault();
-    const sourceIndex = Number(event.dataTransfer.getData("section-index"));
+    const rawSourceIndex = event.dataTransfer.getData("section-index");
+    if (rawSourceIndex === "") return;
+    const sourceIndex = Number(rawSourceIndex);
     if (!Number.isInteger(sourceIndex) || !activePage ||
         sourceIndex < 0 || sourceIndex >= activePage.sections.length ||
         targetIndex < 0 || targetIndex >= activePage.sections.length ||
