@@ -81,7 +81,7 @@ function readiness(env) {
     env?.SHARED_CUSTOM_DOMAINS_ENABLED === "true";
   return {
     enabled,
-    ready: enabled && /^[a-f0-9]{32}$/i.test(zoneId) && Boolean(token) && Boolean(cnameTarget),
+    ready: enabled && /^[a-f0-9]{32}$/i.test(zoneId) && Boolean(token) && Boolean(cnameTarget) && Boolean(env?.DB),
     cnameTarget
   };
 }
@@ -146,17 +146,25 @@ async function persistProviderState(env, projectId, hostname, providerId, result
 export async function onRequestGet({ request, env }) {
   if (!previewDatabaseIsolated(request, env)) return reply(previewDatabaseIsolationError(), 503);
   const state = readiness(env);
+  let schemaReady = false;
+  if (state.ready) {
+    try {
+      await env.DB.prepare("SELECT provider_hostname_id, ownership_verification_json, ssl_validation_json, updated_at FROM website_site_domains LIMIT 1").first();
+      schemaReady = true;
+    } catch {}
+  }
+  const ready = state.ready && schemaReady;
   return reply({
-    success: state.ready,
+    success: ready,
     enabled: state.enabled,
-    ready: state.ready,
+    ready,
     cnameTarget: state.cnameTarget,
     message: !state.enabled
       ? "Shared custom domains are disabled. Existing Pages custom domains are unaffected."
       : state.ready
         ? "Cloudflare for SaaS custom-hostname credentials are configured."
         : "Configure CLOUDFLARE_ZONE_ID, CLOUDFLARE_API_TOKEN, and SHARED_HOSTING_CNAME_TARGET before enabling shared custom domains."
-  }, state.enabled && !state.ready ? 503 : 200);
+  }, state.enabled && !ready ? 503 : 200);
 }
 
 export async function onRequestPost({ request, env }) {
@@ -166,6 +174,11 @@ export async function onRequestPost({ request, env }) {
     if (!state.enabled) return reply({ success: false, error: "Shared custom-domain management is disabled." }, 404);
     if (!state.ready || !env?.DB) {
       return reply({ success: false, error: "Shared custom-domain credentials, D1, or CNAME target are not configured." }, 503);
+    }
+    try {
+      await env.DB.prepare("SELECT provider_hostname_id, ownership_verification_json, ssl_validation_json, updated_at FROM website_site_domains LIMIT 1").first();
+    } catch {
+      return reply({ success: false, error: "Apply shared custom-domain migration 0008 before using this feature." }, 503);
     }
 
     const parsed = await readBody(request);
@@ -213,6 +226,7 @@ export async function onRequestPost({ request, env }) {
       if (existing?.provider_hostname_id) {
         const result = await cloudflareRequest(env, `${providerPath}/${encodeURIComponent(existing.provider_hostname_id)}`);
         const saved = await persistProviderState(env, projectId, hostname, existing.provider_hostname_id, result, false);
+        saved.isPrimary = Boolean(existing.is_primary);
         return reply({ success: true, ...saved, cnameTarget: state.cnameTarget, message: "Existing custom-domain verification status refreshed." });
       }
       const conflict = await env.DB.prepare(`
@@ -253,6 +267,7 @@ export async function onRequestPost({ request, env }) {
         });
       }
       const saved = await persistProviderState(env, projectId, hostname, providerId, current, false);
+      saved.isPrimary = Boolean(existing.is_primary);
       return reply({
         success: true, ...saved, cnameTarget: state.cnameTarget,
         message: action === "retry" ? "Cloudflare domain and certificate validation was asked to retry." : "Latest custom-domain and certificate status loaded."
