@@ -74,7 +74,7 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 ## Additional source hardening — 2026-12-01 (not tested)
 
 - AI generation now has explicit retry actions and a live 5,000-character prompt counter/limit in addition to the indeterminate progress indicator.
-- Pre-publish audit detects the exact private Owner Key and common API-secret patterns in custom HTML/CSS/JS/React. Error-level findings block publishing; warnings remain reviewable.
+- Pre-publish audit detects the exact private Owner Key anywhere in public page content and common API-secret patterns in exported website content/custom code. Error-level findings block publishing; warnings remain reviewable.
 - Page SEO audit now checks missing and duplicate titles/descriptions as well as common length guidance. Public HTTPS hero/content images supply Open Graph and Twitter sharing-image metadata.
 - Visual and rendered contact-form previews are disabled to prevent accidental writes to a real inbox. Published shared-hosting forms use the same-host Worker endpoint; Pages forms use the central Origin-checked endpoint.
 - Private JSON backups now use the mobile-safe download helper. Local/cloud duplicates receive new project identities and do not inherit old hosting/custom-domain state.
