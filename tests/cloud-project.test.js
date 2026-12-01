@@ -63,6 +63,41 @@ function makeDatabase() {
               return { results: [] };
             },
             async run() {
+              if (query.startsWith("UPDATE website_cloud_projects SET project_name = ?, project_json = ?") &&
+                  query.includes("current_version = current_version + 1")) {
+                const [project_name, project_json, updated_at, projectId] = values;
+                const row = projects.get(projectId);
+                if (row) Object.assign(row, {
+                  project_name, project_json, current_version: row.current_version + 1, updated_at
+                });
+                return { success: true };
+              }
+              if (query.startsWith("INSERT INTO website_contact_owners") && query.includes("SELECT project_id")) {
+                const [site_name, owner_key_hash, created_at, projectId] = values;
+                if (projects.has(projectId)) {
+                  contactOwners.set(projectId, { project_id: projectId, site_name, owner_key_hash, created_at });
+                }
+                return { success: true };
+              }
+              if (query.startsWith("INSERT INTO website_cloud_project_versions") &&
+                  query.includes("SELECT project_id, current_version")) {
+                const [created_at, projectId] = values;
+                const row = projects.get(projectId);
+                if (row) {
+                  const list = versions.get(projectId) || [];
+                  list.push({ version: row.current_version, project_json: row.project_json, created_at });
+                  versions.set(projectId, list);
+                }
+                return { success: true };
+              }
+              if (query.startsWith("DELETE FROM website_cloud_project_versions") &&
+                  query.includes("SELECT current_version - ?")) {
+                const [projectId, maxVersions] = values;
+                const currentVersion = projects.get(projectId)?.current_version ?? 0;
+                const cutoff = currentVersion - maxVersions;
+                versions.set(projectId, (versions.get(projectId) || []).filter(item => item.version > cutoff));
+                return { success: true };
+              }
               if (query.startsWith("UPDATE website_site_settings SET site_status")) {
                 const [updated_at, projectId] = values;
                 const row = siteSettings.get(projectId);
@@ -129,7 +164,11 @@ function makeDatabase() {
             }
           };
         }
-      };
+      },
+      async batch(statements) {
+        for (const statement of statements) await statement.run();
+        return [];
+      }
     }
   };
   return { db, projects, versions, contactOwners, inboxRows, siteSettings };
