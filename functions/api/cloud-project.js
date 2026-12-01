@@ -7,6 +7,46 @@ import {
 const MAX_PROJECT_BYTES = 1500 * 1024;
 const MAX_VERSIONS = 20;
 
+
+async function removeSharedSiteAssets(env, projectId) {
+  if (!env?.SITE_ASSETS) {
+    if (env?.SHARED_HOSTING_ENABLED === "true") {
+      throw Object.assign(new Error("Shared hosting storage is unavailable. The project was not deleted."), { status: 503 });
+    }
+    return;
+  }
+
+  // If an R2 binding is present, require the shared-hosting schema before
+  // deleting anything. A missing migration must never silently orphan assets.
+  const settings = await env.DB.prepare(`
+    SELECT site_status
+    FROM website_site_settings
+    WHERE project_id = ?
+    LIMIT 1
+  `).bind(projectId).first();
+
+  if (settings?.site_status === "published") {
+    await env.DB.prepare(`
+      UPDATE website_site_settings
+      SET site_status = 'suspended', updated_at = ?
+      WHERE project_id = ?
+    `).bind(new Date().toISOString(), projectId).run();
+  }
+
+  const prefix = `sites/${projectId}/`;
+  let cursor;
+  do {
+    const page = await env.SITE_ASSETS.list({
+      prefix,
+      limit: 1000,
+      ...(cursor ? { cursor } : {})
+    });
+    const keys = (page.objects || []).map(object => object.key).filter(Boolean);
+    if (keys.length) await env.SITE_ASSETS.delete(keys);
+    cursor = page.truncated ? page.cursor : undefined;
+  } while (cursor);
+}
+
 function reply(data, status = 200) {
   return Response.json(data, {
     status,
@@ -259,13 +299,17 @@ export async function onRequestPost({ request, env }) {
     }
 
     if (action === "delete") {
+      // Suspend public delivery and remove every R2 release object before
+      // deleting D1 metadata. If cleanup fails, keep the project for a safe retry.
+      await removeSharedSiteAssets(env, projectId);
+
       // Remove private inbox content with the cloud project to avoid orphaned
       // owner records and retained visitor messages after project deletion.
       await env.DB.prepare("DELETE FROM website_contact_messages WHERE project_id = ?").bind(projectId).run();
       await env.DB.prepare("DELETE FROM website_contact_owners WHERE project_id = ?").bind(projectId).run();
       await env.DB.prepare("DELETE FROM website_cloud_project_versions WHERE project_id = ?").bind(projectId).run();
       await env.DB.prepare("DELETE FROM website_cloud_projects WHERE project_id = ?").bind(projectId).run();
-      return reply({ success: true, message: "Cloud project, saved versions, and its Owner Inbox messages were deleted." });
+      return reply({ success: true, message: "Cloud project, saved versions, Owner Inbox messages, shared-hosting release files, and hosting records were deleted." });
     }
 
     return reply({ success: false, error: "Unsupported action." }, 400);
@@ -276,6 +320,7 @@ export async function onRequestPost({ request, env }) {
       success: false,
       error: status === 413 ? "Request is too large." :
         status === 400 ? "Invalid JSON request." :
+        status === 503 ? (error?.message || "Shared-hosting cleanup is not ready. The cloud project was not deleted; retry after checking the Preview D1/R2 bindings.") :
         "Cloud project operation failed. Check the D1 database migration and try again."
     }, status);
   }
