@@ -237,6 +237,13 @@ export async function onRequestPost({ request, env }) {
       if (conflict && conflict.project_id !== projectId) {
         return reply({ success: false, error: "This hostname is already connected to another website." }, 409);
       }
+      const domainCount = await env.DB.prepare(`
+        SELECT COUNT(*) AS total FROM website_site_domains
+        WHERE project_id = ? AND domain_type = 'custom'
+      `).bind(projectId).first();
+      if (Number(domainCount?.total || 0) >= 5) {
+        return reply({ success: false, error: "This website has reached the limit of five custom domains." }, 429);
+      }
       const result = await cloudflareRequest(env, providerPath, {
         method: "POST",
         body: JSON.stringify({
