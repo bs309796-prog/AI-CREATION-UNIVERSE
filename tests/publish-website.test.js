@@ -218,3 +218,30 @@ test("publish API stops before project creation when the Pages account limit is 
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("publish API enforces the body limit while streaming without Content-Length", async () => {
+  const chunk = new Uint8Array(1024 * 1024);
+  const request = new Request("https://example.test/api/publish-website", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: new ReadableStream({
+      start(controller) {
+        for (let i = 0; i < 21; i++) controller.enqueue(chunk);
+        controller.close();
+      }
+    }),
+    duplex: "half"
+  });
+  const response = await onRequestPost({
+    request,
+    env: {
+      DB: await makeDb(),
+      CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
+      CLOUDFLARE_API_TOKEN: "test-pages-write-token"
+    }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 413);
+  assert.match(data.error, /20 MB publishing limit/);
+});
