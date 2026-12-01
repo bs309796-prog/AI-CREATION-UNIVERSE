@@ -2549,7 +2549,7 @@ export default function WebsiteStudio({ onBack }) {
     setMessage(`Version ${entry.version} restored in the editor. Press Save to update the saved project.`);
   };
 
-  const saveProject = () => {
+  const saveProject = (confirmedOverwrite = false) => {
     const name = projectName.trim().slice(0, 80);
     if (!name) return setMessage("Please enter a project name before saving.");
 
@@ -2561,8 +2561,9 @@ export default function WebsiteStudio({ onBack }) {
         throw new Error("Saved project list is invalid.");
       }
       const alreadyExists = Object.prototype.hasOwnProperty.call(saved, name);
-      if (alreadyExists && !window.confirm(`A project named "${name}" already exists. Overwrite its saved version?`)) {
-        return setMessage("Save cancelled. The existing saved project was kept unchanged.");
+      if (alreadyExists && !confirmedOverwrite) {
+        setPageDialog({ type: "confirm-overwrite-local-project", projectName: name, value: name });
+        return;
       }
       const previousVersion = alreadyExists ? saved[name] : website;
       Object.defineProperty(saved, name, {
@@ -2601,6 +2602,14 @@ export default function WebsiteStudio({ onBack }) {
         ? "Device storage is full. Export JSON or remove large images."
         : "Save failed. Please export a JSON backup and try again.");
     }
+  };
+
+  const confirmOverwriteLocalProject = () => {
+    if (!pageDialog || pageDialog.type !== "confirm-overwrite-local-project") return;
+    const name = pageDialog.projectName;
+    setPageDialog(null);
+    setProjectName(name);
+    saveProject(true);
   };
 
   const loadProject = () => {
@@ -3970,7 +3979,7 @@ ${startPageLinks}
             }}
           >
             <h3 id="ws-page-dialog-title" style={{ margin: "0 0 8px", color: "#f8fafc" }}>
-              {pageDialog.type === "delete" ? "Delete page?" : pageDialog.type === "confirm-delete-local-project" ? "Delete local project?" : pageDialog.type === "confirm-template" ? "Replace current content?" : pageDialog.type === "load-local-project" ? "Load a saved project" : pageDialog.type === "rename-local-project" ? "Rename local project" : "Rename page"}
+              {pageDialog.type === "delete" ? "Delete page?" : pageDialog.type === "confirm-delete-local-project" ? "Delete local project?" : pageDialog.type === "confirm-overwrite-local-project" ? "Overwrite saved project?" : pageDialog.type === "confirm-template" ? "Replace current content?" : pageDialog.type === "load-local-project" ? "Load a saved project" : pageDialog.type === "rename-local-project" ? "Rename local project" : "Rename page"}
             </h3>
             <p id="ws-page-dialog-description" style={{ margin: "0 0 14px", fontSize: 14, color: "#cbd5e1", overflowWrap: "anywhere" }}>
               {pageDialog.type === "delete"
@@ -3979,9 +3988,11 @@ ${startPageLinks}
                   ? "Delete the local saved copy “" + pageDialog.value + "”? Its local version history will also be removed. Its cloud copy and published website will remain unchanged."
                   : pageDialog.type === "confirm-template"
                     ? "Applying the " + pageDialog.value + " template replaces the current pages and custom code. Save or duplicate your project first if you need to keep this work."
-                    : pageDialog.type === "load-local-project"
-                      ? "Choose which project saved on this device you want to open. The current editor content will be replaced."
-                      : pageDialog.type === "rename-local-project"
+                    : pageDialog.type === "confirm-overwrite-local-project"
+                      ? "A project named “" + pageDialog.value + "” already exists on this device. Replace its saved copy with the current editor content? A previous version will be added to local history."
+                      : pageDialog.type === "load-local-project"
+                        ? "Choose which project saved on this device you want to open. The current editor content will be replaced."
+                        : pageDialog.type === "rename-local-project"
                         ? "Choose a new name for this saved project. Its local version history will be moved with it."
                         : "Choose a name for this page. Its URL slug will be updated automatically."}
             </p>
@@ -4017,10 +4028,10 @@ ${startPageLinks}
               <button
                 type="button"
                 style={{ ...buttonStyle, background: pageDialog.type === "delete" ? "#b91c1c" : "#2563eb", color: "#fff", borderColor: "transparent" }}
-                onClick={pageDialog.type === "delete" ? confirmPageDelete : pageDialog.type === "confirm-delete-local-project" ? confirmDeleteSavedProject : pageDialog.type === "confirm-template" ? confirmApplyTemplate : pageDialog.type === "load-local-project" ? confirmLoadLocalProject : submitPageRename}
+                onClick={pageDialog.type === "delete" ? confirmPageDelete : pageDialog.type === "confirm-delete-local-project" ? confirmDeleteSavedProject : pageDialog.type === "confirm-overwrite-local-project" ? confirmOverwriteLocalProject : pageDialog.type === "confirm-template" ? confirmApplyTemplate : pageDialog.type === "load-local-project" ? confirmLoadLocalProject : submitPageRename}
                 disabled={["rename", "rename-local-project"].includes(pageDialog.type) && !String(pageDialog.value || "").trim()}
               >
-                {pageDialog.type === "delete" ? "Delete page" : pageDialog.type === "confirm-delete-local-project" ? "Delete local project" : pageDialog.type === "confirm-template" ? "Apply template" : pageDialog.type === "load-local-project" ? "Load project" : "Save name"}
+                {pageDialog.type === "delete" ? "Delete page" : pageDialog.type === "confirm-delete-local-project" ? "Delete local project" : pageDialog.type === "confirm-overwrite-local-project" ? "Overwrite project" : pageDialog.type === "confirm-template" ? "Apply template" : pageDialog.type === "load-local-project" ? "Load project" : "Save name"}
               </button>
             </div>
           </section>
