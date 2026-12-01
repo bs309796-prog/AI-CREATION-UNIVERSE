@@ -67,6 +67,12 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Added `aria-pressed` state to Visual Editor, Rendered Website, and responsive device preview selectors so assistive technology can identify the selected mode.
 - Source-only update; no tests, build, browser/device checks or deployment were run.
 
+## Mobile ZIP download fallback — source update (2026-12-01)
+
+- After ZIP generation, the exporter now keeps the generated Blob URL available for ten minutes and renders a visible, large-touch-target `Download Website ZIP` link beneath the status message.
+- The automatic download remains in place; the manual link is a second user-initiated path for mobile browsers that do not begin a download after asynchronous ZIP compression or whose download UI is delayed.
+- This improves recoverability but does not prove the Android download or extraction issue is resolved. No tests, build, browser/device checks or deployment were run.
+
 ## Development sequencing
 
 1. Finish any remaining source-level gaps in Phase B without running the acceptance suite.
