@@ -21,6 +21,23 @@ test("recognizes aria-labelledby as an accessible name for links and buttons", (
   assert.deepEqual(auditCustomHtmlAccessibility(html), []);
 });
 
+test("reports aria-labelledby references when every referenced ID is missing", () => {
+  const findings = auditCustomHtmlAccessibility('<a href="/next" aria-labelledby="missing-label"></a><button aria-labelledby="also-missing"></button>');
+  assert.deepEqual(findings.map(item => item.code), ["unnamed-links", "unnamed-buttons"]);
+  assert.equal(findings[0].count, 1);
+  assert.equal(findings[1].count, 1);
+});
+
+test("reports aria-labelledby references to empty elements", () => {
+  const findings = auditCustomHtmlAccessibility('<span id="empty-label"></span><a href="/next" aria-labelledby="empty-label"></a><span id="space-label">   </span><button aria-labelledby="space-label"></button>');
+  assert.deepEqual(findings.map(item => item.code), ["unnamed-links", "unnamed-buttons"]);
+});
+
+test("uses meaningful text from valid IDs in a multi-ID aria-labelledby reference", () => {
+  const html = '<span id="first-label">Continue</span><span id="second-label"></span><a href="/next" aria-labelledby="missing-label first-label second-label"></a>';
+  assert.deepEqual(auditCustomHtmlAccessibility(html), []);
+});
+
 test("recognizes explicit and wrapping labels and ignores hidden inputs", () => {
   const html = '<label for="email">Email</label><input id="email"><label>Name <input></label><input type="hidden" name="token">';
   assert.deepEqual(auditCustomHtmlAccessibility(html), []);
