@@ -74,6 +74,7 @@ test("HTML import records missing local references before sanitizing their attri
   assert.match(parser, /unbundledStylesheetCount \?/);
   assert.match(parser, /unbundledCssReferenceCount \?/);
   assert.match(parser, /removedSrcsetCount \?/);
+  assert.match(parser, /removedFormCount \?/);
 });
 
 test("counts responsive srcset attributes that single-file import removes", () => {
