@@ -13,7 +13,7 @@ import { safeImageSource } from "./studio/website-images.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES } from "./studio/website-normalization.js";
-import { classifyWebsiteStudioFeedback } from "./studio/feedback.js";
+import { classifyWebsiteStudioFeedback, getWebsiteStudioRecoveryGuidance } from "./studio/feedback.js";
 import { filterBlogPosts } from "./studio/blog-admin.js";
 import { prepareBlogPostPayload } from "./studio/blog-post-validation.js";
 import { filterStoreOrders, STORE_ORDER_FILTER_STATUSES, buildStoreOrdersCsv, buildStoreProductsCsv, filterStoreProducts, STORE_PRODUCT_FILTER_STATUSES, filterStoreCategories, buildStoreCategoriesCsv } from "./studio/store-admin.js";
@@ -3915,7 +3915,7 @@ export default function WebsiteStudio({ onBack }) {
         <input ref={existingHtmlImportRef} type="file" accept=".html,.htm,text/html" hidden onChange={importExistingHTML} />
       </div>
 
-      {message && <div role={messageSeverity === "error" ? "alert" : "status"} aria-live={messageSeverity === "error" || messageSeverity === "warning" ? "assertive" : "polite"} aria-atomic="true" data-feedback-severity={messageSeverity} style={{ padding: 10, background: messageSeverity === "error" ? "#fee2e2" : messageSeverity === "warning" ? "#fef3c7" : messageSeverity === "success" ? "#dcfce7" : "#eef2ff", color: "#1f2937", borderRadius: 8, marginBottom: 12 }}>{message}</div>}
+      {message && <div role={messageSeverity === "error" ? "alert" : "status"} aria-live={messageSeverity === "error" || messageSeverity === "warning" ? "assertive" : "polite"} aria-atomic="true" data-feedback-severity={messageSeverity} style={{ padding: 10, background: messageSeverity === "error" ? "#fee2e2" : messageSeverity === "warning" ? "#fef3c7" : messageSeverity === "success" ? "#dcfce7" : "#eef2ff", color: "#1f2937", borderRadius: 8, marginBottom: 12 }}>{message}{(messageSeverity === "error" || messageSeverity === "warning") && <p role="note" style={{ margin: "8px 0 0", fontSize: 12 }}>{getWebsiteStudioRecoveryGuidance(message)}</p>}</div>}
       {showSharedReleases && <div className="studio-panel" style={{ marginBottom: 14 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
           <h3 style={{ margin: 0 }}>Shared Website Releases</h3>
