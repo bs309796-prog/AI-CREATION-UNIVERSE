@@ -527,3 +527,10 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - The real editor prompt “Enter a name for this reusable component.” is now classified as a warning, with recovery guidance to complete the required information while preserving current work.
 - Source commit `0b711ef`; regression test commit `9b89cf0`.
 - Exact-head automated test/build and Preview verification pending; no Production changes.
+
+
+## WS-006 — project lookup and image format prerequisite feedback — 2026-12-03
+
+- Added explicit warning/recovery handling for a saved project name that cannot be found and for the image picker asking for a supported PNG/JPG/WebP/GIF file.
+- Source commit `afe64c7`; regression test commit `fa17e4e`.
+- Automated verification and fresh Preview remain pending; no Production changes.
