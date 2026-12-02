@@ -3902,7 +3902,7 @@ export default function WebsiteStudio({ onBack }) {
               <button type="button" style={buttonStyle} onClick={() => insertReusableComponent(component.id)} disabled={!activePage || activePage.sections.length >= 20}>Insert</button>
               <button type="button" style={buttonStyle} onClick={() => deleteReusableComponent(component.id)} aria-label={"Delete reusable component " + component.name}>×</button>
             </div>
-          )) : <small>No reusable components saved yet.</small>
+          )) : <small>No reusable components saved yet.</small>}
         </div>
 
         <div className="studio-live-editor" style={{ border: "1px solid #ddd", borderRadius: 12, padding: 14, minWidth: 0 }}>
