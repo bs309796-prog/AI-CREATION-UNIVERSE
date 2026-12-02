@@ -467,3 +467,10 @@ At the end of every session append:
 - After that Preview, documentation-only commits updated the ledger/task register/traceability through `719a58a`; no application source changed after `0d0e421` in this checkpoint.
 - The only observed Actions run is still `46952206047` on older head `7db6611` (277/280 pass; 3 fail). The fixes are committed at `1e43f3e` and `0d0e421`, but no fresh run is visible for current PR head `719a58a`. Do not claim green CI or a fresh build.
 - PR #13 remains OPEN/DRAFT and unmerged. Production `main` and live deployment are unchanged. WS-006 and Step 1 remain open.
+
+
+## Feedback classifier edge-case fix — 2026-12-03
+- Source audit found a false-positive edge case: phrases such as “was not successfully published” and “not properly connected” could match the positive success vocabulary because the negation guard only handled an immediate negated verb. The guard now accepts success qualifiers (`successfully`, `fully`, `properly`, `completely`) before the action verb.
+- Added explicit error recognition for contracted failures (`couldn't`, `can't`).
+- Added regression coverage for qualified negations, contracted failures, and a positive success control. Source commit `7563ae3`; test commit `e163b2a`.
+- Tests are added but not yet executed; exact-head CI/build and fresh Preview status remain pending. WS-006 and Step 1 remain OPEN. Production unchanged.
