@@ -28,7 +28,7 @@ test("published Blog Markdown renderer keeps template regex escapes and uses saf
   assert.ok(source.includes("Image Markdown inserted at the cursor position."), "image insertion should confirm cursor-aware placement");
   assert.ok(source.includes('ref={blogContentRef} aria-label="Article Markdown content"'), "Markdown editor should expose an accessible label and cursor reference");
   assert.ok(source.includes("Image URL must be a valid HTTPS address without embedded credentials."), "image insertion must reject unsafe URLs");
-  assert.ok(source.includes("Image Markdown inserted at the end of the article."), "image insertion should provide clear editor feedback");
+  assert.ok(source.includes("Image Markdown inserted at the cursor position."), "image insertion should provide clear editor feedback");
   assert.ok(source.includes("Article cover preview"), "Blog CMS should preview a selected cover image");
   assert.ok(source.includes("Use as Cover"), "Blog CMS should allow setting the supplied image as the article cover");
   assert.ok(source.includes("Insert into Article"), "Blog CMS should allow inserting image Markdown into article content");
