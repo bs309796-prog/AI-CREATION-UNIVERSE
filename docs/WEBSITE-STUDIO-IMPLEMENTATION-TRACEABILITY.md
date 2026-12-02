@@ -475,3 +475,13 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Added regression assertions for stable-ID transfer/resolution, move semantics, and the accessible alternatives.
 - Changes are committed on `website-studio-step1-editor-accessibility` (source `10809a2`, tests `cbbc6fb`). Static source assertions were inspected; a full automated test/build run and real browser/touch/keyboard acceptance are not yet confirmed.
 - Step 1 remains in progress; no production merge or deployment was performed.
+
+
+## Step 1 — Keyboard focus and mobile touch refinement — 2026-12-02
+
+- Added a high-visibility `:focus-visible` outline for interactive controls in Website Studio.
+- Increased page/section reorder controls to 42px minimum height on narrow screens and made the row layout wrap cleanly for touch use.
+- Added regression assertions for keyboard focus styling, responsive touch target sizing and touch-action behavior.
+- CSS commit `33e6d5d`; test commit `ebf7c7a`. These are implementation/test guards only; real-device visual verification and the full CI test/build remain outstanding.
+- Existing responsive single-column layout at widths up to 1000px and compact layout at 700px/420px were confirmed in the stylesheet review.
+- Step 1 remains in progress; production was not changed.
