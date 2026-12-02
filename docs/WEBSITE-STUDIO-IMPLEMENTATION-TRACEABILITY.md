@@ -569,3 +569,9 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - CI run `46952206047` exposed duplicate imports in `tests/website-studio-workflow-feedback.test.js`; removed the second named imports so the test module parses under Node ESM (`1e43f3e`).
 - Two reorder accessibility assertions came from the PR base test file: the page-help regex expected obsolete wording, and the section-control test sliced to the first `Preview` token in the full source rather than the end of the Section Manager. Added a corrected test file on the feature branch with current accessible page-help text and exact Page/Section/Reusable Component Manager boundaries (`0d0e421`).
 - Prior run outcome 277 pass / 3 fail; no test/build pass claim until fresh exact-head CI completes. Production unchanged.
+
+
+## Feedback classification edge-case correction — 2026-12-03
+- `src/studio/feedback.js` now checks qualified negation modifiers before success vocabulary, preventing “not successfully/fully/properly/completely [action]” from being announced as success. Contracted inability (`couldn't`, `can't`) is classified as error.
+- Regression tests cover four qualified negative outcomes, two contracted failures, and a positive published-success control. Commits: source `7563ae3`, tests `e163b2a`.
+- No test execution or current-head build/Preview evidence yet; do not mark acceptance complete.
