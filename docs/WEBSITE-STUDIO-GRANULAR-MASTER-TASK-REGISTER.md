@@ -299,3 +299,8 @@ For every task update, record:
 ### WS-006 — extended negative action wording — 2026-12-03
 - Guard now catches wasn't/weren't, was/were not and did/does/do not + success action, preventing false-positive success notices.
 - Source: df3438f; tests: 61cbcf4. Exact-head CI and Preview remain pending.
+
+
+### WS-006 — negated base-verb wording correction — 2026-12-03
+- Negative-success guard now recognizes base verbs as well as participles (for example “did not save”); focused regex check confirms negative phrases are guarded and affirmative success is not.
+- Source: 985c516. Exact-head automated tests/build and Preview remain pending.
