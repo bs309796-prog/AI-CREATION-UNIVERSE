@@ -39,7 +39,9 @@ test("Website Studio generation and section controls have programmatic labels", 
 });
 
 test("dynamic section item fields have unique, descriptive accessible names", () => {
-  assert.match(source, /aria-label=\{\x60Item \$\{index \+ 1\} content\x60\}/);\n  assert.match(source, /aria-label=\{\x60\$\{key\} theme color\x60\}/);\n  assert.match(source, /aria-label="Hide this page from search engine indexing"/);
+  assert.match(source, /aria-label=\{\x60Item \$\{index \+ 1\} content\x60\}/);
+  assert.match(source, /aria-label=\{\x60\$\{key\} theme color\x60\}/);
+  assert.match(source, /aria-label="Hide this page from search engine indexing"/);
 });
 
 test("advanced code fields retain label, help and mobile keyboard protections", () => {
