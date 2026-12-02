@@ -2181,9 +2181,9 @@ export default function WebsiteStudio({ onBack }) {
 
   const onPageDrop = (event, targetIndex) => {
     event.preventDefault();
-    const rawSourceIndex = event.dataTransfer.getData("page-index");
-    if (rawSourceIndex === "") return;
-    const sourceIndex = Number(rawSourceIndex);
+    const draggedPageId = event.dataTransfer.getData("application/x-acu-page-id") || event.dataTransfer.getData("text/plain");
+    if (!draggedPageId) return;
+    const sourceIndex = website.pages.findIndex(page => page.id === draggedPageId);
     if (!Number.isInteger(sourceIndex) || sourceIndex < 0 ||
         sourceIndex >= website.pages.length || targetIndex < 0 ||
         targetIndex >= website.pages.length || sourceIndex === targetIndex) return;
@@ -2214,9 +2214,9 @@ export default function WebsiteStudio({ onBack }) {
 
   const onSectionDrop = (event, targetIndex) => {
     event.preventDefault();
-    const rawSourceIndex = event.dataTransfer.getData("section-index");
-    if (rawSourceIndex === "") return;
-    const sourceIndex = Number(rawSourceIndex);
+    const draggedSectionId = event.dataTransfer.getData("application/x-acu-section-id") || event.dataTransfer.getData("text/plain");
+    if (!draggedSectionId) return;
+    const sourceIndex = activePage?.sections.findIndex(section => section.id === draggedSectionId) ?? -1;
     if (!Number.isInteger(sourceIndex) || !activePage ||
         sourceIndex < 0 || sourceIndex >= activePage.sections.length ||
         targetIndex < 0 || targetIndex >= activePage.sections.length ||
@@ -4321,8 +4321,8 @@ export default function WebsiteStudio({ onBack }) {
           <h3>Pages Manager</h3>
           {website.pages.map((page, index) => (
             <div key={page.id} className="studio-page-row" draggable
-              onDragStart={e => e.dataTransfer.setData("page-index", String(index))}
-              onDragOver={e => e.preventDefault()}
+              onDragStart={e => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("application/x-acu-page-id", page.id); e.dataTransfer.setData("text/plain", page.id); }}
+              onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; }}
               onDrop={e => onPageDrop(e, index)}
               style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 7, alignItems: "center" }}>
               <button type="button" style={{ ...buttonStyle, flex: 1, minWidth: 120, textAlign: "left", background: activePage?.id === page.id ? "#ede9fe" : "#fff" }}
@@ -4337,7 +4337,7 @@ export default function WebsiteStudio({ onBack }) {
               <button type="button" style={buttonStyle} title="Delete page" aria-label={`Delete page ${page.title}`} onClick={() => deletePage(page.id)}>×</button>
             </div>
           ))}
-          <small>Drag pages to reorder them, or use the up/down buttons.</small>
+          <small id="ws-page-reorder-help">Drag pages to reorder them, or use the labelled Move page up/down buttons for keyboard and touch-friendly reordering.</small>
           <button style={{ ...buttonStyle, width: "100%" }} onClick={addPage}>+ Add Page</button>
 
           <hr />
@@ -4349,11 +4349,11 @@ export default function WebsiteStudio({ onBack }) {
           </select>
           {activePage?.sections.map((section, index) => (
             <div className="studio-section-row" key={section.id} draggable
-              onDragStart={e => e.dataTransfer.setData("section-index", String(index))}
-              onDragOver={e => e.preventDefault()}
+              onDragStart={e => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("application/x-acu-section-id", section.id); e.dataTransfer.setData("text/plain", section.id); }}
+              onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; }}
               onDrop={e => onSectionDrop(e, index)}
               style={{}}>
-              <button className="studio-section-name" style={{ ...buttonStyle, background: activeSectionId === section.id ? "#ede9fe" : "#fff" }}
+              <button className="studio-section-name" type="button" aria-label={`Select ${section.type} section ${section.title || "Untitled"}`} style={{ ...buttonStyle, background: activeSectionId === section.id ? "#ede9fe" : "#fff" }}
                 onClick={() => setActiveSectionId(section.id)}>
                 ⠿ {section.type}: {section.title || "Untitled"}
               </button>
@@ -4365,7 +4365,7 @@ export default function WebsiteStudio({ onBack }) {
               <button type="button" style={buttonStyle} title="Delete section" aria-label={`Delete ${section.type} section`} onClick={() => removeSection(section.id)}>×</button>
             </div>
           ))}
-          <small>Sections को ऊपर/नीचे खिसकाएँ या drag करके क्रम बदलें।</small>
+          <small id="ws-section-reorder-help">Sections को drag करके क्रम बदलें, या keyboard और touch-friendly reordering के लिए labelled Move section up/down buttons इस्तेमाल करें।</small>
           <hr />
           <h4>Reusable Component Library</h4>
           <p style={{ fontSize: 12 }}>Save a designed section once, then insert copies on any page in this website.</p>
