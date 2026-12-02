@@ -180,3 +180,15 @@ At the end of every session append:
 - Cloudflare Preview/browser/screen-reader/keyboard/mobile acceptance: NOT VERIFIED.
 - Production `main`, Production D1, DNS, secrets, billable resources and customer data: UNCHANGED.
 - WS-006 remains OPEN. Next action: add actionable recovery guidance for cloud save/load, inbox and export/import/publishing failures, with focused regression tests; then confirm CI and Preview.
+
+
+## WS-006 first CI regression and correction checkpoint — 2026-12-02
+
+- First CI for severity implementation commit `03f66a4950cb51b0ad43e4f68b3cdad3cbc685de`: FAILED, 279 passed / 2 failed / 281 total.
+- Failure A: previous source-level test asserted the old static `role="status"` markup. Updated to assert severity-driven role and aria-live attributes; test commit `09c8d5dc4152f11d0c257dac502bb120df04ba3f`.
+- Failure B: classifier treated "blocked" as warning before recognizing plural "errors". Updated error matcher to recognize `error(s)`; helper fix commit `e394da9a5fa939bcb3dd4f2324cf10e7cc3cb206`.
+- Current branch code/test checkpoint: `09c8d5dc4152f11d0c257dac502bb120df04ba3f`; latest docs update commit follows.
+- Retest workflow/checks for the corrected head are not yet visible; status PENDING, not passed.
+- Cloudflare Preview for corrected head: NOT VERIFIED; browser/screen-reader/mobile acceptance: NOT VERIFIED.
+- Task remains WS-006 OPEN; continue after confirming corrected CI, then remaining cloud/inbox/export/publish recovery states.
+- Production `main`, Production D1, DNS, secrets, billable resources and customer data remain unchanged.
