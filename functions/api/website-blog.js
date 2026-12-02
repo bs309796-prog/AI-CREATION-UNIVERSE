@@ -224,6 +224,18 @@ export async function onRequestPost({ request, env }) {
       return send({ success: true, category: { id, name, slug } }, 201);
     }
 
+    if (action === "update_category") {
+      const id = text(body.id, 80);
+      const name = text(body.name, 80);
+      const slug = slugify(body.slug || name);
+      if (!ID_RE.test(id) || !name || !slug) return send({ success: false, error: "A valid category id, name and slug are required." }, 400);
+      const result = await env.DB.prepare(
+        "UPDATE website_blog_categories SET name = ?, slug = ?, updated_at = ? WHERE id = ? AND project_id = ?"
+      ).bind(name, slug, now, id, projectId).run();
+      if (!result.meta?.changes) return send({ success: false, error: "Category not found." }, 404);
+      return send({ success: true, category: { id, name, slug } });
+    }
+
     if (action === "list_categories") {
       const result = await env.DB.prepare(
         "SELECT id, name, slug, created_at, updated_at FROM website_blog_categories WHERE project_id = ? ORDER BY name LIMIT 100"
