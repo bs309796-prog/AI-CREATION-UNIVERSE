@@ -213,3 +213,9 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Static validation correction: fixed escaping in the wrapping-label matcher after CI caught a JavaScript regular-expression parse error; the next branch validation run includes this correction.
 
 - Accessibility audit extension: custom HTML now also receives duplicate-ID checks, heading-level skip detection, and multiple-H1 warnings; focused regression tests cover duplicates, skipped levels, multiple H1s and a valid sequential hierarchy. This remains heuristic source validation pending the final browser/assistive-technology acceptance pass.
+
+## Search metadata enhancement — Schema.org structured data (2026-12-02)
+
+- Added safe generic `WebSite` and `WebPage` JSON-LD to generated standalone HTML, ZIP exports and published pages using the existing canonical URL, per-page title/description and configured language.
+- Structured data intentionally does not infer a business, person, address, product, rating or other unverified entity type. Metadata strings are bounded, script-breaking characters are escaped, and non-HTTPS/invalid canonical URLs omit the block.
+- Added regression tests for entity linkage, malicious closing-script text, invalid URL schemes, bounded fields and language fallback. Browser search-engine validation remains part of final acceptance.
