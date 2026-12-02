@@ -1306,6 +1306,7 @@ function parseImportedExistingHTML(source, fileName) {
   const unbundledStylesheetCount = countUnbundledStylesheetReferences(document.querySelectorAll('link[rel~="stylesheet"]'));
   const unbundledCssReferenceCount = countUnbundledCssReferences(inlineStyles);
   const removedSrcsetCount = countRemovedSrcsetReferences(document.querySelectorAll("[srcset]"));
+  const removedFormCount = document.querySelectorAll("form").length;
   const linkedStyles = Array.from(document.querySelectorAll('link[rel~="stylesheet"]'))
     .map(node => node.getAttribute("href") || "")
     .map(href => {
@@ -1366,11 +1367,12 @@ function parseImportedExistingHTML(source, fileName) {
     warnings: [
       "JavaScript and embedded frames were removed for safety. Review and add trusted scripts manually in Advanced Code Editor.",
       linkedStyles.length ? "External HTTPS stylesheets were retained as CSS imports; review their sources before publishing." : "",
-      unbundledAssetCount ? `${unbundledAssetCount} relative image or media asset reference(s) were found. A single HTML import cannot copy those files; upload the assets separately and update their paths before publishing.` : "",
-      unbundledNavigationCount ? `${unbundledNavigationCount} relative page link(s) were found. Single HTML import does not bring in linked pages; recreate the pages and update navigation before publishing.` : "",
-      unbundledStylesheetCount ? `${unbundledStylesheetCount} local stylesheet link(s) could not be bundled. Add the CSS manually or use a multi-file import workflow.` : "",
-      unbundledCssReferenceCount ? `${unbundledCssReferenceCount} relative CSS asset reference(s) were found. Those assets are not copied by single HTML import; add them separately and update the CSS paths.` : "",
-      removedSrcsetCount ? `${removedSrcsetCount} responsive image source set(s) were removed. Add optimized image variants manually after import.` : ""
+      unbundledAssetCount ? `${unbundledAssetCount} local or non-HTTPS image or media reference(s) were found. A single HTML import cannot copy those files; upload the assets separately and update their paths before publishing.` : "",
+      unbundledNavigationCount ? `${unbundledNavigationCount} local or unsupported page link(s) were found. Single HTML import does not bring in linked pages; recreate the pages and update navigation before publishing.` : "",
+      unbundledStylesheetCount ? `${unbundledStylesheetCount} local or non-HTTPS stylesheet link(s) could not be bundled. Add the CSS manually or use a multi-file import workflow.` : "",
+      unbundledCssReferenceCount ? `${unbundledCssReferenceCount} local or non-HTTPS CSS asset reference(s) were found. Those assets are not copied by single HTML import; add them separately and update the CSS paths.` : "",
+      removedSrcsetCount ? `${removedSrcsetCount} responsive image source set(s) were removed. Add optimized image variants manually after import.` : "",
+      removedFormCount ? `${removedFormCount} form(s) were imported without their original submit actions or scripts for safety. Configure each form to use Website Studio Owner Inbox or a trusted endpoint before publishing.` : ""
     ].filter(Boolean)
   };
 }
