@@ -72,7 +72,8 @@ function normalizePost(body, existing = {}) {
   const title = text(body.title ?? existing.title, 180);
   const slug = slugify(body.slug ?? existing.slug ?? title);
   const status = body.status ?? existing.status ?? "draft";
-  const tags = parseTags(body.tags ?? existing.tags ?? []);
+  const existingTags = (() => { try { return JSON.parse(existing.tags_json || "[]"); } catch { return []; } })();
+  const tags = parseTags(body.tags ?? existing.tags ?? existingTags);
   const coverImageUrl = safeImage(body.coverImageUrl ?? existing.cover_image_url ?? "");
   const categoryId = text(body.categoryId ?? existing.category_id ?? "", 80) || null;
   if (!title) return { error: "A post title is required." };

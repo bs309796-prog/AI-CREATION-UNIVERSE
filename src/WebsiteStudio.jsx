@@ -1074,6 +1074,11 @@ export default function WebsiteStudio({ onBack }) {
   const [inboxRetentionDays, setInboxRetentionDays] = useState("90");
   const [inboxLoading, setInboxLoading] = useState(false);
   const [ownerKeyVisible, setOwnerKeyVisible] = useState(false);
+  const [blogPosts, setBlogPosts] = useState([]);
+  const [blogCategories, setBlogCategories] = useState([]);
+  const [blogLoading, setBlogLoading] = useState(false);
+  const [blogCategoryName, setBlogCategoryName] = useState("");
+  const [blogDraft, setBlogDraft] = useState({ id: "", title: "", slug: "", excerpt: "", contentMarkdown: "", authorName: "", coverImageUrl: "", tags: "", categoryId: "", status: "draft", seoTitle: "", seoDescription: "" });
   const [inboxActivated, setInboxActivated] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [versionHistory, setVersionHistory] = useState([]);
@@ -1321,6 +1326,94 @@ export default function WebsiteStudio({ onBack }) {
   }, [activeSection?.id, activeSection?.heroBackgroundImage, activeSection?.image]);
 
   const updateWebsite = (changes) => setWebsite(current => ({ ...current, ...changes }));
+
+  const blogCMSRequest = async (action, extra = {}) => {
+    if (!website.ownerKey) throw new Error("पहले Website को Save to Cloud करें, फिर Blog CMS activate होगा।");
+    const response = await fetch("/api/website-blog", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ projectId: website.projectId, ownerKey: website.ownerKey, action, ...extra })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) throw new Error(data.error || "Blog CMS request failed.");
+    return data;
+  };
+
+  const loadBlogCMS = async () => {
+    setBlogLoading(true);
+    try {
+      const [posts, categories] = await Promise.all([
+        blogCMSRequest("list"),
+        blogCMSRequest("list_categories")
+      ]);
+      setBlogPosts(posts.posts || []);
+      setBlogCategories(categories.categories || []);
+      setMessage("Blog CMS content loaded securely for this website.");
+    } catch (error) {
+      setMessage(error.message || "Could not load Blog CMS.");
+    } finally {
+      setBlogLoading(false);
+    }
+  };
+
+  const saveBlogDraft = async () => {
+    setBlogLoading(true);
+    try {
+      const payload = {
+        ...blogDraft,
+        tags: String(blogDraft.tags || "").split(",").map(tag => tag.trim()).filter(Boolean)
+      };
+      const data = await blogCMSRequest(blogDraft.id ? "update_post" : "create_post", payload);
+      setBlogDraft({ id: "", title: "", slug: "", excerpt: "", contentMarkdown: "", authorName: "", coverImageUrl: "", tags: "", categoryId: "", status: "draft", seoTitle: "", seoDescription: "" });
+      const [posts, categories] = await Promise.all([blogCMSRequest("list"), blogCMSRequest("list_categories")]);
+      setBlogPosts(posts.posts || []);
+      setBlogCategories(categories.categories || []);
+      setMessage(blogDraft.id ? "Article updated." : "Article saved to Blog CMS.");
+    } catch (error) {
+      setMessage(error.message || "Could not save article.");
+    } finally {
+      setBlogLoading(false);
+    }
+  };
+
+  const createBlogCategory = async () => {
+    if (!blogCategoryName.trim()) return;
+    setBlogLoading(true);
+    try {
+      await blogCMSRequest("create_category", { name: blogCategoryName.trim() });
+      const data = await blogCMSRequest("list_categories");
+      setBlogCategories(data.categories || []);
+      setBlogCategoryName("");
+      setMessage("Blog category created.");
+    } catch (error) {
+      setMessage(error.message || "Could not create category.");
+    } finally {
+      setBlogLoading(false);
+    }
+  };
+
+  const editBlogPost = post => setBlogDraft({
+    id: post.id, title: post.title || "", slug: post.slug || "", excerpt: post.excerpt || "",
+    contentMarkdown: post.contentMarkdown || "", authorName: post.authorName || "",
+    coverImageUrl: post.coverImageUrl || "", tags: (post.tags || []).join(", "),
+    categoryId: post.categoryId || "", status: post.status || "draft",
+    seoTitle: post.seoTitle || "", seoDescription: post.seoDescription || ""
+  });
+
+  const deleteBlogPost = async id => {
+    if (!window.confirm("Delete this article permanently?")) return;
+    setBlogLoading(true);
+    try {
+      await blogCMSRequest("delete_post", { id });
+      const data = await blogCMSRequest("list");
+      setBlogPosts(data.posts || []);
+      setMessage("Article deleted.");
+    } catch (error) {
+      setMessage(error.message || "Could not delete article.");
+    } finally {
+      setBlogLoading(false);
+    }
+  };
 
   const updatePage = (pageId, changes) => {
     setWebsite(current => ({
@@ -3353,6 +3446,64 @@ export default function WebsiteStudio({ onBack }) {
           </div>
         )) : <p style={{ fontSize: 13 }}>No saved versions yet. Save the project to create a version snapshot.</p>}
       </div>}
+
+      <div className="studio-panel" style={{ marginBottom: 18 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+          <div><h3 style={{ marginTop: 0 }}>Blog CMS — Articles & Categories</h3>
+            <p style={{ fontSize: 13, margin: 0 }}>Create, edit, categorize, draft and publish real articles stored in the website's private cloud database.</p></div>
+          <button style={buttonStyle} onClick={loadBlogCMS} disabled={blogLoading}>{blogLoading ? "Loading..." : "Refresh CMS"}</button>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 10, marginTop: 12 }}>
+          <div>
+            <label>New category</label>
+            <input style={inputStyle} value={blogCategoryName} onChange={event => setBlogCategoryName(event.target.value)} placeholder="e.g. Tutorials" />
+            <button style={{ ...buttonStyle, marginTop: 8 }} onClick={createBlogCategory} disabled={blogLoading || !blogCategoryName.trim()}>Add Category</button>
+          </div>
+          <div>
+            <label>Article title</label>
+            <input style={inputStyle} value={blogDraft.title} onChange={event => setBlogDraft(old => ({ ...old, title: event.target.value }))} placeholder="Article headline" />
+            <label>URL slug</label>
+            <input style={inputStyle} value={blogDraft.slug} onChange={event => setBlogDraft(old => ({ ...old, slug: event.target.value }))} placeholder="article-url-slug" />
+            <label>Author</label>
+            <input style={inputStyle} value={blogDraft.authorName} onChange={event => setBlogDraft(old => ({ ...old, authorName: event.target.value }))} placeholder="Author name" />
+            <label>Category</label>
+            <select style={inputStyle} value={blogDraft.categoryId} onChange={event => setBlogDraft(old => ({ ...old, categoryId: event.target.value }))}>
+              <option value="">Uncategorized</option>
+              {blogCategories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
+            </select>
+            <label>Status</label>
+            <select style={inputStyle} value={blogDraft.status} onChange={event => setBlogDraft(old => ({ ...old, status: event.target.value }))}>
+              <option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option>
+            </select>
+          </div>
+          <div>
+            <label>Short excerpt</label>
+            <textarea style={{ ...inputStyle, minHeight: 78 }} value={blogDraft.excerpt} onChange={event => setBlogDraft(old => ({ ...old, excerpt: event.target.value }))} placeholder="A short article summary" />
+            <label>Article cover image (HTTPS URL)</label>
+            <input style={inputStyle} value={blogDraft.coverImageUrl} onChange={event => setBlogDraft(old => ({ ...old, coverImageUrl: event.target.value }))} placeholder="https://..." />
+            <label>Tags (comma separated)</label>
+            <input style={inputStyle} value={blogDraft.tags} onChange={event => setBlogDraft(old => ({ ...old, tags: event.target.value }))} placeholder="AI, Design, Tutorials" />
+          </div>
+        </div>
+        <label>Article content (Markdown)</label>
+        <textarea style={{ ...inputStyle, minHeight: 180, fontFamily: "monospace" }} value={blogDraft.contentMarkdown} onChange={event => setBlogDraft(old => ({ ...old, contentMarkdown: event.target.value }))} placeholder="# Your article\n\nWrite the complete article here..." />
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 10 }}>
+          <div><label>SEO title</label><input style={inputStyle} value={blogDraft.seoTitle} onChange={event => setBlogDraft(old => ({ ...old, seoTitle: event.target.value }))} /></div>
+          <div><label>SEO description</label><input style={inputStyle} value={blogDraft.seoDescription} onChange={event => setBlogDraft(old => ({ ...old, seoDescription: event.target.value }))} /></div>
+        </div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+          <button style={{ ...buttonStyle, background: "#0f766e", color: "#fff" }} onClick={saveBlogDraft} disabled={blogLoading || !blogDraft.title.trim()}>{blogDraft.id ? "Update Article" : "Save Article"}</button>
+          <button style={buttonStyle} onClick={() => setBlogDraft({ id: "", title: "", slug: "", excerpt: "", contentMarkdown: "", authorName: "", coverImageUrl: "", tags: "", categoryId: "", status: "draft", seoTitle: "", seoDescription: "" })}>Clear Editor</button>
+        </div>
+        <div style={{ marginTop: 16 }}>
+          <strong>Saved Articles ({blogPosts.length})</strong>
+          {blogPosts.length ? blogPosts.map(post => <div key={post.id} style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", padding: 10, borderBottom: "1px solid #475569" }}>
+            <span><strong>{post.title}</strong><small style={{ display: "block" }}>{post.status} · /{post.slug} · {post.authorName || "No author"}</small></span>
+            <span style={{ display: "flex", gap: 6 }}><button style={buttonStyle} onClick={() => editBlogPost(post)}>Edit</button><button style={{ ...buttonStyle, background: "#991b1b", color: "#fff" }} onClick={() => deleteBlogPost(post.id)} disabled={blogLoading}>Delete</button></span>
+          </div>) : <p style={{ fontSize: 13 }}>No CMS articles loaded yet. Save the website to Cloud first, then refresh the CMS.</p>}
+        </div>
+        <p style={{ fontSize: 12, opacity: .8, marginBottom: 0 }}>Publishing here stores the article in the CMS API. Public article rendering and the complete website-side blog experience are a separate integration step; drafts are never returned by the public listing endpoint.</p>
+      </div>
 
       <div className="studio-panel" style={{ marginBottom: 18 }}>
         <h3>🔐 Website Owner Inbox</h3>
