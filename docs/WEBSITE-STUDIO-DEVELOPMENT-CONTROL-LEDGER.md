@@ -324,3 +324,13 @@ At the end of every session append:
 - Regression test commit: 7a975e35e35204db410282a13e44a85e6f3e1fcc.
 - Automated CI/build and exact-head Preview: still NOT VERIFIED; no workflow run/status is currently returned for the branch head. Do not claim validation passed.
 - WS-006 remains IN PROGRESS; Step 1 remains OPEN; Production remains unchanged.
+
+
+## WS-006 negated-success wording guard — 2026-12-03
+
+- Continued audit across 165 Website Studio feedback call sites found a semantic edge case: text such as “Website has not been published” could be classified as success because it contains a positive verb.
+- Added a negated-success guard so explicit not/isn't/hasn't/never + success-action wording is warning, while affirmative successful publication remains success.
+- Source commit: 0ecefa2a9ca3fd921c32cf14ffe54d3ae4368111.
+- Regression test commit: 671219bffad8668ec69d069f018808006f41d6c1.
+- Exact-head automated CI/build, Cloudflare Preview and runtime acceptance remain pending/not verified. No test pass claim.
+- WS-006 IN PROGRESS; Step 1 OPEN; production unchanged.
