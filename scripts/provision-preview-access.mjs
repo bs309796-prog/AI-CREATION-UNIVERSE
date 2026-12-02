@@ -122,7 +122,7 @@ function fsSummary() {
     "- Access application: " + APP_NAME,
     "- Policy: owner email allow-list verified",
     "- Production apex hostname: not included in this wildcard application",
-    "- Preview database isolation flag: remains unchanged until all required bindings and protection are separately verified"
+    "- PREVIEW_DB_ISOLATED: enabled only after the owner-only policy and dedicated Preview D1 binding are read-back verified"
   ].join("\n");
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + "\n");
   console.log(summary);
