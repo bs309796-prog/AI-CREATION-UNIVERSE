@@ -2095,13 +2095,16 @@ export default function WebsiteStudio({ onBack }) {
     if (!activeSection) return setMessage("Select a section before saving it as a reusable component.");
     const name = String(reusableComponentName || activeSection.title || activeSection.type || "Reusable Component").trim().slice(0, 80);
     if (!name) return setMessage("Enter a name for this reusable component.");
+    if ((website.reusableComponents || []).length >= 30) {
+      return setMessage("Reusable component library is full (30). Delete one before saving another.");
+    }
     const snapshot = JSON.parse(JSON.stringify(activeSection));
     setWebsite(current => ({
       ...current,
       reusableComponents: [
         ...(current.reusableComponents || []),
         { id: makeId(), name, section: { ...snapshot, id: makeId() } }
-      ].slice(-30)
+      ]
     }));
     setReusableComponentName("");
     setMessage("Reusable component saved in this website project.");
