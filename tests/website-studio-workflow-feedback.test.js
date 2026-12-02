@@ -93,3 +93,10 @@ test("HTML import recovery is distinct from private project JSON import", () => 
 test("a failed verification message is a warning, not a hard operation error", () => {
   assert.equal(classifyWebsiteStudioFeedback("Could not verify optional external image URL."), "warning");
 });
+
+
+test("negated success wording is never announced as a success", () => {
+  assert.equal(classifyWebsiteStudioFeedback("Website has not been published."), "warning");
+  assert.equal(classifyWebsiteStudioFeedback("Cloud project was not saved."), "warning");
+  assert.equal(classifyWebsiteStudioFeedback("Website published successfully."), "success");
+});
