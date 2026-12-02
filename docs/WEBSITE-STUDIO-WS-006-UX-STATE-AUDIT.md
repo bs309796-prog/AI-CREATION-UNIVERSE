@@ -1,0 +1,44 @@
+# Website Studio WS-006 — Workflow State Audit
+
+**Date:** 2 December 2026  
+**Task:** WS-006 — Loading, empty, success, warning, error and recovery states  
+**Branch:** `website-studio-step1-editor-accessibility`  
+**Audit base:** `5a158f18ab755a71142c3ed8495cb0e72a7541d5`  
+**Status:** Audit pass completed; implementation and acceptance remain OPEN.
+
+## Scope inspected
+- Active Builder: `src/WebsiteStudio.jsx` (not the disconnected WebsiteBuilderV2 prototype).
+- AI generation/revision/code generation.
+- Blog CMS list/save/category operations.
+- Store Manager load/settings/category operations.
+- Cloud save/load and publishing/release operations.
+- Top-level user feedback rendering and Preview image loading.
+
+## Findings
+
+| Workflow | Existing source state | Gap / follow-up |
+|---|---|---|
+| AI generation | Loading state disables generation actions; polite live progress region; explicit error alert and retry action; success/failure messages | Verify screen-reader announcement, retry behavior, and preserve prompt after all error classes |
+| Blog CMS | `blogLoading` state; success/error feedback through shared message; public blog renderer has loading and empty-search states | Admin list needs explicit first-use empty state vs filtered-empty state; global message currently does not expose a live status/alert role |
+| Store Manager | `storeLoading` state; success/error feedback; storefront has empty and filtered-empty catalog text | Admin products/categories/orders need explicit per-list empty states; shared message live announcement gap |
+| Cloud project operations | `cloudLoading` state and operation-specific button labels in parts of toolbar; errors/success via shared message | Audit every save/load/version/restore path for disabled controls, cancellation, and actionable recovery |
+| Publishing / rollback | Publish button label changes; pre-publish blocking report; catch feedback; release loading state and rollback confirmation | Distinguish validation-blocked, network failure, deployment failure, and successful publish with actionable recovery and announcement |
+| Media | Active section image probe has checking/ready/error state | Confirm the error state is visible and provides a usable replace/retry path in the editor |
+| Global feedback | `message` rendered as a plain styled `div` | No `role=status` / `aria-live` / error-specific `role=alert`; message severity is not modeled, so assistive technology may miss important updates |
+
+## Implementation plan (do not mark WS-006 DONE yet)
+1. Introduce a small shared feedback-state model (success / info / warning / error) without changing API behavior or masking existing error messages.
+2. Render global feedback with appropriate accessible announcement semantics; avoid announcing every transient keystroke.
+3. Add explicit empty vs filtered-empty states to Blog CMS and Store Manager admin lists.
+4. Audit cloud save/load/version, inbox, export/import and publishing/release actions for loading locks, clear success/failure feedback and safe recovery.
+5. Add focused regression tests for feedback semantics and empty-state distinctions.
+6. Run the full test/build workflow and verify the deployed Preview in a real browser; keyboard/screen-reader/mobile acceptance remains separate.
+
+## Evidence limits
+- This is source inspection only. No interactive browser, screen-reader, touch-device or external Preview acceptance was performed in this audit.
+- Existing CI result at the audit base: 276 tests passed and production build passed; this is historical evidence for that exact commit, not evidence for future changes.
+- Cloudflare Preview deployment was successful for the audit base, but browser behavior was not verified.
+- Production branch, Production D1, DNS, secrets and billable infrastructure were not changed.
+
+## Exact next action
+Implement the accessible shared feedback-state model and first-use/filtered-empty states under WS-006. Keep the task OPEN until tests and Preview/browser acceptance are recorded.
