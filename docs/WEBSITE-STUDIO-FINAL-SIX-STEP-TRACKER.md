@@ -37,7 +37,7 @@ Status: BLOCKED — Cloudflare account-level R2 activation required
 - Added `scripts/provision-preview-shared-hosting.mjs` to create a dedicated Worker Preview D1 database, private R2 bucket, apply migrations, and deploy the Preview Worker with `SHARED_HOSTING_ENABLED=false`, no workers.dev endpoint, and no routes.
 - Added a GitHub Actions job and Node syntax check for this provisioner.
 - Workflow run `46815072666`: build and Pages Preview D1 jobs succeeded; Shared Hosting provisioning stopped safely at the R2 inventory request with HTTP 403: “Please enable R2 through the Cloudflare Dashboard.”
-- No R2 bucket or Worker was created by that failed run; Production resources were not changed.
+- The script passed the dedicated Worker Preview D1 lookup/create and Production-ID separation guard, then stopped at the R2 inventory request. Worker D1 migrations and Worker deployment did not run; no R2 bucket or Worker was created. Production resources were not changed.
 - Resume by enabling R2 in the Cloudflare Dashboard, then rerun the failed Shared Hosting provisioning job.
 
 
