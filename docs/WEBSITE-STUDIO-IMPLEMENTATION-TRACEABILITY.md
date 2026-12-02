@@ -548,3 +548,10 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - `src/studio/feedback.js` now has distinct recovery paths for the 1.5 MB Cloud Save limit and size-estimation failure; ZIP security blocks; image/icon/font URL and upload failures; local saved-project/version-history failures; and publishing before custom-domain connection.
 - Regression coverage added in `tests/website-studio-workflow-feedback.test.js` for all five groups. Source commit `2a0bd75`; tests `8b11e30`.
 - Exact-head automated tests/build and Preview/runtime acceptance remain pending. No Production changes.
+
+
+## WS-006 — local-only save and imported-hosting trust warnings — 2026-12-03
+
+- Corrected mixed-result classification for local-only saves and imported private backups with untrusted hosting/domain status. Added recovery paths for device storage quota failure that preserve current work and avoid destructive browser-data cleanup.
+- Regression tests cover both local-save variants, imported backup status, and device storage quota. Source `05105be`; tests `1252a6e`.
+- Exact-head automated tests/build and Preview/runtime acceptance remain pending; Production unchanged.
