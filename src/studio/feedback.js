@@ -1,5 +1,5 @@
 const SUCCESS_FEEDBACK = /\b(saved|created|updated|published|loaded|applied|restored|removed|deleted|archived|exported|imported|copied|activated|connected|opened|added|inserted|duplicated|downloaded|undone|reordered|generated|optimized|renamed|successful|marked as read|sent successfully)\b|लागू कर दिए|तैयार कर दिया|बदलाव लागू कर दिए/i;
-const WARNING_FEEDBACK = /\b(warning|blocked|not ready|review|attention|limited|limit|maximum|required|at least one|valid|partial|could not verify)\b|\b(select|choose|add|enter)\b.{0,55}\b(before|first|required|continue)\b|\benter\b.{0,55}\b(name|title|text|value|url|domain|email|price|description)\b|project name not found|already exists|name already in use|duplicate name|\bchoose\b.{0,55}\b(png|jpg|webp|gif|file|image|format)\b|\bpublish\b.{0,55}\bbefore\b.{0,35}\b(connect|connecting|custom domain)\b|\bmust be (?:smaller|less) than\b|\b(before|first)\b.{0,35}\b(save|publish|insert|continue)\b|पहले.{0,55}(लिखें|बताइए|बनाइए|चुनें|जोड़ें)/i;
+const WARNING_FEEDBACK = /\b(warning|blocked|not ready|review|attention|limited|limit|maximum|required|at least one|valid|partial|could not verify)\b|\b(select|choose|add|enter)\b.{0,55}\b(before|first|required|continue)\b|\benter\b.{0,55}\b(name|title|text|value|url|domain|email|price|description)\b|project name not found|already exists|name already in use|duplicate name|\bchoose\b.{0,55}\b(png|jpg|webp|gif|file|image|format)\b|\bpublish\b.{0,55}\bbefore\b.{0,35}\b(connect|connecting|custom domain)\b|\bmust be (?:smaller|less) than\b|not cloud-synced|not trusted|re-publish|re-verify|storage is full|quota exceeded|\b(before|first)\b.{0,35}\b(save|publish|insert|continue)\b|पहले.{0,55}(लिखें|बताइए|बनाइए|चुनें|जोड़ें)/i;
 const ERROR_FEEDBACK = /\b(errors?|failed|failure|invalid|unavailable|unable|could not|cannot|denied|rejected|timed out|timeout)\b/i;
 const ZERO_ISSUE_SUMMARY = /\b(?:0\s+errors?|no errors?)\b/i;
 const ZERO_WARNING_SUMMARY = /\b(?:0\s+warnings?|no warnings?)\b/i;
@@ -24,6 +24,15 @@ export function classifyWebsiteStudioFeedback(message) {
 
 export function getWebsiteStudioRecoveryGuidance(message) {
   const rawMessage = String(message || "").toLowerCase();
+  if (/backup imported locally|not trusted|re-publish|re-verify/.test(rawMessage)) {
+    return "This backup was imported locally and its saved hosting/domain status was not trusted. Re-publish the site, verify the new Pages URL and custom-domain DNS/HTTPS status, and only then use or share the new URL. Do not assume the old URL is still active.";
+  }
+  if (/not cloud-synced/.test(rawMessage)) {
+    return "This save is stored only on this device, not in Cloud. Keep the local copy, export a private JSON backup, and use Save to Cloud separately if you need cloud access; verify the cloud project list before relying on synchronization.";
+  }
+  if (/storage is full|quota exceeded/.test(rawMessage)) {
+    return "Device storage is full, so the local save may not have completed. Keep the current editor open, export a private JSON backup if possible, check available device storage, and only then reduce large embedded assets or retry. Do not clear browser data.";
+  }
   if (/cloud save limit|1\.5\s*mb/.test(rawMessage)) {
     return "Cloud Save accepts projects up to 1.5 MB. Reduce or replace large embedded images, icons, custom fonts, or custom code, then check the project size again. Keep the editor open and export a private JSON backup before retrying.";
   }
