@@ -41,3 +41,8 @@ test("deleting a non-selected section preserves the active section selection", (
 test("Section Manager announces which section is selected", () => {
   assert.match(source, /aria-pressed=\{activeSectionId === section\.id\}/);
 });
+
+test("page and section move buttons reference their keyboard and touch instructions", () => {
+  assert.match(source, /aria-label=\{\x60Move page \$\{page\.title\} up\x60\} aria-describedby="ws-page-reorder-help"/);
+  assert.match(source, /aria-label=\{\x60Move \$\{section\.type\} section up\x60\} aria-describedby="ws-section-reorder-help"/);
+});
