@@ -370,3 +370,8 @@ For every task update, record:
 ### CI regression triage — 2026-12-03
 - Fixed duplicate ESM helper imports in feedback tests (`1e43f3e`). Replaced inherited stale page/section reorder assertions with branch-level tests matching current accessibility labels and scoping manager boundaries correctly (`0d0e421`).
 - Prior run `46952206047`: 277/280 tests passed; 3 failures. New exact-head CI result pending; build was skipped in the failed run. No Production changes.
+
+
+### WS-006 feedback-classifier follow-up — 2026-12-03
+- Fixed false-success classification for qualified negations such as “not successfully published” / “not properly connected”; recognized contracted failures (`couldn't`, `can't`) as errors. Added regression cases (`7563ae3`, `e163b2a`).
+- New cases are committed, not yet executed. WS-006 remains IN PROGRESS pending exact-head CI/build and Preview/browser acceptance.
