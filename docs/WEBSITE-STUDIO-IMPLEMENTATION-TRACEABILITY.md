@@ -297,3 +297,8 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Added regression tests for supported locale selection and invalid-tag fallback.
 
 - AI revision context now carries the selected BCP 47 language tag and server-side allowlist normalization; unrelated AI edits are instructed to preserve it. The API regression test verifies the selected Japanese locale survives an AI revision.
+
+## International language and AI-revision validation — 2026-12-02
+
+- GitHub Actions run `46824584466` completed successfully: **207 regression tests passed, 0 failed; Vite production build passed**.
+- The isolated Pages Preview D1 job and the no-R2 Shared Hosting Preview D1-only preparation job both succeeded. Shared-hosting migrations were applied to the dedicated Worker Preview D1; R2/Worker deployment and Cloudflare Access remained skipped/gated. Production `main` and Production D1 were not changed.
