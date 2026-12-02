@@ -1,6 +1,6 @@
 import { getPlatformUser } from "./_platform-auth.js";
 
-import { consumeGenerationQuota } from "./_generation-quota.js";
+import { consumeGenerationQuota, refundGenerationCredit } from "./_generation-quota.js";
 import { previewDatabaseIsolated, previewDatabaseIsolationError } from "./_contact.js";
 import { normalizeWebsiteLanguage } from "../../src/studio/website-language.js";
 
@@ -595,6 +595,17 @@ export async function onRequestGet() {
 
 export async function onRequestPost({ request, env }) {
   if (!previewDatabaseIsolated(request, env)) return jsonError(previewDatabaseIsolationError().error, 503);
+  let platformUser = null;
+  let quota = null;
+  const refundReservedCredit = async () => {
+    if (!quota?.creditUsed || !platformUser?.id) return;
+    try {
+      await refundGenerationCredit({ db: env.DB, userId: platformUser.id, creditId: quota.creditId });
+      quota.creditUsed = false;
+    } catch (refundError) {
+      console.error("Could not refund a failed AI generation credit:", refundError?.message || refundError);
+    }
+  };
   try {
     const provider = cleanText(env.WEBSITE_AI_PROVIDER, "gemini", 32).toLowerCase();
     const apiKey = provider === "gemini" ? env.GEMINI_API_KEY : "";
@@ -632,51 +643,11 @@ export async function onRequestPost({ request, env }) {
       return jsonError("Please enter your website idea.", 400);
     }
 
-    let platformUser = null;
     try { platformUser = await getPlatformUser(request, env); }
     catch (authError) {
       return jsonError(authError?.message || "Platform account session could not be verified.", authError?.status || 401);
     }
 
-    let quota;
-    try {
-      quota = await consumeGenerationQuota({
-        db: env.DB,
-        request,
-        salt: env.GENERATION_RATE_LIMIT_SALT || env.CLOUDFLARE_ACCOUNT_ID || "acu-generation-v1",
-        userId: platformUser?.id || null
-      });
-    } catch (quotaError) {
-      console.error("Website Studio generation quota storage is unavailable:", quotaError?.message || quotaError);
-      return jsonError(
-        "AI generation is temporarily unavailable because its usage-limit storage could not be accessed. Please try again later.",
-        503
-      );
-    }
-
-    if (quota.unavailable) {
-      return jsonError(
-        "AI generation is temporarily unavailable because its usage-limit database is not configured. Please try again later.",
-        503
-      );
-    }
-
-    if (!quota.allowed) {
-      const quotaSubject = quota.scope === "account" ? "your account" : "this network";
-      return jsonError(
-        "Daily AI generation limit reached for " + quotaSubject + ". Please try again after the reset time.",
-        429,
-        { limit: quota.limit, resetAt: quota.resetAt, scope: quota.scope || "network", ...(typeof quota.creditsRemaining === "number" ? { creditsRemaining: quota.creditsRemaining } : {}) },
-        { "Retry-After": String(quota.retryAfterSeconds) }
-      );
-    }
-
-    const usage = {
-      scope: quota.scope || "network",
-      remaining: quota.remaining,
-      creditUsed: quota.creditUsed === true,
-      ...(typeof quota.creditsRemaining === "number" ? { creditsRemaining: quota.creditsRemaining } : {})
-    };
     const fullWebsiteMode = body.mode === "fullWebsite";
     const fullCodeMode = body.mode === "fullCode";
     const reviseWebsiteMode = body.mode === "reviseWebsite";
@@ -754,6 +725,45 @@ export async function onRequestPost({ request, env }) {
           ? buildCodeWebsitePrompt(userIdea)
           : buildLegacyPrompt(userIdea, body);
 
+    try {
+      quota = await consumeGenerationQuota({
+        db: env.DB,
+        request,
+        salt: env.GENERATION_RATE_LIMIT_SALT || env.CLOUDFLARE_ACCOUNT_ID || "acu-generation-v1",
+        userId: platformUser?.id || null
+      });
+    } catch (quotaError) {
+      console.error("Website Studio generation quota storage is unavailable:", quotaError?.message || quotaError);
+      return jsonError(
+        "AI generation is temporarily unavailable because its usage-limit storage could not be accessed. Please try again later.",
+        503
+      );
+    }
+
+    if (quota.unavailable) {
+      return jsonError(
+        "AI generation is temporarily unavailable because its usage-limit database is not configured. Please try again later.",
+        503
+      );
+    }
+
+    if (!quota.allowed) {
+      const quotaSubject = quota.scope === "account" ? "your account" : "this network";
+      return jsonError(
+        "Daily AI generation limit reached for " + quotaSubject + ". Please try again after the reset time.",
+        429,
+        { limit: quota.limit, resetAt: quota.resetAt, scope: quota.scope || "network", ...(typeof quota.creditsRemaining === "number" ? { creditsRemaining: quota.creditsRemaining } : {}) },
+        { "Retry-After": String(quota.retryAfterSeconds) }
+      );
+    }
+
+    const usage = {
+      scope: quota.scope || "network",
+      remaining: quota.remaining,
+      creditUsed: quota.creditUsed === true,
+      ...(typeof quota.creditsRemaining === "number" ? { creditsRemaining: quota.creditsRemaining } : {})
+    };
+
     const aiData = await callAIProvider({
       provider,
       apiKey,
@@ -770,6 +780,7 @@ export async function onRequestPost({ request, env }) {
         react: cleanText(aiData.react, "", 100000)
       };
       if (!customCode.html || !customCode.css || !customCode.js || !customCode.react) {
+        await refundReservedCredit();
         return jsonError("AI returned incomplete website source code. Please try again.", 502);
       }
       return Response.json({
@@ -785,6 +796,7 @@ export async function onRequestPost({ request, env }) {
       try {
         website = buildWebsiteSchema(aiData, reviseWebsiteMode, revisionSource?.customFontNames || []);
       } catch (error) {
+        await refundReservedCredit();
         return jsonError(
           error?.message || "AI returned invalid website data. Please try again.",
           502
@@ -811,6 +823,7 @@ export async function onRequestPost({ request, env }) {
     });
 
   } catch (error) {
+    await refundReservedCredit();
     return jsonError(
       error.message || "Website generation failed.",
       500
