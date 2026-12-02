@@ -44,7 +44,10 @@ export function buildStoreOrdersCsv(orders) {
     ["City", order => order.shippingAddress?.city],
     ["State", order => order.shippingAddress?.state],
     ["Postal Code", order => order.shippingAddress?.postalCode],
-    ["Country", order => order.shippingAddress?.country]
+    ["Country", order => order.shippingAddress?.country],
+    ["Item Count", order => Array.isArray(order.items) ? order.items.reduce((total, item) => total + Math.max(0, Number(item?.quantity) || 0), 0) : 0],
+    ["Items", order => Array.isArray(order.items) ? order.items.map(item => (item?.product_name_snapshot || "Item") + (item?.sku_snapshot ? " [" + item.sku_snapshot + "]" : "") + " x" + (Number(item?.quantity) || 0)).join(" | ") : ""],
+    ["Item Line Totals Minor", order => Array.isArray(order.items) ? order.items.map(item => Number(item?.line_total_minor) || 0).join(" | ") : ""]
   ];
   const rows = Array.isArray(orders) ? orders.filter(order => order && typeof order === "object") : [];
   return [columns.map(([label]) => csvCell(label)).join(","), ...rows.map(order =>
