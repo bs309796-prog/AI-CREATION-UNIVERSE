@@ -272,3 +272,5 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Added a page SEO checkbox to emit `noindex, nofollow` for selected pages and exclude them from the generated sitemap, while leaving all other pages indexable by default.
 - The `noIndex` setting is normalized as a strict boolean and is included in AI revision context/response preservation so unrelated AI edits do not silently change indexing preferences.
 - Added regression coverage for normalization and AI revision preservation. Final browser/crawler validation remains part of the later acceptance phase.
+
+- Page-level `noindex` implementation and AI revision-preservation update passed GitHub Actions run `46823952703`: **205 tests passed, 0 failed; Vite production build passed**. Preview D1 provisioning was also completed by the workflow; Access and R2/shared-hosting jobs remain gated/skipped.
