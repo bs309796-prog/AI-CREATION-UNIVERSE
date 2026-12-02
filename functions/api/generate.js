@@ -671,6 +671,12 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
+    const usage = {
+      scope: quota.scope || "network",
+      remaining: quota.remaining,
+      creditUsed: quota.creditUsed === true,
+      ...(typeof quota.creditsRemaining === "number" ? { creditsRemaining: quota.creditsRemaining } : {})
+    };
     const fullWebsiteMode = body.mode === "fullWebsite";
     const fullCodeMode = body.mode === "fullCode";
     const reviseWebsiteMode = body.mode === "reviseWebsite";
@@ -769,7 +775,8 @@ export async function onRequestPost({ request, env }) {
       return Response.json({
         success: true,
         mode: "fullCode",
-        customCode
+        customCode,
+        usage
       });
     }
 
@@ -787,7 +794,8 @@ export async function onRequestPost({ request, env }) {
       return Response.json({
         success: true,
         mode: reviseWebsiteMode ? "reviseWebsite" : "fullWebsite",
-        website
+        website,
+        usage
       });
     }
 
@@ -798,7 +806,8 @@ export async function onRequestPost({ request, env }) {
       description: cleanText(aiData.description, "", 1000),
       buttonText: cleanText(aiData.buttonText, "Get Started", 80),
       bgColor: validColor(aiData.bgColor, "#ffffff"),
-      accent: validColor(aiData.accent, "#6c5ce7")
+      accent: validColor(aiData.accent, "#6c5ce7"),
+      usage
     });
 
   } catch (error) {
