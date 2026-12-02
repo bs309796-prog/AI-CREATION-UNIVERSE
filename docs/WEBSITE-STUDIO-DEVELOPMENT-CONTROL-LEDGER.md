@@ -551,3 +551,10 @@ At the end of every session append:
 - Source fix `87d1a563f8818287280369a6eace52da67d5c551`; regression test `e73efce44aff442a16c7999b5451f78f2b10e7b6`. Added coverage for additional named whitespace aliases and controls.
 - New exact-head GitHub Actions run has not appeared yet. Cloudflare Preview bot reports build in progress for source commit `87d1a56`; no success URL yet. Prior exact-head CI/Preview evidence applies to prior commit only.
 - Continue to treat the accessibility audit as a heuristic, not a real browser accessibility tree. Interactive browser/device/keyboard/screen-reader acceptance remains outstanding. WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
+
+
+## 2026-12-03 — CI green; associated-label false-negative fixed
+- Verified prior exact branch-head checkpoint `3c4a992d5356fb8ce3d7ea8444e7b908c8b62ae4`: GitHub Actions run `46959878351`, job `143744625307`, completed SUCCESS; regression tests **329 passed, 0 failed**; production asset build succeeded. Cloudflare Preview deployed successfully for descendant docs commit `f8542bc` at `https://3a7e4954.ai-creation-universe.pages.dev`, containing the tested source and tests.
+- Further audit found a false-negative in form labeling: empty/whitespace-only `<label>` elements were treated as associated labels merely because a `for` ID matched or a control was nested. Source fix `08b14012686c392217feace75be655a911c1d32c`; regression tests `f38a3497aeb58373a173f1680ec85c584c6c6e31` require meaningful label text and retain valid explicit/wrapping label cases.
+- New exact-head CI has not appeared yet; Cloudflare Preview is building for `f38a349`. Do not reuse 329-test result or earlier Preview as proof for this newest change.
+- Manual browser/device/keyboard/screen-reader acceptance remains outstanding. WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
