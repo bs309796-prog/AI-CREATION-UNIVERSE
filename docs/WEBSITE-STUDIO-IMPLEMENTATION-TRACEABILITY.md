@@ -371,3 +371,13 @@ Automated evidence: GitHub Actions run `46881625651` passed **242 tests, 0 failu
 | Store pricing, checkout totals and order records | migrations/0017_website_store_tax_settings.sql, functions/api/website-store.js, src/WebsiteStudio.jsx, tests/website-store.test.js | Store owner can configure a tax label/rate and whether shipping is taxable. Server calculates tax from authoritative product prices and store settings; order stores an immutable tax amount/rate/label snapshot. Public cart displays subtotal, shipping, tax and total. This is manual configuration only, not a jurisdiction-aware tax service. Online payment gateway/webhooks/refunds/invoices remain pending. |
 
 Automated evidence: GitHub Actions run 46884304833 passed 243 tests, 0 failures, and Vite production build. Preview D1 provisioning reported 17 migrations and read back the isolated Pages Preview binding; Production remained unchanged.
+
+
+## Additive Phase B traceability — Store discovery and Blog rendering — 2026-12-02
+
+| Phase B requirement | New implementation | Current state / remaining work |
+|---|---|---|
+| Public storefront catalog discovery | `src/WebsiteStudio.jsx`, `functions/api/website-store.js` | Published Store catalog now supports accessible product search and category filtering using the real tenant-scoped product/category API. Customer browser acceptance remains part of final acceptance. |
+| Public Blog article formatting and safe links | `src/WebsiteStudio.jsx`, `tests/website-blog-rendering.test.js` | Safe DOM renderer supports bold/italic, HTTPS/same-origin/hash links, ordered/unordered lists, headings, blockquotes, fenced code and horizontal rules. Raw HTML is never inserted. Rich media upload/editor workflow and browser acceptance remain pending. |
+
+Automated evidence: GitHub Actions run 46885783110 passed **244 tests, 0 failures**, and Vite production build. Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded; Access and R2/Worker provisioning remained gated/skipped.
