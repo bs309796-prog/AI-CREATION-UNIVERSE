@@ -335,3 +335,9 @@ test("delayed and currently incomplete operations are never classified as succes
   }
   assert.equal(classifyWebsiteStudioFeedback("The website is currently published."), "success");
 });
+
+test("cloud shortcut removal stays successful when clarifying the cloud project was retained", () => {
+  const message = "Removed this cloud-project shortcut from this device. The cloud project itself was not deleted.";
+  assert.equal(classifyWebsiteStudioFeedback(message), "success");
+  assert.match(getWebsiteStudioRecoveryGuidance(message), /cloud project list/);
+});
