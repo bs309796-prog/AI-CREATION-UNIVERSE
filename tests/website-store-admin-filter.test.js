@@ -94,6 +94,6 @@ test("Store categories can be searched and exported with safe CSV formatting", (
   const csv = buildStoreCategoriesCsv(categories);
   assert.match(csv, /"Gaming, Accessories"/);
   assert.match(csv, /'=HYPERLINK/);
-  assert.equal(csv.split("\\r\\n").length, 4);
-  assert.equal(buildStoreCategoriesCsv([]).split("\\r\\n").length, 1);
+  assert.equal(csv.split("\r\n").length, 4);
+  assert.equal(buildStoreCategoriesCsv([]).split("\r\n").length, 1);
 });
