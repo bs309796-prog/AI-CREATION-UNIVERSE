@@ -1079,6 +1079,12 @@ export default function WebsiteStudio({ onBack }) {
   const [blogLoading, setBlogLoading] = useState(false);
   const [blogCategoryName, setBlogCategoryName] = useState("");
   const [blogDraft, setBlogDraft] = useState({ id: "", title: "", slug: "", excerpt: "", contentMarkdown: "", authorName: "", coverImageUrl: "", tags: "", categoryId: "", status: "draft", seoTitle: "", seoDescription: "" });
+  const [storeProducts, setStoreProducts] = useState([]);
+  const [storeCategories, setStoreCategories] = useState([]);
+  const [storeOrders, setStoreOrders] = useState([]);
+  const [storeLoading, setStoreLoading] = useState(false);
+  const [storeCategoryName, setStoreCategoryName] = useState("");
+  const [storeDraft, setStoreDraft] = useState({ id: "", name: "", slug: "", sku: "", description: "", imageUrl: "", price: "", compareAtPrice: "", currency: "INR", inventoryQuantity: "", categoryId: "", isActive: true });
   const [inboxActivated, setInboxActivated] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [versionHistory, setVersionHistory] = useState([]);
@@ -1390,6 +1396,63 @@ export default function WebsiteStudio({ onBack }) {
     } finally {
       setBlogLoading(false);
     }
+  };
+
+  const storeRequest = async (action, extra = {}) => {
+    if (!website.ownerKey) throw new Error("पहले Website को Save to Cloud करें, फिर Store Manager activate होगा।");
+    const response = await fetch("/api/website-store", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ projectId: website.projectId, ownerKey: website.ownerKey, action, ...extra }) });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) throw new Error(data.error || "Store request failed.");
+    return data;
+  };
+  const loadStoreWorkspace = async () => {
+    setStoreLoading(true);
+    try {
+      const [p, cats, orders] = await Promise.all([storeRequest("list_products"), storeRequest("list_categories"), storeRequest("list_orders")]);
+      setStoreProducts(p.products || []); setStoreCategories(cats.categories || []); setStoreOrders(orders.orders || []);
+      setMessage("Store catalog and orders loaded for this website.");
+    } catch (error) { setMessage(error.message || "Could not load Store Manager."); }
+    finally { setStoreLoading(false); }
+  };
+  const createStoreCategory = async () => {
+    if (!storeCategoryName.trim()) return;
+    setStoreLoading(true);
+    try { await storeRequest("create_category", { name: storeCategoryName.trim() }); const data = await storeRequest("list_categories"); setStoreCategories(data.categories || []); setStoreCategoryName(""); setMessage("Store category created."); }
+    catch (error) { setMessage(error.message || "Could not create category."); }
+    finally { setStoreLoading(false); }
+  };
+  const saveStoreProduct = async () => {
+    const priceMajor = Number(storeDraft.price), compareMajor = storeDraft.compareAtPrice === "" ? null : Number(storeDraft.compareAtPrice);
+    if (!Number.isFinite(priceMajor) || priceMajor < 0 || (compareMajor !== null && (!Number.isFinite(compareMajor) || compareMajor < 0))) { setMessage("Please enter a valid product price."); return; }
+    setStoreLoading(true);
+    try {
+      const payload = { ...storeDraft, priceMinor: Math.round(priceMajor * 100), compareAtMinor: compareMajor === null ? null : Math.round(compareMajor * 100), inventoryQuantity: storeDraft.inventoryQuantity === "" ? null : Number(storeDraft.inventoryQuantity) };
+      await storeRequest(storeDraft.id ? "update_product" : "create_product", payload);
+      const data = await storeRequest("list_products"); setStoreProducts(data.products || []);
+      setStoreDraft({ id: "", name: "", slug: "", sku: "", description: "", imageUrl: "", price: "", compareAtPrice: "", currency: "INR", inventoryQuantity: "", categoryId: "", isActive: true });
+      setMessage("Product saved to the real Store catalog.");
+    } catch (error) { setMessage(error.message || "Could not save product."); }
+    finally { setStoreLoading(false); }
+  };
+  const editStoreProduct = product => setStoreDraft({
+    id: product.id, name: product.name || "", slug: product.slug || "", sku: product.sku || "", description: product.description || "",
+    imageUrl: product.imageUrl || "", price: (product.priceMinor / 100).toFixed(2),
+    compareAtPrice: product.compareAtMinor == null ? "" : (product.compareAtMinor / 100).toFixed(2),
+    currency: product.currency || "INR", inventoryQuantity: product.inventoryQuantity == null ? "" : String(product.inventoryQuantity),
+    categoryId: product.categoryId || "", isActive: !!product.isActive
+  });
+  const archiveStoreProduct = async id => {
+    if (!window.confirm("Archive this product? It will disappear from the public catalog but remain in existing order records.")) return;
+    setStoreLoading(true);
+    try { await storeRequest("archive_product", { id }); const data = await storeRequest("list_products"); setStoreProducts(data.products || []); setMessage("Product archived."); }
+    catch (error) { setMessage(error.message || "Could not archive product."); }
+    finally { setStoreLoading(false); }
+  };
+  const updateStoreOrderStatus = async (id, status) => {
+    setStoreLoading(true);
+    try { await storeRequest("update_order_status", { id, status }); const data = await storeRequest("list_orders"); setStoreOrders(data.orders || []); setMessage("Order status updated."); }
+    catch (error) { setMessage(error.message || "Could not update order."); }
+    finally { setStoreLoading(false); }
   };
 
   const editBlogPost = post => setBlogDraft({
@@ -3503,6 +3566,28 @@ export default function WebsiteStudio({ onBack }) {
           </div>) : <p style={{ fontSize: 13 }}>No CMS articles loaded yet. Save the website to Cloud first, then refresh the CMS.</p>}
         </div>
         <p style={{ fontSize: 12, opacity: .8, marginBottom: 0 }}>Publishing here stores the article in the CMS API. Public article rendering and the complete website-side blog experience are a separate integration step; drafts are never returned by the public listing endpoint.</p>
+      </div>
+
+      <div className="studio-panel" style={{ marginBottom: 18 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+          <div><h3 style={{ marginTop: 0 }}>Online Store Manager — Products & Orders</h3><p style={{ fontSize: 13, margin: 0 }}>Tenant-isolated product catalog, categories, stock tracking and Cash-on-Delivery order management.</p></div>
+          <button style={buttonStyle} onClick={loadStoreWorkspace} disabled={storeLoading}>{storeLoading ? "Loading..." : "Refresh Store"}</button>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 10, marginTop: 12 }}>
+          <div><label>New product category</label><input style={inputStyle} value={storeCategoryName} onChange={event => setStoreCategoryName(event.target.value)} placeholder="e.g. Gaming Accessories" /><button style={{ ...buttonStyle, marginTop: 8 }} onClick={createStoreCategory} disabled={storeLoading || !storeCategoryName.trim()}>Add Category</button></div>
+          <div><label>Product name</label><input style={inputStyle} value={storeDraft.name} onChange={event => setStoreDraft(old => ({ ...old, name: event.target.value }))} placeholder="Product name" /><label>URL slug</label><input style={inputStyle} value={storeDraft.slug} onChange={event => setStoreDraft(old => ({ ...old, slug: event.target.value }))} placeholder="product-name" /><label>SKU (optional)</label><input style={inputStyle} value={storeDraft.sku} onChange={event => setStoreDraft(old => ({ ...old, sku: event.target.value }))} placeholder="Auto-generated if blank" /></div>
+          <div><label>Price ({storeDraft.currency})</label><input style={inputStyle} inputMode="decimal" value={storeDraft.price} onChange={event => setStoreDraft(old => ({ ...old, price: event.target.value }))} placeholder="e.g. 1299.00" /><label>Compare-at price</label><input style={inputStyle} inputMode="decimal" value={storeDraft.compareAtPrice} onChange={event => setStoreDraft(old => ({ ...old, compareAtPrice: event.target.value }))} placeholder="Optional" /><label>Inventory quantity (blank = unlimited)</label><input style={inputStyle} inputMode="numeric" value={storeDraft.inventoryQuantity} onChange={event => setStoreDraft(old => ({ ...old, inventoryQuantity: event.target.value }))} placeholder="Available stock" /></div>
+          <div><label>Category</label><select style={inputStyle} value={storeDraft.categoryId} onChange={event => setStoreDraft(old => ({ ...old, categoryId: event.target.value }))}><option value="">Uncategorized</option>{storeCategories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select><label>Product image (HTTPS URL)</label><input style={inputStyle} value={storeDraft.imageUrl} onChange={event => setStoreDraft(old => ({ ...old, imageUrl: event.target.value }))} placeholder="https://..." /><label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={storeDraft.isActive} onChange={event => setStoreDraft(old => ({ ...old, isActive: event.target.checked }))} /> Active in public catalog</label></div>
+        </div>
+        <label>Product description</label><textarea style={{ ...inputStyle, minHeight: 90 }} value={storeDraft.description} onChange={event => setStoreDraft(old => ({ ...old, description: event.target.value }))} placeholder="Product features, specifications and details" />
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}><button style={{ ...buttonStyle, background: "#0f766e", color: "#fff" }} onClick={saveStoreProduct} disabled={storeLoading || !storeDraft.name.trim() || storeDraft.price === ""}>{storeDraft.id ? "Update Product" : "Save Product"}</button><button style={buttonStyle} onClick={() => setStoreDraft({ id: "", name: "", slug: "", sku: "", description: "", imageUrl: "", price: "", compareAtPrice: "", currency: "INR", inventoryQuantity: "", categoryId: "", isActive: true })}>Clear Product Editor</button></div>
+        <div style={{ marginTop: 16 }}><strong>Catalog Products ({storeProducts.length})</strong>
+          {storeProducts.length ? storeProducts.map(product => <div key={product.id} style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", padding: 10, borderBottom: "1px solid #475569" }}><span><strong>{product.name}</strong><small style={{ display: "block" }}>{product.sku} · {product.currency} {(product.priceMinor / 100).toFixed(2)} · {product.inventoryQuantity == null ? "Unlimited stock" : product.inventoryQuantity + " in stock"} · {product.isActive ? "Active" : "Archived"}</small></span><span style={{ display: "flex", gap: 6 }}><button style={buttonStyle} onClick={() => editStoreProduct(product)}>Edit</button><button style={{ ...buttonStyle, background: "#991b1b", color: "#fff" }} onClick={() => archiveStoreProduct(product.id)} disabled={storeLoading || !product.isActive}>Archive</button></span></div>) : <p style={{ fontSize: 13 }}>No catalog products loaded. Save the website to Cloud, then refresh Store Manager.</p>}
+        </div>
+        <div style={{ marginTop: 18 }}><strong>Customer Orders ({storeOrders.length})</strong>
+          {storeOrders.length ? storeOrders.map(order => <div key={order.id} style={{ marginTop: 10, padding: 12, border: "1px solid #64748b", borderRadius: 9 }}><strong>{order.orderNumber}</strong> · {order.customerName} · {order.currency} {(order.totalMinor / 100).toFixed(2)}<small style={{ display: "block" }}>{order.customerEmail} · {order.customerPhone} · Cash on Delivery · {order.paymentStatus}</small><small style={{ display: "block" }}>{order.shippingAddress?.line1}, {order.shippingAddress?.city}, {order.shippingAddress?.postalCode}, {order.shippingAddress?.country}</small><div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginTop: 8 }}><span>Order status: <strong>{order.status}</strong></span><select style={{ ...inputStyle, width: 190, margin: 0 }} value={order.status} disabled={storeLoading || ["delivered", "cancelled"].includes(order.status)} onChange={event => updateStoreOrderStatus(order.id, event.target.value)}><option value={order.status}>{order.status}</option>{({ placed: ["confirmed", "cancelled"], confirmed: ["processing", "cancelled"], processing: ["shipped", "cancelled"], shipped: ["delivered", "cancelled"] }[order.status] || []).map(status => <option key={status} value={status}>{status}</option>)}</select></div></div>) : <p style={{ fontSize: 13 }}>No customer orders loaded.</p>}
+        </div>
+        <p style={{ fontSize: 12, opacity: .8, marginBottom: 0 }}>Checkout foundation currently supports Cash on Delivery, server-calculated totals, atomic stock reservation and cancellation restocking. Online payment gateway, tax rules, shipping integrations and customer-facing cart/checkout pages remain separate development tasks.</p>
       </div>
 
       <div className="studio-panel" style={{ marginBottom: 18 }}>
