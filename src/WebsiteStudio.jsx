@@ -2153,7 +2153,7 @@ export default function WebsiteStudio({ onBack }) {
     updatePage(activePage.id, {
       sections: activePage.sections.filter(s => s.id !== sectionId)
     });
-    setActiveSectionId(null);
+    if (activeSectionId === sectionId) setActiveSectionId(null);
   };
 
   const duplicateSection = (sectionId) => {
