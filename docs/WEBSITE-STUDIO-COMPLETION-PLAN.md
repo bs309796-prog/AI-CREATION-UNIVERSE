@@ -1327,3 +1327,13 @@ Do not describe the Website Studio as complete until the development scope above
 - Added safe handling for malformed order arrays/records and unknown filter values, plus dedicated regression tests.
 - This improves owner-side order administration only. It does not add server-side order pagination, online payment, shipping-carrier integrations, invoices/refunds, or Preview runtime acceptance.
 - Development branch only; Production `main`, Production D1, R2 activation and public hosting routes remain unchanged.
+
+
+## Store Manager order administration — follow-up increment (2026-12-02)
+
+- Store Manager now searches orders by order number, customer name/email/phone, order/payment status and shipping address, and combines search with lifecycle status filtering.
+- Invalid/malformed order records are excluded from the displayed result set.
+- Owners can export the currently filtered order set as CSV. CSV cells are quoted and formula-leading untrusted values are neutralized to reduce spreadsheet formula injection risk.
+- CSV output includes order identity/time, customer contact, order/payment status, currency and minor-unit totals, and shipping address. It is an operational export, not a tax invoice or payment receipt.
+- Dedicated regression coverage verifies search/filter combinations, malformed records, CSV quoting and formula neutralization.
+- This remains owner-side client functionality; server pagination, formal invoices, online payment/refunds, shipping-carrier integrations and Preview runtime acceptance remain outstanding.
