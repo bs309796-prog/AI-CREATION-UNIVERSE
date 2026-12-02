@@ -1244,3 +1244,11 @@ Do not describe the Website Studio as complete until the development scope above
 - Store Manager now exposes tax label, percentage rate (0–100%), and an apply-tax-to-shipping switch. The public cart shows subtotal, shipping, tax and total. Checkout recomputes tax and the final amount on the server from database prices/settings; client totals are informational only.
 - Tax configuration is a manual store-owner setting, not an automatic jurisdictional tax engine or tax/legal compliance determination. Online payments, provider webhooks, refunds and invoices remain external integration work and are not activated.
 - GitHub Actions run 46884304833: 243 regression tests passed, 0 failed; Vite production build passed. Pages Preview D1 provisioning reported 17 migrations and confirmed the Preview DB binding; Production binding remained unchanged. R2/Worker and Access jobs remained safely gated/skipped.
+
+
+## Public Store discovery and Blog content rendering increment — 2026-12-02
+
+- Public Storefront now renders an accessible product search field and category filter from the tenant-scoped catalog/category API; filtering is performed against the fetched active product set and uses text nodes for customer-controlled values.
+- Public Blog Markdown rendering now supports bold, italic, safe HTTPS/same-origin/hash links, ordered and unordered lists, headings, blockquotes, fenced code and horizontal rules. Raw HTML remains inert; external links open with `noopener noreferrer`.
+- Added a source guard test to ensure the Markdown parser's regular-expression escapes survive the outer exported-page template and the renderer continues using safe DOM text.
+- GitHub Actions run 46885783110: **244 regression tests passed, 0 failed; Vite production build passed**. Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Access and R2/Worker jobs remained gated/skipped. Production main and Production D1 were not changed.
