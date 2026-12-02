@@ -268,3 +268,11 @@ For every task update, record:
 - Automated CI/build: PENDING exact-head run; no result claimed.
 - Preview/runtime: PENDING exact-head deployment and user/browser acceptance.
 - Task status: WS-006 IN PROGRESS; Step 1 OPEN.
+
+
+### WS-006 — contextual import recovery and verification warning — 2026-12-03
+- HTML import failure now gives standalone-HTML-specific recovery guidance and explicitly avoids implying ZIP/folder import support or asking for Owner Key.
+- Private JSON import continues to require the original Website ID/Owner Key backup context and preservation of the current project.
+- Optional “Could not verify” feedback is classified as warning; blocked/failed/rejected/timed-out operations remain errors.
+- Source: bc504726; tests: 7a975e3.
+- Exact-head CI/build and Preview/runtime: PENDING. WS-006 remains IN PROGRESS.
