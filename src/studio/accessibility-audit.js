@@ -11,7 +11,7 @@ export function auditCustomHtmlAccessibility(source = "") {
       return alt?.[2]?.trim() || "";
     })
     .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&(?:nbsp|ensp|emsp|thinsp|hairsp|puncsp|tab|newline);|&#(?:0*9|0*10|0*13|0*32|x0*a|x0*d|x0*20);/gi, " ")
     .replace(/&(?:amp|lt|gt|quot|apos);/gi, "x")
     .trim();
   const referencedTextById = new Map();
@@ -71,8 +71,7 @@ export function auditCustomHtmlAccessibility(source = "") {
     .filter(match => {
       const attrs = match[2] || "";
       if (/\btype\s*=\s*(["'])hidden\1/i.test(attrs)) return false;
-      if (/\baria-label\s*=\s*(["'])\s*\S[\s\S]*?\1/i.test(attrs) ||
-          /\baria-labelledby\s*=\s*(["'])\s*\S[\s\S]*?\1/i.test(attrs)) return false;
+      if (hasAccessibleName(attrs, "")) return false;
       const id = attrs.match(/\bid\s*=\s*(["'])(.*?)\1/i)?.[2];
       const explicitlyLabelled = Boolean(id && labelledIds.has(id));
       const wrappedByLabel = labelRanges.some(([start, finish]) => match.index > start && match.index < finish);
