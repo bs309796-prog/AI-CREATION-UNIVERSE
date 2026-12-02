@@ -211,3 +211,5 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Follow-up regression correction: the heuristic now recognizes controls nested inside a wrapping `<label>` even when the control has no `id`; the focused test covers this valid pattern.
 
 - Static validation correction: fixed escaping in the wrapping-label matcher after CI caught a JavaScript regular-expression parse error; the next branch validation run includes this correction.
+
+- Accessibility audit extension: custom HTML now also receives duplicate-ID checks, heading-level skip detection, and multiple-H1 warnings; focused regression tests cover duplicates, skipped levels, multiple H1s and a valid sequential hierarchy. This remains heuristic source validation pending the final browser/assistive-technology acceptance pass.
