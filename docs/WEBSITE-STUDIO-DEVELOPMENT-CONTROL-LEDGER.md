@@ -427,3 +427,11 @@ At the end of every session append:
 - A project-name collision (“A project with that name already exists.”) now produces an actionable warning to choose a unique name while preserving the existing project.
 - Source commits: `ed768ef` (classifier update), `315106f` (recovery source formatting correction); regression test commit: `efbd2f8`.
 - Exact-head tests/build and fresh Preview remain unverified; WS-006 IN PROGRESS; Step 1 OPEN; no Production changes.
+
+
+## WS-006 — operation-specific Cloud/ZIP/media/local recovery — 2026-12-03
+
+- Audited the actual `setMessage()` call sites in `src/WebsiteStudio.jsx` and found missing recovery specificity for the 1.5 MB Cloud Save limit, project-size estimation failure, security-blocked ZIP export, invalid image URLs / failed image-icon-font uploads, local saved-project/version-history failures, and the prerequisite to publish before connecting a custom domain.
+- Added distinct guidance: reduce oversized project assets and back up before retrying Cloud Save; retain private Owner Key while removing only exposed credentials from public content; use valid HTTPS media URLs or supported smaller files; do not clear browser data during local project recovery; publish and verify the Pages URL before domain connection.
+- Source commit: `2a0bd75`; regression test commit: `8b11e30` (five focused test groups, covering the listed paths).
+- Exact-head `npm test`, `npm run build`, GitHub Actions and Cloudflare Preview have not yet been verified. WS-006 remains IN PROGRESS; Step 1 OPEN; PR #13 remains draft; Production unchanged.
