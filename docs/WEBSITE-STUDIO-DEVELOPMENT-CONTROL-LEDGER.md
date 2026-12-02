@@ -295,3 +295,8 @@ At the end of every session append:
 - Exact-head Cloudflare Preview and interactive browser/keyboard/screen-reader/mobile acceptance: **NOT VERIFIED**.
 - WS-006 remains **IN PROGRESS**; Step 1 remains OPEN. Next: run/verify the feature-branch validation workflow for the updated head, fix any regression, then continue recovery-path interaction audit and Preview acceptance.
 - Production `main`, Production D1, live deployment, DNS, secrets, R2/Worker activation and billable infrastructure: **UNCHANGED**.
+
+
+### WS-006 implementation correction note — 2026-12-03
+- Intermediate helper commit `5c2af3dfb81180599cafeab611136215b549c32b` contained over-escaped regex word-boundary markers; it was immediately superseded by `7d3c4c9123b9d03141ee06e565dbb073c58468df`, which restores the intended JavaScript regex word boundaries. The corrected file was re-fetched from the branch and verified to contain single `\\b` boundaries.
+- Keep the intermediate commit in history; do not treat it as accepted implementation. CI has not run for the final current head, so executable validation remains pending.
