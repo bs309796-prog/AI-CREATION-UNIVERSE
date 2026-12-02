@@ -13,6 +13,7 @@ import { safeImageSource } from "./studio/website-images.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES } from "./studio/website-normalization.js";
+import { filterBlogPosts } from "./studio/blog-admin.js";
 
 const SECTION_TYPES = WEBSITE_SECTION_TYPES;
 
@@ -1402,6 +1403,8 @@ export default function WebsiteStudio({ onBack }) {
   const [inboxLoading, setInboxLoading] = useState(false);
   const [ownerKeyVisible, setOwnerKeyVisible] = useState(false);
   const [blogPosts, setBlogPosts] = useState([]);
+  const [blogPostSearch, setBlogPostSearch] = useState("");
+  const [blogPostStatus, setBlogPostStatus] = useState("all");
   const [blogCategories, setBlogCategories] = useState([]);
   const [blogLoading, setBlogLoading] = useState(false);
   const [blogCategoryName, setBlogCategoryName] = useState("");
@@ -4127,10 +4130,17 @@ export default function WebsiteStudio({ onBack }) {
         </div>
         <div style={{ marginTop: 16 }}>
           <strong>Saved Articles ({blogPosts.length})</strong>
-          {blogPosts.length ? blogPosts.map(post => <div key={post.id} style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", padding: 10, borderBottom: "1px solid #475569" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 8, margin: "10px 0" }}>
+            <input style={inputStyle} type="search" aria-label="Search saved articles" value={blogPostSearch} onChange={event => setBlogPostSearch(event.target.value)} placeholder="Search title, excerpt, author, tags or slug" />
+            <select style={inputStyle} aria-label="Filter articles by status" value={blogPostStatus} onChange={event => setBlogPostStatus(event.target.value)}>
+              <option value="all">All statuses</option><option value="draft">Drafts</option><option value="published">Published</option><option value="archived">Archived</option>
+            </select>
+          </div>
+          <small>{filterBlogPosts(blogPosts, blogPostSearch, blogPostStatus).length} matching article(s)</small>
+          {filterBlogPosts(blogPosts, blogPostSearch, blogPostStatus).length ? filterBlogPosts(blogPosts, blogPostSearch, blogPostStatus).map(post => <div key={post.id} style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", padding: 10, borderBottom: "1px solid #475569" }}>
             <span><strong>{post.title}</strong><small style={{ display: "block" }}>{post.status} · /{post.slug} · {post.authorName || "No author"}</small></span>
             <span style={{ display: "flex", gap: 6 }}><button style={buttonStyle} onClick={() => editBlogPost(post)}>Edit</button><button style={{ ...buttonStyle, background: "#991b1b", color: "#fff" }} onClick={() => deleteBlogPost(post.id)} disabled={blogLoading}>Delete</button></span>
-          </div>) : <p style={{ fontSize: 13 }}>No CMS articles loaded yet. Save the website to Cloud first, then refresh the CMS.</p>}
+          </div>) : <p style={{ fontSize: 13 }}>{blogPosts.length ? "No articles match the current search and status filter." : "No CMS articles loaded yet. Save the website to Cloud first, then refresh the CMS."}</p>}
         </div>
         <p style={{ fontSize: 12, opacity: .8, marginBottom: 0 }}>Publishing here stores the article in the CMS API. Public article rendering and the complete website-side blog experience are a separate integration step; drafts are never returned by the public listing endpoint.</p>
       </div>
