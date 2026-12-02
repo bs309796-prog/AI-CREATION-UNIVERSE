@@ -608,3 +608,11 @@ At the end of every session append:
 - Exact-head Actions run 46963968168, job 143759569985: 347/347 tests passed, 0 failed; production build succeeded. Preview smoke step skipped.
 - Cloudflare Preview successful for source commit 42cb298 at https://d5192c8b.ai-creation-universe.pages.dev. Manual browser import flow remains unverified; this is still a single-standalone-HTML importer, not a multi-file ZIP/folder importer.
 - WS-ED-014 IN PROGRESS pending interactive acceptance; WS-ED-015 remains PENDING (multi-file import not implemented). Step 1 OPEN; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
+
+## 2026-12-03 — section selection and reorder accessibility fixes
+- Found section deletion always cleared activeSectionId even when deleting a different, non-selected section. It now clears selection only when the deleted ID is the active one; regression test added.
+- Section Manager selection buttons now expose aria-pressed so assistive technology can identify the selected section. Page/section move buttons now reference the visible keyboard/touch reorder instructions with aria-describedby.
+- Source commits cfb5113, 2fbc6be, d1fd509; tests 32558c6, 377850a, 4cb7da8.
+- Exact-head Actions run 46964567985, job 143761750923: 350/350 tests passed, 0 failed; production build succeeded. Preview smoke step skipped.
+- Cloudflare Preview successful for ancestor code commit 377850a at https://6c6981f9.ai-creation-universe.pages.dev; it includes section deletion and selected-state fixes. The later aria-describedby source commit d1fd509 still awaits its own Preview confirmation.
+- WS-ED-007 IN PROGRESS pending manual keyboard/focus/screen-reader acceptance; Step 1 OPEN; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
