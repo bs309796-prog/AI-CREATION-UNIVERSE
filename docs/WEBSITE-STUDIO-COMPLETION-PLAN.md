@@ -1389,3 +1389,10 @@ Do not describe the Website Studio as complete until the development scope above
 - Cash-on-Delivery order delivery no longer changes payment state to paid automatically. The owner must explicitly confirm collection after delivery; the API enforces delivered/unpaid state and compare-and-set updates.
 - Store Manager order cards display the item snapshot (product name, SKU, quantity and line total) so the owner can review what was purchased.
 - GitHub Actions run `46917109147`: **267 tests passed, 0 failed; Vite production build passed**. Isolated Pages Preview D1 and no-R2 Shared Hosting Preview D1 jobs succeeded. Access/R2/Worker jobs remain gated; Production untouched.
+
+
+## Store exports reflect filtered data — 2026-12-02
+
+- Store order CSV now includes purchased line-item snapshots: item count, product/SKU/quantity summary, and per-line totals in minor currency units.
+- Product CSV export now follows the active product search/status filter, matching the already-filtered order and category export behavior. UI messaging and disabled state use the filtered result count.
+- Regression coverage verifies order CSV line items and spreadsheet-formula neutralization. GitHub Actions verification for these changes is pending.
