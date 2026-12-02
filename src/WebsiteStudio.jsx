@@ -117,7 +117,8 @@ const starterWebsite = (createIdentity = true) => ({
   seo: {
     title: "My Website",
     description: "Welcome to my website.",
-    language: "en"
+    language: "en",
+    faviconUrl: ""
   },
   customCode: { html: "", css: "", js: "", react: "" },
   customFonts: [],
@@ -357,7 +358,8 @@ function normalizeWebsite(input, identityFallback = null) {
       description: String(input.seo?.description || base.seo.description).slice(0, 300),
       language: ["en", "hi", "en-IN", "hi-IN"].includes(input.seo?.language)
         ? input.seo.language
-        : base.seo.language
+        : base.seo.language,
+      faviconUrl: safeImageSource(input.seo?.faviconUrl || "")
     },
     customCode: {
       html: typeof input.customCode?.html === "string" ? input.customCode.html.slice(0, 100000) : "",
@@ -732,6 +734,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
     ? safeImageSource(socialImageCandidate)
     : "";
   const socialImageAlt = socialImageSection?.imageAlt || socialImageSection?.title || page.title || website.name;
+  const faviconUrl = safeImageSource(website.seo?.faviconUrl || "");
   const canonicalOrigin = canonicalBase.endsWith("/") ? canonicalBase.slice(0, -1) : canonicalBase;
   // Shared-hosted published forms must go through the same-host Worker route,
   // which derives the tenant from its verified hostname. Pages-hosted forms
@@ -876,6 +879,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
 ${isPreviewDocument ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https: data:; img-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'">` : ""}
 <title>${escapeHTML(pageSeoTitle)}</title>
 <meta name="description" content="${escapeHTML(pageSeoDescription)}">
+${faviconUrl ? `<link rel="icon" href="${escapeHTML(faviconUrl)}">` : ""}
 ${structuredData ? `<script type="application/ld+json">${structuredData}</script>` : ""}
 <link rel="canonical" href="${escapeHTML(canonicalUrl)}">
 <meta property="og:url" content="${escapeHTML(canonicalUrl)}">
@@ -3788,6 +3792,11 @@ export default function WebsiteStudio({ onBack }) {
             <label>SEO Description</label>
             <textarea style={inputStyle} value={website.seo.description}
               onChange={e => updateWebsite({ seo: { ...website.seo, description: e.target.value } })} />
+            <label>Favicon URL (browser tab icon)</label>
+            <input style={inputStyle} type="url" value={website.seo.faviconUrl || ""}
+              onChange={e => updateWebsite({ seo: { ...website.seo, faviconUrl: e.target.value.slice(0, 2048) } })}
+              placeholder="https://example.com/favicon.png" />
+            <small>Use an HTTPS image URL. It will appear as the browser tab icon on every page.</small>
             <label>Website Language</label>
             <select style={inputStyle} value={website.seo.language || "en"}
               onChange={e => updateWebsite({ seo: { ...website.seo, language: e.target.value } })}>
