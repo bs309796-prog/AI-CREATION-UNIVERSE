@@ -142,3 +142,19 @@ test("past-tense and auxiliary negations cannot produce false success", () => {
   assert.equal(classifyWebsiteStudioFeedback("The cloud project did not save."), "warning");
   assert.equal(classifyWebsiteStudioFeedback("The product was not archived."), "warning");
 });
+
+
+test("missing editor prerequisites are actionable warnings, not neutral info", () => {
+  for (const message of [
+    "Select a section before saving it as a reusable component.",
+    "Select a page before inserting a reusable component.",
+    "Add at least one page before publishing.",
+    "Choose a template to continue.",
+    "पहले अपनी website का idea लिखें।",
+    "पहले बताइए कि मौजूदा वेबसाइट में क्या बदलाव चाहिए।"
+  ]) {
+    assert.equal(classifyWebsiteStudioFeedback(message), "warning", message);
+    assert.match(getWebsiteStudioRecoveryGuidance(message), /complete the required information/);
+  }
+  assert.equal(classifyWebsiteStudioFeedback("Choose a template to continue."), "warning");
+});
