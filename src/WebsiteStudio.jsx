@@ -769,7 +769,10 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
       design.backgroundColor ? `background-color:${design.backgroundColor}` : "",
       design.textColor ? `color:${design.textColor}` : "",
       `text-align:${design.textAlign}`,
-      `padding-block:${design.paddingY}px`
+      `padding-block:${design.paddingY}px`,
+      design.cornerRadius ? `border-radius:${design.cornerRadius}px` : "",
+      design.shadow === "soft" ? "box-shadow:0 8px 28px rgba(15,23,42,.10)" : "",
+      design.shadow === "lifted" ? "box-shadow:0 18px 48px rgba(15,23,42,.18)" : ""
     ].filter(Boolean);
     const designStyle = designStyles.length ? ` style="${escapeHTML(designStyles.join(";"))}"` : "";
 
@@ -2996,7 +2999,9 @@ export default function WebsiteStudio({ onBack }) {
                 : undefined,
               backgroundSize: "cover", backgroundPosition: "center",
               color: section.type === "hero" ? "#fff" : theme.text,
-              border: activeSectionId === section.id ? "2px solid #f59e0b" : "2px solid transparent"
+              border: activeSectionId === section.id ? "2px solid #f59e0b" : "2px solid transparent",
+              borderRadius: (section.cornerRadius || 0) + "px",
+              boxShadow: section.shadow === "lifted" ? "0 18px 48px rgba(15,23,42,.18)" : section.shadow === "soft" ? "0 8px 28px rgba(15,23,42,.10)" : "none"
             }}>
             {section.type === "hero" ? (
               <div style={{ width: "min(100%, 900px)", position: "relative", zIndex: 1 }}>
@@ -3529,6 +3534,15 @@ export default function WebsiteStudio({ onBack }) {
             <input type="range" min="24" max="160" step="1" style={{ ...inputStyle, padding: 0 }}
               value={activeSection.paddingY ?? 65}
               onChange={e => updateSection(activeSection.id, { paddingY: Number(e.target.value) })} />
+            <label>Corner Radius: {activeSection.cornerRadius ?? 0}px</label>
+            <input type="range" min="0" max="40" step="1" style={{ ...inputStyle, padding: 0 }}
+              value={activeSection.cornerRadius ?? 0}
+              onChange={e => updateSection(activeSection.id, { cornerRadius: Number(e.target.value) })} />
+            <label>Section Shadow</label>
+            <select style={inputStyle} value={activeSection.shadow || "none"}
+              onChange={e => updateSection(activeSection.id, { shadow: e.target.value })}>
+              <option value="none">No shadow</option><option value="soft">Soft</option><option value="lifted">Lifted</option>
+            </select>
             {activeSection.type !== "footer" && <>
               <label>{["contact", "form"].includes(activeSection.type) ? "Submit Button Text" : "Button Text"}</label>
               <input style={inputStyle} value={activeSection.buttonText || ""}
