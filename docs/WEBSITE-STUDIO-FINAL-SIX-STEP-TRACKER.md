@@ -103,3 +103,9 @@ Final testing, browser/device acceptance, extracted ZIP verification, bug fixing
 
 - GitHub Actions run `46823668283` completed successfully: **204 regression tests passed, 0 failed; Vite production build passed**.
 - Dedicated Preview D1 provisioning also completed successfully and confirmed the isolated Preview binding. Cloudflare Access and shared-hosting/R2 jobs remained safely skipped; no Production binding/deployment was changed.
+
+## No-cost shared-hosting Preview preparation — 2026-12-02
+
+- Updated `scripts/provision-preview-shared-hosting.mjs` so the isolated `acu-shared-hosting-preview-db` is identity-checked and its D1 migrations are applied before the script requests R2 bucket inventory/activation.
+- This separates the no-cost D1 schema preparation from the R2 billing gate. If R2 is not enabled, the script still stops before bucket creation and Worker deployment; no public route or Production resource is changed.
+- The Shared Hosting Preview remains blocked for R2 bucket/Worker deployment until account-level R2 activation is explicitly approved. This change does not activate R2 or incur an R2 charge.
