@@ -1192,3 +1192,12 @@ Do not describe the Website Studio as complete until the development scope above
 - COD delivery transitions to paid; cancellation restores reserved stock. Online gateway payments are not enabled and no gateway/paid tier was activated.
 - GitHub Actions run `46840794401`: **216 tests passed, 0 failed; Vite build passed**. Pages Preview D1 provisioning applied/verified 14 migrations and read back the isolated Preview binding; Production binding unchanged.
 - Remaining e-commerce work: customer-facing cart and checkout pages, verified-origin/CORS integration for separately hosted sites, store settings and shipping/tax rules, online payment gateway/webhooks/refunds/invoices, and full Preview runtime acceptance.
+
+## Published Store/Blog integration increment — 2026-12-02
+
+- Added verified published-origin registry (migration 0015), exact-origin CORS helper, and OPTIONS preflight. Only same-origin, successfully published Pages origins, or active verified shared-hosting domains can call public Store/Blog endpoints.
+- Pages publishing now records the published hostname in the registry only after a successful deployment; older environments without migration 0015 fail closed for cross-origin API access.
+- Published/exported HTML now hydrates Store product cards and Blog article cards from the real tenant-scoped APIs. Store pages include a cart, quantity/removal controls and Cash-on-Delivery checkout; totals are calculated server-side and inventory is reserved transactionally by D1 triggers. Blog articles open in-page using text-only Markdown source.
+- Added owner Store Settings controls for store name, currency, COD availability and shipping fee.
+- GitHub Actions run `46843082194`: **225 tests passed, 0 failed; Vite build passed**. Pages Preview D1 applied/verified 15 migrations and the isolated binding; Production binding unchanged.
+- Remaining: browser/device acceptance of published cross-origin flows, rich/sanitized Markdown rendering, full SEO/article detail routes, Pages custom-domain origin registration, tax/shipping provider integrations, online payment gateway/webhooks/refunds/invoices, and remaining account/quota dependencies.

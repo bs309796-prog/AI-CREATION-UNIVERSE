@@ -139,3 +139,12 @@ Final testing, browser/device acceptance, extracted ZIP verification, bug fixing
 - GitHub Actions run `46840794401`: **216 tests passed, 0 failed; Vite build passed**. Pages Preview D1 applied/verified 14 migrations and read back the isolated binding; Production binding unchanged.
 - Online payment gateway, public cart/checkout rendering, published-site origin allowlisting, shipping/tax configuration and final runtime acceptance remain pending. COD is implemented; online payment is not claimed.
 - No R2 activation, paid upgrade, Production merge or Production resource change.
+
+## Public Store/Blog integration increment — 2026-12-02
+
+- Added verified published-origin registry and exact-origin CORS/preflight for public Store/Blog APIs (migration 0015).
+- Successful Pages publishes register their hostname in the Preview/Production environment D1 only after Cloudflare reports success; missing registry migrations fail closed for cross-origin API access.
+- Published HTML now hydrates products/articles from the APIs. Product catalog includes cart and COD checkout; order totals are server-calculated and stock is reserved/restocked by D1 triggers. Blog articles open in-page as inert Markdown text.
+- Store Settings now include store name, currency, COD toggle and shipping fee.
+- GitHub Actions run `46843082194`: **225 tests passed, 0 failures; Vite build passed**. Pages Preview D1 migration 0015 and isolated binding verified; Production binding unchanged.
+- Still pending: actual browser/device acceptance, Pages custom-domain origin registration, rich Markdown/SEO routes, online payment gateway and webhook/refund/invoice integration, and remaining launch dependencies. Step 6 remains IN PROGRESS.

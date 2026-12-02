@@ -318,3 +318,12 @@ Automated evidence: run `46839102880` passed **211 regression tests**, 0 failure
 | Real e-commerce catalog and order lifecycle | `migrations/0013_website_storefront.sql`, `migrations/0014_website_store_order_rate_limits.sql`, `functions/api/website-store.js`, Store Manager panel in `src/WebsiteStudio.jsx` | Tenant-scoped categories/products, pricing, optional stock, public active catalog API, COD checkout API, server-side totals, stock reservation/restock triggers, order snapshots, status transitions and hashed-IP rate limiting implemented. Customer-facing cart/checkout rendering, published-origin/CORS integration, settings/tax/shipping and online payment provider/webhooks/refunds remain. |
 
 Automated evidence: GitHub Actions run `46840794401` passed **216 tests**, 0 failures, and Vite build. Pages Preview D1 applied/verified 14 migrations and confirmed the dedicated Preview binding; Production binding was left unchanged. No end-to-end customer checkout acceptance is claimed.
+
+## Additive Phase B traceability update — public Store/Blog integration — 2026-12-02
+
+| Phase B requirement | New source implementation | Current state / remaining work |
+|---|---|---|
+| Public Storefront and checkout experience | `src/WebsiteStudio.jsx`, `functions/api/website-store.js`, `functions/api/_website-public-origin.js`, migration 0015 | Published HTML hydrates tenant products, supports cart and COD checkout, and displays order confirmation. Exact-origin allowlisting and preflight are implemented. Browser/device acceptance, Pages custom-domain registration, tax/shipping services and online payments remain. |
+| Public Blog listing and article content | `src/WebsiteStudio.jsx`, `functions/api/website-blog.js`, origin helper and migration 0015 | Published HTML loads published-only article cards and expands article content as inert text. Rich/sanitized Markdown rendering, canonical article routes, SEO detail metadata, media workflow and runtime acceptance remain. |
+
+Automated evidence: GitHub Actions run `46843082194` passed **225 tests**, 0 failures, and Vite build. Pages Preview D1 applied/verified 15 migrations and confirmed the dedicated Preview binding; Production binding was left unchanged.
