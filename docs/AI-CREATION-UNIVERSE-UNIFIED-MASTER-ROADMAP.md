@@ -1,13 +1,13 @@
 # AI CREATION UNIVERSE — UNIFIED MASTER DEVELOPMENT ROADMAP
-**Version:** 1.0 — Consolidated authoritative roadmap  
-**Prepared:** 2 December 2026  
+**Version:** 1.1 — Consolidated authoritative roadmap + Product Plan v2.0 addendum  
+**Updated:** 2 December 2026  
 **Repository:** https://github.com/bs309796-prog/AI-CREATION-UNIVERSE  
 **Production:** https://ai-creation-universe.pages.dev  
 **Cloudflare Pages:** `ai-creation-universe`  
 **Production D1:** `acu-main-db` (binding: `DB`)  
 **Current development branch:** `website-studio-completion`
 
-> **Authority and preservation rule:** This document consolidates the owner's original “ZERO TO FINAL MASTER DEVELOPMENT ROADMAP” (25 November 2026), the later GitHub “MASTER PRODUCT PLAN & LIVE STATUS”, the Website Studio Completion Plan, implementation traceability, hosting architecture, API integration notes, media-studio setup notes, the six-step infrastructure tracker, and subsequent owner-approved conversation decisions. It is the single navigation/index document for the complete product. It does not silently remove any requirement from earlier plans. If an older plan contains a requirement not explicitly repeated here, that requirement remains in scope and must be added to the relevant phase before that phase is closed. Historical documents remain preserved as evidence and detailed technical references.
+> **Authority and preservation rule:** This document consolidates the owner's original “ZERO TO FINAL MASTER DEVELOPMENT ROADMAP” (25 November 2026), the later GitHub “MASTER PRODUCT PLAN & LIVE STATUS” and the owner's supplied “MASTER PRODUCT PLAN & LIVE STATUS v2.0” (30 November 2026), the Website Studio Completion Plan, implementation traceability, hosting architecture, API integration notes, media-studio setup notes, the six-step infrastructure tracker, and subsequent owner-approved conversation decisions. It is the single navigation/index document for the complete product. It does not silently remove any requirement from earlier plans. If an older plan contains a requirement not explicitly repeated here, that requirement remains in scope and must be added to the relevant phase before that phase is closed. Historical documents remain preserved as evidence and detailed technical references.
 
 ---
 
@@ -337,3 +337,130 @@ The owner's original 25 November roadmap is preserved in conversation/history an
 ---
 
 **Final owner objective:** one coherent, secure and genuinely functional platform where a person can create websites, games and Android apps with AI, edit and publish/export them, manage projects and usage, choose from AI models, and operate within a transparent free/paid SaaS model—backed by reliable infrastructure and a premium global-quality experience.
+
+
+## 12. Owner-supplied MASTER PRODUCT PLAN & LIVE STATUS v2.0 — append-only requirements (30 November 2026)
+
+This section incorporates the additional requirements and status details from the owner's 30 November 2026 v2.0 handover. It is additive: it does not remove or weaken any earlier roadmap item. Where this addendum is more specific than a general phase description above, the more specific requirement must be included in that phase's acceptance criteria.
+
+### 12.1 Customer journey, generation experience and service expectations
+- The public-to-creator journey must include account creation/sign-in, Studio selection, natural-language prompt, complete multi-page generation, visual editing, optional advanced source editing, responsive preview, pre-publish checks, private cloud save/reopen, source/ZIP export, publish/update, stable URL and post-publication management.
+- Generation UX should show meaningful progress, stage/status, errors, retry and safe limits. Planning targets (not guarantees): simple landing pages in tens of seconds; ordinary multi-page websites roughly 1–3 minutes; complex projects may take longer. Actual timing depends on provider/model, prompt, media work, quotas and backend operations. Never advertise a guaranteed generation time.
+- A creator must be able to manage their published website and its contact inbox from the platform.
+- Cloud projects must support authenticated ownership, list/open/rename/duplicate/delete, versions and restore; do not describe local browser storage as authenticated cloud storage.
+
+### 12.2 Full business model and commercial operations
+The product must be designed to support multiple transparent revenue streams:
+- Free plan with clearly described fair-use limits.
+- Monthly and annual subscriptions (e.g. Pro and Business; prices only after real cost analysis).
+- Credit packs and pay-as-you-go AI usage.
+- Marketplace commissions on eligible third-party sales.
+- Paid hosting, publishing, storage and custom-domain tiers where cost and service capacity justify them.
+- Team, agency and enterprise plans with appropriate collaboration and limits.
+- Optional future add-ons only when operationally supportable and clearly disclosed.
+
+Required billing/entitlement operations:
+- Server-side plan and entitlement enforcement; never trust client-side payment-success claims.
+- Subscription creation, renewal, cancellation and failed-payment handling.
+- Signed webhook verification, idempotency and reconciliation.
+- Credit ledger with grants, debits, refunds/reversals and auditable reasons.
+- Invoices/receipts, billing history, customer notifications, refunds, disputes and chargeback workflows.
+- Usage limits, provider-cost accounting, abuse controls and audit logs.
+- Marketplace commission and creator-payout accounting only when the gateway/provider and applicable rules support it.
+
+### 12.3 Payment settlement and owner finance
+- Razorpay may be evaluated as a candidate gateway, subject to current eligibility, KYC, terms, supported methods and fees; it is not a committed or active integration.
+- The owner completes provider KYC and enters bank/settlement details directly in the gateway's secure dashboard. Never request/store raw bank passwords, card details or UPI PINs in the application or chat.
+- UPI, cards, net banking, recurring mandates and other methods may be displayed only when the provider enables them for the approved merchant account.
+- Finance reporting must distinguish gross collections, gateway fees, taxes, refunds, chargebacks/disputes, reserves/adjustments, actual settlements, AI/hosting costs and estimated net profit. Revenue must never be labelled profit.
+- Owner UPI ID/bank settlement details are **not configured** unless verified directly in the provider dashboard during the later approved payment setup. Do not infer or mark them configured.
+- Store only necessary provider customer/payment/settlement identifiers and statuses; keep secrets encrypted/server-side.
+
+### 12.4 Founder / Super Admin — detailed modules
+The secure Owner/Super Admin experience must be separate from ordinary user/admin screens. Ordinary admins never receive Owner privileges by default. Include:
+- **Overview:** total and active users, paid subscribers, registrations and platform health.
+- **Revenue & Finance:** gross revenue, net settlements, fees, taxes, refunds, disputes, estimated profit, AI/hosting costs and reports.
+- **Users:** search/filter, account/profile/status, suspend/ban/restore, plan/credits and support history, with privacy-aware actions.
+- **Subscriptions & Plans:** create/edit/archive plans, monthly/yearly pricing, entitlements, trials, coupons, quotas, cancellations and limits.
+- **Credits & Usage:** grant/revoke credits with mandatory audit reason, usage ledger, quotas, provider costs and abuse detection.
+- **Studios:** Website/Game/App and future Studios, feature availability, maintenance switches and staged rollout controls.
+- **AI Providers:** Gemini/OpenAI/Claude/DeepSeek and compatible providers, model selection, provider health, fallback, per-provider limits/errors, usage/cost. API keys remain server-side secrets.
+- **Projects:** metadata, abuse reports and ownership-safe support tools; private project content is not exposed to unauthorized admins.
+- **Marketplace:** listing moderation, categories, creator commissions/payouts, refunds and takedowns.
+- **Hosting & Domains:** published sites, deployment status, quotas, custom-domain ownership verification and abuse controls.
+- **Support & Inbox:** support requests, reports, moderation and privacy-safe workflows.
+- **Announcements & CMS:** notices, help content, pricing-page content, Terms and policy versions.
+- **Security:** sessions, MFA, role-based access, audit logs, rate limits and suspicious activity.
+- **Data & Backups:** migration status, backup/restore drills, retention and deletion workflows.
+- **System Health:** API availability, queues, errors, latency, deployments and database health.
+
+### 12.5 Owner-only global and emergency controls
+Provide owner-authorized controls to:
+- Switch platform visibility Public ↔ Private/Invite-only.
+- Enable maintenance mode and restore normal service.
+- Pause/resume new registrations.
+- Enable/disable an individual Studio or selected feature.
+- Pause/resume public AI generation or publishing during abuse, provider outage or cost risk.
+- Set emergency usage limits and maintenance notices.
+- Suspend/restore users with audit reason and due-process workflow.
+- Manage staff-admin roles and permissions.
+- Review sensitive actions in append-only/immutable audit logs where technically feasible.
+
+All controls must be enforced server-side. Private mode must preserve Owner recovery access. Emergency pauses must not silently delete user data or already-published customer sites.
+
+### 12.6 Website Studio — additional explicit acceptance requirements
+These details expand Phase 1 and must be represented in the Website Studio traceability matrix:
+- Support advanced HTML/CSS/JavaScript editing and React starter/source output where supported; do not claim React output is complete unless it builds and runs.
+- Provide header/footer editing, visual drag-and-drop, reusable components, section add/delete/duplicate/edit/reorder and all relevant content/style controls.
+- Image handling includes optimization, alt text, media type/size validation and safe URL/upload checks.
+- Contact/lead forms must submit to a real backend and the correct private Owner Inbox, with spam protection, rate limits, message privacy, retention policy, and per-message delete/export controls.
+- Login/registration or other generated site features must not be labelled functional unless real backend/auth integration exists.
+- Database/API integration options must explain setup and distinguish public configuration from server-only secrets.
+- Cloud project operations include authenticated save/load, list/open/rename/duplicate/delete, version history and restore; autosave must avoid unsafe overwrites.
+- Export must include complete HTML/CSS/JS/source and required assets in a ZIP; independently test extraction and navigation on Android and desktop.
+- Publishing/update must produce a stable URL and support custom-domain add/status/verification/retry after DNS and ownership checks.
+- Pre-publish validation covers missing content, broken links, accessibility basics, SEO and color contrast.
+- Before public multi-user AI use, implement authentication, quotas, rate limits, abuse protection and cost controls.
+- Do not scale indefinitely by creating one Cloudflare Pages project per customer. Design and validate a shared hosting architecture with tenant isolation, release/version handling, quotas and rollback. The Pages account's project cap (reported as 100 in the supplied v2.0 plan) must be treated as a capacity constraint to verify against current account limits, not as an assumed permanent platform guarantee.
+- Validate AI-generated code for syntax, security and runtime behavior. A sandbox preview does not guarantee production safety.
+
+### 12.7 Explicit Website Studio external integration and launch gates
+Before calling the corresponding capability accepted, verify:
+1. Actual Cloudflare Preview deployment, Pages Functions and the correct Preview D1 binding.
+2. Migrations `0001_website_contact.sql` and `0002_website_cloud_projects.sql` applied and verified independently in isolated Preview and Production databases. Production migration requires the normal owner approval gate.
+3. Preview/Production database separation; verify Pages environment-specific binding overrides rather than assuming a top-level DB binding is isolated.
+4. Public Preview protection through Cloudflare Access or disabling the Preview deployment until protection is in place.
+5. Presence and correct environment scope of encrypted `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID` and least-privilege `CLOUDFLARE_API_TOKEN`; never reveal values in logs/chat/Git.
+6. Real Gemini website generation and full-code generation, including quota, latency, provider errors, retries and safe refund/idempotency behavior.
+7. Real Cloudflare Pages publish/update, stable URL and custom-domain DNS/ownership verification.
+8. Exported contact form submission reaches the correct Owner Inbox; test privacy, rate limits, retention and per-message delete/export.
+9. Public AI API authentication, quotas, rate limiting and abuse/cost protection.
+10. Android and desktop ZIP extraction/navigation; specifically resolve and retest the previously reported Android `ERR_FILE_NOT_FOUND` behavior.
+11. Accessibility, keyboard navigation, contrast, responsive edge cases and independent user acceptance.
+12. Hosting scale architecture and migration away from one-Pages-project-per-site as the unbounded long-term model.
+
+These are evidence gates, not permission to change Production. Production migrations, DNS, secrets, public deployment and customer data operations remain owner-approved actions.
+
+### 12.8 Nexus Esports preservation and validation
+Preserve the existing Nexus Esports tournament website and its intended flows; do not rebuild completed work without a demonstrated defect. Validate tournament/event information, registration, data persistence, admin registration management, access/privacy, mobile usability and its deployment. Keep Nexus separate from the main AI Creation Universe product and use it as a real Website Studio validation project.
+
+### 12.9 Historical implementation and CI evidence supplied on 30 November 2026
+The owner's v2.0 handover records the following as historical facts requiring current re-verification before relying on them:
+- Active Website Studio editor is `src/WebsiteStudio.jsx`; `src/studio/WebsiteBuilderV2.jsx` is not the active editor and must not replace it without feature parity and migration tests.
+- The source branch had implementations for generation, multi-page editing, visual controls, source editing/export, local/cloud project operations, Owner Inbox/contact APIs, publishing/custom domains and SEO checks. Source presence is not live integration proof.
+- v2.0 recorded PR #6 as open/unmerged on 30 November 2026, with a reported 55-test/build result; inspect the current PR and latest CI before relying on this state.
+- v2.0's live-test subsection 5.3 was blank in the supplied text. Do not invent user-observed test outcomes; retain already verified results from other handovers and re-run a final regression sweep after later changes.
+- The 30 November critical gates include Preview deployment/binding, separate Preview/Production migrations, Access protection, secret scoping, real Gemini, real publishing/domains, real Owner Inbox behavior, public AI controls, shared hosting scale, generated-code validation, Android ZIP extraction, accessibility and owner-approved Production release.
+- The v2.0 rough planning estimates (Website Studio 17–31 days at 5–8 focused hours/day; whole platform 90–150 days at about 8 hours/day) are historical planning ranges only, not commitments or evidence of progress.
+
+### 12.10 Status-document maintenance
+For every future status update, record date, branch, commit, PR, latest CI run and result, Preview deployment/runtime evidence, D1 environment/migration evidence, real provider test evidence, device/browser test evidence, blockers, Production impact and next action. Clearly separate:
+- implemented in source;
+- automated test passed;
+- Preview/runtime accepted;
+- Production verified;
+- externally blocked;
+- owner approval pending.
+
+Never infer a blank user-test section is a passed test. Never claim 100% from code presence, mock tests or infrastructure checklist completion alone.
+
