@@ -110,6 +110,13 @@ The following user-observed tests have passed on the website-studio-completion C
 
 These are development-preview tests, not production deployment verification. Desktop/tablet visual parity, accessibility, generated ZIP behavior in external browsers, and other edge cases still require additional testing.
 
+## Store catalog CSV export increment — 2026-12-02
+
+- Added a safe CSV export action to Store Manager for the full product catalog, including product name, slug, SKU, description, currency, price/compare-at minor units, inventory quantity, category ID, active state and image URL.
+- The export uses UTF-8 BOM, the shared CSV cell-quoting/formula-neutralization helper, and the existing mobile-safe blob download helper. It does not export customer data.
+- Added regression coverage for quoted fields, spreadsheet formula neutralization, multiple CRLF-separated rows and empty input. CI verification is tracked by the associated Website Studio Build Check.
+
+
 ## Current status
 
 - Initial source audit: completed.
