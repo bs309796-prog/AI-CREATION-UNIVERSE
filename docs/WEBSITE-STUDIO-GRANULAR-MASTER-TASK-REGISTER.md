@@ -310,3 +310,12 @@ For every task update, record:
 - Common user-correctable prerequisites now classify as warnings (select section/page, choose template, add page before publish, provide initial prompt) with recovery guidance. English/Hindi regression cases added.
 - Source: `b0fbc3c`, `b693ece`; tests: `873b841`.
 - Exact-head CI/build and Preview remain pending. WS-006 IN PROGRESS.
+
+
+## WS-006 — contradictory template-severity regression correction — 2026-12-03
+
+- Exact-head audit found one stale assertion in `tests/website-studio-workflow-feedback.test.js`: the same “Choose a template to continue.” message was expected to be both `info` and `warning` in separate tests.
+- Corrected the classification regression to expect `warning` and added a separate neutral informational message assertion, preserving coverage of both severities.
+- Test correction commit: `3e0705d`.
+- Validation: no GitHub Actions workflow run or combined status was returned for the immediately preceding source/doc head `3b2c3d0`; Cloudflare Pages reported a successful Preview deployment for `3b2c3d0` (Preview URL `https://932189ea.ai-creation-universe.pages.dev`). The new test-only commit `3e0705d` has not yet been validated by CI or a fresh Preview.
+- WS-006 remains IN PROGRESS; Step 1 remains OPEN. No Production merge/deployment or Production data change.
