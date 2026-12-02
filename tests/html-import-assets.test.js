@@ -7,7 +7,8 @@ import {
   countUnbundledAssetReferences,
   countUnbundledNavigationReferences,
   countUnbundledStylesheetReferences,
-  countUnbundledCssReferences
+  countUnbundledCssReferences,
+  countRemovedSrcsetReferences
 } from "../src/studio/html-import.js";
 
 function element(tagName, attributes = {}) {
@@ -72,4 +73,13 @@ test("HTML import records missing local references before sanitizing their attri
   assert.match(parser, /unbundledNavigationCount \?/);
   assert.match(parser, /unbundledStylesheetCount \?/);
   assert.match(parser, /unbundledCssReferenceCount \?/);
+});
+
+test("counts responsive srcset attributes that single-file import removes", () => {
+  const images = [
+    element("IMG", { srcset: "hero-2x.webp 2x" }),
+    element("SOURCE", { srcset: "video-720.mp4 720w" }),
+    element("IMG", { src: "https://cdn.example.com/hero.webp" })
+  ];
+  assert.equal(countRemovedSrcsetReferences(images), 2);
 });
