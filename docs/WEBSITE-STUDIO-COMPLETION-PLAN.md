@@ -1269,3 +1269,13 @@ Do not describe the Website Studio as complete until the development scope above
 - Added CMS editor guidance for the syntax and regression guards for safe URL validation, lazy loading, referrer policy and DOM-text rendering.
 - GitHub Actions run `46889580605` completed successfully: regression tests and Vite production build passed; isolated Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Access and R2/Worker jobs remained gated/skipped.
 - This is URL-based inline image rendering, not an upload/media library. Direct image upload, asset management/transformation, visual editor preview and browser/runtime acceptance remain pending. Production `main` and Production D1 were not changed.
+
+
+## Blog CMS live article preview — 2026-12-02
+
+- Added a live preview below the Markdown editor; it updates as the author types and shows article title/excerpt plus formatted content.
+- Preview supports headings, paragraphs, ordered/unordered lists, blockquotes, fenced code, horizontal rules, bold/italic, safe links and HTTPS inline images. It creates React DOM elements and never interprets author content as raw HTML.
+- Preview image URLs require HTTPS, a hostname and no embedded credentials; images use alt text, lazy loading, async decoding, responsive sizing and no-referrer. Unsafe links/images remain inert text.
+- Added regression guards for preview availability, accessible preview region and media URL protections.
+- GitHub Actions run 46891241106 succeeded: regression suite and Vite production build passed; Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Access/R2/Worker remain safely gated/skipped.
+- This is an editor preview, not final browser/device acceptance. Direct media upload/asset management and published-renderer parity remain pending. Production main and Production D1 unchanged.
