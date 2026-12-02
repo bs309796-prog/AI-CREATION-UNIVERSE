@@ -1,4 +1,4 @@
-const SUCCESS_FEEDBACK = /\b(saved|created|updated|published|loaded|applied|restored|removed|exported|imported|copied|activated|sent successfully|connected)\b/i;
+const SUCCESS_FEEDBACK = /\b(saved|created|updated|published|loaded|applied|restored|removed|deleted|archived|exported|imported|copied|activated|connected|opened|added|inserted|duplicated|downloaded|undone|reordered|marked as read|sent successfully)\b|लागू कर दिए|तैयार कर दिया|बदलाव लागू कर दिए/i;
 const WARNING_FEEDBACK = /\b(warning|blocked|not ready|review|attention|limited|partial|could not verify)\b/i;
 const ERROR_FEEDBACK = /\b(errors?|failed|failure|invalid|unavailable|unable|could not|cannot|denied|rejected|timed out|timeout)\b/i;
 const ZERO_ISSUE_SUMMARY = /\b(?:0\s+errors?|no errors?)\b/i;
@@ -11,7 +11,7 @@ export function classifyWebsiteStudioFeedback(message) {
   // mentions a zero count from a separate quality report.
   if (/\b(blocked|failed|failure|denied|rejected|timed out|timeout)\b/i.test(value)) return "error";
   if (/\bcould not verify\b/i.test(value)) return "warning";
-  if (/\b(not|isn't|is not|hasn't|has not|never)\s+(?:been\s+)?(?:saved|created|updated|published|loaded|applied|restored|removed|exported|imported|copied|activated|connected)\b/i.test(value)) return "warning";
+  if (/\b(not|isn't|is not|hasn't|has not|never)\s+(?:been\s+)?(?:saved|created|updated|published|loaded|applied|restored|removed|deleted|archived|exported|imported|copied|activated|connected|opened|added|inserted|duplicated|downloaded|undone|reordered|marked as read)\b/i.test(value)) return "warning";
   if (ZERO_ISSUE_SUMMARY.test(value)) {
     if (ZERO_WARNING_SUMMARY.test(value)) return "success";
     return /\b(?:[1-9]\d*\s+warnings?|warning)\b/i.test(value) ? "warning" : "success";
