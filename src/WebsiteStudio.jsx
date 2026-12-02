@@ -735,7 +735,7 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
   }catch(error){roots.forEach(root=>root.setAttribute("data-acu-catalog-error",error.message||"Store unavailable"));}
  }
  function appendInline(parent,source){
-  const value=String(source||""),pattern=/(\*\*.+?\*\*|\*[^*]+?\*|\[[^\]]+\]\([^)]+\))/g;
+  const value=String(source||""),pattern=/(\\*\\*.+?\\*\\*|\\*[^*]+?\\*|\\[[^\\]]+\\]\\([^)]+\\))/g;
   let offset=0,match;
   while((match=pattern.exec(value))){
    if(match.index>offset)parent.append(document.createTextNode(value.slice(offset,match.index)));
@@ -770,11 +770,11 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
    if(codeNode){codeNode.append(document.createTextNode(line+String.fromCharCode(10)));continue;}
    const headingLevel=line.startsWith("### ")?3:line.startsWith("## ")?2:line.startsWith("# ")?1:0;
    if(headingLevel){list=null;const heading=document.createElement("h"+headingLevel);appendInline(heading,line.slice(headingLevel+1).trim());container.append(heading);continue;}
-   const unordered=line.startsWith("- ")||line.startsWith("* "),ordered=/^\d+\. /.test(line);
+   const unordered=line.startsWith("- ")||line.startsWith("* "),ordered=/^\\d+\\. /.test(line);
    if(unordered||ordered){
     const kind=ordered?"OL":"UL";
     if(!list||list.tagName!==kind){list=document.createElement(kind.toLowerCase());container.append(list);}
-    const item=document.createElement("li");appendInline(item,ordered?line.replace(/^\d+\. /,""):line.slice(2));list.append(item);continue;
+    const item=document.createElement("li");appendInline(item,ordered?line.replace(/^\\d+\\. /,""):line.slice(2));list.append(item);continue;
    }
    if(line.startsWith(">")){list=null;const quote=document.createElement("blockquote");appendInline(quote,line.slice(1).trim());container.append(quote);continue;}
    if(line.trim()==="---"){list=null;container.append(document.createElement("hr"));continue;}
