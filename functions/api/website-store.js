@@ -20,7 +20,7 @@ export async function onRequestGet({request,env}){
  const access=await verifyWebsitePublicOrigin(request,env,p);
  if(!access.allowed)return send({success:false,error:"This origin is not verified for this website."},403);
  const send=(data,status=200)=>withWebsiteCors(reply(data,status),access.origin);
- try{const s=clean(u.searchParams.get("productSlug")||"",110);if(s){const r=await env.DB.prepare("SELECT * FROM website_store_products WHERE project_id=? AND slug=? AND is_active=1 LIMIT 1").bind(p,s).first();return r?reply({success:true,product:productRow(r)}):reply({success:false,error:"Product not found."},404);}
+ try{const s=clean(u.searchParams.get("productSlug")||"",110);if(s){const r=await env.DB.prepare("SELECT * FROM website_store_products WHERE project_id=? AND slug=? AND is_active=1 LIMIT 1").bind(p,s).first();return r?send({success:true,product:productRow(r)}):send({success:false,error:"Product not found."},404);}
  const [ps,cs,settings]=await Promise.all([products(env.DB,p,true),env.DB.prepare("SELECT id,name,slug FROM website_store_categories WHERE project_id=? ORDER BY name LIMIT 100").bind(p).all(),env.DB.prepare("SELECT store_name,currency,cod_enabled,shipping_fee_minor FROM website_store_settings WHERE project_id=? LIMIT 1").bind(p).first()]);
  return send({success:true,products:ps,categories:cs.results||[],settings:settings||{store_name:"",currency:"INR",cod_enabled:1,shipping_fee_minor:0}});
  }catch{return send({success:false,error:"Store migration is not applied in this environment."},503);}
