@@ -98,11 +98,28 @@ async function main() {
     method: "PATCH",
     body: { deployment_configs: { preview: { d1_databases: { DB: { id: previewDatabase.uuid } } } } }
   });
-  const after = await cloudflare(projectPath);
-  const previewBinding = after.deployment_configs && after.deployment_configs.preview && after.deployment_configs.preview.d1_databases && after.deployment_configs.preview.d1_databases.DB && after.deployment_configs.preview.d1_databases.DB.id;
-  const productionBindingAfter = after.deployment_configs && after.deployment_configs.production && after.deployment_configs.production.d1_databases && after.deployment_configs.production.d1_databases.DB && after.deployment_configs.production.d1_databases.DB.id;
-  if (previewBinding !== previewDatabase.uuid) throw new Error("Cloudflare did not confirm the isolated Preview DB binding.");
-  if (productionBindingAfter && productionBindingAfter !== productionDatabaseId) throw new Error("Production Pages DB binding unexpectedly changed during Preview configuration.");
+  // Cloudflare Pages environment configuration can take a short time to become
+  // visible through the read API after PATCH. Poll the Preview binding instead
+  // of treating a transient stale read as a provisioning failure.
+  let after = null;
+  let previewBinding = null;
+  let productionBindingAfter = null;
+  for (let attempt = 1; attempt <= 8; attempt += 1) {
+    after = await cloudflare(projectPath);
+    previewBinding = after.deployment_configs && after.deployment_configs.preview && after.deployment_configs.preview.d1_databases && after.deployment_configs.preview.d1_databases.DB && after.deployment_configs.preview.d1_databases.DB.id;
+    productionBindingAfter = after.deployment_configs && after.deployment_configs.production && after.deployment_configs.production.d1_databases && after.deployment_configs.production.d1_databases.DB && after.deployment_configs.production.d1_databases.DB.id;
+    if (productionBindingAfter && productionBindingAfter !== productionDatabaseId) {
+      throw new Error("Production Pages DB binding unexpectedly changed during Preview configuration.");
+    }
+    if (previewBinding === previewDatabase.uuid) break;
+    if (attempt < 8) {
+      console.log("Preview DB binding is not visible yet (check " + attempt + "/8); retrying in 2 seconds.");
+      await new Promise(resolve => setTimeout(resolve, 2000));
+    }
+  }
+  if (previewBinding !== previewDatabase.uuid) {
+    throw new Error("Cloudflare did not confirm the isolated Preview DB binding after 8 read attempts; expected " + previewDatabase.uuid + " but received " + (previewBinding || "no DB binding") + ".");
+  }
 
   const summary = [
     "## Website Studio Preview D1 provisioning",
