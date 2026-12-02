@@ -2010,7 +2010,7 @@ export default function WebsiteStudio({ onBack }) {
       setActivePageId(generated.pages[0].id);
       setActiveSectionId(null);
       setGenerationError("");
-      setMessage("AI Website successfully generated!");
+      setMessage("AI Website successfully generated!" + (data.usage?.creditUsed ? " Daily limit पूरी होने पर 1 credit इस्तेमाल हुआ; शेष credits: " + data.usage.creditsRemaining + "." : ""));
     } catch (error) {
       const errorMessage = error.message || "AI generation failed. Please try again.";
       setGenerationError(errorMessage);
@@ -2146,7 +2146,7 @@ export default function WebsiteStudio({ onBack }) {
       setActivePageId(revised.pages[0]?.id || null);
       setActiveSectionId(null);
       setGenerationError("");
-      setMessage("AI ने आपकी मौजूदा वेबसाइट में बदलाव लागू कर दिए हैं। बाकी content और project identity सुरक्षित रखी गई है।");
+      setMessage("AI ने आपकी मौजूदा वेबसाइट में बदलाव लागू कर दिए हैं। बाकी content और project identity सुरक्षित रखी गई है।" + (data.usage?.creditUsed ? " Daily limit पूरी होने पर 1 credit इस्तेमाल हुआ; शेष credits: " + data.usage.creditsRemaining + "." : ""));
     } catch (error) {
       const errorMessage = error.message || "AI website revision failed. Please try again.";
       setGenerationError(errorMessage);
@@ -2185,7 +2185,7 @@ export default function WebsiteStudio({ onBack }) {
       setShowCode(true);
       setPreviewMode("rendered");
       setGenerationError("");
-      setMessage("AI ने HTML, CSS, JavaScript और React source तैयार कर दिया है। Preview जाँचें और ZIP export करें।");
+      setMessage("AI ने HTML, CSS, JavaScript और React source तैयार कर दिया है। Preview जाँचें और ZIP export करें।" + (data.usage?.creditUsed ? " Daily limit पूरी होने पर 1 credit इस्तेमाल हुआ; शेष credits: " + data.usage.creditsRemaining + "." : ""));
     } catch (error) {
       const errorMessage = error.message || "AI code generation failed. Please try again.";
       setGenerationError(errorMessage);
