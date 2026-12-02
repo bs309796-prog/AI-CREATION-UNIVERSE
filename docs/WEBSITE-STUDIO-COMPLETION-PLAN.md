@@ -1076,3 +1076,10 @@ Do not describe the Website Studio as complete until the development scope above
 - Invalid shadow values fall back to none; radius values are clamped, and no user-supplied CSS string is accepted.
 - Updated section-design regression cases for accepted values, invalid values and bounds.
 - Source implementation only. The consolidated final browser/export/runtime acceptance phase remains pending as planned; no claim of end-to-end acceptance is made.
+
+## Custom HTML accessibility audit — source update (2026-12-02)
+
+- Added publish-time heuristic checks for custom HTML links and buttons without discernible accessible names, form controls without associated labels or accessible names, and iframes without descriptive titles.
+- Integrated these findings into the existing Pre-publish Quality Check as warnings, preserving the existing security-blocking behavior and generated-site checks.
+- Added focused Node regression tests for named/unnamed controls, explicit and wrapping labels, hidden inputs, and iframe titles.
+- This is a source implementation update. GitHub Actions validation is running; no browser/screen-reader acceptance, Preview deployment, or Production change is claimed.
