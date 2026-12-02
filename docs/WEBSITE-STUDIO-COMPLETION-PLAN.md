@@ -1302,3 +1302,11 @@ Do not describe the Website Studio as complete until the development scope above
 - The editor restores focus and the caret after insertion. The URL validation, alt-text sanitization, HTTPS-only policy and safe preview remain unchanged.
 - Added regression guards for textarea ref, selection start/end handling, accessible editor labeling and cursor-placement feedback.
 - Automated workflow verification is pending. This remains external-URL authoring, not direct file upload or a persistent media library.
+
+
+## Blog CMS article management usability increment — 2026-12-02
+
+- Added client-side article search across title, excerpt, author, slug and tags, plus independent Draft/Published/Archived status filtering and matching-result counts.
+- Search is case-insensitive, handles malformed/missing article data safely, and does not alter or delete CMS records.
+- Added dedicated regression coverage for search fields, status combinations, empty results and malformed inputs.
+- This improves CMS administration only; it does not close the outstanding persistent media-library, payment, hosting or runtime-acceptance requirements.
