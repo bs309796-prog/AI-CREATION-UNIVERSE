@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { filterStoreOrders, STORE_ORDER_FILTER_STATUSES, buildStoreOrdersCsv, buildStoreProductsCsv } from "../src/studio/store-admin.js";
+import { filterStoreOrders, STORE_ORDER_FILTER_STATUSES, buildStoreOrdersCsv, buildStoreProductsCsv, filterStoreProducts, STORE_PRODUCT_FILTER_STATUSES } from "../src/studio/store-admin.js";
 
 const orders = [
   { orderNumber: "ACU-1001", customerName: "Asha Sharma", customerEmail: "asha@example.com", customerPhone: "+91 9876543210", status: "placed", shippingAddress: { city: "Jaipur", postalCode: "302001" } },
@@ -57,4 +57,25 @@ test("Store product CSV exports catalog data with formula protection and CRLF ro
   assert.match(csv, /SKU-2/);
   assert.equal(csv.split("\r\n").length, 3);
   assert.equal(buildStoreProductsCsv(null).split("\r\n").length, 1);
+});
+
+
+test("Store catalog search covers product fields and active/archive filters", () => {
+  const products = [
+    { name: "Blue Shirt", slug: "blue-shirt", sku: "SHIRT-1", description: "Cotton wear", categoryId: "apparel", isActive: true },
+    { name: "Red Mug", slug: "red-mug", sku: "MUG-2", description: "Ceramic cup", categoryId: "home", isActive: false },
+    { name: "Green Shirt", slug: "green-shirt", sku: "SHIRT-3", description: "Linen wear", categoryId: "apparel", isActive: true }
+  ];
+  assert.equal(filterStoreProducts(products, "shirt").length, 2);
+  assert.equal(filterStoreProducts(products, "MUG-2")[0].name, "Red Mug");
+  assert.equal(filterStoreProducts(products, "home", "archived").length, 1);
+  assert.equal(filterStoreProducts(products, "shirt", "active").length, 2);
+  assert.equal(filterStoreProducts(products, "", "archived").length, 1);
+  assert.deepEqual(STORE_PRODUCT_FILTER_STATUSES, ["all", "active", "archived"]);
+});
+
+test("Store catalog filtering safely handles malformed products and filters", () => {
+  assert.deepEqual(filterStoreProducts(null), []);
+  assert.deepEqual(filterStoreProducts([null, {}, { name: "Valid", isActive: true }], "", "unknown"), []);
+  assert.equal(filterStoreProducts([null, {}, { name: "Valid", isActive: true }]).length, 2);
 });
