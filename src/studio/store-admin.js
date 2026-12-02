@@ -72,3 +72,24 @@ export function buildStoreProductsCsv(products) {
     columns.map(([, value]) => csvCell(value(product))).join(",")
   )].join("\r\n");
 }
+
+
+export function filterStoreProducts(products, search = "", status = "all") {
+  const query = String(search ?? "").trim().toLocaleLowerCase();
+  const selectedStatus = String(status ?? "all").toLowerCase();
+  if (!["all", "active", "archived"].includes(selectedStatus)) return [];
+  const rows = Array.isArray(products) ? products : [];
+  return rows.filter(product => {
+    if (!product || typeof product !== "object") return false;
+    const isActive = product.isActive === true || product.isActive === 1;
+    if (selectedStatus === "active" && !isActive) return false;
+    if (selectedStatus === "archived" && isActive) return false;
+    if (!query) return true;
+    const searchable = [
+      product.name, product.slug, product.sku, product.description, product.categoryId
+    ].map(value => String(value ?? "")).join(" ").toLocaleLowerCase();
+    return searchable.includes(query);
+  });
+}
+
+export const STORE_PRODUCT_FILTER_STATUSES = ["all", "active", "archived"];
