@@ -28,6 +28,7 @@ jobs:
         run: |
           node --check scripts/provision-preview-d1.mjs
           node --check scripts/provision-preview-shared-hosting.mjs
+          node --check scripts/provision-preview-access.mjs
       - name: Run Website Studio regression tests
         run: npm test
       - name: Build production app
@@ -100,3 +101,36 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node scripts/provision-preview-shared-hosting.mjs
+
+  provision-preview-access:
+    if: github.event_name == 'workflow_dispatch'
+    name: Protect Website Studio Preview with Cloudflare Access
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Check required Access configuration
+        id: credentials
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIEW_ACCESS_EMAIL: ${{ secrets.PREVIEW_ACCESS_EMAIL }}
+        run: |
+          if [ -n "$CF_API_TOKEN" ] && [ -n "$CF_ACCOUNT_ID" ] && [ -n "$PREVIEW_ACCESS_EMAIL" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Add PREVIEW_ACCESS_EMAIL as a GitHub Actions secret before configuring owner-only Preview Access."
+          fi
+      - name: Create and verify owner-only Cloudflare Access policy
+        if: steps.credentials.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIEW_ACCESS_EMAIL: ${{ secrets.PREVIEW_ACCESS_EMAIL }}
+        run: node scripts/provision-preview-access.mjs
