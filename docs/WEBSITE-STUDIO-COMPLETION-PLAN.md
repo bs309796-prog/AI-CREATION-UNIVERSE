@@ -1100,3 +1100,9 @@ Do not describe the Website Studio as complete until the development scope above
 - Both settings are normalized through `normalizeSectionDesign`, reflected in the live editor preview, and emitted into generated standalone HTML so ZIP exports and published pages use the same visual settings.
 - The controls are only shown for HERO sections; other section types retain their existing behavior. Regression tests cover clamping, defaults, valid focal positions and rejection of unsafe CSS values.
 - This is source implementation only; consolidated browser/export/Preview acceptance remains scheduled for the final verification phase as requested.
+
+## Browser-tab favicon support — 2026-12-02
+
+- Added a website-wide Favicon URL field under SEO Settings. The URL is normalized through the existing safe image-source validator, which accepts HTTPS image URLs (or supported image data URLs) and rejects unsafe schemes/credentials.
+- Generated HTML now emits a `rel=icon` link on every page when a valid favicon is configured. The setting is part of the normalized project SEO data, so it follows local/cloud project save and JSON export/import.
+- This is a source-level feature addition; the final exported-page/browser tab verification remains in the consolidated final test phase.
