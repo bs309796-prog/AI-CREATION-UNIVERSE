@@ -31,12 +31,15 @@ test("Store order filtering handles malformed records and invalid status safely"
 
 test("Store order CSV exports selected rows and neutralizes spreadsheet formulas", () => {
   const csv = buildStoreOrdersCsv([
-    { orderNumber: "=HYPERLINK(\"https://bad.example\")", customerName: "Asha, Sharma", customerEmail: "asha@example.com", status: "placed", shippingAddress: { city: "Jaipur" }, totalMinor: 12500 }
+    { orderNumber: "=HYPERLINK(\"https://bad.example\")", customerName: "Asha, Sharma", customerEmail: "asha@example.com", status: "placed", shippingAddress: { city: "Jaipur" }, totalMinor: 12500, items: [{ product_name_snapshot: "Gaming Mouse", sku_snapshot: "MOUSE-01", quantity: 2, line_total_minor: 259800 }] }
   ]);
   assert.match(csv, /Order Number/);
   assert.match(csv, /'=HYPERLINK/);
   assert.match(csv, /"Asha, Sharma"/);
   assert.match(csv, /"Jaipur"/);
+  assert.match(csv, /Gaming Mouse \[MOUSE-01\] x2/);
+  assert.match(csv, /259800/);
+  assert.match(csv, /Item Count/);
   assert.equal(buildStoreOrdersCsv(null).split("\r\n").length, 1);
   const multiRowCsv = buildStoreOrdersCsv([{ orderNumber: "ACU-1" }, { orderNumber: "ACU-2" }]);
   assert.equal(multiRowCsv.split("\r\n").length, 3);
