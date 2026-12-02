@@ -15,6 +15,8 @@ import DashboardHome from "./DashboardHome";
 import WorkspacePages from "./WorkspacePages";
 import AdminDashboard from "./AdminDashboard";
 import PlayerAuth from "./PlayerAuth";
+import PlatformAccount from "./PlatformAccount";
+import { getPlatformSession } from "./platform-auth-client.js";
 import PremiumPlans from "./PremiumPlans";
 import "./style.css";
 
@@ -34,6 +36,7 @@ const menu = [
   { name: "Marketplace", icon: Store, group: "MANAGE" },
   { name: "Analytics", icon: BarChart3, group: "MANAGE" },
   { name: "AI Assistant", icon: Bot, group: "MANAGE" },
+  { name: "My Account", icon: UserCircle, group: "ACCOUNT" },
   { name: "Player Account", icon: UserCircle, group: "ACCOUNT" },
   { name: "Admin Dashboard", icon: ShieldCheck, group: "ACCOUNT" },
   { name: "Settings", icon: Settings, group: "ACCOUNT" },
@@ -222,13 +225,14 @@ function App() {
   if(active==="Overview")return <DashboardHome onNavigate={setActive} prompt={prompt} setPrompt={setPrompt}/>;
   if(active==="Website Studio")return <React.Suspense fallback={<div role="status" aria-live="polite" style={{padding:"24px"}}>Loading Website Studio…</div>}><WebsiteStudio onBack={()=>setActive("Overview")}/></React.Suspense>;
   if(active==="Admin Dashboard")return <AdminDashboard onBack={()=>setActive("Overview")}/>;
+  if(active==="My Account")return <PlatformAccount/>;
   if(active==="Player Account")return <PlayerAuth onBack={()=>setActive("Overview")}/>;
   if(active==="Game Studio")return <GameStudio/>;
   if(active==="App Studio")return <AppStudio/>;
   if(active==="AI Studio")return <AIStudio/>;
   if(active==="AI Video Studio"||active==="AI Image Studio"||active==="AI Voice Studio")return <MediaStudio kind={active}/>;
   if(active==="Premium Plans")return <PremiumPlans/>;
-  if(active==="My Projects")return <ProjectsPage/>;
+  if(active==="My Projects")return <ProjectsPage onNavigate={setActive}/>;
   if(active==="Earnings Dashboard")return <EarningsPage/>;
   if(active==="AI Assistant")return <AssistantPage/>;
   if(active==="Settings")return <SettingsPage/>;
