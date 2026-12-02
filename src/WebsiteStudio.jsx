@@ -4370,7 +4370,7 @@ export default function WebsiteStudio({ onBack }) {
               onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; }}
               onDrop={e => onSectionDrop(e, index)}
               style={{}}>
-              <button className="studio-section-name" type="button" aria-label={`Select ${section.type} section ${section.title || "Untitled"}`} style={{ ...buttonStyle, background: activeSectionId === section.id ? "#ede9fe" : "#fff" }}
+              <button className="studio-section-name" type="button" aria-label={`Select ${section.type} section ${section.title || "Untitled"}`} aria-pressed={activeSectionId === section.id} style={{ ...buttonStyle, background: activeSectionId === section.id ? "#ede9fe" : "#fff" }}
                 onClick={() => setActiveSectionId(section.id)}>
                 ⠿ {section.type}: {section.title || "Untitled"}
               </button>
