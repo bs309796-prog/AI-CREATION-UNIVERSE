@@ -1236,3 +1236,11 @@ Do not describe the Website Studio as complete until the development scope above
 - Added regression coverage for search results, cursor continuation, no-match behavior and malformed cursor rejection.
 - GitHub Actions run `46881625651` completed successfully: **242 tests passed, 0 failed; Vite production build passed**. Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded; Access and R2/Worker deployment remained safely skipped.
 - No Production `main`, Production D1, R2 activation, paid service or public Worker route was changed.
+
+
+## Storefront configurable tax increment — 2026-12-02
+
+- Added migration 0017 for per-store tax rate (basis points), tax label, and whether shipping is taxable; each order snapshots the applied tax rate, label, and tax amount so later settings changes do not rewrite historical orders.
+- Store Manager now exposes tax label, percentage rate (0–100%), and an apply-tax-to-shipping switch. The public cart shows subtotal, shipping, tax and total. Checkout recomputes tax and the final amount on the server from database prices/settings; client totals are informational only.
+- Tax configuration is a manual store-owner setting, not an automatic jurisdictional tax engine or tax/legal compliance determination. Online payments, provider webhooks, refunds and invoices remain external integration work and are not activated.
+- GitHub Actions run 46884304833: 243 regression tests passed, 0 failed; Vite production build passed. Pages Preview D1 provisioning reported 17 migrations and confirmed the Preview DB binding; Production binding remained unchanged. R2/Worker and Access jobs remained safely gated/skipped.
