@@ -280,3 +280,5 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Updated `scripts/provision-preview-shared-hosting.mjs` so the isolated `acu-shared-hosting-preview-db` is identity-checked and its D1 migrations are applied before the script requests R2 bucket inventory/activation.
 - This separates the no-cost D1 schema preparation from the R2 billing gate. If R2 is not enabled, the script still stops before bucket creation and Worker deployment; no public route or Production resource is changed.
 - The Shared Hosting Preview remains blocked for R2 bucket/Worker deployment until account-level R2 activation is explicitly approved. This change does not activate R2 or incur an R2 charge.
+
+- Added a guarded push-triggered GitHub Actions job that runs the shared-hosting provisioner in `D1_ONLY=true` mode. It can create/verify the dedicated Worker Preview D1 and apply schema migrations without requesting R2 inventory, creating a bucket, deploying a Worker, or adding routes. Full R2/Worker provisioning remains manual-dispatch-only and blocked until the owner explicitly enables R2.
