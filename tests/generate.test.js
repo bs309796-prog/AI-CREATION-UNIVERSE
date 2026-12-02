@@ -297,6 +297,7 @@ test("AI website revisions preserve favicon, page share image and hero design co
       seoTitle: "Home",
       seoDescription: "Home page description for search engines.",
       socialImageUrl: "https://cdn.example.test/social.png",
+      noIndex: true,
       sections: [{
         id: "hero-main",
         type: "hero",
@@ -347,6 +348,7 @@ test("AI website revisions preserve favicon, page share image and hero design co
     assert.equal(response.status, 200);
     assert.equal(data.website.seo.faviconUrl, currentWebsite.seo.faviconUrl);
     assert.equal(data.website.pages[0].socialImageUrl, currentWebsite.pages[0].socialImageUrl);
+    assert.equal(data.website.pages[0].noIndex, true);
     const section = data.website.pages[0].sections[0];
     assert.equal(section.id, "hero-main");
     assert.equal(section.cornerRadius, 24);
