@@ -41,3 +41,7 @@ export function countUnbundledCssReferences(stylesheets) {
     return Boolean(value) && !isBundledOrPortableReference(value);
   }).length;
 }
+
+export function countRemovedSrcsetReferences(elements) {
+  return Array.from(elements || []).filter(element => Boolean(getAttribute(element, "srcset"))).length;
+}
