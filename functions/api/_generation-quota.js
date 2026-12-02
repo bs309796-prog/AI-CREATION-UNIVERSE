@@ -70,7 +70,7 @@ export async function consumeGenerationQuota({ db, request, salt, now = new Date
           nextReset.setUTCDate(nextReset.getUTCDate() + 1);
           return {
             allowed: true, scope: "account", limit: accountLimit,
-            remaining: 0, creditUsed: true,
+            remaining: 0, creditUsed: true, creditId: debit.id,
             creditsRemaining: Math.max(0, Number(balance?.balance || 0)),
             resetAt: nextReset.toISOString(),
             retryAfterSeconds: Math.max(1, Math.ceil((nextReset.getTime() - now.getTime()) / 1000))
@@ -131,4 +131,22 @@ export async function consumeGenerationQuota({ db, request, salt, now = new Date
     resetAt: nextReset.toISOString(),
     retryAfterSeconds
   };
+}
+
+
+export async function refundGenerationCredit({ db, userId, creditId, now = new Date() }) {
+  if (!db || typeof db.prepare !== "function" || !userId || !creditId) return false;
+  const id = crypto.randomUUID();
+  const result = await db.prepare(`
+    INSERT INTO credit_ledger
+      (id,user_id,delta_credits,reason,source_type,source_id,idempotency_key,created_at)
+    SELECT ?, ?, 1, 'Refund for failed AI generation', 'refund', ?, ?, ?
+    WHERE EXISTS (
+      SELECT 1 FROM credit_ledger
+      WHERE id = ? AND user_id = ? AND source_type = 'usage' AND delta_credits = -1
+    )
+    ON CONFLICT(idempotency_key) DO NOTHING
+    RETURNING id
+  `).bind(id, userId, creditId, "generation-refund:" + creditId, now.toISOString(), creditId, userId).first();
+  return Boolean(result?.id);
 }
