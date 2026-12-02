@@ -387,3 +387,11 @@ The Website Studio Phase B scope remains additive; no original roadmap requireme
 - Published Store catalog now supports accessible client-side product search and category filtering, using the real tenant-scoped API results.
 - Public Blog article rendering supports bold/italic formatting, safe links, ordered/unordered lists, headings, blockquotes, fenced code and horizontal rules. Raw HTML remains inert and external links use `noopener noreferrer`.
 - Added a regression guard for the exported-page Markdown parser. GitHub Actions run 46885783110: **244 regression tests passed, 0 failed; Vite production build passed**. Preview D1 and Shared Hosting Preview D1-only jobs succeeded; Access/R2/Worker remain gated. Production main and Production D1 unchanged.
+
+
+## Website Studio additive development — account credit usage — 2026-12-02
+
+- Authenticated generation now falls back to one credit-ledger debit when the user's daily plan allowance is exhausted and the ledger balance is positive. The debit is conditional on the current balance and has a unique idempotency key.
+- API responses and Website Studio notices show credit use and remaining balance. Failed AI provider or unusable-output attempts receive an idempotent ledger refund.
+- Credit pack purchase, paid subscription activation and payment gateway/webhook/refund/invoice integration remain pending; no live payment service or paid tier was activated.
+- GitHub Actions run 46886922653: **246 regression tests passed, 0 failed; Vite production build passed**. Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded; Access/R2/Worker remain gated. Production main and Production D1 unchanged.
