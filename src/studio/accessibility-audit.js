@@ -5,22 +5,22 @@
 export function auditCustomHtmlAccessibility(source = "") {
   const html = typeof source === "string" ? source : "";
   const findings = [];
+  const getAttributeValue = (attributes, name) => {
+    const match = String(attributes).match(new RegExp("\\b" + name + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))", "i"));
+    return match ? (match[1] ?? match[2] ?? match[3] ?? "") : null;
+  };
   const getTextContent = value => String(value)
     .replace(/<img\b([^>]*)>/gi, (_match, attrs) => {
-      const alt = attrs.match(/\balt\s*=\s*(["'])(.*?)\1/i);
-      return alt?.[2]?.trim() || "";
+      const alt = getAttributeValue(attrs, "alt");
+      return alt?.trim() || "";
     })
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;?|&(?:nonbreakingspace|ensp|emsp|emsp13|emsp14|thinsp|hairsp|verythinspace|mediumspace|thickspace|numsp|puncsp|tab|newline);|&#(?:0*9|0*10|0*13|0*32|x0*a|x0*d|x0*20);?/gi, " ")
     .replace(/&(?:amp|lt|gt|quot|apos);/gi, "x")
     .trim();
-  const getAttributeValue = (attributes, name) => {
-    const match = String(attributes).match(new RegExp("\\b" + name + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))", "i"));
-    return match ? (match[1] ?? match[2] ?? match[3] ?? "") : null;
-  };
   const referencedTextById = new Map();
   for (const match of html.matchAll(/<([a-z][\w:-]*)\b([^>]*)>([\s\S]*?)<\/\1\s*>/gi)) {
-    const id = match[2].match(/\bid\s*=\s*(["'])(.*?)\1/i)?.[2]?.trim();
+    const id = getAttributeValue(match[2], "id")?.trim();
     if (id && !referencedTextById.has(id)) referencedTextById.set(id, getTextContent(match[3]));
   }
   for (const match of html.matchAll(/<([a-z][\w:-]*)\b([^>]*)\/?\s*>/gi)) {
@@ -28,9 +28,9 @@ export function auditCustomHtmlAccessibility(source = "") {
     if (id && !referencedTextById.has(id)) referencedTextById.set(id, "");
   }
   const hasAccessibleName = (attributes = "", innerHTML = "") => {
-    const ariaLabel = attributes.match(/\baria-label\s*=\s*(["'])(.*?)\1/i)?.[2];
+    const ariaLabel = getAttributeValue(attributes, "aria-label");
     if (ariaLabel && getTextContent(ariaLabel)) return true;
-    const labelledBy = attributes.match(/\baria-labelledby\s*=\s*(["'])(.*?)\1/i)?.[2];
+    const labelledBy = getAttributeValue(attributes, "aria-labelledby");
     if (labelledBy) {
       const referencedText = labelledBy.trim().split(/\s+/)
         .map(id => referencedTextById.get(id) || "")
@@ -39,16 +39,15 @@ export function auditCustomHtmlAccessibility(source = "") {
         .trim();
       if (referencedText) return true;
     }
-    const title = attributes.match(/\btitle\s*=\s*(["'])(.*?)\1/i)?.[2];
+    const title = getAttributeValue(attributes, "title");
     if (title && getTextContent(title)) return true;
     return Boolean(getTextContent(innerHTML));
   };
 
   const imagesWithoutAlt = [...html.matchAll(/<img\b([^>]*)>/gi)]
     .filter(match => {
-      const alt = match[1].match(/\balt\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
-      if (!alt) return true;
-      const value = alt[1] ?? alt[2] ?? alt[3] ?? "";
+      const value = getAttributeValue(match[1], "alt");
+      if (value === null) return true;
       return Boolean(value) && !getTextContent(value);
     }).length;
   if (imagesWithoutAlt) {
@@ -73,7 +72,7 @@ export function auditCustomHtmlAccessibility(source = "") {
   const labels = [...html.matchAll(/<label\b([^>]*)>([\s\S]*?)<\/label\s*>/gi)];
   const meaningfulLabels = labels.filter(match => Boolean(getTextContent(match[2])));
   const labelledIds = new Set(meaningfulLabels
-    .map(match => match[1].match(/\bfor\s*=\s*(["'])(.*?)\1/i)?.[2])
+    .map(match => getAttributeValue(match[1], "for"))
     .filter(Boolean));
   const labelRanges = meaningfulLabels.map(label => [label.index, label.index + label[0].length]);
   const unlabeledControls = [...html.matchAll(/<(input|select|textarea)\b([^>]*)>/gi)]
@@ -91,7 +90,7 @@ export function auditCustomHtmlAccessibility(source = "") {
         const value = getAttributeValue(attrs, "value");
         if (value && getTextContent(value)) return false;
       }
-      const id = attrs.match(/\bid\s*=\s*(["'])(.*?)\1/i)?.[2];
+      const id = getAttributeValue(attrs, "id");
       const explicitlyLabelled = Boolean(id && labelledIds.has(id));
       const wrappedByLabel = labelRanges.some(([start, finish]) => match.index > start && match.index < finish);
       return !(explicitlyLabelled || wrappedByLabel);
@@ -102,8 +101,8 @@ export function auditCustomHtmlAccessibility(source = "") {
   }
 
   const idCounts = new Map();
-  for (const match of html.matchAll(/\bid\s*=\s*(["'])(.*?)\1/gi)) {
-    const id = match[2].trim();
+  for (const match of html.matchAll(/<([a-z][\w:-]*)\b([^>]*)>/gi)) {
+    const id = getAttributeValue(match[2], "id")?.trim();
     if (id) idCounts.set(id, (idCounts.get(id) || 0) + 1);
   }
   const duplicateIdCount = [...idCounts.values()].filter(count => count > 1).length;
@@ -128,7 +127,10 @@ export function auditCustomHtmlAccessibility(source = "") {
   }
 
   const untitledFrames = [...html.matchAll(/<iframe\b([^>]*)>/gi)]
-    .filter(match => !/\btitle\s*=\s*(["'])\s*\S[\s\S]*?\1/i.test(match[1])).length;
+    .filter(match => {
+      const title = getAttributeValue(match[1], "title");
+      return !title || !getTextContent(title);
+    }).length;
   if (untitledFrames) {
     findings.push({ code: "untitled-frames", count: untitledFrames,
       message: `${untitledFrames} custom HTML iframe(s) are missing a descriptive title.` });
