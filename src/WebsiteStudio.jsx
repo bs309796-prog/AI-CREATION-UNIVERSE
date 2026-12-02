@@ -124,7 +124,8 @@ const starterWebsite = (createIdentity = true) => ({
   },
   customCode: { html: "", css: "", js: "", react: "" },
   customFonts: [],
-  publishedUrl: "",
+  reusableComponents: [],
+  publishedUrl: ""
   hostingProvider: "pages",
   customDomain: null,
   pages: [{
@@ -320,6 +321,21 @@ function normalizeWebsite(input, identityFallback = null) {
     normalizeSectionDesign
   });
   const safePages = pages.length ? pages : base.pages;
+  const reusableComponents = (Array.isArray(input.reusableComponents) ? input.reusableComponents : [])
+    .slice(0, 30).map(component => {
+      if (!component || typeof component !== "object" || !component.section || typeof component.section !== "object") return null;
+      const normalized = normalizeWebsitePages([{
+        id: "reusable-component", title: "Reusable Component", slug: "reusable-component",
+        sections: [component.section]
+      }], { nextId: makeId, slugify, safeLinkTarget, safeImageSource, normalizeSectionDesign });
+      const section = normalized[0]?.sections?.[0];
+      if (!section) return null;
+      return {
+        id: /^[A-Za-z0-9_-]{1,80}$/.test(String(component.id || "")) ? String(component.id) : makeId(),
+        name: String(component.name || section.title || "Reusable Component").trim().slice(0, 80) || "Reusable Component",
+        section
+      };
+    }).filter(Boolean);
 
   return {
     projectId: validProjectId(input.projectId) ? input.projectId : (validProjectId(identityFallback?.projectId) ? identityFallback.projectId : ""),
@@ -355,6 +371,7 @@ function normalizeWebsite(input, identityFallback = null) {
       sectionSpacing: Math.max(32, Math.min(100, Number.isFinite(Number(input.theme?.sectionSpacing)) ? Number(input.theme.sectionSpacing) : 65))
     },
     customFonts,
+    reusableComponents,
     seo: {
       title: String(input.seo?.title || base.seo.title).slice(0, 150),
       description: String(input.seo?.description || base.seo.description).slice(0, 300),
@@ -1155,6 +1172,7 @@ export default function WebsiteStudio({ onBack }) {
   currentWebsiteRef.current = website;
   const [activePageId, setActivePageId] = useState(null);
   const [activeSectionId, setActiveSectionId] = useState(null);
+  const [reusableComponentName, setReusableComponentName] = useState("");
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
   const [generationError, setGenerationError] = useState("");
@@ -1664,6 +1682,39 @@ export default function WebsiteStudio({ onBack }) {
       setActivePageId(pages[0].id);
       setActiveSectionId(null);
     }
+  };
+
+  const saveActiveSectionAsReusable = () => {
+    if (!activeSection) return setMessage("Select a section before saving it as a reusable component.");
+    const name = String(reusableComponentName || activeSection.title || activeSection.type || "Reusable Component").trim().slice(0, 80);
+    if (!name) return setMessage("Enter a name for this reusable component.");
+    const snapshot = JSON.parse(JSON.stringify(activeSection));
+    setWebsite(current => ({
+      ...current,
+      reusableComponents: [
+        ...(current.reusableComponents || []),
+        { id: makeId(), name, section: { ...snapshot, id: makeId() } }
+      ].slice(-30)
+    }));
+    setReusableComponentName("");
+    setMessage("Reusable component saved in this website project.");
+  };
+
+  const insertReusableComponent = componentId => {
+    if (!activePage) return setMessage("Select a page before inserting a reusable component.");
+    if (activePage.sections.length >= 20) return setMessage("Maximum 20 sections per page.");
+    const component = (website.reusableComponents || []).find(item => item.id === componentId);
+    if (!component) return;
+    const section = { ...JSON.parse(JSON.stringify(component.section)), id: makeId() };
+    if (Array.isArray(section.items)) section.items = [...section.items];
+    updatePage(activePage.id, { sections: [...activePage.sections, section] });
+    setActiveSectionId(section.id);
+    setMessage("Reusable component inserted into the selected page.");
+  };
+
+  const deleteReusableComponent = componentId => {
+    updateWebsite({ reusableComponents: (website.reusableComponents || []).filter(item => item.id !== componentId) });
+    setMessage("Reusable component removed from this project library.");
   };
 
   const addSection = (type) => {
@@ -3851,6 +3902,19 @@ export default function WebsiteStudio({ onBack }) {
             </div>
           ))}
           <small>Sections को ऊपर/नीचे खिसकाएँ या drag करके क्रम बदलें।</small>
+          <hr />
+          <h4>Reusable Component Library</h4>
+          <p style={{ fontSize: 12 }}>Save a designed section once, then insert copies on any page in this website.</p>
+          <input style={inputStyle} value={reusableComponentName} maxLength={80}
+            onChange={event => setReusableComponentName(event.target.value)} placeholder="Component name (e.g. Premium Hero)" />
+          <button type="button" style={{ ...buttonStyle, width: "100%" }} onClick={saveActiveSectionAsReusable} disabled={!activeSection}>Save Selected Section as Component</button>
+          {(website.reusableComponents || []).length ? (website.reusableComponents || []).map(component => (
+            <div key={component.id} style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 7 }}>
+              <span style={{ flex: 1, minWidth: 0, fontSize: 13, overflowWrap: "anywhere" }}><strong>{component.name}</strong><small style={{ display: "block", opacity: .7 }}>{component.section?.type || "section"}</small></span>
+              <button type="button" style={buttonStyle} onClick={() => insertReusableComponent(component.id)} disabled={!activePage || activePage.sections.length >= 20}>Insert</button>
+              <button type="button" style={buttonStyle} onClick={() => deleteReusableComponent(component.id)} aria-label={"Delete reusable component " + component.name}>×</button>
+            </div>
+          )) : <small>No reusable components saved yet.</small>
         </div>
 
         <div className="studio-live-editor" style={{ border: "1px solid #ddd", borderRadius: 12, padding: 14, minWidth: 0 }}>
