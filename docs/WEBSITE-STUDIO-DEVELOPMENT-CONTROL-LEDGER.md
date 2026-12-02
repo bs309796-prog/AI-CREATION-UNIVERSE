@@ -281,3 +281,17 @@ At the end of every session append:
 - Deployment success is verified; actual interactive browser checks, keyboard-only flow, screen-reader announcements, touch/mobile layout, and cloud/Owner Inbox/export/publishing runtime behavior have NOT been performed by this session. Do not equate deploy success with runtime acceptance.
 - WS-006 remains IN PROGRESS. Next: perform the listed interactive Preview acceptance. No Cloudflare browser/computer interaction action was exposed through the connected GitHub tools in this session. Owner can open the exact Preview URL above to enable guided visual/interaction acceptance if needed.
 - Production main/D1/live site remain unchanged; no merge or Production deployment.
+
+
+## WS-006 recovery-guidance routing correction — 2026-12-03
+
+- Re-verified active branch `website-studio-step1-editor-accessibility`, PR #13 OPEN/DRAFT, base `website-studio-completion`; no merge.
+- Source audit found two actionable misroutes in `getWebsiteStudioRecoveryGuidance`: cloud version restore errors matched the generic publish `restore` keyword, and project import errors matched the generic cloud `project` keyword.
+- Corrected routing precedence: Owner Inbox first; publishing/release/rollback/domain; project import; export/ZIP/download; then cloud/save/load/version/restore.
+- Import recovery now explicitly tells users to keep the current project unchanged and validate the private JSON backup's original Website ID/Owner Key without sharing the key.
+- Source helper commit: `7d3c4c9123b9d03141ee06e565dbb073c58468df` (`src/studio/feedback.js`).
+- Regression test commit: `d12282985dad909ec8f2ea839e057f197949d5bd` (`tests/website-studio-workflow-feedback.test.js`); added checks for cloud-version restore routing, safe project-import recovery and shared-release rollback routing.
+- Exact-head CI for `d122829`: no completed workflow run/check was returned at checkpoint time. Validation is **PENDING**; do not claim tests/build pass.
+- Exact-head Cloudflare Preview and interactive browser/keyboard/screen-reader/mobile acceptance: **NOT VERIFIED**.
+- WS-006 remains **IN PROGRESS**; Step 1 remains OPEN. Next: run/verify the feature-branch validation workflow for the updated head, fix any regression, then continue recovery-path interaction audit and Preview acceptance.
+- Production `main`, Production D1, live deployment, DNS, secrets, R2/Worker activation and billable infrastructure: **UNCHANGED**.
