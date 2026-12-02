@@ -35,7 +35,8 @@ test("feedback severity classification distinguishes success, warning, error and
   assert.equal(classifyWebsiteStudioFeedback("Website published successfully."), "success");
   assert.equal(classifyWebsiteStudioFeedback("Publishing blocked: fix errors first."), "error");
   assert.equal(classifyWebsiteStudioFeedback("Shared hosting is not ready."), "warning");
-  assert.equal(classifyWebsiteStudioFeedback("Choose a template to continue."), "info");
+  assert.equal(classifyWebsiteStudioFeedback("Choose a template to continue."), "warning");
+  assert.equal(classifyWebsiteStudioFeedback("Template gallery is available."), "info");
   assert.equal(classifyWebsiteStudioFeedback(""), "info");
 });
 
