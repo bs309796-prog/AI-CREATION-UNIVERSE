@@ -344,3 +344,12 @@ At the end of every session append:
 - The earlier source commits that introduced doubled regex escapes remain in Git history and are superseded; do not treat them as validated.
 - Automated CI/build and Preview for this exact latest code: NOT VERIFIED; no current workflow run/result available. WS-006 and Step 1 remain IN PROGRESS. Production unchanged.
 - Next: verify exact-head test/build using available workflow trigger or authorized CI route; continue checking feedback state coverage without claiming completion.
+
+
+## WS-006 limits, validation and operation-outcome coverage — 2026-12-03
+
+- Continued audit of 165 feedback call sites. Added explicit warning classification for usage/credit limits, maximum-page constraints and valid-input prompts so user-correctable limits are not presented as hard system failures.
+- Added tailored recovery guidance for daily/rate limits and credit quotas: preserve the prompt/project, inspect remaining credits/reset window, and avoid repeated retries that could consume credits. Added validation guidance to correct the named field without losing current page content.
+- Source commits: 1299add2210977e8ac22886a747cb7df6b910339 and c78317c3865e78d82971588d0f01b56fb9451aa6. Test commits: 241d790c0df2eb4f57ffd4d43663826fb68e3019 and bc5aa6a8b2afd70bab5069dbe98969045ea04a27.
+- Note: previous regex escape defect corrected in source commit 1382c4b; later success-action coverage in 28ff888. All these code changes remain pending exact-head automated execution.
+- CI/build and Cloudflare Preview for the latest exact head: NOT VERIFIED. PR #13 remains open/draft; Production remains unchanged. WS-006 IN PROGRESS.
