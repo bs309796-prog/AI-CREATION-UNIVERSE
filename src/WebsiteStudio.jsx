@@ -11,7 +11,7 @@ import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-c
 import { safeImageSource } from "./studio/website-images.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
-import { normalizeWebsitePages, WEBSITE_SECTION_TYPES } from "./studio/website-normalization.js";
+import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES } from "./studio/website-normalization.js";
 
 const SECTION_TYPES = WEBSITE_SECTION_TYPES;
 
@@ -321,21 +321,9 @@ function normalizeWebsite(input, identityFallback = null) {
     normalizeSectionDesign
   });
   const safePages = pages.length ? pages : base.pages;
-  const reusableComponents = (Array.isArray(input.reusableComponents) ? input.reusableComponents : [])
-    .slice(0, 30).map(component => {
-      if (!component || typeof component !== "object" || !component.section || typeof component.section !== "object") return null;
-      const normalized = normalizeWebsitePages([{
-        id: "reusable-component", title: "Reusable Component", slug: "reusable-component",
-        sections: [component.section]
-      }], { nextId: makeId, slugify, safeLinkTarget, safeImageSource, normalizeSectionDesign });
-      const section = normalized[0]?.sections?.[0];
-      if (!section) return null;
-      return {
-        id: /^[A-Za-z0-9_-]{1,80}$/.test(String(component.id || "")) ? String(component.id) : makeId(),
-        name: String(component.name || section.title || "Reusable Component").trim().slice(0, 80) || "Reusable Component",
-        section
-      };
-    }).filter(Boolean);
+  const reusableComponents = normalizeReusableComponents(input.reusableComponents, {
+    nextId: makeId, slugify, safeLinkTarget, safeImageSource, normalizeSectionDesign
+  });
 
   return {
     projectId: validProjectId(input.projectId) ? input.projectId : (validProjectId(identityFallback?.projectId) ? identityFallback.projectId : ""),

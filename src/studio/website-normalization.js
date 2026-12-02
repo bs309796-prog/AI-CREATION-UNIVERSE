@@ -76,3 +76,31 @@ export function normalizeWebsitePages(inputPages, {
     };
   });
 }
+
+export function normalizeReusableComponents(inputComponents, options) {
+  if (!options || typeof options.nextId !== "function") {
+    throw new TypeError("Reusable component normalization requires an ID helper.");
+  }
+  const usedIds = new Set();
+  return (Array.isArray(inputComponents) ? inputComponents : []).slice(0, 30).map(component => {
+    if (!component || typeof component !== "object" || Array.isArray(component) ||
+        !component.section || typeof component.section !== "object" || Array.isArray(component.section)) return null;
+    const normalized = normalizeWebsitePages([{
+      id: "reusable-component",
+      title: "Reusable Component",
+      slug: "reusable-component",
+      sections: [component.section]
+    }], options);
+    const section = normalized[0]?.sections?.[0];
+    if (!section) return null;
+    let id = typeof component.id === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(component.id)
+      ? component.id : options.nextId();
+    while (usedIds.has(id)) id = options.nextId();
+    usedIds.add(id);
+    return {
+      id,
+      name: String(component.name || section.title || "Reusable Component").trim().slice(0, 80) || "Reusable Component",
+      section
+    };
+  }).filter(Boolean);
+}
