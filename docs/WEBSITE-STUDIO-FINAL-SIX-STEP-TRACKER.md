@@ -11,6 +11,7 @@ Status: COMPLETE
 - Reconciled the diverged Website Studio implementation branch with the completion branch.
 - Merged PR #8 into `website-studio-completion`.
 - Merge commit: `880dd4a24fdf9b81f2721c02cc4a3ec7935197e7`.
+- Merged Builder stabilization PR #12 from `website-studio-generation-quotas` into the development branch; merge commit: `8ea88e192a366b881af8e9d95089c544c97c387d`.
 - Product/Blog section generation and editor changes were reconciled with the newer auth, custom-font, header/footer, generation-quota, Owner Inbox, and shared-hosting implementation.
 - Regression tests and Vite production build passed on the integrated branch before merge.
 - The `main` branch was not changed.
