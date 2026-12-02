@@ -166,3 +166,17 @@ test("successful AI generation and optimization messages are classified as succe
   assert.equal(classifyWebsiteStudioFeedback("AI generated a new website."), "success");
   assert.equal(classifyWebsiteStudioFeedback("Image optimized to 240 KB and added to the selected section."), "success");
 });
+
+
+test("negated AI generation and optimization outcomes cannot produce false success", () => {
+  for (const message of [
+    "AI website was not generated.",
+    "The website wasn't generated.",
+    "Image was not optimized.",
+    "The image did not optimize."
+  ]) {
+    assert.equal(classifyWebsiteStudioFeedback(message), "warning", message);
+  }
+  assert.equal(classifyWebsiteStudioFeedback("AI website generated successfully."), "success");
+  assert.equal(classifyWebsiteStudioFeedback("Image optimized successfully."), "success");
+});
