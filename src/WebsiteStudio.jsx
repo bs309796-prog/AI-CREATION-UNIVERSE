@@ -1751,8 +1751,8 @@ export default function WebsiteStudio({ onBack }) {
         const end = Math.min(Math.max(selectionEnd, start), source.length);
         const before = source.slice(0, start);
         const after = source.slice(end);
-        const prefix = before ? (before.endsWith("\\n") ? "\\n" : "\\n\\n") : "";
-        const suffix = after ? (after.startsWith("\\n") ? "" : "\\n\\n") : "\\n";
+        const prefix = before ? (before.endsWith("\n") ? "\n" : "\n\n") : "";
+        const suffix = after ? (after.startsWith("\n") ? "" : "\n\n") : "\n";
         const insertion = prefix + markdown + suffix;
         nextCursor = before.length + insertion.length;
         return { ...old, contentMarkdown: before + insertion + after };
