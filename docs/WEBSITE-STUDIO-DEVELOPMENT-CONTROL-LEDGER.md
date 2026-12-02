@@ -592,3 +592,10 @@ At the end of every session append:
 - Exact-head Actions run 46962921043, job 143755724969: 341/341 tests passed, 0 failed; production asset build succeeded. Main JS chunk-size warning remains advisory; Preview smoke step skipped.
 - Cloudflare Preview success confirmed for ancestor code commit 83e9252 at https://ce02d4f0.ai-creation-universe.pages.dev. The later capacity-message wording commit 012d846 is included in the current branch but exact latest Preview deployment confirmation is still pending.
 - WS-ED-016 is now IN PROGRESS: per-website reusable save/insert/delete and global theme controls exist; remaining scope includes symbols/cross-project reuse and full token-consistency acceptance. WS-006 remains IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
+
+## 2026-12-03 — reusable component capacity guard and feedback severity
+- Source d9f2514 prevents adding a 31st reusable component from silently evicting the oldest saved item; the save handler now blocks at 30. Test 83e9252 verifies no destructive slice(-30) remains.
+- Source 012d846 clarifies the capacity message as “Maximum 30 reusable components reached...” so feedback severity is warning; regression test af3f6dd covers classification.
+- Exact-head Actions run 46962921043, job 143755724969: 341/341 tests passed, 0 failed; Vite production build succeeded. Existing JS chunk-size warning is advisory; Preview smoke step skipped.
+- Cloudflare Preview success confirmed for ancestor code commit 83e9252 at https://ce02d4f0.ai-creation-universe.pages.dev, including the no-eviction guard. Exact latest wording change 012d846 Preview confirmation is still pending.
+- WS-ED-016 remains IN PROGRESS; per-website reusable section library and global theme controls exist, but symbols/cross-project reuse and full design-token acceptance remain open. WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
