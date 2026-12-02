@@ -112,6 +112,13 @@ Final testing, browser/device acceptance, extracted ZIP verification, bug fixing
 
 - Added a guarded push-triggered GitHub Actions job that runs the shared-hosting provisioner in `D1_ONLY=true` mode. It can create/verify the dedicated Worker Preview D1 and apply schema migrations without requesting R2 inventory, creating a bucket, deploying a Worker, or adding routes. Full R2/Worker provisioning remains manual-dispatch-only and blocked until the owner explicitly enables R2.
 
+## Store category management increment — 2026-12-02
+
+- Added category search across category name, slug and ID in Store Manager.
+- Added category CSV export with UTF-8 BOM at download, shared CSV quoting and formula-injection neutralization. Export includes category name, ID, slug and creation timestamp where available.
+- Regression coverage verifies search, case-insensitive IDs, empty/malformed inputs, quoted commas, formula-leading names and CRLF row boundaries. GitHub Actions verification is pending for this increment.
+
+
 ## Store catalog search/filter and CSV verification — 2026-12-02
 
 - Added catalog search by product name, slug, SKU, description and category ID; added All/Active/Archived filters.
