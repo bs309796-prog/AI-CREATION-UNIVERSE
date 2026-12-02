@@ -162,3 +162,9 @@ Final testing, browser/device acceptance, extracted ZIP verification, bug fixing
 - Generation requests now carry signed-in account tokens; server-side user quota reads active plan entitlements with Free fallback 10/day. Anonymous IP quota remains.
 - GitHub Actions run `46847718793`: **238 tests passed, 0 failed; Vite build passed**. Preview D1 applied/verified 16 migrations; Production binding unchanged.
 - External Supabase Auth environment configuration and email sender are still required; no credentials were added. Account runtime verification remains pending. Step 6 remains IN PROGRESS.
+
+## Blog article detail and safe rendering increment — 2026-12-02
+
+- Added slug-based article detail views, category labels, author/date, tags, cover image, SEO/canonical/Open Graph metadata and safe text-only Markdown block formatting.
+- Fixed Blog CORS rejection response ordering.
+- Run `46848635130`: **238 tests passed, 0 failures; Vite build passed**. Preview D1 and Shared Hosting Preview D1-only jobs succeeded; Access/R2 jobs skipped safely. Production unchanged.

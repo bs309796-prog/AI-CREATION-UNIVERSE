@@ -345,3 +345,11 @@ Automated evidence: run `46844388406` passed **227 regression tests**, 0 failure
 | User quota and plan entitlement | `functions/api/_generation-quota.js`, `functions/api/generate.js`, migration 0016 | Authenticated quota is keyed by user ID and active subscription entitlements; Free fallback is 10/day. Anonymous IP quota remains. Credit ledger balance is visible, but credit consumption/purchase and gateway activation remain. |
 
 Automated evidence: GitHub Actions run `46847718793` passed **238 tests**, 0 failures, Vite build; Preview D1 applied 16 migrations and confirmed isolated binding. Production binding unchanged.
+
+## Blog detail route traceability — 2026-12-02
+
+| Requirement | New implementation | Current state / remaining work |
+|---|---|---|
+| Blog article listing and detail pages | `src/WebsiteStudio.jsx`, `functions/api/website-blog.js` | Published cards open query-based article detail views with category, author/date, tags, cover image and SEO/canonical/Open Graph metadata. Markdown formatting is safe text-node rendering; advanced rich-media/editor and search/pagination remain. |
+
+Automated evidence: run `46848635130` passed 238 tests, 0 failures, Vite build.

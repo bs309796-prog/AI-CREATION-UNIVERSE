@@ -354,3 +354,10 @@ The Website Studio source now includes a first real Blog CMS foundation; this is
 - Generation quotas are now account-scoped for authenticated users and read active subscription entitlements (`dailyGenerations` / `unlimitedGenerations`) server-side; users without an active subscription use the Free daily limit of 10. Account dashboard reports plan entitlement and daily usage. Credit balance is read from the ledger, but credit purchase/debit and payment activation remain disabled until billing is approved.
 - GitHub Actions run `46847718793`: **238 regression tests passed, 0 failed; Vite production build passed**. Pages Preview D1 applied/verified 16 migrations and read back the isolated Preview `DB` binding. Shared Hosting Preview D1 migration preparation succeeded. Production binding remained unchanged.
 - External setup still required before account login can operate: configure a Supabase Auth project and the Cloudflare Pages Preview environment variables `SUPABASE_URL` and `SUPABASE_ANON_KEY`; enable email confirmation and a trusted email sender. No credentials were requested or added to the repository. This external identity setup is not yet runtime-verified.
+
+## Blog publishing detail experience — 2026-12-02
+
+- Published Blog catalog now supports query-based article detail views (`?article=<slug>`), category labels, author/published date, tags, cover image, SEO title/description, canonical and Open Graph metadata.
+- Added a safe text-node Markdown display for headings, lists, blockquotes and fenced code. Raw HTML is never inserted or executed. The article API joins the tenant category table to return category names.
+- Fixed the Blog API's unverified-origin early-return path so it returns the CORS-safe JSON response without referencing the owner response helper before initialization.
+- GitHub Actions run `46848635130`: **238 tests passed, 0 failed; Vite build passed**. Preview D1 and Shared Hosting Preview D1 preparation succeeded; Access and R2 jobs remained safely skipped. Production unchanged.

@@ -1219,3 +1219,10 @@ Do not describe the Website Studio as complete until the development scope above
 - Authenticated generation quota is enforced per user and uses active subscription entitlements; anonymous generation retains IP-based quota. Free fallback is 10 generations/day. Credit balance is visible but no credit purchase/debit or paid activation is enabled.
 - Run `46847718793`: **238 tests passed, 0 failed; Vite build passed**. Preview D1 applied 16 migrations and verified its isolated binding; Production unchanged.
 - Remaining external dependency: configure Supabase Auth environment variables and email confirmation/sender in Preview. Account UI and JWT code are source/CI verified, not yet runtime verified against a real Supabase project.
+
+## Blog detail page increment — 2026-12-02
+
+- Public Blog cards now link to article detail views by slug; detail views include cover, category, author/date, tags, article content, SEO metadata, canonical and Open Graph metadata.
+- Added safe text-only Markdown block formatting; raw HTML is inert.
+- Blog category name is returned through a tenant-scoped join. Fixed the early CORS rejection path.
+- Run `46848635130`: **238 tests passed, 0 failed; Vite build passed**. Preview D1 jobs succeeded; Access/R2 gated jobs skipped safely.
