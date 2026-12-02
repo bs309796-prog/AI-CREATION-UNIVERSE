@@ -1294,3 +1294,11 @@ Do not describe the Website Studio as complete until the development scope above
 - Enhanced the Blog CMS live editor preview to show the selected cover image, author, category, workflow status, URL slug, tags, Markdown body, and SEO title/description together as a complete article preview.
 - This is an authoring/preview improvement only; public blog rendering and end-to-end CMS runtime verification remain separate requirements.
 - Regression assertions were added. CI verification is pending.
+
+
+## Blog editor cursor-aware image insertion — 2026-12-02
+
+- The Blog CMS image authoring control now inserts Markdown at the current text cursor or replaces the selected range, rather than always appending to the end of the article.
+- The editor restores focus and the caret after insertion. The URL validation, alt-text sanitization, HTTPS-only policy and safe preview remain unchanged.
+- Added regression guards for textarea ref, selection start/end handling, accessible editor labeling and cursor-placement feedback.
+- Automated workflow verification is pending. This remains external-URL authoring, not direct file upload or a persistent media library.
