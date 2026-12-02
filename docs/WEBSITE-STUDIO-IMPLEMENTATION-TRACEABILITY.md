@@ -512,3 +512,11 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Source commit: `918a379`; test commit: `dfc18e7`.
 - Exact-head `npm test`, build and fresh Preview have not yet been run/confirmed. Previous head had no GitHub Actions runs or combined status; do not infer validation from an earlier Preview.
 - WS-006 remains IN PROGRESS; Step 1 remains OPEN. No merge to Production or Production data changes.
+
+
+## WS-006 — negated AI generation/optimization outcome guard — 2026-12-03
+
+- `src/studio/feedback.js` now guards negated `generate/generated` and `optimize/optimized` actions in addition to existing save/publish/import/etc. verbs. This closes a false-positive severity path introduced when generation/optimization were added to the success vocabulary.
+- `tests/website-studio-workflow-feedback.test.js` covers “was not generated”, “wasn't generated”, “was not optimized”, and “did not optimize”, plus affirmative success controls.
+- Source commit `acc9476`; test commit `2c4e524`.
+- Automated execution, exact-head CI/build and fresh Preview are pending. No Production change.
