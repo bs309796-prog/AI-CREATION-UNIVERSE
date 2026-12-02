@@ -544,3 +544,10 @@ At the end of every session append:
 - GitHub Actions run `46959343395`, job `143742594192`, is marked completed/success for the exact head; build step is successful. The job-steps endpoint inconsistently reports the regression-test step as pending despite the overall successful run, so do not publish a test count or claim independently verified test-step output until reconciled.
 - Web preview fetch was inaccessible in this environment. No interactive browser/device/keyboard/screen-reader acceptance has been performed; Actions Preview smoke step was skipped. These remain outstanding.
 - PR #13 remains OPEN/DRAFT/unmerged; Production `main`, D1, DNS and secrets unchanged. WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED.
+
+
+## 2026-12-03 — additional named whitespace-entity coverage
+- Continued WS-006 source review and found the accessible-name heuristic did not normalize several valid HTML whitespace entities (for example `&MediumSpace;`, `&VeryThinSpace;`, `&ThickSpace;`, `&NonBreakingSpace;`). This could incorrectly accept invisible/whitespace-only `aria-label` or `title` values.
+- Source fix `87d1a563f8818287280369a6eace52da67d5c551`; regression test `e73efce44aff442a16c7999b5451f78f2b10e7b6`. Added coverage for additional named whitespace aliases and controls.
+- New exact-head GitHub Actions run has not appeared yet. Cloudflare Preview bot reports build in progress for source commit `87d1a56`; no success URL yet. Prior exact-head CI/Preview evidence applies to prior commit only.
+- Continue to treat the accessibility audit as a heuristic, not a real browser accessibility tree. Interactive browser/device/keyboard/screen-reader acceptance remains outstanding. WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
