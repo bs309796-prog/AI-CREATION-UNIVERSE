@@ -5,20 +5,37 @@
 export function auditCustomHtmlAccessibility(source = "") {
   const html = typeof source === "string" ? source : "";
   const findings = [];
+  const getTextContent = value => String(value)
+    .replace(/<img\b([^>]*)>/gi, (_match, attrs) => {
+      const alt = attrs.match(/\balt\s*=\s*(["'])(.*?)\1/i);
+      return alt?.[2]?.trim() || "";
+    })
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&(?:amp|lt|gt|quot|apos);/gi, "x")
+    .trim();
+  const referencedTextById = new Map();
+  for (const match of html.matchAll(/<([a-z][\w:-]*)\b([^>]*)>([\s\S]*?)<\/\1\s*>/gi)) {
+    const id = match[2].match(/\bid\s*=\s*(["'])(.*?)\1/i)?.[2]?.trim();
+    if (id && !referencedTextById.has(id)) referencedTextById.set(id, getTextContent(match[3]));
+  }
+  for (const match of html.matchAll(/<([a-z][\w:-]*)\b([^>]*)\/?\s*>/gi)) {
+    const id = match[2].match(/\bid\s*=\s*(["'])(.*?)\1/i)?.[2]?.trim();
+    if (id && !referencedTextById.has(id)) referencedTextById.set(id, "");
+  }
   const hasAccessibleName = (attributes = "", innerHTML = "") => {
     if (/\baria-label\s*=\s*(["'])\s*\S[\s\S]*?\1/i.test(attributes)) return true;
-    if (/\baria-labelledby\s*=\s*(["'])\s*\S[\s\S]*?\1/i.test(attributes)) return true;
+    const labelledBy = attributes.match(/\baria-labelledby\s*=\s*(["'])(.*?)\1/i)?.[2];
+    if (labelledBy) {
+      const referencedText = labelledBy.trim().split(/\s+/)
+        .map(id => referencedTextById.get(id) || "")
+        .filter(Boolean)
+        .join(" ")
+        .trim();
+      if (referencedText) return true;
+    }
     if (/\btitle\s*=\s*(["'])\s*\S[\s\S]*?\1/i.test(attributes)) return true;
-    const text = String(innerHTML)
-      .replace(/<img\b([^>]*)>/gi, (_match, attrs) => {
-        const alt = attrs.match(/\balt\s*=\s*(["'])(.*?)\1/i);
-        return alt?.[2]?.trim() || "";
-      })
-      .replace(/<[^>]*>/g, " ")
-      .replace(/&nbsp;|&#160;/gi, " ")
-      .replace(/&(?:amp|lt|gt|quot|apos);/gi, "x")
-      .trim();
-    return Boolean(text);
+    return Boolean(getTextContent(innerHTML));
   };
 
   const imagesWithoutAlt = [...html.matchAll(/<img\b([^>]*)>/gi)]
