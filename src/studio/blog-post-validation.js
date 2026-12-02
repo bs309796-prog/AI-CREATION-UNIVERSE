@@ -3,7 +3,7 @@ const BLOG_STATUSES = new Set(["draft", "published", "archived"]);
 export function createBlogSlug(value) {
   return String(value ?? "")
     .normalize("NFKD")
-    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
