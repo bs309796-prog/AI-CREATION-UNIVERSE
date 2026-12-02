@@ -51,9 +51,9 @@ Status: BLOCKED — Cloudflare account-level R2 activation required
 
 Status: IN PROGRESS — automation prepared; owner configuration required
 
-- Added `scripts/provision-preview-access.mjs` and a manual GitHub Actions job to protect `*.ai-creation-universe.pages.dev` with an owner-email allow-list.
+- Added `scripts/provision-preview-access.mjs` and a manual GitHub Actions job. It finds the Pages-generated Preview Access app, restricts its allow policy to the owner email, verifies no Bypass policy remains, checks the isolated Preview D1 binding, and only then sets `PREVIEW_DB_ISOLATED=true`.
 - The Pages production apex hostname `ai-creation-universe.pages.dev` is not included in the wildcard Access application.
-- Before dispatching this job, the GitHub Actions token must include Cloudflare **Access: Apps and Policies Write**, and repository secret `PREVIEW_ACCESS_EMAIL` must contain the owner's sign-in email.
+- First enable Preview deployments Access in Cloudflare Pages: Workers & Pages → `ai-creation-universe` → Settings → General → Enable access policy. Then the GitHub Actions token must include **Access: Apps and Policies Write**, and repository secret `PREVIEW_ACCESS_EMAIL` must contain the owner's sign-in email.
 - Existing token permissions previously confirmed include D1 Write, Pages Write, R2 Storage Write and Workers Scripts Write; Access permissions have not been confirmed.
 - The Access provisioner now verifies the owner-only policy and the Pages Preview D1 identity before setting `PREVIEW_DB_ISOLATED=true`; it reads the Preview value and Production D1 binding back before reporting success.
 
