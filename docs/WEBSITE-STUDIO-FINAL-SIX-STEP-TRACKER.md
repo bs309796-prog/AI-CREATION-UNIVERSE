@@ -222,3 +222,10 @@ Final testing, browser/device acceptance, extracted ZIP verification, bug fixing
 - The dedicated Worker Preview D1 remains `acu-shared-hosting-preview-db` (`3508ed1e-2a55-4209-b2bb-e5d7516bb113`); the Pages Preview D1 remains separate. The D1-only job does not request R2 inventory or create a bucket/Worker/route.
 - Cloudflare Access and full R2/Worker provisioning were skipped by their explicit workflow gates. Therefore Step 3 remains PARTIAL/BLOCKED: private R2 bucket creation, Worker R2/D1 binding deployment, and binding verification are not yet complete.
 - No Production branch, D1, deployment, DNS, route, or customer hostname was changed.
+
+## Store order CSV export correction — 2026-12-02
+
+- Corrected the Store Manager CSV download to prepend the actual UTF-8 BOM character rather than the literal escaped text sequence.
+- Strengthened regression coverage to verify actual CRLF row separation for empty and multi-order CSV exports, while retaining spreadsheet-formula neutralization and quoted-cell checks.
+- GitHub Actions run `46913546303` completed successfully: **260 regression tests passed, 0 failed; Vite production build passed**. The build still reports the existing main JavaScript chunk-size advisory (>500 KB); this is a performance optimization item, not a failed build.
+- The isolated Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Cloudflare Access and full R2/Worker provisioning were skipped by their gates. Step 3 remains partially blocked on R2; no Production resource or `main` branch was changed.
