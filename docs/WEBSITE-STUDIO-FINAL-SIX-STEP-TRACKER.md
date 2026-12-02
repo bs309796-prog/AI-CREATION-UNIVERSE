@@ -111,3 +111,10 @@ Final testing, browser/device acceptance, extracted ZIP verification, bug fixing
 - The Shared Hosting Preview remains blocked for R2 bucket/Worker deployment until account-level R2 activation is explicitly approved. This change does not activate R2 or incur an R2 charge.
 
 - Added a guarded push-triggered GitHub Actions job that runs the shared-hosting provisioner in `D1_ONLY=true` mode. It can create/verify the dedicated Worker Preview D1 and apply schema migrations without requesting R2 inventory, creating a bucket, deploying a Worker, or adding routes. Full R2/Worker provisioning remains manual-dispatch-only and blocked until the owner explicitly enables R2.
+
+## Shared Hosting Preview D1 successfully prepared — 2026-12-02
+
+- GitHub Actions run `46824290883` completed successfully, including the new no-R2 D1 preparation job.
+- Dedicated Worker Preview D1: `acu-shared-hosting-preview-db`, ID `3508ed1e-2a55-4209-b2bb-e5d7516bb113`.
+- All **11 migrations** were applied to this isolated Worker Preview D1. The run also reconfirmed the separate Pages Preview D1 and its Production isolation.
+- R2 inventory/activation was not requested in D1-only mode. No R2 bucket, Worker deployment, public route, DNS change, or Production resource was created/changed. Step 3 remains partially blocked on R2; the no-cost D1 portion is complete.
