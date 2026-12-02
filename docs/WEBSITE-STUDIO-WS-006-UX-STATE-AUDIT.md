@@ -72,3 +72,13 @@ Implement the accessible shared feedback-state model and first-use/filtered-empt
 - Updated regression assertion for severity-driven role/live semantics: test fix commit `09c8d5dc4152f11d0c257dac502bb120df04ba3f`.
 - Updated classifier to recognize singular/plural error: helper fix commit `e394da9a5fa939bcb3dd4f2324cf10e7cc3cb206`.
 - These fixes have been committed; a fresh CI run for latest code is not yet visible, so retest status is PENDING.
+
+
+## Corrected CI evidence — 2 December 2026
+- Corrected code/test commit: `09c8d5dc4152f11d0c257dac502bb120df04ba3f`.
+- GitHub Actions run: `46936639785`, job `143659948740`, completed SUCCESS.
+- Test result: **281 passed, 0 failed**.
+- Vite production build: SUCCESS (built in 3.38s).
+- Existing nonfatal chunk-size warning remains; performance work stays in the performance task/backlog.
+- The Cloudflare Pages check was not present on this exact corrected code commit at verification time; Preview deployment is NOT VERIFIED.
+- Browser, keyboard, screen-reader and mobile acceptance remain NOT VERIFIED.
