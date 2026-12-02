@@ -1,20 +1,20 @@
-const SUCCESS_FEEDBACK = /\\b(saved|created|updated|published|loaded|applied|restored|removed|exported|imported|copied|activated|sent successfully|connected)\\b/i;
-const WARNING_FEEDBACK = /\\b(warning|blocked|not ready|review|attention|limited|partial|could not verify)\\b/i;
-const ERROR_FEEDBACK = /\\b(errors?|failed|failure|invalid|unavailable|unable|could not|cannot|denied|rejected|timed out|timeout)\\b/i;
-const ZERO_ISSUE_SUMMARY = /\\b(?:0\\s+errors?|no errors?)\\b/i;
-const ZERO_WARNING_SUMMARY = /\\b(?:0\\s+warnings?|no warnings?)\\b/i;
+const SUCCESS_FEEDBACK = /\b(saved|created|updated|published|loaded|applied|restored|removed|exported|imported|copied|activated|sent successfully|connected)\b/i;
+const WARNING_FEEDBACK = /\b(warning|blocked|not ready|review|attention|limited|partial|could not verify)\b/i;
+const ERROR_FEEDBACK = /\b(errors?|failed|failure|invalid|unavailable|unable|could not|cannot|denied|rejected|timed out|timeout)\b/i;
+const ZERO_ISSUE_SUMMARY = /\b(?:0\s+errors?|no errors?)\b/i;
+const ZERO_WARNING_SUMMARY = /\b(?:0\s+warnings?|no warnings?)\b/i;
 
 export function classifyWebsiteStudioFeedback(message) {
   const value = String(message || "").trim();
   if (!value) return "info";
   // Explicitly blocked operations must remain errors even if their text also
   // mentions a zero count from a separate quality report.
-  if (/\\b(blocked|failed|failure|denied|rejected|timed out|timeout)\\b/i.test(value)) return "error";
-  if (/\\bcould not verify\\b/i.test(value)) return "warning";
-  if (/\\b(not|isn't|is not|hasn't|has not|never)\\s+(?:been\\s+)?(?:saved|created|updated|published|loaded|applied|restored|removed|exported|imported|copied|activated|connected)\\b/i.test(value)) return "warning";
+  if (/\b(blocked|failed|failure|denied|rejected|timed out|timeout)\b/i.test(value)) return "error";
+  if (/\bcould not verify\b/i.test(value)) return "warning";
+  if (/\b(not|isn't|is not|hasn't|has not|never)\s+(?:been\s+)?(?:saved|created|updated|published|loaded|applied|restored|removed|exported|imported|copied|activated|connected)\b/i.test(value)) return "warning";
   if (ZERO_ISSUE_SUMMARY.test(value)) {
     if (ZERO_WARNING_SUMMARY.test(value)) return "success";
-    return /\\b(?:[1-9]\\d*\\s+warnings?|warning)\\b/i.test(value) ? "warning" : "success";
+    return /\b(?:[1-9]\d*\s+warnings?|warning)\b/i.test(value) ? "warning" : "success";
   }
   if (ERROR_FEEDBACK.test(value)) return "error";
   if (WARNING_FEEDBACK.test(value)) return "warning";
