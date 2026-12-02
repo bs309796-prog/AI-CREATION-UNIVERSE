@@ -28,7 +28,8 @@ export function getWebsiteStudioRecoveryGuidance(message) {
     return "Keep your prompt and current project unchanged. Check the displayed usage and remaining credits, wait for the stated reset window if a daily limit was reached, and avoid repeated retries that could consume additional credits.";
   }
   if (/required|maximum|at least one|valid|enter .* valid|enter .* (?:name|title|text|value|url|domain|email|price|description)|project name not found|already exists|name already in use|duplicate name|saved name|choose .* (?:png|jpg|webp|gif|file|image|format)|provide .* valid|select .* before|choose .* before|choose .* continue|select .* section|select .* page|choose .* template|add at least one|before publishing|before saving|पहले .* (?:लिखें|बताइए|बनाइए|चुनें|जोड़ें)/.test(value)) {
-    if (/already exists|name already in use|duplicate name/.test(value)) return "Choose a different, unique project name. Keep the existing project unchanged and confirm the intended project before retrying.";\n    return "Review the field or item named in the message, complete the required information, and keep your existing page content unchanged. Retry only after the validation requirement is satisfied.";
+    if (/already exists|name already in use|duplicate name/.test(value)) return "Choose a different, unique project name. Keep the existing project unchanged and confirm the intended project before retrying.";
+    return "Review the field or item named in the message, complete the required information, and keep your existing page content unchanged. Retry only after the validation requirement is satisfied.";
   }
   if (/inbox|owner key|message|retention/.test(value)) {
     return "Confirm the correct website is selected and its private Owner Key is available. Refresh the inbox once; do not share the Owner Key when reporting a problem.";
