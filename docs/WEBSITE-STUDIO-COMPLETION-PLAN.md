@@ -967,3 +967,74 @@ No tests, builds, browser previews, deployments, Cloudflare resource changes, mi
 - CSV export now retrieves subsequent pages rather than silently exporting only the initially loaded 100 messages. A defensive 5,000-message cap is enforced and the UI explicitly reports when older messages remain beyond the cap.
 - Per-message delete/read actions and project-specific retention remain authenticated with the private Owner Key and scoped to the active project.
 - This is source implementation only. Acceptance tests and actual D1/Preview runtime evidence remain pending the agreed final consolidated testing phase.
+
+
+## Website Studio development continuation — 2026-12-01
+
+- Added editable `products` and `blog` section types to the active Website Studio visual editor. Both use the existing section item editor, duplicate/reorder controls, preview, save, import/export and published HTML rendering paths.
+- Updated the AI full-website generation prompt to create product catalog and blog sections and to populate product cards with product name, price and short description, and blog cards with article title and summary.
+- Commits: `2fc4080` (editor section types), followed by AI prompt updates in `ca2d2b2` and the subsequent prompt-guidance commit.
+- This is development progress only; it has not been runtime tested. Per the agreed plan, comprehensive feature testing and bug fixing remain scheduled for the final Website Studio verification phase.
+
+- Extended the Blog / Publication starter template with editable article cards and upgraded the Online Store Showcase starter with an editable product catalog and sample price/description entries. Commits: `c329d8a` and `83a9de1`.
+- These are source-code development changes only; no runtime or end-to-end verification is claimed at this stage.
+
+
+## Product and Blog rendering completion — 2026-12-01
+
+- Fixed the server-side AI website schema allow-list so generated `products` and `blog` sections are accepted instead of being normalized away.
+- Added dedicated responsive catalog/article card markup and styling to the standalone HTML renderer used for exported/published websites.
+- Updated the in-editor visual preview to show responsive product/article cards rather than generic inline text items.
+- Commits: `75a63b7` (AI schema allow-list), `4104707` (visual preview + static HTML renderer).
+- Development-only record. This work has not yet been runtime/build tested; final testing remains deferred as requested.
+
+## Remaining Website Studio development and launch gates
+
+- Advanced design controls: reusable global header/footer configuration, navigation layouts, typography/spacing controls, component-level styling and section-specific settings beyond generic text/items.
+- E-commerce depth: product fields (image, price, compare-at price, description, CTA), category/collection organization, cart/checkout/payment integration, order lifecycle and store settings. Current Products section is a presentation catalog only, not a functioning checkout store.
+- Blog/CMS depth: individual article records/pages, categories/tags, author/date metadata, article editor and listing/detail navigation. Current Blog section is an editable article-card presentation, not a full CMS.
+- Hosting scale and monetization controls: shared multi-tenant publishing architecture, authenticated AI quotas/usage limits, and platform abuse controls before open public usage.
+- Privacy/owner operations: per-message inbox export/delete, retention controls and public privacy/terms content.
+- Final external verification gates remain: Preview/Production D1 separation and migrations, encrypted provider/publisher secrets, live Gemini calls, live Pages publish/update, real contact submission, custom-domain DNS/HTTPS validation, Android/desktop ZIP checks and accessibility/responsive audit.
+
+Do not describe the Website Studio as complete until the development scope above is implemented and the final verification gates are recorded. Production `main` remains untouched.
+
+- Improved catalog card editing format: Products now accept `Name | Price | Description`; Blog articles accept `Title | Summary | Optional details`. Both the live editor preview and standalone published/exported HTML render the fields as separate headings/details, with product price emphasized. Commit: `de322af`.
+
+
+## Global Header and Footer Builder — 2026-12-01
+
+- Added backward-compatible `headerFooter` project settings with safe defaults and validation during project normalization/import.
+- Added editable brand/logo text, show/hide brand, standard/centered/minimal navigation layout, sticky header toggle, global footer visibility and footer text.
+- Wired the global header/footer into the visual editor preview and standalone HTML renderer used by ZIP export and Cloudflare Pages publishing. Header navigation continues to use the existing multi-page page-slug targets.
+- Commits: `2a1ac72` (project settings and normalization), `956cf3f` (export/publish renderer), `871b662` (visual preview), `d4b950d` (editor controls).
+- Development source changes only. Runtime/build verification is intentionally deferred to the consolidated final Website Studio test phase. Production `main` remains untouched.
+
+- Extended the Global Header/Footer Builder with independent header background/text colors and footer background/text colors. Color values are validated through the existing six-digit theme-color sanitizer and are applied to editor preview plus exported/published HTML. Commits: `a83afdc` (project color settings and HTML styling), `7161730` (editor color controls and preview).
+
+
+## Advanced Navigation — 2026-12-01
+
+- Added project-level navigation settings with backward-compatible defaults and validation: show/hide page navigation, left/center/right alignment, plain/pill/underline link styles, and adjustable 4–48 px link spacing.
+- Applied navigation settings to the standalone HTML renderer used by ZIP export and publishing, including responsive wrapping, and to the visual editor preview.
+- Fixed a static HTML footer-color interpolation issue so configured footer background and text colors are emitted as actual sanitized color values rather than literal template placeholders.
+- Commits: `515de4b` (settings, exported navigation styles, footer color fix), `5a5bd5c` (editor controls and preview).
+- Code inspection confirms settings, normalization, editor controls, preview, export renderer, and CSS are present. Runtime/build tests remain deferred to the consolidated final test phase; production `main` is unchanged.
+
+
+## Advanced Navigation and Design Controls — 2026-12-01
+
+- Advanced navigation now supports show/hide page links, left/center/right alignment, plain/rounded-pill/underline styles, and adjustable spacing (4–48 px). Settings are normalized for old projects and used by both visual preview and exported/published HTML.
+- Fixed exported footer color output to concatenate sanitized color values correctly.
+- Expanded Design Controls with independent heading font, body font size (14–22 px), and section spacing (32–100 px); settings apply to both visual preview and exported/published HTML.
+- Commits: `515de4b` and `5a5bd5c` (advanced navigation), `4f8098d` and `bde9b9b` (typography and spacing).
+- Source-level checks only; full build, browser and export verification remain reserved for the consolidated final test phase. Production `main` remains untouched.
+
+
+## Product card commerce fields — 2026-12-01
+
+- Extended the backward-compatible product card format to accept `Name | Price | Description | Compare-at Price | CTA URL | CTA Label`.
+- Added compare-at price display and a configurable product action link in both the editor's visual preview and standalone HTML used for ZIP export and Cloudflare Pages publishing.
+- Product CTA destinations pass through the existing safe-link validator; old three-field product entries continue to render without changes.
+- Implementation commit: `4edacd1ab60bf8fc9a12a0c9d09c582ca91c25fa`.
+- This is source implementation only. Automated tests, build, Preview rendering and real link behavior have not yet been verified; do not treat this feature as accepted until those checks pass.
