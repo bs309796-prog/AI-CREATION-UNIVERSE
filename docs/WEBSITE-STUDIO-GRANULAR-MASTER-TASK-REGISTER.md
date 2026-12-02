@@ -360,3 +360,8 @@ For every task update, record:
 ### WS-006 — local-only save and imported-hosting trust warnings — 2026-12-03
 - Local saves marked “not cloud-synced” and locally imported backups with untrusted prior hosting/domain state now show warnings instead of success; device-storage quota errors have backup-first recovery guidance.
 - Source `05105be`; tests `1252a6e` (three focused groups). Exact-head verification pending; WS-006 remains IN PROGRESS.
+
+
+### WS-006 — HTML import recovery routing and test harness repair — 2026-12-03
+- HTML import errors now reach HTML-specific recovery before the generic private-JSON import fallback. Fixed missing imports of both feedback helper functions in the node:test regression suite and added HTML-import recovery assertions.
+- Source `74393e6` / `68ce0ae`; test harness + coverage `1f9a87b`. Tests/build remain unexecuted on exact head; WS-006 remains IN PROGRESS.
