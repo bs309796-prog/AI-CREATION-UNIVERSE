@@ -729,7 +729,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
   const socialImageSection = page.sections.find(section =>
     section.type === "hero" && (section.heroBackgroundImage || section.image)
   ) || page.sections.find(section => section.image);
-  const socialImageCandidate = socialImageSection?.heroBackgroundImage || socialImageSection?.image || "";
+  const socialImageCandidate = page.socialImageUrl || socialImageSection?.heroBackgroundImage || socialImageSection?.image || "";
   const socialImage = /^https:\/\//i.test(socialImageCandidate)
     ? safeImageSource(socialImageCandidate)
     : "";
@@ -3520,6 +3520,11 @@ export default function WebsiteStudio({ onBack }) {
               onChange={e => updatePage(activePage.id, { seoDescription: e.target.value.slice(0, 300) })}
               placeholder={website.seo.description || "Describe this page for search engines."} />
             <small>Leave these blank to use the website-wide SEO defaults.</small>
+            <label>Social Share Image URL (Open Graph / WhatsApp)</label>
+            <input style={inputStyle} type="url" value={activePage.socialImageUrl || ""} maxLength={2048}
+              onChange={e => updatePage(activePage.id, { socialImageUrl: e.target.value.slice(0, 2048) })}
+              placeholder="https://example.com/social-preview.jpg" />
+            <small>Use a public HTTPS image (ideally 1200 × 630). If blank, the page hero/section image is used automatically.</small>
           </>}
 
           {activeSection ? <>
