@@ -409,3 +409,9 @@ For every task update, record:
 - Actions run `46958321601`, job `143738885998`: **323/323 tests pass**; production build succeeds. Existing >500 kB main-bundle advisory remains non-failing.
 - Exact matching Cloudflare Preview and browser/device acceptance not yet verified. Do not mark WS-006 complete.
 - Step 1 OPEN; Step 2 NOT STARTED; no Production changes.
+
+
+### WS-006 — form-control reference validation verified by CI and Preview deployment — 2026-12-03
+- Source `04111c4`, tests `81b7dd1`; exact source-head Actions run `46958704626`: **326/326 tests pass**, build succeeds.
+- Cloudflare Pages bot confirms successful Preview for docs head `1cf031b`: `https://96d59149.ai-creation-universe.pages.dev`; branch alias `https://website-studio-step1-editor.ai-creation-universe.pages.dev`. Actions smoke step was skipped, so manual runtime/device acceptance is still outstanding.
+- Keep WS-006 IN PROGRESS until manual acceptance; Step 1 OPEN; Step 2 NOT STARTED; no Production changes.
