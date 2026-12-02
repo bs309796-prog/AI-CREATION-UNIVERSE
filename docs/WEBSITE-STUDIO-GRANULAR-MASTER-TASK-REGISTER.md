@@ -365,3 +365,8 @@ For every task update, record:
 ### WS-006 — HTML import recovery routing and test harness repair — 2026-12-03
 - HTML import errors now reach HTML-specific recovery before the generic private-JSON import fallback. Fixed missing imports of both feedback helper functions in the node:test regression suite and added HTML-import recovery assertions.
 - Source `74393e6` / `68ce0ae`; test harness + coverage `1f9a87b`. Tests/build remain unexecuted on exact head; WS-006 remains IN PROGRESS.
+
+
+### CI regression triage — 2026-12-03
+- Fixed duplicate ESM helper imports in feedback tests (`1e43f3e`). Replaced inherited stale page/section reorder assertions with branch-level tests matching current accessibility labels and scoping manager boundaries correctly (`0d0e421`).
+- Prior run `46952206047`: 277/280 tests passed; 3 failures. New exact-head CI result pending; build was skipped in the failed run. No Production changes.
