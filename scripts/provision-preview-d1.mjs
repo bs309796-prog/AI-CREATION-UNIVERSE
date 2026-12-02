@@ -70,9 +70,16 @@ async function main() {
   let migrationCount = 0;
   try {
     runWrangler(["d1", "migrations", "apply", DATABASE_NAME, "--remote", "--config", tempConfig]);
-    const migrationList = runWrangler(["d1", "migrations", "list", DATABASE_NAME, "--remote", "--config", tempConfig]);
     const migrationFiles = fs.readdirSync("migrations").filter(name => /^\d+_.*\.sql$/.test(name)).sort();
-    const missing = migrationFiles.filter(name => !migrationList.includes(name));
+    const appliedResponse = await cloudflare("/accounts/" + ACCOUNT_ID + "/d1/database/" + previewDatabase.uuid + "/raw", {
+      method: "POST",
+      body: { sql: "SELECT name FROM d1_migrations ORDER BY name", params: [] }
+    });
+    const appliedResult = Array.isArray(appliedResponse) ? appliedResponse[0] : appliedResponse;
+    const rawRows = appliedResult && appliedResult.results && appliedResult.results.rows;
+    const appliedNames = Array.isArray(rawRows) ? rawRows.map(row => Array.isArray(row) ? String(row[0]) : String(row.name || "")) : [];
+    const appliedSet = new Set(appliedNames.map(name => name.replace(/\.sql$/, "")));
+    const missing = migrationFiles.filter(name => !appliedSet.has(name.replace(/\.sql$/, "")));
     if (missing.length) throw new Error("Preview D1 migration verification is incomplete: " + missing.join(", "));
     migrationCount = migrationFiles.length;
   } finally {
