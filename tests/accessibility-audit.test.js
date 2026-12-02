@@ -75,7 +75,7 @@ test("recognizes unquoted aria labels, references, visible labels and image alt"
 
 test("does not accept whitespace-only unquoted accessibility attributes", () => {
   const findings = auditCustomHtmlAccessibility('<button aria-label=&#32;></button><iframe title=&#x20;></iframe><img src=blank.png alt=&#32;>');
-  assert.deepEqual(findings.map(item => item.code), ["unnamed-buttons", "images-missing-alt", "untitled-frames"]);
+  assert.deepEqual(findings.map(item => item.code), ["images-missing-alt", "unnamed-buttons", "untitled-frames"]);
 });
 
 test("accepts native input button values and image alt as accessible names", () => {
