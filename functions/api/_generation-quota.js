@@ -53,11 +53,37 @@ export async function consumeGenerationQuota({ db, request, salt, now = new Date
         ).bind(userId, day).first();
         requestCount = Number(existing?.request_count ?? accountLimit);
       }
+      if (!allowed && Number(accountLimit) < 1000000) {
+        const requestId = crypto.randomUUID();
+        const debit = await db.prepare(`
+          INSERT INTO credit_ledger
+            (id,user_id,delta_credits,reason,source_type,source_id,idempotency_key,created_at)
+          SELECT ?, ?, -1, 'AI generation beyond daily plan allowance', 'usage', ?, ?, ?
+          WHERE COALESCE((SELECT SUM(delta_credits) FROM credit_ledger WHERE user_id = ?),0) >= 1
+          RETURNING id
+        `).bind(crypto.randomUUID(), userId, requestId, "generation:" + requestId, updatedAt, userId).first();
+        const balance = await db.prepare(
+          "SELECT COALESCE(SUM(delta_credits),0) AS balance FROM credit_ledger WHERE user_id = ?"
+        ).bind(userId).first();
+        if (debit) {
+          const nextReset = new Date(day + "T00:00:00.000Z");
+          nextReset.setUTCDate(nextReset.getUTCDate() + 1);
+          return {
+            allowed: true, scope: "account", limit: accountLimit,
+            remaining: 0, creditUsed: true,
+            creditsRemaining: Math.max(0, Number(balance?.balance || 0)),
+            resetAt: nextReset.toISOString(),
+            retryAfterSeconds: Math.max(1, Math.ceil((nextReset.getTime() - now.getTime()) / 1000))
+          };
+        }
+        var creditsRemaining = Math.max(0, Number(balance?.balance || 0));
+      }
       const nextReset = new Date(day + "T00:00:00.000Z");
       nextReset.setUTCDate(nextReset.getUTCDate() + 1);
       return {
         allowed, scope: "account", limit: accountLimit,
         remaining: Math.max(0, accountLimit - Number(requestCount)),
+        ...(typeof creditsRemaining === "number" ? { creditsRemaining } : {}),
         resetAt: nextReset.toISOString(),
         retryAfterSeconds: Math.max(1, Math.ceil((nextReset.getTime() - now.getTime()) / 1000))
       };
