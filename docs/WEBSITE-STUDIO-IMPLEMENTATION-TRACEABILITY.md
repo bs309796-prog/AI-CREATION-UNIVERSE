@@ -438,3 +438,10 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Added a shared help description and disabled spell-check, autocapitalization and autocorrection for code fields so mobile keyboards are less likely to alter code while typing.
 - The interface now explicitly describes these as plain-text code fields; it does not claim syntax highlighting or IDE-grade editing features that are not implemented.
 - Automated source regression coverage is added for all four label associations and code-input settings. Browser/keyboard/screen-reader verification remains in the later acceptance phase.
+
+
+## Live visual editor form-label accessibility — 2026-12-02
+
+- Associated the Website Name, page identity/slug, page SEO and social-image fields, section type/content/design controls, section image URL/alt text/icon URL, and theme font selectors with their visible labels using unique IDs and `htmlFor`.
+- These changes complement the HTML/CSS/JavaScript/React code editor accessibility work. They do not change the website data model or generation/export behavior.
+- Regression checks verify every targeted label/control pair. Full browser, touch, keyboard and assistive-technology acceptance remains scheduled for the separate testing phase.
