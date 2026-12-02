@@ -82,3 +82,12 @@ Implement the accessible shared feedback-state model and first-use/filtered-empt
 - Existing nonfatal chunk-size warning remains; performance work stays in the performance task/backlog.
 - The Cloudflare Pages check was not present on this exact corrected code commit at verification time; Preview deployment is NOT VERIFIED.
 - Browser, keyboard, screen-reader and mobile acceptance remain NOT VERIFIED.
+
+
+## Contextual recovery guidance implementation — 2 December 2026
+- Added `getWebsiteStudioRecoveryGuidance` in `src/studio/feedback.js` for publishing/release/rollback/domain, cloud project/version, Owner Inbox, export/import/ZIP/download, and general errors.
+- Guidance is shown only for warning/error feedback and explicitly avoids asking users to disclose private Owner Keys. For uncertain publish state it directs users to check the published URL/release history before retrying.
+- Helper commit: `9f44e124559545acb9fbd4c5b34bdb592f7b73b7`.
+- UI commit: `70d1feb7f07d567e85763fe6526f4e5a131a2220`.
+- Regression tests commit: `9042babd21ad015516194766eee86c9ca9b27020`.
+- CI for this latest code/test head has not yet been checked; pending.
