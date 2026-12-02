@@ -4,9 +4,9 @@ import { consumeGenerationQuota } from "../functions/api/_generation-quota.js";
 
 function userDb(dailyLimit=2) {
   let count=0;
-  const calls=[];
+  const calls=[],ledger=[];
   return {
-    calls,
+    calls, ledger,
     prepare(sql) {
       return { bind(...values) { calls.push({sql,values}); return {
         async first() {
@@ -17,6 +17,16 @@ function userDb(dailyLimit=2) {
             count+=1;return {request_count:count};
           }
           if (sql.includes("SELECT request_count FROM acu_user_generation_limits")) return {request_count:count};
+          if (sql.includes("INSERT INTO credit_ledger")) {
+            const userId=values[1],balance=ledger.filter(row=>row.user_id===userId).reduce((sum,row)=>sum+row.delta_credits,0);
+            if(balance<1)return null;
+            ledger.push({user_id:userId,delta_credits:-1,idempotency_key:values[3]});
+            return {id:values[0]};
+          }
+          if (sql.includes("SELECT COALESCE(SUM(delta_credits)")) {
+            const userId=values[0],balance=ledger.filter(row=>row.user_id===userId).reduce((sum,row)=>sum+row.delta_credits,0);
+            return {balance};
+          }
           return null;
         },
         async run(){return {meta:{changes:1}};}
@@ -38,4 +48,24 @@ test("Unsubscribed authenticated users use the configured Free daily limit",asyn
  const db=userDb(null),request=new Request("https://site.test/api/generate");
  const result=await consumeGenerationQuota({db,request,userId:"123e4567-e89b-42d3-a456-426614174000",limit:10,now:new Date("2026-12-02T10:00:00Z")});
  assert.equal(result.allowed,true);assert.equal(result.limit,10);assert.equal(result.scope,"account");
+});
+
+
+test("Authenticated users can consume one ledger credit after their daily allowance is exhausted",async()=>{
+ const userId="123e4567-e89b-42d3-a456-426614174000",db=userDb(1),request=new Request("https://site.test/api/generate");
+ db.ledger.push({user_id:userId,delta_credits:2,idempotency_key:"purchase:seed"});
+ const first=await consumeGenerationQuota({db,request,userId,now:new Date("2026-12-02T10:00:00Z")});
+ const second=await consumeGenerationQuota({db,request,userId,now:new Date("2026-12-02T10:01:00Z")});
+ assert.equal(first.allowed,true);
+ assert.equal(second.allowed,true);
+ assert.equal(second.creditUsed,true);
+ assert.equal(second.creditsRemaining,1);
+ assert.equal(db.ledger.filter(row=>row.delta_credits===-1).length,1);
+ const third=await consumeGenerationQuota({db,request,userId,now:new Date("2026-12-02T10:02:00Z")});
+ assert.equal(third.allowed,true);
+ assert.equal(third.creditUsed,true);
+ assert.equal(third.creditsRemaining,0);
+ const fourth=await consumeGenerationQuota({db,request,userId,now:new Date("2026-12-02T10:03:00Z")});
+ assert.equal(fourth.allowed,false);
+ assert.equal(fourth.creditsRemaining,0);
 });
