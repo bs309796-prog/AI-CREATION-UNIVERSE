@@ -77,6 +77,15 @@ export function auditCustomHtmlAccessibility(source = "") {
       const attrs = match[2] || "";
       if (/\btype\s*=\s*(["'])hidden\1/i.test(attrs)) return false;
       if (hasAccessibleName(attrs, "")) return false;
+      const inputType = attrs.match(/\btype\s*=\s*(["'])(.*?)\1/i)?.[2]?.toLowerCase();
+      if (inputType === "image") {
+        const alt = attrs.match(/\balt\s*=\s*(["'])(.*?)\1/i)?.[2];
+        if (alt && getTextContent(alt)) return false;
+      }
+      if (["button", "submit", "reset"].includes(inputType)) {
+        const value = attrs.match(/\bvalue\s*=\s*(["'])(.*?)\1/i)?.[2];
+        if (value && getTextContent(value)) return false;
+      }
       const id = attrs.match(/\bid\s*=\s*(["'])(.*?)\1/i)?.[2];
       const explicitlyLabelled = Boolean(id && labelledIds.has(id));
       const wrappedByLabel = labelRanges.some(([start, finish]) => match.index > start && match.index < finish);
