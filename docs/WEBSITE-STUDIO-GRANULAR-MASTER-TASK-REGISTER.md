@@ -422,3 +422,10 @@ For every task update, record:
 - No Actions run exists for test commit `0f14587` in current push/PR lookups. Previous 326/326 result and Preview deployment predate this change and cannot be reused as its validation.
 - Exact-head Actions and Cloudflare Preview confirmation pending. Workflow supports manual dispatch, but no dispatch action is available via current GitHub connector.
 - WS-006 remains IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
+
+
+## WS-006 verification update — 2026-12-03
+- Exact PR head `a23cf855583d1ba69b01364d1aa57b7b8a0f2d52`: Cloudflare Preview successful at `https://a970bdd7.ai-creation-universe.pages.dev` (branch alias `https://website-studio-step1-editor.ai-creation-universe.pages.dev`).
+- GitHub Actions run `46959343395` / job `143742594192` reports overall completed/success and build step success. Job-step API anomalously lists regression-test step pending, so test count/result is not claimed pending reconciliation.
+- Browser/device, keyboard/focus, screen-reader, and live Preview interaction acceptance remain NOT VERIFIED. Actions Preview smoke step was skipped; web fetch could not load Preview in this environment.
+- WS-006 remains IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
