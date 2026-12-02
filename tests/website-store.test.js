@@ -140,15 +140,7 @@ test("Cash-on-delivery checkout calculates the server-side total and reserves st
 test("Store checkout applies configured tax server-side and snapshots the rule on the order", async () => {
   const db = mock(null);
   db.products.push({ id: "product-0001", project_id: PROJECT, sku: "SKU-1", name: "Mouse", price_minor: 10000, currency: "INR", inventory_quantity: 8, is_active: 1 });
-  db.prepare = ((original) => function(sql) {
-    const statement = original.call(this, sql);
-    const normalized = sql.replace(/\\s+/g, " ").trim();
-    if (normalized.includes("SELECT currency,cod_enabled")) {
-      const base = statement;
-      return { ...base, bind: (...values) => ({ ...base.bind(...values), first: async () => ({ ...db._settings, currency: "INR", cod_enabled: 1, shipping_fee_minor: 500, tax_rate_bps: 750, tax_label: "GST", tax_shipping_enabled: 1 }) }) };
-    }
-    return statement;
-  })(db.prepare);
+  db.settings = { store_name: "Demo Store", currency: "INR", cod_enabled: 1, shipping_fee_minor: 500, tax_rate_bps: 750, tax_label: "GST", tax_shipping_enabled: 1 };
   const response = await onRequestPost({ request: req({ projectId: PROJECT, action: "place_order", paymentMethod: "cash_on_delivery", customer: { name: "Buyer", email: "buyer@example.com", phone: "+919876543210" }, shippingAddress: { line1: "12 Main Road", city: "Jaipur", postalCode: "302001", country: "India" }, items: [{ productId: "product-0001", quantity: 2 }] }), env: { DB: db } });
   const data = await response.json();
   assert.equal(response.status, 201);
