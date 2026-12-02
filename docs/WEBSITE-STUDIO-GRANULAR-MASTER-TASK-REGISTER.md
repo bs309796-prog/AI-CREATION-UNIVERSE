@@ -282,3 +282,9 @@ For every task update, record:
 - Prevents negative states such as “has not been published” or “was not saved” from being classified as success merely because they contain a success verb.
 - Affirmative success wording remains success. Regression cases added.
 - Source: 0ecefa2; test: 671219b. CI/build/Preview acceptance pending exact-head validation.
+
+
+### WS-006 — feedback matcher regex correction and action coverage — 2026-12-03
+- Corrected doubled regex escapes in feedback helper so word-boundary, whitespace and digit matching work as intended (source 1382c4b).
+- Expanded success feedback for deletion, archive, open, add, insert, duplicate, download, undo, reorder and mark-read operations; added negative-action regressions (source 28ff888; tests eeb9910).
+- Exact-head CI/build and Preview: PENDING. Prior commits with doubled regex escapes are superseded, not accepted. WS-006 remains IN PROGRESS.
