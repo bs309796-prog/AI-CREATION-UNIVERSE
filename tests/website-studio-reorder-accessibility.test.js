@@ -29,3 +29,11 @@ test("Page and section reorder controls use semantic native button elements", ()
   assert.match(pageControls, /<button type="button"[^>]*aria-label=\{\x60Move page/);
   assert.match(sectionControls, /<button type="button"[^>]*aria-label=\{\x60Move \$\{section\.type\} section/);
 });
+
+test("deleting a non-selected section preserves the active section selection", () => {
+  const start = source.indexOf("const removeSection");
+  const end = source.indexOf("const duplicateSection", start);
+  assert.ok(start >= 0 && end > start, "section removal handler must exist");
+  const handler = source.slice(start, end);
+  assert.match(handler, /if \(activeSectionId === sectionId\) setActiveSectionId\(null\)/);
+});
