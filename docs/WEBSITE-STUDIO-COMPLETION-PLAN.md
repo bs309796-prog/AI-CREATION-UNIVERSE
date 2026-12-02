@@ -1138,3 +1138,9 @@ Do not describe the Website Studio as complete until the development scope above
 
 - GitHub Actions run `46823668283` completed successfully: **204 regression tests passed, 0 failed; Vite production build passed**.
 - Dedicated Preview D1 provisioning also completed successfully and confirmed the isolated Preview binding. Cloudflare Access and shared-hosting/R2 jobs remained safely skipped; no Production binding/deployment was changed.
+
+## Page-level search indexing control — 2026-12-02
+
+- Added a page SEO checkbox to emit `noindex, nofollow` for selected pages and exclude them from the generated sitemap, while leaving all other pages indexable by default.
+- The `noIndex` setting is normalized as a strict boolean and is included in AI revision context/response preservation so unrelated AI edits do not silently change indexing preferences.
+- Added regression coverage for normalization and AI revision preservation. Final browser/crawler validation remains part of the later acceptance phase.
