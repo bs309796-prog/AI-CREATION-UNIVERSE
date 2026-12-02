@@ -165,3 +165,18 @@ At the end of every session append:
 - WS-006 remains OPEN: classify warning/error severity in shared feedback, audit all cloud/inbox/export/publish recovery flows, then run full CI and browser/device acceptance.
 - Production `main`, Production D1, DNS, secrets, billable resources and customer data: UNCHANGED.
 - Exact next action: continue WS-006 by auditing and implementing actionable feedback/recovery for Cloud save/load, Owner Inbox, export/import and publishing paths; then execute CI and Preview acceptance.
+
+
+## WS-006 accessible severity implementation checkpoint — 2026-12-02
+
+- Latest source base at start of this checkpoint: `b1612adac745218cba4e9c539261c640a9e993eb`.
+- Added `src/studio/feedback.js`: pure classification into success/info/warning/error; helper commit `57d9ad0eb6d16d64b67d26e9cf3fe64f030c9c3d`; regex boundary correctness fix `03f66a4950cb51b0ad43e4f68b3cdad3cbc685de`.
+- Updated `src/WebsiteStudio.jsx`: global feedback now selects alert/status semantics and assertive/polite live announcements from severity; original feedback text is preserved. Source commit `c6dacd0a7d650b573479cb6d44b6dcf38eabe0f0`.
+- Blog and Store loading announcement implementation: source commit `c5cb859faa4c019362b9b28abdaabd1c8f7def0e`.
+- Regression tests: `tests/website-studio-workflow-feedback.test.js`, latest test commit `2c6cfad23d4bca775ea36de9a9ec4327f0a215e8`.
+- Task Register update: `70bf4b7333c48b5d515544ec4d627dd981bd50e6`; audit doc update: `e4309a89bd0776ea81c55e09ca2608728a6abf79`.
+- PR #13 remains OPEN/DRAFT with latest code commit included; no merge performed.
+- CI: no run/check returned for latest code commit at time of checkpoint; automated validation is PENDING. Do not infer test success.
+- Cloudflare Preview/browser/screen-reader/keyboard/mobile acceptance: NOT VERIFIED.
+- Production `main`, Production D1, DNS, secrets, billable resources and customer data: UNCHANGED.
+- WS-006 remains OPEN. Next action: add actionable recovery guidance for cloud save/load, inbox and export/import/publishing failures, with focused regression tests; then confirm CI and Preview.
