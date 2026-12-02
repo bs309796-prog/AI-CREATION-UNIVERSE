@@ -318,8 +318,11 @@ function normalizeWebsite(input, identityFallback = null) {
     return id;
   };
   const customFonts = normalizeCustomFonts(input.customFonts);
-  const pages = Array.isArray(input.pages) && input.pages.length
-    ? input.pages.slice(0, 8).map((page, index) => {
+  const rawPages = Array.isArray(input.pages)
+    ? input.pages.filter(page => page && typeof page === "object" && !Array.isArray(page)).slice(0, 8)
+    : [];
+  const pages = rawPages.length
+    ? rawPages.map((page, index) => {
         const id = nextId(page.id);
         const title = String(page.title || `Page ${index + 1}`).slice(0, 100);
         let slug = index === 0 ? "index" : slugify(page.slug || page.title);
@@ -335,6 +338,7 @@ function normalizeWebsite(input, identityFallback = null) {
           seoTitle: String(page.seoTitle || page.seo?.title || "").slice(0, 150),
           seoDescription: String(page.seoDescription || page.seo?.description || "").slice(0, 300),
           sections: (Array.isArray(page.sections) ? page.sections : [])
+            .filter(section => section && typeof section === "object" && !Array.isArray(section))
             .slice(0, 20)
             .map(section => ({
               id: nextId(section.id),
@@ -349,7 +353,11 @@ function normalizeWebsite(input, identityFallback = null) {
               iconImage: safeImageSource(section.iconImage),
               ...normalizeSectionDesign(section),
               heroBackgroundImage: safeImageSource(section.heroBackgroundImage),
-              items: Array.isArray(section.items) ? section.items.map(String).slice(0, 12) : []
+              items: Array.isArray(section.items)
+                ? section.items.slice(0, 12)
+                    .filter(item => typeof item === "string" || typeof item === "number")
+                    .map(item => String(item).slice(0, 300))
+                : []
             }))
         };
       })
@@ -384,7 +392,7 @@ function normalizeWebsite(input, identityFallback = null) {
       text: safeThemeColor(input.theme?.text, base.theme.text),
       accent: safeThemeColor(input.theme?.accent, base.theme.accent),
       font: safeFontFamily(input.theme?.font, customFonts),
-      headingFont: safeFontFamily(input.theme?.headingFont || input.theme?.font),
+      headingFont: safeFontFamily(input.theme?.headingFont || input.theme?.font, customFonts),
       bodyFontSize: Math.max(14, Math.min(22, Number.isFinite(Number(input.theme?.bodyFontSize)) ? Number(input.theme.bodyFontSize) : 18)),
       sectionSpacing: Math.max(32, Math.min(100, Number.isFinite(Number(input.theme?.sectionSpacing)) ? Number(input.theme.sectionSpacing) : 65))
     },
