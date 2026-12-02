@@ -71,7 +71,7 @@ Then: consolidated Testing, Bug Fixing, Accessibility, Performance, Security Aud
 | WS-ED-013 | Advanced HTML/CSS/JS/React code editing | IMPLEMENTED — UNVERIFIED | Source recorded; editor/runtime safety checks pending |
 | WS-ED-014 | Existing website import with explicit supported-format limits | IMPLEMENTED — UNVERIFIED | Single standalone HTML only; full archive import separate |
 | WS-ED-015 | Full multi-file ZIP/folder website import with assets and safe mapping | PENDING | Not recorded as implemented; scope/design/test |
-| WS-ED-016 | Reusable components, symbols, global styles and design tokens | PENDING | Verify whether current architecture supports; implement gaps |
+| WS-ED-016 | Reusable components, symbols, global styles and design tokens | IN PROGRESS | Per-website reusable section save/insert/delete and global theme controls exist; capacity guard prevents silent eviction. Audit symbols, cross-project reuse, token consistency and acceptance |
 | WS-ED-017 | Multi-selection, alignment, layers/tree and precision editing | PENDING | Audit master scope and decide requirements |
 | WS-ED-018 | Editor autosave/recovery and unsaved-change protection | IMPLEMENTED — UNVERIFIED | Local autosave/history recorded; recovery tests pending |
 
@@ -462,3 +462,9 @@ For every task update, record:
 - Exact-head Actions run 46962438142: 339/339 tests passed, build succeeded. Cloudflare Preview successful for source commit 685b382: https://966ae9f4.ai-creation-universe.pages.dev. Actions Preview smoke was skipped; manual browser/device/keyboard/screen-reader checks remain NOT VERIFIED.
 - Failure history preserved: 9308ac2 309/310; b3c5c76 336/337; 1d3fb55 337/338. All corrected and followed by green CI.
 - WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 unmerged; Production unchanged.
+
+
+## WS-ED-016 progress — reusable library capacity fix — 2026-12-03
+- Found destructive 30-item behavior: saving item 31 silently evicted the oldest, conflicting with import normalization's first-30 retention. Added explicit capacity guard and regression test; no silent eviction now.
+- Source d9f2514 / 012d846; tests 83e9252 / af3f6dd. Exact-head Actions run 46962921043: 341/341 tests pass; build succeeds. Preview success confirmed for ancestor code 83e9252; exact latest wording commit Preview pending.
+- Remaining WS-ED-016 scope: decide/implement symbols and cross-project library semantics, verify global styles/design-token consistency, and perform interactive acceptance. Keep IN PROGRESS.
