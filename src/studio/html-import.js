@@ -1,0 +1,43 @@
+function getAttribute(element, name) {
+  return typeof element?.getAttribute === "function" ? String(element.getAttribute(name) || "").trim() : "";
+}
+
+function isBundledOrPortableReference(value) {
+  return /^(?:https:\/\/|data:|blob:|#|mailto:|tel:)/i.test(String(value || "").trim());
+}
+
+export function countUnbundledAssetReferences(elements) {
+  return Array.from(elements || []).filter(element => {
+    const tag = String(element?.tagName || "").toUpperCase();
+    if (!["IMG", "VIDEO", "AUDIO", "SOURCE"].includes(tag)) return false;
+    const value = getAttribute(element, "src") || getAttribute(element, "poster");
+    return Boolean(value) && !isBundledOrPortableReference(value);
+  }).length;
+}
+
+export function countUnbundledNavigationReferences(elements) {
+  return Array.from(elements || []).filter(element => {
+    const href = getAttribute(element, "href");
+    return Boolean(href) && !isBundledOrPortableReference(href);
+  }).length;
+}
+
+export function countUnbundledStylesheetReferences(elements) {
+  return Array.from(elements || []).filter(element => {
+    const rel = getAttribute(element, "rel").toLowerCase().split(/\s+/);
+    const href = getAttribute(element, "href");
+    return rel.includes("stylesheet") && Boolean(href) && !/^https:\/\//i.test(href);
+  }).length;
+}
+
+export function countUnbundledCssReferences(stylesheets) {
+  const source = Array.isArray(stylesheets) ? stylesheets.join("\n") : String(stylesheets || "");
+  const references = [
+    ...source.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))\s*\)/gi),
+    ...source.matchAll(/@import\s+(?:"([^"]+)"|'([^']+)')/gi)
+  ];
+  return references.filter(match => {
+    const value = (match[1] ?? match[2] ?? match[3] ?? "").trim();
+    return Boolean(value) && !isBundledOrPortableReference(value);
+  }).length;
+}
