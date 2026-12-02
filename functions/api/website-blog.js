@@ -1,0 +1,237 @@
+import { previewDatabaseIsolated, previewDatabaseIsolationError } from "./_contact.js";
+
+const MAX_BODY_BYTES = 96 * 1024;
+const ID_RE = /^[A-Za-z0-9_-]{8,80}$/;
+const PROJECT_RE = /^[0-9a-f]{8}-[0-9a-f-]{27,}$/i;
+const OWNER_KEY_RE = /^[A-Za-z0-9_-]{40,64}$/;
+
+function json(data, status = 200) {
+  return Response.json(data, {
+    status,
+    headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }
+  });
+}
+
+function text(value, max = 5000) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+function slugify(value) {
+  return text(value, 120).toLowerCase()
+    .normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 100);
+}
+
+function safeImage(value) {
+  const candidate = text(value, 2048);
+  if (!candidate) return "";
+  try {
+    const url = new URL(candidate);
+    return url.protocol === "https:" && url.hostname && !url.username && !url.password ? url.href : "";
+  } catch { return ""; }
+}
+
+function parseTags(value) {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.map(item => text(item, 40)).filter(Boolean))].slice(0, 12);
+}
+
+async function readBody(request) {
+  const length = Number(request.headers.get("Content-Length") || 0);
+  if (length > MAX_BODY_BYTES) return null;
+  const raw = await request.text();
+  if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) return null;
+  try {
+    const value = JSON.parse(raw);
+    return value && typeof value === "object" && !Array.isArray(value) ? value : null;
+  } catch { return null; }
+}
+
+async function sha256(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function constantTimeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let mismatch = 0;
+  for (let i = 0; i < a.length; i++) mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return mismatch === 0;
+}
+
+async function authenticate(db, projectId, ownerKey) {
+  if (!PROJECT_RE.test(projectId) || !OWNER_KEY_RE.test(ownerKey)) return false;
+  const row = await db.prepare(
+    "SELECT owner_key_hash FROM website_cloud_projects WHERE project_id = ? LIMIT 1"
+  ).bind(projectId).first();
+  if (!row?.owner_key_hash) return false;
+  return constantTimeEqual(row.owner_key_hash, await sha256(ownerKey));
+}
+
+function normalizePost(body, existing = {}) {
+  const title = text(body.title ?? existing.title, 180);
+  const slug = slugify(body.slug ?? existing.slug ?? title);
+  const status = body.status ?? existing.status ?? "draft";
+  const tags = parseTags(body.tags ?? existing.tags ?? []);
+  const coverImageUrl = safeImage(body.coverImageUrl ?? existing.cover_image_url ?? "");
+  const categoryId = text(body.categoryId ?? existing.category_id ?? "", 80) || null;
+  if (!title) return { error: "A post title is required." };
+  if (!slug) return { error: "A valid URL slug is required." };
+  if (!["draft", "published", "archived"].includes(status)) return { error: "Invalid post status." };
+  if (body.coverImageUrl && !coverImageUrl) return { error: "Cover image must use a valid HTTPS URL." };
+  return {
+    title, slug, status, tags,
+    excerpt: text(body.excerpt ?? existing.excerpt, 500),
+    content: text(body.contentMarkdown ?? existing.content_markdown, 50000),
+    author: text(body.authorName ?? existing.author_name, 100),
+    coverImageUrl,
+    categoryId,
+    seoTitle: text(body.seoTitle ?? existing.seo_title, 180),
+    seoDescription: text(body.seoDescription ?? existing.seo_description, 320)
+  };
+}
+
+function mapPost(row) {
+  let tags = [];
+  try { tags = JSON.parse(row.tags_json || "[]"); } catch {}
+  return {
+    id: row.id, projectId: row.project_id, categoryId: row.category_id,
+    slug: row.slug, title: row.title, excerpt: row.excerpt,
+    contentMarkdown: row.content_markdown, authorName: row.author_name,
+    coverImageUrl: row.cover_image_url, tags,
+    status: row.status, seoTitle: row.seo_title,
+    seoDescription: row.seo_description, publishedAt: row.published_at,
+    createdAt: row.created_at, updatedAt: row.updated_at
+  };
+}
+
+export async function onRequestGet({ request, env }) {
+  if (!env?.DB) return json({ success: false, error: "Blog storage is not configured." }, 503);
+  const url = new URL(request.url);
+  const projectId = url.searchParams.get("projectId") || "";
+  if (!PROJECT_RE.test(projectId)) return json({ success: false, error: "A valid projectId is required." }, 400);
+  const slug = text(url.searchParams.get("slug") || "", 110);
+  const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit") || 20)));
+  try {
+    if (slug) {
+      const row = await env.DB.prepare(
+        "SELECT * FROM website_blog_posts WHERE project_id = ? AND slug = ? AND status = 'published' LIMIT 1"
+      ).bind(projectId, slug).first();
+      if (!row) return json({ success: false, error: "Published article not found." }, 404);
+      return json({ success: true, post: mapPost(row) });
+    }
+    const result = await env.DB.prepare(
+      "SELECT * FROM website_blog_posts WHERE project_id = ? AND status = 'published' ORDER BY published_at DESC, created_at DESC LIMIT ?"
+    ).bind(projectId, limit).all();
+    return json({ success: true, posts: (result.results || []).map(mapPost) });
+  } catch {
+    return json({ success: false, error: "Blog CMS migration is not applied in this environment." }, 503);
+  }
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!previewDatabaseIsolated(request, env)) return json(previewDatabaseIsolationError(), 503);
+  if (!env?.DB) return json({ success: false, error: "Blog storage is not configured." }, 503);
+  const body = await readBody(request);
+  if (!body) return json({ success: false, error: "A valid JSON request under 96 KB is required." }, 400);
+  const projectId = text(body.projectId, 80);
+  const ownerKey = text(body.ownerKey, 80);
+  if (!await authenticate(env.DB, projectId, ownerKey)) {
+    return json({ success: false, error: "Website owner authentication failed." }, 401);
+  }
+  const action = text(body.action, 32);
+  const now = new Date().toISOString();
+
+  try {
+    if (action === "list") {
+      const result = await env.DB.prepare(
+        "SELECT * FROM website_blog_posts WHERE project_id = ? ORDER BY updated_at DESC LIMIT 100"
+      ).bind(projectId).all();
+      return json({ success: true, posts: (result.results || []).map(mapPost) });
+    }
+
+    if (action === "create_category") {
+      const name = text(body.name, 80);
+      const slug = slugify(body.slug || name);
+      if (!name || !slug) return json({ success: false, error: "Category name and valid slug are required." }, 400);
+      const id = crypto.randomUUID();
+      await env.DB.prepare(
+        "INSERT INTO website_blog_categories (id, project_id, name, slug, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)"
+      ).bind(id, projectId, name, slug, now, now).run();
+      return json({ success: true, category: { id, name, slug } }, 201);
+    }
+
+    if (action === "list_categories") {
+      const result = await env.DB.prepare(
+        "SELECT id, name, slug, created_at, updated_at FROM website_blog_categories WHERE project_id = ? ORDER BY name LIMIT 100"
+      ).bind(projectId).all();
+      return json({ success: true, categories: result.results || [] });
+    }
+
+    if (action === "create_post") {
+      const post = normalizePost(body);
+      if (post.error) return json({ success: false, error: post.error }, 400);
+      if (post.categoryId) {
+        const category = await env.DB.prepare(
+          "SELECT id FROM website_blog_categories WHERE id = ? AND project_id = ?"
+        ).bind(post.categoryId, projectId).first();
+        if (!category) return json({ success: false, error: "The selected category does not belong to this website." }, 400);
+      }
+      const id = crypto.randomUUID();
+      const publishedAt = post.status === "published" ? now : null;
+      await env.DB.prepare(
+        "INSERT INTO website_blog_posts (id, project_id, category_id, slug, title, excerpt, content_markdown, author_name, cover_image_url, tags_json, status, seo_title, seo_description, published_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      ).bind(id, projectId, post.categoryId, post.slug, post.title, post.excerpt, post.content, post.author, post.coverImageUrl, JSON.stringify(post.tags), post.status, post.seoTitle, post.seoDescription, publishedAt, now, now).run();
+      return json({ success: true, post: { id, ...post, projectId, publishedAt, createdAt: now, updatedAt: now } }, 201);
+    }
+
+    if (action === "update_post") {
+      const id = text(body.id, 80);
+      if (!ID_RE.test(id)) return json({ success: false, error: "A valid post id is required." }, 400);
+      const existing = await env.DB.prepare(
+        "SELECT * FROM website_blog_posts WHERE id = ? AND project_id = ? LIMIT 1"
+      ).bind(id, projectId).first();
+      if (!existing) return json({ success: false, error: "Article not found." }, 404);
+      const post = normalizePost(body, existing);
+      if (post.error) return json({ success: false, error: post.error }, 400);
+      if (post.categoryId) {
+        const category = await env.DB.prepare(
+          "SELECT id FROM website_blog_categories WHERE id = ? AND project_id = ?"
+        ).bind(post.categoryId, projectId).first();
+        if (!category) return json({ success: false, error: "The selected category does not belong to this website." }, 400);
+      }
+      const publishedAt = post.status === "published" ? (existing.published_at || now) : null;
+      await env.DB.prepare(
+        "UPDATE website_blog_posts SET category_id = ?, slug = ?, title = ?, excerpt = ?, content_markdown = ?, author_name = ?, cover_image_url = ?, tags_json = ?, status = ?, seo_title = ?, seo_description = ?, published_at = ?, updated_at = ? WHERE id = ? AND project_id = ?"
+      ).bind(post.categoryId, post.slug, post.title, post.excerpt, post.content, post.author, post.coverImageUrl, JSON.stringify(post.tags), post.status, post.seoTitle, post.seoDescription, publishedAt, now, id, projectId).run();
+      return json({ success: true, post: { id, ...post, projectId, publishedAt, createdAt: existing.created_at, updatedAt: now } });
+    }
+
+    if (action === "delete_post") {
+      const id = text(body.id, 80);
+      if (!ID_RE.test(id)) return json({ success: false, error: "A valid post id is required." }, 400);
+      const result = await env.DB.prepare(
+        "DELETE FROM website_blog_posts WHERE id = ? AND project_id = ?"
+      ).bind(id, projectId).run();
+      if (!result.meta?.changes) return json({ success: false, error: "Article not found." }, 404);
+      return json({ success: true, deleted: true });
+    }
+
+    if (action === "delete_category") {
+      const id = text(body.id, 80);
+      if (!ID_RE.test(id)) return json({ success: false, error: "A valid category id is required." }, 400);
+      const result = await env.DB.prepare(
+        "DELETE FROM website_blog_categories WHERE id = ? AND project_id = ?"
+      ).bind(id, projectId).run();
+      if (!result.meta?.changes) return json({ success: false, error: "Category not found." }, 404);
+      return json({ success: true, deleted: true });
+    }
+
+    return json({ success: false, error: "Unsupported Blog CMS action." }, 400);
+  } catch (error) {
+    if (String(error?.message || "").includes("UNIQUE")) {
+      return json({ success: false, error: "That article or category URL/name is already in use." }, 409);
+    }
+    return json({ success: false, error: "Blog CMS request could not be completed." }, 500);
+  }
+}
