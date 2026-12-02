@@ -58,6 +58,7 @@ async function main() {
   if (!database?.uuid || database.uuid === productionDb.database_id) {
     throw new Error("Shared-hosting Preview D1 is missing or matches Production. Refusing deployment.");
   }
+  console.log("Verified isolated Shared Hosting Preview D1: " + DATABASE_NAME + " (" + database.uuid + ")");
 
   const bucketResponse = await cloudflare("/accounts/" + ACCOUNT_ID + "/r2/buckets?per_page=100");
   const buckets = bucketResponse.buckets || bucketResponse;
