@@ -117,6 +117,14 @@ These are development-preview tests, not production deployment verification. Des
 - Added regression coverage for quoted fields, spreadsheet formula neutralization, multiple CRLF-separated rows and empty input. CI verification is tracked by the associated Website Studio Build Check.
 
 
+## Store catalog management increment — 2026-12-02
+
+- Added Product Catalog search across product name, slug, SKU, description and category ID, plus All/Active/Archived filters in Store Manager.
+- Added full catalog CSV export using UTF-8 BOM, shared CSV quoting/formula-injection protection and the safe blob-download helper. The export contains product catalog fields only, not customer order data.
+- Regression coverage includes search fields, active/archive combinations, malformed data, formula-leading product names and CRLF row boundaries.
+- GitHub Actions run `46914800094` completed successfully: **263 tests passed, 0 failed; Vite production build passed**. Isolated Pages Preview D1 and no-R2 Shared Hosting Preview D1 jobs passed. Cloudflare Access and R2/Worker deployment remained skipped/gated; no Production resources changed.
+
+
 ## Current status
 
 - Initial source audit: completed.
