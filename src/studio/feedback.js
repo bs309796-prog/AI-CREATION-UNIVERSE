@@ -1,4 +1,4 @@
-const SUCCESS_FEEDBACK = /\b(saved|created|updated|published|loaded|applied|restored|removed|deleted|archived|exported|imported|copied|activated|connected|opened|added|inserted|duplicated|downloaded|undone|reordered|marked as read|sent successfully)\b|लागू कर दिए|तैयार कर दिया|बदलाव लागू कर दिए/i;
+const SUCCESS_FEEDBACK = /\b(saved|created|updated|published|loaded|applied|restored|removed|deleted|archived|exported|imported|copied|activated|connected|opened|added|inserted|duplicated|downloaded|undone|reordered|generated|optimized|marked as read|sent successfully)\b|लागू कर दिए|तैयार कर दिया|बदलाव लागू कर दिए/i;
 const WARNING_FEEDBACK = /\b(warning|blocked|not ready|review|attention|limited|limit|maximum|required|at least one|valid|partial|could not verify)\b|\b(select|choose|add|enter)\b.{0,55}\b(before|first|required|continue)\b|\b(before|first)\b.{0,35}\b(save|publish|insert|continue)\b|पहले.{0,55}(लिखें|बताइए|बनाइए|चुनें|जोड़ें)/i;
 const ERROR_FEEDBACK = /\b(errors?|failed|failure|invalid|unavailable|unable|could not|cannot|denied|rejected|timed out|timeout)\b/i;
 const ZERO_ISSUE_SUMMARY = /\b(?:0\s+errors?|no errors?)\b/i;
