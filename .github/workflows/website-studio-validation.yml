@@ -2,6 +2,9 @@ name: Website Studio feature branch validation
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - website-studio-generation-quotas
   pull_request:
     branches:
       - main
