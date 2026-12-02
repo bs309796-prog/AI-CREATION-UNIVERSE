@@ -1056,3 +1056,14 @@ Do not describe the Website Studio as complete until the development scope above
 - Before paid plans can be sold, implement authenticated server-side plan entitlements, gateway order creation, signature/webhook verification, renewals/cancellations, failed-payment handling, invoices/receipts, refunds/disputes, credit-pack purchase and consumption, usage limits, audit logs, and end-to-end payment tests.
 - Public launch must include accurate Terms of Service, Privacy Policy, Acceptable Use Policy, subscription renewal/cancellation terms, refund policy, pricing/credit expiry disclosures, support contact and applicable tax disclosures. Drafts require the owner's actual legal/business details and review before publication.
 - This update is on the development branch only. It does not enable live payments, activate paid entitlements, alter Production D1, merge to `main`, or deploy Production.
+
+
+## Billing foundation update — 2026-12-02
+
+- Added `functions/api/billing/plans.js` on `website-studio-completion` as a read-only public plan catalogue endpoint.
+- The endpoint reads the subscription plan table and returns only public display fields (plan code/name/order, INR amounts in paise, included credits). It does not expose customer records, provider identifiers, webhook payloads or raw entitlement JSON.
+- It fails closed with HTTP 503 when the billing D1 binding/table is unavailable; it does not activate checkout or grant entitlements.
+- Added `tests/billing-plans.test.js` for field minimisation, amount/identifier validation, unavailable D1 and response caching.
+- GitHub Actions run `46820702664` (catalogue API tests/build) and Cloudflare Preview check `46820699027` were still in progress at the time of this update. Do not mark this change verified until the workflows finish successfully.
+- Billing migration `0011_billing_subscriptions.sql` has not been confirmed applied to the Pages Preview D1. The endpoint therefore remains an unverified Preview integration until the migration and runtime request are checked.
+- No gateway, live checkout, paid plan activation, customer account billing, bank settlement or production deployment was added by this change.
