@@ -17,7 +17,7 @@ function req(body) {
 }
 function mock(ownerHash) {
   const products = [], categories = [], orders = [], orderItems = [];
-  let settings = { store_name: "Demo Store", currency: "INR", cod_enabled: 1, shipping_fee_minor: 500 };
+  let settings = { store_name: "Demo Store", currency: "INR", cod_enabled: 1, shipping_fee_minor: 500, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 };
   const db = {
     products, categories, orders, orderItems,
     prepare(sql) {
@@ -29,6 +29,7 @@ function mock(ownerHash) {
               if (query.includes("SELECT owner_key_hash")) return { owner_key_hash: ownerHash };
               if (query.includes("SELECT * FROM website_store_products WHERE project_id=? AND slug=?")) return products.find(item => item.project_id === values[0] && item.slug === values[1] && item.is_active === 1) || null;
               if (query.includes("SELECT currency,cod_enabled")) return settings;
+              if (query.includes("SELECT store_name,currency")) return settings;
               if (query.includes("INSERT INTO website_store_order_rate_limits")) return { attempt_count: 1 };
               if (query.includes("SELECT id,project_id,sku,name,price_minor")) return products.find(item => item.id === values[0] && item.project_id === values[1] && item.is_active === 1) || null;
               if (query.includes("SELECT id FROM website_store_categories")) return categories.find(item => item.id === values[0] && item.project_id === values[1]) || null;
@@ -54,13 +55,13 @@ function mock(ownerHash) {
                 return { meta: { changes: 1 } };
               }
               if (query.startsWith("INSERT INTO website_store_settings")) {
-                const [project_id, store_name, currency, cod_enabled, shipping_fee_minor] = values;
-                settings = { project_id, store_name, currency, cod_enabled, shipping_fee_minor };
+                const [project_id, store_name, currency, cod_enabled, shipping_fee_minor, tax_rate_bps, tax_label, tax_shipping_enabled] = values;
+                settings = { project_id, store_name, currency, cod_enabled, shipping_fee_minor, tax_rate_bps, tax_label, tax_shipping_enabled };
                 return { meta: { changes: 1 } };
               }
               if (query.startsWith("INSERT INTO website_store_orders")) {
-                const [id, project_id, order_number, customer_name, customer_email, customer_phone, shipping_address_json, currency, subtotal_minor, shipping_minor, total_minor, customer_note, created_at, updated_at] = values;
-                orders.push({ id, project_id, order_number, customer_name, customer_email, customer_phone, shipping_address_json, currency, subtotal_minor, shipping_minor, total_minor, payment_method: "cash_on_delivery", payment_status: "unpaid", status: "placed", customer_note, created_at, updated_at });
+                const [id, project_id, order_number, customer_name, customer_email, customer_phone, shipping_address_json, currency, subtotal_minor, shipping_minor, tax_minor, tax_rate_bps, tax_label, total_minor, customer_note, created_at, updated_at] = values;
+                orders.push({ id, project_id, order_number, customer_name, customer_email, customer_phone, shipping_address_json, currency, subtotal_minor, shipping_minor, tax_minor, tax_rate_bps, tax_label, total_minor, payment_method: "cash_on_delivery", payment_status: "unpaid", status: "placed", customer_note, created_at, updated_at });
                 return { meta: { changes: 1 } };
               }
               if (query.startsWith("INSERT INTO website_store_order_items")) {
@@ -113,9 +114,9 @@ test("Store rejects unsafe image URLs and negative prices", async () => {
   const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "create_product", name: "Bad", priceMinor: -1, imageUrl: "javascript:alert(1)" }), env: { DB: db } });
   assert.equal(response.status, 400);
 });
-test("Store settings validate currency and shipping fee", async () => {
+test("Store settings validate currency, shipping fee and tax rate", async () => {
   const db = mock(await hash(OWNER));
-  const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "update_settings", currency: "TOOLONG", shippingFeeMinor: -1 }), env: { DB: db } });
+  const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "update_settings", currency: "TOOLONG", shippingFeeMinor: -1, taxRateBps: 10001 }), env: { DB: db } });
   assert.equal(response.status, 400);
 });
 test("Cash-on-delivery checkout calculates the server-side total and reserves stock", async () => {
@@ -136,6 +137,29 @@ test("Cash-on-delivery checkout calculates the server-side total and reserves st
   assert.equal(db.products[0].inventory_quantity, 6);
   assert.equal(db.orders.length, 1);
 });
+test("Store checkout applies configured tax server-side and snapshots the rule on the order", async () => {
+  const db = mock(null);
+  db.products.push({ id: "product-0001", project_id: PROJECT, sku: "SKU-1", name: "Mouse", price_minor: 10000, currency: "INR", inventory_quantity: 8, is_active: 1 });
+  db.prepare = ((original) => function(sql) {
+    const statement = original.call(this, sql);
+    const normalized = sql.replace(/\\s+/g, " ").trim();
+    if (normalized.includes("SELECT currency,cod_enabled")) {
+      const base = statement;
+      return { ...base, bind: (...values) => ({ ...base.bind(...values), first: async () => ({ ...db._settings, currency: "INR", cod_enabled: 1, shipping_fee_minor: 500, tax_rate_bps: 750, tax_label: "GST", tax_shipping_enabled: 1 }) }) };
+    }
+    return statement;
+  })(db.prepare);
+  const response = await onRequestPost({ request: req({ projectId: PROJECT, action: "place_order", paymentMethod: "cash_on_delivery", customer: { name: "Buyer", email: "buyer@example.com", phone: "+919876543210" }, shippingAddress: { line1: "12 Main Road", city: "Jaipur", postalCode: "302001", country: "India" }, items: [{ productId: "product-0001", quantity: 2 }] }), env: { DB: db } });
+  const data = await response.json();
+  assert.equal(response.status, 201);
+  assert.equal(data.order.subtotalMinor, 20000);
+  assert.equal(data.order.shippingMinor, 500);
+  assert.equal(data.order.taxMinor, 1538);
+  assert.equal(data.order.taxLabel, "GST");
+  assert.equal(data.order.totalMinor, 22038);
+  assert.equal(db.orders[0].tax_rate_bps, 750);
+});
+
 test("Store checkout refuses to proceed without trusted Cloudflare client IP", async () => {
   const db = mock(null);
   const request = new Request("https://preview.example/api/website-store", {
