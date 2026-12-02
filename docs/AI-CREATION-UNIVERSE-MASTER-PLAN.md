@@ -380,3 +380,10 @@ The Website Studio Phase B scope remains additive; no original roadmap requireme
 - Public cart shows subtotal, shipping, tax and total; the server independently calculates checkout tax and stores an immutable tax snapshot on each order.
 - This is manual tax configuration, not a jurisdiction-aware tax engine. Online gateway, signed payment webhooks, refunds, invoices and payment activation remain pending; no live payment service was enabled.
 - GitHub Actions run 46884304833: 243 regression tests passed, 0 failed; Vite production build passed. Pages Preview D1 reported 17 migrations and verified its isolated binding. Production main, Production D1 and Live Website were not changed. R2 and paid services were not activated.
+
+
+## Website Studio additive development — Store discovery and Blog rendering — 2026-12-02
+
+- Published Store catalog now supports accessible client-side product search and category filtering, using the real tenant-scoped API results.
+- Public Blog article rendering supports bold/italic formatting, safe links, ordered/unordered lists, headings, blockquotes, fenced code and horizontal rules. Raw HTML remains inert and external links use `noopener noreferrer`.
+- Added a regression guard for the exported-page Markdown parser. GitHub Actions run 46885783110: **244 regression tests passed, 0 failed; Vite production build passed**. Preview D1 and Shared Hosting Preview D1-only jobs succeeded; Access/R2/Worker remain gated. Production main and Production D1 unchanged.
