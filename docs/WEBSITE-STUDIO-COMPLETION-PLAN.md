@@ -1260,3 +1260,12 @@ Do not describe the Website Studio as complete until the development scope above
 - Generation API responses report whether a credit was used and the remaining credit balance; the Website Studio success notice displays the debit. Daily plan usage remains the first allowance; unlimited-plan entitlements do not consume credits.
 - Reserved credits are refunded through an idempotent positive ledger entry when the AI provider fails or returns unusable/incomplete output. Credit purchase, paid activation and gateway integration remain disabled pending owner/provider approval; no live payment service was activated.
 - GitHub Actions run 46886922653: **246 regression tests passed, 0 failed; Vite production build passed**. Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Access and R2/Worker jobs remained gated/skipped; Production unchanged.
+
+
+## Blog inline rich-media rendering increment — 2026-12-02
+
+- Published Blog Markdown now supports inline image syntax `![Alt text](https://...)`.
+- Renderer creates DOM image elements only after validating HTTPS, hostname, and absence of URL credentials. Images receive author-supplied alt text, lazy loading, async decoding, `no-referrer`, responsive max-width and automatic height. Invalid image URLs render as inert text; raw HTML remains inert.
+- Added CMS editor guidance for the syntax and regression guards for safe URL validation, lazy loading, referrer policy and DOM-text rendering.
+- GitHub Actions run `46889580605` completed successfully: regression tests and Vite production build passed; isolated Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Access and R2/Worker jobs remained gated/skipped.
+- This is URL-based inline image rendering, not an upload/media library. Direct image upload, asset management/transformation, visual editor preview and browser/runtime acceptance remain pending. Production `main` and Production D1 were not changed.
