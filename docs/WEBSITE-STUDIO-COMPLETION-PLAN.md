@@ -1133,3 +1133,8 @@ Do not describe the Website Studio as complete until the development scope above
 - Cloudflare Access protection and shared-hosting/R2 provisioning were skipped by their guarded workflow conditions; they are not claimed complete. No Production deployment or `main` merge occurred.
 
 - Keyboard accessibility enhancement: generated websites now include a strong `:focus-visible` outline for keyboard navigation, emitted after user custom CSS. A focused regression test verifies the focus indicator and offset.
+
+## Accessibility update validation — 2026-12-02
+
+- GitHub Actions run `46823668283` completed successfully: **204 regression tests passed, 0 failed; Vite production build passed**.
+- Dedicated Preview D1 provisioning also completed successfully and confirmed the isolated Preview binding. Cloudflare Access and shared-hosting/R2 jobs remained safely skipped; no Production binding/deployment was changed.
