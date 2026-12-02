@@ -24,7 +24,7 @@ export function auditCustomHtmlAccessibility(source = "") {
     .filter(match => !/\balt\s*=\s*(["'])[\s\S]*?\1/i.test(match[1])).length;
   if (imagesWithoutAlt) {
     findings.push({ code: "images-missing-alt", count: imagesWithoutAlt,
-      message: \`${imagesWithoutAlt} custom HTML image(s) are missing alt text; describe informative images or use alt="" for decorative images.\` });
+      message: `${imagesWithoutAlt} custom HTML image(s) are missing alt text; describe informative images or use alt="" for decorative images.` });
   }
 
   const unnamedLinks = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a\s*>/gi)]
