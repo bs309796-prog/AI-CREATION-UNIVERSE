@@ -70,10 +70,10 @@ function makeDatabase() {
             async run() {
               if (query.startsWith("UPDATE website_cloud_projects SET project_name = ?, project_json = ?") &&
                   query.includes("current_version = current_version + 1")) {
-                const [project_name, project_json, updated_at, projectId] = values;
+                const [project_name, project_json, owner_user_id, updated_at, projectId] = values;
                 const row = projects.get(projectId);
                 if (row) Object.assign(row, {
-                  project_name, project_json, current_version: row.current_version + 1, updated_at
+                  project_name, project_json, owner_user_id: owner_user_id || row.owner_user_id || null, current_version: row.current_version + 1, updated_at
                 });
                 return { success: true };
               }
@@ -114,9 +114,9 @@ function makeDatabase() {
                 contactOwners.set(projectId, { project_id: projectId, site_name, owner_key_hash, created_at });
                 return { success: true };
               }
-              if (query.startsWith("INSERT INTO website_cloud_projects") && query.includes("VALUES (?, ?, ?, ?, 1, ?, ?)")) {
-                const [projectId, owner_key_hash, project_name, project_json, created_at, updated_at] = values;
-                projects.set(projectId, { project_id: projectId, owner_key_hash, project_name, project_json, current_version: 1, created_at, updated_at });
+              if (query.startsWith("INSERT INTO website_cloud_projects") && query.includes("owner_user_id")) {
+                const [projectId, owner_key_hash, owner_user_id, project_name, project_json, created_at, updated_at] = values;
+                projects.set(projectId, { project_id: projectId, owner_key_hash, owner_user_id, project_name, project_json, current_version: 1, created_at, updated_at });
                 return { success: true };
               }
               if (query.startsWith("INSERT INTO website_cloud_projects")) {
