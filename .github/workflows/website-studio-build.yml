@@ -24,6 +24,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Check Preview provisioning script syntax
+        run: node --check scripts/provision-preview-d1.mjs
       - name: Run Website Studio regression tests
         run: npm test
       - name: Build production app
