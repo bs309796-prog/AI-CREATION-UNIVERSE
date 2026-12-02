@@ -435,3 +435,10 @@ For every task update, record:
 - Added normalization for additional HTML whitespace entities that could otherwise make visually blank accessible-name attributes appear non-empty. Source `87d1a56`; tests `e73efce`.
 - Exact-head Actions pending; Cloudflare Preview is building for source commit `87d1a56`. Do not reuse previous commit's successful Preview or workflow result as evidence for this new code.
 - Browser/device/keyboard/screen-reader acceptance still pending. WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 unmerged; Production unchanged.
+
+
+## WS-006 — associated form-label text validation follow-up — 2026-12-03
+- Prior checkpoint `3c4a992`: exact-head Actions SUCCESS, **329/329 tests passed**, build succeeded; descendant Preview `https://3a7e4954.ai-creation-universe.pages.dev` deployed successfully.
+- New defect fix: empty/whitespace-only associated `<label>` tags no longer satisfy control labeling solely through matching `for` or wrapping a control. Source `08b1401`; tests `f38a349` cover empty labels, whitespace-only labels, and valid explicit/wrapping labels.
+- Exact-head CI pending; Cloudflare Preview building for `f38a349`. Earlier green CI/Preview is not evidence for this newer source change.
+- Manual browser/device/keyboard/screen-reader acceptance remains NOT VERIFIED. WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 unmerged; Production unchanged.
