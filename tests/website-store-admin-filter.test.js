@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { filterStoreOrders, STORE_ORDER_FILTER_STATUSES, buildStoreOrdersCsv } from "../src/studio/store-admin.js";
+import { filterStoreOrders, STORE_ORDER_FILTER_STATUSES, buildStoreOrdersCsv, buildStoreProductsCsv } from "../src/studio/store-admin.js";
 
 const orders = [
   { orderNumber: "ACU-1001", customerName: "Asha Sharma", customerEmail: "asha@example.com", customerPhone: "+91 9876543210", status: "placed", shippingAddress: { city: "Jaipur", postalCode: "302001" } },
@@ -42,4 +42,19 @@ test("Store order CSV exports selected rows and neutralizes spreadsheet formulas
   assert.equal(multiRowCsv.split("\r\n").length, 3);
   assert.match(multiRowCsv, /ACU-1/);
   assert.match(multiRowCsv, /ACU-2/);
+});
+
+
+test("Store product CSV exports catalog data with formula protection and CRLF rows", () => {
+  const csv = buildStoreProductsCsv([
+    { name: "=IMPORTXML(\"https://bad.example\")", slug: "sample-item", sku: "SKU-1", description: "A, useful item", currency: "INR", priceMinor: 12500, compareAtMinor: 15000, inventoryQuantity: 4, categoryId: "cat-1", isActive: true, imageUrl: "https://example.com/item.png" },
+    { name: "Second item", slug: "second-item", sku: "SKU-2", currency: "INR", priceMinor: 5000, isActive: false }
+  ]);
+  assert.match(csv, /Product Name/);
+  assert.match(csv, /'=IMPORTXML/);
+  assert.match(csv, /"A, useful item"/);
+  assert.match(csv, /SKU-1/);
+  assert.match(csv, /SKU-2/);
+  assert.equal(csv.split("\\r\\n").length, 3);
+  assert.equal(buildStoreProductsCsv(null).split("\\r\\n").length, 1);
 });
