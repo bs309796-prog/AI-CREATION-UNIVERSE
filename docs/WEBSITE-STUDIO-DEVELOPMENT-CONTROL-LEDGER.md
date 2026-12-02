@@ -419,3 +419,11 @@ At the end of every session append:
 - Added warning classification and matching recovery guidance for exact saved-project name lookup and supported image/file format selection.
 - Source commit: `afe64c770b18ff8594ccd3322c18c69964eb42e9`; regression test commit: `fa17e4e73c082ddd190b68fffa759bc65a3feef2`.
 - Exact-head tests/build/Preview remain unverified; WS-006 IN PROGRESS; Production unchanged.
+
+
+## WS-006 — save/rename success and duplicate-name recovery — 2026-12-03
+
+- Auditing real `setMessage()` text found `Cloud save successful — version …`, `Cloud project renamed successfully.` and `Local project renamed.` were not recognized by the success vocabulary. Added `successful` and `renamed`, with negation protection so “not successful” / “not renamed” cannot be false success.
+- A project-name collision (“A project with that name already exists.”) now produces an actionable warning to choose a unique name while preserving the existing project.
+- Source commits: `ed768ef` (classifier update), `315106f` (recovery source formatting correction); regression test commit: `efbd2f8`.
+- Exact-head tests/build and fresh Preview remain unverified; WS-006 IN PROGRESS; Step 1 OPEN; no Production changes.
