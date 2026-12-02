@@ -37,5 +37,9 @@ test("Store order CSV exports selected rows and neutralizes spreadsheet formulas
   assert.match(csv, /'=HYPERLINK/);
   assert.match(csv, /"Asha, Sharma"/);
   assert.match(csv, /"Jaipur"/);
-  assert.equal(buildStoreOrdersCsv(null).split("\\r\\n").length, 1);
+  assert.equal(buildStoreOrdersCsv(null).split("\r\n").length, 1);
+  const multiRowCsv = buildStoreOrdersCsv([{ orderNumber: "ACU-1" }, { orderNumber: "ACU-2" }]);
+  assert.equal(multiRowCsv.split("\r\n").length, 3);
+  assert.match(multiRowCsv, /ACU-1/);
+  assert.match(multiRowCsv, /ACU-2/);
 });
