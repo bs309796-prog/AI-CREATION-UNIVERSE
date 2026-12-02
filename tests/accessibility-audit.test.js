@@ -73,6 +73,11 @@ test("accepts native input button values and image alt as accessible names", () 
   assert.deepEqual(auditCustomHtmlAccessibility(html), []);
 });
 
+test("recognizes unquoted native input type, value and alt attributes", () => {
+  const html = '<input type=hidden><input type=submit value=Send><input type=button value=Open><input type=image alt=Search>';
+  assert.deepEqual(auditCustomHtmlAccessibility(html), []);
+});
+
 test("does not accept whitespace-only native input values or image alt", () => {
   const html = '<input type="submit" value="&#32"><input type="image" src="blank.png" alt="&nbsp">';
   const findings = auditCustomHtmlAccessibility(html);
