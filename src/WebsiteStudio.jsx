@@ -734,6 +734,30 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
    }
   }catch(error){roots.forEach(root=>root.setAttribute("data-acu-catalog-error",error.message||"Store unavailable"));}
  }
+ function appendInline(parent,source){
+  const value=String(source||""),pattern=/(**.+?**|*[^*]+?*|\x60[^\x60]+?\x60|\[[^\]]+\]\([^)]+\))/g;
+  let offset=0,match;
+  while((match=pattern.exec(value))){
+   if(match.index>offset)parent.append(document.createTextNode(value.slice(offset,match.index)));
+   const token=match[0];
+   if(token.startsWith("**")){const el=document.createElement("strong");el.textContent=token.slice(2,-2);parent.append(el);}
+   else if(token.startsWith("*")){const el=document.createElement("em");el.textContent=token.slice(1,-1);parent.append(el);}
+   else if(token.charCodeAt(0)===96){const el=document.createElement("code");el.textContent=token.slice(1,-1);parent.append(el);}
+   else{
+    const split=token.indexOf("]("),label=token.slice(1,split),destination=token.slice(split+2,-1);
+    try{
+     const url=new URL(destination,window.location.href);
+     if((url.protocol==="https:"&&!url.username&&!url.password)||((destination.startsWith("/")&&!destination.startsWith("//"))&&url.origin===window.location.origin)||destination.startsWith("#")){
+      const link=document.createElement("a");link.href=destination;link.textContent=label;
+      if(url.origin!==window.location.origin&&url.protocol==="https:"){link.target="_blank";link.rel="noopener noreferrer";}
+      parent.append(link);
+     }else parent.append(document.createTextNode(token));
+    }catch{parent.append(document.createTextNode(token));}
+   }
+   offset=match.index+token.length;
+  }
+  if(offset<value.length)parent.append(document.createTextNode(value.slice(offset)));
+ }
  function renderMarkdown(container,markdown){
   container.replaceChildren();
   let list=null,codeNode=null;
@@ -746,15 +770,17 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
    }
    if(codeNode){codeNode.append(document.createTextNode(line+String.fromCharCode(10)));continue;}
    const headingLevel=line.startsWith("### ")?3:line.startsWith("## ")?2:line.startsWith("# ")?1:0;
-   if(headingLevel){list=null;container.append(node("h"+headingLevel,line.slice(headingLevel+1).trim()));continue;}
-   if(line.startsWith("- ")||line.startsWith("* ")){
-    if(!list||list.tagName!=="UL"){list=document.createElement("ul");container.append(list);}
-    list.append(node("li",line.slice(2)));continue;
+   if(headingLevel){list=null;const heading=document.createElement("h"+headingLevel);appendInline(heading,line.slice(headingLevel+1).trim());container.append(heading);continue;}
+   const unordered=line.startsWith("- ")||line.startsWith("* "),ordered=/^\d+\. /.test(line);
+   if(unordered||ordered){
+    const kind=ordered?"OL":"UL";
+    if(!list||list.tagName!==kind){list=document.createElement(kind.toLowerCase());container.append(list);}
+    const item=document.createElement("li");appendInline(item,ordered?line.replace(/^\d+\. /,""):line.slice(2));list.append(item);continue;
    }
-   if(line.startsWith(">")){list=null;container.append(node("blockquote",line.slice(1).trim()));continue;}
+   if(line.startsWith(">")){list=null;const quote=document.createElement("blockquote");appendInline(quote,line.slice(1).trim());container.append(quote);continue;}
    if(line.trim()==="---"){list=null;container.append(document.createElement("hr"));continue;}
    if(!line.trim()){list=null;continue;}
-   list=null;container.append(node("p",line));
+   list=null;const paragraph=document.createElement("p");appendInline(paragraph,line);container.append(paragraph);
   }
  }
  function setArticleMeta(post){
