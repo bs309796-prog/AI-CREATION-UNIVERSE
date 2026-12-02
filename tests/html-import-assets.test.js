@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const editorSource = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
 import {
   countUnbundledAssetReferences,
   countUnbundledNavigationReferences,
@@ -56,4 +59,17 @@ test("counts relative CSS url and import references, excluding portable URLs", (
     ".remote{background:url(https://cdn.example.com/bg.jpg)}"
   ];
   assert.equal(countUnbundledCssReferences(css), 2);
+});
+
+test("HTML import records missing local references before sanitizing their attributes", () => {
+  const start = editorSource.indexOf("function parseImportedExistingHTML");
+  const end = editorSource.indexOf("export default function WebsiteStudio", start);
+  assert.ok(start >= 0 && end > start, "HTML import parser must exist");
+  const parser = editorSource.slice(start, end);
+  const countIndex = parser.indexOf("countUnbundledAssetReferences");
+  const sanitizeIndex = parser.indexOf('if (name === "src" || name === "poster")');
+  assert.ok(countIndex >= 0 && sanitizeIndex > countIndex, "asset references must be counted before unsafe or relative paths are removed");
+  assert.match(parser, /unbundledNavigationCount \?/);
+  assert.match(parser, /unbundledStylesheetCount \?/);
+  assert.match(parser, /unbundledCssReferenceCount \?/);
 });
