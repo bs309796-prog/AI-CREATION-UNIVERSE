@@ -10,6 +10,7 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 | Phase B requirement | Source implementation | Current state / remaining work |
 |---|---|---|
 | Prompt-to-website and multi-page generation | `functions/api/generate.js`, `src/WebsiteStudio.jsx` | Implemented in source; real Gemini behavior remains for final audit |
+| Product and blog catalog sections | Product/Blog section editor, visual preview and standalone HTML renderer | Product cards support name, price, description, compare-at price, safe CTA URL/label and optional validated HTTPS image URL; blog cards support title and summary/details. A full cart/checkout/order system and full article CMS (individual article records/pages, taxonomy and author/date management) are not implemented and remain development gaps. |
 | Business, portfolio, gaming, e-commerce, blog/news, landing-page templates | `WEBSITE_TEMPLATES` in `src/WebsiteStudio.jsx` | Business, portfolio, restaurant, SaaS/landing, blog, dedicated news/magazine, online-store showcase, and gaming templates exist |
 | HTML/CSS/JS editor and React source | Advanced Code Editor and full-code generation | Implemented in source; generated code is user-controlled and must be reviewed before publishing |
 | Header/footer editing | Website model, Theme Settings, visual preview and HTML renderer | Editable brand, nav visibility, sticky header, footer text and visibility |
@@ -179,3 +180,10 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Vite production asset build: **passed** (`vite v6.4.6`, build completed successfully).
 - The run was pull-request-triggered, so the Cloudflare Preview smoke-test step was skipped by design. This result does not verify Cloudflare D1/R2 bindings, real Gemini credentials, publishing/custom-domain services, contact delivery, Android ZIP navigation, or desktop/mobile browser behavior.
 - No Production deployment, D1 migration, Preview resource provisioning, or PR merge was performed.
+
+
+## Source implementation update — product catalog images (2026-12-02)
+
+- Added optional product image URL support to the active Website Studio product-card format. The source is validated through `safeImageSource` and displayed in both the editor preview and exported/published HTML with descriptive alt text, lazy loading and responsive cropping.
+- The current catalog remains a presentation/catalog feature. It does not claim to provide shopping cart, payment checkout, inventory, or order management.
+- Preview D1 provisioning status is tracked separately in `WEBSITE-STUDIO-FINAL-SIX-STEP-TRACKER.md`; Step 2 is now complete, while Preview R2/Worker and Access configuration remain outstanding.
