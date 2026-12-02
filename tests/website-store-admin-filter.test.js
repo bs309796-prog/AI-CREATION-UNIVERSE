@@ -1,0 +1,30 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { filterStoreOrders, STORE_ORDER_FILTER_STATUSES } from "../src/studio/store-admin.js";
+
+const orders = [
+  { orderNumber: "ACU-1001", customerName: "Asha Sharma", customerEmail: "asha@example.com", customerPhone: "+91 9876543210", status: "placed", shippingAddress: { city: "Jaipur", postalCode: "302001" } },
+  { orderNumber: "ACU-1002", customerName: "Ravi Kumar", customerEmail: "ravi@example.com", status: "shipped", shippingAddress: { city: "Delhi" } },
+  { orderNumber: "ACU-1003", customerName: "Asha Verma", customerEmail: "asha.v@example.com", status: "delivered", shippingAddress: { city: "Jaipur" } }
+];
+
+test("Store order search matches order number, customer, email, phone and address", () => {
+  assert.equal(filterStoreOrders(orders, "acu-1002").length, 1);
+  assert.equal(filterStoreOrders(orders, "ASHA").length, 2);
+  assert.equal(filterStoreOrders(orders, "9876543210")[0].orderNumber, "ACU-1001");
+  assert.equal(filterStoreOrders(orders, "jaipur").length, 2);
+});
+
+test("Store order status filter combines with search and supports all statuses", () => {
+  assert.equal(filterStoreOrders(orders, "", "shipped")[0].orderNumber, "ACU-1002");
+  assert.equal(filterStoreOrders(orders, "asha", "delivered")[0].orderNumber, "ACU-1003");
+  assert.equal(filterStoreOrders(orders, "", "all").length, 3);
+  assert.deepEqual(STORE_ORDER_FILTER_STATUSES.slice(0, 1), ["all"]);
+});
+
+test("Store order filtering handles malformed records and invalid status safely", () => {
+  assert.deepEqual(filterStoreOrders(null), []);
+  assert.deepEqual(filterStoreOrders([null, {}, ...orders], "", "not-a-status"), []);
+  assert.equal(filterStoreOrders([null, {}, ...orders], "").length, 3);
+  assert.equal(filterStoreOrders(orders, "no-such-order").length, 0);
+});
