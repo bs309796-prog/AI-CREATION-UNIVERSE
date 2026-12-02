@@ -411,3 +411,11 @@ At the end of every session append:
 - A fresh audit of actual `setMessage()` literals found “Enter a name for this reusable component.” was classified as neutral info, despite being a required user action. Added targeted `enter … name/title/text/value/url/domain/email/price/description` warning recognition and matching recovery guidance.
 - Source commit: `0b711ef038d9faf1a42ec7f138f59a3efe57b93a`; regression test commit: `9b89cf01ffe19575f9cc024e14a9d3f9aaa3d16b`.
 - Exact-head automated tests/build and fresh Preview remain unverified. WS-006 IN PROGRESS; Step 1 OPEN; Production unchanged.
+
+
+## WS-006 — project lookup and image format prerequisite feedback — 2026-12-03
+
+- Continued review of actual feedback literals found two more user-correctable messages falling through as neutral info: “Project name not found. Please choose an exact saved name.” and “Choose a PNG, JPG, WebP or GIF image.”
+- Added warning classification and matching recovery guidance for exact saved-project name lookup and supported image/file format selection.
+- Source commit: `afe64c770b18ff8594ccd3322c18c69964eb42e9`; regression test commit: `fa17e4e73c082ddd190b68fffa759bc65a3feef2`.
+- Exact-head tests/build/Preview remain unverified; WS-006 IN PROGRESS; Production unchanged.
