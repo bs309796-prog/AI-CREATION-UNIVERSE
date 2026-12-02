@@ -7,6 +7,7 @@ export function auditCustomHtmlAccessibility(source = "") {
   const findings = [];
   const hasAccessibleName = (attributes = "", innerHTML = "") => {
     if (/\baria-label\s*=\s*(["'])\s*\S[\s\S]*?\1/i.test(attributes)) return true;
+    if (/\baria-labelledby\s*=\s*(["'])\s*\S[\s\S]*?\1/i.test(attributes)) return true;
     if (/\btitle\s*=\s*(["'])\s*\S[\s\S]*?\1/i.test(attributes)) return true;
     const text = String(innerHTML)
       .replace(/<img\b([^>]*)>/gi, (_match, attrs) => {
