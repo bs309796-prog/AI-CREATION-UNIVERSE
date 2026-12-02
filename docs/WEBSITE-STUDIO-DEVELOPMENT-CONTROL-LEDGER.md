@@ -584,3 +584,11 @@ At the end of every session append:
 - Cloudflare Pages confirms successful Preview for code commit 685b382: https://966ae9f4.ai-creation-universe.pages.dev (branch alias https://website-studio-step1-editor.ai-creation-universe.pages.dev). Web fetch of the Preview URL was inaccessible; no interactive browser/device test is claimed.
 - Failure history retained: 9308ac2 309/310 (regex syntax); b3c5c76 336/337 (expected finding order); 1d3fb55 337/338 (hex-prefix matcher). Each was corrected and followed by green CI.
 - WS-006 remains IN PROGRESS pending interactive acceptance; Step 1 OPEN; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
+
+## 2026-12-03 — reusable component capacity data-loss fix
+- Audit of the actual Reusable Component Library found a mismatch: save used slice(-30), silently evicting the oldest item at capacity, while import normalization retains the first 30. This could also make the most recently saved component disappear after reload.
+- Source fix d9f2514 adds a hard 30-item guard and removes destructive truncation; test 83e9252 checks that the save handler refuses overflow without evicting existing entries.
+- The capacity message is now explicit (“Maximum 30 reusable components reached...”) so the feedback classifier announces it as a warning; source 012d846, regression test af3f6dd.
+- Exact-head Actions run 46962921043, job 143755724969: 341/341 tests passed, 0 failed; production asset build succeeded. Main JS chunk-size warning remains advisory; Preview smoke step skipped.
+- Cloudflare Preview success confirmed for ancestor code commit 83e9252 at https://ce02d4f0.ai-creation-universe.pages.dev. The later capacity-message wording commit 012d846 is included in the current branch but exact latest Preview deployment confirmation is still pending.
+- WS-ED-016 is now IN PROGRESS: per-website reusable save/insert/delete and global theme controls exist; remaining scope includes symbols/cross-project reuse and full token-consistency acceptance. WS-006 remains IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
