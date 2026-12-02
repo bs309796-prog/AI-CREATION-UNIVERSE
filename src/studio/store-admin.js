@@ -51,3 +51,24 @@ export function buildStoreOrdersCsv(orders) {
     columns.map(([, value]) => csvCell(value(order))).join(",")
   )].join("\r\n");
 }
+
+
+export function buildStoreProductsCsv(products) {
+  const columns = [
+    ["Product Name", product => product.name],
+    ["Slug", product => product.slug],
+    ["SKU", product => product.sku],
+    ["Description", product => product.description],
+    ["Currency", product => product.currency],
+    ["Price Minor", product => product.priceMinor],
+    ["Compare At Minor", product => product.compareAtMinor],
+    ["Inventory Quantity", product => product.inventoryQuantity],
+    ["Category ID", product => product.categoryId],
+    ["Active", product => product.isActive ? "Yes" : "No"],
+    ["Image URL", product => product.imageUrl]
+  ];
+  const rows = Array.isArray(products) ? products.filter(product => product && typeof product === "object") : [];
+  return [columns.map(([label]) => csvCell(label)).join(","), ...rows.map(product =>
+    columns.map(([, value]) => csvCell(value(product))).join(",")
+  )].join("\r\n");
+}
