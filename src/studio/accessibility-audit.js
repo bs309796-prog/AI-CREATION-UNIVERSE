@@ -15,7 +15,7 @@ export function auditCustomHtmlAccessibility(source = "") {
       return alt?.trim() || "";
     })
     .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;?|&(?:nonbreakingspace|ensp|emsp|emsp13|emsp14|thinsp|hairsp|verythinspace|mediumspace|thickspace|numsp|puncsp|tab|newline);|&#(?:0*9|0*10|0*13|0*32|x0*a|x0*d|x0*20);?/gi, " ")
+    .replace(/&nbsp;?|&(?:nonbreakingspace|ensp|emsp|emsp13|emsp14|thinsp|hairsp|verythinspace|mediumspace|thickspace|numsp|puncsp|tab|newline|zerowidthspace|negativeverythinspace|negativethinspace|negativemediumspace|negativethickspace|nobreak|zwnj|zwj|lrm|rlm|lre|rle|lro|rlo|pdf);|&#(?:0*9|0*10|0*13|0*32|0*8203|0*8204|0*8205|0*8206|0*8207|0*8234|0*8235|0*8236|0*8237|0*8238|0*8288|0*8289|0*8290|0*8291|0*8292|0*8293|0*8294|0*8295|0*8296|0*8297|0*65279|x0*a|x0*d|x0*20|x0*200b|x0*200c|x0*200d|x0*200e|x0*200f|x0*202a|x0*202b|x0*202c|x0*202d|x0*202e|x0*2060|x0*2061|x0*2062|x0*2063|x0*2064|x0*2066|x0*2067|x0*2068|x0*2069|x0*feff);?/gi, " ")
     .replace(/&(?:amp|lt|gt|quot|apos);/gi, "x")
     .trim();
   const referencedTextById = new Map();
