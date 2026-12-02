@@ -5,7 +5,7 @@ import { previewDatabaseIsolated, previewDatabaseIsolationError } from "./_conta
 const SECTION_TYPES = [
   "hero", "about", "features", "services", "gallery",
   "testimonials", "pricing", "faq", "stats", "team",
-  "contact", "form", "login", "register", "cta", "image", "footer"
+  "products", "blog", "contact", "form", "login", "register", "cta", "image", "footer"
 ];
 
 function jsonError(message, status = 500, details, headers = {}) {
@@ -417,7 +417,7 @@ RULES:
 4. Each page should have meaningful sections, normally 3 to 8.
 5. Use only these section types:
    hero, about, features, services, gallery, testimonials,
-   pricing, faq, stats, team, contact, form, login, register, cta, image, footer.
+   pricing, faq, stats, team, products, blog, contact, form, login, register, cta, image, footer.
 6. Login and register sections must use the dedicated login/register types. They are Supabase Auth forms and require the website owner to configure a Supabase project URL and public publishable/anon key in the editor. Do not invent credentials or add private API keys.
 7. Every section must include type, title, subtitle, content,
    buttonText, buttonUrl, image, iconImage, heroBackgroundImage and items. Unused values can be empty.
@@ -426,7 +426,7 @@ RULES:
    or a valid HTTPS, mailto: or tel: URL. Never use javascript: or data: links.
    Use image fields only for valid HTTPS image URLs; otherwise return empty strings.
 8. For features, services, gallery, testimonials, pricing,
-   faq, stats and team, provide useful items as an array of strings.
+   faq, stats, team, products and blog, provide useful items as an array of strings. For products, include product name, price and a short description in each item. For blog, include an article title and short summary.
 9. Do not invent real customer reviews, business addresses,
    phone numbers, certifications or company claims.
 10. Use attractive, readable color combinations.
