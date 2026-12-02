@@ -11,6 +11,12 @@ test("global Website Studio feedback is announced accessibly", () => {
   assert.match(source, /getWebsiteStudioRecoveryGuidance\(message\)/);
 });
 
+test("Cloud, Owner Inbox and shared-release workflows expose loading announcements", () => {
+  assert.match(source, /cloudLoading && <p role="status" aria-live="polite" aria-atomic="true"[^>]*>Website Studio operation in progress/);
+  assert.match(source, /inboxLoading && <p role="status" aria-live="polite" aria-atomic="true"[^>]*>Owner Inbox is loading/);
+  assert.match(source, /sharedReleaseLoading && <span role="status" aria-live="polite">Loading shared release history/);
+});
+
 test("Blog CMS and Store Manager expose loading announcements", () => {
   assert.match(source, /blogLoading && <span role="status" aria-live="polite"[^>]*>Loading articles/);
   assert.match(source, /storeLoading && <span role="status" aria-live="polite"[^>]*>Loading store data/);
