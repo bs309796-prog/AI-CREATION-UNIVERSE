@@ -264,3 +264,30 @@ test("custom-domain connection prerequisite clearly requires a published website
   assert.equal(classifyWebsiteStudioFeedback(message), "warning");
   assert.match(getWebsiteStudioRecoveryGuidance(message), /Publish the website first/);
 });
+
+
+test("local-only saves are not announced as cloud-synced success", () => {
+  for (const message of [
+    "Existing project updated on this device. It is not cloud-synced.",
+    "New project saved on this device. It is not cloud-synced."
+  ]) {
+    assert.equal(classifyWebsiteStudioFeedback(message), "warning", message);
+    assert.match(getWebsiteStudioRecoveryGuidance(message), /stored only on this device, not in Cloud/);
+  }
+});
+
+test("locally imported backups warn that prior hosting status is untrusted", () => {
+  const message = "Backup imported locally. Saved hosting/domain status was not trusted; re-publish and re-verify before using the old URL.";
+  assert.equal(classifyWebsiteStudioFeedback(message), "warning");
+  const guidance = getWebsiteStudioRecoveryGuidance(message);
+  assert.match(guidance, /Re-publish the site/);
+  assert.match(guidance, /Do not assume the old URL is still active/);
+});
+
+test("device storage quota failures recommend backup before cleanup", () => {
+  const message = "Device storage is full. Export JSON or remove large images.";
+  assert.equal(classifyWebsiteStudioFeedback(message), "warning");
+  const guidance = getWebsiteStudioRecoveryGuidance(message);
+  assert.match(guidance, /export a private JSON backup/);
+  assert.match(guidance, /Do not clear browser data/);
+});
