@@ -198,3 +198,11 @@ Final testing, browser/device acceptance, extracted ZIP verification, bug fixing
 - Authenticated users can now spend a ledger credit after their daily plan allowance is used; the debit is atomic and the remaining balance is reported to Website Studio.
 - Failed provider/output attempts receive an idempotent credit refund. No credit purchase or payment gateway has been activated; billing provider setup remains gated by owner approval.
 - GitHub Actions run 46886922653: **246 tests passed, 0 failed; Vite build passed**. Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Access and R2/Worker remain gated. Step 6 remains IN PROGRESS.
+
+
+## Blog CMS live preview development increment — 2026-12-02
+
+- Added an accessible Live Article Preview directly below the Markdown editor. It updates while typing and previews headings, paragraphs, lists, blockquotes, code blocks, horizontal rules, emphasis, safe links and HTTPS inline images.
+- Preview renders through React elements and inert text; raw HTML is never interpreted. Image URL validation and privacy/loading attributes match the published Blog safety rules.
+- GitHub Actions run 46891241106: regression tests and Vite production build passed; isolated Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Cloudflare Access and R2/Worker jobs remain gated/skipped.
+- Step 6 remains IN PROGRESS; direct media upload/asset management, runtime integration and final acceptance remain outstanding. Production main and Production D1 remain unchanged.
