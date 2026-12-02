@@ -5,6 +5,7 @@ import { getContactSubmitUrl, safeLinkTarget } from "./studio/website-links.js";
 import { safePublishedUrl } from "./studio/website-urls.js";
 import { csvCell } from "./studio/csv.js";
 import { normalizeSectionDesign } from "./studio/section-design.js";
+import { auditCustomHtmlAccessibility } from "./studio/accessibility-audit.js";
 import { safeImageSource } from "./studio/website-images.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, WEBSITE_SECTION_TYPES } from "./studio/website-normalization.js";
@@ -531,6 +532,10 @@ function auditWebsite(website, { inboxActivated = false } = {}) {
   const customJS = website.customCode?.js || "";
   const customReact = website.customCode?.react || "";
   const missingCustomAlt = customHTML.match(/<img\b(?![^>]*\balt\s*=)[^>]*>/gi) || [];
+  const customAccessibilityFindings = auditCustomHtmlAccessibility(customHTML);
+  customAccessibilityFindings.forEach(finding => {
+    add("warning", finding.message, "Accessibility / Custom HTML");
+  });
   if (missingCustomAlt.length) add("warning", `${missingCustomAlt.length} custom HTML image(s) are missing alt attributes.`, "Custom HTML");
 
   const customAnchors = [...customHTML.matchAll(/<a\b([^>]*)>/gi)];
