@@ -80,6 +80,8 @@ test("zero-error quality checks are not misclassified as failures", () => {
   assert.equal(classifyWebsiteStudioFeedback("Pre-publish check complete: 0 error(s), 2 warning(s)."), "warning");
   assert.equal(classifyWebsiteStudioFeedback("No errors found."), "success");
   assert.equal(classifyWebsiteStudioFeedback("Publishing blocked: fix 0 errors first."), "error");
+  assert.equal(classifyWebsiteStudioFeedback("Pre-publish check complete: 0 errors, 0 warnings. Remote service unavailable."), "error");
+  assert.equal(classifyWebsiteStudioFeedback("Pre-publish check complete: 0 errors, 0 warnings. Could not load release status."), "error");
 });
 
 
