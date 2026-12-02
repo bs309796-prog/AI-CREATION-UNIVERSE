@@ -219,3 +219,5 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Added safe generic `WebSite` and `WebPage` JSON-LD to generated standalone HTML, ZIP exports and published pages using the existing canonical URL, per-page title/description and configured language.
 - Structured data intentionally does not infer a business, person, address, product, rating or other unverified entity type. Metadata strings are bounded, script-breaking characters are escaped, and non-HTTPS/invalid canonical URLs omit the block.
 - Added regression tests for entity linkage, malicious closing-script text, invalid URL schemes, bounded fields and language fallback. Browser search-engine validation remains part of final acceptance.
+
+- Automated validation evidence for the accessibility + structured-data code snapshot: GitHub Actions run `46822081783` completed successfully; Node regression suite **199 passed, 0 failed** and Vite production build completed successfully. This is automated source/build evidence only; it does not replace browser, screen-reader, Preview infrastructure, exported ZIP, custom-domain or Production acceptance.
