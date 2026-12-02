@@ -34,23 +34,19 @@ export function auditCustomHtmlAccessibility(source = "") {
       message: `${unnamedButtons} custom HTML button(s) have no discernible text or accessible label.` });
   }
 
-  const labels = [...html.matchAll(/<label\b([^>]*)>([\s\S]*?)<\/label\s*>/gi)];
-  const labelledIds = new Set(labels.map(match => match[1].match(/\bfor\s*=\s*(["'])(.*?)\1/i)?.[2]).filter(Boolean));
-  const wrappedControlIds = new Set();
-  for (const label of labels) {
-    for (const control of label[2].matchAll(/<(input|select|textarea)\b([^>]*)>/gi)) {
-      const id = control[2].match(/\bid\s*=\s*(["'])(.*?)\1/i)?.[2];
-      if (id) wrappedControlIds.add(id);
-    }
-  }
-  const unlabeledControls = [...html.matchAll(/<(input|select|textarea)\b([^>]*)>/gi)]
+  const labels = [...html.matchAll(/<label\\b([^>]*)>([\\s\\S]*?)<\\/label\\s*>/gi)];
+  const labelledIds = new Set(labels.map(match => match[1].match(/\\bfor\\s*=\\s*(["'])(.*?)\\1/i)?.[2]).filter(Boolean));
+  const labelRanges = labels.map(label => [label.index, label.index + label[0].length]);
+  const unlabeledControls = [...html.matchAll(/<(input|select|textarea)\\b([^>]*)>/gi)]
     .filter(match => {
       const attrs = match[2] || "";
-      if (/\btype\s*=\s*(["'])hidden\1/i.test(attrs)) return false;
-      if (/\baria-label\s*=\s*(["'])\s*\S[\s\S]*?\1/i.test(attrs) ||
-          /\baria-labelledby\s*=\s*(["'])\s*\S[\s\S]*?\1/i.test(attrs)) return false;
-      const id = attrs.match(/\bid\s*=\s*(["'])(.*?)\1/i)?.[2];
-      return !(id && (labelledIds.has(id) || wrappedControlIds.has(id)));
+      if (/\\btype\\s*=\\s*(["'])hidden\\1/i.test(attrs)) return false;
+      if (/\\baria-label\\s*=\\s*(["'])\\s*\\S[\\s\\S]*?\\1/i.test(attrs) ||
+          /\\baria-labelledby\\s*=\\s*(["'])\\s*\\S[\\s\\S]*?\\1/i.test(attrs)) return false;
+      const id = attrs.match(/\\bid\\s*=\\s*(["'])(.*?)\\1/i)?.[2];
+      const explicitlyLabelled = Boolean(id && labelledIds.has(id));
+      const wrappedByLabel = labelRanges.some(([start, finish]) => match.index > start && match.index < finish);
+      return !(explicitlyLabelled || wrappedByLabel);
     }).length;
   if (unlabeledControls) {
     findings.push({ code: "unlabeled-controls", count: unlabeledControls,
