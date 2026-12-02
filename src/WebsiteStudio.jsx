@@ -653,6 +653,102 @@ function sanitizePreviewCustomHTML(source) {
   return parsed.body.innerHTML;
 }
 
+function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
+  if (isPreviewDocument || !page.sections.some(section => ["products", "blog"].includes(section.type))) return "";
+  const projectId = safeScriptJSON(website.projectId);
+  const apiBase = safeScriptJSON(window.location.origin);
+  return `<script>
+(() => {
+ const projectId = ${projectId};
+ const apiBase = ${apiBase};
+ const apiURL = path => new URL(path, apiBase).toString();
+ const money = (minor, currency) => new Intl.NumberFormat(undefined, {style:"currency",currency:currency||"INR"}).format((Number(minor)||0)/100);
+ const node = (tag, value, cls) => { const el=document.createElement(tag); if(cls)el.className=cls; el.textContent=value==null?"":String(value); return el; };
+ const cart = new Map(); let settings={currency:"INR",shipping_fee_minor:0,cod_enabled:1};
+ let panel,toggle,itemsNode,totalNode,statusNode,form;
+ function renderCart(){
+  if(!panel)return;
+  toggle.textContent="Cart ("+[...cart.values()].reduce((n,x)=>n+x.quantity,0)+")";
+  itemsNode.replaceChildren(); let subtotal=0;
+  for(const [id,item] of cart){
+   subtotal+=item.product.priceMinor*item.quantity;
+   const row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #ddd";
+   row.append(node("span",item.product.name+" × "+item.quantity));
+   const remove=node("button","Remove");remove.type="button";remove.addEventListener("click",()=>{cart.delete(id);renderCart();});
+   const price=node("strong",money(item.product.priceMinor*item.quantity,item.product.currency)+" ");
+   const actions=document.createElement("span");actions.append(price,remove);row.append(actions);itemsNode.append(row);
+  }
+  const shipping=Number(settings.shipping_fee_minor)||0;
+  totalNode.textContent="Subtotal "+money(subtotal,settings.currency)+" · Shipping "+money(shipping,settings.currency)+" · Total "+money(subtotal+shipping,settings.currency);
+ }
+ function ensureCart(){
+  if(panel)return;
+  toggle=node("button","Cart (0)");toggle.type="button";toggle.style.cssText="position:fixed;right:18px;bottom:18px;z-index:9998;padding:13px 18px;border:0;border-radius:999px;background:#111827;color:#fff;font-weight:800;box-shadow:0 8px 28px #0003;cursor:pointer";
+  panel=document.createElement("aside");panel.hidden=true;panel.style.cssText="position:fixed;right:16px;bottom:76px;z-index:9999;width:min(440px,calc(100vw - 32px));max-height:78vh;overflow:auto;padding:18px;background:#fff;color:#111827;border:1px solid #cbd5e1;border-radius:16px;box-shadow:0 18px 55px #0004;text-align:left";
+  panel.innerHTML='<h2 style="margin:0 0 12px;color:#111827">Your Cart & Checkout</h2><div data-cart-items></div><p data-cart-total style="font-weight:800"></p><form data-cart-form style="display:grid;gap:9px"><label>Name<input name="name" required maxlength="120"></label><label>Email<input name="email" type="email" required maxlength="254"></label><label>Phone<input name="phone" type="tel" required maxlength="32"></label><label>Address<input name="line1" required maxlength="180"></label><label>City<input name="city" required maxlength="80"></label><label>State<input name="state" maxlength="80"></label><label>Postal code<input name="postalCode" required maxlength="20"></label><label>Country<input name="country" required maxlength="80"></label><label>Order note<textarea name="note" maxlength="500"></textarea></label><button type="submit">Place Cash-on-Delivery Order</button></form><p data-cart-status role="status" aria-live="polite"></p>';
+  itemsNode=panel.querySelector("[data-cart-items]");totalNode=panel.querySelector("[data-cart-total]");statusNode=panel.querySelector("[data-cart-status]");form=panel.querySelector("[data-cart-form]");
+  toggle.addEventListener("click",()=>{panel.hidden=!panel.hidden;toggle.setAttribute("aria-expanded",String(!panel.hidden));});
+  form.addEventListener("submit",async event=>{
+   event.preventDefault();if(!cart.size){statusNode.textContent="Your cart is empty.";return;}
+   const f=new FormData(form),button=form.querySelector("button[type=submit]");
+   const customer={name:f.get("name"),email:f.get("email"),phone:f.get("phone")};
+   const shippingAddress={line1:f.get("line1"),city:f.get("city"),state:f.get("state"),postalCode:f.get("postalCode"),country:f.get("country")};
+   const orderItems=[...cart.values()].map(x=>({productId:x.product.id,quantity:x.quantity}));
+   button.disabled=true;statusNode.textContent="Placing your order...";
+   try{
+    const response=await fetch(apiURL("/api/website-store"),{method:"POST",mode:"cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({projectId,action:"place_order",paymentMethod:"cash_on_delivery",customer,shippingAddress,customerNote:f.get("note"),items:orderItems})});
+    const data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.error||"Checkout could not be completed.");
+    cart.clear();form.reset();statusNode.textContent="Order placed: "+data.order.orderNumber+". Payment is due on delivery.";renderCart();
+   }catch(error){statusNode.textContent=error.message||"Checkout could not be completed.";}
+   finally{button.disabled=false;}
+  });
+  document.body.append(toggle,panel);renderCart();
+ }
+ async function loadProducts(){
+  const roots=[...document.querySelectorAll('[data-acu-catalog="products"]')];if(!roots.length)return;
+  try{
+   const response=await fetch(apiURL("/api/website-store?projectId="+encodeURIComponent(projectId)),{mode:"cors",credentials:"omit"});
+   const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||"Store catalog unavailable.");
+   settings=data.settings||settings;
+   for(const root of roots){
+    root.replaceChildren();if(!data.products.length){root.append(node("p","No products are currently available."));continue;}
+    for(const product of data.products){
+     const card=node("article","","product-card");
+     if(product.imageUrl){const img=node("img");img.src=product.imageUrl;img.alt=product.name;img.loading="lazy";img.className="product-image";card.append(img);}
+     card.append(node("span","PRODUCT","catalog-label"),node("h3",product.name),node("strong",money(product.priceMinor,product.currency),"catalog-price"));
+     if(product.compareAtMinor!=null)card.append(node("del",money(product.compareAtMinor,product.currency),"catalog-compare-price"));
+     if(product.description)card.append(node("p",product.description));
+     if(product.inventoryQuantity!=null)card.append(node("small",product.inventoryQuantity+" in stock"));
+     const add=node("button","Add to Cart","catalog-action");add.type="button";add.disabled=product.inventoryQuantity===0;
+     add.addEventListener("click",()=>{const current=cart.get(product.id),quantity=(current?.quantity||0)+1;if(product.inventoryQuantity!=null&&quantity>product.inventoryQuantity){ensureCart();statusNode.textContent="Not enough stock.";return;}cart.set(product.id,{product,quantity});ensureCart();renderCart();});
+     card.append(add);root.append(card);
+    }
+   }
+  }catch(error){roots.forEach(root=>root.setAttribute("data-acu-catalog-error",error.message||"Store unavailable"));}
+ }
+ async function loadBlog(){
+  const roots=[...document.querySelectorAll('[data-acu-catalog="blog"]')];if(!roots.length)return;
+  try{
+   const response=await fetch(apiURL("/api/website-blog?projectId="+encodeURIComponent(projectId)),{mode:"cors",credentials:"omit"});
+   const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||"Blog unavailable.");
+   for(const root of roots){
+    root.replaceChildren();if(!data.posts.length){root.append(node("p","No published articles yet."));continue;}
+    for(const post of data.posts){
+     const card=node("article","","article-card");
+     if(post.coverImageUrl){const img=node("img");img.src=post.coverImageUrl;img.alt=post.title;img.loading="lazy";img.className="product-image";card.append(img);}
+     card.append(node("span",post.categoryName||"ARTICLE","catalog-label"),node("h3",post.title),node("p",post.excerpt));
+     card.append(node("small",[post.authorName,post.publishedAt?new Date(post.publishedAt).toLocaleDateString():""].filter(Boolean).join(" · ")));
+     const details=document.createElement("details");details.append(node("summary","Read article"));
+     const body=node("pre",post.contentMarkdown||"");body.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit";details.append(body);card.append(details);root.append(card);
+    }
+   }
+  }catch(error){roots.forEach(root=>root.setAttribute("data-acu-catalog-error",error.message||"Blog unavailable"));}
+ }
+ loadProducts();loadBlog();
+})();
+</script>`;
+}
+
 function makePageHTML(website, page, canonicalOverride = "", publishContext = {}) {
   const isPreviewDocument = !["publish", "export"].includes(publishContext.mode);
   const theme = website.theme || {};
@@ -770,6 +866,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
   const footerHTML = footer.show === false || page.sections.some(section => section.type === "footer")
     ? ""
     : `<footer class="site-footer">${escapeHTML(footer.text || `© ${website.name}. All rights reserved.`)}</footer>`;
+  const publicCatalogBootstrap = buildPublicCatalogBootstrap(website, page, isPreviewDocument);
 
   const sections = page.sections.map(section => {
     const title = section.title ? `<h2>${escapeHTML(section.title)}</h2>` : "";
@@ -831,7 +928,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
           : "";
         return `<article class="${cardClass}">${productImageHTML}<span class="catalog-label">${cardLabel} ${index + 1}</span><h3>${escapeHTML(heading)}</h3>${section.type === "products" && fields[1] ? `<strong class="catalog-price">${escapeHTML(fields[1])}</strong>` : ""}${comparePrice ? `<del class="catalog-compare-price">${escapeHTML(comparePrice)}</del>` : ""}${detail ? `<p>${escapeHTML(detail)}</p>` : fields[1] && section.type === "blog" ? `<p>${escapeHTML(fields[1])}</p>` : ""}${productAction}</article>`;
       }).join("")}</div>`;
-      return `<section class="${section.type}-section">${title}${content}${image}${catalog}${button}</section>`;
+      return `<section class="${section.type}-section" data-acu-catalog="${section.type}">${title}${content}${image}${catalog}${button}</section>`;
     }
     if (section.type === "features" || section.type === "services" ||
         section.type === "gallery" || section.type === "team" ||
@@ -944,6 +1041,7 @@ ${footerHTML}
 ${supabaseBootstrap}
 ${supabaseAuthBootstrap}
 ${restBootstrap}
+${publicCatalogBootstrap}
 <script>${customJS}</script>
 ${isPreviewDocument ? `<script>
 document.addEventListener("click", function(event) {
