@@ -13,4 +13,7 @@ test("published Blog Markdown renderer keeps template regex escapes and uses saf
   assert.match(renderer, /textContent\s*=/, "user-authored Markdown must be rendered as text nodes");
   assert.doesNotMatch(renderer, /\.innerHTML\s*=/, "Markdown must never be inserted as raw HTML");
   assert.match(renderer, /noopener noreferrer/, "external Markdown links must use safe new-tab rel values");
+  assert.match(renderer, /url\.protocol==="https:"&&url\.hostname&&!url\.username&&!url\.password/, "inline images must reject unsafe or credential-bearing URLs");
+  assert.match(renderer, /img\.loading="lazy"/, "inline images should load lazily");
+  assert.match(renderer, /img\.referrerPolicy="no-referrer"/, "inline images must not leak referrer URLs");
 });
