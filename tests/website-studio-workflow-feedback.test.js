@@ -198,3 +198,22 @@ test("local project lookup and image format prerequisites are actionable warning
     assert.match(getWebsiteStudioRecoveryGuidance(message), /complete the required information/);
   }
 });
+
+
+test("cloud save and project rename confirmations are classified as success", () => {
+  for (const message of [
+    "Cloud save successful — version 4.",
+    "Cloud project renamed successfully.",
+    "Local project renamed."
+  ]) {
+    assert.equal(classifyWebsiteStudioFeedback(message), "success", message);
+  }
+  assert.equal(classifyWebsiteStudioFeedback("Cloud save was not successful."), "warning");
+  assert.equal(classifyWebsiteStudioFeedback("The project was not renamed."), "warning");
+});
+
+test("duplicate project-name conflicts are actionable warnings", () => {
+  const message = "A project with that name already exists.";
+  assert.equal(classifyWebsiteStudioFeedback(message), "warning");
+  assert.match(getWebsiteStudioRecoveryGuidance(message), /different, unique project name/);
+});
