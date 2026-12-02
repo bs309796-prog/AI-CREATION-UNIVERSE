@@ -33,6 +33,21 @@ test("reports aria-labelledby references to empty elements", () => {
   assert.deepEqual(findings.map(item => item.code), ["unnamed-links", "unnamed-buttons"]);
 });
 
+test("treats whitespace character references as empty aria-labelledby text", () => {
+  const findings = auditCustomHtmlAccessibility('<span id="numeric-space">&#32;</span><a href="/space" aria-labelledby="numeric-space"></a><span id="named-space">&Tab;&NewLine;</span><button aria-labelledby="named-space"></button>');
+  assert.deepEqual(findings.map(item => item.code), ["unnamed-links", "unnamed-buttons"]);
+});
+
+test("validates aria-labelledby references on form controls", () => {
+  const findings = auditCustomHtmlAccessibility('<input aria-labelledby="missing-control-label"><textarea aria-labelledby="empty-control-label"></textarea><span id="empty-control-label"></span>');
+  assert.deepEqual(findings.map(item => item.code), ["unlabeled-controls"]);
+  assert.equal(findings[0].count, 2);
+});
+
+test("accepts a form control with a meaningful aria-labelledby target", () => {
+  assert.deepEqual(auditCustomHtmlAccessibility('<span id="email-label">Email address</span><input aria-labelledby="email-label">'), []);
+});
+
 test("uses meaningful text from valid IDs in a multi-ID aria-labelledby reference", () => {
   const html = '<span id="first-label">Continue</span><span id="second-label"></span><a href="/next" aria-labelledby="missing-label first-label second-label"></a>';
   assert.deepEqual(auditCustomHtmlAccessibility(html), []);
