@@ -1704,3 +1704,37 @@ footer {color:#6e83b7!important;}
 .blog-article-content hr{border:0;border-top:1px solid var(--border-color,#475569);margin:18px 0}
 .article-card>a,.blog-article-detail>a{color:var(--accent,#38bdf8);font-weight:700;text-decoration:underline}
 @media(max-width:640px){.account-overview-grid{grid-template-columns:1fr}.account-project-list article{flex-direction:column}}
+
+
+/* Website Studio Step 1 — keyboard focus and touch target refinements */
+.website-studio-workspace :is(button, input, textarea, select, a, [tabindex]):focus-visible {
+  outline: 3px solid #55d9f4 !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 2px rgba(8, 20, 38, .9) !important;
+}
+.website-studio-workspace .studio-page-row > button,
+.website-studio-workspace .studio-section-row > button {
+  min-height: 40px;
+}
+.website-studio-workspace .studio-page-row > button:focus-visible,
+.website-studio-workspace .studio-section-row > button:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 700px) {
+  .website-studio-workspace .studio-page-row,
+  .website-studio-workspace .studio-section-row {
+    align-items: stretch !important;
+    gap: 6px !important;
+  }
+  .website-studio-workspace .studio-page-row > button,
+  .website-studio-workspace .studio-section-row > button {
+    min-height: 42px !important;
+    touch-action: manipulation;
+  }
+  .website-studio-workspace .studio-page-row > button:first-child,
+  .website-studio-workspace .studio-section-row > button:first-child {
+    flex-basis: 100%;
+    text-align: left;
+  }
+}
