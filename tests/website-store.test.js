@@ -140,7 +140,7 @@ test("Cash-on-delivery checkout calculates the server-side total and reserves st
   assert.equal(db.orders.length, 1);
 });
 test("Store checkout applies configured tax server-side and snapshots the rule on the order", async () => {
-  const db = mock(null);
+  const db = mock(await hash(OWNER));
   db.products.push({ id: "product-0001", project_id: PROJECT, sku: "SKU-1", name: "Mouse", price_minor: 10000, currency: "INR", inventory_quantity: 8, is_active: 1 });
   db.settings = { store_name: "Demo Store", currency: "INR", cod_enabled: 1, shipping_fee_minor: 500, tax_rate_bps: 750, tax_label: "GST", tax_shipping_enabled: 1 };
   const response = await onRequestPost({ request: req({ projectId: PROJECT, action: "place_order", paymentMethod: "cash_on_delivery", customer: { name: "Buyer", email: "buyer@example.com", phone: "+919876543210" }, shippingAddress: { line1: "12 Main Road", city: "Jaipur", postalCode: "302001", country: "India" }, items: [{ productId: "product-0001", quantity: 2 }] }), env: { DB: db } });
@@ -152,6 +152,12 @@ test("Store checkout applies configured tax server-side and snapshots the rule o
   assert.equal(data.order.taxLabel, "GST");
   assert.equal(data.order.totalMinor, 22038);
   assert.equal(db.orders[0].tax_rate_bps, 750);
+  const orderList = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "list_orders" }), env: { DB: db } });
+  const listed = await orderList.json();
+  assert.equal(orderList.status, 200);
+  assert.equal(listed.orders[0].taxMinor, 1538);
+  assert.equal(listed.orders[0].taxRateBps, 750);
+  assert.equal(listed.orders[0].taxLabel, "GST");
 });
 
 test("Store checkout refuses to proceed without trusted Cloudflare client IP", async () => {
