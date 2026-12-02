@@ -1038,3 +1038,11 @@ Do not describe the Website Studio as complete until the development scope above
 - Product CTA destinations pass through the existing safe-link validator; old three-field product entries continue to render without changes.
 - Implementation commit: `4edacd1ab60bf8fc9a12a0c9d09c582ca91c25fa`.
 - This is source implementation only. Automated tests, build, Preview rendering and real link behavior have not yet been verified; do not treat this feature as accepted until those checks pass.
+
+
+## Product catalog image support — source update (2026-12-02)
+
+- Extended product cards with an optional seventh field: `Image URL`, preserving the existing six-field product format and earlier catalog entries.
+- Product image sources pass through the existing safe image-source validator before use. The in-editor preview and standalone exported/published HTML now render product images with product-name alternative text, lazy loading, asynchronous decoding, and a consistent 4:3 crop.
+- This closes the product-image field gap in the Website Studio catalog source scope. It does not add cart, checkout, payment processing, inventory, or order management; those require separate backend and payment-gateway scope and must not be implied by a display catalog.
+- Source-only update on `website-studio-completion`; no tests, build, browser checks, Preview runtime checks, or Production deployment were run, in keeping with the agreed final-testing sequence.
