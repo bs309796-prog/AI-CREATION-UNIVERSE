@@ -215,3 +215,17 @@ At the end of every session append:
 - CI for latest code/test head `9042babd21ad015516194766eee86c9ca9b27020`: PENDING at checkpoint time.
 - Cloudflare Preview/browser/screen-reader/mobile acceptance: NOT VERIFIED.
 - WS-006 remains OPEN. Production resources unchanged.
+
+
+## Verified continuation checkpoint — 2026-12-02 (WS-006 recovery guidance)
+
+- Live branch checked: `website-studio-step1-editor-accessibility`; observed head: `f18aefb063dba459a27a2e40b1963ffa1359ed0a` (documentation checkpoint: `docs(website-studio): checkpoint WS-006 recovery guidance`).
+- PR #13 remains OPEN and DRAFT, targeting `website-studio-completion`; do not merge automatically. Production remains outside this workstream.
+- Owner-provided implementation history is present in the branch audit/ledger: WS-006 includes accessible global feedback semantics, Blog/Store loading announcements, severity classification, and contextual recovery guidance for cloud projects/versions, Owner Inbox, export/import/ZIP/download, publish/release/rollback/domain workflows.
+- Relevant source/test commits recorded: `c5cb859faa4c019362b9b28abdaabd1c8f7def0e`, `c6dacd0a7d650b573479cb6d44b6dcf38eabe0f0`, `03f66a4950cb51b0ad43e4f68b3cdad3cbc685de`, `09c8d5dc4152f11d0c257dac502bb120df04ba3f`, `9f44e124559545acb9fbd4c5b34bdb592f7b73b7`, `70d1feb7f07d567e85763fe6526f4e5a131a2220`, and test commit `9042babd21ad015516194766eee86c9ca9b27020`.
+- CI evidence: corrected earlier feedback implementation passed run `46936639785` with 281 tests and Vite build. **No Actions run was returned for the later recovery-guidance test commit `9042babd21ad015516194766eee86c9ca9b27020`, nor for current documentation head `f18aefb...`; latest recovery-guidance CI is therefore PENDING, not passed.**
+- Preview/runtime/browser/screen-reader/keyboard/touch acceptance for the recovery-guidance changes is NOT VERIFIED. A successful earlier Preview deployment for a different commit must not be reused as evidence for this head.
+- WS-006 remains OPEN. Do not mark Step 1 complete. Do not repeat already implemented feedback/recovery work; first obtain current-head automated validation, then address any failures, then verify Preview and browser/device behavior. Continue the remaining Cloud Save/Load, Owner Inbox, Export/Import and Publishing recovery-path interaction audit where evidence shows gaps.
+- Owner's durable-record rule reaffirmed: after each task or step is actually complete, update this ledger and the granular task register on the development branch in the same workstream, including permanent ID, status transition, source commit, exact CI run/test count/build, Preview/runtime evidence, UX acceptance, blockers, and next task. Never mark complete from source presence alone.
+- Production `main`, Production D1, live Production deployment, DNS, secrets and billable infrastructure: UNCHANGED by this checkpoint.
+- Exact next action: validate the current WS-006 recovery-guidance code/test commit `9042babd21ad015516194766eee86c9ca9b27020` with GitHub Actions; if no run exists, use the repository's configured PR validation path without changing Production. Then inspect and complete the remaining recovery-path audit. WS-006 stays OPEN until all required evidence gates pass.
