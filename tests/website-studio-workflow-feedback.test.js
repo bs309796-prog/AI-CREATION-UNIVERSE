@@ -81,3 +81,15 @@ test("zero-error quality checks are not misclassified as failures", () => {
   assert.equal(classifyWebsiteStudioFeedback("No errors found."), "success");
   assert.equal(classifyWebsiteStudioFeedback("Publishing blocked: fix 0 errors first."), "error");
 });
+
+
+test("HTML import recovery is distinct from private project JSON import", () => {
+  const guidance = getWebsiteStudioRecoveryGuidance("Could not import this HTML file.");
+  assert.match(guidance, /standalone HTML document/);
+  assert.match(guidance, /does not import a complete ZIP or folder/);
+  assert.doesNotMatch(guidance, /Owner Key/);
+});
+
+test("a failed verification message is a warning, not a hard operation error", () => {
+  assert.equal(classifyWebsiteStudioFeedback("Could not verify optional external image URL."), "warning");
+});
