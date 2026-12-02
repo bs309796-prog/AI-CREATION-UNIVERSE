@@ -176,3 +176,11 @@ Final testing, browser/device acceptance, extracted ZIP verification, bug fixing
 - Published-site Blog listings now expose Search and Load more controls; public API rejects malformed cursors and returns only published tenant-owned articles.
 - GitHub Actions run `46881625651`: **242 tests passed, 0 failed; Vite build passed**. Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Access and R2/Worker deployment remain gated/skipped.
 - Step 6 remains IN PROGRESS because traceability and final runtime integrations/acceptance are not complete. Production `main` and Production D1 remain unchanged.
+
+
+## Storefront tax settings development update — 2026-12-02
+
+- Added migration 0017: configurable tax label, rate in basis points, taxable-shipping toggle, and order-level tax snapshots.
+- Store Manager exposes the settings; public cart displays tax; checkout computes the tax and total server-side from the database configuration.
+- Manual owner-configured tax only; this does not provide jurisdictional tax determination or replace professional compliance review. Online payments/webhooks/refunds/invoices remain pending.
+- GitHub Actions run 46884304833: 243 tests passed, 0 failed; Vite build passed. Preview D1 job reported 17 migrations and confirmed the isolated binding. Production unchanged. Step 6 remains IN PROGRESS.
