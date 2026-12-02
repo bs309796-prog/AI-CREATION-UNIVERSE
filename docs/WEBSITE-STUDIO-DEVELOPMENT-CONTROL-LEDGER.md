@@ -536,3 +536,11 @@ At the end of every session append:
 - Existing previous source-head CI: 326/326 pass and build succeeds for `81b7dd1`; Cloudflare Preview deployment `4c7d3974.ai-creation-universe.pages.dev` was confirmed for commit `04111c4`, before this latest whitespace-entity fix. It does not validate `f493affe` / `0f14587`.
 - The workflow has a `workflow_dispatch` trigger, but no GitHub Actions dispatch action is available in the connected tools. New exact-head CI/Preview verification remains pending.
 - WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
+
+
+## 2026-12-03 — exact-head Preview and Actions follow-up
+- Latest PR #13 head: `a23cf855583d1ba69b01364d1aa57b7b8a0f2d52` (whitespace-entity accessibility fix + regression tests).
+- Cloudflare Pages bot confirms **Deploy successful** for exact head `a23cf85`: Preview `https://a970bdd7.ai-creation-universe.pages.dev`; branch Preview `https://website-studio-step1-editor.ai-creation-universe.pages.dev`.
+- GitHub Actions run `46959343395`, job `143742594192`, is marked completed/success for the exact head; build step is successful. The job-steps endpoint inconsistently reports the regression-test step as pending despite the overall successful run, so do not publish a test count or claim independently verified test-step output until reconciled.
+- Web preview fetch was inaccessible in this environment. No interactive browser/device/keyboard/screen-reader acceptance has been performed; Actions Preview smoke step was skipped. These remain outstanding.
+- PR #13 remains OPEN/DRAFT/unmerged; Production `main`, D1, DNS and secrets unchanged. WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED.
