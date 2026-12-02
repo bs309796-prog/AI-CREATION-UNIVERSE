@@ -112,6 +112,13 @@ Final testing, browser/device acceptance, extracted ZIP verification, bug fixing
 
 - Added a guarded push-triggered GitHub Actions job that runs the shared-hosting provisioner in `D1_ONLY=true` mode. It can create/verify the dedicated Worker Preview D1 and apply schema migrations without requesting R2 inventory, creating a bucket, deploying a Worker, or adding routes. Full R2/Worker provisioning remains manual-dispatch-only and blocked until the owner explicitly enables R2.
 
+## Store product catalog export increment — 2026-12-02
+
+- Added a Store Manager product-catalog CSV export, separate from the existing filtered customer-order export. The catalog file includes product identifiers, price/stock/category state and image URL; customer data is not included.
+- CSV cells reuse formula-injection neutralization and quote escaping, downloads use UTF-8 BOM and the shared blob-download helper.
+- Regression coverage verifies formula-leading names, quoted descriptions, multiple CRLF rows and empty input. The workflow triggered by this increment is being verified; this is development regression coverage, not final acceptance testing.
+
+
 ## Shared Hosting Preview D1 successfully prepared — 2026-12-02
 
 - GitHub Actions run `46824290883` completed successfully, including the new no-R2 D1 preparation job.
