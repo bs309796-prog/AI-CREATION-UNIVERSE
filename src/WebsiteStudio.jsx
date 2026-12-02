@@ -1947,7 +1947,7 @@ export default function WebsiteStudio({ onBack }) {
   };
   const downloadStoreOrdersCsv = () => {
     if (!filteredStoreOrders.length) return;
-    const blob = new Blob(["\\uFEFF", buildStoreOrdersCsv(filteredStoreOrders)], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob(["\uFEFF", buildStoreOrdersCsv(filteredStoreOrders)], { type: "text/csv;charset=utf-8" });
     triggerBlobDownload(blob, `${slugify(website.name)}-store-orders.csv`, {
       documentRef: document,
       urlApi: URL,
