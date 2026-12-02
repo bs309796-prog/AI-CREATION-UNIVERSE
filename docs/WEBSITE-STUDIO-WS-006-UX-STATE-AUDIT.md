@@ -19,8 +19,8 @@
 | Workflow | Existing source state | Gap / follow-up |
 |---|---|---|
 | AI generation | Loading state disables generation actions; polite live progress region; explicit error alert and retry action; success/failure messages | Verify screen-reader announcement, retry behavior, and preserve prompt after all error classes |
-| Blog CMS | `blogLoading` state; success/error feedback through shared message; public blog renderer has loading and empty-search states | Admin list needs explicit first-use empty state vs filtered-empty state; global message currently does not expose a live status/alert role |
-| Store Manager | `storeLoading` state; success/error feedback; storefront has empty and filtered-empty catalog text | Admin products/categories/orders need explicit per-list empty states; shared message live announcement gap |
+| Blog CMS | `blogLoading` state; success/error feedback through shared message; saved-article list already distinguishes no articles from filtered-empty; public renderer has loading and empty-search states | Added explicit polite loading announcement for the admin article list; global message live announcement was the confirmed gap |
+| Store Manager | `storeLoading` state; success/error feedback; admin categories/products/orders already distinguish first-use empty from filtered-empty where filters apply | Added a polite loading announcement near the admin catalog; do not duplicate existing empty-state copy |
 | Cloud project operations | `cloudLoading` state and operation-specific button labels in parts of toolbar; errors/success via shared message | Audit every save/load/version/restore path for disabled controls, cancellation, and actionable recovery |
 | Publishing / rollback | Publish button label changes; pre-publish blocking report; catch feedback; release loading state and rollback confirmation | Distinguish validation-blocked, network failure, deployment failure, and successful publish with actionable recovery and announcement |
 | Media | Active section image probe has checking/ready/error state | Confirm the error state is visible and provides a usable replace/retry path in the editor |
@@ -42,3 +42,14 @@
 
 ## Exact next action
 Implement the accessible shared feedback-state model and first-use/filtered-empty states under WS-006. Keep the task OPEN until tests and Preview/browser acceptance are recorded.
+
+
+## Implementation checkpoint — 2 December 2026
+- Shared global feedback now uses `role="status"`, `aria-live="polite"` and `aria-atomic="true"`.
+- Blog CMS article list now announces its loading state.
+- Store Manager catalog area now announces store-data loading.
+- Existing Blog/Store empty-state distinctions were confirmed in source; no redundant empty-state feature was added.
+- Source commit: `c5cb859faa4c019362b9b28abdaabd1c8f7def0e`.
+- Regression test commit: `ae5e8459a92ef7f7ee544485fbdaeeaf8e2d8d98`.
+- Automated workflow for this exact commit: no run/check has appeared yet; validation is PENDING, not passed.
+- Browser/Preview/screen-reader/mobile acceptance remains NOT VERIFIED.
