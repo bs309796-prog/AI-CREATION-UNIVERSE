@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
 
 test("global Website Studio feedback is announced accessibly", () => {
-  assert.match(source, /role="status" aria-live="polite" aria-atomic="true"[^>]*>\{message\}<\/div>/);
+  assert.match(source, /role=\{messageSeverity === "error" \? "alert" : "status"\} aria-live=\{messageSeverity === "error" \|\| messageSeverity === "warning" \? "assertive" : "polite"\} aria-atomic="true"[^>]*>\{message\}<\/div>/);
 });
 
 test("Blog CMS and Store Manager expose loading announcements", () => {
