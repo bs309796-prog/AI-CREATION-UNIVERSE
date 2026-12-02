@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { classifyWebsiteStudioFeedback, getWebsiteStudioRecoveryGuidance } from "../src/studio/feedback.js";
 
 const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
 
@@ -290,4 +291,17 @@ test("device storage quota failures recommend backup before cleanup", () => {
   const guidance = getWebsiteStudioRecoveryGuidance(message);
   assert.match(guidance, /export a private JSON backup/);
   assert.match(guidance, /Do not clear browser data/);
+});
+
+
+test("HTML import failures use HTML-specific guidance before generic private-backup guidance", () => {
+  for (const message of [
+    "Could not import this HTML file.",
+    "Invalid HTML file. Please choose a standalone HTML document."
+  ]) {
+    const guidance = getWebsiteStudioRecoveryGuidance(message);
+    assert.match(guidance, /standalone HTML document/);
+    assert.match(guidance, /does not import a complete ZIP or folder/);
+    assert.doesNotMatch(guidance, /private JSON backup/);
+  }
 });
