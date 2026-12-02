@@ -498,3 +498,12 @@ At the end of every session append:
 - Browser-level interactive acceptance (keyboard/focus, screen-reader announcements, touch/mobile, Cloud Save/Load, Owner Inbox, import/export and publish flows) has NOT been performed by this verification. Preview deployment is not a substitute for those checks.
 - PR #13 remains OPEN/DRAFT, base `website-studio-completion`; no merge to Production. Production `main`, Production D1, DNS and secrets unchanged.
 - WS-006 remains IN PROGRESS pending browser/device acceptance and any fixes found there; Step 1 remains OPEN; Step 2 NOT STARTED.
+
+
+## 2026-12-03 — WS-006 mixed quality-summary and operational-failure guard
+- Source fix: `src/studio/feedback.js` now checks for operational failures such as unavailable services and failed release-status loads before accepting a zero-error/zero-warning quality summary as success. This prevents a mixed message from announcing success when the operation itself failed.
+- Regression coverage: added two assertions for mixed messages containing both `0 errors, 0 warnings` and either `Remote service unavailable` or `Could not load release status`.
+- Commits: source `56a88dee5f926ef0755d11a36b0aa44687bf2297`; tests `199b2a563ead63362e8a38876ee4e114d525a3ce`.
+- Exact-head GitHub Actions run `46956031237`, job `143730619565`: **317/317 tests passed, 0 failed**; `npm run build` succeeded (Vite 6.4.6, 1,651 modules transformed). Existing main-bundle chunk-size advisory remains non-failing.
+- No Preview deployment evidence was returned for this exact head. Do not treat the earlier `d4ad1c4` Preview as validation of these latest changes. Browser/device acceptance remains pending.
+- PR #13 remains OPEN/DRAFT and unmerged. Production `main`, Production D1, DNS and secrets unchanged. WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED.
