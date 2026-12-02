@@ -55,3 +55,21 @@ test("recovery guidance is contextual and avoids exposing private credentials", 
   assert.match(getWebsiteStudioRecoveryGuidance("ZIP export failed"), /browser download permission/);
   assert.match(getWebsiteStudioRecoveryGuidance("Unexpected failure"), /without sharing private keys/);
 });
+
+
+test("cloud version restore errors use cloud recovery, not publish recovery", () => {
+  const guidance = getWebsiteStudioRecoveryGuidance("Cloud version restore failed.");
+  assert.match(guidance, /unsaved editor changes/);
+  assert.doesNotMatch(guidance, /published URL and release history/);
+});
+
+test("project import errors preserve the current project and explain private backup requirements", () => {
+  const guidance = getWebsiteStudioRecoveryGuidance("Project import failed.");
+  assert.match(guidance, /current project open and unchanged/);
+  assert.match(guidance, /private JSON backup/);
+  assert.doesNotMatch(guidance, /cloud project list/);
+});
+
+test("shared release rollback errors still use publish recovery guidance", () => {
+  assert.match(getWebsiteStudioRecoveryGuidance("Shared release rollback failed."), /published URL and release history/);
+});
