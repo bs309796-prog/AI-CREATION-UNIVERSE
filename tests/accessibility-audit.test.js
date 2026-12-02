@@ -16,6 +16,11 @@ test("reports links and buttons without accessible names", () => {
   assert.equal(findings[1].count, 1);
 });
 
+test("recognizes aria-labelledby as an accessible name for links and buttons", () => {
+  const html = '<span id="next-label">Next</span><a href="/next" aria-labelledby="next-label"></a><span id="save-label">Save</span><button aria-labelledby="save-label"></button>';
+  assert.deepEqual(auditCustomHtmlAccessibility(html), []);
+});
+
 test("recognizes explicit and wrapping labels and ignores hidden inputs", () => {
   const html = '<label for="email">Email</label><input id="email"><label>Name <input></label><input type="hidden" name="token">';
   assert.deepEqual(auditCustomHtmlAccessibility(html), []);
