@@ -459,3 +459,11 @@ At the end of every session append:
 - One failure was a real test-file defect: `tests/website-studio-workflow-feedback.test.js` imported `classifyWebsiteStudioFeedback` and `getWebsiteStudioRecoveryGuidance` twice, causing an ESM duplicate-identifier SyntaxError. Removed the duplicate imports (`1e43f3e`).
 - Two failures were stale reorder-accessibility assertions inherited from PR base `website-studio-completion`: page help copy had been expanded for accessible controls, and the section-control assertion incorrectly sliced the source up to the first unrelated “Preview” occurrence. Added a branch-level corrected `tests/website-studio-reorder-accessibility.test.js` with manager-specific boundaries and assertions aligned to current labels (`0d0e421`).
 - These are fixes committed, not yet proven passing. Awaiting a fresh CI run for the new exact head; `npm run build` has not been confirmed. PR #13 draft; Production unchanged.
+
+
+## Latest verification checkpoint — 2026-12-03
+
+- Cloudflare Pages PR comment confirms a successful Preview deployment for code/test commit `0d0e421`: `https://6b1f2024.ai-creation-universe.pages.dev` (branch Preview: `https://website-studio-step1-editor.ai-creation-universe.pages.dev`). This is Preview only, not Production.
+- After that Preview, documentation-only commits updated the ledger/task register/traceability through `719a58a`; no application source changed after `0d0e421` in this checkpoint.
+- The only observed Actions run is still `46952206047` on older head `7db6611` (277/280 pass; 3 fail). The fixes are committed at `1e43f3e` and `0d0e421`, but no fresh run is visible for current PR head `719a58a`. Do not claim green CI or a fresh build.
+- PR #13 remains OPEN/DRAFT and unmerged. Production `main` and live deployment are unchanged. WS-006 and Step 1 remain open.
