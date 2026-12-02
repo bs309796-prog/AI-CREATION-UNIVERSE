@@ -1,0 +1,21 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+
+test("global Website Studio feedback is announced accessibly", () => {
+  assert.match(source, /role="status" aria-live="polite" aria-atomic="true"[^>]*>\{message\}<\/div>/);
+});
+
+test("Blog CMS and Store Manager expose loading announcements", () => {
+  assert.match(source, /blogLoading && <span role="status" aria-live="polite"[^>]*>Loading articles/);
+  assert.match(source, /storeLoading && <span role="status" aria-live="polite"[^>]*>Loading store data/);
+});
+
+test("Blog and Store admin lists distinguish first-use empty from filtered-empty states", () => {
+  assert.match(source, /blogPosts\.length \? "No articles match the current search and status filter\." : "No CMS articles loaded yet/);
+  assert.match(source, /storeCategories\.length \? "No categories match your search\." : "No categories created yet\."/);
+  assert.match(source, /storeProducts\.length \? "No products match the current search or catalog filter\." : "No catalog products loaded/);
+  assert.match(source, /storeOrders\.length \? "No orders match the current search or status filter\." : "No customer orders loaded\."/);
+});
