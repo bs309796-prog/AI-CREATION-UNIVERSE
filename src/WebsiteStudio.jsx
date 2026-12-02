@@ -29,6 +29,96 @@ const makeOwnerKey = () => {
   bytes.forEach(byte => { binary += String.fromCharCode(byte); });
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 };
+
+function renderBlogInlinePreview(source) {
+  const value = String(source || "");
+  const pattern = /(\*\*.+?\*\*|\*[^*]+?\*|!\[[^\]]*\]\([^)]+\)|\[[^\]]+\]\([^)]+\))/g;
+  const output = [];
+  let offset = 0, match, index = 0;
+  while ((match = pattern.exec(value))) {
+    if (match.index > offset) output.push(value.slice(offset, match.index));
+    const token = match[0], key = "inline-" + index++;
+    if (token.startsWith("**")) output.push(React.createElement("strong", { key }, token.slice(2, -2)));
+    else if (token.startsWith("*") && !token.startsWith("![")) output.push(React.createElement("em", { key }, token.slice(1, -1)));
+    else {
+      const split = token.indexOf("](");
+      const label = token.startsWith("![") ? token.slice(2, split) : token.slice(1, split);
+      const destination = token.slice(split + 2, -1);
+      try {
+        const url = new URL(destination, globalThis.location?.href || "https://preview.invalid/");
+        if (token.startsWith("![")) {
+          if (url.protocol === "https:" && url.hostname && !url.username && !url.password) {
+            output.push(React.createElement("img", { key, src: url.href, alt: label, loading: "lazy", decoding: "async", referrerPolicy: "no-referrer", style: { maxWidth: "100%", height: "auto", borderRadius: 8 } }));
+          } else output.push(token);
+        } else if ((url.protocol === "https:" && !url.username && !url.password) ||
+          (destination.startsWith("/") && !destination.startsWith("//") && url.origin === (globalThis.location?.origin || "https://preview.invalid")) ||
+          destination.startsWith("#")) {
+          const external = url.protocol === "https:" && url.origin !== (globalThis.location?.origin || "https://preview.invalid");
+          output.push(React.createElement("a", { key, href: destination, target: external ? "_blank" : undefined, rel: external ? "noopener noreferrer" : undefined }, label));
+        } else output.push(token);
+      } catch { output.push(token); }
+    }
+    offset = match.index + token.length;
+  }
+  if (offset < value.length) output.push(value.slice(offset));
+  return output;
+}
+
+export function renderBlogMarkdownPreview(markdown) {
+  const lines = String(markdown || "").split(/\r?\n/);
+  const blocks = [];
+  let paragraph = [], list = null, code = [], inCode = false;
+  const fence = String.fromCharCode(96).repeat(3);
+  const flushParagraph = () => {
+    if (paragraph.length) {
+      blocks.push(React.createElement("p", { key: "p-" + blocks.length, style: { whiteSpace: "pre-wrap" } }, renderBlogInlinePreview(paragraph.join(" "))));
+      paragraph = [];
+    }
+  };
+  const flushList = () => {
+    if (list) {
+      const Tag = list.type;
+      blocks.push(React.createElement(Tag, { key: "list-" + blocks.length }, list.items.map((item, i) => React.createElement("li", { key: i }, renderBlogInlinePreview(item)))));
+      list = null;
+    }
+  };
+  for (const line of lines) {
+    if (line.trim().startsWith(fence)) {
+      flushParagraph(); flushList();
+      if (inCode) {
+        blocks.push(React.createElement("pre", { key: "code-" + blocks.length, style: { overflowX: "auto", padding: 10, borderRadius: 8, background: "rgba(100,116,139,.12)" } }, React.createElement("code", null, code.join("\n"))));
+        code = [];
+      }
+      inCode = !inCode;
+      continue;
+    }
+    if (inCode) { code.push(line); continue; }
+    const heading = /^(#{1,3})\s+(.+)$/.exec(line);
+    if (heading) {
+      flushParagraph(); flushList();
+      const Tag = "h" + heading[1].length;
+      blocks.push(React.createElement(Tag, { key: "h-" + blocks.length }, renderBlogInlinePreview(heading[2])));
+    } else if (/^\s*[-*]\s+/.test(line) || /^\s*\d+\.\s+/.test(line)) {
+      flushParagraph();
+      const ordered = /^\s*\d+\.\s+/.test(line), type = ordered ? "ol" : "ul";
+      if (!list || list.type !== type) { flushList(); list = { type, items: [] }; }
+      list.items.push(line.replace(/^\s*(?:[-*]|\d+\.)\s+/, ""));
+    } else if (/^>\s?/.test(line)) {
+      flushParagraph(); flushList();
+      blocks.push(React.createElement("blockquote", { key: "q-" + blocks.length }, renderBlogInlinePreview(line.replace(/^>\s?/, ""))));
+    } else if (line.trim() === "---") {
+      flushParagraph(); flushList(); blocks.push(React.createElement("hr", { key: "hr-" + blocks.length }));
+    } else if (!line.trim()) {
+      flushParagraph(); flushList();
+    } else {
+      flushList(); paragraph.push(line);
+    }
+  }
+  flushParagraph(); flushList();
+  if (inCode && code.length) blocks.push(React.createElement("pre", { key: "code-" + blocks.length }, React.createElement("code", null, code.join("\n"))));
+  return blocks.length ? blocks : [React.createElement("p", { key: "empty", style: { opacity: .65 } }, "Your article preview will appear here as you write.")];
+}
+
 const slugify = (value) =>
   String(value || "page").toLowerCase().trim()
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "page";
@@ -3955,7 +4045,13 @@ export default function WebsiteStudio({ onBack }) {
         </div>
         <label>Article content (Markdown)</label>
         <p style={{ fontSize: 12, opacity: .8, margin: "4px 0 8px" }}>Rich content supports headings, lists, links and inline images: ![Alt text](https://example.com/image.jpg). Images must use HTTPS URLs; raw HTML is not rendered.</p>
-        <textarea style={{ ...inputStyle, minHeight: 180, fontFamily: "monospace" }} value={blogDraft.contentMarkdown} onChange={event => setBlogDraft(old => ({ ...old, contentMarkdown: event.target.value }))} placeholder="# Your article\n\nWrite the complete article here..." />
+                <textarea style={{ ...inputStyle, minHeight: 180, fontFamily: "monospace" }} value={blogDraft.contentMarkdown} onChange={event => setBlogDraft(old => ({ ...old, contentMarkdown: event.target.value }))} placeholder="# Your article\n\nWrite the complete article here..." />
+        <section aria-label="Live article preview" style={{ marginTop: 12, padding: 16, border: "1px solid #64748b", borderRadius: 10, background: "rgba(100,116,139,.06)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 10 }}><strong>Live Article Preview</strong><small style={{ opacity: .7 }}>Updates as you type</small></div>
+          {blogDraft.title.trim() && <h2 style={{ marginTop: 0 }}>{blogDraft.title}</h2>}
+          {blogDraft.excerpt.trim() && <p style={{ opacity: .8 }}>{blogDraft.excerpt}</p>}
+          <div style={{ lineHeight: 1.7, overflowWrap: "anywhere" }}>{renderBlogMarkdownPreview(blogDraft.contentMarkdown)}</div>
+        </section>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 10 }}>
           <div><label>SEO title</label><input style={inputStyle} value={blogDraft.seoTitle} onChange={event => setBlogDraft(old => ({ ...old, seoTitle: event.target.value }))} /></div>
           <div><label>SEO description</label><input style={inputStyle} value={blogDraft.seoDescription} onChange={event => setBlogDraft(old => ({ ...old, seoDescription: event.target.value }))} /></div>
