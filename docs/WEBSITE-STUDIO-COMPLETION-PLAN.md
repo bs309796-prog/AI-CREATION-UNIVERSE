@@ -1125,3 +1125,9 @@ Do not describe the Website Studio as complete until the development scope above
 - Sanitizes URLs and clamps numeric/allowlisted design values on the server before including them in the revision prompt and again when normalizing the AI response.
 - Added an API regression case that requests a hero-title change and asserts the existing IDs, favicon, social image and visual controls remain attached to the correct page/section.
 - This closes a data-preservation gap introduced by the new editor controls; final real Gemini/Preview behavior remains in the later full acceptance phase.
+
+## Consolidated source validation and isolated Preview D1 — 2026-12-02
+
+- GitHub Actions run `46823328275` completed successfully for the Website Studio feature snapshot: **203 Node regression tests passed, 0 failed; Vite production build passed**.
+- The same run confirmed the dedicated `acu-website-studio-preview-db` identity, applied **11 migrations**, and read back the Pages Preview `DB` binding successfully. Pages Production binding was explicitly left unchanged.
+- Cloudflare Access protection and shared-hosting/R2 provisioning were skipped by their guarded workflow conditions; they are not claimed complete. No Production deployment or `main` merge occurred.
