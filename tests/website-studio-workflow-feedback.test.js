@@ -102,6 +102,24 @@ test("negated success wording is never announced as a success", () => {
 });
 
 
+test("qualified negations and contracted failures never produce false success", () => {
+  for (const message of [
+    "The website was not successfully published.",
+    "Cloud project was not fully saved.",
+    "The domain is not properly connected.",
+    "The image was not completely optimized."
+  ]) {
+    assert.equal(classifyWebsiteStudioFeedback(message), "warning", message);
+  }
+  for (const message of [
+    "Cloud save couldn't complete.",
+    "The website can't be published right now."
+  ]) {
+    assert.equal(classifyWebsiteStudioFeedback(message), "error", message);
+  }
+  assert.equal(classifyWebsiteStudioFeedback("The website was successfully published."), "success");
+});
+
 test("common Website Studio management actions are classified as success", () => {
   for (const message of [
     "Article deleted.",
