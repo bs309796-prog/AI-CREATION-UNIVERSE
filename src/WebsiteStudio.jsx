@@ -7,14 +7,9 @@ import { csvCell } from "./studio/csv.js";
 import { normalizeSectionDesign } from "./studio/section-design.js";
 import { safeImageSource } from "./studio/website-images.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
+import { normalizeWebsitePages, WEBSITE_SECTION_TYPES } from "./studio/website-normalization.js";
 
-const SECTION_TYPES = [
-  "hero", "about", "features", "services", "gallery",
-  "testimonials", "pricing", "faq", "stats", "team",
-  "hero", "about", "features", "services", "gallery",
-  "testimonials", "pricing", "faq", "stats", "team",
-  "products", "blog", "contact", "form", "login", "register", "cta", "image", "footer"
-];
+const SECTION_TYPES = WEBSITE_SECTION_TYPES;
 
 const makeId = () => Math.random().toString(36).slice(2, 10);
 const makeProjectId = () => {
@@ -311,51 +306,15 @@ function normalizeWebsite(input, identityFallback = null) {
   const validOwnerKey = value => typeof value === "string" &&
     /^[A-Za-z0-9_-]{40,64}$/.test(value);
 
-  const usedSlugs = new Set();
-  const usedIds = new Set();
-  const nextId = (value) => {
-    let id = typeof value === "string" && value.trim() ? value.trim().slice(0, 80) : makeId();
-    while (usedIds.has(id)) id = makeId();
-    usedIds.add(id);
-    return id;
-  };
   const customFonts = normalizeCustomFonts(input.customFonts);
-  const pages = Array.isArray(input.pages) && input.pages.length
-    ? input.pages.slice(0, 8).map((page, index) => {
-        const id = nextId(page.id);
-        const title = String(page.title || `Page ${index + 1}`).slice(0, 100);
-        let slug = index === 0 ? "index" : slugify(page.slug || page.title);
-        if (index > 0 && slug === "index") slug = "page";
-        const baseSlug = slug;
-        let suffix = 2;
-        while (usedSlugs.has(slug)) slug = baseSlug + "-" + suffix++;
-        usedSlugs.add(slug);
-        return {
-          id,
-          title,
-          slug,
-          seoTitle: String(page.seoTitle || page.seo?.title || "").slice(0, 150),
-          seoDescription: String(page.seoDescription || page.seo?.description || "").slice(0, 300),
-          sections: (Array.isArray(page.sections) ? page.sections : [])
-            .slice(0, 20)
-            .map(section => ({
-              id: nextId(section.id),
-              type: SECTION_TYPES.includes(section.type) ? section.type : "about",
-              title: String(section.title || "").slice(0, 150),
-              subtitle: String(section.subtitle || "").slice(0, 500),
-              content: String(section.content || "").slice(0, 3000),
-              buttonText: String(section.buttonText || "").slice(0, 80),
-              buttonUrl: safeLinkTarget(section.buttonUrl, ""),
-              image: safeImageSource(section.image),
-              imageAlt: String(section.imageAlt || "").slice(0, 300),
-              iconImage: safeImageSource(section.iconImage),
-              ...normalizeSectionDesign(section),
-              heroBackgroundImage: safeImageSource(section.heroBackgroundImage),
-              items: Array.isArray(section.items) ? section.items.map(String).slice(0, 12) : []
-            }))
-        };
-      })
-    : base.pages;
+  const pages = normalizeWebsitePages(input.pages, {
+    nextId: makeId,
+    slugify,
+    safeLinkTarget,
+    safeImageSource,
+    normalizeSectionDesign
+  });
+  const safePages = pages.length ? pages : base.pages;
 
   return {
     projectId: validProjectId(input.projectId) ? input.projectId : (validProjectId(identityFallback?.projectId) ? identityFallback.projectId : ""),
@@ -386,7 +345,7 @@ function normalizeWebsite(input, identityFallback = null) {
       text: safeThemeColor(input.theme?.text, base.theme.text),
       accent: safeThemeColor(input.theme?.accent, base.theme.accent),
       font: safeFontFamily(input.theme?.font, customFonts),
-      headingFont: safeFontFamily(input.theme?.headingFont || input.theme?.font),
+      headingFont: safeFontFamily(input.theme?.headingFont || input.theme?.font, customFonts),
       bodyFontSize: Math.max(14, Math.min(22, Number.isFinite(Number(input.theme?.bodyFontSize)) ? Number(input.theme.bodyFontSize) : 18)),
       sectionSpacing: Math.max(32, Math.min(100, Number.isFinite(Number(input.theme?.sectionSpacing)) ? Number(input.theme.sectionSpacing) : 65))
     },
@@ -408,7 +367,7 @@ function normalizeWebsite(input, identityFallback = null) {
     hostingProvider: input.hostingProvider === "shared" ? "shared" : "pages",
     customDomain: input.customDomain && typeof input.customDomain === "object" ? input.customDomain : null,
     sharedDomain: normalizeSharedDomain(input.sharedDomain),
-    pages
+    pages: safePages
   };
 }
 

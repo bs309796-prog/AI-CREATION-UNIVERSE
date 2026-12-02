@@ -1,0 +1,78 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { normalizeWebsitePages, WEBSITE_SECTION_TYPES } from "../src/studio/website-normalization.js";
+
+let idCounter = 0;
+const helpers = {
+  nextId: () => `generated-${++idCounter}`,
+  slugify: value => String(value || "page").toLowerCase().trim()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "page",
+  safeLinkTarget: (value, fallback = "") => /^https:\/\//i.test(String(value || "")) ? value : fallback,
+  safeImageSource: value => /^https:\/\//i.test(String(value || "")) ? value : "",
+  normalizeSectionDesign: section => ({
+    backgroundColor: /^#[0-9a-f]{6}$/i.test(section.backgroundColor || "") ? section.backgroundColor : undefined
+  })
+};
+
+test("Website Studio exposes each supported section type exactly once", () => {
+  assert.equal(new Set(WEBSITE_SECTION_TYPES).size, WEBSITE_SECTION_TYPES.length);
+  assert.ok(WEBSITE_SECTION_TYPES.includes("products"));
+  assert.ok(WEBSITE_SECTION_TYPES.includes("blog"));
+});
+
+test("normalization ignores malformed pages and sections without throwing", () => {
+  const pages = normalizeWebsitePages([
+    null,
+    "not a page",
+    [],
+    { title: "Home", sections: [null, "bad", [], { type: "hero", title: "Welcome" }] }
+  ], helpers);
+  assert.equal(pages.length, 1);
+  assert.equal(pages[0].slug, "index");
+  assert.equal(pages[0].sections.length, 1);
+  assert.equal(pages[0].sections[0].type, "hero");
+});
+
+test("normalization caps pages and sections and creates unique slugs and IDs", () => {
+  const source = Array.from({ length: 10 }, (_, index) => ({
+    id: "duplicate-id",
+    title: `Page ${index + 1}`,
+    slug: index === 0 ? "index" : "same",
+    sections: Array.from({ length: 25 }, (_, sectionIndex) => ({
+      id: "duplicate-section",
+      type: "unknown",
+      title: "x".repeat(200),
+      items: ["ok", 2, { unsafe: true }, false]
+    }))
+  }));
+  const pages = normalizeWebsitePages(source, helpers);
+  assert.equal(pages.length, 8);
+  assert.deepEqual(pages.map(page => page.slug), [
+    "index", "same", "same-2", "same-3", "same-4", "same-5", "same-6", "same-7"
+  ]);
+  assert.equal(new Set(pages.map(page => page.id)).size, 8);
+  assert.equal(pages[0].sections.length, 20);
+  assert.equal(new Set(pages[0].sections.map(section => section.id)).size, 20);
+  assert.equal(pages[0].sections[0].type, "about");
+  assert.equal(pages[0].sections[0].title.length, 150);
+  assert.deepEqual(pages[0].sections[0].items, ["ok", "2"]);
+});
+
+test("normalization preserves valid design, CTA and HTTPS image values only", () => {
+  const [page] = normalizeWebsitePages([{
+    title: "Home",
+    sections: [{
+      type: "hero",
+      buttonUrl: "https://example.com",
+      image: "https://cdn.example.com/hero.webp",
+      iconImage: "javascript:alert(1)",
+      heroBackgroundImage: "http://example.com/bg.webp",
+      backgroundColor: "#123456"
+    }]
+  }], helpers);
+  assert.equal(page.sections[0].buttonUrl, "https://example.com");
+  assert.equal(page.sections[0].image, "https://cdn.example.com/hero.webp");
+  assert.equal(page.sections[0].iconImage, "");
+  assert.equal(page.sections[0].heroBackgroundImage, "");
+  assert.equal(page.sections[0].backgroundColor, "#123456");
+});
