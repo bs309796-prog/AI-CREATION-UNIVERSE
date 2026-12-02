@@ -37,3 +37,7 @@ test("deleting a non-selected section preserves the active section selection", (
   const handler = source.slice(start, end);
   assert.match(handler, /if \(activeSectionId === sectionId\) setActiveSectionId\(null\)/);
 });
+
+test("Section Manager announces which section is selected", () => {
+  assert.match(source, /aria-pressed=\{activeSectionId === section\.id\}/);
+});
