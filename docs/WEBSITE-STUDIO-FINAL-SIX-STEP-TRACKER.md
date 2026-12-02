@@ -275,3 +275,10 @@ Final testing, browser/device acceptance, extracted ZIP verification, bug fixing
 - Order cards now show purchased line items (product name, SKU, quantity and line total) from the project-scoped order snapshot.
 - GitHub Actions run `46917109147` succeeded: **267 tests passed, 0 failed; Vite production build passed**. Both isolated Preview D1 preparation jobs succeeded; Cloudflare Access and R2/Worker deployment remain gated/skipped.
 - Step 3 remains the active blocked infrastructure step. Step 4's automation is prepared but will not be started until Step 3 is complete and the owner is notified. No Production resources were changed.
+
+
+## Store exports reflect filtered data — 2026-12-02
+
+- Store order CSV now includes purchased line-item snapshots: item count, product/SKU/quantity summary, and per-line totals in minor currency units.
+- Product CSV export now follows the active product search/status filter, matching the already-filtered order and category export behavior. UI messaging and disabled state use the filtered result count.
+- Regression coverage verifies order CSV line items and spreadsheet-formula neutralization. GitHub Actions verification for these changes is pending.
