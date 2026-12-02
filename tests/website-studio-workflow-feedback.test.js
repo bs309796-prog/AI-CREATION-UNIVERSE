@@ -30,7 +30,6 @@ test("Blog and Store admin lists distinguish first-use empty from filtered-empty
   assert.match(source, /storeOrders\.length \? "No orders match the current search or status filter\." : "No customer orders loaded\."/);
 });
 
-import { classifyWebsiteStudioFeedback } from "../src/studio/feedback.js";
 
 test("feedback severity classification distinguishes success, warning, error and info", () => {
   assert.equal(classifyWebsiteStudioFeedback("Website published successfully."), "success");
@@ -48,7 +47,6 @@ test("error feedback uses assertive alert semantics while non-errors use status"
 });
 
 
-import { getWebsiteStudioRecoveryGuidance } from "../src/studio/feedback.js";
 
 test("recovery guidance is contextual and avoids exposing private credentials", () => {
   assert.match(getWebsiteStudioRecoveryGuidance("Publishing failed"), /published URL and release history/);
