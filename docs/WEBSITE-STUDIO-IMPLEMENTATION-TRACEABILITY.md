@@ -520,3 +520,10 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - `tests/website-studio-workflow-feedback.test.js` covers “was not generated”, “wasn't generated”, “was not optimized”, and “did not optimize”, plus affirmative success controls.
 - Source commit `acc9476`; test commit `2c4e524`.
 - Automated execution, exact-head CI/build and fresh Preview are pending. No Production change.
+
+
+## WS-006 — reusable-component name prerequisite feedback — 2026-12-03
+
+- The real editor prompt “Enter a name for this reusable component.” is now classified as a warning, with recovery guidance to complete the required information while preserving current work.
+- Source commit `0b711ef`; regression test commit `9b89cf0`.
+- Exact-head automated test/build and Preview verification pending; no Production changes.
