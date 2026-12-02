@@ -514,3 +514,9 @@ At the end of every session append:
 - Regression-test commit: `ade3ce5fa8000bee27520fdcbc0bc0eb7854dccc`. Added cases for all-missing references, empty/whitespace-only referenced elements, and multi-ID references with a valid meaningful label.
 - Exact-head CI/build and Cloudflare Preview are pending. This is a lightweight HTML heuristic; browser accessibility-tree and assistive-technology checks remain necessary.
 - WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED. PR #13 remains unmerged. Production unchanged.
+
+
+## 2026-12-03 — aria-labelledby reference validation checkpoint
+- GitHub Actions run `46958321601`, job `143738885998`: **323/323 tests passed, 0 failed**; `npm run build` succeeded. Build emitted the existing advisory that the main JS chunk exceeds 500 kB; this did not fail the build.
+- The run log confirms the new regression cases are included in the 323-test suite. No Cloudflare Preview URL/check for this exact application-source head was verified in this checkpoint; do not treat CI success as Preview or browser acceptance.
+- Browser/device and assistive-technology acceptance remains pending. WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED. PR remains unmerged; Production unchanged.
