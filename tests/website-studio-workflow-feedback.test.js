@@ -121,3 +121,11 @@ test("negative management outcomes are not classified as success", () => {
   assert.equal(classifyWebsiteStudioFeedback("The article was not deleted."), "warning");
   assert.equal(classifyWebsiteStudioFeedback("The product was not archived."), "warning");
 });
+
+
+test("generation limits and validation constraints are warnings with useful recovery guidance", () => {
+  assert.equal(classifyWebsiteStudioFeedback("Daily limit reached. Try again later."), "warning");
+  assert.equal(classifyWebsiteStudioFeedback("Maximum 8 pages allowed."), "warning");
+  assert.match(getWebsiteStudioRecoveryGuidance("Daily limit reached; 1 credit remains."), /remaining credits/);
+  assert.match(getWebsiteStudioRecoveryGuidance("Maximum 8 pages allowed."), /validation requirement/);
+});
