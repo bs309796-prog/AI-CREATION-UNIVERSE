@@ -132,6 +132,13 @@ These are development-preview tests, not production deployment verification. Des
 - Regression coverage verifies search, case-insensitive IDs, empty/malformed inputs, quoted commas, formula-leading names and CRLF row boundaries. GitHub Actions verification is pending for this increment.
 
 
+## Store category export refinement — 2026-12-02
+
+- Category search now exports only the currently filtered categories; an explicit empty-state message appears when there are no matches or no categories.
+- Corrected the category CSV timestamp field against the actual Store API: `list_categories` now returns `created_at`, and the CSV formatter supports the API's snake_case field (with camelCase compatibility).
+- Regression test now asserts that the creation timestamp is present in exported CSV. The UI, API and test changes are awaiting the associated GitHub Actions verification.
+
+
 ## Current status
 
 - Initial source audit: completed.
