@@ -194,10 +194,8 @@ export async function onRequestPost({ request, env }) {
     if (!validProjectId(projectId)) {
       return reply({ success: false, error: "Invalid Website ID." }, 400);
     }
-    if (!/^[A-Za-z0-9_-]{40,64}$/.test(ownerKey)) {
-      return reply({ success: false, error: "A valid private Owner Key is required." }, 400);
-    }
-    if (!["save", "load", "history", "restore", "rename", "delete"].includes(action)) {
+    const ownerKeyValid = /^[A-Za-z0-9_-]{40,64}$/.test(ownerKey);
+    if (!["save", "load", "history", "restore", "rename", "delete", "account_load"].includes(action)) {
       return reply({ success: false, error: "Unsupported cloud project action." }, 400);
     }
 
@@ -205,12 +203,45 @@ export async function onRequestPost({ request, env }) {
     try { platformUser = await getPlatformUser(request, env); }
     catch (authError) { return reply({ success: false, error: authError?.message || "Platform account session is invalid." }, authError?.status || 401); }
 
-    const { owner, exists } = await authenticate(env.DB, projectId, ownerKey);
+    if (action === "account_load") {
+      if (!platformUser) return reply({ success: false, error: "Sign in to the account that owns this website." }, 401);
+      const row = await primaryDatabase(env.DB).prepare(
+        "SELECT project_name, project_json, current_version, updated_at FROM website_cloud_projects WHERE project_id = ? AND owner_user_id = ? LIMIT 1"
+      ).bind(projectId, platformUser.id).first();
+      if (!row) return reply({ success: false, error: "This website is not linked to your signed-in account." }, 404);
+      let project;
+      try { project = JSON.parse(row.project_json); }
+      catch { return reply({ success: false, error: "Saved website project data is invalid." }, 500); }
+      return reply({ success: true, action: "account_load", projectId, projectName: row.project_name, version: Number(row.current_version), updatedAt: row.updated_at, project });
+    }
+
+    let owner = null;
+    let exists = false;
+    if (ownerKeyValid) {
+      const authenticated = await authenticate(env.DB, projectId, ownerKey);
+      owner = authenticated.owner;
+      exists = authenticated.exists;
+    }
+    if (!owner && platformUser) {
+      const accountOwner = await primaryDatabase(env.DB).prepare(
+        "SELECT project_id, owner_key_hash, owner_user_id, project_name, current_version, created_at, updated_at FROM website_cloud_projects WHERE project_id = ? AND owner_user_id = ? LIMIT 1"
+      ).bind(projectId, platformUser.id).first();
+      if (accountOwner) { owner = accountOwner; exists = true; }
+    }
+    if (!exists) {
+      const existingProject = await primaryDatabase(env.DB).prepare(
+        "SELECT project_id FROM website_cloud_projects WHERE project_id = ? LIMIT 1"
+      ).bind(projectId).first();
+      exists = Boolean(existingProject);
+    }
     if (exists && !owner) {
-      return reply({ success: false, error: "Owner authentication failed. Restore the original private project backup and Owner Key." }, 401);
+      return reply({ success: false, error: "Owner authentication failed. Sign in to the linked account or provide the original private Owner Key." }, 401);
     }
     if (owner?.owner_user_id && platformUser && owner.owner_user_id !== platformUser.id) {
       return reply({ success: false, error: "This website is linked to a different platform account." }, 403);
+    }
+    if (action === "save" && !exists && !ownerKeyValid) {
+      return reply({ success: false, error: "A private Owner Key is required when creating a new cloud project." }, 400);
     }
     if (!exists && action !== "save") {
       return reply({ success: false, error: "No cloud copy exists for this Website ID yet." }, 404);
@@ -231,7 +262,7 @@ export async function onRequestPost({ request, env }) {
 
       const now = new Date().toISOString();
       const projectName = cleanName(body.projectName, cleanName(project.name));
-      const ownerKeyHash = await sha256Hex(ownerKey);
+      const ownerKeyHash = ownerKeyValid ? await sha256Hex(ownerKey) : owner?.owner_key_hash;
       const statements = [];
 
       if (exists) {

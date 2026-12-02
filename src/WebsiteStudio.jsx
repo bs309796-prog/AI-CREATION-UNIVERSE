@@ -1,3 +1,4 @@
+import { getPlatformAuthHeaders } from "./platform-auth-client.js";
 
 import React, { useState, useEffect, useRef } from "react";
 import JSZip from "jszip";
@@ -1273,6 +1274,35 @@ export default function WebsiteStudio({ onBack }) {
     if (!activePageId && website.pages[0]) setActivePageId(website.pages[0].id);
   }, [website.pages, activePageId]);
 
+  useEffect(() => {
+    const projectId = localStorage.getItem("acu-open-account-project-id");
+    if (!projectId) return;
+    localStorage.removeItem("acu-open-account-project-id");
+    let cancelled = false;
+    (async () => {
+      try {
+        const authHeaders = await getPlatformAuthHeaders();
+        if (!authHeaders.Authorization) throw new Error("Sign in under My Account before opening account cloud projects.");
+        const response = await fetch("/api/cloud-project", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...authHeaders },
+          body: JSON.stringify({ action: "account_load", projectId })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.success) throw new Error(data.error || "Account cloud project could not be opened.");
+        if (cancelled) return;
+        const loaded = normalizeWebsite(data.project);
+        setWebsite(loaded);
+        setActivePageId(loaded.pages[0]?.id || null);
+        setActiveSectionId(null);
+        setMessage("Account cloud project opened: " + (data.projectName || loaded.name));
+      } catch (error) {
+        if (!cancelled) setMessage(error.message || "Could not open account cloud project.");
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
   // Keep publish/domain panels in sync when the website or its hosting state changes.
   useEffect(() => {
     setPublishedUrl(website.publishedUrl || "");
@@ -1441,10 +1471,11 @@ export default function WebsiteStudio({ onBack }) {
   const updateWebsite = (changes) => setWebsite(current => ({ ...current, ...changes }));
 
   const blogCMSRequest = async (action, extra = {}) => {
-    if (!website.ownerKey) throw new Error("पहले Website को Save to Cloud करें, फिर Blog CMS activate होगा।");
+    const authHeaders = await getPlatformAuthHeaders();
+    if (!website.ownerKey && !authHeaders.Authorization) throw new Error("पहले Website को Save to Cloud करें या My Account में sign in करें।");
     const response = await fetch("/api/website-blog", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...authHeaders },
       body: JSON.stringify({ projectId: website.projectId, ownerKey: website.ownerKey, action, ...extra })
     });
     const data = await response.json().catch(() => ({}));
@@ -1506,8 +1537,9 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const storeRequest = async (action, extra = {}) => {
-    if (!website.ownerKey) throw new Error("पहले Website को Save to Cloud करें, फिर Store Manager activate होगा।");
-    const response = await fetch("/api/website-store", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ projectId: website.projectId, ownerKey: website.ownerKey, action, ...extra }) });
+    const authHeaders = await getPlatformAuthHeaders();
+    if (!website.ownerKey && !authHeaders.Authorization) throw new Error("पहले Website को Save to Cloud करें या My Account में sign in करें।");
+    const response = await fetch("/api/website-store", { method: "POST", headers: { "Content-Type": "application/json", ...authHeaders }, body: JSON.stringify({ projectId: website.projectId, ownerKey: website.ownerKey, action, ...extra }) });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.success) throw new Error(data.error || "Store request failed.");
     return data;
@@ -1823,7 +1855,7 @@ export default function WebsiteStudio({ onBack }) {
     try {
       const response = await fetch("/api/generate", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(await getPlatformAuthHeaders()) },
         body: JSON.stringify({ prompt: prompt.trim(), mode: "fullWebsite" })
       });
       const contentType = response.headers.get("content-type") || "";
@@ -1910,7 +1942,7 @@ export default function WebsiteStudio({ onBack }) {
       }
       const response = await fetch("/api/generate", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(await getPlatformAuthHeaders()) },
         body: JSON.stringify({ prompt: prompt.trim(), mode: "reviseWebsite", website: revisionWebsite })
       });
       const contentType = response.headers.get("content-type") || "";
@@ -2008,7 +2040,7 @@ export default function WebsiteStudio({ onBack }) {
     try {
       const response = await fetch("/api/generate", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(await getPlatformAuthHeaders()) },
         body: JSON.stringify({ prompt: prompt.trim(), mode: "fullCode" })
       });
       const contentType = response.headers.get("content-type") || "";
@@ -2250,7 +2282,7 @@ export default function WebsiteStudio({ onBack }) {
   const cloudProjectAction = async (action, extra = {}, identity = website) => {
     const response = await fetch("/api/cloud-project", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(await getPlatformAuthHeaders()) },
       body: JSON.stringify({
         action,
         projectId: identity.projectId,

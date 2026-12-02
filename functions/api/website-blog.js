@@ -1,3 +1,4 @@
+import { getPlatformUser } from "./_platform-auth.js";
 import { verifyWebsitePublicOrigin, withWebsiteCors, websitePreflightResponse } from "./_website-public-origin.js";
 import { previewDatabaseIsolated, previewDatabaseIsolationError } from "./_contact.js";
 
@@ -82,12 +83,14 @@ function constantTimeEqual(a, b) {
   return mismatch === 0;
 }
 
-async function authenticate(db, projectId, ownerKey) {
-  if (!PROJECT_RE.test(projectId) || !OWNER_KEY_RE.test(ownerKey)) return false;
+async function authenticate(db, projectId, ownerKey, userId = null) {
+  if (!PROJECT_RE.test(projectId)) return false;
   const row = await db.prepare(
-    "SELECT owner_key_hash FROM website_cloud_projects WHERE project_id = ? LIMIT 1"
+    "SELECT owner_key_hash, owner_user_id FROM website_cloud_projects WHERE project_id = ? LIMIT 1"
   ).bind(projectId).first();
-  if (!row?.owner_key_hash) return false;
+  if (!row) return false;
+  if (userId && row.owner_user_id === userId) return true;
+  if (!OWNER_KEY_RE.test(ownerKey) || !row.owner_key_hash) return false;
   return constantTimeEqual(row.owner_key_hash, await sha256(ownerKey));
 }
 
@@ -135,7 +138,7 @@ export async function onRequestGet({ request, env }) {
   const projectId = url.searchParams.get("projectId") || "";
   if (!PROJECT_RE.test(projectId)) return json({ success: false, error: "A valid projectId is required." }, 400);
   const access = await verifyWebsitePublicOrigin(request, env, projectId);
-  if (!access.allowed) return send({ success: false, error: "This origin is not verified for this website." }, 403);
+  if (!access.allowed) return json({ success: false, error: "This origin is not verified for this website." }, 403);
   const send = (data, status = 200) => withWebsiteCors(json(data, status), access.origin);
   const slug = text(url.searchParams.get("slug") || "", 110);
   const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit") || 20)));
@@ -166,7 +169,10 @@ export async function onRequestPost({ request, env }) {
   const access = await verifyWebsitePublicOrigin(request, env, projectId);
   if (!access.allowed) return send({ success: false, error: "This origin is not verified for this website." }, 403);
   const send = (data, status = 200) => withWebsiteCors(json(data, status), access.origin);
-  if (!await authenticate(env.DB, projectId, ownerKey)) {
+  let platformUser = null;
+  try { platformUser = await getPlatformUser(request, env); }
+  catch (authError) { return send({ success: false, error: authError?.message || "Platform account session is invalid." }, authError?.status || 401); }
+  if (!await authenticate(env.DB, projectId, ownerKey, platformUser?.id || null)) {
     return send({ success: false, error: "Website owner authentication failed." }, 401);
   }
   const action = text(body.action, 32);

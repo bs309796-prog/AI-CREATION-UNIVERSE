@@ -1,3 +1,4 @@
+import { getPlatformUser } from "./_platform-auth.js";
 import { verifyWebsitePublicOrigin, withWebsiteCors, websitePreflightResponse } from "./_website-public-origin.js";
 import { previewDatabaseIsolated, previewDatabaseIsolationError } from "./_contact.js";
 const PROJECT_RE=/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i, KEY_RE=/^[A-Za-z0-9_-]{40,64}$/, ID_RE=/^[A-Za-z0-9_-]{8,80}$/;
@@ -9,7 +10,7 @@ function money(v){return Number.isSafeInteger(v)&&v>=0?v:null;}
 async function bodyOf(req){const n=Number(req.headers.get("Content-Length")||0);if(Number.isFinite(n)&&n>65536)return null;const rd=req.body?.getReader();if(!rd)return null;const chunks=[];let size=0;try{while(true){const p=await rd.read();if(p.done)break;size+=p.value.byteLength;if(size>65536){await rd.cancel().catch(()=>{});return null;}chunks.push(p.value);}}catch{return null;}finally{rd.releaseLock();}try{const b=new Uint8Array(size);let o=0;for(const c of chunks){b.set(c,o);o+=c.length;}const x=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(b));return x&&typeof x==="object"&&!Array.isArray(x)?x:null;}catch{return null;}}
 async function hash(s){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("");}
 function same(a,b){if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;let x=0;for(let i=0;i<a.length;i++)x|=a.charCodeAt(i)^b.charCodeAt(i);return x===0;}
-async function owner(db,p,k){if(!PROJECT_RE.test(p)||!KEY_RE.test(k))return false;const r=await db.prepare("SELECT owner_key_hash FROM website_cloud_projects WHERE project_id=? LIMIT 1").bind(p).first();return !!r?.owner_key_hash&&same(r.owner_key_hash,await hash(k));}
+async function owner(db,p,k,userId=null){if(!PROJECT_RE.test(p))return false;const r=await db.prepare("SELECT owner_key_hash,owner_user_id FROM website_cloud_projects WHERE project_id=? LIMIT 1").bind(p).first();if(!r)return false;if(userId&&r.owner_user_id===userId)return true;if(!KEY_RE.test(k))return false;return !!r.owner_key_hash&&same(r.owner_key_hash,await hash(k));}
 function productRow(r){return{id:r.id,projectId:r.project_id,categoryId:r.category_id,sku:r.sku,slug:r.slug,name:r.name,description:r.description,imageUrl:r.image_url,priceMinor:r.price_minor,compareAtMinor:r.compare_at_minor,currency:r.currency,inventoryQuantity:r.inventory_quantity,isActive:!!r.is_active};}
 function orderRow(r){let a={};try{a=JSON.parse(r.shipping_address_json||"{}");}catch{}return{id:r.id,orderNumber:r.order_number,customerName:r.customer_name,customerEmail:r.customer_email,customerPhone:r.customer_phone,shippingAddress:a,currency:r.currency,subtotalMinor:r.subtotal_minor,shippingMinor:r.shipping_minor,totalMinor:r.total_minor,paymentMethod:r.payment_method,paymentStatus:r.payment_status,status:r.status,createdAt:r.created_at,updatedAt:r.updated_at};}
 async function products(db,p,active){const r=await db.prepare("SELECT * FROM website_store_products WHERE project_id=? "+(active?"AND is_active=1 ":"")+"ORDER BY updated_at DESC LIMIT 100").bind(p).all();return(r.results||[]).map(productRow);}
@@ -61,7 +62,8 @@ export async function onRequestPost({request,env}){
   try{await env.DB.batch(statements);}catch(e){if(String(e?.message||"").includes("PRODUCT_UNAVAILABLE_OR_OUT_OF_STOCK"))return send({success:false,error:"Stock changed during checkout. Refresh the cart and try again."},409);throw e;}
   return send({success:true,order:{id,orderNumber:orderNo,currency,subtotalMinor:subtotal,shippingMinor:shipping,totalMinor:total,status:"placed",paymentMethod:"cash_on_delivery",paymentStatus:"unpaid"}},201);
  }
- if(!await owner(env.DB,p,clean(b.ownerKey,80)))return send({success:false,error:"Website owner authentication failed."},401);
+ let platformUser=null;try{platformUser=await getPlatformUser(request,env);}catch(authError){return send({success:false,error:authError?.message||"Platform account session is invalid."},authError?.status||401);}
+ if(!await owner(env.DB,p,clean(b.ownerKey,80),platformUser?.id||null))return send({success:false,error:"Website owner authentication failed."},401);
  if(a==="get_settings"){
   const settings=await env.DB.prepare("SELECT store_name,currency,cod_enabled,shipping_fee_minor FROM website_store_settings WHERE project_id=? LIMIT 1").bind(p).first();
   return send({success:true,settings:settings||{store_name:"",currency:"INR",cod_enabled:1,shipping_fee_minor:0}});
