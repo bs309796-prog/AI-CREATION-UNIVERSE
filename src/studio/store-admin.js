@@ -21,3 +21,33 @@ export function filterStoreOrders(orders, search = "", status = "all") {
 }
 
 export const STORE_ORDER_FILTER_STATUSES = ["all", ...ORDER_STATUSES];
+
+import { csvCell } from "./csv.js";
+
+export function buildStoreOrdersCsv(orders) {
+  const columns = [
+    ["Order Number", order => order.orderNumber],
+    ["Created At", order => order.createdAt],
+    ["Customer Name", order => order.customerName],
+    ["Customer Email", order => order.customerEmail],
+    ["Customer Phone", order => order.customerPhone],
+    ["Order Status", order => order.status],
+    ["Payment Method", order => order.paymentMethod],
+    ["Payment Status", order => order.paymentStatus],
+    ["Currency", order => order.currency],
+    ["Subtotal Minor", order => order.subtotalMinor],
+    ["Shipping Minor", order => order.shippingMinor],
+    ["Tax Minor", order => order.taxMinor],
+    ["Total Minor", order => order.totalMinor],
+    ["Address Line 1", order => order.shippingAddress?.line1],
+    ["Address Line 2", order => order.shippingAddress?.line2],
+    ["City", order => order.shippingAddress?.city],
+    ["State", order => order.shippingAddress?.state],
+    ["Postal Code", order => order.shippingAddress?.postalCode],
+    ["Country", order => order.shippingAddress?.country]
+  ];
+  const rows = Array.isArray(orders) ? orders.filter(order => order && typeof order === "object") : [];
+  return [columns.map(([label]) => csvCell(label)).join(","), ...rows.map(order =>
+    columns.map(([, value]) => csvCell(value(order))).join(",")
+  )].join("\r\n");
+}
