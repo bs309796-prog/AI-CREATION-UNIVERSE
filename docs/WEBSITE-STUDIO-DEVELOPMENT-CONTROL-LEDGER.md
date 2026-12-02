@@ -520,3 +520,10 @@ At the end of every session append:
 - GitHub Actions run `46958321601`, job `143738885998`: **323/323 tests passed, 0 failed**; `npm run build` succeeded. Build emitted the existing advisory that the main JS chunk exceeds 500 kB; this did not fail the build.
 - The run log confirms the new regression cases are included in the 323-test suite. No Cloudflare Preview URL/check for this exact application-source head was verified in this checkpoint; do not treat CI success as Preview or browser acceptance.
 - Browser/device and assistive-technology acceptance remains pending. WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED. PR remains unmerged; Production unchanged.
+
+
+## 2026-12-03 — form-control aria-labelledby regression checkpoint
+- Source commit `04111c4`; tests `81b7dd1`. Added form-control reference validation and whitespace character-reference coverage.
+- Exact source-head Actions run `46958704626` checked out `81b7dd1a3aaa1c04d9f20aa894fa8f156bd8eb4a`: **326/326 tests passed; production build succeeded**. Main JS bundle >500 kB warning remains advisory.
+- Cloudflare Pages bot reported successful Preview deployment for docs head `1cf031b` at `https://96d59149.ai-creation-universe.pages.dev`; this docs-only commit contains the tested source head. Branch Preview URL: `https://website-studio-step1-editor.ai-creation-universe.pages.dev`. GitHub Actions' separate Preview smoke step was skipped; manual browser/device and assistive-technology acceptance remain pending.
+- WS-006 remains IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED. PR #13 remains OPEN/DRAFT/unmerged. Production unchanged.
