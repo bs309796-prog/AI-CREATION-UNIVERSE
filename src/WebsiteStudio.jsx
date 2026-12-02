@@ -4422,7 +4422,7 @@ export default function WebsiteStudio({ onBack }) {
               placeholder="https://example.com/social-preview.jpg" />
             <small>Use a public HTTPS image (ideally 1200 × 630). If blank, the page hero/section image is used automatically.</small>
             <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 12 }}>
-              <input type="checkbox" checked={activePage.noIndex === true}
+              <input type="checkbox" aria-label="Hide this page from search engine indexing" checked={activePage.noIndex === true}
                 onChange={e => updatePage(activePage.id, { noIndex: e.target.checked })} />
               Hide this page from search engine indexing (noindex)
             </label>
@@ -4591,7 +4591,7 @@ export default function WebsiteStudio({ onBack }) {
             {["background", "surface", "text", "accent"].map(key => (
               <label key={key} style={{ display: "block", marginBottom: 10 }}>
                 {key.toUpperCase()}
-                <input type="color" value={website.theme[key] || "#ffffff"}
+                <input type="color" aria-label={`${key} theme color`} value={website.theme[key] || "#ffffff"}
                   onChange={e => updateWebsite({ theme: { ...website.theme, [key]: e.target.value } })}
                   style={{ display: "block", width: "100%", height: 38 }} />
               </label>
@@ -4613,8 +4613,8 @@ export default function WebsiteStudio({ onBack }) {
             <input id="ws-theme-body-font-size" type="range" min="14" max="22" value={website.theme.bodyFontSize || 18} onChange={e => updateWebsite({ theme: { ...website.theme, bodyFontSize: Number(e.target.value) } })} style={{ width: "100%" }} />
             <label htmlFor="ws-theme-section-spacing">Section Spacing ({website.theme.sectionSpacing || 65}px)</label>
             <input id="ws-theme-section-spacing" type="range" min="32" max="100" step="4" value={website.theme.sectionSpacing || 65} onChange={e => updateWebsite({ theme: { ...website.theme, sectionSpacing: Number(e.target.value) } })} style={{ width: "100%" }} />
-            <label>Upload Custom Font (.woff2, .woff, .ttf, .otf)</label>
-            <input type="file" aria-label="Upload custom font" accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf" style={inputStyle} onChange={uploadCustomFont} />
+            <label htmlFor="ws-custom-font-upload">Upload Custom Font (.woff2, .woff, .ttf, .otf)</label>
+            <input id="ws-custom-font-upload" type="file" aria-label="Upload custom font" accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf" style={inputStyle} onChange={uploadCustomFont} />
             {(website.customFonts || []).map(font => <div key={font.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: 8, border: "1px solid #64748b", borderRadius: 8, marginTop: 7 }}>
               <span style={{ fontSize: 12 }}>{font.name}</span>
               <button type="button" style={buttonStyle} onClick={() => {
