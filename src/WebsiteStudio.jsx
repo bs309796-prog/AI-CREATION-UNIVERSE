@@ -9,6 +9,7 @@ import { auditCustomHtmlAccessibility } from "./studio/accessibility-audit.js";
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
 import { safeImageSource } from "./studio/website-images.js";
+import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, WEBSITE_SECTION_TYPES } from "./studio/website-normalization.js";
 
@@ -357,9 +358,7 @@ function normalizeWebsite(input, identityFallback = null) {
     seo: {
       title: String(input.seo?.title || base.seo.title).slice(0, 150),
       description: String(input.seo?.description || base.seo.description).slice(0, 300),
-      language: ["en", "hi", "en-IN", "hi-IN"].includes(input.seo?.language)
-        ? input.seo.language
-        : base.seo.language,
+      language: normalizeWebsiteLanguage(input.seo?.language, base.seo.language),
       faviconUrl: safeImageSource(input.seo?.faviconUrl || "")
     },
     customCode: {
@@ -3815,10 +3814,7 @@ export default function WebsiteStudio({ onBack }) {
             <label>Website Language</label>
             <select style={inputStyle} value={website.seo.language || "en"}
               onChange={e => updateWebsite({ seo: { ...website.seo, language: e.target.value } })}>
-              <option value="en">English</option>
-              <option value="hi">Hindi</option>
-              <option value="en-IN">English (India)</option>
-              <option value="hi-IN">Hindi (India)</option>
+              {WEBSITE_LANGUAGES.map(language => <option key={language.value} value={language.value}>{language.label}</option>)}
             </select>
           </div>}
 
