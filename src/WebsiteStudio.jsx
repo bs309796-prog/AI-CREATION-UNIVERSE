@@ -719,18 +719,38 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
    const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||"Store catalog unavailable.");
    settings=data.settings||settings;
    for(const root of roots){
-    root.replaceChildren();if(!data.products.length){root.append(node("p","No products are currently available."));continue;}
-    for(const product of data.products){
-     const card=node("article","","product-card");
-     if(product.imageUrl){const img=node("img");img.src=product.imageUrl;img.alt=product.name;img.loading="lazy";img.className="product-image";card.append(img);}
-     card.append(node("span","PRODUCT","catalog-label"),node("h3",product.name),node("strong",money(product.priceMinor,product.currency),"catalog-price"));
-     if(product.compareAtMinor!=null)card.append(node("del",money(product.compareAtMinor,product.currency),"catalog-compare-price"));
-     if(product.description)card.append(node("p",product.description));
-     if(product.inventoryQuantity!=null)card.append(node("small",product.inventoryQuantity+" in stock"));
-     const add=node("button","Add to Cart","catalog-action");add.type="button";add.disabled=product.inventoryQuantity===0;
-     add.addEventListener("click",()=>{const current=cart.get(product.id),quantity=(current?.quantity||0)+1;if(product.inventoryQuantity!=null&&quantity>product.inventoryQuantity){ensureCart();statusNode.textContent="Not enough stock.";return;}cart.set(product.id,{product,quantity});ensureCart();renderCart();});
-     card.append(add);root.append(card);
-    }
+    root.replaceChildren();
+    const toolbar=node("div","","storefront-toolbar");
+    const search=document.createElement("input");search.type="search";search.placeholder="Search products";search.setAttribute("aria-label","Search products");
+    const category=document.createElement("select");category.setAttribute("aria-label","Filter products by category");
+    const all=node("option","All categories");all.value="";category.append(all);
+    for(const item of data.categories||[]){const option=node("option",item.name);option.value=item.id;category.append(option);}
+    toolbar.append(search,category);root.append(toolbar);
+    const grid=node("div","","storefront-product-grid");root.append(grid);
+    const status=node("p","","storefront-catalog-status");status.setAttribute("aria-live","polite");root.append(status);
+    const render=()=>{
+     const term=search.value.trim().toLocaleLowerCase(),categoryId=category.value;
+     const filtered=(data.products||[]).filter(product=>
+      (!categoryId||product.categoryId===categoryId)&&
+      (!term||[product.name,product.description,product.sku].some(value=>String(value||"").toLocaleLowerCase().includes(term)))
+     );
+     grid.replaceChildren();
+     if(!filtered.length){status.textContent=data.products?.length?"No products match your filters.":"No products are currently available.";return;}
+     status.textContent=filtered.length+" product"+(filtered.length===1?"":"s");
+     for(const product of filtered){
+      const card=node("article","","product-card");
+      if(product.imageUrl){const img=node("img");img.src=product.imageUrl;img.alt=product.name;img.loading="lazy";img.className="product-image";card.append(img);}
+      const categoryName=(data.categories||[]).find(item=>item.id===product.categoryId)?.name;
+      card.append(node("span",categoryName||"PRODUCT","catalog-label"),node("h3",product.name),node("strong",money(product.priceMinor,product.currency),"catalog-price"));
+      if(product.compareAtMinor!=null)card.append(node("del",money(product.compareAtMinor,product.currency),"catalog-compare-price"));
+      if(product.description)card.append(node("p",product.description));
+      if(product.inventoryQuantity!=null)card.append(node("small",product.inventoryQuantity+" in stock"));
+      const add=node("button","Add to Cart","catalog-action");add.type="button";add.disabled=product.inventoryQuantity===0;
+      add.addEventListener("click",()=>{const current=cart.get(product.id),quantity=(current?.quantity||0)+1;if(product.inventoryQuantity!=null&&quantity>product.inventoryQuantity){ensureCart();statusNode.textContent="Not enough stock.";return;}cart.set(product.id,{product,quantity});ensureCart();renderCart();});
+      card.append(add);grid.append(card);
+     }
+    };
+    search.addEventListener("input",render);category.addEventListener("change",render);render();
    }
   }catch(error){roots.forEach(root=>root.setAttribute("data-acu-catalog-error",error.message||"Store unavailable"));}
  }
