@@ -27,4 +27,10 @@ test("published Blog Markdown renderer keeps template regex escapes and uses saf
   assert.ok(source.includes("Article cover preview"), "Blog CMS should preview a selected cover image");
   assert.ok(source.includes("Use as Cover"), "Blog CMS should allow setting the supplied image as the article cover");
   assert.ok(source.includes("Insert into Article"), "Blog CMS should allow inserting image Markdown into article content");
+  assert.match(source, /Article tags preview/, "live article preview should display parsed tag chips");
+  assert.match(source, /blogCategories\.find\(category => category\.id === blogDraft\.categoryId\)/, "live article preview should resolve the selected category name");
+  assert.match(source, /blogDraft\.status === "published"/, "live article preview should clearly distinguish published and draft states");
+  assert.match(source, /Search preview/, "live article preview should expose SEO title and description");
+  assert.match(source, /Article cover\"/, "live article preview should include the selected cover image");
+  assert.match(source, /By \{blogDraft\.authorName\.trim\(\)\}/, "live article preview should show the author byline");
 });
