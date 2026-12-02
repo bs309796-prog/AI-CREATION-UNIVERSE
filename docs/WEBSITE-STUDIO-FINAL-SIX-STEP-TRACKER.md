@@ -65,7 +65,12 @@ Status: IN PROGRESS — automation prepared; owner configuration required
 
 ## Step 5 — Custom Domain and Hosting Lifecycle
 
-Status: PENDING
+Status: PENDING — source exists; Cloudflare for SaaS zone/fallback-origin setup is not confirmed
+
+- Pages custom-domain API source and shared Cloudflare for SaaS custom-hostname lifecycle source already exist; do not rebuild them.
+- No registered custom domain or connected Cloudflare zone was identified in the prior setup records; only `ai-creation-universe.pages.dev` is confirmed.
+- Complete the Preview lifecycle only after the owner identifies/provisions a real Cloudflare-managed zone and the fallback-origin hostname can be configured.
+
 
 - Complete Preview-only shared custom-hostname prerequisites.
 - Verify ownership/SSL state transitions, fallback origin, domain removal, and safe Pages-to-shared-hosting compatibility.
