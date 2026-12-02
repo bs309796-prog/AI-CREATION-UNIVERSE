@@ -443,3 +443,11 @@ At the end of every session append:
 - These messages now classify as warnings despite containing words such as `saved`, `updated`, or `imported`. Guidance distinguishes local-only storage from cloud synchronization, requires re-publish and URL/DNS/HTTPS verification before reusing an old URL, and recommends private backup before device-storage cleanup (never clear browser data).
 - Source commit `05105be`; regression test commit `1252a6e` (three focused groups).
 - Exact-head test/build/CI/Preview remain unverified. WS-006 IN PROGRESS; Step 1 OPEN; Production unchanged.
+
+
+## WS-006 — HTML import recovery routing and test harness repair — 2026-12-03
+
+- Continued the real `setMessage()` recovery audit and found HTML import failures were routed through the generic private-JSON import branch because the generic `/import/` matcher ran first. Reordered the HTML-specific matcher so standalone HTML guidance (5 MB limit, not a ZIP/folder importer, relative assets may need separate handling) is selected before generic backup guidance.
+- Found the feedback regression test file called `classifyWebsiteStudioFeedback` and `getWebsiteStudioRecoveryGuidance` without importing either function. Added the missing named import from `src/studio/feedback.js`; without it, the node:test file would fail with a ReferenceError before these assertions could validate behavior.
+- Source fix commits: `74393e6` and `68ce0ae`; test harness + HTML regression commit: `1f9a87b`.
+- `package.json` confirms `npm test` runs `node --test` in ESM mode. No local runner or exact-head GitHub Actions run has yet executed; do not count test assertions as passed. WS-006 IN PROGRESS; Step 1 OPEN; PR #13 draft; Production unchanged.
