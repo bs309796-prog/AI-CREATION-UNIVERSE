@@ -1,3 +1,4 @@
+import { verifyWebsitePublicOrigin, withWebsiteCors, websitePreflightResponse } from "./_website-public-origin.js";
 import { previewDatabaseIsolated, previewDatabaseIsolationError } from "./_contact.js";
 
 const MAX_BODY_BYTES = 96 * 1024;
@@ -129,10 +130,13 @@ function mapPost(row) {
 }
 
 export async function onRequestGet({ request, env }) {
-  if (!env?.DB) return json({ success: false, error: "Blog storage is not configured." }, 503);
+  if (!env?.DB) return send({ success: false, error: "Blog storage is not configured." }, 503);
   const url = new URL(request.url);
   const projectId = url.searchParams.get("projectId") || "";
-  if (!PROJECT_RE.test(projectId)) return json({ success: false, error: "A valid projectId is required." }, 400);
+  if (!PROJECT_RE.test(projectId)) return send({ success: false, error: "A valid projectId is required." }, 400);
+  const access = await verifyWebsitePublicOrigin(request, env, projectId);
+  if (!access.allowed) return send({ success: false, error: "This origin is not verified for this website." }, 403);
+  const send = (data, status = 200) => withWebsiteCors(json(data, status), access.origin);
   const slug = text(url.searchParams.get("slug") || "", 110);
   const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit") || 20)));
   try {
@@ -140,27 +144,30 @@ export async function onRequestGet({ request, env }) {
       const row = await env.DB.prepare(
         "SELECT * FROM website_blog_posts WHERE project_id = ? AND slug = ? AND status = 'published' LIMIT 1"
       ).bind(projectId, slug).first();
-      if (!row) return json({ success: false, error: "Published article not found." }, 404);
-      return json({ success: true, post: mapPost(row) });
+      if (!row) return send({ success: false, error: "Published article not found." }, 404);
+      return send({ success: true, post: mapPost(row) });
     }
     const result = await env.DB.prepare(
       "SELECT * FROM website_blog_posts WHERE project_id = ? AND status = 'published' ORDER BY published_at DESC, created_at DESC LIMIT ?"
     ).bind(projectId, limit).all();
-    return json({ success: true, posts: (result.results || []).map(mapPost) });
+    return send({ success: true, posts: (result.results || []).map(mapPost) });
   } catch {
-    return json({ success: false, error: "Blog CMS migration is not applied in this environment." }, 503);
+    return send({ success: false, error: "Blog CMS migration is not applied in this environment." }, 503);
   }
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!previewDatabaseIsolated(request, env)) return json(previewDatabaseIsolationError(), 503);
-  if (!env?.DB) return json({ success: false, error: "Blog storage is not configured." }, 503);
+  if (!previewDatabaseIsolated(request, env)) return send(previewDatabaseIsolationError(), 503);
+  if (!env?.DB) return send({ success: false, error: "Blog storage is not configured." }, 503);
   const body = await readBody(request);
-  if (!body) return json({ success: false, error: "A valid JSON request under 96 KB is required." }, 400);
+  if (!body) return send({ success: false, error: "A valid JSON request under 96 KB is required." }, 400);
   const projectId = text(body.projectId, 80);
   const ownerKey = text(body.ownerKey, 80);
+  const access = await verifyWebsitePublicOrigin(request, env, projectId);
+  if (!access.allowed) return send({ success: false, error: "This origin is not verified for this website." }, 403);
+  const send = (data, status = 200) => withWebsiteCors(json(data, status), access.origin);
   if (!await authenticate(env.DB, projectId, ownerKey)) {
-    return json({ success: false, error: "Website owner authentication failed." }, 401);
+    return send({ success: false, error: "Website owner authentication failed." }, 401);
   }
   const action = text(body.action, 32);
   const now = new Date().toISOString();
@@ -170,91 +177,96 @@ export async function onRequestPost({ request, env }) {
       const result = await env.DB.prepare(
         "SELECT * FROM website_blog_posts WHERE project_id = ? ORDER BY updated_at DESC LIMIT 100"
       ).bind(projectId).all();
-      return json({ success: true, posts: (result.results || []).map(mapPost) });
+      return send({ success: true, posts: (result.results || []).map(mapPost) });
     }
 
     if (action === "create_category") {
       const name = text(body.name, 80);
       const slug = slugify(body.slug || name);
-      if (!name || !slug) return json({ success: false, error: "Category name and valid slug are required." }, 400);
+      if (!name || !slug) return send({ success: false, error: "Category name and valid slug are required." }, 400);
       const id = crypto.randomUUID();
       await env.DB.prepare(
         "INSERT INTO website_blog_categories (id, project_id, name, slug, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)"
       ).bind(id, projectId, name, slug, now, now).run();
-      return json({ success: true, category: { id, name, slug } }, 201);
+      return send({ success: true, category: { id, name, slug } }, 201);
     }
 
     if (action === "list_categories") {
       const result = await env.DB.prepare(
         "SELECT id, name, slug, created_at, updated_at FROM website_blog_categories WHERE project_id = ? ORDER BY name LIMIT 100"
       ).bind(projectId).all();
-      return json({ success: true, categories: result.results || [] });
+      return send({ success: true, categories: result.results || [] });
     }
 
     if (action === "create_post") {
       const post = normalizePost(body);
-      if (post.error) return json({ success: false, error: post.error }, 400);
+      if (post.error) return send({ success: false, error: post.error }, 400);
       if (post.categoryId) {
         const category = await env.DB.prepare(
           "SELECT id FROM website_blog_categories WHERE id = ? AND project_id = ?"
         ).bind(post.categoryId, projectId).first();
-        if (!category) return json({ success: false, error: "The selected category does not belong to this website." }, 400);
+        if (!category) return send({ success: false, error: "The selected category does not belong to this website." }, 400);
       }
       const id = crypto.randomUUID();
       const publishedAt = post.status === "published" ? now : null;
       await env.DB.prepare(
         "INSERT INTO website_blog_posts (id, project_id, category_id, slug, title, excerpt, content_markdown, author_name, cover_image_url, tags_json, status, seo_title, seo_description, published_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
       ).bind(id, projectId, post.categoryId, post.slug, post.title, post.excerpt, post.content, post.author, post.coverImageUrl, JSON.stringify(post.tags), post.status, post.seoTitle, post.seoDescription, publishedAt, now, now).run();
-      return json({ success: true, post: { id, ...post, projectId, publishedAt, createdAt: now, updatedAt: now } }, 201);
+      return send({ success: true, post: { id, ...post, projectId, publishedAt, createdAt: now, updatedAt: now } }, 201);
     }
 
     if (action === "update_post") {
       const id = text(body.id, 80);
-      if (!ID_RE.test(id)) return json({ success: false, error: "A valid post id is required." }, 400);
+      if (!ID_RE.test(id)) return send({ success: false, error: "A valid post id is required." }, 400);
       const existing = await env.DB.prepare(
         "SELECT * FROM website_blog_posts WHERE id = ? AND project_id = ? LIMIT 1"
       ).bind(id, projectId).first();
-      if (!existing) return json({ success: false, error: "Article not found." }, 404);
+      if (!existing) return send({ success: false, error: "Article not found." }, 404);
       const post = normalizePost(body, existing);
-      if (post.error) return json({ success: false, error: post.error }, 400);
+      if (post.error) return send({ success: false, error: post.error }, 400);
       if (post.categoryId) {
         const category = await env.DB.prepare(
           "SELECT id FROM website_blog_categories WHERE id = ? AND project_id = ?"
         ).bind(post.categoryId, projectId).first();
-        if (!category) return json({ success: false, error: "The selected category does not belong to this website." }, 400);
+        if (!category) return send({ success: false, error: "The selected category does not belong to this website." }, 400);
       }
       const publishedAt = post.status === "published" ? (existing.published_at || now) : null;
       await env.DB.prepare(
         "UPDATE website_blog_posts SET category_id = ?, slug = ?, title = ?, excerpt = ?, content_markdown = ?, author_name = ?, cover_image_url = ?, tags_json = ?, status = ?, seo_title = ?, seo_description = ?, published_at = ?, updated_at = ? WHERE id = ? AND project_id = ?"
       ).bind(post.categoryId, post.slug, post.title, post.excerpt, post.content, post.author, post.coverImageUrl, JSON.stringify(post.tags), post.status, post.seoTitle, post.seoDescription, publishedAt, now, id, projectId).run();
-      return json({ success: true, post: { id, ...post, projectId, publishedAt, createdAt: existing.created_at, updatedAt: now } });
+      return send({ success: true, post: { id, ...post, projectId, publishedAt, createdAt: existing.created_at, updatedAt: now } });
     }
 
     if (action === "delete_post") {
       const id = text(body.id, 80);
-      if (!ID_RE.test(id)) return json({ success: false, error: "A valid post id is required." }, 400);
+      if (!ID_RE.test(id)) return send({ success: false, error: "A valid post id is required." }, 400);
       const result = await env.DB.prepare(
         "DELETE FROM website_blog_posts WHERE id = ? AND project_id = ?"
       ).bind(id, projectId).run();
-      if (!result.meta?.changes) return json({ success: false, error: "Article not found." }, 404);
-      return json({ success: true, deleted: true });
+      if (!result.meta?.changes) return send({ success: false, error: "Article not found." }, 404);
+      return send({ success: true, deleted: true });
     }
 
     if (action === "delete_category") {
       const id = text(body.id, 80);
-      if (!ID_RE.test(id)) return json({ success: false, error: "A valid category id is required." }, 400);
+      if (!ID_RE.test(id)) return send({ success: false, error: "A valid category id is required." }, 400);
       const result = await env.DB.prepare(
         "DELETE FROM website_blog_categories WHERE id = ? AND project_id = ?"
       ).bind(id, projectId).run();
-      if (!result.meta?.changes) return json({ success: false, error: "Category not found." }, 404);
-      return json({ success: true, deleted: true });
+      if (!result.meta?.changes) return send({ success: false, error: "Category not found." }, 404);
+      return send({ success: true, deleted: true });
     }
 
-    return json({ success: false, error: "Unsupported Blog CMS action." }, 400);
+    return send({ success: false, error: "Unsupported Blog CMS action." }, 400);
   } catch (error) {
     if (String(error?.message || "").includes("UNIQUE")) {
-      return json({ success: false, error: "That article or category URL/name is already in use." }, 409);
+      return send({ success: false, error: "That article or category URL/name is already in use." }, 409);
     }
-    return json({ success: false, error: "Blog CMS request could not be completed." }, 500);
+    return send({ success: false, error: "Blog CMS request could not be completed." }, 500);
   }
+}
+
+export async function onRequestOptions({ request, env }) {
+  const projectId = new URL(request.url).searchParams.get("projectId") || "";
+  return websitePreflightResponse(await verifyWebsitePublicOrigin(request, env, projectId));
 }

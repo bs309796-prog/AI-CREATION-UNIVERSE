@@ -296,6 +296,20 @@ export async function onRequestPost({ request, env }) {
       throw new Error(`Cloudflare returned an unrecognized deployment status: ${deploymentStatus}. The website was not confirmed live.`);
     }
     const isLive = deploymentStatus === "success";
+    if (isLive) {
+      try {
+        const hostname = new URL(url).hostname.toLowerCase();
+        const verifiedAt = new Date().toISOString();
+        await env.DB.prepare(
+          "INSERT INTO website_published_origins (hostname, project_id, provider, is_active, verified_at, created_at, updated_at) VALUES (?, ?, 'pages', 1, ?, ?, ?) ON CONFLICT(hostname) DO UPDATE SET project_id = excluded.project_id, provider = excluded.provider, is_active = 1, verified_at = excluded.verified_at, updated_at = excluded.updated_at"
+        ).bind(hostname, projectId, verifiedAt, verifiedAt, verifiedAt).run();
+      } catch (originError) {
+        // Publishing remains successful if the optional origin registry migration
+        // has not yet been applied in an older environment. Public cross-origin APIs
+        // stay closed until the registry is available and the origin is recorded.
+        console.warn("WEBSITE_PUBLISHED_ORIGIN_REGISTRY_UNAVAILABLE:", originError?.message || "Unknown error");
+      }
+    }
     return reply({
       success: true,
       projectName,
