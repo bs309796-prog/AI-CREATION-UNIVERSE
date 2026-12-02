@@ -795,6 +795,8 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
       const heroSource = safeImageSource(section.heroBackgroundImage || section.image);
       const heroStyles = [
         heroSource ? `--hero-background-image:url('${heroSource}')` : "",
+        `--hero-overlay-opacity:${design.heroOverlayOpacity / 100}`,
+        `--hero-background-position:${design.heroBackgroundPosition}`,
         ...designStyles
       ].filter(Boolean);
       const heroStyle = heroStyles.length ? ` style="${escapeHTML(heroStyles.join(";"))}"` : "";
@@ -892,7 +894,7 @@ ${socialImage ? `<meta name="twitter:image" content="${escapeHTML(socialImage)}"
 ${customFontCSS}
 *{box-sizing:border-box}body{margin:0;font-family:${theme.font || "Arial,sans-serif"};font-size:${Math.max(14,Math.min(22,Number(theme.bodyFontSize)||18))}px;background:${theme.background || "#fff"};color:${theme.text || "#172033"}}
 section{padding:${Math.max(32,Math.min(100,Number(theme.sectionSpacing)||65))}px 7%;text-align:center}h1,h2,h3{font-family:${theme.headingFont || theme.font || "Arial,sans-serif"}}h2{font-size:clamp(24px,3vw,34px)}p{font-size:inherit}section:nth-child(even){background:${theme.surface || "#f3f4f6"}}
-.hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:clamp(430px,68vh,760px);padding:clamp(76px,11vw,150px) 7%;background-color:${theme.accent || "#6c5ce7"};background-image:linear-gradient(110deg,rgba(5,9,18,.82),rgba(5,9,18,.48)),var(--hero-background-image,none);background-size:cover;background-position:center;background-repeat:no-repeat;color:white}
+.hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:clamp(430px,68vh,760px);padding:clamp(76px,11vw,150px) 7%;background-color:${theme.accent || "#6c5ce7"};background-image:linear-gradient(110deg,rgba(5,9,18,var(--hero-overlay-opacity,.62)),rgba(5,9,18,calc(var(--hero-overlay-opacity,.62)*.58))),var(--hero-background-image,none);background-size:cover;background-position:var(--hero-background-position,center);background-repeat:no-repeat;color:white}
 .hero-overlay{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 75% 45%,rgba(25,217,255,.12),transparent 45%)}
 .hero-content{position:relative;z-index:1;width:min(100%,980px);margin:auto;text-align:center}
 .hero h1{max-width:950px;margin:0 auto 18px;font-size:clamp(36px,6.5vw,76px);line-height:1.05;letter-spacing:-.04em;text-shadow:0 4px 28px rgba(0,0,0,.35)}
@@ -3011,9 +3013,10 @@ export default function WebsiteStudio({ onBack }) {
               textAlign: "center", cursor: "pointer",
               backgroundColor: section.type === "hero" ? theme.accent : "transparent",
               backgroundImage: section.type === "hero" && (section.heroBackgroundImage || section.image)
-                ? `linear-gradient(110deg,rgba(5,9,18,.82),rgba(5,9,18,.48)),url("${section.heroBackgroundImage || section.image}")`
+                ? `linear-gradient(110deg,rgba(5,9,18,${normalizeSectionDesign(section).heroOverlayOpacity / 100}),rgba(5,9,18,${normalizeSectionDesign(section).heroOverlayOpacity / 100 * .58})),url("${section.heroBackgroundImage || section.image}")`
                 : undefined,
-              backgroundSize: "cover", backgroundPosition: "center",
+              backgroundSize: "cover",
+              backgroundPosition: section.type === "hero" ? normalizeSectionDesign(section).heroBackgroundPosition : "center",
               color: section.type === "hero" ? "#fff" : theme.text,
               border: activeSectionId === section.id ? "2px solid #f59e0b" : "2px solid transparent",
               borderRadius: (section.cornerRadius || 0) + "px",
@@ -3559,6 +3562,21 @@ export default function WebsiteStudio({ onBack }) {
               onChange={e => updateSection(activeSection.id, { shadow: e.target.value })}>
               <option value="none">No shadow</option><option value="soft">Soft</option><option value="lifted">Lifted</option>
             </select>
+            {activeSection.type === "hero" && <>
+              <label>Hero Image Overlay: {normalizeSectionDesign(activeSection).heroOverlayOpacity}%</label>
+              <input type="range" min="0" max="90" step="1" style={{ ...inputStyle, padding: 0 }}
+                value={normalizeSectionDesign(activeSection).heroOverlayOpacity}
+                onChange={e => updateSection(activeSection.id, { heroOverlayOpacity: Number(e.target.value) })} />
+              <label>Hero Image Position</label>
+              <select style={inputStyle} value={normalizeSectionDesign(activeSection).heroBackgroundPosition}
+                onChange={e => updateSection(activeSection.id, { heroBackgroundPosition: e.target.value })}>
+                <option value="center">Center</option><option value="center top">Top</option>
+                <option value="center bottom">Bottom</option><option value="left center">Left</option>
+                <option value="right center">Right</option><option value="left top">Top left</option>
+                <option value="right top">Top right</option><option value="left bottom">Bottom left</option>
+                <option value="right bottom">Bottom right</option>
+              </select>
+            </>}
             {activeSection.type !== "footer" && <>
               <label>{["contact", "form"].includes(activeSection.type) ? "Submit Button Text" : "Button Text"}</label>
               <input style={inputStyle} value={activeSection.buttonText || ""}
