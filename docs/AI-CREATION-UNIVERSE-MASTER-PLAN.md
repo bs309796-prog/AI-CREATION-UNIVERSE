@@ -317,3 +317,13 @@ The Website Studio source now includes a first real Blog CMS foundation; this is
 - GitHub Actions run `46839102880` completed successfully: **211 regression tests passed, 0 failed; Vite production build passed**. The Pages Preview D1 provisioning job applied/verified **12 migrations** and read back the dedicated Preview `DB` binding; shared-hosting D1 preparation succeeded without requesting R2. Access and R2/Worker deployment remain gated.
 - This is a CMS data/API and editor foundation, not yet the complete public blog publishing experience. Article-detail rendering in generated websites, public listing integration, rich-text/Markdown rendering and sanitization, media uploads, SEO/canonical output, and full runtime acceptance remain outstanding.
 - Production `main`, Production D1 and the live website were not changed.
+
+## Website Studio continuation — Store foundation — 2026-12-02
+
+- Added migration `0013_website_storefront.sql`: tenant-scoped product categories/catalog, price and currency fields, optional inventory, store settings, COD orders and immutable order-item snapshots. SQLite triggers atomically validate/reserve stock during D1 batch checkout and restore stock when an order is cancelled.
+- Added `functions/api/website-store.js`: Owner-Key-authenticated product/category/order management; public active-product catalog; server-side order total calculation; address/contact validation; Cash-on-Delivery order creation; order status transitions; delivery marks COD as paid; cancellation restocks.
+- Added migration `0014_website_store_order_rate_limits.sql` and hashed-IP checkout attempt limiting (5 attempts per 15-minute window). Raw IP is not stored.
+- Integrated a Store Manager panel into active `src/WebsiteStudio.jsx` for product/category CRUD, price, SKU, image URL, stock, active/archive status, and order lifecycle management.
+- Online card/UPI/net-banking payment is deliberately not enabled. COD is the only implemented checkout method until a payment gateway is approved, configured and verified. Customer-facing cart/checkout UI and published-site API origin allowlisting/rendering remain outstanding.
+- GitHub Actions run `46840794401`: **216 regression tests passed, 0 failed; Vite production build passed**. Pages Preview D1 provisioning applied/verified **14 migrations**, confirmed the isolated Preview `DB` binding, and explicitly left the Production binding unchanged. Shared Hosting Preview D1 migration preparation succeeded; R2/Worker and Access remained gated.
+- This is the Store catalog/order backend and owner management foundation, not a claim that the full public e-commerce journey or online payment processing is complete. No Production `main`, Production D1, R2 activation or paid service was changed.

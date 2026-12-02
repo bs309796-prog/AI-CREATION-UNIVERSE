@@ -1183,3 +1183,12 @@ Do not describe the Website Studio as complete until the development scope above
 - Added four Blog CMS regression tests. GitHub Actions run `46839102880`: **211 tests passed, 0 failed; Vite build passed**. Pages Preview D1 provisioning applied/verified 12 migrations and confirmed the isolated Preview binding.
 - Remaining CMS integration: generated-site blog listing and detail-page rendering, safe Markdown rendering/sanitization, media upload workflow, public SEO metadata/canonical handling, and Preview runtime acceptance.
 - No Production branch, Production D1, R2 activation, paid service, or public hosting route was changed.
+
+## Storefront and order-management implementation increment — 2026-12-02
+
+- Added tenant-scoped product/category/order schema in migrations 0013 and 0014, including stock-guard/reservation/restock triggers and hashed-IP checkout rate limits.
+- Added Owner-Key product/category management, public active-product catalog, server-priced Cash-on-Delivery checkout, immutable order item snapshots, and guarded order status transitions in `functions/api/website-store.js`.
+- Added Store Manager UI in the active Builder for product creation/edit/archive, category management, inventory and COD order management.
+- COD delivery transitions to paid; cancellation restores reserved stock. Online gateway payments are not enabled and no gateway/paid tier was activated.
+- GitHub Actions run `46840794401`: **216 tests passed, 0 failed; Vite build passed**. Pages Preview D1 provisioning applied/verified 14 migrations and read back the isolated Preview binding; Production binding unchanged.
+- Remaining e-commerce work: customer-facing cart and checkout pages, verified-origin/CORS integration for separately hosted sites, store settings and shipping/tax rules, online payment gateway/webhooks/refunds/invoices, and full Preview runtime acceptance.

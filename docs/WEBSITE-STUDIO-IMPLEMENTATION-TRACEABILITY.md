@@ -310,3 +310,11 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 | Real blog/news article management | `migrations/0012_website_blog_cms.sql`, `functions/api/website-blog.js`, active Blog CMS panel in `src/WebsiteStudio.jsx` | Project-scoped categories and article CRUD, tags, Markdown body, author, cover image, SEO fields, and draft/published/archived state are implemented; owner authentication and published-only public reads are implemented. Public generated-site listing/detail rendering, safe Markdown rendering, media workflow and Preview runtime acceptance remain. |
 
 Automated evidence: run `46839102880` passed **211 regression tests**, 0 failures, and Vite build. Pages Preview D1 migration job applied/verified 12 migrations and read back the isolated binding. This does not count as final end-to-end CMS acceptance.
+
+## Additive Phase B traceability update — Store foundation — 2026-12-02
+
+| Phase B requirement | New source implementation | Current state / remaining work |
+|---|---|---|
+| Real e-commerce catalog and order lifecycle | `migrations/0013_website_storefront.sql`, `migrations/0014_website_store_order_rate_limits.sql`, `functions/api/website-store.js`, Store Manager panel in `src/WebsiteStudio.jsx` | Tenant-scoped categories/products, pricing, optional stock, public active catalog API, COD checkout API, server-side totals, stock reservation/restock triggers, order snapshots, status transitions and hashed-IP rate limiting implemented. Customer-facing cart/checkout rendering, published-origin/CORS integration, settings/tax/shipping and online payment provider/webhooks/refunds remain. |
+
+Automated evidence: GitHub Actions run `46840794401` passed **216 tests**, 0 failures, and Vite build. Pages Preview D1 applied/verified 14 migrations and confirmed the dedicated Preview binding; Production binding was left unchanged. No end-to-end customer checkout acceptance is claimed.

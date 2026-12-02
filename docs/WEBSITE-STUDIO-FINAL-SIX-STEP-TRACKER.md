@@ -131,3 +131,11 @@ Final testing, browser/device acceptance, extracted ZIP verification, bug fixing
 - Pages Preview D1 job verified 12 migrations and the isolated Pages Preview binding. Shared Hosting Preview D1 preparation succeeded; R2/Worker and Access jobs remain safely skipped/gated.
 - This closes only the CMS data/API/editor foundation. Public generated-site blog pages, safe Markdown rendering, media integration and runtime acceptance are still pending. Step 6 remains IN PROGRESS.
 - Production `main`, Production D1 and Live Website remain untouched.
+
+## Website Studio Store development increment — 2026-12-02
+
+- Added tenant-scoped Store schema, product/category API, COD checkout and order lifecycle, stock reservation/restock triggers, and hashed-IP checkout rate limits (migrations 0013–0014).
+- Added Store Manager UI to the active Website Studio for products, categories, inventory, and order status.
+- GitHub Actions run `46840794401`: **216 tests passed, 0 failed; Vite build passed**. Pages Preview D1 applied/verified 14 migrations and read back the isolated binding; Production binding unchanged.
+- Online payment gateway, public cart/checkout rendering, published-site origin allowlisting, shipping/tax configuration and final runtime acceptance remain pending. COD is implemented; online payment is not claimed.
+- No R2 activation, paid upgrade, Production merge or Production resource change.
