@@ -78,7 +78,40 @@ async function main() {
     (item.include || []).some(rule => rule.email?.email?.toLowerCase() === OWNER_EMAIL));
   if (!verified) throw new Error("Cloudflare Access did not return the owner-only policy after configuration.");
 
+  // Only open Preview write access after the owner-only Access policy and the
+  // isolated Pages Preview D1 binding have both been read back successfully.
+  const databases = await cloudflare("/accounts/" + ACCOUNT_ID + "/d1/database?per_page=100");
+  const previewDatabase = databases.find(item => item.name === "acu-website-studio-preview-db");
+  if (!previewDatabase?.uuid) throw new Error("The dedicated Pages Preview D1 database could not be found.");
+  const projectPath = "/accounts/" + ACCOUNT_ID + "/pages/projects/ai-creation-universe";
+  const before = await cloudflare(projectPath);
+  const beforePreview = before.deployment_configs?.preview || {};
+  const beforeProduction = before.deployment_configs?.production || {};
+  const previewDbId = beforePreview.d1_databases?.DB?.id;
+  const productionDbId = beforeProduction.d1_databases?.DB?.id;
+  if (previewDbId !== previewDatabase.uuid) {
+    throw new Error("Pages Preview DB binding does not match the dedicated Preview D1. PREVIEW_DB_ISOLATED remains disabled.");
+  }
+  if (productionDbId === previewDatabase.uuid) {
+    throw new Error("Production is pointing at the Preview D1. Refusing to enable Preview writes.");
+  }
+  const previewVars = { ...(beforePreview.env_vars || {}) };
+  previewVars.PREVIEW_DB_ISOLATED = { type: "plain_text", value: "true" };
+  await cloudflare(projectPath, {
+    method: "PATCH",
+    body: { deployment_configs: { preview: { env_vars: previewVars } } }
+  });
+  const after = await cloudflare(projectPath);
+  const afterPreview = after.deployment_configs?.preview || {};
+  const afterProduction = after.deployment_configs?.production || {};
+  if (afterPreview.env_vars?.PREVIEW_DB_ISOLATED?.value !== "true" ||
+      afterPreview.d1_databases?.DB?.id !== previewDatabase.uuid ||
+      afterProduction.d1_databases?.DB?.id === previewDatabase.uuid) {
+    throw new Error("Preview isolation settings failed read-back verification; check the Pages deployment configuration.");
+  }
+
   fsSummary();
+
 }
 
 function fsSummary() {
