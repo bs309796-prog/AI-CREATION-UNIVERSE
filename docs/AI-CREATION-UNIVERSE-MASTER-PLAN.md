@@ -372,3 +372,11 @@ The Website Studio Phase B scope remains additive; no original roadmap requireme
 - GitHub Actions run `46881625651` verified **242 regression tests passed, 0 failed; Vite production build passed**. Isolated Pages Preview D1 and Shared Hosting Preview D1-only preparation succeeded. Cloudflare Access and R2/Worker deployment remain gated; no Production branch/database or paid resource was changed.
 - Remaining Blog/CMS work includes real Preview/browser acceptance, media upload workflow, and any further content authoring requirements identified by source/roadmap reconciliation.
 - Website Studio is **not** declared 100% complete. Final browser/device, provider, publishing, custom-domain, security and exported-site acceptance remains a separate phase after development scope is closed.
+
+
+## Website Studio additive development — configurable storefront tax — 2026-12-02
+
+- Added store-owner configurable tax label/rate and optional tax on shipping, persisted by migration 0017.
+- Public cart shows subtotal, shipping, tax and total; the server independently calculates checkout tax and stores an immutable tax snapshot on each order.
+- This is manual tax configuration, not a jurisdiction-aware tax engine. Online gateway, signed payment webhooks, refunds, invoices and payment activation remain pending; no live payment service was enabled.
+- GitHub Actions run 46884304833: 243 regression tests passed, 0 failed; Vite production build passed. Pages Preview D1 reported 17 migrations and verified its isolated binding. Production main, Production D1 and Live Website were not changed. R2 and paid services were not activated.
