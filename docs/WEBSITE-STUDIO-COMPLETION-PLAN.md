@@ -1226,3 +1226,13 @@ Do not describe the Website Studio as complete until the development scope above
 - Added safe text-only Markdown block formatting; raw HTML is inert.
 - Blog category name is returned through a tenant-scoped join. Fixed the early CORS rejection path.
 - Run `46848635130`: **238 tests passed, 0 failed; Vite build passed**. Preview D1 jobs succeeded; Access/R2 gated jobs skipped safely.
+
+
+## Public Blog search and pagination — 2026-12-02
+
+- Added bounded public article search across title, excerpt and tags (maximum 100 characters) using parameterized SQL.
+- Added keyset/cursor pagination with a maximum of 50 results per request and a 12-article default page. The public listing now provides an accessible search field, Enter/Search action, and Load more articles control; article detail views remain unchanged.
+- Cursor structure is validated before querying; malformed cursors return HTTP 400. Search and cursor values are bound parameters, and only published articles are eligible.
+- Added regression coverage for search results, cursor continuation, no-match behavior and malformed cursor rejection.
+- GitHub Actions run `46881625651` completed successfully: **242 tests passed, 0 failed; Vite production build passed**. Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded; Access and R2/Worker deployment remained safely skipped.
+- No Production `main`, Production D1, R2 activation, paid service or public Worker route was changed.
