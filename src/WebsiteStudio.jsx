@@ -11,7 +11,9 @@ import { triggerBlobDownload } from "./studio/zip-download.js";
 const SECTION_TYPES = [
   "hero", "about", "features", "services", "gallery",
   "testimonials", "pricing", "faq", "stats", "team",
-  "contact", "form", "login", "register", "cta", "image", "footer"
+  "hero", "about", "features", "services", "gallery",
+  "testimonials", "pricing", "faq", "stats", "team",
+  "products", "blog", "contact", "form", "login", "register", "cta", "image", "footer"
 ];
 
 const makeId = () => Math.random().toString(36).slice(2, 10);
@@ -110,7 +112,10 @@ const starterWebsite = (createIdentity = true) => ({
     surface: "#f3f4f6",
     text: "#172033",
     accent: "#6c5ce7",
-    font: "Arial, sans-serif"
+    font: "Arial, sans-serif",
+    headingFont: "Arial, sans-serif",
+    bodyFontSize: 18,
+    sectionSpacing: 65
   },
   seo: {
     title: "My Website",
@@ -211,7 +216,7 @@ const WEBSITE_TEMPLATES = [
     sections: [
       { type: "hero", title: "Ideas Worth Sharing", subtitle: "Notes, stories, and practical lessons from the things I explore.", buttonText: "Read the Latest" },
       { type: "about", title: "Welcome to My Blog", content: "Introduce the topics you write about and the readers you hope to help." },
-      { type: "gallery", title: "Featured Articles", items: ["A practical guide for beginners", "Lessons learned from a new project", "Ideas that changed how I work"] },
+      { type: "blog", title: "Featured Articles", content: "Add your article titles and short summaries here.", items: ["A practical guide for beginners | A clear introduction to the topic.", "Lessons learned from a new project | Useful takeaways from real experience.", "Ideas that changed how I work | Practical inspiration for readers."] },
       { type: "features", title: "Topics I Cover", items: ["Technology and creativity", "Personal growth", "Useful how-to guides"] },
       { type: "contact", title: "Stay in Touch", content: "Invite readers to share feedback, questions, and story ideas." }
     ]
@@ -237,7 +242,8 @@ const WEBSITE_TEMPLATES = [
       { type: "hero", title: "Find Something You'll Love", subtitle: "Explore a considered collection of products chosen for quality, value, and everyday use.", buttonText: "Explore Collection" },
       { type: "features", title: "Shop With Confidence", items: ["Carefully selected products", "Helpful customer support", "Clear product information"] },
       { type: "gallery", title: "Featured Collection", items: ["Everyday essentials", "New arrivals", "Customer favourites"] },
-      { type: "pricing", title: "Featured Offers", items: ["Everyday pick — ₹499", "Popular choice — ₹899", "Premium selection — ₹1,499"] },
+      { type: "products", title: "Featured Products", content: "Add your real product names, prices, and descriptions before publishing.", items: ["Everyday Essentials | ₹499 | A useful everyday pick", "Popular Choice | ₹899 | A customer favourite", "Premium Selection | ₹1,499 | A premium option"] },
+      { type: "pricing", title: "Special Offers", items: ["Seasonal collection", "Bundle savings", "New arrivals"] },
       { type: "testimonials", title: "Customer Feedback", items: ["Great quality and helpful support.", "Easy to browse and a smooth experience."] },
       { type: "contact", title: "Need Help Choosing?", content: "Ask us about products, availability, or product details." }
     ]
@@ -379,7 +385,10 @@ function normalizeWebsite(input, identityFallback = null) {
       surface: safeThemeColor(input.theme?.surface, base.theme.surface),
       text: safeThemeColor(input.theme?.text, base.theme.text),
       accent: safeThemeColor(input.theme?.accent, base.theme.accent),
-      font: safeFontFamily(input.theme?.font, customFonts)
+      font: safeFontFamily(input.theme?.font, customFonts),
+      headingFont: safeFontFamily(input.theme?.headingFont || input.theme?.font),
+      bodyFontSize: Math.max(14, Math.min(22, Number.isFinite(Number(input.theme?.bodyFontSize)) ? Number(input.theme.bodyFontSize) : 18)),
+      sectionSpacing: Math.max(32, Math.min(100, Number.isFinite(Number(input.theme?.sectionSpacing)) ? Number(input.theme.sectionSpacing) : 65))
     },
     customFonts,
     seo: {
@@ -822,6 +831,22 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
         </div>
       </section>`;
     }
+    if (section.type === "products" || section.type === "blog") {
+      const cardClass = section.type === "products" ? "product-card" : "article-card";
+      const cardLabel = section.type === "products" ? "Product" : "Article";
+      const cards = Array.isArray(section.items) ? section.items.slice(0, 20) : [];
+      const catalog = `<div class="catalog-grid">${cards.map((item, index) => {
+        const fields = String(item).split("|").map(part => part.trim());
+        const heading = fields[0] || (cardLabel + " " + (index + 1));
+        const detail = section.type === "products" ? fields[2] : fields.slice(1).join(" | ");
+        const comparePrice = section.type === "products" ? fields[3] : "";
+        const productAction = section.type === "products" && fields[4]
+          ? `<a class="catalog-action" href="${escapeHTML(safeLinkTarget(fields[4], "#contact"))}" rel="noopener noreferrer">${escapeHTML(fields[5] || "View Product")}</a>`
+          : "";
+        return `<article class="${cardClass}"><span class="catalog-label">${cardLabel} ${index + 1}</span><h3>${escapeHTML(heading)}</h3>${section.type === "products" && fields[1] ? `<strong class="catalog-price">${escapeHTML(fields[1])}</strong>` : ""}${comparePrice ? `<del class="catalog-compare-price">${escapeHTML(comparePrice)}</del>` : ""}${detail ? `<p>${escapeHTML(detail)}</p>` : fields[1] && section.type === "blog" ? `<p>${escapeHTML(fields[1])}</p>` : ""}${productAction}</article>`;
+      }).join("")}</div>`;
+      return `<section class="${section.type}-section">${title}${content}${image}${catalog}${button}</section>`;
+    }
     if (section.type === "features" || section.type === "services" ||
         section.type === "gallery" || section.type === "team" ||
         section.type === "testimonials" || section.type === "pricing" ||
@@ -883,10 +908,8 @@ ${socialImage ? `<meta property="og:image" content="${escapeHTML(socialImage)}">
 ${socialImage ? `<meta name="twitter:image" content="${escapeHTML(socialImage)}">` : ""}
 <style>
 ${customFontCSS}
-*{box-sizing:border-box}body{margin:0;font-family:${theme.font || "Arial,sans-serif"};background:${theme.background || "#fff"};color:${theme.text || "#172033"}}
-nav{display:flex;gap:20px;flex-wrap:wrap;align-items:center;padding:18px 6%;background:${theme.surface || "#f3f4f6"}}
-nav a{color:${theme.text || "#172033"};text-decoration:none;font-weight:bold}
-section{padding:65px 7%;text-align:center}section:nth-child(even){background:${theme.surface || "#f3f4f6"}}
+*{box-sizing:border-box}body{margin:0;font-family:${theme.font || "Arial,sans-serif"};font-size:${Math.max(14,Math.min(22,Number(theme.bodyFontSize)||18))}px;background:${theme.background || "#fff"};color:${theme.text || "#172033"}}
+section{padding:${Math.max(32,Math.min(100,Number(theme.sectionSpacing)||65))}px 7%;text-align:center}h1,h2,h3{font-family:${theme.headingFont || theme.font || "Arial,sans-serif"}}h2{font-size:clamp(24px,3vw,34px)}p{font-size:inherit}section:nth-child(even){background:${theme.surface || "#f3f4f6"}}
 .hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:clamp(430px,68vh,760px);padding:clamp(76px,11vw,150px) 7%;background-color:${theme.accent || "#6c5ce7"};background-image:linear-gradient(110deg,rgba(5,9,18,.82),rgba(5,9,18,.48)),var(--hero-background-image,none);background-size:cover;background-position:center;background-repeat:no-repeat;color:white}
 .hero-overlay{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 75% 45%,rgba(25,217,255,.12),transparent 45%)}
 .hero-content{position:relative;z-index:1;width:min(100%,980px);margin:auto;text-align:center}
@@ -897,6 +920,15 @@ p{font-size:18px;line-height:1.7}.cta-button,button{display:inline-block;backgro
 .hero .cta-button{background:#fff;color:#172033;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.22)}
 .items{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;margin-top:25px}
 .items article{background:${theme.surface || "#f3f4f6"};padding:25px;border-radius:12px}
+.catalog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin:26px 0}
+.product-card,.article-card{background:${theme.surface || "#f3f4f6"};padding:22px;border-radius:14px;border:1px solid rgba(100,116,139,.18);min-width:0}
+.product-card h3,.article-card h3{font-size:18px;line-height:1.45;margin:12px 0 0;overflow-wrap:anywhere}
+.catalog-label{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:${theme.accent || "#6c5ce7"}}
+.catalog-price{display:block;margin-top:10px;font-size:20px;color:${theme.accent || "#6c5ce7"}}
+.product-card{box-shadow:0 8px 24px rgba(15,23,42,.07)}
+.article-card{border-left:4px solid ${theme.accent || "#6c5ce7"}}
+.catalog-compare-price{display:block;color:#64748b;font-size:13px;margin-top:3px}
+.catalog-action{display:inline-block;margin-top:14px;padding:9px 14px;border-radius:8px;background:${theme.accent || "#6c5ce7"};color:#fff;text-decoration:none;font-weight:700}
 .section-image{max-width:100%;max-height:420px;object-fit:cover;border-radius:12px}.section-icon{display:block;width:56px;height:56px;object-fit:contain;margin:0 auto 16px}
 .contact-form,.auth-form{max-width:500px;margin:25px auto;display:grid;gap:12px;text-align:left}
 .contact-form label,.auth-form label{display:grid;gap:6px;text-align:left}
@@ -2989,7 +3021,7 @@ export default function WebsiteStudio({ onBack }) {
           <section key={section.id} onClick={() => setActiveSectionId(section.id)}
             style={{
               position: "relative", overflow: "hidden",
-              padding: section.type === "hero" ? "clamp(72px, 11vw, 140px) 24px" : 28,
+              padding: section.type === "hero" ? "clamp(72px, 11vw, 140px) 24px" : (theme.sectionSpacing || 65) + "px 7%",
               minHeight: section.type === "hero" ? 360 : undefined,
               display: section.type === "hero" ? "flex" : "block",
               flexDirection: "column", alignItems: "center", justifyContent: "center",
@@ -3005,7 +3037,7 @@ export default function WebsiteStudio({ onBack }) {
             {section.type === "hero" ? (
               <div style={{ width: "min(100%, 900px)", position: "relative", zIndex: 1 }}>
                 {section.iconImage && <img src={section.iconImage} alt="" aria-hidden="true" style={{ width: 56, height: 56, objectFit: "contain", margin: "0 auto 16px" }} />}
-                {section.title && <h1 style={{ fontSize: "clamp(34px, 6vw, 64px)", lineHeight: 1.08, textShadow: "0 3px 18px #0008" }}>{section.title}</h1>}
+                {section.title && <h1 style={{ fontFamily: theme.headingFont || theme.font, fontSize: "clamp(34px, 6vw, 64px)", lineHeight: 1.08, textShadow: "0 3px 18px #0008" }}>{section.title}</h1>}
                 {section.subtitle && <p style={{ fontSize: "clamp(15px, 2vw, 20px)", textShadow: "0 2px 12px #0008" }}>{section.subtitle}</p>}
                 {section.buttonText && <button style={{ background: "#fff", color: "#172033", border: 0, padding: "13px 24px", borderRadius: 8, fontWeight: 800 }}>{section.buttonText}</button>}
               </div>
@@ -3013,12 +3045,24 @@ export default function WebsiteStudio({ onBack }) {
               <>
                 {section.iconImage && <img src={section.iconImage} alt="" aria-hidden="true" style={{ width: 48, height: 48, objectFit: "contain", margin: "0 auto 12px" }} />}
                 {section.image && <img src={section.image} alt={section.imageAlt || section.title || ""} style={{ maxWidth: "100%", maxHeight: 220, objectFit: "cover", borderRadius: 10 }} />}
-                {section.title && <h2>{section.title}</h2>}
+                {section.title && <h2 style={{ fontFamily: theme.headingFont || theme.font }}>{section.title}</h2>}
                 {section.subtitle && <p>{section.subtitle}</p>}
                 {section.content && <p style={{ whiteSpace: "pre-wrap" }}>{section.content}</p>}
                 {section.items?.length > 0 && (
-                  <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
-                    {section.items.map((item, i) => <div key={i} style={{ background: theme.surface, padding: 15, borderRadius: 8 }}>{item}</div>)}
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12, width: "100%", maxWidth: 1000, margin: "18px auto" }}>
+                    {section.items.map((item, i) => {
+                      const fields = String(item).split("|").map(part => part.trim());
+                      return (
+                        <article key={i} style={{ background: theme.surface, padding: 18, borderRadius: 10, border: section.type === "products" ? `1px solid ${theme.accent}55` : "1px solid transparent", textAlign: "left" }}>
+                          {["products", "blog"].includes(section.type) && <small style={{ color: theme.accent, fontWeight: 800 }}>{section.type === "products" ? `PRODUCT ${i + 1}` : `ARTICLE ${i + 1}`}</small>}
+                          <h3 style={{ margin: "8px 0" }}>{fields[0] || `Item ${i + 1}`}</h3>
+                          {section.type === "products" && fields[1] && <strong style={{ display: "block", color: theme.accent, fontSize: 19 }}>{fields[1]}</strong>}
+                          {section.type === "products" && fields[3] && <del style={{ display: "block", color: "#64748b", fontSize: 13 }}>{fields[3]}</del>}
+                          {(section.type === "blog" ? fields.slice(1) : [fields[2]]).filter(Boolean).join(" | ") && <p style={{ margin: "8px 0 0", fontSize: 14 }}>{(section.type === "blog" ? fields.slice(1) : [fields[2]]).filter(Boolean).join(" | ")}</p>}
+                          {section.type === "products" && fields[4] && <a href={safeLinkTarget(fields[4], "#contact")} target="_blank" rel="noreferrer" style={{ display: "inline-block", marginTop: 12, padding: "8px 12px", borderRadius: 7, background: theme.accent, color: "#fff", textDecoration: "none", fontWeight: 700 }}>{fields[5] || "View Product"}</a>}
+                        </article>
+                      );
+                    })}
                   </div>
                 )}
                 {section.buttonText && !["contact", "form", "login", "register", "footer"].includes(section.type) && <button style={{ background: theme.accent, color: "white", border: 0, padding: "10px 18px", borderRadius: 7 }}>{section.buttonText}</button>}
@@ -3602,7 +3646,8 @@ export default function WebsiteStudio({ onBack }) {
               </>}
               <small>Icon uploads are limited to 120 KB and share the project's 900 KB embedded-image budget.</small>
             </div>
-            <h4>Items / Cards</h4>
+            <h4>{activeSection.type === "products" ? "Products (Name | Price | Description | Compare-at Price | CTA URL | CTA Label)" : activeSection.type === "blog" ? "Articles (Title | Summary | Optional details)" : "Items / Cards"}</h4>
+            {["products", "blog"].includes(activeSection.type) && <small style={{ display: "block", marginBottom: 10, color: "#64748b" }}>{activeSection.type === "products" ? "Example: Classic T-Shirt | ₹799 | Soft cotton, available in multiple sizes | ₹999 | https://example.com/product | Buy Now" : "Example: How to Start a Blog | A beginner-friendly guide to publishing your first article."}</small>}
             {(activeSection.items || []).map((item, index) => (
               <div key={index} style={{ display: "flex", gap: 5, alignItems: "center" }}>
                 <input style={inputStyle} value={item} onChange={e => updateItem(index, e.target.value)} />
@@ -3634,6 +3679,14 @@ export default function WebsiteStudio({ onBack }) {
               <option value="Verdana, sans-serif">Verdana</option>
               {(website.customFonts || []).map(font => <option key={font.id} value={`"${font.name}", sans-serif`}>{font.name} (uploaded)</option>)}
             </select>
+            <label>Heading Font</label>
+            <select style={inputStyle} value={website.theme.headingFont || website.theme.font} onChange={e => updateWebsite({ theme: { ...website.theme, headingFont: e.target.value } })}>
+              <option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="'Trebuchet MS', sans-serif">Trebuchet</option><option value="Verdana, sans-serif">Verdana</option>
+            </select>
+            <label>Body Font Size ({website.theme.bodyFontSize || 18}px)</label>
+            <input type="range" min="14" max="22" value={website.theme.bodyFontSize || 18} onChange={e => updateWebsite({ theme: { ...website.theme, bodyFontSize: Number(e.target.value) } })} style={{ width: "100%" }} />
+            <label>Section Spacing ({website.theme.sectionSpacing || 65}px)</label>
+            <input type="range" min="32" max="100" step="4" value={website.theme.sectionSpacing || 65} onChange={e => updateWebsite({ theme: { ...website.theme, sectionSpacing: Number(e.target.value) } })} style={{ width: "100%" }} />
             <label>Upload Custom Font (.woff2, .woff, .ttf, .otf)</label>
             <input type="file" aria-label="Upload custom font" accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf" style={inputStyle} onChange={uploadCustomFont} />
             {(website.customFonts || []).map(font => <div key={font.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: 8, border: "1px solid #64748b", borderRadius: 8, marginTop: 7 }}>
