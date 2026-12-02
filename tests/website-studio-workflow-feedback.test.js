@@ -180,3 +180,10 @@ test("negated AI generation and optimization outcomes cannot produce false succe
   assert.equal(classifyWebsiteStudioFeedback("AI website generated successfully."), "success");
   assert.equal(classifyWebsiteStudioFeedback("Image optimized successfully."), "success");
 });
+
+
+test("required reusable-component naming is actionable validation feedback", () => {
+  const message = "Enter a name for this reusable component.";
+  assert.equal(classifyWebsiteStudioFeedback(message), "warning");
+  assert.match(getWebsiteStudioRecoveryGuidance(message), /complete the required information/);
+});
