@@ -396,3 +396,10 @@ For every task update, record:
 - Source `56a88de`; regression assertions committed in `199b2a5`.
 - Exact-head Actions run `46956031237`: **317/317 tests pass; production build succeeds**. Cloudflare Preview for this exact head and browser/device acceptance remain pending.
 - WS-006 remains IN PROGRESS; Step 1 OPEN; no Production changes.
+
+
+### WS-006 — resolve aria-labelledby references before accepting accessible names — 2026-12-03
+- Added ID-to-text resolution for `aria-labelledby` references in custom HTML. Missing or empty-only references no longer suppress unnamed-link/button findings; valid meaningful IDs in a multi-ID reference are accepted.
+- Regression cases committed for missing IDs, empty/whitespace-only targets, and valid multi-ID references.
+- Source `0a225dff`; tests `ade3ce5`. Exact-head test/build/Preview validation pending.
+- WS-006 remains IN PROGRESS; Step 1 OPEN. No Production changes.
