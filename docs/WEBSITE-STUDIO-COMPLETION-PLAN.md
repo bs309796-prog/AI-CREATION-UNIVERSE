@@ -1279,3 +1279,11 @@ Do not describe the Website Studio as complete until the development scope above
 - Added regression guards for preview availability, accessible preview region and media URL protections.
 - GitHub Actions run 46891241106 succeeded: regression suite and Vite production build passed; Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Access/R2/Worker remain safely gated/skipped.
 - This is an editor preview, not final browser/device acceptance. Direct media upload/asset management and published-renderer parity remain pending. Production main and Production D1 unchanged.
+
+
+## Blog image authoring controls — 2026-12-02
+
+- Added HTTPS image URL and alt-text fields in the Blog CMS. Authors can insert an image Markdown reference into article content or set the same URL as the article cover; cover preview is shown in the editor.
+- Validation rejects non-HTTPS, invalid-host and credential-bearing URLs. This feature references externally hosted assets; it does not upload binary files or create an asset library.
+- Direct uploads, persistent media management and R2-backed delivery remain pending; R2/Worker infrastructure stays gated pending explicit cost approval.
+- GitHub Actions run 46892105513 succeeded: regression suite, Vite build, isolated Pages Preview D1 and Shared Hosting Preview D1-only jobs passed. Cloudflare Access and R2/Worker jobs skipped by safety gates. Production main and Production D1 unchanged.
