@@ -353,3 +353,12 @@ Automated evidence: GitHub Actions run `46847718793` passed **238 tests**, 0 fai
 | Blog article listing and detail pages | `src/WebsiteStudio.jsx`, `functions/api/website-blog.js` | Published cards open query-based article detail views with category, author/date, tags, cover image and SEO/canonical/Open Graph metadata. Markdown formatting is safe text-node rendering; advanced rich-media/editor and search/pagination remain. |
 
 Automated evidence: run `46848635130` passed 238 tests, 0 failures, Vite build.
+
+
+## Public Blog search and pagination — 2026-12-02
+
+| Requirement | Implementation | Current state / remaining work |
+|---|---|---|
+| Search and paginate public Blog articles | `functions/api/website-blog.js`, `src/WebsiteStudio.jsx`, `tests/website-blog.test.js` | Bounded parameterized search across title/excerpt/tags; keyset cursor pagination; 12-item default pages, 50-item maximum; accessible Search and Load more controls; published-only results and malformed-cursor rejection. Automated coverage added. Final browser/device, search UX and Preview runtime acceptance remain. |
+
+Automated evidence: GitHub Actions run `46881625651` passed **242 tests, 0 failures**, and Vite production build. Isolated Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded; Access/R2 jobs remained gated/skipped.
