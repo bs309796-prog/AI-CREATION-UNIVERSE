@@ -449,3 +449,10 @@ For every task update, record:
 - Corrected source in `cc8469e`. Exact-head Actions run `46960427698`, job `143746557427`: **331/331 pass, 0 fail**; production build succeeds; Preview smoke skipped.
 - Cloudflare Preview success for corrected source `cc8469e` is not yet confirmed. Browser/device/keyboard/screen-reader acceptance still NOT VERIFIED.
 - WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 unmerged; Production unchanged.
+
+
+## WS-006 — legacy no-semicolon whitespace references — 2026-12-03
+- Source `e76a373`; tests `578602f`: handle legacy `&nbsp` and numeric whitespace character references without semicolons, preventing whitespace-only accessible names from passing the heuristic.
+- Exact-head Actions run `46960880523`: **332/332 tests passed**, build succeeded; Preview smoke step skipped. Cloudflare Preview is still building for `578602f`; successful deployment not yet confirmed.
+- Failure history preserved: `f38a349` Preview failed; `9308ac2` 309/310 tests failed from over-escaped regex; `cc8469e` corrected and passed 331/331.
+- Manual browser/device/keyboard/screen-reader acceptance pending. WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 unmerged; Production unchanged.
