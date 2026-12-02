@@ -14,6 +14,10 @@ export function auditCustomHtmlAccessibility(source = "") {
     .replace(/&nbsp;?|&(?:nonbreakingspace|ensp|emsp|emsp13|emsp14|thinsp|hairsp|verythinspace|mediumspace|thickspace|numsp|puncsp|tab|newline);|&#(?:0*9|0*10|0*13|0*32|x0*a|x0*d|x0*20);?/gi, " ")
     .replace(/&(?:amp|lt|gt|quot|apos);/gi, "x")
     .trim();
+  const getAttributeValue = (attributes, name) => {
+    const match = String(attributes).match(new RegExp("\\b" + name + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))", "i"));
+    return match ? (match[1] ?? match[2] ?? match[3] ?? "") : null;
+  };
   const referencedTextById = new Map();
   for (const match of html.matchAll(/<([a-z][\w:-]*)\b([^>]*)>([\s\S]*?)<\/\1\s*>/gi)) {
     const id = match[2].match(/\bid\s*=\s*(["'])(.*?)\1/i)?.[2]?.trim();
@@ -75,15 +79,16 @@ export function auditCustomHtmlAccessibility(source = "") {
   const unlabeledControls = [...html.matchAll(/<(input|select|textarea)\b([^>]*)>/gi)]
     .filter(match => {
       const attrs = match[2] || "";
-      if (/\btype\s*=\s*(["'])hidden\1/i.test(attrs)) return false;
+      const inputType = getAttributeValue(attrs, "type")?.toLowerCase();
+      if (inputType === "hidden") return false;
       if (hasAccessibleName(attrs, "")) return false;
-      const inputType = attrs.match(/\btype\s*=\s*(["'])(.*?)\1/i)?.[2]?.toLowerCase();
+      const inputType = getAttributeValue(attrs, "type")?.toLowerCase();
       if (inputType === "image") {
-        const alt = attrs.match(/\balt\s*=\s*(["'])(.*?)\1/i)?.[2];
+        const alt = getAttributeValue(attrs, "alt");
         if (alt && getTextContent(alt)) return false;
       }
       if (["button", "submit", "reset"].includes(inputType)) {
-        const value = attrs.match(/\bvalue\s*=\s*(["'])(.*?)\1/i)?.[2];
+        const value = getAttributeValue(attrs, "value");
         if (value && getTextContent(value)) return false;
       }
       const id = attrs.match(/\bid\s*=\s*(["'])(.*?)\1/i)?.[2];
