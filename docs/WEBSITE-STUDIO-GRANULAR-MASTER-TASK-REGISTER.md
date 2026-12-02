@@ -456,3 +456,9 @@ For every task update, record:
 - Exact-head Actions run `46960880523`: **332/332 tests passed**, build succeeded; Preview smoke step skipped. Cloudflare Preview is still building for `578602f`; successful deployment not yet confirmed.
 - Failure history preserved: `f38a349` Preview failed; `9308ac2` 309/310 tests failed from over-escaped regex; `cc8469e` corrected and passed 331/331.
 - Manual browser/device/keyboard/screen-reader acceptance pending. WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 unmerged; Production unchanged.
+
+## WS-006 — HTML accessible-name parsing hardening — 2026-12-03
+- Hardened parsing of quoted/unquoted attributes; native input submit/button/reset values and image-input alt are recognized; aria-labelledby can use accessible text from self-closing elements. Whitespace-only and invisible zero-width/directional references do not count as names.
+- Exact-head Actions run 46962438142: 339/339 tests passed, build succeeded. Cloudflare Preview successful for source commit 685b382: https://966ae9f4.ai-creation-universe.pages.dev. Actions Preview smoke was skipped; manual browser/device/keyboard/screen-reader checks remain NOT VERIFIED.
+- Failure history preserved: 9308ac2 309/310; b3c5c76 336/337; 1d3fb55 337/338. All corrected and followed by green CI.
+- WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 unmerged; Production unchanged.
