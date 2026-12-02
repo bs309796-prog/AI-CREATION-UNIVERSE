@@ -1209,3 +1209,13 @@ Do not describe the Website Studio as complete until the development scope above
 - Added regression coverage for safe normalization, malformed entries, supported design properties and the 30-item cap.
 - GitHub Actions run `46844388406`: **227 tests passed, 0 failed; Vite production build passed**.
 - Cross-project reusable component sharing and marketplace distribution remain account/marketplace dependencies.
+
+## Platform identity and account-wide workspace increment — 2026-12-02
+
+- Added Supabase JWT verification for ES256/RS256 JWKS and legacy HS256, with issuer/audience/role/expiry checks.
+- Added Creator Account UI, sign-up/sign-in/sign-out, email verification status, plan/credit/usage summary, account project listing and secure claim flow for existing Owner-Key projects.
+- Added migration 0016: project owner user ID, profile table and user-based daily generation usage. Cloud saves link to verified accounts; account-only load and cross-device project listing are supported.
+- Website Studio generation, cloud, Blog CMS and Store Manager requests include a verified account Bearer token when available.
+- Authenticated generation quota is enforced per user and uses active subscription entitlements; anonymous generation retains IP-based quota. Free fallback is 10 generations/day. Credit balance is visible but no credit purchase/debit or paid activation is enabled.
+- Run `46847718793`: **238 tests passed, 0 failed; Vite build passed**. Preview D1 applied 16 migrations and verified its isolated binding; Production unchanged.
+- Remaining external dependency: configure Supabase Auth environment variables and email confirmation/sender in Preview. Account UI and JWT code are source/CI verified, not yet runtime verified against a real Supabase project.

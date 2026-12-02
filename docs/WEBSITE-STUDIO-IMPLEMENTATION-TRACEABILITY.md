@@ -335,3 +335,13 @@ Automated evidence: GitHub Actions run `46843082194` passed **225 tests**, 0 fai
 | Professional reusable components | `src/WebsiteStudio.jsx`, `src/studio/website-normalization.js`, `tests/reusable-components.test.js` | Save a designed section, name it, insert independent copies on any page in the same website project, delete from library; normalized with existing safety rules and capped at 30. Cross-project library/marketplace sharing remains a later dependency. |
 
 Automated evidence: run `46844388406` passed **227 regression tests**, 0 failures, and Vite build.
+
+## Additive platform account and account-project traceability — 2026-12-02
+
+| Requirement | New implementation | Current state / remaining work |
+|---|---|---|
+| Authenticated platform accounts | `functions/api/_platform-auth.js`, `functions/api/account/*`, `src/PlatformAccount.jsx`, `src/platform-auth-client.js` | Supabase access-token signature/claims validation and Creator Account UI implemented. Requires Supabase URL/anon key and email confirmation sender configuration before runtime use. |
+| Account-wide My Projects and ownership | Migration 0016, `functions/api/account/projects.js`, `claim-project.js`, `cloud-project.js`, `src/main.jsx`, `src/WebsiteStudio.jsx` | Verified users can list, claim, open, save and manage their cloud projects across devices. Existing projects require a one-time Owner-Key claim. Account runtime acceptance remains. |
+| User quota and plan entitlement | `functions/api/_generation-quota.js`, `functions/api/generate.js`, migration 0016 | Authenticated quota is keyed by user ID and active subscription entitlements; Free fallback is 10/day. Anonymous IP quota remains. Credit ledger balance is visible, but credit consumption/purchase and gateway activation remain. |
+
+Automated evidence: GitHub Actions run `46847718793` passed **238 tests**, 0 failures, Vite build; Preview D1 applied 16 migrations and confirmed isolated binding. Production binding unchanged.

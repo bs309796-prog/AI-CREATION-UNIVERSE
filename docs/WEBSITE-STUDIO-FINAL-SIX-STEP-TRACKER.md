@@ -154,3 +154,11 @@ Final testing, browser/device acceptance, extracted ZIP verification, bug fixing
 - Added project-level reusable section components with save, insert across pages, remove, safe normalization, unique IDs and a 30-item cap.
 - Added dedicated regression tests; GitHub Actions run `46844388406`: **227 tests passed, 0 failures; Vite build passed**.
 - Cross-project/account-wide component sharing remains pending with account/marketplace development. Step 6 remains IN PROGRESS.
+
+## Platform account and user quota development increment — 2026-12-02
+
+- Added Supabase JWT verification and Creator Account UI with sign-up/sign-in, email verification status, account usage/credits, account-wide cloud project listing and existing-project claim flow.
+- Added migration 0016 for account ownership and per-user generation usage. Cloud save links verified users; account-only load/save and cross-device My Projects flow are implemented.
+- Generation requests now carry signed-in account tokens; server-side user quota reads active plan entitlements with Free fallback 10/day. Anonymous IP quota remains.
+- GitHub Actions run `46847718793`: **238 tests passed, 0 failed; Vite build passed**. Preview D1 applied/verified 16 migrations; Production binding unchanged.
+- External Supabase Auth environment configuration and email sender are still required; no credentials were added. Account runtime verification remains pending. Step 6 remains IN PROGRESS.
