@@ -24,8 +24,14 @@ export function auditCustomHtmlAccessibility(source = "") {
     if (id && !referencedTextById.has(id)) referencedTextById.set(id, getTextContent(match[3]));
   }
   for (const match of html.matchAll(/<([a-z][\w:-]*)\b([^>]*)\/?\s*>/gi)) {
-    const id = match[2].match(/\bid\s*=\s*(["'])(.*?)\1/i)?.[2]?.trim();
-    if (id && !referencedTextById.has(id)) referencedTextById.set(id, "");
+    const id = getAttributeValue(match[2], "id")?.trim();
+    if (id && !referencedTextById.has(id)) {
+      const accessibleText = ["aria-label", "alt", "title"]
+        .map(name => getAttributeValue(match[2], name) || "")
+        .filter(Boolean)
+        .join(" ");
+      referencedTextById.set(id, getTextContent(accessibleText));
+    }
   }
   const hasAccessibleName = (attributes = "", innerHTML = "") => {
     const ariaLabel = getAttributeValue(attributes, "aria-label");
