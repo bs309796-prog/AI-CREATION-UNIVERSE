@@ -1382,3 +1382,10 @@ Do not describe the Website Studio as complete until the development scope above
 - Store Manager now shows a payment-confirmation action only for delivered, unpaid orders. Online payment processing and gateway webhooks remain out of scope for this COD-only flow.
 - Regression tests cover delivery without false payment settlement, rejection of early payment confirmation, and successful owner confirmation after delivery.
 - GitHub Actions run `46916803610` succeeded: **266 tests passed, 0 failed; Vite production build passed**. Pages Preview D1 and no-R2 Shared Hosting Preview D1 preparation passed. Cloudflare Access and R2/Worker deployment remain gated/skipped; Production was untouched.
+
+
+## Store COD payment and order detail follow-up — 2026-12-02
+
+- Cash-on-Delivery order delivery no longer changes payment state to paid automatically. The owner must explicitly confirm collection after delivery; the API enforces delivered/unpaid state and compare-and-set updates.
+- Store Manager order cards display the item snapshot (product name, SKU, quantity and line total) so the owner can review what was purchased.
+- GitHub Actions run `46917109147`: **267 tests passed, 0 failed; Vite production build passed**. Isolated Pages Preview D1 and no-R2 Shared Hosting Preview D1 jobs succeeded. Access/R2/Worker jobs remain gated; Production untouched.
