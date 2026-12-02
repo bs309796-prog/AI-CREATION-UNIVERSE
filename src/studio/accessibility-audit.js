@@ -24,7 +24,8 @@ export function auditCustomHtmlAccessibility(source = "") {
     if (id && !referencedTextById.has(id)) referencedTextById.set(id, "");
   }
   const hasAccessibleName = (attributes = "", innerHTML = "") => {
-    if (/\baria-label\s*=\s*(["'])\s*\S[\s\S]*?\1/i.test(attributes)) return true;
+    const ariaLabel = attributes.match(/\baria-label\s*=\s*(["'])(.*?)\1/i)?.[2];
+    if (ariaLabel && getTextContent(ariaLabel)) return true;
     const labelledBy = attributes.match(/\baria-labelledby\s*=\s*(["'])(.*?)\1/i)?.[2];
     if (labelledBy) {
       const referencedText = labelledBy.trim().split(/\s+/)
@@ -34,7 +35,8 @@ export function auditCustomHtmlAccessibility(source = "") {
         .trim();
       if (referencedText) return true;
     }
-    if (/\btitle\s*=\s*(["'])\s*\S[\s\S]*?\1/i.test(attributes)) return true;
+    const title = attributes.match(/\btitle\s*=\s*(["'])(.*?)\1/i)?.[2];
+    if (title && getTextContent(title)) return true;
     return Boolean(getTextContent(innerHTML));
   };
 
@@ -43,7 +45,7 @@ export function auditCustomHtmlAccessibility(source = "") {
       const alt = match[1].match(/\balt\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
       if (!alt) return true;
       const value = alt[1] ?? alt[2] ?? alt[3] ?? "";
-      return value.length > 0 && !value.trim();
+      return Boolean(value) && !getTextContent(value);
     }).length;
   if (imagesWithoutAlt) {
     findings.push({ code: "images-missing-alt", count: imagesWithoutAlt,
