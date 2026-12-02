@@ -21,4 +21,10 @@ test("published Blog Markdown renderer keeps template regex escapes and uses saf
   assert.ok(source.includes('url.protocol === "https:" && url.hostname && !url.username && !url.password'), "CMS preview images must reject unsafe and credential-bearing URLs");
   assert.match(source, /referrerPolicy: "no-referrer"/, "CMS preview images must suppress referrer headers");
   assert.match(source, /loading: "lazy"/, "CMS preview images should load lazily");
+  assert.ok(source.includes("const insertBlogImage = (asCover = false) =>"), "Blog CMS should provide an image insertion workflow");
+  assert.ok(source.includes("Image URL must be a valid HTTPS address without embedded credentials."), "image insertion must reject unsafe URLs");
+  assert.ok(source.includes("Image Markdown inserted at the end of the article."), "image insertion should provide clear editor feedback");
+  assert.ok(source.includes("Article cover preview"), "Blog CMS should preview a selected cover image");
+  assert.ok(source.includes("Use as Cover"), "Blog CMS should allow setting the supplied image as the article cover");
+  assert.ok(source.includes("Insert into Article"), "Blog CMS should allow inserting image Markdown into article content");
 });
