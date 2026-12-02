@@ -99,3 +99,14 @@ At the end of every session append:
 ## New-chat resume instruction
 
 “Read `docs/WEBSITE-STUDIO-DEVELOPMENT-CONTROL-LEDGER.md` and the Unified Master Roadmap first. Verify the live GitHub/PR/CI/Cloudflare state; do not trust stale chat summaries. Resume the exact recorded next task ID. Do not repeat DONE tasks, invent a completion count, merge Production, or change paid/Production resources without explicit approval.”
+
+
+## Granular task database added — 2026-12-02
+
+- Created [Website Studio Granular Master Task Register](WEBSITE-STUDIO-GRANULAR-MASTER-TASK-REGISTER.md) in commit `35940e2cc8dcfdfcfdfbaf767d8a53659301bce5`.
+- This is a granular working register with permanent IDs across product/design, editor, media/blog, store, accounts/projects, AI, publishing/hosting, export/SEO, security/operations and post-development acceptance. It is intentionally not capped at eight stages or a fixed task count; new requirements append new IDs.
+- Initial task statuses are provisional historical classifications, not final acceptance. `IMPLEMENTED — UNVERIFIED` means prior records report source implementation but current-head/runtime evidence still needs reconciliation.
+- Initial register includes the known historical ZIP extraction issue as a test lead, not a confirmed current defect.
+- The register is a first decomposition, not yet exhaustive. Continue `AUDIT-HISTORY-001` to reconcile every item against original roadmap, v2.0 plan, unified roadmap, completion plan, traceability, six-step tracker, source, commits, CI, Preview and owner-reported tests.
+- Latest task-register commit: `35940e2cc8dcfdfcfdfbaf767d8a53659301bce5`. Production main, Production D1 and live deployment were not changed.
+- Before the next code change, refresh PR/head/Cloudflare Preview and diagnose the previously reported Preview build failure. Select the earliest dependency-ready task that is not DONE; do not restart from the first task by default.
