@@ -4288,8 +4288,10 @@ export default function WebsiteStudio({ onBack }) {
       <div className="studio-columns">
         <div className="studio-panel">
           <h3>AI Website Generator</h3>
-          <input style={inputStyle} value={projectName} onChange={e => setProjectName(e.target.value)} placeholder="Project name for saving" />
-          <textarea style={{ ...inputStyle, minHeight: 100 }} value={prompt} maxLength={5000}
+          <label htmlFor="ws-project-name">Project name</label>
+          <input id="ws-project-name" style={inputStyle} value={projectName} onChange={e => setProjectName(e.target.value)} placeholder="Project name for saving" />
+          <label htmlFor="ws-generation-prompt">Describe the website you want to create</label>
+          <textarea id="ws-generation-prompt" style={{ ...inputStyle, minHeight: 100 }} value={prompt} maxLength={5000}
             onChange={e => { setPrompt(e.target.value); setGenerationError(""); }}
             placeholder="Describe your website. Example: Create a modern gaming website with Home, About, Services, Gallery and Contact pages..." />
           <small style={{ display: "block", textAlign: "right", opacity: .75 }}>{prompt.length.toLocaleString()} / 5,000 characters</small>
@@ -4339,7 +4341,8 @@ export default function WebsiteStudio({ onBack }) {
 
           <hr />
           <h3>Section Manager</h3>
-          <select style={inputStyle} defaultValue="" onChange={e => { if (e.target.value) addSection(e.target.value); e.target.value = ""; }}>
+          <label htmlFor="ws-add-section-type">Add a section</label>
+          <select id="ws-add-section-type" style={inputStyle} defaultValue="" onChange={e => { if (e.target.value) addSection(e.target.value); e.target.value = ""; }}>
             <option value="" disabled>+ Add a section</option>
             {SECTION_TYPES.map(type => <option key={type} value={type}>{type.toUpperCase()}</option>)}
           </select>
@@ -4455,12 +4458,12 @@ export default function WebsiteStudio({ onBack }) {
               onChange={e => updateSection(activeSection.id, { textAlign: e.target.value })}>
               <option value="left">Left</option><option value="center">Center</option><option value="right">Right</option>
             </select>
-            <label>Vertical Spacing: {activeSection.paddingY ?? 65}px</label>
-            <input type="range" min="24" max="160" step="1" style={{ ...inputStyle, padding: 0 }}
+            <label htmlFor="ws-section-padding-y">Vertical Spacing: {activeSection.paddingY ?? 65}px</label>
+            <input id="ws-section-padding-y" type="range" min="24" max="160" step="1" style={{ ...inputStyle, padding: 0 }}
               value={activeSection.paddingY ?? 65}
               onChange={e => updateSection(activeSection.id, { paddingY: Number(e.target.value) })} />
-            <label>Corner Radius: {activeSection.cornerRadius ?? 0}px</label>
-            <input type="range" min="0" max="40" step="1" style={{ ...inputStyle, padding: 0 }}
+            <label htmlFor="ws-section-corner-radius">Corner Radius: {activeSection.cornerRadius ?? 0}px</label>
+            <input id="ws-section-corner-radius" type="range" min="0" max="40" step="1" style={{ ...inputStyle, padding: 0 }}
               value={activeSection.cornerRadius ?? 0}
               onChange={e => updateSection(activeSection.id, { cornerRadius: Number(e.target.value) })} />
             <label htmlFor="ws-section-shadow">Section Shadow</label>
@@ -4469,8 +4472,8 @@ export default function WebsiteStudio({ onBack }) {
               <option value="none">No shadow</option><option value="soft">Soft</option><option value="lifted">Lifted</option>
             </select>
             {activeSection.type === "hero" && <>
-              <label>Hero Image Overlay: {normalizeSectionDesign(activeSection).heroOverlayOpacity}%</label>
-              <input type="range" min="0" max="90" step="1" style={{ ...inputStyle, padding: 0 }}
+              <label htmlFor="ws-hero-overlay-opacity">Hero Image Overlay: {normalizeSectionDesign(activeSection).heroOverlayOpacity}%</label>
+              <input id="ws-hero-overlay-opacity" type="range" min="0" max="90" step="1" style={{ ...inputStyle, padding: 0 }}
                 value={normalizeSectionDesign(activeSection).heroOverlayOpacity}
                 onChange={e => updateSection(activeSection.id, { heroOverlayOpacity: Number(e.target.value) })} />
               <label htmlFor="ws-hero-image-position">Hero Image Position</label>
@@ -4484,12 +4487,12 @@ export default function WebsiteStudio({ onBack }) {
               </select>
             </>}
             {activeSection.type !== "footer" && <>
-              <label>{["contact", "form"].includes(activeSection.type) ? "Submit Button Text" : "Button Text"}</label>
-              <input style={inputStyle} value={activeSection.buttonText || ""}
+              <label htmlFor="ws-section-button-text">{["contact", "form"].includes(activeSection.type) ? "Submit Button Text" : "Button Text"}</label>
+              <input id="ws-section-button-text" style={inputStyle} value={activeSection.buttonText || ""}
                 onChange={e => updateSection(activeSection.id, { buttonText: e.target.value })} />
               {!["contact", "form"].includes(activeSection.type) && <>
-                <label>Button Link (optional)</label>
-                <input style={inputStyle} value={activeSection.buttonUrl || ""}
+                <label htmlFor="ws-section-button-url">Button Link (optional)</label>
+                <input id="ws-section-button-url" style={inputStyle} value={activeSection.buttonUrl || ""}
                   onChange={e => updateSection(activeSection.id, { buttonUrl: e.target.value.slice(0, 2048) })}
                   placeholder="#contact, ./about.html, https://example.com, mailto:you@example.com" />
               </>}
@@ -4503,7 +4506,9 @@ export default function WebsiteStudio({ onBack }) {
                   ? "Upload the large background photo for your website's hero banner."
                   : "Upload an image for this section."}
               </p>
+              <label htmlFor="ws-section-image-upload">Upload section image</label>
               <input
+                id="ws-section-image-upload"
                 ref={imageRef}
                 type="file"
                 accept="image/png,image/jpeg,image/webp,image/gif"
@@ -4569,7 +4574,7 @@ export default function WebsiteStudio({ onBack }) {
             {["products", "blog"].includes(activeSection.type) && <small style={{ display: "block", marginBottom: 10, color: "#64748b" }}>{activeSection.type === "products" ? "Example: Classic T-Shirt | ₹799 | Soft cotton, available in multiple sizes | ₹999 | https://example.com/product | Buy Now | https://example.com/product.jpg — use an HTTPS image URL." : "Example: How to Start a Blog | A beginner-friendly guide to publishing your first article."}</small>}
             {(activeSection.items || []).map((item, index) => (
               <div key={index} style={{ display: "flex", gap: 5, alignItems: "center" }}>
-                <input style={inputStyle} value={item} onChange={e => updateItem(index, e.target.value)} />
+                <input aria-label={`Item ${index + 1} content`} style={inputStyle} value={item} onChange={e => updateItem(index, e.target.value)} />
                 <button type="button" style={buttonStyle} title="Duplicate item" aria-label={`Duplicate item ${index + 1}`} disabled={(activeSection.items || []).length >= 12} onClick={() => duplicateItem(index)}>⧉</button>
                 <button type="button" style={buttonStyle} title="Remove item" aria-label={`Remove item ${index + 1}`} onClick={() => updateSection(activeSection.id, { items: activeSection.items.filter((_, i) => i !== index) })}>×</button>
               </div>
