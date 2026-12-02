@@ -159,3 +159,10 @@ test("missing editor prerequisites are actionable warnings, not neutral info", (
   }
   assert.equal(classifyWebsiteStudioFeedback("Choose a template to continue."), "warning");
 });
+
+
+test("successful AI generation and optimization messages are classified as success", () => {
+  assert.equal(classifyWebsiteStudioFeedback("AI Website successfully generated!"), "success");
+  assert.equal(classifyWebsiteStudioFeedback("AI generated a new website."), "success");
+  assert.equal(classifyWebsiteStudioFeedback("Image optimized to 240 KB and added to the selected section."), "success");
+});
