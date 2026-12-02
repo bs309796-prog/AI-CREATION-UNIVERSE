@@ -48,6 +48,11 @@ test("accepts a form control with a meaningful aria-labelledby target", () => {
   assert.deepEqual(auditCustomHtmlAccessibility('<span id="email-label">Email address</span><input aria-labelledby="email-label">'), []);
 });
 
+test("resolves aria-labelledby references to self-closing elements with accessible text", () => {
+  const html = '<img id=icon-label src=save.svg alt=Save><a href=/save aria-labelledby=icon-label></a>';
+  assert.deepEqual(auditCustomHtmlAccessibility(html), []);
+});
+
 test("uses meaningful text from valid IDs in a multi-ID aria-labelledby reference", () => {
   const html = '<span id="first-label">Continue</span><span id="second-label"></span><a href="/next" aria-labelledby="missing-label first-label second-label"></a>';
   assert.deepEqual(auditCustomHtmlAccessibility(html), []);
