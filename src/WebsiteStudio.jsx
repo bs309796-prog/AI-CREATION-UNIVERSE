@@ -4709,24 +4709,32 @@ export default function WebsiteStudio({ onBack }) {
           <hr />
           <button style={buttonStyle} onClick={() => setShowCode(!showCode)}>{"</>"} Advanced Code Editor</button>
           {showCode && <div style={{ marginTop: 12 }}>
-            <p style={{ fontSize: 13 }}>Custom HTML, CSS and JavaScript are included in the live HTML preview and exported website. React component code is exported separately as a Vite starter source file.</p>
-            <label>Custom HTML</label>
-            <textarea style={{ ...inputStyle, minHeight: 180, fontFamily: "monospace" }}
+            <p id="ws-code-editor-help" style={{ fontSize: 13 }}>Custom HTML, CSS and JavaScript are included in the live HTML preview and exported website. React component code is exported separately as a Vite starter source file. These fields are plain-text code editors; use a desktop code editor for advanced syntax tooling.</p>
+            <label htmlFor="ws-custom-html">Custom HTML</label>
+            <textarea id="ws-custom-html" aria-describedby="ws-code-editor-help" spellCheck={false}
+              autoCapitalize="off" autoCorrect="off"
+              style={{ ...inputStyle, minHeight: 180, fontFamily: "monospace" }}
               value={website.customCode?.html || ""}
               onChange={e => updateWebsite({ customCode: { ...(website.customCode || {}), html: e.target.value } })}
               placeholder="<section><h2>My custom section</h2></section>" />
-            <label>Custom CSS</label>
-            <textarea style={{ ...inputStyle, minHeight: 160, fontFamily: "monospace" }}
+            <label htmlFor="ws-custom-css">Custom CSS</label>
+            <textarea id="ws-custom-css" aria-describedby="ws-code-editor-help" spellCheck={false}
+              autoCapitalize="off" autoCorrect="off"
+              style={{ ...inputStyle, minHeight: 160, fontFamily: "monospace" }}
               value={website.customCode?.css || ""}
               onChange={e => updateWebsite({ customCode: { ...(website.customCode || {}), css: e.target.value } })}
               placeholder=".my-section { padding: 40px; }" />
-            <label>Custom JavaScript</label>
-            <textarea style={{ ...inputStyle, minHeight: 160, fontFamily: "monospace" }}
+            <label htmlFor="ws-custom-js">Custom JavaScript</label>
+            <textarea id="ws-custom-js" aria-describedby="ws-code-editor-help" spellCheck={false}
+              autoCapitalize="off" autoCorrect="off"
+              style={{ ...inputStyle, minHeight: 160, fontFamily: "monospace" }}
               value={website.customCode?.js || ""}
               onChange={e => updateWebsite({ customCode: { ...(website.customCode || {}), js: e.target.value } })}
               placeholder="document.addEventListener('DOMContentLoaded', () => { console.log('Website ready'); });" />
-            <label>React Component (JSX)</label>
-            <textarea style={{ ...inputStyle, minHeight: 180, fontFamily: "monospace" }}
+            <label htmlFor="ws-custom-react">React Component (JSX)</label>
+            <textarea id="ws-custom-react" aria-describedby="ws-code-editor-help" spellCheck={false}
+              autoCapitalize="off" autoCorrect="off"
+              style={{ ...inputStyle, minHeight: 180, fontFamily: "monospace" }}
               value={website.customCode?.react || ""}
               onChange={e => updateWebsite({ customCode: { ...(website.customCode || {}), react: e.target.value } })}
               placeholder="export default function App() { return <main><h1>Hello world</h1></main>; }" />
