@@ -1373,3 +1373,12 @@ Do not describe the Website Studio as complete until the development scope above
 - Corrected and expanded the CSV regression test to check real CRLF record boundaries for empty and multiple-order exports.
 - Verification: GitHub Actions run `46913546303` passed **260 regression tests, 0 failures**, and the Vite production build. The build emits a non-fatal JavaScript chunk-size advisory for the main bundle; consider code-splitting as a later performance task.
 - The two no-R2 Preview D1 jobs succeeded. Access and R2/Worker deployment remain gated; this does not constitute shared-hosting completion or end-to-end runtime acceptance.
+
+
+## Store COD payment-state accuracy — 2026-12-02
+
+- Corrected the order lifecycle so moving a Cash-on-Delivery order to Delivered does not automatically mark its payment as collected. Delivery status and payment collection are separate facts.
+- Added an owner-authenticated, compare-and-set `mark_order_paid` action. It accepts only Delivered orders and requires explicit confirmation in Store Manager before changing payment status.
+- Store Manager now shows a payment-confirmation action only for delivered, unpaid orders. Online payment processing and gateway webhooks remain out of scope for this COD-only flow.
+- Regression tests cover delivery without false payment settlement, rejection of early payment confirmation, and successful owner confirmation after delivery.
+- GitHub Actions run `46916803610` succeeded: **266 tests passed, 0 failed; Vite production build passed**. Pages Preview D1 and no-R2 Shared Hosting Preview D1 preparation passed. Cloudflare Access and R2/Worker deployment remain gated/skipped; Production was untouched.
