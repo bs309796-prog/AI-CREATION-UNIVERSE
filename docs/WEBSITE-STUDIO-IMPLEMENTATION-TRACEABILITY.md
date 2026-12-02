@@ -408,3 +408,10 @@ Automated evidence: GitHub Actions run `46889580605` completed successfully on `
 | Preview article content while editing | src/WebsiteStudio.jsx, tests/website-blog-rendering.test.js | CMS editor now displays an updating article preview with headings, paragraphs, lists, blockquotes, fenced code, links and inline images. Preview builds React elements/text rather than injecting raw HTML; image URLs are HTTPS-only and credential-free, lazy-loaded and no-referrer. Browser/device acceptance, direct upload/media library and parity checks against the published renderer remain pending. |
 
 Automated evidence: GitHub Actions run 46891241106 completed successfully: regression tests and Vite build passed; isolated Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Cloudflare Access and R2/Worker jobs remain gated/skipped. Production main and Production D1 unchanged.
+
+
+## Blog media authoring increment — 2026-12-02
+
+- Added CMS image authoring controls for validated HTTPS image URLs and descriptive alt text, with actions to insert Markdown into the article or assign the image as its cover. Cover image renders a safe preview. URL validation rejects non-HTTPS, missing-host and credential-bearing URLs; the published and editor renderers retain no-referrer/lazy-loading safeguards.
+- This is an external-asset authoring/picker workflow, **not binary file upload or a persistent media library**. Direct uploads, asset storage/management and R2-backed delivery remain pending and gated on explicit infrastructure/cost approval.
+- Automated verification: GitHub Actions run 46892105513 succeeded; Website Studio regression tests and Vite build passed; isolated Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Cloudflare Access and R2/Worker deployment jobs remain gated/skipped. Production main and Production D1 unchanged.
