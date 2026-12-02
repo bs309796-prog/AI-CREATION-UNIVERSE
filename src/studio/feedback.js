@@ -1,6 +1,6 @@
-const SUCCESS_FEEDBACK = /\b(saved|created|updated|published|loaded|applied|restored|removed|exported|imported|copied|activated|sent successfully|connected)\b/i;
-const WARNING_FEEDBACK = /\b(warning|blocked|not ready|review|attention|limited|partial|could not verify)\b/i;
-const ERROR_FEEDBACK = /\b(errors?|failed|failure|invalid|unavailable|unable|could not|cannot|denied|rejected|timed out|timeout)\b/i;
+const SUCCESS_FEEDBACK = /\\b(saved|created|updated|published|loaded|applied|restored|removed|exported|imported|copied|activated|sent successfully|connected)\\b/i;
+const WARNING_FEEDBACK = /\\b(warning|blocked|not ready|review|attention|limited|partial|could not verify)\\b/i;
+const ERROR_FEEDBACK = /\\b(errors?|failed|failure|invalid|unavailable|unable|could not|cannot|denied|rejected|timed out|timeout)\\b/i;
 
 export function classifyWebsiteStudioFeedback(message) {
   const value = String(message || "").trim();
@@ -11,20 +11,22 @@ export function classifyWebsiteStudioFeedback(message) {
   return "info";
 }
 
-
 export function getWebsiteStudioRecoveryGuidance(message) {
   const value = String(message || "").toLowerCase();
-  if (/publish|release|rollback|restore|domain/.test(value)) {
-    return "Before retrying, check the published URL and release history to confirm whether the operation completed. Keep this editor open and preserve the exact error if the status is unclear.";
-  }
   if (/inbox|owner key|message|retention/.test(value)) {
     return "Confirm the correct website is selected and its private Owner Key is available. Refresh the inbox once; do not share the Owner Key when reporting a problem.";
   }
-  if (/cloud|save|load|project|version/.test(value)) {
-    return "Check your connection and confirm the selected project. Preserve any unsaved editor changes before reloading; if the result is uncertain, check the cloud project list before repeating the operation.";
+  if (/publish|publishing|published|release|rollback|domain/.test(value)) {
+    return "Before retrying, check the published URL and release history to confirm whether the operation completed. Keep this editor open and preserve the exact error if the status is unclear.";
   }
-  if (/export|import|zip|download|file/.test(value)) {
+  if (/import/.test(value)) {
+    return "Keep the current project open and unchanged. Confirm the file is a valid Website Studio private JSON backup with its original Website ID and Owner Key; never paste or share the Owner Key.";
+  }
+  if (/export|zip|download|file/.test(value)) {
     return "Check browser download permission and available device storage. Keep the project open and use the editor's fallback download option if one is shown.";
+  }
+  if (/cloud|save|load|project|version|restore/.test(value)) {
+    return "Check your connection and confirm the selected project. Preserve any unsaved editor changes before reloading; if the result is uncertain, check the cloud project list before repeating the operation.";
   }
   return "Keep the editor open, review the exact message, and verify the operation's current state before trying again. If it persists, report the exact error without sharing private keys.";
 }
