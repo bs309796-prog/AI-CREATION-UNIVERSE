@@ -415,3 +415,10 @@ For every task update, record:
 - Source `04111c4`, tests `81b7dd1`; exact source-head Actions run `46958704626`: **326/326 tests pass**, build succeeds.
 - Cloudflare Pages bot confirms successful Preview for docs head `1cf031b`: `https://96d59149.ai-creation-universe.pages.dev`; branch alias `https://website-studio-step1-editor.ai-creation-universe.pages.dev`. Actions smoke step was skipped, so manual runtime/device acceptance is still outstanding.
 - Keep WS-006 IN PROGRESS until manual acceptance; Step 1 OPEN; Step 2 NOT STARTED; no Production changes.
+
+
+### WS-006 — whitespace entity name validation added; exact-head verification pending — 2026-12-03
+- Source `f493affe`; tests `0f14587`: decoded whitespace-only `aria-label` / `title` no longer count as accessible names; whitespace-only non-empty image alt is flagged while `alt=""` remains valid for decorative images.
+- No Actions run exists for test commit `0f14587` in current push/PR lookups. Previous 326/326 result and Preview deployment predate this change and cannot be reused as its validation.
+- Exact-head Actions and Cloudflare Preview confirmation pending. Workflow supports manual dispatch, but no dispatch action is available via current GitHub connector.
+- WS-006 remains IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
