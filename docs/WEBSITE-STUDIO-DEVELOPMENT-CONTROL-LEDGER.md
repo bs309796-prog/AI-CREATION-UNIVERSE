@@ -369,3 +369,11 @@ At the end of every session append:
 - Source commit: 985c51629d7d74f4168f3e4c8ce320fa4f7cb66d. A direct regex micro-check now confirms “did not save”, “wasn't published”, and “was not archived” match the warning guard while “published successfully” does not.
 - This is a focused regex check only, not a substitute for the repository npm test/build. Exact-head CI and Preview remain unverified.
 - WS-006 IN PROGRESS; Production unchanged.
+
+
+## WS-006 prerequisite feedback states — 2026-12-03
+
+- Continued source audit of all 165 `setMessage()` call sites. Found that common user-correctable prerequisites (select a section/page, choose a template, add a page before publishing, enter an initial prompt) were being classified as neutral information rather than actionable warnings.
+- Added targeted prerequisite warning patterns and recovery guidance so users are directed to complete the named field/item while preserving existing work. Added six representative English/Hindi regression messages; one recovery-rule follow-up also covers “choose … to continue”.
+- Source commits: `b0fbc3c` and `b693ece`. Test commit: `873b841`.
+- Exact-head automated `npm test`, build and Preview are still pending; no pass claim. WS-006 remains IN PROGRESS; Step 1 OPEN; Production unchanged.
