@@ -409,7 +409,7 @@ function getPagesProjectName(_siteName, projectId) {
 }
 
 function buildSeoFiles(website, baseUrl) {
-  const urls = website.pages.map(page => {
+  const urls = website.pages.filter(page => page.noIndex !== true).map(page => {
     const path = page.slug === "index" ? "/" : `/${slugify(page.slug)}.html`;
     return `  <url><loc>${escapeHTML(baseUrl + path)}</loc></url>`;
   }).join("\n");
@@ -880,6 +880,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
 ${isPreviewDocument ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https: data:; img-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'">` : ""}
 <title>${escapeHTML(pageSeoTitle)}</title>
 <meta name="description" content="${escapeHTML(pageSeoDescription)}">
+${page.noIndex === true ? `<meta name="robots" content="noindex, nofollow">` : ""}
 ${faviconUrl ? `<link rel="icon" href="${escapeHTML(faviconUrl)}">` : ""}
 ${structuredData ? `<script type="application/ld+json">${structuredData}</script>` : ""}
 <link rel="canonical" href="${escapeHTML(canonicalUrl)}">
@@ -3528,6 +3529,12 @@ export default function WebsiteStudio({ onBack }) {
               onChange={e => updatePage(activePage.id, { socialImageUrl: e.target.value.slice(0, 2048) })}
               placeholder="https://example.com/social-preview.jpg" />
             <small>Use a public HTTPS image (ideally 1200 × 630). If blank, the page hero/section image is used automatically.</small>
+            <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 12 }}>
+              <input type="checkbox" checked={activePage.noIndex === true}
+                onChange={e => updatePage(activePage.id, { noIndex: e.target.checked })} />
+              Hide this page from search engine indexing (noindex)
+            </label>
+            <small>Useful for private thank-you or campaign pages. This also removes the page from sitemap.xml.</small>
           </>}
 
           {activeSection ? <>
