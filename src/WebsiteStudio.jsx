@@ -15,7 +15,7 @@ import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES } from "./studio/website-normalization.js";
 import { filterBlogPosts } from "./studio/blog-admin.js";
 import { prepareBlogPostPayload } from "./studio/blog-post-validation.js";
-import { filterStoreOrders, STORE_ORDER_FILTER_STATUSES, buildStoreOrdersCsv, buildStoreProductsCsv, filterStoreProducts, STORE_PRODUCT_FILTER_STATUSES } from "./studio/store-admin.js";
+import { filterStoreOrders, STORE_ORDER_FILTER_STATUSES, buildStoreOrdersCsv, buildStoreProductsCsv, filterStoreProducts, STORE_PRODUCT_FILTER_STATUSES, filterStoreCategories, buildStoreCategoriesCsv } from "./studio/store-admin.js";
 
 const SECTION_TYPES = WEBSITE_SECTION_TYPES;
 
@@ -1419,6 +1419,7 @@ export default function WebsiteStudio({ onBack }) {
   const [storeCategories, setStoreCategories] = useState([]);
   const [storeProductSearch, setStoreProductSearch] = useState("");
   const [storeProductStatus, setStoreProductStatus] = useState("all");
+  const [storeCategorySearch, setStoreCategorySearch] = useState("");
   const [storeSettings, setStoreSettings] = useState({ store_name: "", currency: "INR", cod_enabled: 1, shipping_fee_minor: 0, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 });
   const [storeOrders, setStoreOrders] = useState([]);
   const [storeOrderSearch, setStoreOrderSearch] = useState("");
@@ -1428,6 +1429,7 @@ export default function WebsiteStudio({ onBack }) {
   const [storeDraft, setStoreDraft] = useState({ id: "", name: "", slug: "", sku: "", description: "", imageUrl: "", price: "", compareAtPrice: "", currency: "INR", inventoryQuantity: "", categoryId: "", isActive: true });
   const filteredStoreOrders = filterStoreOrders(storeOrders, storeOrderSearch, storeOrderStatus);
   const filteredStoreProducts = filterStoreProducts(storeProducts, storeProductSearch, storeProductStatus);
+  const filteredStoreCategories = filterStoreCategories(storeCategories, storeCategorySearch);
   const [inboxActivated, setInboxActivated] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [versionHistory, setVersionHistory] = useState([]);
@@ -1970,6 +1972,12 @@ export default function WebsiteStudio({ onBack }) {
       revokeDelayMs: 60000
     });
     setMessage(`Exported ${storeProducts.length} Store products to CSV.`);
+  };
+  const downloadStoreCategoriesCsv = () => {
+    if (!storeCategories.length) return;
+    const blob = new Blob(["\uFEFF", buildStoreCategoriesCsv(storeCategories)], { type: "text/csv;charset=utf-8" });
+    triggerBlobDownload(blob, `${slugify(website.name)}-store-categories.csv`, { documentRef: document, urlApi: URL, schedule: window.setTimeout.bind(window), revokeDelayMs: 60000 });
+    setMessage(`Exported ${storeCategories.length} Store categories to CSV.`);
   };
   const updateStoreOrderStatus = async (id, status) => {
     setStoreLoading(true);
@@ -4191,7 +4199,8 @@ export default function WebsiteStudio({ onBack }) {
               <button style={buttonStyle} onClick={saveStoreCategory} disabled={storeLoading || !storeCategoryDraft.name.trim()}>{storeCategoryDraft.id ? "Update Category" : "Add Category"}</button>
               {storeCategoryDraft.id && <button style={buttonStyle} onClick={() => setStoreCategoryDraft({ id: "", name: "" })}>Cancel</button>}
             </div>
-            {storeCategories.map(category => <div key={category.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, marginTop: 7, padding: 7, border: "1px solid #64748b", borderRadius: 7 }}>
+            <div style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap" }}><input aria-label="Search categories" style={{ ...inputStyle, flex: "1 1 150px" }} value={storeCategorySearch} onChange={event => setStoreCategorySearch(event.target.value)} placeholder="Search categories..." /><button style={buttonStyle} onClick={downloadStoreCategoriesCsv} disabled={!storeCategories.length || storeLoading}>Export Categories CSV</button></div>
+            {filteredStoreCategories.map(category => <div key={category.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, marginTop: 7, padding: 7, border: "1px solid #64748b", borderRadius: 7 }}>
               <span style={{ fontSize: 13 }}>{category.name}</span>
               <span style={{ display: "flex", gap: 5 }}><button style={buttonStyle} onClick={() => setStoreCategoryDraft({ id: category.id, name: category.name })} disabled={storeLoading}>Edit</button><button style={buttonStyle} onClick={() => deleteStoreCategory(category.id)} disabled={storeLoading}>Delete</button></span>
             </div>)}
