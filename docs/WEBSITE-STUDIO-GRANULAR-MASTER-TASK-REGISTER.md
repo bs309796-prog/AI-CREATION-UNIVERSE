@@ -294,3 +294,8 @@ For every task update, record:
 - Usage/credit limits, max-page limits and valid-input prompts are now warnings rather than hard failures; recovery guidance tells users to preserve work, inspect credits/reset windows and correct named fields.
 - Source: 1299add and c78317c; regression tests: 241d790 and bc5aa6a.
 - Exact-head automated tests/build and Preview: PENDING. WS-006 remains IN PROGRESS.
+
+
+### WS-006 — extended negative action wording — 2026-12-03
+- Guard now catches wasn't/weren't, was/were not and did/does/do not + success action, preventing false-positive success notices.
+- Source: df3438f; tests: 61cbcf4. Exact-head CI and Preview remain pending.
