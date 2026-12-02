@@ -10,6 +10,7 @@ export function classifyWebsiteStudioFeedback(message) {
   // Explicitly blocked operations must remain errors even if their text also
   // mentions a zero count from a separate quality report.
   if (/\\b(blocked|failed|failure|denied|rejected|timed out|timeout)\\b/i.test(value)) return "error";
+  if (/\\bcould not verify\\b/i.test(value)) return "warning";
   if (ZERO_ISSUE_SUMMARY.test(value)) {
     if (ZERO_WARNING_SUMMARY.test(value)) return "success";
     return /\\b(?:[1-9]\\d*\\s+warnings?|warning)\\b/i.test(value) ? "warning" : "success";
@@ -27,6 +28,9 @@ export function getWebsiteStudioRecoveryGuidance(message) {
   }
   if (/publish|publishing|published|release|rollback|domain/.test(value)) {
     return "Before retrying, check the published URL and release history to confirm whether the operation completed. Keep this editor open and preserve the exact error if the status is unclear.";
+  }
+  if (/html file|html import|import this html|existing html/.test(value)) {
+    return "Keep the current project open. Confirm the selected file is a standalone HTML document within the 5 MB limit; this importer does not import a complete ZIP or folder, and missing relative assets may need to be added separately.";
   }
   if (/import/.test(value)) {
     return "Keep the current project open and unchanged. Confirm the file is a valid Website Studio private JSON backup with its original Website ID and Owner Key; never paste or share the Owner Key.";
