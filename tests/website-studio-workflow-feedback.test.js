@@ -135,3 +135,10 @@ test("invalid input prompts are warnings and direct users to correct fields", ()
   assert.equal(classifyWebsiteStudioFeedback("Enter a valid product price."), "warning");
   assert.match(getWebsiteStudioRecoveryGuidance("Enter a valid product price."), /complete the required information/);
 });
+
+
+test("past-tense and auxiliary negations cannot produce false success", () => {
+  assert.equal(classifyWebsiteStudioFeedback("The website wasn't published."), "warning");
+  assert.equal(classifyWebsiteStudioFeedback("The cloud project did not save."), "warning");
+  assert.equal(classifyWebsiteStudioFeedback("The product was not archived."), "warning");
+});
