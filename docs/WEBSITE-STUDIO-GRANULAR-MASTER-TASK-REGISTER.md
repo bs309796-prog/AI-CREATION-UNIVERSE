@@ -468,3 +468,8 @@ For every task update, record:
 - Found destructive 30-item behavior: saving item 31 silently evicted the oldest, conflicting with import normalization's first-30 retention. Added explicit capacity guard and regression test; no silent eviction now.
 - Source d9f2514 / 012d846; tests 83e9252 / af3f6dd. Exact-head Actions run 46962921043: 341/341 tests pass; build succeeds. Preview success confirmed for ancestor code 83e9252; exact latest wording commit Preview pending.
 - Remaining WS-ED-016 scope: decide/implement symbols and cross-project library semantics, verify global styles/design-token consistency, and perform interactive acceptance. Keep IN PROGRESS.
+
+## WS-ED-016 update — capacity and warning handling — 2026-12-03
+- 30-item library now blocks an additional save rather than silently evicting the oldest component. Capacity message is classified as a warning.
+- Source d9f2514 / 012d846; tests 83e9252 / af3f6dd. Exact-head Actions run 46962921043: 341/341 tests passed; build succeeded. Preview success confirmed for ancestor code 83e9252; exact wording commit Preview pending.
+- Remaining scope: symbols/cross-project reuse decision, design-token consistency and interactive acceptance. Keep IN PROGRESS.
