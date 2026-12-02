@@ -1,6 +1,17 @@
 # Website Studio — Preview Infrastructure Readiness
 
-Status: Preview D1 provisioning automation is prepared on the development branch. No Cloudflare resource has been created or changed yet because the required GitHub Actions Cloudflare secrets are not configured. This document itself does not provision resources, deploy a Worker, create routes/DNS records, or change Production.
+Status: Pages Preview D1 is provisioned and verified. Shared Hosting Preview automation is now committed, but R2 activation is blocked at the Cloudflare account level.
+
+## Verified on 2026-12-02
+
+- Pages Preview D1 `acu-website-studio-preview-db` was created and its identity checked against Production.
+- Migrations `0001`–`0010` were applied and recorded in `d1_migrations`.
+- Cloudflare Pages Preview `DB` binding was read back successfully; Production `DB` binding remained unchanged.
+- GitHub Actions run `46810790249` attempt 2 passed both the D1 provisioning and build jobs.
+- A separate Worker Preview provisioner was added in `scripts/provision-preview-shared-hosting.mjs`. Its first run reached the R2 inventory call but Cloudflare returned HTTP 403: `Please enable R2 through the Cloudflare Dashboard.`
+- The provisioner is now manual-dispatch only, so it will not repeatedly attempt account-level resource creation on every code push.
+- No shared-hosting Worker route, customer DNS record, or Production resource was created or changed by the failed R2 attempt.
+
 
 ## Safety rules
 
@@ -84,7 +95,7 @@ Before configuring Cloudflare for SaaS / Custom Hostnames, confirm account eligi
 - Root `wrangler.jsonc` binds `DB` to Production database `acu-main-db`; it does not currently define a separate Pages Preview D1 binding.
 - `workers/published-sites/wrangler.preview.example.jsonc` is a placeholder template, not a deployable configuration.
 - Migrations `0001`–`0010` exist in the repository; remote application has not been verified.
-- Shared Worker, Preview R2, Preview D1, DNS/TLS, and Cloudflare for SaaS routing are not provisioned/verified by this source document.
+- Shared Worker deployment, Preview R2 bucket, DNS/TLS, and Cloudflare for SaaS routing are not yet verified. The separate Worker Preview D1 provisioning has begun but its migration/deployment completion is gated on R2 activation.
 - The Preview API write-isolation guard must remain closed until a dedicated Preview D1 is configured and verified.
 
 ## Completion rule
@@ -93,7 +104,7 @@ This preparation task is complete only when the Preview resource identifiers and
 
 ## Automated Preview D1 provisioning
 
-The development branch includes `scripts/provision-preview-d1.mjs`, invoked by the Preview-only job in `.github/workflows/website-studio-build.yml` when a push is made to `website-studio-completion`.
+The development branch includes `scripts/provision-preview-d1.mjs`, invoked by the Preview-only job in `.github/workflows/website-studio-build.yml` when a push is made to `website-studio-completion`. A separate manual-dispatch job invokes `scripts/provision-preview-shared-hosting.mjs` after R2 is enabled.
 
 Required GitHub Actions repository secrets:
 
