@@ -1,5 +1,5 @@
 const SUCCESS_FEEDBACK = /\b(saved|created|updated|published|loaded|applied|restored|removed|deleted|archived|exported|imported|copied|activated|connected|opened|added|inserted|duplicated|downloaded|undone|reordered|marked as read|sent successfully)\b|लागू कर दिए|तैयार कर दिया|बदलाव लागू कर दिए/i;
-const WARNING_FEEDBACK = /\b(warning|blocked|not ready|review|attention|limited|partial|could not verify)\b/i;
+const WARNING_FEEDBACK = /\b(warning|blocked|not ready|review|attention|limited|limit|maximum|required|at least one|partial|could not verify)\b/i;
 const ERROR_FEEDBACK = /\b(errors?|failed|failure|invalid|unavailable|unable|could not|cannot|denied|rejected|timed out|timeout)\b/i;
 const ZERO_ISSUE_SUMMARY = /\b(?:0\s+errors?|no errors?)\b/i;
 const ZERO_WARNING_SUMMARY = /\b(?:0\s+warnings?|no warnings?)\b/i;
@@ -24,6 +24,12 @@ export function classifyWebsiteStudioFeedback(message) {
 
 export function getWebsiteStudioRecoveryGuidance(message) {
   const value = String(message || "").toLowerCase();
+  if (/daily limit|rate limit|quota|credit|credits/.test(value)) {
+    return "Keep your prompt and current project unchanged. Check the displayed usage and remaining credits, wait for the stated reset window if a daily limit was reached, and avoid repeated retries that could consume additional credits.";
+  }
+  if (/required|maximum|at least one|valid .* (?:enter|provide)|select .* before|choose .* before/.test(value)) {
+    return "Review the field or item named in the message, complete the required information, and keep your existing page content unchanged. Retry only after the validation requirement is satisfied.";
+  }
   if (/inbox|owner key|message|retention/.test(value)) {
     return "Confirm the correct website is selected and its private Owner Key is available. Refresh the inbox once; do not share the Owner Key when reporting a problem.";
   }
