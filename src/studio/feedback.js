@@ -11,6 +11,8 @@ export function classifyWebsiteStudioFeedback(message) {
   // mentions a zero count from a separate quality report.
   if (/\b(blocked|failed|failure|denied|rejected|timed out|timeout)\b/i.test(value)) return "error";
   if (/\bcould not verify\b/i.test(value)) return "warning";
+  // This message confirms shortcut removal; “not deleted” only clarifies that the cloud project remains intact.
+  if (/removed this cloud-project shortcut.*cloud project itself was not deleted/i.test(value)) return "success";
   if (/\b(not|isn't|is not|wasn't|weren't|was not|were not|hasn't|has not|did not|does not|do not|never)\s+(?:(?:yet|currently|actually|still|successfully|fully|properly|completely)\s+)*(?:been\s+)?(?:save|saved|create|created|generate|generated|optimize|optimized|update|updated|publish|published|load|loaded|apply|applied|restore|restored|remove|removed|delete|deleted|archive|archived|export|exported|import|imported|copy|copied|activate|activated|connect|connected|open|opened|add|added|insert|inserted|duplicate|duplicated|download|downloaded|rename|renamed|undo|undone|reorder|reordered|marked as read|success|successful|successfully)\b/i.test(value)) return "warning";
   if (ZERO_ISSUE_SUMMARY.test(value)) {
     if (ZERO_WARNING_SUMMARY.test(value)) return "success";
