@@ -1,3 +1,4 @@
+import { getPlatformUser } from "./_platform-auth.js";
 
 import { consumeGenerationQuota } from "./_generation-quota.js";
 import { previewDatabaseIsolated, previewDatabaseIsolationError } from "./_contact.js";
@@ -631,12 +632,19 @@ export async function onRequestPost({ request, env }) {
       return jsonError("Please enter your website idea.", 400);
     }
 
+    let platformUser = null;
+    try { platformUser = await getPlatformUser(request, env); }
+    catch (authError) {
+      return jsonError(authError?.message || "Platform account session could not be verified.", authError?.status || 401);
+    }
+
     let quota;
     try {
       quota = await consumeGenerationQuota({
         db: env.DB,
         request,
-        salt: env.GENERATION_RATE_LIMIT_SALT || env.CLOUDFLARE_ACCOUNT_ID || "acu-generation-v1"
+        salt: env.GENERATION_RATE_LIMIT_SALT || env.CLOUDFLARE_ACCOUNT_ID || "acu-generation-v1",
+        userId: platformUser?.id || null
       });
     } catch (quotaError) {
       console.error("Website Studio generation quota storage is unavailable:", quotaError?.message || quotaError);
@@ -654,10 +662,11 @@ export async function onRequestPost({ request, env }) {
     }
 
     if (!quota.allowed) {
+      const quotaSubject = quota.scope === "account" ? "your account" : "this network";
       return jsonError(
-        "Daily AI generation limit reached for this network. Please try again after the reset time.",
+        "Daily AI generation limit reached for " + quotaSubject + ". Please try again after the reset time.",
         429,
-        { limit: quota.limit, resetAt: quota.resetAt },
+        { limit: quota.limit, resetAt: quota.resetAt, scope: quota.scope || "network" },
         { "Retry-After": String(quota.retryAfterSeconds) }
       );
     }

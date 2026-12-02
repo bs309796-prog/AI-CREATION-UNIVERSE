@@ -10,9 +10,60 @@ async function hashIdentifier(value, salt) {
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export async function consumeGenerationQuota({ db, request, salt, now = new Date(), limit = DAILY_GENERATION_LIMIT }) {
+export async function consumeGenerationQuota({ db, request, salt, now = new Date(), limit = DAILY_GENERATION_LIMIT, userId = null }) {
   if (!db || typeof db.prepare !== "function") {
     return { allowed: false, unavailable: true };
+  }
+
+  if (userId) {
+    try {
+      const subscription = await db.prepare(`
+        SELECT p.entitlements_json
+        FROM user_subscriptions s
+        INNER JOIN subscription_plans p ON p.code = s.plan_code
+        WHERE s.user_id = ? AND s.status IN ('active', 'trialing')
+        ORDER BY s.created_at DESC
+        LIMIT 1
+      `).bind(userId).first();
+      let accountLimit = limit;
+      if (subscription?.entitlements_json) {
+        try {
+          const entitlements = JSON.parse(subscription.entitlements_json);
+          const configured = Number(entitlements.dailyGenerations);
+          if (Number.isSafeInteger(configured) && configured >= 0) accountLimit = configured;
+          if (entitlements.unlimitedGenerations === true) accountLimit = 1000000;
+        } catch {}
+      }
+      const day = utcDay(now);
+      const updatedAt = now.toISOString();
+      const consumed = await db.prepare(`
+        INSERT INTO acu_user_generation_limits (user_id, window_start, request_count, updated_at)
+        VALUES (?, ?, 1, ?)
+        ON CONFLICT(user_id, window_start) DO UPDATE SET
+          request_count = acu_user_generation_limits.request_count + 1,
+          updated_at = excluded.updated_at
+        WHERE acu_user_generation_limits.request_count < ?
+        RETURNING request_count
+      `).bind(userId, day, updatedAt, accountLimit).first();
+      let requestCount = consumed?.request_count;
+      const allowed = consumed != null;
+      if (requestCount == null) {
+        const existing = await db.prepare(
+          "SELECT request_count FROM acu_user_generation_limits WHERE user_id = ? AND window_start = ?"
+        ).bind(userId, day).first();
+        requestCount = Number(existing?.request_count ?? accountLimit);
+      }
+      const nextReset = new Date(day + "T00:00:00.000Z");
+      nextReset.setUTCDate(nextReset.getUTCDate() + 1);
+      return {
+        allowed, scope: "account", limit: accountLimit,
+        remaining: Math.max(0, accountLimit - Number(requestCount)),
+        resetAt: nextReset.toISOString(),
+        retryAfterSeconds: Math.max(1, Math.ceil((nextReset.getTime() - now.getTime()) / 1000))
+      };
+    } catch {
+      return { allowed: false, unavailable: true, scope: "account" };
+    }
   }
 
   // Cloudflare overwrites this header at the edge. Never fall back to a client-controlled

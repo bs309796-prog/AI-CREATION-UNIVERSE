@@ -1,3 +1,4 @@
+import { getPlatformUser } from "./_platform-auth.js";
 import {
   validProjectId,
   sha256Hex,
@@ -136,7 +137,7 @@ function primaryDatabase(db) {
 
 async function authenticate(db, projectId, ownerKey) {
   const owner = await primaryDatabase(db).prepare(`
-    SELECT project_id, owner_key_hash, project_name, current_version, created_at, updated_at
+    SELECT project_id, owner_key_hash, owner_user_id, project_name, current_version, created_at, updated_at
     FROM website_cloud_projects
     WHERE project_id = ?
     LIMIT 1
@@ -200,9 +201,16 @@ export async function onRequestPost({ request, env }) {
       return reply({ success: false, error: "Unsupported cloud project action." }, 400);
     }
 
+    let platformUser = null;
+    try { platformUser = await getPlatformUser(request, env); }
+    catch (authError) { return reply({ success: false, error: authError?.message || "Platform account session is invalid." }, authError?.status || 401); }
+
     const { owner, exists } = await authenticate(env.DB, projectId, ownerKey);
     if (exists && !owner) {
       return reply({ success: false, error: "Owner authentication failed. Restore the original private project backup and Owner Key." }, 401);
+    }
+    if (owner?.owner_user_id && platformUser && owner.owner_user_id !== platformUser.id) {
+      return reply({ success: false, error: "This website is linked to a different platform account." }, 403);
     }
     if (!exists && action !== "save") {
       return reply({ success: false, error: "No cloud copy exists for this Website ID yet." }, 404);
@@ -231,16 +239,16 @@ export async function onRequestPost({ request, env }) {
         // Concurrent saves therefore cannot select and overwrite the same version.
         statements.push(env.DB.prepare(`
           UPDATE website_cloud_projects
-          SET project_name = ?, project_json = ?,
+          SET project_name = ?, project_json = ?, owner_user_id = COALESCE(owner_user_id, ?),
               current_version = current_version + 1, updated_at = ?
           WHERE project_id = ?
-        `).bind(projectName, projectJson, now, projectId));
+        `).bind(projectName, projectJson, platformUser?.id || null, now, projectId));
       } else {
         statements.push(env.DB.prepare(`
           INSERT INTO website_cloud_projects
-            (project_id, owner_key_hash, project_name, project_json, current_version, created_at, updated_at)
-          VALUES (?, ?, ?, ?, 1, ?, ?)
-        `).bind(projectId, ownerKeyHash, projectName, projectJson, now, now));
+            (project_id, owner_key_hash, owner_user_id, project_name, project_json, current_version, created_at, updated_at)
+          VALUES (?, ?, ?, ?, ?, 1, ?, ?)
+        `).bind(projectId, ownerKeyHash, platformUser?.id || null, projectName, projectJson, now, now));
       }
 
       // Keep inbox activation and the version snapshot in the same transaction
