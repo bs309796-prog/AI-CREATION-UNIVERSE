@@ -35,6 +35,7 @@ function mock(ownerHash) {
               if (query.includes("INSERT INTO website_store_order_rate_limits")) return { attempt_count: 1 };
               if (query.includes("SELECT id,project_id,sku,name,price_minor")) return products.find(item => item.id === values[0] && item.project_id === values[1] && item.is_active === 1) || null;
               if (query.includes("SELECT id FROM website_store_categories")) return categories.find(item => item.id === values[0] && item.project_id === values[1]) || null;
+              if (query.includes("SELECT status,payment_status FROM website_store_orders")) return orders.find(item => item.id === values[0] && item.project_id === values[1]) || null;
               if (query.includes("SELECT status FROM website_store_orders")) return orders.find(item => item.id === values[0] && item.project_id === values[1]) || null;
               if (query.includes("SELECT * FROM website_store_products WHERE id")) return products.find(item => item.id === values[0] && item.project_id === values[1]) || null;
               return null;
@@ -48,10 +49,17 @@ function mock(ownerHash) {
             },
             async run() {
               if (query.startsWith("UPDATE website_store_orders SET status=")) {
-                const [status, payment_status, updated_at, id, project_id, expected_status] = values;
+                const [status, updated_at, id, project_id, expected_status] = values;
                 const order = orders.find(item => item.id === id && item.project_id === project_id && item.status === expected_status);
                 if (!order) return { meta: { changes: 0 } };
-                Object.assign(order, { status, payment_status, updated_at });
+                Object.assign(order, { status, updated_at });
+                return { meta: { changes: 1 } };
+              }
+              if (query.startsWith("UPDATE website_store_orders SET payment_status=")) {
+                const [payment_status, updated_at, id, project_id, expected_status, expected_payment_status] = values;
+                const order = orders.find(item => item.id === id && item.project_id === project_id && item.status === expected_status && item.payment_status === expected_payment_status);
+                if (!order) return { meta: { changes: 0 } };
+                Object.assign(order, { payment_status, updated_at });
                 return { meta: { changes: 1 } };
               }
               if (query.startsWith("INSERT INTO website_store_categories")) {
@@ -239,3 +247,27 @@ test("Store order status updates use compare-and-set to prevent stale concurrent
   assert.equal(db.orders[0].status, "confirmed");
   assert.equal(db.orders[0].payment_status, "unpaid");
 });
+test("delivering a COD order does not falsely mark its payment collected", async () => {
+  const db = mock(await hash(OWNER));
+  db.orders.push({ id: "order-0002", project_id: PROJECT, status: "shipped", payment_status: "unpaid" });
+  const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "update_order_status", id: "order-0002", status: "delivered" }), env: { DB: db } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.status, "delivered");
+  assert.equal(data.paymentStatus, "unpaid");
+  assert.equal(db.orders[0].payment_status, "unpaid");
+});
+
+test("owner can confirm COD collection only after delivery", async () => {
+  const db = mock(await hash(OWNER));
+  db.orders.push({ id: "order-0003", project_id: PROJECT, status: "shipped", payment_status: "unpaid" });
+  const early = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "mark_order_paid", id: "order-0003" }), env: { DB: db } });
+  assert.equal(early.status, 409);
+  assert.equal(db.orders[0].payment_status, "unpaid");
+  db.orders[0].status = "delivered";
+  const paid = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "mark_order_paid", id: "order-0003" }), env: { DB: db } });
+  assert.equal(paid.status, 200);
+  assert.equal((await paid.json()).paymentStatus, "paid");
+  assert.equal(db.orders[0].payment_status, "paid");
+});
+
