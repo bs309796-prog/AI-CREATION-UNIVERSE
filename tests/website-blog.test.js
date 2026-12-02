@@ -27,7 +27,22 @@ function fakeDb(ownerHash) {
             return null;
           },
           async all() {
-            if (query.includes("website_blog_posts")) return { results: posts.filter(x => x.project_id === values[0] && (query.includes("status = 'published'") ? x.status === "published" : true)) };
+            if (query.includes("website_blog_posts")) {
+              let rows = posts.filter(x => x.project_id === values[0] && (query.includes("status = 'published'") ? x.status === "published" : true));
+              let index = 1;
+              if (query.includes("instr(lower(p.title)")) {
+                const term = String(values[index++] || "").toLowerCase(); index += 2;
+                rows = rows.filter(x => [x.title, x.excerpt, x.tags_json].some(value => String(value || "").toLowerCase().includes(term)));
+              }
+              if (query.includes("p.published_at < ?")) {
+                const timestamp = values[index++]; index++;
+                const id = values[index++];
+                rows = rows.filter(x => x.published_at < timestamp || (x.published_at === timestamp && x.id < id));
+              }
+              rows.sort((a, b) => String(b.published_at || "").localeCompare(String(a.published_at || "")) || String(b.id).localeCompare(String(a.id)));
+              const limit = Number(values[index]);
+              return { results: Number.isFinite(limit) ? rows.slice(0, limit) : rows };
+            }
             if (query.includes("website_blog_categories")) return { results: categories.filter(x => x.project_id === values[0]) };
             return { results: [] };
           },
@@ -116,4 +131,39 @@ test("Blog CMS does not expose drafts through the public API", async () => {
   assert.equal(createResponse.status, 201);
   const response = await onRequestGet({ request: new Request("https://site.test/api/website-blog?projectId=" + PROJECT), env: { DB: db } });
   assert.equal((await response.json()).posts.length, 0);
+});
+
+
+test("public Blog API supports bounded search and cursor pagination", async () => {
+  const db = fakeDb(await hash(OWNER));
+  for (const title of ["Guide Alpha", "Guide Beta", "News Gamma"]) {
+    const response = await onRequestPost({ request: postRequest({
+      projectId: PROJECT, ownerKey: OWNER, action: "create_post",
+      title, excerpt: "Useful article", contentMarkdown: "Body", status: "published"
+    }), env: { DB: db } });
+    assert.equal(response.status, 201);
+  }
+  const firstResponse = await onRequestGet({ request: new Request("https://site.test/api/website-blog?projectId=" + PROJECT + "&q=guide&limit=1"), env: { DB: db } });
+  const first = await firstResponse.json();
+  assert.equal(firstResponse.status, 200);
+  assert.equal(first.posts.length, 1);
+  assert.equal(first.hasMore, true);
+  assert.ok(first.nextCursor);
+  assert.match(first.posts[0].title, /Guide/i);
+
+  const nextResponse = await onRequestGet({ request: new Request("https://site.test/api/website-blog?projectId=" + PROJECT + "&q=guide&limit=1&cursor=" + encodeURIComponent(first.nextCursor)), env: { DB: db } });
+  const next = await nextResponse.json();
+  assert.equal(nextResponse.status, 200);
+  assert.equal(next.posts.length, 1);
+  assert.notEqual(next.posts[0].id, first.posts[0].id);
+  assert.equal(next.hasMore, false);
+
+  const emptyResponse = await onRequestGet({ request: new Request("https://site.test/api/website-blog?projectId=" + PROJECT + "&q=missing"), env: { DB: db } });
+  assert.equal((await emptyResponse.json()).posts.length, 0);
+});
+
+test("public Blog API rejects malformed pagination cursors", async () => {
+  const db = fakeDb(await hash(OWNER));
+  const response = await onRequestGet({ request: new Request("https://site.test/api/website-blog?projectId=" + PROJECT + "&cursor=invalid"), env: { DB: db } });
+  assert.equal(response.status, 400);
 });
