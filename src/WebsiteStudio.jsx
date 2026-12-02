@@ -790,18 +790,41 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
     }
     return;
    }
-   const response=await fetch(apiURL("/api/website-blog?projectId="+encodeURIComponent(projectId)),{mode:"cors",credentials:"omit"});
-   const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||"Blog unavailable.");
    for(const root of roots){
-    root.replaceChildren();if(!data.posts.length){root.append(node("p","No published articles yet."));continue;}
-    for(const post of data.posts){
-     const card=node("article","","article-card");
-     if(post.coverImageUrl){const img=node("img");img.src=post.coverImageUrl;img.alt=post.title;img.loading="lazy";img.className="product-image";card.append(img);}
-     card.append(node("span",post.categoryName||"ARTICLE","catalog-label"),node("h3",post.title),node("p",post.excerpt));
-     card.append(node("small",[post.authorName,post.publishedAt?new Date(post.publishedAt).toLocaleDateString():""].filter(Boolean).join(" · ")));
-     const open=node("a","Read full article");const articleUrl=new URL(window.location.href);articleUrl.searchParams.set("article",post.slug);open.href=articleUrl.pathname+articleUrl.search+articleUrl.hash;card.append(open);
-     root.append(card);
-    }
+    root.replaceChildren();
+    const toolbar=node("div","","blog-listing-toolbar");
+    const searchInput=document.createElement("input");searchInput.type="search";searchInput.placeholder="Search articles, summaries or tags";searchInput.setAttribute("aria-label","Search articles");
+    const searchButton=node("button","Search");searchButton.type="button";
+    toolbar.append(searchInput,searchButton);root.append(toolbar);
+    const listing=node("div","","blog-article-list");root.append(listing);
+    const status=node("p","","blog-listing-status");status.setAttribute("aria-live","polite");root.append(status);
+    const more=node("button","Load more articles");more.type="button";more.hidden=true;root.append(more);
+    let cursor=null,busy=false,hasLoaded=false;
+    const fetchPage=async(reset=false)=>{
+     if(busy)return;busy=true;searchButton.disabled=true;more.disabled=true;status.textContent="Loading articles…";
+     if(reset){cursor=null;listing.replaceChildren();more.hidden=true;}
+     try{
+      const query=new URLSearchParams({projectId,limit:"12"});const term=searchInput.value.trim();if(term)query.set("q",term);if(cursor)query.set("cursor",cursor);
+      const response=await fetch(apiURL("/api/website-blog?"+query.toString()),{mode:"cors",credentials:"omit"});
+      const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||"Blog unavailable.");
+      if(reset&&!data.posts.length){status.textContent=term?"No articles match your search.":"No published articles yet.";}
+      else status.textContent="";
+      for(const post of data.posts){
+       const card=node("article","","article-card");
+       if(post.coverImageUrl){const img=node("img");img.src=post.coverImageUrl;img.alt=post.title;img.loading="lazy";img.className="product-image";card.append(img);}
+       card.append(node("span",post.categoryName||"ARTICLE","catalog-label"),node("h3",post.title),node("p",post.excerpt));
+       card.append(node("small",[post.authorName,post.publishedAt?new Date(post.publishedAt).toLocaleDateString():""].filter(Boolean).join(" · ")));
+       const open=node("a","Read full article");const articleUrl=new URL(window.location.href);articleUrl.searchParams.set("article",post.slug);open.href=articleUrl.pathname+articleUrl.search+articleUrl.hash;card.append(open);
+       listing.append(card);
+      }
+      cursor=data.nextCursor||null;more.hidden=!data.hasMore||!cursor;hasLoaded=true;
+     }catch(error){status.textContent=error.message||"Blog unavailable.";}
+     finally{busy=false;searchButton.disabled=false;more.disabled=false;}
+    };
+    searchButton.addEventListener("click",()=>fetchPage(true));
+    searchInput.addEventListener("keydown",event=>{if(event.key==="Enter")fetchPage(true);});
+    more.addEventListener("click",()=>fetchPage(false));
+    await fetchPage(true);
    }
   }catch(error){roots.forEach(root=>root.setAttribute("data-acu-catalog-error",error.message||"Blog unavailable"));}
  }
