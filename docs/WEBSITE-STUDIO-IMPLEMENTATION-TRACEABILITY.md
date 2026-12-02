@@ -465,3 +465,13 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Latest changes are on draft validation branch `website-studio-step1-editor-accessibility`; latest test commit `f2af7be`. Cloudflare Pages Preview reported a build in progress for that commit. GitHub Actions test/build status is not yet available; no passing result is claimed.
 - Step 1 remains open. Manual keyboard/touch/browser verification and a full review of editing/reordering interactions are still outstanding.
 - Production `main` and the live Production deployment remain untouched.
+
+
+## Step 1 — Reordering interaction hardening — 2026-12-02
+
+- Page and section drag-and-drop now transfer stable entity IDs instead of array indexes, then resolve the current source item by ID at drop time.
+- Drag operations explicitly advertise move semantics and expose the move drop effect.
+- Kept labelled Move Up/Move Down controls as keyboard and touch-friendly alternatives to pointer drag-and-drop, and clarified this in the reorder help text.
+- Added regression assertions for stable-ID transfer/resolution, move semantics, and the accessible alternatives.
+- Changes are committed on `website-studio-step1-editor-accessibility` (source `10809a2`, tests `cbbc6fb`). Static source assertions were inspected; a full automated test/build run and real browser/touch/keyboard acceptance are not yet confirmed.
+- Step 1 remains in progress; no production merge or deployment was performed.
