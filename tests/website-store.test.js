@@ -51,6 +51,21 @@ function mock(ownerHash) {
                 categories.push({ id, project_id, name, slug, created_at, updated_at });
                 return { meta: { changes: 1 } };
               }
+              if (query.startsWith("UPDATE website_store_categories")) {
+                const [name, slug, updated_at, id, project_id] = values;
+                const category = categories.find(item => item.id === id && item.project_id === project_id);
+                if (!category) return { meta: { changes: 0 } };
+                Object.assign(category, { name, slug, updated_at });
+                return { meta: { changes: 1 } };
+              }
+              if (query.startsWith("DELETE FROM website_store_categories")) {
+                const [id, project_id] = values;
+                const index = categories.findIndex(item => item.id === id && item.project_id === project_id);
+                if (index < 0) return { meta: { changes: 0 } };
+                categories.splice(index, 1);
+                products.forEach(product => { if (product.category_id === id) product.category_id = null; });
+                return { meta: { changes: 1 } };
+              }
               if (query.startsWith("INSERT INTO website_store_products")) {
                 const [id, project_id, category_id, sku, slug, name, description, image_url, price_minor, compare_at_minor, currency, inventory_quantity, is_active, created_at, updated_at] = values;
                 products.push({ id, project_id, category_id, sku, slug, name, description, image_url, price_minor, compare_at_minor, currency, inventory_quantity, is_active, created_at, updated_at });
@@ -187,4 +202,19 @@ test("missing public Store product detail responses also include verified-origin
   const response = await onRequestGet({ request, env: { DB: db } });
   assert.equal(response.status, 404);
   assert.equal(response.headers.get("Access-Control-Allow-Origin"), "https://preview.example");
+});
+
+
+test("Store owner can rename and delete only categories belonging to the current website", async () => {
+  const db = mock(await hash(OWNER));
+  const created = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "create_category", name: "Old Name" }), env: { DB: db } });
+  const category = (await created.json()).category;
+  const renamed = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "update_category", id: category.id, name: "New Name" }), env: { DB: db } });
+  assert.equal(renamed.status, 200);
+  assert.equal((await renamed.json()).category.name, "New Name");
+  const foreignDelete = await onRequestPost({ request: req({ projectId: "223e4567-e89b-42d3-a456-426614174000", ownerKey: OWNER, action: "delete_category", id: category.id }), env: { DB: db } });
+  assert.equal(foreignDelete.status, 404);
+  const deleted = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "delete_category", id: category.id }), env: { DB: db } });
+  assert.equal(deleted.status, 200);
+  assert.equal(db.categories.length, 0);
 });
