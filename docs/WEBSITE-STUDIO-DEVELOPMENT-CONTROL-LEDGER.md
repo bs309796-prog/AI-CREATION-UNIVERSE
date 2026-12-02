@@ -481,3 +481,10 @@ At the end of every session append:
 - Commits: source `a04c02447337048c83a1a826f776b979c8f086eb`; tests `1dd5056524d485fcd32caa3db9c68b72227796ef`.
 - Validation: test cases are committed but have not been executed locally or in GitHub Actions for these commits. The Cloudflare Preview deployment reported successful for prior HEAD `6c3c358` at `https://7612b026.ai-creation-universe.pages.dev`; it does not validate these later source/test commits.
 - Status remains WS-006 IN PROGRESS; Step 1 OPEN. No Production merge or deployment was performed.
+
+## 2026-12-03 — WS-006 message-source audit follow-up
+- Audited 140 matching `setMessage()` source locations in `src/WebsiteStudio.jsx` for success, warning, validation, and failure wording.
+- Found a real false-warning case: removing a local cloud-project shortcut correctly leaves the cloud project untouched, but the explanatory phrase “cloud project itself was not deleted” matched the generic negation guard. Added a narrowly scoped positive-outcome exception for that exact operation.
+- Source commit: `a89035f5a14e073a7b1d0634669eb9d8aaa9bb2f`; regression test commit: `5c29450bef5d799280a8a46f3745b7b794fa7758`.
+- Regression test count in the workflow-feedback file is now 38. Tests remain unexecuted; exact-head CI/status is still pending. Preview success currently recorded only for earlier commit `6c3c358`, not these latest source/test commits.
+- WS-006 remains IN PROGRESS; Step 1 remains OPEN. Production remains unchanged.
