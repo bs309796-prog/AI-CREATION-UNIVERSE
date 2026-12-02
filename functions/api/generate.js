@@ -1,6 +1,7 @@
 
 import { consumeGenerationQuota } from "./_generation-quota.js";
 import { previewDatabaseIsolated, previewDatabaseIsolationError } from "./_contact.js";
+import { normalizeWebsiteLanguage } from "../../src/studio/website-language.js";
 
 const SECTION_TYPES = [
   "hero", "about", "features", "services", "gallery",
@@ -289,7 +290,7 @@ function buildWebsiteSchema(data, preserveIds = false, customFontNames = []) {
     seo: {
       title: cleanText(seo.title, data.name || "My Website", 150),
       description: cleanText(seo.description, "", 300),
-      ...(preserveIds ? { faviconUrl: safeImageUrl(seo.faviconUrl) } : {})
+      ...(preserveIds ? { faviconUrl: safeImageUrl(seo.faviconUrl), language: normalizeWebsiteLanguage(seo.language) } : { language: "en" })
     },
     pages
   };
@@ -475,7 +476,7 @@ Return ONLY a complete valid JSON website object with the same schema used for f
     "accent": "#6c5ce7",
     "font": "Arial, sans-serif"
   },
-  "seo": { "title": "SEO title", "description": "SEO description", "faviconUrl": "https://example.com/favicon.png" },
+  "seo": { "title": "SEO title", "description": "SEO description", "faviconUrl": "https://example.com/favicon.png", "language": "en-IN" },
   "pages": [
     {
       "id": "preserve-existing-page-id",
@@ -529,7 +530,7 @@ EDITING RULES:
 10. Preserve existing iconImage URLs unless the user explicitly asks to replace or remove an icon. Set removeIconImage to true only when the user explicitly requests removal. Never invent image or icon URLs.
 11. Use only supported section types: hero, about, features, services, gallery, testimonials, pricing, faq, stats, team, contact, form, login, register, cta, image, footer. Login/register sections must use Supabase Auth and must not contain credentials.
 12. Preserve every existing section design value (background/text colors, alignment, spacing, radius, shadow, hero overlay opacity and hero image position) unless the user explicitly requests a visual change.
-13. Preserve the website favicon URL and each page social share image URL unless the user explicitly requests changing them.
+13. Preserve the website favicon URL, selected website language, and each page social share image URL unless the user explicitly requests changing them.
 14. Preserve the existing page search-indexing preference unless the user explicitly requests changing it.
 15. Return the entire revised website, not a patch, explanation, HTML, Markdown or code fence. Use meaningful, specific content and valid six-digit hex colors.
 `;
@@ -687,7 +688,8 @@ export async function onRequestPost({ request, env }) {
         seo: input.seo && typeof input.seo === "object" ? {
           title: cleanText(input.seo.title, "", 150),
           description: cleanText(input.seo.description, "", 300),
-          faviconUrl: safeImageUrl(input.seo.faviconUrl)
+          faviconUrl: safeImageUrl(input.seo.faviconUrl),
+          language: normalizeWebsiteLanguage(input.seo.language)
         } : {},
         pages: input.pages.map((page, pageIndex) => ({
           id: cleanText(page?.id, "", 80),
