@@ -20,6 +20,8 @@ function mock(ownerHash) {
   let settings = { store_name: "Demo Store", currency: "INR", cod_enabled: 1, shipping_fee_minor: 500, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 };
   const db = {
     products, categories, orders, orderItems,
+    get settings() { return settings; },
+    set settings(value) { settings = value; },
     prepare(sql) {
       const query = sql.replace(/\s+/g, " ").trim();
       return {
