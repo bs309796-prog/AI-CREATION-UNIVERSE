@@ -1,0 +1,229 @@
+# Website Studio — Granular Master Task Register (0–100%)
+
+**Purpose:** canonical, append-only task ledger for every Website Studio requirement, from product definition through implementation, testing, remediation and release readiness. This is NOT limited to the owner's eight high-level work stages.
+
+**Scope authority:** `docs/AI-CREATION-UNIVERSE-UNIFIED-MASTER-ROADMAP.md`, preserving the original 25-Nov roadmap and owner-supplied product plans.  
+**Operational checkpoint:** `docs/WEBSITE-STUDIO-DEVELOPMENT-CONTROL-LEDGER.md`  
+**History:** `docs/AI-CREATION-UNIVERSE-PROJECT-HISTORY-INVENTORY.md`
+
+## Rules — do not violate
+
+1. Every independently verifiable requirement gets a permanent ID. IDs are never reused or renumbered. Add tasks whenever deeper analysis discovers missing requirements; the total is allowed to grow beyond 50/100.
+2. Do not treat the eight owner-facing stages as the complete task inventory. They are navigation/grouping only. This register is the granular plan.
+3. Each task has separate evidence fields: source, automated tests, Preview/runtime, browser/device acceptance, security/privacy, Production. Source presence alone is never DONE.
+4. Allowed statuses: PENDING; IN PROGRESS; IMPLEMENTED — UNVERIFIED; BLOCKED; DONE; REOPENED; NOT APPLICABLE (with reason).
+5. Never redo a DONE task unless a reproducible defect, regression, changed requirement or planned acceptance test requires reopening it.
+6. Before coding, inspect current branch/source/tests and existing task evidence. Reuse working implementation; do not recreate files/features because of chat reset.
+7. On each small task completion, update this register and the Development Control Ledger in the same development branch before proceeding to the next task. Record commit SHA and evidence. No background-update promise when no active session exists.
+8. Keep all work in development branches/Preview. No Production main, Production D1, DNS, secrets, billable services, customer-facing payment or release changes without explicit owner approval.
+9. Do not claim the inventory is exhaustive until the original roadmap, v2.0 plan, unified roadmap, completion plan, traceability, six-step infrastructure tracker, source tree, commits, CI, Preview history and owner-reported tests have been reconciled.
+10. A final development-complete declaration requires every in-scope task DONE or explicitly N/A with reason, plus the separate full acceptance phase completed or clearly listed as outstanding. Never hide a blocker.
+
+## Status key and initial confidence
+
+- **IMPLEMENTED — UNVERIFIED (historical source record):** prior plans/history say source exists, but current-head verification is outstanding.
+- **IN PROGRESS:** current active work or audit.
+- **PENDING:** no sufficient implementation evidence in current record.
+- **BLOCKED:** dependency/approval prevents safe completion.
+- All initial entries are provisional until task-by-task audit links exact current source commits and test evidence.
+
+## Owner-facing stages (not the full task count)
+
+A. Editor & Visual Building  
+B. Media & Blog CMS  
+C. Store & E-commerce  
+D. Accounts & Cloud Projects  
+E. Real AI Generation  
+F. Publishing & Hosting  
+G. Export & SEO  
+H. Security & Development Readiness  
+Then: consolidated Testing, Bug Fixing, Accessibility, Performance, Security Audit and Release Acceptance. Additional stages/tasks may be added whenever required.
+
+## Granular task register
+
+### 00 — Product definition, UX architecture and design system
+| ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
+|---|---|---|---|
+| WS-001 | Reconcile all original product requirements and preserve scope | IN PROGRESS | AUDIT-HISTORY-001; reconcile all source plans |
+| WS-002 | Define non-technical creator end-to-end journey | IMPLEMENTED — UNVERIFIED | Unified roadmap; map screens and verify current UX |
+| WS-003 | Define complete Website Studio information architecture/navigation | IMPLEMENTED — UNVERIFIED | Active Builder/history; audit every route and screen |
+| WS-004 | Premium consistent design system, tokens, typography, spacing, themes | IMPLEMENTED — UNVERIFIED | Source recorded; visual acceptance pending |
+| WS-005 | Responsive desktop/tablet/mobile shell and editor layout | IMPLEMENTED — UNVERIFIED | Historical preview controls; device acceptance pending |
+| WS-006 | Loading, empty, success, warning, error and recovery states | PENDING | Inventory each workflow and implement missing states |
+| WS-007 | Clear onboarding, contextual help, tooltips and safe confirmations | PENDING | Audit novice usability and destructive actions |
+| WS-008 | Performance budgets, telemetry policy and user-safe diagnostics | PENDING | Define measurable targets and privacy-safe events |
+
+### 01 — Editor core, pages, sections and visual design
+| ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
+|---|---|---|---|
+| WS-ED-001 | Stable active Builder architecture; avoid disconnected schema mixing | IMPLEMENTED — UNVERIFIED | Active file recorded as src/WebsiteStudio.jsx; verify head |
+| WS-ED-002 | Multi-page create/rename/duplicate/delete and ordering | IMPLEMENTED — UNVERIFIED | Historical source/test reports; current regression proof |
+| WS-ED-003 | Page slug, navigation and route integrity | IMPLEMENTED — UNVERIFIED | Historical navigation fix; retest multipage output |
+| WS-ED-004 | Section add/edit/duplicate/delete/reorder | IMPLEMENTED — UNVERIFIED | Historical source/test reports; current regression proof |
+| WS-ED-005 | Broad section/component library and configuration | IMPLEMENTED — UNVERIFIED | HERO…LOGIN/REGISTER recorded; audit completeness |
+| WS-ED-006 | Drag/drop with stable identity and no accidental data loss | IMPLEMENTED — UNVERIFIED | Accessibility/traceability history; verify |
+| WS-ED-007 | Keyboard alternatives, focus management and visible focus | IMPLEMENTED — UNVERIFIED | Accessibility branch commits; Preview/build unresolved |
+| WS-ED-008 | Touch alternatives and mobile-sized controls | IMPLEMENTED — UNVERIFIED | Historical accessibility changes; device test pending |
+| WS-ED-009 | Undo/redo with correct history boundaries | IMPLEMENTED — UNVERIFIED | 50-snapshot history recorded; regression test pending |
+| WS-ED-010 | Global header/footer, brand and navigation controls | IMPLEMENTED — UNVERIFIED | Source recorded; full UX acceptance pending |
+| WS-ED-011 | Theme colors, typography, spacing, backgrounds and layout | IMPLEMENTED — UNVERIFIED | Source recorded; visual acceptance pending |
+| WS-ED-012 | Buttons, links, interactions and section-specific content controls | IMPLEMENTED — UNVERIFIED | Source recorded; interaction matrix pending |
+| WS-ED-013 | Advanced HTML/CSS/JS/React code editing | IMPLEMENTED — UNVERIFIED | Source recorded; editor/runtime safety checks pending |
+| WS-ED-014 | Existing website import with explicit supported-format limits | IMPLEMENTED — UNVERIFIED | Single standalone HTML only; full archive import separate |
+| WS-ED-015 | Full multi-file ZIP/folder website import with assets and safe mapping | PENDING | Not recorded as implemented; scope/design/test |
+| WS-ED-016 | Reusable components, symbols, global styles and design tokens | PENDING | Verify whether current architecture supports; implement gaps |
+| WS-ED-017 | Multi-selection, alignment, layers/tree and precision editing | PENDING | Audit master scope and decide requirements |
+| WS-ED-018 | Editor autosave/recovery and unsaved-change protection | IMPLEMENTED — UNVERIFIED | Local autosave/history recorded; recovery tests pending |
+
+### 02 — Media library and content management
+| ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
+|---|---|---|---|
+| WS-MED-001 | Image upload, URL, compression and preview | IMPLEMENTED — UNVERIFIED | Historical source/test; current file validation |
+| WS-MED-002 | Image alt text, optimization and responsive variants | IMPLEMENTED — UNVERIFIED | Source recorded; accessibility/performance test |
+| WS-MED-003 | Icon upload/URL and rendering | IMPLEMENTED — UNVERIFIED | Source recorded; current regression |
+| WS-MED-004 | Custom font upload/embed with safe file limits | IMPLEMENTED — UNVERIFIED | WOFF2/WOFF/TTF/OTF recorded; security test |
+| WS-MED-005 | Central media library, folders, search, reuse and deletion | PENDING | Verify current implementation; complete gaps |
+| WS-MED-006 | Video/audio media handling, embed validation and previews | PENDING | Define formats, limits, privacy and playback behavior |
+| WS-MED-007 | Blog articles, drafts, publish/schedule and editing | IMPLEMENTED — UNVERIFIED | CMS source recorded; current runtime acceptance |
+| WS-MED-008 | Blog categories, tags, slugs, search, pagination and details | IMPLEMENTED — UNVERIFIED | CMS source recorded; test edge cases |
+| WS-MED-009 | Blog safe Markdown, images and SEO metadata | IMPLEMENTED — UNVERIFIED | CMS source recorded; security/runtime tests |
+| WS-MED-010 | Blog archive/category/detail templates and navigation | PENDING | Confirm end-to-end generated-site output |
+| WS-MED-011 | Content revisions, preview, scheduling and rollback | IMPLEMENTED — UNVERIFIED | Scheduling metadata recorded; scheduler verification |
+| WS-MED-012 | Media licensing/ownership, orphan cleanup and storage quotas | PENDING | Define policy and implement lifecycle |
+
+### 03 — Store and e-commerce
+| ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
+|---|---|---|---|
+| WS-STORE-001 | Product/category create, edit, delete and images | IMPLEMENTED — UNVERIFIED | Store source recorded; runtime acceptance |
+| WS-STORE-002 | Storefront product listing, search and filtering | IMPLEMENTED — UNVERIFIED | Source recorded; end-to-end tests |
+| WS-STORE-003 | Cart state, quantity and totals | IMPLEMENTED — UNVERIFIED | Cart groundwork recorded; validate correctness |
+| WS-STORE-004 | Checkout validation and order creation | IMPLEMENTED — UNVERIFIED | Checkout groundwork recorded; end-to-end gap audit |
+| WS-STORE-005 | Order management and immutable order-item snapshots | IMPLEMENTED — UNVERIFIED | Source recorded; database/runtime tests |
+| WS-STORE-006 | COD and payment state lifecycle | IMPLEMENTED — UNVERIFIED | Controls recorded; test authorization/transitions |
+| WS-STORE-007 | Payment gateway, verified webhooks and idempotency | PENDING | No live gateway claimed; owner approval before activation |
+| WS-STORE-008 | Refunds, cancellations, disputes and reconciliation | PENDING | Define full lifecycle; no live money operations |
+| WS-STORE-009 | Shipping, delivery status and carrier integration | PENDING | No carrier integration claimed |
+| WS-STORE-010 | Tax rules, invoices/receipts and jurisdictional compliance | PENDING | Manual tax only recorded; legal/accounting review |
+| WS-STORE-011 | Inventory, stock reservation and low-stock alerts | PENDING | Verify source; implement gaps |
+| WS-STORE-012 | Storefront policies, notifications and order emails | PENDING | Define and test end-to-end |
+
+### 04 — Accounts, projects, persistence and collaboration
+| ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
+|---|---|---|---|
+| WS-ACC-001 | Local save/load and recovery | IMPLEMENTED — UNVERIFIED | Historical tests reported pass; rerun current |
+| WS-ACC-002 | Private JSON import/export with validation | IMPLEMENTED — UNVERIFIED | Historical tests reported pass; malformed-file tests |
+| WS-ACC-003 | Cloud save/load with Owner Key authorization | IMPLEMENTED — UNVERIFIED | API/D1 source and Inbox runtime recorded; retest |
+| WS-ACC-004 | Rename, duplicate, delete and version restore | IMPLEMENTED — UNVERIFIED | Source recorded; isolation and restore tests |
+| WS-ACC-005 | Cloud project directory and project identity continuity | IMPLEMENTED — UNVERIFIED | Device-local list up to 50 recorded; verify |
+| WS-ACC-006 | Account registration/login/session recovery | IMPLEMENTED — UNVERIFIED | Supabase Auth source recorded; runtime/RLS pending |
+| WS-ACC-007 | Cross-device account-wide project sync | PENDING | Explicitly not equivalent to device-local directory |
+| WS-ACC-008 | Roles, permissions, team collaboration and sharing | PENDING | Define role model and secure sharing |
+| WS-ACC-009 | Project trash, restore, export/delete and retention | PENDING | Define lifecycle and data deletion semantics |
+| WS-ACC-010 | Project backups, version limits and disaster recovery | IMPLEMENTED — UNVERIFIED | Version retention source recorded; restore drills pending |
+
+### 05 — AI generation and editing
+| ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
+|---|---|---|---|
+| WS-AI-001 | Prompt to structured multi-page website generation | IMPLEMENTED — UNVERIFIED | Gemini source and historical preview; current end-to-end |
+| WS-AI-002 | Full HTML/CSS/JS/React source generation | IMPLEMENTED — UNVERIFIED | Source path recorded; validate generated outputs |
+| WS-AI-003 | AI revision of existing project preserving identity/settings | IMPLEMENTED — UNVERIFIED | Source recorded; regression tests |
+| WS-AI-004 | Generation progress, cancellation and useful errors | IMPLEMENTED — UNVERIFIED | Retry/error groundwork recorded; UX audit |
+| WS-AI-005 | Schema normalization, request bounds and safe output validation | IMPLEMENTED — UNVERIFIED | API safeguards recorded; security tests |
+| WS-AI-006 | Quotas, rate limits and idempotent credit/refund behavior | IMPLEMENTED — UNVERIFIED | Groundwork recorded; adversarial tests |
+| WS-AI-007 | Provider-neutral interface and provider health handling | IMPLEMENTED — UNVERIFIED | Boundary recorded; verify contract |
+| WS-AI-008 | Additional AI providers and reliable fallback | PENDING | Gemini only active provider in history |
+| WS-AI-009 | AI edit selected section/page from natural language | PENDING | Verify exact UX and preservation behavior |
+| WS-AI-010 | AI quality review, accessibility suggestions and repair | PENDING | Define acceptance and implement |
+| WS-AI-011 | Prompt history, reusable prompts and generation versions | PENDING | Verify source; define retention/privacy |
+| WS-AI-012 | Model/provider cost controls and abuse protection | IMPLEMENTED — UNVERIFIED | Quota groundwork; real provider cost telemetry pending |
+
+### 06 — Publishing, hosting and domains
+| ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
+|---|---|---|---|
+| WS-PUB-001 | Publish/update workflow with clear state and validation | IMPLEMENTED — UNVERIFIED | UI/API source recorded; current Preview acceptance |
+| WS-PUB-002 | Pages publishing integration and safe rollback | IMPLEMENTED — UNVERIFIED | Source recorded; Preview/live lifecycle tests |
+| WS-PUB-003 | Shared-hosting Worker and isolated D1/R2 architecture | BLOCKED | R2 activation requires explicit owner approval |
+| WS-PUB-004 | Immutable releases, release history and rollback | IMPLEMENTED — UNVERIFIED | Worker architecture source recorded; runtime blocked |
+| WS-PUB-005 | Custom domain ownership and verification | IMPLEMENTED — UNVERIFIED | API source recorded; real zone prerequisites absent |
+| WS-PUB-006 | SSL issuance, renewal, failure and domain removal | PENDING | SaaS lifecycle Preview not verified |
+| WS-PUB-007 | Hosting quotas, tenant isolation and abuse prevention | IMPLEMENTED — UNVERIFIED | Feature flags/security source recorded; runtime tests |
+| WS-PUB-008 | Hosting health, logs, uptime and customer-facing diagnostics | PENDING | Define observability and safe disclosure |
+| WS-PUB-009 | Backup, restore, retention and customer deletion | IMPLEMENTED — UNVERIFIED | Retention/cleanup source recorded; drill pending |
+
+### 07 — Export, SEO, quality and integrations
+| ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
+|---|---|---|---|
+| WS-EXP-001 | Multi-page static HTML/CSS/JS ZIP export | IMPLEMENTED — UNVERIFIED | Historical ZIP download; extraction issue reported |
+| WS-EXP-002 | ZIP integrity, relative paths and local open on desktop | IN PROGRESS | Historical ERR_FILE_NOT_FOUND; reproduce and fix |
+| WS-EXP-003 | Android ZIP download, extraction and local open | IN PROGRESS | Mobile fallback source exists; real-device retest |
+| WS-EXP-004 | React starter export and documented setup | IMPLEMENTED — UNVERIFIED | Source recorded; install/build test |
+| WS-EXP-005 | Private project JSON round-trip fidelity | IMPLEMENTED — UNVERIFIED | Historical pass; current full schema test |
+| WS-EXP-006 | Per-page/site SEO, canonical and social metadata | IMPLEMENTED — UNVERIFIED | Source recorded; crawler validation |
+| WS-EXP-007 | Sitemap, robots, favicon and social preview assets | IMPLEMENTED — UNVERIFIED | ZIP/source recorded; generated URL validation |
+| WS-EXP-008 | Broken-link, missing-alt, metadata and quality checks | IMPLEMENTED — UNVERIFIED | Pre-publish checker recorded; rules audit |
+| WS-EXP-009 | Accessibility, contrast, responsive and performance audits | IMPLEMENTED — UNVERIFIED | Partial source checks; comprehensive audit pending |
+| WS-EXP-010 | External database/API integration configuration | IMPLEMENTED — UNVERIFIED | Supabase public key helper; runtime/RLS validation |
+| WS-EXP-011 | Contact forms, Owner Inbox, CSV and message lifecycle | IMPLEMENTED — UNVERIFIED | Historical API/Inbox runtime; tenant/security retest |
+| WS-EXP-012 | Analytics/consent/privacy-friendly tracking integrations | PENDING | Define compliant opt-in and data minimization |
+
+### 08 — Security, privacy and operational readiness
+| ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
+|---|---|---|---|
+| WS-SEC-001 | Server-side authz and project/tenant isolation | IMPLEMENTED — UNVERIFIED | Owner-Key/D1 design recorded; adversarial tests |
+| WS-SEC-002 | Secret management; no private keys in browser/export | IMPLEMENTED — UNVERIFIED | Guardrails recorded; bundle/export scanning |
+| WS-SEC-003 | HTML/JS/CSS/import/generated-code sandbox boundaries | IMPLEMENTED — UNVERIFIED | Defensive handling recorded; threat-model tests |
+| WS-SEC-004 | URL, image, upload, MIME and size validation | IMPLEMENTED — UNVERIFIED | Safeguards recorded; bypass tests |
+| WS-SEC-005 | CSRF, Origin, CORS, rate-limit and abuse controls | IMPLEMENTED — UNVERIFIED | Contact/generation safeguards recorded; audit |
+| WS-SEC-006 | Privacy notices, consent, retention and deletion | PENDING | Map all data stores and user rights |
+| WS-SEC-007 | Audit logs and security incident handling | PENDING | Define event model, access and retention |
+| WS-SEC-008 | Dependency, vulnerability and supply-chain scanning | PENDING | Add/verify CI security checks |
+| WS-SEC-009 | Backups, restore drills, migrations and rollback safety | IMPLEMENTED — UNVERIFIED | Migrations recorded; recovery drill pending |
+| WS-SEC-010 | Production readiness, runbooks, support and incident response | PENDING | Create release gates and operational docs |
+
+### 09 — Consolidated acceptance, regression and release phase (after development scope)
+| ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
+|---|---|---|---|
+| WS-TST-001 | Reconcile historical 114/116 and earlier 4-pass/1-fail reports | IN PROGRESS | AUDIT-HISTORY-001; recover exact test identities |
+| WS-TST-002 | Full automated regression and production build on final candidate | PENDING | Run on final integrated branch |
+| WS-TST-003 | Browser acceptance: Chrome/Firefox/Edge/Safari where supported | PENDING | Create reproducible matrix |
+| WS-TST-004 | Android real-device acceptance incl. ZIP extraction | PENDING | Capture device/OS/browser evidence |
+| WS-TST-005 | Desktop/tablet/mobile visual and functional acceptance | PENDING | Record viewport/device matrix |
+| WS-TST-006 | Keyboard, screen-reader, focus and touch accessibility audit | PENDING | WCAG-aligned acceptance checklist |
+| WS-TST-007 | Full AI generation/edit/retry/quota/provider-failure acceptance | PENDING | Test all supported providers and safe failures |
+| WS-TST-008 | Full account/cloud/version/tenant-isolation acceptance | PENDING | Include unauthorized/cross-tenant tests |
+| WS-TST-009 | Blog/store/contact/auth integration end-to-end acceptance | PENDING | Use isolated test accounts/data |
+| WS-TST-010 | Publish/update/domain/SSL/rollback acceptance | PENDING | Preview-only until owner approval |
+| WS-TST-011 | SEO/crawler, link, sitemap and metadata acceptance | PENDING | Run crawler and manual review |
+| WS-TST-012 | Security/privacy threat model and penetration-style checks | PENDING | No Production destructive tests |
+| WS-TST-013 | Performance, load, resilience and recovery acceptance | PENDING | Define realistic budgets and scenarios |
+| WS-TST-014 | Fix all defects, retest, close evidence and final sign-off | PENDING | Every defect linked to originating task |
+| WS-TST-015 | Owner-approved Production release and live verification | BLOCKED | Requires explicit owner approval |
+
+## Defect and retest register
+
+Every defect receives a permanent `WS-BUG-###` ID with: originating task ID, severity, reproducible steps, expected/actual result, affected commit/build/device, root cause, fix commit, regression test, Preview retest and closure evidence. Known historical lead: ZIP extraction/local-file `ERR_FILE_NOT_FOUND`; exact current reproduction is not yet established.
+
+## Current checkpoint (must be refreshed before coding)
+
+- Current high-level stage: Editor & Visual Building (owner-facing stage A; the granular task list is broader than eight stages).
+- Current active work: `WS-ED-007/008` accessibility/editor controls plus `AUDIT-HISTORY-001`; do not assume these are the only remaining tasks in the stage.
+- Current blocker: previous recorded Cloudflare Preview build failed at commit `2a5eda9f3f5f6688621fff52f8ef4cefa4fd61df`; latest Preview for later documentation-only head must be checked before claiming healthy.
+- Development branch recorded: `website-studio-step1-editor-accessibility`; PR #13 was recorded OPEN/DRAFT. Refresh live state before relying on it.
+- Production main/D1/deployment: no change from the history/ledger documentation commits.
+- Exact next action: refresh PR/head/Cloudflare Preview and inspect the build failure; reconcile the complete task register against all original plans/source/tests; then select the earliest not-DONE task based on dependency order. Do not simply start at WS-ED-001 or recreate already implemented features.
+
+## Required per-task update format
+
+For every task update, record:
+- Task ID and requirement
+- Previous status -> new status
+- Source files and commit SHA
+- Automated test name/run URL/result
+- Preview deployment/commit/result
+- Runtime and browser/device evidence
+- Security/privacy checks
+- Remaining gap or reason blocked
+- Exact next Task ID
+- Production impact
+
+**This is a first decomposed working register, not yet a fully reconciled exhaustive inventory.** Add, split, merge (preserving retired IDs as aliases), or append tasks during the audit. Never reduce the recorded scope silently.
