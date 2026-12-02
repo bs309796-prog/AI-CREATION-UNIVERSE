@@ -1,6 +1,6 @@
 # Website Studio — Preview Infrastructure Readiness
 
-Status: preparation only. This document does not provision resources, apply migrations, deploy a Worker, create routes/DNS records, or change Production.
+Status: Preview D1 provisioning automation is prepared on the development branch. No Cloudflare resource has been created or changed yet because the required GitHub Actions Cloudflare secrets are not configured. This document itself does not provision resources, deploy a Worker, create routes/DNS records, or change Production.
 
 ## Safety rules
 
@@ -90,3 +90,23 @@ Before configuring Cloudflare for SaaS / Custom Hostnames, confirm account eligi
 ## Completion rule
 
 This preparation task is complete only when the Preview resource identifiers and bindings are verified in Cloudflare, migrations are applied to Preview only, and a human-reviewed configuration record confirms no Production resource was reused. Runtime tests remain a separate, later phase.
+
+## Automated Preview D1 provisioning
+
+The development branch includes `scripts/provision-preview-d1.mjs`, invoked by the Preview-only job in `.github/workflows/website-studio-build.yml` when a push is made to `website-studio-completion`.
+
+Required GitHub Actions repository secrets:
+
+- `CLOUDFLARE_API_TOKEN` — a Cloudflare API token with **D1 Write** and **Pages Write** permissions for this account
+- `CLOUDFLARE_ACCOUNT_ID` — the Cloudflare account identifier
+
+When both secrets are present, the workflow will:
+
+1. Create or reuse the dedicated `acu-website-studio-preview-db` database in the APAC region.
+2. Verify its database ID differs from the Production D1 ID in `wrangler.jsonc`.
+3. Apply migrations `0001` through `0010` remotely to that Preview database only and verify the `d1_migrations` records.
+4. Configure the Pages project's Preview `DB` binding to the new Preview database and read the binding back.
+5. Confirm the Production Pages `DB` binding remains unchanged.
+6. Leave `PREVIEW_DB_ISOLATED` unset/false until Cloudflare Access protection is configured in a later step.
+
+Do not paste the API token into chat or commit it to the repository. Add it under GitHub repository Settings → Secrets and variables → Actions. The provisioning workflow has been syntax-checked and the repository test/build pipeline passed; its resource-provisioning step was safely skipped because both secrets were absent.
