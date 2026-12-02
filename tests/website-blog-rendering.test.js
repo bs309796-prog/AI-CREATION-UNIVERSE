@@ -22,6 +22,11 @@ test("published Blog Markdown renderer keeps template regex escapes and uses saf
   assert.match(source, /referrerPolicy: "no-referrer"/, "CMS preview images must suppress referrer headers");
   assert.match(source, /loading: "lazy"/, "CMS preview images should load lazily");
   assert.ok(source.includes("const insertBlogImage = (asCover = false) =>"), "Blog CMS should provide an image insertion workflow");
+  assert.ok(source.includes("const blogContentRef = useRef(null);"), "Blog editor should retain its Markdown textarea reference");
+  assert.ok(source.includes("textarea.selectionStart"), "image insertion should respect the current text cursor");
+  assert.ok(source.includes("textarea.selectionEnd"), "image insertion should replace a selected Markdown range");
+  assert.ok(source.includes("Image Markdown inserted at the cursor position."), "image insertion should confirm cursor-aware placement");
+  assert.ok(source.includes('ref={blogContentRef} aria-label="Article Markdown content"'), "Markdown editor should expose an accessible label and cursor reference");
   assert.ok(source.includes("Image URL must be a valid HTTPS address without embedded credentials."), "image insertion must reject unsafe URLs");
   assert.ok(source.includes("Image Markdown inserted at the end of the article."), "image insertion should provide clear editor feedback");
   assert.ok(source.includes("Article cover preview"), "Blog CMS should preview a selected cover image");
