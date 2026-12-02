@@ -575,3 +575,12 @@ At the end of every session append:
 - Cloudflare Pages bot still reports Preview build in progress for `578602f`; no successful Preview URL for this exact code has been confirmed yet. Manual browser/device/keyboard/screen-reader acceptance remains outstanding.
 - Preserve earlier failure history: `f38a349` Preview failed; `9308ac2` CI failed 309/310 due to over-escaped regex; corrected `cc8469e` CI passed 331/331. Current latest source is `e76a373`.
 - WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
+
+## 2026-12-03 — accessible-name attribute parsing and invisible-reference edge cases
+- Expanded the custom HTML accessibility heuristic to parse both quoted and unquoted attribute values for key name/ID attributes; native input button/submit/reset values and image-input alt are recognized; aria-labelledby can resolve to self-closing elements with accessible text.
+- Additional normalization rejects whitespace-only legacy no-semicolon references and zero-width/directional formatting references, including named and numeric forms. A regression exposed that short hex x20 matched a prefix of x200B; reordered longer hexadecimal alternatives and added a regression case.
+- Source commits include aa197d9, 9745a00, 685b382; regression tests b3c5c76, 1d3fb55, 2891e0b.
+- Exact-head Actions run 46962438142, job 143753949560: 339/339 tests passed, 0 failed; production asset build succeeded. Main JS chunk-size warning remains advisory. Preview smoke step skipped.
+- Cloudflare Pages confirms successful Preview for code commit 685b382: https://966ae9f4.ai-creation-universe.pages.dev (branch alias https://website-studio-step1-editor.ai-creation-universe.pages.dev). Web fetch of the Preview URL was inaccessible; no interactive browser/device test is claimed.
+- Failure history retained: 9308ac2 309/310 (regex syntax); b3c5c76 336/337 (expected finding order); 1d3fb55 337/338 (hex-prefix matcher). Each was corrected and followed by green CI.
+- WS-006 remains IN PROGRESS pending interactive acceptance; Step 1 OPEN; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
