@@ -7,7 +7,7 @@ import { csvCell } from "./studio/csv.js";
 import { normalizeSectionDesign } from "./studio/section-design.js";
 import { auditCustomHtmlAccessibility } from "./studio/accessibility-audit.js";
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
-import { REDUCED_MOTION_CSS } from "./studio/accessibility-css.js";
+import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
 import { safeImageSource } from "./studio/website-images.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, WEBSITE_SECTION_TYPES } from "./studio/website-normalization.js";
@@ -931,6 +931,7 @@ textarea{min-height:120px}footer,.site-footer{padding:30px;text-align:center;bac
 @media(max-width:600px){section{padding:45px 5%}nav{gap:12px}.hero{min-height:520px;padding:82px 6%}.hero h1{font-size:clamp(34px,10vw,52px)}.hero p{font-size:16px}.hero .cta-button{width:min(100%,280px);text-align:center}}
 ${customCSS}
 ${REDUCED_MOTION_CSS}
+${KEYBOARD_FOCUS_CSS}
 </style>
 </head>
 <body>
