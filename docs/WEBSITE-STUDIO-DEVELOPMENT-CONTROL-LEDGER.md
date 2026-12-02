@@ -44,7 +44,7 @@ A passing unit/regression suite does not prove browser, Preview, integration, se
 - Base: `website-studio-completion` at `ea64302a4664d9fa7622058ba9af2b5696a6c72e`.
 - Head branch: `website-studio-step1-editor-accessibility`.
 - Current head commit at checkpoint: `60a6a859205aa5461f61c2ed3299ef94bcf93b70` (`fix: pin Babel code-frame to published compatible 7.x release`).
-- Cloudflare Pages Preview comment for `60a6a85`: **BUILD FAILED**. This supersedes any earlier “build in progress” message. Inspect the Cloudflare build log before making further source changes.
+- Cloudflare Pages Preview for source commit `60a6a85`: **BUILD FAILED**. A documentation-only ledger commit `7745a5b` was then pushed; Cloudflare Preview reported **BUILD IN PROGRESS** for `7745a5b` at the latest check. Re-check its final result. The source build failure at `60a6a85` still needs diagnosis before claiming the code is healthy.
 - GitHub Actions workflow runs queried for head `60a6a859205aa5461f61c2ed3299ef94bcf93b70`: no matching pull_request or push runs returned at checkpoint. Do not claim the current head passed CI.
 - Historical evidence only: GitHub Actions run `46917109147` reported 267 tests passed and Vite build passed for an earlier snapshot. It does not verify the current PR head.
 - Production `main` and Production D1 were not changed by PR #13 according to its current description/history. Re-check before any future action.
@@ -56,7 +56,7 @@ A passing unit/regression suite does not prove browser, Preview, integration, se
 - Step 1 work already recorded in `docs/WEBSITE-STUDIO-IMPLEMENTATION-TRACEABILITY.md`: visual-editor control labels/accessibility, editor settings labels, stable-ID drag/drop, keyboard/touch reorder alternatives, focus-visible styling and mobile touch-target refinements.
 - Latest Step 1 source/test follow-up notes in that traceability file include commits `10809a2`, `cbbc6fb`, `33e6d5d`, `ebf7c7a`, plus the PR's latest head `60a6a85`. The exact commit ancestry and per-change test state must be checked against GitHub before assigning final task IDs.
 - Remaining Step 1 areas explicitly recorded: full drag-and-drop pointer/touch/keyboard behavior; visual-edit interactions; responsive workspace behavior; complete editor control coverage; real browser/device acceptance. These remain open until evidence is attached.
-- **Immediate next task:** inspect and diagnose the Cloudflare Pages Preview build failure for `60a6a85`; make the smallest safe fix on the same development branch, then obtain fresh CI and Preview evidence. Do not merge or deploy Production.
+- **Immediate next task:** wait for and verify the Preview result for documentation-only head `7745a5b`; then inspect and diagnose the source build failure recorded for `60a6a85`. Make the smallest safe fix on the same development branch, then obtain fresh CI and Preview evidence. Do not merge or deploy Production.
 
 ## Permanent task register
 
