@@ -464,3 +464,92 @@ For every future status update, record date, branch, commit, PR, latest CI run a
 
 Never infer a blank user-test section is a passed test. Never claim 100% from code presence, mock tests or infrastructure checklist completion alone.
 
+## 13. Owner's long-term dream, product ambition and experience principle — 2 December 2026
+
+This section records the owner's personal product vision in plain language so that future contributors and future ChatGPT conversations understand not only the feature list, but the experience and ambition behind it. It is a durable product direction, not a promise of guaranteed popularity, virality, revenue or universal approval.
+
+### 13.1 The ambition
+
+The owner began with the observation that people build websites and earn income from them. The original motivation was to create a website that would make people stop and ask, "Who built this, and how did they make it?" Over time, the ambition grew beyond one impressive website into a complete AI Creation Universe.
+
+The desired outcome is a genuinely useful, unusually polished and memorable creation platform. When people discover it, the owner wants them to be impressed by the quality, depth, originality, usefulness and coherence of the features; to discover capabilities they did not expect; to enjoy using it; to return; and naturally to recommend or share it with others. A YouTuber, creator or experienced builder should be able to explore it and recognize thoughtful product design and real capability—not merely attractive marketing.
+
+**North-star principle:** build a product whose real experience earns the reaction "I have not seen a platform put all of this together this well." Do not attempt to manufacture this reaction through hype, fake claims, clutter, dark patterns or feature-count inflation. Earn it through useful innovation, excellent execution, reliability, speed, accessibility, privacy and delight.
+
+### 13.2 What "wow" must mean in practice
+
+- **Discovery:** make valuable capabilities easy to discover through thoughtful onboarding, contextual tips, examples, guided workflows and progressive disclosure. Avoid overwhelming first-time users.
+- **Creation power:** turn ordinary-language ideas into useful websites, games and apps, then let users refine the result with visual tools and advanced controls.
+- **Real functionality:** every prominent feature must do what its label promises. No dead buttons, fake AI, fabricated usage/revenue metrics, misleading demo forms or simulated publish success.
+- **Coherent experience:** the Studios, project library, assistant, media tools, templates, publishing, billing and account settings should feel like one connected platform, not unrelated pages.
+- **Personal progress:** preserve user work, show meaningful progress, support undo/redo, version history, recovery and clear next steps.
+- **Delight without friction:** polished responsive design, strong visual hierarchy, helpful empty states, useful defaults, understandable language, fast perceived performance and graceful failure/retry.
+- **Trust:** transparent quotas/pricing, honest provider limitations, privacy controls, secure projects, predictable billing, exportability and user control.
+- **Shareability:** users should be able to show what they made, share public outputs safely, and recommend the platform because it helped them accomplish something meaningful.
+- **Continuous improvement:** use feedback, support requests, product analytics with privacy safeguards, performance/error monitoring and user research to prioritize improvements after launch.
+
+### 13.3 Product-quality bar
+
+For every Studio and shared feature, evaluate:
+1. Is it solving a real user problem or enabling a meaningful creative outcome?
+2. Is the workflow understandable to a non-technical user?
+3. Does it work end-to-end with real persistence/provider/backend behavior where claimed?
+4. Does it work well on mobile as well as desktop?
+5. Does it protect user data, project ownership, secrets and spending?
+6. Does it fail safely, explain the problem and offer recovery?
+7. Can the user preview, undo, export, restore or otherwise retain control?
+8. Is it accessible, performant and maintainable?
+9. Is the feature meaningfully differentiated by its execution or integration, rather than merely copied into a long feature list?
+10. Is there test evidence and a clear status label?
+
+A feature that is not useful, safe or maintainable should not be added solely to increase the feature count. Prefer a smaller number of excellent, integrated capabilities over a large collection of shallow or unreliable controls.
+
+### 13.4 Owner's role and collaboration expectations
+
+- The owner may share ideas informally, incrementally and in their own words. Treat these as product discovery inputs; clarify meaning when a material ambiguity affects scope, cost, safety or user experience.
+- Preserve the owner's stated ambition and decisions in this roadmap so that the owner does not need to re-explain the same vision in every new conversation.
+- Before starting work in a future conversation, read this unified roadmap, the relevant detailed technical plans, the latest branch/PR/source state and current CI evidence. Then state briefly that the vision and current priority are understood and continue from the actual next task—not from a guessed or stale status.
+- Do not ask the owner to repeat facts already documented or verified. Do not pretend to remember work that is not in the roadmap, repository or available conversation context.
+- The owner delegates ordinary technical and product decisions. Make sound choices within the approved scope; ask only for decisions involving costs, credentials, legal/financial exposure, production changes, irreversible operations or material changes to the owner's vision.
+- Communicate in simple Hindi/Hinglish when speaking with the owner. Be calm, direct and truthful. Do not issue repetitive progress announcements during active work; report meaningful verified outcomes and blockers.
+- No background work continues between turns. Report only work actually performed and verified.
+
+## 14. Owner's intended business sequence and funding strategy — 2 December 2026
+
+This section records the owner's current intended sequence. It is a planning preference and must be reconciled with legal, technical, commercial and safety readiness at each gate; it does not override the Website Studio-first priority or existing approval rules.
+
+### 14.1 Intended sequence
+
+1. **Complete Website Studio first.** Finish its development scope professionally, then conduct the separate real-environment acceptance, regression, security and bug-fix phase. Do not move the active build priority to another Studio prematurely.
+2. **Complete the separate Nexus Esports / tournament platform.** Preserve existing work and finish the intended tournament flows for supported games such as Free Fire, BGMI and Ludo, subject to game-provider terms, local law and payment-provider eligibility. Validate registration, tournament administration, match operations, results, leaderboards, user support, privacy, security and mobile experience.
+3. **Assess a lawful and sustainable tournament business launch.** The owner has considered entry-fee examples such as ₹10, ₹20 and ₹50 and prize pools. These are examples of the owner's idea, not approved live prices or proof that paid entry is legally permitted. Before accepting money, obtain jurisdiction-specific legal review of paid contests/skill or chance classification, state restrictions, age requirements, consumer protection, tax and platform/game publisher rules; verify payment-gateway approval and refund/dispute handling. Do not launch cash-entry or cash-prize functionality until these checks and provider approvals are complete.
+4. **Measure real tournament economics.** Report entry collections separately from prize obligations, gateway fees, refunds, taxes, fraud/chargebacks, operations, marketing and net profit. Keep participant funds and prize obligations accurately accounted for; do not treat gross collections or unearned prize balances as owner income. Use transparent rules, published prize terms, fair results and auditable settlement records.
+5. **Reinvest only available, realized business funds.** If the tournament business becomes lawful, operational and profitable, the owner may choose to allocate an agreed portion of realized net cash to AI Creation Universe infrastructure and development costs such as R2/shared hosting, storage, AI providers or other services. No spending or paid-resource activation without the owner's explicit approval and a clear cost explanation.
+6. **Continue AI Creation Universe after the Website Studio gate.** Proceed with the remaining platform phases, including App Studio and Game Studio in the roadmap sequence, while preserving the goal of a connected, premium creation platform.
+7. **Prepare a responsible public launch.** Launch only after the required product, security, privacy, legal, payment, support, operational and rollback gates are satisfied. Grow through genuine user value, creator demonstrations, community feedback and reliable service.
+
+### 14.2 Financial independence is an aspiration, not a guarantee
+
+The owner's long-term aspiration is to build a business that generates sufficient recurring profit and operates with substantial automation, reducing the need for the owner to perform daily manual work. Design toward operational leverage through secure automation, self-service onboarding, billing/usage controls, support workflows, monitoring, documentation, incident handling and delegated roles.
+
+Never promise that a website, tournament business, SaaS subscription or marketplace will generate guaranteed income, passive income or lifelong financial independence. Model conservative, base and optimistic scenarios only when supported by evidence. Account for churn, customer acquisition, provider costs, hosting, taxes, refunds, legal/compliance costs, support, security incidents and reinvestment. The owner remains responsible for business decisions and must approve material financial commitments.
+
+### 14.3 Keep the projects distinct but strategically connected
+
+- Nexus Esports is a separate tournament product/business and a validation project; it is not a built-in AI Creation Universe Studio and must not be conflated with platform-owned features or inventory.
+- AI Creation Universe remains the main long-term multi-AI creation SaaS platform.
+- A potential financial contribution from Nexus to AI Creation Universe is a future owner-directed funding choice, not an assumed revenue stream, automatic transfer or current budget.
+- Keep each product's users, databases, payment accounts, financial records, privacy obligations, branding and operational risks properly separated unless a deliberate, secure integration is designed and approved.
+
+## 15. New-conversation handover protocol — read before resuming work
+
+When the owner shares this roadmap or says "check the master plan and continue":
+
+1. Read this entire unified roadmap, including Sections 13–14, plus the original 25 November roadmap and relevant detailed reference documents.
+2. Inspect the actual GitHub branch, latest commit, open PRs, changed files and newest relevant GitHub Actions results. Do not assume prior-turn status is still current.
+3. Respect the current priority and stop/go gates. At the date of this update, Website Studio remains the immediate development priority; the tournament platform is the intended next business project after the Website Studio development and acceptance sequence, subject to the owner's sequencing decisions.
+4. Check blockers and owner-approval requirements before taking actions. Do not enable R2, paid resources, payment collection, production deployments, DNS changes or irreversible operations without explicit informed approval.
+5. Give the owner a concise Hindi/Hinglish confirmation of: (a) what the product is meant to become, (b) the agreed sequence, (c) current verified project state, and (d) the next concrete task.
+6. Continue from the real next task. Do not ask the owner to repeat known vision or completed tests; do not claim completion without evidence.
+
+**Compact vision reminder:** Build AI Creation Universe as a premium, coherent, genuinely functional and memorable global AI creation platform—Website Studio first, then the owner's intended Nexus tournament business sequence, then the remaining Studios and shared systems. Users should be delighted by real usefulness and quality, not hype. Preserve every approved requirement, protect the owner's budget and production systems, and earn trust through working features and evidence.
