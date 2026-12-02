@@ -355,3 +355,8 @@ For every task update, record:
 ### WS-006 — operation-specific Cloud/ZIP/media/local recovery — 2026-12-03
 - Added recovery guidance for Cloud Save size/estimation, security-blocked ZIP export, invalid image URLs and upload failures, local project/version-history failures, and publish-before-custom-domain prerequisites.
 - Source `2a0bd75`; regression tests `8b11e30` (five test groups). Exact-head test/build/Preview verification pending; WS-006 remains IN PROGRESS.
+
+
+### WS-006 — local-only save and imported-hosting trust warnings — 2026-12-03
+- Local saves marked “not cloud-synced” and locally imported backups with untrusted prior hosting/domain state now show warnings instead of success; device-storage quota errors have backup-first recovery guidance.
+- Source `05105be`; tests `1252a6e` (three focused groups). Exact-head verification pending; WS-006 remains IN PROGRESS.
