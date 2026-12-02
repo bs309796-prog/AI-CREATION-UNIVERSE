@@ -21,7 +21,12 @@ export function auditCustomHtmlAccessibility(source = "") {
   };
 
   const imagesWithoutAlt = [...html.matchAll(/<img\b([^>]*)>/gi)]
-    .filter(match => !/\balt\s*=\s*(["'])[\s\S]*?\1/i.test(match[1])).length;
+    .filter(match => {
+      const alt = match[1].match(/\balt\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+      if (!alt) return true;
+      const value = alt[1] ?? alt[2] ?? alt[3] ?? "";
+      return value.length > 0 && !value.trim();
+    }).length;
   if (imagesWithoutAlt) {
     findings.push({ code: "images-missing-alt", count: imagesWithoutAlt,
       message: `${imagesWithoutAlt} custom HTML image(s) are missing alt text; describe informative images or use alt="" for decorative images.` });
