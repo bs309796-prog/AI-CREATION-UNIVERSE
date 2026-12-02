@@ -82,7 +82,7 @@ export function auditCustomHtmlAccessibility(source = "") {
       const inputType = getAttributeValue(attrs, "type")?.toLowerCase();
       if (inputType === "hidden") return false;
       if (hasAccessibleName(attrs, "")) return false;
-      const inputType = getAttributeValue(attrs, "type")?.toLowerCase();
+
       if (inputType === "image") {
         const alt = getAttributeValue(attrs, "alt");
         if (alt && getTextContent(alt)) return false;
