@@ -507,3 +507,10 @@ At the end of every session append:
 - Exact-head GitHub Actions run `46956031237`, job `143730619565`: **317/317 tests passed, 0 failed**; `npm run build` succeeded (Vite 6.4.6, 1,651 modules transformed). Existing main-bundle chunk-size advisory remains non-failing.
 - No Preview deployment evidence was returned for this exact head. Do not treat the earlier `d4ad1c4` Preview as validation of these latest changes. Browser/device acceptance remains pending.
 - PR #13 remains OPEN/DRAFT and unmerged. Production `main`, Production D1, DNS and secrets unchanged. WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED.
+
+
+## 2026-12-03 — WS-006 aria-labelledby reference validation
+- Source commit: `0a225dff3c9ee2f34f2f45babc6da045a2f5a058`. The custom HTML accessibility audit now resolves `aria-labelledby` tokens against actual ID-bearing elements and requires meaningful referenced text before accepting the attribute as an accessible name. Valid references may contain multiple IDs; missing IDs do not invalidate other valid, meaningful references.
+- Regression-test commit: `ade3ce5fa8000bee27520fdcbc0bc0eb7854dccc`. Added cases for all-missing references, empty/whitespace-only referenced elements, and multi-ID references with a valid meaningful label.
+- Exact-head CI/build and Cloudflare Preview are pending. This is a lightweight HTML heuristic; browser accessibility-tree and assistive-technology checks remain necessary.
+- WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED. PR #13 remains unmerged. Production unchanged.
