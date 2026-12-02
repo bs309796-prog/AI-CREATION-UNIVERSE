@@ -802,7 +802,11 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
         const productAction = section.type === "products" && fields[4]
           ? `<a class="catalog-action" href="${escapeHTML(safeLinkTarget(fields[4], "#contact"))}" rel="noopener noreferrer">${escapeHTML(fields[5] || "View Product")}</a>`
           : "";
-        return `<article class="${cardClass}"><span class="catalog-label">${cardLabel} ${index + 1}</span><h3>${escapeHTML(heading)}</h3>${section.type === "products" && fields[1] ? `<strong class="catalog-price">${escapeHTML(fields[1])}</strong>` : ""}${comparePrice ? `<del class="catalog-compare-price">${escapeHTML(comparePrice)}</del>` : ""}${detail ? `<p>${escapeHTML(detail)}</p>` : fields[1] && section.type === "blog" ? `<p>${escapeHTML(fields[1])}</p>` : ""}${productAction}</article>`;
+        const productImage = section.type === "products" && fields[6] ? safeImageSource(fields[6]) : "";
+        const productImageHTML = productImage
+          ? `<img class="product-image" src="${escapeHTML(productImage)}" alt="${escapeHTML(heading)}" loading="lazy" decoding="async">`
+          : "";
+        return `<article class="${cardClass}">${productImageHTML}<span class="catalog-label">${cardLabel} ${index + 1}</span><h3>${escapeHTML(heading)}</h3>${section.type === "products" && fields[1] ? `<strong class="catalog-price">${escapeHTML(fields[1])}</strong>` : ""}${comparePrice ? `<del class="catalog-compare-price">${escapeHTML(comparePrice)}</del>` : ""}${detail ? `<p>${escapeHTML(detail)}</p>` : fields[1] && section.type === "blog" ? `<p>${escapeHTML(fields[1])}</p>` : ""}${productAction}</article>`;
       }).join("")}</div>`;
       return `<section class="${section.type}-section">${title}${content}${image}${catalog}${button}</section>`;
     }
@@ -881,6 +885,7 @@ p{font-size:18px;line-height:1.7}.cta-button,button{display:inline-block;backgro
 .items article{background:${theme.surface || "#f3f4f6"};padding:25px;border-radius:12px}
 .catalog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin:26px 0}
 .product-card,.article-card{background:${theme.surface || "#f3f4f6"};padding:22px;border-radius:14px;border:1px solid rgba(100,116,139,.18);min-width:0}
+.product-image{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin:0 0 16px;background:${theme.background || "#fff"}}
 .product-card h3,.article-card h3{font-size:18px;line-height:1.45;margin:12px 0 0;overflow-wrap:anywhere}
 .catalog-label{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:${theme.accent || "#6c5ce7"}}
 .catalog-price{display:block;margin-top:10px;font-size:20px;color:${theme.accent || "#6c5ce7"}}
@@ -3014,6 +3019,7 @@ export default function WebsiteStudio({ onBack }) {
                       return (
                         <article key={i} style={{ background: theme.surface, padding: 18, borderRadius: 10, border: section.type === "products" ? `1px solid ${theme.accent}55` : "1px solid transparent", textAlign: "left" }}>
                           {["products", "blog"].includes(section.type) && <small style={{ color: theme.accent, fontWeight: 800 }}>{section.type === "products" ? `PRODUCT ${i + 1}` : `ARTICLE ${i + 1}`}</small>}
+                          {section.type === "products" && fields[6] && safeImageSource(fields[6]) && <img src={safeImageSource(fields[6])} alt={fields[0] || `Product ${i + 1}`} loading="lazy" decoding="async" style={{ display: "block", width: "100%", aspectRatio: "4 / 3", objectFit: "cover", borderRadius: 8, marginBottom: 12 }} />}
                           <h3 style={{ margin: "8px 0" }}>{fields[0] || `Item ${i + 1}`}</h3>
                           {section.type === "products" && fields[1] && <strong style={{ display: "block", color: theme.accent, fontSize: 19 }}>{fields[1]}</strong>}
                           {section.type === "products" && fields[3] && <del style={{ display: "block", color: "#64748b", fontSize: 13 }}>{fields[3]}</del>}
@@ -3605,8 +3611,8 @@ export default function WebsiteStudio({ onBack }) {
               </>}
               <small>Icon uploads are limited to 120 KB and share the project's 900 KB embedded-image budget.</small>
             </div>
-            <h4>{activeSection.type === "products" ? "Products (Name | Price | Description | Compare-at Price | CTA URL | CTA Label)" : activeSection.type === "blog" ? "Articles (Title | Summary | Optional details)" : "Items / Cards"}</h4>
-            {["products", "blog"].includes(activeSection.type) && <small style={{ display: "block", marginBottom: 10, color: "#64748b" }}>{activeSection.type === "products" ? "Example: Classic T-Shirt | ₹799 | Soft cotton, available in multiple sizes | ₹999 | https://example.com/product | Buy Now" : "Example: How to Start a Blog | A beginner-friendly guide to publishing your first article."}</small>}
+            <h4>{activeSection.type === "products" ? "Products (Name | Price | Description | Compare-at Price | CTA URL | CTA Label | Image URL)" : activeSection.type === "blog" ? "Articles (Title | Summary | Optional details)" : "Items / Cards"}</h4>
+            {["products", "blog"].includes(activeSection.type) && <small style={{ display: "block", marginBottom: 10, color: "#64748b" }}>{activeSection.type === "products" ? "Example: Classic T-Shirt | ₹799 | Soft cotton, available in multiple sizes | ₹999 | https://example.com/product | Buy Now | https://example.com/product.jpg — use an HTTPS image URL." : "Example: How to Start a Blog | A beginner-friendly guide to publishing your first article."}</small>}
             {(activeSection.items || []).map((item, index) => (
               <div key={index} style={{ display: "flex", gap: 5, alignItems: "center" }}>
                 <input style={inputStyle} value={item} onChange={e => updateItem(index, e.target.value)} />
