@@ -340,3 +340,8 @@ For every task update, record:
 ### WS-006 — reusable-component name prerequisite feedback — 2026-12-03
 - Added a warning and actionable recovery message for an empty reusable-component name, previously classified as neutral info.
 - Source `0b711ef`; test `9b89cf0`. Exact-head CI/build/Preview pending; WS-006 remains IN PROGRESS.
+
+
+### WS-006 — project lookup and image format prerequisite feedback — 2026-12-03
+- Project-name lookup failures and unsupported image-format prompts now classify as actionable warnings with recovery guidance rather than neutral info.
+- Source `afe64c7`; tests `fa17e4e`. Exact-head CI/build/Preview pending; WS-006 remains IN PROGRESS.
