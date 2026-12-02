@@ -200,3 +200,10 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Added optional product image URL support to the active Website Studio product-card format. The source is validated through `safeImageSource` and displayed in both the editor preview and exported/published HTML with descriptive alt text, lazy loading and responsive cropping.
 - The current catalog remains a presentation/catalog feature. It does not claim to provide shopping cart, payment checkout, inventory, or order management.
 - Preview D1 provisioning status is tracked separately in `WEBSITE-STUDIO-FINAL-SIX-STEP-TRACKER.md`; Step 2 is now complete, while Preview R2/Worker and Access configuration remain outstanding.
+
+## Custom HTML accessibility audit — source update (2026-12-02)
+
+- Added publish-time heuristic checks for custom HTML links and buttons without discernible accessible names, form controls without associated labels or accessible names, and iframes without descriptive titles.
+- Integrated these findings into the existing Pre-publish Quality Check as warnings, preserving the existing security-blocking behavior and generated-site checks.
+- Added focused Node regression tests for named/unnamed controls, explicit and wrapping labels, hidden inputs, and iframe titles.
+- This is a source implementation update. GitHub Actions validation is running; no browser/screen-reader acceptance, Preview deployment, or Production change is claimed.
