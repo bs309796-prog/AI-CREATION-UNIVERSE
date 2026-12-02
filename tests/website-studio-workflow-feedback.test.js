@@ -129,3 +129,9 @@ test("generation limits and validation constraints are warnings with useful reco
   assert.match(getWebsiteStudioRecoveryGuidance("Daily limit reached; 1 credit remains."), /remaining credits/);
   assert.match(getWebsiteStudioRecoveryGuidance("Maximum 8 pages allowed."), /validation requirement/);
 });
+
+
+test("invalid input prompts are warnings and direct users to correct fields", () => {
+  assert.equal(classifyWebsiteStudioFeedback("Enter a valid product price."), "warning");
+  assert.match(getWebsiteStudioRecoveryGuidance("Enter a valid product price."), /complete the required information/);
+});
