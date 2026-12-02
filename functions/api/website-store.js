@@ -31,6 +31,11 @@ export async function onRequestPost({request,env}){
   const n=clean(b.customer?.name,120),email=clean(b.customer?.email,254).toLowerCase(),phone=clean(b.customer?.phone,32),addr=b.shippingAddress;
   if(!n||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||! /^[+0-9() .-]{7,32}$/.test(phone)||!addr||typeof addr!=="object"||!clean(addr.line1,180)||!clean(addr.city,80)||!clean(addr.postalCode,20)||!clean(addr.country,80))return reply({success:false,error:"Name, valid email/phone and complete shipping address are required."},400);
   if(b.paymentMethod!=="cash_on_delivery")return reply({success:false,error:"Cash on Delivery is the only enabled checkout method. Online payments are not enabled."},400);
+  const clientIp=request.headers.get("CF-Connecting-IP");
+  if(!clientIp)return reply({success:false,error:"Trusted client network identity is unavailable; checkout cannot continue safely."},503);
+  const ipHash=await hash(clientIp),windowStart=Math.floor(Date.now()/900000)*900000;
+  const rate=await env.DB.prepare("INSERT INTO website_store_order_rate_limits (project_id,ip_hash,window_start,attempt_count,updated_at) VALUES (?,?,?,1,?) ON CONFLICT(project_id,ip_hash) DO UPDATE SET attempt_count=CASE WHEN window_start=excluded.window_start THEN attempt_count+1 ELSE 1 END,window_start=excluded.window_start,updated_at=excluded.updated_at RETURNING attempt_count").bind(p,ipHash,windowStart,now).first();
+  if(!rate||rate.attempt_count>5)return reply({success:false,error:"Order limit reached. Please wait 15 minutes before trying again."},429);
   if(!Array.isArray(b.items)||b.items.length<1||b.items.length>20)return reply({success:false,error:"Choose between 1 and 20 products."},400);
   const settings=await env.DB.prepare("SELECT currency,cod_enabled,shipping_fee_minor FROM website_store_settings WHERE project_id=? LIMIT 1").bind(p).first();
   if(settings&&!settings.cod_enabled)return reply({success:false,error:"Cash on Delivery is unavailable."},409);

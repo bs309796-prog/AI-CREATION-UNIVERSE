@@ -9,3 +9,10 @@ test("public Store API requires a valid Website ID",async()=>{const r=await onRe
 test("Store owner actions reject an incorrect Owner Key",async()=>{const db=mock(await hash("incorrect-but-long-owner-key-1234567890"));const r=await onRequestPost({request:req({projectId:PROJECT,ownerKey:OWNER,action:"list_products"}),env:{DB:db}});assert.equal(r.status,401);});
 test("Store owner can create a category and product with validated fields",async()=>{const db=mock(await hash(OWNER));const c=await onRequestPost({request:req({projectId:PROJECT,ownerKey:OWNER,action:"create_category",name:"Accessories"}),env:{DB:db}});assert.equal(c.status,201);const cat=(await c.json()).category;const p=await onRequestPost({request:req({projectId:PROJECT,ownerKey:OWNER,action:"create_product",name:"Gaming Mouse",priceMinor:129900,currency:"INR",inventoryQuantity:12,isActive:true,categoryId:cat.id,imageUrl:"https://images.example/mouse.png"}),env:{DB:db}});assert.equal(p.status,201);assert.equal(db.products[0].price_minor,129900);assert.equal(db.products[0].is_active,1);});
 test("Store rejects unsafe image URLs and negative prices",async()=>{const db=mock(await hash(OWNER));const r=await onRequestPost({request:req({projectId:PROJECT,ownerKey:OWNER,action:"create_product",name:"Bad",priceMinor:-1,imageUrl:"javascript:alert(1)"}),env:{DB:db}});assert.equal(r.status,400);});
+
+test("Store checkout refuses to proceed without trusted Cloudflare client IP",async()=>{
+ const db=mock(null);
+ const request=new Request("https://preview.example/api/website-store",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({projectId:PROJECT,action:"place_order",paymentMethod:"cash_on_delivery",customer:{name:"Buyer",email:"buyer@example.com",phone:"+919876543210"},shippingAddress:{line1:"12 Main Road",city:"Jaipur",postalCode:"302001",country:"India"},items:[{productId:"product-0001",quantity:1}]})});
+ const response=await onRequestPost({request,env:{DB:db}});
+ assert.equal(response.status,503);
+});
