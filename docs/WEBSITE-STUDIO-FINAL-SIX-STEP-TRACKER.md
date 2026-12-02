@@ -92,3 +92,9 @@ Status: PENDING
 ---
 
 Final testing, browser/device acceptance, extracted ZIP verification, bug fixing, and Production rollout remain a separate phase after these six development steps are complete.
+
+## Consolidated source validation and isolated Preview D1 — 2026-12-02
+
+- GitHub Actions run `46823328275` completed successfully for the Website Studio feature snapshot: **203 Node regression tests passed, 0 failed; Vite production build passed**.
+- The same run confirmed the dedicated `acu-website-studio-preview-db` identity, applied **11 migrations**, and read back the Pages Preview `DB` binding successfully. Pages Production binding was explicitly left unchanged.
+- Cloudflare Access protection and shared-hosting/R2 provisioning were skipped by their guarded workflow conditions; they are not claimed complete. No Production deployment or `main` merge occurred.
