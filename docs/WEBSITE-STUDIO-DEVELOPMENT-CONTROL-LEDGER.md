@@ -300,3 +300,16 @@ At the end of every session append:
 ### WS-006 implementation correction note — 2026-12-03
 - Intermediate helper commit `5c2af3dfb81180599cafeab611136215b549c32b` contained over-escaped regex word-boundary markers; it was immediately superseded by `7d3c4c9123b9d03141ee06e565dbb073c58468df`, which restores the intended JavaScript regex word boundaries. The corrected file was re-fetched from the branch and verified to contain single `\\b` boundaries.
 - Keep the intermediate commit in history; do not treat it as accepted implementation. CI has not run for the final current head, so executable validation remains pending.
+
+
+## WS-006 feedback severity correction — 2026-12-03
+
+- Source audit found that the generic error keyword matcher treated a successful quality report containing “0 errors” as an error because it matched the word without considering the count.
+- Updated classifyWebsiteStudioFeedback() to classify zero-error / zero-warning pre-publish reports as success, zero-error reports with warnings as warning, and explicitly blocked/failed operations as errors.
+- Source commits: 20b385d55d1c12e1165778477fb17a69b15f2018 and follow-up refinement d77d143610453cbbfb5f57c3020c7b1f536ea81e.
+- Regression test commits: fdfb6a2894b76ea4e426eea90aa5a2872c43bbdc and 76ddbc2390a1546c15f364952b03f635591d0866.
+- Added cases for 0 errors / 0 warnings, 0 errors with warnings, a plain “No errors found” message, and an explicitly blocked publish operation.
+- Exact-head automated CI: NOT YET VERIFIED; no workflow run was returned for the prior head. The latest commit must be checked again before claiming tests/build pass.
+- Cloudflare Preview deployment and interactive runtime acceptance for this code: NOT YET VERIFIED.
+- WS-006 and Step 1 remain IN PROGRESS. Production main/D1/live deployment and billable infrastructure remain unchanged.
+- Next action: verify the exact new branch head, CI run and Preview check; then continue the remaining feedback-message classification/recovery-path audit.
