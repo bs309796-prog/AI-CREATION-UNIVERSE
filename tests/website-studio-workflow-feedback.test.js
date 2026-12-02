@@ -217,3 +217,50 @@ test("duplicate project-name conflicts are actionable warnings", () => {
   assert.equal(classifyWebsiteStudioFeedback(message), "warning");
   assert.match(getWebsiteStudioRecoveryGuidance(message), /different, unique project name/);
 });
+
+
+test("Cloud Save size limits and estimation failures have safe recovery guidance", () => {
+  const limit = "Cloud Save limit is 1.5 MB. Reduce embedded images, icons, custom fonts or custom code, then try again.";
+  assert.equal(classifyWebsiteStudioFeedback(limit), "warning");
+  assert.match(getWebsiteStudioRecoveryGuidance(limit), /up to 1.5 MB/);
+  const estimate = "Project size could not be estimated. Export a private JSON backup before trying Cloud Save.";
+  assert.equal(classifyWebsiteStudioFeedback(estimate), "error");
+  assert.match(getWebsiteStudioRecoveryGuidance(estimate), /private JSON backup first/);
+});
+
+test("blocked ZIP export protects private Owner Key while explaining public-secret cleanup", () => {
+  const message = "ZIP export blocked: remove the private Website Owner Key or exposed private credentials from public content first.";
+  assert.equal(classifyWebsiteStudioFeedback(message), "error");
+  const guidance = getWebsiteStudioRecoveryGuidance(message);
+  assert.match(guidance, /pre-publish security report/);
+  assert.match(guidance, /keep the private Owner Key secure/);
+});
+
+test("image URL and upload failures have image-specific recovery", () => {
+  const url = "Image URL must be a valid HTTPS address without embedded credentials.";
+  assert.equal(classifyWebsiteStudioFeedback(url), "warning");
+  assert.match(getWebsiteStudioRecoveryGuidance(url), /complete HTTPS image or icon URL/);
+  const upload = "Image upload failed. Please try another image.";
+  assert.equal(classifyWebsiteStudioFeedback(upload), "error");
+  assert.match(getWebsiteStudioRecoveryGuidance(upload), /file type and size limit/);
+  assert.equal(classifyWebsiteStudioFeedback("Original image must be smaller than 5 MB."), "warning");
+});
+
+test("local project and version-history failures warn users not to clear browser data", () => {
+  for (const message of [
+    "Could not read saved projects on this device.",
+    "Could not load saved project. The local project data may be damaged.",
+    "Could not read local version history.",
+    "Could not delete the local saved copy.",
+    "Could not duplicate the local project. Device storage may be full."
+  ]) {
+    assert.equal(classifyWebsiteStudioFeedback(message), "error", message);
+    assert.match(getWebsiteStudioRecoveryGuidance(message), /Do not clear browser data/);
+  }
+});
+
+test("custom-domain connection prerequisite clearly requires a published website", () => {
+  const message = "Publish the website before connecting a custom domain.";
+  assert.equal(classifyWebsiteStudioFeedback(message), "warning");
+  assert.match(getWebsiteStudioRecoveryGuidance(message), /Publish the website first/);
+});
