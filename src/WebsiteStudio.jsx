@@ -735,14 +735,13 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
   }catch(error){roots.forEach(root=>root.setAttribute("data-acu-catalog-error",error.message||"Store unavailable"));}
  }
  function appendInline(parent,source){
-  const value=String(source||""),pattern=/(**.+?**|*[^*]+?*|\x60[^\x60]+?\x60|\[[^\]]+\]\([^)]+\))/g;
+  const value=String(source||""),pattern=/(\*\*.+?\*\*|\*[^*]+?\*|\[[^\]]+\]\([^)]+\))/g;
   let offset=0,match;
   while((match=pattern.exec(value))){
    if(match.index>offset)parent.append(document.createTextNode(value.slice(offset,match.index)));
    const token=match[0];
    if(token.startsWith("**")){const el=document.createElement("strong");el.textContent=token.slice(2,-2);parent.append(el);}
    else if(token.startsWith("*")){const el=document.createElement("em");el.textContent=token.slice(1,-1);parent.append(el);}
-   else if(token.charCodeAt(0)===96){const el=document.createElement("code");el.textContent=token.slice(1,-1);parent.append(el);}
    else{
     const split=token.indexOf("]("),label=token.slice(1,split),destination=token.slice(split+2,-1);
     try{
