@@ -558,3 +558,11 @@ At the end of every session append:
 - Further audit found a false-negative in form labeling: empty/whitespace-only `<label>` elements were treated as associated labels merely because a `for` ID matched or a control was nested. Source fix `08b14012686c392217feace75be655a911c1d32c`; regression tests `f38a3497aeb58373a173f1680ec85c584c6c6e31` require meaningful label text and retain valid explicit/wrapping label cases.
 - New exact-head CI has not appeared yet; Cloudflare Preview is building for `f38a349`. Do not reuse 329-test result or earlier Preview as proof for this newest change.
 - Manual browser/device/keyboard/screen-reader acceptance remains outstanding. WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
+
+
+## 2026-12-03 — associated-label fix: failure history and corrected green CI
+- Regression change initially committed at source `08b1401` / tests `f38a349` to require meaningful text in explicit and wrapping `<label>` associations.
+- Exact-head Actions run `46960276643` on `9308ac2` failed: **309 passed, 1 failed**. Root cause from job log: source line 69 contained over-escaped regex delimiters, producing `SyntaxError: Invalid regular expression flags`; Cloudflare Preview for `f38a349` also reported build failed. This failure is retained in history, not overwritten.
+- Corrected regex escaping in source commit `cc8469e2be0714f81038821723dae7c84af74eb2`. Exact-head Actions run `46960427698`, job `143746557427`: **331/331 tests passed, 0 failed**; Vite production build succeeded. Existing main JS chunk-size warning is advisory. Preview smoke step was skipped.
+- Cloudflare Preview bot has not yet reported a successful deployment for `cc8469e`; latest observed Cloudflare result remains failed for prior `9308ac2`. Do not claim Preview success for corrected code until bot confirms it.
+- Manual browser/device/keyboard/screen-reader acceptance remains outstanding. WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
