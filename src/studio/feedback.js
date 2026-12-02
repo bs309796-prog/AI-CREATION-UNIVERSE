@@ -11,14 +11,17 @@ export function classifyWebsiteStudioFeedback(message) {
   // mentions a zero count from a separate quality report.
   if (/\b(blocked|failed|failure|denied|rejected|timed out|timeout)\b/i.test(value)) return "error";
   if (/\bcould not verify\b/i.test(value)) return "warning";
-  // This message confirms shortcut removal; “not deleted” only clarifies that the cloud project remains intact.
-  if (/removed this cloud-project shortcut.*cloud project itself was not deleted/i.test(value)) return "success";
-  if (/\b(not|isn't|is not|wasn't|weren't|was not|were not|hasn't|has not|did not|does not|do not|never)\s+(?:(?:yet|currently|actually|still|successfully|fully|properly|completely)\s+)*(?:been\s+)?(?:save|saved|create|created|generate|generated|optimize|optimized|update|updated|publish|published|load|loaded|apply|applied|restore|restored|remove|removed|delete|deleted|archive|archived|export|exported|import|imported|copy|copied|activate|activated|connect|connected|open|opened|add|added|insert|inserted|duplicate|duplicated|download|downloaded|rename|renamed|undo|undone|reorder|reordered|marked as read|success|successful|successfully)\b/i.test(value)) return "warning";
+  // A zero-issue quality summary is successful, despite containing the word "errors".
   if (ZERO_ISSUE_SUMMARY.test(value)) {
     if (ZERO_WARNING_SUMMARY.test(value)) return "success";
     return /\b(?:[1-9]\d*\s+warnings?|warning)\b/i.test(value) ? "warning" : "success";
   }
+  // Operational failures such as unreadable local project data must outrank
+  // the generic negation guard ("could not load" contains "not load").
   if (ERROR_FEEDBACK.test(value)) return "error";
+  // This message confirms shortcut removal; “not deleted” only clarifies that the cloud project remains intact.
+  if (/removed this cloud-project shortcut.*cloud project itself was not deleted/i.test(value)) return "success";
+  if (/\b(not|isn't|is not|wasn't|weren't|was not|were not|hasn't|has not|did not|does not|do not|never)\s+(?:(?:yet|currently|actually|still|successfully|fully|properly|completely)\s+)*(?:been\s+)?(?:save|saved|create|created|generate|generated|optimize|optimized|update|updated|publish|published|load|loaded|apply|applied|restore|restored|remove|removed|delete|deleted|archive|archived|export|exported|import|imported|copy|copied|activate|activated|connect|connected|open|opened|add|added|insert|inserted|duplicate|duplicated|download|downloaded|rename|renamed|undo|undone|reorder|reordered|marked as read|success|successful|successfully)\b/i.test(value)) return "warning";
   if (WARNING_FEEDBACK.test(value)) return "warning";
   if (SUCCESS_FEEDBACK.test(value)) return "success";
   return "info";
@@ -57,10 +60,13 @@ export function getWebsiteStudioRecoveryGuidance(message) {
     return "Publish the website first and confirm that its Pages URL opens successfully. Then return to Custom Domain and connect the domain; keep the existing published URL available until DNS and HTTPS are verified.";
   }
   const value = String(message || "").toLowerCase();
+  if (/html file|html import|import this html|existing html/.test(value)) {
+    return "Keep the current project open. Confirm the selected file is a standalone HTML document within the 5 MB limit; this importer does not import a complete ZIP or folder, and missing relative assets may need to be added separately.";
+  }
   if (/daily limit|rate limit|quota|credit|credits/.test(value)) {
     return "Keep your prompt and current project unchanged. Check the displayed usage and remaining credits, wait for the stated reset window if a daily limit was reached, and avoid repeated retries that could consume additional credits.";
   }
-  if (/required|maximum|at least one|valid|enter .* valid|enter .* (?:name|title|text|value|url|domain|email|price|description)|project name not found|already exists|name already in use|duplicate name|saved name|choose .* (?:png|jpg|webp|gif|file|image|format)|provide .* valid|select .* before|choose .* before|choose .* continue|select .* section|select .* page|choose .* template|add at least one|before publishing|before saving|पहले .* (?:लिखें|बताइए|बनाइए|चुनें|जोड़ें)/.test(value)) {
+  if (/required|maximum|at least one|valid|enter .* valid|enter .* (?:name|title|text|value|url|domain|email|price|description)|project name not found|already exists|name already in use|duplicate name|saved name|choose .* (?:png|jpg|webp|gif|file|image|format)|provide .* valid|select .* before|choose .* before|choose .* continue|select .* section|select .* page|choose .* template|add at least one|before publishing|before saving|पहले.*(?:लिखें|बताइए|बनाइए|चुनें|जोड़ें)/.test(value)) {
     if (/already exists|name already in use|duplicate name/.test(value)) return "Choose a different, unique project name. Keep the existing project unchanged and confirm the intended project before retrying.";
     return "Review the field or item named in the message, complete the required information, and keep your existing page content unchanged. Retry only after the validation requirement is satisfied.";
   }
@@ -69,9 +75,6 @@ export function getWebsiteStudioRecoveryGuidance(message) {
   }
   if (/publish|publishing|published|release|rollback|domain/.test(value)) {
     return "Before retrying, check the published URL and release history to confirm whether the operation completed. Keep this editor open and preserve the exact error if the status is unclear.";
-  }
-  if (/html file|html import|import this html|existing html/.test(value)) {
-    return "Keep the current project open. Confirm the selected file is a standalone HTML document within the 5 MB limit; this importer does not import a complete ZIP or folder, and missing relative assets may need to be added separately.";
   }
   if (/import/.test(value)) {
     return "Keep the current project open and unchanged. Confirm the file is a valid Website Studio private JSON backup with its original Website ID and Owner Key; never paste or share the Owner Key.";
