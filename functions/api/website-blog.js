@@ -127,7 +127,7 @@ function mapPost(row) {
     contentMarkdown: row.content_markdown, authorName: row.author_name,
     coverImageUrl: row.cover_image_url, tags,
     status: row.status, seoTitle: row.seo_title,
-    seoDescription: row.seo_description, publishedAt: row.published_at,
+    seoDescription: row.seo_description, categoryName: row.category_name || "", publishedAt: row.published_at,
     createdAt: row.created_at, updatedAt: row.updated_at
   };
 }
@@ -145,13 +145,13 @@ export async function onRequestGet({ request, env }) {
   try {
     if (slug) {
       const row = await env.DB.prepare(
-        "SELECT * FROM website_blog_posts WHERE project_id = ? AND slug = ? AND status = 'published' LIMIT 1"
+        "SELECT p.*, c.name AS category_name FROM website_blog_posts p LEFT JOIN website_blog_categories c ON c.id = p.category_id AND c.project_id = p.project_id WHERE p.project_id = ? AND p.slug = ? AND p.status = 'published' LIMIT 1"
       ).bind(projectId, slug).first();
       if (!row) return send({ success: false, error: "Published article not found." }, 404);
       return send({ success: true, post: mapPost(row) });
     }
     const result = await env.DB.prepare(
-      "SELECT * FROM website_blog_posts WHERE project_id = ? AND status = 'published' ORDER BY published_at DESC, created_at DESC LIMIT ?"
+      "SELECT p.*, c.name AS category_name FROM website_blog_posts p LEFT JOIN website_blog_categories c ON c.id = p.category_id AND c.project_id = p.project_id WHERE p.project_id = ? AND p.status = 'published' ORDER BY p.published_at DESC, p.created_at DESC LIMIT ?"
     ).bind(projectId, limit).all();
     return send({ success: true, posts: (result.results || []).map(mapPost) });
   } catch {
@@ -167,7 +167,7 @@ export async function onRequestPost({ request, env }) {
   const projectId = text(body.projectId, 80);
   const ownerKey = text(body.ownerKey, 80);
   const access = await verifyWebsitePublicOrigin(request, env, projectId);
-  if (!access.allowed) return send({ success: false, error: "This origin is not verified for this website." }, 403);
+  if (!access.allowed) return json({ success: false, error: "This origin is not verified for this website." }, 403);
   const send = (data, status = 200) => withWebsiteCors(json(data, status), access.origin);
   let platformUser = null;
   try { platformUser = await getPlatformUser(request, env); }
@@ -181,7 +181,7 @@ export async function onRequestPost({ request, env }) {
   try {
     if (action === "list") {
       const result = await env.DB.prepare(
-        "SELECT * FROM website_blog_posts WHERE project_id = ? ORDER BY updated_at DESC LIMIT 100"
+        "SELECT p.*, c.name AS category_name FROM website_blog_posts p LEFT JOIN website_blog_categories c ON c.id = p.category_id AND c.project_id = p.project_id WHERE p.project_id = ? ORDER BY p.updated_at DESC LIMIT 100"
       ).bind(projectId).all();
       return send({ success: true, posts: (result.results || []).map(mapPost) });
     }

@@ -23,7 +23,7 @@ function fakeDb(ownerHash) {
             if (query.includes("SELECT owner_key_hash")) return { owner_key_hash: ownerHash };
             if (query.includes("SELECT * FROM website_blog_posts WHERE id")) return posts.find(x => x.id === values[0] && x.project_id === values[1]) || null;
             if (query.includes("SELECT id FROM website_blog_categories")) return categories.find(x => x.id === values[0] && x.project_id === values[1]) || null;
-            if (query.includes("SELECT * FROM website_blog_posts WHERE project_id") && query.includes("slug =")) return posts.find(x => x.project_id === values[0] && x.slug === values[1] && x.status === "published") || null;
+            if (query.includes("FROM website_blog_posts p") && query.includes("slug =")) return posts.find(x => x.project_id === values[0] && x.slug === values[1] && x.status === "published") || null;
             return null;
           },
           async all() {
