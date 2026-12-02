@@ -72,6 +72,17 @@ test("accepts aria-labelled controls and titled frames", () => {
   );
 });
 
+test("does not treat whitespace character references as accessible names", () => {
+  const findings = auditCustomHtmlAccessibility('<a href="/a" aria-label="&#32;"></a><button title="&Tab;&NewLine;"></button><input aria-label="&nbsp;">');
+  assert.deepEqual(findings.map(item => item.code), ["unnamed-links", "unnamed-buttons", "unlabeled-controls"]);
+});
+
+test("reports non-empty image alt attributes that decode to whitespace only", () => {
+  const findings = auditCustomHtmlAccessibility('<img src="space.png" alt="&#32;"><img src="decorative.svg" alt="">');
+  assert.deepEqual(findings.map(item => item.code), ["images-missing-alt"]);
+  assert.equal(findings[0].count, 1);
+});
+
 test("reports duplicate IDs and skipped heading levels", () => {
   const findings = auditCustomHtmlAccessibility('<div id="intro"></div><a id="intro" href="#intro">Intro</a><h1>Title</h1><h3>Skipped level</h3>');
   assert.deepEqual(findings.map(item => item.code), ["duplicate-ids", "heading-order"]);
