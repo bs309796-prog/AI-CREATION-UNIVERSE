@@ -206,3 +206,10 @@ Final testing, browser/device acceptance, extracted ZIP verification, bug fixing
 - Preview renders through React elements and inert text; raw HTML is never interpreted. Image URL validation and privacy/loading attributes match the published Blog safety rules.
 - GitHub Actions run 46891241106: regression tests and Vite production build passed; isolated Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Cloudflare Access and R2/Worker jobs remain gated/skipped.
 - Step 6 remains IN PROGRESS; direct media upload/asset management, runtime integration and final acceptance remain outstanding. Production main and Production D1 remain unchanged.
+
+
+## Blog media authoring increment — 2026-12-02
+
+- Blog CMS now accepts a validated HTTPS image URL plus alt text, with controls to insert it into article Markdown or set it as the cover; cover preview is visible while editing.
+- This is not binary upload/media-library completion. Direct asset upload, persistent media management and R2 delivery remain pending and require explicit cost approval before R2 activation.
+- Run 46892105513 succeeded: tests/build and both isolated Preview D1 jobs passed. Cloudflare Access and R2/Worker jobs remain gated/skipped. Production branch and database unchanged.
