@@ -70,6 +70,7 @@ export function normalizeWebsitePages(inputPages, {
       slug,
       seoTitle: String(page.seoTitle || page.seo?.title || "").slice(0, 150),
       seoDescription: String(page.seoDescription || page.seo?.description || "").slice(0, 300),
+      socialImageUrl: typeof safeImageSource === "function" ? safeImageSource(page.socialImageUrl) : "",
       sections
     };
   });
