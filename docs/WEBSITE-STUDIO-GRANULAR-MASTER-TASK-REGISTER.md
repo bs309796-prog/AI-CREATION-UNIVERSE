@@ -335,3 +335,8 @@ For every task update, record:
 - Added `generate/generated` and `optimize/optimized` to the negated-success guard so failed generation/optimization is never announced as success; positive success remains success.
 - Regression coverage: four negative wording cases and two positive controls. Source `acc9476`; tests `2c4e524`.
 - Exact-head CI/build/Preview pending; WS-006 remains IN PROGRESS.
+
+
+### WS-006 — reusable-component name prerequisite feedback — 2026-12-03
+- Added a warning and actionable recovery message for an empty reusable-component name, previously classified as neutral info.
+- Source `0b711ef`; test `9b89cf0`. Exact-head CI/build/Preview pending; WS-006 remains IN PROGRESS.
