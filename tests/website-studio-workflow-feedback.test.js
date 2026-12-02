@@ -343,3 +343,7 @@ test("cloud shortcut removal stays successful when clarifying the cloud project 
   assert.equal(classifyWebsiteStudioFeedback(message), "success");
   assert.match(getWebsiteStudioRecoveryGuidance(message), /cloud project list/);
 });
+
+test("reusable component capacity guidance is announced as a warning", () => {
+  assert.equal(classifyWebsiteStudioFeedback("Maximum 30 reusable components reached. Delete one before saving another."), "warning");
+});
