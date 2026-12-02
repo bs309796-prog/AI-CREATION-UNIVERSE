@@ -1310,3 +1310,11 @@ Do not describe the Website Studio as complete until the development scope above
 - Search is case-insensitive, handles malformed/missing article data safely, and does not alter or delete CMS records.
 - Added dedicated regression coverage for search fields, status combinations, empty results and malformed inputs.
 - This improves CMS administration only; it does not close the outstanding persistent media-library, payment, hosting or runtime-acceptance requirements.
+
+
+## Blog CMS authoring validation increment — 2026-12-02
+
+- Added shared article-draft validation before CMS create/update requests: required title, normalized URL slug, supported publication status and HTTPS-only cover-image URLs without embedded credentials.
+- Missing slugs are generated from the title; article metadata is trimmed and tags are normalized/capped.
+- Added dedicated unit tests for Unicode/punctuation slug handling, required fields, invalid statuses, unsafe cover URLs and tag normalization.
+- This is authoring-side validation; server-side enforcement remains authoritative and is not replaced by client checks.
