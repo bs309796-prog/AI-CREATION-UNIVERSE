@@ -1739,7 +1739,7 @@ export default function WebsiteStudio({ onBack }) {
       setBlogDraft(old => ({ ...old, coverImageUrl: safeUrl }));
       setMessage("Cover image URL added. Check its preview before saving.");
     } else {
-      const markdown = `![${alt.replace(/[\\]\\]/g, "")}](${safeUrl})`;
+      const markdown = `![${alt.split("]").join("").replaceAll("\\n", " ").replaceAll("\\r", " ")}](${safeUrl})`;
       setBlogDraft(old => ({ ...old, contentMarkdown: old.contentMarkdown ? old.contentMarkdown.replace(/\\s*$/, "") + "\\n\\n" + markdown + "\\n" : markdown + "\\n" }));
       setMessage("Image Markdown inserted at the end of the article.");
     }
