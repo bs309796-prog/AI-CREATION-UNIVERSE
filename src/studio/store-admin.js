@@ -7,6 +7,7 @@ export function filterStoreOrders(orders, search = "", status = "all") {
   return rows.filter(order => {
     if (!order || typeof order !== "object") return false;
     const orderStatus = String(order.status ?? "").toLowerCase();
+    if (!ORDER_STATUSES.has(orderStatus)) return false;
     if (selectedStatus !== "all" && (!ORDER_STATUSES.has(selectedStatus) || orderStatus !== selectedStatus)) return false;
     if (!query) return true;
     const address = order.shippingAddress && typeof order.shippingAddress === "object" ? order.shippingAddress : {};
