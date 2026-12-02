@@ -430,3 +430,11 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 |---|---|---|
 | Place inline article images accurately while authoring | `src/WebsiteStudio.jsx`, `tests/website-blog-rendering.test.js` | Image Markdown is inserted at the current caret or replaces the selected range; editor focus/caret are restored and the textarea is accessible by label. URL validation and safe rendering protections remain in place. Automated workflow verification and browser/device acceptance are pending. |
 
+
+
+## Advanced code editor accessibility and mobile input behavior — 2026-12-02
+
+- Connected each Custom HTML, CSS, JavaScript and React JSX field to its visible label using stable `htmlFor` / `id` pairs. Screen readers can now announce the correct field name when focus enters the editor.
+- Added a shared help description and disabled spell-check, autocapitalization and autocorrection for code fields so mobile keyboards are less likely to alter code while typing.
+- The interface now explicitly describes these as plain-text code fields; it does not claim syntax highlighting or IDE-grade editing features that are not implemented.
+- Automated source regression coverage is added for all four label associations and code-input settings. Browser/keyboard/screen-reader verification remains in the later acceptance phase.
