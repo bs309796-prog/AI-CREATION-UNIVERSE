@@ -334,3 +334,13 @@ At the end of every session append:
 - Regression test commit: 671219bffad8668ec69d069f018808006f41d6c1.
 - Exact-head automated CI/build, Cloudflare Preview and runtime acceptance remain pending/not verified. No test pass claim.
 - WS-006 IN PROGRESS; Step 1 OPEN; production unchanged.
+
+
+## WS-006 feedback matcher runtime correction and action coverage — 2026-12-03
+
+- Re-fetching the current branch exposed a source-level escaping defect: regex tokens in feedback.js contained doubled backslashes (for example `\\b` and `\\s`), so JavaScript interpreted them as literal backslash sequences instead of word-boundary/whitespace tokens. This meant prior classification expectations were not actually implemented correctly. Corrected the tokens to real regex escapes in source commit 1382c4b789f633da2ecee5a015f8ea2297db4408.
+- Expanded success classification for real Website Studio outcomes: deleted, archived, opened, added, inserted, duplicated, downloaded, undone, reordered, marked-as-read and selected Hindi success phrases. Added regression coverage for these outcomes and negative “not deleted/not archived” wording.
+- Source commit: 28ff888b558f7f970b8591dd04ef3e469dfb56b2. Test commit: eeb9910a4e8c416f69c3011d0cf3c4494b990867.
+- The earlier source commits that introduced doubled regex escapes remain in Git history and are superseded; do not treat them as validated.
+- Automated CI/build and Preview for this exact latest code: NOT VERIFIED; no current workflow run/result available. WS-006 and Step 1 remain IN PROGRESS. Production unchanged.
+- Next: verify exact-head test/build using available workflow trigger or authorized CI route; continue checking feedback state coverage without claiming completion.
