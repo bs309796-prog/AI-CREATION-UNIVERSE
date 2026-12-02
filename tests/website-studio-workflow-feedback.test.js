@@ -100,3 +100,24 @@ test("negated success wording is never announced as a success", () => {
   assert.equal(classifyWebsiteStudioFeedback("Cloud project was not saved."), "warning");
   assert.equal(classifyWebsiteStudioFeedback("Website published successfully."), "success");
 });
+
+
+test("common Website Studio management actions are classified as success", () => {
+  for (const message of [
+    "Article deleted.",
+    "Product archived.",
+    "Message marked as read.",
+    "Contact message deleted.",
+    "Account cloud project opened.",
+    "Image URL added.",
+    "Reusable component inserted into the selected page.",
+    "Last change undone."
+  ]) {
+    assert.equal(classifyWebsiteStudioFeedback(message), "success", message);
+  }
+});
+
+test("negative management outcomes are not classified as success", () => {
+  assert.equal(classifyWebsiteStudioFeedback("The article was not deleted."), "warning");
+  assert.equal(classifyWebsiteStudioFeedback("The product was not archived."), "warning");
+});
