@@ -68,6 +68,18 @@ test("accepts meaningful explicit and wrapping label text", () => {
   assert.deepEqual(auditCustomHtmlAccessibility('<label for="a">Email address</label><input id="a"><label>Message <textarea></textarea></label>'), []);
 });
 
+test("accepts native input button values and image alt as accessible names", () => {
+  const html = '<input type="submit" value="Send"><input type="button" value="Open"><input type="reset" value="Clear"><input type="image" src="search.png" alt="Search">';
+  assert.deepEqual(auditCustomHtmlAccessibility(html), []);
+});
+
+test("does not accept whitespace-only native input values or image alt", () => {
+  const html = '<input type="submit" value="&#32"><input type="image" src="blank.png" alt="&nbsp">';
+  const findings = auditCustomHtmlAccessibility(html);
+  assert.deepEqual(findings.map(item => item.code), ["unlabeled-controls"]);
+  assert.equal(findings[0].count, 2);
+});
+
 test("reports unlabeled controls and untitled iframes", () => {
   const findings = auditCustomHtmlAccessibility('<input type="email"><select></select><iframe src="/embed"></iframe>');
   assert.deepEqual(findings.map(item => item.code), ["unlabeled-controls", "untitled-frames"]);
