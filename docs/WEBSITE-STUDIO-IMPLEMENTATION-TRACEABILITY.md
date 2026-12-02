@@ -381,3 +381,12 @@ Automated evidence: GitHub Actions run 46884304833 passed 243 tests, 0 failures,
 | Public Blog article formatting and safe links | `src/WebsiteStudio.jsx`, `tests/website-blog-rendering.test.js` | Safe DOM renderer supports bold/italic, HTTPS/same-origin/hash links, ordered/unordered lists, headings, blockquotes, fenced code and horizontal rules. Raw HTML is never inserted. Rich media upload/editor workflow and browser acceptance remain pending. |
 
 Automated evidence: GitHub Actions run 46885783110 passed **244 tests, 0 failures**, and Vite production build. Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded; Access and R2/Worker provisioning remained gated/skipped.
+
+
+## Additive account/usage traceability — credit-backed generation — 2026-12-02
+
+| Requirement | New implementation | Current state / remaining work |
+|---|---|---|
+| Authenticated AI credit usage | `functions/api/_generation-quota.js`, `functions/api/generate.js`, `src/WebsiteStudio.jsx`, `tests/user-generation-quota.test.js` | Daily plan allowance is used first; after exhaustion, a signed-in user can spend one available credit via an atomic balance-guarded ledger debit. API and UI report the debit and remaining balance. Failed provider/output attempts trigger an idempotent ledger refund. Credit pack purchase, payment activation, and admin credit-grant UX remain pending. |
+
+Automated evidence: GitHub Actions run 46886922653 passed **246 tests, 0 failures**, Vite production build and isolated Preview D1 jobs. Production unchanged.
