@@ -599,3 +599,12 @@ At the end of every session append:
 - Exact-head Actions run 46962921043, job 143755724969: 341/341 tests passed, 0 failed; Vite production build succeeded. Existing JS chunk-size warning is advisory; Preview smoke step skipped.
 - Cloudflare Preview success confirmed for ancestor code commit 83e9252 at https://ce02d4f0.ai-creation-universe.pages.dev, including the no-eviction guard. Exact latest wording change 012d846 Preview confirmation is still pending.
 - WS-ED-016 remains IN PROGRESS; per-website reusable section library and global theme controls exist, but symbols/cross-project reuse and full design-token acceptance remain open. WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
+
+## 2026-12-03 — standalone HTML import loss-diagnostics correction
+- Found a real warning-order defect in parseImportedExistingHTML: relative image/media paths were counted only after sanitization had already removed their src/poster attributes, so the importer could silently lose assets without warning.
+- Added tested diagnostics in src/studio/html-import.js for local/non-HTTPS image/media references, local page navigation, local stylesheets, CSS url/@import references, and responsive srcset attributes that the single-file importer removes.
+- HTML import now counts these references before attribute sanitization and includes explicit recovery warnings. It also warns when forms are imported after their original actions/scripts are removed for safety, so the owner knows to reconnect them to Owner Inbox or a trusted endpoint.
+- Source commits 9d4c1aa, 1c737e8, 42cb298; helper bd036d5; tests 2efec10, 2d45a4b, 98a66f7, ed4ee40, 2cf8004.
+- Exact-head Actions run 46963968168, job 143759569985: 347/347 tests passed, 0 failed; production build succeeded. Preview smoke step skipped.
+- Cloudflare Preview successful for source commit 42cb298 at https://d5192c8b.ai-creation-universe.pages.dev. Manual browser import flow remains unverified; this is still a single-standalone-HTML importer, not a multi-file ZIP/folder importer.
+- WS-ED-014 IN PROGRESS pending interactive acceptance; WS-ED-015 remains PENDING (multi-file import not implemented). Step 1 OPEN; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
