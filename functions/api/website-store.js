@@ -62,6 +62,18 @@ export async function onRequestPost({request,env}){
   return send({success:true,order:{id,orderNumber:orderNo,currency,subtotalMinor:subtotal,shippingMinor:shipping,totalMinor:total,status:"placed",paymentMethod:"cash_on_delivery",paymentStatus:"unpaid"}},201);
  }
  if(!await owner(env.DB,p,clean(b.ownerKey,80)))return send({success:false,error:"Website owner authentication failed."},401);
+ if(a==="get_settings"){
+  const settings=await env.DB.prepare("SELECT store_name,currency,cod_enabled,shipping_fee_minor FROM website_store_settings WHERE project_id=? LIMIT 1").bind(p).first();
+  return send({success:true,settings:settings||{store_name:"",currency:"INR",cod_enabled:1,shipping_fee_minor:0}});
+ }
+ if(a==="update_settings"){
+  const storeName=clean(b.storeName,120),currency=clean(b.currency||"INR",3).toUpperCase();
+  const shipping=money(Number(b.shippingFeeMinor));
+  const cod=b.codEnabled===false?0:1;
+  if(!/^[A-Z]{3}$/.test(currency)||shipping===null)return send({success:false,error:"Enter a valid three-letter currency and non-negative shipping fee."},400);
+  await env.DB.prepare("INSERT INTO website_store_settings (project_id,store_name,currency,cod_enabled,shipping_fee_minor,updated_at) VALUES (?,?,?,?,?,?) ON CONFLICT(project_id) DO UPDATE SET store_name=excluded.store_name,currency=excluded.currency,cod_enabled=excluded.cod_enabled,shipping_fee_minor=excluded.shipping_fee_minor,updated_at=excluded.updated_at").bind(p,storeName,currency,cod,shipping,now).run();
+  return send({success:true,settings:{store_name:storeName,currency,cod_enabled:cod,shipping_fee_minor:shipping}});
+ }
  if(a==="list_products")return send({success:true,products:await products(env.DB,p,false)});
  if(a==="list_categories"){const r=await env.DB.prepare("SELECT id,name,slug FROM website_store_categories WHERE project_id=? ORDER BY name LIMIT 100").bind(p).all();return send({success:true,categories:r.results||[]});}
  if(a==="create_category"){const n=clean(b.name,80),s=slug(b.slug||n);if(!n||!s)return send({success:false,error:"Category name and slug are required."},400);const id=crypto.randomUUID();await env.DB.prepare("INSERT INTO website_store_categories (id,project_id,name,slug,created_at,updated_at) VALUES (?,?,?,?,?,?)").bind(id,p,n,s,now,now).run();return send({success:true,category:{id,name:n,slug:s}},201);}

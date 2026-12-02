@@ -1181,6 +1181,7 @@ export default function WebsiteStudio({ onBack }) {
   const [blogDraft, setBlogDraft] = useState({ id: "", title: "", slug: "", excerpt: "", contentMarkdown: "", authorName: "", coverImageUrl: "", tags: "", categoryId: "", status: "draft", seoTitle: "", seoDescription: "" });
   const [storeProducts, setStoreProducts] = useState([]);
   const [storeCategories, setStoreCategories] = useState([]);
+  const [storeSettings, setStoreSettings] = useState({ store_name: "", currency: "INR", cod_enabled: 1, shipping_fee_minor: 0 });
   const [storeOrders, setStoreOrders] = useState([]);
   const [storeLoading, setStoreLoading] = useState(false);
   const [storeCategoryName, setStoreCategoryName] = useState("");
@@ -1508,12 +1509,30 @@ export default function WebsiteStudio({ onBack }) {
   const loadStoreWorkspace = async () => {
     setStoreLoading(true);
     try {
-      const [p, cats, orders] = await Promise.all([storeRequest("list_products"), storeRequest("list_categories"), storeRequest("list_orders")]);
-      setStoreProducts(p.products || []); setStoreCategories(cats.categories || []); setStoreOrders(orders.orders || []);
+      const [p, cats, orders, settings] = await Promise.all([storeRequest("list_products"), storeRequest("list_categories"), storeRequest("list_orders"), storeRequest("get_settings")]);
+      setStoreProducts(p.products || []); setStoreCategories(cats.categories || []); setStoreOrders(orders.orders || []); setStoreSettings(settings.settings || { store_name: "", currency: "INR", cod_enabled: 1, shipping_fee_minor: 0 });
       setMessage("Store catalog and orders loaded for this website.");
     } catch (error) { setMessage(error.message || "Could not load Store Manager."); }
     finally { setStoreLoading(false); }
   };
+  const saveStoreSettings = async () => {
+    const fee = Number(storeSettings.shipping_fee_major || 0);
+    if (!Number.isFinite(fee) || fee < 0) { setMessage("Enter a valid non-negative shipping fee."); return; }
+    setStoreLoading(true);
+    try {
+      const data = await storeRequest("update_settings", {
+        storeName: storeSettings.store_name || "",
+        currency: storeSettings.currency || "INR",
+        codEnabled: !!storeSettings.cod_enabled,
+        shippingFeeMinor: Math.round(fee * 100)
+      });
+      setStoreSettings(data.settings);
+      setStoreDraft(old => ({ ...old, currency: data.settings.currency }));
+      setMessage("Store settings saved.");
+    } catch (error) { setMessage(error.message || "Could not save store settings."); }
+    finally { setStoreLoading(false); }
+  };
+
   const createStoreCategory = async () => {
     if (!storeCategoryName.trim()) return;
     setStoreLoading(true);
@@ -3616,6 +3635,15 @@ export default function WebsiteStudio({ onBack }) {
             <p style={{ fontSize: 13, margin: 0 }}>Create, edit, categorize, draft and publish real articles stored in the website's private cloud database.</p></div>
           <button style={buttonStyle} onClick={loadBlogCMS} disabled={blogLoading}>{blogLoading ? "Loading..." : "Refresh CMS"}</button>
         </div>
+        <div style={{ marginTop: 14, padding: 12, border: "1px solid #64748b", borderRadius: 10 }}>
+          <strong>Store Settings</strong>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 10, marginTop: 8 }}>
+            <div><label>Store name</label><input style={inputStyle} value={storeSettings.store_name || ""} onChange={event => setStoreSettings(old => ({ ...old, store_name: event.target.value }))} placeholder="Your store name" /></div>
+            <div><label>Store currency</label><select style={inputStyle} value={storeSettings.currency || "INR"} onChange={event => { setStoreSettings(old => ({ ...old, currency: event.target.value })); setStoreDraft(old => ({ ...old, currency: event.target.value })); }}><option value="INR">INR — Indian Rupee</option><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — Pound Sterling</option></select></div>
+            <div><label>Shipping fee ({storeSettings.currency})</label><input style={inputStyle} inputMode="decimal" value={storeSettings.shipping_fee_major ?? (Number(storeSettings.shipping_fee_minor || 0) / 100).toFixed(2)} onChange={event => setStoreSettings(old => ({ ...old, shipping_fee_major: event.target.value }))} placeholder="0.00" /></div>
+            <div><label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={!!storeSettings.cod_enabled} onChange={event => setStoreSettings(old => ({ ...old, cod_enabled: event.target.checked ? 1 : 0 }))} /> Enable Cash on Delivery</label><button style={{ ...buttonStyle, marginTop: 8 }} onClick={saveStoreSettings} disabled={storeLoading}>Save Store Settings</button></div>
+          </div>
+        </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 10, marginTop: 12 }}>
           <div>
             <label>New category</label>
@@ -3676,7 +3704,7 @@ export default function WebsiteStudio({ onBack }) {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 10, marginTop: 12 }}>
           <div><label>New product category</label><input style={inputStyle} value={storeCategoryName} onChange={event => setStoreCategoryName(event.target.value)} placeholder="e.g. Gaming Accessories" /><button style={{ ...buttonStyle, marginTop: 8 }} onClick={createStoreCategory} disabled={storeLoading || !storeCategoryName.trim()}>Add Category</button></div>
           <div><label>Product name</label><input style={inputStyle} value={storeDraft.name} onChange={event => setStoreDraft(old => ({ ...old, name: event.target.value }))} placeholder="Product name" /><label>URL slug</label><input style={inputStyle} value={storeDraft.slug} onChange={event => setStoreDraft(old => ({ ...old, slug: event.target.value }))} placeholder="product-name" /><label>SKU (optional)</label><input style={inputStyle} value={storeDraft.sku} onChange={event => setStoreDraft(old => ({ ...old, sku: event.target.value }))} placeholder="Auto-generated if blank" /></div>
-          <div><label>Price ({storeDraft.currency})</label><input style={inputStyle} inputMode="decimal" value={storeDraft.price} onChange={event => setStoreDraft(old => ({ ...old, price: event.target.value }))} placeholder="e.g. 1299.00" /><label>Compare-at price</label><input style={inputStyle} inputMode="decimal" value={storeDraft.compareAtPrice} onChange={event => setStoreDraft(old => ({ ...old, compareAtPrice: event.target.value }))} placeholder="Optional" /><label>Inventory quantity (blank = unlimited)</label><input style={inputStyle} inputMode="numeric" value={storeDraft.inventoryQuantity} onChange={event => setStoreDraft(old => ({ ...old, inventoryQuantity: event.target.value }))} placeholder="Available stock" /></div>
+          <div><label>Product currency</label><select style={inputStyle} value={storeDraft.currency} onChange={event => setStoreDraft(old => ({ ...old, currency: event.target.value }))}><option value="INR">INR</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option></select><label>Price ({storeDraft.currency})</label><input style={inputStyle} inputMode="decimal" value={storeDraft.price} onChange={event => setStoreDraft(old => ({ ...old, price: event.target.value }))} placeholder="e.g. 1299.00" /><label>Compare-at price</label><input style={inputStyle} inputMode="decimal" value={storeDraft.compareAtPrice} onChange={event => setStoreDraft(old => ({ ...old, compareAtPrice: event.target.value }))} placeholder="Optional" /><label>Inventory quantity (blank = unlimited)</label><input style={inputStyle} inputMode="numeric" value={storeDraft.inventoryQuantity} onChange={event => setStoreDraft(old => ({ ...old, inventoryQuantity: event.target.value }))} placeholder="Available stock" /></div>
           <div><label>Category</label><select style={inputStyle} value={storeDraft.categoryId} onChange={event => setStoreDraft(old => ({ ...old, categoryId: event.target.value }))}><option value="">Uncategorized</option>{storeCategories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select><label>Product image (HTTPS URL)</label><input style={inputStyle} value={storeDraft.imageUrl} onChange={event => setStoreDraft(old => ({ ...old, imageUrl: event.target.value }))} placeholder="https://..." /><label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={storeDraft.isActive} onChange={event => setStoreDraft(old => ({ ...old, isActive: event.target.checked }))} /> Active in public catalog</label></div>
         </div>
         <label>Product description</label><textarea style={{ ...inputStyle, minHeight: 90 }} value={storeDraft.description} onChange={event => setStoreDraft(old => ({ ...old, description: event.target.value }))} placeholder="Product features, specifications and details" />
