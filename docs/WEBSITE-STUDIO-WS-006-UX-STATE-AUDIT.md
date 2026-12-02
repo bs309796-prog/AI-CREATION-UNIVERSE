@@ -53,3 +53,14 @@ Implement the accessible shared feedback-state model and first-use/filtered-empt
 - Regression test commit: `ae5e8459a92ef7f7ee544485fbdaeeaf8e2d8d98`.
 - Automated workflow for this exact commit: no run/check has appeared yet; validation is PENDING, not passed.
 - Browser/Preview/screen-reader/mobile acceptance remains NOT VERIFIED.
+
+
+## Severity and announcement implementation — 2 December 2026
+- Added pure classifier `src/studio/feedback.js` to distinguish success, info, warning and error feedback.
+- Active editor now uses `role="alert"` with assertive announcement for errors; warning messages use assertive live status; success/info use polite live status. Severity is exposed as `data-feedback-severity` and the existing message text remains intact.
+- Blog CMS and Store Manager loading announcements were added in the preceding implementation checkpoint.
+- Helper commit: `57d9ad0eb6d16d64b67d26e9cf3fe64f030c9c3d`; source commit: `c6dacd0a7d650b573479cb6d44b6dcf38eabe0f0`; regex correctness fix: `03f66a4950cb51b0ad43e4f68b3cdad3cbc685de`.
+- Regression tests updated in commit `2c6cfad23d4bca775ea36de9a9ec4327f0a215e8`.
+- No workflow run/check has yet been returned for latest code commit `03f66a4950cb51b0ad43e4f68b3cdad3cbc685de`; test result is PENDING.
+- Browser/Preview, keyboard, screen-reader and mobile acceptance remain NOT VERIFIED.
+- WS-006 remains OPEN; continue systematic recovery coverage for cloud, inbox, import/export and publish/rollback paths.
