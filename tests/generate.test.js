@@ -289,7 +289,7 @@ test("AI website revisions preserve favicon, page share image and hero design co
   const currentWebsite = {
     name: "Existing Site",
     theme: { background: "#ffffff", surface: "#f3f4f6", text: "#172033", accent: "#6c5ce7", font: "Arial, sans-serif" },
-    seo: { title: "Existing Site", description: "An existing website description.", faviconUrl: "https://cdn.example.test/favicon.png" },
+    seo: { title: "Existing Site", description: "An existing website description.", faviconUrl: "https://cdn.example.test/favicon.png", language: "ja" },
     pages: [{
       id: "page-home",
       title: "Home",
@@ -335,6 +335,7 @@ test("AI website revisions preserve favicon, page share image and hero design co
     assert.match(prompt, /faviconUrl/);
     assert.match(prompt, /socialImageUrl/);
     assert.match(prompt, /heroOverlayOpacity/);
+    assert.match(prompt, /"language":"ja"/);
     return new Response(JSON.stringify({
       candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
     }), { status: 200, headers: { "Content-Type": "application/json" } });
@@ -347,6 +348,7 @@ test("AI website revisions preserve favicon, page share image and hero design co
     const data = await response.json();
     assert.equal(response.status, 200);
     assert.equal(data.website.seo.faviconUrl, currentWebsite.seo.faviconUrl);
+    assert.equal(data.website.seo.language, "ja");
     assert.equal(data.website.pages[0].socialImageUrl, currentWebsite.pages[0].socialImageUrl);
     assert.equal(data.website.pages[0].noIndex, true);
     const section = data.website.pages[0].sections[0];
