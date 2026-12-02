@@ -1046,3 +1046,13 @@ Do not describe the Website Studio as complete until the development scope above
 - Product image sources pass through the existing safe image-source validator before use. The in-editor preview and standalone exported/published HTML now render product images with product-name alternative text, lazy loading, asynchronous decoding, and a consistent 4:3 crop.
 - This closes the product-image field gap in the Website Studio catalog source scope. It does not add cart, checkout, payment processing, inventory, or order management; those require separate backend and payment-gateway scope and must not be implied by a display catalog.
 - Source-only update on `website-studio-completion`; no tests, build, browser checks, Preview runtime checks, or Production deployment were run, in keeping with the agreed final-testing sequence.
+
+
+## Subscription and billing foundation — scope update (2026-12-02)
+
+- Added a dedicated Premium Plans screen with six tiers: Free, Basic, Creator, Pro, Master, and Business, plus monthly/yearly presentation. Paid prices and quotas remain unpublished until provider costs and plan economics are calculated.
+- Added D1 migration `0011_billing_subscriptions.sql` for plan catalogue, user subscription lifecycle, INR paise-denominated orders, idempotent payment webhook events, and an auditable credit ledger. The migration does not store card numbers, CVVs, UPI PINs, bank passwords, or payment secrets.
+- Paid checkout remains intentionally disabled. The current app does not yet have a verified general creator-account identity and payment gateway merchant integration; the existing Player Account is tournament-specific and must not be reused as SaaS billing identity without a separate authorization review.
+- Before paid plans can be sold, implement authenticated server-side plan entitlements, gateway order creation, signature/webhook verification, renewals/cancellations, failed-payment handling, invoices/receipts, refunds/disputes, credit-pack purchase and consumption, usage limits, audit logs, and end-to-end payment tests.
+- Public launch must include accurate Terms of Service, Privacy Policy, Acceptable Use Policy, subscription renewal/cancellation terms, refund policy, pricing/credit expiry disclosures, support contact and applicable tax disclosures. Drafts require the owner's actual legal/business details and review before publication.
+- This update is on the development branch only. It does not enable live payments, activate paid entitlements, alter Production D1, merge to `main`, or deploy Production.
