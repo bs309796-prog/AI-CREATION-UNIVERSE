@@ -11,8 +11,6 @@ import { triggerBlobDownload } from "./studio/zip-download.js";
 const SECTION_TYPES = [
   "hero", "about", "features", "services", "gallery",
   "testimonials", "pricing", "faq", "stats", "team",
-  "hero", "about", "features", "services", "gallery",
-  "testimonials", "pricing", "faq", "stats", "team",
   "products", "blog", "contact", "form", "login", "register", "cta", "image", "footer"
 ];
 
