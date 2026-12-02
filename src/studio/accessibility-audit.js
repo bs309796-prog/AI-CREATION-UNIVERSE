@@ -11,7 +11,7 @@ export function auditCustomHtmlAccessibility(source = "") {
       return alt?.[2]?.trim() || "";
     })
     .replace(/<[^>]*>/g, " ")
-    .replace(/&(?:nbsp|nonbreakingspace|ensp|emsp|emsp13|emsp14|thinsp|hairsp|verythinspace|mediumspace|thickspace|numsp|puncsp|tab|newline);|&#(?:0*9|0*10|0*13|0*32|x0*a|x0*d|x0*20);/gi, " ")
+    .replace(/&nbsp;?|&(?:nonbreakingspace|ensp|emsp|emsp13|emsp14|thinsp|hairsp|verythinspace|mediumspace|thickspace|numsp|puncsp|tab|newline);|&#(?:0*9|0*10|0*13|0*32|x0*a|x0*d|x0*20);?/gi, " ")
     .replace(/&(?:amp|lt|gt|quot|apos);/gi, "x")
     .trim();
   const referencedTextById = new Map();
