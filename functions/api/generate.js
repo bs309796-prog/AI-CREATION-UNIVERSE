@@ -206,6 +206,18 @@ function buildWebsiteSchema(data, preserveIds = false, customFontNames = []) {
         normalizedSection.imageAlt = cleanText(section.imageAlt, "", 300);
       }
       if (preserveIds) {
+        normalizedSection.cornerRadius = Number.isFinite(Number(section.cornerRadius))
+          ? Math.min(40, Math.max(0, Math.round(Number(section.cornerRadius))))
+          : 0;
+        normalizedSection.shadow = ["none", "soft", "lifted"].includes(section.shadow) ? section.shadow : "none";
+        normalizedSection.heroOverlayOpacity = Number.isFinite(Number(section.heroOverlayOpacity))
+          ? Math.min(90, Math.max(0, Math.round(Number(section.heroOverlayOpacity))))
+          : 62;
+        normalizedSection.heroBackgroundPosition = ["center", "center top", "center bottom", "left center", "right center", "left top", "right top", "left bottom", "right bottom"].includes(section.heroBackgroundPosition)
+          ? section.heroBackgroundPosition
+          : "center";
+      }
+      if (preserveIds) {
         normalizedSection.removeImage = section.removeImage === true;
         normalizedSection.removeHeroBackgroundImage = section.removeHeroBackgroundImage === true;
         normalizedSection.removeIconImage = section.removeIconImage === true;
@@ -247,6 +259,7 @@ function buildWebsiteSchema(data, preserveIds = false, customFontNames = []) {
     if (Object.prototype.hasOwnProperty.call(page, "seoDescription")) {
       normalizedPage.seoDescription = cleanText(page.seoDescription, "", 300);
     }
+    if (preserveIds) normalizedPage.socialImageUrl = safeImageUrl(page.socialImageUrl);
     return normalizedPage;
   });
 
@@ -272,7 +285,8 @@ function buildWebsiteSchema(data, preserveIds = false, customFontNames = []) {
     },
     seo: {
       title: cleanText(seo.title, data.name || "My Website", 150),
-      description: cleanText(seo.description, "", 300)
+      description: cleanText(seo.description, "", 300),
+      ...(preserveIds ? { faviconUrl: safeImageUrl(seo.faviconUrl) } : {})
     },
     pages
   };
@@ -458,7 +472,7 @@ Return ONLY a complete valid JSON website object with the same schema used for f
     "accent": "#6c5ce7",
     "font": "Arial, sans-serif"
   },
-  "seo": { "title": "SEO title", "description": "SEO description" },
+  "seo": { "title": "SEO title", "description": "SEO description", "faviconUrl": "https://example.com/favicon.png" },
   "pages": [
     {
       "id": "preserve-existing-page-id",
@@ -466,6 +480,7 @@ Return ONLY a complete valid JSON website object with the same schema used for f
       "slug": "index",
       "seoTitle": "Page SEO title",
       "seoDescription": "Page SEO description",
+      "socialImageUrl": "https://example.com/social-preview.jpg",
       "sections": [
         {
           "id": "preserve-existing-section-id",
@@ -486,6 +501,10 @@ Return ONLY a complete valid JSON website object with the same schema used for f
           "textColor": "#172033",
           "textAlign": "center",
           "paddingY": 65,
+          "cornerRadius": 0,
+          "shadow": "none",
+          "heroOverlayOpacity": 62,
+          "heroBackgroundPosition": "center",
           "items": []
         }
       ]
@@ -505,7 +524,9 @@ EDITING RULES:
 9. Keep all website text in the language already used unless the user requests a language change.
 10. Preserve existing iconImage URLs unless the user explicitly asks to replace or remove an icon. Set removeIconImage to true only when the user explicitly requests removal. Never invent image or icon URLs.
 11. Use only supported section types: hero, about, features, services, gallery, testimonials, pricing, faq, stats, team, contact, form, login, register, cta, image, footer. Login/register sections must use Supabase Auth and must not contain credentials.
-12. Return the entire revised website, not a patch, explanation, HTML, Markdown or code fence. Use meaningful, specific content and valid six-digit hex colors.
+12. Preserve every existing section design value (background/text colors, alignment, spacing, radius, shadow, hero overlay opacity and hero image position) unless the user explicitly requests a visual change.
+13. Preserve the website favicon URL and each page social share image URL unless the user explicitly requests changing them.
+14. Return the entire revised website, not a patch, explanation, HTML, Markdown or code fence. Use meaningful, specific content and valid six-digit hex colors.
 `;
 }
 
@@ -660,7 +681,8 @@ export async function onRequestPost({ request, env }) {
         } : {},
         seo: input.seo && typeof input.seo === "object" ? {
           title: cleanText(input.seo.title, "", 150),
-          description: cleanText(input.seo.description, "", 300)
+          description: cleanText(input.seo.description, "", 300),
+          faviconUrl: safeImageUrl(input.seo.faviconUrl)
         } : {},
         pages: input.pages.map((page, pageIndex) => ({
           id: cleanText(page?.id, "", 80),
@@ -668,6 +690,7 @@ export async function onRequestPost({ request, env }) {
           slug: pageIndex === 0 ? "index" : slugify(page?.slug || page?.title),
           seoTitle: cleanText(page?.seoTitle, "", 150),
           seoDescription: cleanText(page?.seoDescription, "", 300),
+          socialImageUrl: safeImageUrl(page?.socialImageUrl),
           sections: Array.isArray(page?.sections) ? page.sections.slice(0, 20).map(section => ({
             id: cleanText(section?.id, "", 80),
             type: SECTION_TYPES.includes(section?.type) ? section.type : "about",
@@ -687,6 +710,10 @@ export async function onRequestPost({ request, env }) {
             textColor: validColor(section?.textColor, ""),
             textAlign: ["left", "center", "right"].includes(section?.textAlign) ? section.textAlign : "center",
             paddingY: Number.isFinite(Number(section?.paddingY)) ? Math.min(160, Math.max(24, Math.round(Number(section.paddingY)))) : 65,
+            cornerRadius: Number.isFinite(Number(section?.cornerRadius)) ? Math.min(40, Math.max(0, Math.round(Number(section.cornerRadius)))) : 0,
+            shadow: ["none", "soft", "lifted"].includes(section?.shadow) ? section.shadow : "none",
+            heroOverlayOpacity: Number.isFinite(Number(section?.heroOverlayOpacity)) ? Math.min(90, Math.max(0, Math.round(Number(section.heroOverlayOpacity)))) : 62,
+            heroBackgroundPosition: ["center", "center top", "center bottom", "left center", "right center", "left top", "right top", "left bottom", "right bottom"].includes(section?.heroBackgroundPosition) ? section.heroBackgroundPosition : "center",
             items: Array.isArray(section?.items) ? section.items.slice(0, 12).map(item => cleanText(String(item), "", 300)) : []
           })) : []
         }))
