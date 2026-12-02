@@ -64,3 +64,11 @@ Implement the accessible shared feedback-state model and first-use/filtered-empt
 - No workflow run/check has yet been returned for latest code commit `03f66a4950cb51b0ad43e4f68b3cdad3cbc685de`; test result is PENDING.
 - Browser/Preview, keyboard, screen-reader and mobile acceptance remain NOT VERIFIED.
 - WS-006 remains OPEN; continue systematic recovery coverage for cloud, inbox, import/export and publish/rollback paths.
+
+
+## First CI regression findings and correction — 2 December 2026
+- First CI run for code commit `03f66a4950cb51b0ad43e4f68b3cdad3cbc685de` failed: 279 passed, 2 failed out of 281.
+- Failures were test expectation still requiring the previous static role/status markup, and classifier not treating plural "errors" as an error keyword.
+- Updated regression assertion for severity-driven role/live semantics: test fix commit `09c8d5dc4152f11d0c257dac502bb120df04ba3f`.
+- Updated classifier to recognize singular/plural error: helper fix commit `e394da9a5fa939bcb3dd4f2324cf10e7cc3cb206`.
+- These fixes have been committed; a fresh CI run for latest code is not yet visible, so retest status is PENDING.
