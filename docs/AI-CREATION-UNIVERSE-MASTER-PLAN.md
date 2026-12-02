@@ -361,3 +361,14 @@ The Website Studio source now includes a first real Blog CMS foundation; this is
 - Added a safe text-node Markdown display for headings, lists, blockquotes and fenced code. Raw HTML is never inserted or executed. The article API joins the tenant category table to return category names.
 - Fixed the Blog API's unverified-origin early-return path so it returns the CORS-safe JSON response without referencing the owner response helper before initialization.
 - GitHub Actions run `46848635130`: **238 tests passed, 0 failed; Vite build passed**. Preview D1 and Shared Hosting Preview D1 preparation succeeded; Access and R2 jobs remained safely skipped. Production unchanged.
+
+
+## Website Studio additive progress — public Blog search/pagination — 2026-12-02
+
+The Website Studio Phase B scope remains additive; no original roadmap requirement has been removed or reduced.
+
+- Published Blog article listings now support bounded search across article title, excerpt and tags, plus cursor-based Load more pagination.
+- Public Blog API enforces published-only tenant-scoped results, a maximum page size of 50, a default page size of 12, parameterized search, and validation of pagination cursors.
+- GitHub Actions run `46881625651` verified **242 regression tests passed, 0 failed; Vite production build passed**. Isolated Pages Preview D1 and Shared Hosting Preview D1-only preparation succeeded. Cloudflare Access and R2/Worker deployment remain gated; no Production branch/database or paid resource was changed.
+- Remaining Blog/CMS work includes real Preview/browser acceptance, media upload workflow, and any further content authoring requirements identified by source/roadmap reconciliation.
+- Website Studio is **not** declared 100% complete. Final browser/device, provider, publishing, custom-domain, security and exported-site acceptance remains a separate phase after development scope is closed.
