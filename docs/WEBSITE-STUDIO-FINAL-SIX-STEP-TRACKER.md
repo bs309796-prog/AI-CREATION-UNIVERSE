@@ -213,3 +213,12 @@ Final testing, browser/device acceptance, extracted ZIP verification, bug fixing
 - Blog CMS now accepts a validated HTTPS image URL plus alt text, with controls to insert it into article Markdown or set it as the cover; cover preview is visible while editing.
 - This is not binary upload/media-library completion. Direct asset upload, persistent media management and R2 delivery remain pending and require explicit cost approval before R2 activation.
 - Run 46892105513 succeeded: tests/build and both isolated Preview D1 jobs passed. Cloudflare Access and R2/Worker jobs remain gated/skipped. Production branch and database unchanged.
+
+
+## Shared Hosting Preview D1 re-verification — 2026-12-02
+
+- GitHub Actions run `46908176360` completed successfully on `website-studio-completion`.
+- The jobs `Prepare isolated Shared Hosting Preview D1 without R2` and `Provision isolated Preview D1 only` both succeeded; the normal install/build job also succeeded.
+- The dedicated Worker Preview D1 remains `acu-shared-hosting-preview-db` (`3508ed1e-2a55-4209-b2bb-e5d7516bb113`); the Pages Preview D1 remains separate. The D1-only job does not request R2 inventory or create a bucket/Worker/route.
+- Cloudflare Access and full R2/Worker provisioning were skipped by their explicit workflow gates. Therefore Step 3 remains PARTIAL/BLOCKED: private R2 bucket creation, Worker R2/D1 binding deployment, and binding verification are not yet complete.
+- No Production branch, D1, deployment, DNS, route, or customer hostname was changed.
