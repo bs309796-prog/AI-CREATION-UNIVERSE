@@ -575,3 +575,10 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - `src/studio/feedback.js` now checks qualified negation modifiers before success vocabulary, preventing “not successfully/fully/properly/completely [action]” from being announced as success. Contracted inability (`couldn't`, `can't`) is classified as error.
 - Regression tests cover four qualified negative outcomes, two contracted failures, and a positive published-success control. Commits: source `7563ae3`, tests `e163b2a`.
 - No test execution or current-head build/Preview evidence yet; do not mark acceptance complete.
+
+## 2026-12-03 — WS-006 delayed/incomplete outcome classification audit
+- Source change: `src/studio/feedback.js` now recognizes negation with intervening qualifiers such as “not yet published”, “has not yet been saved”, “not currently connected”, and “not actually imported”, preventing success vocabulary later in the message from producing a false success announcement.
+- Regression coverage: `tests/website-studio-workflow-feedback.test.js` adds six delayed/currently-incomplete examples plus a positive control.
+- Commits: source `a04c02447337048c83a1a826f776b979c8f086eb`; tests `1dd5056524d485fcd32caa3db9c68b72227796ef`.
+- Validation: test cases are committed but have not been executed locally or in GitHub Actions for these commits. The Cloudflare Preview deployment reported successful for prior HEAD `6c3c358` at `https://7612b026.ai-creation-universe.pages.dev`; it does not validate these later source/test commits.
+- Status remains WS-006 IN PROGRESS; Step 1 OPEN. No Production merge or deployment was performed.
