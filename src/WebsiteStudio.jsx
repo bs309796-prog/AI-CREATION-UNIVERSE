@@ -15,7 +15,7 @@ import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES } from "./studio/website-normalization.js";
 import { filterBlogPosts } from "./studio/blog-admin.js";
 import { prepareBlogPostPayload } from "./studio/blog-post-validation.js";
-import { filterStoreOrders, STORE_ORDER_FILTER_STATUSES } from "./studio/store-admin.js";
+import { filterStoreOrders, STORE_ORDER_FILTER_STATUSES, buildStoreOrdersCsv } from "./studio/store-admin.js";
 
 const SECTION_TYPES = WEBSITE_SECTION_TYPES;
 
@@ -1945,6 +1945,18 @@ export default function WebsiteStudio({ onBack }) {
     catch (error) { setMessage(error.message || "Could not archive product."); }
     finally { setStoreLoading(false); }
   };
+  const downloadStoreOrdersCsv = () => {
+    if (!filteredStoreOrders.length) return;
+    const blob = new Blob(["\\uFEFF", buildStoreOrdersCsv(filteredStoreOrders)], { type: "text/csv;charset=utf-8" });
+    triggerBlobDownload(blob, `${slugify(website.name)}-store-orders.csv`, {
+      documentRef: document,
+      urlApi: URL,
+      schedule: window.setTimeout.bind(window),
+      revokeDelayMs: 60000
+    });
+    setMessage(`Exported ${filteredStoreOrders.length} Store orders to CSV.`);
+  };
+
   const updateStoreOrderStatus = async (id, status) => {
     setStoreLoading(true);
     try { await storeRequest("update_order_status", { id, status }); const data = await storeRequest("list_orders"); setStoreOrders(data.orders || []); setMessage("Order status updated."); }
@@ -4179,7 +4191,7 @@ export default function WebsiteStudio({ onBack }) {
         <div style={{ marginTop: 16 }}><strong>Catalog Products ({storeProducts.length})</strong>
           {storeProducts.length ? storeProducts.map(product => <div key={product.id} style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", padding: 10, borderBottom: "1px solid #475569" }}><span><strong>{product.name}</strong><small style={{ display: "block" }}>{product.sku} · {product.currency} {(product.priceMinor / 100).toFixed(2)} · {product.inventoryQuantity == null ? "Unlimited stock" : product.inventoryQuantity + " in stock"} · {product.isActive ? "Active" : "Archived"}</small></span><span style={{ display: "flex", gap: 6 }}><button style={buttonStyle} onClick={() => editStoreProduct(product)}>Edit</button><button style={{ ...buttonStyle, background: "#991b1b", color: "#fff" }} onClick={() => archiveStoreProduct(product.id)} disabled={storeLoading || !product.isActive}>Archive</button></span></div>) : <p style={{ fontSize: 13 }}>No catalog products loaded. Save the website to Cloud, then refresh Store Manager.</p>}
         </div>
-        <div style={{ marginTop: 18 }}><strong>Customer Orders ({filteredStoreOrders.length} of {storeOrders.length})</strong>
+        <div style={{ marginTop: 18 }}><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}><strong>Customer Orders ({filteredStoreOrders.length} of {storeOrders.length})</strong><button style={buttonStyle} onClick={downloadStoreOrdersCsv} disabled={!filteredStoreOrders.length || storeLoading}>Export Filtered Orders CSV</button></div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 8, marginTop: 9 }}><div><label htmlFor="store-order-search">Search orders</label><input id="store-order-search" style={inputStyle} value={storeOrderSearch} onChange={event => setStoreOrderSearch(event.target.value)} placeholder="Order number, customer, email, phone..." /></div><div><label htmlFor="store-order-status">Filter by status</label><select id="store-order-status" style={inputStyle} value={storeOrderStatus} onChange={event => setStoreOrderStatus(event.target.value)}>{STORE_ORDER_FILTER_STATUSES.map(status => <option key={status} value={status}>{status === "all" ? "All statuses" : status.charAt(0).toUpperCase() + status.slice(1)}</option>)}</select></div></div>
           {filteredStoreOrders.length ? filteredStoreOrders.map(order => <div key={order.id} style={{ marginTop: 10, padding: 12, border: "1px solid #64748b", borderRadius: 9 }}><strong>{order.orderNumber}</strong> · {order.customerName} · {order.currency} {(order.totalMinor / 100).toFixed(2)}<small style={{ display: "block" }}>{order.customerEmail} · {order.customerPhone} · Cash on Delivery · {order.paymentStatus}</small><small style={{ display: "block" }}>Subtotal {order.currency} {(order.subtotalMinor / 100).toFixed(2)} · Shipping {order.currency} {(order.shippingMinor / 100).toFixed(2)} · {order.taxLabel || "Tax"} {order.currency} {(Number(order.taxMinor || 0) / 100).toFixed(2)} ({(Number(order.taxRateBps || 0) / 100).toFixed(2)}%)</small><small style={{ display: "block" }}>{order.shippingAddress?.line1}, {order.shippingAddress?.city}, {order.shippingAddress?.postalCode}, {order.shippingAddress?.country}</small><div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginTop: 8 }}><span>Order status: <strong>{order.status}</strong></span><select style={{ ...inputStyle, width: 190, margin: 0 }} value={order.status} disabled={storeLoading || ["delivered", "cancelled"].includes(order.status)} onChange={event => updateStoreOrderStatus(order.id, event.target.value)}><option value={order.status}>{order.status}</option>{({ placed: ["confirmed", "cancelled"], confirmed: ["processing", "cancelled"], processing: ["shipped", "cancelled"], shipped: ["delivered", "cancelled"] }[order.status] || []).map(status => <option key={status} value={status}>{status}</option>)}</select></div></div>) : <p style={{ fontSize: 13 }}>{storeOrders.length ? "No orders match the current search or status filter." : "No customer orders loaded."}</p>}
         </div>
