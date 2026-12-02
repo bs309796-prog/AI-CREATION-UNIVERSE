@@ -6,6 +6,7 @@ import { safePublishedUrl } from "./studio/website-urls.js";
 import { csvCell } from "./studio/csv.js";
 import { normalizeSectionDesign } from "./studio/section-design.js";
 import { auditCustomHtmlAccessibility } from "./studio/accessibility-audit.js";
+import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { safeImageSource } from "./studio/website-images.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, WEBSITE_SECTION_TYPES } from "./studio/website-normalization.js";
@@ -741,6 +742,15 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
       ? `${canonicalOrigin}/api/contact-submit`
       : getContactSubmitUrl(window.location.origin);
   const canonicalUrl = `${canonicalOrigin}${canonicalPath}`;
+  const structuredData = buildWebsiteStructuredData({
+    websiteName: website.name,
+    websiteDescription: website.seo?.description,
+    websiteUrl: canonicalOrigin,
+    pageName: pageSeoTitle,
+    pageDescription: pageSeoDescription,
+    pageUrl: canonicalUrl,
+    language: website.seo?.language || "en"
+  });
   const header = website.header || {};
   const footer = website.footer || {};
   const nav = header.showNavigation === false ? "" : website.pages.map(p => {
@@ -864,6 +874,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
 ${isPreviewDocument ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https: data:; img-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'">` : ""}
 <title>${escapeHTML(pageSeoTitle)}</title>
 <meta name="description" content="${escapeHTML(pageSeoDescription)}">
+${structuredData ? `<script type="application/ld+json">${structuredData}</script>` : ""}
 <link rel="canonical" href="${escapeHTML(canonicalUrl)}">
 <meta property="og:url" content="${escapeHTML(canonicalUrl)}">
 <meta name="robots" content="index,follow">
