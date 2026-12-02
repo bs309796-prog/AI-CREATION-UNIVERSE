@@ -4379,15 +4379,15 @@ export default function WebsiteStudio({ onBack }) {
 
         <div className="studio-live-editor" style={{ border: "1px solid #ddd", borderRadius: 12, padding: 14, minWidth: 0 }}>
           <div className="ws-editor-heading"><span className="ws-studio-eyebrow">DESIGN WORKSPACE</span><h3>Live Editor</h3><p>Edit the selected page and section. Changes update your preview.</p></div>
-          <label>Website Name</label>
-          <input style={inputStyle} value={website.name} onChange={e => updateWebsite({ name: e.target.value })} />
+          <label htmlFor="ws-website-name">Website Name</label>
+          <input id="ws-website-name" style={inputStyle} value={website.name} onChange={e => updateWebsite({ name: e.target.value })} />
 
           {activePage && <>
-            <label>Page Name</label>
-            <input style={inputStyle} value={activePage.title}
+            <label htmlFor="ws-page-name">Page Name</label>
+            <input id="ws-page-name" style={inputStyle} value={activePage.title}
               onChange={e => updatePage(activePage.id, { title: e.target.value })} />
-            <label>Page URL Slug</label>
-            <input style={inputStyle} value={activePage.slug === "index" ? "" : activePage.slug}
+            <label htmlFor="ws-page-slug">Page URL Slug</label>
+            <input id="ws-page-slug" style={inputStyle} value={activePage.slug === "index" ? "" : activePage.slug}
               disabled={activePage.id === website.pages[0]?.id}
               placeholder={activePage.id === website.pages[0]?.id ? "Homepage URL: /" : "about-us"}
               onChange={e => updatePage(activePage.id, {
@@ -4402,17 +4402,17 @@ export default function WebsiteStudio({ onBack }) {
             <small>{activePage.id === website.pages[0]?.id
               ? "The first page is always the homepage and uses /."
               : "Use lowercase letters, numbers and hyphens. The URL is checked for duplicates when you leave this field."}</small>
-            <label>Page SEO Title (optional)</label>
-            <input style={inputStyle} value={activePage.seoTitle || ""} maxLength={150}
+            <label htmlFor="ws-page-seo-title">Page SEO Title (optional)</label>
+            <input id="ws-page-seo-title" style={inputStyle} value={activePage.seoTitle || ""} maxLength={150}
               onChange={e => updatePage(activePage.id, { seoTitle: e.target.value.slice(0, 150) })}
               placeholder={activePage.slug === "index" ? website.seo.title : `${activePage.title} | ${website.name}`} />
-            <label>Page SEO Description (optional)</label>
-            <textarea style={inputStyle} rows={3} value={activePage.seoDescription || ""} maxLength={300}
+            <label htmlFor="ws-page-seo-description">Page SEO Description (optional)</label>
+            <textarea id="ws-page-seo-description" style={inputStyle} rows={3} value={activePage.seoDescription || ""} maxLength={300}
               onChange={e => updatePage(activePage.id, { seoDescription: e.target.value.slice(0, 300) })}
               placeholder={website.seo.description || "Describe this page for search engines."} />
             <small>Leave these blank to use the website-wide SEO defaults.</small>
-            <label>Social Share Image URL (Open Graph / WhatsApp)</label>
-            <input style={inputStyle} type="url" value={activePage.socialImageUrl || ""} maxLength={2048}
+            <label htmlFor="ws-page-social-image">Social Share Image URL (Open Graph / WhatsApp)</label>
+            <input id="ws-page-social-image" style={inputStyle} type="url" value={activePage.socialImageUrl || ""} maxLength={2048}
               onChange={e => updatePage(activePage.id, { socialImageUrl: e.target.value.slice(0, 2048) })}
               placeholder="https://example.com/social-preview.jpg" />
             <small>Use a public HTTPS image (ideally 1200 × 630). If blank, the page hero/section image is used automatically.</small>
@@ -4427,31 +4427,31 @@ export default function WebsiteStudio({ onBack }) {
           {activeSection ? <>
             <hr />
             <h3>Edit Selected Section</h3>
-            <label>Section Type</label>
-            <select style={inputStyle} value={activeSection.type}
+            <label htmlFor="ws-section-type">Section Type</label>
+            <select id="ws-section-type" style={inputStyle} value={activeSection.type}
               onChange={e => updateSection(activeSection.id, { type: e.target.value })}>
               {SECTION_TYPES.map(type => <option key={type} value={type}>{type}</option>)}
             </select>
-            <label>Heading / Title</label>
-            <input style={inputStyle} value={activeSection.title || ""}
+            <label htmlFor="ws-section-title">Heading / Title</label>
+            <input id="ws-section-title" style={inputStyle} value={activeSection.title || ""}
               onChange={e => updateSection(activeSection.id, { title: e.target.value })} />
-            <label>Subtitle</label>
-            <textarea style={inputStyle} value={activeSection.subtitle || ""}
+            <label htmlFor="ws-section-subtitle">Subtitle</label>
+            <textarea id="ws-section-subtitle" style={inputStyle} value={activeSection.subtitle || ""}
               onChange={e => updateSection(activeSection.id, { subtitle: e.target.value })} />
-            <label>Content</label>
-            <textarea style={{ ...inputStyle, minHeight: 100 }} value={activeSection.content || ""}
+            <label htmlFor="ws-section-content">Content</label>
+            <textarea id="ws-section-content" style={{ ...inputStyle, minHeight: 100 }} value={activeSection.content || ""}
               onChange={e => updateSection(activeSection.id, { content: e.target.value })} />
             <h4>Section Design</h4>
-            <label>Section Background Color</label>
-            <input type="color" style={{ ...inputStyle, height: 46, padding: 4 }}
+            <label htmlFor="ws-section-background">Section Background Color</label>
+            <input id="ws-section-background" type="color" style={{ ...inputStyle, height: 46, padding: 4 }}
               value={activeSection.backgroundColor || website.theme.surface || "#ffffff"}
               onChange={e => updateSection(activeSection.id, { backgroundColor: e.target.value })} />
-            <label>Section Text Color</label>
-            <input type="color" style={{ ...inputStyle, height: 46, padding: 4 }}
+            <label htmlFor="ws-section-text-color">Section Text Color</label>
+            <input id="ws-section-text-color" type="color" style={{ ...inputStyle, height: 46, padding: 4 }}
               value={activeSection.textColor || website.theme.text || "#172033"}
               onChange={e => updateSection(activeSection.id, { textColor: e.target.value })} />
-            <label>Text Alignment</label>
-            <select style={inputStyle} value={activeSection.textAlign || "center"}
+            <label htmlFor="ws-section-text-align">Text Alignment</label>
+            <select id="ws-section-text-align" style={inputStyle} value={activeSection.textAlign || "center"}
               onChange={e => updateSection(activeSection.id, { textAlign: e.target.value })}>
               <option value="left">Left</option><option value="center">Center</option><option value="right">Right</option>
             </select>
@@ -4463,8 +4463,8 @@ export default function WebsiteStudio({ onBack }) {
             <input type="range" min="0" max="40" step="1" style={{ ...inputStyle, padding: 0 }}
               value={activeSection.cornerRadius ?? 0}
               onChange={e => updateSection(activeSection.id, { cornerRadius: Number(e.target.value) })} />
-            <label>Section Shadow</label>
-            <select style={inputStyle} value={activeSection.shadow || "none"}
+            <label htmlFor="ws-section-shadow">Section Shadow</label>
+            <select id="ws-section-shadow" style={inputStyle} value={activeSection.shadow || "none"}
               onChange={e => updateSection(activeSection.id, { shadow: e.target.value })}>
               <option value="none">No shadow</option><option value="soft">Soft</option><option value="lifted">Lifted</option>
             </select>
@@ -4473,8 +4473,8 @@ export default function WebsiteStudio({ onBack }) {
               <input type="range" min="0" max="90" step="1" style={{ ...inputStyle, padding: 0 }}
                 value={normalizeSectionDesign(activeSection).heroOverlayOpacity}
                 onChange={e => updateSection(activeSection.id, { heroOverlayOpacity: Number(e.target.value) })} />
-              <label>Hero Image Position</label>
-              <select style={inputStyle} value={normalizeSectionDesign(activeSection).heroBackgroundPosition}
+              <label htmlFor="ws-hero-image-position">Hero Image Position</label>
+              <select id="ws-hero-image-position" style={inputStyle} value={normalizeSectionDesign(activeSection).heroBackgroundPosition}
                 onChange={e => updateSection(activeSection.id, { heroBackgroundPosition: e.target.value })}>
                 <option value="center">Center</option><option value="center top">Top</option>
                 <option value="center bottom">Bottom</option><option value="left center">Left</option>
@@ -4510,8 +4510,8 @@ export default function WebsiteStudio({ onBack }) {
                 onChange={uploadImage}
                 style={{ ...inputStyle, padding: 10, background: "#fff", border: "1px solid #8b5cf6" }}
               />
-              <label>Image URL (HTTPS)</label>
-              <input key={activeSection.id + "-image-url-" + (activeSection.type === "hero" ? activeSection.heroBackgroundImage || activeSection.image || "" : activeSection.image || "")} type="url" style={inputStyle}
+              <label htmlFor="ws-section-image-url">Image URL (HTTPS)</label>
+              <input id="ws-section-image-url" key={activeSection.id + "-image-url-" + (activeSection.type === "hero" ? activeSection.heroBackgroundImage || activeSection.image || "" : activeSection.image || "")} type="url" style={inputStyle}
                 defaultValue={activeSection.type === "hero" ? activeSection.heroBackgroundImage || activeSection.image || "" : activeSection.image || ""}
                 placeholder="https://example.com/your-image.webp"
                 onBlur={e => {
@@ -4535,8 +4535,8 @@ export default function WebsiteStudio({ onBack }) {
                 </>
               )}
               {activeSection.type !== "hero" && activeSection.image && <>
-                <label>Image Alt Text (Accessibility)</label>
-                <input style={inputStyle} value={activeSection.imageAlt || ""}
+                <label htmlFor="ws-section-image-alt">Image Alt Text (Accessibility)</label>
+                <input id="ws-section-image-alt" style={inputStyle} value={activeSection.imageAlt || ""}
                   onChange={e => updateSection(activeSection.id, { imageAlt: e.target.value.slice(0, 300) })}
                   placeholder="Describe what this image shows" />
                 <small style={{ color: "#6b7280" }}>Describe the image for screen readers and accessibility.</small>
@@ -4550,8 +4550,8 @@ export default function WebsiteStudio({ onBack }) {
               <h4>Section Icon</h4>
               <p style={{ margin: "0 0 10px", fontSize: 12 }}>Upload a small PNG, JPG, WebP or GIF icon, or paste a direct HTTPS icon URL.</p>
               <input type="file" aria-label="Upload section icon" accept="image/png,image/jpeg,image/webp,image/gif" style={{ ...inputStyle, padding: 9 }} onChange={uploadIcon} />
-              <label>Icon URL (HTTPS)</label>
-              <input type="url" style={inputStyle} key={activeSection.id + "-icon-url-" + (activeSection.iconImage || "")}
+              <label htmlFor="ws-section-icon-url">Icon URL (HTTPS)</label>
+              <input id="ws-section-icon-url" type="url" style={inputStyle} key={activeSection.id + "-icon-url-" + (activeSection.iconImage || "")}
                 defaultValue={activeSection.iconImage?.startsWith("https://") ? activeSection.iconImage : ""}
                 placeholder="https://example.com/icon.webp"
                 onBlur={e => {
@@ -4589,8 +4589,8 @@ export default function WebsiteStudio({ onBack }) {
                   style={{ display: "block", width: "100%", height: 38 }} />
               </label>
             ))}
-            <label>Font Family</label>
-            <select style={inputStyle} value={website.theme.font}
+            <label htmlFor="ws-theme-font">Font Family</label>
+            <select id="ws-theme-font" style={inputStyle} value={website.theme.font}
               onChange={e => updateWebsite({ theme: { ...website.theme, font: e.target.value } })}>
               <option value="Arial, sans-serif">Arial</option>
               <option value="Georgia, serif">Georgia</option>
@@ -4598,8 +4598,8 @@ export default function WebsiteStudio({ onBack }) {
               <option value="Verdana, sans-serif">Verdana</option>
               {(website.customFonts || []).map(font => <option key={font.id} value={`"${font.name}", sans-serif`}>{font.name} (uploaded)</option>)}
             </select>
-            <label>Heading Font</label>
-            <select style={inputStyle} value={website.theme.headingFont || website.theme.font} onChange={e => updateWebsite({ theme: { ...website.theme, headingFont: e.target.value } })}>
+            <label htmlFor="ws-theme-heading-font">Heading Font</label>
+            <select id="ws-theme-heading-font" style={inputStyle} value={website.theme.headingFont || website.theme.font} onChange={e => updateWebsite({ theme: { ...website.theme, headingFont: e.target.value } })}>
               <option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="'Trebuchet MS', sans-serif">Trebuchet</option><option value="Verdana, sans-serif">Verdana</option>
             </select>
             <label>Body Font Size ({website.theme.bodyFontSize || 18}px)</label>
