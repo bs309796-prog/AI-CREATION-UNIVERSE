@@ -112,6 +112,13 @@ Final testing, browser/device acceptance, extracted ZIP verification, bug fixing
 
 - Added a guarded push-triggered GitHub Actions job that runs the shared-hosting provisioner in `D1_ONLY=true` mode. It can create/verify the dedicated Worker Preview D1 and apply schema migrations without requesting R2 inventory, creating a bucket, deploying a Worker, or adding routes. Full R2/Worker provisioning remains manual-dispatch-only and blocked until the owner explicitly enables R2.
 
+## Store category export refinement — 2026-12-02
+
+- Category search now exports only the currently filtered categories; an explicit empty-state message appears when there are no matches or no categories.
+- Corrected the category CSV timestamp field against the actual Store API: `list_categories` now returns `created_at`, and the CSV formatter supports the API's snake_case field (with camelCase compatibility).
+- Regression test now asserts that the creation timestamp is present in exported CSV. The UI, API and test changes are awaiting the associated GitHub Actions verification.
+
+
 ## Store category management increment — 2026-12-02
 
 - Added category search across category name, slug and ID in Store Manager.
