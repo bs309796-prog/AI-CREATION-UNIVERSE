@@ -253,3 +253,8 @@ For every task update, record:
 - Historical failures and older passing runs remain preserved; no previous result is re-labelled as current-head validation.
 - Production impact: none. PR #13 remains OPEN/DRAFT and unmerged.
 - Exact next action: trigger/verify the feature-branch validation workflow on the latest branch head; if green, continue remaining WS-006 workflow-state gaps and obtain exact-head Preview/runtime acceptance. Do not close WS-006 or Step 1 from source/tests alone.
+
+
+### WS-006 correction history — 2026-12-03
+- Intermediate helper commit `5c2af3dfb81180599cafeab611136215b549c32b` had over-escaped word-boundary regex markers; corrected in `7d3c4c9123b9d03141ee06e565dbb073c58468df`. The intermediate commit is retained as history and is not accepted as final.
+- Current test commit `d12282985dad909ec8f2ea839e057f197949d5bd`; CI remains pending for the current branch head.
