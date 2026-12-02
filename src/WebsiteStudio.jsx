@@ -1264,7 +1264,7 @@ export default function WebsiteStudio({ onBack }) {
   const [blogDraft, setBlogDraft] = useState({ id: "", title: "", slug: "", excerpt: "", contentMarkdown: "", authorName: "", coverImageUrl: "", tags: "", categoryId: "", status: "draft", seoTitle: "", seoDescription: "" });
   const [storeProducts, setStoreProducts] = useState([]);
   const [storeCategories, setStoreCategories] = useState([]);
-  const [storeSettings, setStoreSettings] = useState({ store_name: "", currency: "INR", cod_enabled: 1, shipping_fee_minor: 0 });
+  const [storeSettings, setStoreSettings] = useState({ store_name: "", currency: "INR", cod_enabled: 1, shipping_fee_minor: 0, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 });
   const [storeOrders, setStoreOrders] = useState([]);
   const [storeLoading, setStoreLoading] = useState(false);
   const [storeCategoryName, setStoreCategoryName] = useState("");
@@ -1624,14 +1624,15 @@ export default function WebsiteStudio({ onBack }) {
     setStoreLoading(true);
     try {
       const [p, cats, orders, settings] = await Promise.all([storeRequest("list_products"), storeRequest("list_categories"), storeRequest("list_orders"), storeRequest("get_settings")]);
-      setStoreProducts(p.products || []); setStoreCategories(cats.categories || []); setStoreOrders(orders.orders || []); setStoreSettings(settings.settings || { store_name: "", currency: "INR", cod_enabled: 1, shipping_fee_minor: 0 });
+      setStoreProducts(p.products || []); setStoreCategories(cats.categories || []); setStoreOrders(orders.orders || []); setStoreSettings(settings.settings || { store_name: "", currency: "INR", cod_enabled: 1, shipping_fee_minor: 0, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 });
       setMessage("Store catalog and orders loaded for this website.");
     } catch (error) { setMessage(error.message || "Could not load Store Manager."); }
     finally { setStoreLoading(false); }
   };
   const saveStoreSettings = async () => {
     const fee = Number(storeSettings.shipping_fee_major || 0);
-    if (!Number.isFinite(fee) || fee < 0) { setMessage("Enter a valid non-negative shipping fee."); return; }
+    const taxRate = Number(storeSettings.tax_rate_percent ?? (Number(storeSettings.tax_rate_bps || 0) / 100));
+    if (!Number.isFinite(fee) || fee < 0 || !Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100) { setMessage("Enter a valid shipping fee and tax rate between 0% and 100%."); return; }
     setStoreLoading(true);
     try {
       const data = await storeRequest("update_settings", {
