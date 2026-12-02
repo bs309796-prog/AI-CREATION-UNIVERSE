@@ -54,7 +54,7 @@ export function auditCustomHtmlAccessibility(source = "") {
   }
 
   const idCounts = new Map();
-  for (const match of html.matchAll(/\\bid\\s*=\\s*(["'])(.*?)\\1/gi)) {
+  for (const match of html.matchAll(/\bid\s*=\s*(["'])(.*?)\1/gi)) {
     const id = match[2].trim();
     if (id) idCounts.set(id, (idCounts.get(id) || 0) + 1);
   }
@@ -64,7 +64,7 @@ export function auditCustomHtmlAccessibility(source = "") {
       message: `${duplicateIdCount} custom HTML ID value(s) are duplicated; IDs should be unique for reliable links and labels.` });
   }
 
-  const headingLevels = [...html.matchAll(/<h([1-6])\\b[^>]*>([\\s\\S]*?)<\\/h[1-6]\\s*>/gi)]
+  const headingLevels = [...html.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h[1-6]\s*>/gi)]
     .map(match => Number(match[1]));
   const skippedHeadingLevels = headingLevels.some((level, index) =>
     index > 0 && level > headingLevels[index - 1] + 1
