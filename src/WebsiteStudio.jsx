@@ -1306,6 +1306,7 @@ export default function WebsiteStudio({ onBack }) {
   const [blogCategories, setBlogCategories] = useState([]);
   const [blogLoading, setBlogLoading] = useState(false);
   const [blogCategoryName, setBlogCategoryName] = useState("");
+  const [blogCategoryDraft, setBlogCategoryDraft] = useState({ id: "", name: "" });
   const [blogDraft, setBlogDraft] = useState({ id: "", title: "", slug: "", excerpt: "", contentMarkdown: "", authorName: "", coverImageUrl: "", tags: "", categoryId: "", status: "draft", seoTitle: "", seoDescription: "" });
   const [storeProducts, setStoreProducts] = useState([]);
   const [storeCategories, setStoreCategories] = useState([]);
@@ -1652,6 +1653,43 @@ export default function WebsiteStudio({ onBack }) {
       setMessage("Blog category created.");
     } catch (error) {
       setMessage(error.message || "Could not create category.");
+    } finally {
+      setBlogLoading(false);
+    }
+  };
+
+  const saveBlogCategory = async () => {
+    if (!blogCategoryDraft.name.trim()) return;
+    setBlogLoading(true);
+    try {
+      await blogCMSRequest(blogCategoryDraft.id ? "update_category" : "create_category", {
+        ...(blogCategoryDraft.id ? { id: blogCategoryDraft.id } : {}),
+        name: blogCategoryDraft.name.trim()
+      });
+      const data = await blogCMSRequest("list_categories");
+      setBlogCategories(data.categories || []);
+      setBlogCategoryDraft({ id: "", name: "" });
+      setBlogCategoryName("");
+      setMessage(blogCategoryDraft.id ? "Blog category updated." : "Blog category created.");
+    } catch (error) {
+      setMessage(error.message || "Could not save Blog category.");
+    } finally {
+      setBlogLoading(false);
+    }
+  };
+
+  const deleteBlogCategory = async id => {
+    if (!window.confirm("Delete this Blog category? Articles will remain published but become uncategorized.")) return;
+    setBlogLoading(true);
+    try {
+      await blogCMSRequest("delete_category", { id });
+      const data = await blogCMSRequest("list_categories");
+      setBlogCategories(data.categories || []);
+      if (blogDraft.categoryId === id) setBlogDraft(old => ({ ...old, categoryId: "" }));
+      if (blogCategoryDraft.id === id) setBlogCategoryDraft({ id: "", name: "" });
+      setMessage("Blog category deleted.");
+    } catch (error) {
+      setMessage(error.message || "Could not delete Blog category.");
     } finally {
       setBlogLoading(false);
     }
@@ -3866,9 +3904,19 @@ export default function WebsiteStudio({ onBack }) {
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 10, marginTop: 12 }}>
           <div>
-            <label>New category</label>
-            <input style={inputStyle} value={blogCategoryName} onChange={event => setBlogCategoryName(event.target.value)} placeholder="e.g. Tutorials" />
-            <button style={{ ...buttonStyle, marginTop: 8 }} onClick={createBlogCategory} disabled={blogLoading || !blogCategoryName.trim()}>Add Category</button>
+            <label>{blogCategoryDraft.id ? "Edit Blog category" : "New Blog category"}</label>
+            <input style={inputStyle} value={blogCategoryDraft.id ? blogCategoryDraft.name : blogCategoryName} onChange={event => blogCategoryDraft.id ? setBlogCategoryDraft(old => ({ ...old, name: event.target.value })) : setBlogCategoryName(event.target.value)} placeholder="e.g. Tutorials" />
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
+              <button style={buttonStyle} onClick={blogCategoryDraft.id ? saveBlogCategory : createBlogCategory} disabled={blogLoading || !(blogCategoryDraft.id ? blogCategoryDraft.name : blogCategoryName).trim()}>{blogCategoryDraft.id ? "Update Category" : "Add Category"}</button>
+              {blogCategoryDraft.id && <button style={buttonStyle} onClick={() => setBlogCategoryDraft({ id: "", name: "" })}>Cancel</button>}
+            </div>
+            {blogCategories.map(category => <div key={category.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, marginTop: 7, padding: 7, border: "1px solid #64748b", borderRadius: 7 }}>
+              <span style={{ fontSize: 13 }}>{category.name}</span>
+              <span style={{ display: "flex", gap: 5 }}>
+                <button style={buttonStyle} onClick={() => setBlogCategoryDraft({ id: category.id, name: category.name })} disabled={blogLoading}>Edit</button>
+                <button style={buttonStyle} onClick={() => deleteBlogCategory(category.id)} disabled={blogLoading}>Delete</button>
+              </span>
+            </div>)}
           </div>
           <div>
             <label>Article title</label>
