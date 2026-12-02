@@ -35,6 +35,7 @@ function mock(ownerHash) {
               if (query.includes("INSERT INTO website_store_order_rate_limits")) return { attempt_count: 1 };
               if (query.includes("SELECT id,project_id,sku,name,price_minor")) return products.find(item => item.id === values[0] && item.project_id === values[1] && item.is_active === 1) || null;
               if (query.includes("SELECT id FROM website_store_categories")) return categories.find(item => item.id === values[0] && item.project_id === values[1]) || null;
+              if (query.includes("SELECT status FROM website_store_orders")) return orders.find(item => item.id === values[0] && item.project_id === values[1]) || null;
               if (query.includes("SELECT * FROM website_store_products WHERE id")) return products.find(item => item.id === values[0] && item.project_id === values[1]) || null;
               return null;
             },
@@ -46,6 +47,13 @@ function mock(ownerHash) {
               return { results: [] };
             },
             async run() {
+              if (query.startsWith("UPDATE website_store_orders SET status=")) {
+                const [status, payment_status, updated_at, id, project_id, expected_status] = values;
+                const order = orders.find(item => item.id === id && item.project_id === project_id && item.status === expected_status);
+                if (!order) return { meta: { changes: 0 } };
+                Object.assign(order, { status, payment_status, updated_at });
+                return { meta: { changes: 1 } };
+              }
               if (query.startsWith("INSERT INTO website_store_categories")) {
                 const [id, project_id, name, slug, created_at, updated_at] = values;
                 categories.push({ id, project_id, name, slug, created_at, updated_at });
@@ -217,4 +225,17 @@ test("Store owner can rename and delete only categories belonging to the current
   const deleted = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "delete_category", id: category.id }), env: { DB: db } });
   assert.equal(deleted.status, 200);
   assert.equal(db.categories.length, 0);
+});
+
+
+test("Store order status updates use compare-and-set to prevent stale concurrent transitions", async () => {
+  const db = mock(await hash(OWNER));
+  db.orders.push({ id: "order-0001", project_id: PROJECT, status: "placed", payment_status: "unpaid" });
+  const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "update_order_status", id: "order-0001", status: "delivered" }), env: { DB: db } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.status, "delivered");
+  assert.equal(data.paymentStatus, "paid");
+  assert.equal(db.orders[0].status, "delivered");
+  assert.equal(db.orders[0].payment_status, "paid");
 });
