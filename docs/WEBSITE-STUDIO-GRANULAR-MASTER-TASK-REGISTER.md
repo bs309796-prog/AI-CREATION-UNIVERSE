@@ -276,3 +276,9 @@ For every task update, record:
 - Optional “Could not verify” feedback is classified as warning; blocked/failed/rejected/timed-out operations remain errors.
 - Source: bc504726; tests: 7a975e3.
 - Exact-head CI/build and Preview/runtime: PENDING. WS-006 remains IN PROGRESS.
+
+
+### WS-006 — negated-success wording guard — 2026-12-03
+- Prevents negative states such as “has not been published” or “was not saved” from being classified as success merely because they contain a success verb.
+- Affirmative success wording remains success. Regression cases added.
+- Source: 0ecefa2; test: 671219b. CI/build/Preview acceptance pending exact-head validation.
