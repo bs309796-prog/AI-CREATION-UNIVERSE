@@ -2096,7 +2096,7 @@ export default function WebsiteStudio({ onBack }) {
     const name = String(reusableComponentName || activeSection.title || activeSection.type || "Reusable Component").trim().slice(0, 80);
     if (!name) return setMessage("Enter a name for this reusable component.");
     if ((website.reusableComponents || []).length >= 30) {
-      return setMessage("Reusable component library is full (30). Delete one before saving another.");
+      return setMessage("Maximum 30 reusable components reached. Delete one before saving another.");
     }
     const snapshot = JSON.parse(JSON.stringify(activeSection));
     setWebsite(current => ({
