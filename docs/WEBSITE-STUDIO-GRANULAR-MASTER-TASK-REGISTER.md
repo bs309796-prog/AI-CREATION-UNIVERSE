@@ -62,7 +62,7 @@ Then: consolidated Testing, Bug Fixing, Accessibility, Performance, Security Aud
 | WS-ED-004 | Section add/edit/duplicate/delete/reorder | IMPLEMENTED — UNVERIFIED | Historical source/test reports; current regression proof |
 | WS-ED-005 | Broad section/component library and configuration | IMPLEMENTED — UNVERIFIED | HERO…LOGIN/REGISTER recorded; audit completeness |
 | WS-ED-006 | Drag/drop with stable identity and no accidental data loss | IMPLEMENTED — UNVERIFIED | Accessibility/traceability history; verify |
-| WS-ED-007 | Keyboard alternatives, focus management and visible focus | IMPLEMENTED — UNVERIFIED | Accessibility branch commits; Preview/build unresolved |
+| WS-ED-007 | Keyboard alternatives, focus management and visible focus | IN PROGRESS | Native page/section move buttons, selected-state aria-pressed, linked reorder instructions and visible focus styles; 350-test CI passed; manual keyboard/screen-reader acceptance pending |
 | WS-ED-008 | Touch alternatives and mobile-sized controls | IMPLEMENTED — UNVERIFIED | Historical accessibility changes; device test pending |
 | WS-ED-009 | Undo/redo with correct history boundaries | IMPLEMENTED — UNVERIFIED | 50-snapshot history recorded; regression test pending |
 | WS-ED-010 | Global header/footer, brand and navigation controls | IMPLEMENTED — UNVERIFIED | Source recorded; full UX acceptance pending |
@@ -478,3 +478,8 @@ For every task update, record:
 - Corrected relative asset warning count to run before sanitization removes local src/poster paths. Added diagnostics for local page links, stylesheets, CSS asset URLs/imports, srcset variants and forms whose submit actions/scripts are stripped.
 - Source 9d4c1aa / 1c737e8 / 42cb298; helper bd036d5; tests 2efec10 / 2d45a4b / 98a66f7 / ed4ee40 / 2cf8004. Exact-head Actions run 46963968168: 347/347 pass; build succeeds. Preview successful for source 42cb298 at https://d5192c8b.ai-creation-universe.pages.dev.
 - Manual browser import acceptance remains pending. Full multi-file ZIP/folder import is a separate pending task WS-ED-015.
+
+## WS-ED-007 update — section selection and reorder instructions — 2026-12-03
+- Deleting a non-selected section no longer clears the current selection. Section Manager buttons expose selected state with aria-pressed. Page/section move buttons link to their keyboard/touch instructions using aria-describedby.
+- Source cfb5113 / 2fbc6be / d1fd509; tests 32558c6 / 377850a / 4cb7da8. Exact-head Actions run 46964567985: 350/350 pass; build succeeds. Preview successful for ancestor 377850a at https://6c6981f9.ai-creation-universe.pages.dev; latest aria-describedby commit Preview pending.
+- Manual keyboard, focus and screen-reader acceptance remains NOT VERIFIED. Keep IN PROGRESS.
