@@ -258,3 +258,13 @@ For every task update, record:
 ### WS-006 correction history — 2026-12-03
 - Intermediate helper commit `5c2af3dfb81180599cafeab611136215b549c32b` had over-escaped word-boundary regex markers; corrected in `7d3c4c9123b9d03141ee06e565dbb073c58468df`. The intermediate commit is retained as history and is not accepted as final.
 - Current test commit `d12282985dad909ec8f2ea839e057f197949d5bd`; CI remains pending for the current branch head.
+
+
+### WS-006 — zero-issue quality feedback classification — 2026-12-03
+- Requirement: Quality-check feedback must communicate the actual result; a clean report must not be announced as an error merely because its text contains the word “errors”.
+- Source: src/studio/feedback.js; commits 20b385d and d77d143.
+- Regression tests: tests/website-studio-workflow-feedback.test.js; commits fdfb6a2 and 76ddbc2.
+- Expected states: 0 errors + 0 warnings = success; 0 errors + warnings = warning; explicit blocked/failed publishing remains error.
+- Automated CI/build: PENDING exact-head run; no result claimed.
+- Preview/runtime: PENDING exact-head deployment and user/browser acceptance.
+- Task status: WS-006 IN PROGRESS; Step 1 OPEN.
