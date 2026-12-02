@@ -541,3 +541,10 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Added explicit success recognition for `successful` and `renamed`, protected by the negation guard. Added actionable duplicate-name conflict warning and unique-name recovery guidance.
 - Source commits `ed768ef`, `315106f`; test commit `efbd2f8`.
 - Exact-head automated tests/build and Preview remain pending. Production unchanged.
+
+
+## WS-006 — operation-specific Cloud/ZIP/media/local recovery — 2026-12-03
+
+- `src/studio/feedback.js` now has distinct recovery paths for the 1.5 MB Cloud Save limit and size-estimation failure; ZIP security blocks; image/icon/font URL and upload failures; local saved-project/version-history failures; and publishing before custom-domain connection.
+- Regression coverage added in `tests/website-studio-workflow-feedback.test.js` for all five groups. Source commit `2a0bd75`; tests `8b11e30`.
+- Exact-head automated tests/build and Preview/runtime acceptance remain pending. No Production changes.
