@@ -422,3 +422,11 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - The editor's live article preview now reflects the selected HTTPS cover image, article title and excerpt, author byline, selected category, draft/published/scheduled state, URL slug, tag chips, Markdown body, and SEO title/description preview.
 - The preview uses existing validated metadata and safe image URL checks; it does not publish or alter CMS records by itself.
 - Regression guards were added in `tests/website-blog-rendering.test.js`. Automated CI/build verification is pending for this change.
+
+
+## Blog editor cursor-aware image insertion — 2026-12-02
+
+| Requirement | Implementation | Current state / remaining work |
+|---|---|---|
+| Place inline article images accurately while authoring | `src/WebsiteStudio.jsx`, `tests/website-blog-rendering.test.js` | Image Markdown is inserted at the current caret or replaces the selected range; editor focus/caret are restored and the textarea is accessible by label. URL validation and safe rendering protections remain in place. Automated workflow verification and browser/device acceptance are pending. |
+
