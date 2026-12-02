@@ -91,3 +91,13 @@ Implement the accessible shared feedback-state model and first-use/filtered-empt
 - UI commit: `70d1feb7f07d567e85763fe6526f4e5a131a2220`.
 - Regression tests commit: `9042babd21ad015516194766eee86c9ca9b27020`.
 - CI for this latest code/test head has not yet been checked; pending.
+
+
+## Loading announcement follow-up — 2 December 2026
+- Source inspection confirmed cloud project save/load/history/restore, publishing, domain management and shared-release controls already lock their relevant actions while requests are active; Owner Inbox actions also use an inbox-specific loading lock. However, these workflows exposed changing button text but did not provide a dedicated live-region announcement while the request was in progress.
+- Added polite, atomic live announcements for the shared cloud/publishing/domain operation state, Owner Inbox loading/processing, and shared-release history loading.
+- Source commit: `11acd8978c8918a10e5e66d3712cf07fbd5511f3`.
+- Regression coverage added in `tests/website-studio-workflow-feedback.test.js`; test commit: `bbe3a3ca1e472ae59743f1bc48fa0647e4036832`.
+- Prior exact-head CI for `5c12d10b1c5150ab2ed1a925235fad5f9396be20`: 282 tests passed, 0 failed; Vite build succeeded. Workflow job later completed successfully; Preview smoke step was skipped because the run was not a manual dispatch.
+- Current head including the new loading announcements requires fresh CI/build and Cloudflare Preview verification. Screen-reader, keyboard, touch and browser acceptance remain NOT VERIFIED. WS-006 remains OPEN.
+- Production `main`, Production D1, live deployment, DNS, secrets and billable infrastructure remain unchanged.
