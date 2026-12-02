@@ -527,3 +527,12 @@ At the end of every session append:
 - Exact source-head Actions run `46958704626` checked out `81b7dd1a3aaa1c04d9f20aa894fa8f156bd8eb4a`: **326/326 tests passed; production build succeeded**. Main JS bundle >500 kB warning remains advisory.
 - Cloudflare Pages bot reported successful Preview deployment for docs head `1cf031b` at `https://96d59149.ai-creation-universe.pages.dev`; this docs-only commit contains the tested source head. Branch Preview URL: `https://website-studio-step1-editor.ai-creation-universe.pages.dev`. GitHub Actions' separate Preview smoke step was skipped; manual browser/device and assistive-technology acceptance remain pending.
 - WS-006 remains IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED. PR #13 remains OPEN/DRAFT/unmerged. Production unchanged.
+
+
+## 2026-12-03 — whitespace entity accessible-name edge cases
+- Source commit `f493affe03a710c832c0a65372ee48bd92aa43b7`; regression tests `0f14587ad50a1c41b430d067afc1205c64e96e5e`.
+- Custom HTML audit now evaluates decoded text for `aria-label` and `title`; non-empty image alt attributes that decode to whitespace-only are flagged. Added tests for numeric and named whitespace entities and preserved empty alt as valid decorative-image markup.
+- No GitHub Actions run is currently associated with test commit `0f14587` (push and pull_request lookups returned no runs). Do not claim these newest tests pass yet.
+- Existing previous source-head CI: 326/326 pass and build succeeds for `81b7dd1`; Cloudflare Preview deployment `4c7d3974.ai-creation-universe.pages.dev` was confirmed for commit `04111c4`, before this latest whitespace-entity fix. It does not validate `f493affe` / `0f14587`.
+- The workflow has a `workflow_dispatch` trigger, but no GitHub Actions dispatch action is available in the connected tools. New exact-head CI/Preview verification remains pending.
+- WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
