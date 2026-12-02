@@ -48,9 +48,9 @@ test("reports multiple custom H1 headings", () => {
 });
 
 test("reports informative images missing alt text but accepts decorative and described images", () => {
-  const findings = auditCustomHtmlAccessibility('<img src="hero.jpg"><img src="ornament.svg" alt=""><img src="team.jpg" alt="Our team">');
+  const findings = auditCustomHtmlAccessibility('<img src="hero.jpg"><img src="ornament.svg" alt=""><img src="team.jpg" alt="Our team"><img src="blank.jpg" alt="   ">');
   assert.deepEqual(findings.map(item => item.code), ["images-missing-alt"]);
-  assert.equal(findings[0].count, 1);
+  assert.equal(findings[0].count, 2);
 });
 
 test("does not report images that all provide alt attributes", () => {
