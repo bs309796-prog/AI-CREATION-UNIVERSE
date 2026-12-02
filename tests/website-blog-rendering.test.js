@@ -16,4 +16,9 @@ test("published Blog Markdown renderer keeps template regex escapes and uses saf
   assert.match(renderer, /url\.protocol==="https:"&&url\.hostname&&!url\.username&&!url\.password/, "inline images must reject unsafe or credential-bearing URLs");
   assert.match(renderer, /img\.loading="lazy"/, "inline images should load lazily");
   assert.match(renderer, /img\.referrerPolicy="no-referrer"/, "inline images must not leak referrer URLs");
+  assert.match(source, /export function renderBlogMarkdownPreview\\(markdown\\)/, "CMS editor should expose a live Markdown preview renderer");
+  assert.match(source, /aria-label="Live article preview"/, "Blog editor should include an accessible live preview region");
+  assert.match(source, /url\\.protocol === "https:" && url\\.hostname && !url\\.username && !url\\.password/, "CMS preview images must reject unsafe and credential-bearing URLs");
+  assert.match(source, /referrerPolicy: "no-referrer"/, "CMS preview images must suppress referrer headers");
+  assert.match(source, /loading: "lazy"/, "CMS preview images should load lazily");
 });
