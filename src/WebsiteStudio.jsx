@@ -125,7 +125,7 @@ const starterWebsite = (createIdentity = true) => ({
   customCode: { html: "", css: "", js: "", react: "" },
   customFonts: [],
   reusableComponents: [],
-  publishedUrl: ""
+  publishedUrl: "",
   hostingProvider: "pages",
   customDomain: null,
   pages: [{
