@@ -1409,6 +1409,7 @@ export default function WebsiteStudio({ onBack }) {
   const [blogDraft, setBlogDraft] = useState({ id: "", title: "", slug: "", excerpt: "", contentMarkdown: "", authorName: "", coverImageUrl: "", tags: "", categoryId: "", status: "draft", seoTitle: "", seoDescription: "" });
   const [blogImageUrl, setBlogImageUrl] = useState("");
   const [blogImageAlt, setBlogImageAlt] = useState("");
+  const blogContentRef = useRef(null);
   const [storeProducts, setStoreProducts] = useState([]);
   const [storeCategories, setStoreCategories] = useState([]);
   const [storeSettings, setStoreSettings] = useState({ store_name: "", currency: "INR", cod_enabled: 1, shipping_fee_minor: 0, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 });
@@ -1740,8 +1741,29 @@ export default function WebsiteStudio({ onBack }) {
       setMessage("Cover image URL added. Check its preview before saving.");
     } else {
       const markdown = `![${alt.split("]").join("").replaceAll("\\n", " ").replaceAll("\\r", " ")}](${safeUrl})`;
-      setBlogDraft(old => ({ ...old, contentMarkdown: old.contentMarkdown ? old.contentMarkdown.replace(/\\s*$/, "") + "\\n\\n" + markdown + "\\n" : markdown + "\\n" }));
-      setMessage("Image Markdown inserted at the end of the article.");
+      const textarea = blogContentRef.current;
+      const selectionStart = Number.isInteger(textarea?.selectionStart) ? textarea.selectionStart : blogDraft.contentMarkdown.length;
+      const selectionEnd = Number.isInteger(textarea?.selectionEnd) ? textarea.selectionEnd : selectionStart;
+      let nextCursor = selectionStart;
+      setBlogDraft(old => {
+        const source = String(old.contentMarkdown || "");
+        const start = Math.min(selectionStart, source.length);
+        const end = Math.min(Math.max(selectionEnd, start), source.length);
+        const before = source.slice(0, start);
+        const after = source.slice(end);
+        const prefix = before ? (before.endsWith("\\n") ? "\\n" : "\\n\\n") : "";
+        const suffix = after ? (after.startsWith("\\n") ? "" : "\\n\\n") : "\\n";
+        const insertion = prefix + markdown + suffix;
+        nextCursor = before.length + insertion.length;
+        return { ...old, contentMarkdown: before + insertion + after };
+      });
+      window.setTimeout(() => {
+        const editor = blogContentRef.current;
+        if (!editor) return;
+        editor.focus();
+        editor.setSelectionRange(nextCursor, nextCursor);
+      }, 0);
+      setMessage("Image Markdown inserted at the cursor position.");
     }
   };
 
@@ -4079,7 +4101,7 @@ export default function WebsiteStudio({ onBack }) {
             <button type="button" style={buttonStyle} onClick={() => insertBlogImage(true)} disabled={!blogImageUrl.trim()}>Use as Cover</button>
           </div>
         </div>
-                <textarea style={{ ...inputStyle, minHeight: 180, fontFamily: "monospace" }} value={blogDraft.contentMarkdown} onChange={event => setBlogDraft(old => ({ ...old, contentMarkdown: event.target.value }))} placeholder="# Your article\n\nWrite the complete article here..." />
+                <textarea ref={blogContentRef} aria-label="Article Markdown content" style={{ ...inputStyle, minHeight: 180, fontFamily: "monospace" }} value={blogDraft.contentMarkdown} onChange={event => setBlogDraft(old => ({ ...old, contentMarkdown: event.target.value }))} placeholder="# Your article\n\nWrite the complete article here..." />
         <section aria-label="Live article preview" style={{ marginTop: 12, padding: 16, border: "1px solid #64748b", borderRadius: 10, background: "rgba(100,116,139,.06)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 10 }}><strong>Live Article Preview</strong><small style={{ opacity: .7 }}>Updates as you type</small></div>
           {blogDraft.coverImageUrl.trim() && (() => { try { const url = new URL(blogDraft.coverImageUrl); if (url.protocol === "https:" && url.hostname && !url.username && !url.password) return <img src={url.href} alt={blogDraft.title.trim() ? blogDraft.title + " cover" : "Article cover"} loading="lazy" decoding="async" referrerPolicy="no-referrer" style={{ display: "block", width: "100%", maxHeight: 280, objectFit: "cover", borderRadius: 8, marginBottom: 14 }} />; } catch {} return null; })()}
