@@ -60,6 +60,30 @@ async function main() {
   }
   console.log("Verified isolated Shared Hosting Preview D1: " + DATABASE_NAME + " (" + database.uuid + ")");
 
+  // Apply the isolated Worker Preview schema before checking R2 activation.
+  // This lets the no-cost D1 preparation complete even when the owner has not
+  // enabled R2 billing yet. No Worker is deployed and no public route is added.
+  const d1OnlyConfig = path.join(workerDir, ".wrangler-preview-d1.generated.jsonc");
+  fs.writeFileSync(d1OnlyConfig, JSON.stringify({
+    $schema: "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+    name: WORKER_NAME + "-d1-migrations",
+    main: "index.js",
+    compatibility_date: "2026-12-02",
+    workers_dev: false,
+    d1_databases: [{
+      binding: "DB",
+      database_name: DATABASE_NAME,
+      database_id: database.uuid,
+      migrations_dir: "../../migrations"
+    }]
+  }, null, 2));
+  try {
+    runWrangler(["d1", "migrations", "apply", DATABASE_NAME, "--remote", "--config", d1OnlyConfig], workerDir);
+  } finally {
+    fs.rmSync(d1OnlyConfig, { force: true });
+  }
+  console.log("Verified and applied isolated Shared Hosting Preview D1 migrations. R2/Worker deployment remains a separate gated step.");
+
   const bucketResponse = await cloudflare("/accounts/" + ACCOUNT_ID + "/r2/buckets?per_page=100");
   const buckets = bucketResponse.buckets || bucketResponse;
   let bucket = Array.isArray(buckets) ? buckets.find(item => item.name === BUCKET_NAME) : null;
