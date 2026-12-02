@@ -11,7 +11,8 @@ export function classifyWebsiteStudioFeedback(message) {
   // mentions a zero count from a separate quality report.
   if (/\\b(blocked|failed|failure|denied|rejected|timed out|timeout)\\b/i.test(value)) return "error";
   if (ZERO_ISSUE_SUMMARY.test(value)) {
-    return ZERO_WARNING_SUMMARY.test(value) ? "success" : "warning";
+    if (ZERO_WARNING_SUMMARY.test(value)) return "success";
+    return /\\b(?:[1-9]\\d*\\s+warnings?|warning)\\b/i.test(value) ? "warning" : "success";
   }
   if (ERROR_FEEDBACK.test(value)) return "error";
   if (WARNING_FEEDBACK.test(value)) return "warning";
