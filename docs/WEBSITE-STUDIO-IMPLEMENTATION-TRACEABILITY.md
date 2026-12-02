@@ -415,3 +415,10 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Added CMS image authoring controls for validated HTTPS image URLs and descriptive alt text, with actions to insert Markdown into the article or assign the image as its cover. Cover image renders a safe preview. URL validation rejects non-HTTPS, missing-host and credential-bearing URLs; the published and editor renderers retain no-referrer/lazy-loading safeguards.
 - This is an external-asset authoring/picker workflow, **not binary file upload or a persistent media library**. Direct uploads, asset storage/management and R2-backed delivery remain pending and gated on explicit infrastructure/cost approval.
 - Automated verification: GitHub Actions run 46892105513 succeeded; Website Studio regression tests and Vite build passed; isolated Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Cloudflare Access and R2/Worker deployment jobs remain gated/skipped. Production main and Production D1 unchanged.
+
+
+## Blog CMS live preview enhancement — 2026-12-02
+
+- The editor's live article preview now reflects the selected HTTPS cover image, article title and excerpt, author byline, selected category, draft/published/scheduled state, URL slug, tag chips, Markdown body, and SEO title/description preview.
+- The preview uses existing validated metadata and safe image URL checks; it does not publish or alter CMS records by itself.
+- Regression guards were added in `tests/website-blog-rendering.test.js`. Automated CI/build verification is pending for this change.
