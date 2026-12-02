@@ -1,18 +1,146 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {onRequestGet,onRequestPost} from "../functions/api/website-store.js";
-const PROJECT="123e4567-e89b-42d3-a456-426614174000",OWNER="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijk";
-async function hash(s){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("");}
-function req(body){return new Request("https://preview.example/api/website-store",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});}
-function mock(ownerHash){const products=[],categories=[];return{products,categories,prepare(sql){const q=sql.replace(/\s+/g," ").trim();return{bind(...v){return{async first(){if(q.includes("SELECT owner_key_hash"))return{owner_key_hash:ownerHash};if(q.includes("SELECT id FROM website_store_categories"))return categories.find(x=>x.id===v[0]&&x.project_id===v[1])||null;return null;},async all(){if(q.includes("website_store_products"))return{results:products};if(q.includes("website_store_categories"))return{results:categories};return{results:[]};},async run(){if(q.startsWith("INSERT INTO website_store_categories")){const[id,project_id,name,slug,created_at,updated_at]=v;categories.push({id,project_id,name,slug,created_at,updated_at});return{meta:{changes:1}};}if(q.startsWith("INSERT INTO website_store_products")){const[id,project_id,category_id,sku,slug,name,description,image_url,price_minor,compare_at_minor,currency,inventory_quantity,is_active,created_at,updated_at]=v;products.push({id,project_id,category_id,sku,slug,name,description,image_url,price_minor,compare_at_minor,currency,inventory_quantity,is_active,created_at,updated_at});return{meta:{changes:1}};}return{meta:{changes:0}};}};}};}};}
-test("public Store API requires a valid Website ID",async()=>{const r=await onRequestGet({request:new Request("https://site.test/api/website-store"),env:{DB:{}}});assert.equal(r.status,400);});
-test("Store owner actions reject an incorrect Owner Key",async()=>{const db=mock(await hash("incorrect-but-long-owner-key-1234567890"));const r=await onRequestPost({request:req({projectId:PROJECT,ownerKey:OWNER,action:"list_products"}),env:{DB:db}});assert.equal(r.status,401);});
-test("Store owner can create a category and product with validated fields",async()=>{const db=mock(await hash(OWNER));const c=await onRequestPost({request:req({projectId:PROJECT,ownerKey:OWNER,action:"create_category",name:"Accessories"}),env:{DB:db}});assert.equal(c.status,201);const cat=(await c.json()).category;const p=await onRequestPost({request:req({projectId:PROJECT,ownerKey:OWNER,action:"create_product",name:"Gaming Mouse",priceMinor:129900,currency:"INR",inventoryQuantity:12,isActive:true,categoryId:cat.id,imageUrl:"https://images.example/mouse.png"}),env:{DB:db}});assert.equal(p.status,201);assert.equal(db.products[0].price_minor,129900);assert.equal(db.products[0].is_active,1);});
-test("Store rejects unsafe image URLs and negative prices",async()=>{const db=mock(await hash(OWNER));const r=await onRequestPost({request:req({projectId:PROJECT,ownerKey:OWNER,action:"create_product",name:"Bad",priceMinor:-1,imageUrl:"javascript:alert(1)"}),env:{DB:db}});assert.equal(r.status,400);});
+import { onRequestGet, onRequestPost } from "../functions/api/website-store.js";
 
-test("Store checkout refuses to proceed without trusted Cloudflare client IP",async()=>{
- const db=mock(null);
- const request=new Request("https://preview.example/api/website-store",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({projectId:PROJECT,action:"place_order",paymentMethod:"cash_on_delivery",customer:{name:"Buyer",email:"buyer@example.com",phone:"+919876543210"},shippingAddress:{line1:"12 Main Road",city:"Jaipur",postalCode:"302001",country:"India"},items:[{productId:"product-0001",quantity:1}]})});
- const response=await onRequestPost({request,env:{DB:db}});
- assert.equal(response.status,503);
+const PROJECT = "123e4567-e89b-42d3-a456-426614174000";
+const OWNER = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijk";
+async function hash(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+function req(body) {
+  return new Request("https://preview.example/api/website-store", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.10" },
+    body: JSON.stringify(body)
+  });
+}
+function mock(ownerHash) {
+  const products = [], categories = [], orders = [], orderItems = [];
+  let settings = { store_name: "Demo Store", currency: "INR", cod_enabled: 1, shipping_fee_minor: 500 };
+  const db = {
+    products, categories, orders, orderItems,
+    prepare(sql) {
+      const query = sql.replace(/\s+/g, " ").trim();
+      return {
+        bind(...values) {
+          return {
+            async first() {
+              if (query.includes("SELECT owner_key_hash")) return { owner_key_hash: ownerHash };
+              if (query.includes("SELECT currency,cod_enabled")) return settings;
+              if (query.includes("INSERT INTO website_store_order_rate_limits")) return { attempt_count: 1 };
+              if (query.includes("SELECT id,project_id,sku,name,price_minor")) return products.find(item => item.id === values[0] && item.project_id === values[1] && item.is_active === 1) || null;
+              if (query.includes("SELECT id FROM website_store_categories")) return categories.find(item => item.id === values[0] && item.project_id === values[1]) || null;
+              if (query.includes("SELECT * FROM website_store_products WHERE id")) return products.find(item => item.id === values[0] && item.project_id === values[1]) || null;
+              return null;
+            },
+            async all() {
+              if (query.includes("website_store_products")) return { results: products.filter(item => item.project_id === values[0] && (!query.includes("is_active=1") || item.is_active === 1)) };
+              if (query.includes("website_store_categories")) return { results: categories.filter(item => item.project_id === values[0]) };
+              if (query.includes("website_store_orders")) return { results: orders.filter(item => item.project_id === values[0]) };
+              if (query.includes("website_store_order_items")) return { results: orderItems.filter(item => item.order_id === values[0]) };
+              return { results: [] };
+            },
+            async run() {
+              if (query.startsWith("INSERT INTO website_store_categories")) {
+                const [id, project_id, name, slug, created_at, updated_at] = values;
+                categories.push({ id, project_id, name, slug, created_at, updated_at });
+                return { meta: { changes: 1 } };
+              }
+              if (query.startsWith("INSERT INTO website_store_products")) {
+                const [id, project_id, category_id, sku, slug, name, description, image_url, price_minor, compare_at_minor, currency, inventory_quantity, is_active, created_at, updated_at] = values;
+                products.push({ id, project_id, category_id, sku, slug, name, description, image_url, price_minor, compare_at_minor, currency, inventory_quantity, is_active, created_at, updated_at });
+                return { meta: { changes: 1 } };
+              }
+              if (query.startsWith("INSERT INTO website_store_settings")) {
+                const [project_id, store_name, currency, cod_enabled, shipping_fee_minor] = values;
+                settings = { project_id, store_name, currency, cod_enabled, shipping_fee_minor };
+                return { meta: { changes: 1 } };
+              }
+              if (query.startsWith("INSERT INTO website_store_orders")) {
+                const [id, project_id, order_number, customer_name, customer_email, customer_phone, shipping_address_json, currency, subtotal_minor, shipping_minor, total_minor, customer_note, created_at, updated_at] = values;
+                orders.push({ id, project_id, order_number, customer_name, customer_email, customer_phone, shipping_address_json, currency, subtotal_minor, shipping_minor, total_minor, payment_method: "cash_on_delivery", payment_status: "unpaid", status: "placed", customer_note, created_at, updated_at });
+                return { meta: { changes: 1 } };
+              }
+              if (query.startsWith("INSERT INTO website_store_order_items")) {
+                const [id, project_id, order_id, product_id, product_name_snapshot, sku_snapshot, unit_price_minor, quantity, line_total_minor] = values;
+                const product = products.find(item => item.id === product_id && item.project_id === project_id);
+                if (!product || !product.is_active || (product.inventory_quantity != null && product.inventory_quantity < quantity)) throw new Error("PRODUCT_UNAVAILABLE_OR_OUT_OF_STOCK");
+                if (product.inventory_quantity != null) product.inventory_quantity -= quantity;
+                orderItems.push({ id, project_id, order_id, product_id, product_name_snapshot, sku_snapshot, unit_price_minor, quantity, line_total_minor });
+                return { meta: { changes: 1 } };
+              }
+              return { meta: { changes: 0 } };
+            }
+          };
+        }
+      };
+    },
+    async batch(statements) {
+      for (const statement of statements) await statement.run();
+      return [];
+    }
+  };
+  return db;
+}
+
+test("public Store API requires a valid Website ID", async () => {
+  const response = await onRequestGet({ request: new Request("https://site.test/api/website-store"), env: { DB: {} } });
+  assert.equal(response.status, 400);
+});
+test("Store owner actions reject an incorrect Owner Key", async () => {
+  const db = mock(await hash("incorrect-but-long-owner-key-1234567890"));
+  const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "list_products" }), env: { DB: db } });
+  assert.equal(response.status, 401);
+});
+test("Store owner can create categories and validated products", async () => {
+  const db = mock(await hash(OWNER));
+  const categoryResponse = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "create_category", name: "Accessories" }), env: { DB: db } });
+  assert.equal(categoryResponse.status, 201);
+  const category = (await categoryResponse.json()).category;
+  const productResponse = await onRequestPost({ request: req({
+    projectId: PROJECT, ownerKey: OWNER, action: "create_product", name: "Gaming Mouse",
+    priceMinor: 129900, currency: "INR", inventoryQuantity: 12, isActive: true,
+    categoryId: category.id, imageUrl: "https://images.example/mouse.png"
+  }), env: { DB: db } });
+  assert.equal(productResponse.status, 201);
+  assert.equal(db.products[0].price_minor, 129900);
+  assert.equal(db.products[0].is_active, 1);
+});
+test("Store rejects unsafe image URLs and negative prices", async () => {
+  const db = mock(await hash(OWNER));
+  const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "create_product", name: "Bad", priceMinor: -1, imageUrl: "javascript:alert(1)" }), env: { DB: db } });
+  assert.equal(response.status, 400);
+});
+test("Store settings validate currency and shipping fee", async () => {
+  const db = mock(await hash(OWNER));
+  const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "update_settings", currency: "TOOLONG", shippingFeeMinor: -1 }), env: { DB: db } });
+  assert.equal(response.status, 400);
+});
+test("Cash-on-delivery checkout calculates the server-side total and reserves stock", async () => {
+  const db = mock(null);
+  db.products.push({ id: "product-0001", project_id: PROJECT, sku: "SKU-1", name: "Mouse", price_minor: 10000, currency: "INR", inventory_quantity: 8, is_active: 1 });
+  const response = await onRequestPost({ request: req({
+    projectId: PROJECT, action: "place_order", paymentMethod: "cash_on_delivery",
+    customer: { name: "Buyer", email: "buyer@example.com", phone: "+919876543210" },
+    shippingAddress: { line1: "12 Main Road", city: "Jaipur", postalCode: "302001", country: "India" },
+    items: [{ productId: "product-0001", quantity: 2 }]
+  }), env: { DB: db } });
+  const data = await response.json();
+  assert.equal(response.status, 201);
+  assert.equal(data.order.subtotalMinor, 20000);
+  assert.equal(data.order.shippingMinor, 500);
+  assert.equal(data.order.totalMinor, 20500);
+  assert.equal(data.order.paymentStatus, "unpaid");
+  assert.equal(db.products[0].inventory_quantity, 6);
+  assert.equal(db.orders.length, 1);
+});
+test("Store checkout refuses to proceed without trusted Cloudflare client IP", async () => {
+  const db = mock(null);
+  const request = new Request("https://preview.example/api/website-store", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ projectId: PROJECT, action: "place_order", paymentMethod: "cash_on_delivery", customer: { name: "Buyer", email: "buyer@example.com", phone: "+919876543210" }, shippingAddress: { line1: "12 Main Road", city: "Jaipur", postalCode: "302001", country: "India" }, items: [{ productId: "product-0001", quantity: 1 }] })
+  });
+  const response = await onRequestPost({ request, env: { DB: db } });
+  assert.equal(response.status, 503);
 });
