@@ -125,6 +125,13 @@ These are development-preview tests, not production deployment verification. Des
 - GitHub Actions run `46914800094` completed successfully: **263 tests passed, 0 failed; Vite production build passed**. Isolated Pages Preview D1 and no-R2 Shared Hosting Preview D1 jobs passed. Cloudflare Access and R2/Worker deployment remained skipped/gated; no Production resources changed.
 
 
+## Store category management increment — 2026-12-02
+
+- Added category search across category name, slug and ID in Store Manager.
+- Added category CSV export with UTF-8 BOM at download, shared CSV quoting and formula-injection neutralization. Export includes category name, ID, slug and creation timestamp where available.
+- Regression coverage verifies search, case-insensitive IDs, empty/malformed inputs, quoted commas, formula-leading names and CRLF row boundaries. GitHub Actions verification is pending for this increment.
+
+
 ## Current status
 
 - Initial source audit: completed.
