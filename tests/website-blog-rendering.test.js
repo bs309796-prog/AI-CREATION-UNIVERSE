@@ -8,7 +8,7 @@ test("published Blog Markdown renderer keeps template regex escapes and uses saf
   const end = source.indexOf(" function setArticleMeta(post){", start);
   assert.ok(start >= 0 && end > start, "public Blog Markdown renderer should exist");
   const renderer = source.slice(start, end);
-  assert.ok(renderer.includes(String.raw`pattern=/(\\*\\*.+?\\*\\*|\\*[^*]+?\\*|\\[[^\\]]+\\]\\([^)]+\\))/g;`), "regex escapes must survive the outer export template");
+  assert.ok(renderer.includes('token.startsWith("![")'), "inline Markdown image syntax must be recognized");
   assert.ok(renderer.includes(String.raw`ordered=/^\\d+\\. /.test(line)`), "ordered list detection must retain its digit escape");
   assert.match(renderer, /textContent\s*=/, "user-authored Markdown must be rendered as text nodes");
   assert.doesNotMatch(renderer, /\.innerHTML\s*=/, "Markdown must never be inserted as raw HTML");
