@@ -55,7 +55,7 @@ Status: IN PROGRESS — automation prepared; owner configuration required
 - The Pages production apex hostname `ai-creation-universe.pages.dev` is not included in the wildcard Access application.
 - Before dispatching this job, the GitHub Actions token must include Cloudflare **Access: Apps and Policies Write**, and repository secret `PREVIEW_ACCESS_EMAIL` must contain the owner's sign-in email.
 - Existing token permissions previously confirmed include D1 Write, Pages Write, R2 Storage Write and Workers Scripts Write; Access permissions have not been confirmed.
-- Keep `PREVIEW_DB_ISOLATED` unset/false until the Access application, owner-only policy, and dedicated Preview bindings have all been read back and verified.
+- The Access provisioner now verifies the owner-only policy and the Pages Preview D1 identity before setting `PREVIEW_DB_ISOLATED=true`; it reads the Preview value and Production D1 binding back before reporting success.
 
 
 - Configure only the required Preview API secrets and environment variables.
