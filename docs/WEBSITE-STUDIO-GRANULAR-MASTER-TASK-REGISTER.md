@@ -304,3 +304,9 @@ For every task update, record:
 ### WS-006 — negated base-verb wording correction — 2026-12-03
 - Negative-success guard now recognizes base verbs as well as participles (for example “did not save”); focused regex check confirms negative phrases are guarded and affirmative success is not.
 - Source: 985c516. Exact-head automated tests/build and Preview remain pending.
+
+
+### WS-006 — missing prerequisite feedback states — 2026-12-03
+- Common user-correctable prerequisites now classify as warnings (select section/page, choose template, add page before publish, provide initial prompt) with recovery guidance. English/Hindi regression cases added.
+- Source: `b0fbc3c`, `b693ece`; tests: `873b841`.
+- Exact-head CI/build and Preview remain pending. WS-006 IN PROGRESS.
