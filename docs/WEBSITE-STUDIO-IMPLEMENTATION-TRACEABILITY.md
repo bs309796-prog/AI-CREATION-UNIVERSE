@@ -207,3 +207,5 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Integrated these findings into the existing Pre-publish Quality Check as warnings, preserving the existing security-blocking behavior and generated-site checks.
 - Added focused Node regression tests for named/unnamed controls, explicit and wrapping labels, hidden inputs, and iframe titles.
 - This is a source implementation update. GitHub Actions validation is running; no browser/screen-reader acceptance, Preview deployment, or Production change is claimed.
+
+- Follow-up regression correction: the heuristic now recognizes controls nested inside a wrapping `<label>` even when the control has no `id`; the focused test covers this valid pattern.
