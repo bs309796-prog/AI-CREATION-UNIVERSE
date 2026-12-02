@@ -485,3 +485,11 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - CSS commit `33e6d5d`; test commit `ebf7c7a`. These are implementation/test guards only; real-device visual verification and the full CI test/build remain outstanding.
 - Existing responsive single-column layout at widths up to 1000px and compact layout at 700px/420px were confirmed in the stylesheet review.
 - Step 1 remains in progress; production was not changed.
+
+
+## WS-006 — Actionable prerequisite feedback — 2026-12-03
+
+- Source: `src/studio/feedback.js` now identifies missing editor prerequisites (section/page selection, template choice, required page before publishing, and initial prompt) as warnings rather than neutral info.
+- Recovery guidance tells users to complete the named requirement without discarding current work. English and Hindi message patterns are covered in `tests/website-studio-workflow-feedback.test.js`.
+- Commits: source `b0fbc3c`, recovery refinement `b693ece`, tests `873b841`.
+- Validation status: automated execution and Preview pending on exact latest head; implementation is not yet accepted.
