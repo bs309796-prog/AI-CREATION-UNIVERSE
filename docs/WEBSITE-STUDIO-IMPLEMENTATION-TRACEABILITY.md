@@ -455,3 +455,13 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Source changes are committed on `website-studio-completion` (implementation commit `60d8a84`; regression-test commit `ea64302`). The test/build workflow is not triggered by direct pushes to this branch; PR validation is being requested separately. No CI pass is claimed for these new changes.
 - Step 1 remains in progress. Drag-and-drop pointer/touch/keyboard alternatives, editing interactions, responsive workspace behavior and complete editor control coverage still require review and verification.
 - No Production `main`, Production D1, Cloudflare billing resource, or public deployment was changed.
+
+
+## Step 1 — Visual Editor settings accessibility expansion — 2026-12-02
+
+- Connected visible labels to template selection, reusable component naming, theme body-font-size and section-spacing sliders, header brand text, footer text, Supabase URL/public key, REST API URL, website SEO title/description, favicon URL, and website language.
+- Added accessible names for both custom-domain fields, dynamic theme color controls, and the page noindex checkbox; connected the custom-font upload label.
+- Expanded `tests/website-editor-controls-accessibility.test.js` to cover the new editor controls.
+- Latest changes are on draft validation branch `website-studio-step1-editor-accessibility`; latest test commit `f2af7be`. Cloudflare Pages Preview reported a build in progress for that commit. GitHub Actions test/build status is not yet available; no passing result is claimed.
+- Step 1 remains open. Manual keyboard/touch/browser verification and a full review of editing/reordering interactions are still outstanding.
+- Production `main` and the live Production deployment remain untouched.
