@@ -445,3 +445,13 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Associated the Website Name, page identity/slug, page SEO and social-image fields, section type/content/design controls, section image URL/alt text/icon URL, and theme font selectors with their visible labels using unique IDs and `htmlFor`.
 - These changes complement the HTML/CSS/JavaScript/React code editor accessibility work. They do not change the website data model or generation/export behavior.
 - Regression checks verify every targeted label/control pair. Full browser, touch, keyboard and assistive-technology acceptance remains scheduled for the separate testing phase.
+
+
+## Step 1 — Editor and Visual Building accessibility follow-up — 2026-12-02
+
+- Added programmatic visible-label associations for Website Studio project name and generation prompt, the section-type selector, section vertical-spacing/corner-radius/hero-overlay sliders, section button text/link fields, and section-image upload.
+- Added unique accessible names to dynamic section-item text fields so assistive technology can distinguish each item.
+- Added `tests/website-editor-controls-accessibility.test.js` to guard these controls and retain the four Advanced Code Editor label/help/mobile keyboard protections.
+- Source changes are committed on `website-studio-completion` (implementation commit `60d8a84`; regression-test commit `ea64302`). The test/build workflow is not triggered by direct pushes to this branch; PR validation is being requested separately. No CI pass is claimed for these new changes.
+- Step 1 remains in progress. Drag-and-drop pointer/touch/keyboard alternatives, editing interactions, responsive workspace behavior and complete editor control coverage still require review and verification.
+- No Production `main`, Production D1, Cloudflare billing resource, or public deployment was changed.
