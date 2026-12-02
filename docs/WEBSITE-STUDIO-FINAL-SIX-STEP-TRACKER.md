@@ -32,7 +32,14 @@ The GitHub Actions secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` ar
 
 ## Step 3 — R2 Storage and Shared Hosting Preview
 
-Status: PENDING
+Status: BLOCKED — Cloudflare account-level R2 activation required
+
+- Added `scripts/provision-preview-shared-hosting.mjs` to create a dedicated Worker Preview D1 database, private R2 bucket, apply migrations, and deploy the Preview Worker with `SHARED_HOSTING_ENABLED=false`, no workers.dev endpoint, and no routes.
+- Added a GitHub Actions job and Node syntax check for this provisioner.
+- Workflow run `46815072666`: build and Pages Preview D1 jobs succeeded; Shared Hosting provisioning stopped safely at the R2 inventory request with HTTP 403: “Please enable R2 through the Cloudflare Dashboard.”
+- No R2 bucket or Worker was created by that failed run; Production resources were not changed.
+- Resume by enabling R2 in the Cloudflare Dashboard, then rerun the failed Shared Hosting provisioning job.
+
 
 - Create a private Preview R2 bucket.
 - Bind it only to the Pages Preview environment and the Preview shared-sites Worker.
@@ -42,7 +49,12 @@ Status: PENDING
 
 ## Step 4 — Cloudflare API and Environment Configuration
 
-Status: PENDING
+Status: PENDING — Access policy and Preview secrets still need configuration
+
+- Existing GitHub Actions Cloudflare token works for D1 and Pages provisioning.
+- The current token's known permissions include D1 Write, Pages Write, R2 Storage Write and Workers Scripts Write; Cloudflare rejected R2 inventory because R2 has not yet been activated on the account.
+- Cloudflare Access application/policy permissions are not confirmed. Do not enable `PREVIEW_DB_ISOLATED=true` until Access is configured and verified.
+
 
 - Configure only the required Preview API secrets and environment variables.
 - Configure Cloudflare Access protection and service credentials for the Preview hostname.
