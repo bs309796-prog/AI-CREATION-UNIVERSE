@@ -404,3 +404,10 @@ At the end of every session append:
 - Added base and participle generation/optimization verbs to the negative-action guard and added four negative plus two positive regression examples.
 - Source commit: `acc9476c5c012d91d9c8be9c51f71a391859b174`; regression test commit: `2c4e524674b75826452c61720a20648c49f1272b`.
 - Exact-head automated tests/build and fresh Preview remain unverified. No CI pass is claimed. WS-006 IN PROGRESS; Step 1 OPEN; PR #13 remains draft; Production unchanged.
+
+
+## WS-006 — reusable-component name prerequisite feedback — 2026-12-03
+
+- A fresh audit of actual `setMessage()` literals found “Enter a name for this reusable component.” was classified as neutral info, despite being a required user action. Added targeted `enter … name/title/text/value/url/domain/email/price/description` warning recognition and matching recovery guidance.
+- Source commit: `0b711ef038d9faf1a42ec7f138f59a3efe57b93a`; regression test commit: `9b89cf01ffe19575f9cc024e14a9d3f9aaa3d16b`.
+- Exact-head automated tests/build and fresh Preview remain unverified. WS-006 IN PROGRESS; Step 1 OPEN; Production unchanged.
