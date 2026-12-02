@@ -76,3 +76,18 @@ test("normalization preserves valid design, CTA and HTTPS image values only", ()
   assert.equal(page.sections[0].heroBackgroundImage, "");
   assert.equal(page.sections[0].backgroundColor, "#123456");
 });
+
+test("page-level social share images accept HTTPS sources only", () => {
+  const [page] = normalizeWebsitePages([{
+    title: "About",
+    socialImageUrl: "https://cdn.example.com/about-share.png",
+    sections: []
+  }], helpers);
+  assert.equal(page.socialImageUrl, "https://cdn.example.com/about-share.png");
+  const [unsafe] = normalizeWebsitePages([{
+    title: "Unsafe",
+    socialImageUrl: "javascript:alert(1)",
+    sections: []
+  }], helpers);
+  assert.equal(unsafe.socialImageUrl, "");
+});
