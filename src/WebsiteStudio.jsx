@@ -670,7 +670,7 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
  const apiURL = path => new URL(path, apiBase).toString();
  const money = (minor, currency) => new Intl.NumberFormat(undefined, {style:"currency",currency:currency||"INR"}).format((Number(minor)||0)/100);
  const node = (tag, value, cls) => { const el=document.createElement(tag); if(cls)el.className=cls; el.textContent=value==null?"":String(value); return el; };
- const cart = new Map(); let settings={currency:"INR",shipping_fee_minor:0,cod_enabled:1};
+ const cart = new Map(); let settings={currency:"INR",shipping_fee_minor:0,cod_enabled:1,tax_rate_bps:0,tax_label:"Tax",tax_shipping_enabled:0};
  let panel,toggle,itemsNode,totalNode,statusNode,form;
  function renderCart(){
   if(!panel)return;
@@ -686,8 +686,8 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
    const price=node("strong",money(item.product.priceMinor*item.quantity,item.product.currency)+" ");
    const actions=document.createElement("span");actions.append(price,remove);row.append(actions);itemsNode.append(row);
   }
-  const shipping=Number(settings.shipping_fee_minor)||0;
-  totalNode.textContent="Subtotal "+money(subtotal,settings.currency)+" · Shipping "+money(shipping,settings.currency)+" · Total "+money(subtotal+shipping,settings.currency);
+  const shipping=Number(settings.shipping_fee_minor)||0,taxRate=Number(settings.tax_rate_bps)||0,taxBase=subtotal+(settings.tax_shipping_enabled?shipping:0),tax=Math.round(taxBase*taxRate/10000);
+  totalNode.textContent="Subtotal "+money(subtotal,settings.currency)+" · Shipping "+money(shipping,settings.currency)+" · "+(settings.tax_label||"Tax")+" "+money(tax,settings.currency)+" · Total "+money(subtotal+shipping+tax,settings.currency);
  }
  function ensureCart(){
   if(panel)return;
@@ -1638,7 +1638,10 @@ export default function WebsiteStudio({ onBack }) {
         storeName: storeSettings.store_name || "",
         currency: storeSettings.currency || "INR",
         codEnabled: !!storeSettings.cod_enabled,
-        shippingFeeMinor: Math.round(fee * 100)
+        shippingFeeMinor: Math.round(fee * 100),
+        taxRateBps: Math.round(Number(storeSettings.tax_rate_percent || 0) * 100),
+        taxLabel: storeSettings.tax_label || "Tax",
+        taxShippingEnabled: !!storeSettings.tax_shipping_enabled
       });
       setStoreSettings(data.settings);
       setStoreDraft(old => ({ ...old, currency: data.settings.currency }));
@@ -3788,7 +3791,9 @@ export default function WebsiteStudio({ onBack }) {
             <div><label>Store name</label><input style={inputStyle} value={storeSettings.store_name || ""} onChange={event => setStoreSettings(old => ({ ...old, store_name: event.target.value }))} placeholder="Your store name" /></div>
             <div><label>Store currency</label><select style={inputStyle} value={storeSettings.currency || "INR"} onChange={event => { setStoreSettings(old => ({ ...old, currency: event.target.value })); setStoreDraft(old => ({ ...old, currency: event.target.value })); }}><option value="INR">INR — Indian Rupee</option><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — Pound Sterling</option></select></div>
             <div><label>Shipping fee ({storeSettings.currency})</label><input style={inputStyle} inputMode="decimal" value={storeSettings.shipping_fee_major ?? (Number(storeSettings.shipping_fee_minor || 0) / 100).toFixed(2)} onChange={event => setStoreSettings(old => ({ ...old, shipping_fee_major: event.target.value }))} placeholder="0.00" /></div>
-            <div><label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={!!storeSettings.cod_enabled} onChange={event => setStoreSettings(old => ({ ...old, cod_enabled: event.target.checked ? 1 : 0 }))} /> Enable Cash on Delivery</label><button style={{ ...buttonStyle, marginTop: 8 }} onClick={saveStoreSettings} disabled={storeLoading}>Save Store Settings</button></div>
+            <div><label>Tax label</label><input style={inputStyle} maxLength={40} value={storeSettings.tax_label || "Tax"} onChange={event => setStoreSettings(old => ({ ...old, tax_label: event.target.value }))} placeholder="GST / VAT / Sales tax" /></div>
+            <div><label>Tax rate (%)</label><input style={inputStyle} type="number" min="0" max="100" step="0.01" inputMode="decimal" value={storeSettings.tax_rate_percent ?? (Number(storeSettings.tax_rate_bps || 0) / 100).toFixed(2)} onChange={event => setStoreSettings(old => ({ ...old, tax_rate_percent: event.target.value }))} placeholder="0.00" /></div>
+            <div><label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={!!storeSettings.tax_shipping_enabled} onChange={event => setStoreSettings(old => ({ ...old, tax_shipping_enabled: event.target.checked ? 1 : 0 }))} /> Apply tax to shipping</label><label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={!!storeSettings.cod_enabled} onChange={event => setStoreSettings(old => ({ ...old, cod_enabled: event.target.checked ? 1 : 0 }))} /> Enable Cash on Delivery</label><button style={{ ...buttonStyle, marginTop: 8 }} onClick={saveStoreSettings} disabled={storeLoading}>Save Store Settings</button></div>
           </div>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 10, marginTop: 12 }}>
