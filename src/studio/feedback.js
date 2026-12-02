@@ -1,6 +1,6 @@
 const SUCCESS_FEEDBACK = /\b(saved|created|updated|published|loaded|applied|restored|removed|deleted|archived|exported|imported|copied|activated|connected|opened|added|inserted|duplicated|downloaded|undone|reordered|generated|optimized|renamed|successful|marked as read|sent successfully)\b|लागू कर दिए|तैयार कर दिया|बदलाव लागू कर दिए/i;
 const WARNING_FEEDBACK = /\b(warning|blocked|not ready|review|attention|limited|limit|maximum|required|at least one|valid|partial|could not verify)\b|\b(select|choose|add|enter)\b.{0,55}\b(before|first|required|continue)\b|\benter\b.{0,55}\b(name|title|text|value|url|domain|email|price|description)\b|project name not found|already exists|name already in use|duplicate name|\bchoose\b.{0,55}\b(png|jpg|webp|gif|file|image|format)\b|\bpublish\b.{0,55}\bbefore\b.{0,35}\b(connect|connecting|custom domain)\b|\bmust be (?:smaller|less) than\b|not cloud-synced|not trusted|re-publish|re-verify|storage is full|quota exceeded|\b(before|first)\b.{0,35}\b(save|publish|insert|continue)\b|पहले.{0,55}(लिखें|बताइए|बनाइए|चुनें|जोड़ें)/i;
-const ERROR_FEEDBACK = /\b(errors?|failed|failure|invalid|unavailable|unable|could not|cannot|denied|rejected|timed out|timeout)\b/i;
+const ERROR_FEEDBACK = /\b(errors?|failed|failure|invalid|unavailable|unable|could not|couldn't|can't|cannot|denied|rejected|timed out|timeout)\b/i;
 const ZERO_ISSUE_SUMMARY = /\b(?:0\s+errors?|no errors?)\b/i;
 const ZERO_WARNING_SUMMARY = /\b(?:0\s+warnings?|no warnings?)\b/i;
 
@@ -11,7 +11,7 @@ export function classifyWebsiteStudioFeedback(message) {
   // mentions a zero count from a separate quality report.
   if (/\b(blocked|failed|failure|denied|rejected|timed out|timeout)\b/i.test(value)) return "error";
   if (/\bcould not verify\b/i.test(value)) return "warning";
-  if (/\b(not|isn't|is not|wasn't|weren't|was not|were not|hasn't|has not|did not|does not|do not|never)\s+(?:been\s+)?(?:save|saved|create|created|generate|generated|optimize|optimized|update|updated|publish|published|load|loaded|apply|applied|restore|restored|remove|removed|delete|deleted|archive|archived|export|exported|import|imported|copy|copied|activate|activated|connect|connected|open|opened|add|added|insert|inserted|duplicate|duplicated|download|downloaded|rename|renamed|undo|undone|reorder|reordered|marked as read|success|successful|successfully)\b/i.test(value)) return "warning";
+  if (/\b(not|isn't|is not|wasn't|weren't|was not|were not|hasn't|has not|did not|does not|do not|never)\s+(?:(?:successfully|fully|properly|completely)\s+)?(?:been\s+)?(?:save|saved|create|created|generate|generated|optimize|optimized|update|updated|publish|published|load|loaded|apply|applied|restore|restored|remove|removed|delete|deleted|archive|archived|export|exported|import|imported|copy|copied|activate|activated|connect|connected|open|opened|add|added|insert|inserted|duplicate|duplicated|download|downloaded|rename|renamed|undo|undone|reorder|reordered|marked as read|success|successful|successfully)\b/i.test(value)) return "warning";
   if (ZERO_ISSUE_SUMMARY.test(value)) {
     if (ZERO_WARNING_SUMMARY.test(value)) return "success";
     return /\b(?:[1-9]\d*\s+warnings?|warning)\b/i.test(value) ? "warning" : "success";
