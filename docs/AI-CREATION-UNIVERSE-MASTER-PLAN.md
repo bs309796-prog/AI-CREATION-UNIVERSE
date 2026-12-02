@@ -289,3 +289,19 @@ Working rules:
 When this document is shared in a future conversation, treat it as the project's consolidated product vision, appended requirements, status dashboard and handover record. Also consult the original user-approved “ZERO TO FINAL MASTER DEVELOPMENT ROADMAP” and the latest GitHub files/PRs/CI. Do not infer that a listed requirement is complete unless current source, deployment and test evidence support it.
 
 **Owner's core goal:** Build a professional AI Creation Universe that people can use to create websites, games and apps from prompts, edit and publish their work, while the owner operates a sustainable SaaS business with secure payments, subscriptions, credits, marketplace revenue and complete Super Admin control.
+
+
+## Status update — 2026-12-02 (Website Studio six-step development sequence)
+
+- Active development branch: `website-studio-completion`. Production `main` remains untouched; no Production deployment or D1 mutation was performed by this work.
+- Step 1 — GitHub Development Integration: complete on the consolidated development branch. PR #8 and Builder stabilization PR #12 are merged into the development branch.
+- Step 2 — Pages Preview D1: complete. Dedicated database `acu-website-studio-preview-db` (`d353b7b8-01b4-4cd4-a779-7a5eefdc2729`); migrations 0001–0010 applied and verified; Pages Preview `DB` binding read back; Production D1 ID `7748e174-b1ff-4d00-ae99-33155bd2dafb` retained unchanged.
+- Step 3 — Shared Hosting Preview: provisioner added. Its first run passed the separate Worker Preview D1 identity check, then Cloudflare returned HTTP 403 at R2 inventory because account-level R2 activation is required. Worker D1 migrations, private R2 bucket and Worker deployment are not yet complete; no Worker route or customer DNS was created.
+- Step 4 — Preview Access and environment: owner-only Access automation added. It requires Cloudflare Access: Apps and Policies Write permission and GitHub Actions secret `PREVIEW_ACCESS_EMAIL`. The script enables `PREVIEW_DB_ISOLATED=true` only after it verifies the owner-only policy and dedicated Preview D1 binding. It has not yet been run against Cloudflare.
+- Step 5 — Custom domain/hosting lifecycle: source implementations exist. No registered custom domain or Cloudflare zone was identified in the setup record; only `ai-creation-universe.pages.dev` is confirmed. Cloudflare for SaaS fallback origin and DNS/TLS therefore remain external prerequisites.
+- Step 6 — Documentation/traceability: being reconciled against the current branch, workflow runs and Cloudflare resource evidence. It is not marked complete yet.
+- Latest successful CI evidence before the most recent documentation-only updates: run `46815550497`; 183 regression tests passed, zero failed, Vite production build passed, and Preview provisioning scripts passed syntax checks. This is development CI, not the deferred final browser/device/runtime acceptance phase.
+- Supabase: Website Studio source supports a public publishable/anon-key client and REST integration. The connected tools do not expose the user's Supabase dashboard/project settings, so actual project auth settings and RLS policies are not claimed as verified.
+- Current user action needed to unblock Step 3: enable R2 for the Cloudflare account in the Cloudflare Dashboard, then report that activation is complete so the manual Preview provisioning job can be rerun.
+
+This update does not reduce or replace any Phase B requirement. Do not mark Website Studio 100% or start final acceptance/bug-fixing until the six agreed development steps and required Preview infrastructure are complete.
