@@ -403,3 +403,9 @@ For every task update, record:
 - Regression cases committed for missing IDs, empty/whitespace-only targets, and valid multi-ID references.
 - Source `0a225dff`; tests `ade3ce5`. Exact-head test/build/Preview validation pending.
 - WS-006 remains IN PROGRESS; Step 1 OPEN. No Production changes.
+
+
+### WS-006 — exact test/build checkpoint for aria-labelledby reference audit — 2026-12-03
+- Actions run `46958321601`, job `143738885998`: **323/323 tests pass**; production build succeeds. Existing >500 kB main-bundle advisory remains non-failing.
+- Exact matching Cloudflare Preview and browser/device acceptance not yet verified. Do not mark WS-006 complete.
+- Step 1 OPEN; Step 2 NOT STARTED; no Production changes.
