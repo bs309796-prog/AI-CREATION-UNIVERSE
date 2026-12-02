@@ -319,3 +319,13 @@ For every task update, record:
 - Test correction commit: `3e0705d`.
 - Validation: no GitHub Actions workflow run or combined status was returned for the immediately preceding source/doc head `3b2c3d0`; Cloudflare Pages reported a successful Preview deployment for `3b2c3d0` (Preview URL `https://932189ea.ai-creation-universe.pages.dev`). The new test-only commit `3e0705d` has not yet been validated by CI or a fresh Preview.
 - WS-006 remains IN PROGRESS; Step 1 remains OPEN. No Production merge/deployment or Production data change.
+
+
+## WS-006 — AI generation success severity correction — 2026-12-03
+
+- Continued audit of all 165 `setMessage()` call sites and compared actual editor success messages against the shared severity classifier.
+- Found a genuine misclassification: `AI Website successfully generated!` used the verb “generated”, which was missing from the success vocabulary and therefore fell through to neutral `info`. Added `generated` and `optimized` to success recognition.
+- Added regression coverage for “AI Website successfully generated!”, “AI generated a new website.” and image optimization success.
+- Source commit: `918a379`; test commit: `dfc18e7`.
+- Exact-head `npm test`, build and fresh Preview have not yet been run/confirmed. Previous head had no GitHub Actions runs or combined status; do not infer validation from an earlier Preview.
+- WS-006 remains IN PROGRESS; Step 1 remains OPEN. No merge to Production or Production data changes.
