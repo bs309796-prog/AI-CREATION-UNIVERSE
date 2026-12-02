@@ -93,3 +93,27 @@ export function filterStoreProducts(products, search = "", status = "all") {
 }
 
 export const STORE_PRODUCT_FILTER_STATUSES = ["all", "active", "archived"];
+
+
+export function filterStoreCategories(categories, search = "") {
+  const query = String(search ?? "").trim().toLocaleLowerCase();
+  const rows = Array.isArray(categories) ? categories : [];
+  return rows.filter(category => category && typeof category === "object" &&
+    (!query || [category.name, category.slug, category.id].some(value =>
+      String(value ?? "").toLocaleLowerCase().includes(query)
+    ))
+  );
+}
+
+export function buildStoreCategoriesCsv(categories) {
+  const columns = [
+    ["Category Name", category => category.name],
+    ["Category ID", category => category.id],
+    ["Slug", category => category.slug],
+    ["Created At", category => category.createdAt]
+  ];
+  const rows = Array.isArray(categories) ? categories.filter(category => category && typeof category === "object") : [];
+  return [columns.map(([label]) => csvCell(label)).join(","), ...rows.map(category =>
+    columns.map(([, value]) => csvCell(value(category))).join(",")
+  )].join("\r\n");
+}
