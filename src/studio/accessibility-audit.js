@@ -66,10 +66,10 @@ export function auditCustomHtmlAccessibility(source = "") {
       message: `${unnamedButtons} custom HTML button(s) have no discernible text or accessible label.` });
   }
 
-  const labels = [...html.matchAll(/<label\\b([^>]*)>([\\s\\S]*?)<\\/label\\s*>/gi)];
+  const labels = [...html.matchAll(/<label\b([^>]*)>([\s\S]*?)<\/label\s*>/gi)];
   const meaningfulLabels = labels.filter(match => Boolean(getTextContent(match[2])));
   const labelledIds = new Set(meaningfulLabels
-    .map(match => match[1].match(/\\bfor\\s*=\\s*(["'])(.*?)\\1/i)?.[2])
+    .map(match => match[1].match(/\bfor\s*=\s*(["'])(.*?)\1/i)?.[2])
     .filter(Boolean));
   const labelRanges = meaningfulLabels.map(label => [label.index, label.index + label[0].length]);
   const unlabeledControls = [...html.matchAll(/<(input|select|textarea)\b([^>]*)>/gi)]
