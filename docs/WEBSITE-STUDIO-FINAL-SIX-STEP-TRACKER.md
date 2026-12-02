@@ -17,19 +17,18 @@ Status: COMPLETE
 
 ## Step 2 — Preview D1 Database and Migrations
 
-Status: BLOCKED — Cloudflare credentials are not configured in GitHub Actions
+Status: COMPLETE — verified in Cloudflare on 2026-12-02
 
-Prepared:
-- Idempotent provisioning script: `scripts/provision-preview-d1.mjs`.
-- Workflow job in `.github/workflows/website-studio-build.yml`.
-- The script creates/reuses a dedicated APAC Preview D1 database, applies migrations 0001–0010, verifies applied migration records, configures only the Pages Preview `DB` binding, and verifies Production remains unchanged.
-- `PREVIEW_DB_ISOLATED` remains unset/false until Cloudflare Access protection is in place.
+- Dedicated APAC Preview database: `acu-website-studio-preview-db`.
+- Preview D1 ID: `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`.
+- Production D1 ID retained: `7748e174-b1ff-4d00-ae99-33155bd2dafb`.
+- Migrations 0001–0010 were applied remotely and verified in `d1_migrations`.
+- Cloudflare Pages Preview `DB` binding was configured and read back successfully.
+- Cloudflare Pages Production `DB` binding was read back and left unchanged.
+- GitHub Actions run `46810790249`, attempt 2, completed successfully for both jobs (Preview D1 provisioning and build/regression pipeline).
+- `PREVIEW_DB_ISOLATED` intentionally remains unset/false until Preview Access protection is configured in Step 4.
 
-Required repository secrets:
-- `CLOUDFLARE_API_TOKEN` with D1 Write and Pages Write permissions.
-- `CLOUDFLARE_ACCOUNT_ID`.
-
-The latest repository CI run syntax-checked the provisioning script and passed tests/build. The resource-provisioning job safely skipped because those secrets were absent. No Preview D1 was created and no migrations were applied remotely.
+The GitHub Actions secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are configured. Never put their values in this repository or chat.
 
 ## Step 3 — R2 Storage and Shared Hosting Preview
 
