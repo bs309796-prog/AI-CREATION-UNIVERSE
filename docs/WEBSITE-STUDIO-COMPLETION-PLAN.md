@@ -1067,3 +1067,12 @@ Do not describe the Website Studio as complete until the development scope above
 - GitHub Actions run `46820702664` (catalogue API tests/build) and Cloudflare Preview check `46820699027` were still in progress at the time of this update. Do not mark this change verified until the workflows finish successfully.
 - Billing migration `0011_billing_subscriptions.sql` has not been confirmed applied to the Pages Preview D1. The endpoint therefore remains an unverified Preview integration until the migration and runtime request are checked.
 - No gateway, live checkout, paid plan activation, customer account billing, bank settlement or production deployment was added by this change.
+
+
+## Per-section visual design controls — development update (2026-12-02)
+
+- Extended the active Website Studio section-design normalizer with bounded corner radius (0–40 px) and an allow-listed shadow style (none/soft/lifted).
+- Added controls to the selected-section editor. Values are normalized during page import/project normalization, then applied to the in-editor preview and standalone HTML renderer used by export/publishing.
+- Invalid shadow values fall back to none; radius values are clamped, and no user-supplied CSS string is accepted.
+- Updated section-design regression cases for accepted values, invalid values and bounds.
+- Source implementation only. The consolidated final browser/export/runtime acceptance phase remains pending as planned; no claim of end-to-end acceptance is made.
