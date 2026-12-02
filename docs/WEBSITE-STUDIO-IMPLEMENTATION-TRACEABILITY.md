@@ -445,3 +445,120 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Associated the Website Name, page identity/slug, page SEO and social-image fields, section type/content/design controls, section image URL/alt text/icon URL, and theme font selectors with their visible labels using unique IDs and `htmlFor`.
 - These changes complement the HTML/CSS/JavaScript/React code editor accessibility work. They do not change the website data model or generation/export behavior.
 - Regression checks verify every targeted label/control pair. Full browser, touch, keyboard and assistive-technology acceptance remains scheduled for the separate testing phase.
+
+
+## Step 1 — Editor and Visual Building accessibility follow-up — 2026-12-02
+
+- Added programmatic visible-label associations for Website Studio project name and generation prompt, the section-type selector, section vertical-spacing/corner-radius/hero-overlay sliders, section button text/link fields, and section-image upload.
+- Added unique accessible names to dynamic section-item text fields so assistive technology can distinguish each item.
+- Added `tests/website-editor-controls-accessibility.test.js` to guard these controls and retain the four Advanced Code Editor label/help/mobile keyboard protections.
+- Source changes are committed on `website-studio-completion` (implementation commit `60d8a84`; regression-test commit `ea64302`). The test/build workflow is not triggered by direct pushes to this branch; PR validation is being requested separately. No CI pass is claimed for these new changes.
+- Step 1 remains in progress. Drag-and-drop pointer/touch/keyboard alternatives, editing interactions, responsive workspace behavior and complete editor control coverage still require review and verification.
+- No Production `main`, Production D1, Cloudflare billing resource, or public deployment was changed.
+
+
+## Step 1 — Visual Editor settings accessibility expansion — 2026-12-02
+
+- Connected visible labels to template selection, reusable component naming, theme body-font-size and section-spacing sliders, header brand text, footer text, Supabase URL/public key, REST API URL, website SEO title/description, favicon URL, and website language.
+- Added accessible names for both custom-domain fields, dynamic theme color controls, and the page noindex checkbox; connected the custom-font upload label.
+- Expanded `tests/website-editor-controls-accessibility.test.js` to cover the new editor controls.
+- Latest changes are on draft validation branch `website-studio-step1-editor-accessibility`; latest test commit `f2af7be`. Cloudflare Pages Preview reported a build in progress for that commit. GitHub Actions test/build status is not yet available; no passing result is claimed.
+- Step 1 remains open. Manual keyboard/touch/browser verification and a full review of editing/reordering interactions are still outstanding.
+- Production `main` and the live Production deployment remain untouched.
+
+
+## Step 1 — Reordering interaction hardening — 2026-12-02
+
+- Page and section drag-and-drop now transfer stable entity IDs instead of array indexes, then resolve the current source item by ID at drop time.
+- Drag operations explicitly advertise move semantics and expose the move drop effect.
+- Kept labelled Move Up/Move Down controls as keyboard and touch-friendly alternatives to pointer drag-and-drop, and clarified this in the reorder help text.
+- Added regression assertions for stable-ID transfer/resolution, move semantics, and the accessible alternatives.
+- Changes are committed on `website-studio-step1-editor-accessibility` (source `10809a2`, tests `cbbc6fb`). Static source assertions were inspected; a full automated test/build run and real browser/touch/keyboard acceptance are not yet confirmed.
+- Step 1 remains in progress; no production merge or deployment was performed.
+
+
+## Step 1 — Keyboard focus and mobile touch refinement — 2026-12-02
+
+- Added a high-visibility `:focus-visible` outline for interactive controls in Website Studio.
+- Increased page/section reorder controls to 42px minimum height on narrow screens and made the row layout wrap cleanly for touch use.
+- Added regression assertions for keyboard focus styling, responsive touch target sizing and touch-action behavior.
+- CSS commit `33e6d5d`; test commit `ebf7c7a`. These are implementation/test guards only; real-device visual verification and the full CI test/build remain outstanding.
+- Existing responsive single-column layout at widths up to 1000px and compact layout at 700px/420px were confirmed in the stylesheet review.
+- Step 1 remains in progress; production was not changed.
+
+
+## WS-006 — Actionable prerequisite feedback — 2026-12-03
+
+- Source: `src/studio/feedback.js` now identifies missing editor prerequisites (section/page selection, template choice, required page before publishing, and initial prompt) as warnings rather than neutral info.
+- Recovery guidance tells users to complete the named requirement without discarding current work. English and Hindi message patterns are covered in `tests/website-studio-workflow-feedback.test.js`.
+- Commits: source `b0fbc3c`, recovery refinement `b693ece`, tests `873b841`.
+- Validation status: automated execution and Preview pending on exact latest head; implementation is not yet accepted.
+
+
+## WS-006 — contradictory template-severity regression correction — 2026-12-03
+
+- Exact-head audit found one stale assertion in `tests/website-studio-workflow-feedback.test.js`: the same “Choose a template to continue.” message was expected to be both `info` and `warning` in separate tests.
+- Corrected the classification regression to expect `warning` and added a separate neutral informational message assertion, preserving coverage of both severities.
+- Test correction commit: `3e0705d`.
+- Validation: no GitHub Actions workflow run or combined status was returned for the immediately preceding source/doc head `3b2c3d0`; Cloudflare Pages reported a successful Preview deployment for `3b2c3d0` (Preview URL `https://932189ea.ai-creation-universe.pages.dev`). The new test-only commit `3e0705d` has not yet been validated by CI or a fresh Preview.
+- WS-006 remains IN PROGRESS; Step 1 remains OPEN. No Production merge/deployment or Production data change.
+
+
+## WS-006 — AI generation success severity correction — 2026-12-03
+
+- Continued audit of all 165 `setMessage()` call sites and compared actual editor success messages against the shared severity classifier.
+- Found a genuine misclassification: `AI Website successfully generated!` used the verb “generated”, which was missing from the success vocabulary and therefore fell through to neutral `info`. Added `generated` and `optimized` to success recognition.
+- Added regression coverage for “AI Website successfully generated!”, “AI generated a new website.” and image optimization success.
+- Source commit: `918a379`; test commit: `dfc18e7`.
+- Exact-head `npm test`, build and fresh Preview have not yet been run/confirmed. Previous head had no GitHub Actions runs or combined status; do not infer validation from an earlier Preview.
+- WS-006 remains IN PROGRESS; Step 1 remains OPEN. No merge to Production or Production data changes.
+
+
+## WS-006 — negated AI generation/optimization outcome guard — 2026-12-03
+
+- `src/studio/feedback.js` now guards negated `generate/generated` and `optimize/optimized` actions in addition to existing save/publish/import/etc. verbs. This closes a false-positive severity path introduced when generation/optimization were added to the success vocabulary.
+- `tests/website-studio-workflow-feedback.test.js` covers “was not generated”, “wasn't generated”, “was not optimized”, and “did not optimize”, plus affirmative success controls.
+- Source commit `acc9476`; test commit `2c4e524`.
+- Automated execution, exact-head CI/build and fresh Preview are pending. No Production change.
+
+
+## WS-006 — reusable-component name prerequisite feedback — 2026-12-03
+
+- The real editor prompt “Enter a name for this reusable component.” is now classified as a warning, with recovery guidance to complete the required information while preserving current work.
+- Source commit `0b711ef`; regression test commit `9b89cf0`.
+- Exact-head automated test/build and Preview verification pending; no Production changes.
+
+
+## WS-006 — project lookup and image format prerequisite feedback — 2026-12-03
+
+- Added explicit warning/recovery handling for a saved project name that cannot be found and for the image picker asking for a supported PNG/JPG/WebP/GIF file.
+- Source commit `afe64c7`; regression test commit `fa17e4e`.
+- Automated verification and fresh Preview remain pending; no Production changes.
+
+
+## WS-006 — save/rename success and duplicate-name recovery — 2026-12-03
+
+- Added explicit success recognition for `successful` and `renamed`, protected by the negation guard. Added actionable duplicate-name conflict warning and unique-name recovery guidance.
+- Source commits `ed768ef`, `315106f`; test commit `efbd2f8`.
+- Exact-head automated tests/build and Preview remain pending. Production unchanged.
+
+
+## WS-006 — operation-specific Cloud/ZIP/media/local recovery — 2026-12-03
+
+- `src/studio/feedback.js` now has distinct recovery paths for the 1.5 MB Cloud Save limit and size-estimation failure; ZIP security blocks; image/icon/font URL and upload failures; local saved-project/version-history failures; and publishing before custom-domain connection.
+- Regression coverage added in `tests/website-studio-workflow-feedback.test.js` for all five groups. Source commit `2a0bd75`; tests `8b11e30`.
+- Exact-head automated tests/build and Preview/runtime acceptance remain pending. No Production changes.
+
+
+## WS-006 — local-only save and imported-hosting trust warnings — 2026-12-03
+
+- Corrected mixed-result classification for local-only saves and imported private backups with untrusted hosting/domain status. Added recovery paths for device storage quota failure that preserve current work and avoid destructive browser-data cleanup.
+- Regression tests cover both local-save variants, imported backup status, and device storage quota. Source `05105be`; tests `1252a6e`.
+- Exact-head automated tests/build and Preview/runtime acceptance remain pending; Production unchanged.
+
+
+## WS-006 — HTML import recovery routing and test harness repair — 2026-12-03
+
+- `getWebsiteStudioRecoveryGuidance()` now checks HTML import before generic import, preventing failed HTML uploads from receiving private-JSON backup instructions.
+- `tests/website-studio-workflow-feedback.test.js` now imports `classifyWebsiteStudioFeedback` and `getWebsiteStudioRecoveryGuidance` from the production helper module. Added regression coverage for both failed HTML import and invalid standalone-HTML file guidance.
+- Source commits `74393e6`, `68ce0ae`; tests `1f9a87b`. Exact-head `npm test`, `npm run build`, CI and Preview acceptance pending. Production unchanged.

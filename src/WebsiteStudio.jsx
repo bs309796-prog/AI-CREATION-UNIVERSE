@@ -13,6 +13,7 @@ import { safeImageSource } from "./studio/website-images.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES } from "./studio/website-normalization.js";
+import { classifyWebsiteStudioFeedback, getWebsiteStudioRecoveryGuidance } from "./studio/feedback.js";
 import { filterBlogPosts } from "./studio/blog-admin.js";
 import { prepareBlogPostPayload } from "./studio/blog-post-validation.js";
 import { filterStoreOrders, STORE_ORDER_FILTER_STATUSES, buildStoreOrdersCsv, buildStoreProductsCsv, filterStoreProducts, STORE_PRODUCT_FILTER_STATUSES, filterStoreCategories, buildStoreCategoriesCsv } from "./studio/store-admin.js";
@@ -1389,7 +1390,12 @@ export default function WebsiteStudio({ onBack }) {
   const [loading, setLoading] = useState(false);
   const [generationError, setGenerationError] = useState("");
   const [lastGenerationMode, setLastGenerationMode] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessageText] = useState("");
+  const [messageSeverity, setMessageSeverity] = useState("info");
+  const setMessage = (nextMessage, severity) => {
+    setMessageText(nextMessage);
+    setMessageSeverity(severity || classifyWebsiteStudioFeedback(nextMessage));
+  };
   const [device, setDevice] = useState("desktop");
   const [imageStatus, setImageStatus] = useState("");
   const [showSEO, setShowSEO] = useState(false);
@@ -2181,9 +2187,9 @@ export default function WebsiteStudio({ onBack }) {
 
   const onPageDrop = (event, targetIndex) => {
     event.preventDefault();
-    const rawSourceIndex = event.dataTransfer.getData("page-index");
-    if (rawSourceIndex === "") return;
-    const sourceIndex = Number(rawSourceIndex);
+    const draggedPageId = event.dataTransfer.getData("application/x-acu-page-id") || event.dataTransfer.getData("text/plain");
+    if (!draggedPageId) return;
+    const sourceIndex = website.pages.findIndex(page => page.id === draggedPageId);
     if (!Number.isInteger(sourceIndex) || sourceIndex < 0 ||
         sourceIndex >= website.pages.length || targetIndex < 0 ||
         targetIndex >= website.pages.length || sourceIndex === targetIndex) return;
@@ -2214,9 +2220,9 @@ export default function WebsiteStudio({ onBack }) {
 
   const onSectionDrop = (event, targetIndex) => {
     event.preventDefault();
-    const rawSourceIndex = event.dataTransfer.getData("section-index");
-    if (rawSourceIndex === "") return;
-    const sourceIndex = Number(rawSourceIndex);
+    const draggedSectionId = event.dataTransfer.getData("application/x-acu-section-id") || event.dataTransfer.getData("text/plain");
+    if (!draggedSectionId) return;
+    const sourceIndex = activePage?.sections.findIndex(section => section.id === draggedSectionId) ?? -1;
     if (!Number.isInteger(sourceIndex) || !activePage ||
         sourceIndex < 0 || sourceIndex >= activePage.sections.length ||
         targetIndex < 0 || targetIndex >= activePage.sections.length ||
@@ -3909,10 +3915,11 @@ export default function WebsiteStudio({ onBack }) {
         <input ref={existingHtmlImportRef} type="file" accept=".html,.htm,text/html" hidden onChange={importExistingHTML} />
       </div>
 
-      {message && <div style={{ padding: 10, background: "#eef2ff", borderRadius: 8, marginBottom: 12 }}>{message}</div>}
+      {cloudLoading && <p role="status" aria-live="polite" aria-atomic="true" style={{ fontSize: 12, margin: "0 0 10px", color: "#475569" }}>Website Studio operation in progress. Please wait…</p>}
+      {message && <div role={messageSeverity === "error" ? "alert" : "status"} aria-live={messageSeverity === "error" || messageSeverity === "warning" ? "assertive" : "polite"} aria-atomic="true" data-feedback-severity={messageSeverity} style={{ padding: 10, background: messageSeverity === "error" ? "#fee2e2" : messageSeverity === "warning" ? "#fef3c7" : messageSeverity === "success" ? "#dcfce7" : "#eef2ff", color: "#1f2937", borderRadius: 8, marginBottom: 12 }}>{message}{(messageSeverity === "error" || messageSeverity === "warning") && <p role="note" style={{ margin: "8px 0 0", fontSize: 12 }}>{getWebsiteStudioRecoveryGuidance(message)}</p>}</div>}
       {showSharedReleases && <div className="studio-panel" style={{ marginBottom: 14 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-          <h3 style={{ margin: 0 }}>Shared Website Releases</h3>
+          <h3 style={{ margin: 0 }}>Shared Website Releases</h3>{sharedReleaseLoading && <span role="status" aria-live="polite">Loading shared release history…</span>}
           <button style={buttonStyle} onClick={() => setShowSharedReleases(false)}>Close</button>
         </div>
         <p style={{ fontSize: 13 }}>Restore a previous published version. The current version is kept in history.</p>
@@ -3957,7 +3964,7 @@ export default function WebsiteStudio({ onBack }) {
               New shared custom-domain connections are disabled. Existing domains can still be checked or removed.
             </p>}
             <label>Custom Domain</label>
-            <input style={inputStyle} value={sharedDomainInput} disabled={!sharedDomainCapability?.ready || !sharedDomainCapability?.creationEnabled}
+            <input aria-label="Custom domain for shared hosting" style={inputStyle} value={sharedDomainInput} disabled={!sharedDomainCapability?.ready || !sharedDomainCapability?.creationEnabled}
               onChange={e => setSharedDomainInput(e.target.value)}
               placeholder="www.example.com or shop.example.com" />
             <button style={buttonStyle} onClick={() => manageSharedDomain("add")}
@@ -3989,7 +3996,7 @@ export default function WebsiteStudio({ onBack }) {
           </>
         ) : <>
         <label>Custom Domain</label>
-        <input style={inputStyle} value={customDomainInput} onChange={e => setCustomDomainInput(e.target.value)}
+        <input aria-label="Custom domain" style={inputStyle} value={customDomainInput} onChange={e => setCustomDomainInput(e.target.value)}
           placeholder="www.example.com or example.com" />
         <button style={buttonStyle} onClick={addCustomDomain} disabled={cloudLoading || !customDomainInput.trim()}>
           {cloudLoading ? "Connecting..." : "Connect Custom Domain"}
@@ -4177,7 +4184,7 @@ export default function WebsiteStudio({ onBack }) {
           <button style={buttonStyle} onClick={() => setBlogDraft({ id: "", title: "", slug: "", excerpt: "", contentMarkdown: "", authorName: "", coverImageUrl: "", tags: "", categoryId: "", status: "draft", seoTitle: "", seoDescription: "" })}>Clear Editor</button>
         </div>
         <div style={{ marginTop: 16 }}>
-          <strong>Saved Articles ({blogPosts.length})</strong>
+          <strong>Saved Articles ({blogPosts.length})</strong>{blogLoading && <span role="status" aria-live="polite" style={{ fontSize: 12 }}>Loading articles…</span>}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 8, margin: "10px 0" }}>
             <input style={inputStyle} type="search" aria-label="Search saved articles" value={blogPostSearch} onChange={event => setBlogPostSearch(event.target.value)} placeholder="Search title, excerpt, author, tags or slug" />
             <select style={inputStyle} aria-label="Filter articles by status" value={blogPostStatus} onChange={event => setBlogPostStatus(event.target.value)}>
@@ -4218,7 +4225,7 @@ export default function WebsiteStudio({ onBack }) {
         </div>
         <label>Product description</label><textarea style={{ ...inputStyle, minHeight: 90 }} value={storeDraft.description} onChange={event => setStoreDraft(old => ({ ...old, description: event.target.value }))} placeholder="Product features, specifications and details" />
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}><button style={{ ...buttonStyle, background: "#0f766e", color: "#fff" }} onClick={saveStoreProduct} disabled={storeLoading || !storeDraft.name.trim() || storeDraft.price === ""}>{storeDraft.id ? "Update Product" : "Save Product"}</button><button style={buttonStyle} onClick={() => setStoreDraft({ id: "", name: "", slug: "", sku: "", description: "", imageUrl: "", price: "", compareAtPrice: "", currency: "INR", inventoryQuantity: "", categoryId: "", isActive: true })}>Clear Product Editor</button></div>
-        <div style={{ marginTop: 16 }}><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}><strong>Catalog Products ({filteredStoreProducts.length} of {storeProducts.length})</strong><button style={buttonStyle} onClick={downloadStoreProductsCsv} disabled={!filteredStoreProducts.length || storeLoading}>Export Filtered Products CSV</button></div>
+        <div style={{ marginTop: 16 }}><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}><strong>Catalog Products ({filteredStoreProducts.length} of {storeProducts.length})</strong>{storeLoading && <span role="status" aria-live="polite" style={{ fontSize: 12 }}>Loading store data…</span>}<button style={buttonStyle} onClick={downloadStoreProductsCsv} disabled={!filteredStoreProducts.length || storeLoading}>Export Filtered Products CSV</button></div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 8, marginTop: 9 }}><div><label htmlFor="store-product-search">Search products</label><input id="store-product-search" style={inputStyle} value={storeProductSearch} onChange={event => setStoreProductSearch(event.target.value)} placeholder="Name, slug, SKU, description..." /></div><div><label htmlFor="store-product-status">Filter catalog</label><select id="store-product-status" style={inputStyle} value={storeProductStatus} onChange={event => setStoreProductStatus(event.target.value)}>{STORE_PRODUCT_FILTER_STATUSES.map(status => <option key={status} value={status}>{status === "all" ? "All products" : status === "active" ? "Active products" : "Archived products"}</option>)}</select></div></div>
           {filteredStoreProducts.length ? filteredStoreProducts.map(product => <div key={product.id} style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", padding: 10, borderBottom: "1px solid #475569" }}><span><strong>{product.name}</strong><small style={{ display: "block" }}>{product.sku} · {product.currency} {(product.priceMinor / 100).toFixed(2)} · {product.inventoryQuantity == null ? "Unlimited stock" : product.inventoryQuantity + " in stock"} · {product.isActive ? "Active" : "Archived"}</small></span><span style={{ display: "flex", gap: 6 }}><button style={buttonStyle} onClick={() => editStoreProduct(product)}>Edit</button><button style={{ ...buttonStyle, background: "#991b1b", color: "#fff" }} onClick={() => archiveStoreProduct(product.id)} disabled={storeLoading || !product.isActive}>Archive</button></span></div>) : <p style={{ fontSize: 13 }}>{storeProducts.length ? "No products match the current search or catalog filter." : "No catalog products loaded. Save the website to Cloud, then refresh Store Manager."}</p>}
         </div>
@@ -4233,6 +4240,7 @@ export default function WebsiteStudio({ onBack }) {
         <h3>🔐 Website Owner Inbox</h3>
         <p style={{ fontSize: 13 }}>हर website का अलग private Owner Key होता है। Save to Cloud करने पर Owner Inbox अपने-आप activate हो जाता है। Private JSON backup सुरक्षित रखें। Owner Key public HTML या Website ZIP में शामिल नहीं किया जाएगा।</p>
         <p style={{ fontSize: 12, overflowWrap: "anywhere" }}>Website ID: {website.projectId}</p>
+        {inboxLoading && <p role="status" aria-live="polite" aria-atomic="true" style={{ fontSize: 12 }}>Owner Inbox is loading or processing your request…</p>}
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {!inboxActivated && <button style={buttonStyle} onClick={activateOwnerInbox}>Activate Owner Inbox</button>}
           <button style={buttonStyle} onClick={loadOwnerInbox} disabled={inboxLoading}>{inboxLoading ? "Loading..." : "Refresh Inbox"}</button>
@@ -4276,7 +4284,8 @@ export default function WebsiteStudio({ onBack }) {
       <div className="studio-panel" style={{ marginBottom: 14 }}>
         <h3 style={{ marginTop: 0 }}>Start from a Website Template</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-          <select style={{ ...inputStyle, flex: "1 1 220px", margin: 0 }} value={selectedTemplate}
+          <label htmlFor="ws-template-select">Website template</label>
+          <select id="ws-template-select" style={{ ...inputStyle, flex: "1 1 220px", margin: 0 }} value={selectedTemplate}
             onChange={e => setSelectedTemplate(e.target.value)}>
             {WEBSITE_TEMPLATES.map(template => <option key={template.id} value={template.id}>{template.label}</option>)}
           </select>
@@ -4320,8 +4329,8 @@ export default function WebsiteStudio({ onBack }) {
           <h3>Pages Manager</h3>
           {website.pages.map((page, index) => (
             <div key={page.id} className="studio-page-row" draggable
-              onDragStart={e => e.dataTransfer.setData("page-index", String(index))}
-              onDragOver={e => e.preventDefault()}
+              onDragStart={e => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("application/x-acu-page-id", page.id); e.dataTransfer.setData("text/plain", page.id); }}
+              onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; }}
               onDrop={e => onPageDrop(e, index)}
               style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 7, alignItems: "center" }}>
               <button type="button" style={{ ...buttonStyle, flex: 1, minWidth: 120, textAlign: "left", background: activePage?.id === page.id ? "#ede9fe" : "#fff" }}
@@ -4336,7 +4345,7 @@ export default function WebsiteStudio({ onBack }) {
               <button type="button" style={buttonStyle} title="Delete page" aria-label={`Delete page ${page.title}`} onClick={() => deletePage(page.id)}>×</button>
             </div>
           ))}
-          <small>Drag pages to reorder them, or use the up/down buttons.</small>
+          <small id="ws-page-reorder-help">Drag pages to reorder them, or use the labelled Move page up/down buttons for keyboard and touch-friendly reordering.</small>
           <button style={{ ...buttonStyle, width: "100%" }} onClick={addPage}>+ Add Page</button>
 
           <hr />
@@ -4348,11 +4357,11 @@ export default function WebsiteStudio({ onBack }) {
           </select>
           {activePage?.sections.map((section, index) => (
             <div className="studio-section-row" key={section.id} draggable
-              onDragStart={e => e.dataTransfer.setData("section-index", String(index))}
-              onDragOver={e => e.preventDefault()}
+              onDragStart={e => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("application/x-acu-section-id", section.id); e.dataTransfer.setData("text/plain", section.id); }}
+              onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; }}
               onDrop={e => onSectionDrop(e, index)}
               style={{}}>
-              <button className="studio-section-name" style={{ ...buttonStyle, background: activeSectionId === section.id ? "#ede9fe" : "#fff" }}
+              <button className="studio-section-name" type="button" aria-label={`Select ${section.type} section ${section.title || "Untitled"}`} style={{ ...buttonStyle, background: activeSectionId === section.id ? "#ede9fe" : "#fff" }}
                 onClick={() => setActiveSectionId(section.id)}>
                 ⠿ {section.type}: {section.title || "Untitled"}
               </button>
@@ -4364,11 +4373,12 @@ export default function WebsiteStudio({ onBack }) {
               <button type="button" style={buttonStyle} title="Delete section" aria-label={`Delete ${section.type} section`} onClick={() => removeSection(section.id)}>×</button>
             </div>
           ))}
-          <small>Sections को ऊपर/नीचे खिसकाएँ या drag करके क्रम बदलें।</small>
+          <small id="ws-section-reorder-help">Sections को drag करके क्रम बदलें, या keyboard और touch-friendly reordering के लिए labelled Move section up/down buttons इस्तेमाल करें।</small>
           <hr />
           <h4>Reusable Component Library</h4>
           <p style={{ fontSize: 12 }}>Save a designed section once, then insert copies on any page in this website.</p>
-          <input style={inputStyle} value={reusableComponentName} maxLength={80}
+          <label htmlFor="ws-reusable-component-name">Reusable component name</label>
+          <input id="ws-reusable-component-name" style={inputStyle} value={reusableComponentName} maxLength={80}
             onChange={event => setReusableComponentName(event.target.value)} placeholder="Component name (e.g. Premium Hero)" />
           <button type="button" style={{ ...buttonStyle, width: "100%" }} onClick={saveActiveSectionAsReusable} disabled={!activeSection}>Save Selected Section as Component</button>
           {(website.reusableComponents || []).length ? (website.reusableComponents || []).map(component => (
@@ -4420,7 +4430,7 @@ export default function WebsiteStudio({ onBack }) {
               placeholder="https://example.com/social-preview.jpg" />
             <small>Use a public HTTPS image (ideally 1200 × 630). If blank, the page hero/section image is used automatically.</small>
             <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 12 }}>
-              <input type="checkbox" checked={activePage.noIndex === true}
+              <input type="checkbox" aria-label="Hide this page from search engine indexing" checked={activePage.noIndex === true}
                 onChange={e => updatePage(activePage.id, { noIndex: e.target.checked })} />
               Hide this page from search engine indexing (noindex)
             </label>
@@ -4589,7 +4599,7 @@ export default function WebsiteStudio({ onBack }) {
             {["background", "surface", "text", "accent"].map(key => (
               <label key={key} style={{ display: "block", marginBottom: 10 }}>
                 {key.toUpperCase()}
-                <input type="color" value={website.theme[key] || "#ffffff"}
+                <input type="color" aria-label={`${key} theme color`} value={website.theme[key] || "#ffffff"}
                   onChange={e => updateWebsite({ theme: { ...website.theme, [key]: e.target.value } })}
                   style={{ display: "block", width: "100%", height: 38 }} />
               </label>
@@ -4607,12 +4617,12 @@ export default function WebsiteStudio({ onBack }) {
             <select id="ws-theme-heading-font" style={inputStyle} value={website.theme.headingFont || website.theme.font} onChange={e => updateWebsite({ theme: { ...website.theme, headingFont: e.target.value } })}>
               <option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="'Trebuchet MS', sans-serif">Trebuchet</option><option value="Verdana, sans-serif">Verdana</option>
             </select>
-            <label>Body Font Size ({website.theme.bodyFontSize || 18}px)</label>
-            <input type="range" min="14" max="22" value={website.theme.bodyFontSize || 18} onChange={e => updateWebsite({ theme: { ...website.theme, bodyFontSize: Number(e.target.value) } })} style={{ width: "100%" }} />
-            <label>Section Spacing ({website.theme.sectionSpacing || 65}px)</label>
-            <input type="range" min="32" max="100" step="4" value={website.theme.sectionSpacing || 65} onChange={e => updateWebsite({ theme: { ...website.theme, sectionSpacing: Number(e.target.value) } })} style={{ width: "100%" }} />
-            <label>Upload Custom Font (.woff2, .woff, .ttf, .otf)</label>
-            <input type="file" aria-label="Upload custom font" accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf" style={inputStyle} onChange={uploadCustomFont} />
+            <label htmlFor="ws-theme-body-font-size">Body Font Size ({website.theme.bodyFontSize || 18}px)</label>
+            <input id="ws-theme-body-font-size" type="range" min="14" max="22" value={website.theme.bodyFontSize || 18} onChange={e => updateWebsite({ theme: { ...website.theme, bodyFontSize: Number(e.target.value) } })} style={{ width: "100%" }} />
+            <label htmlFor="ws-theme-section-spacing">Section Spacing ({website.theme.sectionSpacing || 65}px)</label>
+            <input id="ws-theme-section-spacing" type="range" min="32" max="100" step="4" value={website.theme.sectionSpacing || 65} onChange={e => updateWebsite({ theme: { ...website.theme, sectionSpacing: Number(e.target.value) } })} style={{ width: "100%" }} />
+            <label htmlFor="ws-custom-font-upload">Upload Custom Font (.woff2, .woff, .ttf, .otf)</label>
+            <input id="ws-custom-font-upload" type="file" aria-label="Upload custom font" accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf" style={inputStyle} onChange={uploadCustomFont} />
             {(website.customFonts || []).map(font => <div key={font.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: 8, border: "1px solid #64748b", borderRadius: 8, marginTop: 7 }}>
               <span style={{ fontSize: 12 }}>{font.name}</span>
               <button type="button" style={buttonStyle} onClick={() => {
@@ -4623,8 +4633,8 @@ export default function WebsiteStudio({ onBack }) {
             <small>Upload up to 4 custom fonts. Each file is limited to 120 KB; total embedded font data is limited to 360 KB.</small>
             <hr />
             <h4>Header Settings</h4>
-            <label>Header Brand / Logo Text</label>
-            <input style={inputStyle} maxLength={100} value={website.header?.brandText || website.name}
+            <label htmlFor="ws-header-brand-text">Header Brand / Logo Text</label>
+            <input id="ws-header-brand-text" style={inputStyle} maxLength={100} value={website.header?.brandText || website.name}
               onChange={e => updateWebsite({ header: { ...(website.header || {}), brandText: e.target.value } })} />
             <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
               <input type="checkbox" checked={website.header?.showBrand !== false}
@@ -4643,8 +4653,8 @@ export default function WebsiteStudio({ onBack }) {
             </label>
             <hr />
             <h4>Footer Settings</h4>
-            <label>Footer Text</label>
-            <textarea style={inputStyle} maxLength={300} value={website.footer?.text ?? ""}
+            <label htmlFor="ws-footer-text">Footer Text</label>
+            <textarea id="ws-footer-text" style={inputStyle} maxLength={300} value={website.footer?.text ?? ""}
               onChange={e => updateWebsite({ footer: { ...(website.footer || {}), text: e.target.value } })} />
             <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
               <input type="checkbox" checked={website.footer?.show !== false}
@@ -4657,15 +4667,15 @@ export default function WebsiteStudio({ onBack }) {
           <button style={buttonStyle} onClick={() => setShowIntegrations(!showIntegrations)}>🔌 Database & API Integrations</button>
           {showIntegrations && <div style={{ marginTop: 12 }}>
             <h4>Supabase Database</h4>
-            <label>Supabase Project URL</label>
-            <input style={inputStyle} type="url" placeholder="https://your-project.supabase.co"
+            <label htmlFor="ws-supabase-url">Supabase Project URL</label>
+            <input id="ws-supabase-url" style={inputStyle} type="url" placeholder="https://your-project.supabase.co"
               value={website.integrations?.supabase?.url || ""}
               onChange={e => updateWebsite({ integrations: {
                 ...(website.integrations || {}),
                 supabase: { ...(website.integrations?.supabase || {}), url: e.target.value }
               } })} />
-            <label>Supabase Publishable / Anon Key</label>
-            <textarea style={inputStyle} rows={3} placeholder="sb_publishable_... or legacy anon JWT"
+            <label htmlFor="ws-supabase-anon-key">Supabase Publishable / Anon Key</label>
+            <textarea id="ws-supabase-anon-key" style={inputStyle} rows={3} placeholder="sb_publishable_... or legacy anon JWT"
               value={website.integrations?.supabase?.anonKey || ""}
               onChange={e => updateWebsite({ integrations: {
                 ...(website.integrations || {}),
@@ -4673,8 +4683,8 @@ export default function WebsiteStudio({ onBack }) {
               } })} />
             <p style={{ fontSize: 12, opacity: 0.85 }}>This key is public by design and will be included in exported website code. Enable Supabase Row Level Security (RLS) and write strict policies for every exposed table. Never enter a service_role key or database password here.</p>
             <h4>Public REST API</h4>
-            <label>HTTPS API Base URL</label>
-            <input style={inputStyle} type="url" placeholder="https://api.example.com/v1"
+            <label htmlFor="ws-rest-api-base-url">HTTPS API Base URL</label>
+            <input id="ws-rest-api-base-url" style={inputStyle} type="url" placeholder="https://api.example.com/v1"
               value={website.integrations?.rest?.baseUrl || ""}
               onChange={e => updateWebsite({ integrations: {
                 ...(website.integrations || {}),
@@ -4693,19 +4703,19 @@ export default function WebsiteStudio({ onBack }) {
           <hr />
           <button style={buttonStyle} onClick={() => setShowSEO(!showSEO)}>🔎 SEO Settings</button>
           {showSEO && <div style={{ marginTop: 12 }}>
-            <label>SEO Title</label>
-            <input style={inputStyle} value={website.seo.title}
+            <label htmlFor="ws-site-seo-title">SEO Title</label>
+            <input id="ws-site-seo-title" style={inputStyle} value={website.seo.title}
               onChange={e => updateWebsite({ seo: { ...website.seo, title: e.target.value } })} />
-            <label>SEO Description</label>
-            <textarea style={inputStyle} value={website.seo.description}
+            <label htmlFor="ws-site-seo-description">SEO Description</label>
+            <textarea id="ws-site-seo-description" style={inputStyle} value={website.seo.description}
               onChange={e => updateWebsite({ seo: { ...website.seo, description: e.target.value } })} />
-            <label>Favicon URL (browser tab icon)</label>
-            <input style={inputStyle} type="url" value={website.seo.faviconUrl || ""}
+            <label htmlFor="ws-site-favicon-url">Favicon URL (browser tab icon)</label>
+            <input id="ws-site-favicon-url" style={inputStyle} type="url" value={website.seo.faviconUrl || ""}
               onChange={e => updateWebsite({ seo: { ...website.seo, faviconUrl: e.target.value.slice(0, 2048) } })}
               placeholder="https://example.com/favicon.png" />
             <small>Use an HTTPS image URL. It will appear as the browser tab icon on every page.</small>
-            <label>Website Language</label>
-            <select style={inputStyle} value={website.seo.language || "en"}
+            <label htmlFor="ws-site-language">Website Language</label>
+            <select id="ws-site-language" style={inputStyle} value={website.seo.language || "en"}
               onChange={e => updateWebsite({ seo: { ...website.seo, language: e.target.value } })}>
               {WEBSITE_LANGUAGES.map(language => <option key={language.value} value={language.value}>{language.label}</option>)}
             </select>

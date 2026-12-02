@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+const styles = await readFile(new URL("../src/style.css", import.meta.url), "utf8");
 
 test("Website Studio generation and section controls have programmatic labels", () => {
   const controlIds = [
@@ -14,7 +15,21 @@ test("Website Studio generation and section controls have programmatic labels", 
     "ws-hero-overlay-opacity",
     "ws-section-button-text",
     "ws-section-button-url",
-    "ws-section-image-upload"
+    "ws-section-image-upload",
+    "ws-template-select",
+    "ws-reusable-component-name",
+    "ws-theme-body-font-size",
+    "ws-theme-section-spacing",
+    "ws-header-brand-text",
+    "ws-footer-text",
+    "ws-supabase-url",
+    "ws-supabase-anon-key",
+    "ws-rest-api-base-url",
+    "ws-site-seo-title",
+    "ws-site-seo-description",
+    "ws-site-favicon-url",
+    "ws-site-language",
+    "ws-custom-font-upload"
   ];
 
   for (const id of controlIds) {
@@ -25,6 +40,8 @@ test("Website Studio generation and section controls have programmatic labels", 
 
 test("dynamic section item fields have unique, descriptive accessible names", () => {
   assert.match(source, /aria-label=\{\x60Item \$\{index \+ 1\} content\x60\}/);
+  assert.match(source, /aria-label=\{\x60\$\{key\} theme color\x60\}/);
+  assert.match(source, /aria-label="Hide this page from search engine indexing"/);
 });
 
 test("advanced code fields retain label, help and mobile keyboard protections", () => {
@@ -33,4 +50,29 @@ test("advanced code fields retain label, help and mobile keyboard protections", 
     assert.match(source, new RegExp('id="' + id + '" aria-describedby="ws-code-editor-help" spellCheck=\{false\}'));
   }
   assert.match(source, /autoCapitalize="off" autoCorrect="off"/);
+});
+
+
+test("page and section reordering use stable ids and accessible move controls", () => {
+  assert.match(source, /application\/x-acu-page-id/);
+  assert.match(source, /application\/x-acu-section-id/);
+  assert.match(source, /findIndex\(page => page\.id === draggedPageId\)/);
+  assert.match(source, /findIndex\(section => section\.id === draggedSectionId\)/);
+  assert.match(source, /Move page up/);
+  assert.match(source, /Move page down/);
+  assert.match(source, /Move section up/);
+  assert.match(source, /Move section down/);
+  assert.match(source, /ws-page-reorder-help/);
+  assert.match(source, /ws-section-reorder-help/);
+  assert.match(source, /effectAllowed = "move"/);
+});
+
+
+test("Website Studio keeps visible keyboard focus and usable mobile reorder targets", () => {
+  assert.match(styles, /website-studio-workspace :is\(button, input, textarea, select, a, \[tabindex\]\):focus-visible/);
+  assert.match(styles, /outline: 3px solid #55d9f4/);
+  assert.match(styles, /@media \(max-width: 700px\)/);
+  assert.match(styles, /studio-page-row > button,[\s\S]*?min-height: 42px !important/);
+  assert.match(styles, /studio-section-row > button/);
+  assert.match(styles, /touch-action: manipulation/);
 });

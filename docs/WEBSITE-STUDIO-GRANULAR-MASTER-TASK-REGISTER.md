@@ -1,0 +1,367 @@
+# Website Studio — Granular Master Task Register (0–100%)
+
+**Purpose:** canonical, append-only task ledger for every Website Studio requirement, from product definition through implementation, testing, remediation and release readiness. This is NOT limited to the owner's eight high-level work stages.
+
+**Scope authority:** `docs/AI-CREATION-UNIVERSE-UNIFIED-MASTER-ROADMAP.md`, preserving the original 25-Nov roadmap and owner-supplied product plans.  
+**Operational checkpoint:** `docs/WEBSITE-STUDIO-DEVELOPMENT-CONTROL-LEDGER.md`  
+**History:** `docs/AI-CREATION-UNIVERSE-PROJECT-HISTORY-INVENTORY.md`
+
+## Rules — do not violate
+
+1. Every independently verifiable requirement gets a permanent ID. IDs are never reused or renumbered. Add tasks whenever deeper analysis discovers missing requirements; the total is allowed to grow beyond 50/100.
+2. Do not treat the eight owner-facing stages as the complete task inventory. They are navigation/grouping only. This register is the granular plan.
+3. Each task has separate evidence fields: source, automated tests, Preview/runtime, browser/device acceptance, security/privacy, Production. Source presence alone is never DONE.
+4. Allowed statuses: PENDING; IN PROGRESS; IMPLEMENTED — UNVERIFIED; BLOCKED; DONE; REOPENED; NOT APPLICABLE (with reason).
+5. Never redo a DONE task unless a reproducible defect, regression, changed requirement or planned acceptance test requires reopening it.
+6. Before coding, inspect current branch/source/tests and existing task evidence. Reuse working implementation; do not recreate files/features because of chat reset.
+7. On each small task completion, update this register and the Development Control Ledger in the same development branch before proceeding to the next task. Record commit SHA and evidence. No background-update promise when no active session exists.
+8. Keep all work in development branches/Preview. No Production main, Production D1, DNS, secrets, billable services, customer-facing payment or release changes without explicit owner approval.
+9. Do not claim the inventory is exhaustive until the original roadmap, v2.0 plan, unified roadmap, completion plan, traceability, six-step infrastructure tracker, source tree, commits, CI, Preview history and owner-reported tests have been reconciled.
+10. A final development-complete declaration requires every in-scope task DONE or explicitly N/A with reason, plus the separate full acceptance phase completed or clearly listed as outstanding. Never hide a blocker.
+
+## Status key and initial confidence
+
+- **IMPLEMENTED — UNVERIFIED (historical source record):** prior plans/history say source exists, but current-head verification is outstanding.
+- **IN PROGRESS:** current active work or audit.
+- **PENDING:** no sufficient implementation evidence in current record.
+- **BLOCKED:** dependency/approval prevents safe completion.
+- All initial entries are provisional until task-by-task audit links exact current source commits and test evidence.
+
+## Owner-facing stages (not the full task count)
+
+A. Editor & Visual Building  
+B. Media & Blog CMS  
+C. Store & E-commerce  
+D. Accounts & Cloud Projects  
+E. Real AI Generation  
+F. Publishing & Hosting  
+G. Export & SEO  
+H. Security & Development Readiness  
+Then: consolidated Testing, Bug Fixing, Accessibility, Performance, Security Audit and Release Acceptance. Additional stages/tasks may be added whenever required.
+
+## Granular task register
+
+### 00 — Product definition, UX architecture and design system
+| ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
+|---|---|---|---|
+| WS-001 | Reconcile all original product requirements and preserve scope | IN PROGRESS | AUDIT-HISTORY-001; reconcile all source plans |
+| WS-002 | Define non-technical creator end-to-end journey | IMPLEMENTED — UNVERIFIED | Unified roadmap; map screens and verify current UX |
+| WS-003 | Define complete Website Studio information architecture/navigation | IMPLEMENTED — UNVERIFIED | Active Builder/history; audit every route and screen |
+| WS-004 | Premium consistent design system, tokens, typography, spacing, themes | IMPLEMENTED — UNVERIFIED | Source recorded; visual acceptance pending |
+| WS-005 | Responsive desktop/tablet/mobile shell and editor layout | IMPLEMENTED — UNVERIFIED | Historical preview controls; device acceptance pending |
+| WS-006 | Loading, empty, success, warning, error and recovery states | IN PROGRESS — IMPLEMENTATION, CI AND EXACT-COMMIT PREVIEW DEPLOYMENT PASS; INTERACTIVE ACCEPTANCE PENDING | Accessible severity-aware feedback, contextual recovery guidance and Blog/Store/cloud/publishing/domain/Owner Inbox/shared-release live loading announcements are implemented. Historical failure retained: run `46938328749` had 280/282 pass (2 failed: obsolete markup assertion; Owner Inbox recovery misclassification); run `46938926227` also failed before build. Targeted fixes: `496d0ece`, `6bc5e1e`. Exact code head `43314f6`: CI run `46940240462` passed **283/283**, Vite build succeeded; Cloudflare Pages check `143674912009` deployed successfully as `https://1e44c490.ai-creation-universe.pages.dev` (deployment `1e44c490-4bee-4077-91e5-609ae4182774`). Interactive browser, keyboard, screen-reader, touch/mobile and cloud/inbox/export/publish runtime acceptance NOT VERIFIED. Keep WS-006 OPEN. |
+| WS-007 | Clear onboarding, contextual help, tooltips and safe confirmations | PENDING | Audit novice usability and destructive actions |
+| WS-008 | Performance budgets, telemetry policy and user-safe diagnostics | PENDING | Define measurable targets and privacy-safe events |
+
+### 01 — Editor core, pages, sections and visual design
+| ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
+|---|---|---|---|
+| WS-ED-001 | Stable active Builder architecture; avoid disconnected schema mixing | IMPLEMENTED — UNVERIFIED | Active file recorded as src/WebsiteStudio.jsx; verify head |
+| WS-ED-002 | Multi-page create/rename/duplicate/delete and ordering | IMPLEMENTED — UNVERIFIED | Historical source/test reports; current regression proof |
+| WS-ED-003 | Page slug, navigation and route integrity | IMPLEMENTED — UNVERIFIED | Historical navigation fix; retest multipage output |
+| WS-ED-004 | Section add/edit/duplicate/delete/reorder | IMPLEMENTED — UNVERIFIED | Historical source/test reports; current regression proof |
+| WS-ED-005 | Broad section/component library and configuration | IMPLEMENTED — UNVERIFIED | HERO…LOGIN/REGISTER recorded; audit completeness |
+| WS-ED-006 | Drag/drop with stable identity and no accidental data loss | IMPLEMENTED — UNVERIFIED | Accessibility/traceability history; verify |
+| WS-ED-007 | Keyboard alternatives, focus management and visible focus | IMPLEMENTED — UNVERIFIED | Accessibility branch commits; Preview/build unresolved |
+| WS-ED-008 | Touch alternatives and mobile-sized controls | IMPLEMENTED — UNVERIFIED | Historical accessibility changes; device test pending |
+| WS-ED-009 | Undo/redo with correct history boundaries | IMPLEMENTED — UNVERIFIED | 50-snapshot history recorded; regression test pending |
+| WS-ED-010 | Global header/footer, brand and navigation controls | IMPLEMENTED — UNVERIFIED | Source recorded; full UX acceptance pending |
+| WS-ED-011 | Theme colors, typography, spacing, backgrounds and layout | IMPLEMENTED — UNVERIFIED | Source recorded; visual acceptance pending |
+| WS-ED-012 | Buttons, links, interactions and section-specific content controls | IMPLEMENTED — UNVERIFIED | Source recorded; interaction matrix pending |
+| WS-ED-013 | Advanced HTML/CSS/JS/React code editing | IMPLEMENTED — UNVERIFIED | Source recorded; editor/runtime safety checks pending |
+| WS-ED-014 | Existing website import with explicit supported-format limits | IMPLEMENTED — UNVERIFIED | Single standalone HTML only; full archive import separate |
+| WS-ED-015 | Full multi-file ZIP/folder website import with assets and safe mapping | PENDING | Not recorded as implemented; scope/design/test |
+| WS-ED-016 | Reusable components, symbols, global styles and design tokens | PENDING | Verify whether current architecture supports; implement gaps |
+| WS-ED-017 | Multi-selection, alignment, layers/tree and precision editing | PENDING | Audit master scope and decide requirements |
+| WS-ED-018 | Editor autosave/recovery and unsaved-change protection | IMPLEMENTED — UNVERIFIED | Local autosave/history recorded; recovery tests pending |
+
+### 02 — Media library and content management
+| ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
+|---|---|---|---|
+| WS-MED-001 | Image upload, URL, compression and preview | IMPLEMENTED — UNVERIFIED | Historical source/test; current file validation |
+| WS-MED-002 | Image alt text, optimization and responsive variants | IMPLEMENTED — UNVERIFIED | Source recorded; accessibility/performance test |
+| WS-MED-003 | Icon upload/URL and rendering | IMPLEMENTED — UNVERIFIED | Source recorded; current regression |
+| WS-MED-004 | Custom font upload/embed with safe file limits | IMPLEMENTED — UNVERIFIED | WOFF2/WOFF/TTF/OTF recorded; security test |
+| WS-MED-005 | Central media library, folders, search, reuse and deletion | PENDING | Verify current implementation; complete gaps |
+| WS-MED-006 | Video/audio media handling, embed validation and previews | PENDING | Define formats, limits, privacy and playback behavior |
+| WS-MED-007 | Blog articles, drafts, publish/schedule and editing | IMPLEMENTED — UNVERIFIED | CMS source recorded; current runtime acceptance |
+| WS-MED-008 | Blog categories, tags, slugs, search, pagination and details | IMPLEMENTED — UNVERIFIED | CMS source recorded; test edge cases |
+| WS-MED-009 | Blog safe Markdown, images and SEO metadata | IMPLEMENTED — UNVERIFIED | CMS source recorded; security/runtime tests |
+| WS-MED-010 | Blog archive/category/detail templates and navigation | PENDING | Confirm end-to-end generated-site output |
+| WS-MED-011 | Content revisions, preview, scheduling and rollback | IMPLEMENTED — UNVERIFIED | Scheduling metadata recorded; scheduler verification |
+| WS-MED-012 | Media licensing/ownership, orphan cleanup and storage quotas | PENDING | Define policy and implement lifecycle |
+
+### 03 — Store and e-commerce
+| ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
+|---|---|---|---|
+| WS-STORE-001 | Product/category create, edit, delete and images | IMPLEMENTED — UNVERIFIED | Store source recorded; runtime acceptance |
+| WS-STORE-002 | Storefront product listing, search and filtering | IMPLEMENTED — UNVERIFIED | Source recorded; end-to-end tests |
+| WS-STORE-003 | Cart state, quantity and totals | IMPLEMENTED — UNVERIFIED | Cart groundwork recorded; validate correctness |
+| WS-STORE-004 | Checkout validation and order creation | IMPLEMENTED — UNVERIFIED | Checkout groundwork recorded; end-to-end gap audit |
+| WS-STORE-005 | Order management and immutable order-item snapshots | IMPLEMENTED — UNVERIFIED | Source recorded; database/runtime tests |
+| WS-STORE-006 | COD and payment state lifecycle | IMPLEMENTED — UNVERIFIED | Controls recorded; test authorization/transitions |
+| WS-STORE-007 | Payment gateway, verified webhooks and idempotency | PENDING | No live gateway claimed; owner approval before activation |
+| WS-STORE-008 | Refunds, cancellations, disputes and reconciliation | PENDING | Define full lifecycle; no live money operations |
+| WS-STORE-009 | Shipping, delivery status and carrier integration | PENDING | No carrier integration claimed |
+| WS-STORE-010 | Tax rules, invoices/receipts and jurisdictional compliance | PENDING | Manual tax only recorded; legal/accounting review |
+| WS-STORE-011 | Inventory, stock reservation and low-stock alerts | PENDING | Verify source; implement gaps |
+| WS-STORE-012 | Storefront policies, notifications and order emails | PENDING | Define and test end-to-end |
+
+### 04 — Accounts, projects, persistence and collaboration
+| ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
+|---|---|---|---|
+| WS-ACC-001 | Local save/load and recovery | IMPLEMENTED — UNVERIFIED | Historical tests reported pass; rerun current |
+| WS-ACC-002 | Private JSON import/export with validation | IMPLEMENTED — UNVERIFIED | Historical tests reported pass; malformed-file tests |
+| WS-ACC-003 | Cloud save/load with Owner Key authorization | IMPLEMENTED — UNVERIFIED | API/D1 source and Inbox runtime recorded; retest |
+| WS-ACC-004 | Rename, duplicate, delete and version restore | IMPLEMENTED — UNVERIFIED | Source recorded; isolation and restore tests |
+| WS-ACC-005 | Cloud project directory and project identity continuity | IMPLEMENTED — UNVERIFIED | Device-local list up to 50 recorded; verify |
+| WS-ACC-006 | Account registration/login/session recovery | IMPLEMENTED — UNVERIFIED | Supabase Auth source recorded; runtime/RLS pending |
+| WS-ACC-007 | Cross-device account-wide project sync | PENDING | Explicitly not equivalent to device-local directory |
+| WS-ACC-008 | Roles, permissions, team collaboration and sharing | PENDING | Define role model and secure sharing |
+| WS-ACC-009 | Project trash, restore, export/delete and retention | PENDING | Define lifecycle and data deletion semantics |
+| WS-ACC-010 | Project backups, version limits and disaster recovery | IMPLEMENTED — UNVERIFIED | Version retention source recorded; restore drills pending |
+
+### 05 — AI generation and editing
+| ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
+|---|---|---|---|
+| WS-AI-001 | Prompt to structured multi-page website generation | IMPLEMENTED — UNVERIFIED | Gemini source and historical preview; current end-to-end |
+| WS-AI-002 | Full HTML/CSS/JS/React source generation | IMPLEMENTED — UNVERIFIED | Source path recorded; validate generated outputs |
+| WS-AI-003 | AI revision of existing project preserving identity/settings | IMPLEMENTED — UNVERIFIED | Source recorded; regression tests |
+| WS-AI-004 | Generation progress, cancellation and useful errors | IMPLEMENTED — UNVERIFIED | Retry/error groundwork recorded; UX audit |
+| WS-AI-005 | Schema normalization, request bounds and safe output validation | IMPLEMENTED — UNVERIFIED | API safeguards recorded; security tests |
+| WS-AI-006 | Quotas, rate limits and idempotent credit/refund behavior | IMPLEMENTED — UNVERIFIED | Groundwork recorded; adversarial tests |
+| WS-AI-007 | Provider-neutral interface and provider health handling | IMPLEMENTED — UNVERIFIED | Boundary recorded; verify contract |
+| WS-AI-008 | Additional AI providers and reliable fallback | PENDING | Gemini only active provider in history |
+| WS-AI-009 | AI edit selected section/page from natural language | PENDING | Verify exact UX and preservation behavior |
+| WS-AI-010 | AI quality review, accessibility suggestions and repair | PENDING | Define acceptance and implement |
+| WS-AI-011 | Prompt history, reusable prompts and generation versions | PENDING | Verify source; define retention/privacy |
+| WS-AI-012 | Model/provider cost controls and abuse protection | IMPLEMENTED — UNVERIFIED | Quota groundwork; real provider cost telemetry pending |
+
+### 06 — Publishing, hosting and domains
+| ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
+|---|---|---|---|
+| WS-PUB-001 | Publish/update workflow with clear state and validation | IMPLEMENTED — UNVERIFIED | UI/API source recorded; current Preview acceptance |
+| WS-PUB-002 | Pages publishing integration and safe rollback | IMPLEMENTED — UNVERIFIED | Source recorded; Preview/live lifecycle tests |
+| WS-PUB-003 | Shared-hosting Worker and isolated D1/R2 architecture | BLOCKED | R2 activation requires explicit owner approval |
+| WS-PUB-004 | Immutable releases, release history and rollback | IMPLEMENTED — UNVERIFIED | Worker architecture source recorded; runtime blocked |
+| WS-PUB-005 | Custom domain ownership and verification | IMPLEMENTED — UNVERIFIED | API source recorded; real zone prerequisites absent |
+| WS-PUB-006 | SSL issuance, renewal, failure and domain removal | PENDING | SaaS lifecycle Preview not verified |
+| WS-PUB-007 | Hosting quotas, tenant isolation and abuse prevention | IMPLEMENTED — UNVERIFIED | Feature flags/security source recorded; runtime tests |
+| WS-PUB-008 | Hosting health, logs, uptime and customer-facing diagnostics | PENDING | Define observability and safe disclosure |
+| WS-PUB-009 | Backup, restore, retention and customer deletion | IMPLEMENTED — UNVERIFIED | Retention/cleanup source recorded; drill pending |
+
+### 07 — Export, SEO, quality and integrations
+| ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
+|---|---|---|---|
+| WS-EXP-001 | Multi-page static HTML/CSS/JS ZIP export | IMPLEMENTED — UNVERIFIED | Historical ZIP download; extraction issue reported |
+| WS-EXP-002 | ZIP integrity, relative paths and local open on desktop | IN PROGRESS | Historical ERR_FILE_NOT_FOUND; reproduce and fix |
+| WS-EXP-003 | Android ZIP download, extraction and local open | IN PROGRESS | Mobile fallback source exists; real-device retest |
+| WS-EXP-004 | React starter export and documented setup | IMPLEMENTED — UNVERIFIED | Source recorded; install/build test |
+| WS-EXP-005 | Private project JSON round-trip fidelity | IMPLEMENTED — UNVERIFIED | Historical pass; current full schema test |
+| WS-EXP-006 | Per-page/site SEO, canonical and social metadata | IMPLEMENTED — UNVERIFIED | Source recorded; crawler validation |
+| WS-EXP-007 | Sitemap, robots, favicon and social preview assets | IMPLEMENTED — UNVERIFIED | ZIP/source recorded; generated URL validation |
+| WS-EXP-008 | Broken-link, missing-alt, metadata and quality checks | IMPLEMENTED — UNVERIFIED | Pre-publish checker recorded; rules audit |
+| WS-EXP-009 | Accessibility, contrast, responsive and performance audits | IMPLEMENTED — UNVERIFIED | Partial source checks; comprehensive audit pending |
+| WS-EXP-010 | External database/API integration configuration | IMPLEMENTED — UNVERIFIED | Supabase public key helper; runtime/RLS validation |
+| WS-EXP-011 | Contact forms, Owner Inbox, CSV and message lifecycle | IMPLEMENTED — UNVERIFIED | Historical API/Inbox runtime; tenant/security retest |
+| WS-EXP-012 | Analytics/consent/privacy-friendly tracking integrations | PENDING | Define compliant opt-in and data minimization |
+
+### 08 — Security, privacy and operational readiness
+| ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
+|---|---|---|---|
+| WS-SEC-001 | Server-side authz and project/tenant isolation | IMPLEMENTED — UNVERIFIED | Owner-Key/D1 design recorded; adversarial tests |
+| WS-SEC-002 | Secret management; no private keys in browser/export | IMPLEMENTED — UNVERIFIED | Guardrails recorded; bundle/export scanning |
+| WS-SEC-003 | HTML/JS/CSS/import/generated-code sandbox boundaries | IMPLEMENTED — UNVERIFIED | Defensive handling recorded; threat-model tests |
+| WS-SEC-004 | URL, image, upload, MIME and size validation | IMPLEMENTED — UNVERIFIED | Safeguards recorded; bypass tests |
+| WS-SEC-005 | CSRF, Origin, CORS, rate-limit and abuse controls | IMPLEMENTED — UNVERIFIED | Contact/generation safeguards recorded; audit |
+| WS-SEC-006 | Privacy notices, consent, retention and deletion | PENDING | Map all data stores and user rights |
+| WS-SEC-007 | Audit logs and security incident handling | PENDING | Define event model, access and retention |
+| WS-SEC-008 | Dependency, vulnerability and supply-chain scanning | PENDING | Add/verify CI security checks |
+| WS-SEC-009 | Backups, restore drills, migrations and rollback safety | IMPLEMENTED — UNVERIFIED | Migrations recorded; recovery drill pending |
+| WS-SEC-010 | Production readiness, runbooks, support and incident response | PENDING | Create release gates and operational docs |
+
+### 09 — Consolidated acceptance, regression and release phase (after development scope)
+| ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
+|---|---|---|---|
+| WS-TST-001 | Reconcile historical 114/116 and earlier 4-pass/1-fail reports | IN PROGRESS | AUDIT-HISTORY-001; recover exact test identities |
+| WS-TST-002 | Full automated regression and production build on final candidate | PENDING | Run on final integrated branch |
+| WS-TST-003 | Browser acceptance: Chrome/Firefox/Edge/Safari where supported | PENDING | Create reproducible matrix |
+| WS-TST-004 | Android real-device acceptance incl. ZIP extraction | PENDING | Capture device/OS/browser evidence |
+| WS-TST-005 | Desktop/tablet/mobile visual and functional acceptance | PENDING | Record viewport/device matrix |
+| WS-TST-006 | Keyboard, screen-reader, focus and touch accessibility audit | PENDING | WCAG-aligned acceptance checklist |
+| WS-TST-007 | Full AI generation/edit/retry/quota/provider-failure acceptance | PENDING | Test all supported providers and safe failures |
+| WS-TST-008 | Full account/cloud/version/tenant-isolation acceptance | PENDING | Include unauthorized/cross-tenant tests |
+| WS-TST-009 | Blog/store/contact/auth integration end-to-end acceptance | PENDING | Use isolated test accounts/data |
+| WS-TST-010 | Publish/update/domain/SSL/rollback acceptance | PENDING | Preview-only until owner approval |
+| WS-TST-011 | SEO/crawler, link, sitemap and metadata acceptance | PENDING | Run crawler and manual review |
+| WS-TST-012 | Security/privacy threat model and penetration-style checks | PENDING | No Production destructive tests |
+| WS-TST-013 | Performance, load, resilience and recovery acceptance | PENDING | Define realistic budgets and scenarios |
+| WS-TST-014 | Fix all defects, retest, close evidence and final sign-off | PENDING | Every defect linked to originating task |
+| WS-TST-015 | Owner-approved Production release and live verification | BLOCKED | Requires explicit owner approval |
+
+## Defect and retest register
+
+Every defect receives a permanent `WS-BUG-###` ID with: originating task ID, severity, reproducible steps, expected/actual result, affected commit/build/device, root cause, fix commit, regression test, Preview retest and closure evidence. Known historical lead: ZIP extraction/local-file `ERR_FILE_NOT_FOUND`; exact current reproduction is not yet established.
+
+## Current checkpoint (must be refreshed before coding)
+
+- Current high-level stage: Editor & Visual Building (owner-facing stage A; the granular task list is broader than eight stages).
+- Current active work: `WS-ED-007/008` accessibility/editor controls plus `AUDIT-HISTORY-001`; do not assume these are the only remaining tasks in the stage.
+- Current blocker: previous recorded Cloudflare Preview build failed at commit `2a5eda9f3f5f6688621fff52f8ef4cefa4fd61df`; latest Preview for later documentation-only head must be checked before claiming healthy.
+- Development branch recorded: `website-studio-step1-editor-accessibility`; PR #13 was recorded OPEN/DRAFT. Refresh live state before relying on it.
+- Production main/D1/deployment: no change from the history/ledger documentation commits.
+- Exact next action: refresh PR/head/Cloudflare Preview and inspect the build failure; reconcile the complete task register against all original plans/source/tests; then select the earliest not-DONE task based on dependency order. Do not simply start at WS-ED-001 or recreate already implemented features.
+
+## Required per-task update format
+
+For every task update, record:
+- Task ID and requirement
+- Previous status -> new status
+- Source files and commit SHA
+- Automated test name/run URL/result
+- Preview deployment/commit/result
+- Runtime and browser/device evidence
+- Security/privacy checks
+- Remaining gap or reason blocked
+- Exact next Task ID
+- Production impact
+
+**This is a first decomposed working register, not yet a fully reconciled exhaustive inventory.** Add, split, merge (preserving retired IDs as aliases), or append tasks during the audit. Never reduce the recorded scope silently.
+
+
+## Fresh CI and Preview evidence — 2026-12-02
+
+- Verified branch head: 2240a063a315643d769a1780a11172c65d5293aa; PR #13 is OPEN, draft validation PR, base website-studio-completion; do not merge automatically.
+- GitHub Actions run 46935184820 (job 143654804134) completed SUCCESS. The job ran npm install, npm test and npm run build.
+- Regression suite result from job log: 276 tests passed, 0 failed, 0 skipped.
+- Vite production build succeeded and transformed 1,650 modules. It emitted a non-fatal chunk-size warning: index-CCcgEggg.js is 605.91 kB (gzip 168.13 kB), above the 500 kB warning threshold. Treat bundle splitting/performance review as an open optimization, not a build failure.
+- Cloudflare Pages check 143654887323 for the same head completed SUCCESS and reports Preview URL https://website-studio-step1-editor.ai-creation-universe.pages.dev (deployment f999ff58-deb0-4616-9ae8-23e5b873ffdc). This proves deployment status only, not in-browser behavior.
+- The workflow's deployed-Preview smoke-test step was SKIPPED because it only runs on workflow_dispatch; this run was triggered by the PR/push validation event. The external browser fetch in this session could not access the Preview host. Therefore interactive Preview acceptance, protected-route smoke test and Android/device checks remain NOT VERIFIED.
+- The prior 2a5eda9 build failure is no longer the latest branch state: the later 2240a06 docs checkpoint built and deployed successfully. Root cause of the historical failed code build has not been established; do not claim it was fixed by a source change.
+- Existing source/tests for editor controls already assert visible labels, unique IDs, stable-ID drag/drop, labelled Move Up/Down controls, 42px mobile page targets, touch-action and visible focus styling. These are automated source-level checks only; keyboard/screen-reader/touch real-device acceptance is still outstanding.
+- No granular task is marked DONE by this CI result. Stage A remains open. No Production branch, Production D1, live deployment, DNS, secrets, billable resources or customer data changed.
+- Next: run the Preview smoke workflow manually only if approved Access secrets are configured; otherwise obtain a safe public/authorized browser verification route. In parallel continue Step A's dependency-ready gaps from the task register, beginning with WS-006/WS-007 UX states and onboarding audit, and keep the bundle-size warning in performance backlog. Do not repeat already-passing source-level accessibility work.
+
+
+## WS-006 latest continuation checkpoint — 2026-12-03
+
+- Active task: `WS-006` — Loading, empty, success, warning, error and recovery states.
+- New verified source correction: recovery guidance now routes cloud version restore failures to cloud recovery, project import failures to private-backup recovery, and shared release rollback failures to publish/release recovery.
+- Source commit: `7d3c4c9123b9d03141ee06e565dbb073c58468df`; test commit/head: `d12282985dad909ec8f2ea839e057f197949d5bd`.
+- Added three regression cases in `tests/website-studio-workflow-feedback.test.js`; prior feedback/accessibility/loading tests remain in the same suite.
+- CI status for `d122829`: **PENDING / no run returned**. Preview and interactive acceptance: **NOT VERIFIED**.
+- Historical failures and older passing runs remain preserved; no previous result is re-labelled as current-head validation.
+- Production impact: none. PR #13 remains OPEN/DRAFT and unmerged.
+- Exact next action: trigger/verify the feature-branch validation workflow on the latest branch head; if green, continue remaining WS-006 workflow-state gaps and obtain exact-head Preview/runtime acceptance. Do not close WS-006 or Step 1 from source/tests alone.
+
+
+### WS-006 correction history — 2026-12-03
+- Intermediate helper commit `5c2af3dfb81180599cafeab611136215b549c32b` had over-escaped word-boundary regex markers; corrected in `7d3c4c9123b9d03141ee06e565dbb073c58468df`. The intermediate commit is retained as history and is not accepted as final.
+- Current test commit `d12282985dad909ec8f2ea839e057f197949d5bd`; CI remains pending for the current branch head.
+
+
+### WS-006 — zero-issue quality feedback classification — 2026-12-03
+- Requirement: Quality-check feedback must communicate the actual result; a clean report must not be announced as an error merely because its text contains the word “errors”.
+- Source: src/studio/feedback.js; commits 20b385d and d77d143.
+- Regression tests: tests/website-studio-workflow-feedback.test.js; commits fdfb6a2 and 76ddbc2.
+- Expected states: 0 errors + 0 warnings = success; 0 errors + warnings = warning; explicit blocked/failed publishing remains error.
+- Automated CI/build: PENDING exact-head run; no result claimed.
+- Preview/runtime: PENDING exact-head deployment and user/browser acceptance.
+- Task status: WS-006 IN PROGRESS; Step 1 OPEN.
+
+
+### WS-006 — contextual import recovery and verification warning — 2026-12-03
+- HTML import failure now gives standalone-HTML-specific recovery guidance and explicitly avoids implying ZIP/folder import support or asking for Owner Key.
+- Private JSON import continues to require the original Website ID/Owner Key backup context and preservation of the current project.
+- Optional “Could not verify” feedback is classified as warning; blocked/failed/rejected/timed-out operations remain errors.
+- Source: bc504726; tests: 7a975e3.
+- Exact-head CI/build and Preview/runtime: PENDING. WS-006 remains IN PROGRESS.
+
+
+### WS-006 — negated-success wording guard — 2026-12-03
+- Prevents negative states such as “has not been published” or “was not saved” from being classified as success merely because they contain a success verb.
+- Affirmative success wording remains success. Regression cases added.
+- Source: 0ecefa2; test: 671219b. CI/build/Preview acceptance pending exact-head validation.
+
+
+### WS-006 — feedback matcher regex correction and action coverage — 2026-12-03
+- Corrected doubled regex escapes in feedback helper so word-boundary, whitespace and digit matching work as intended (source 1382c4b).
+- Expanded success feedback for deletion, archive, open, add, insert, duplicate, download, undo, reorder and mark-read operations; added negative-action regressions (source 28ff888; tests eeb9910).
+- Exact-head CI/build and Preview: PENDING. Prior commits with doubled regex escapes are superseded, not accepted. WS-006 remains IN PROGRESS.
+
+
+### WS-006 — limit and validation recovery states — 2026-12-03
+- Usage/credit limits, max-page limits and valid-input prompts are now warnings rather than hard failures; recovery guidance tells users to preserve work, inspect credits/reset windows and correct named fields.
+- Source: 1299add and c78317c; regression tests: 241d790 and bc5aa6a.
+- Exact-head automated tests/build and Preview: PENDING. WS-006 remains IN PROGRESS.
+
+
+### WS-006 — extended negative action wording — 2026-12-03
+- Guard now catches wasn't/weren't, was/were not and did/does/do not + success action, preventing false-positive success notices.
+- Source: df3438f; tests: 61cbcf4. Exact-head CI and Preview remain pending.
+
+
+### WS-006 — negated base-verb wording correction — 2026-12-03
+- Negative-success guard now recognizes base verbs as well as participles (for example “did not save”); focused regex check confirms negative phrases are guarded and affirmative success is not.
+- Source: 985c516. Exact-head automated tests/build and Preview remain pending.
+
+
+### WS-006 — missing prerequisite feedback states — 2026-12-03
+- Common user-correctable prerequisites now classify as warnings (select section/page, choose template, add page before publish, provide initial prompt) with recovery guidance. English/Hindi regression cases added.
+- Source: `b0fbc3c`, `b693ece`; tests: `873b841`.
+- Exact-head CI/build and Preview remain pending. WS-006 IN PROGRESS.
+
+
+## WS-006 — contradictory template-severity regression correction — 2026-12-03
+
+- Exact-head audit found one stale assertion in `tests/website-studio-workflow-feedback.test.js`: the same “Choose a template to continue.” message was expected to be both `info` and `warning` in separate tests.
+- Corrected the classification regression to expect `warning` and added a separate neutral informational message assertion, preserving coverage of both severities.
+- Test correction commit: `3e0705d`.
+- Validation: no GitHub Actions workflow run or combined status was returned for the immediately preceding source/doc head `3b2c3d0`; Cloudflare Pages reported a successful Preview deployment for `3b2c3d0` (Preview URL `https://932189ea.ai-creation-universe.pages.dev`). The new test-only commit `3e0705d` has not yet been validated by CI or a fresh Preview.
+- WS-006 remains IN PROGRESS; Step 1 remains OPEN. No Production merge/deployment or Production data change.
+
+
+## WS-006 — AI generation success severity correction — 2026-12-03
+
+- Continued audit of all 165 `setMessage()` call sites and compared actual editor success messages against the shared severity classifier.
+- Found a genuine misclassification: `AI Website successfully generated!` used the verb “generated”, which was missing from the success vocabulary and therefore fell through to neutral `info`. Added `generated` and `optimized` to success recognition.
+- Added regression coverage for “AI Website successfully generated!”, “AI generated a new website.” and image optimization success.
+- Source commit: `918a379`; test commit: `dfc18e7`.
+- Exact-head `npm test`, build and fresh Preview have not yet been run/confirmed. Previous head had no GitHub Actions runs or combined status; do not infer validation from an earlier Preview.
+- WS-006 remains IN PROGRESS; Step 1 remains OPEN. No merge to Production or Production data changes.
+
+
+### WS-006 — negated AI generation/optimization outcome guard — 2026-12-03
+- Added `generate/generated` and `optimize/optimized` to the negated-success guard so failed generation/optimization is never announced as success; positive success remains success.
+- Regression coverage: four negative wording cases and two positive controls. Source `acc9476`; tests `2c4e524`.
+- Exact-head CI/build/Preview pending; WS-006 remains IN PROGRESS.
+
+
+### WS-006 — reusable-component name prerequisite feedback — 2026-12-03
+- Added a warning and actionable recovery message for an empty reusable-component name, previously classified as neutral info.
+- Source `0b711ef`; test `9b89cf0`. Exact-head CI/build/Preview pending; WS-006 remains IN PROGRESS.
+
+
+### WS-006 — project lookup and image format prerequisite feedback — 2026-12-03
+- Project-name lookup failures and unsupported image-format prompts now classify as actionable warnings with recovery guidance rather than neutral info.
+- Source `afe64c7`; tests `fa17e4e`. Exact-head CI/build/Preview pending; WS-006 remains IN PROGRESS.
+
+
+### WS-006 — save/rename success and duplicate-name recovery — 2026-12-03
+- Cloud save and local/cloud rename confirmations now classify as success; negated forms remain warnings. Duplicate project-name conflicts now give unique-name recovery guidance.
+- Source `ed768ef` / `315106f`; tests `efbd2f8`. Exact-head CI/build/Preview pending; WS-006 remains IN PROGRESS.
+
+
+### WS-006 — operation-specific Cloud/ZIP/media/local recovery — 2026-12-03
+- Added recovery guidance for Cloud Save size/estimation, security-blocked ZIP export, invalid image URLs and upload failures, local project/version-history failures, and publish-before-custom-domain prerequisites.
+- Source `2a0bd75`; regression tests `8b11e30` (five test groups). Exact-head test/build/Preview verification pending; WS-006 remains IN PROGRESS.
+
+
+### WS-006 — local-only save and imported-hosting trust warnings — 2026-12-03
+- Local saves marked “not cloud-synced” and locally imported backups with untrusted prior hosting/domain state now show warnings instead of success; device-storage quota errors have backup-first recovery guidance.
+- Source `05105be`; tests `1252a6e` (three focused groups). Exact-head verification pending; WS-006 remains IN PROGRESS.
+
+
+### WS-006 — HTML import recovery routing and test harness repair — 2026-12-03
+- HTML import errors now reach HTML-specific recovery before the generic private-JSON import fallback. Fixed missing imports of both feedback helper functions in the node:test regression suite and added HTML-import recovery assertions.
+- Source `74393e6` / `68ce0ae`; test harness + coverage `1f9a87b`. Tests/build remain unexecuted on exact head; WS-006 remains IN PROGRESS.

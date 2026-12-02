@@ -1,0 +1,453 @@
+# Website Studio Development Control Ledger
+
+**Purpose:** durable, evidence-based continuity record. This file is the operational checkpoint for future chats; the Master Roadmap remains the scope authority.
+
+## Non-negotiable continuation rules
+
+1. Before every work session, read this ledger and the Unified Master Roadmap, then inspect the live GitHub branch/commit, PR, workflow runs, Cloudflare Preview result, and relevant source/tests.
+2. Never infer progress from chat memory, a task count, a commit message, source presence, or an old status note alone.
+3. Every requirement receives a permanent ID. IDs are never renumbered or reused. New requirements append new IDs.
+4. A task is **DONE** only when its acceptance criteria and evidence are recorded. Source-only work is **IMPLEMENTED — UNVERIFIED**, not DONE.
+5. Keep independent statuses: source implementation, automated tests, Preview/runtime, device/browser acceptance, Production verification.
+6. Do not redo DONE tasks. Reopen one only for a reproduced defect, regression, changed requirement, or explicitly scheduled final acceptance.
+7. Never skip the first task that is not DONE. If a task is blocked, record the blocker and work only on a safe prerequisite or the next independent task; do not silently mark it complete.
+8. All changes stay on a development branch/PR. Production main, Production D1, DNS, secrets, paid Cloudflare resources, and public release require the owner's explicit approval.
+9. At session end, update this ledger in the same development branch with the exact commit, test evidence, Preview result, blockers, and next task. Do not claim background work between sessions.
+
+## Status vocabulary
+
+- `DONE`: all defined acceptance gates passed with evidence.
+- `IMPLEMENTED — UNVERIFIED`: source exists, but required automated/runtime acceptance is incomplete.
+- `IN PROGRESS`: active work.
+- `BLOCKED`: cannot proceed until a named dependency/approval is resolved.
+- `PENDING`: not started.
+- `REOPENED`: previously accepted but a defect/regression or changed scope requires work.
+
+## Evidence gates
+
+For each task record:
+- Source: files + implementation commit.
+- Automated: exact GitHub Actions run URL/ID, test count and result, production build result.
+- Preview: exact Cloudflare Pages Preview deployment/commit and result.
+- Runtime: real API/DB/provider behavior, with environment identified (Preview vs Production).
+- UX acceptance: browser/device, desktop/tablet/mobile, keyboard/touch/screen-reader where relevant.
+- Safety: tenant isolation, authorization, validation, privacy, secrets and cost/approval checks.
+- Production: only after separate owner approval; record deployed commit and verification.
+
+A passing unit/regression suite does not prove browser, Preview, integration, security or Production acceptance.
+
+## Current verified checkpoint — 2026-12-02 (reconciled inventory pass)
+
+- Repository: `bs309796-prog/AI-CREATION-UNIVERSE`
+- Active development PR: [#13](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/pull/13)
+- PR state: OPEN, DRAFT, not merged.
+- Base branch: `website-studio-completion`; head branch: `website-studio-step1-editor-accessibility`.
+- PR head observed before this documentation update: `2a5eda9f3f5f6688621fff52f8ef4cefa4fd61df`.
+- Cloudflare Pages bot reported **BUILD FAILED** for `2a5eda9` in PR #13. This is the latest observed Preview result; diagnose the build before claiming the branch Preview is healthy.
+- GitHub Actions query for exact head `2a5eda9f3f5f6688621fff52f8ef4cefa4fd61df` returned no matching pull_request run. Do not claim current-head CI passed.
+- A new consolidated history inventory was added at [`docs/AI-CREATION-UNIVERSE-PROJECT-HISTORY-INVENTORY.md`](AI-CREATION-UNIVERSE-PROJECT-HISTORY-INVENTORY.md), commit `b04bed5c4898de20e10c3858cdf016486a3c3674`. It consolidates platform history, Website Studio source capabilities, historical user-observed Preview tests, outstanding gates, the owner's exact eight-step order and the older six-step infrastructure sub-plan.
+- The inventory intentionally does **not** invent a historical completed-task total. The deduplicated permanent Task ID register is still to be built from the underlying requirements, source history and test evidence.
+- Latest source/accessibility work remains on this branch. Traceability records visual editor labels, settings labels, stable-ID reorder, keyboard/touch alternatives, focus-visible and mobile touch-target refinements.
+- Historical Actions run `46917109147` (267 tests passed/build passed) applies to an earlier snapshot only; it does not verify the current PR head.
+- Production `main`, Production D1 and live Production deployment were not changed by this documentation inventory update. Re-check before any future operation.
+
+## Current phase and next action
+
+- Owner's exact **8-step Website Studio sequence**:
+  1. Editor and Visual Building — ACTIVE.
+  2. Media and Blog CMS.
+  3. Store and E-commerce.
+  4. Accounts and Cloud Projects.
+  5. Real AI Generation.
+  6. Publishing and Hosting.
+  7. Export and SEO.
+  8. Security and Development Readiness.
+- Do not start Step 2 until Step 1 is accepted. Some Step 2–8 source capabilities already exist; preserve them and reconcile them when their step becomes active. Do not rebuild them just because the agreed sequence has not formally advanced.
+- The older six-step tracker `docs/WEBSITE-STUDIO-FINAL-SIX-STEP-TRACKER.md` is a nested infrastructure workstream, not a replacement for the eight-step product sequence.
+- Historical inventory is now consolidated in `docs/AI-CREATION-UNIVERSE-PROJECT-HISTORY-INVENTORY.md`. Next audit task: deduplicate requirements across the original 25-Nov roadmap, owner-supplied 30-Nov v2.0 plan, Unified Roadmap, Completion Plan, Implementation Traceability, six-step tracker, Git commits/PRs, Actions runs and user-observed tests; then assign immutable Task IDs and evidence statuses.
+- Immediate safe engineering prerequisite on the active Step 1 branch: inspect the Cloudflare Preview build failure reported for `2a5eda9`; identify the exact build error from deployment logs; make the smallest targeted fix on the development branch; obtain fresh CI and Preview evidence. Do not merge or deploy Production.
+- Until that failure is understood and the Step 1 acceptance checklist is satisfied, Step 1 remains IN PROGRESS.
+
+## Permanent task register
+
+No authoritative historical task total is declared yet. The inventory file contains the workstream-level historical summary; this ledger will hold the exact task-by-task register after deduplication. IDs must never be renumbered or reused.
+
+Use permanent workstream prefixes such as `ACU-PLAT-###`, `ACU-NEXUS-###`, `WS-ED-###`, `WS-MEDIA-###`, `WS-STORE-###`, `WS-ACC-###`, `WS-AI-###`, `WS-PUB-###`, `WS-EXP-###`, and `WS-SEC-###`. These are naming conventions only; allocate IDs after the audit.
+
+| Task ID | Requirement / acceptance criteria | Status | Source commit/files | Automated evidence | Preview/runtime evidence | Blocker / next action |
+|---|---|---|---|---|---|---|
+| AUDIT-HISTORY-001 | Reconcile and deduplicate all project history before declaring historical completed-task count | IN PROGRESS | Project History Inventory added in `b04bed5`; plans/traceability/PR history | Exact current-head Actions evidence absent | Latest observed Preview for `2a5eda9` failed | Continue requirement-level audit and diagnose Preview failure |
+| WS-STEP1-RESUME-001 | Continue Step 1 Editor & Visual Building from latest real branch state | IN PROGRESS | `website-studio-step1-editor-accessibility`; see traceability and PR #13 | Current head CI not confirmed | Preview failed for `2a5eda9` | Inspect deployment build logs; smallest safe fix; rerun validation |
+
+## Session handover format
+
+At the end of every session append:
+- Date/time:
+- Active phase:
+- Task ID being worked:
+- Task IDs newly DONE (with evidence):
+- Task IDs still IN PROGRESS / BLOCKED:
+- Branch:
+- Previous head -> new commit:
+- PR:
+- GitHub Actions run(s):
+- Cloudflare Preview deployment/result:
+- Production impact (must explicitly say unchanged or describe approved change):
+- Exact next task ID and action:
+- Files/sections updated in this ledger:
+
+## New-chat resume instruction
+
+“Read `docs/WEBSITE-STUDIO-DEVELOPMENT-CONTROL-LEDGER.md` and the Unified Master Roadmap first. Verify the live GitHub/PR/CI/Cloudflare state; do not trust stale chat summaries. Resume the exact recorded next task ID. Do not repeat DONE tasks, invent a completion count, merge Production, or change paid/Production resources without explicit approval.”
+
+
+## Granular task database added — 2026-12-02
+
+- Created [Website Studio Granular Master Task Register](WEBSITE-STUDIO-GRANULAR-MASTER-TASK-REGISTER.md) in commit `35940e2cc8dcfdfcfdfbaf767d8a53659301bce5`.
+- This is a granular working register with permanent IDs across product/design, editor, media/blog, store, accounts/projects, AI, publishing/hosting, export/SEO, security/operations and post-development acceptance. It is intentionally not capped at eight stages or a fixed task count; new requirements append new IDs.
+- Initial task statuses are provisional historical classifications, not final acceptance. `IMPLEMENTED — UNVERIFIED` means prior records report source implementation but current-head/runtime evidence still needs reconciliation.
+- Initial register includes the known historical ZIP extraction issue as a test lead, not a confirmed current defect.
+- The register is a first decomposition, not yet exhaustive. Continue `AUDIT-HISTORY-001` to reconcile every item against original roadmap, v2.0 plan, unified roadmap, completion plan, traceability, six-step tracker, source, commits, CI, Preview and owner-reported tests.
+- Latest task-register commit: `35940e2cc8dcfdfcfdfbaf767d8a53659301bce5`. Production main, Production D1 and live deployment were not changed.
+- Before the next code change, refresh PR/head/Cloudflare Preview and diagnose the previously reported Preview build failure. Select the earliest dependency-ready task that is not DONE; do not restart from the first task by default.
+
+
+## Session audit note — 2026-12-02 (continuation; no task falsely closed)
+
+- Re-read the live branch copies of the Unified Master Roadmap, Granular Master Task Register, Development Control Ledger, active Builder, accessibility helpers, implementation traceability and completion plan.
+- Confirmed the granular register exists on this branch and contains the initial 118 permanent task entries. It remains a first decomposition and is not yet the fully reconciled exhaustive inventory. Do not use the older pre-register wording above that says the register is still to be built; the later “Granular task database added” section and linked register supersede that historical note.
+- Confirmed in current src/WebsiteStudio.jsx that Pages Manager and Section Manager already have labelled Move Up/Move Down buttons, with keyboard/touch reorder guidance; page and section reorder also retain drag-and-drop. The current source imports the shared KEYBOARD_FOCUS_CSS and REDUCED_MOTION_CSS helpers. These are source observations only; they do not constitute browser, screen-reader or device acceptance. Do not rebuild these controls without a reproduced gap.
+- Confirmed src/studio/accessibility-css.js defines :focus-visible styling and reduced-motion support; src/studio/accessibility-audit.js provides heuristic checks for unnamed links/buttons/controls, duplicate IDs, heading order and iframe titles. These remain subject to end-to-end accessibility validation.
+- The latest recorded Preview failure remains the Cloudflare Pages BUILD FAILED report for code commit 2a5eda9f3f5f6688621fff52f8ef4cefa4fd61df. The GitHub Actions lookup for that exact PR commit returned no matching pull_request workflow run. The connected GitHub results in this session did not expose the Cloudflare build log or a verifiable current PR #13 snapshot; therefore the root cause, current Preview health and PR state are NOT VERIFIED. Do not claim a successful build or deployment.
+- No code/task acceptance status was changed in this audit. No task is marked DONE based solely on source presence. No Production main, Production D1, live deployment, DNS, secrets, paid resource or customer data was changed.
+- Exact next action: obtain the Cloudflare Pages Preview build log for the latest head of website-studio-step1-editor-accessibility; compare it with the failed 2a5eda9 build, make the smallest evidence-based fix on the development branch, then run npm test, npm run build, GitHub Actions and a fresh Preview verification. Only after the build blocker is cleared should the next dependency-ready Step 1 task be selected from the granular register. Continue the historical roadmap/source/test reconciliation without restarting completed work.
+
+
+## Fresh CI and Preview evidence — 2026-12-02
+
+- Verified branch head: 2240a063a315643d769a1780a11172c65d5293aa; PR #13 is OPEN, draft validation PR, base website-studio-completion; do not merge automatically.
+- GitHub Actions run 46935184820 (job 143654804134) completed SUCCESS. The job ran npm install, npm test and npm run build.
+- Regression suite result from job log: 276 tests passed, 0 failed, 0 skipped.
+- Vite production build succeeded and transformed 1,650 modules. It emitted a non-fatal chunk-size warning: index-CCcgEggg.js is 605.91 kB (gzip 168.13 kB), above the 500 kB warning threshold. Treat bundle splitting/performance review as an open optimization, not a build failure.
+- Cloudflare Pages check 143654887323 for the same head completed SUCCESS and reports Preview URL https://website-studio-step1-editor.ai-creation-universe.pages.dev (deployment f999ff58-deb0-4616-9ae8-23e5b873ffdc). This proves deployment status only, not in-browser behavior.
+- The workflow's deployed-Preview smoke-test step was SKIPPED because it only runs on workflow_dispatch; this run was triggered by the PR/push validation event. The external browser fetch in this session could not access the Preview host. Therefore interactive Preview acceptance, protected-route smoke test and Android/device checks remain NOT VERIFIED.
+- The prior 2a5eda9 build failure is no longer the latest branch state: the later 2240a06 docs checkpoint built and deployed successfully. Root cause of the historical failed code build has not been established; do not claim it was fixed by a source change.
+- Existing source/tests for editor controls already assert visible labels, unique IDs, stable-ID drag/drop, labelled Move Up/Down controls, 42px mobile page targets, touch-action and visible focus styling. These are automated source-level checks only; keyboard/screen-reader/touch real-device acceptance is still outstanding.
+- No granular task is marked DONE by this CI result. Stage A remains open. No Production branch, Production D1, live deployment, DNS, secrets, billable resources or customer data changed.
+- Next: run the Preview smoke workflow manually only if approved Access secrets are configured; otherwise obtain a safe public/authorized browser verification route. In parallel continue Step A's dependency-ready gaps from the task register, beginning with WS-006/WS-007 UX states and onboarding audit, and keep the bundle-size warning in performance backlog. Do not repeat already-passing source-level accessibility work.
+
+
+## WS-006 workflow-state audit checkpoint — 2026-12-02
+
+- Audit document: `docs/WEBSITE-STUDIO-WS-006-UX-STATE-AUDIT.md`.
+- Audit commit: `5a46124024dcaaeffabe73bbebf9c09cad12367a`.
+- Register update commit: `fd02071775a65bebcd73d10f4aff6808ae755915`.
+- Task status: **IN PROGRESS — AUDIT COMPLETE**. It is not DONE.
+- Source reviewed: active `src/WebsiteStudio.jsx`, including AI generation, Blog CMS, Store Manager, Cloud operations, publishing/release, image loading and global feedback.
+- Confirmed gaps: shared global message is a plain div without live-region semantics or severity; Blog/Store admin empty states need explicit first-use vs filtered-empty distinction; publish/cloud recovery paths need a systematic pass.
+- Existing source already has some loading locks, AI retry/error UI, public blog/store empty states, image checking state and publish validation. Do not recreate those; extend only verified gaps.
+- No product runtime code changed in this audit checkpoint. No tests were run by this documentation-only audit. Prior 276/276 CI and Preview deployment evidence applies only to base commit `5a158f18ab755a71142c3ed8495cb0e72a7541d5`.
+- Preview/browser/screen-reader/mobile acceptance: NOT VERIFIED.
+- Production `main`, Production D1, DNS, secrets, billable infrastructure and customer data: UNCHANGED.
+- Exact next task: continue **WS-006** by implementing accessible shared feedback severity/live announcements and explicit Blog/Store admin empty states, then add regression tests and verify Preview.
+
+
+## WS-006 implementation checkpoint — 2026-12-02
+
+- Audit: `docs/WEBSITE-STUDIO-WS-006-UX-STATE-AUDIT.md`; audit commit `5a46124024dcaaeffabe73bbebf9c09cad12367a`; correction/implementation evidence update `457474f72e8095f4afced4d4cb58d9501962063c`.
+- Source change: `src/WebsiteStudio.jsx` — global feedback now has polite live-region semantics; Blog CMS saved-article list and Store Manager catalog announce loading.
+- Source commit: `c5cb859faa4c019362b9b28abdaabd1c8f7def0e`.
+- Added regression test file `tests/website-studio-workflow-feedback.test.js`; commit `ae5e8459a92ef7f7ee544485fbdaeeaf8e2d8d98`.
+- Existing admin empty-state copy was checked and already distinguishes first-use empty from filtered-empty; no duplicate implementation was added.
+- Register update commit: `243c223c082faaf8781e0970afd06fef0cea3134`.
+- CI for the latest code commit: NOT STARTED / no run or check was returned for that exact SHA. Do not report tests passing.
+- Preview deployment and interactive browser/screen-reader/mobile acceptance: NOT VERIFIED.
+- WS-006 remains OPEN: classify warning/error severity in shared feedback, audit all cloud/inbox/export/publish recovery flows, then run full CI and browser/device acceptance.
+- Production `main`, Production D1, DNS, secrets, billable resources and customer data: UNCHANGED.
+- Exact next action: continue WS-006 by auditing and implementing actionable feedback/recovery for Cloud save/load, Owner Inbox, export/import and publishing paths; then execute CI and Preview acceptance.
+
+
+## WS-006 accessible severity implementation checkpoint — 2026-12-02
+
+- Latest source base at start of this checkpoint: `b1612adac745218cba4e9c539261c640a9e993eb`.
+- Added `src/studio/feedback.js`: pure classification into success/info/warning/error; helper commit `57d9ad0eb6d16d64b67d26e9cf3fe64f030c9c3d`; regex boundary correctness fix `03f66a4950cb51b0ad43e4f68b3cdad3cbc685de`.
+- Updated `src/WebsiteStudio.jsx`: global feedback now selects alert/status semantics and assertive/polite live announcements from severity; original feedback text is preserved. Source commit `c6dacd0a7d650b573479cb6d44b6dcf38eabe0f0`.
+- Blog and Store loading announcement implementation: source commit `c5cb859faa4c019362b9b28abdaabd1c8f7def0e`.
+- Regression tests: `tests/website-studio-workflow-feedback.test.js`, latest test commit `2c6cfad23d4bca775ea36de9a9ec4327f0a215e8`.
+- Task Register update: `70bf4b7333c48b5d515544ec4d627dd981bd50e6`; audit doc update: `e4309a89bd0776ea81c55e09ca2608728a6abf79`.
+- PR #13 remains OPEN/DRAFT with latest code commit included; no merge performed.
+- CI: no run/check returned for latest code commit at time of checkpoint; automated validation is PENDING. Do not infer test success.
+- Cloudflare Preview/browser/screen-reader/keyboard/mobile acceptance: NOT VERIFIED.
+- Production `main`, Production D1, DNS, secrets, billable resources and customer data: UNCHANGED.
+- WS-006 remains OPEN. Next action: add actionable recovery guidance for cloud save/load, inbox and export/import/publishing failures, with focused regression tests; then confirm CI and Preview.
+
+
+## WS-006 first CI regression and correction checkpoint — 2026-12-02
+
+- First CI for severity implementation commit `03f66a4950cb51b0ad43e4f68b3cdad3cbc685de`: FAILED, 279 passed / 2 failed / 281 total.
+- Failure A: previous source-level test asserted the old static `role="status"` markup. Updated to assert severity-driven role and aria-live attributes; test commit `09c8d5dc4152f11d0c257dac502bb120df04ba3f`.
+- Failure B: classifier treated "blocked" as warning before recognizing plural "errors". Updated error matcher to recognize `error(s)`; helper fix commit `e394da9a5fa939bcb3dd4f2324cf10e7cc3cb206`.
+- Current branch code/test checkpoint: `09c8d5dc4152f11d0c257dac502bb120df04ba3f`; latest docs update commit follows.
+- Retest workflow/checks for the corrected head are not yet visible; status PENDING, not passed.
+- Cloudflare Preview for corrected head: NOT VERIFIED; browser/screen-reader/mobile acceptance: NOT VERIFIED.
+- Task remains WS-006 OPEN; continue after confirming corrected CI, then remaining cloud/inbox/export/publish recovery states.
+- Production `main`, Production D1, DNS, secrets, billable resources and customer data remain unchanged.
+
+
+## WS-006 corrected CI success checkpoint — 2026-12-02
+
+- Corrected code/test commit: `09c8d5dc4152f11d0c257dac502bb120df04ba3f`.
+- GitHub Actions run `46936639785`, job `143659948740`: SUCCESS.
+- Test suite: **281 passed, 0 failed**. Vite production build: SUCCESS.
+- Prior first-run regression (279 pass / 2 fail) and both corrections remain documented above; do not omit the failed first attempt from history.
+- Nonfatal Vite chunk-size warning remains and is not a build failure.
+- Cloudflare Preview check for the corrected code commit: NOT RETURNED at the time of verification. Preview/browser/screen-reader/mobile acceptance remains NOT VERIFIED.
+- Task WS-006 remains OPEN; next work is recovery-path coverage for cloud, inbox, export/import and publish/rollback, then Preview acceptance.
+- Production resources unchanged.
+
+
+## WS-006 contextual recovery guidance checkpoint — 2026-12-02
+
+- Added contextual recovery helper `getWebsiteStudioRecoveryGuidance` to `src/studio/feedback.js`: publish/release/rollback/domain; cloud project/version; Owner Inbox; export/import/ZIP/download; safe generic fallback.
+- The UI displays recovery guidance only for warning/error states. Private Owner Keys are explicitly not to be shared. Publishing recovery asks users to verify URL/release history before retrying to avoid accidental duplicate action.
+- Helper commit `9f44e124559545acb9fbd4c5b34bdb592f7b73b7`; UI commit `70d1feb7f07d567e85763fe6526f4e5a131a2220`; regression tests commit `9042babd21ad015516194766eee86c9ca9b27020`.
+- Task Register update `fb8348f7d464ebe951dfb9e9f98355ff2425cd82`; audit update `55edba0a4ef83802bef4725d14fdb228232f0086`.
+- CI for latest code/test head `9042babd21ad015516194766eee86c9ca9b27020`: PENDING at checkpoint time.
+- Cloudflare Preview/browser/screen-reader/mobile acceptance: NOT VERIFIED.
+- WS-006 remains OPEN. Production resources unchanged.
+
+
+## Verified continuation checkpoint — 2026-12-02 (WS-006 recovery guidance)
+
+- Live branch checked: `website-studio-step1-editor-accessibility`; observed head: `f18aefb063dba459a27a2e40b1963ffa1359ed0a` (documentation checkpoint: `docs(website-studio): checkpoint WS-006 recovery guidance`).
+- PR #13 remains OPEN and DRAFT, targeting `website-studio-completion`; do not merge automatically. Production remains outside this workstream.
+- Owner-provided implementation history is present in the branch audit/ledger: WS-006 includes accessible global feedback semantics, Blog/Store loading announcements, severity classification, and contextual recovery guidance for cloud projects/versions, Owner Inbox, export/import/ZIP/download, publish/release/rollback/domain workflows.
+- Relevant source/test commits recorded: `c5cb859faa4c019362b9b28abdaabd1c8f7def0e`, `c6dacd0a7d650b573479cb6d44b6dcf38eabe0f0`, `03f66a4950cb51b0ad43e4f68b3cdad3cbc685de`, `09c8d5dc4152f11d0c257dac502bb120df04ba3f`, `9f44e124559545acb9fbd4c5b34bdb592f7b73b7`, `70d1feb7f07d567e85763fe6526f4e5a131a2220`, and test commit `9042babd21ad015516194766eee86c9ca9b27020`.
+- CI evidence: corrected earlier feedback implementation passed run `46936639785` with 281 tests and Vite build. **No Actions run was returned for the later recovery-guidance test commit `9042babd21ad015516194766eee86c9ca9b27020`, nor for current documentation head `f18aefb...`; latest recovery-guidance CI is therefore PENDING, not passed.**
+- Preview/runtime/browser/screen-reader/keyboard/touch acceptance for the recovery-guidance changes is NOT VERIFIED. A successful earlier Preview deployment for a different commit must not be reused as evidence for this head.
+- WS-006 remains OPEN. Do not mark Step 1 complete. Do not repeat already implemented feedback/recovery work; first obtain current-head automated validation, then address any failures, then verify Preview and browser/device behavior. Continue the remaining Cloud Save/Load, Owner Inbox, Export/Import and Publishing recovery-path interaction audit where evidence shows gaps.
+- Owner's durable-record rule reaffirmed: after each task or step is actually complete, update this ledger and the granular task register on the development branch in the same workstream, including permanent ID, status transition, source commit, exact CI run/test count/build, Preview/runtime evidence, UX acceptance, blockers, and next task. Never mark complete from source presence alone.
+- Production `main`, Production D1, live Production deployment, DNS, secrets and billable infrastructure: UNCHANGED by this checkpoint.
+- Exact next action: validate the current WS-006 recovery-guidance code/test commit `9042babd21ad015516194766eee86c9ca9b27020` with GitHub Actions; if no run exists, use the repository's configured PR validation path without changing Production. Then inspect and complete the remaining recovery-path audit. WS-006 stays OPEN until all required evidence gates pass.
+
+## WS-006 regression correction checkpoint — 2026-12-02
+
+- Re-read the live PR #13 branch and retrieved the failing GitHub Actions job log for head `9e5fbd3319eec9d4dcfbf1c2346214dd381e6166` (run `46938328749`, job `143665755238`).
+- Exact failure evidence: 280 passed / 2 failed / 282 total. Failure 1: the global feedback source test expected `{message}</div>` immediately after the opening tag, but the current accessible feedback UI correctly nests contextual recovery guidance inside the same feedback container. Failure 2: the recovery helper matched the generic `load` token in “Owner Inbox could not be loaded” as a cloud-project operation before checking the more specific Owner Inbox case; the test therefore received cloud guidance without the Owner Key privacy reminder.
+- Applied targeted fixes on this development branch only:
+  - `src/studio/feedback.js`: check Owner Inbox/message/Owner Key context before generic cloud/save/load/project/version context, ensuring Owner Inbox recovery keeps its private-key warning.
+  - `tests/website-studio-workflow-feedback.test.js`: assert the actual accessible role/live-region/data-severity semantics and the nested recovery-guidance call instead of the obsolete exact markup shape.
+- Fix commits: helper `496d0ece53aef7f264df8a12492856171d3abf01`; regression assertion `6bc5e1e813c731141d7d0827bc44006d1b3b0116`.
+- PR #13 remains OPEN/DRAFT; current head observed after the fixes: `6bc5e1e813c731141d7d0827bc44006d1b3b0116`.
+- CI/checks for the new head were not yet visible at the time this entry was written. Retest status is PENDING; do not infer a pass. Cloudflare Preview for this exact head is also not yet confirmed. Prior Preview success for an earlier commit is not reusable evidence.
+- WS-006 remains IN PROGRESS. Next: confirm fresh GitHub Actions test/build result; fix any new failures; then confirm Cloudflare Preview for this head and perform browser/keyboard/screen-reader/mobile acceptance. Continue the remaining cloud, inbox, export/import and publish recovery interaction audit only where a real gap is found.
+- Production `main`, Production D1, live Production deployment, DNS, secrets and paid infrastructure: UNCHANGED.
+
+## WS-006 loading-announcement follow-up — 2026-12-02
+
+- Verified saved development branch commit `5c12d10b1c5150ab2ed1a925235fad5f9396be20`: GitHub Actions run `46939345415` completed successfully. Exact job log shows **282 tests passed, 0 failed** and `npm run build` succeeded. The earlier duplicate run `46939189414` was cancelled by the newer run and is not used as passing evidence.
+- Preview smoke-test was skipped because the workflow condition runs it only for `workflow_dispatch`; the only Cloudflare bot Preview comment still references an earlier commit, so exact-head Preview is NOT VERIFIED.
+- Continued WS-006 source audit: cloud project save/load/history/restore, publish, domain operations and Owner Inbox actions already have request locks and completion/error feedback, but did not announce in-progress states through dedicated live regions.
+- Added polite atomic live announcements for cloud/publishing/domain work, Owner Inbox loading/processing, and shared-release history loading.
+- Source commit: `11acd8978c8918a10e5e66d3712cf07fbd5511f3`; regression test commit: `bbe3a3ca1e472ae59743f1bc48fa0647e4036832`.
+- Audit doc commit: `3f93803f5300788ed4503b80477ced9e59adddfa`; granular register commit: `cd8900952b4b39aac1cb21758798f01c79bae720`. This ledger entry is committed after those source/test/documentation checkpoints; the latest branch head must receive fresh CI.
+- Latest expected head before this ledger write: `cd8900952b4b39aac1cb21758798f01c79bae720`. Refresh branch head after commit and verify fresh CI/build. Preview/browser/screen-reader/keyboard/touch acceptance remains outstanding. WS-006 and Step 1 remain OPEN.
+- Production `main`, Production D1, live deployment, DNS, secrets and billable infrastructure: UNCHANGED.
+- Next: validate the new head; then obtain a Preview for the exact head and complete browser/keyboard/screen-reader/mobile acceptance. Continue remaining WS-006 recovery-path checks only where source evidence shows gaps.
+
+
+## WS-006 regression fixes and verified CI checkpoint — 2026-12-02
+
+- Verified active branch head before this checkpoint: `43314f6897c5d8010c9a1a392c8aae5a7041baf2`; PR #13 remains OPEN and DRAFT, base `website-studio-completion`.
+- Preserved the earlier failed CI results rather than overwriting history:
+  - Run `46938328749`, commit `9e5fbd3319eec9d4dcfbf1c2346214dd381e6166`: **280 passed / 2 failed / 282 total**. The two failures were (1) an obsolete exact-markup assertion that did not account for nested recovery guidance and (2) Owner Inbox recovery being misclassified as generic cloud-load recovery, omitting its Owner Key privacy guidance.
+  - Run `46938926227`, commit `496d0ece53aef7f264df8a12492856171d3abf01`: regression test still failed; build step skipped. This is historical evidence, not current status.
+- Targeted corrections were committed in helper `496d0ece53aef7f264df8a12492856171d3abf01` and test `6bc5e1e813c731141d7d0827bc44006d1b3b0116`.
+- Later WS-006 loading announcements were committed in source `11acd8978c8918a10e5e66d3712cf07fbd5511f3` and test `bbe3a3ca1e472ae59743f1bc48fa0647e4036832`.
+- Latest exact-head GitHub Actions run `46940240462`, job `143672610041`, for commit `43314f6897c5d8010c9a1a392c8aae5a7041baf2`: **283 passed / 0 failed / 283 total; Vite production build SUCCESS**. This validates automated tests/build only.
+- Exact-head Cloudflare Pages Preview deployment and browser/runtime acceptance are NOT VERIFIED. The connected tools available in this session did not expose a Cloudflare deployment/log action. Do not reuse an older Preview URL as proof for this commit.
+- WS-006 remains IN PROGRESS, not DONE. Next action: obtain/verify Preview for the exact current head and perform browser, keyboard, screen-reader and mobile acceptance for feedback severity, recovery guidance, cloud/inbox/export/publish flows. If Preview cannot be accessed through the connected tools, record the blocker and request the owner to open the PR Preview URL; do not claim runtime success.
+- PR #13 remains unmerged. Production `main`, Production D1, live deployment, DNS, secrets and billable infrastructure: UNCHANGED.
+- No product source or test files were added in this checkpoint; only this durable status record and the granular register are being updated.
+
+
+## WS-006 exact-commit Preview deployment verified — 2026-12-02
+
+- Cloudflare Pages check run `143674912009` for code commit `43314f6897c5d8010c9a1a392c8aae5a7041baf2` completed SUCCESS with title **Deployed successfully**.
+- Exact deployment ID: `1e44c490-4bee-4077-91e5-609ae4182774`.
+- Exact commit Preview URL: https://1e44c490.ai-creation-universe.pages.dev
+- Branch Preview URL: https://website-studio-step1-editor.ai-creation-universe.pages.dev
+- The Preview deployment is for code commit `43314f6`; subsequent commits `17e74b9` and `b71ff39` update only these documentation files, not product source. Automated CI for `43314f6` passed 283/283 and build succeeded (run `46940240462`).
+- Deployment success is verified; actual interactive browser checks, keyboard-only flow, screen-reader announcements, touch/mobile layout, and cloud/Owner Inbox/export/publishing runtime behavior have NOT been performed by this session. Do not equate deploy success with runtime acceptance.
+- WS-006 remains IN PROGRESS. Next: perform the listed interactive Preview acceptance. No Cloudflare browser/computer interaction action was exposed through the connected GitHub tools in this session. Owner can open the exact Preview URL above to enable guided visual/interaction acceptance if needed.
+- Production main/D1/live site remain unchanged; no merge or Production deployment.
+
+
+## WS-006 recovery-guidance routing correction — 2026-12-03
+
+- Re-verified active branch `website-studio-step1-editor-accessibility`, PR #13 OPEN/DRAFT, base `website-studio-completion`; no merge.
+- Source audit found two actionable misroutes in `getWebsiteStudioRecoveryGuidance`: cloud version restore errors matched the generic publish `restore` keyword, and project import errors matched the generic cloud `project` keyword.
+- Corrected routing precedence: Owner Inbox first; publishing/release/rollback/domain; project import; export/ZIP/download; then cloud/save/load/version/restore.
+- Import recovery now explicitly tells users to keep the current project unchanged and validate the private JSON backup's original Website ID/Owner Key without sharing the key.
+- Source helper commit: `7d3c4c9123b9d03141ee06e565dbb073c58468df` (`src/studio/feedback.js`).
+- Regression test commit: `d12282985dad909ec8f2ea839e057f197949d5bd` (`tests/website-studio-workflow-feedback.test.js`); added checks for cloud-version restore routing, safe project-import recovery and shared-release rollback routing.
+- Exact-head CI for `d122829`: no completed workflow run/check was returned at checkpoint time. Validation is **PENDING**; do not claim tests/build pass.
+- Exact-head Cloudflare Preview and interactive browser/keyboard/screen-reader/mobile acceptance: **NOT VERIFIED**.
+- WS-006 remains **IN PROGRESS**; Step 1 remains OPEN. Next: run/verify the feature-branch validation workflow for the updated head, fix any regression, then continue recovery-path interaction audit and Preview acceptance.
+- Production `main`, Production D1, live deployment, DNS, secrets, R2/Worker activation and billable infrastructure: **UNCHANGED**.
+
+
+### WS-006 implementation correction note — 2026-12-03
+- Intermediate helper commit `5c2af3dfb81180599cafeab611136215b549c32b` contained over-escaped regex word-boundary markers; it was immediately superseded by `7d3c4c9123b9d03141ee06e565dbb073c58468df`, which restores the intended JavaScript regex word boundaries. The corrected file was re-fetched from the branch and verified to contain single `\\b` boundaries.
+- Keep the intermediate commit in history; do not treat it as accepted implementation. CI has not run for the final current head, so executable validation remains pending.
+
+
+## WS-006 feedback severity correction — 2026-12-03
+
+- Source audit found that the generic error keyword matcher treated a successful quality report containing “0 errors” as an error because it matched the word without considering the count.
+- Updated classifyWebsiteStudioFeedback() to classify zero-error / zero-warning pre-publish reports as success, zero-error reports with warnings as warning, and explicitly blocked/failed operations as errors.
+- Source commits: 20b385d55d1c12e1165778477fb17a69b15f2018 and follow-up refinement d77d143610453cbbfb5f57c3020c7b1f536ea81e.
+- Regression test commits: fdfb6a2894b76ea4e426eea90aa5a2872c43bbdc and 76ddbc2390a1546c15f364952b03f635591d0866.
+- Added cases for 0 errors / 0 warnings, 0 errors with warnings, a plain “No errors found” message, and an explicitly blocked publish operation.
+- Exact-head automated CI: NOT YET VERIFIED; no workflow run was returned for the prior head. The latest commit must be checked again before claiming tests/build pass.
+- Cloudflare Preview deployment and interactive runtime acceptance for this code: NOT YET VERIFIED.
+- WS-006 and Step 1 remain IN PROGRESS. Production main/D1/live deployment and billable infrastructure remain unchanged.
+- Next action: verify the exact new branch head, CI run and Preview check; then continue the remaining feedback-message classification/recovery-path audit.
+
+
+## WS-006 recovery guidance and verification-severity follow-up — 2026-12-03
+
+- Further call-site audit found two separate cases needing contextual handling: optional verification failures should be warnings rather than hard errors, and the existing single-HTML importer must not receive private-JSON-backup recovery instructions.
+- Feedback classification now treats “Could not verify …” as warning while preserving true operation failures as errors.
+- Recovery guidance now distinguishes standalone HTML import (5 MB limit; not a ZIP/folder importer; relative assets may need separate handling) from private Website Studio JSON backup import (keep current project unchanged; protect Website ID/Owner Key).
+- Source commit: bc50472657927d9fd231d510aa1469479720fee5.
+- Regression test commit: 7a975e35e35204db410282a13e44a85e6f3e1fcc.
+- Automated CI/build and exact-head Preview: still NOT VERIFIED; no workflow run/status is currently returned for the branch head. Do not claim validation passed.
+- WS-006 remains IN PROGRESS; Step 1 remains OPEN; Production remains unchanged.
+
+
+## WS-006 negated-success wording guard — 2026-12-03
+
+- Continued audit across 165 Website Studio feedback call sites found a semantic edge case: text such as “Website has not been published” could be classified as success because it contains a positive verb.
+- Added a negated-success guard so explicit not/isn't/hasn't/never + success-action wording is warning, while affirmative successful publication remains success.
+- Source commit: 0ecefa2a9ca3fd921c32cf14ffe54d3ae4368111.
+- Regression test commit: 671219bffad8668ec69d069f018808006f41d6c1.
+- Exact-head automated CI/build, Cloudflare Preview and runtime acceptance remain pending/not verified. No test pass claim.
+- WS-006 IN PROGRESS; Step 1 OPEN; production unchanged.
+
+
+## WS-006 feedback matcher runtime correction and action coverage — 2026-12-03
+
+- Re-fetching the current branch exposed a source-level escaping defect: regex tokens in feedback.js contained doubled backslashes (for example `\\b` and `\\s`), so JavaScript interpreted them as literal backslash sequences instead of word-boundary/whitespace tokens. This meant prior classification expectations were not actually implemented correctly. Corrected the tokens to real regex escapes in source commit 1382c4b789f633da2ecee5a015f8ea2297db4408.
+- Expanded success classification for real Website Studio outcomes: deleted, archived, opened, added, inserted, duplicated, downloaded, undone, reordered, marked-as-read and selected Hindi success phrases. Added regression coverage for these outcomes and negative “not deleted/not archived” wording.
+- Source commit: 28ff888b558f7f970b8591dd04ef3e469dfb56b2. Test commit: eeb9910a4e8c416f69c3011d0cf3c4494b990867.
+- The earlier source commits that introduced doubled regex escapes remain in Git history and are superseded; do not treat them as validated.
+- Automated CI/build and Preview for this exact latest code: NOT VERIFIED; no current workflow run/result available. WS-006 and Step 1 remain IN PROGRESS. Production unchanged.
+- Next: verify exact-head test/build using available workflow trigger or authorized CI route; continue checking feedback state coverage without claiming completion.
+
+
+## WS-006 limits, validation and operation-outcome coverage — 2026-12-03
+
+- Continued audit of 165 feedback call sites. Added explicit warning classification for usage/credit limits, maximum-page constraints and valid-input prompts so user-correctable limits are not presented as hard system failures.
+- Added tailored recovery guidance for daily/rate limits and credit quotas: preserve the prompt/project, inspect remaining credits/reset window, and avoid repeated retries that could consume credits. Added validation guidance to correct the named field without losing current page content.
+- Source commits: 1299add2210977e8ac22886a747cb7df6b910339 and c78317c3865e78d82971588d0f01b56fb9451aa6. Test commits: 241d790c0df2eb4f57ffd4d43663826fb68e3019 and bc5aa6a8b2afd70bab5069dbe98969045ea04a27.
+- Note: previous regex escape defect corrected in source commit 1382c4b; later success-action coverage in 28ff888. All these code changes remain pending exact-head automated execution.
+- CI/build and Cloudflare Preview for the latest exact head: NOT VERIFIED. PR #13 remains open/draft; Production remains unchanged. WS-006 IN PROGRESS.
+
+
+## WS-006 extended negative wording guard — 2026-12-03
+
+- Expanded the false-success guard to cover “wasn't/weren't”, “was/were not”, and “did/does/do not” before supported success actions, in addition to earlier “not/isn't/hasn't/never” forms.
+- Source correction commit: df3438f0913a71198a0de02ddb5fa0da9103e09b. Regression test commit covering wasn't published and did not save: 61cbcf49ad5b47b9703457b5b0d210bad7c18ed5.
+- Prior attempt to alter the regex did not match the file and made no code change; corrected with an exact full-line replacement and verified by re-fetching source.
+- Exact-head CI/build/Preview remain unverified. WS-006 IN PROGRESS; Production unchanged.
+
+
+## WS-006 base-form negation edge-case correction — 2026-12-03
+
+- A focused check of the newly added “did not save” regression case showed that the negative guard matched participle forms (saved/published) but not the base verb “save”. Expanded the guarded action vocabulary to include base and participle forms (save/saved, publish/published, etc.).
+- Source commit: 985c51629d7d74f4168f3e4c8ce320fa4f7cb66d. A direct regex micro-check now confirms “did not save”, “wasn't published”, and “was not archived” match the warning guard while “published successfully” does not.
+- This is a focused regex check only, not a substitute for the repository npm test/build. Exact-head CI and Preview remain unverified.
+- WS-006 IN PROGRESS; Production unchanged.
+
+
+## WS-006 prerequisite feedback states — 2026-12-03
+
+- Continued source audit of all 165 `setMessage()` call sites. Found that common user-correctable prerequisites (select a section/page, choose a template, add a page before publishing, enter an initial prompt) were being classified as neutral information rather than actionable warnings.
+- Added targeted prerequisite warning patterns and recovery guidance so users are directed to complete the named field/item while preserving existing work. Added six representative English/Hindi regression messages; one recovery-rule follow-up also covers “choose … to continue”.
+- Source commits: `b0fbc3c` and `b693ece`. Test commit: `873b841`.
+- Exact-head automated `npm test`, build and Preview are still pending; no pass claim. WS-006 remains IN PROGRESS; Step 1 OPEN; Production unchanged.
+
+
+## WS-006 — contradictory template-severity regression correction — 2026-12-03
+
+- Exact-head audit found one stale assertion in `tests/website-studio-workflow-feedback.test.js`: the same “Choose a template to continue.” message was expected to be both `info` and `warning` in separate tests.
+- Corrected the classification regression to expect `warning` and added a separate neutral informational message assertion, preserving coverage of both severities.
+- Test correction commit: `3e0705d`.
+- Validation: no GitHub Actions workflow run or combined status was returned for the immediately preceding source/doc head `3b2c3d0`; Cloudflare Pages reported a successful Preview deployment for `3b2c3d0` (Preview URL `https://932189ea.ai-creation-universe.pages.dev`). The new test-only commit `3e0705d` has not yet been validated by CI or a fresh Preview.
+- WS-006 remains IN PROGRESS; Step 1 remains OPEN. No Production merge/deployment or Production data change.
+
+
+## WS-006 — AI generation success severity correction — 2026-12-03
+
+- Continued audit of all 165 `setMessage()` call sites and compared actual editor success messages against the shared severity classifier.
+- Found a genuine misclassification: `AI Website successfully generated!` used the verb “generated”, which was missing from the success vocabulary and therefore fell through to neutral `info`. Added `generated` and `optimized` to success recognition.
+- Added regression coverage for “AI Website successfully generated!”, “AI generated a new website.” and image optimization success.
+- Source commit: `918a379`; test commit: `dfc18e7`.
+- Exact-head `npm test`, build and fresh Preview have not yet been run/confirmed. Previous head had no GitHub Actions runs or combined status; do not infer validation from an earlier Preview.
+- WS-006 remains IN PROGRESS; Step 1 remains OPEN. No merge to Production or Production data changes.
+
+
+## WS-006 — negated AI generation/optimization outcome guard — 2026-12-03
+
+- Follow-up audit found the false-success guard covered generated/optimized as affirmative success verbs but did not yet include those verbs in the negation vocabulary. Messages such as “AI website was not generated” or “Image was not optimized” could therefore be announced as success.
+- Added base and participle generation/optimization verbs to the negative-action guard and added four negative plus two positive regression examples.
+- Source commit: `acc9476c5c012d91d9c8be9c51f71a391859b174`; regression test commit: `2c4e524674b75826452c61720a20648c49f1272b`.
+- Exact-head automated tests/build and fresh Preview remain unverified. No CI pass is claimed. WS-006 IN PROGRESS; Step 1 OPEN; PR #13 remains draft; Production unchanged.
+
+
+## WS-006 — reusable-component name prerequisite feedback — 2026-12-03
+
+- A fresh audit of actual `setMessage()` literals found “Enter a name for this reusable component.” was classified as neutral info, despite being a required user action. Added targeted `enter … name/title/text/value/url/domain/email/price/description` warning recognition and matching recovery guidance.
+- Source commit: `0b711ef038d9faf1a42ec7f138f59a3efe57b93a`; regression test commit: `9b89cf01ffe19575f9cc024e14a9d3f9aaa3d16b`.
+- Exact-head automated tests/build and fresh Preview remain unverified. WS-006 IN PROGRESS; Step 1 OPEN; Production unchanged.
+
+
+## WS-006 — project lookup and image format prerequisite feedback — 2026-12-03
+
+- Continued review of actual feedback literals found two more user-correctable messages falling through as neutral info: “Project name not found. Please choose an exact saved name.” and “Choose a PNG, JPG, WebP or GIF image.”
+- Added warning classification and matching recovery guidance for exact saved-project name lookup and supported image/file format selection.
+- Source commit: `afe64c770b18ff8594ccd3322c18c69964eb42e9`; regression test commit: `fa17e4e73c082ddd190b68fffa759bc65a3feef2`.
+- Exact-head tests/build/Preview remain unverified; WS-006 IN PROGRESS; Production unchanged.
+
+
+## WS-006 — save/rename success and duplicate-name recovery — 2026-12-03
+
+- Auditing real `setMessage()` text found `Cloud save successful — version …`, `Cloud project renamed successfully.` and `Local project renamed.` were not recognized by the success vocabulary. Added `successful` and `renamed`, with negation protection so “not successful” / “not renamed” cannot be false success.
+- A project-name collision (“A project with that name already exists.”) now produces an actionable warning to choose a unique name while preserving the existing project.
+- Source commits: `ed768ef` (classifier update), `315106f` (recovery source formatting correction); regression test commit: `efbd2f8`.
+- Exact-head tests/build and fresh Preview remain unverified; WS-006 IN PROGRESS; Step 1 OPEN; no Production changes.
+
+
+## WS-006 — operation-specific Cloud/ZIP/media/local recovery — 2026-12-03
+
+- Audited the actual `setMessage()` call sites in `src/WebsiteStudio.jsx` and found missing recovery specificity for the 1.5 MB Cloud Save limit, project-size estimation failure, security-blocked ZIP export, invalid image URLs / failed image-icon-font uploads, local saved-project/version-history failures, and the prerequisite to publish before connecting a custom domain.
+- Added distinct guidance: reduce oversized project assets and back up before retrying Cloud Save; retain private Owner Key while removing only exposed credentials from public content; use valid HTTPS media URLs or supported smaller files; do not clear browser data during local project recovery; publish and verify the Pages URL before domain connection.
+- Source commit: `2a0bd75`; regression test commit: `8b11e30` (five focused test groups, covering the listed paths).
+- Exact-head `npm test`, `npm run build`, GitHub Actions and Cloudflare Preview have not yet been verified. WS-006 remains IN PROGRESS; Step 1 OPEN; PR #13 remains draft; Production unchanged.
+
+
+## WS-006 — local-only save and imported-hosting trust warnings — 2026-12-03
+
+- Continued actual call-site audit found important mixed-outcome messages that were previously mislabelled as success/info: local saves explicitly marked “not cloud-synced”, and locally imported backups whose prior hosting/domain status is “not trusted”. A local device-storage quota failure also lacked specific recovery.
+- These messages now classify as warnings despite containing words such as `saved`, `updated`, or `imported`. Guidance distinguishes local-only storage from cloud synchronization, requires re-publish and URL/DNS/HTTPS verification before reusing an old URL, and recommends private backup before device-storage cleanup (never clear browser data).
+- Source commit `05105be`; regression test commit `1252a6e` (three focused groups).
+- Exact-head test/build/CI/Preview remain unverified. WS-006 IN PROGRESS; Step 1 OPEN; Production unchanged.
+
+
+## WS-006 — HTML import recovery routing and test harness repair — 2026-12-03
+
+- Continued the real `setMessage()` recovery audit and found HTML import failures were routed through the generic private-JSON import branch because the generic `/import/` matcher ran first. Reordered the HTML-specific matcher so standalone HTML guidance (5 MB limit, not a ZIP/folder importer, relative assets may need separate handling) is selected before generic backup guidance.
+- Found the feedback regression test file called `classifyWebsiteStudioFeedback` and `getWebsiteStudioRecoveryGuidance` without importing either function. Added the missing named import from `src/studio/feedback.js`; without it, the node:test file would fail with a ReferenceError before these assertions could validate behavior.
+- Source fix commits: `74393e6` and `68ce0ae`; test harness + HTML regression commit: `1f9a87b`.
+- `package.json` confirms `npm test` runs `node --test` in ESM mode. No local runner or exact-head GitHub Actions run has yet executed; do not count test assertions as passed. WS-006 IN PROGRESS; Step 1 OPEN; PR #13 draft; Production unchanged.
