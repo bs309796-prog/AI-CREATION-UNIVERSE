@@ -353,3 +353,11 @@ At the end of every session append:
 - Source commits: 1299add2210977e8ac22886a747cb7df6b910339 and c78317c3865e78d82971588d0f01b56fb9451aa6. Test commits: 241d790c0df2eb4f57ffd4d43663826fb68e3019 and bc5aa6a8b2afd70bab5069dbe98969045ea04a27.
 - Note: previous regex escape defect corrected in source commit 1382c4b; later success-action coverage in 28ff888. All these code changes remain pending exact-head automated execution.
 - CI/build and Cloudflare Preview for the latest exact head: NOT VERIFIED. PR #13 remains open/draft; Production remains unchanged. WS-006 IN PROGRESS.
+
+
+## WS-006 extended negative wording guard — 2026-12-03
+
+- Expanded the false-success guard to cover “wasn't/weren't”, “was/were not”, and “did/does/do not” before supported success actions, in addition to earlier “not/isn't/hasn't/never” forms.
+- Source correction commit: df3438f0913a71198a0de02ddb5fa0da9103e09b. Regression test commit covering wasn't published and did not save: 61cbcf49ad5b47b9703457b5b0d210bad7c18ed5.
+- Prior attempt to alter the regex did not match the file and made no code change; corrected with an exact full-line replacement and verified by re-fetching source.
+- Exact-head CI/build/Preview remain unverified. WS-006 IN PROGRESS; Production unchanged.
