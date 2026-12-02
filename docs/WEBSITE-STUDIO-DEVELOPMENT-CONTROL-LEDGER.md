@@ -150,3 +150,18 @@ At the end of every session append:
 - Preview/browser/screen-reader/mobile acceptance: NOT VERIFIED.
 - Production `main`, Production D1, DNS, secrets, billable infrastructure and customer data: UNCHANGED.
 - Exact next task: continue **WS-006** by implementing accessible shared feedback severity/live announcements and explicit Blog/Store admin empty states, then add regression tests and verify Preview.
+
+
+## WS-006 implementation checkpoint — 2026-12-02
+
+- Audit: `docs/WEBSITE-STUDIO-WS-006-UX-STATE-AUDIT.md`; audit commit `5a46124024dcaaeffabe73bbebf9c09cad12367a`; correction/implementation evidence update `457474f72e8095f4afced4d4cb58d9501962063c`.
+- Source change: `src/WebsiteStudio.jsx` — global feedback now has polite live-region semantics; Blog CMS saved-article list and Store Manager catalog announce loading.
+- Source commit: `c5cb859faa4c019362b9b28abdaabd1c8f7def0e`.
+- Added regression test file `tests/website-studio-workflow-feedback.test.js`; commit `ae5e8459a92ef7f7ee544485fbdaeeaf8e2d8d98`.
+- Existing admin empty-state copy was checked and already distinguishes first-use empty from filtered-empty; no duplicate implementation was added.
+- Register update commit: `243c223c082faaf8781e0970afd06fef0cea3134`.
+- CI for the latest code commit: NOT STARTED / no run or check was returned for that exact SHA. Do not report tests passing.
+- Preview deployment and interactive browser/screen-reader/mobile acceptance: NOT VERIFIED.
+- WS-006 remains OPEN: classify warning/error severity in shared feedback, audit all cloud/inbox/export/publish recovery flows, then run full CI and browser/device acceptance.
+- Production `main`, Production D1, DNS, secrets, billable resources and customer data: UNCHANGED.
+- Exact next action: continue WS-006 by auditing and implementing actionable feedback/recovery for Cloud save/load, Owner Inbox, export/import and publishing paths; then execute CI and Preview acceptance.
