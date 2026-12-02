@@ -1407,6 +1407,8 @@ export default function WebsiteStudio({ onBack }) {
   const [blogCategoryName, setBlogCategoryName] = useState("");
   const [blogCategoryDraft, setBlogCategoryDraft] = useState({ id: "", name: "" });
   const [blogDraft, setBlogDraft] = useState({ id: "", title: "", slug: "", excerpt: "", contentMarkdown: "", authorName: "", coverImageUrl: "", tags: "", categoryId: "", status: "draft", seoTitle: "", seoDescription: "" });
+  const [blogImageUrl, setBlogImageUrl] = useState("");
+  const [blogImageAlt, setBlogImageAlt] = useState("");
   const [storeProducts, setStoreProducts] = useState([]);
   const [storeCategories, setStoreCategories] = useState([]);
   const [storeSettings, setStoreSettings] = useState({ store_name: "", currency: "INR", cod_enabled: 1, shipping_fee_minor: 0, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 });
@@ -1718,6 +1720,28 @@ export default function WebsiteStudio({ onBack }) {
       setMessage(error.message || "Could not load Blog CMS.");
     } finally {
       setBlogLoading(false);
+    }
+  };
+
+  const insertBlogImage = (asCover = false) => {
+    const candidate = String(blogImageUrl || "").trim();
+    let safeUrl = "";
+    try {
+      const parsed = new URL(candidate);
+      if (parsed.protocol === "https:" && parsed.hostname && !parsed.username && !parsed.password && candidate.length <= 2048) safeUrl = parsed.href;
+    } catch {}
+    if (!safeUrl) {
+      setMessage("Image URL must be a valid HTTPS address without embedded credentials.");
+      return;
+    }
+    const alt = String(blogImageAlt || "").trim().slice(0, 180) || "Article image";
+    if (asCover) {
+      setBlogDraft(old => ({ ...old, coverImageUrl: safeUrl }));
+      setMessage("Cover image URL added. Check its preview before saving.");
+    } else {
+      const markdown = `![${alt.replace(/[\\]\\]/g, "")}](${safeUrl})`;
+      setBlogDraft(old => ({ ...old, contentMarkdown: old.contentMarkdown ? old.contentMarkdown.replace(/\\s*$/, "") + "\\n\\n" + markdown + "\\n" : markdown + "\\n" }));
+      setMessage("Image Markdown inserted at the end of the article.");
     }
   };
 
@@ -4039,12 +4063,22 @@ export default function WebsiteStudio({ onBack }) {
             <textarea style={{ ...inputStyle, minHeight: 78 }} value={blogDraft.excerpt} onChange={event => setBlogDraft(old => ({ ...old, excerpt: event.target.value }))} placeholder="A short article summary" />
             <label>Article cover image (HTTPS URL)</label>
             <input style={inputStyle} value={blogDraft.coverImageUrl} onChange={event => setBlogDraft(old => ({ ...old, coverImageUrl: event.target.value }))} placeholder="https://..." />
+            {(() => { try { const url = new URL(blogDraft.coverImageUrl); if (url.protocol === "https:" && url.hostname && !url.username && !url.password) return <img src={url.href} alt="Article cover preview" loading="lazy" referrerPolicy="no-referrer" style={{ display: "block", width: "100%", maxHeight: 150, objectFit: "cover", borderRadius: 8, marginTop: 8 }} />; } catch {} return null; })()}
+
             <label>Tags (comma separated)</label>
             <input style={inputStyle} value={blogDraft.tags} onChange={event => setBlogDraft(old => ({ ...old, tags: event.target.value }))} placeholder="AI, Design, Tutorials" />
           </div>
         </div>
         <label>Article content (Markdown)</label>
         <p style={{ fontSize: 12, opacity: .8, margin: "4px 0 8px" }}>Rich content supports headings, lists, links and inline images: ![Alt text](https://example.com/image.jpg). Images must use HTTPS URLs; raw HTML is not rendered.</p>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 8, padding: 10, border: "1px solid #64748b", borderRadius: 8, marginBottom: 8 }}>
+          <div><label>Image HTTPS URL</label><input style={inputStyle} type="url" value={blogImageUrl} onChange={event => setBlogImageUrl(event.target.value)} placeholder="https://example.com/image.jpg" /></div>
+          <div><label>Image alt text</label><input style={inputStyle} value={blogImageAlt} onChange={event => setBlogImageAlt(event.target.value)} maxLength={180} placeholder="Describe the image" /></div>
+          <div style={{ display: "flex", gap: 6, alignItems: "end", flexWrap: "wrap" }}>
+            <button type="button" style={buttonStyle} onClick={() => insertBlogImage(false)} disabled={!blogImageUrl.trim()}>Insert into Article</button>
+            <button type="button" style={buttonStyle} onClick={() => insertBlogImage(true)} disabled={!blogImageUrl.trim()}>Use as Cover</button>
+          </div>
+        </div>
                 <textarea style={{ ...inputStyle, minHeight: 180, fontFamily: "monospace" }} value={blogDraft.contentMarkdown} onChange={event => setBlogDraft(old => ({ ...old, contentMarkdown: event.target.value }))} placeholder="# Your article\n\nWrite the complete article here..." />
         <section aria-label="Live article preview" style={{ marginTop: 12, padding: 16, border: "1px solid #64748b", borderRadius: 10, background: "rgba(100,116,139,.06)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 10 }}><strong>Live Article Preview</strong><small style={{ opacity: .7 }}>Updates as you type</small></div>
