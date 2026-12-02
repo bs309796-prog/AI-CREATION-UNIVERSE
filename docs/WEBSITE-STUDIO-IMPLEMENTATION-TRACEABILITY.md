@@ -362,3 +362,12 @@ Automated evidence: run `46848635130` passed 238 tests, 0 failures, Vite build.
 | Search and paginate public Blog articles | `functions/api/website-blog.js`, `src/WebsiteStudio.jsx`, `tests/website-blog.test.js` | Bounded parameterized search across title/excerpt/tags; keyset cursor pagination; 12-item default pages, 50-item maximum; accessible Search and Load more controls; published-only results and malformed-cursor rejection. Automated coverage added. Final browser/device, search UX and Preview runtime acceptance remain. |
 
 Automated evidence: GitHub Actions run `46881625651` passed **242 tests, 0 failures**, and Vite production build. Isolated Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded; Access/R2 jobs remained gated/skipped.
+
+
+## Additive Phase B traceability update — configurable storefront tax — 2026-12-02
+
+| Phase B requirement | New implementation | Current state / remaining work |
+|---|---|---|
+| Store pricing, checkout totals and order records | migrations/0017_website_store_tax_settings.sql, functions/api/website-store.js, src/WebsiteStudio.jsx, tests/website-store.test.js | Store owner can configure a tax label/rate and whether shipping is taxable. Server calculates tax from authoritative product prices and store settings; order stores an immutable tax amount/rate/label snapshot. Public cart displays subtotal, shipping, tax and total. This is manual configuration only, not a jurisdiction-aware tax service. Online payment gateway/webhooks/refunds/invoices remain pending. |
+
+Automated evidence: GitHub Actions run 46884304833 passed 243 tests, 0 failures, and Vite production build. Preview D1 provisioning reported 17 migrations and read back the isolated Pages Preview binding; Production remained unchanged.
