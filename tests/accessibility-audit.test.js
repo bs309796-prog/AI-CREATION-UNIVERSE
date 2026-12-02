@@ -10,7 +10,7 @@ test("accepts named links and buttons", () => {
 });
 
 test("reports links and buttons without accessible names", () => {
-  const findings = auditCustomHtmlAccessibility('<a href="/next"><img src="next.png"></a><button><span></span></button>');
+  const findings = auditCustomHtmlAccessibility('<a href="/next"><img src="next.png" alt=""></a><button><span></span></button>');
   assert.deepEqual(findings.map(item => item.code), ["unnamed-links", "unnamed-buttons"]);
   assert.equal(findings[0].count, 1);
   assert.equal(findings[1].count, 1);
