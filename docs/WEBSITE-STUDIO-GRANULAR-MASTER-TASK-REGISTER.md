@@ -442,3 +442,10 @@ For every task update, record:
 - New defect fix: empty/whitespace-only associated `<label>` tags no longer satisfy control labeling solely through matching `for` or wrapping a control. Source `08b1401`; tests `f38a349` cover empty labels, whitespace-only labels, and valid explicit/wrapping labels.
 - Exact-head CI pending; Cloudflare Preview building for `f38a349`. Earlier green CI/Preview is not evidence for this newer source change.
 - Manual browser/device/keyboard/screen-reader acceptance remains NOT VERIFIED. WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 unmerged; Production unchanged.
+
+
+## WS-006 — label validation regex correction and CI checkpoint — 2026-12-03
+- The meaningful-label source/test change `08b1401` / `f38a349` exposed a regex escaping defect. Exact-head Actions on `9308ac2`: **309 pass, 1 fail**, SyntaxError “Invalid regular expression flags”; Cloudflare Preview reported build failed. Preserve as failure history.
+- Corrected source in `cc8469e`. Exact-head Actions run `46960427698`, job `143746557427`: **331/331 pass, 0 fail**; production build succeeds; Preview smoke skipped.
+- Cloudflare Preview success for corrected source `cc8469e` is not yet confirmed. Browser/device/keyboard/screen-reader acceptance still NOT VERIFIED.
+- WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 unmerged; Production unchanged.
