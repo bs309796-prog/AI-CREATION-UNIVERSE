@@ -566,3 +566,12 @@ At the end of every session append:
 - Corrected regex escaping in source commit `cc8469e2be0714f81038821723dae7c84af74eb2`. Exact-head Actions run `46960427698`, job `143746557427`: **331/331 tests passed, 0 failed**; Vite production build succeeded. Existing main JS chunk-size warning is advisory. Preview smoke step was skipped.
 - Cloudflare Preview bot has not yet reported a successful deployment for `cc8469e`; latest observed Cloudflare result remains failed for prior `9308ac2`. Do not claim Preview success for corrected code until bot confirms it.
 - Manual browser/device/keyboard/screen-reader acceptance remains outstanding. WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
+
+
+## 2026-12-03 — semicolon-omitted whitespace character references
+- Follow-up HTML parser edge case: numeric character references may omit the trailing semicolon, and legacy `&nbsp` is also accepted without it. The accessibility heuristic now normalizes these whitespace-only forms so they cannot masquerade as accessible names.
+- Source commit `e76a373bbf11ec59444c6be64372ea8287310b44`; regression tests `578602f2846e9a1f4d64e20ef286b9520f3e560a`.
+- Exact-head GitHub Actions run `46960880523`, job `143748254487`: **332/332 tests passed, 0 failed**; Vite production build succeeded. Main JS chunk-size advisory remains non-failing. Preview smoke step is skipped.
+- Cloudflare Pages bot still reports Preview build in progress for `578602f`; no successful Preview URL for this exact code has been confirmed yet. Manual browser/device/keyboard/screen-reader acceptance remains outstanding.
+- Preserve earlier failure history: `f38a349` Preview failed; `9308ac2` CI failed 309/310 due to over-escaped regex; corrected `cc8469e` CI passed 331/331. Current latest source is `e76a373`.
+- WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
