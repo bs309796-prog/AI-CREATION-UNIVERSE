@@ -1287,3 +1287,10 @@ Do not describe the Website Studio as complete until the development scope above
 - Validation rejects non-HTTPS, invalid-host and credential-bearing URLs. This feature references externally hosted assets; it does not upload binary files or create an asset library.
 - Direct uploads, persistent media management and R2-backed delivery remain pending; R2/Worker infrastructure stays gated pending explicit cost approval.
 - GitHub Actions run 46892105513 succeeded: regression suite, Vite build, isolated Pages Preview D1 and Shared Hosting Preview D1-only jobs passed. Cloudflare Access and R2/Worker jobs skipped by safety gates. Production main and Production D1 unchanged.
+
+
+## Follow-up development — 2026-12-02
+
+- Enhanced the Blog CMS live editor preview to show the selected cover image, author, category, workflow status, URL slug, tags, Markdown body, and SEO title/description together as a complete article preview.
+- This is an authoring/preview improvement only; public blog rendering and end-to-end CMS runtime verification remain separate requirements.
+- Regression assertions were added. CI verification is pending.
