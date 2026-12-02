@@ -259,7 +259,10 @@ function buildWebsiteSchema(data, preserveIds = false, customFontNames = []) {
     if (Object.prototype.hasOwnProperty.call(page, "seoDescription")) {
       normalizedPage.seoDescription = cleanText(page.seoDescription, "", 300);
     }
-    if (preserveIds) normalizedPage.socialImageUrl = safeImageUrl(page.socialImageUrl);
+    if (preserveIds) {
+      normalizedPage.socialImageUrl = safeImageUrl(page.socialImageUrl);
+      normalizedPage.noIndex = page.noIndex === true;
+    }
     return normalizedPage;
   });
 
@@ -481,6 +484,7 @@ Return ONLY a complete valid JSON website object with the same schema used for f
       "seoTitle": "Page SEO title",
       "seoDescription": "Page SEO description",
       "socialImageUrl": "https://example.com/social-preview.jpg",
+      "noIndex": false,
       "sections": [
         {
           "id": "preserve-existing-section-id",
@@ -526,7 +530,8 @@ EDITING RULES:
 11. Use only supported section types: hero, about, features, services, gallery, testimonials, pricing, faq, stats, team, contact, form, login, register, cta, image, footer. Login/register sections must use Supabase Auth and must not contain credentials.
 12. Preserve every existing section design value (background/text colors, alignment, spacing, radius, shadow, hero overlay opacity and hero image position) unless the user explicitly requests a visual change.
 13. Preserve the website favicon URL and each page social share image URL unless the user explicitly requests changing them.
-14. Return the entire revised website, not a patch, explanation, HTML, Markdown or code fence. Use meaningful, specific content and valid six-digit hex colors.
+14. Preserve the existing page search-indexing preference unless the user explicitly requests changing it.
+15. Return the entire revised website, not a patch, explanation, HTML, Markdown or code fence. Use meaningful, specific content and valid six-digit hex colors.
 `;
 }
 
@@ -691,6 +696,7 @@ export async function onRequestPost({ request, env }) {
           seoTitle: cleanText(page?.seoTitle, "", 150),
           seoDescription: cleanText(page?.seoDescription, "", 300),
           socialImageUrl: safeImageUrl(page?.socialImageUrl),
+          noIndex: page?.noIndex === true,
           sections: Array.isArray(page?.sections) ? page.sections.slice(0, 20).map(section => ({
             id: cleanText(section?.id, "", 80),
             type: SECTION_TYPES.includes(section?.type) ? section.type : "about",
