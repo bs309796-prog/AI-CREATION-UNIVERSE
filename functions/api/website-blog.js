@@ -141,7 +141,19 @@ export async function onRequestGet({ request, env }) {
   if (!access.allowed) return json({ success: false, error: "This origin is not verified for this website." }, 403);
   const send = (data, status = 200) => withWebsiteCors(json(data, status), access.origin);
   const slug = text(url.searchParams.get("slug") || "", 110);
-  const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit") || 20)));
+  const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit") || 12)));
+  const search = text(url.searchParams.get("q") || "", 100);
+  const cursorRaw = text(url.searchParams.get("cursor") || "", 220);
+  let cursor = null;
+  if (cursorRaw) {
+    const split = cursorRaw.indexOf("~");
+    const publishedAt = split > 0 ? cursorRaw.slice(0, split) : "";
+    const id = split > 0 ? cursorRaw.slice(split + 1) : "";
+    if (!/^\\d{4}-\\d{2}-\\d{2}T/.test(publishedAt) || !ID_RE.test(id)) {
+      return send({ success: false, error: "Invalid blog pagination cursor." }, 400);
+    }
+    cursor = { publishedAt, id };
+  }
   try {
     if (slug) {
       const row = await env.DB.prepare(
@@ -150,10 +162,25 @@ export async function onRequestGet({ request, env }) {
       if (!row) return send({ success: false, error: "Published article not found." }, 404);
       return send({ success: true, post: mapPost(row) });
     }
-    const result = await env.DB.prepare(
-      "SELECT p.*, c.name AS category_name FROM website_blog_posts p LEFT JOIN website_blog_categories c ON c.id = p.category_id AND c.project_id = p.project_id WHERE p.project_id = ? AND p.status = 'published' ORDER BY p.published_at DESC, p.created_at DESC LIMIT ?"
-    ).bind(projectId, limit).all();
-    return send({ success: true, posts: (result.results || []).map(mapPost) });
+    let sql = "SELECT p.*, c.name AS category_name FROM website_blog_posts p LEFT JOIN website_blog_categories c ON c.id = p.category_id AND c.project_id = p.project_id WHERE p.project_id = ? AND p.status = 'published'";
+    const values = [projectId];
+    if (search) {
+      sql += " AND (instr(lower(p.title), lower(?)) > 0 OR instr(lower(p.excerpt), lower(?)) > 0 OR instr(lower(p.tags_json), lower(?)) > 0)";
+      values.push(search, search, search);
+    }
+    if (cursor) {
+      sql += " AND (p.published_at < ? OR (p.published_at = ? AND p.id < ?))";
+      values.push(cursor.publishedAt, cursor.publishedAt, cursor.id);
+    }
+    sql += " ORDER BY p.published_at DESC, p.id DESC LIMIT ?";
+    values.push(limit + 1);
+    const result = await env.DB.prepare(sql).bind(...values).all();
+    const rows = result.results || [];
+    const hasMore = rows.length > limit;
+    const pageRows = rows.slice(0, limit);
+    const last = pageRows[pageRows.length - 1];
+    const nextCursor = hasMore && last?.published_at ? last.published_at + "~" + last.id : null;
+    return send({ success: true, posts: pageRows.map(mapPost), hasMore, nextCursor });
   } catch {
     return send({ success: false, error: "Blog CMS migration is not applied in this environment." }, 503);
   }
