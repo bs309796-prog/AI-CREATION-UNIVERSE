@@ -27,7 +27,7 @@ export function getWebsiteStudioRecoveryGuidance(message) {
   if (/daily limit|rate limit|quota|credit|credits/.test(value)) {
     return "Keep your prompt and current project unchanged. Check the displayed usage and remaining credits, wait for the stated reset window if a daily limit was reached, and avoid repeated retries that could consume additional credits.";
   }
-  if (/required|maximum|at least one|valid|enter .* valid|provide .* valid|select .* before|choose .* before|select .* section|select .* page|choose .* template|add at least one|before publishing|before saving|पहले .* (?:लिखें|बताइए|बनाइए|चुनें|जोड़ें)/.test(value)) {
+  if (/required|maximum|at least one|valid|enter .* valid|provide .* valid|select .* before|choose .* before|choose .* continue|select .* section|select .* page|choose .* template|add at least one|before publishing|before saving|पहले .* (?:लिखें|बताइए|बनाइए|चुनें|जोड़ें)/.test(value)) {
     return "Review the field or item named in the message, complete the required information, and keep your existing page content unchanged. Retry only after the validation requirement is satisfied.";
   }
   if (/inbox|owner key|message|retention/.test(value)) {
