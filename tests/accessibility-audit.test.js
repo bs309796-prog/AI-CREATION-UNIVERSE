@@ -77,6 +77,11 @@ test("does not treat whitespace character references as accessible names", () =>
   assert.deepEqual(findings.map(item => item.code), ["unnamed-links", "unnamed-buttons", "unlabeled-controls"]);
 });
 
+test("treats additional HTML whitespace entities as empty accessible names", () => {
+  const findings = auditCustomHtmlAccessibility('<a href="/a" aria-label="&MediumSpace;&VeryThinSpace;"></a><button title="&ThickSpace;&NonBreakingSpace;"></button><input aria-label="&emsp13;&numsp;">');
+  assert.deepEqual(findings.map(item => item.code), ["unnamed-links", "unnamed-buttons", "unlabeled-controls"]);
+});
+
 test("reports non-empty image alt attributes that decode to whitespace only", () => {
   const findings = auditCustomHtmlAccessibility('<img src="space.png" alt="&#32;"><img src="decorative.svg" alt="">');
   assert.deepEqual(findings.map(item => item.code), ["images-missing-alt"]);
