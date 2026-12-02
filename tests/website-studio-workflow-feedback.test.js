@@ -321,3 +321,17 @@ test("HTML import failures use HTML-specific guidance before generic private-bac
     assert.doesNotMatch(guidance, /private JSON backup/);
   }
 });
+
+test("delayed and currently incomplete operations are never classified as success", () => {
+  for (const message of [
+    "The website is not yet published.",
+    "The cloud project has not yet been saved.",
+    "The domain is not currently connected.",
+    "The image is not still optimized.",
+    "The release isn't yet published.",
+    "The project has not actually been imported."
+  ]) {
+    assert.equal(classifyWebsiteStudioFeedback(message), "warning", message);
+  }
+  assert.equal(classifyWebsiteStudioFeedback("The website is currently published."), "success");
+});
