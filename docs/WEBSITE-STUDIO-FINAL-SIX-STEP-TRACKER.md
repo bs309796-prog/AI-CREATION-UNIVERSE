@@ -191,3 +191,10 @@ Final testing, browser/device acceptance, extracted ZIP verification, bug fixing
 - Published Store now has product search and category filters based on the live tenant catalog API.
 - Public Blog Markdown display supports basic rich formatting and safe links while keeping raw HTML inert; added a regression guard for escaped parser expressions and DOM text rendering.
 - GitHub Actions run 46885783110: **244 tests passed, 0 failed; Vite build passed**. Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Access and R2/Worker remain gated. Step 6 remains IN PROGRESS.
+
+
+## Account credit usage development update — 2026-12-02
+
+- Authenticated users can now spend a ledger credit after their daily plan allowance is used; the debit is atomic and the remaining balance is reported to Website Studio.
+- Failed provider/output attempts receive an idempotent credit refund. No credit purchase or payment gateway has been activated; billing provider setup remains gated by owner approval.
+- GitHub Actions run 46886922653: **246 tests passed, 0 failed; Vite build passed**. Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Access and R2/Worker remain gated. Step 6 remains IN PROGRESS.
