@@ -254,3 +254,18 @@ At the end of every session append:
 - Latest expected head before this ledger write: `cd8900952b4b39aac1cb21758798f01c79bae720`. Refresh branch head after commit and verify fresh CI/build. Preview/browser/screen-reader/keyboard/touch acceptance remains outstanding. WS-006 and Step 1 remain OPEN.
 - Production `main`, Production D1, live deployment, DNS, secrets and billable infrastructure: UNCHANGED.
 - Next: validate the new head; then obtain a Preview for the exact head and complete browser/keyboard/screen-reader/mobile acceptance. Continue remaining WS-006 recovery-path checks only where source evidence shows gaps.
+
+
+## WS-006 regression fixes and verified CI checkpoint — 2026-12-02
+
+- Verified active branch head before this checkpoint: `43314f6897c5d8010c9a1a392c8aae5a7041baf2`; PR #13 remains OPEN and DRAFT, base `website-studio-completion`.
+- Preserved the earlier failed CI results rather than overwriting history:
+  - Run `46938328749`, commit `9e5fbd3319eec9d4dcfbf1c2346214dd381e6166`: **280 passed / 2 failed / 282 total**. The two failures were (1) an obsolete exact-markup assertion that did not account for nested recovery guidance and (2) Owner Inbox recovery being misclassified as generic cloud-load recovery, omitting its Owner Key privacy guidance.
+  - Run `46938926227`, commit `496d0ece53aef7f264df8a12492856171d3abf01`: regression test still failed; build step skipped. This is historical evidence, not current status.
+- Targeted corrections were committed in helper `496d0ece53aef7f264df8a12492856171d3abf01` and test `6bc5e1e813c731141d7d0827bc44006d1b3b0116`.
+- Later WS-006 loading announcements were committed in source `11acd8978c8918a10e5e66d3712cf07fbd5511f3` and test `bbe3a3ca1e472ae59743f1bc48fa0647e4036832`.
+- Latest exact-head GitHub Actions run `46940240462`, job `143672610041`, for commit `43314f6897c5d8010c9a1a392c8aae5a7041baf2`: **283 passed / 0 failed / 283 total; Vite production build SUCCESS**. This validates automated tests/build only.
+- Exact-head Cloudflare Pages Preview deployment and browser/runtime acceptance are NOT VERIFIED. The connected tools available in this session did not expose a Cloudflare deployment/log action. Do not reuse an older Preview URL as proof for this commit.
+- WS-006 remains IN PROGRESS, not DONE. Next action: obtain/verify Preview for the exact current head and perform browser, keyboard, screen-reader and mobile acceptance for feedback severity, recovery guidance, cloud/inbox/export/publish flows. If Preview cannot be accessed through the connected tools, record the blocker and request the owner to open the PR Preview URL; do not claim runtime success.
+- PR #13 remains unmerged. Production `main`, Production D1, live deployment, DNS, secrets and billable infrastructure: UNCHANGED.
+- No product source or test files were added in this checkpoint; only this durable status record and the granular register are being updated.
