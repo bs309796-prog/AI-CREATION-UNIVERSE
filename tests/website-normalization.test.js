@@ -91,3 +91,12 @@ test("page-level social share images accept HTTPS sources only", () => {
   }], helpers);
   assert.equal(unsafe.socialImageUrl, "");
 });
+
+test("page indexing preference is normalized to an explicit boolean", () => {
+  const [hidden, visible] = normalizeWebsitePages([
+    { title: "Private thank you", noIndex: true, sections: [] },
+    { title: "Public home", noIndex: "true", sections: [] }
+  ], helpers);
+  assert.equal(hidden.noIndex, true);
+  assert.equal(visible.noIndex, false);
+});
