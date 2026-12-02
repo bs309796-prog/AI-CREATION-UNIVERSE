@@ -149,7 +149,7 @@ export async function onRequestGet({ request, env }) {
     const split = cursorRaw.indexOf("~");
     const publishedAt = split > 0 ? cursorRaw.slice(0, split) : "";
     const id = split > 0 ? cursorRaw.slice(split + 1) : "";
-    if (!/^\\d{4}-\\d{2}-\\d{2}T/.test(publishedAt) || !ID_RE.test(id)) {
+    if (!/^\d{4}-\d{2}-\d{2}T/.test(publishedAt) || !ID_RE.test(id)) {
       return send({ success: false, error: "Invalid blog pagination cursor." }, 400);
     }
     cursor = { publishedAt, id };
