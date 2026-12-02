@@ -84,6 +84,20 @@ async function main() {
   }
   console.log("Verified and applied isolated Shared Hosting Preview D1 migrations. R2/Worker deployment remains a separate gated step.");
 
+  if (process.env.D1_ONLY === "true") {
+    const summary = [
+      "## Shared Hosting Preview D1-only preparation",
+      "",
+      "- Dedicated Preview D1: " + DATABASE_NAME + " (" + database.uuid + ")",
+      "- Shared-hosting migrations: applied/verified",
+      "- R2 inventory or activation: not requested",
+      "- Worker deployment, public routes, DNS, and Production resources: not changed"
+    ].join("\n");
+    if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + "\n");
+    console.log(summary);
+    return;
+  }
+
   const bucketResponse = await cloudflare("/accounts/" + ACCOUNT_ID + "/r2/buckets?per_page=100");
   const buckets = bucketResponse.buckets || bucketResponse;
   let bucket = Array.isArray(buckets) ? buckets.find(item => item.name === BUCKET_NAME) : null;
