@@ -1974,10 +1974,10 @@ export default function WebsiteStudio({ onBack }) {
     setMessage(`Exported ${storeProducts.length} Store products to CSV.`);
   };
   const downloadStoreCategoriesCsv = () => {
-    if (!storeCategories.length) return;
-    const blob = new Blob(["\uFEFF", buildStoreCategoriesCsv(storeCategories)], { type: "text/csv;charset=utf-8" });
+    if (!filteredStoreCategories.length) return;
+    const blob = new Blob(["\uFEFF", buildStoreCategoriesCsv(filteredStoreCategories)], { type: "text/csv;charset=utf-8" });
     triggerBlobDownload(blob, `${slugify(website.name)}-store-categories.csv`, { documentRef: document, urlApi: URL, schedule: window.setTimeout.bind(window), revokeDelayMs: 60000 });
-    setMessage(`Exported ${storeCategories.length} Store categories to CSV.`);
+    setMessage(`Exported ${filteredStoreCategories.length} Store categories to CSV.`);
   };
   const updateStoreOrderStatus = async (id, status) => {
     setStoreLoading(true);
@@ -4199,11 +4199,11 @@ export default function WebsiteStudio({ onBack }) {
               <button style={buttonStyle} onClick={saveStoreCategory} disabled={storeLoading || !storeCategoryDraft.name.trim()}>{storeCategoryDraft.id ? "Update Category" : "Add Category"}</button>
               {storeCategoryDraft.id && <button style={buttonStyle} onClick={() => setStoreCategoryDraft({ id: "", name: "" })}>Cancel</button>}
             </div>
-            <div style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap" }}><input aria-label="Search categories" style={{ ...inputStyle, flex: "1 1 150px" }} value={storeCategorySearch} onChange={event => setStoreCategorySearch(event.target.value)} placeholder="Search categories..." /><button style={buttonStyle} onClick={downloadStoreCategoriesCsv} disabled={!storeCategories.length || storeLoading}>Export Categories CSV</button></div>
-            {filteredStoreCategories.map(category => <div key={category.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, marginTop: 7, padding: 7, border: "1px solid #64748b", borderRadius: 7 }}>
+            <div style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap" }}><input aria-label="Search categories" style={{ ...inputStyle, flex: "1 1 150px" }} value={storeCategorySearch} onChange={event => setStoreCategorySearch(event.target.value)} placeholder="Search categories..." /><button style={buttonStyle} onClick={downloadStoreCategoriesCsv} disabled={!filteredStoreCategories.length || storeLoading}>Export Filtered Categories CSV</button></div>
+            {filteredStoreCategories.length ? filteredStoreCategories.map(category => <div key={category.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, marginTop: 7, padding: 7, border: "1px solid #64748b", borderRadius: 7 }}>
               <span style={{ fontSize: 13 }}>{category.name}</span>
               <span style={{ display: "flex", gap: 5 }}><button style={buttonStyle} onClick={() => setStoreCategoryDraft({ id: category.id, name: category.name })} disabled={storeLoading}>Edit</button><button style={buttonStyle} onClick={() => deleteStoreCategory(category.id)} disabled={storeLoading}>Delete</button></span>
-            </div>)}
+            </div>) : <p style={{ fontSize: 13 }}>{storeCategories.length ? "No categories match your search." : "No categories created yet."}</p>}
           </div>
           <div><label>Product name</label><input style={inputStyle} value={storeDraft.name} onChange={event => setStoreDraft(old => ({ ...old, name: event.target.value }))} placeholder="Product name" /><label>URL slug</label><input style={inputStyle} value={storeDraft.slug} onChange={event => setStoreDraft(old => ({ ...old, slug: event.target.value }))} placeholder="product-name" /><label>SKU (optional)</label><input style={inputStyle} value={storeDraft.sku} onChange={event => setStoreDraft(old => ({ ...old, sku: event.target.value }))} placeholder="Auto-generated if blank" /></div>
           <div><label>Product currency</label><select style={inputStyle} value={storeDraft.currency} onChange={event => setStoreDraft(old => ({ ...old, currency: event.target.value }))}><option value="INR">INR</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option></select><label>Price ({storeDraft.currency})</label><input style={inputStyle} inputMode="decimal" value={storeDraft.price} onChange={event => setStoreDraft(old => ({ ...old, price: event.target.value }))} placeholder="e.g. 1299.00" /><label>Compare-at price</label><input style={inputStyle} inputMode="decimal" value={storeDraft.compareAtPrice} onChange={event => setStoreDraft(old => ({ ...old, compareAtPrice: event.target.value }))} placeholder="Optional" /><label>Inventory quantity (blank = unlimited)</label><input style={inputStyle} inputMode="numeric" value={storeDraft.inventoryQuantity} onChange={event => setStoreDraft(old => ({ ...old, inventoryQuantity: event.target.value }))} placeholder="Available stock" /></div>
