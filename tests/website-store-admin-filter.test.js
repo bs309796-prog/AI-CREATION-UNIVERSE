@@ -55,6 +55,6 @@ test("Store product CSV exports catalog data with formula protection and CRLF ro
   assert.match(csv, /"A, useful item"/);
   assert.match(csv, /SKU-1/);
   assert.match(csv, /SKU-2/);
-  assert.equal(csv.split("\\r\\n").length, 3);
-  assert.equal(buildStoreProductsCsv(null).split("\\r\\n").length, 1);
+  assert.equal(csv.split("\r\n").length, 3);
+  assert.equal(buildStoreProductsCsv(null).split("\r\n").length, 1);
 });
