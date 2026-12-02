@@ -329,3 +329,9 @@ For every task update, record:
 - Source commit: `918a379`; test commit: `dfc18e7`.
 - Exact-head `npm test`, build and fresh Preview have not yet been run/confirmed. Previous head had no GitHub Actions runs or combined status; do not infer validation from an earlier Preview.
 - WS-006 remains IN PROGRESS; Step 1 remains OPEN. No merge to Production or Production data changes.
+
+
+### WS-006 — negated AI generation/optimization outcome guard — 2026-12-03
+- Added `generate/generated` and `optimize/optimized` to the negated-success guard so failed generation/optimization is never announced as success; positive success remains success.
+- Regression coverage: four negative wording cases and two positive controls. Source `acc9476`; tests `2c4e524`.
+- Exact-head CI/build/Preview pending; WS-006 remains IN PROGRESS.
