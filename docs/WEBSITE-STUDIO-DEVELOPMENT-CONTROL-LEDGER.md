@@ -435,3 +435,11 @@ At the end of every session append:
 - Added distinct guidance: reduce oversized project assets and back up before retrying Cloud Save; retain private Owner Key while removing only exposed credentials from public content; use valid HTTPS media URLs or supported smaller files; do not clear browser data during local project recovery; publish and verify the Pages URL before domain connection.
 - Source commit: `2a0bd75`; regression test commit: `8b11e30` (five focused test groups, covering the listed paths).
 - Exact-head `npm test`, `npm run build`, GitHub Actions and Cloudflare Preview have not yet been verified. WS-006 remains IN PROGRESS; Step 1 OPEN; PR #13 remains draft; Production unchanged.
+
+
+## WS-006 — local-only save and imported-hosting trust warnings — 2026-12-03
+
+- Continued actual call-site audit found important mixed-outcome messages that were previously mislabelled as success/info: local saves explicitly marked “not cloud-synced”, and locally imported backups whose prior hosting/domain status is “not trusted”. A local device-storage quota failure also lacked specific recovery.
+- These messages now classify as warnings despite containing words such as `saved`, `updated`, or `imported`. Guidance distinguishes local-only storage from cloud synchronization, requires re-publish and URL/DNS/HTTPS verification before reusing an old URL, and recommends private backup before device-storage cleanup (never clear browser data).
+- Source commit `05105be`; regression test commit `1252a6e` (three focused groups).
+- Exact-head test/build/CI/Preview remain unverified. WS-006 IN PROGRESS; Step 1 OPEN; Production unchanged.
