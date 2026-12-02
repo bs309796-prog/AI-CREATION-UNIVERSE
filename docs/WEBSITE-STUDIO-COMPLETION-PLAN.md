@@ -1167,3 +1167,5 @@ Do not describe the Website Studio as complete until the development scope above
 - Expanded Website Studio SEO language selection from four options to 16 locales, including major Indian languages and international languages (Spanish, French, German, Portuguese, Arabic, Indonesian, Japanese and Simplified Chinese).
 - Added a shared allowlist normalizer so imported project language tags fall back safely to English when unsupported. The selected BCP 47 language tag continues into generated page `lang` and Schema.org metadata.
 - Added regression tests for supported locale selection and invalid-tag fallback.
+
+- AI revision context now carries the selected BCP 47 language tag and server-side allowlist normalization; unrelated AI edits are instructed to preserve it. The API regression test verifies the selected Japanese locale survives an AI revision.
