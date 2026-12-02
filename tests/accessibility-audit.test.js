@@ -68,6 +68,16 @@ test("accepts meaningful explicit and wrapping label text", () => {
   assert.deepEqual(auditCustomHtmlAccessibility('<label for="a">Email address</label><input id="a"><label>Message <textarea></textarea></label>'), []);
 });
 
+test("recognizes unquoted aria labels, references, visible labels and image alt", () => {
+  const html = '<span id=save-name>Save</span><button aria-label=Close></button><a href=/save aria-labelledby=save-name></a><label for=email>Email</label><input id=email><img src=team.png alt=Team photo><iframe src=map title=Map></iframe>';
+  assert.deepEqual(auditCustomHtmlAccessibility(html), []);
+});
+
+test("does not accept whitespace-only unquoted accessibility attributes", () => {
+  const findings = auditCustomHtmlAccessibility('<button aria-label=&#32;></button><iframe title=&#x20;></iframe><img src=blank.png alt=&#32;>');
+  assert.deepEqual(findings.map(item => item.code), ["unnamed-buttons", "images-missing-alt", "untitled-frames"]);
+});
+
 test("accepts native input button values and image alt as accessible names", () => {
   const html = '<input type="submit" value="Send"><input type="button" value="Open"><input type="reset" value="Clear"><input type="image" src="search.png" alt="Search">';
   assert.deepEqual(auditCustomHtmlAccessibility(html), []);
