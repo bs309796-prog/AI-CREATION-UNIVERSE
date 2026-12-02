@@ -12,7 +12,7 @@ async function hash(s){const d=await crypto.subtle.digest("SHA-256",new TextEnco
 function same(a,b){if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;let x=0;for(let i=0;i<a.length;i++)x|=a.charCodeAt(i)^b.charCodeAt(i);return x===0;}
 async function owner(db,p,k,userId=null){if(!PROJECT_RE.test(p))return false;const r=await db.prepare("SELECT owner_key_hash,owner_user_id FROM website_cloud_projects WHERE project_id=? LIMIT 1").bind(p).first();if(!r)return false;if(userId&&r.owner_user_id===userId)return true;if(!KEY_RE.test(k))return false;return !!r.owner_key_hash&&same(r.owner_key_hash,await hash(k));}
 function productRow(r){return{id:r.id,projectId:r.project_id,categoryId:r.category_id,sku:r.sku,slug:r.slug,name:r.name,description:r.description,imageUrl:r.image_url,priceMinor:r.price_minor,compareAtMinor:r.compare_at_minor,currency:r.currency,inventoryQuantity:r.inventory_quantity,isActive:!!r.is_active};}
-function orderRow(r){let a={};try{a=JSON.parse(r.shipping_address_json||"{}");}catch{}return{id:r.id,orderNumber:r.order_number,customerName:r.customer_name,customerEmail:r.customer_email,customerPhone:r.customer_phone,shippingAddress:a,currency:r.currency,subtotalMinor:r.subtotal_minor,shippingMinor:r.shipping_minor,totalMinor:r.total_minor,paymentMethod:r.payment_method,paymentStatus:r.payment_status,status:r.status,createdAt:r.created_at,updatedAt:r.updated_at};}
+function orderRow(r){let a={};try{a=JSON.parse(r.shipping_address_json||"{}");}catch{}return{id:r.id,orderNumber:r.order_number,customerName:r.customer_name,customerEmail:r.customer_email,customerPhone:r.customer_phone,shippingAddress:a,currency:r.currency,subtotalMinor:r.subtotal_minor,shippingMinor:r.shipping_minor,taxMinor:r.tax_minor||0,taxRateBps:r.tax_rate_bps||0,taxLabel:r.tax_label||"Tax",totalMinor:r.total_minor,paymentMethod:r.payment_method,paymentStatus:r.payment_status,status:r.status,createdAt:r.created_at,updatedAt:r.updated_at};}
 async function products(db,p,active){const r=await db.prepare("SELECT * FROM website_store_products WHERE project_id=? "+(active?"AND is_active=1 ":"")+"ORDER BY updated_at DESC LIMIT 100").bind(p).all();return(r.results||[]).map(productRow);}
 export async function onRequestGet({request,env}){
  if(!env?.DB)return reply({success:false,error:"Store database is not configured."},503);
@@ -21,8 +21,8 @@ export async function onRequestGet({request,env}){
  if(!access.allowed)return send({success:false,error:"This origin is not verified for this website."},403);
  const send=(data,status=200)=>withWebsiteCors(reply(data,status),access.origin);
  try{const s=clean(u.searchParams.get("productSlug")||"",110);if(s){const r=await env.DB.prepare("SELECT * FROM website_store_products WHERE project_id=? AND slug=? AND is_active=1 LIMIT 1").bind(p,s).first();return r?send({success:true,product:productRow(r)}):send({success:false,error:"Product not found."},404);}
- const [ps,cs,settings]=await Promise.all([products(env.DB,p,true),env.DB.prepare("SELECT id,name,slug FROM website_store_categories WHERE project_id=? ORDER BY name LIMIT 100").bind(p).all(),env.DB.prepare("SELECT store_name,currency,cod_enabled,shipping_fee_minor FROM website_store_settings WHERE project_id=? LIMIT 1").bind(p).first()]);
- return send({success:true,products:ps,categories:cs.results||[],settings:settings||{store_name:"",currency:"INR",cod_enabled:1,shipping_fee_minor:0}});
+ const [ps,cs,settings]=await Promise.all([products(env.DB,p,true),env.DB.prepare("SELECT id,name,slug FROM website_store_categories WHERE project_id=? ORDER BY name LIMIT 100").bind(p).all(),env.DB.prepare("SELECT store_name,currency,cod_enabled,shipping_fee_minor,tax_rate_bps,tax_label,tax_shipping_enabled FROM website_store_settings WHERE project_id=? LIMIT 1").bind(p).first()]);
+ return send({success:true,products:ps,categories:cs.results||[],settings:settings||{store_name:"",currency:"INR",cod_enabled:1,shipping_fee_minor:0,tax_rate_bps:0,tax_label:"Tax",tax_shipping_enabled:0}});
  }catch{return send({success:false,error:"Store migration is not applied in this environment."},503);}
 }
 export async function onRequestPost({request,env}){
@@ -45,9 +45,9 @@ export async function onRequestPost({request,env}){
   const rate=await env.DB.prepare("INSERT INTO website_store_order_rate_limits (project_id,ip_hash,window_start,attempt_count,updated_at) VALUES (?,?,?,1,?) ON CONFLICT(project_id,ip_hash) DO UPDATE SET attempt_count=CASE WHEN window_start=excluded.window_start THEN attempt_count+1 ELSE 1 END,window_start=excluded.window_start,updated_at=excluded.updated_at RETURNING attempt_count").bind(p,ipHash,windowStart,now).first();
   if(!rate||rate.attempt_count>5)return send({success:false,error:"Order limit reached. Please wait 15 minutes before trying again."},429);
   if(!Array.isArray(b.items)||b.items.length<1||b.items.length>20)return send({success:false,error:"Choose between 1 and 20 products."},400);
-  const settings=await env.DB.prepare("SELECT currency,cod_enabled,shipping_fee_minor FROM website_store_settings WHERE project_id=? LIMIT 1").bind(p).first();
+  const settings=await env.DB.prepare("SELECT currency,cod_enabled,shipping_fee_minor,tax_rate_bps,tax_label,tax_shipping_enabled FROM website_store_settings WHERE project_id=? LIMIT 1").bind(p).first();
   if(settings&&!settings.cod_enabled)return send({success:false,error:"Cash on Delivery is unavailable."},409);
-  const currency=(settings?.currency||"INR").toUpperCase(),shipping=money(settings?.shipping_fee_minor??0);if(shipping===null)return send({success:false,error:"Store shipping settings are invalid."},503);
+  const currency=(settings?.currency||"INR").toUpperCase(),shipping=money(settings?.shipping_fee_minor??0),taxRateBps=Number(settings?.tax_rate_bps??0),taxLabel=clean(settings?.tax_label||"Tax",40)||"Tax",taxShipping=!!settings?.tax_shipping_enabled;if(shipping===null||!Number.isInteger(taxRateBps)||taxRateBps<0||taxRateBps>10000)return send({success:false,error:"Store shipping or tax settings are invalid."},503);
   const items=[],seen=new Set();let subtotal=0;
   for(const it of b.items){const pid=clean(it?.productId,80),q=Number(it?.quantity);if(!ID_RE.test(pid)||!Number.isInteger(q)||q<1||q>20||seen.has(pid))return send({success:false,error:"Invalid or duplicate cart item."},400);seen.add(pid);
    const pr=await env.DB.prepare("SELECT id,project_id,sku,name,price_minor,currency,inventory_quantity,is_active FROM website_store_products WHERE id=? AND project_id=? AND is_active=1 LIMIT 1").bind(pid,p).first();
@@ -55,26 +55,26 @@ export async function onRequestPost({request,env}){
    if(pr.currency!==currency)return send({success:false,error:"All products must use the store currency."},409);
    const price=money(pr.price_minor);if(price===null)return send({success:false,error:"Invalid product price."},503);subtotal+=price*q;if(!Number.isSafeInteger(subtotal))return send({success:false,error:"Order total is too large."},400);items.push({pr,q,price});
   }
-  const id=crypto.randomUUID(),orderNo="ACU-"+Date.now().toString(36).toUpperCase()+"-"+crypto.randomUUID().slice(0,6).toUpperCase(),total=subtotal+shipping;if(!Number.isSafeInteger(total))return send({success:false,error:"Order total is too large."},400);
+  const taxBase=subtotal+(taxShipping?shipping:0),tax=Math.round(taxBase*taxRateBps/10000),id=crypto.randomUUID(),orderNo="ACU-"+Date.now().toString(36).toUpperCase()+"-"+crypto.randomUUID().slice(0,6).toUpperCase(),total=subtotal+shipping+tax;if(!Number.isSafeInteger(tax)||!Number.isSafeInteger(total))return send({success:false,error:"Order total is too large."},400);
   const address={line1:clean(addr.line1,180),line2:clean(addr.line2,180),city:clean(addr.city,80),state:clean(addr.state,80),postalCode:clean(addr.postalCode,20),country:clean(addr.country,80)};
-  const statements=[env.DB.prepare("INSERT INTO website_store_orders (id,project_id,order_number,customer_name,customer_email,customer_phone,shipping_address_json,currency,subtotal_minor,shipping_minor,total_minor,payment_method,payment_status,status,customer_note,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,'cash_on_delivery','unpaid','placed',?,?,?)").bind(id,p,orderNo,n,email,phone,JSON.stringify(address),currency,subtotal,shipping,total,clean(b.customerNote,500),now,now)];
+  const statements=[env.DB.prepare("INSERT INTO website_store_orders (id,project_id,order_number,customer_name,customer_email,customer_phone,shipping_address_json,currency,subtotal_minor,shipping_minor,tax_minor,tax_rate_bps,tax_label,total_minor,payment_method,payment_status,status,customer_note,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,'cash_on_delivery','unpaid','placed',?,?,?)").bind(id,p,orderNo,n,email,phone,JSON.stringify(address),currency,subtotal,shipping,tax,taxRateBps,taxLabel,total,clean(b.customerNote,500),now,now)];
   for(const it of items)statements.push(env.DB.prepare("INSERT INTO website_store_order_items (id,project_id,order_id,product_id,product_name_snapshot,sku_snapshot,unit_price_minor,quantity,line_total_minor) VALUES (?,?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(),p,id,it.pr.id,it.pr.name,it.pr.sku,it.price,it.q,it.price*it.q));
   try{await env.DB.batch(statements);}catch(e){if(String(e?.message||"").includes("PRODUCT_UNAVAILABLE_OR_OUT_OF_STOCK"))return send({success:false,error:"Stock changed during checkout. Refresh the cart and try again."},409);throw e;}
-  return send({success:true,order:{id,orderNumber:orderNo,currency,subtotalMinor:subtotal,shippingMinor:shipping,totalMinor:total,status:"placed",paymentMethod:"cash_on_delivery",paymentStatus:"unpaid"}},201);
+  return send({success:true,order:{id,orderNumber:orderNo,currency,subtotalMinor:subtotal,shippingMinor:shipping,taxMinor:tax,taxRateBps,taxLabel,totalMinor:total,status:"placed",paymentMethod:"cash_on_delivery",paymentStatus:"unpaid"}},201);
  }
  let platformUser=null;try{platformUser=await getPlatformUser(request,env);}catch(authError){return send({success:false,error:authError?.message||"Platform account session is invalid."},authError?.status||401);}
  if(!await owner(env.DB,p,clean(b.ownerKey,80),platformUser?.id||null))return send({success:false,error:"Website owner authentication failed."},401);
  if(a==="get_settings"){
-  const settings=await env.DB.prepare("SELECT store_name,currency,cod_enabled,shipping_fee_minor FROM website_store_settings WHERE project_id=? LIMIT 1").bind(p).first();
-  return send({success:true,settings:settings||{store_name:"",currency:"INR",cod_enabled:1,shipping_fee_minor:0}});
+  const settings=await env.DB.prepare("SELECT store_name,currency,cod_enabled,shipping_fee_minor,tax_rate_bps,tax_label,tax_shipping_enabled FROM website_store_settings WHERE project_id=? LIMIT 1").bind(p).first();
+  return send({success:true,settings:settings||{store_name:"",currency:"INR",cod_enabled:1,shipping_fee_minor:0,tax_rate_bps:0,tax_label:"Tax",tax_shipping_enabled:0}});
  }
  if(a==="update_settings"){
   const storeName=clean(b.storeName,120),currency=clean(b.currency||"INR",3).toUpperCase();
-  const shipping=money(Number(b.shippingFeeMinor));
+  const shipping=money(Number(b.shippingFeeMinor)),taxRateBps=Number(b.taxRateBps??0),taxLabel=clean(b.taxLabel||"Tax",40)||"Tax",taxShipping=b.taxShippingEnabled===true?1:0;
   const cod=b.codEnabled===false?0:1;
-  if(!/^[A-Z]{3}$/.test(currency)||shipping===null)return send({success:false,error:"Enter a valid three-letter currency and non-negative shipping fee."},400);
-  await env.DB.prepare("INSERT INTO website_store_settings (project_id,store_name,currency,cod_enabled,shipping_fee_minor,updated_at) VALUES (?,?,?,?,?,?) ON CONFLICT(project_id) DO UPDATE SET store_name=excluded.store_name,currency=excluded.currency,cod_enabled=excluded.cod_enabled,shipping_fee_minor=excluded.shipping_fee_minor,updated_at=excluded.updated_at").bind(p,storeName,currency,cod,shipping,now).run();
-  return send({success:true,settings:{store_name:storeName,currency,cod_enabled:cod,shipping_fee_minor:shipping}});
+  if(!/^[A-Z]{3}$/.test(currency)||shipping===null||!Number.isInteger(taxRateBps)||taxRateBps<0||taxRateBps>10000)return send({success:false,error:"Enter a valid currency, shipping fee and tax rate from 0% to 100%."},400);
+  await env.DB.prepare("INSERT INTO website_store_settings (project_id,store_name,currency,cod_enabled,shipping_fee_minor,tax_rate_bps,tax_label,tax_shipping_enabled,updated_at) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(project_id) DO UPDATE SET store_name=excluded.store_name,currency=excluded.currency,cod_enabled=excluded.cod_enabled,shipping_fee_minor=excluded.shipping_fee_minor,tax_rate_bps=excluded.tax_rate_bps,tax_label=excluded.tax_label,tax_shipping_enabled=excluded.tax_shipping_enabled,updated_at=excluded.updated_at").bind(p,storeName,currency,cod,shipping,taxRateBps,taxLabel,taxShipping,now).run();
+  return send({success:true,settings:{store_name:storeName,currency,cod_enabled:cod,shipping_fee_minor:shipping,tax_rate_bps:taxRateBps,tax_label:taxLabel,tax_shipping_enabled:taxShipping}});
  }
  if(a==="list_products")return send({success:true,products:await products(env.DB,p,false)});
  if(a==="list_categories"){const r=await env.DB.prepare("SELECT id,name,slug FROM website_store_categories WHERE project_id=? ORDER BY name LIMIT 100").bind(p).all();return send({success:true,categories:r.results||[]});}
