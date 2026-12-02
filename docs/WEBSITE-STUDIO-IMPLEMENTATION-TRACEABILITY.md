@@ -234,3 +234,9 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Added a website-wide Favicon URL field under SEO Settings. The URL is normalized through the existing safe image-source validator, which accepts HTTPS image URLs (or supported image data URLs) and rejects unsafe schemes/credentials.
 - Generated HTML now emits a `rel=icon` link on every page when a valid favicon is configured. The setting is part of the normalized project SEO data, so it follows local/cloud project save and JSON export/import.
 - This is a source-level feature addition; the final exported-page/browser tab verification remains in the consolidated final test phase.
+
+## Page-specific social sharing images — 2026-12-02
+
+- Added a per-page Social Share Image URL field to the page SEO editor, used for Open Graph and Twitter/X preview metadata.
+- The URL passes through the existing safe image-source normalizer; unsafe schemes are discarded. A configured page-specific image takes priority, otherwise the existing hero/section image fallback remains in place.
+- Added regression coverage for valid HTTPS and unsafe social-image URLs. Recommended image guidance is 1200 × 630; browser/social crawler preview verification remains in final acceptance.
