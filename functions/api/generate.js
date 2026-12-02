@@ -666,7 +666,7 @@ export async function onRequestPost({ request, env }) {
       return jsonError(
         "Daily AI generation limit reached for " + quotaSubject + ". Please try again after the reset time.",
         429,
-        { limit: quota.limit, resetAt: quota.resetAt, scope: quota.scope || "network" },
+        { limit: quota.limit, resetAt: quota.resetAt, scope: quota.scope || "network", ...(typeof quota.creditsRemaining === "number" ? { creditsRemaining: quota.creditsRemaining } : {}) },
         { "Retry-After": String(quota.retryAfterSeconds) }
       );
     }
