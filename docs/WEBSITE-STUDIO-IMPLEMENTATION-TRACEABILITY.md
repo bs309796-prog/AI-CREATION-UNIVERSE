@@ -555,3 +555,10 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Corrected mixed-result classification for local-only saves and imported private backups with untrusted hosting/domain status. Added recovery paths for device storage quota failure that preserve current work and avoid destructive browser-data cleanup.
 - Regression tests cover both local-save variants, imported backup status, and device storage quota. Source `05105be`; tests `1252a6e`.
 - Exact-head automated tests/build and Preview/runtime acceptance remain pending; Production unchanged.
+
+
+## WS-006 — HTML import recovery routing and test harness repair — 2026-12-03
+
+- `getWebsiteStudioRecoveryGuidance()` now checks HTML import before generic import, preventing failed HTML uploads from receiving private-JSON backup instructions.
+- `tests/website-studio-workflow-feedback.test.js` now imports `classifyWebsiteStudioFeedback` and `getWebsiteStudioRecoveryGuidance` from the production helper module. Added regression coverage for both failed HTML import and invalid standalone-HTML file guidance.
+- Source commits `74393e6`, `68ce0ae`; tests `1f9a87b`. Exact-head `npm test`, `npm run build`, CI and Preview acceptance pending. Production unchanged.
