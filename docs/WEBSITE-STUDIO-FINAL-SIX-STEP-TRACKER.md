@@ -40,6 +40,7 @@ Status: BLOCKED — Cloudflare account-level R2 activation required
 - Workflow run `46815072666`: build and Pages Preview D1 jobs succeeded; Shared Hosting provisioning stopped safely at the R2 inventory request with HTTP 403: “Please enable R2 through the Cloudflare Dashboard.”
 - The script passed the dedicated Worker Preview D1 lookup/create and Production-ID separation guard, then stopped at the R2 inventory request. Worker D1 migrations and Worker deployment did not run; no R2 bucket or Worker was created. Production resources were not changed.
 - Resume by enabling R2 in the Cloudflare Dashboard, then rerun the failed Shared Hosting provisioning job.
+- The owner has directed that no upfront spending or billing activation occur. Do not enable R2, add payment details, or create billable resources without explicit informed approval.
 
 
 - Create a private Preview R2 bucket.
@@ -50,7 +51,7 @@ Status: BLOCKED — Cloudflare account-level R2 activation required
 
 ## Step 4 — Cloudflare API and Environment Configuration
 
-Status: IN PROGRESS — automation prepared; owner configuration required
+Status: PREPARED BUT NOT STARTED — gated until Step 3 is complete and the owner has been notified
 
 - Added `scripts/provision-preview-access.mjs` and a manual GitHub Actions job. It finds the Pages-generated Preview Access app, restricts its allow policy to the owner email, verifies no Bypass policy remains, checks the isolated Preview D1 binding, and only then sets `PREVIEW_DB_ISOLATED=true`.
 - The Pages production apex hostname `ai-creation-universe.pages.dev` is not included in the wildcard Access application.
@@ -266,3 +267,11 @@ Final testing, browser/device acceptance, extracted ZIP verification, bug fixing
 - Store Manager now shows a payment-confirmation action only for delivered, unpaid orders. Online payment processing and gateway webhooks remain out of scope for this COD-only flow.
 - Regression tests cover delivery without false payment settlement, rejection of early payment confirmation, and successful owner confirmation after delivery.
 - GitHub Actions run `46916803610` succeeded: **266 tests passed, 0 failed; Vite production build passed**. Pages Preview D1 and no-R2 Shared Hosting Preview D1 preparation passed. Cloudflare Access and R2/Worker deployment remain gated/skipped; Production was untouched.
+
+
+## COD payment and order-detail verification — 2026-12-02
+
+- Store Manager no longer treats a Delivered COD order as automatically paid. Owner confirmation is required after delivery, with a guarded server-side payment-state update.
+- Order cards now show purchased line items (product name, SKU, quantity and line total) from the project-scoped order snapshot.
+- GitHub Actions run `46917109147` succeeded: **267 tests passed, 0 failed; Vite production build passed**. Both isolated Preview D1 preparation jobs succeeded; Cloudflare Access and R2/Worker deployment remain gated/skipped.
+- Step 3 remains the active blocked infrastructure step. Step 4's automation is prepared but will not be started until Step 3 is complete and the owner is notified. No Production resources were changed.
