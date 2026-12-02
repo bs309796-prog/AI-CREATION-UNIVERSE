@@ -1963,15 +1963,15 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const downloadStoreProductsCsv = () => {
-    if (!storeProducts.length) return;
-    const blob = new Blob(["\uFEFF", buildStoreProductsCsv(storeProducts)], { type: "text/csv;charset=utf-8" });
+    if (!filteredStoreProducts.length) return;
+    const blob = new Blob(["\uFEFF", buildStoreProductsCsv(filteredStoreProducts)], { type: "text/csv;charset=utf-8" });
     triggerBlobDownload(blob, `${slugify(website.name)}-store-products.csv`, {
       documentRef: document,
       urlApi: URL,
       schedule: window.setTimeout.bind(window),
       revokeDelayMs: 60000
     });
-    setMessage(`Exported ${storeProducts.length} Store products to CSV.`);
+    setMessage(`Exported ${filteredStoreProducts.length} Store products to CSV.`);
   };
   const downloadStoreCategoriesCsv = () => {
     if (!filteredStoreCategories.length) return;
@@ -4218,7 +4218,7 @@ export default function WebsiteStudio({ onBack }) {
         </div>
         <label>Product description</label><textarea style={{ ...inputStyle, minHeight: 90 }} value={storeDraft.description} onChange={event => setStoreDraft(old => ({ ...old, description: event.target.value }))} placeholder="Product features, specifications and details" />
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}><button style={{ ...buttonStyle, background: "#0f766e", color: "#fff" }} onClick={saveStoreProduct} disabled={storeLoading || !storeDraft.name.trim() || storeDraft.price === ""}>{storeDraft.id ? "Update Product" : "Save Product"}</button><button style={buttonStyle} onClick={() => setStoreDraft({ id: "", name: "", slug: "", sku: "", description: "", imageUrl: "", price: "", compareAtPrice: "", currency: "INR", inventoryQuantity: "", categoryId: "", isActive: true })}>Clear Product Editor</button></div>
-        <div style={{ marginTop: 16 }}><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}><strong>Catalog Products ({filteredStoreProducts.length} of {storeProducts.length})</strong><button style={buttonStyle} onClick={downloadStoreProductsCsv} disabled={!storeProducts.length || storeLoading}>Export Products CSV</button></div>
+        <div style={{ marginTop: 16 }}><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}><strong>Catalog Products ({filteredStoreProducts.length} of {storeProducts.length})</strong><button style={buttonStyle} onClick={downloadStoreProductsCsv} disabled={!filteredStoreProducts.length || storeLoading}>Export Filtered Products CSV</button></div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 8, marginTop: 9 }}><div><label htmlFor="store-product-search">Search products</label><input id="store-product-search" style={inputStyle} value={storeProductSearch} onChange={event => setStoreProductSearch(event.target.value)} placeholder="Name, slug, SKU, description..." /></div><div><label htmlFor="store-product-status">Filter catalog</label><select id="store-product-status" style={inputStyle} value={storeProductStatus} onChange={event => setStoreProductStatus(event.target.value)}>{STORE_PRODUCT_FILTER_STATUSES.map(status => <option key={status} value={status}>{status === "all" ? "All products" : status === "active" ? "Active products" : "Archived products"}</option>)}</select></div></div>
           {filteredStoreProducts.length ? filteredStoreProducts.map(product => <div key={product.id} style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", padding: 10, borderBottom: "1px solid #475569" }}><span><strong>{product.name}</strong><small style={{ display: "block" }}>{product.sku} · {product.currency} {(product.priceMinor / 100).toFixed(2)} · {product.inventoryQuantity == null ? "Unlimited stock" : product.inventoryQuantity + " in stock"} · {product.isActive ? "Active" : "Archived"}</small></span><span style={{ display: "flex", gap: 6 }}><button style={buttonStyle} onClick={() => editStoreProduct(product)}>Edit</button><button style={{ ...buttonStyle, background: "#991b1b", color: "#fff" }} onClick={() => archiveStoreProduct(product.id)} disabled={storeLoading || !product.isActive}>Archive</button></span></div>) : <p style={{ fontSize: 13 }}>{storeProducts.length ? "No products match the current search or catalog filter." : "No catalog products loaded. Save the website to Cloud, then refresh Store Manager."}</p>}
         </div>
