@@ -71,6 +71,38 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node scripts/provision-preview-d1.mjs
+  provision-preview-shared-hosting-d1:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/website-studio-completion'
+    name: Prepare isolated Shared Hosting Preview D1 without R2
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Check Cloudflare credentials are configured
+        id: credentials
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CF_API_TOKEN" ] && [ -n "$CF_ACCOUNT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Cloudflare credentials are missing; isolated shared-hosting D1 preparation was safely skipped."
+          fi
+      - name: Create/verify isolated D1 and apply migrations only
+        if: steps.credentials.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          D1_ONLY: "true"
+        run: node scripts/provision-preview-shared-hosting.mjs
+
   provision-preview-shared-hosting:
     if: github.event_name == 'workflow_dispatch'
     name: Provision isolated Shared Hosting Preview
