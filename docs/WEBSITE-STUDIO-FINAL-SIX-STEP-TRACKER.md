@@ -257,3 +257,12 @@ Final testing, browser/device acceptance, extracted ZIP verification, bug fixing
 - Strengthened regression coverage to verify actual CRLF row separation for empty and multi-order CSV exports, while retaining spreadsheet-formula neutralization and quoted-cell checks.
 - GitHub Actions run `46913546303` completed successfully: **260 regression tests passed, 0 failed; Vite production build passed**. The build still reports the existing main JavaScript chunk-size advisory (>500 KB); this is a performance optimization item, not a failed build.
 - The isolated Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Cloudflare Access and full R2/Worker provisioning were skipped by their gates. Step 3 remains partially blocked on R2; no Production resource or `main` branch was changed.
+
+
+## Store COD payment-state accuracy — 2026-12-02
+
+- Corrected the order lifecycle so moving a Cash-on-Delivery order to Delivered does not automatically mark its payment as collected. Delivery status and payment collection are separate facts.
+- Added an owner-authenticated, compare-and-set `mark_order_paid` action. It accepts only Delivered orders and requires explicit confirmation in Store Manager before changing payment status.
+- Store Manager now shows a payment-confirmation action only for delivered, unpaid orders. Online payment processing and gateway webhooks remain out of scope for this COD-only flow.
+- Regression tests cover delivery without false payment settlement, rejection of early payment confirmation, and successful owner confirmation after delivery.
+- GitHub Actions run `46916803610` succeeded: **266 tests passed, 0 failed; Vite production build passed**. Pages Preview D1 and no-R2 Shared Hosting Preview D1 preparation passed. Cloudflare Access and R2/Worker deployment remain gated/skipped; Production was untouched.
