@@ -361,3 +361,11 @@ At the end of every session append:
 - Source correction commit: df3438f0913a71198a0de02ddb5fa0da9103e09b. Regression test commit covering wasn't published and did not save: 61cbcf49ad5b47b9703457b5b0d210bad7c18ed5.
 - Prior attempt to alter the regex did not match the file and made no code change; corrected with an exact full-line replacement and verified by re-fetching source.
 - Exact-head CI/build/Preview remain unverified. WS-006 IN PROGRESS; Production unchanged.
+
+
+## WS-006 base-form negation edge-case correction — 2026-12-03
+
+- A focused check of the newly added “did not save” regression case showed that the negative guard matched participle forms (saved/published) but not the base verb “save”. Expanded the guarded action vocabulary to include base and participle forms (save/saved, publish/published, etc.).
+- Source commit: 985c51629d7d74f4168f3e4c8ce320fa4f7cb66d. A direct regex micro-check now confirms “did not save”, “wasn't published”, and “was not archived” match the warning guard while “published successfully” does not.
+- This is a focused regex check only, not a substitute for the repository npm test/build. Exact-head CI and Preview remain unverified.
+- WS-006 IN PROGRESS; Production unchanged.
