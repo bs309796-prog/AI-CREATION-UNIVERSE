@@ -698,7 +698,7 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
    const orderItems=[...cart.values()].map(x=>({productId:x.product.id,quantity:x.quantity}));
    button.disabled=true;statusNode.textContent="Placing your order...";
    try{
-    const response=await fetch(apiURL("/api/website-store"),{method:"POST",mode:"cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({projectId,action:"place_order",paymentMethod:"cash_on_delivery",customer,shippingAddress,customerNote:f.get("note"),items:orderItems})});
+    const response=await fetch(apiURL("/api/website-store?projectId="+encodeURIComponent(projectId)),{method:"POST",mode:"cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({projectId,action:"place_order",paymentMethod:"cash_on_delivery",customer,shippingAddress,customerNote:f.get("note"),items:orderItems})});
     const data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.error||"Checkout could not be completed.");
     cart.clear();form.reset();statusNode.textContent="Order placed: "+data.order.orderNumber+". Payment is due on delivery.";renderCart();
    }catch(error){statusNode.textContent=error.message||"Checkout could not be completed.";}
