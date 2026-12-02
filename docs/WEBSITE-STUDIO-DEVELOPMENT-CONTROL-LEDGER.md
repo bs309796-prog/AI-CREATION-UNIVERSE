@@ -36,37 +36,48 @@ For each task record:
 
 A passing unit/regression suite does not prove browser, Preview, integration, security or Production acceptance.
 
-## Current verified checkpoint — 2026-12-02
+## Current verified checkpoint — 2026-12-02 (reconciled inventory pass)
 
 - Repository: `bs309796-prog/AI-CREATION-UNIVERSE`
 - Active development PR: [#13](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/pull/13)
 - PR state: OPEN, DRAFT, not merged.
-- Base: `website-studio-completion` at `ea64302a4664d9fa7622058ba9af2b5696a6c72e`.
-- Head branch: `website-studio-step1-editor-accessibility`.
-- Current head commit at checkpoint: `60a6a859205aa5461f61c2ed3299ef94bcf93b70` (`fix: pin Babel code-frame to published compatible 7.x release`).
-- Cloudflare Pages Preview for source commit `60a6a85`: **BUILD FAILED**. A documentation-only ledger commit `7745a5b` was then pushed; Cloudflare Preview reported **BUILD IN PROGRESS** for `7745a5b` at the latest check. Re-check its final result. The source build failure at `60a6a85` still needs diagnosis before claiming the code is healthy.
-- GitHub Actions workflow runs queried for head `60a6a859205aa5461f61c2ed3299ef94bcf93b70`: no matching pull_request or push runs returned at checkpoint. Do not claim the current head passed CI.
-- Historical evidence only: GitHub Actions run `46917109147` reported 267 tests passed and Vite build passed for an earlier snapshot. It does not verify the current PR head.
-- Production `main` and Production D1 were not changed by PR #13 according to its current description/history. Re-check before any future action.
+- Base branch: `website-studio-completion`; head branch: `website-studio-step1-editor-accessibility`.
+- PR head observed before this documentation update: `2a5eda9f3f5f6688621fff52f8ef4cefa4fd61df`.
+- Cloudflare Pages bot reported **BUILD FAILED** for `2a5eda9` in PR #13. This is the latest observed Preview result; diagnose the build before claiming the branch Preview is healthy.
+- GitHub Actions query for exact head `2a5eda9f3f5f6688621fff52f8ef4cefa4fd61df` returned no matching pull_request run. Do not claim current-head CI passed.
+- A new consolidated history inventory was added at [`docs/AI-CREATION-UNIVERSE-PROJECT-HISTORY-INVENTORY.md`](AI-CREATION-UNIVERSE-PROJECT-HISTORY-INVENTORY.md), commit `b04bed5c4898de20e10c3858cdf016486a3c3674`. It consolidates platform history, Website Studio source capabilities, historical user-observed Preview tests, outstanding gates, the owner's exact eight-step order and the older six-step infrastructure sub-plan.
+- The inventory intentionally does **not** invent a historical completed-task total. The deduplicated permanent Task ID register is still to be built from the underlying requirements, source history and test evidence.
+- Latest source/accessibility work remains on this branch. Traceability records visual editor labels, settings labels, stable-ID reorder, keyboard/touch alternatives, focus-visible and mobile touch-target refinements.
+- Historical Actions run `46917109147` (267 tests passed/build passed) applies to an earlier snapshot only; it does not verify the current PR head.
+- Production `main`, Production D1 and live Production deployment were not changed by this documentation inventory update. Re-check before any future operation.
 
 ## Current phase and next action
 
-- Owner's agreed overall Website Studio sequence: **8 steps**. Step 1 — Editor and Visual Building is active; do not move to Step 2 until Step 1's agreed acceptance criteria are satisfied.
-- Repository also contains an older **six-step infrastructure tracker** (`docs/WEBSITE-STUDIO-FINAL-SIX-STEP-TRACKER.md`). Treat it as a nested infrastructure workstream, not a replacement for the owner's eight-step product-development sequence. Reconcile its items into the master task register without duplicating requirements.
-- Step 1 work already recorded in `docs/WEBSITE-STUDIO-IMPLEMENTATION-TRACEABILITY.md`: visual-editor control labels/accessibility, editor settings labels, stable-ID drag/drop, keyboard/touch reorder alternatives, focus-visible styling and mobile touch-target refinements.
-- Latest Step 1 source/test follow-up notes in that traceability file include commits `10809a2`, `cbbc6fb`, `33e6d5d`, `ebf7c7a`, plus the PR's latest head `60a6a85`. The exact commit ancestry and per-change test state must be checked against GitHub before assigning final task IDs.
-- Remaining Step 1 areas explicitly recorded: full drag-and-drop pointer/touch/keyboard behavior; visual-edit interactions; responsive workspace behavior; complete editor control coverage; real browser/device acceptance. These remain open until evidence is attached.
-- **Immediate next task:** wait for and verify the Preview result for documentation-only head `7745a5b`; then inspect and diagnose the source build failure recorded for `60a6a85`. Make the smallest safe fix on the same development branch, then obtain fresh CI and Preview evidence. Do not merge or deploy Production.
+- Owner's exact **8-step Website Studio sequence**:
+  1. Editor and Visual Building — ACTIVE.
+  2. Media and Blog CMS.
+  3. Store and E-commerce.
+  4. Accounts and Cloud Projects.
+  5. Real AI Generation.
+  6. Publishing and Hosting.
+  7. Export and SEO.
+  8. Security and Development Readiness.
+- Do not start Step 2 until Step 1 is accepted. Some Step 2–8 source capabilities already exist; preserve them and reconcile them when their step becomes active. Do not rebuild them just because the agreed sequence has not formally advanced.
+- The older six-step tracker `docs/WEBSITE-STUDIO-FINAL-SIX-STEP-TRACKER.md` is a nested infrastructure workstream, not a replacement for the eight-step product sequence.
+- Historical inventory is now consolidated in `docs/AI-CREATION-UNIVERSE-PROJECT-HISTORY-INVENTORY.md`. Next audit task: deduplicate requirements across the original 25-Nov roadmap, owner-supplied 30-Nov v2.0 plan, Unified Roadmap, Completion Plan, Implementation Traceability, six-step tracker, Git commits/PRs, Actions runs and user-observed tests; then assign immutable Task IDs and evidence statuses.
+- Immediate safe engineering prerequisite on the active Step 1 branch: inspect the Cloudflare Preview build failure reported for `2a5eda9`; identify the exact build error from deployment logs; make the smallest targeted fix on the development branch; obtain fresh CI and Preview evidence. Do not merge or deploy Production.
+- Until that failure is understood and the Step 1 acceptance checklist is satisfied, Step 1 remains IN PROGRESS.
 
 ## Permanent task register
 
-Do not invent a historical completed-task count. First reconcile the original 25-Nov master roadmap, the Unified Master Roadmap, the Website Studio Completion Plan, Implementation Traceability, the six-step infrastructure tracker, Git history, PRs, tests and existing handovers. Then assign stable IDs to every distinct acceptance requirement and record its real evidence/status.
+No authoritative historical task total is declared yet. The inventory file contains the workstream-level historical summary; this ledger will hold the exact task-by-task register after deduplication. IDs must never be renumbered or reused.
 
-Use IDs such as `WS-ED-001` (editor), `WS-GEN-001` (generation), `WS-SAVE-001` (save/projects), `WS-EXP-001` (export), `WS-PUB-001` (publishing), `WS-SEC-001` (security), `WS-ACC-001` (accessibility), and `WS-INT-001` (integration). These are category examples; allocate actual IDs only after the audit. Once assigned, IDs remain permanent.
+Use permanent workstream prefixes such as `ACU-PLAT-###`, `ACU-NEXUS-###`, `WS-ED-###`, `WS-MEDIA-###`, `WS-STORE-###`, `WS-ACC-###`, `WS-AI-###`, `WS-PUB-###`, `WS-EXP-###`, and `WS-SEC-###`. These are naming conventions only; allocate IDs after the audit.
 
 | Task ID | Requirement / acceptance criteria | Status | Source commit/files | Automated evidence | Preview/runtime evidence | Blocker / next action |
 |---|---|---|---|---|---|---|
-| Pending audit | Reconstruct and reconcile existing work before assigning historical completion count | IN PROGRESS | Existing plans/traceability/PR history | Current PR head has no matching Actions run returned | Preview build failed at 60a6a85 | Diagnose Preview build failure; then complete task inventory |
+| AUDIT-HISTORY-001 | Reconcile and deduplicate all project history before declaring historical completed-task count | IN PROGRESS | Project History Inventory added in `b04bed5`; plans/traceability/PR history | Exact current-head Actions evidence absent | Latest observed Preview for `2a5eda9` failed | Continue requirement-level audit and diagnose Preview failure |
+| WS-STEP1-RESUME-001 | Continue Step 1 Editor & Visual Building from latest real branch state | IN PROGRESS | `website-studio-step1-editor-accessibility`; see traceability and PR #13 | Current head CI not confirmed | Preview failed for `2a5eda9` | Inspect deployment build logs; smallest safe fix; rerun validation |
 
 ## Session handover format
 
