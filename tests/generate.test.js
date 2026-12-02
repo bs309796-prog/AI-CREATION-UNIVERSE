@@ -283,3 +283,78 @@ test("generation API rejects oversized streamed requests without Content-Length"
   const data = await response.json();
   assert.match(data.error, /request is too large/i);
 });
+
+test("AI website revisions preserve favicon, page share image and hero design controls", async () => {
+  const originalFetch = globalThis.fetch;
+  const currentWebsite = {
+    name: "Existing Site",
+    theme: { background: "#ffffff", surface: "#f3f4f6", text: "#172033", accent: "#6c5ce7", font: "Arial, sans-serif" },
+    seo: { title: "Existing Site", description: "An existing website description.", faviconUrl: "https://cdn.example.test/favicon.png" },
+    pages: [{
+      id: "page-home",
+      title: "Home",
+      slug: "index",
+      seoTitle: "Home",
+      seoDescription: "Home page description for search engines.",
+      socialImageUrl: "https://cdn.example.test/social.png",
+      sections: [{
+        id: "hero-main",
+        type: "hero",
+        title: "Existing hero",
+        subtitle: "Existing subtitle",
+        buttonText: "Explore",
+        buttonUrl: "https://example.test/explore",
+        image: "https://cdn.example.test/hero.png",
+        heroBackgroundImage: "https://cdn.example.test/hero-bg.png",
+        imageAlt: "A landscape",
+        backgroundColor: "#123456",
+        textColor: "#ffffff",
+        textAlign: "left",
+        paddingY: 92,
+        cornerRadius: 24,
+        shadow: "lifted",
+        heroOverlayOpacity: 78,
+        heroBackgroundPosition: "right top",
+        items: []
+      }]
+    }]
+  };
+  const generated = {
+    ...currentWebsite,
+    pages: [{
+      ...currentWebsite.pages[0],
+      sections: [{
+        ...currentWebsite.pages[0].sections[0],
+        title: "Updated hero"
+      }]
+    }]
+  };
+  globalThis.fetch = async (_url, options) => {
+    const prompt = JSON.parse(options.body).contents[0].parts[0].text;
+    assert.match(prompt, /faviconUrl/);
+    assert.match(prompt, /socialImageUrl/);
+    assert.match(prompt, /heroOverlayOpacity/);
+    return new Response(JSON.stringify({
+      candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Only improve the hero title", mode: "reviseWebsite", website: currentWebsite }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.website.seo.faviconUrl, currentWebsite.seo.faviconUrl);
+    assert.equal(data.website.pages[0].socialImageUrl, currentWebsite.pages[0].socialImageUrl);
+    const section = data.website.pages[0].sections[0];
+    assert.equal(section.id, "hero-main");
+    assert.equal(section.cornerRadius, 24);
+    assert.equal(section.shadow, "lifted");
+    assert.equal(section.heroOverlayOpacity, 78);
+    assert.equal(section.heroBackgroundPosition, "right top");
+    assert.equal(section.title, "Updated hero");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
