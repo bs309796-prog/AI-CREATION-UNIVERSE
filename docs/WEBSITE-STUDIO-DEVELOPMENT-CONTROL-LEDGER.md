@@ -269,3 +269,15 @@ At the end of every session append:
 - WS-006 remains IN PROGRESS, not DONE. Next action: obtain/verify Preview for the exact current head and perform browser, keyboard, screen-reader and mobile acceptance for feedback severity, recovery guidance, cloud/inbox/export/publish flows. If Preview cannot be accessed through the connected tools, record the blocker and request the owner to open the PR Preview URL; do not claim runtime success.
 - PR #13 remains unmerged. Production `main`, Production D1, live deployment, DNS, secrets and billable infrastructure: UNCHANGED.
 - No product source or test files were added in this checkpoint; only this durable status record and the granular register are being updated.
+
+
+## WS-006 exact-commit Preview deployment verified — 2026-12-02
+
+- Cloudflare Pages check run `143674912009` for code commit `43314f6897c5d8010c9a1a392c8aae5a7041baf2` completed SUCCESS with title **Deployed successfully**.
+- Exact deployment ID: `1e44c490-4bee-4077-91e5-609ae4182774`.
+- Exact commit Preview URL: https://1e44c490.ai-creation-universe.pages.dev
+- Branch Preview URL: https://website-studio-step1-editor.ai-creation-universe.pages.dev
+- The Preview deployment is for code commit `43314f6`; subsequent commits `17e74b9` and `b71ff39` update only these documentation files, not product source. Automated CI for `43314f6` passed 283/283 and build succeeded (run `46940240462`).
+- Deployment success is verified; actual interactive browser checks, keyboard-only flow, screen-reader announcements, touch/mobile layout, and cloud/Owner Inbox/export/publishing runtime behavior have NOT been performed by this session. Do not equate deploy success with runtime acceptance.
+- WS-006 remains IN PROGRESS. Next: perform the listed interactive Preview acceptance. No Cloudflare browser/computer interaction action was exposed through the connected GitHub tools in this session. Owner can open the exact Preview URL above to enable guided visual/interaction acceptance if needed.
+- Production main/D1/live site remain unchanged; no merge or Production deployment.
