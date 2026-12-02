@@ -47,6 +47,16 @@ test("reports multiple custom H1 headings", () => {
   assert.equal(findings[0].count, 2);
 });
 
+test("reports informative images missing alt text but accepts decorative and described images", () => {
+  const findings = auditCustomHtmlAccessibility('<img src="hero.jpg"><img src="ornament.svg" alt=""><img src="team.jpg" alt="Our team">');
+  assert.deepEqual(findings.map(item => item.code), ["images-missing-alt"]);
+  assert.equal(findings[0].count, 1);
+});
+
+test("does not report images that all provide alt attributes", () => {
+  assert.deepEqual(auditCustomHtmlAccessibility('<img src="hero.jpg" alt="Mountain landscape"><img src="divider.svg" alt="">'), []);
+});
+
 test("accepts unique IDs and a sequential heading hierarchy", () => {
   assert.deepEqual(
     auditCustomHtmlAccessibility('<h1>Title</h1><h2>Section</h2><h3>Subsection</h3><div id="one"></div><div id="two"></div>'),
