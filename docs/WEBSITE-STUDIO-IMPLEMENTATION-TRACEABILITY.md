@@ -562,3 +562,10 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - `getWebsiteStudioRecoveryGuidance()` now checks HTML import before generic import, preventing failed HTML uploads from receiving private-JSON backup instructions.
 - `tests/website-studio-workflow-feedback.test.js` now imports `classifyWebsiteStudioFeedback` and `getWebsiteStudioRecoveryGuidance` from the production helper module. Added regression coverage for both failed HTML import and invalid standalone-HTML file guidance.
 - Source commits `74393e6`, `68ce0ae`; tests `1f9a87b`. Exact-head `npm test`, `npm run build`, CI and Preview acceptance pending. Production unchanged.
+
+
+## CI regression triage — 2026-12-03
+
+- CI run `46952206047` exposed duplicate imports in `tests/website-studio-workflow-feedback.test.js`; removed the second named imports so the test module parses under Node ESM (`1e43f3e`).
+- Two reorder accessibility assertions came from the PR base test file: the page-help regex expected obsolete wording, and the section-control test sliced to the first `Preview` token in the full source rather than the end of the Section Manager. Added a corrected test file on the feature branch with current accessible page-help text and exact Page/Section/Reusable Component Manager boundaries (`0d0e421`).
+- Prior run outcome 277 pass / 3 fail; no test/build pass claim until fresh exact-head CI completes. Production unchanged.
