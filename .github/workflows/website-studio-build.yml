@@ -32,7 +32,7 @@ jobs:
         run: npm run build
 
   provision-preview-d1:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/website-studio-completion'
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/website-studio-completion') || github.event_name == 'workflow_dispatch'
     name: Provision isolated Preview D1 only
     runs-on: ubuntu-latest
     timeout-minutes: 30
