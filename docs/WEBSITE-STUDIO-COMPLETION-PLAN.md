@@ -3,40 +3,52 @@
 Repository: bs309796-prog/AI-CREATION-UNIVERSE
 Baseline branch: main
 Baseline commit: 90894b0bf00f9abb8256423eb32df022d85ce210
-Work branch: website-studio-completion
+Current implementation branch: website-studio-generation-quotas
+Original feature branch: website-studio-completion
 
 ## Current architecture verified from source
 
-- `src/main.jsx` routes the Website Studio menu to `src/WebsiteStudio.jsx`.
-- `src/WebsiteStudio.jsx` is the active, more feature-rich editor. It includes AI generation via `POST /api/generate`, page and section management, section reordering, image upload as data URLs, theme settings, SEO settings, device preview, local-device save/load, JSON import/export, and ZIP export.
-- `src/studio/WebsiteBuilderV2.jsx` exists but is not imported by the app entry point. It is not the active Builder.
-- V2 uses a separate schema and renderer (`websiteSchema.js`, `websiteRenderer.js`). Its current editor has fewer section editing controls than the active Builder. Do not switch the app to V2 until feature parity and migration tests are complete.
-- `functions/api/generate.js` contains a Gemini-backed website generation endpoint and schema normalization. The endpoint health response and a real Hindi full-website generation were runtime-tested successfully in the development preview.
-- `package.json` includes React, Vite and JSZip. Supabase client is installed, but installation alone does not prove that project storage/auth is configured.
+- `src/main.jsx` keeps `src/WebsiteStudio.jsx` as the active Website Studio and lazy-loads it when opened. `src/studio/WebsiteBuilderV2.jsx` remains disconnected because it has a separate, less-complete schema/editor.
+- The active editor includes multi-page/section editing, page and section drag/drop reorder, editable page slugs, 50-snapshot Undo/Redo, optimized image upload/URL support, per-section icon upload/URL support, custom WOFF2/WOFF/TTF/OTF font upload and embedding, global and per-page SEO settings, editable global header/footer, responsive preview, local Save/Load, JSON import/export, safe existing-HTML import, static multi-page ZIP export, mobile-safe file downloads, Advanced Code Editor, and a sandboxed rendered-export preview.
+- AI generation supports structured multi-page websites (`fullWebsite`) and source-code output (`fullCode`) through `functions/api/generate.js`. The endpoint includes daily quota enforcement, bounded request-body parsing, schema normalization, safe URL/image validation, and a provider-neutral adapter boundary. Gemini is the only active provider adapter; additional providers remain in the later Multi-AI phase.
+- Database/API integration options now include a Supabase browser client using a public publishable/anon key and a same-origin HTTPS REST helper. The UI explicitly prohibits service-role keys, database passwords, and private API secrets in browser code; private credentials must remain on a secured backend.
+- Cloud project source supports Owner-Key-authenticated save/load/rename/delete and version restore through `functions/api/cloud-project.js`; duplication creates a new project and Owner Key. Owner Keys are hashed in D1; project JSON is capped at 1.5 MB and up to 20 versions are retained. A separate device-local directory remembers up to 50 cloud projects for reopening; account-wide listing/sync is deferred to Phase G. Actual availability depends on the correct D1 binding and migrations being applied in the target environment.
+- Publishing source supports the per-project Cloudflare Pages publisher and Pages custom domains, plus shared Worker/R2 publishing, immutable releases, rollback, shared custom-hostname lifecycle, canonical URL selection, and scheduled retention cleanup. Pages publishing still has the account's per-project limit; shared hosting is the intended scalable path.
+- Owner Inbox source includes per-message read/delete, formula-safe CSV export, a configurable 30/90/180/365-day retention policy (90-day default), scheduled cleanup, and tenant-isolated contact routing with Origin/verified-host checks and spam/rate protections.
+- Shared-hosting source remains disabled until isolated Preview D1/R2, Worker configuration, migrations 0005–0010, Cloudflare for SaaS fallback-origin configuration, DNS/TLS, and runtime verification are complete.
+- GitHub Actions feature-branch validation is enabled for pull requests targeting `main`, `website-studio-completion`, and `website-studio-generation-quotas`. It runs Node.js 22 regression tests and the Vite production build; the Cloudflare Preview smoke test remains manual and requires configured Access secrets. Main-branch CI remains active.
+- No production deployment, migration application, shared-hosting infrastructure provisioning, or claim of end-to-end Website Studio completion is implied by source-level implementation.
 
-## Verified source capabilities (not yet end-to-end tested)
+## Verified source capabilities (not all end-to-end tested)
 
-1. AI website generation request from the active Builder.
+1. AI structured website generation and AI HTML/CSS/JS/React source generation.
 2. Up to 8 pages and 20 sections per page in the active Builder.
 3. Page create, rename, duplicate and delete.
-4. Section add, edit, delete, move and drag reorder.
-5. Section image upload: up to 5 MB original, optimized to WebP/JPEG up to 300 KB; animated GIFs are preserved up to 300 KB.
-6. Theme colors and font controls.
-7. SEO title and description controls.
-8. Desktop, tablet and mobile preview.
-9. Save/load in browser localStorage on the current device only.
-10. JSON project import/export.
-11. Static multi-page HTML ZIP export.
+4. Section add, edit, delete, duplicate, move and drag reorder.
+5. Section image upload and compression; animated GIF preservation within configured limits.
+6. Theme colors, font, SEO and social metadata controls.
+7. Desktop, tablet and mobile preview.
+8. Local Save/Load and local project management.
+9. JSON project import/export.
+10. Static multi-page HTML ZIP export.
+11. Advanced source editor and sandboxed rendered export preview.
+12. Owner-Key-authenticated D1 cloud project save/load/rename/delete/version restore; duplicate creates a new cloud project. A device-local directory can list/open up to 50 remembered projects; account-wide cloud listing/sync remains a Phase G dependency (requires configured D1/migrations).
+13. Cloudflare Pages publishing and Pages custom-domain management (requires Cloudflare credentials and target environment configuration).
+14. Shared-hosting Worker/R2 release publishing and rollback source (requires isolated Preview resources, migrations, DNS/TLS and deployment).
+15. Owner Inbox retention controls and scheduled message/release cleanup (requires migrations 0007/0009 and the Preview Worker Cron).
+16. Editable header/footer settings and Database/API integration setup (Supabase public key and public REST API; private secrets remain server-side).
+17. Shared custom-domain lifecycle source (requires migration 0008, Cloudflare for SaaS eligibility, API secrets, fallback origin and DNS/TLS).
 
 ## Known gaps / risks
 
-- Project save/load is local to one browser/device; there is no verified cloud project persistence or account ownership integration.
-- The active Builder's contact/form preview and static export are demo-only; they do not submit to a real backend.
-- ZIP export produces static HTML. It does not deploy or publish a live site.
-- AI generation, export output, responsive behavior and import compatibility still require runtime/build testing.
-- The active Builder and V2 have different data shapes. Active Builder uses `seo`; V2 uses `settings.seo`. They must not be mixed without an explicit migration/normalization layer.
-- V2 is incomplete relative to the active Builder (for example, narrower section editing UI and fewer editing controls); keep it disconnected for now.
-- No claim of completion is made by this source audit.
+- Real Gemini generation, Cloudflare Pages publishing, custom-domain verification, cloud persistence and contact delivery need runtime verification against the actual Preview environment; mocked CI tests do not prove provider credentials or Cloudflare bindings are correct.
+- The active Builder's ZIP export is static output; it does not itself host or deploy a site. Android extracted-ZIP navigation still requires the planned final browser audit.
+- Shared hosting is not provisioned: Preview D1/R2 resources, Worker deployment/configuration, migrations 0005–0010, wildcard routing/DNS/TLS, Cloudflare for SaaS fallback origin, and platform/custom-hostname runtime checks remain outstanding. Keep both shared-hosting feature flags off and preserve Pages publishing.
+- Cloudflare Pages custom-domain management and the shared Cloudflare for SaaS custom-hostname lifecycle now have source implementations. The shared zone, fallback origin, credentials, DNS/TLS, migration 0008 and runtime verification are still outstanding.
+- Cloud project features require D1 migrations/bindings and Owner Key handling; they are not an account-login system. User accounts/subscriptions/billing remain outside Website Studio completion scope.
+- The active Builder and V2 have different data shapes. Active Builder uses `seo`; V2 uses `settings.seo`. Do not mix them without an explicit migration/normalization layer.
+- Desktop/tablet parity, accessibility, browser-specific ZIP behavior, generated-code sandbox behavior and complete end-to-end Preview flows remain in the final audit.
+- Overall Website Studio completion is not declared until the full sequence and final audit are complete.
 
 ## Completion sequence
 
@@ -105,7 +117,9 @@ These are development-preview tests, not production deployment verification. Des
 - Build verification: successful for the latest mobile-readability commit.
 - Development-preview runtime checks: several core workflows passed as listed above.
 - Production main branch: intentionally unchanged; no merge or production deployment authorized.
-- Overall Website Studio completion: not complete; continue WS-01 through WS-06 and record evidence before completion.
+- Active development branch: `website-studio-generation-quotas` (PR #8 draft); Production `main` remains unchanged.
+- Feature-branch automated validation is active for PRs and manual dispatch. This is development CI, not the final browser/Cloudflare runtime acceptance audit.
+- Overall Website Studio source implementation: complete for the currently approved Phase B scope after the 2026-12-01 final source audit updates. The consolidated WS-06 acceptance, bug-fix, build, Preview/runtime, Cloudflare/D1/R2, Android/desktop, and launch-readiness phase has not started and remains required. Do not describe Website Studio as end-to-end or production complete until that phase passes.
 
 
 ## Follow-up work recorded — 2026-11-30
@@ -128,7 +142,7 @@ These are development-preview tests, not production deployment verification. Des
 ## Advanced source-code editor and AI code generation — 2026-11-30
 
 - Added an Advanced Code Editor to Website Studio for custom HTML, CSS, JavaScript and React JSX.
-- Added a sandboxed Rendered Website preview mode for the actual exported HTML output; the iframe allows scripts/forms but does not grant same-origin access to the editor.
+- Added a sandboxed Rendered Website preview mode for the actual exported HTML output. The iframe grants scripts only for the editor's internal page navigation; it does not grant same-origin or form permissions. Custom JavaScript and live Supabase/REST integrations are disabled in preview, and custom HTML is sanitized before rendering. External images, fonts and CSS resources may still load.
 - Extended the ZIP export with editable `source/custom.html`, `source/styles.css`, `source/script.js`, and (when React code is supplied) a runnable Vite React starter under `react-source/`.
 - Added `mode: "fullCode"` to the Gemini generation endpoint and a matching UI action to generate HTML/CSS/JS/React code from the user's website idea.
 - Added API validation so incomplete AI code responses fail with a clear 502 response instead of being saved as a successful result.
@@ -254,7 +268,705 @@ The current `wrangler.jsonc` defines only a top-level `DB` binding to `acu-main-
 
 **Preview access control:** Cloudflare Pages preview deployments are public by default. Protect the Website Studio completion-branch preview with Cloudflare Access, or disable preview deployments until D1 isolation and runtime checks are complete. Do not treat an unlisted preview URL as private.
 
-**Visitor-data privacy gate:** contact submissions store visitor name, email, message, timestamp and a hashed IP identifier in D1. The current Owner Inbox has no per-message delete/export or automatic retention workflow; deleting the whole cloud project removes its inbox records. Before public launch, publish a clear privacy notice/terms, define a retention period, and provide an owner workflow for deleting or exporting individual messages.
+**Visitor-data privacy gate:** contact submissions store visitor name, email, message, timestamp and a hashed IP identifier in D1. The Owner Inbox now has source implementations for per-message deletion, CSV export, configurable 30/90/180/365-day retention, and scheduled cleanup. These controls still require isolated Preview D1 migrations and Worker Cron deployment/runtime verification. Before public launch, publish a clear privacy notice/terms and verify the retention and deletion behavior against real data.
+
+
+## AI generation abuse protection — development update
+
+- Added a D1-backed atomic daily quota for anonymous Website Studio AI generation requests.
+- Default limit: 10 successful quota reservations per Cloudflare client IP per UTC day, shared across full-website, full-code, and legacy generation modes.
+- Uses the Cloudflare edge-provided `CF-Connecting-IP` header only; does not trust caller-controlled forwarding headers.
+- Persists only a salted SHA-256 identifier, UTC date bucket, request count, and update timestamp. Raw IP addresses are not stored.
+- Quota reservation uses a single SQLite UPSERT with a conditional update and `RETURNING`, preventing concurrent requests from exceeding the configured cap.
+- Returns HTTP 429 with a `Retry-After` header and reset timestamp after the limit; fails closed with HTTP 503 if D1/quota storage is unavailable.
+- Added migration `0003_website_generation_limits.sql` and unit coverage for quota cap, concurrency-safe upsert behavior, IP isolation, UTC reset, and missing D1.
+- This is an implementation milestone, not yet a runtime/production verification. Migration 0003 must be applied to an isolated Preview database and then Production only during the final rollout. The existing Wrangler configuration still needs Preview D1 isolation before safe Preview runtime testing.
+
+
+## Owner Inbox privacy and data portability — development update
+
+- Added per-message deletion through the existing private Owner Key authentication flow; the database delete is scoped to both the message ID and the matching website project.
+- Added CSV export for currently loaded Owner Inbox messages, with formula-prefix neutralization for visitor-controlled fields to prevent spreadsheet formula injection.
+- Added regression cases for owner-authorized deletion, wrong-key rejection, CSV quoting, multiline values, empty cells and formula-like values.
+- This improves owner control of submitted visitor data. Automatic retention/deletion schedules and public privacy/terms disclosures remain launch requirements and are not claimed complete.
+
+
+## Visual section design and Gaming template — development update
+
+- Added editable per-section background color, text color, text alignment, and vertical spacing controls in the active visual editor.
+- Normalizes all section design values through a strict allowlist: six-digit hex colors, left/center/right alignment, and bounded 24–160 px vertical spacing.
+- Applies those design settings to rendered/exported section HTML, including hero, content, CTA, contact, image and footer sections.
+- Added unit coverage for valid values, unsafe color/alignment rejection, and spacing bounds.
+- Added a dedicated Gaming / Esports starter template to cover the original roadmap's gaming website category.
+
+
+## Section image URL support — development update
+
+- Added a direct HTTPS image URL field alongside local image upload in the section editor.
+- URL values are validated with the existing safe image-source allowlist before being applied to the section; unsupported schemes are rejected with a clear editor message.
+- The field supports both normal section images and hero background images, while preserving the existing upload/optimization path.
+
+
+## Contact form abuse protection — development update
+
+- Replaced the count-then-insert hourly IP check with one atomic D1 UPSERT and `RETURNING request_count`, preventing concurrent submissions from bypassing the five-message hourly cap.
+- Uses only Cloudflare's edge-provided `CF-Connecting-IP`; caller-controlled `X-Forwarded-For` is no longer trusted for rate-limit identity.
+- Stores a salted SHA-256 client identifier scoped to the website project, never the raw IP address. The salt can be configured with `CONTACT_RATE_LIMIT_SALT`.
+- Adds migration `0004_contact_rate_limits.sql` and regression tests for atomic counter SQL, hourly blocking, and spoofed forwarding headers.
+- The new migration has not been applied. Preview D1 isolation remains required before migrations or runtime tests; Production D1 has not been changed.
+
+
+## Scalable multi-tenant hosting — architecture milestone
+
+- Audited the current publisher: `publish-website.js` provisions one Cloudflare Pages project per customer website and explicitly stops at the 100-project account limit.
+- Added `docs/WEBSITE-STUDIO-HOSTING-ARCHITECTURE.md` describing the target shared Worker + private R2 + D1 release/hostname routing design.
+- The design includes immutable releases, atomic active-release switching, rollback, private object access, hostname verification, custom-domain/TLS prerequisites, upload/path security, cleanup, and a safe Pages-to-shared-hosting migration.
+- This is an architecture/documentation milestone only. No R2 bucket, Worker route, DNS record, custom-hostname product, or database resource has been provisioned or changed.
+- Existing per-site Pages publishing must remain active until isolated Preview hosting passes end-to-end verification.
+
+
+## Shared hosting Worker runtime — development update
+
+- Added `workers/published-sites/index.js`, an initial shared Worker runtime for hostname-based tenant routing and private R2 object delivery.
+- Added verified-domain, active-TLS, published-site, and published-release checks before serving site files.
+- Added path normalization, encoded-separator/traversal rejection, MIME handling, ETags, cache policy, and basic security headers.
+- Routed contact form POST/OPTIONS requests through the existing contact handler, deriving the project ID from the verified hostname instead of trusting visitor-supplied project IDs.
+- Added `migrations/0005_shared_site_hosting.sql` and Worker regression tests.
+- The runtime is source-only and not deployed. The R2 upload/publish endpoint, Website Studio feature-flag integration, shared custom-domain lifecycle and release-retention safeguards were added in later milestones below. Actual Preview bindings/resources, migrations 0005–0010, DNS/TLS configuration and runtime tests remain outstanding.
+
+
+## Shared R2 publishing — development update
+
+- Added `functions/api/publish-shared-website.js` for Owner Key-authenticated, immutable R2 releases.
+- Enforces the upload size/file-count limits, path traversal and duplicate-path rejection, reserved API paths, and mandatory `index.html`.
+- Derives MIME types from validated extensions, stores a release manifest, and activates a new release using a D1 batch that archives the previous release and switches the active pointer.
+- Attempts to mark failed releases and remove partial R2 objects when upload/activation fails.
+- Added regression tests for successful activation, authentication rejection, unsafe paths, missing entry page, and R2 failure.
+- The endpoint was subsequently connected to the Website Studio Publish / Update flow behind the shared-hosting readiness check and feature flag (see hosting architecture section 9). It is not deployed or enabled in Preview/Production. It requires isolated Preview D1 migration 0005 and the `SITE_ASSETS` R2 binding; neither has been applied/provisioned.
+
+
+## Feature-branch automated validation — development update
+
+- Added `.github/workflows/website-studio-validation.yml` to run the full Node regression suite and Vite production build on pushes to `website-studio-generation-quotas` and relevant pull-request updates targeting `website-studio-completion`.
+- The workflow installs dependencies with Node.js 20, runs `npm test`, then `npm run build`.
+- Validation initially exposed a D1 test-double mismatch: the readiness handler calls `prepare(sql).first()` directly, while the mock exposed `first()` only after `bind()`. Updated the mock to support both D1 call forms and added an assertion that all three readiness schema checks execute.
+- Verification: commit `b164b09acf7e9551e2579ac623d826a6e06a0cd1`, GitHub Actions run `46560670462`: **87 tests passed, 0 failed; Vite production build passed**.
+- The workflow emitted a non-blocking Node.js 20 deprecation warning from GitHub Actions runtime dependencies; the build and tests succeeded. Upgrade workflow actions/runtime in a separate compatibility change after confirming supported versions.
+
+
+## Preview infrastructure preparation — 2026-12-01
+
+- Added `workers/published-sites/wrangler.preview.example.jsonc` as an isolated Worker configuration template with D1 `DB` and R2 `SITE_ASSETS` bindings.
+- The template keeps shared hosting disabled, has no Worker route, and uses explicit placeholders for the Preview database and R2 bucket. It is not deployable until isolated resources and routing/TLS prerequisites are provisioned and verified.
+- Updated the hosting architecture document with the safety boundary. No Cloudflare resource was created or changed; no migration was applied; Production `main` and its D1 database remain untouched.
+- This infrastructure preparation does not mark shared hosting complete. Runtime provisioning, domain verification/TLS, Preview migration application, and end-to-end runtime checks remain outstanding.
+
+
+## Android ZIP handoff clarification — 2026-12-01
+
+- Updated the exported `README.txt` to tell Android users to extract the complete ZIP into one folder before opening the extracted `index.html`.
+- It now warns against previewing `index.html` from inside the ZIP archive, because some Android file managers do not resolve sibling HTML pages in archive-preview mode.
+- Verified source commit `d6626e811ecb11d49f9619d16b6ffd0edd204091` with GitHub Actions run `46561011742`: **87 tests passed, 0 failed; Vite production build passed**.
+- This clarifies the correct ZIP usage workflow; it does not claim that every Android file manager has been runtime-verified. Final Audit must still test a fully extracted ZIP in a normal browser.
+
+
+## Shared-hosting schema integrity hardening — 2026-12-01
+
+- Hardened the not-yet-applied migration 0005: release, settings, and hostname records now reference the owning cloud project with cascading cleanup.
+- Added a tenant-scoped release-history index on project, status, and creation time to support the Owner release-list query.
+- Migration 0005 remains unapplied. These constraints will be validated against an isolated Preview D1 database before any runtime rollout.
+
+
+## Website Studio loading performance — 2026-12-01
+
+- Changed the app entry point to lazy-load Website Studio only when the user opens that workspace, with an accessible loading status while its chunk is fetched.
+- This reduced the main JavaScript bundle from 507.68 kB to 319.57 kB and placed Website Studio in a separate 186.90 kB chunk (gzip 57.34 kB). The previous >500 kB chunk warning is no longer present.
+- Verification: commit `6f296188271c565f9b05522e9954e912d0d92f0f`, GitHub Actions run `46561362141`: **87 tests passed, 0 failed; Vite production build passed**.
+
+
+## Editor history isolation — 2026-12-01
+
+- Confirmed that the active Website Studio already has Undo/Redo with up to 50 snapshots; no duplicate history implementation was added.
+- Fixed a project-switching edge case: when a different Website ID is loaded, Undo/Redo stacks are cleared so a user cannot accidentally apply edits from the previous website to the newly opened one.
+- The editor also resets the selected page and section to the new project's first page, avoiding stale selection IDs after a project switch.
+- Verification: commit `39fcb98e1f58df3d3f9a4bf833b09bff3d4f3958`, GitHub Actions run `46561862889`: **87 tests passed, 0 failed; Vite production build passed**.
+
+
+## Shared-hosted project deletion cleanup — 2026-12-01
+
+- Cloud Project deletion now suspends the shared-hosted site before attempting R2 cleanup, then lists and deletes every object under the exact tenant prefix `sites/<projectId>/` (including paginated listings).
+- D1 project, release, settings, and domain metadata are deleted only after R2 cleanup succeeds. Foreign-key cascade removes shared-hosting metadata with the cloud project.
+- If the R2 binding or shared-hosting schema is missing, or object cleanup fails, the API fails closed: it retains the cloud project and leaves a published site suspended so the owner can retry safely.
+- Added regression tests for successful R2 cleanup, cleanup failure preserving the project for retry, and missing R2 binding rejection.
+- Verification: commit `0df4e2720f45db3a958884267b4b21138a21026a`, GitHub Actions run `46562182008`: **90 tests passed, 0 failed; Vite production build passed**.
+- No D1 migration or Cloudflare resource was applied/created; shared-hosting runtime remains Preview-only preparation and disabled by default.
+
+
+## Cloud deletion confirmation accuracy — 2026-12-01
+
+- Updated the Cloud Project deletion confirmation to distinguish shared hosting from Cloudflare Pages publishing.
+- For a shared-hosted project, the confirmation explains that the public site, platform subdomain, and release files will be removed. After successful deletion, the local editor state clears the stale published URL/provider marker.
+- For a Pages-published project, the confirmation correctly explains that the Pages site/custom domain remains online while its Owner Inbox is removed.
+- Verification: commit `1635b5c3d61c503499b360f3a9eae0ced9bb5fc9`, GitHub Actions run `46562408439`: **90 tests passed, 0 failed; Vite production build passed**.
+
+
+## Shared publish abuse protection — 2026-12-01
+
+- Added an atomic per-project shared publishing quota: five authenticated publish attempts per UTC hour, keyed by the Website ID rather than a client IP. Migration 0006 links quota rows to the cloud project with cascading deletion; no Owner Key or IP address is stored.
+- The endpoint checks ownership and validates release file paths before consuming quota; blocked attempts return HTTP 429 and a precise `Retry-After` value. The quota row is automatically removed when the owner deletes the cloud project.
+- Missing quota storage fails closed with HTTP 503. Added migration `0006_shared_publish_limits.sql` and tests for hourly reset, project isolation, limit enforcement, and D1 failure.
+- This migration is not applied to any database; Preview-only application and verification remain required.
+
+
+- Verification: code commit `5559f09a0a7da111ba738e26e2932223fa92a89a`, GitHub Actions run [46562810254](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46562810254): **97 tests passed, 0 failed; Vite production build passed**. The main JS bundle remains 319.57 kB and Website Studio is split into a 187.34 kB lazy-loaded chunk.
+
+
+## Shared publishing readiness and deletion safety — 2026-12-01
+
+- The shared-publishing readiness endpoint now checks the `website_shared_publish_limits` table from migration 0006 as well as the hosting tables from migration 0005. A partial migration cannot be reported as fully ready.
+- Cloud Project deletion now checks for an existing shared-hosting settings record even when the shared-hosting feature flag is off. If that project still has shared-hosting metadata but the R2 binding is absent, deletion fails closed and preserves the project so its public assets are not orphaned.
+- A missing `website_site_settings` table is treated as no shared-hosting records only while the feature flag is disabled; unexpected D1 read failures fail closed.
+- Added regression tests for missing quota schema readiness and missing-R2 deletion with an existing shared-hosted project. Automated validation is pending for these latest changes.
+
+
+- Follow-up verification: latest code commit `cee56151156c04f7609d5203218ea61e01308eae`, GitHub Actions run [46563432736](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46563432736): **100 tests passed, 0 failed; Vite production build passed**. This includes project-ID-scoped quota records with cascading project deletion, shared-hosting readiness checks for migration 0006, and deletion compatibility when shared-hosting migrations/R2 are not present.
+
+- Added opportunistic retention cleanup for per-project publish quota windows older than seven days; any remaining quota rows are deleted automatically with their cloud project through the migration foreign key. Regression coverage verifies the retention cutoff.
+
+- Latest code verification after adding seven-day quota-window retention: commit `fd72a45880aff77d460ffe887bcd59b123821fd6`, GitHub Actions run [46563736378](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46563736378): **101 tests passed, 0 failed; Vite production build passed**.
+
+
+## Shared Worker contact form request hardening — 2026-12-01
+
+- The shared-site Worker now reads contact submissions as a bounded stream with a 16 KiB byte limit, instead of calling `request.text()` on an unbounded request body before forwarding it to the contact handler.
+- Rejects oversized declared or streamed bodies with HTTP 413, unsupported media types with HTTP 415, malformed UTF-8/JSON, and non-object JSON payloads before any message insert. JSON and URL-encoded form submissions remain supported.
+- Added four regression tests covering declared size, streamed size without Content-Length, unsupported content types, and non-object JSON.
+- Verified code commit `e9736ad3c02021f2678d42657c9ded00b119d671`, GitHub Actions run [46564033124](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46564033124): **105 tests passed, 0 failed; Vite production build passed**.
+
+## Validation workflow runtime maintenance — 2026-12-01
+
+- Upgraded GitHub Actions checkout/setup-node from v4 to v5 and the validation Node.js runtime from 20 to 22, addressing the deprecation warning emitted by the previous CI runs.
+- The workflow change is source-only and will be confirmed by its own CI run. It does not alter the Cloudflare runtime or production deployment.
+
+
+## AI-generated website URL safety — 2026-12-01
+
+- The full-website generation schema now validates AI-provided navigation URLs before returning them to the editor. It accepts safe same-site relative page links, fragment links, HTTPS links, `mailto:` and `tel:` links; it strips `javascript:`, `data:`, protocol-relative, malformed, and other unsupported destinations.
+- Generated section images and hero background images now accept HTTPS URLs only; data URLs, HTTP URLs, and malformed URLs are removed.
+- Added regression coverage for unsafe link schemes, relative page links, HTTPS images, and email links.
+- Verification: latest code commit `985fd4643696672f7d07323560dd976b77839a55`, GitHub Actions run [46564430330](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46564430330): **106 tests passed, 0 failed; Vite production build passed**.
+
+
+## AI generation request body protection — 2026-12-01
+
+- The AI generation endpoint now reads request bodies as a bounded stream with a 64 KiB maximum before JSON parsing. This enforces the limit even when callers omit or falsify `Content-Length` and avoids unbounded `request.text()` buffering.
+- Oversized streamed requests return HTTP 413; malformed UTF-8/JSON returns HTTP 400 before quota consumption or provider calls.
+- Added regression coverage for oversized streamed requests without a `Content-Length` header.
+- Verification: code commit `fa862c84ebe254fe572616cf6f5fe9180e66409f`, GitHub Actions run [46564580986](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46564580986): **107 tests passed, 0 failed; Vite production build passed**.
+
+## Custom-domain lifecycle and imported-project trust hardening — 2026-12-01
+
+- The Pages custom-domain API now supports owner-authenticated removal using Cloudflare's domain DELETE endpoint. A successful removal clears the project's saved custom-domain state while keeping its Pages-hosted website online; the UI requires explicit confirmation before removal.
+- Added regression coverage for successful removal, including the exact DELETE method, tenant Pages endpoint, and success response when Cloudflare returns no result object.
+- Hardened project import: a domain found in a user-supplied JSON backup is retained only as a syntactically valid hostname with a pending status. Imported JSON can no longer claim that Cloudflare DNS/TLS verification is already active.
+- Hardened AI generation: provider-generated data cannot overwrite the current Website ID, private Owner Key, published URL, hosting provider, or trusted custom-domain state.
+- Verification: commit `76ff87b1950546bc2504a55cc69ccc9ce7aaaaf1`, GitHub Actions run [46568573127](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46568573127): **117 regression tests passed, 0 failed; Vite production build passed**.
+- These are source-level and mocked-API checks. Real Cloudflare domain add/status/retry/remove, D1 persistence, DNS/TLS, and Preview runtime behavior still require isolated Preview credentials/resources and end-to-end verification.
+
+## Cloud project request-body streaming hardening — 2026-12-01
+
+- Replaced the Cloud Projects API's unbounded `request.text()` read with a bounded streaming parser using the existing 1.5 MiB project limit plus 16 KiB request envelope.
+- The parser rejects declared oversize requests before reading, enforces the cap while streaming even when `Content-Length` is absent or inaccurate, cancels oversized streams, and rejects malformed UTF-8/JSON before any database operation.
+- Added regression tests for an oversized streamed body without `Content-Length` and malformed UTF-8.
+- GitHub Actions run [46569620390](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46569620390) completed successfully: **119 tests passed, 0 failed; Vite production build passed**.
+- Code commits: `8fcc320b71b8ffe0582ee52978a5a5b2c740faa5` and `8ae24ae225544224c41e83663b6f6670c0be1723`.
+- Cloudflare Branch Preview deployment for the API code commit `8fcc320` completed successfully. This is still Preview/source validation; Production `main` and the Production D1 database remain unchanged.
+
+## Shared publishing and rollback request-body streaming hardening — 2026-12-01
+
+- Reused the bounded streaming UTF-8/JSON reader for the shared R2 publishing endpoint (20 MiB maximum) and release history/rollback endpoint (8 KiB maximum).
+- Both endpoints now enforce their body limits while streaming, including requests without `Content-Length`, cancel oversized streams, and reject malformed UTF-8/JSON before authentication, quota use, database mutations, or R2 writes.
+- Added regression tests for oversized streamed shared-site upload and rollback requests without `Content-Length`.
+- GitHub Actions run [46569809204](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46569809204) completed successfully: **121 tests passed, 0 failed; Vite production build passed**.
+- Changes are isolated to `website-studio-generation-quotas`; no Preview or Production D1 migration was applied and no shared-hosting feature flag/resource was enabled.
+
+### Shared-hosting readiness schema check — 2026-12-01
+
+- Source audit found the shared-publishing readiness endpoint queried `project_hash` from `website_shared_publish_limits`, while migration `0006_shared_publish_limits.sql` defines `project_id`. This would incorrectly report the Preview shared-hosting schema as unavailable after migration.
+- Corrected the readiness query to check `project_id` and aligned the D1 test fixture with the actual migration schema.
+- The published-site Worker now independently enforces `SHARED_HOSTING_ENABLED === "true"` before any D1 or R2 access; added a regression test proving disabled mode returns 404 without touching tenant data.
+- Validation: GitHub Actions run [46571732689](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46571732689) completed successfully: **122 tests passed, 0 failed; Vite production build passed**.
+- Latest code commit at validation: `52ebca9fad670f58d698325044dc0db071574928`. The follow-up documentation change is recorded separately. No Production merge, D1 migration, R2 bucket, Worker route, DNS, or feature-flag activation was performed.
+
+
+### Contact form payload shape validation — 2026-12-01
+
+- Additional source audit found that the Pages contact-submit endpoint accessed `body.projectId` immediately after JSON parsing. A valid JSON primitive, `null`, or array therefore fell through to an internal error instead of a controlled client error.
+- The endpoint now rejects null, arrays, and primitive JSON payloads with HTTP 400 before any D1 access. URL-encoded exported-site forms remain supported.
+- Added regression coverage for null, array, string, and numeric JSON bodies; all cases assert that no database calls occur.
+- GitHub Actions run [46572379022](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46572379022) completed successfully: **123 tests passed, 0 failed; Vite production build passed**.
+- Code commits: `2d737a3241ec530e3515f30a465e42697cdbcbea` and `b5458fbf07f1b0f7db2e88308e722e5c03c68917`.
+- This is source/CI validation only; no D1/R2 resources or migrations were provisioned and no Production configuration was changed.
+
+
+## Shared-site release cache correctness — 2026-12-01
+
+- Source audit found that non-HTML assets were served with a one-year `immutable` cache policy even though their public URLs are stable across releases. Republishing a site can replace the bytes at the same public path, so clients/CDNs could continue serving stale assets after an update.
+- Changed HTML caching to `public, max-age=0, s-maxage=60` and non-HTML asset caching to `public, max-age=300, s-maxage=300`; stable public asset paths are no longer marked immutable.
+- Added a Worker regression test asserting that a stable asset path is not immutable and updated the HTML cache assertion.
+- GitHub Actions runs [46572761462](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46572761462), [46572764757](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46572764757), and [46572768600](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46572768600) all completed successfully. The Vite validation workflow passed.
+- Cloudflare Preview deployment for commit `5a8dc423c0fe5cb65d6f4e83133e723b3f2f279d` succeeded: [Preview](https://9018ae2f.ai-creation-universe.pages.dev). Branch Preview alias: [website-studio-generation-qu](https://website-studio-generation-qu.ai-creation-universe.pages.dev).
+- This validates the Pages Preview build/deployment only; the shared Worker is not provisioned, no D1 migration or R2 resource was applied/created, and Production remains unchanged.
+
+
+## Shared-site rollback integrity check — 2026-12-01
+
+- Source audit found that rollback previously checked the target release status but did not verify that its manifest was valid or that every referenced object still existed in private R2 before switching the active release.
+- Rollback now fails closed when the private `SITE_ASSETS` binding is missing, validates the release manifest (including `index.html` and safe relative paths), and checks each release object with R2 `head()` before any D1 batch changes the active release.
+- Added regression tests for a missing release asset and an unavailable R2 binding; both assert that no D1 batch/activation occurs.
+- GitHub Actions validation succeeded for code commit `7a17ecbd911726419a790d6f8084b5d241e00c97` (run [46573104866](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46573104866)) and test commit `78f3f9c5e4d09db6ee1b415ee30234d7d5f488f6` (run [46573111522](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46573111522)): **122 tests passed, 0 failed; Vite production build passed**.
+- Cloudflare Pages Preview deployment succeeded for commit `78f3f9c`: [Preview](https://b08c7132.ai-creation-universe.pages.dev). This is a Pages Preview deployment, not a live shared-hosting Worker/R2 end-to-end test.
+- Shared Hosting Preview D1/R2/Worker resources remain unprovisioned; no migrations or Production changes were made.
+
+
+## Concurrency and cloud-version integrity audit — 2026-12-01
+
+- Shared publish and rollback now verify the active release pointer after their atomic D1 activation batch. Verification reads use a D1 `first-primary` session to avoid stale replica reads; if another operation wins, the request returns HTTP 409 rather than reporting a false success.
+- A publish that loses the activation race preserves its immutable R2 objects. It does not delete objects after a concurrent rollback may already have checked them. If the activation batch committed but final verification is unavailable, the API returns HTTP 503 and retains the committed release assets instead of corrupting the active site.
+- Cloud project saves now increment `current_version`, update the Owner Inbox owner record, create the matching version snapshot, and prune old snapshots in one D1 batch. Restore uses the same atomic version-increment/snapshot pattern. Project deletion now removes D1 owner, inbox, version, and project rows in one batch after shared R2 cleanup.
+- Added regression coverage for publish/rollback activation races, preservation of committed R2 objects, D1 primary-session verification, atomic cloud-version advancement, and the 20-version retention limit.
+- Verification: commit `2a8324e260ab7db0bd2b041650ecdfb569e81d17`, GitHub Actions run [46575169488](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46575169488): **130 tests passed, 0 failed; Vite production build passed**. Cloudflare Pages Preview deployment succeeded: [Preview](https://4712c17a.ai-creation-universe.pages.dev).
+- This is source/CI/Pages Preview build verification, not shared Worker runtime verification. The current root `wrangler.jsonc` still binds `DB` to the Production D1 database without a Preview override; therefore do not run mutating cloud-save, publish, delete, or contact tests on this Preview until a separate Preview D1 is provisioned and bound. Shared Preview R2/Worker, migrations 0005–0010, wildcard DNS/TLS, Cloudflare for SaaS fallback-origin configuration, real Gemini/Pages credentials, and end-to-end runtime checks remain outstanding.
+- PR #8 remains open and Draft, targeting `website-studio-completion`; it has not been merged to `main`. The branch is substantially diverged from `main`, so no blind merge is safe.
+
+
+## Final import and shared-hosting readiness hardening — 2026-12-01
+
+- Imported private project backups now normalize the saved published URL to an HTTPS origin only. Script, data, insecure HTTP, relative, malformed, and credentialed URL values are discarded before they can be rendered as a published-site link or used as the canonical base.
+- Shared-publishing readiness now checks all required schema dependencies, including cloud projects/version history, Owner Inbox, contact rate-limit storage, shared release/settings/domain tables, and the shared-publish quota table. It no longer reports the shared backend ready when a contact or project dependency is missing.
+- Cloud project authentication, load, history, restore snapshot lookup, and post-save/restore verification now use a D1 `first-primary` session where supported, avoiding stale replica reads immediately after writes.
+- Validation for commit `da1a0c850079e3e544a8b3226ca9e29cb024ee38`: GitHub Actions run [46575588383](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46575588383) completed with **134 tests passed, 0 failed; Vite production build passed**. Cloudflare Pages Preview deployment was still building at the time of this note.
+- These changes improve source-level safety and regression coverage. They do not replace the outstanding isolated Preview D1/R2/Worker provisioning, real provider credentials, and end-to-end browser/API tests listed in the Known gaps section.
+
+
+## Preview write-isolation safety gate — 2026-12-01
+
+- The root Pages configuration has no isolated Preview D1 binding, so branch/hash Preview hosts could otherwise write to the Production D1 database. Added a server-side guard to all Website Studio mutating APIs: AI generation/quota, cloud project save/restore/delete, contact submissions, Owner Inbox claim/read/delete, Pages publish, custom-domain changes, shared publish, and rollback.
+- The Production Pages hostname and local/custom domains remain available. Branch/hash hosts under `*.ai-creation-universe.pages.dev` now return HTTP 503 for mutations unless the Preview environment explicitly sets `PREVIEW_DB_ISOLATED=true` after a separate Preview D1 binding has been created and verified.
+- Added regression tests for hostname detection and blocked Preview writes across AI generation, cloud saves, contact submissions, Owner Inbox, Pages publishing, custom-domain changes, shared publishing, and rollback.
+- Verification: commit `eea106c55de678667e6b44370989d90ad3d8ca0a`, GitHub Actions run [46576089614](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46576089614): **145 tests passed, 0 failed; Vite production build passed**. Cloudflare Pages Preview deployment succeeded: [Preview](https://9203ee9a.ai-creation-universe.pages.dev).
+- The Preview guard is intentionally active because no isolated Preview D1 is provisioned. Do not set `PREVIEW_DB_ISOLATED=true` until the Preview binding points to a separate database and migrations 0001–0006 have been applied there.
+
+
+## Website renderer image-source hardening — 2026-12-01
+
+- The static website renderer now accepts HTTPS image URLs without embedded credentials, safe same-origin asset paths, and bounded base64 raster image data (PNG/JPEG/WebP/GIF) for uploaded images.
+- It rejects HTTP, protocol-relative, script, SVG data, credentialed URLs, control characters, encoded path separators, and dot-segment traversal.
+- Added renderer regression tests for HTML escaping, CTA safety, HTTPS/local image paths, uploaded raster data URLs, and encoded traversal cases.
+- Validation commit `f355fe9b7b2ea08f53da2c173ad3dc80682ca85c`: **148 tests passed, 0 failed; Vite production build passed**. Cloudflare Pages Preview build was still in progress at the time of this note.
+
+
+## Website export and preview image-source hardening — 2026-12-01
+
+- Hardened the legacy Website Studio HTML renderer's image-source handling. External images must be valid HTTPS URLs without embedded credentials; same-origin paths reject encoded separators and decoded traversal segments; only bounded base64 raster data images (PNG/JPEG/WebP/GIF) are accepted for uploaded-image preservation. SVG data URLs, insecure HTTP, protocol-relative paths, malformed URLs, credentials, and path traversal are rejected.
+- Added renderer regression tests for HTML text escaping, safe HTTPS/local/data-raster images, credentialed URLs, insecure protocols, SVG data URLs, encoded separators, and traversal paths.
+- Validation: commit `f355fe9b7b2ea08f53da2c173ad3dc80682ca85c`, GitHub Actions run [46576681192](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46576681192): **148 tests passed, 0 failed; Vite production build passed**. Cloudflare Pages Preview deployment succeeded: [Preview](https://9acd93b1.ai-creation-universe.pages.dev).
+- This verifies renderer source behavior and the Pages build/deployment. It does not replace the required visual/browser checks of uploaded images, extracted multi-page ZIP navigation, iframe preview, and published website behavior on Android and desktop.
+
+
+## Exported contact form and shared hostname ownership hardening — 2026-12-01
+
+- Exported websites now submit contact forms to the stable Production API endpoint when hosted externally or opened from an extracted `file://` ZIP. When Website Studio is running on a Cloudflare Pages Preview hostname, its generated preview form targets that same Preview hostname instead, so the Preview D1 isolation guard still blocks writes to Production. The exported form still contains only the public Website ID, never the private Owner Key.
+- Shared publishing now checks platform-hostname ownership before upload and makes the final D1 hostname upsert fail atomically if another project claims that hostname between preflight and activation. A conflict aborts the entire activation batch, cleans up the uncommitted R2 objects, marks the release failed, and returns HTTP 409.
+- Regression tests cover the stable exported contact API URL and platform hostname ownership conflict handling.
+- Latest validation at commit `310312e41443f262e7f2ef0aa182492c9687db9b`: **152 tests passed, 0 failed; Vite production build passed** (GitHub Actions run [46577059606](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46577059606)). Cloudflare Pages Preview deployment was still in progress when this note was written.
+- Runtime verification of contact submission from an extracted ZIP and the shared-hostname race still requires isolated Preview D1/R2/Worker resources; these are regression/source checks, not live multi-tenant E2E tests.
+
+
+## Platform hostname and Preview contact-routing hardening — 2026-12-01
+
+- Shared publishing now treats platform hostname ownership conflicts as an atomic D1 failure. If another project already owns the generated hostname, the release activation batch rolls back, partial R2 uploads are cleaned, and the API returns HTTP 409 rather than reassigning another project's hostname.
+- Exported contact forms now use the Production contact API when generated from Production/custom Studio hosts, but route to the matching Pages Preview API when generated from a branch/hash Preview host. This ensures the Preview D1 write-isolation guard cannot be bypassed by a hard-coded Production contact URL.
+- Validation commit `8f44dd5fd2749071e9527be865d1ed4566e5cf8b`: **152 tests passed, 0 failed; Vite production build passed**. Cloudflare Pages Preview deployment was still in progress at the time of this note.
+
+
+## Local/Preview contact API routing verification — 2026-12-01
+
+- Contact form action URLs now follow the Studio origin on Production Pages, branch/hash Preview, and local development. This prevents a Preview/local form from bypassing the D1 isolation guard by posting directly to the Production contact API.
+- Non-Pages custom Studio domains continue to use the stable Production contact API.
+- Local development mutation endpoints also require `PREVIEW_DB_ISOLATED=true` by default; set it only when using a dedicated local/Preview D1 binding.
+- Validation commit `c2c9050b4354e999f7d1729a615751938c960b07`: **152 tests passed, 0 failed; Vite production build passed**.
+
+## Global Preview API isolation middleware — 2026-12-01
+
+- Added `functions/_middleware.js` to block **all** `/api/*` routes on branch/hash Pages Preview and local development hosts until `PREVIEW_DB_ISOLATED=true` is explicitly set. This runs before route handlers, so it also protects API routes outside Website Studio and blocks both reads and writes against the shared Production D1.
+- Static website assets and the exact Production Pages hostname remain unaffected. The opt-in is allowed only after a dedicated non-Production D1 binding has been verified.
+- Middleware regression tests cover GET, POST, PATCH, DELETE, Preview opt-in, static routes, and Production API routes.
+- Validation commit `8b7caec3cd20a258ed26f365743bd2f3ea4e331b`: **155 tests passed, 0 failed; Vite production build passed**. Cloudflare Pages Preview deployment was still in progress at the time of this note.
+
+
+
+
+## Owner Inbox read-state controls — 2026-12-01
+
+- Added owner-authenticated `markRead` action to the private contact inbox API. It updates only the selected message belonging to the authenticated project.
+- The Website Studio inbox now shows each message as **New** or **Read** and offers a Mark as Read control for unread messages, alongside existing delete and CSV export actions.
+- Regression validation at commit `198a96fadf8d8cdacb47d747c81e96aa54eda1f1`: **156 tests passed, 0 failed; Vite production build passed** (GitHub Actions run [46577572433](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46577572433)).
+- Cloudflare Pages Preview deployment for this commit was still in progress when recorded; no Production merge or D1 migration was performed.
+
+
+## Owner Inbox payload validation — 2026-12-01
+
+- The Owner Inbox messages endpoint now rejects null, array, string, and numeric JSON payloads with HTTP 400 before accessing fields or D1. Claim and message routes have regression coverage for malformed payload shapes.
+- Validation commit `f16007178c487fa77f541e44529f56f7ddc554f5`: **157 tests passed, 0 failed; Vite production build passed**. Cloudflare Pages Preview deployment was still building at the time of this note.
+
+
+## Pages publish request shape validation — 2026-12-01
+
+- The legacy Pages publish endpoint now rejects JSON `null`, arrays, strings, and numbers with HTTP 400 before trying to read project credentials or query D1. This aligns it with the strict object-payload validation already used by Cloud Project, Owner Inbox, shared publish/rollback, custom-domain, generation, and contact APIs.
+- Regression validation at commit `833a3011f10c779275f52b38a013b3aaa91eca8a`: **158 tests passed, 0 failed; Vite production build passed** (GitHub Actions run [46577785277](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46577785277)).
+- Cloudflare Pages Preview deployment succeeded: [Preview](https://449e2e4c.ai-creation-universe.pages.dev). This is a Pages Preview deployment, not a Production merge or real D1/R2/Worker runtime validation.
+
+
+## Website image and AI response hardening — 2026-12-01
+
+- Centralized Website Studio image-source validation in `src/studio/website-images.js`. Active editor normalization, image inputs, and exported page HTML now share the same policy: valid HTTPS URLs without credentials or bounded PNG/JPEG/WebP/GIF base64 uploads only. Insecure protocols, SVG data URLs, malformed URLs, control characters, backslashes, and oversized values are rejected.
+- Hardened structured AI website normalization against null/primitive page and section entries, malformed theme/SEO values, and non-text feature items. Invalid top-level AI website data now returns HTTP 502 as an upstream response error rather than an internal HTTP 500.
+- Added regression tests for the malformed nested AI output and image URL cases.
+- Validation at commit `c74a85254dddc42c7b28adedd88ecaa0523bb9cc`: **163 tests passed, 0 failed; Vite production build passed** (GitHub Actions run [46579010829](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46579010829)). Cloudflare Pages Preview deployment succeeded: [Preview](https://d998e8ae.ai-creation-universe.pages.dev).
+- A Preview runtime smoke attempt reached a Cloudflare Access sign-in page (`Sign in ・ Cloudflare Access`) instead of the app shell. The smoke script now reports this as an explicit skipped runtime check instead of treating an authentication wall as an application failure. No browser/API runtime test was completed. To enable authenticated smoke checks, configure GitHub Actions secrets `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` with a Cloudflare Access service token authorized for the Preview hostname, or provide an approved accessible Preview URL.
+- This work remains on PR #8's feature branch. No Production merge, D1 migration, R2/Worker provisioning, DNS/TLS change, or Production setting change was performed.
+
+
+## Latest verification snapshot — 2026-12-01
+
+- Current feature-branch head `6358e245443d86bcd38b17bb7436b32b36863efb` passed GitHub Actions: **163 tests passed, 0 failed; Vite production build passed** (run [46579554132](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/46579554132)).
+- Cloudflare Pages Preview deployment for this exact head succeeded: [Preview](https://bee2f881.ai-creation-universe.pages.dev). The smoke workflow correctly detected that Cloudflare Access protects the branch Preview and explicitly skipped the app/API runtime checks because no Access service token is configured.
+- PR #8 remains open and Draft against `website-studio-completion`; no merge to `main` or Production deployment was performed.
+- Website Studio is **not yet 100% end-to-end verified**. Outstanding blockers are isolated Preview D1/R2/Worker provisioning and migrations, Cloudflare Access service-token setup for runtime smoke checks, real Gemini/Pages credential validation, Android extracted-ZIP navigation, desktop/tablet browser checks, and live custom-domain DNS/TLS and shared-hosting route verification.
+
+
+## Owner Inbox automatic retention — development update (2026-12-01)
+
+- Added migration `0007_website_contact_retention.sql` with per-website retention preferences (30, 90, 180 or 365 days); websites without an explicit setting use a 90-day default.
+- Added owner-authenticated retention updates to the private Owner Inbox API. Loading the inbox removes expired messages for that project before returning the latest messages.
+- Added a daily scheduled cleanup handler to the shared published-sites Worker and a daily UTC Cron Trigger to its Preview configuration template. The cleanup is tenant-scoped through each message's project ID and applies the configured retention period.
+- Added Website Studio controls to choose and save the Owner Inbox retention period. Existing per-message deletion and CSV export remain available.
+- This is source implementation only. Migration 0007 must be applied to the isolated Preview D1 before runtime use; the Worker Cron requires the Preview Worker and D1 binding to be provisioned. Do not apply migrations to Production or enable shared hosting as part of this development step.
+
+
+## Editable site chrome and database/API integrations — development update (2026-12-01)
+
+- Added editable site-header controls for brand text, brand visibility, page-navigation visibility, and sticky positioning. Added editable global footer text and visibility.
+- Header/footer settings are normalized into the Website Studio project model and are rendered in both the visual editor preview and exported/published HTML.
+- Added a Database & API Integrations panel with a Supabase browser-client setup (HTTPS project URL plus publishable/anon key) and a public HTTPS REST API helper.
+- Exported sites initialize `window.acuSupabaseReady` / `window.acuSupabase` when Supabase is configured, and expose `window.acuApiRequest(path, options)` for same-origin requests to the configured HTTPS API base URL.
+- The UI explicitly warns that Supabase publishable/anon keys are public, requires Row Level Security policies, and prohibits service-role keys, database passwords, or private API secrets in browser code. Private credentials must remain in a separately secured server/Worker backend.
+- These are implementation updates only. The new integration flows and header/footer output remain queued for the consolidated final testing and audit phase; no tests were run in this development step.
+
+
+## Shared custom-domain lifecycle — development update (2026-12-01)
+
+- Added migration `0008_shared_custom_domains.sql` to store the Cloudflare custom-hostname ID, hostname ownership-verification record, TLS validation records, and update timestamp for shared-hosted websites.
+- Added `functions/api/shared-domain.js` with Owner-Key-authenticated add, status refresh, validation retry, remove, and primary-domain actions through the Cloudflare for SaaS Custom Hostnames API.
+- The API requires the explicit feature flag `SHARED_CUSTOM_DOMAINS_ENABLED=true`, `SHARED_HOSTING_ENABLED=true`, an isolated D1 binding, `CLOUDFLARE_ZONE_ID`, the secret `CLOUDFLARE_API_TOKEN`, and the explicit `SHARED_HOSTING_CNAME_TARGET`. The Cloudflare token must have the SSL and Certificates Write permission. No credentials are stored in project JSON or browser code.
+- Hostname readiness is persisted separately from TLS readiness. The shared Worker only serves a custom hostname when both D1 statuses are active/verified. A custom domain can become primary only after both hostname activation and certificate activation.
+- Connected Website Studio controls to add, refresh, retry, make-primary, and remove shared-hosted custom domains. The UI displays ownership TXT and certificate validation records and the CNAME target.
+- Updated generated HTML and sitemap/canonical URL selection to use a verified, TLS-active primary shared custom domain.
+- This is source implementation only. Cloudflare for SaaS eligibility, fallback-origin configuration, Preview-only secrets, migration 0008, DNS records, certificate issuance, and real Worker routing are not configured or verified. Keep the feature flag disabled until those prerequisites are provisioned and the consolidated final audit passes.
+
+
+## Provider-neutral AI generation boundary — development update (2026-12-01)
+
+- Added `callAIProvider({ provider, apiKey, prompt, env, maxOutputTokens })` as the provider adapter boundary in `functions/api/generate.js`.
+- The existing Gemini implementation remains the active adapter. `WEBSITE_AI_PROVIDER` selects the adapter; unsupported provider names fail with a clear 503 rather than silently falling back or pretending another model is configured.
+- Quota enforcement, prompt construction, response parsing, and Website Studio schema normalization remain provider-independent so future OpenAI, Claude, DeepSeek, or other adapters can be added without rewriting those flows.
+- This does not claim that additional AI providers are implemented; multi-provider support remains in the later Multi-AI roadmap phase.
+
+
+## Shared release retention and rollback coordination — development update (2026-12-01)
+
+- Added migration `0009_shared_release_retention.sql` with per-release cleanup locks.
+- The shared Worker daily Cron now removes archived releases after 30 days and failed/abandoned uploading releases after 24 hours, while preserving the active release pointer.
+- Cleanup validates stored manifests before deleting the corresponding immutable R2 objects. If validation or object deletion fails, release metadata is retained and the cleanup lock is cleared for a safe retry.
+- Updated rollback to reject a release already locked for cleanup and to conditionally activate only when no cleanup lock exists. This prevents a scheduled R2 deletion from racing a rollback and restoring a release whose files are being removed.
+- Shared-hosting readiness now requires the cleanup-lock schema. The Preview Worker Cron remains disabled until isolated Preview D1/R2 resources and migrations are provisioned.
+- No tests or runtime cleanup were run in this development step; these changes are queued for the consolidated final audit.
+
+
+## Accessibility, contact transparency and publish-readiness checks — development update (2026-12-01)
+
+- Added keyboard skip links and labelled main navigation to generated HTML; the visual preview now uses semantic navigation and marks the active page.
+- Extended the pre-publish audit with duplicate/invalid page slug checks, empty-page warnings, section-level contrast warnings, missing image-alt warnings, and a warning when contact forms are present but the private Owner Inbox has not been activated.
+- Custom HTML forms are explicitly identified as not automatically connected to Owner Inbox, avoiding a misleading production-ready claim for unconfigured forms.
+- Added a plain-language privacy notice below generated contact forms explaining that contact details are sent to the site owner for a response and asking visitors not to submit sensitive information.
+- These changes are source-only and remain queued for the consolidated final audit.
+
+
+## Shared custom-domain operational safeguards — development update (2026-12-01)
+
+- The shared custom-domain readiness endpoint now reports separate management readiness and creation enablement.
+- Turning off `SHARED_CUSTOM_DOMAINS_ENABLED` prevents new custom-domain registrations and primary-domain changes, but existing domains can still be checked, retried, and removed while shared hosting and the Cloudflare credentials remain configured.
+- The API enforces a maximum of five custom domains per website, compensates by deleting the Cloudflare hostname if D1 persistence fails after creation, makes provider deletion retryable after an upstream 404, and prevents cloud-project deletion while a provider-managed custom hostname remains attached.
+- Website Studio hides/disables unsupported actions when the backend readiness or creation flag is off. The existing Pages custom-domain workflow is unaffected.
+
+
+## Custom-code security review in pre-publish audit — development update (2026-12-01)
+
+- Extended the pre-publish audit to flag dynamic code execution/document.write, external scripts and embedded content, inline HTML event handlers, and custom JavaScript network requests.
+- The audit provides review warnings and does not claim to sandbox or fully prove arbitrary user-authored code safe. The sandboxed preview remains a review aid, not a production security guarantee.
+
+
+## Contact-form tenant-origin isolation — development update (2026-12-01)
+
+- The central Pages contact endpoint now requires a valid HTTPS browser Origin and confirms it belongs to the saved project's published Pages URL or active custom domain.
+- For shared hosting, the endpoint can also consult verified, TLS-active hostnames in `website_site_domains`; the check safely falls back to the saved project domains when the shared-hosting table is not installed in the Pages environment.
+- Shared-hosted export now points contact forms at the same published hostname's `/api/contact-submit` route. The shared Worker derives the tenant project ID from its verified hostname mapping and overwrites any visitor-supplied project ID.
+- Added regression cases for forged/missing/opaque origins and an active custom domain. These tests were authored but intentionally not run during the implementation phase.
+
+
+## Contact-form preview and export behavior — development update (2026-12-01)
+
+- Visual and rendered previews now disable contact-form submission and clearly explain that the website must be published before live submissions can be tested. This prevents test clicks from writing to a real customer inbox.
+- Published shared-hosting forms post to the same site's Worker route; published Pages forms use the central contact API with the published-origin check.
+- ZIP exports explain that the platform Owner Inbox works only from the project's saved platform-published URL or a verified custom domain. Third-party hosting on an unrelated domain requires the site's own configured backend endpoint.
+
+
+## Device-local cloud project directory — development update (2026-12-01)
+
+- Added a private local directory that remembers up to 50 cloud Website Studio projects known to the current browser.
+- Users can reopen a remembered project with its per-project Owner Key or forget the local shortcut without deleting the cloud project.
+- The directory stores Owner Keys in this browser's local storage, so it is private to the device/browser profile; the UI explicitly warns that it is not an account-wide or cross-device project list.
+- A secure account-wide cloud project library remains dependent on the platform identity/account system in Master Product Plan Phase G and is not claimed as complete here.
+
+
+## Per-page SEO metadata — development update (2026-12-01)
+
+- Each page now supports an optional SEO title and meta description override in the page editor.
+- Published/exported pages use their own metadata when supplied, otherwise fall back to the website-wide SEO defaults. Open Graph and Twitter title/description metadata follow the same per-page values.
+- The pre-publish audit warns when page-specific title or description lengths fall outside common search-result guidance.
+
+
+## Local autosave performance — development update (2026-12-01)
+
+- Device recovery autosave is now debounced by 250 ms. Rapid typing no longer serializes the entire project and embedded images synchronously on every keystroke.
+- Cloud saves remain explicit user actions, avoiding a new cloud version for every editor keystroke.
+
+
+## Social sharing metadata — development update (2026-12-01)
+
+- Published pages now include Open Graph and Twitter image metadata when a page has a public HTTPS hero/content image.
+- The image alt text uses the section's descriptive alt text or a safe page/section title fallback; pages without a public image keep text-only sharing metadata.
+
+
+## AI generation progress feedback — development update (2026-12-01)
+
+- Added an accessible indeterminate progress indicator for website and source-code generation.
+- The UI explains that generation time depends on prompt complexity and provider, and intentionally avoids fabricated percentage estimates.
+- Reduced-motion preferences are respected.
+
+
+## Mobile ZIP download hardening — development update (2026-12-01)
+
+- Website ZIP export now uses an attached temporary anchor and retains its Blob URL for 60 seconds before cleanup, improving handoff reliability on Android/mobile browsers.
+- ZIP generation uses DEFLATE compression.
+- Added regression tests for correct anchor attachment, delayed cleanup, and cleanup when the browser click throws. These tests have not been run during the implementation phase.
+
+## Post-verification source implementation — 2026-12-01 (not yet tested)
+
+Current implementation branch head at the time of this note: `c0503629c62b11af9951f4a6bfe8d53dc64506f8`.
+
+The following source changes were made after the previously recorded 163-test/production-build snapshot:
+
+- Page drag/drop and up/down reordering, unique editable URL slugs, and homepage-path preservation when pages move.
+- Device-local directory for up to 50 known cloud projects, with Owner-Key-backed Open and Forget-on-this-device actions. This is not an account-wide or cross-device library; Phase G identity remains a dependency.
+- Per-page SEO title/description overrides, duplicate/missing metadata audit, and social sharing image metadata.
+- Expanded custom HTML link, target=_blank rel-safety, external CSS import, image-alt, contrast, and risky custom-code audit checks.
+- Contact-form Origin validation against saved published domains; shared-hosted forms route through the verified-host Worker. Preview forms are disabled, and ZIP documentation explains the verified-domain requirement.
+- Debounced local autosave and accessible indeterminate AI generation progress.
+- Dedicated News/Magazine template and mobile-safe ZIP downloads using a temporary attached anchor with delayed object-URL cleanup.
+- Shared release-retention/rollback coordination, custom-domain operational safeguards, and associated documentation updates.
+
+**No tests, production build, Preview deployment, D1 migration, or runtime browser/API checks were run for these post-snapshot changes.** The previously recorded 163-test/build result applies only to its recorded earlier commit, not this current branch head. Keep PR #8 in Draft and do not merge or deploy these changes until the agreed final audit.
+
+
+## Private backup download hardening — development update (2026-12-01)
+
+- The same attached-anchor and 60-second Blob URL cleanup helper is now used for private JSON backups as well as website ZIP exports, improving Android/mobile download handoff reliability.
+
+
+## Pre-publish security gate — development update (2026-12-01)
+
+- The pre-publish audit now detects the project's exact private Owner Key anywhere in exported page content or custom HTML/CSS/JavaScript/React source and treats it as a blocking error.
+- It also flags common API-key/token formats and insecure custom-code patterns for review.
+- Publishing now runs the audit automatically and blocks only on error-level findings; warnings remain visible for the owner to review and may be accepted.
+
+
+## Duplicate project isolation — development update (2026-12-01)
+
+- Local and cloud project duplication now create a fresh project identity and Owner Key, clear the previous published URL and custom domains, and reset the hosting provider to Pages.
+- A duplicate therefore cannot accidentally inherit the original project's shared-hosted hostname, custom-domain ownership, or release-routing state.
+
+
+## AI generation retry experience — development update (2026-12-01)
+
+- Website and code-generation failures now expose an explicit Retry action that repeats the same generation mode with the current prompt.
+- Editing the prompt clears the stale retry state; successful generation clears the error.
+
+
+## AI prompt input limits — development update (2026-12-01)
+
+- The generation prompt field now enforces the same 5,000-character limit as the server and displays a live character count before submission.
+
+
+## Imported hosting-state trust boundary — development update (2026-12-01)
+
+- Private JSON imports no longer trust a saved claim that a shared custom domain is already verified or TLS-active.
+- Imported shared-hosted projects clear the old shared published URL/provider state and require republishing; custom domains are reintroduced as pending and must be checked through the live provider workflow.
+- This prevents a user-edited backup file from presenting a fabricated shared hostname as verified in the editor or canonical metadata.
+
+
+## Existing website HTML import — development update (2026-12-01)
+
+- Added `Import Existing HTML` for `.html` / `.htm` files (maximum 5 MB), creating a fresh project identity and keeping imported content separate from the source website's Owner Key, published URL, and domain ownership.
+- Extracts page title, meta description, language, body HTML, inline CSS, and safe HTTPS stylesheet references. Imported markup and styles can be edited through Advanced Code Editor and flow through the existing preview, ZIP export, and publishing renderer.
+- Removes scripts, embedded frames/objects, base/refresh elements, inline event handlers, unsafe link/image URLs, and form submission destinations. Scripts are not automatically imported or executed; users can review and add trusted JavaScript manually.
+- Source implementation only. No tests, build, browser preview, or deployment were run for this addition; include it in the consolidated final audit.
+
+
+## Autosave exit flush — development update (2026-12-01)
+
+- The debounced local autosave now also flushes the latest project on browser page-hide and when navigating away from Website Studio inside the app, reducing the chance that the final keystrokes are lost when the debounce timer is cancelled.
+
+
+## ZIP export security gate — development update (2026-12-01)
+
+- The public website ZIP export now runs the pre-export audit and refuses to create a ZIP if the private Website Owner Key is found anywhere in exported page content or custom code.
+- Other audit findings remain visible for review; the private-key leak is the blocking condition for ZIP export.
+
+
+## Credential detection severity — development update (2026-12-01)
+
+- High-confidence private credential formats (including common OpenAI, Google, GitHub, Slack, AWS and PEM private-key patterns) are now blocking security errors for publishing and public ZIP export.
+- Generic values labelled as API keys/secrets/tokens remain warnings for owner review to reduce false positives.
+
+## Master roadmap gap reconciliation — source implementation update (2026-12-01)
+
+The original Master Product Plan's Website Studio requirements were reconciled against the active implementation rather than the disconnected src/studio/WebsiteBuilderV2.jsx prototype. The active implementation remains src/WebsiteStudio.jsx.
+
+### Roadmap capability coverage in source
+
+- Prompt-to-website creation with structured multi-page output: implemented in source.
+- Prompt-to-HTML/CSS/JavaScript/React source generation: implemented in source.
+- Iterative AI changes to an existing website without starting over: implemented in source in this update through the reviseWebsite API mode and Update Existing Website with AI editor action. The revision path sends a bounded, sanitized representation of the current site, retains project/owner/hosting identity, and preserves existing local image data and editor-only settings while applying the revised structure.
+- Ready-made templates and editable section library: implemented in source.
+- Page/section create, edit, duplicate, delete, drag/drop reorder, slug controls, section design settings, global header/footer and theme editing: implemented in source.
+- Image upload/compression, HTTPS image URLs, alt text, SEO/social metadata and pre-publish quality guidance: implemented in source.
+- Desktop/tablet/mobile preview, visual and advanced source editing, rendered export preview: implemented in source; parity, accessibility and browser behavior remain final-audit items.
+- Undo/redo, local autosave, local project directory, private JSON backup/import, cloud save/load/rename/duplicate/delete and version restore: implemented in source. Account-wide, cross-device project discovery is deliberately a later account/platform phase, not a blocker for this Website Studio source milestone.
+- Multi-page HTML ZIP export, source files and React starter export: implemented in source. ZIP extraction/navigation and Android file handling remain final-audit items.
+- Existing website editing: safe single-file HTML import is implemented. It is not a complete multi-file asset-folder/ZIP importer; the current import action clearly warns when relative media files cannot be bundled. Do not represent full multi-file website import as implemented.
+- Contact forms and Owner Inbox, Supabase public-key integration and public HTTPS REST integration: implemented in source with documented security boundaries. Arbitrary private API proxying and automatic RLS policy generation are not part of the current Website Studio contract; private integrations require a customer-controlled secure backend.
+- Cloudflare Pages publish/update and Pages custom-domain management: implemented in source, but actual credentials, database binding/migrations, DNS/TLS and provider runtime are final infrastructure/audit dependencies.
+- Shared Worker/R2 hosting, immutable releases, rollback, platform hostnames and shared custom-domain lifecycle: implemented in source behind disabled feature flags. Dedicated Preview D1/R2, Worker deployment, Cloudflare for SaaS fallback origin, routes, DNS/TLS and migrations remain final infrastructure/audit dependencies.
+- Security boundaries, request-size limits, generation/publish/contact quotas, Owner Key isolation, Preview write isolation, retention and cleanup: implemented in source; operational verification remains final audit.
+
+### Explicitly deferred outside Website Studio source completion
+
+- Multi-AI provider selection/fallback, user accounts/identity, subscriptions, billing/credits, account-wide project sync, Game Studio, App Studio, marketplace and platform-wide admin are separate Master Product Plan phases. They must not be pulled into or used to delay the Website Studio-only implementation milestone.
+- Real provider credentials, live Cloudflare resource provisioning, migration application, DNS/TLS activation, production rollout, browser/device checks and the consolidated bug-fix pass are reserved for the single final verification/launch phase after source implementation is complete.
+
+### Remaining source-scope decision
+
+The only known limitation in the existing-site import path is that it imports one standalone HTML file rather than a complete multi-file ZIP/folder with all assets. The source importer now warns about missing relative media and allows separate asset upload. Treat full multi-file import as a distinct enhancement unless the Master Product Plan explicitly requires it; do not claim it is complete based only on the single-file importer.
+
+No tests, builds, browser previews, deployments, Cloudflare resource changes, migrations or Android checks were run for this update. All are deferred to the final consolidated phase as explicitly requested.
+
+
+## Generated-site authentication forms — master roadmap gap closure (2026-12-01)
+
+- The Master Product Plan explicitly includes login and registration as generated website capabilities. The earlier Website Studio section library did not have dedicated login/register section types; this was a real source-level gap, not merely a final test item.
+- Added login and register section types to the active visual editor and AI website schema. Users can add them directly or request them through AI generation/revision.
+- The static HTML renderer now emits accessible email/password forms and wires them to the configured Supabase Auth client: login uses signInWithPassword; registration uses signUp and browser-side password confirmation.
+- Auth forms remain disabled with an explicit configuration message until the website owner supplies a Supabase Project URL and public publishable/anon key. The pre-publish quality check reports missing Supabase Auth configuration as an error.
+- Documented the required Supabase Email/Password provider, Site URL/redirect allowlist and Row Level Security configuration. Passwords are sent to the customer's Supabase Auth project; they are not stored in Website Studio or Owner Inbox. Service-role keys remain prohibited in browser code.
+- This completes the login/registration source feature only. Real Supabase credentials, redirect settings, email confirmation, auth flows, and data access policies are to be configured and verified in the single final audit/runtime phase.
+- No tests, builds, browser previews, deployments, Cloudflare changes or Android checks were performed for this source update.
+
+
+## Main-branch platform preservation — development update (2026-12-01)
+
+- Synced the merged main-branch dashboard shell, DashboardHome, and shared styles into this feature branch while retaining Website Studio's generation-progress styles.
+- Restored the already-merged Media Studio API, its regression tests/setup guide, and the Cloudflare AI binding required by the existing media UI.
+- This is a compatibility-preservation change only; it does not expand the Website Studio scope or mark other studios complete. No tests/build were run.
+
+- Added the matching disabled login/register form representation to the visual editor preview so these sections are visible in both visual and rendered/exported website views. The visual editor preview intentionally does not perform real authentication; live sign-in/sign-up is reserved for the final runtime audit on a configured published/Preview origin.
+
+
+## Rendered preview navigation — development update (2026-12-01)
+
+- Restored page navigation inside the sandboxed rendered preview. Preview links now send a page ID to the parent editor, which accepts messages only from its own iframe and only for pages in the active project.
+- Published/exported navigation remains ordinary relative links to the generated HTML filenames.
+
+
+## Authenticated backup hosting restore — refinement (2026-12-01)
+
+- Refined the import trust boundary: a private backup's original project ID/Owner Key is first authenticated against D1. If the cloud project exists, its saved hosting provider, published URL and domain state are restored from the authenticated cloud record, not from the user-controlled file.
+- If the backup is offline or does not match a cloud project, its provider status is not trusted; shared-hosted URLs/domains are cleared and custom domains remain pending until verified.
+
+
+## Retention cleanup crash recovery — development update (2026-12-01)
+
+- Scheduled release cleanup now resumes stale locks after 10 minutes if a Worker execution was interrupted.
+- The lock remains in place when R2 deletion or D1 finalization fails, preventing rollback to a release whose assets may have been partially deleted; a later scheduled run retries idempotently.
+- A malformed manifest clears the lock because no R2 assets were touched, preserving safe rollback.
+
+
+## Rendered preview form isolation — development update (2026-12-01)
+
+- Removed the iframe sandbox permission that allowed form submissions. Rendered preview can still run the website scripts and display forms, but it cannot submit forms or send preview-entered data to live endpoints.
+- Published/exported websites retain their configured form behavior.
+
+
+## Rendered preview network isolation — development update (2026-12-01)
+
+- Added a preview-only Content Security Policy that blocks fetch/XHR/WebSocket connections, form actions, nested frames and object embeds while still allowing the inline website scripts/styles and HTTPS images/fonts needed to render the design.
+- The policy is not included in published or exported websites; it applies only to the sandboxed editor preview.
+
+
+### Additional source implementation — editor assets and AI revision preservation (2026-12-01)
+
+- The active editor now supports uploaded section icons and custom font files, and includes those assets in the visual preview and generated/exported/published website output. Upload limits are enforced to protect cloud project size.
+- AI revisions now carry stable page/section IDs and editor metadata, preserve page-level SEO and match sections by identity rather than array position. Existing local icon assets and uploaded custom font family choices are preserved without sending local binary assets to the AI provider.
+- This remains source implementation only; the agreed consolidated acceptance and runtime phase has not started.
+
+
+## AI page-level SEO generation — development update (2026-12-01)
+
+- The full-website generation prompt now explicitly requests unique page-specific SEO titles and descriptions for every generated page, with practical title/description length guidance. The response schema already validates and preserves these fields.
+
+
+## Generated-site authentication — development update (2026-12-01)
+
+- Website sections now include real Supabase Auth login and registration forms. The published/exported site initializes the configured Supabase client and calls `signInWithPassword` / `signUp`; the rendered preview keeps these forms disabled.
+- The pre-publish audit blocks login/register sections until the website owner configures a Supabase Project URL and public publishable/anon key. This is distinct from AI Creation Universe platform account authentication, which remains a later Phase G dependency.
+
+
+## Archive-age retention correction — development update (2026-12-01)
+
+- Added migration `0010_shared_release_archive_timestamps.sql` with an `archived_at` timestamp. Existing archived releases receive a fresh 30-day grace period when the migration is applied.
+- Shared publish and rollback now stamp the time a release becomes archived and clear the timestamp when it is restored.
+- Scheduled cleanup now starts the 30-day rollback-retention window from `archived_at`, not the original release creation date. Publish readiness and rollback history require migration 0010.
+- This corrects the earlier implementation, which could have removed a long-lived release too soon after it was archived. No tests or migrations were run/applied.
+
+
+## Owner Inbox pagination and complete CSV export — source refinement (2026-12-01)
+
+- The Owner Inbox API now returns bounded cursor pages (up to 100 messages), ordered by descending message ID, and indicates whether older messages remain.
+- Website Studio exposes a Load Older Messages control and clears pagination state when switching projects.
+- CSV export now retrieves subsequent pages rather than silently exporting only the initially loaded 100 messages. A defensive 5,000-message cap is enforced and the UI explicitly reports when older messages remain beyond the cap.
+- Per-message delete/read actions and project-specific retention remain authenticated with the private Owner Key and scoped to the active project.
+- This is source implementation only. Acceptance tests and actual D1/Preview runtime evidence remain pending the agreed final consolidated testing phase.
 
 
 ## Website Studio development continuation — 2026-12-01

@@ -1,0 +1,48 @@
+name: Website Studio feature branch validation
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - website-studio-generation-quotas
+  pull_request:
+    branches:
+      - main
+      - website-studio-completion
+      - website-studio-generation-quotas
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-studio-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run regression tests
+        run: npm test
+
+      - name: Build production assets
+        run: npm run build
+
+      - name: Smoke test deployed Cloudflare Preview
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: node scripts/preview-smoke.mjs

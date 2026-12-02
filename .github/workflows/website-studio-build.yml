@@ -4,13 +4,13 @@ on:
   push:
     branches:
       - main
-      - website-studio-completion
-  pull_request:
-    branches:
-      - main
+  workflow_dispatch:
 
 jobs:
   build:
+    # Keep Website Studio regression tests and build for the user's final audit.
+    # Main-branch CI remains active; feature-branch PR checks are deferred until development is complete.
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     name: Install dependencies and build app
     runs-on: ubuntu-latest
     steps:

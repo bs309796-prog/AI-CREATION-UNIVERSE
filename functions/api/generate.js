@@ -1,20 +1,101 @@
 
+import { consumeGenerationQuota } from "./_generation-quota.js";
+import { previewDatabaseIsolated, previewDatabaseIsolationError } from "./_contact.js";
+
 const SECTION_TYPES = [
   "hero", "about", "features", "services", "gallery",
   "testimonials", "pricing", "faq", "stats", "team",
-  "products", "blog", "contact", "form", "cta", "image", "footer"
+  "products", "blog", "contact", "form", "login", "register", "cta", "image", "footer"
 ];
 
-function jsonError(message, status = 500, details) {
+function jsonError(message, status = 500, details, headers = {}) {
   return Response.json(
     { success: false, error: message, ...(details ? { details } : {}) },
-    { status }
+    { status, headers }
   );
 }
 
 function cleanText(value, fallback = "", max = 3000) {
   if (typeof value !== "string") return fallback;
   return value.trim().slice(0, max);
+}
+
+async function readRequestBody(request, maxBytes = 64 * 1024) {
+  const declaredLength = Number(request.headers.get("Content-Length") || 0);
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    return { error: "Request is too large. Please keep your website idea under 5,000 characters.", status: 413 };
+  }
+
+  const reader = request.body?.getReader();
+  if (!reader) return { error: "Request body must be valid JSON.", status: 400 };
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        return { error: "Request is too large. Please keep your website idea under 5,000 characters.", status: 413 };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { error: "Request body must be valid JSON.", status: 400 };
+  }
+
+  try {
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return { text: new TextDecoder("utf-8", { fatal: true }).decode(bytes) };
+  } catch {
+    return { error: "Request body must be valid UTF-8 JSON.", status: 400 };
+  }
+}
+
+function safeWebsiteLink(value) {
+  const candidate = cleanText(value, "", 2048);
+  if (!candidate || candidate.includes(String.fromCharCode(92)) ||
+      /[\u0000-\u001f\u007f]/.test(candidate) || candidate.startsWith("//")) return "";
+  if (/^#[A-Za-z][A-Za-z0-9_.:-]*$/.test(candidate)) return candidate;
+
+  if (candidate.startsWith("./")) {
+    const path = candidate.slice(2);
+    const segments = path.split("/");
+    if (/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(path) &&
+        segments.every(segment => segment && segment !== "." && segment !== "..")) return candidate;
+    return "";
+  }
+  if (/^mailto:/i.test(candidate)) {
+    return /^mailto:[^\s@]+@[^\s@]+[.][^\s@]+$/i.test(candidate) ? candidate : "";
+  }
+  if (/^tel:/i.test(candidate)) {
+    return /^tel:\+?[0-9(). -]{5,30}$/i.test(candidate) ? candidate : "";
+  }
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "https:" || !parsed.hostname || parsed.username || parsed.password) return "";
+    return parsed.href;
+  } catch {
+    return "";
+  }
+}
+
+function safeImageUrl(value) {
+  const candidate = cleanText(value, "", 1500);
+  if (!candidate) return "";
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "https:" || !parsed.hostname || parsed.username || parsed.password) return "";
+    return parsed.href;
+  } catch {
+    return "";
+  }
 }
 
 function validColor(value, fallback) {
@@ -24,14 +105,16 @@ function validColor(value, fallback) {
     : fallback;
 }
 
-function validFont(value) {
+function validFont(value, customFontNames = []) {
   const allowed = [
     "Arial, sans-serif",
     "Georgia, serif",
     "'Trebuchet MS', sans-serif",
     "Verdana, sans-serif"
   ];
-  return allowed.includes(value) ? value : "Arial, sans-serif";
+  if (allowed.includes(value)) return value;
+  const customMatch = customFontNames.some(name => value === `"${name}", sans-serif`);
+  return customMatch ? value : "Arial, sans-serif";
 }
 
 function parseAIJSON(text) {
@@ -63,7 +146,21 @@ function slugify(value) {
     .replace(/^-|-$/g, "") || "page";
 }
 
-function buildWebsiteSchema(data) {
+function safeRevisionId(value, usedIds) {
+  const candidate = typeof value === "string" ? value.trim() : "";
+  let id = /^[A-Za-z0-9_-]{1,80}$/.test(candidate) && !usedIds.has(candidate)
+    ? candidate
+    : crypto.randomUUID();
+  while (usedIds.has(id)) id = crypto.randomUUID();
+  usedIds.add(id);
+  return id;
+}
+
+function buildWebsiteSchema(data, preserveIds = false, customFontNames = []) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new Error("AI returned an invalid website structure.");
+  }
+
   const defaultTheme = {
     background: "#ffffff",
     surface: "#f3f4f6",
@@ -72,12 +169,15 @@ function buildWebsiteSchema(data) {
     font: "Arial, sans-serif"
   };
 
-  const rawPages = Array.isArray(data.pages) ? data.pages : [];
+  const rawPages = Array.isArray(data.pages)
+    ? data.pages.filter(page => page && typeof page === "object" && !Array.isArray(page))
+    : [];
   const usedSlugs = new Set();
+  const usedRevisionIds = new Set();
 
   const pages = rawPages.slice(0, 8).map((page, pageIndex) => {
     const rawSections = Array.isArray(page.sections)
-      ? page.sections
+      ? page.sections.filter(section => section && typeof section === "object" && !Array.isArray(section))
       : [];
 
     const sections = rawSections.slice(0, 20).map(section => {
@@ -85,22 +185,45 @@ function buildWebsiteSchema(data) {
         ? section.type
         : "about";
 
-      return {
-        id: crypto.randomUUID(),
+      const normalizedSection = {
+        id: preserveIds ? safeRevisionId(section.id, usedRevisionIds) : crypto.randomUUID(),
         type,
         title: cleanText(section.title, "Section", 150),
         subtitle: cleanText(section.subtitle, "", 500),
         content: cleanText(section.content, "", 3000),
         buttonText: cleanText(section.buttonText, "", 80),
-        buttonUrl: cleanText(section.buttonUrl, "", 2048),
-        image: cleanText(section.image, "", 1500),
-        heroBackgroundImage: cleanText(section.heroBackgroundImage, "", 1500),
+        buttonUrl: safeWebsiteLink(section.buttonUrl),
+        image: safeImageUrl(section.image),
+        iconImage: safeImageUrl(section.iconImage),
+        heroBackgroundImage: safeImageUrl(section.heroBackgroundImage),
         items: Array.isArray(section.items)
-          ? section.items.slice(0, 12).map(item =>
-              cleanText(String(item), "", 300)
-            )
+          ? section.items.slice(0, 12)
+              .filter(item => typeof item === "string" || typeof item === "number")
+              .map(item => cleanText(String(item), "", 300))
           : []
       };
+      if (preserveIds && typeof section.imageAlt === "string") {
+        normalizedSection.imageAlt = cleanText(section.imageAlt, "", 300);
+      }
+      if (preserveIds) {
+        normalizedSection.removeImage = section.removeImage === true;
+        normalizedSection.removeHeroBackgroundImage = section.removeHeroBackgroundImage === true;
+        normalizedSection.removeIconImage = section.removeIconImage === true;
+      }
+      if (preserveIds && /^#[0-9a-fA-F]{6}$/.test(String(section.backgroundColor || ""))) {
+        normalizedSection.backgroundColor = section.backgroundColor;
+      }
+      if (preserveIds && /^#[0-9a-fA-F]{6}$/.test(String(section.textColor || ""))) {
+        normalizedSection.textColor = section.textColor;
+      }
+      if (preserveIds && ["left", "center", "right"].includes(section.textAlign)) {
+        normalizedSection.textAlign = section.textAlign;
+      }
+      if (preserveIds && section.paddingY !== null && section.paddingY !== "" && Number.isFinite(Number(section.paddingY))) {
+        const paddingY = Number(section.paddingY);
+        normalizedSection.paddingY = Math.min(160, Math.max(24, Math.round(paddingY)));
+      }
+      return normalizedSection;
     });
 
     const title = cleanText(page.title, `Page ${pageIndex + 1}`, 100);
@@ -112,20 +235,31 @@ function buildWebsiteSchema(data) {
     while (usedSlugs.has(slug)) slug = baseSlug + "-" + suffix++;
     usedSlugs.add(slug);
 
-    return {
-      id: crypto.randomUUID(),
+    const normalizedPage = {
+      id: preserveIds ? safeRevisionId(page.id, usedRevisionIds) : crypto.randomUUID(),
       title,
       slug,
       sections
     };
+    if (Object.prototype.hasOwnProperty.call(page, "seoTitle")) {
+      normalizedPage.seoTitle = cleanText(page.seoTitle, "", 150);
+    }
+    if (Object.prototype.hasOwnProperty.call(page, "seoDescription")) {
+      normalizedPage.seoDescription = cleanText(page.seoDescription, "", 300);
+    }
+    return normalizedPage;
   });
 
   if (!pages.length) {
     throw new Error("AI did not create any website pages.");
   }
 
-  const theme = data.theme || {};
-  const seo = data.seo || {};
+  const theme = data.theme && typeof data.theme === "object" && !Array.isArray(data.theme)
+    ? data.theme
+    : {};
+  const seo = data.seo && typeof data.seo === "object" && !Array.isArray(data.seo)
+    ? data.seo
+    : {};
 
   return {
     name: cleanText(data.name, "My Website", 100),
@@ -134,7 +268,7 @@ function buildWebsiteSchema(data) {
       surface: validColor(theme.surface, defaultTheme.surface),
       text: validColor(theme.text, defaultTheme.text),
       accent: validColor(theme.accent, defaultTheme.accent),
-      font: validFont(theme.font)
+      font: validFont(theme.font, preserveIds ? customFontNames : [])
     },
     seo: {
       title: cleanText(seo.title, data.name || "My Website", 150),
@@ -216,6 +350,18 @@ async function callGemini(apiKey, prompt, env, maxOutputTokens = 8192) {
   return parseAIJSON(text);
 }
 
+// Provider-neutral boundary for Website Studio generation.
+// Gemini is the currently configured adapter; future providers can implement
+// this same contract without changing quota, prompt, or response-normalization logic.
+async function callAIProvider({ provider, apiKey, prompt, env, maxOutputTokens }) {
+  switch (provider) {
+    case "gemini":
+      return callGemini(apiKey, prompt, env, maxOutputTokens);
+    default:
+      throw new Error(`Website AI provider "${provider}" is not implemented yet.`);
+  }
+}
+
 function buildFullWebsitePrompt(userIdea) {
   return `
 You are a professional full-stack website designer and website content creator.
@@ -244,6 +390,8 @@ Required JSON structure:
     {
       "title": "Home",
       "slug": "index",
+      "seoTitle": "Unique page SEO title",
+      "seoDescription": "Unique page SEO description",
       "sections": [
         {
           "type": "hero",
@@ -253,6 +401,7 @@ Required JSON structure:
           "buttonText": "Get Started",
           "buttonUrl": "#contact",
           "image": "",
+          "iconImage": "",
           "heroBackgroundImage": "",
           "items": []
         }
@@ -268,21 +417,95 @@ RULES:
 4. Each page should have meaningful sections, normally 3 to 8.
 5. Use only these section types:
    hero, about, features, services, gallery, testimonials,
-   pricing, faq, stats, team, products, blog, contact, form, cta, image, footer.
-6. Every section must include type, title, subtitle, content,
-   buttonText, buttonUrl, image, heroBackgroundImage and items. Unused values can be empty.
+   pricing, faq, stats, team, products, blog, contact, form, login, register, cta, image, footer.
+6. Login and register sections must use the dedicated login/register types. They are Supabase Auth forms and require the website owner to configure a Supabase project URL and public publishable/anon key in the editor. Do not invent credentials or add private API keys.
+7. Every section must include type, title, subtitle, content,
+   buttonText, buttonUrl, image, iconImage, heroBackgroundImage and items. Unused values can be empty.
+   Use iconImage only for a valid HTTPS icon image URL; otherwise return an empty string.
    Use #contact for a contact call-to-action, ./page-slug.html for another page,
    or a valid HTTPS, mailto: or tel: URL. Never use javascript: or data: links.
    Use image fields only for valid HTTPS image URLs; otherwise return empty strings.
-7. For features, services, gallery, testimonials, pricing,
+8. For features, services, gallery, testimonials, pricing,
    faq, stats, team, products and blog, provide useful items as an array of strings. For products, include product name, price and a short description in each item. For blog, include an article title and short summary.
-8. Do not invent real customer reviews, business addresses,
+9. Do not invent real customer reviews, business addresses,
    phone numbers, certifications or company claims.
-9. Use attractive, readable color combinations.
-10. Write all website text in the language requested by the user.
+10. Use attractive, readable color combinations.
+11. Write all website text in the language requested by the user.
     If no language is specified, use clear English.
-11. Do not return HTML, JavaScript, CSS, explanations or extra text.
-12. Make the content specific to the user's idea, not generic filler.
+12. Keep the global SEO title to about 60 characters or fewer and its description to about 50–160 characters. Give every page a unique seoTitle (about 60 characters or fewer) and seoDescription (about 50–160 characters), accurately matching that page's content. Do not repeat the same metadata across pages.
+13. Do not return HTML, JavaScript, CSS, explanations or extra text.
+14. Make the content specific to the user's idea, not generic filler.
+`;
+}
+
+function buildWebsiteRevisionPrompt(userIdea, currentWebsite) {
+  return `
+You are editing an existing website inside a professional visual website builder.
+
+USER'S REQUESTED CHANGE:
+${userIdea}
+
+CURRENT WEBSITE (authoritative source to modify):
+${JSON.stringify(currentWebsite)}
+
+Return ONLY a complete valid JSON website object with the same schema used for full website generation:
+{
+  "name": "Website name",
+  "theme": {
+    "background": "#ffffff",
+    "surface": "#f3f4f6",
+    "text": "#172033",
+    "accent": "#6c5ce7",
+    "font": "Arial, sans-serif"
+  },
+  "seo": { "title": "SEO title", "description": "SEO description" },
+  "pages": [
+    {
+      "id": "preserve-existing-page-id",
+      "title": "Page title",
+      "slug": "index",
+      "seoTitle": "Page SEO title",
+      "seoDescription": "Page SEO description",
+      "sections": [
+        {
+          "id": "preserve-existing-section-id",
+          "type": "hero",
+          "title": "Heading",
+          "subtitle": "",
+          "content": "",
+          "buttonText": "",
+          "buttonUrl": "",
+          "image": "",
+          "iconImage": "",
+          "heroBackgroundImage": "",
+          "imageAlt": "",
+          "removeImage": false,
+          "removeHeroBackgroundImage": false,
+          "removeIconImage": false,
+          "backgroundColor": "#ffffff",
+          "textColor": "#172033",
+          "textAlign": "center",
+          "paddingY": 65,
+          "items": []
+        }
+      ]
+    }
+  ]
+}
+
+EDITING RULES:
+1. Apply the requested changes to the existing website; do not start over or replace unrelated content.
+2. Preserve every existing page ID and section ID exactly. Give only newly created pages or sections new unique IDs. These IDs are required to keep editor settings attached to the correct content after insertions, deletions and reordering.
+3. Preserve the current theme.font value exactly unless the user explicitly asks to change the font. If it uses a font listed in customFontNames, keep that exact custom font family string.
+4. Preserve every page, section, text, URL, theme choice and structure unless the user's request explicitly asks to change, remove, add or redesign it.
+5. Keep all unchanged page slugs unique and preserve the homepage slug as "index".
+6. If the user asks to add a page or section, retain all existing ones and add only the requested content. Never exceed 8 pages or 20 sections per page.
+7. If the user asks to change the design, update theme and relevant section content while preserving the website's purpose and information.
+8. Preserve all existing safe HTTPS image URLs exactly when they are unchanged. If the user explicitly asks to remove an image, set removeImage or removeHeroBackgroundImage to true for the relevant field. Preserve locally uploaded assets when their hasLocal* flags are true unless the user explicitly asks to remove them. Never invent image URLs, credentials, real testimonials, addresses, phone numbers or certifications.
+9. Keep all website text in the language already used unless the user requests a language change.
+10. Preserve existing iconImage URLs unless the user explicitly asks to replace or remove an icon. Set removeIconImage to true only when the user explicitly requests removal. Never invent image or icon URLs.
+11. Use only supported section types: hero, about, features, services, gallery, testimonials, pricing, faq, stats, team, contact, form, login, register, cta, image, footer. Login/register sections must use Supabase Auth and must not contain credentials.
+12. Return the entire revised website, not a patch, explanation, HTML, Markdown or code fence. Use meaningful, specific content and valid six-digit hex colors.
 `;
 }
 
@@ -343,28 +566,26 @@ export async function onRequestGet() {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (!previewDatabaseIsolated(request, env)) return jsonError(previewDatabaseIsolationError().error, 503);
   try {
-    const apiKey = env.GEMINI_API_KEY;
+    const provider = cleanText(env.WEBSITE_AI_PROVIDER, "gemini", 32).toLowerCase();
+    const apiKey = provider === "gemini" ? env.GEMINI_API_KEY : "";
 
     if (!apiKey) {
       return jsonError(
-        "GEMINI_API_KEY is missing. Add it in Cloudflare environment variables.",
-        500
+        provider === "gemini"
+          ? "GEMINI_API_KEY is missing. Add it in Cloudflare environment variables."
+          : `Website AI provider "${provider}" is not configured. Gemini is the currently available provider.`,
+        503
       );
     }
 
-    const contentLength = Number(request.headers.get("content-length") || 0);
-    if (contentLength > 64 * 1024) {
-      return jsonError("Request is too large. Please keep your website idea under 5,000 characters.", 413);
-    }
+    const parsedBody = await readRequestBody(request);
+    if (parsedBody.error) return jsonError(parsedBody.error, parsedBody.status);
 
     let body;
     try {
-      const rawBody = await request.text();
-      if (rawBody.length > 64 * 1024) {
-        return jsonError("Request is too large. Please keep your website idea under 5,000 characters.", 413);
-      }
-      body = JSON.parse(rawBody);
+      body = JSON.parse(parsedBody.text);
     } catch {
       return jsonError("Request body must be valid JSON.", 400);
     }
@@ -383,16 +604,113 @@ export async function onRequestPost({ request, env }) {
       return jsonError("Please enter your website idea.", 400);
     }
 
+    let quota;
+    try {
+      quota = await consumeGenerationQuota({
+        db: env.DB,
+        request,
+        salt: env.GENERATION_RATE_LIMIT_SALT || env.CLOUDFLARE_ACCOUNT_ID || "acu-generation-v1"
+      });
+    } catch (quotaError) {
+      console.error("Website Studio generation quota storage is unavailable:", quotaError?.message || quotaError);
+      return jsonError(
+        "AI generation is temporarily unavailable because its usage-limit storage could not be accessed. Please try again later.",
+        503
+      );
+    }
+
+    if (quota.unavailable) {
+      return jsonError(
+        "AI generation is temporarily unavailable because its usage-limit database is not configured. Please try again later.",
+        503
+      );
+    }
+
+    if (!quota.allowed) {
+      return jsonError(
+        "Daily AI generation limit reached for this network. Please try again after the reset time.",
+        429,
+        { limit: quota.limit, resetAt: quota.resetAt },
+        { "Retry-After": String(quota.retryAfterSeconds) }
+      );
+    }
+
     const fullWebsiteMode = body.mode === "fullWebsite";
     const fullCodeMode = body.mode === "fullCode";
+    const reviseWebsiteMode = body.mode === "reviseWebsite";
+    let revisionSource = null;
 
-    const prompt = fullWebsiteMode
-      ? buildFullWebsitePrompt(userIdea)
-      : fullCodeMode
-        ? buildCodeWebsitePrompt(userIdea)
-        : buildLegacyPrompt(userIdea, body);
+    if (reviseWebsiteMode) {
+      const input = body.website;
+      if (!input || typeof input !== "object" || Array.isArray(input) ||
+          !Array.isArray(input.pages) || input.pages.length < 1 || input.pages.length > 8) {
+        return jsonError("A valid current website with 1–8 pages is required for AI editing.", 400);
+      }
+      revisionSource = {
+        name: cleanText(input.name, "My Website", 100),
+        customFontNames: Array.isArray(input.customFontNames)
+          ? input.customFontNames.slice(0, 4).map(name => cleanText(name, "", 48).replace(/[^A-Za-z0-9 _-]/g, "").trim())
+          : [],
+        theme: input.theme && typeof input.theme === "object" ? {
+          background: validColor(input.theme.background, "#ffffff"),
+          surface: validColor(input.theme.surface, "#f3f4f6"),
+          text: validColor(input.theme.text, "#172033"),
+          accent: validColor(input.theme.accent, "#6c5ce7"),
+          font: validFont(input.theme.font)
+        } : {},
+        seo: input.seo && typeof input.seo === "object" ? {
+          title: cleanText(input.seo.title, "", 150),
+          description: cleanText(input.seo.description, "", 300)
+        } : {},
+        pages: input.pages.map((page, pageIndex) => ({
+          id: cleanText(page?.id, "", 80),
+          title: cleanText(page?.title, `Page ${pageIndex + 1}`, 100),
+          slug: pageIndex === 0 ? "index" : slugify(page?.slug || page?.title),
+          seoTitle: cleanText(page?.seoTitle, "", 150),
+          seoDescription: cleanText(page?.seoDescription, "", 300),
+          sections: Array.isArray(page?.sections) ? page.sections.slice(0, 20).map(section => ({
+            id: cleanText(section?.id, "", 80),
+            type: SECTION_TYPES.includes(section?.type) ? section.type : "about",
+            title: cleanText(section?.title, "Section", 150),
+            subtitle: cleanText(section?.subtitle, "", 500),
+            content: cleanText(section?.content, "", 3000),
+            buttonText: cleanText(section?.buttonText, "", 80),
+            buttonUrl: safeWebsiteLink(section?.buttonUrl),
+            image: safeImageUrl(section?.image),
+            iconImage: safeImageUrl(section?.iconImage),
+            heroBackgroundImage: safeImageUrl(section?.heroBackgroundImage),
+            hasLocalImage: section?.hasLocalImage === true,
+            hasLocalHeroBackgroundImage: section?.hasLocalHeroBackgroundImage === true,
+            hasLocalIconImage: section?.hasLocalIconImage === true,
+            imageAlt: cleanText(section?.imageAlt, "", 300),
+            backgroundColor: validColor(section?.backgroundColor, ""),
+            textColor: validColor(section?.textColor, ""),
+            textAlign: ["left", "center", "right"].includes(section?.textAlign) ? section.textAlign : "center",
+            paddingY: Number.isFinite(Number(section?.paddingY)) ? Math.min(160, Math.max(24, Math.round(Number(section.paddingY)))) : 65,
+            items: Array.isArray(section?.items) ? section.items.slice(0, 12).map(item => cleanText(String(item), "", 300)) : []
+          })) : []
+        }))
+      };
+      if (JSON.stringify(revisionSource).length > 42000) {
+        return jsonError("The current website is too large for an AI revision request. Reduce its content or images and try again.", 413);
+      }
+    }
 
-    const aiData = await callGemini(apiKey, prompt, env, fullWebsiteMode || fullCodeMode ? 16384 : 2048);
+    const prompt = reviseWebsiteMode
+      ? buildWebsiteRevisionPrompt(userIdea, revisionSource)
+      : fullWebsiteMode
+        ? buildFullWebsitePrompt(userIdea)
+        : fullCodeMode
+          ? buildCodeWebsitePrompt(userIdea)
+          : buildLegacyPrompt(userIdea, body);
+
+    const aiData = await callAIProvider({
+      provider,
+      apiKey,
+      prompt,
+      env,
+      maxOutputTokens: fullWebsiteMode || fullCodeMode || reviseWebsiteMode ? 16384 : 2048
+    });
 
     if (fullCodeMode) {
       const customCode = {
@@ -411,12 +729,20 @@ export async function onRequestPost({ request, env }) {
       });
     }
 
-    if (fullWebsiteMode) {
-      const website = buildWebsiteSchema(aiData);
+    if (fullWebsiteMode || reviseWebsiteMode) {
+      let website;
+      try {
+        website = buildWebsiteSchema(aiData, reviseWebsiteMode, revisionSource?.customFontNames || []);
+      } catch (error) {
+        return jsonError(
+          error?.message || "AI returned invalid website data. Please try again.",
+          502
+        );
+      }
 
       return Response.json({
         success: true,
-        mode: "fullWebsite",
+        mode: reviseWebsiteMode ? "reviseWebsite" : "fullWebsite",
         website
       });
     }

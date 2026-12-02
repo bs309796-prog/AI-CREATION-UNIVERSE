@@ -4,7 +4,9 @@ import {
   contactOptionsResponse,
   readContactBody,
   validProjectId,
-  sha256Hex
+  sha256Hex,
+  previewDatabaseIsolated,
+  previewDatabaseIsolationError
 } from "./_contact.js";
 
 export async function onRequestGet() {
@@ -22,6 +24,89 @@ export async function onRequestOptions() {
   return contactOptionsResponse();
 }
 
+function normalizeHttpsOrigin(value) {
+  try {
+    const url = new URL(String(value || ""));
+    if (url.protocol !== "https:" || !url.hostname || url.username || url.password ||
+        url.pathname !== "/" || url.search || url.hash || (url.port && url.port !== "443")) return "";
+    return url.origin.toLowerCase();
+  } catch {
+    return "";
+  }
+}
+
+function projectAllowsContactOrigin(projectJson, origin) {
+  let project;
+  try {
+    project = typeof projectJson === "string" ? JSON.parse(projectJson) : projectJson;
+  } catch {
+    return false;
+  }
+  if (!project || typeof project !== "object" || Array.isArray(project)) return false;
+
+  const allowed = new Set();
+  const addOrigin = value => {
+    const normalized = normalizeHttpsOrigin(value);
+    if (normalized) allowed.add(normalized);
+  };
+  addOrigin(project.publishedUrl);
+
+  const pagesDomain = project.customDomain;
+  if (pagesDomain && ["active", "verified"].includes(String(pagesDomain.status || "").toLowerCase())) {
+    addOrigin(String(pagesDomain.domain || "").includes("://")
+      ? pagesDomain.domain
+      : `https://${pagesDomain.domain || ""}`);
+  }
+
+  const sharedDomains = [
+    project.sharedDomain,
+    ...(Array.isArray(project.sharedDomains) ? project.sharedDomains : [])
+  ];
+  for (const domain of sharedDomains) {
+    if (domain && domain.status === "verified" && domain.tlsStatus === "active") {
+      addOrigin(String(domain.domain || "").includes("://")
+        ? domain.domain
+        : `https://${domain.domain || ""}`);
+    }
+  }
+
+  return allowed.has(origin);
+}
+
+async function isPublishedContactOriginAllowed(db, projectId, request) {
+  const origin = normalizeHttpsOrigin(request.headers.get("Origin"));
+  if (!origin) return false;
+
+  const project = await db.prepare(`
+    SELECT project_json
+    FROM website_cloud_projects
+    WHERE project_id = ?
+    LIMIT 1
+  `).bind(projectId).first();
+  if (!project) return false;
+  const projectOriginAllowed = projectAllowsContactOrigin(project.project_json, origin);
+
+  // Shared-hosted projects can have more than one verified custom hostname.
+  // Use the authoritative domain table when its shared-hosting migration exists.
+  try {
+    const domains = await db.prepare(`
+      SELECT hostname
+      FROM website_site_domains
+      WHERE project_id = ?
+        AND verification_status = 'verified'
+        AND tls_status = 'active'
+    `).bind(projectId).all();
+    const hostOrigin = `https://${new URL(origin).hostname}`;
+    if ((domains.results || []).some(row => `https://${String(row.hostname || "").toLowerCase()}` === hostOrigin)) {
+      return true;
+    }
+  } catch (error) {
+    if (!/no such table:\s*(?:main\.)?website_site_domains/i.test(String(error?.message || ""))) throw error;
+  }
+
+  return projectOriginAllowed;
+}
+
 function contactReply(request, data, status, headers) {
   const acceptsHtml = (request.headers.get("Accept") || "").includes("text/html");
   if (!acceptsHtml) return contactJson(data, status, headers);
@@ -36,6 +121,7 @@ function contactReply(request, data, status, headers) {
 
 export async function onRequestPost({ request, env }) {
   const headers = contactCorsHeaders();
+  if (!previewDatabaseIsolated(request, env)) return contactReply(request, previewDatabaseIsolationError(), 503, headers);
 
   try {
     if (!env.DB) {
@@ -43,6 +129,9 @@ export async function onRequestPost({ request, env }) {
     }
 
     const body = await readContactBody(request);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return contactReply(request, { success: false, error: "Contact form submission must be an object." }, 400, headers);
+    }
     const projectId = String(body.projectId || "");
     const name = String(body.name || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
@@ -72,17 +161,44 @@ export async function onRequestPost({ request, env }) {
       return contactReply(request, { success: false, error: "This website's contact inbox has not been activated by its owner." }, 409, headers);
     }
 
-    const ip = request.headers.get("CF-Connecting-IP") ||
-      (request.headers.get("X-Forwarded-For") || "unknown").split(",")[0].trim();
-    const ipHash = await sha256Hex(projectId + ":" + ip);
-    const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-    const recent = await env.DB.prepare(`
-      SELECT COUNT(*) AS total
-      FROM website_contact_messages
-      WHERE project_id = ? AND ip_hash = ? AND created_at >= ?
-    `).bind(projectId, ipHash, since).first();
+    // A public Website ID is not proof of tenant identity. Accept messages only
+    // when the browser Origin belongs to a currently published domain for this project.
+    if (!await isPublishedContactOriginAllowed(env.DB, projectId, request)) {
+      return contactReply(request, { success: false, error: "This contact form can only be submitted from its published website." }, 403, headers);
+    }
 
-    if (Number(recent?.total || 0) >= 5) {
+    // Use only Cloudflare's edge-provided client IP. Never trust caller-controlled
+    // X-Forwarded-For values for abuse controls.
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    const rateLimitSalt = env.CONTACT_RATE_LIMIT_SALT || env.CLOUDFLARE_ACCOUNT_ID || "acu-contact-rate-limit";
+    const ipHash = await sha256Hex(rateLimitSalt + ":" + projectId + ":" + ip);
+    const now = new Date();
+    const windowStart = new Date(Date.UTC(
+      now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), now.getUTCHours()
+    )).toISOString();
+
+    // One atomic UPSERT prevents parallel requests from bypassing the per-hour cap.
+    let rate;
+    try {
+      rate = await env.DB.prepare(`
+        INSERT INTO website_contact_rate_limits
+          (project_id, ip_hash, window_start, request_count, updated_at)
+        VALUES (?, ?, ?, 1, ?)
+        ON CONFLICT(project_id, ip_hash, window_start)
+        DO UPDATE SET
+          request_count = website_contact_rate_limits.request_count + 1,
+          updated_at = excluded.updated_at
+        RETURNING request_count
+      `).bind(projectId, ipHash, windowStart, now.toISOString()).first();
+    } catch (error) {
+      console.error("WEBSITE_CONTACT_RATE_LIMIT_ERROR:", error?.message || "Unknown error");
+      return contactReply(request, { success: false, error: "Contact service is temporarily unavailable." }, 503, headers);
+    }
+
+    if (!rate || !Number.isFinite(Number(rate.request_count))) {
+      return contactReply(request, { success: false, error: "Contact service is temporarily unavailable." }, 503, headers);
+    }
+    if (Number(rate.request_count) > 5) {
       return contactReply(request, { success: false, error: "Too many messages. Please try again later." }, 429, headers);
     }
 

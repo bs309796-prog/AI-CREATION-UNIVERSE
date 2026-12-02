@@ -1,12 +1,74 @@
 import {
   validProjectId,
   sha256Hex,
-  constantTimeEqual
+  constantTimeEqual,
+  previewDatabaseIsolated,
+  previewDatabaseIsolationError
 } from "./_contact.js";
 
 const MAX_PROJECT_BYTES = 1500 * 1024;
 const MAX_VERSIONS = 20;
 
+
+async function removeSharedSiteAssets(env, projectId) {
+  if (!env?.SITE_ASSETS) {
+    if (env?.SHARED_HOSTING_ENABLED === "true") {
+      throw Object.assign(new Error("Shared hosting storage is unavailable. The project was not deleted."), { status: 503 });
+    }
+    // Even with the feature flag off, an older shared-hosted site may still have
+    // tenant metadata and R2 objects. Never delete its D1 owner record blindly.
+    try {
+      const existing = await env.DB.prepare(`
+        SELECT site_status
+        FROM website_site_settings
+        WHERE project_id = ?
+        LIMIT 1
+      `).bind(projectId).first();
+      if (existing) {
+        throw Object.assign(new Error("This project still has shared-hosting records, but its R2 binding is missing. The project was not deleted."), { status: 503 });
+      }
+      return;
+    } catch (error) {
+      if (error?.status === 503) throw error;
+      if (/no such table:\s*website_site_settings/i.test(String(error?.message || ""))) return;
+      throw Object.assign(new Error("Shared-hosting status could not be verified. The project was not deleted; retry after checking D1."), { status: 503 });
+    }
+  }
+
+  try {
+    // If an R2 binding is present, require the shared-hosting schema before
+    // deleting anything. A missing migration must never silently orphan assets.
+    const settings = await env.DB.prepare(`
+      SELECT site_status
+      FROM website_site_settings
+      WHERE project_id = ?
+      LIMIT 1
+    `).bind(projectId).first();
+
+    if (settings?.site_status === "published") {
+      await env.DB.prepare(`
+        UPDATE website_site_settings
+        SET site_status = 'suspended', updated_at = ?
+        WHERE project_id = ?
+      `).bind(new Date().toISOString(), projectId).run();
+    }
+
+    const prefix = `sites/${projectId}/`;
+    let cursor;
+    do {
+      const page = await env.SITE_ASSETS.list({
+        prefix,
+        limit: 1000,
+        ...(cursor ? { cursor } : {})
+      });
+      const keys = (page.objects || []).map(object => object.key).filter(Boolean);
+      if (keys.length) await env.SITE_ASSETS.delete(keys);
+      cursor = page.truncated ? page.cursor : undefined;
+    } while (cursor);
+  } catch {
+    throw Object.assign(new Error("Shared-hosting cleanup could not be completed. The project was not deleted; retry after checking the D1 migration and R2 binding."), { status: 503 });
+  }
+}
 function reply(data, status = 200) {
   return Response.json(data, {
     status,
@@ -15,13 +77,45 @@ function reply(data, status = 200) {
 }
 
 async function readBody(request) {
+  const maxBytes = MAX_PROJECT_BYTES + 16 * 1024;
   const declared = Number(request.headers.get("content-length") || 0);
-  if (declared > MAX_PROJECT_BYTES + 16 * 1024) {
+  if (declared > maxBytes) {
     throw Object.assign(new Error("REQUEST_TOO_LARGE"), { status: 413 });
   }
-  const raw = await request.text();
-  if (new TextEncoder().encode(raw).byteLength > MAX_PROJECT_BYTES + 16 * 1024) {
-    throw Object.assign(new Error("REQUEST_TOO_LARGE"), { status: 413 });
+  if (!request.body) {
+    throw Object.assign(new Error("INVALID_JSON"), { status: 400 });
+  }
+
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        throw Object.assign(new Error("REQUEST_TOO_LARGE"), { status: 413 });
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  let raw;
+  try {
+    raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    throw Object.assign(new Error("INVALID_JSON"), { status: 400 });
   }
   try {
     return JSON.parse(raw);
@@ -36,8 +130,12 @@ function cleanName(value, fallback = "My Website Project") {
     : fallback;
 }
 
+function primaryDatabase(db) {
+  return typeof db?.withSession === "function" ? db.withSession("first-primary") : db;
+}
+
 async function authenticate(db, projectId, ownerKey) {
-  const owner = await db.prepare(`
+  const owner = await primaryDatabase(db).prepare(`
     SELECT project_id, owner_key_hash, project_name, current_version, created_at, updated_at
     FROM website_cloud_projects
     WHERE project_id = ?
@@ -77,6 +175,7 @@ export async function onRequestGet({ env }) {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (!previewDatabaseIsolated(request, env)) return reply(previewDatabaseIsolationError(), 503);
   try {
     if (!env.DB) {
       return reply({ success: false, error: "Cloud project storage is not configured. Check the D1 DB binding." }, 503);
@@ -124,57 +223,83 @@ export async function onRequestPost({ request, env }) {
 
       const now = new Date().toISOString();
       const projectName = cleanName(body.projectName, cleanName(project.name));
-      const nextVersion = exists ? Number(owner.current_version || 0) + 1 : 1;
+      const ownerKeyHash = await sha256Hex(ownerKey);
+      const statements = [];
 
       if (exists) {
-        await env.DB.prepare(`
+        // Increment the version inside the same atomic D1 batch as the snapshot.
+        // Concurrent saves therefore cannot select and overwrite the same version.
+        statements.push(env.DB.prepare(`
           UPDATE website_cloud_projects
-          SET project_name = ?, project_json = ?, current_version = ?, updated_at = ?
+          SET project_name = ?, project_json = ?,
+              current_version = current_version + 1, updated_at = ?
           WHERE project_id = ?
-        `).bind(projectName, projectJson, nextVersion, now, projectId).run();
+        `).bind(projectName, projectJson, now, projectId));
       } else {
-        const ownerKeyHash = await sha256Hex(ownerKey);
-        await env.DB.prepare(`
+        statements.push(env.DB.prepare(`
           INSERT INTO website_cloud_projects
             (project_id, owner_key_hash, project_name, project_json, current_version, created_at, updated_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?)
-        `).bind(projectId, ownerKeyHash, projectName, projectJson, nextVersion, now, now).run();
+          VALUES (?, ?, ?, ?, 1, ?, ?)
+        `).bind(projectId, ownerKeyHash, projectName, projectJson, now, now));
       }
 
-      // Activate the public contact inbox whenever the owner saves the website.
-      // The same private key already authenticated this cloud-project operation.
-      const ownerKeyHash = await sha256Hex(ownerKey);
-      await env.DB.prepare(`
+      // Keep inbox activation and the version snapshot in the same transaction
+      // as the project write, so partial saves cannot leave mismatched records.
+      statements.push(env.DB.prepare(`
         INSERT INTO website_contact_owners
           (project_id, site_name, owner_key_hash, created_at)
-        VALUES (?, ?, ?, ?)
+        SELECT project_id, ?, ?, ?
+        FROM website_cloud_projects
+        WHERE project_id = ?
         ON CONFLICT(project_id) DO UPDATE SET
           site_name = excluded.site_name,
           owner_key_hash = excluded.owner_key_hash
-      `).bind(projectId, cleanName(project.name, projectName), ownerKeyHash, now).run();
+      `).bind(cleanName(project.name, projectName), ownerKeyHash, now, projectId));
 
-      await env.DB.prepare(`
+      statements.push(env.DB.prepare(`
         INSERT INTO website_cloud_project_versions
           (project_id, version, project_json, created_at)
-        VALUES (?, ?, ?, ?)
-      `).bind(projectId, nextVersion, projectJson, now).run();
+        SELECT project_id, current_version, project_json, ?
+        FROM website_cloud_projects
+        WHERE project_id = ?
+      `).bind(now, projectId));
 
-      await env.DB.prepare(`
+      statements.push(env.DB.prepare(`
         DELETE FROM website_cloud_project_versions
-        WHERE project_id = ? AND version <= ?
-      `).bind(projectId, Math.max(0, nextVersion - MAX_VERSIONS)).run();
+        WHERE project_id = ?
+          AND version <= (
+            SELECT current_version - ?
+            FROM website_cloud_projects
+            WHERE project_id = ?
+          )
+      `).bind(projectId, MAX_VERSIONS, projectId));
+
+      await env.DB.batch(statements);
+
+      const verificationDb = typeof env.DB.withSession === "function"
+        ? env.DB.withSession("first-primary")
+        : env.DB;
+      const saved = await verificationDb.prepare(`
+        SELECT current_version
+        FROM website_cloud_projects
+        WHERE project_id = ?
+        LIMIT 1
+      `).bind(projectId).first();
+      if (!saved) {
+        return reply({ success: false, error: "The cloud project changed during this save. Refresh the project list and try again." }, 409);
+      }
 
       return reply({
         success: true,
         action,
-        version: nextVersion,
+        version: Number(saved.current_version),
         savedAt: now,
         message: "Project saved securely to cloud storage."
       }, exists ? 200 : 201);
     }
 
     if (action === "load") {
-      const row = await env.DB.prepare(`
+      const row = await primaryDatabase(env.DB).prepare(`
         SELECT project_name, project_json, current_version, updated_at
         FROM website_cloud_projects
         WHERE project_id = ?
@@ -191,7 +316,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     if (action === "history") {
-      const rows = await env.DB.prepare(`
+      const rows = await primaryDatabase(env.DB).prepare(`
         SELECT version, created_at
         FROM website_cloud_project_versions
         WHERE project_id = ?
@@ -212,7 +337,7 @@ export async function onRequestPost({ request, env }) {
       if (!Number.isInteger(version) || version < 1) {
         return reply({ success: false, error: "A valid version number is required." }, 400);
       }
-      const snapshot = await env.DB.prepare(`
+      const snapshot = await primaryDatabase(env.DB).prepare(`
         SELECT project_json FROM website_cloud_project_versions
         WHERE project_id = ? AND version = ?
         LIMIT 1
@@ -220,23 +345,49 @@ export async function onRequestPost({ request, env }) {
       if (!snapshot) return reply({ success: false, error: "That version is no longer available." }, 404);
 
       const now = new Date().toISOString();
-      const nextVersion = Number(owner.current_version || 0) + 1;
       const restoredProject = JSON.parse(snapshot.project_json);
       const restoredSiteName = cleanName(restoredProject?.name, "Website");
-      await env.DB.prepare(`
-        UPDATE website_cloud_projects
-        SET project_json = ?, current_version = ?, updated_at = ?
+      await env.DB.batch([
+        env.DB.prepare(`
+          UPDATE website_cloud_projects
+          SET project_json = ?, current_version = current_version + 1, updated_at = ?
+          WHERE project_id = ?
+        `).bind(snapshot.project_json, now, projectId),
+        env.DB.prepare(`
+          UPDATE website_contact_owners SET site_name = ?
+          WHERE project_id = ?
+        `).bind(restoredSiteName, projectId),
+        env.DB.prepare(`
+          INSERT INTO website_cloud_project_versions
+            (project_id, version, project_json, created_at)
+          SELECT project_id, current_version, project_json, ?
+          FROM website_cloud_projects
+          WHERE project_id = ?
+        `).bind(now, projectId),
+        env.DB.prepare(`
+          DELETE FROM website_cloud_project_versions
+          WHERE project_id = ?
+            AND version <= (
+              SELECT current_version - ?
+              FROM website_cloud_projects
+              WHERE project_id = ?
+            )
+        `).bind(projectId, MAX_VERSIONS, projectId)
+      ]);
+
+      const verificationDb = typeof env.DB.withSession === "function"
+        ? env.DB.withSession("first-primary")
+        : env.DB;
+      const restored = await verificationDb.prepare(`
+        SELECT current_version
+        FROM website_cloud_projects
         WHERE project_id = ?
-      `).bind(snapshot.project_json, nextVersion, now, projectId).run();
-      await env.DB.prepare(`
-        UPDATE website_contact_owners SET site_name = ?
-        WHERE project_id = ?
-      `).bind(restoredSiteName, projectId).run();
-      await env.DB.prepare(`
-        INSERT INTO website_cloud_project_versions
-          (project_id, version, project_json, created_at)
-        VALUES (?, ?, ?, ?)
-      `).bind(projectId, nextVersion, snapshot.project_json, now).run();
+        LIMIT 1
+      `).bind(projectId).first();
+      if (!restored) {
+        return reply({ success: false, error: "The cloud project changed during restore. Refresh the project list and try again." }, 409);
+      }
+      const nextVersion = Number(restored.current_version);
 
       return reply({
         success: true,
@@ -259,13 +410,42 @@ export async function onRequestPost({ request, env }) {
     }
 
     if (action === "delete") {
+      // Cloudflare for SaaS custom hostnames are external provider resources.
+      // Never cascade-delete their D1 records while leaving the provider hostname active.
+      let connectedCustomDomain = null;
+      try {
+        connectedCustomDomain = await env.DB.prepare(`
+          SELECT hostname
+          FROM website_site_domains
+          WHERE project_id = ? AND domain_type = 'custom'
+            AND provider_hostname_id IS NOT NULL
+          LIMIT 1
+        `).bind(projectId).first();
+      } catch (schemaError) {
+        if (env?.SHARED_CUSTOM_DOMAINS_ENABLED === "true") {
+          throw Object.assign(new Error("Shared custom-domain schema is unavailable. Apply migration 0008 before deleting this project."), { status: 503 });
+        }
+      }
+      if (connectedCustomDomain?.hostname) {
+        return reply({
+          success: false,
+          error: `Remove the connected custom domain ${connectedCustomDomain.hostname} first. This prevents an active Cloudflare hostname from being orphaned when the project is deleted.`
+        }, 409);
+      }
+
+      // Suspend public delivery and remove every R2 release object before
+      // deleting D1 metadata. If cleanup fails, keep the project for a safe retry.
+      await removeSharedSiteAssets(env, projectId);
+
       // Remove private inbox content with the cloud project to avoid orphaned
       // owner records and retained visitor messages after project deletion.
-      await env.DB.prepare("DELETE FROM website_contact_messages WHERE project_id = ?").bind(projectId).run();
-      await env.DB.prepare("DELETE FROM website_contact_owners WHERE project_id = ?").bind(projectId).run();
-      await env.DB.prepare("DELETE FROM website_cloud_project_versions WHERE project_id = ?").bind(projectId).run();
-      await env.DB.prepare("DELETE FROM website_cloud_projects WHERE project_id = ?").bind(projectId).run();
-      return reply({ success: true, message: "Cloud project, saved versions, and its Owner Inbox messages were deleted." });
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM website_contact_messages WHERE project_id = ?").bind(projectId),
+        env.DB.prepare("DELETE FROM website_contact_owners WHERE project_id = ?").bind(projectId),
+        env.DB.prepare("DELETE FROM website_cloud_project_versions WHERE project_id = ?").bind(projectId),
+        env.DB.prepare("DELETE FROM website_cloud_projects WHERE project_id = ?").bind(projectId)
+      ]);
+      return reply({ success: true, message: "Cloud project, saved versions, Owner Inbox messages, shared-hosting release files, and hosting records were deleted." });
     }
 
     return reply({ success: false, error: "Unsupported action." }, 400);
@@ -276,6 +456,7 @@ export async function onRequestPost({ request, env }) {
       success: false,
       error: status === 413 ? "Request is too large." :
         status === 400 ? "Invalid JSON request." :
+        status === 503 ? (error?.message || "Shared-hosting cleanup is not ready. The cloud project was not deleted; retry after checking the Preview D1/R2 bindings.") :
         "Cloud project operation failed. Check the D1 database migration and try again."
     }, status);
   }

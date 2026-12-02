@@ -1,12 +1,19 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import JSZip from "jszip";
-import { safeLinkTarget } from "./studio/website-links.js";
+import { getContactSubmitUrl, safeLinkTarget } from "./studio/website-links.js";
+import { safePublishedUrl } from "./studio/website-urls.js";
+import { csvCell } from "./studio/csv.js";
+import { normalizeSectionDesign } from "./studio/section-design.js";
+import { safeImageSource } from "./studio/website-images.js";
+import { triggerBlobDownload } from "./studio/zip-download.js";
 
 const SECTION_TYPES = [
   "hero", "about", "features", "services", "gallery",
   "testimonials", "pricing", "faq", "stats", "team",
-  "products", "blog", "contact", "form", "cta", "image", "footer"
+  "hero", "about", "features", "services", "gallery",
+  "testimonials", "pricing", "faq", "stats", "team",
+  "products", "blog", "contact", "form", "login", "register", "cta", "image", "footer"
 ];
 
 const makeId = () => Math.random().toString(36).slice(2, 10);
@@ -43,15 +50,53 @@ const uniquePageSlug = (value, pages, excludeId = null) => {
 const safeThemeColor = (value, fallback) =>
   typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback;
 
-const safeFontFamily = (value) => {
+function normalizeCustomFonts(value) {
+  if (!Array.isArray(value)) return [];
+  const fonts = [];
+  const usedIds = new Set();
+  const usedNames = new Set();
+  let totalBytes = 0;
+  for (const font of value.slice(0, 4)) {
+    if (!font || typeof font !== "object" || typeof font.dataUrl !== "string") continue;
+    const match = font.dataUrl.match(/^data:font\/(woff2|woff|ttf|otf);base64,([A-Za-z0-9+/]+={0,2})$/);
+    if (!match || font.dataUrl.length > 260000 || totalBytes + font.dataUrl.length > 360000) continue;
+    const name = String(font.name || "Custom Font").replace(/[^A-Za-z0-9 _-]/g, "").trim().replace(/\s+/g, " ").slice(0, 48);
+    if (!name || usedNames.has(name.toLowerCase())) continue;
+    let id = /^[A-Za-z0-9_-]{1,80}$/.test(String(font.id || "")) && !usedIds.has(String(font.id))
+      ? String(font.id)
+      : makeId();
+    while (usedIds.has(id)) id = makeId();
+    usedIds.add(id);
+    usedNames.add(name.toLowerCase());
+    fonts.push({
+      id,
+      name,
+      format: ({ woff2: "woff2", woff: "woff", ttf: "truetype", otf: "opentype" })[match[1]],
+      dataUrl: font.dataUrl
+    });
+    totalBytes += font.dataUrl.length;
+  }
+  return fonts;
+}
+
+const safeFontFamily = (value, customFonts = []) => {
   const allowed = [
     "Arial, sans-serif",
     "Georgia, serif",
     "'Trebuchet MS', sans-serif",
     "Verdana, sans-serif"
   ];
-  return allowed.includes(value) ? value : "Arial, sans-serif";
+  if (allowed.includes(value)) return value;
+  return customFonts.some(font => value === `"${font.name}", sans-serif`)
+    ? value
+    : "Arial, sans-serif";
 };
+
+function buildCustomFontFaceCSS(customFonts = []) {
+  return normalizeCustomFonts(customFonts).map(font =>
+    `@font-face{font-family:"${font.name}";src:url("${font.dataUrl}") format("${font.format}");font-display:swap}`
+  ).join("\n");
+}
 
 const starterWebsite = (createIdentity = true) => ({
   // Generate a private identity only when a genuinely new project is created.
@@ -59,6 +104,9 @@ const starterWebsite = (createIdentity = true) => ({
   projectId: createIdentity ? makeProjectId() : "",
   ownerKey: createIdentity ? makeOwnerKey() : "",
   name: "My Website",
+  header: { brandText: "", showBrand: true, showNavigation: true, sticky: false },
+  footer: { text: "", show: true },
+  integrations: { supabase: { url: "", anonKey: "" }, rest: { baseUrl: "" } },
   theme: {
     background: "#ffffff",
     surface: "#f3f4f6",
@@ -74,14 +122,17 @@ const starterWebsite = (createIdentity = true) => ({
     description: "Welcome to my website.",
     language: "en"
   },
-  headerFooter: { showBrand: true, brandText: "My Website", layout: "standard", sticky: false, showNavigation: true, navAlignment: "right", navStyle: "plain", navGap: 20, headerBackgroundColor: "#f3f4f6", headerTextColor: "#172033", showFooter: true, footerText: "© 2026 My Website. All rights reserved.", footerBackgroundColor: "#f3f4f6", footerTextColor: "#172033" },
   customCode: { html: "", css: "", js: "", react: "" },
+  customFonts: [],
   publishedUrl: "",
+  hostingProvider: "pages",
   customDomain: null,
   pages: [{
     id: makeId(),
     title: "Home",
     slug: "index",
+    seoTitle: "",
+    seoDescription: "",
     sections: [
       {
         id: makeId(), type: "hero", title: "Create Something Amazing",
@@ -153,7 +204,7 @@ const WEBSITE_TEMPLATES = [
       { type: "features", title: "Everything You Need", items: ["One organised workspace", "Simple team collaboration", "Useful insights at a glance"] },
       { type: "stats", title: "Designed for Momentum", items: ["Save time every week", "Keep projects organised", "Bring your team together"] },
       { type: "pricing", title: "Simple Plans", items: ["Starter — Free", "Pro — ₹499/month", "Team — ₹999/month"] },
-      { type: "faq", title: "Frequently Asked Questions", items: ["How do I get started? Create an account and follow the setup guide.", "Can I change plans? Yes, update your plan whenever you need."] },
+      { type: "faq", title: "Frequently Asked Questions", items: ["How do I get started? Explore the product and contact our team for guidance.", "Can I change plans? Contact our team to discuss available options."] },
       { type: "cta", title: "Ready to Get Started?", subtitle: "Try a simpler way to move your work forward.", buttonText: "Start Now" },
       { type: "contact", title: "Talk to Our Team", content: "Send your question and we will help you find the right plan." }
     ]
@@ -171,6 +222,19 @@ const WEBSITE_TEMPLATES = [
     ]
   },
   {
+    id: "news", label: "News / Magazine", name: "News Publication",
+    theme: { background: "#ffffff", surface: "#f1f5f9", text: "#172033", accent: "#b91c1c", font: "Arial, sans-serif" },
+    seo: { title: "News Publication", description: "Latest stories, reporting, analysis, and updates.", language: "en" },
+    sections: [
+      { type: "hero", title: "The Stories That Matter", subtitle: "Independent reporting, useful context, and thoughtful coverage of the latest developments.", buttonText: "Explore Headlines" },
+      { type: "stats", title: "Our Coverage", items: ["Breaking updates", "In-depth explainers", "Local voices and perspectives"] },
+      { type: "gallery", title: "Featured Stories", items: ["Top story of the day", "Latest analysis and opinion", "People making a difference"] },
+      { type: "features", title: "Explore Our Sections", items: ["World and national news", "Business and technology", "Culture, science and community"] },
+      { type: "about", title: "About the Publication", content: "Explain your editorial mission, reporting standards, corrections policy, and how readers can contact the newsroom." },
+      { type: "contact", title: "Contact the Newsroom", content: "Send news tips, corrections, feedback, or questions to the editorial team." }
+    ]
+  },
+  {
     id: "store", label: "Online Store Showcase", name: "Online Store",
     theme: { background: "#ffffff", surface: "#f5f5f4", text: "#292524", accent: "#0f766e", font: "Arial, sans-serif" },
     seo: { title: "Online Store", description: "Discover useful products selected with care.", language: "en" },
@@ -181,10 +245,63 @@ const WEBSITE_TEMPLATES = [
       { type: "products", title: "Featured Products", content: "Add your real product names, prices, and descriptions before publishing.", items: ["Everyday Essentials | ₹499 | A useful everyday pick", "Popular Choice | ₹899 | A customer favourite", "Premium Selection | ₹1,499 | A premium option"] },
       { type: "pricing", title: "Special Offers", items: ["Seasonal collection", "Bundle savings", "New arrivals"] },
       { type: "testimonials", title: "Customer Feedback", items: ["Great quality and helpful support.", "Easy to browse and a smooth experience."] },
-      { type: "contact", title: "Need Help Choosing?", content: "Ask us about products, availability, or your order." }
+      { type: "contact", title: "Need Help Choosing?", content: "Ask us about products, availability, or product details." }
+    ]
+  },
+  {
+    id: "gaming", label: "Gaming / Esports", name: "Gaming Community",
+    theme: { background: "#080d1b", surface: "#141d35", text: "#f8fafc", accent: "#22d3ee", font: "Arial, sans-serif" },
+    seo: { title: "Gaming and Esports Community", description: "A home for competitive gaming, community events, teams, and updates.", language: "en" },
+    sections: [
+      { type: "hero", title: "Enter the Arena", subtitle: "Discover tournaments, meet your squad, follow the latest community events, and level up together.", buttonText: "Join the Community", buttonUrl: "#contact" },
+      { type: "features", title: "Built for Every Player", items: ["Community tournaments", "Team and player spotlights", "Guides, updates, and events"] },
+      { type: "stats", title: "The Community at a Glance", items: ["Weekly community events", "Open team recruitment", "Players of every skill level"] },
+      { type: "gallery", title: "Moments from the Arena", items: ["Tournament highlights", "Team showcases", "Community game nights"] },
+      { type: "team", title: "Meet the Squad", items: ["Team Captain", "Community Manager", "Tournament Organizer"] },
+      { type: "faq", title: "Player FAQ", items: ["How can I join? Send a message through the contact form.", "Can new players participate? Community events can welcome players of different skill levels."] },
+      { type: "contact", title: "Join the Next Match", content: "Tell us your player name, favourite game, and how you would like to participate." }
     ]
   }
 ];
+
+function normalizeSharedDomain(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const hostname = String(value.domain || "").trim().toLowerCase().replace(/\.$/, "");
+  if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(hostname)) return null;
+  const cleanRecord = record => {
+    if (!record || typeof record !== "object" || Array.isArray(record)) return null;
+    return {
+      type: String(record.type || "txt").slice(0, 20),
+      name: String(record.name || "").slice(0, 253),
+      value: String(record.value || "").slice(0, 500)
+    };
+  };
+  return {
+    domain: hostname,
+    status: ["pending", "verified", "failed"].includes(value.status) ? value.status : "pending",
+    tlsStatus: ["pending", "active", "failed"].includes(value.tlsStatus) ? value.tlsStatus : "pending",
+    isPrimary: value.isPrimary === true,
+    providerStatus: String(value.providerStatus || "").slice(0, 60),
+    sslStatus: String(value.sslStatus || "").slice(0, 60),
+    cnameTarget: String(value.cnameTarget || "").toLowerCase().slice(0, 253),
+    ownershipVerification: cleanRecord(value.ownershipVerification),
+    sslValidationRecords: Array.isArray(value.sslValidationRecords)
+      ? value.sslValidationRecords.slice(0, 10).map(record => ({
+          txt_name: String(record?.txt_name || "").slice(0, 253),
+          txt_value: String(record?.txt_value || "").slice(0, 500),
+          cname: String(record?.cname || "").slice(0, 253),
+          cname_target: String(record?.cname_target || "").slice(0, 253),
+          status: String(record?.status || "").slice(0, 40)
+        }))
+      : [],
+    verificationErrors: Array.isArray(value.verificationErrors)
+      ? value.verificationErrors.slice(0, 10).map(item => String(item).slice(0, 500))
+      : [],
+    sslErrors: Array.isArray(value.sslErrors)
+      ? value.sslErrors.slice(0, 10).map(item => String(item?.message || item).slice(0, 500))
+      : []
+  };
+}
 
 function normalizeWebsite(input, identityFallback = null) {
   const base = starterWebsite(false);
@@ -202,6 +319,7 @@ function normalizeWebsite(input, identityFallback = null) {
     usedIds.add(id);
     return id;
   };
+  const customFonts = normalizeCustomFonts(input.customFonts);
   const pages = Array.isArray(input.pages) && input.pages.length
     ? input.pages.slice(0, 8).map((page, index) => {
         const id = nextId(page.id);
@@ -216,6 +334,8 @@ function normalizeWebsite(input, identityFallback = null) {
           id,
           title,
           slug,
+          seoTitle: String(page.seoTitle || page.seo?.title || "").slice(0, 150),
+          seoDescription: String(page.seoDescription || page.seo?.description || "").slice(0, 300),
           sections: (Array.isArray(page.sections) ? page.sections : [])
             .slice(0, 20)
             .map(section => ({
@@ -228,6 +348,8 @@ function normalizeWebsite(input, identityFallback = null) {
               buttonUrl: safeLinkTarget(section.buttonUrl, ""),
               image: safeImageSource(section.image),
               imageAlt: String(section.imageAlt || "").slice(0, 300),
+              iconImage: safeImageSource(section.iconImage),
+              ...normalizeSectionDesign(section),
               heroBackgroundImage: safeImageSource(section.heroBackgroundImage),
               items: Array.isArray(section.items) ? section.items.map(String).slice(0, 12) : []
             }))
@@ -239,16 +361,36 @@ function normalizeWebsite(input, identityFallback = null) {
     projectId: validProjectId(input.projectId) ? input.projectId : (validProjectId(identityFallback?.projectId) ? identityFallback.projectId : ""),
     ownerKey: validOwnerKey(input.ownerKey) ? input.ownerKey : (validOwnerKey(identityFallback?.ownerKey) ? identityFallback.ownerKey : ""),
     name: String(input.name || input.siteName || base.name).slice(0, 100),
+    header: {
+      brandText: String(input.header?.brandText ?? "").slice(0, 100),
+      showBrand: input.header?.showBrand !== false,
+      showNavigation: input.header?.showNavigation !== false,
+      sticky: input.header?.sticky === true
+    },
+    footer: {
+      text: String(input.footer?.text ?? "").slice(0, 300),
+      show: input.footer?.show !== false
+    },
+    integrations: {
+      supabase: {
+        url: safePublicHttpsOrigin(input.integrations?.supabase?.url),
+        anonKey: typeof input.integrations?.supabase?.anonKey === "string"
+          ? input.integrations.supabase.anonKey.trim().slice(0, 1200)
+          : ""
+      },
+      rest: { baseUrl: safePublicHttpsBase(input.integrations?.rest?.baseUrl) }
+    },
     theme: {
       background: safeThemeColor(input.theme?.background, base.theme.background),
       surface: safeThemeColor(input.theme?.surface, base.theme.surface),
       text: safeThemeColor(input.theme?.text, base.theme.text),
       accent: safeThemeColor(input.theme?.accent, base.theme.accent),
-      font: safeFontFamily(input.theme?.font),
+      font: safeFontFamily(input.theme?.font, customFonts),
       headingFont: safeFontFamily(input.theme?.headingFont || input.theme?.font),
       bodyFontSize: Math.max(14, Math.min(22, Number.isFinite(Number(input.theme?.bodyFontSize)) ? Number(input.theme.bodyFontSize) : 18)),
       sectionSpacing: Math.max(32, Math.min(100, Number.isFinite(Number(input.theme?.sectionSpacing)) ? Number(input.theme.sectionSpacing) : 65))
     },
+    customFonts,
     seo: {
       title: String(input.seo?.title || base.seo.title).slice(0, 150),
       description: String(input.seo?.description || base.seo.description).slice(0, 300),
@@ -256,30 +398,16 @@ function normalizeWebsite(input, identityFallback = null) {
         ? input.seo.language
         : base.seo.language
     },
-    headerFooter: {
-      showBrand: input.headerFooter?.showBrand !== false,
-      brandText: String(input.headerFooter?.brandText || input.name || base.name).slice(0, 100),
-      layout: ["standard", "centered", "minimal"].includes(input.headerFooter?.layout) ? input.headerFooter.layout : "standard",
-      sticky: input.headerFooter?.sticky === true,
-      showNavigation: input.headerFooter?.showNavigation !== false,
-      navAlignment: ["left", "center", "right"].includes(input.headerFooter?.navAlignment) ? input.headerFooter.navAlignment : "right",
-      navStyle: ["plain", "pills", "underline"].includes(input.headerFooter?.navStyle) ? input.headerFooter.navStyle : "plain",
-      navGap: Math.max(4, Math.min(48, Number.isFinite(Number(input.headerFooter?.navGap)) ? Number(input.headerFooter.navGap) : 20)),
-      headerBackgroundColor: safeThemeColor(input.headerFooter?.headerBackgroundColor, base.theme.surface),
-      headerTextColor: safeThemeColor(input.headerFooter?.headerTextColor, base.theme.text),
-      showFooter: input.headerFooter?.showFooter !== false,
-      footerText: String(input.headerFooter?.footerText || ("© 2026 " + (input.name || base.name) + ". All rights reserved.")).slice(0, 500),
-      footerBackgroundColor: safeThemeColor(input.headerFooter?.footerBackgroundColor, base.theme.surface),
-      footerTextColor: safeThemeColor(input.headerFooter?.footerTextColor, base.theme.text)
-    },
     customCode: {
       html: typeof input.customCode?.html === "string" ? input.customCode.html.slice(0, 100000) : "",
       css: typeof input.customCode?.css === "string" ? input.customCode.css.slice(0, 100000) : "",
       js: typeof input.customCode?.js === "string" ? input.customCode.js.slice(0, 50000) : "",
       react: typeof input.customCode?.react === "string" ? input.customCode.react.slice(0, 100000) : ""
     },
-    publishedUrl: typeof input.publishedUrl === "string" ? input.publishedUrl.slice(0, 2048) : "",
+    publishedUrl: safePublishedUrl(input.publishedUrl),
+    hostingProvider: input.hostingProvider === "shared" ? "shared" : "pages",
     customDomain: input.customDomain && typeof input.customDomain === "object" ? input.customDomain : null,
+    sharedDomain: normalizeSharedDomain(input.sharedDomain),
     pages
   };
 }
@@ -289,12 +417,28 @@ const escapeHTML = (value) =>
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[char]));
 
-const safeImageSource = (value) => {
-  const source = String(value || "").trim();
-  const isDataImage = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=]+$/i.test(source);
-  const isHttpsImage = /^https:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[a-z0-9._~!$&'()*+,;=:@%/?#-]*)?$/i.test(source);
-  return isDataImage || isHttpsImage ? source : "";
-};
+function safePublicHttpsOrigin(value) {
+  try {
+    const url = new URL(String(value || "").trim());
+    if (url.protocol !== "https:" || url.username || url.password || url.hash) return "";
+    return url.origin;
+  } catch {
+    return "";
+  }
+}
+
+function safePublicHttpsBase(value) {
+  try {
+    const url = new URL(String(value || "").trim());
+    if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) return "";
+    return url.toString().replace(/\/$/, "");
+  } catch {
+    return "";
+  }
+}
+
+const safeScriptJSON = value => JSON.stringify(value)
+  .replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
 
 function getPagesProjectName(_siteName, projectId) {
   return `acu-site-${String(projectId).replace(/-/g, "").slice(0, 8)}`;
@@ -327,11 +471,22 @@ function contrastRatio(first, second) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-function auditWebsite(website) {
+function auditWebsite(website, { inboxActivated = false } = {}) {
   const findings = [];
   const add = (level, message, location = "Website") => findings.push({ level, message, location });
+  try {
+    const projectBytes = new TextEncoder().encode(JSON.stringify(website)).length;
+    if (projectBytes > 1500 * 1024) {
+      add("error", "This project is larger than the 1.5 MB Cloud Save limit. Reduce embedded images, icons, custom fonts or custom code before publishing.", "Project Size");
+    } else if (projectBytes > 1350 * 1024) {
+      add("warning", "This project is close to the 1.5 MB Cloud Save limit. Consider reducing embedded assets before adding more content.", "Project Size");
+    }
+  } catch {
+    add("warning", "Project size could not be estimated. Verify Cloud Save before publishing.", "Project Size");
+  }
 
   if (!website.seo?.title?.trim()) add("error", "Add an SEO title.", "SEO");
+  else if (website.seo.title.trim().length > 60) add("warning", "Keep the SEO title near 60 characters where practical.", "SEO");
   if (!website.seo?.description?.trim()) add("error", "Add an SEO description.", "SEO");
   else if (website.seo.description.trim().length < 50 || website.seo.description.trim().length > 160) {
     add("warning", "Aim for an SEO description between 50 and 160 characters.", "SEO");
@@ -342,81 +497,334 @@ function auditWebsite(website) {
   const buttonContrast = contrastRatio("#ffffff", website.theme?.accent);
   if (buttonContrast !== null && buttonContrast < 4.5) add("warning", `White text on the accent color has ${buttonContrast.toFixed(2)}:1 contrast.`, "Accessibility");
 
+  const usedSlugs = new Set();
+  const seenPageSeoTitles = new Set();
+  const seenPageSeoDescriptions = new Set();
+  let hasContactForms = false;
   website.pages.forEach((page, pageIndex) => {
+    const pageLocation = page.title || `Page ${pageIndex + 1}`;
+    if (!page.title?.trim()) add("warning", "Give this page a descriptive name.", `Page ${pageIndex + 1}`);
+    const pageSeoTitle = String(page.seoTitle || (page.slug === "index"
+      ? website.seo?.title || website.name
+      : `${page.title} | ${website.name}`)).trim();
+    const pageSeoDescription = String(page.seoDescription || website.seo?.description || "").trim();
+    if (!pageSeoTitle) add("error", "Add an SEO title for this page.", pageLocation);
+    else {
+      if (pageSeoTitle.length > 60) add("warning", "Keep this page's SEO title near 60 characters where practical.", pageLocation);
+      const titleKey = pageSeoTitle.toLowerCase();
+      if (seenPageSeoTitles.has(titleKey)) add("warning", "This page shares its SEO title with another page. Give each page a unique title.", pageLocation);
+      seenPageSeoTitles.add(titleKey);
+    }
+    if (!pageSeoDescription) add("error", "Add an SEO description for this page or a website-wide fallback.", pageLocation);
+    else {
+      if (pageSeoDescription.length < 50 || pageSeoDescription.length > 160) {
+        add("warning", "Aim for this page's SEO description between 50 and 160 characters.", pageLocation);
+      }
+      const descriptionKey = pageSeoDescription.toLowerCase();
+      if (seenPageSeoDescriptions.has(descriptionKey)) add("warning", "This page shares its SEO description with another page. Write a unique description.", pageLocation);
+      seenPageSeoDescriptions.add(descriptionKey);
+    }
+    if (page.slug !== "index" && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(page.slug || "")) {
+      add("error", "This page URL slug is invalid. Use lowercase letters, numbers and hyphens.", page.title || `Page ${pageIndex + 1}`);
+    }
+    if (usedSlugs.has(page.slug)) add("error", "Two pages use the same URL slug.", page.title || `Page ${pageIndex + 1}`);
+    usedSlugs.add(page.slug);
+
+    if (!page.sections.length) add("warning", "Add at least one content section to this page.", page.title || `Page ${pageIndex + 1}`);
     const hasH1 = page.sections.some(section => section.type === "hero" && section.title?.trim()) ||
       /<h1\b/i.test(website.customCode?.html || "");
     if (!hasH1) add("warning", "Add a clear main heading (H1).", page.title || `Page ${pageIndex + 1}`);
 
     const hasContactSection = page.sections.some(section => section.type === "contact" || section.type === "form");
+    if (hasContactSection) hasContactForms = true;
     page.sections.forEach(section => {
       const safeButtonUrl = safeLinkTarget(section.buttonUrl, "");
-      if (!["contact", "form", "footer"].includes(section.type) && section.buttonText?.trim() && section.buttonUrl?.trim() && !safeButtonUrl) {
+      if (!["contact", "form", "login", "register", "footer"].includes(section.type) && section.buttonText?.trim() && section.buttonUrl?.trim() && !safeButtonUrl) {
         add("warning", "This button link is not supported and will fall back to the contact section.", section.title || page.title);
       }
-      if (!["contact", "form", "footer"].includes(section.type) && section.buttonText?.trim() && !safeButtonUrl && !hasContactSection) {
+      if (!["contact", "form", "login", "register", "footer"].includes(section.type) && section.buttonText?.trim() && !safeButtonUrl && !hasContactSection) {
         add("warning", "This button defaults to #contact, but this page has no contact section. Add a contact section or set a supported button link.", section.title || page.title);
       }
       if (section.image && section.type !== "hero" && !section.imageAlt?.trim()) {
         add("warning", "Add descriptive alt text to this image.", section.title || page.title);
       }
+      if (section.backgroundColor && section.textColor) {
+        const sectionContrast = contrastRatio(section.textColor, section.backgroundColor);
+        if (sectionContrast !== null && sectionContrast < 4.5) {
+          add("warning", `Section text/background contrast is ${sectionContrast.toFixed(2)}:1; aim for at least 4.5:1.`, section.title || page.title);
+        }
+      }
     });
   });
 
-  const missingCustomAlt = (website.customCode?.html || "").match(/<img\b(?![^>]*\balt\s*=)[^>]*>/gi) || [];
+  if (hasContactForms && !inboxActivated) {
+    add("warning", "Save this website to Cloud and activate its private Owner Inbox before publishing. Contact submissions are not delivered until the inbox is active.", "Contact Forms");
+  }
+  const hasAuthForms = website.pages.some(page =>
+    page.sections.some(section => section.type === "login" || section.type === "register")
+  );
+  if (hasAuthForms && !(website.integrations?.supabase?.url && website.integrations?.supabase?.anonKey)) {
+    add("error", "Login and registration sections require a Supabase Project URL and public publishable/anon key in Database & API Integrations. Configure Supabase Auth before publishing these forms.", "Login / Registration");
+  }
+
+  const customHTML = website.customCode?.html || "";
+  const customCSS = website.customCode?.css || "";
+  const customJS = website.customCode?.js || "";
+  const customReact = website.customCode?.react || "";
+  const missingCustomAlt = customHTML.match(/<img\b(?![^>]*\balt\s*=)[^>]*>/gi) || [];
   if (missingCustomAlt.length) add("warning", `${missingCustomAlt.length} custom HTML image(s) are missing alt attributes.`, "Custom HTML");
-  if (website.customCode?.js?.trim()) add("info", "Review custom JavaScript in Rendered Website preview before publishing.", "Custom Code");
+
+  const customAnchors = [...customHTML.matchAll(/<a\b([^>]*)>/gi)];
+  let invalidCustomLinks = 0;
+  let unsafeBlankLinks = 0;
+  for (const match of customAnchors) {
+    const attributes = match[1] || "";
+    const href = attributes.match(/\bhref\s*=\s*(["'])(.*?)\1/i)?.[2];
+    if (href && !safeLinkTarget(href, "")) invalidCustomLinks += 1;
+    if (/\btarget\s*=\s*(["'])_blank\1/i.test(attributes) &&
+        !/\brel\s*=\s*(["'])[^"']*\b(?:noopener|noreferrer)\b[^"']*\1/i.test(attributes)) {
+      unsafeBlankLinks += 1;
+    }
+  }
+  if (invalidCustomLinks) add("warning", `${invalidCustomLinks} custom HTML link(s) use unsupported or unsafe destinations.`, "Custom HTML");
+  if (unsafeBlankLinks) add("warning", `${unsafeBlankLinks} custom HTML link(s) open a new tab without rel="noopener" or rel="noreferrer".`, "Custom HTML");
+  if (/@import\s+(?:url\s*\()?\s*["']?https?:\/\//i.test(customCSS)) {
+    add("info", "Custom CSS imports an external stylesheet. Verify its source, availability and privacy implications.", "Custom CSS");
+  }
+  if (/<form\b/i.test(customHTML)) {
+    add("info", "Custom HTML forms are not automatically connected to Owner Inbox. Configure and secure your own backend endpoint.", "Custom HTML");
+  }
+  const customSource = `${customHTML}\n${customCSS}\n${customJS}\n${customReact}`;
+  const publicWebsiteSource = JSON.stringify({
+    name: website.name,
+    seo: website.seo,
+    header: website.header,
+    footer: website.footer,
+    theme: website.theme,
+    integrations: website.integrations,
+    pages: website.pages,
+    customCode: website.customCode
+  });
+  if (website.ownerKey && publicWebsiteSource.includes(website.ownerKey)) {
+    add("error", "Your private Website Owner Key appears in website content or custom code. Remove it before publishing; never place Owner Keys in public website files.", "Security");
+  }
+  const privateCredentialPatterns = [
+    /\bAIza[0-9A-Za-z_-]{20,}\b/,
+    /\bsk-[A-Za-z0-9_-]{20,}\b/,
+    /\bsk_(?:live|test)_[A-Za-z0-9]{20,}\b/,
+    /\bgh[pousr]_[A-Za-z0-9]{20,}\b/,
+    /\bgithub_pat_[A-Za-z0-9_]{20,}\b/,
+    /\bAKIA[0-9A-Z]{16}\b/,
+    /\b(?:SUPABASE_)?SERVICE_ROLE_KEY\s*[:=]\s*["']?[^"'\s,;]{20,}/i,
+    /\b(?:DATABASE_URL|POSTGRES_URL)\s*[:=]\s*["']?postgres(?:ql)?:\/\/[^\s"'@]+:[^\s"'@]+@/i,
+    /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,
+    /\bxox[baprs]-[A-Za-z0-9-]{20,}\b/
+  ];
+  if (privateCredentialPatterns.some(pattern => pattern.test(publicWebsiteSource))) {
+    add("error", "A private API/cloud credential appears in public website content. Remove it and store the credential in a secured server-side Worker secret.", "Security");
+  }
+  const possibleSecretPatterns = [
+    /\b(?:api[_-]?key|client[_-]?secret|access[_-]?token|service[_-]?role|secret)\s*[:=]\s*["']?[^"'\s,;]{16,}/i,
+    /[?&](?:api[_-]?key|client[_-]?secret|access[_-]?token)=([^&#\s]{16,})/i,
+    /\bAuthorization\s*:\s*Bearer\s+[A-Za-z0-9._-]{20,}/i
+  ];
+  if (possibleSecretPatterns.some(pattern => pattern.test(publicWebsiteSource))) {
+    add("warning", "A value labelled as an API key or access token may be private. Verify it is safe to expose; otherwise move it to a secured server-side Worker secret.", "Security");
+  }
+  if (/\beval\s*\(|new\s+Function\s*\(|document\.write\s*\(/i.test(customSource)) {
+    add("warning", "Custom code contains dynamic code execution or document.write. Review it carefully before publishing.", "Custom Code");
+  }
+  if (/<script\b[^>]*\bsrc\s*=|<iframe\b|<object\b|<embed\b/i.test(customHTML)) {
+    add("warning", "Custom HTML loads external scripts or embedded content. Verify every source and its trustworthiness.", "Custom HTML");
+  }
+  if (/\bon[a-z]+\s*=/i.test(customHTML)) {
+    add("warning", "Custom HTML contains inline event handlers. Review their behavior and security before publishing.", "Custom HTML");
+  }
+  if (/\b(fetch|XMLHttpRequest|WebSocket)\b/i.test(customJS)) {
+    add("info", "Custom JavaScript makes network requests. Verify endpoint, CORS, data handling and that no private secret is exposed.", "Custom Code");
+  }
+  if (customJS.trim() || customReact.trim()) add("info", "Review custom JavaScript/React source and test it on a controlled published staging site before public launch; custom JavaScript is disabled in the sandboxed preview.", "Custom Code");
   if (website.pages.length > 1) add("info", `Sitemap includes ${website.pages.length} pages.`, "SEO");
 
   if (!findings.length) add("success", "No common SEO or accessibility issues were detected.", "Website");
   return findings;
 }
 
-function makePageHTML(website, page) {
+function sanitizePreviewCustomHTML(source) {
+  const html = typeof source === "string" ? source : "";
+  if (typeof DOMParser === "undefined") {
+    return html
+      .replace(/<script\b[^>]*>[\s\S]*?(?:<\/script\s*>|$)/gi, "")
+      .replace(/<iframe\b[^>]*>[\s\S]*?<\/iframe\s*>/gi, "")
+      .replace(/<(object|embed)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
+      .replace(/<(?:object|embed)\b[^>]*\/?>/gi, "")
+      .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+      .replace(/\s+(srcdoc|formaction|action|method|target)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+      .replace(/(?:href|src)\s*=\s*(["'])\s*(?:javascript:|data:text\/html|vbscript:|file:)[\s\S]*?\1/gi, "");
+  }
+  const parsed = new DOMParser().parseFromString(html, "text/html");
+  parsed.querySelectorAll("script, iframe, object, embed").forEach(node => node.remove());
+  parsed.querySelectorAll("form").forEach(form => {
+    form.removeAttribute("action");
+    form.removeAttribute("method");
+    form.removeAttribute("target");
+    form.setAttribute("data-acu-preview-form", "disabled");
+    form.querySelectorAll("button:not([type]), button[type='submit'], input[type='submit']").forEach(control => {
+      control.setAttribute("disabled", "disabled");
+    });
+  });
+  parsed.querySelectorAll("*").forEach(node => {
+    for (const attribute of [...node.attributes]) {
+      const name = attribute.name.toLowerCase();
+      const value = attribute.value.trim();
+      if (name.startsWith("on") || name === "srcdoc" || name === "formaction" ||
+          ((name === "href" || name === "src" || name === "xlink:href") && /^(?:javascript:|data:text\/html|vbscript:|file:)/i.test(value))) {
+        node.removeAttribute(attribute.name);
+      }
+    }
+  });
+  return parsed.body.innerHTML;
+}
+
+function makePageHTML(website, page, canonicalOverride = "", publishContext = {}) {
+  const isPreviewDocument = !["publish", "export"].includes(publishContext.mode);
   const theme = website.theme || {};
   const customCode = website.customCode || {};
-  const customHTML = typeof customCode.html === "string" ? customCode.html : "";
+  const rawCustomHTML = typeof customCode.html === "string" ? customCode.html : "";
+  const customHTML = isPreviewDocument ? sanitizePreviewCustomHTML(rawCustomHTML) : rawCustomHTML;
   const customCSS = typeof customCode.css === "string" ? customCode.css : "";
-  const customJS = typeof customCode.js === "string" ? customCode.js : "";
-  const contactApiUrl = `${window.location.origin}/api/contact-submit`;
-  const canonicalBase = website.customDomain?.status === "active" && website.customDomain?.domain
-    ? `https://${website.customDomain.domain}`
-    : website.publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`;
+  const customJS = !isPreviewDocument && typeof customCode.js === "string" ? customCode.js : "";
+  const customFontCSS = buildCustomFontFaceCSS(website.customFonts);
+  const supabaseUrl = safePublicHttpsOrigin(website.integrations?.supabase?.url);
+  const supabaseAnonKey = typeof website.integrations?.supabase?.anonKey === "string"
+    ? website.integrations.supabase.anonKey.trim()
+    : "";
+  const supabaseBootstrap = !isPreviewDocument && supabaseUrl && supabaseAnonKey
+    ? `<script>window.acuSupabaseReady=import("https://esm.sh/@supabase/supabase-js@2").then(({createClient})=>{window.acuSupabase=createClient(${safeScriptJSON(supabaseUrl)},${safeScriptJSON(supabaseAnonKey)});return window.acuSupabase;}).catch(error=>{console.error("Supabase integration could not initialize:",error);throw error;});</script>`
+    : "";
+  const supabaseAuthConfigured = !isPreviewDocument && Boolean(supabaseUrl && supabaseAnonKey);
+  const supabaseAuthBootstrap = supabaseAuthConfigured
+    ? `<script>
+document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const status=form.querySelector("[data-acu-auth-status]");
+    const button=form.querySelector("button[type=submit]");
+    const fields=new FormData(form);
+    const email=String(fields.get("email")||"").trim();
+    const password=String(fields.get("password")||"");
+    const action=form.dataset.acuAuthForm;
+    if(status)status.textContent=action==="register"?"Creating your account...":"Signing you in...";
+    if(button)button.disabled=true;
+    try{
+      if(!window.acuSupabaseReady)throw new Error("Authentication is not configured for this website.");
+      const client=await window.acuSupabaseReady;
+      let result;
+      if(action==="register"){
+        const confirmPassword=String(fields.get("confirmPassword")||"");
+        if(password!==confirmPassword)throw new Error("Passwords do not match.");
+        result=await client.auth.signUp({email,password});
+      }else{
+        result=await client.auth.signInWithPassword({email,password});
+      }
+      if(result.error)throw result.error;
+      if(status)status.textContent=action==="register"
+        ? "Registration submitted. Check your email if confirmation is required."
+        : "You are signed in successfully.";
+      form.reset();
+    }catch(error){
+      if(status)status.textContent=error?.message||"Authentication could not be completed.";
+    }finally{
+      if(button)button.disabled=false;
+    }
+  });
+});
+</script>`
+    : "";
+  const restBaseUrl = safePublicHttpsBase(website.integrations?.rest?.baseUrl);
+  const restBootstrap = !isPreviewDocument && restBaseUrl
+    ? `<script>window.acuApiRequest=async function(path,options={}){const base=new URL(${safeScriptJSON(restBaseUrl)});if(!base.pathname.endsWith("/"))base.pathname+="/";const target=new URL(String(path||"").replace(/^\\/+/, ""),base);if(target.origin!==base.origin||!target.pathname.startsWith(base.pathname))throw new Error("API request must stay inside the configured HTTPS API base path.");const method=String(options.method||"GET").toUpperCase();if(!["GET","POST","PUT","PATCH","DELETE"].includes(method))throw new Error("Unsupported API method.");const headers={"Accept":"application/json",...(options.headers||{})};const body=options.body===undefined?undefined:(typeof options.body==="string"?options.body:JSON.stringify(options.body));if(body!==undefined&&!Object.keys(headers).some(key=>key.toLowerCase()==="content-type"))headers["Content-Type"]="application/json";const response=await fetch(target.toString(),{...options,method,headers,body});if(!response.ok)throw new Error("API request failed (HTTP "+response.status+").");const type=response.headers.get("content-type")||"";return type.includes("application/json")?response.json():response.text();};</script>`
+    : "";
+  const activeSharedDomain = website.sharedDomain?.status === "verified" &&
+    website.sharedDomain?.tlsStatus === "active" && website.sharedDomain?.isPrimary &&
+    website.sharedDomain?.domain ? website.sharedDomain.domain : "";
+  const canonicalBase = canonicalOverride ||
+    (activeSharedDomain
+      ? `https://${activeSharedDomain}`
+      : website.customDomain?.status === "active" && website.customDomain?.domain
+        ? `https://${website.customDomain.domain}`
+        : website.publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`);
   const canonicalPath = page.slug === "index" ? "/" : `/${slugify(page.slug)}.html`;
+  const pageSeoTitle = page.seoTitle?.trim() || (page.slug === "index"
+    ? website.seo?.title || website.name
+    : `${page.title} | ${website.name}`);
+  const pageSeoDescription = page.seoDescription?.trim() || website.seo?.description || "";
+  const socialImageSection = page.sections.find(section =>
+    section.type === "hero" && (section.heroBackgroundImage || section.image)
+  ) || page.sections.find(section => section.image);
+  const socialImageCandidate = socialImageSection?.heroBackgroundImage || socialImageSection?.image || "";
+  const socialImage = /^https:\/\//i.test(socialImageCandidate)
+    ? safeImageSource(socialImageCandidate)
+    : "";
+  const socialImageAlt = socialImageSection?.imageAlt || socialImageSection?.title || page.title || website.name;
   const canonicalOrigin = canonicalBase.endsWith("/") ? canonicalBase.slice(0, -1) : canonicalBase;
+  // Shared-hosted published forms must go through the same-host Worker route,
+  // which derives the tenant from its verified hostname. Pages-hosted forms
+  // use the central endpoint, which independently checks the browser Origin.
+  const contactApiUrl = isPreviewDocument
+    ? "#preview-only"
+    : publishContext.mode === "publish" && publishContext.hostingProvider === "shared"
+      ? `${canonicalOrigin}/api/contact-submit`
+      : getContactSubmitUrl(window.location.origin);
   const canonicalUrl = `${canonicalOrigin}${canonicalPath}`;
-  const nav = website.pages.map(p => {
-    // Keep navigation targets identical to the filenames written into the ZIP.
+  const header = website.header || {};
+  const footer = website.footer || {};
+  const nav = header.showNavigation === false ? "" : website.pages.map(p => {
+    // In the rendered preview, route navigation through the parent editor.
+    if (isPreviewDocument) {
+      return `<a href="#acu-preview-${escapeHTML(p.id)}" data-acu-preview-page="${escapeHTML(p.id)}">${escapeHTML(p.title)}</a>`;
+    }
+    // Keep published/exported navigation targets identical to the ZIP filenames.
     const targetFile = p.slug === "index" ? "index.html" : `${slugify(p.slug)}.html`;
     return `<a href="./${escapeHTML(targetFile)}">${escapeHTML(p.title)}</a>`;
   }).join("");
-  const headerFooter = website.headerFooter || {};
-  const headerLayout = ["standard", "centered", "minimal"].includes(headerFooter.layout) ? headerFooter.layout : "standard";
-  const navAlignment = ["left", "center", "right"].includes(headerFooter.navAlignment) ? headerFooter.navAlignment : "right";
-  const navStyle = ["plain", "pills", "underline"].includes(headerFooter.navStyle) ? headerFooter.navStyle : "plain";
-  const navGap = Math.max(4, Math.min(48, Number(headerFooter.navGap) || 20));
-  const header = '<header class="site-header layout-' + headerLayout + ' nav-align-' + navAlignment + (headerFooter.sticky ? ' is-sticky' : '') + '">' +
-    (headerFooter.showBrand !== false ? '<a class="site-brand" href="./index.html">' + escapeHTML(headerFooter.brandText || website.name) + '</a>' : '') +
-    (headerFooter.showNavigation === false ? "" : '<nav class="nav-style-' + navStyle + '" aria-label="Main navigation" style="--nav-gap:' + navGap + 'px">' + nav + '</nav>') + '</header>';
-  const globalFooter = headerFooter.showFooter === false ? "" :
-    '<footer class="site-footer" style="background:' + safeThemeColor(headerFooter.footerBackgroundColor, theme.surface || "#f3f4f6") + ';color:' + safeThemeColor(headerFooter.footerTextColor, theme.text || "#172033") + '">' + escapeHTML(headerFooter.footerText || ("© 2026 " + website.name + ". All rights reserved.")) + '</footer>';
+  const headerBrand = header.showBrand === false ? "" : `<strong>${escapeHTML(header.brandText || website.name)}</strong>`;
+  const headerStyle = header.sticky === true ? "position:sticky;top:0;z-index:20;" : "";
+  const footerHTML = footer.show === false || page.sections.some(section => section.type === "footer")
+    ? ""
+    : `<footer class="site-footer">${escapeHTML(footer.text || `© ${website.name}. All rights reserved.`)}</footer>`;
 
   const sections = page.sections.map(section => {
     const title = section.title ? `<h2>${escapeHTML(section.title)}</h2>` : "";
     const content = section.content ? `<p>${escapeHTML(section.content).replace(/\n/g, "<br>")}</p>` : "";
-    const image = section.image ? `<img class="section-image" src="${escapeHTML(section.image)}" alt="${escapeHTML(section.imageAlt || section.title || "")}">` : "";
+    const imageSource = safeImageSource(section.image);
+    const image = imageSource ? `<img class="section-image" src="${escapeHTML(imageSource)}" alt="${escapeHTML(section.imageAlt || section.title || "")}">` : "";
+    const iconSource = safeImageSource(section.iconImage);
+    const icon = iconSource ? `<img class="section-icon" src="${escapeHTML(iconSource)}" alt="" aria-hidden="true">` : "";
     const items = Array.isArray(section.items) && section.items.length
       ? `<div class="items">${section.items.map(item => `<article>${escapeHTML(item)}</article>`).join("")}</div>` : "";
     const button = section.buttonText
       ? `<a class="cta-button" href="${escapeHTML(safeLinkTarget(section.buttonUrl, "#contact"))}">${escapeHTML(section.buttonText)}</a>` : "";
+    const design = normalizeSectionDesign(section);
+    const designStyles = [
+      design.backgroundColor ? `background-color:${design.backgroundColor}` : "",
+      design.textColor ? `color:${design.textColor}` : "",
+      `text-align:${design.textAlign}`,
+      `padding-block:${design.paddingY}px`
+    ].filter(Boolean);
+    const designStyle = designStyles.length ? ` style="${escapeHTML(designStyles.join(";"))}"` : "";
 
     if (section.type === "hero") {
       const heroSource = safeImageSource(section.heroBackgroundImage || section.image);
-      const heroStyle = heroSource
-        ? ` style="--hero-background-image:url(&quot;${escapeHTML(heroSource)}&quot;)"`
-        : "";
+      const heroStyles = [
+        heroSource ? `--hero-background-image:url('${heroSource}')` : "",
+        ...designStyles
+      ].filter(Boolean);
+      const heroStyle = heroStyles.length ? ` style="${escapeHTML(heroStyles.join(";"))}"` : "";
       return `<section class="hero"${heroStyle}>
         <div class="hero-overlay" aria-hidden="true"></div>
-        <div class="hero-content">
+        <div class="hero-content" style="text-align:${design.textAlign}">
+          ${icon}
           <h1>${escapeHTML(section.title)}</h1>
           <p>${escapeHTML(section.subtitle)}</p>
           ${button}
@@ -443,22 +851,38 @@ function makePageHTML(website, page) {
         section.type === "gallery" || section.type === "team" ||
         section.type === "testimonials" || section.type === "pricing" ||
         section.type === "faq" || section.type === "stats") {
-      return `<section>${title}${content}${image}${items}${button}</section>`;
+      return `<section${designStyle}>${icon}${title}${content}${image}${items}${button}</section>`;
+    }
+    if (section.type === "login" || section.type === "register") {
+      const action = section.type;
+      const configured = supabaseAuthConfigured;
+      const label = action === "register" ? "Create Account" : "Sign In";
+      return `<section class="auth-section"${designStyle}>${icon}${title}${content}
+        <form class="auth-form" data-acu-auth-form="${action}">
+          <label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"></label>
+          <label>Password<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="${action === "register" ? "new-password" : "current-password"}" placeholder="At least 8 characters"></label>
+          ${action === "register" ? '<label>Confirm password<input name="confirmPassword" type="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="Enter password again"></label>' : ""}
+          <button type="submit" ${configured ? "" : "disabled"}>${escapeHTML(section.buttonText || label)}</button>
+          <p class="auth-status" data-acu-auth-status role="status" aria-live="polite">${configured ? "" : "Website owner must configure Supabase Auth before this form can be used."}</p>
+          <p class="auth-privacy-note">Your credentials are securely handled by the website owner's configured Supabase Auth project. Use a unique password.</p>
+        </form>
+      </section>`;
     }
     if (section.type === "contact" || section.type === "form") {
-      return `<section id="contact">${title}${content}<form class="contact-form" data-contact-form method="POST" action="${escapeHTML(contactApiUrl)}" enctype="application/x-www-form-urlencoded">
+      return `<section id="contact"${designStyle}>${icon}${title}${content}<form class="contact-form" data-contact-form method="POST" action="${escapeHTML(contactApiUrl)}" enctype="application/x-www-form-urlencoded">
         <input type="hidden" name="projectId" value="${escapeHTML(website.projectId)}">
         <label>Your name<input name="name" required maxlength="100" autocomplete="name" placeholder="Your name"></label>
         <label>Email address<input name="email" required type="email" maxlength="254" autocomplete="email" placeholder="Email address"></label>
         <label>Your message<textarea name="message" required maxlength="5000" placeholder="Your message"></textarea></label>
         <label class="contact-trap" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label>
-        <button type="submit">${escapeHTML(section.buttonText || "Send Message")}</button><p class="contact-status" role="status" aria-live="polite"></p>
+        ${isPreviewDocument ? "<p class=\"contact-preview-note\">Preview only — publish the website to enable contact submissions.</p>" : ""}
+        <button type="submit" ${isPreviewDocument ? "disabled" : ""}>${escapeHTML(section.buttonText || "Send Message")}</button><p class="contact-privacy-note">Your contact details are sent to this website owner so they can respond. Please do not submit sensitive information.</p><p class="contact-status" role="status" aria-live="polite"></p>
       </form></section>`;
     }
-    if (section.type === "cta") return `<section class="cta">${title}${content}${button}</section>`;
-    if (section.type === "image") return `<section>${title}${image}${content}${button}</section>`;
-    if (section.type === "footer") return `<footer>${content || escapeHTML(website.name)}</footer>`;
-    return `<section>${title}${content}${image}${items}${button}</section>`;
+    if (section.type === "cta") return `<section class="cta"${designStyle}>${icon}${title}${content}${button}</section>`;
+    if (section.type === "image") return `<section${designStyle}>${icon}${title}${image}${content}${button}</section>`;
+    if (section.type === "footer") return `<footer${designStyle}>${icon}${content || escapeHTML(website.name)}</footer>`;
+    return `<section${designStyle}>${icon}${title}${content}${image}${items}${button}</section>`;
   }).join("\n");
 
   return `<!DOCTYPE html>
@@ -466,35 +890,25 @@ function makePageHTML(website, page) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHTML(website.seo?.title || website.name)}</title>
-<meta name="description" content="${escapeHTML(website.seo?.description || "")}">
+${isPreviewDocument ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https: data:; img-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'">` : ""}
+<title>${escapeHTML(pageSeoTitle)}</title>
+<meta name="description" content="${escapeHTML(pageSeoDescription)}">
 <link rel="canonical" href="${escapeHTML(canonicalUrl)}">
 <meta property="og:url" content="${escapeHTML(canonicalUrl)}">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="${escapeHTML(theme.accent || "#2563eb")}">
 <meta property="og:type" content="website">
-<meta property="og:title" content="${escapeHTML(website.seo?.title || website.name)}">
-<meta property="og:description" content="${escapeHTML(website.seo?.description || "")}">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="${escapeHTML(website.seo?.title || website.name)}">
-<meta name="twitter:description" content="${escapeHTML(website.seo?.description || "")}">
+<meta property="og:title" content="${escapeHTML(pageSeoTitle)}">
+<meta property="og:description" content="${escapeHTML(pageSeoDescription)}">
+${socialImage ? `<meta property="og:image" content="${escapeHTML(socialImage)}">
+<meta property="og:image:alt" content="${escapeHTML(socialImageAlt)}">` : ""}
+<meta name="twitter:card" content="${socialImage ? "summary_large_image" : "summary"}">
+<meta name="twitter:title" content="${escapeHTML(pageSeoTitle)}">
+<meta name="twitter:description" content="${escapeHTML(pageSeoDescription)}">
+${socialImage ? `<meta name="twitter:image" content="${escapeHTML(socialImage)}">` : ""}
 <style>
+${customFontCSS}
 *{box-sizing:border-box}body{margin:0;font-family:${theme.font || "Arial,sans-serif"};font-size:${Math.max(14,Math.min(22,Number(theme.bodyFontSize)||18))}px;background:${theme.background || "#fff"};color:${theme.text || "#172033"}}
-.site-header{display:flex;gap:24px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:18px 6%;background:${safeThemeColor(headerFooter.headerBackgroundColor, theme.surface || "#f3f4f6")}}
-.site-header.is-sticky{position:sticky;top:0;z-index:1000}
-.site-header.layout-centered{justify-content:center;flex-direction:column;gap:12px;text-align:center}
-.site-header.layout-centered nav{justify-content:center}
-.site-header.layout-minimal{padding-top:12px;padding-bottom:12px}
-.site-brand{color:${safeThemeColor(headerFooter.headerTextColor, theme.text || "#172033")};font-size:20px;font-weight:800;text-decoration:none;letter-spacing:-.02em}
-.site-header nav{display:flex;gap:var(--nav-gap,20px);flex-wrap:wrap;align-items:center}
-.site-header.nav-align-left{justify-content:flex-start}
-.site-header.nav-align-center{justify-content:center}
-.site-header.nav-align-right{justify-content:space-between}
-.site-header nav a{color:${safeThemeColor(headerFooter.headerTextColor, theme.text || "#172033")};text-decoration:none;font-weight:bold}
-.site-header nav.nav-style-pills a{padding:8px 13px;border-radius:999px;background:rgba(127,127,127,.13)}
-.site-header nav.nav-style-underline a{padding:8px 2px;border-bottom:2px solid transparent}
-.site-header nav.nav-style-underline a:hover{border-bottom-color:${theme.accent || "#6c5ce7"};text-decoration:none}
-.site-header nav a:hover{text-decoration:underline;text-underline-offset:4px}
 section{padding:${Math.max(32,Math.min(100,Number(theme.sectionSpacing)||65))}px 7%;text-align:center}h1,h2,h3{font-family:${theme.headingFont || theme.font || "Arial,sans-serif"}}h2{font-size:clamp(24px,3vw,34px)}p{font-size:inherit}section:nth-child(even){background:${theme.surface || "#f3f4f6"}}
 .hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:clamp(430px,68vh,760px);padding:clamp(76px,11vw,150px) 7%;background-color:${theme.accent || "#6c5ce7"};background-image:linear-gradient(110deg,rgba(5,9,18,.82),rgba(5,9,18,.48)),var(--hero-background-image,none);background-size:cover;background-position:center;background-repeat:no-repeat;color:white}
 .hero-overlay{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 75% 45%,rgba(25,217,255,.12),transparent 45%)}
@@ -515,24 +929,124 @@ p{font-size:18px;line-height:1.7}.cta-button,button{display:inline-block;backgro
 .article-card{border-left:4px solid ${theme.accent || "#6c5ce7"}}
 .catalog-compare-price{display:block;color:#64748b;font-size:13px;margin-top:3px}
 .catalog-action{display:inline-block;margin-top:14px;padding:9px 14px;border-radius:8px;background:${theme.accent || "#6c5ce7"};color:#fff;text-decoration:none;font-weight:700}
-.section-image{max-width:100%;max-height:420px;object-fit:cover;border-radius:12px}
-.contact-form{max-width:500px;margin:25px auto;display:grid;gap:12px;text-align:left}
-.contact-form label{display:grid;gap:6px;text-align:left}.contact-form button:disabled{opacity:.6;cursor:wait}
-.contact-status{font-size:14px;margin:4px 0}.contact-trap{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+.section-image{max-width:100%;max-height:420px;object-fit:cover;border-radius:12px}.section-icon{display:block;width:56px;height:56px;object-fit:contain;margin:0 auto 16px}
+.contact-form,.auth-form{max-width:500px;margin:25px auto;display:grid;gap:12px;text-align:left}
+.contact-form label,.auth-form label{display:grid;gap:6px;text-align:left}
+.contact-form button:disabled,.auth-form button:disabled{opacity:.6;cursor:not-allowed}
+.auth-status{font-size:14px;margin:4px 0}.auth-privacy-note{font-size:12px;opacity:.78;margin:0}
+.contact-status{font-size:14px;margin:4px 0}.contact-preview-note{font-size:13px;padding:10px;background:#fff7ed;color:#9a3412;border-radius:7px}.contact-privacy-note{font-size:12px;opacity:.78;margin:0}.contact-trap{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
 input,textarea{width:100%;padding:13px;border:1px solid #ccc;border-radius:7px;font:inherit}
-textarea{min-height:120px}footer{padding:30px;text-align:center;background:${theme.surface || "#f3f4f6"}}
+textarea{min-height:120px}footer,.site-footer{padding:30px;text-align:center;background:${theme.surface || "#f3f4f6"};color:${theme.text || "#172033"}}
+.skip-link{position:absolute;left:-9999px;top:0;padding:10px;background:${theme.accent || "#6c5ce7"};color:#fff;z-index:1000}.skip-link:focus{left:12px;top:12px}
 @media(max-width:600px){section{padding:45px 5%}nav{gap:12px}.hero{min-height:520px;padding:82px 6%}.hero h1{font-size:clamp(34px,10vw,52px)}.hero p{font-size:16px}.hero .cta-button{width:min(100%,280px);text-align:center}}
 ${customCSS}
 </style>
 </head>
 <body>
-${header}
-<main>${sections}${customHTML}</main>
-${globalFooter}
+<a class="skip-link" href="#main-content">Skip to content</a>
+<nav aria-label="Main navigation" style="${headerStyle}">${headerBrand}${nav}</nav>
+<main id="main-content">${sections}${customHTML}</main>
+${footerHTML}
 <!-- Native form submission is intentional: it works from Android file/content URIs
      where cross-origin fetch may be blocked. The endpoint returns a confirmation page. -->
+${supabaseBootstrap}
+${supabaseAuthBootstrap}
+${restBootstrap}
 <script>${customJS}</script>
+${isPreviewDocument ? `<script>
+document.addEventListener("click", function(event) {
+  const link = event.target.closest("a[data-acu-preview-page]");
+  if (!link) return;
+  event.preventDefault();
+  parent.postMessage({
+    type: "acu-website-preview:navigate",
+    pageId: link.getAttribute("data-acu-preview-page")
+  }, "*");
+});
+</script>` : ""}
 </body></html>`;
+}
+
+
+function parseImportedExistingHTML(source, fileName) {
+  if (typeof DOMParser === "undefined") {
+    throw new Error("This browser does not support HTML import.");
+  }
+  const document = new DOMParser().parseFromString(source, "text/html");
+  document.querySelectorAll("script, iframe, object, embed, base, meta[http-equiv]").forEach(node => node.remove());
+
+  const inlineStyles = Array.from(document.querySelectorAll("style"))
+    .map(node => node.textContent || "")
+    .filter(Boolean);
+  const linkedStyles = Array.from(document.querySelectorAll('link[rel~="stylesheet"]'))
+    .map(node => node.getAttribute("href") || "")
+    .map(href => {
+      try {
+        const url = new URL(href);
+        return url.protocol === "https:" && !url.username && !url.password ? url.href : "";
+      } catch {
+        return "";
+      }
+    })
+    .filter(Boolean);
+  document.querySelectorAll("style, link[rel~=\"stylesheet\"]").forEach(node => node.remove());
+
+  document.body.querySelectorAll("*").forEach(element => {
+    Array.from(element.attributes).forEach(attribute => {
+      const name = attribute.name.toLowerCase();
+      if (name.startsWith("on") || name === "srcset" || name === "srcdoc") {
+        element.removeAttribute(attribute.name);
+        return;
+      }
+      if (name === "href") {
+        const safe = safeLinkTarget(attribute.value, "");
+        if (safe) element.setAttribute("href", safe);
+        else element.removeAttribute("href");
+      }
+      if (name === "src" || name === "poster") {
+        const safe = safeImageSource(attribute.value);
+        if (safe) element.setAttribute(name, safe);
+        else element.removeAttribute(name);
+      }
+      if (name === "action" || name === "formaction") {
+        element.removeAttribute(attribute.name);
+      }
+    });
+    if (element.tagName === "A" && element.getAttribute("target") === "_blank") {
+      element.setAttribute("rel", "noopener noreferrer");
+    }
+  });
+
+  const unbundledAssetCount = Array.from(document.querySelectorAll("[src], [poster]"))
+    .filter(element => ["IMG", "VIDEO", "AUDIO", "SOURCE"].includes(element.tagName))
+    .filter(element => {
+      const value = element.getAttribute("src") || element.getAttribute("poster") || "";
+      return value && !/^(?:https:\/\/|data:|blob:|#)/i.test(value.trim());
+    }).length;
+  const bodyHTML = document.body.innerHTML.trim();
+  const css = [
+    ...inlineStyles,
+    ...linkedStyles.map(href => `@import url(${JSON.stringify(href)});`)
+  ].join("\n\n");
+  if (!bodyHTML) throw new Error("The selected HTML file has no page content to import.");
+  if (bodyHTML.length > 100000 || css.length > 100000) {
+    throw new Error("Imported HTML or CSS is larger than the 100 KB editor limit. Reduce the file size and try again.");
+  }
+  const fallbackName = String(fileName || "Imported Website").replace(/\.(html?|xhtml)$/i, "");
+  return {
+    name: String(document.title || fallbackName || "Imported Website").trim().slice(0, 100),
+    description: String(document.querySelector('meta[name="description"]')?.getAttribute("content") || "").trim().slice(0, 300),
+    language: ["en", "hi", "en-IN", "hi-IN"].includes(document.documentElement.lang)
+      ? document.documentElement.lang
+      : "en",
+    html: bodyHTML,
+    css,
+    warnings: [
+      "JavaScript and embedded frames were removed for safety. Review and add trusted scripts manually in Advanced Code Editor.",
+      linkedStyles.length ? "External HTTPS stylesheets were retained as CSS imports; review their sources before publishing." : "",
+      unbundledAssetCount ? `${unbundledAssetCount} relative image or media asset reference(s) were found. A single HTML import cannot copy those files; upload the assets separately and update their paths before publishing.` : ""
+    ].filter(Boolean)
+  };
 }
 
 export default function WebsiteStudio({ onBack }) {
@@ -545,21 +1059,27 @@ export default function WebsiteStudio({ onBack }) {
     }
     return starterWebsite();
   });
+  const currentWebsiteRef = useRef(website);
+  currentWebsiteRef.current = website;
   const [activePageId, setActivePageId] = useState(null);
   const [activeSectionId, setActiveSectionId] = useState(null);
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
+  const [generationError, setGenerationError] = useState("");
+  const [lastGenerationMode, setLastGenerationMode] = useState("");
   const [message, setMessage] = useState("");
   const [device, setDevice] = useState("desktop");
   const [imageStatus, setImageStatus] = useState("");
   const [showSEO, setShowSEO] = useState(false);
   const [showTheme, setShowTheme] = useState(false);
-  const [showHeaderFooter, setShowHeaderFooter] = useState(false);
+  const [showIntegrations, setShowIntegrations] = useState(false);
   const [showCode, setShowCode] = useState(false);
   const [previewMode, setPreviewMode] = useState("visual");
   const [projectName, setProjectName] = useState("My Website Project");
   const [selectedTemplate, setSelectedTemplate] = useState("business");
   const [inboxMessages, setInboxMessages] = useState([]);
+  const [inboxHasMore, setInboxHasMore] = useState(false);
+  const [inboxRetentionDays, setInboxRetentionDays] = useState("90");
   const [inboxLoading, setInboxLoading] = useState(false);
   const [ownerKeyVisible, setOwnerKeyVisible] = useState(false);
   const [inboxActivated, setInboxActivated] = useState(false);
@@ -568,19 +1088,51 @@ export default function WebsiteStudio({ onBack }) {
   const [showProjects, setShowProjects] = useState(false);
   const [savedProjects, setSavedProjects] = useState([]);
   const [cloudHistory, setCloudHistory] = useState([]);
+  const [cloudProjects, setCloudProjects] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("acu-website-cloud-project-index") || "[]");
+      return Array.isArray(saved) ? saved.filter(item =>
+        item && typeof item.projectId === "string" &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.projectId) &&
+        typeof item.ownerKey === "string" && /^[A-Za-z0-9_-]{40,64}$/.test(item.ownerKey)
+      ).slice(0, 50).map(item => ({
+        projectId: item.projectId,
+        ownerKey: item.ownerKey,
+        projectName: typeof item.projectName === "string" ? item.projectName.slice(0, 80) : "Website Project",
+        websiteName: typeof item.websiteName === "string" ? item.websiteName.slice(0, 100) : "Website",
+        publishedUrl: safePublishedUrl(item.publishedUrl || ""),
+        updatedAt: typeof item.updatedAt === "string" && Number.isFinite(Date.parse(item.updatedAt))
+          ? item.updatedAt
+          : new Date(0).toISOString()
+      })) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [showCloudProjects, setShowCloudProjects] = useState(false);
   const [cloudLoading, setCloudLoading] = useState(false);
   const [showCloudHistory, setShowCloudHistory] = useState(false);
+  const [sharedReleases, setSharedReleases] = useState([]);
+  const [currentSharedReleaseId, setCurrentSharedReleaseId] = useState("");
+  const [showSharedReleases, setShowSharedReleases] = useState(false);
+  const [sharedReleaseLoading, setSharedReleaseLoading] = useState(false);
   const [qualityReport, setQualityReport] = useState([]);
   const [showQualityReport, setShowQualityReport] = useState(false);
   const [publishedUrl, setPublishedUrl] = useState(website.publishedUrl || "");
   const [customDomainInput, setCustomDomainInput] = useState("");
   const [customDomainResult, setCustomDomainResult] = useState(website.customDomain || null);
+  const [sharedDomainInput, setSharedDomainInput] = useState("");
+  const [sharedDomainResult, setSharedDomainResult] = useState(website.sharedDomain || null);
+  const [sharedDomainCapability, setSharedDomainCapability] = useState(null);
   const [undoStack, setUndoStack] = useState([]);
   const [redoStack, setRedoStack] = useState([]);
   const historyReadyRef = useRef(false);
+  const historyProjectIdRef = useRef(website.projectId);
   const previousWebsiteRef = useRef(null);
   const skipHistoryRef = useRef(false);
   const importRef = useRef(null);
+  const existingHtmlImportRef = useRef(null);
+  const previewFrameRef = useRef(null);
   const imageRef = useRef(null);
 
   const applyTemplate = () => {
@@ -590,6 +1142,8 @@ export default function WebsiteStudio({ onBack }) {
     const nextWebsite = normalizeWebsite({
       ...website,
       name: template.name,
+      header: { ...(website.header || {}), brandText: template.name },
+      footer: { ...(website.footer || {}), text: `© ${template.name}. All rights reserved.`, show: true },
       theme: template.theme,
       seo: template.seo,
       customCode: { html: "", css: "", js: "", react: "" },
@@ -609,18 +1163,75 @@ export default function WebsiteStudio({ onBack }) {
     if (!activePageId && website.pages[0]) setActivePageId(website.pages[0].id);
   }, [website.pages, activePageId]);
 
-  // Keep publish and custom-domain panels in sync when another project is loaded.
+  // Keep publish/domain panels in sync when the website or its hosting state changes.
   useEffect(() => {
     setPublishedUrl(website.publishedUrl || "");
     setCustomDomainResult(website.customDomain || null);
     setCustomDomainInput("");
-  }, [website.projectId, website.publishedUrl, website.customDomain]);
+    setSharedDomainInput(website.sharedDomain?.domain || "");
+    setSharedDomainResult(website.sharedDomain || null);
+    setSharedReleases([]);
+    setCurrentSharedReleaseId("");
+    setShowSharedReleases(false);
+  }, [website.projectId, website.publishedUrl, website.customDomain, website.sharedDomain]);
+
+  // Read shared custom-domain readiness without exposing credentials or changing provider state.
+  useEffect(() => {
+    let current = true;
+    if (website.hostingProvider !== "shared" || !publishedUrl) {
+      setSharedDomainCapability(null);
+      return () => { current = false; };
+    }
+    setSharedDomainCapability(null);
+    fetch("/api/shared-domain", { cache: "no-store" })
+      .then(async response => ({ ...(await response.json().catch(() => ({}))), httpReady: response.ok }))
+      .then(data => { if (current) setSharedDomainCapability(data); })
+      .catch(() => {
+        if (current) setSharedDomainCapability({ ready: false, message: "Could not read shared custom-domain readiness in this environment." });
+      });
+    return () => { current = false; };
+  }, [website.projectId, website.hostingProvider, publishedUrl]);
+
+  // Keep Rendered Website preview navigation inside the editor. Only accept
+  // messages from this exact sandboxed iframe and only for pages in this project.
+  useEffect(() => {
+    const handlePreviewNavigation = event => {
+      if (event.source !== previewFrameRef.current?.contentWindow) return;
+      if (event.data?.type !== "acu-website-preview:navigate") return;
+      const targetPage = website.pages.find(page => page.id === event.data.pageId);
+      if (!targetPage) return;
+      setActivePageId(targetPage.id);
+      setActiveSectionId(null);
+    };
+    window.addEventListener("message", handlePreviewNavigation);
+    return () => window.removeEventListener("message", handlePreviewNavigation);
+  }, [website.pages]);
+
+  // Inbox messages and retention controls are project-scoped. Activation is set
+  // explicitly by cloud load/save versus local/import flows so a cloud-loaded
+  // project's already-active inbox is not incorrectly reset after the load.
+  useEffect(() => {
+    setInboxMessages([]);
+    setInboxHasMore(false);
+    setInboxRetentionDays("90");
+  }, [website.projectId]);
 
   // Keep up to 50 website snapshots for reliable Undo / Redo.
   useEffect(() => {
     if (!historyReadyRef.current) {
       historyReadyRef.current = true;
+      historyProjectIdRef.current = website.projectId;
       previousWebsiteRef.current = website;
+      return;
+    }
+    if (historyProjectIdRef.current !== website.projectId) {
+      historyProjectIdRef.current = website.projectId;
+      previousWebsiteRef.current = website;
+      skipHistoryRef.current = false;
+      setUndoStack([]);
+      setRedoStack([]);
+      setActivePageId(website.pages[0]?.id || null);
+      setActiveSectionId(null);
       return;
     }
     if (skipHistoryRef.current) {
@@ -655,20 +1266,46 @@ export default function WebsiteStudio({ onBack }) {
     setMessage("Change restored.");
   };
 
+  // A device-local directory remembers which Owner-Key-protected cloud projects
+  // this browser can reopen. It is not an account-wide or cross-device project list.
+  useEffect(() => {
+    try {
+      localStorage.setItem("acu-website-cloud-project-index", JSON.stringify(cloudProjects.slice(0, 50)));
+    } catch (error) {
+      console.warn("Could not save the local cloud-project directory:", error?.message || error);
+    }
+  }, [cloudProjects]);
+
   // Keep the current project (including its stable Website ID and private Owner Key)
   // on this device so a reload or route remount does not silently create a new identity.
   useEffect(() => {
-    try {
-      localStorage.setItem("acu-website-current-project", JSON.stringify(website));
-    } catch (error) {
-      console.warn("Could not persist the current Website Studio project:", error?.message || error);
-    }
+    // Debounce device autosave so rapid typing does not synchronously serialize
+    // the full project (including compressed images) on every keystroke.
+    const timeoutId = window.setTimeout(() => {
+      try {
+        localStorage.setItem("acu-website-current-project", JSON.stringify(website));
+      } catch (error) {
+        console.warn("Could not persist the current Website Studio project:", error?.message || error);
+      }
+    }, 250);
+    return () => window.clearTimeout(timeoutId);
   }, [website]);
 
   useEffect(() => {
-    setPublishedUrl(website.publishedUrl || "");
-    setCustomDomainResult(website.customDomain || null);
-  }, [website.projectId, website.publishedUrl, website.customDomain]);
+    const flushCurrentProject = () => {
+      try {
+        localStorage.setItem("acu-website-current-project", JSON.stringify(currentWebsiteRef.current));
+      } catch (error) {
+        console.warn("Could not flush the current Website Studio project:", error?.message || error);
+      }
+    };
+    window.addEventListener("pagehide", flushCurrentProject);
+    return () => {
+      window.removeEventListener("pagehide", flushCurrentProject);
+      // Also flush on in-app navigation away from Website Studio.
+      flushCurrentProject();
+    };
+  }, []);
 
   useEffect(() => {
     const source = activeSection?.type === "hero"
@@ -719,6 +1356,8 @@ export default function WebsiteStudio({ onBack }) {
     const title = `New Page ${website.pages.length}`;
     const page = {
       id: makeId(), title, slug: uniquePageSlug(title, website.pages),
+      seoTitle: "",
+      seoDescription: "",
       sections: [{ id: makeId(), type: "hero", title, subtitle: "Add your page content here.", buttonText: "" }]
     };
     updateWebsite({ pages: [...website.pages, page] });
@@ -803,6 +1442,48 @@ export default function WebsiteStudio({ onBack }) {
     setMessage("Section duplicated successfully.");
   };
 
+  const movePage = (index, direction) => {
+    const target = index + direction;
+    if (target < 0 || target >= website.pages.length) return;
+    const pages = [...website.pages];
+    [pages[index], pages[target]] = [pages[target], pages[index]];
+    pages[0] = { ...pages[0], slug: "index" };
+    for (let pageIndex = 1; pageIndex < pages.length; pageIndex += 1) {
+      if (pages[pageIndex].slug === "index") {
+        pages[pageIndex] = {
+          ...pages[pageIndex],
+          slug: uniquePageSlug(pages[pageIndex].title, pages, pages[pageIndex].id)
+        };
+      }
+    }
+    setWebsite(old => ({ ...old, pages }));
+    setMessage("Page order updated.");
+  };
+
+  const onPageDrop = (event, targetIndex) => {
+    event.preventDefault();
+    const rawSourceIndex = event.dataTransfer.getData("page-index");
+    if (rawSourceIndex === "") return;
+    const sourceIndex = Number(rawSourceIndex);
+    if (!Number.isInteger(sourceIndex) || sourceIndex < 0 ||
+        sourceIndex >= website.pages.length || targetIndex < 0 ||
+        targetIndex >= website.pages.length || sourceIndex === targetIndex) return;
+    const pages = [...website.pages];
+    const [moved] = pages.splice(sourceIndex, 1);
+    pages.splice(targetIndex, 0, moved);
+    pages[0] = { ...pages[0], slug: "index" };
+    for (let pageIndex = 1; pageIndex < pages.length; pageIndex += 1) {
+      if (pages[pageIndex].slug === "index") {
+        pages[pageIndex] = {
+          ...pages[pageIndex],
+          slug: uniquePageSlug(pages[pageIndex].title, pages, pages[pageIndex].id)
+        };
+      }
+    }
+    setWebsite(old => ({ ...old, pages }));
+    setMessage("Page order updated.");
+  };
+
   const moveSection = (index, direction) => {
     if (!activePage) return;
     const sections = [...activePage.sections];
@@ -814,7 +1495,9 @@ export default function WebsiteStudio({ onBack }) {
 
   const onSectionDrop = (event, targetIndex) => {
     event.preventDefault();
-    const sourceIndex = Number(event.dataTransfer.getData("section-index"));
+    const rawSourceIndex = event.dataTransfer.getData("section-index");
+    if (rawSourceIndex === "") return;
+    const sourceIndex = Number(rawSourceIndex);
     if (!Number.isInteger(sourceIndex) || !activePage ||
         sourceIndex < 0 || sourceIndex >= activePage.sections.length ||
         targetIndex < 0 || targetIndex >= activePage.sections.length ||
@@ -827,6 +1510,8 @@ export default function WebsiteStudio({ onBack }) {
 
   const generateWebsite = async () => {
     if (!prompt.trim()) return setMessage("पहले अपनी website का idea लिखें।");
+    setLastGenerationMode("website");
+    setGenerationError("");
     setLoading(true);
     setMessage("AI आपकी पूरी वेबसाइट बना रहा है...");
     try {
@@ -847,13 +1532,162 @@ export default function WebsiteStudio({ onBack }) {
       if (!response.ok || !data.success) {
         throw new Error(data.error || `Website generation failed (HTTP ${response.status}).`);
       }
-      const generated = normalizeWebsite(data.website || data, website);
+      const generated = normalizeWebsite({
+        ...(data.website || data),
+        // Provider output must never overwrite trusted publishing identity or domain state.
+        projectId: website.projectId,
+        ownerKey: website.ownerKey,
+        publishedUrl: website.publishedUrl,
+        hostingProvider: website.hostingProvider,
+        customDomain: website.customDomain,
+        // Uploaded project fonts are user-owned assets; a fresh AI design must not discard them.
+        customFonts: website.customFonts || []
+      }, website);
       setWebsite(generated);
       setActivePageId(generated.pages[0].id);
       setActiveSectionId(null);
+      setGenerationError("");
       setMessage("AI Website successfully generated!");
     } catch (error) {
-      setMessage(error.message || "AI generation failed. Please try again.");
+      const errorMessage = error.message || "AI generation failed. Please try again.";
+      setGenerationError(errorMessage);
+      setMessage(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const reviseWebsiteWithAI = async () => {
+    if (!prompt.trim()) return setMessage("पहले बताइए कि मौजूदा वेबसाइट में क्या बदलाव चाहिए।");
+    if (!website.pages?.length) return setMessage("AI editing के लिए पहले एक वेबसाइट बनाइए।");
+    setLastGenerationMode("revise");
+    setGenerationError("");
+    setLoading(true);
+    setMessage("AI आपकी मौजूदा वेबसाइट में बताए गए बदलाव कर रहा है...");
+    try {
+      const revisionWebsite = {
+        name: website.name,
+        theme: website.theme,
+        seo: website.seo,
+        customFontNames: (website.customFonts || []).map(font => font.name),
+        pages: website.pages.map(page => ({
+          id: page.id,
+          title: page.title,
+          slug: page.slug,
+          seoTitle: page.seoTitle || "",
+          seoDescription: page.seoDescription || "",
+          sections: page.sections.map(section => ({
+            id: section.id,
+            type: section.type,
+            title: String(section.title || "").slice(0, 150),
+            subtitle: String(section.subtitle || "").slice(0, 500),
+            content: String(section.content || "").slice(0, 3000),
+            buttonText: String(section.buttonText || "").slice(0, 80),
+            buttonUrl: String(section.buttonUrl || "").slice(0, 2048),
+            image: /^https:\/\//i.test(section.image || "") ? section.image : "",
+            iconImage: /^https:\/\//i.test(section.iconImage || "") ? section.iconImage : "",
+            heroBackgroundImage: /^https:\/\//i.test(section.heroBackgroundImage || "") ? section.heroBackgroundImage : "",
+            hasLocalImage: String(section.image || "").startsWith("data:image/"),
+            hasLocalHeroBackgroundImage: String(section.heroBackgroundImage || "").startsWith("data:image/"),
+            hasLocalIconImage: String(section.iconImage || "").startsWith("data:image/"),
+            imageAlt: String(section.imageAlt || "").slice(0, 300),
+            backgroundColor: section.backgroundColor || "",
+            textColor: section.textColor || "",
+            textAlign: section.textAlign || "center",
+            paddingY: section.paddingY,
+            items: Array.isArray(section.items) ? section.items.slice(0, 12).map(item => String(item).slice(0, 300)) : []
+          }))
+        }))
+      };
+      if (JSON.stringify(revisionWebsite).length > 40000) {
+        throw new Error("यह वेबसाइट AI Update के लिए बहुत बड़ी है। बदलाव को छोटा करें या कुछ content कम करके फिर कोशिश करें।");
+      }
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: prompt.trim(), mode: "reviseWebsite", website: revisionWebsite })
+      });
+      const contentType = response.headers.get("content-type") || "";
+      const data = contentType.includes("application/json") ? await response.json() : null;
+      if (!data) {
+        throw new Error(response.ok
+          ? "AI server returned an unexpected response. Please try again."
+          : `AI server request failed (HTTP ${response.status}).`);
+      }
+      if (!response.ok || !data.success || !data.website) {
+        throw new Error(data.error || `Website revision failed (HTTP ${response.status}).`);
+      }
+
+      const current = currentWebsiteRef.current;
+      const revisedPages = data.website.pages.map((page, pageIndex) => {
+        const previousPage = current.pages.find(item => item.id === page.id) ||
+          current.pages.find(item => item.slug === page.slug) ||
+          (pageIndex === 0 ? current.pages[0] : null);
+        const claimedSectionIds = new Set();
+        const revisedSections = page.sections.map(section => {
+          const sectionTitle = String(section.title || "").trim().toLowerCase();
+          let previousSection = previousPage?.sections?.find(item =>
+            item.id === section.id && !claimedSectionIds.has(item.id)
+          );
+          if (!previousSection && sectionTitle) {
+            previousSection = previousPage?.sections?.find(item =>
+              !claimedSectionIds.has(item.id) &&
+              item.type === section.type &&
+              String(item.title || "").trim().toLowerCase() === sectionTitle
+            );
+          }
+          if (previousSection?.id) claimedSectionIds.add(previousSection.id);
+          const removeSectionImage = section.removeImage === true ||
+            (section.removeHeroBackgroundImage === true && section.type === "hero");
+          const imageChanged = removeSectionImage || Boolean(section.image && section.image !== previousSection?.image);
+          return {
+            ...(previousSection || {}),
+            ...section,
+            id: previousSection?.id || section.id,
+            image: removeSectionImage ? "" : (section.image || previousSection?.image || ""),
+            iconImage: section.removeIconImage === true ? "" : (section.iconImage || previousSection?.iconImage || ""),
+            imageAlt: removeSectionImage
+              ? ""
+              : imageChanged
+                ? (section.imageAlt || "")
+                : (section.imageAlt?.trim() ? section.imageAlt : (previousSection?.imageAlt || "")),
+            heroBackgroundImage: section.removeHeroBackgroundImage === true
+              ? ""
+              : (section.heroBackgroundImage || previousSection?.heroBackgroundImage || "")
+          };
+        });
+        return {
+          ...page,
+          id: previousPage?.id || page.id,
+          seoTitle: page.seoTitle ?? previousPage?.seoTitle ?? "",
+          seoDescription: page.seoDescription ?? previousPage?.seoDescription ?? "",
+          sections: revisedSections
+        };
+      });
+      const revised = normalizeWebsite({
+        ...current,
+        ...data.website,
+        pages: revisedPages,
+        // Preserve the user's private project identity and all hosting/inbox state.
+        projectId: current.projectId,
+        ownerKey: current.ownerKey,
+        publishedUrl: current.publishedUrl,
+        hostingProvider: current.hostingProvider,
+        customDomain: current.customDomain,
+        sharedDomain: current.sharedDomain,
+        customCode: current.customCode,
+        header: current.header,
+        footer: current.footer
+      }, current);
+      setWebsite(revised);
+      setActivePageId(revised.pages[0]?.id || null);
+      setActiveSectionId(null);
+      setGenerationError("");
+      setMessage("AI ने आपकी मौजूदा वेबसाइट में बदलाव लागू कर दिए हैं। बाकी content और project identity सुरक्षित रखी गई है।");
+    } catch (error) {
+      const errorMessage = error.message || "AI website revision failed. Please try again.";
+      setGenerationError(errorMessage);
+      setMessage(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -861,6 +1695,8 @@ export default function WebsiteStudio({ onBack }) {
 
   const generateCodeWebsite = async () => {
     if (!prompt.trim()) return setMessage("पहले अपनी website का idea लिखें।");
+    setLastGenerationMode("code");
+    setGenerationError("");
     setLoading(true);
     setMessage("AI HTML, CSS, JavaScript और React source तैयार कर रहा है...");
     try {
@@ -885,9 +1721,12 @@ export default function WebsiteStudio({ onBack }) {
       }));
       setShowCode(true);
       setPreviewMode("rendered");
+      setGenerationError("");
       setMessage("AI ने HTML, CSS, JavaScript और React source तैयार कर दिया है। Preview जाँचें और ZIP export करें।");
     } catch (error) {
-      setMessage(error.message || "AI code generation failed. Please try again.");
+      const errorMessage = error.message || "AI code generation failed. Please try again.";
+      setGenerationError(errorMessage);
+      setMessage(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -909,21 +1748,129 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
-  const loadOwnerInbox = async () => {
+  const fetchOwnerInboxPage = async (beforeId = null) => {
+    const response = await fetch("/api/contact-inbox/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + website.ownerKey },
+      body: JSON.stringify({ projectId: website.projectId, limit: 100, beforeId })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) throw new Error(data.error || "Inbox could not be loaded.");
+    return data;
+  };
+
+  const loadOwnerInbox = async ({ append = false } = {}) => {
+    setInboxLoading(true);
+    try {
+      const beforeId = append && inboxMessages.length ? inboxMessages[inboxMessages.length - 1].id : null;
+      const data = await fetchOwnerInboxPage(beforeId);
+      const page = Array.isArray(data.messages) ? data.messages : [];
+      setInboxMessages(current => append ? [...current, ...page] : page);
+      setInboxHasMore(Boolean(data.hasMore));
+      setInboxRetentionDays(String(data.retentionDays || 90));
+      setInboxActivated(true);
+      setMessage("Inbox loaded: " + ((append ? inboxMessages.length : 0) + page.length) + " message(s).");
+    } catch (error) {
+      setMessage(error.message || "Inbox could not be loaded.");
+    } finally {
+      setInboxLoading(false);
+    }
+  };
+
+  const saveOwnerInboxRetention = async () => {
     setInboxLoading(true);
     try {
       const response = await fetch("/api/contact-inbox/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${website.ownerKey}` },
-        body: JSON.stringify({ projectId: website.projectId })
+        body: JSON.stringify({
+          projectId: website.projectId,
+          action: "setRetention",
+          retentionDays: Number(inboxRetentionDays)
+        })
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok || !data.success) throw new Error(data.error || "Inbox could not be loaded.");
-      setInboxMessages(Array.isArray(data.messages) ? data.messages : []);
-      setInboxActivated(true);
-      setMessage(`Inbox loaded: ${(data.messages || []).length} message(s).`);
+      if (!response.ok || !data.success) throw new Error(data.error || "Retention setting could not be saved.");
+      setInboxRetentionDays(String(data.retentionDays));
+      setMessage(`Owner Inbox retention saved: ${data.retentionDays} days. ${data.expiredDeleted || 0} expired message(s) removed.`);
+      await loadOwnerInbox();
     } catch (error) {
-      setMessage(error.message || "Inbox could not be loaded.");
+      setMessage(error.message || "Retention setting could not be saved.");
+    } finally {
+      setInboxLoading(false);
+    }
+  };
+
+  const markOwnerInboxMessageRead = async (messageId) => {
+    setInboxLoading(true);
+    try {
+      const response = await fetch("/api/contact-inbox/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${website.ownerKey}` },
+        body: JSON.stringify({ projectId: website.projectId, action: "markRead", messageId })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) throw new Error(data.error || "Message could not be marked as read.");
+      setInboxMessages(current => current.map(item =>
+        item.id === messageId ? { ...item, isRead: true } : item
+      ));
+      setMessage("Message marked as read.");
+    } catch (error) {
+      setMessage(error.message || "Message could not be marked as read.");
+    } finally {
+      setInboxLoading(false);
+    }
+  };
+
+  const deleteOwnerInboxMessage = async (messageId) => {
+    if (!window.confirm("Delete this contact message permanently?")) return;
+    setInboxLoading(true);
+    try {
+      const response = await fetch("/api/contact-inbox/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${website.ownerKey}` },
+        body: JSON.stringify({ projectId: website.projectId, action: "delete", messageId })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) throw new Error(data.error || "Message could not be deleted.");
+      setInboxMessages(current => current.filter(item => item.id !== messageId));
+      setMessage("Contact message deleted.");
+    } catch (error) {
+      setMessage(error.message || "Message could not be deleted.");
+    } finally {
+      setInboxLoading(false);
+    }
+  };
+
+  const exportOwnerInboxCSV = async () => {
+    if (!inboxMessages.length) return setMessage("There are no inbox messages to export.");
+    setInboxLoading(true);
+    try {
+      const allMessages = [...inboxMessages];
+      let beforeId = allMessages[allMessages.length - 1]?.id ?? null;
+      let hasMore = inboxHasMore;
+      // Fetch older pages so export is not silently limited to the first 100 messages.
+      // A hard cap protects the editor from unbounded memory use.
+      while (hasMore && allMessages.length < 5000) {
+        const data = await fetchOwnerInboxPage(beforeId);
+        const page = Array.isArray(data.messages) ? data.messages : [];
+        if (!page.length) break;
+        allMessages.push(...page);
+        beforeId = page[page.length - 1].id;
+        hasMore = Boolean(data.hasMore);
+      }
+      const rows = [["Name", "Email", "Message", "Received At"], ...allMessages.map(item => [item.name, item.email, item.message, item.createdAt])];
+      const csv = "\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = slugify(website.name || "website") + "-contact-inbox.csv";
+      document.body.appendChild(link);
+      try { link.click(); } finally { link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 60000); }
+      setMessage(hasMore ? "Exported latest " + allMessages.length + " messages. Older messages remain; load older messages and export again." : "Exported all " + allMessages.length + " contact message(s) to CSV.");
+    } catch (error) {
+      setMessage(error.message || "Inbox export failed.");
     } finally {
       setInboxLoading(false);
     }
@@ -940,12 +1887,58 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const runWebsiteAudit = () => {
-    const report = auditWebsite(website);
+    const report = auditWebsite(website, { inboxActivated });
     setQualityReport(report);
     setShowQualityReport(true);
     const errors = report.filter(item => item.level === "error").length;
     const warnings = report.filter(item => item.level === "warning").length;
     setMessage(`Pre-publish check complete: ${errors} error(s), ${warnings} warning(s).`);
+  };
+
+  const rememberCloudProject = (project, name = projectName) => {
+    if (!project?.projectId || !/^[A-Za-z0-9_-]{40,64}$/.test(String(project.ownerKey || ""))) return;
+    const entry = {
+      projectId: project.projectId,
+      ownerKey: project.ownerKey,
+      projectName: String(name || project.name || "Website Project").slice(0, 80),
+      websiteName: String(project.name || "Website").slice(0, 100),
+      publishedUrl: safePublishedUrl(project.publishedUrl || ""),
+      updatedAt: new Date().toISOString()
+    };
+    setCloudProjects(current => [entry, ...current.filter(item => item.projectId !== entry.projectId)].slice(0, 50));
+  };
+
+  const forgetCloudProject = (projectId) => {
+    setCloudProjects(current => current.filter(item => item.projectId !== projectId));
+    setMessage("Removed this cloud-project shortcut from this device. The cloud project itself was not deleted.");
+  };
+
+  const openCloudProjectEntry = async (entry) => {
+    setCloudLoading(true);
+    try {
+      const data = await cloudProjectAction("load", {}, {
+        projectId: entry.projectId,
+        ownerKey: entry.ownerKey
+      });
+      const loaded = normalizeWebsite({
+        ...data.project,
+        projectId: entry.projectId,
+        ownerKey: entry.ownerKey
+      }, website);
+      setWebsite(loaded);
+      setProjectName(data.projectName || entry.projectName || "Website Project");
+      setActivePageId(loaded.pages[0]?.id || null);
+      setActiveSectionId(null);
+      setInboxActivated(true);
+      rememberCloudProject(loaded, data.projectName || entry.projectName);
+      setShowCloudProjects(false);
+      setShowCloudHistory(false);
+      setMessage(`Cloud project opened — version ${data.version}.`);
+    } catch (error) {
+      setMessage(error.message || "Could not open this cloud project. Restore its private backup and Owner Key if needed.");
+    } finally {
+      setCloudLoading(false);
+    }
   };
 
   const cloudProjectAction = async (action, extra = {}, identity = website) => {
@@ -963,50 +1956,152 @@ export default function WebsiteStudio({ onBack }) {
     if (!response.ok || !data.success) {
       throw new Error(data.error || `Cloud project ${action} failed (HTTP ${response.status}).`);
     }
+    if (action === "save") {
+      rememberCloudProject(extra.project || identity, extra.projectName || projectName);
+      setInboxActivated(true);
+    }
     return data;
+  };
+
+  const sharedReleaseAction = async (action, releaseId = "") => {
+    const response = await fetch("/api/rollback-shared-website", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action,
+        projectId: website.projectId,
+        ownerKey: website.ownerKey,
+        ...(releaseId ? { releaseId } : {})
+      })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || `Shared release ${action} failed (HTTP ${response.status}).`);
+    }
+    return data;
+  };
+
+  const loadSharedReleases = async () => {
+    setSharedReleaseLoading(true);
+    try {
+      const data = await sharedReleaseAction("list");
+      setSharedReleases(data.releases || []);
+      setCurrentSharedReleaseId(data.currentReleaseId || "");
+      setShowSharedReleases(true);
+    } catch (error) {
+      setMessage(error.message || "Could not load shared website releases.");
+    } finally {
+      setSharedReleaseLoading(false);
+    }
+  };
+
+  const restoreSharedRelease = async (releaseId) => {
+    if (!window.confirm("Restore this website release? The current release will remain available in history for another rollback.")) return;
+    setCloudLoading(true);
+    try {
+      const data = await sharedReleaseAction("rollback", releaseId);
+      const restoredProject = { ...website, publishedUrl: data.url, hostingProvider: "shared" };
+      updateWebsite({ publishedUrl: data.url, hostingProvider: "shared" });
+      setPublishedUrl(data.url);
+      await cloudProjectAction("save", { projectName, project: restoredProject });
+      setMessage(data.message || "Website release restored.");
+      await loadSharedReleases();
+    } catch (error) {
+      setMessage(error.message || "Could not restore the selected website release.");
+    } finally {
+      setCloudLoading(false);
+    }
   };
 
   const publishWebsite = async () => {
     if (!website.pages.length) return setMessage("Add at least one page before publishing.");
+    // Publishing always saves to Cloud first, which activates the private Owner Inbox.
+    const report = auditWebsite(website, { inboxActivated: true });
+    setQualityReport(report);
+    setShowQualityReport(true);
+    const blockingErrors = report.filter(item => item.level === "error");
+    if (blockingErrors.length) {
+      setMessage(`Publishing blocked: fix ${blockingErrors.length} error(s) in the pre-publish report first.`);
+      return;
+    }
     setCloudLoading(true);
     try {
       await cloudProjectAction("save", { projectName, project: website });
       setInboxActivated(true);
-      const seoBaseUrl = website.customDomain?.status === "active" && website.customDomain?.domain
-        ? `https://${website.customDomain.domain}`
-        : publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`;
+      const hostingResponse = await fetch("/api/publish-shared-website", {
+        method: "GET",
+        cache: "no-store"
+      });
+      const hostingStatus = await hostingResponse.json().catch(() => ({}));
+      if (hostingStatus.enabled && !hostingStatus.ready) {
+        throw new Error(hostingStatus.message || "Shared hosting is enabled but not ready. Existing Pages publishing was not attempted.");
+      }
+      // Keep already-custom-domain Pages sites on their existing publisher until
+      // shared-hosting custom-domain verification and TLS are implemented.
+      const useSharedHosting = Boolean(hostingStatus.ready && website.customDomain?.status !== "active");
+      const sharedHostname = `site-${website.projectId.toLowerCase()}.${hostingStatus.baseDomain || ""}`;
+      const activeSharedDomain = website.sharedDomain?.status === "verified" &&
+        website.sharedDomain?.tlsStatus === "active" && website.sharedDomain?.isPrimary &&
+        website.sharedDomain?.domain ? website.sharedDomain.domain : "";
+      const seoBaseUrl = useSharedHosting
+        ? activeSharedDomain ? `https://${activeSharedDomain}` : `https://${sharedHostname}`
+        : website.customDomain?.status === "active" && website.customDomain?.domain
+          ? `https://${website.customDomain.domain}`
+          : publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`;
       const seoFiles = buildSeoFiles(website, seoBaseUrl);
       const files = [
         {
           path: "index.html",
-          content: makePageHTML(website, website.pages[0]),
+          content: makePageHTML(website, website.pages[0], seoBaseUrl, { mode: "publish", hostingProvider: useSharedHosting ? "shared" : "pages" }),
           contentType: "text/html; charset=utf-8"
         },
         ...website.pages.slice(1).map(page => ({
           path: `${slugify(page.slug)}.html`,
-          content: makePageHTML(website, page),
+          content: makePageHTML(website, page, seoBaseUrl, { mode: "publish", hostingProvider: useSharedHosting ? "shared" : "pages" }),
           contentType: "text/html; charset=utf-8"
         })),
         { path: "sitemap.xml", content: seoFiles.sitemap, contentType: "application/xml; charset=utf-8" },
         { path: "robots.txt", content: seoFiles.robots, contentType: "text/plain; charset=utf-8" }
       ];
-      const response = await fetch("/api/publish-website", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          projectId: website.projectId,
-          ownerKey: website.ownerKey,
-          projectName: website.name || projectName,
-          files
-        })
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || !data.success || !data.url) {
-        throw new Error(data.error || `Publishing failed (HTTP ${response.status}).`);
+      let data;
+      if (useSharedHosting) {
+        const sharedResponse = await fetch("/api/publish-shared-website", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            projectId: website.projectId,
+            ownerKey: website.ownerKey,
+            projectName: website.name || projectName,
+            files: files.map(file => ({ path: file.path, content: file.content }))
+          })
+        });
+        data = await sharedResponse.json().catch(() => ({}));
+        if (!sharedResponse.ok || !data.success || !data.url) {
+          throw new Error(data.error || `Shared hosting publish failed (HTTP ${sharedResponse.status}).`);
+        }
+      } else {
+        const response = await fetch("/api/publish-website", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            projectId: website.projectId,
+            ownerKey: website.ownerKey,
+            projectName: website.name || projectName,
+            files
+          })
+        });
+        data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.success || !data.url) {
+          throw new Error(data.error || `Publishing failed (HTTP ${response.status}).`);
+        }
       }
       setPublishedUrl(data.url);
-      const publishedProject = { ...website, publishedUrl: data.url };
-      updateWebsite({ publishedUrl: data.url });
+      const publishedProject = {
+        ...website,
+        publishedUrl: data.url,
+        hostingProvider: useSharedHosting ? "shared" : "pages"
+      };
+      updateWebsite({ publishedUrl: data.url, hostingProvider: publishedProject.hostingProvider });
       await cloudProjectAction("save", { projectName, project: publishedProject });
       setMessage(data.message || "Website published successfully.");
     } catch (error) {
@@ -1016,7 +2111,62 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
+  const manageSharedDomain = async (action = "add") => {
+    const domain = String(action === "add" ? sharedDomainInput : sharedDomainResult?.domain || sharedDomainInput).trim();
+    if (!domain) return setMessage("Enter a custom domain first.");
+    if (action === "remove" && !window.confirm(
+      `Remove ${domain} from this shared-hosted website? Its platform subdomain will remain available. You must also remove the old DNS CNAME and validation TXT records.`
+    )) return;
+    if (action === "primary" && !window.confirm(
+      `Have you already pointed ${domain} to the displayed CNAME target and allowed DNS to propagate? Only confirm after both hostname and TLS statuses are active.`
+    )) return;
+    setCloudLoading(true);
+    try {
+      const response = await fetch("/api/shared-domain", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action,
+          projectId: website.projectId,
+          ownerKey: website.ownerKey,
+          domain
+        })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || `Shared custom-domain ${action} failed (HTTP ${response.status}).`);
+      }
+      if (action === "remove") {
+        setSharedDomainResult(null);
+        setSharedDomainInput("");
+        updateWebsite({ sharedDomain: null });
+        await cloudProjectAction("save", {
+          projectName,
+          project: { ...website, sharedDomain: null }
+        });
+        setMessage(data.message || "Custom domain removed; platform hostname remains active.");
+        return;
+      }
+      const updated = { ...(sharedDomainResult || {}), ...data };
+      setSharedDomainResult(updated);
+      setSharedDomainInput(data.domain || domain);
+      updateWebsite({ sharedDomain: updated });
+      await cloudProjectAction("save", {
+        projectName,
+        project: { ...website, sharedDomain: updated }
+      });
+      setMessage(data.message || "Shared custom-domain status updated.");
+    } catch (error) {
+      setMessage(error.message || "Could not manage the shared custom domain.");
+    } finally {
+      setCloudLoading(false);
+    }
+  };
+
   const addCustomDomain = async () => {
+    if (website.hostingProvider === "shared") {
+      return manageSharedDomain("add");
+    }
     if (!publishedUrl) return setMessage("Publish the website before connecting a custom domain.");
     setCloudLoading(true);
     try {
@@ -1045,8 +2195,14 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const refreshCustomDomain = async (action = "status") => {
+    if (website.hostingProvider === "shared") {
+      return manageSharedDomain(action);
+    }
     const domain = customDomainResult?.domain || customDomainInput;
     if (!domain) return setMessage("Enter or add a custom domain first.");
+    if (action === "remove" && !window.confirm(
+      `Remove ${domain} from this Cloudflare Pages website? The website will remain published at its Pages URL.`
+    )) return;
     setCloudLoading(true);
     try {
       const response = await fetch("/api/custom-domain", {
@@ -1062,6 +2218,17 @@ export default function WebsiteStudio({ onBack }) {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) throw new Error(data.error || `Custom domain ${action} failed (HTTP ${response.status}).`);
+      if (action === "remove") {
+        setCustomDomainResult(null);
+        setCustomDomainInput("");
+        updateWebsite({ customDomain: null });
+        await cloudProjectAction("save", {
+          projectName,
+          project: { ...website, customDomain: null }
+        });
+        setMessage(data.message || "Custom domain removed. Your Pages website remains online.");
+        return;
+      }
       const updatedDomain = {
         ...customDomainResult,
         ...data,
@@ -1082,6 +2249,15 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const saveCloudProject = async () => {
+    try {
+      const projectBytes = new TextEncoder().encode(JSON.stringify(website)).length;
+      if (projectBytes > 1500 * 1024) {
+        setMessage("Cloud Save limit is 1.5 MB. Reduce embedded images, icons, custom fonts or custom code, then try again.");
+        return;
+      }
+    } catch {
+      return setMessage("Project size could not be estimated. Export a private JSON backup before trying Cloud Save.");
+    }
     setCloudLoading(true);
     try {
       const data = await cloudProjectAction("save", { projectName, project: website });
@@ -1098,8 +2274,9 @@ export default function WebsiteStudio({ onBack }) {
     setCloudLoading(true);
     try {
       const data = await cloudProjectAction("load");
-      const loaded = normalizeWebsite(data.project, website);
+      const loaded = normalizeWebsite({ ...data.project, ownerKey: website.ownerKey }, website);
       setWebsite(loaded);
+      rememberCloudProject(loaded, data.projectName || projectName);
       setInboxActivated(true);
       setActivePageId(loaded.pages[0]?.id || null);
       setActiveSectionId(null);
@@ -1133,6 +2310,8 @@ export default function WebsiteStudio({ onBack }) {
       const data = await cloudProjectAction("restore", { version });
       const restored = normalizeWebsite(data.project, website);
       setWebsite(restored);
+      rememberCloudProject(restored, projectName);
+      setInboxActivated(true);
       setActivePageId(restored.pages[0]?.id || null);
       setActiveSectionId(null);
       setShowCloudHistory(false);
@@ -1149,6 +2328,7 @@ export default function WebsiteStudio({ onBack }) {
     try {
       const data = await cloudProjectAction("rename", { projectName });
       setProjectName(data.projectName || projectName);
+      rememberCloudProject(website, data.projectName || projectName);
       setMessage("Cloud project renamed successfully.");
     } catch (error) {
       setMessage(error.message || "Cloud project rename failed.");
@@ -1158,14 +2338,23 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const deleteCloudProject = async () => {
-    if (!window.confirm("Delete this cloud project, its saved versions, and its Owner Inbox messages? Local copies and private backups will remain. Any already-published website and custom domain will stay online, but its contact inbox will be removed and its forms will stop storing messages.")) return;
+    const hostingNotice = website.hostingProvider === "shared"
+      ? " Its shared-hosted public website, platform subdomain, and release files will also be removed. Remove any connected Cloudflare for SaaS custom domains in Publish & Domains before deleting this project."
+      : " Any Pages-published website and connected custom domain will stay online, but its contact inbox will be removed and its forms will stop storing messages.";
+    if (!window.confirm("Delete this cloud project, its saved versions, and its Owner Inbox messages? Local copies and private backups will remain." + hostingNotice)) return;
     setCloudLoading(true);
     try {
       const data = await cloudProjectAction("delete");
+      setCloudProjects(current => current.filter(item => item.projectId !== website.projectId));
       setShowCloudHistory(false);
       setCloudHistory([]);
       setInboxActivated(false);
       setInboxMessages([]);
+      setInboxHasMore(false);
+      if (website.hostingProvider === "shared") {
+        updateWebsite({ publishedUrl: "", hostingProvider: "pages" });
+        setPublishedUrl("");
+      }
       setMessage(data.message || "Cloud project deleted.");
     } catch (error) {
       setMessage(error.message || "Cloud project deletion failed.");
@@ -1183,7 +2372,9 @@ export default function WebsiteStudio({ onBack }) {
         ownerKey: makeOwnerKey(),
         name: `${website.name} Copy`,
         publishedUrl: "",
-        customDomain: null
+        hostingProvider: "pages",
+        customDomain: null,
+        sharedDomain: null
       };
       const duplicateName = `${projectName.trim() || "Website Project"} Copy`.slice(0, 80);
       const data = await cloudProjectAction("save", {
@@ -1205,12 +2396,12 @@ export default function WebsiteStudio({ onBack }) {
 
   const downloadPrivateBackup = () => {
     const blob = new Blob([JSON.stringify(website, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${slugify(website.name)}-PRIVATE-project-backup.json`;
-    a.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    triggerBlobDownload(blob, `${slugify(website.name)}-PRIVATE-project-backup.json`, {
+      documentRef: document,
+      urlApi: URL,
+      schedule: window.setTimeout.bind(window),
+      revokeDelayMs: 60000
+    });
     setMessage("Private backup downloaded. इसमें Owner Key है—इसे public website/ZIP में upload न करें।");
   };
 
@@ -1281,7 +2472,9 @@ export default function WebsiteStudio({ onBack }) {
         ownerKey: makeOwnerKey(),
         name: `${original.name} Copy`,
         publishedUrl: "",
-        customDomain: null
+        hostingProvider: "pages",
+        customDomain: null,
+        sharedDomain: null
       }, website);
       Object.defineProperty(saved, nextName, { value: duplicate, enumerable: true, configurable: true, writable: true });
       localStorage.setItem("acu-website-projects", JSON.stringify(saved));
@@ -1398,6 +2591,7 @@ export default function WebsiteStudio({ onBack }) {
       }
       const loaded = normalizeWebsite(saved[choice], website);
       setWebsite(loaded);
+      setInboxActivated(false);
       setActivePageId(loaded.pages[0].id);
       setActiveSectionId(null);
       setProjectName(choice);
@@ -1409,13 +2603,12 @@ export default function WebsiteStudio({ onBack }) {
 
   const downloadProjectJSON = () => {
     const blob = new Blob([JSON.stringify(website, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${slugify(website.name)}-PRIVATE-project-backup.json`;
-    a.click();
-    // Keep the object URL alive long enough for mobile browsers to start the download.
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    triggerBlobDownload(blob, `${slugify(website.name)}-PRIVATE-project-backup.json`, {
+      documentRef: document,
+      urlApi: URL,
+      schedule: window.setTimeout.bind(window),
+      revokeDelayMs: 60000
+    });
     setMessage("Private JSON backup exported. इसमें Owner Key है—इसे public website/ZIP या किसी के साथ share न करें।");
   };
 
@@ -1434,12 +2627,52 @@ export default function WebsiteStudio({ onBack }) {
           !/^[A-Za-z0-9_-]{40,64}$/.test(rawProject.ownerKey)) {
         throw new Error("This backup is missing its original Website ID or private Owner Key. No replacement key was created.");
       }
-      const imported = normalizeWebsite(rawProject);
+      // A backup file is user-controlled. First authenticate its original
+      // project identity, then restore provider/domain state only from D1.
+      const importedDomain = String(rawProject.customDomain?.domain || "").trim().toLowerCase().replace(/\.$/, "");
+      const validImportedDomain = importedDomain.length <= 253 &&
+        /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(importedDomain) &&
+        !importedDomain.endsWith(".pages.dev");
+      let trustedCloudProject = null;
+      let trustedCloudProjectName = "";
+      try {
+        const cloudData = await cloudProjectAction("load", {}, {
+          projectId: rawProject.projectId,
+          ownerKey: rawProject.ownerKey
+        });
+        trustedCloudProject = cloudData.project || null;
+        trustedCloudProjectName = String(cloudData.projectName || "").slice(0, 80);
+      } catch {
+        // An offline or non-cloud backup can still be imported locally, but
+        // provider status from the file itself is never trusted.
+      }
+      const imported = normalizeWebsite({
+        ...rawProject,
+        publishedUrl: trustedCloudProject
+          ? trustedCloudProject.publishedUrl || ""
+          : rawProject.hostingProvider === "shared"
+            ? ""
+            : rawProject.publishedUrl,
+        hostingProvider: trustedCloudProject?.hostingProvider || "pages",
+        sharedDomain: trustedCloudProject ? trustedCloudProject.sharedDomain || null : null,
+        customDomain: trustedCloudProject
+          ? trustedCloudProject.customDomain || null
+          : validImportedDomain
+            ? { domain: importedDomain, status: "pending" }
+            : null
+      }, { projectId: rawProject.projectId, ownerKey: rawProject.ownerKey });
       setWebsite(imported);
-      setInboxActivated(false);
-      setProjectName(`${imported.name || "Website"} Project`.slice(0, 80));
+      setInboxActivated(Boolean(trustedCloudProject));
+      if (trustedCloudProject) {
+        rememberCloudProject(imported, trustedCloudProjectName || `${imported.name || "Website"} Project`);
+      }
+      setProjectName(trustedCloudProjectName || `${imported.name || "Website"} Project`.slice(0, 80));
       setActivePageId(imported.pages[0].id);
-      setMessage("Project imported successfully.");
+      setActiveSectionId(null);
+      setShowQualityReport(false);
+      setMessage(trustedCloudProject
+        ? "Backup imported. Verified cloud hosting settings were restored from your authenticated project."
+        : "Backup imported locally. Saved hosting/domain status was not trusted; re-publish and re-verify before using the old URL.");
     } catch (error) {
       setMessage(error.message === "Project file is larger than 10 MB."
         ? error.message
@@ -1448,16 +2681,82 @@ export default function WebsiteStudio({ onBack }) {
     event.target.value = "";
   };
 
+
+  const importExistingHTML = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error("HTML file is larger than 5 MB.");
+      }
+      const imported = parseImportedExistingHTML(await file.text(), file.name);
+      const fresh = starterWebsite();
+      const next = normalizeWebsite({
+        ...fresh,
+        name: imported.name,
+        header: { ...fresh.header, brandText: imported.name },
+        seo: {
+          title: imported.name,
+          description: imported.description || `Welcome to ${imported.name}.`,
+          language: imported.language
+        },
+        customCode: {
+          html: imported.html,
+          css: imported.css,
+          js: "",
+          react: ""
+        },
+        pages: [{
+          id: makeId(),
+          title: "Home",
+          slug: "index",
+          seoTitle: imported.name,
+          seoDescription: imported.description,
+          sections: []
+        }],
+        publishedUrl: "",
+        hostingProvider: "pages",
+        customDomain: null,
+        sharedDomain: null
+      });
+      setWebsite(next);
+      setProjectName(`${imported.name} Project`.slice(0, 80));
+      setActivePageId(next.pages[0].id);
+      setActiveSectionId(null);
+      setInboxActivated(false);
+      setPublishedUrl("");
+      setCustomDomainResult(null);
+      setCustomDomainInput("");
+      setMessage(`Existing HTML imported into a new project. Open Advanced Code Editor to edit its HTML/CSS. ${imported.warnings.join(" ")}`);
+    } catch (error) {
+      setMessage(error.message || "Could not import this HTML file.");
+    }
+    event.target.value = "";
+  };
+
   const exportWebsite = async () => {
     try {
+      const report = auditWebsite(website, { inboxActivated });
+      setQualityReport(report);
+      setShowQualityReport(true);
+      const securityErrors = report.filter(item => item.level === "error" && item.location === "Security");
+      if (securityErrors.length) {
+        setMessage("ZIP export blocked: remove the private Website Owner Key or exposed private credentials from public content first.");
+        return;
+      }
       const zip = new JSZip();
-      zip.file("index.html", makePageHTML(website, website.pages[0]));
+      zip.file("index.html", makePageHTML(website, website.pages[0], "", { mode: "export" }));
       website.pages.slice(1).forEach(page => {
-        zip.file(`${slugify(page.slug)}.html`, makePageHTML(website, page));
+        zip.file(`${slugify(page.slug)}.html`, makePageHTML(website, page, "", { mode: "export" }));
       });
-      const seoBaseUrl = website.customDomain?.status === "active" && website.customDomain?.domain
-        ? `https://${website.customDomain.domain}`
-        : publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`;
+      const activeSharedDomain = website.sharedDomain?.status === "verified" &&
+        website.sharedDomain?.tlsStatus === "active" && website.sharedDomain?.isPrimary &&
+        website.sharedDomain?.domain ? website.sharedDomain.domain : "";
+      const seoBaseUrl = activeSharedDomain
+        ? `https://${activeSharedDomain}`
+        : website.customDomain?.status === "active" && website.customDomain?.domain
+          ? `https://${website.customDomain.domain}`
+          : publishedUrl || `https://${getPagesProjectName(website.name, website.projectId)}.pages.dev`;
       const seoFiles = buildSeoFiles(website, seoBaseUrl);
       zip.file("sitemap.xml", seoFiles.sitemap);
       zip.file("robots.txt", seoFiles.robots);
@@ -1471,7 +2770,18 @@ export default function WebsiteStudio({ onBack }) {
         zip.file("react-source/src/main.jsx",
           'import React from "react";\nimport { createRoot } from "react-dom/client";\nimport App from "./App.jsx";\nimport "./style.css";\ncreateRoot(document.getElementById("root")).render(<React.StrictMode><App /></React.StrictMode>);\n'
         );
-        zip.file("react-source/src/style.css", "/* Add your React app styles here. */\n");
+        const reactFontCSS = (website.customFonts || []).map((font, index) => {
+          const extension = font.format === "woff2" ? "woff2"
+            : font.format === "woff" ? "woff"
+              : font.format === "truetype" ? "ttf"
+                : font.format === "opentype" ? "otf" : "";
+          const base64 = String(font.dataUrl || "").match(/^data:font\/(?:woff2|woff|ttf|otf);base64,([A-Za-z0-9+/]+={0,2})$/)?.[1];
+          if (!extension || !base64) return "";
+          const fileName = `font-${index + 1}-${slugify(font.name)}.${extension}`;
+          zip.file(`react-source/public/fonts/${fileName}`, base64, { base64: true });
+          return `@font-face{font-family:"${font.name}";src:url("/fonts/${fileName}") format("${font.format}");font-display:swap;}`;
+        }).filter(Boolean).join("\n");
+        zip.file("react-source/src/style.css", `${reactFontCSS}\nbody{font-family:${website.theme?.font || "Arial, sans-serif"};}\n`);
         zip.file("react-source/index.html",
           '<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>React Website</title></head><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>\n'
         );
@@ -1493,16 +2803,19 @@ export default function WebsiteStudio({ onBack }) {
       }
 
       zip.file("README.txt",
-        `${website.name}\n\nWebsite exported from AI Creation Universe.\nOpen index.html to view your website.\n\nThe source folder contains editable custom HTML, CSS and JavaScript. If a React component was added, the react-source folder contains a Vite React starter project.\n\nContact forms send messages to the AI Creation Universe contact service and require the website owner's inbox to be activated first. The exported form contains the public Website ID only; never put your private Owner Key in public files.`
+        `${website.name}\n\nWebsite exported from AI Creation Universe.\nFirst extract the entire ZIP into one folder, then open the extracted index.html. Do not preview index.html from inside the ZIP archive because some Android file managers cannot resolve sibling pages while browsing an archive.\n\nThe source folder contains editable custom HTML, CSS and JavaScript. If a React component was added, the react-source folder contains a Vite React starter project.\n\nContact forms send messages to the AI Creation Universe contact service and require the website owner's inbox to be activated first. For security, submissions are accepted only from this project's platform-published URL or a verified custom domain saved in Website Studio. If you host this ZIP on an unrelated third-party domain, configure your own backend endpoint in Database & API Integrations. The exported form contains the public Website ID only; never put your private Owner Key in public files.`
       );
-      const blob = await zip.generateAsync({ type: "blob" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${slugify(website.name)}-website.zip`;
-      a.click();
-      // Delay cleanup so the browser can finish opening the generated ZIP download.
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const blob = await zip.generateAsync({
+        type: "blob",
+        compression: "DEFLATE",
+        compressionOptions: { level: 6 }
+      });
+      triggerBlobDownload(blob, `${slugify(website.name)}-website.zip`, {
+        documentRef: document,
+        urlApi: URL,
+        schedule: window.setTimeout.bind(window),
+        revokeDelayMs: 60000
+      });
       setMessage("Website ZIP exported successfully.");
     } catch (error) {
       setMessage("ZIP export failed: " + error.message);
@@ -1575,7 +2888,7 @@ export default function WebsiteStudio({ onBack }) {
       const field = activeSection.type === "hero" ? "heroBackgroundImage" : "image";
       const embeddedImageBytes = website.pages.reduce((total, page) =>
         total + (page.sections || []).reduce((pageTotal, section) =>
-          pageTotal + ["image", "heroBackgroundImage"].reduce((sectionTotal, imageField) => {
+          pageTotal + ["image", "heroBackgroundImage", "iconImage"].reduce((sectionTotal, imageField) => {
             const source = section[imageField];
             return sectionTotal + (typeof source === "string" && source.startsWith("data:image/") ? source.length : 0);
           }, 0), 0), 0);
@@ -1588,6 +2901,79 @@ export default function WebsiteStudio({ onBack }) {
       setMessage(`Image optimized to ${Math.round(outputBlob.size / 1024)} KB and added to the selected section.`);
     } catch (error) {
       setMessage(error.message || "Image upload failed. Please try another image.");
+    } finally {
+      event.target.value = "";
+    }
+  };
+
+  const uploadIcon = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file || !activeSection) return;
+    try {
+      if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type)) {
+        throw new Error("Choose a PNG, JPG, WebP or GIF icon.");
+      }
+      if (file.size > 120 * 1024) throw new Error("Icon files must be smaller than 120 KB.");
+      const reader = new FileReader();
+      const dataUrl = await new Promise((resolve, reject) => {
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Icon upload failed. Please try again."));
+        reader.readAsDataURL(file);
+      });
+      if (typeof dataUrl !== "string" || !safeImageSource(dataUrl)) throw new Error("This icon format is not supported.");
+      const embeddedBytes = website.pages.reduce((total, page) =>
+        total + (page.sections || []).reduce((pageTotal, section) =>
+          pageTotal + ["image", "heroBackgroundImage", "iconImage"].reduce((sectionTotal, field) =>
+            sectionTotal + (typeof section[field] === "string" && section[field].startsWith("data:image/") ? section[field].length : 0), 0), 0), 0);
+      const previous = typeof activeSection.iconImage === "string" && activeSection.iconImage.startsWith("data:image/")
+        ? activeSection.iconImage.length : 0;
+      if (embeddedBytes - previous + dataUrl.length > 900000) {
+        throw new Error("Keep all uploaded images and icons under 900 KB total. Use HTTPS URLs for additional assets.");
+      }
+      updateSection(activeSection.id, { iconImage: dataUrl });
+      setMessage("Icon uploaded and added to the selected section.");
+    } catch (error) {
+      setMessage(error.message || "Icon upload failed.");
+    } finally {
+      event.target.value = "";
+    }
+  };
+
+  const uploadCustomFont = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const extension = String(file.name || "").split(".").pop().toLowerCase();
+      const formats = { woff2: ["font/woff2", "woff2"], woff: ["font/woff", "woff"], ttf: ["font/ttf", "truetype"], otf: ["font/otf", "opentype"] };
+      const format = formats[extension];
+      if (!format) throw new Error("Choose a .woff2, .woff, .ttf or .otf font file.");
+      if (file.size > 120 * 1024) throw new Error("Each custom font file must be smaller than 120 KB.");
+      if ((website.customFonts || []).length >= 4) throw new Error("You can upload up to 4 custom fonts.");
+      const fontName = String(file.name || "Custom Font").replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9 _-]/g, "").trim().replace(/\s+/g, " ").slice(0, 48) || "Custom Font";
+      if ((website.customFonts || []).some(font => font.name.toLowerCase() === fontName.toLowerCase())) {
+        throw new Error("A font with this name is already uploaded. Rename the file and try again.");
+      }
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const signature = String.fromCharCode(...bytes.slice(0, 4));
+      const validSignature = extension === "woff2" ? signature === "wOF2"
+        : extension === "woff" ? signature === "wOFF"
+          : extension === "otf" ? signature === "OTTO"
+            : extension === "ttf" ? (signature === "true" || (bytes[0] === 0 && bytes[1] === 1 && bytes[2] === 0 && bytes[3] === 0))
+              : false;
+      if (!validSignature) throw new Error("The file content does not match its font extension. Choose a valid font file.");
+      let binary = "";
+      for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+      }
+      const dataUrl = `data:${format[0]};base64,${btoa(binary)}`;
+      const total = (website.customFonts || []).reduce((sum, font) => sum + font.dataUrl.length, 0);
+      if (total + dataUrl.length > 360000) throw new Error("Total embedded custom font data must stay under 360 KB.");
+      const font = { id: makeId(), name: fontName, format: format[1], dataUrl };
+      const customFonts = [...(website.customFonts || []), font];
+      updateWebsite({ customFonts, theme: { ...website.theme, font: `"${fontName}", sans-serif` } });
+      setMessage(`Custom font "${fontName}" uploaded and applied to the website.`);
+    } catch (error) {
+      setMessage(error.message || "Custom font upload failed.");
     } finally {
       event.target.value = "";
     }
@@ -1613,19 +2999,24 @@ export default function WebsiteStudio({ onBack }) {
   const previewPage = (page) => {
     const theme = website.theme;
     return (
-      <div style={{ background: theme.background, color: theme.text, fontFamily: theme.font, fontSize: (theme.bodyFontSize || 18) + "px", minHeight: 400 }}>
-        <header style={{ padding: 14, background: website.headerFooter?.headerBackgroundColor || theme.surface, color: website.headerFooter?.headerTextColor || theme.text, display: "flex", flexWrap: "wrap", gap: 14,
-          alignItems: "center", justifyContent: website.headerFooter?.layout === "centered" ? "center" : "space-between",
-          flexDirection: website.headerFooter?.layout === "centered" ? "column" : "row",
-          position: website.headerFooter?.sticky ? "sticky" : "relative", top: 0, zIndex: 5 }}>
-          {website.headerFooter?.showBrand !== false && <strong>{website.headerFooter?.brandText || website.name}</strong>}
-          {website.headerFooter?.showNavigation !== false && <nav aria-label="Main navigation" style={{
-            display: "flex", flexWrap: "wrap", gap: (website.headerFooter?.navGap || 20), justifyContent: website.headerFooter?.navAlignment === "left" ? "flex-start" : website.headerFooter?.navAlignment === "center" ? "center" : "flex-end"
-          }}>
-            {website.pages.map(p => <button key={p.id} onClick={() => setActivePageId(p.id)}
-              style={{ border: 0, borderBottom: website.headerFooter?.navStyle === "underline" ? "2px solid currentColor" : "0", borderRadius: website.headerFooter?.navStyle === "pills" ? 999 : 0, padding: website.headerFooter?.navStyle === "pills" ? "8px 13px" : "6px 2px", background: website.headerFooter?.navStyle === "pills" ? "rgba(127,127,127,.13)" : "transparent", color: website.headerFooter?.headerTextColor || theme.text, cursor: "pointer" }}>{p.title}</button>)}
-          </nav>}
-        </header>
+      <div style={{ background: theme.background, color: theme.text, fontFamily: theme.font, minHeight: 400 }}>
+        <style>{buildCustomFontFaceCSS(website.customFonts)}</style>
+        <nav aria-label="Website preview navigation" style={{
+          padding: 14, background: theme.surface, display: "flex", flexWrap: "wrap",
+          gap: 14, alignItems: "center",
+          position: website.header?.sticky ? "sticky" : "relative",
+          top: website.header?.sticky ? 0 : undefined,
+          zIndex: website.header?.sticky ? 5 : undefined
+        }}>
+          {website.header?.showBrand !== false && <strong>{website.header?.brandText || website.name}</strong>}
+          {website.header?.showNavigation !== false && website.pages.map(p => (
+            <button key={p.id} onClick={() => setActivePageId(p.id)} aria-current={p.id === activePageId ? "page" : undefined}
+              style={{ border: 0, background: "transparent", color: theme.text, cursor: "pointer" }}>
+              {p.title}
+            </button>
+          ))}
+        </nav>
+        <main id="studio-preview-main">
         {page.sections.map(section => (
           <section key={section.id} onClick={() => setActiveSectionId(section.id)}
             style={{
@@ -1645,12 +3036,14 @@ export default function WebsiteStudio({ onBack }) {
             }}>
             {section.type === "hero" ? (
               <div style={{ width: "min(100%, 900px)", position: "relative", zIndex: 1 }}>
+                {section.iconImage && <img src={section.iconImage} alt="" aria-hidden="true" style={{ width: 56, height: 56, objectFit: "contain", margin: "0 auto 16px" }} />}
                 {section.title && <h1 style={{ fontFamily: theme.headingFont || theme.font, fontSize: "clamp(34px, 6vw, 64px)", lineHeight: 1.08, textShadow: "0 3px 18px #0008" }}>{section.title}</h1>}
                 {section.subtitle && <p style={{ fontSize: "clamp(15px, 2vw, 20px)", textShadow: "0 2px 12px #0008" }}>{section.subtitle}</p>}
                 {section.buttonText && <button style={{ background: "#fff", color: "#172033", border: 0, padding: "13px 24px", borderRadius: 8, fontWeight: 800 }}>{section.buttonText}</button>}
               </div>
             ) : (
               <>
+                {section.iconImage && <img src={section.iconImage} alt="" aria-hidden="true" style={{ width: 48, height: 48, objectFit: "contain", margin: "0 auto 12px" }} />}
                 {section.image && <img src={section.image} alt={section.imageAlt || section.title || ""} style={{ maxWidth: "100%", maxHeight: 220, objectFit: "cover", borderRadius: 10 }} />}
                 {section.title && <h2 style={{ fontFamily: theme.headingFont || theme.font }}>{section.title}</h2>}
                 {section.subtitle && <p>{section.subtitle}</p>}
@@ -1672,28 +3065,30 @@ export default function WebsiteStudio({ onBack }) {
                     })}
                   </div>
                 )}
-                {section.buttonText && !["contact", "form", "footer"].includes(section.type) && <button style={{ background: theme.accent, color: "white", border: 0, padding: "10px 18px", borderRadius: 7 }}>{section.buttonText}</button>}
+                {section.buttonText && !["contact", "form", "login", "register", "footer"].includes(section.type) && <button style={{ background: theme.accent, color: "white", border: 0, padding: "10px 18px", borderRadius: 7 }}>{section.buttonText}</button>}
               </>
             )}
-            {(section.type === "contact" || section.type === "form") && (
-              <form onSubmit={async e => {
+            {(section.type === "login" || section.type === "register") && (
+              <form onSubmit={e => {
                 e.preventDefault();
-                const form = e.currentTarget;
-                const button = form.querySelector('button[type="submit"]');
-                const status = form.querySelector('[role="status"]');
-                const values = Object.fromEntries(new FormData(form).entries());
-                button.disabled = true; status.textContent = "Sending...";
-                try {
-                  const response = await fetch("/api/contact-submit", {
-                    method: "POST",
-                    headers: { "Content-Type": "text/plain;charset=UTF-8" },
-                    body: JSON.stringify(values)
-                  });
-                  const result = await response.json().catch(() => ({}));
-                  if (!response.ok || !result.success) throw new Error(result.error || "Message could not be sent.");
-                  form.reset(); status.textContent = "Message sent successfully.";
-                } catch (error) { status.textContent = error.message || "Please try again later."; }
-                finally { button.disabled = false; }
+                const status = e.currentTarget.querySelector('[role="status"]');
+                if (status) status.textContent = "Preview only — configure Supabase Auth and publish the website to enable account access.";
+              }}
+                onClick={e => e.stopPropagation()}
+                style={{ maxWidth: 400, margin: "15px auto", display: "grid", gap: 10, textAlign: "left" }}>
+                <label>Email address<input type="email" required disabled placeholder="you@example.com" /></label>
+                <label>Password<input type="password" required minLength={8} disabled placeholder="At least 8 characters" /></label>
+                {section.type === "register" && <label>Confirm password<input type="password" required minLength={8} disabled placeholder="Enter password again" /></label>}
+                <button type="submit" disabled>{section.buttonText || (section.type === "register" ? "Create Account" : "Sign In")}</button>
+                <p style={{ fontSize: 13, padding: 10, background: "#fff7ed", color: "#9a3412", borderRadius: 7 }}>Preview only — configure Supabase Auth and publish the website to enable account access.</p>
+                <p role="status" aria-live="polite"></p>
+              </form>
+            )}
+            {(section.type === "contact" || section.type === "form") && (
+              <form onSubmit={e => {
+                e.preventDefault();
+                const status = e.currentTarget.querySelector('[role="status"]');
+                if (status) status.textContent = "Preview only — publish the website to enable contact submissions.";
               }}
                 onClick={e => e.stopPropagation()}
                 style={{ maxWidth: 400, margin: "15px auto", display: "grid", gap: 10, textAlign: "left" }}>
@@ -1702,14 +3097,17 @@ export default function WebsiteStudio({ onBack }) {
                 <label>Email address<input name="email" required type="email" maxLength="254" aria-label="Email address" placeholder="Email address" /></label>
                 <label>Your message<textarea name="message" required maxLength="5000" aria-label="Your message" placeholder="Your message" /></label>
                 <label aria-hidden="true" style={{ position: "absolute", left: "-10000px" }}>Leave empty<input name="website" tabIndex="-1" autoComplete="off" /></label>
-                <button type="submit">{section.buttonText || "Send Message"}</button><p role="status" aria-live="polite"></p>
+                <p style={{ fontSize: 13, padding: 10, background: "#fff7ed", color: "#9a3412", borderRadius: 7 }}>Preview only — publish the website to enable contact submissions.</p><button type="submit" disabled>{section.buttonText || "Send Message"}</button><p style={{ fontSize: 12, opacity: 0.78, margin: 0 }}>Your contact details are sent to this website owner so they can respond. Please do not submit sensitive information.</p><p role="status" aria-live="polite"></p>
               </form>
             )}
           </section>
         ))}
-        {website.headerFooter?.showFooter !== false && <footer style={{ padding: 24, textAlign: "center", background: website.headerFooter?.footerBackgroundColor || theme.surface, color: website.headerFooter?.footerTextColor || theme.text }}>
-          {website.headerFooter?.footerText || ("© 2026 " + website.name + ". All rights reserved.")}
-        </footer>}
+        </main>
+        {website.footer?.show !== false && !page.sections.some(section => section.type === "footer") && (
+          <footer style={{ padding: 24, background: theme.surface, color: theme.text, textAlign: "center" }}>
+            {website.footer?.text || `© ${website.name}. All rights reserved.`}
+          </footer>
+        )}
       </div>
     );
   };
@@ -1759,7 +3157,7 @@ export default function WebsiteStudio({ onBack }) {
           <h1>Build a complete website. <em>Your way.</em></h1>
           <p>Generate with AI, design every page, edit each section, preview every screen size, and publish when your site is ready.</p>
           <div className="ws-studio-capabilities">
-            <span>✦ AI generation</span><span>◇ Visual editing</span><span>▣ Responsive preview</span><span>↗ Publish & export</span>
+            <span>✦ AI generation & editing</span><span>◇ Visual editing</span><span>▣ Responsive preview</span><span>▧ Images, icons & fonts</span><span>✓ Forms & authentication</span><span>↗ Publish & export</span>
           </div>
         </div>
         <div className="ws-studio-intro-art" aria-hidden="true"><div className="ws-studio-orbit"></div><div className="ws-studio-window"><div></div><i></i><i></i><i></i><b></b></div><span>LIVE BUILDER</span></div>
@@ -1773,18 +3171,46 @@ export default function WebsiteStudio({ onBack }) {
         <button style={buttonStyle} onClick={loadProject}>Load Local</button>
         <button style={buttonStyle} onClick={() => { refreshSavedProjects(); setShowProjects(true); }}>My Projects</button>
         <button style={buttonStyle} onClick={saveCloudProject} disabled={cloudLoading}>{cloudLoading ? "Cloud..." : "Save to Cloud"}</button>
+        <button style={buttonStyle} onClick={() => setShowCloudProjects(true)}>My Cloud Projects ({cloudProjects.length})</button>
         <button style={buttonStyle} onClick={loadCloudProject} disabled={cloudLoading}>Load from Cloud</button>
         <button style={buttonStyle} onClick={loadCloudHistory} disabled={cloudLoading}>Cloud Versions</button>
         <button style={buttonStyle} onClick={() => { const next = !showHistory; setShowHistory(next); if (next) loadVersionHistory(); }}>Local History</button>
         <button style={buttonStyle} onClick={downloadProjectJSON} title="Exports a private backup that includes the Owner Key">Export Private JSON</button>
         <button style={buttonStyle} onClick={() => importRef.current?.click()}>Import JSON</button>
+        <button style={buttonStyle} onClick={() => existingHtmlImportRef.current?.click()}>Import Existing HTML</button>
         <button style={{ ...buttonStyle, background: "#6c5ce7", color: "#fff" }} onClick={exportWebsite}>Export Website ZIP</button>
         <button style={{ ...buttonStyle, background: "#0f766e", color: "#fff" }} onClick={publishWebsite} disabled={cloudLoading}>{cloudLoading ? "Publishing..." : "Publish / Update Website"}</button>
+        {website.hostingProvider === "shared" && <button style={buttonStyle} onClick={loadSharedReleases} disabled={sharedReleaseLoading || cloudLoading}>{sharedReleaseLoading ? "Loading releases..." : "Shared Release History"}</button>}
         <button style={buttonStyle} onClick={runWebsiteAudit}>Pre-publish Quality Check</button>
         <input ref={importRef} type="file" accept=".json,application/json" hidden onChange={importProject} />
+        <input ref={existingHtmlImportRef} type="file" accept=".html,.htm,text/html" hidden onChange={importExistingHTML} />
       </div>
 
       {message && <div style={{ padding: 10, background: "#eef2ff", borderRadius: 8, marginBottom: 12 }}>{message}</div>}
+      {showSharedReleases && <div className="studio-panel" style={{ marginBottom: 14 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+          <h3 style={{ margin: 0 }}>Shared Website Releases</h3>
+          <button style={buttonStyle} onClick={() => setShowSharedReleases(false)}>Close</button>
+        </div>
+        <p style={{ fontSize: 13 }}>Restore a previous published version. The current version is kept in history.</p>
+        {sharedReleases.length ? sharedReleases.map(release => (
+          <div key={release.releaseId} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", padding: 10, marginTop: 8, border: "1px solid #64748b", borderRadius: 8 }}>
+            <div style={{ minWidth: 0 }}>
+              <strong>{release.status === "published" ? "Active release" : "Previous release"}</strong>
+              <p style={{ margin: "4px 0 0", fontSize: 12, overflowWrap: "anywhere" }}>
+                Created {new Date(release.createdAt).toLocaleString()}
+                {release.archivedAt ? ` · Archived ${new Date(release.archivedAt).toLocaleString()}` : ""}
+                {" · "}{release.releaseId}
+              </p>
+            </div>
+            <button style={buttonStyle} onClick={() => restoreSharedRelease(release.releaseId)}
+              disabled={cloudLoading || release.releaseId === currentSharedReleaseId}>
+              {release.releaseId === currentSharedReleaseId ? "Currently Live" : "Restore"}
+            </button>
+          </div>
+        )) : <p style={{ fontSize: 13 }}>No completed shared-hosting releases were found.</p>}
+      </div>}
+
       {showQualityReport && <div className="studio-panel" style={{ marginBottom: 14 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
           <h3 style={{ margin: 0 }}>Pre-publish Quality Check</h3>
@@ -1799,6 +3225,46 @@ export default function WebsiteStudio({ onBack }) {
       </div>}
       {publishedUrl && <div className="studio-panel" style={{ marginBottom: 14 }}>
         <p style={{ margin: "0 0 12px", overflowWrap: "anywhere" }}>Published website: <a href={publishedUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#7dd3fc" }}>{publishedUrl}</a></p>
+        {website.hostingProvider === "shared" ? (
+          <>
+            {!sharedDomainCapability?.ready && <p style={{ fontSize: 13, color: "#fbbf24" }}>
+              Shared custom domains are not available in this environment yet. {sharedDomainCapability?.message || "Checking configuration..."}
+            </p>}
+            {sharedDomainCapability?.ready && !sharedDomainCapability?.creationEnabled && <p style={{ fontSize: 13, color: "#fbbf24" }}>
+              New shared custom-domain connections are disabled. Existing domains can still be checked or removed.
+            </p>}
+            <label>Custom Domain</label>
+            <input style={inputStyle} value={sharedDomainInput} disabled={!sharedDomainCapability?.ready || !sharedDomainCapability?.creationEnabled}
+              onChange={e => setSharedDomainInput(e.target.value)}
+              placeholder="www.example.com or shop.example.com" />
+            <button style={buttonStyle} onClick={() => manageSharedDomain("add")}
+              disabled={cloudLoading || !sharedDomainCapability?.ready || !sharedDomainCapability?.creationEnabled || !sharedDomainInput.trim()}>
+              {cloudLoading ? "Connecting..." : "Connect Shared Custom Domain"}
+            </button>
+            {sharedDomainResult && <div style={{ marginTop: 10, fontSize: 13 }}>
+              <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginBottom: 10 }}>
+                <button style={buttonStyle} onClick={() => manageSharedDomain("status")} disabled={cloudLoading || !sharedDomainCapability?.ready}>Refresh Domain Status</button>
+                <button style={buttonStyle} onClick={() => manageSharedDomain("retry")} disabled={cloudLoading || !sharedDomainCapability?.ready}>Retry Verification</button>
+                <button style={buttonStyle} onClick={() => manageSharedDomain("primary")} disabled={cloudLoading || !sharedDomainCapability?.ready || !sharedDomainCapability?.creationEnabled || sharedDomainResult.status !== "verified" || sharedDomainResult.tlsStatus !== "active"}>Make Primary Domain</button>
+                <button style={buttonStyle} onClick={() => manageSharedDomain("remove")} disabled={cloudLoading || !sharedDomainCapability?.ready}>Remove Domain</button>
+              </div>
+              <p>Domain: <strong>{sharedDomainResult.domain}</strong> · Hostname: <strong>{sharedDomainResult.providerStatus || sharedDomainResult.status}</strong> · TLS: <strong>{sharedDomainResult.sslStatus || sharedDomainResult.tlsStatus}</strong></p>
+              {sharedDomainResult.isPrimary && <p><strong>Primary custom domain</strong></p>}
+              <p>DNS CNAME: <strong>{sharedDomainResult.domain}</strong> → <strong>{sharedDomainResult.cnameTarget}</strong></p>
+              {sharedDomainResult.ownershipVerification?.name && <p>Ownership TXT name: <strong>{sharedDomainResult.ownershipVerification.name}</strong><br />Ownership TXT value: <strong>{sharedDomainResult.ownershipVerification.value}</strong></p>}
+              {(sharedDomainResult.sslValidationRecords || []).map((record, index) => (
+                <div key={index} style={{ padding: 8, border: "1px solid #64748b", borderRadius: 7, marginTop: 7 }}>
+                  {record.txt_name && <p>Certificate TXT name: <strong>{record.txt_name}</strong></p>}
+                  {record.txt_value && <p>Certificate TXT value: <strong>{record.txt_value}</strong></p>}
+                  {record.cname && <p>Certificate CNAME: <strong>{record.cname}</strong> → <strong>{record.cname_target}</strong></p>}
+                </div>
+              ))}
+              {(sharedDomainResult.verificationErrors || []).map((error, index) => <p key={index} style={{ color: "#fca5a5" }}>{error}</p>)}
+              {(sharedDomainResult.sslErrors || []).map((error, index) => <p key={index} style={{ color: "#fca5a5" }}>{error.message || String(error)}</p>)}
+              <p>Wait until Cloudflare reports hostname <strong>active</strong> and TLS <strong>active</strong>. Then point the CNAME to the target above, allow DNS to propagate, and only then make this the primary domain. Apex/root domains may require Cloudflare DNS flattening or a supported ALIAS record.</p>
+            </div>}
+          </>
+        ) : <>
         <label>Custom Domain</label>
         <input style={inputStyle} value={customDomainInput} onChange={e => setCustomDomainInput(e.target.value)}
           placeholder="www.example.com or example.com" />
@@ -1809,6 +3275,7 @@ export default function WebsiteStudio({ onBack }) {
           <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginBottom: 10 }}>
             <button style={buttonStyle} onClick={() => refreshCustomDomain("status")} disabled={cloudLoading}>Check DNS Status</button>
             <button style={buttonStyle} onClick={() => refreshCustomDomain("retry")} disabled={cloudLoading}>Retry Verification</button>
+            <button style={buttonStyle} onClick={() => refreshCustomDomain("remove")} disabled={cloudLoading}>Remove Domain</button>
           </div>
           <p>Domain: <strong>{customDomainResult.domain}</strong> · Status: <strong>{customDomainResult.status}</strong></p>
           {customDomainResult.validation?.status && <p>DNS validation: <strong>{customDomainResult.validation.status}</strong></p>}
@@ -1821,6 +3288,7 @@ export default function WebsiteStudio({ onBack }) {
           <p>HTTPS certificate activates after Cloudflare verifies the domain and DNS.</p>
           <p>After the domain status becomes active, click Publish / Update Website once more so each page's canonical URL and sitemap use your custom domain.</p>
         </div>}
+        </>}
       </div>}
 
       {showProjects && <div className="studio-panel" style={{ marginBottom: 18 }}>
@@ -1841,6 +3309,25 @@ export default function WebsiteStudio({ onBack }) {
             </div>
           </div>
         )) : <p style={{ fontSize: 13 }}>No local projects saved yet. Use Save Local to create one.</p>}
+      </div>}
+
+      {showCloudProjects && <div className="studio-panel" style={{ marginBottom: 18 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+          <h3 style={{ margin: 0 }}>My Cloud Projects on This Device</h3>
+          <button style={buttonStyle} onClick={() => setShowCloudProjects(false)}>Close</button>
+        </div>
+        <p style={{ fontSize: 13 }}>This private device-only list remembers the cloud projects and Owner Keys available in this browser. It is not an account-wide list and does not sync to other devices. Keep your private JSON backups safe.</p>
+        {cloudProjects.length ? cloudProjects.map(entry => (
+          <div key={entry.projectId} style={{ padding: 10, marginTop: 8, border: "1px solid #64748b", borderRadius: 9 }}>
+            <strong>{entry.projectName}</strong>
+            <p style={{ margin: "4px 0 8px", fontSize: 13 }}>{entry.websiteName} · {entry.publishedUrl ? "Published" : "Not published"} · Updated locally {new Date(entry.updatedAt).toLocaleString()}</p>
+            <p style={{ margin: "4px 0 8px", fontSize: 12, overflowWrap: "anywhere" }}>Website ID: {entry.projectId}</p>
+            <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
+              <button style={buttonStyle} onClick={() => openCloudProjectEntry(entry)} disabled={cloudLoading}>Open Cloud Project</button>
+              <button style={buttonStyle} onClick={() => forgetCloudProject(entry.projectId)} disabled={cloudLoading}>Forget on This Device</button>
+            </div>
+          </div>
+        )) : <p style={{ fontSize: 13 }}>No cloud projects are remembered on this device yet. Open a project and choose Save to Cloud.</p>}
       </div>}
 
       {showCloudHistory && <div className="studio-panel" style={{ marginBottom: 18 }}>
@@ -1878,19 +3365,41 @@ export default function WebsiteStudio({ onBack }) {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {!inboxActivated && <button style={buttonStyle} onClick={activateOwnerInbox}>Activate Owner Inbox</button>}
           <button style={buttonStyle} onClick={loadOwnerInbox} disabled={inboxLoading}>{inboxLoading ? "Loading..." : "Refresh Inbox"}</button>
+          <button style={buttonStyle} onClick={exportOwnerInboxCSV} disabled={!inboxMessages.length || inboxLoading}>{inboxLoading ? "Working..." : "Export All Inbox CSV"}</button>
           <button style={buttonStyle} onClick={downloadPrivateBackup}>Download Private Backup</button>
           <button style={buttonStyle} onClick={copyOwnerKey}>Copy Owner Key</button>
           <button style={buttonStyle} onClick={() => setOwnerKeyVisible(v => !v)}>{ownerKeyVisible ? "Hide Key" : "Show Key"}</button>
         </div>
         {ownerKeyVisible && <p style={{ padding: 10, background: "#fff", color: "#111827", overflowWrap: "anywhere", borderRadius: 8 }}>{website.ownerKey}</p>}
+        <div style={{ display: "flex", gap: 8, alignItems: "end", flexWrap: "wrap", marginTop: 12 }}>
+          <label style={{ display: "grid", gap: 6, fontSize: 13, flex: "1 1 220px" }}>
+            Automatic message retention
+            <select style={inputStyle} value={inboxRetentionDays}
+              onChange={event => setInboxRetentionDays(event.target.value)} disabled={!inboxActivated || inboxLoading}>
+              <option value="30">Delete after 30 days</option>
+              <option value="90">Delete after 90 days (default)</option>
+              <option value="180">Delete after 180 days</option>
+              <option value="365">Delete after 365 days</option>
+            </select>
+          </label>
+          <button style={buttonStyle} onClick={saveOwnerInboxRetention}
+            disabled={!inboxActivated || inboxLoading}>Save Retention</button>
+        </div>
+        <p style={{ fontSize: 12, opacity: 0.8 }}>Expired messages are removed automatically every day. You can export messages before their retention period ends.</p>
         <p style={{ fontSize: 12, color: "#fbbf24" }}>महत्वपूर्ण: Owner Key खोने पर Inbox access वापस पाना संभव नहीं हो सकता। इसे private रखें। Cloud Save या Inbox activation के लिए D1 migration और binding सही होना जरूरी है।</p>
-        {inboxMessages.length > 0 ? inboxMessages.map(item => (
+        {inboxMessages.length > 0 ? <>{inboxMessages.map(item => (
           <div key={item.id} style={{ marginTop: 10, padding: 12, border: "1px solid #64748b", borderRadius: 8 }}>
             <strong>{item.name}</strong> · <a href={`mailto:${encodeURIComponent(item.email)}`}>{item.email}</a>
             <p style={{ whiteSpace: "pre-wrap" }}>{item.message}</p>
-            <small>{item.createdAt ? new Date(item.createdAt).toLocaleString() : ""}</small>
+            <small>{item.isRead ? "Read" : "New"} · {item.createdAt ? new Date(item.createdAt).toLocaleString() : ""}</small>
+            <div style={{ marginTop: 8, display: "flex", gap: 8, flexWrap: "wrap" }}>
+              {!item.isRead && <button type="button" style={buttonStyle}
+                disabled={inboxLoading} onClick={() => markOwnerInboxMessageRead(item.id)}>Mark as Read</button>}
+              <button type="button" style={{ ...buttonStyle, background: "#991b1b", color: "#fff" }}
+                disabled={inboxLoading} onClick={() => deleteOwnerInboxMessage(item.id)}>Delete Message</button>
+            </div>
           </div>
-        )) : <p style={{ fontSize: 13 }}>अभी inbox में कोई message दिखाई नहीं दे रहा।</p>}
+        ))}{inboxHasMore && <button type="button" style={{ ...buttonStyle, width: "100%", marginTop: 10 }} disabled={inboxLoading} onClick={() => loadOwnerInbox({ append: true })}>{inboxLoading ? "Loading..." : "Load Older Messages"}</button>}</> : <p style={{ fontSize: 13 }}>अभी inbox में कोई message दिखाई नहीं दे रहा।</p>}
       </div>
 
       <div className="studio-panel" style={{ marginBottom: 14 }}>
@@ -1909,27 +3418,52 @@ export default function WebsiteStudio({ onBack }) {
         <div className="studio-panel">
           <h3>AI Website Generator</h3>
           <input style={inputStyle} value={projectName} onChange={e => setProjectName(e.target.value)} placeholder="Project name for saving" />
-          <textarea style={{ ...inputStyle, minHeight: 100 }} value={prompt}
-            onChange={e => setPrompt(e.target.value)}
+          <textarea style={{ ...inputStyle, minHeight: 100 }} value={prompt} maxLength={5000}
+            onChange={e => { setPrompt(e.target.value); setGenerationError(""); }}
             placeholder="Describe your website. Example: Create a modern gaming website with Home, About, Services, Gallery and Contact pages..." />
+          <small style={{ display: "block", textAlign: "right", opacity: .75 }}>{prompt.length.toLocaleString()} / 5,000 characters</small>
           <button disabled={loading} style={{ ...buttonStyle, background: "#6c5ce7", color: "#fff", width: "100%", opacity: loading ? .6 : 1 }}
             onClick={generateWebsite}>{loading ? "Generating..." : "✨ Generate Full Website with AI"}</button>
           <button disabled={loading} style={{ ...buttonStyle, width: "100%", marginTop: 8, opacity: loading ? .6 : 1 }}
+            onClick={reviseWebsiteWithAI}>{loading ? "Updating..." : "✏️ Update Existing Website with AI"}</button>
+          <small style={{ display: "block", marginTop: 4 }}>ऊपर बदलाव लिखें — जैसे नया section जोड़ें, रंग बदलें, Home page सुधारें या Contact page अपडेट करें। AI मौजूदा वेबसाइट को बदलेगा, नई वेबसाइट शुरू नहीं करेगा।</small>
+          <button disabled={loading} style={{ ...buttonStyle, width: "100%", marginTop: 8, opacity: loading ? .6 : 1 }}
             onClick={generateCodeWebsite}>{loading ? "Generating..." : "</> Generate HTML / CSS / JS / React Code"}</button>
+          {loading && <div className="ws-generation-status" role="status" aria-live="polite" aria-busy="true">
+            <div className="ws-generation-track"><div className="ws-generation-bar" /></div>
+            <p>AI is generating and validating your website/code. No fixed percentage is shown because generation time depends on the request and provider. Keep this tab open.</p>
+          </div>}
+          {generationError && <div role="alert" style={{ margin: "10px 0", padding: 10, border: "1px solid #b45309", borderRadius: 8 }}>
+            <p style={{ margin: "0 0 8px", fontSize: 12 }}>Generation failed. You can retry the same request.</p>
+            <button type="button" style={buttonStyle} onClick={() =>
+              lastGenerationMode === "code" ? generateCodeWebsite() :
+              lastGenerationMode === "revise" ? reviseWebsiteWithAI() : generateWebsite()
+            } disabled={loading}>
+              Retry {lastGenerationMode === "code" ? "Code Generation" : lastGenerationMode === "revise" ? "Website Update" : "Website Generation"}
+            </button>
+          </div>}
 
           <hr />
           <h3>Pages Manager</h3>
-          {website.pages.map(page => (
-            <div key={page.id} style={{ display: "flex", gap: 5, marginBottom: 7, alignItems: "center" }}>
-              <button style={{ ...buttonStyle, flex: 1, textAlign: "left", background: activePage?.id === page.id ? "#ede9fe" : "#fff" }}
+          {website.pages.map((page, index) => (
+            <div key={page.id} className="studio-page-row" draggable
+              onDragStart={e => e.dataTransfer.setData("page-index", String(index))}
+              onDragOver={e => e.preventDefault()}
+              onDrop={e => onPageDrop(e, index)}
+              style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 7, alignItems: "center" }}>
+              <button type="button" style={{ ...buttonStyle, flex: 1, minWidth: 120, textAlign: "left", background: activePage?.id === page.id ? "#ede9fe" : "#fff" }}
+                aria-current={activePage?.id === page.id ? "page" : undefined}
                 onClick={() => { setActivePageId(page.id); setActiveSectionId(null); }}>
-                {page.title} <small>/{page.slug === "index" ? "" : page.slug}</small>
+                ⠿ {page.title} <small>/{page.slug === "index" ? "" : page.slug}</small>
               </button>
+              <button type="button" style={buttonStyle} title="Move page up" aria-label={`Move page ${page.title} up`} disabled={index === 0} onClick={() => movePage(index, -1)}>↑</button>
+              <button type="button" style={buttonStyle} title="Move page down" aria-label={`Move page ${page.title} down`} disabled={index === website.pages.length - 1} onClick={() => movePage(index, 1)}>↓</button>
               <button type="button" style={buttonStyle} title="Rename page" aria-label={`Rename page ${page.title}`} onClick={() => renamePage(page.id)}>✎</button>
               <button type="button" style={buttonStyle} title="Duplicate page" aria-label={`Duplicate page ${page.title}`} onClick={() => duplicatePage(page.id)}>⧉</button>
               <button type="button" style={buttonStyle} title="Delete page" aria-label={`Delete page ${page.title}`} onClick={() => deletePage(page.id)}>×</button>
             </div>
           ))}
+          <small>Drag pages to reorder them, or use the up/down buttons.</small>
           <button style={{ ...buttonStyle, width: "100%" }} onClick={addPage}>+ Add Page</button>
 
           <hr />
@@ -1968,6 +3502,31 @@ export default function WebsiteStudio({ onBack }) {
             <label>Page Name</label>
             <input style={inputStyle} value={activePage.title}
               onChange={e => updatePage(activePage.id, { title: e.target.value })} />
+            <label>Page URL Slug</label>
+            <input style={inputStyle} value={activePage.slug === "index" ? "" : activePage.slug}
+              disabled={activePage.id === website.pages[0]?.id}
+              placeholder={activePage.id === website.pages[0]?.id ? "Homepage URL: /" : "about-us"}
+              onChange={e => updatePage(activePage.id, {
+                slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80)
+              })}
+              onBlur={() => {
+                if (activePage.id !== website.pages[0]?.id) {
+                  const slug = uniquePageSlug(activePage.slug || activePage.title, website.pages, activePage.id);
+                  if (slug !== activePage.slug) updatePage(activePage.id, { slug });
+                }
+              }} />
+            <small>{activePage.id === website.pages[0]?.id
+              ? "The first page is always the homepage and uses /."
+              : "Use lowercase letters, numbers and hyphens. The URL is checked for duplicates when you leave this field."}</small>
+            <label>Page SEO Title (optional)</label>
+            <input style={inputStyle} value={activePage.seoTitle || ""} maxLength={150}
+              onChange={e => updatePage(activePage.id, { seoTitle: e.target.value.slice(0, 150) })}
+              placeholder={activePage.slug === "index" ? website.seo.title : `${activePage.title} | ${website.name}`} />
+            <label>Page SEO Description (optional)</label>
+            <textarea style={inputStyle} rows={3} value={activePage.seoDescription || ""} maxLength={300}
+              onChange={e => updatePage(activePage.id, { seoDescription: e.target.value.slice(0, 300) })}
+              placeholder={website.seo.description || "Describe this page for search engines."} />
+            <small>Leave these blank to use the website-wide SEO defaults.</small>
           </>}
 
           {activeSection ? <>
@@ -1987,6 +3546,24 @@ export default function WebsiteStudio({ onBack }) {
             <label>Content</label>
             <textarea style={{ ...inputStyle, minHeight: 100 }} value={activeSection.content || ""}
               onChange={e => updateSection(activeSection.id, { content: e.target.value })} />
+            <h4>Section Design</h4>
+            <label>Section Background Color</label>
+            <input type="color" style={{ ...inputStyle, height: 46, padding: 4 }}
+              value={activeSection.backgroundColor || website.theme.surface || "#ffffff"}
+              onChange={e => updateSection(activeSection.id, { backgroundColor: e.target.value })} />
+            <label>Section Text Color</label>
+            <input type="color" style={{ ...inputStyle, height: 46, padding: 4 }}
+              value={activeSection.textColor || website.theme.text || "#172033"}
+              onChange={e => updateSection(activeSection.id, { textColor: e.target.value })} />
+            <label>Text Alignment</label>
+            <select style={inputStyle} value={activeSection.textAlign || "center"}
+              onChange={e => updateSection(activeSection.id, { textAlign: e.target.value })}>
+              <option value="left">Left</option><option value="center">Center</option><option value="right">Right</option>
+            </select>
+            <label>Vertical Spacing: {activeSection.paddingY ?? 65}px</label>
+            <input type="range" min="24" max="160" step="1" style={{ ...inputStyle, padding: 0 }}
+              value={activeSection.paddingY ?? 65}
+              onChange={e => updateSection(activeSection.id, { paddingY: Number(e.target.value) })} />
             {activeSection.type !== "footer" && <>
               <label>{["contact", "form"].includes(activeSection.type) ? "Submit Button Text" : "Button Text"}</label>
               <input style={inputStyle} value={activeSection.buttonText || ""}
@@ -2014,6 +3591,18 @@ export default function WebsiteStudio({ onBack }) {
                 onChange={uploadImage}
                 style={{ ...inputStyle, padding: 10, background: "#fff", border: "1px solid #8b5cf6" }}
               />
+              <label>Image URL (HTTPS)</label>
+              <input key={activeSection.id + "-image-url-" + (activeSection.type === "hero" ? activeSection.heroBackgroundImage || activeSection.image || "" : activeSection.image || "")} type="url" style={inputStyle}
+                defaultValue={activeSection.type === "hero" ? activeSection.heroBackgroundImage || activeSection.image || "" : activeSection.image || ""}
+                placeholder="https://example.com/your-image.webp"
+                onBlur={e => {
+                  const safeUrl = safeImageSource(e.target.value);
+                  updateSection(activeSection.id, activeSection.type === "hero"
+                    ? { heroBackgroundImage: safeUrl, image: safeUrl }
+                    : { image: safeUrl });
+                  if (e.target.value && !safeUrl) setMessage("Please use a valid HTTPS image URL or upload an image file.");
+                }} />
+              <small style={{ color: "#6b7280" }}>Paste a direct HTTPS image link, or upload an image file above.</small>
               {(activeSection.type === "hero" ? activeSection.heroBackgroundImage || activeSection.image : activeSection.image) && (
                 <>
                   <img
@@ -2038,6 +3627,25 @@ export default function WebsiteStudio({ onBack }) {
               {imageStatus === "error" && <p role="alert" style={{ fontSize: 12, color: "#dc2626" }}>Image could not load. Please choose another image.</p>}
               <small style={{ color: "#6b7280" }}>PNG, JPG, WebP or GIF · Original file up to 5 MB; optimized output up to 300 KB</small>
             </div>
+            <div style={{ margin: "14px 0", padding: 14, border: "1px solid #64748b", borderRadius: 12, background: "rgba(15,23,42,.55)" }}>
+              <h4>Section Icon</h4>
+              <p style={{ margin: "0 0 10px", fontSize: 12 }}>Upload a small PNG, JPG, WebP or GIF icon, or paste a direct HTTPS icon URL.</p>
+              <input type="file" aria-label="Upload section icon" accept="image/png,image/jpeg,image/webp,image/gif" style={{ ...inputStyle, padding: 9 }} onChange={uploadIcon} />
+              <label>Icon URL (HTTPS)</label>
+              <input type="url" style={inputStyle} key={activeSection.id + "-icon-url-" + (activeSection.iconImage || "")}
+                defaultValue={activeSection.iconImage?.startsWith("https://") ? activeSection.iconImage : ""}
+                placeholder="https://example.com/icon.webp"
+                onBlur={e => {
+                  const safeUrl = safeImageSource(e.target.value);
+                  updateSection(activeSection.id, { iconImage: safeUrl });
+                  if (e.target.value && !safeUrl) setMessage("Please use a valid HTTPS icon URL or upload an icon file.");
+                }} />
+              {activeSection.iconImage && <>
+                <img src={activeSection.iconImage} alt="Selected icon preview" style={{ width: 54, height: 54, objectFit: "contain", margin: "8px 0" }} />
+                <button type="button" style={buttonStyle} onClick={() => updateSection(activeSection.id, { iconImage: "" })}>Remove Icon</button>
+              </>}
+              <small>Icon uploads are limited to 120 KB and share the project's 900 KB embedded-image budget.</small>
+            </div>
             <h4>{activeSection.type === "products" ? "Products (Name | Price | Description | Compare-at Price | CTA URL | CTA Label)" : activeSection.type === "blog" ? "Articles (Title | Summary | Optional details)" : "Items / Cards"}</h4>
             {["products", "blog"].includes(activeSection.type) && <small style={{ display: "block", marginBottom: 10, color: "#64748b" }}>{activeSection.type === "products" ? "Example: Classic T-Shirt | ₹799 | Soft cotton, available in multiple sizes | ₹999 | https://example.com/product | Buy Now" : "Example: How to Start a Blog | A beginner-friendly guide to publishing your first article."}</small>}
             {(activeSection.items || []).map((item, index) => (
@@ -2051,46 +3659,6 @@ export default function WebsiteStudio({ onBack }) {
             {(activeSection.items || []).length >= 12 && <small>Maximum 12 items per section.</small>}
           </> : <p>Select a section from the Section Manager to edit it.</p>}
 
-          <hr />
-          <button style={buttonStyle} onClick={() => setShowHeaderFooter(!showHeaderFooter)}>▤ Global Header & Footer Builder</button>
-          {showHeaderFooter && <div style={{ marginTop: 12, padding: 12, border: "1px solid #cbd5e1", borderRadius: 10 }}>
-            <h4 style={{ marginTop: 0 }}>Global Header</h4>
-            <label><input type="checkbox" checked={website.headerFooter?.showBrand !== false} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, showBrand: e.target.checked } })} /> Show brand / logo text</label>
-            <label>Brand / Logo Text</label>
-            <input style={inputStyle} maxLength={100} value={website.headerFooter?.brandText || website.name} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, brandText: e.target.value } })} />
-            <label>Navigation Layout</label>
-            <select style={inputStyle} value={website.headerFooter?.layout || "standard"} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, layout: e.target.value } })}>
-              <option value="standard">Brand left · Menu right</option>
-              <option value="centered">Centered brand and menu</option>
-              <option value="minimal">Minimal header</option>
-            </select>
-            <label><input type="checkbox" checked={website.headerFooter?.showNavigation !== false} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, showNavigation: e.target.checked } })} /> Show page navigation</label>
-            <label>Navigation Alignment</label>
-            <select style={inputStyle} value={website.headerFooter?.navAlignment || "right"} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, navAlignment: e.target.value } })}>
-              <option value="left">Left</option><option value="center">Center</option><option value="right">Right</option>
-            </select>
-            <label>Navigation Link Style</label>
-            <select style={inputStyle} value={website.headerFooter?.navStyle || "plain"} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, navStyle: e.target.value } })}>
-              <option value="plain">Plain Links</option><option value="pills">Rounded Pills</option><option value="underline">Underline on Hover</option>
-            </select>
-            <label>Navigation Spacing ({website.headerFooter?.navGap || 20}px)</label>
-            <input type="range" min="4" max="48" step="2" value={website.headerFooter?.navGap || 20} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, navGap: Number(e.target.value) } })} style={{ width: "100%" }} />
-            <label><input type="checkbox" checked={website.headerFooter?.sticky === true} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, sticky: e.target.checked } })} /> Sticky header while scrolling</label>
-            <label>Header Background Color</label>
-            <input type="color" value={website.headerFooter?.headerBackgroundColor || website.theme.surface} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, headerBackgroundColor: e.target.value } })} style={{ display: "block", width: "100%", height: 40 }} />
-            <label>Header Text Color</label>
-            <input type="color" value={website.headerFooter?.headerTextColor || website.theme.text} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, headerTextColor: e.target.value } })} style={{ display: "block", width: "100%", height: 40 }} />
-            <hr />
-            <h4>Global Footer</h4>
-            <label><input type="checkbox" checked={website.headerFooter?.showFooter !== false} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, showFooter: e.target.checked } })} /> Show footer on every page</label>
-            <label>Footer Text</label>
-            <textarea style={inputStyle} maxLength={500} value={website.headerFooter?.footerText || ""} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, footerText: e.target.value } })} placeholder="© 2026 Your Brand. All rights reserved." />
-            <label>Footer Background Color</label>
-            <input type="color" value={website.headerFooter?.footerBackgroundColor || website.theme.surface} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, footerBackgroundColor: e.target.value } })} style={{ display: "block", width: "100%", height: 40 }} />
-            <label>Footer Text Color</label>
-            <input type="color" value={website.headerFooter?.footerTextColor || website.theme.text} onChange={e => updateWebsite({ headerFooter: { ...website.headerFooter, footerTextColor: e.target.value } })} style={{ display: "block", width: "100%", height: 40 }} />
-            <small style={{ color: "#64748b" }}>Global settings are saved with the project and included in rendered preview, ZIP export and published pages.</small>
-          </div>}
           <hr />
           <button style={buttonStyle} onClick={() => setShowTheme(!showTheme)}>🎨 Theme Settings</button>
           {showTheme && <div style={{ marginTop: 12 }}>
@@ -2109,6 +3677,7 @@ export default function WebsiteStudio({ onBack }) {
               <option value="Georgia, serif">Georgia</option>
               <option value="'Trebuchet MS', sans-serif">Trebuchet</option>
               <option value="Verdana, sans-serif">Verdana</option>
+              {(website.customFonts || []).map(font => <option key={font.id} value={`"${font.name}", sans-serif`}>{font.name} (uploaded)</option>)}
             </select>
             <label>Heading Font</label>
             <select style={inputStyle} value={website.theme.headingFont || website.theme.font} onChange={e => updateWebsite({ theme: { ...website.theme, headingFont: e.target.value } })}>
@@ -2118,8 +3687,85 @@ export default function WebsiteStudio({ onBack }) {
             <input type="range" min="14" max="22" value={website.theme.bodyFontSize || 18} onChange={e => updateWebsite({ theme: { ...website.theme, bodyFontSize: Number(e.target.value) } })} style={{ width: "100%" }} />
             <label>Section Spacing ({website.theme.sectionSpacing || 65}px)</label>
             <input type="range" min="32" max="100" step="4" value={website.theme.sectionSpacing || 65} onChange={e => updateWebsite({ theme: { ...website.theme, sectionSpacing: Number(e.target.value) } })} style={{ width: "100%" }} />
+            <label>Upload Custom Font (.woff2, .woff, .ttf, .otf)</label>
+            <input type="file" aria-label="Upload custom font" accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf" style={inputStyle} onChange={uploadCustomFont} />
+            {(website.customFonts || []).map(font => <div key={font.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: 8, border: "1px solid #64748b", borderRadius: 8, marginTop: 7 }}>
+              <span style={{ fontSize: 12 }}>{font.name}</span>
+              <button type="button" style={buttonStyle} onClick={() => {
+                const remaining = website.customFonts.filter(item => item.id !== font.id);
+                updateWebsite({ customFonts: remaining, theme: { ...website.theme, font: website.theme.font === `"${font.name}", sans-serif` ? "Arial, sans-serif" : website.theme.font } });
+              }}>Remove Font</button>
+            </div>)}
+            <small>Upload up to 4 custom fonts. Each file is limited to 120 KB; total embedded font data is limited to 360 KB.</small>
+            <hr />
+            <h4>Header Settings</h4>
+            <label>Header Brand / Logo Text</label>
+            <input style={inputStyle} maxLength={100} value={website.header?.brandText || website.name}
+              onChange={e => updateWebsite({ header: { ...(website.header || {}), brandText: e.target.value } })} />
+            <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <input type="checkbox" checked={website.header?.showBrand !== false}
+                onChange={e => updateWebsite({ header: { ...(website.header || {}), showBrand: e.target.checked } })} />
+              Show brand text
+            </label>
+            <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <input type="checkbox" checked={website.header?.showNavigation !== false}
+                onChange={e => updateWebsite({ header: { ...(website.header || {}), showNavigation: e.target.checked } })} />
+              Show page navigation
+            </label>
+            <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <input type="checkbox" checked={website.header?.sticky === true}
+                onChange={e => updateWebsite({ header: { ...(website.header || {}), sticky: e.target.checked } })} />
+              Keep header visible while scrolling
+            </label>
+            <hr />
+            <h4>Footer Settings</h4>
+            <label>Footer Text</label>
+            <textarea style={inputStyle} maxLength={300} value={website.footer?.text ?? ""}
+              onChange={e => updateWebsite({ footer: { ...(website.footer || {}), text: e.target.value } })} />
+            <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <input type="checkbox" checked={website.footer?.show !== false}
+                onChange={e => updateWebsite({ footer: { ...(website.footer || {}), show: e.target.checked } })} />
+              Show site footer
+            </label>
           </div>}
 
+          <hr />
+          <button style={buttonStyle} onClick={() => setShowIntegrations(!showIntegrations)}>🔌 Database & API Integrations</button>
+          {showIntegrations && <div style={{ marginTop: 12 }}>
+            <h4>Supabase Database</h4>
+            <label>Supabase Project URL</label>
+            <input style={inputStyle} type="url" placeholder="https://your-project.supabase.co"
+              value={website.integrations?.supabase?.url || ""}
+              onChange={e => updateWebsite({ integrations: {
+                ...(website.integrations || {}),
+                supabase: { ...(website.integrations?.supabase || {}), url: e.target.value }
+              } })} />
+            <label>Supabase Publishable / Anon Key</label>
+            <textarea style={inputStyle} rows={3} placeholder="sb_publishable_... or legacy anon JWT"
+              value={website.integrations?.supabase?.anonKey || ""}
+              onChange={e => updateWebsite({ integrations: {
+                ...(website.integrations || {}),
+                supabase: { ...(website.integrations?.supabase || {}), anonKey: e.target.value }
+              } })} />
+            <p style={{ fontSize: 12, opacity: 0.85 }}>This key is public by design and will be included in exported website code. Enable Supabase Row Level Security (RLS) and write strict policies for every exposed table. Never enter a service_role key or database password here.</p>
+            <h4>Public REST API</h4>
+            <label>HTTPS API Base URL</label>
+            <input style={inputStyle} type="url" placeholder="https://api.example.com/v1"
+              value={website.integrations?.rest?.baseUrl || ""}
+              onChange={e => updateWebsite({ integrations: {
+                ...(website.integrations || {}),
+                rest: { ...(website.integrations?.rest || {}), baseUrl: e.target.value }
+              } })} />
+            <p style={{ fontSize: 12, opacity: 0.85 }}>The exported site exposes <code>window.acuApiRequest(path, options)</code> for this HTTPS origin. The API must allow browser CORS requests. Configure private API credentials on your own server/Worker; do not put secret keys in Website Studio or custom JavaScript.</p>
+            <button style={buttonStyle} onClick={() => {
+              const example = website.integrations?.supabase?.url && website.integrations?.supabase?.anonKey
+                ? "await window.acuSupabaseReady;\nconst { data, error } = await window.acuSupabase.from('your_table').select('*');\nif (error) throw error;\nconsole.log(data);"
+                : "const data = await window.acuApiRequest('/your-endpoint');\nconsole.log(data);";
+              updateWebsite({ customCode: { ...(website.customCode || {}), js: [website.customCode?.js || "", example].filter(Boolean).join("\n\n") } });
+              setShowCode(true);
+              setMessage("Integration example added to Custom JavaScript. Replace the example table or endpoint before publishing.");
+            }}>Insert JavaScript Example</button>
+          </div>}
           <hr />
           <button style={buttonStyle} onClick={() => setShowSEO(!showSEO)}>🔎 SEO Settings</button>
           {showSEO && <div style={{ marginTop: 12 }}>
@@ -2188,8 +3834,9 @@ export default function WebsiteStudio({ onBack }) {
           </div>
         ) : (
           <iframe
+            ref={previewFrameRef}
             title="Rendered website preview"
-            sandbox="allow-scripts allow-forms"
+            sandbox="allow-scripts"
             referrerPolicy="no-referrer"
             srcDoc={activePage ? makePageHTML(website, activePage) : ""}
             style={{
@@ -2201,7 +3848,7 @@ export default function WebsiteStudio({ onBack }) {
           />
         )}
         <p style={{ fontSize: 12, opacity: .7 }}>
-          Preview mode: select a page or section to edit. Export ZIP creates standalone HTML pages and shared navigation.
+          Preview mode: select a page or section to edit. Rendered preview disables form submissions, custom JavaScript and live API/auth integrations. External images, fonts and CSS resources may still load. Published/exported sites use configured integrations. Export ZIP creates standalone HTML pages and shared navigation.
         </p>
       </div>
     </div>

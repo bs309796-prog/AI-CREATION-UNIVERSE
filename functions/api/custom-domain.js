@@ -2,15 +2,17 @@ import {
   validProjectId,
   readContactBody,
   sha256Hex,
-  constantTimeEqual
+  constantTimeEqual,
+  previewDatabaseIsolated,
+  previewDatabaseIsolationError
 } from "./_contact.js";
 
 const API_BASE = "https://api.cloudflare.com/client/v4";
 
-function reply(data, status = 200) {
+function reply(data, status = 200, extraHeaders = {}) {
   return Response.json(data, {
     status,
-    headers: { "Cache-Control": "no-store" }
+    headers: { "Cache-Control": "no-store", ...extraHeaders }
   });
 }
 
@@ -27,6 +29,7 @@ function normalizeDomain(value) {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (!previewDatabaseIsolated(request, env)) return reply(previewDatabaseIsolationError(), 503);
   try {
     const accountId = String(env?.CLOUDFLARE_ACCOUNT_ID || "");
     const apiToken = String(env?.CLOUDFLARE_API_TOKEN || "");
@@ -60,14 +63,14 @@ export async function onRequestPost({ request, env }) {
     const projectName = getPagesProjectName(body.projectName, projectId);
     const endpoint = `${API_BASE}/accounts/${accountId}/pages/projects/${projectName}/domains`;
     const action = String(body.action || "add");
-    if (!["add", "status", "retry"].includes(action)) {
+    if (!["add", "status", "retry", "remove"].includes(action)) {
       return reply({ success: false, error: "Unsupported custom-domain action." }, 400);
     }
     const requestUrl = action === "add"
       ? endpoint
       : `${endpoint}/${encodeURIComponent(domain)}`;
     const response = await fetch(requestUrl, {
-      method: action === "add" ? "POST" : action === "retry" ? "PATCH" : "GET",
+      method: action === "add" ? "POST" : action === "retry" ? "PATCH" : action === "remove" ? "DELETE" : "GET",
       headers: {
         Authorization: `Bearer ${apiToken}`,
         ...(action === "add" ? { "Content-Type": "application/json" } : {})
@@ -79,14 +82,53 @@ export async function onRequestPost({ request, env }) {
       const detail = Array.isArray(data.errors)
         ? data.errors.map(item => item.message).filter(Boolean).join("; ")
         : "";
-      return reply({ success: false, error: detail || `Cloudflare rejected the domain (HTTP ${response.status}).` }, response.status === 400 ? 400 : 502);
+      const error = detail || `Cloudflare rejected the domain (HTTP ${response.status}).`;
+      if (response.status === 429) {
+        const retryAfter = response.headers.get("Retry-After") || "";
+        const headers = /^\d{1,4}$/.test(retryAfter)
+          ? { "Retry-After": retryAfter }
+          : {};
+        return reply({
+          success: false,
+          error: detail || "Cloudflare is rate limiting domain requests. Please wait before trying again."
+        }, 429, headers);
+      }
+      if (response.status >= 500) {
+        return reply({
+          success: false,
+          error: "Cloudflare is temporarily unavailable. Please try the domain request again shortly."
+        }, 503);
+      }
+      return reply({ success: false, error }, response.status === 400 ? 400 : 502);
     }
 
-    const result = data.result || {};
+    if (action === "remove") {
+      return reply({
+        success: true,
+        domain,
+        status: "removed",
+        message: "Custom domain removed from this Cloudflare Pages project. The Pages website remains published."
+      });
+    }
+
+    const result = data.result;
+    const confirmedDomain = normalizeDomain(result?.name);
+    const domainStatus = String(result?.status || "").toLowerCase();
+    const allowedDomainStatuses = new Set([
+      "initializing", "pending", "active", "deactivated", "blocked", "error"
+    ]);
+    if (!result || typeof result !== "object" || Array.isArray(result) ||
+        !confirmedDomain || confirmedDomain !== domain ||
+        !allowedDomainStatuses.has(domainStatus)) {
+      return reply({
+        success: false,
+        error: "Cloudflare returned an incomplete, mismatched, or unrecognized domain record. The custom domain status was not confirmed."
+      }, 502);
+    }
     return reply({
       success: true,
-      domain: result.name || domain,
-      status: result.status || "pending",
+      domain: confirmedDomain,
+      status: domainStatus,
       validation: result.validation_data || null,
       verification: result.verification_data || null,
       pagesProject: projectName,

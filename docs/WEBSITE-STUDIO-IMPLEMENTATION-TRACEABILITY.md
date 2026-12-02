@@ -1,0 +1,181 @@
+# Website Studio — Phase B implementation traceability
+
+Date: 2026-12-01  
+Repository: `bs309796-prog/AI-CREATION-UNIVERSE`  
+Implementation branch: `website-studio-generation-quotas` (Draft PR #8)  
+Production branch: `main` — intentionally unchanged
+
+This checklist maps the approved Master Product Plan's Phase B requirements to source implementation. **Source implementation is not the same as verified completion.** The source implementation pass is now complete; the consolidated acceptance suite, actual Preview integrations, exported-site browser checks, and owner approval are the next phase and have not been run.
+
+| Phase B requirement | Source implementation | Current state / remaining work |
+|---|---|---|
+| Prompt-to-website and multi-page generation | `functions/api/generate.js`, `src/WebsiteStudio.jsx` | Implemented in source; real Gemini behavior remains for final audit |
+| Business, portfolio, gaming, e-commerce, blog/news, landing-page templates | `WEBSITE_TEMPLATES` in `src/WebsiteStudio.jsx` | Business, portfolio, restaurant, SaaS/landing, blog, dedicated news/magazine, online-store showcase, and gaming templates exist |
+| HTML/CSS/JS editor and React source | Advanced Code Editor and full-code generation | Implemented in source; generated code is user-controlled and must be reviewed before publishing |
+| Header/footer editing | Website model, Theme Settings, visual preview and HTML renderer | Editable brand, nav visibility, sticky header, footer text and visibility |
+| Text, image, CTA, color, font, spacing, layout and theme editing | Active Website Studio section controls | Implemented in source |
+| Visual editing and drag/drop | Active section/page editor | Implemented in source |
+| Desktop/tablet/mobile and rendered-site preview | Preview controls and sandboxed rendered export | Implemented in source; browser/device acceptance remains deferred |
+| Undo/redo and safe editing history | 50-snapshot local history | Implemented in source |
+| Image, icon and custom-font upload | Image handling, section `iconImage`, optimized raster uploads, and embedded `.woff2` / `.woff` / `.ttf` / `.otf` custom fonts in `src/WebsiteStudio.jsx` | Image upload/URL, icon upload/URL and custom font upload are implemented in source; files are size-limited and included in preview/export. Browser, ZIP, cloud-size and cross-device acceptance remains deferred |
+| Contact/lead forms and real backend submission | `functions/api/contact-submit.js`, exported native forms, shared Worker route | Implemented in source; Pages submissions validate the browser Origin against the saved published domains; shared-hosted forms route through the verified-host Worker. Real D1 runtime remains unverified |
+| Owner Inbox, spam/rate protection, privacy, retention, delete/export | Contact Inbox APIs, migrations 0001/0004/0007, Worker Cron | Implemented in source; migration and Cron runtime setup remain |
+| Generated-site login/registration | Dedicated `login` and `register` section types in the active Website Studio and AI schema; exported forms use the configured Supabase Auth public client | Implemented in source; actual email/password sign-up, sign-in, confirmation redirects and RLS remain final Preview/runtime acceptance items. Platform account authentication for AI Creation Universe itself remains a separate Phase G dependency |
+| Database/API integrations and secret safety | Supabase public client and HTTPS REST helper in Website Studio | Public-key/public-API options implemented. Private credentials must be stored on a separately secured server/Worker; see `WEBSITE-STUDIO-API-INTEGRATIONS.md` |
+| Local save/load and authenticated cloud projects | Local project store and `functions/api/cloud-project.js` | Implemented in source; Owner Key authentication and D1 migrations/binding required |
+| List/open/rename/duplicate/delete and version history/restore | Cloud project API, Studio UI and device-local cloud-project directory | Current project supports cloud load/rename/duplicate/delete/history/restore; this device can remember/open up to 50 cloud projects using locally stored Owner Keys. Account-wide cross-device listing remains a Phase G dependency |
+| JSON import/export and HTML/CSS/JS/source ZIP | Local project and ZIP export, `src/studio/zip-download.js` | Implemented in source; ZIP uses an attached download anchor and delayed object-URL cleanup for mobile browsers; Android extracted-ZIP navigation remains a known final-audit item |
+| Import and edit an existing HTML website | `Import Existing HTML` in `src/WebsiteStudio.jsx` | Single-page HTML file import creates a fresh isolated project and loads markup/styles into Advanced Code Editor; unsafe scripts, embedded frames, inline event handlers, and unsafe links/images are stripped; JavaScript is not auto-imported |
+| Independent exported-site validation | Not run during source implementation | Required in the consolidated acceptance phase before Website Studio can be described as end-to-end complete |
+| Stable publish/update URL | Pages publisher and shared R2 publisher | Implemented in source; real provider setup/runtime evidence remains |
+| Custom-domain add/status/verification/retry | Pages custom-domain API plus Cloudflare for SaaS shared-domain API | Implemented in source; shared SaaS zone, fallback origin, migration 0008, secrets, DNS and TLS are not provisioned |
+| SEO, canonical, Open Graph, sitemap and robots | Export/publish renderer and SEO file builder | Website-wide defaults plus optional per-page title/description overrides; audit checks missing/duplicate page metadata and common length guidance; canonical, Open Graph, sitemap and robots generated from the publish target |
+| Pre-publish content/link/accessibility/SEO/contrast checks | `auditWebsite` | Checks SEO fields, slugs, page content, button destinations, image alt text, text contrast, custom HTML links, unsafe new-tab links, external CSS imports, custom forms, risky custom code and likely private secrets; error-level findings automatically block publishing while warnings remain reviewable; accuracy/false-positive review remains in final audit |
+| Usage quotas, authentication, rate limits and cost controls | Daily IP-hashed generation quota, Owner Key checks, contact and shared-publish rate limits | Source controls implemented; full user-account authentication is Phase G and remains a public multi-user launch dependency |
+| Production-scale hosting beyond one Pages project per site | Shared Worker + private R2 immutable releases, rollback and scheduled retention | Source architecture implemented; isolated Preview D1/R2, Worker deployment, migrations 0005–0010, DNS/TLS and Cron provisioning remain |
+| Shared release retention and rollback coordination | Migration 0009 cleanup locks, migration 0010 archive timestamps, Worker Cron and rollback guards | Source implemented; archived releases are retained 30 days from archive time and interrupted cleanup resumes safely. Preview D1/R2 and Cron runtime verification remain |
+
+## Latest source implementation update — 2026-12-01
+
+- Added mobile-safe ZIP download handling: the temporary anchor is attached before clicking and its object URL is retained for 60 seconds so Android browsers have time to hand off the download.
+- Added a device-local cloud-project directory for up to 50 known projects, with Open and Forget-on-this-device actions. It stores Owner Keys locally and is explicitly not presented as account-wide or cross-device sync; the full account-wide directory remains tied to Phase G identity.
+- Added page-level drag-and-drop reordering and up/down controls, matching the existing section reorder behavior.
+- Added editable page URL slugs with duplicate-safe normalization; the first page retains the homepage `/` path when page order changes.
+- Added optional per-page SEO titles and descriptions; exported pages use their own metadata or fall back to website-wide defaults.
+- Expanded pre-publish review to include unsafe custom HTML link destinations, external links opening new tabs without `noopener`/`noreferrer`, and external CSS imports.
+- Hardened contact submission so a public Website ID alone cannot route messages across tenants. The Pages contact endpoint checks the browser Origin against the project's saved published URL/custom domain and verified shared-domain records. Shared-hosted exported forms now post to their own hostname so the Worker can derive the tenant from its verified domain record.
+- These source changes have not been tested or deployed; they remain part of the later consolidated final audit.
+
+## Development sequencing
+
+1. Finish any remaining source-level gaps in Phase B without running the acceptance suite.
+2. Reconcile all migrations and Worker/API bindings for isolated Preview.
+3. Only after source implementation is complete, restore/dispatch the GitHub validation workflows.
+4. Run the full regression suite and production build.
+5. Complete real Preview integrations and independent exported-site checks on Android and desktop.
+6. Fix every discovered issue and repeat affected regression checks.
+7. Update this matrix with evidence and ask the owner before any Production merge or deployment.
+
+## Safety state
+
+- No Production deployment or Production D1 migration has been performed by this implementation pass.
+- Shared hosting and shared custom domains remain disabled until their isolated Preview infrastructure and secrets are configured.
+- Feature-branch CI is set to manual dispatch while implementation continues; main-branch CI remains active.
+- Do not mark Website Studio 100% based on this source checklist alone.
+
+
+## Existing website HTML import — source implementation (2026-12-01)
+
+- Added an `Import Existing HTML` action for `.html` / `.htm` files up to 5 MB. The import creates a fresh Website ID and Owner Key, so it cannot overwrite the source site's cloud identity, published URL, or custom-domain ownership.
+- Extracts the document title, description, language, body markup, inline styles, and safe HTTPS stylesheet references into the Website Studio project. The imported markup and styles are editable in Advanced Code Editor and included in the normal preview/export/publish pipeline.
+- Removes script elements, embedded frames/objects, base/refresh elements, inline event handlers, unsafe link/image targets, and form submission destinations during import. JavaScript is deliberately not executed or imported automatically; trusted scripts can be reviewed and added manually.
+- This source change has not been tested or deployed; validation remains part of the consolidated final audit.
+
+
+## Additional source hardening — 2026-12-01 (not tested)
+
+- AI generation now has explicit retry actions and a live 5,000-character prompt counter/limit in addition to the indeterminate progress indicator.
+- Pre-publish audit detects the exact private Owner Key anywhere in public page content and common API-secret patterns in exported website content/custom code. Error-level findings block publishing; warnings remain reviewable.
+- Page SEO audit now checks missing and duplicate titles/descriptions as well as common length guidance. Public HTTPS hero/content images supply Open Graph and Twitter sharing-image metadata.
+- Visual and rendered contact-form previews are disabled to prevent accidental writes to a real inbox. Published shared-hosting forms use the same-host Worker endpoint; Pages forms use the central Origin-checked endpoint.
+- Private JSON backups now use the mobile-safe download helper. Local/cloud duplicates receive new project identities and do not inherit old hosting/custom-domain state.
+- Imported provider/domain status is restored only from D1 after the backup's Owner Key authenticates the original cloud project; offline/non-cloud backups have provider status reset and require re-publishing/re-verification.
+- Cloud project opening now preserves the already-active Owner Inbox state instead of resetting it after a cloud load.
+- Added a dedicated News/Magazine template and removed sample SaaS/store copy that implied account, billing or order-management features not provided by the template.
+- These changes remain source-only. No tests, build, Preview deployment, migration or runtime checks were run for this update.
+
+
+## Existing HTML import asset transparency — source update (2026-12-01)
+
+- The single-file HTML importer now counts relative image/media references and warns that those local files are not bundled by a single-file import. Users are told to upload the assets separately and update paths before publishing.
+- This is a source-only usability safeguard; no tests, build, browser preview, or deployment were run. It remains queued for the consolidated final audit.
+
+
+## Existing HTML import wiring review — source update (2026-12-01)
+
+- A follow-up source inspection found that the new HTML import button and file input referenced a React ref that had not been declared. Added the missing `existingHtmlImportRef` hook so the button and hidden file input share the same ref.
+- Reconciled every `*.current` ref usage in the active Website Studio component against its `useRef` declarations; no remaining undeclared ref names were found in that source inspection.
+- This was a static source review only, not a test or build. Full behavior validation remains deferred until the Website Studio implementation phase is complete.
+
+## Master roadmap gap review and iterative AI editing — source update (2026-12-01)
+
+- Reconciled the original Website Studio roadmap capabilities against the active Website Studio component and the current completion plan. Confirmed the active builder includes structured multi-page AI generation, full HTML/CSS/JS/React generation, templates, visual editing, section/page management, responsive preview, undo/redo, local/cloud project operations, version history, ZIP/JSON export, contact forms/inbox, API integrations, SEO, Pages publishing/domains, and shared Worker/R2 publishing/rollback source.
+- Found a meaningful source-level omission: the AI prompt could create a new website or generate code, but could not revise the currently open structured website from a follow-up prompt while preserving its existing project identity.
+- Added the reviseWebsite generation mode. It accepts a bounded current-site schema, strips private project credentials and local binary image payloads, validates and normalizes the AI response through the existing website schema builder, and uses the same provider-neutral adapter, daily quota, request-size limits and Preview write-isolation guard.
+- Added the Website Studio action Update Existing Website with AI. The user can describe targeted changes; the editor applies the returned site structure while preserving Website ID, Owner Key, published URL, hosting/domain state, custom code, global header/footer and existing image assets. A matching retry action is included.
+- Bounded the revision payload to 40 KB in the client and 42 KB after server normalization so large projects fail with a clear message rather than silently exceeding the API request limit.
+- Updated docs/WEBSITE-STUDIO-API-INTEGRATIONS.md and docs/WEBSITE-STUDIO-COMPLETION-PLAN.md to document the feature and reconcile roadmap scope.
+- Existing-site import is currently a safe single-file HTML import, not a complete multi-file ZIP/folder asset importer. Relative local media references are detected and surfaced as a warning; assets can be uploaded separately. Do not mark full-site ZIP import complete.
+- Remaining external/operational items (real Gemini credentials, Preview D1/R2/Worker, migrations, Cloudflare for SaaS/DNS/TLS, Pages credentials, runtime publishing/contact checks, extracted ZIP/browser/Android behavior, accessibility and cross-device visual parity) remain in the single final verification phase. Separate Master Product Plan phases for multi-AI, user accounts, billing, Game/App Studio and marketplace are outside Website Studio scope.
+- Source-only work: no tests, builds, browser previews, deployments, Cloudflare changes, migrations or Android checks were performed.
+
+## Generated-site login and registration — source update (2026-12-01)
+
+- Compared the explicit master-roadmap requirement for website login/registration against the active section library and found that dedicated auth section types were absent.
+- Added `login` and `register` section types to the active Website Studio editor and the AI generation/revision schema.
+- Added accessible exported HTML forms wired to the configured Supabase Auth client (`signInWithPassword` and `signUp`); registration includes client-side password confirmation. Missing Supabase configuration leaves forms disabled with an explicit explanation.
+- Added a pre-publish quality-check error when auth sections exist without a Supabase Project URL and public publishable/anon key. Added setup guidance for Email/Password provider, Auth Site URL/redirect allowlist and RLS.
+- Passwords go directly to the website owner's Supabase Auth project; they are not written to Website Studio D1 or Owner Inbox. No service-role/private key is embedded in generated site code.
+- Live Supabase Auth, email confirmation, redirect allowlist, RLS and actual sign-in/sign-up flows remain for the final consolidated runtime audit. No tests/build/preview/deployment were run during this source phase.
+
+- Follow-up source reconciliation: login/register sections are excluded from the generic CTA-link quality warnings because they submit to Supabase Auth rather than navigate to a contact anchor. This keeps the pre-publish audit focused on the correct integration requirement.
+
+- Added the matching disabled login/register form representation to the visual editor preview so the new section types are visible in both visual and rendered/exported website views; authentication remains intentionally unavailable inside the visual-editor mock preview.
+
+
+## AI revision identity and editor-metadata preservation — source update (2026-12-01)
+
+- A second review found that AI revision previously merged existing section metadata by array index. Inserting, deleting or reordering a section could therefore attach an existing section's visual settings and image alt text to the wrong section; page-level SEO overrides could also be dropped.
+- The revision request now includes the existing page and section IDs, page-level SEO fields, image alt text and per-section background/text colors, alignment and spacing. The revision prompt explicitly requires stable IDs for unchanged content and unique IDs only for new content.
+- The API validates and preserves safe existing IDs and normalizes the optional editor metadata. The client now matches pages/sections by stable ID first, then by page slug or exact section type/title as a compatibility fallback; page SEO and unchanged image/section metadata remain attached to their original content.
+- This is source-only implementation. No tests, builds, previews, deployments, migrations, Cloudflare changes or Android checks were run.
+
+## Image, icon and custom font uploads — source update (2026-12-01)
+
+- Added per-section icon image upload and HTTPS URL support. Icons render in the visual editor preview and generated/exported/published HTML; decorative icons use empty alt text and are hidden from assistive technology.
+- Added custom font upload for WOFF2, WOFF, TTF and OTF files, a font selector, font removal, and generated `@font-face` rules in both the visual preview and exported/published pages.
+- Upload limits: icons up to 120 KB each and included in the existing 900 KB embedded-image budget; up to four custom fonts, 120 KB each, with 360 KB total embedded font data. Fonts are validated by extension, file signature, and normalized MIME/data URL shape before storage.
+- AI website revisions now preserve existing icon URLs and custom font selections; local custom binary assets remain local project data and are not sent to the AI provider.
+- Source-only implementation. No tests, builds, previews, deployments, migrations, Cloudflare changes or Android checks were run.
+
+
+## Rendered preview isolation — source update (2026-12-01)
+
+- The rendered preview now disables custom JavaScript and the live Supabase/REST bootstraps. Supabase login/register forms are therefore visibly disabled in preview; contact submissions remain disabled as before.
+- Custom HTML is sanitized for preview by removing scripts and embedded frames/objects, stripping inline event handlers and script-bearing URL attributes, and neutralizing custom forms (their layout remains visible but submit actions are disabled). The published/exported HTML retains the owner's custom code, subject to the pre-publish audit warnings.
+- The preview UI now accurately states that external images, fonts and CSS resources may still load; it no longer claims that all network requests are blocked. The iframe remains sandboxed without same-origin or form permissions.
+- AI revision normalization now omits invalid optional section design values rather than overwriting existing settings with defaults.
+- Source-only implementation; no tests/build/preview/deployment were run.
+
+
+- Added a client-side serialized project-size estimate to the pre-publish audit and Cloud Save action. It warns near 1.35 MB and blocks publish/Cloud Save above the server's 1.5 MB project limit, with guidance to reduce embedded assets or custom code.
+
+- AI revision requests now identify locally uploaded image/icon assets without sending their binary data to the provider. Explicit remove flags let the AI clear an image, hero background or icon when requested while preserving existing local assets for ordinary edits.
+
+- Custom fonts are also copied into the optional Vite React source ZIP export under `public/fonts/`, with matching `@font-face` rules in the React starter stylesheet.
+- Fixed the initial full-website AI schema so it retains the unique page-level SEO title and description fields requested by the generator prompt; previously those fields were normalized only for iterative revisions.
+
+
+## 2026-12-01 — Owner Inbox complete paging and CSV export source update
+
+- The Owner Inbox API now supports bounded cursor pagination (maximum 100 rows per page), ordered by descending message ID, with `hasMore` and `nextBeforeId` metadata.
+- Website Studio now provides a Load Older Messages action and resets pagination state when the active project changes.
+- CSV export now fetches all remaining pages before generating the download, up to a defensive 5,000-message cap; if older messages remain beyond the cap, the UI reports that the export is partial instead of claiming it exported everything.
+- Existing per-message read/delete actions and per-project retention settings remain owner-key authenticated and project-scoped.
+- Source implementation only. No tests, build, Preview/runtime, D1 migration, deployment, or Production changes were run. Acceptance evidence is still pending the later consolidated testing phase.
+
+
+## Acceptance phase started — 2026-12-01
+
+- Re-enabled the Website Studio validation workflow for pull requests targeting `website-studio-generation-quotas`; it runs the Node.js regression suite and Vite production build only. It does not deploy or run the Preview smoke step on pull-request events.
+- Added focused Owner Inbox cursor-pagination regression cases for newest-first paging, cursor continuation, terminal-page metadata, and invalid cursors.
+- Actual CI execution and all runtime/browser acceptance evidence remain pending; no Production deployment or merge is authorized by this change.
+
+
+## First automated acceptance run — 2026-12-01
+
+- GitHub Actions run `46607662027` on the Owner Inbox acceptance branch completed successfully after updating stale test expectations/mocks uncovered by the first run.
+- Regression suite: **179 passed, 0 failed**.
+- Vite production asset build: **passed** (`vite v6.4.6`, build completed successfully).
+- The run was pull-request-triggered, so the Cloudflare Preview smoke-test step was skipped by design. This result does not verify Cloudflare D1/R2 bindings, real Gemini credentials, publishing/custom-domain services, contact delivery, Android ZIP navigation, or desktop/mobile browser behavior.
+- No Production deployment, D1 migration, Preview resource provisioning, or PR merge was performed.

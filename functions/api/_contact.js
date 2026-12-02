@@ -1,5 +1,31 @@
 const encoder = new TextEncoder();
 
+export function previewDatabaseIsolated(request, env) {
+  let hostname = "";
+  try { hostname = new URL(request.url).hostname.toLowerCase(); } catch { return false; }
+  // The production Pages hostname is the only known shared-D1 Pages origin.
+  // Hash and branch Preview hosts must opt in only after a separate Preview D1
+  // binding has been provisioned and verified by the operator.
+  if (hostname === "ai-creation-universe.pages.dev") return true;
+  if (
+    hostname.endsWith(".ai-creation-universe.pages.dev") ||
+    hostname === "localhost" ||
+    hostname === "127.0.0.1" ||
+    hostname === "[::1]" ||
+    hostname === "::1"
+  ) {
+    return env?.PREVIEW_DB_ISOLATED === "true";
+  }
+  return true;
+}
+
+export function previewDatabaseIsolationError() {
+  return {
+    success: false,
+    error: "Preview writes are disabled until an isolated Preview D1 database is configured."
+  };
+}
+
 export function contactJson(data, status = 200, headers = {}) {
   return Response.json(data, { status, headers });
 }
@@ -24,9 +50,36 @@ export async function readContactBody(request, maxBytes = 16 * 1024) {
     throw new Error("REQUEST_TOO_LARGE");
   }
 
-  const raw = await request.text();
-  if (encoder.encode(raw).byteLength > maxBytes) {
-    throw new Error("REQUEST_TOO_LARGE");
+  if (!request.body) return {};
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        throw new Error("REQUEST_TOO_LARGE");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  let raw;
+  try {
+    raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    throw new Error("INVALID_JSON");
   }
 
   const contentType = request.headers.get("Content-Type") || "";
