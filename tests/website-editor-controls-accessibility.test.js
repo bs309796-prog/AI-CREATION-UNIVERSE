@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+const styles = await readFile(new URL("../src/style.css", import.meta.url), "utf8");
 
 test("Website Studio generation and section controls have programmatic labels", () => {
   const controlIds = [
@@ -62,4 +63,14 @@ test("page and section reordering use stable ids and accessible move controls", 
   assert.match(source, /ws-page-reorder-help/);
   assert.match(source, /ws-section-reorder-help/);
   assert.match(source, /effectAllowed = "move"/);
+});
+
+
+test("Website Studio keeps visible keyboard focus and usable mobile reorder targets", () => {
+  assert.match(styles, /website-studio-workspace :is\(button, input, textarea, select, a, \[tabindex\]\):focus-visible/);
+  assert.match(styles, /outline: 3px solid #55d9f4/);
+  assert.match(styles, /@media \(max-width: 700px\)/);
+  assert.match(styles, /studio-page-row > button,[\s\S]*?min-height: 42px !important/);
+  assert.match(styles, /studio-section-row > button/);
+  assert.match(styles, /touch-action: manipulation/);
 });
