@@ -1161,3 +1161,9 @@ Do not describe the Website Studio as complete until the development scope above
 - Dedicated Worker Preview D1: `acu-shared-hosting-preview-db`, ID `3508ed1e-2a55-4209-b2bb-e5d7516bb113`.
 - All **11 migrations** were applied to this isolated Worker Preview D1. The run also reconfirmed the separate Pages Preview D1 and its Production isolation.
 - R2 inventory/activation was not requested in D1-only mode. No R2 bucket, Worker deployment, public route, DNS change, or Production resource was created/changed. Step 3 remains partially blocked on R2; the no-cost D1 portion is complete.
+
+## International website language support — 2026-12-02
+
+- Expanded Website Studio SEO language selection from four options to 16 locales, including major Indian languages and international languages (Spanish, French, German, Portuguese, Arabic, Indonesian, Japanese and Simplified Chinese).
+- Added a shared allowlist normalizer so imported project language tags fall back safely to English when unsupported. The selected BCP 47 language tag continues into generated page `lang` and Schema.org metadata.
+- Added regression tests for supported locale selection and invalid-tag fallback.
