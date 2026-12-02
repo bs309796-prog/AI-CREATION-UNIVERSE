@@ -451,3 +451,11 @@ At the end of every session append:
 - Found the feedback regression test file called `classifyWebsiteStudioFeedback` and `getWebsiteStudioRecoveryGuidance` without importing either function. Added the missing named import from `src/studio/feedback.js`; without it, the node:test file would fail with a ReferenceError before these assertions could validate behavior.
 - Source fix commits: `74393e6` and `68ce0ae`; test harness + HTML regression commit: `1f9a87b`.
 - `package.json` confirms `npm test` runs `node --test` in ESM mode. No local runner or exact-head GitHub Actions run has yet executed; do not count test assertions as passed. WS-006 IN PROGRESS; Step 1 OPEN; PR #13 draft; Production unchanged.
+
+
+## CI failure triage — 2026-12-03
+
+- GitHub Actions run `46952206047` on the prior PR head `7db6611` completed with `npm test` failure: 280 tests, 277 passed, 3 failed; build was skipped.
+- One failure was a real test-file defect: `tests/website-studio-workflow-feedback.test.js` imported `classifyWebsiteStudioFeedback` and `getWebsiteStudioRecoveryGuidance` twice, causing an ESM duplicate-identifier SyntaxError. Removed the duplicate imports (`1e43f3e`).
+- Two failures were stale reorder-accessibility assertions inherited from PR base `website-studio-completion`: page help copy had been expanded for accessible controls, and the section-control assertion incorrectly sliced the source up to the first unrelated “Preview” occurrence. Added a branch-level corrected `tests/website-studio-reorder-accessibility.test.js` with manager-specific boundaries and assertions aligned to current labels (`0d0e421`).
+- These are fixes committed, not yet proven passing. Awaiting a fresh CI run for the new exact head; `npm run build` has not been confirmed. PR #13 draft; Production unchanged.
