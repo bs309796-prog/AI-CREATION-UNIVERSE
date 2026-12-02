@@ -1,5 +1,5 @@
 const SUCCESS_FEEDBACK = /\b(saved|created|updated|published|loaded|applied|restored|removed|deleted|archived|exported|imported|copied|activated|connected|opened|added|inserted|duplicated|downloaded|undone|reordered|marked as read|sent successfully)\b|लागू कर दिए|तैयार कर दिया|बदलाव लागू कर दिए/i;
-const WARNING_FEEDBACK = /\b(warning|blocked|not ready|review|attention|limited|limit|maximum|required|at least one|valid|partial|could not verify)\b/i;
+const WARNING_FEEDBACK = /\b(warning|blocked|not ready|review|attention|limited|limit|maximum|required|at least one|valid|partial|could not verify)\b|\b(select|choose|add|enter)\b.{0,55}\b(before|first|required|continue)\b|\b(before|first)\b.{0,35}\b(save|publish|insert|continue)\b|पहले.{0,55}(लिखें|बताइए|बनाइए|चुनें|जोड़ें)/i;
 const ERROR_FEEDBACK = /\b(errors?|failed|failure|invalid|unavailable|unable|could not|cannot|denied|rejected|timed out|timeout)\b/i;
 const ZERO_ISSUE_SUMMARY = /\b(?:0\s+errors?|no errors?)\b/i;
 const ZERO_WARNING_SUMMARY = /\b(?:0\s+warnings?|no warnings?)\b/i;
@@ -27,7 +27,7 @@ export function getWebsiteStudioRecoveryGuidance(message) {
   if (/daily limit|rate limit|quota|credit|credits/.test(value)) {
     return "Keep your prompt and current project unchanged. Check the displayed usage and remaining credits, wait for the stated reset window if a daily limit was reached, and avoid repeated retries that could consume additional credits.";
   }
-  if (/required|maximum|at least one|valid|enter .* valid|provide .* valid|select .* before|choose .* before/.test(value)) {
+  if (/required|maximum|at least one|valid|enter .* valid|provide .* valid|select .* before|choose .* before|select .* section|select .* page|choose .* template|add at least one|before publishing|before saving|पहले .* (?:लिखें|बताइए|बनाइए|चुनें|जोड़ें)/.test(value)) {
     return "Review the field or item named in the message, complete the required information, and keep your existing page content unchanged. Retry only after the validation requirement is satisfied.";
   }
   if (/inbox|owner key|message|retention/.test(value)) {
