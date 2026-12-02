@@ -49,11 +49,13 @@ Status: BLOCKED — Cloudflare account-level R2 activation required
 
 ## Step 4 — Cloudflare API and Environment Configuration
 
-Status: PENDING — Access policy and Preview secrets still need configuration
+Status: IN PROGRESS — automation prepared; owner configuration required
 
-- Existing GitHub Actions Cloudflare token works for D1 and Pages provisioning.
-- The current token's known permissions include D1 Write, Pages Write, R2 Storage Write and Workers Scripts Write; Cloudflare rejected R2 inventory because R2 has not yet been activated on the account.
-- Cloudflare Access application/policy permissions are not confirmed. Do not enable `PREVIEW_DB_ISOLATED=true` until Access is configured and verified.
+- Added `scripts/provision-preview-access.mjs` and a manual GitHub Actions job to protect `*.ai-creation-universe.pages.dev` with an owner-email allow-list.
+- The Pages production apex hostname `ai-creation-universe.pages.dev` is not included in the wildcard Access application.
+- Before dispatching this job, the GitHub Actions token must include Cloudflare **Access: Apps and Policies Write**, and repository secret `PREVIEW_ACCESS_EMAIL` must contain the owner's sign-in email.
+- Existing token permissions previously confirmed include D1 Write, Pages Write, R2 Storage Write and Workers Scripts Write; Access permissions have not been confirmed.
+- Keep `PREVIEW_DB_ISOLATED` unset/false until the Access application, owner-only policy, and dedicated Preview bindings have all been read back and verified.
 
 
 - Configure only the required Preview API secrets and environment variables.
