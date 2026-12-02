@@ -7,7 +7,7 @@ import { safePublishedUrl } from "./studio/website-urls.js";
 import { csvCell } from "./studio/csv.js";
 import { normalizeSectionDesign } from "./studio/section-design.js";
 import { auditCustomHtmlAccessibility } from "./studio/accessibility-audit.js";
-import { countUnbundledAssetReferences, countUnbundledNavigationReferences, countUnbundledStylesheetReferences, countUnbundledCssReferences } from "./studio/html-import.js";
+import { countUnbundledAssetReferences, countUnbundledNavigationReferences, countUnbundledStylesheetReferences, countUnbundledCssReferences, countRemovedSrcsetReferences } from "./studio/html-import.js";
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
 import { safeImageSource } from "./studio/website-images.js";
@@ -1305,6 +1305,7 @@ function parseImportedExistingHTML(source, fileName) {
   const unbundledNavigationCount = countUnbundledNavigationReferences(document.querySelectorAll("a[href]"));
   const unbundledStylesheetCount = countUnbundledStylesheetReferences(document.querySelectorAll('link[rel~="stylesheet"]'));
   const unbundledCssReferenceCount = countUnbundledCssReferences(inlineStyles);
+  const removedSrcsetCount = countRemovedSrcsetReferences(document.querySelectorAll("[srcset]"));
   const linkedStyles = Array.from(document.querySelectorAll('link[rel~="stylesheet"]'))
     .map(node => node.getAttribute("href") || "")
     .map(href => {
@@ -1368,7 +1369,8 @@ function parseImportedExistingHTML(source, fileName) {
       unbundledAssetCount ? `${unbundledAssetCount} relative image or media asset reference(s) were found. A single HTML import cannot copy those files; upload the assets separately and update their paths before publishing.` : "",
       unbundledNavigationCount ? `${unbundledNavigationCount} relative page link(s) were found. Single HTML import does not bring in linked pages; recreate the pages and update navigation before publishing.` : "",
       unbundledStylesheetCount ? `${unbundledStylesheetCount} local stylesheet link(s) could not be bundled. Add the CSS manually or use a multi-file import workflow.` : "",
-      unbundledCssReferenceCount ? `${unbundledCssReferenceCount} relative CSS asset reference(s) were found. Those assets are not copied by single HTML import; add them separately and update the CSS paths.` : ""
+      unbundledCssReferenceCount ? `${unbundledCssReferenceCount} relative CSS asset reference(s) were found. Those assets are not copied by single HTML import; add them separately and update the CSS paths.` : "",
+      removedSrcsetCount ? `${removedSrcsetCount} responsive image source set(s) were removed. Add optimized image variants manually after import.` : ""
     ].filter(Boolean)
   };
 }
