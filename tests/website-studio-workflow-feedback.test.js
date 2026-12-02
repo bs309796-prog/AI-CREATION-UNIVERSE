@@ -35,3 +35,14 @@ test("error feedback uses assertive alert semantics while non-errors use status"
   assert.match(source, /aria-live=\{messageSeverity === "error" \|\| messageSeverity === "warning" \? "assertive" : "polite"\}/);
   assert.match(source, /data-feedback-severity=\{messageSeverity\}/);
 });
+
+
+import { getWebsiteStudioRecoveryGuidance } from "../src/studio/feedback.js";
+
+test("recovery guidance is contextual and avoids exposing private credentials", () => {
+  assert.match(getWebsiteStudioRecoveryGuidance("Publishing failed"), /published URL and release history/);
+  assert.match(getWebsiteStudioRecoveryGuidance("Cloud project could not be saved"), /unsaved editor changes/);
+  assert.match(getWebsiteStudioRecoveryGuidance("Owner Inbox could not be loaded"), /do not share the Owner Key/);
+  assert.match(getWebsiteStudioRecoveryGuidance("ZIP export failed"), /browser download permission/);
+  assert.match(getWebsiteStudioRecoveryGuidance("Unexpected failure"), /without sharing private keys/);
+});
