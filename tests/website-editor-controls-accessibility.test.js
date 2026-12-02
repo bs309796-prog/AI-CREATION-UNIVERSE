@@ -14,7 +14,20 @@ test("Website Studio generation and section controls have programmatic labels", 
     "ws-hero-overlay-opacity",
     "ws-section-button-text",
     "ws-section-button-url",
-    "ws-section-image-upload"
+    "ws-section-image-upload",
+    "ws-template-select",
+    "ws-reusable-component-name",
+    "ws-theme-body-font-size",
+    "ws-theme-section-spacing",
+    "ws-header-brand-text",
+    "ws-footer-text",
+    "ws-supabase-url",
+    "ws-supabase-anon-key",
+    "ws-rest-api-base-url",
+    "ws-site-seo-title",
+    "ws-site-seo-description",
+    "ws-site-favicon-url",
+    "ws-site-language"
   ];
 
   for (const id of controlIds) {
