@@ -13,10 +13,10 @@ export function buildWebsiteStructuredData({
 } = {}) {
   const clean = value => String(value || "").trim().slice(0, 500);
   const origin = (() => {
-    try { return new URL(websiteUrl).origin; } catch { return ""; }
+    try { const url = new URL(websiteUrl); return url.protocol === "https:" ? url.origin : ""; } catch { return ""; }
   })();
   const canonicalPageUrl = (() => {
-    try { return new URL(pageUrl).href; } catch { return ""; }
+    try { const url = new URL(pageUrl); return url.protocol === "https:" ? url.href : ""; } catch { return ""; }
   })();
   if (!origin || !canonicalPageUrl) return "";
   const websiteId = `${origin}/#website`;
