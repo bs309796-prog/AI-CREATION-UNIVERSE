@@ -396,3 +396,11 @@ At the end of every session append:
 - Source commit: `918a379`; test commit: `dfc18e7`.
 - Exact-head `npm test`, build and fresh Preview have not yet been run/confirmed. Previous head had no GitHub Actions runs or combined status; do not infer validation from an earlier Preview.
 - WS-006 remains IN PROGRESS; Step 1 remains OPEN. No merge to Production or Production data changes.
+
+
+## WS-006 — negated AI generation/optimization outcome guard — 2026-12-03
+
+- Follow-up audit found the false-success guard covered generated/optimized as affirmative success verbs but did not yet include those verbs in the negation vocabulary. Messages such as “AI website was not generated” or “Image was not optimized” could therefore be announced as success.
+- Added base and participle generation/optimization verbs to the negative-action guard and added four negative plus two positive regression examples.
+- Source commit: `acc9476c5c012d91d9c8be9c51f71a391859b174`; regression test commit: `2c4e524674b75826452c61720a20648c49f1272b`.
+- Exact-head automated tests/build and fresh Preview remain unverified. No CI pass is claimed. WS-006 IN PROGRESS; Step 1 OPEN; PR #13 remains draft; Production unchanged.
