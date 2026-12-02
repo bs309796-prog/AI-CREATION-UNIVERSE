@@ -204,3 +204,14 @@ At the end of every session append:
 - Cloudflare Preview check for the corrected code commit: NOT RETURNED at the time of verification. Preview/browser/screen-reader/mobile acceptance remains NOT VERIFIED.
 - Task WS-006 remains OPEN; next work is recovery-path coverage for cloud, inbox, export/import and publish/rollback, then Preview acceptance.
 - Production resources unchanged.
+
+
+## WS-006 contextual recovery guidance checkpoint — 2026-12-02
+
+- Added contextual recovery helper `getWebsiteStudioRecoveryGuidance` to `src/studio/feedback.js`: publish/release/rollback/domain; cloud project/version; Owner Inbox; export/import/ZIP/download; safe generic fallback.
+- The UI displays recovery guidance only for warning/error states. Private Owner Keys are explicitly not to be shared. Publishing recovery asks users to verify URL/release history before retrying to avoid accidental duplicate action.
+- Helper commit `9f44e124559545acb9fbd4c5b34bdb592f7b73b7`; UI commit `70d1feb7f07d567e85763fe6526f4e5a131a2220`; regression tests commit `9042babd21ad015516194766eee86c9ca9b27020`.
+- Task Register update `fb8348f7d464ebe951dfb9e9f98355ff2425cd82`; audit update `55edba0a4ef83802bef4725d14fdb228232f0086`.
+- CI for latest code/test head `9042babd21ad015516194766eee86c9ca9b27020`: PENDING at checkpoint time.
+- Cloudflare Preview/browser/screen-reader/mobile acceptance: NOT VERIFIED.
+- WS-006 remains OPEN. Production resources unchanged.
