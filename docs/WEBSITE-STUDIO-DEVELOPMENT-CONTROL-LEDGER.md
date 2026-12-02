@@ -229,3 +229,16 @@ At the end of every session append:
 - Owner's durable-record rule reaffirmed: after each task or step is actually complete, update this ledger and the granular task register on the development branch in the same workstream, including permanent ID, status transition, source commit, exact CI run/test count/build, Preview/runtime evidence, UX acceptance, blockers, and next task. Never mark complete from source presence alone.
 - Production `main`, Production D1, live Production deployment, DNS, secrets and billable infrastructure: UNCHANGED by this checkpoint.
 - Exact next action: validate the current WS-006 recovery-guidance code/test commit `9042babd21ad015516194766eee86c9ca9b27020` with GitHub Actions; if no run exists, use the repository's configured PR validation path without changing Production. Then inspect and complete the remaining recovery-path audit. WS-006 stays OPEN until all required evidence gates pass.
+
+## WS-006 regression correction checkpoint — 2026-12-02
+
+- Re-read the live PR #13 branch and retrieved the failing GitHub Actions job log for head `9e5fbd3319eec9d4dcfbf1c2346214dd381e6166` (run `46938328749`, job `143665755238`).
+- Exact failure evidence: 280 passed / 2 failed / 282 total. Failure 1: the global feedback source test expected `{message}</div>` immediately after the opening tag, but the current accessible feedback UI correctly nests contextual recovery guidance inside the same feedback container. Failure 2: the recovery helper matched the generic `load` token in “Owner Inbox could not be loaded” as a cloud-project operation before checking the more specific Owner Inbox case; the test therefore received cloud guidance without the Owner Key privacy reminder.
+- Applied targeted fixes on this development branch only:
+  - `src/studio/feedback.js`: check Owner Inbox/message/Owner Key context before generic cloud/save/load/project/version context, ensuring Owner Inbox recovery keeps its private-key warning.
+  - `tests/website-studio-workflow-feedback.test.js`: assert the actual accessible role/live-region/data-severity semantics and the nested recovery-guidance call instead of the obsolete exact markup shape.
+- Fix commits: helper `496d0ece53aef7f264df8a12492856171d3abf01`; regression assertion `6bc5e1e813c731141d7d0827bc44006d1b3b0116`.
+- PR #13 remains OPEN/DRAFT; current head observed after the fixes: `6bc5e1e813c731141d7d0827bc44006d1b3b0116`.
+- CI/checks for the new head were not yet visible at the time this entry was written. Retest status is PENDING; do not infer a pass. Cloudflare Preview for this exact head is also not yet confirmed. Prior Preview success for an earlier commit is not reusable evidence.
+- WS-006 remains IN PROGRESS. Next: confirm fresh GitHub Actions test/build result; fix any new failures; then confirm Cloudflare Preview for this head and perform browser/keyboard/screen-reader/mobile acceptance. Continue the remaining cloud, inbox, export/import and publish recovery interaction audit only where a real gap is found.
+- Production `main`, Production D1, live Production deployment, DNS, secrets and paid infrastructure: UNCHANGED.
