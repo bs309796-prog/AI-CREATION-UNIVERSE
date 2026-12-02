@@ -755,13 +755,22 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
   }catch(error){roots.forEach(root=>root.setAttribute("data-acu-catalog-error",error.message||"Store unavailable"));}
  }
  function appendInline(parent,source){
-  const value=String(source||""),pattern=/(\\*\\*.+?\\*\\*|\\*[^*]+?\\*|\\[[^\\]]+\\]\\([^)]+\\))/g;
+  const value=String(source||""),pattern=/(\\*\\*.+?\\*\\*|\\*[^*]+?\\*|!\\[[^\\]]*\\]\\([^)]+\\)|\\[[^\\]]+\\]\\([^)]+\\))/g;
   let offset=0,match;
   while((match=pattern.exec(value))){
    if(match.index>offset)parent.append(document.createTextNode(value.slice(offset,match.index)));
    const token=match[0];
    if(token.startsWith("**")){const el=document.createElement("strong");el.textContent=token.slice(2,-2);parent.append(el);}
-   else if(token.startsWith("*")){const el=document.createElement("em");el.textContent=token.slice(1,-1);parent.append(el);}
+   else if(token.startsWith("*")&&!token.startsWith("![")){const el=document.createElement("em");el.textContent=token.slice(1,-1);parent.append(el);}
+   else if(token.startsWith("![")){
+    const split=token.indexOf("]("),alt=token.slice(2,split),destination=token.slice(split+2,-1);
+    try{
+     const url=new URL(destination,window.location.href);
+     if(url.protocol==="https:"&&url.hostname&&!url.username&&!url.password){
+      const img=document.createElement("img");img.src=url.href;img.alt=alt;img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";img.style.maxWidth="100%";img.style.height="auto";img.style.borderRadius="12px";parent.append(img);
+     }else parent.append(document.createTextNode(token));
+    }catch{parent.append(document.createTextNode(token));}
+   }
    else{
     const split=token.indexOf("]("),label=token.slice(1,split),destination=token.slice(split+2,-1);
     try{
@@ -3945,6 +3954,7 @@ export default function WebsiteStudio({ onBack }) {
           </div>
         </div>
         <label>Article content (Markdown)</label>
+        <p style={{ fontSize: 12, opacity: .8, margin: "4px 0 8px" }}>Rich content supports headings, lists, links and inline images: ![Alt text](https://example.com/image.jpg). Images must use HTTPS URLs; raw HTML is not rendered.</p>
         <textarea style={{ ...inputStyle, minHeight: 180, fontFamily: "monospace" }} value={blogDraft.contentMarkdown} onChange={event => setBlogDraft(old => ({ ...old, contentMarkdown: event.target.value }))} placeholder="# Your article\n\nWrite the complete article here..." />
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 10 }}>
           <div><label>SEO title</label><input style={inputStyle} value={blogDraft.seoTitle} onChange={event => setBlogDraft(old => ({ ...old, seoTitle: event.target.value }))} /></div>
