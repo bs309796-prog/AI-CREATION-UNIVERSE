@@ -1093,3 +1093,10 @@ Do not describe the Website Studio as complete until the development scope above
 - Added regression tests for entity linkage, malicious closing-script text, invalid URL schemes, bounded fields and language fallback. Browser search-engine validation remains part of final acceptance.
 
 - Automated validation evidence for the accessibility + structured-data code snapshot: GitHub Actions run `46822081783` completed successfully; Node regression suite **199 passed, 0 failed** and Vite production build completed successfully. This is automated source/build evidence only; it does not replace browser, screen-reader, Preview infrastructure, exported ZIP, custom-domain or Production acceptance.
+
+## Hero visual controls — 2026-12-02
+
+- Added a bounded hero image overlay control (0–90%, default 62%) and an allowlisted nine-position background focal-point selector.
+- Both settings are normalized through `normalizeSectionDesign`, reflected in the live editor preview, and emitted into generated standalone HTML so ZIP exports and published pages use the same visual settings.
+- The controls are only shown for HERO sections; other section types retain their existing behavior. Regression tests cover clamping, defaults, valid focal positions and rejection of unsafe CSS values.
+- This is source implementation only; consolidated browser/export/Preview acceptance remains scheduled for the final verification phase as requested.
