@@ -119,6 +119,12 @@ test("treats additional HTML whitespace entities as empty accessible names", () 
   assert.deepEqual(findings.map(item => item.code), ["unnamed-links", "unnamed-buttons", "unlabeled-controls"]);
 });
 
+test("treats zero-width and directional formatting references as empty names", () => {
+  const findings = auditCustomHtmlAccessibility('<a href="/a" aria-label="&ZeroWidthSpace;"></a><button title="&#x200B;"></button><input aria-label="&#8206;"><textarea aria-label="&NoBreak;"></textarea>');
+  assert.deepEqual(findings.map(item => item.code), ["unnamed-links", "unnamed-buttons", "unlabeled-controls"]);
+  assert.equal(findings[2].count, 2);
+});
+
 test("treats legacy semicolon-omitted whitespace references as empty names", () => {
   const findings = auditCustomHtmlAccessibility('<a href="/a" aria-label="&#32"></a><button title="&#x20"></button><input aria-label="&nbsp">');
   assert.deepEqual(findings.map(item => item.code), ["unnamed-links", "unnamed-buttons", "unlabeled-controls"]);
