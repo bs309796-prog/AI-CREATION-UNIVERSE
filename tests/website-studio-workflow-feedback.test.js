@@ -187,3 +187,14 @@ test("required reusable-component naming is actionable validation feedback", () 
   assert.equal(classifyWebsiteStudioFeedback(message), "warning");
   assert.match(getWebsiteStudioRecoveryGuidance(message), /complete the required information/);
 });
+
+
+test("local project lookup and image format prerequisites are actionable warnings", () => {
+  for (const message of [
+    "Project name not found. Please choose an exact saved name.",
+    "Choose a PNG, JPG, WebP or GIF image."
+  ]) {
+    assert.equal(classifyWebsiteStudioFeedback(message), "warning", message);
+    assert.match(getWebsiteStudioRecoveryGuidance(message), /complete the required information/);
+  }
+});
