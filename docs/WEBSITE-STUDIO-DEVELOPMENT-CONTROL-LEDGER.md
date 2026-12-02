@@ -192,3 +192,15 @@ At the end of every session append:
 - Cloudflare Preview for corrected head: NOT VERIFIED; browser/screen-reader/mobile acceptance: NOT VERIFIED.
 - Task remains WS-006 OPEN; continue after confirming corrected CI, then remaining cloud/inbox/export/publish recovery states.
 - Production `main`, Production D1, DNS, secrets, billable resources and customer data remain unchanged.
+
+
+## WS-006 corrected CI success checkpoint — 2026-12-02
+
+- Corrected code/test commit: `09c8d5dc4152f11d0c257dac502bb120df04ba3f`.
+- GitHub Actions run `46936639785`, job `143659948740`: SUCCESS.
+- Test suite: **281 passed, 0 failed**. Vite production build: SUCCESS.
+- Prior first-run regression (279 pass / 2 fail) and both corrections remain documented above; do not omit the failed first attempt from history.
+- Nonfatal Vite chunk-size warning remains and is not a build failure.
+- Cloudflare Preview check for the corrected code commit: NOT RETURNED at the time of verification. Preview/browser/screen-reader/mobile acceptance remains NOT VERIFIED.
+- Task WS-006 remains OPEN; next work is recovery-path coverage for cloud, inbox, export/import and publish/rollback, then Preview acceptance.
+- Production resources unchanged.
