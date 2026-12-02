@@ -1252,3 +1252,11 @@ Do not describe the Website Studio as complete until the development scope above
 - Public Blog Markdown rendering now supports bold, italic, safe HTTPS/same-origin/hash links, ordered and unordered lists, headings, blockquotes, fenced code and horizontal rules. Raw HTML remains inert; external links open with `noopener noreferrer`.
 - Added a source guard test to ensure the Markdown parser's regular-expression escapes survive the outer exported-page template and the renderer continues using safe DOM text.
 - GitHub Actions run 46885783110: **244 regression tests passed, 0 failed; Vite production build passed**. Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Access and R2/Worker jobs remained gated/skipped. Production main and Production D1 were not changed.
+
+
+## Account credit-backed AI usage increment — 2026-12-02
+
+- Authenticated users now consume one credit-ledger unit when their daily plan generation allowance is exhausted, provided a positive credit balance exists. The debit is a conditional D1 INSERT based on the live ledger balance, with a unique idempotency key to prevent duplicate application of the same ledger entry.
+- Generation API responses report whether a credit was used and the remaining credit balance; the Website Studio success notice displays the debit. Daily plan usage remains the first allowance; unlimited-plan entitlements do not consume credits.
+- Reserved credits are refunded through an idempotent positive ledger entry when the AI provider fails or returns unusable/incomplete output. Credit purchase, paid activation and gateway integration remain disabled pending owner/provider approval; no live payment service was activated.
+- GitHub Actions run 46886922653: **246 regression tests passed, 0 failed; Vite production build passed**. Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Access and R2/Worker jobs remained gated/skipped; Production unchanged.
