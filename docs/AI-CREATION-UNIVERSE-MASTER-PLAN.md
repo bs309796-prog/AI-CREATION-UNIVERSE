@@ -337,3 +337,10 @@ The Website Studio source now includes a first real Blog CMS foundation; this is
 - GitHub Actions run `46843082194`: **225 regression tests passed, 0 failed; Vite production build passed**. Pages Preview D1 applied/verified 15 migrations and read back the dedicated Preview `DB` binding; Production binding was left unchanged. Shared-hosting D1 migration preparation succeeded without R2.
 - This is the first source-level public Store/Blog integration. Actual browser-based cross-origin checkout, real published Pages runtime, order cancellation/restock, Blog rendering/SEO and customer acceptance still belong to the consolidated final acceptance phase. Online payment gateways, payment webhooks, refunds and invoices are not implemented.
 - Production `main`, Production D1, Live Website, R2 activation and paid services remain untouched.
+
+## Website Studio continuation — Reusable Component Library — 2026-12-02
+
+- Added a project-scoped reusable component library to the active Builder. Owners can save a selected designed section, name it, insert independent copies on other pages, and remove saved components. The library is stored in the website project data and follows local/cloud save and JSON import/export.
+- Reusable component normalization reuses the existing page/section sanitization path, preserves supported visual design fields, drops malformed entries, enforces a 30-component project limit, and keeps unique IDs. Added dedicated regression tests.
+- GitHub Actions run `46844388406`: **227 regression tests passed, 0 failed; Vite production build passed**. The Pages Preview D1 and Shared Hosting Preview D1 preparation jobs also completed successfully; Production was not changed.
+- This provides project-level reusable sections. Cross-project, account-wide shared component marketplace/library remains a later account/marketplace dependency.

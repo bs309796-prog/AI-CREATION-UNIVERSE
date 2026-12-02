@@ -327,3 +327,11 @@ Automated evidence: GitHub Actions run `46840794401` passed **216 tests**, 0 fai
 | Public Blog listing and article content | `src/WebsiteStudio.jsx`, `functions/api/website-blog.js`, origin helper and migration 0015 | Published HTML loads published-only article cards and expands article content as inert text. Rich/sanitized Markdown rendering, canonical article routes, SEO detail metadata, media workflow and runtime acceptance remain. |
 
 Automated evidence: GitHub Actions run `46843082194` passed **225 tests**, 0 failures, and Vite build. Pages Preview D1 applied/verified 15 migrations and confirmed the dedicated Preview binding; Production binding was left unchanged.
+
+## Additive Phase B traceability update — reusable components — 2026-12-02
+
+| Phase B requirement | New source implementation | Current state / remaining work |
+|---|---|---|
+| Professional reusable components | `src/WebsiteStudio.jsx`, `src/studio/website-normalization.js`, `tests/reusable-components.test.js` | Save a designed section, name it, insert independent copies on any page in the same website project, delete from library; normalized with existing safety rules and capped at 30. Cross-project library/marketplace sharing remains a later dependency. |
+
+Automated evidence: run `46844388406` passed **227 regression tests**, 0 failures, and Vite build.

@@ -1201,3 +1201,11 @@ Do not describe the Website Studio as complete until the development scope above
 - Added owner Store Settings controls for store name, currency, COD availability and shipping fee.
 - GitHub Actions run `46843082194`: **225 tests passed, 0 failed; Vite build passed**. Pages Preview D1 applied/verified 15 migrations and the isolated binding; Production binding unchanged.
 - Remaining: browser/device acceptance of published cross-origin flows, rich/sanitized Markdown rendering, full SEO/article detail routes, Pages custom-domain origin registration, tax/shipping provider integrations, online payment gateway/webhooks/refunds/invoices, and remaining account/quota dependencies.
+
+## Reusable component library increment — 2026-12-02
+
+- Added save/insert/remove for reusable designed sections within a Website Studio project, with a 30-component limit and normalized/sanitized section data.
+- Components are part of the website project JSON, so local/cloud persistence and JSON import/export carry the library.
+- Added regression coverage for safe normalization, malformed entries, supported design properties and the 30-item cap.
+- GitHub Actions run `46844388406`: **227 tests passed, 0 failed; Vite production build passed**.
+- Cross-project reusable component sharing and marketplace distribution remain account/marketplace dependencies.

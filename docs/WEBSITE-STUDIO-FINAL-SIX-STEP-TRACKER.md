@@ -148,3 +148,9 @@ Final testing, browser/device acceptance, extracted ZIP verification, bug fixing
 - Store Settings now include store name, currency, COD toggle and shipping fee.
 - GitHub Actions run `46843082194`: **225 tests passed, 0 failures; Vite build passed**. Pages Preview D1 migration 0015 and isolated binding verified; Production binding unchanged.
 - Still pending: actual browser/device acceptance, Pages custom-domain origin registration, rich Markdown/SEO routes, online payment gateway and webhook/refund/invoice integration, and remaining launch dependencies. Step 6 remains IN PROGRESS.
+
+## Reusable component library increment — 2026-12-02
+
+- Added project-level reusable section components with save, insert across pages, remove, safe normalization, unique IDs and a 30-item cap.
+- Added dedicated regression tests; GitHub Actions run `46844388406`: **227 tests passed, 0 failures; Vite build passed**.
+- Cross-project/account-wide component sharing remains pending with account/marketplace development. Step 6 remains IN PROGRESS.
