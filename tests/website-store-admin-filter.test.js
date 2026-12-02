@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { filterStoreOrders, STORE_ORDER_FILTER_STATUSES, buildStoreOrdersCsv, buildStoreProductsCsv, filterStoreProducts, STORE_PRODUCT_FILTER_STATUSES } from "../src/studio/store-admin.js";
+import { filterStoreOrders, STORE_ORDER_FILTER_STATUSES, buildStoreOrdersCsv, buildStoreProductsCsv, filterStoreProducts, STORE_PRODUCT_FILTER_STATUSES, filterStoreCategories, buildStoreCategoriesCsv } from "../src/studio/store-admin.js";
 
 const orders = [
   { orderNumber: "ACU-1001", customerName: "Asha Sharma", customerEmail: "asha@example.com", customerPhone: "+91 9876543210", status: "placed", shippingAddress: { city: "Jaipur", postalCode: "302001" } },
@@ -78,4 +78,22 @@ test("Store catalog filtering safely handles malformed products and filters", ()
   assert.deepEqual(filterStoreProducts(null), []);
   assert.deepEqual(filterStoreProducts([null, {}, { name: "Valid", isActive: true }], "", "unknown"), []);
   assert.equal(filterStoreProducts([null, {}, { name: "Valid", isActive: true }]).length, 2);
+});
+
+
+test("Store categories can be searched and exported with safe CSV formatting", () => {
+  const categories = [
+    { id: "cat-1", name: "Gaming, Accessories", slug: "gaming-accessories", createdAt: "2026-12-01" },
+    { id: "cat-2", name: "=HYPERLINK(\"https://bad.example\")", slug: "unsafe-name" },
+    { id: "cat-3", name: "Home & Living", slug: "home-living" }
+  ];
+  assert.equal(filterStoreCategories(categories, "gaming").length, 1);
+  assert.equal(filterStoreCategories(categories, "CAT-3")[0].name, "Home & Living");
+  assert.equal(filterStoreCategories(categories, "unknown").length, 0);
+  assert.equal(filterStoreCategories(null).length, 0);
+  const csv = buildStoreCategoriesCsv(categories);
+  assert.match(csv, /"Gaming, Accessories"/);
+  assert.match(csv, /'=HYPERLINK/);
+  assert.equal(csv.split("\\r\\n").length, 4);
+  assert.equal(buildStoreCategoriesCsv([]).split("\\r\\n").length, 1);
 });
