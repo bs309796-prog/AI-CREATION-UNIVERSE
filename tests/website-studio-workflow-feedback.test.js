@@ -78,6 +78,6 @@ test("shared release rollback errors still use publish recovery guidance", () =>
 test("zero-error quality checks are not misclassified as failures", () => {
   assert.equal(classifyWebsiteStudioFeedback("Pre-publish check complete: 0 error(s), 0 warning(s)."), "success");
   assert.equal(classifyWebsiteStudioFeedback("Pre-publish check complete: 0 error(s), 2 warning(s)."), "warning");
-  assert.equal(classifyWebsiteStudioFeedback("No errors found."), "warning");
+  assert.equal(classifyWebsiteStudioFeedback("No errors found."), "success");
   assert.equal(classifyWebsiteStudioFeedback("Publishing blocked: fix 0 errors first."), "error");
 });
