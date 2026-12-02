@@ -4,7 +4,7 @@ function reply(data,status=200){return Response.json(data,{status,headers:{"Cach
 export async function onRequestPost({request,env}){
  if(!env?.DB)return reply({success:false,error:"Project database is unavailable."},503);
  try{
-  const user=await getPlatformUser(request,env);if(!user)return reply({success:false,error:"Please sign in first."},401);
+  const user=await getPlatformUser(request,env);if(!user)return reply({success:false,error:"Please sign in first."},401);if(!user.emailVerified)return reply({success:false,error:"Verify your account email before linking cloud projects."},403);
   const body=await request.json(),projectId=String(body.projectId||""),ownerKey=String(body.ownerKey||"");
   if(!validProjectId(projectId)||! /^[A-Za-z0-9_-]{40,64}$/.test(ownerKey))return reply({success:false,error:"Valid Website ID and private Owner Key are required."},400);
   const row=await env.DB.prepare("SELECT owner_key_hash,owner_user_id FROM website_cloud_projects WHERE project_id=? LIMIT 1").bind(projectId).first();

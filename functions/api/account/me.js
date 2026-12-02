@@ -13,8 +13,10 @@ export async function onRequestGet({request,env}){
    env.DB.prepare("SELECT COALESCE(SUM(delta_credits),0) AS balance FROM credit_ledger WHERE user_id=?").bind(user.id).first().catch(()=>({balance:0})),
    env.DB.prepare("SELECT request_count FROM acu_user_generation_limits WHERE user_id=? AND window_start=? LIMIT 1").bind(user.id,new Date().toISOString().slice(0,10)).first().catch(()=>null)
   ]);
+  let dailyLimit=10;
+  if(subscription?.entitlements_json){try{const entitlements=JSON.parse(subscription.entitlements_json);const configured=Number(entitlements.dailyGenerations);if(Number.isSafeInteger(configured)&&configured>=0)dailyLimit=configured;if(entitlements.unlimitedGenerations===true)dailyLimit=1000000;}catch{}}
   return reply({success:true,user:{id:user.id,email:user.email,emailVerified:user.emailVerified,displayName:name},
    plan:subscription?{code:subscription.plan_code,name:subscription.display_name,status:subscription.status,billingCycle:subscription.billing_cycle,periodEnd:subscription.current_period_end}: {code:"free",name:"Free",status:"active"},
-   credits:{balance:Number(credits?.balance||0)},usage:{generationsToday:Number(usage?.request_count||0),dailyLimit:10}});
+   credits:{balance:Number(credits?.balance||0)},usage:{generationsToday:Number(usage?.request_count||0),dailyLimit}});
  }catch(error){return reply({success:false,error:error?.message||"Could not verify account session."},error?.status||500);}
 }

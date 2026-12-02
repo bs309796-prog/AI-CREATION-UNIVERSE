@@ -273,13 +273,13 @@ export async function onRequestPost({ request, env }) {
           SET project_name = ?, project_json = ?, owner_user_id = COALESCE(owner_user_id, ?),
               current_version = current_version + 1, updated_at = ?
           WHERE project_id = ?
-        `).bind(projectName, projectJson, platformUser?.id || null, now, projectId));
+        `).bind(projectName, projectJson, (platformUser?.emailVerified ? platformUser.id : null), now, projectId));
       } else {
         statements.push(env.DB.prepare(`
           INSERT INTO website_cloud_projects
             (project_id, owner_key_hash, owner_user_id, project_name, project_json, current_version, created_at, updated_at)
           VALUES (?, ?, ?, ?, ?, 1, ?, ?)
-        `).bind(projectId, ownerKeyHash, platformUser?.id || null, projectName, projectJson, now, now));
+        `).bind(projectId, ownerKeyHash, (platformUser?.emailVerified ? platformUser.id : null), projectName, projectJson, now, now));
       }
 
       // Keep inbox activation and the version snapshot in the same transaction
