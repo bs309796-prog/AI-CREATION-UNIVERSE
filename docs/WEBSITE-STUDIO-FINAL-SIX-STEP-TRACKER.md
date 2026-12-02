@@ -118,3 +118,8 @@ Final testing, browser/device acceptance, extracted ZIP verification, bug fixing
 - Dedicated Worker Preview D1: `acu-shared-hosting-preview-db`, ID `3508ed1e-2a55-4209-b2bb-e5d7516bb113`.
 - All **11 migrations** were applied to this isolated Worker Preview D1. The run also reconfirmed the separate Pages Preview D1 and its Production isolation.
 - R2 inventory/activation was not requested in D1-only mode. No R2 bucket, Worker deployment, public route, DNS change, or Production resource was created/changed. Step 3 remains partially blocked on R2; the no-cost D1 portion is complete.
+
+## International language and AI-revision validation — 2026-12-02
+
+- GitHub Actions run `46824584466` completed successfully: **207 regression tests passed, 0 failed; Vite production build passed**.
+- The isolated Pages Preview D1 job and the no-R2 Shared Hosting Preview D1-only preparation job both succeeded. Shared-hosting migrations were applied to the dedicated Worker Preview D1; R2/Worker deployment and Cloudflare Access remained skipped/gated. Production `main` and Production D1 were not changed.
