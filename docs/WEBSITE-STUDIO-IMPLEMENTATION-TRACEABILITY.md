@@ -246,3 +246,10 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Generated website styles now respect `prefers-reduced-motion: reduce`, disabling most animations/transitions and smooth scrolling for visitors who request reduced motion at OS/browser level.
 - The rule is emitted after user custom CSS so the accessibility preference remains effective against ordinary custom declarations; essential layout remains unchanged.
 - Added a focused regression test for the media query and key motion-reduction properties. This does not replace final real-browser assistive-technology testing.
+
+## AI revision preservation for new visual/SEO settings — 2026-12-02
+
+- Extended the AI website-revision context/schema to include the website favicon, per-page social share images, section corner radius, shadow, hero overlay opacity and hero background focal position.
+- Sanitizes URLs and clamps numeric/allowlisted design values on the server before including them in the revision prompt and again when normalizing the AI response.
+- Added an API regression case that requests a hero-title change and asserts the existing IDs, favicon, social image and visual controls remain attached to the correct page/section.
+- This closes a data-preservation gap introduced by the new editor controls; final real Gemini/Preview behavior remains in the later full acceptance phase.
