@@ -3915,10 +3915,11 @@ export default function WebsiteStudio({ onBack }) {
         <input ref={existingHtmlImportRef} type="file" accept=".html,.htm,text/html" hidden onChange={importExistingHTML} />
       </div>
 
+      {cloudLoading && <p role="status" aria-live="polite" aria-atomic="true" style={{ fontSize: 12, margin: "0 0 10px", color: "#475569" }}>Website Studio operation in progress. Please wait…</p>}
       {message && <div role={messageSeverity === "error" ? "alert" : "status"} aria-live={messageSeverity === "error" || messageSeverity === "warning" ? "assertive" : "polite"} aria-atomic="true" data-feedback-severity={messageSeverity} style={{ padding: 10, background: messageSeverity === "error" ? "#fee2e2" : messageSeverity === "warning" ? "#fef3c7" : messageSeverity === "success" ? "#dcfce7" : "#eef2ff", color: "#1f2937", borderRadius: 8, marginBottom: 12 }}>{message}{(messageSeverity === "error" || messageSeverity === "warning") && <p role="note" style={{ margin: "8px 0 0", fontSize: 12 }}>{getWebsiteStudioRecoveryGuidance(message)}</p>}</div>}
       {showSharedReleases && <div className="studio-panel" style={{ marginBottom: 14 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-          <h3 style={{ margin: 0 }}>Shared Website Releases</h3>
+          <h3 style={{ margin: 0 }}>Shared Website Releases</h3>{sharedReleaseLoading && <span role="status" aria-live="polite">Loading shared release history…</span>}
           <button style={buttonStyle} onClick={() => setShowSharedReleases(false)}>Close</button>
         </div>
         <p style={{ fontSize: 13 }}>Restore a previous published version. The current version is kept in history.</p>
@@ -4239,6 +4240,7 @@ export default function WebsiteStudio({ onBack }) {
         <h3>🔐 Website Owner Inbox</h3>
         <p style={{ fontSize: 13 }}>हर website का अलग private Owner Key होता है। Save to Cloud करने पर Owner Inbox अपने-आप activate हो जाता है। Private JSON backup सुरक्षित रखें। Owner Key public HTML या Website ZIP में शामिल नहीं किया जाएगा।</p>
         <p style={{ fontSize: 12, overflowWrap: "anywhere" }}>Website ID: {website.projectId}</p>
+        {inboxLoading && <p role="status" aria-live="polite" aria-atomic="true" style={{ fontSize: 12 }}>Owner Inbox is loading or processing your request…</p>}
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {!inboxActivated && <button style={buttonStyle} onClick={activateOwnerInbox}>Activate Owner Inbox</button>}
           <button style={buttonStyle} onClick={loadOwnerInbox} disabled={inboxLoading}>{inboxLoading ? "Loading..." : "Refresh Inbox"}</button>
