@@ -2,7 +2,7 @@
 
 Date: 2026-12-01  
 Repository: `bs309796-prog/AI-CREATION-UNIVERSE`  
-Implementation branch: `website-studio-generation-quotas` (Draft PR #8)  
+Implementation branch: `website-studio-completion` (PR #8 integration merged; Builder stabilization PR #12 merged)  
 Production branch: `main` — intentionally unchanged
 
 This checklist maps the approved Master Product Plan's Phase B requirements to source implementation. **Source implementation is not the same as verified completion.** The source implementation pass is now complete; the consolidated acceptance suite, actual Preview integrations, exported-site browser checks, and owner approval are the next phase and have not been run.
@@ -42,6 +42,13 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 - Added owner-only Cloudflare Access provisioning automation for the Pages Preview wildcard. It verifies the owner policy and the dedicated Pages Preview D1 binding before setting `PREVIEW_DB_ISOLATED=true`; it requires Access: Apps and Policies Write and the protected GitHub Actions secret `PREVIEW_ACCESS_EMAIL`.
 - GitHub Actions continues to pass Node regression tests and Vite production builds. These automated checks do not substitute for the later final acceptance phase.
 
+## Latest source implementation update — 2026-12-02
+
+- Development branch consolidated on `website-studio-completion`; PR #8 and PR #12 are merged there, with Production `main` unchanged.
+- Pages Preview D1 is provisioned with migrations 0001–0010 and the Pages Preview `DB` binding has been read back; Production D1 remains unchanged.
+- Added a dedicated Shared Hosting Preview provisioner and an owner-only Cloudflare Access provisioner. Shared Hosting provisioning is currently blocked because Cloudflare requires R2 activation in the account dashboard. Access provisioning requires Access: Apps and Policies Write plus the `PREVIEW_ACCESS_EMAIL` secret.
+- Cloudflare for SaaS Preview setup is waiting for a real Cloudflare-managed zone and fallback-origin DNS record; no customer DNS or wildcard Worker route has been created.
+
 ## Latest source implementation update — 2026-12-01
 
 - Added mobile-safe ZIP download handling: the temporary anchor is attached before clicking and its object URL is retained for 60 seconds so Android browsers have time to hand off the download.
@@ -67,7 +74,7 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 
 - No Production deployment or Production D1 migration has been performed by this implementation pass.
 - Shared hosting and shared custom domains remain disabled until their isolated Preview infrastructure and secrets are configured.
-- Feature-branch CI is set to manual dispatch while implementation continues; main-branch CI remains active.
+- Development-branch CI runs on pushes and manual dispatch; it runs Node regression tests and the Vite production build. Shared-hosting and Access provisioning jobs are manual-dispatch only. Main-branch CI remains active.
 - Do not mark Website Studio 100% based on this source checklist alone.
 
 
