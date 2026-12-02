@@ -231,11 +231,11 @@ test("Store owner can rename and delete only categories belonging to the current
 test("Store order status updates use compare-and-set to prevent stale concurrent transitions", async () => {
   const db = mock(await hash(OWNER));
   db.orders.push({ id: "order-0001", project_id: PROJECT, status: "placed", payment_status: "unpaid" });
-  const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "update_order_status", id: "order-0001", status: "delivered" }), env: { DB: db } });
+  const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "update_order_status", id: "order-0001", status: "confirmed" }), env: { DB: db } });
   const data = await response.json();
   assert.equal(response.status, 200);
-  assert.equal(data.status, "delivered");
-  assert.equal(data.paymentStatus, "paid");
-  assert.equal(db.orders[0].status, "delivered");
-  assert.equal(db.orders[0].payment_status, "paid");
+  assert.equal(data.status, "confirmed");
+  assert.equal(data.paymentStatus, "unpaid");
+  assert.equal(db.orders[0].status, "confirmed");
+  assert.equal(db.orders[0].payment_status, "unpaid");
 });
