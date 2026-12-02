@@ -11,6 +11,8 @@ export function classifyWebsiteStudioFeedback(message) {
   // mentions a zero count from a separate quality report.
   if (/\b(blocked|failed|failure|denied|rejected|timed out|timeout)\b/i.test(value)) return "error";
   if (/\bcould not verify\b/i.test(value)) return "warning";
+  // A zero-issue summary must not hide a separate operational failure in the same message.
+  if (/\b(failed|failure|unavailable|unable|could not|couldn't|can't|cannot|denied|rejected|timed out|timeout)\b/i.test(value)) return "error";
   // A zero-issue quality summary is successful, despite containing the word "errors".
   if (ZERO_ISSUE_SUMMARY.test(value)) {
     if (ZERO_WARNING_SUMMARY.test(value)) return "success";
