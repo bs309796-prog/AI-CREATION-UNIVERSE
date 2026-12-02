@@ -70,6 +70,9 @@ Status: PENDING — source exists; Cloudflare for SaaS zone/fallback-origin setu
 - Pages custom-domain API source and shared Cloudflare for SaaS custom-hostname lifecycle source already exist; do not rebuild them.
 - No registered custom domain or connected Cloudflare zone was identified in the prior setup records; only `ai-creation-universe.pages.dev` is confirmed.
 - Complete the Preview lifecycle only after the owner identifies/provisions a real Cloudflare-managed zone and the fallback-origin hostname can be configured.
+- Cloudflare for SaaS requires a Cloudflare-managed zone, an enabled SaaS zone, and a proxied fallback-origin DNS record; the fallback origin must be read back with status `active`.
+- A Worker fallback-origin route can affect all hostnames in its zone. Do not add a wildcard route until a dedicated SaaS zone and its intended traffic scope are confirmed.
+- The Cloudflare token will also need the relevant zone DNS and SSL/Certificates permissions for fallback-origin and custom-hostname lifecycle operations.
 
 
 - Complete Preview-only shared custom-hostname prerequisites.
