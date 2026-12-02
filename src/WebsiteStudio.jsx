@@ -15,7 +15,7 @@ import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES } from "./studio/website-normalization.js";
 import { filterBlogPosts } from "./studio/blog-admin.js";
 import { prepareBlogPostPayload } from "./studio/blog-post-validation.js";
-import { filterStoreOrders, STORE_ORDER_FILTER_STATUSES, buildStoreOrdersCsv } from "./studio/store-admin.js";
+import { filterStoreOrders, STORE_ORDER_FILTER_STATUSES, buildStoreOrdersCsv, buildStoreProductsCsv } from "./studio/store-admin.js";
 
 const SECTION_TYPES = WEBSITE_SECTION_TYPES;
 
@@ -1957,6 +1957,17 @@ export default function WebsiteStudio({ onBack }) {
     setMessage(`Exported ${filteredStoreOrders.length} Store orders to CSV.`);
   };
 
+  const downloadStoreProductsCsv = () => {
+    if (!storeProducts.length) return;
+    const blob = new Blob(["\uFEFF", buildStoreProductsCsv(storeProducts)], { type: "text/csv;charset=utf-8" });
+    triggerBlobDownload(blob, `${slugify(website.name)}-store-products.csv`, {
+      documentRef: document,
+      urlApi: URL,
+      schedule: window.setTimeout.bind(window),
+      revokeDelayMs: 60000
+    });
+    setMessage(`Exported ${storeProducts.length} Store products to CSV.`);
+  };
   const updateStoreOrderStatus = async (id, status) => {
     setStoreLoading(true);
     try { await storeRequest("update_order_status", { id, status }); const data = await storeRequest("list_orders"); setStoreOrders(data.orders || []); setMessage("Order status updated."); }
@@ -4188,7 +4199,7 @@ export default function WebsiteStudio({ onBack }) {
         </div>
         <label>Product description</label><textarea style={{ ...inputStyle, minHeight: 90 }} value={storeDraft.description} onChange={event => setStoreDraft(old => ({ ...old, description: event.target.value }))} placeholder="Product features, specifications and details" />
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}><button style={{ ...buttonStyle, background: "#0f766e", color: "#fff" }} onClick={saveStoreProduct} disabled={storeLoading || !storeDraft.name.trim() || storeDraft.price === ""}>{storeDraft.id ? "Update Product" : "Save Product"}</button><button style={buttonStyle} onClick={() => setStoreDraft({ id: "", name: "", slug: "", sku: "", description: "", imageUrl: "", price: "", compareAtPrice: "", currency: "INR", inventoryQuantity: "", categoryId: "", isActive: true })}>Clear Product Editor</button></div>
-        <div style={{ marginTop: 16 }}><strong>Catalog Products ({storeProducts.length})</strong>
+        <div style={{ marginTop: 16 }}><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}><strong>Catalog Products ({storeProducts.length})</strong><button style={buttonStyle} onClick={downloadStoreProductsCsv} disabled={!storeProducts.length || storeLoading}>Export Products CSV</button></div>
           {storeProducts.length ? storeProducts.map(product => <div key={product.id} style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", padding: 10, borderBottom: "1px solid #475569" }}><span><strong>{product.name}</strong><small style={{ display: "block" }}>{product.sku} · {product.currency} {(product.priceMinor / 100).toFixed(2)} · {product.inventoryQuantity == null ? "Unlimited stock" : product.inventoryQuantity + " in stock"} · {product.isActive ? "Active" : "Archived"}</small></span><span style={{ display: "flex", gap: 6 }}><button style={buttonStyle} onClick={() => editStoreProduct(product)}>Edit</button><button style={{ ...buttonStyle, background: "#991b1b", color: "#fff" }} onClick={() => archiveStoreProduct(product.id)} disabled={storeLoading || !product.isActive}>Archive</button></span></div>) : <p style={{ fontSize: 13 }}>No catalog products loaded. Save the website to Cloud, then refresh Store Manager.</p>}
         </div>
         <div style={{ marginTop: 18 }}><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}><strong>Customer Orders ({filteredStoreOrders.length} of {storeOrders.length})</strong><button style={buttonStyle} onClick={downloadStoreOrdersCsv} disabled={!filteredStoreOrders.length || storeLoading}>Export Filtered Orders CSV</button></div>
