@@ -345,3 +345,8 @@ For every task update, record:
 ### WS-006 — project lookup and image format prerequisite feedback — 2026-12-03
 - Project-name lookup failures and unsupported image-format prompts now classify as actionable warnings with recovery guidance rather than neutral info.
 - Source `afe64c7`; tests `fa17e4e`. Exact-head CI/build/Preview pending; WS-006 remains IN PROGRESS.
+
+
+### WS-006 — save/rename success and duplicate-name recovery — 2026-12-03
+- Cloud save and local/cloud rename confirmations now classify as success; negated forms remain warnings. Duplicate project-name conflicts now give unique-name recovery guidance.
+- Source `ed768ef` / `315106f`; tests `efbd2f8`. Exact-head CI/build/Preview pending; WS-006 remains IN PROGRESS.
