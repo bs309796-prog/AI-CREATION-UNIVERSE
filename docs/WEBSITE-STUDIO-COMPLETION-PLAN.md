@@ -1131,3 +1131,5 @@ Do not describe the Website Studio as complete until the development scope above
 - GitHub Actions run `46823328275` completed successfully for the Website Studio feature snapshot: **203 Node regression tests passed, 0 failed; Vite production build passed**.
 - The same run confirmed the dedicated `acu-website-studio-preview-db` identity, applied **11 migrations**, and read back the Pages Preview `DB` binding successfully. Pages Production binding was explicitly left unchanged.
 - Cloudflare Access protection and shared-hosting/R2 provisioning were skipped by their guarded workflow conditions; they are not claimed complete. No Production deployment or `main` merge occurred.
+
+- Keyboard accessibility enhancement: generated websites now include a strong `:focus-visible` outline for keyboard navigation, emitted after user custom CSS. A focused regression test verifies the focus indicator and offset.
