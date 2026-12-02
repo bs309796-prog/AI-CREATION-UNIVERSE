@@ -71,9 +71,6 @@ export function getWebsiteStudioRecoveryGuidance(message) {
   if (/html file|html import|import this html|existing html/.test(value)) {
     return "Keep the current project open. Confirm the selected file is a standalone HTML document within the 5 MB limit; this importer does not import a complete ZIP or folder, and missing relative assets may need to be added separately.";
   }
-  if (/html file|html import|import this html|existing html/.test(value)) {
-    return "Keep the current project open. Confirm the selected file is a standalone HTML document within the 5 MB limit; this importer does not import a complete ZIP or folder, and missing relative assets may need to be added separately.";
-  }
   if (/import/.test(value)) {
     return "Keep the current project open and unchanged. Confirm the file is a valid Website Studio private JSON backup with its original Website ID and Owner Key; never paste or share the Owner Key.";
   }
