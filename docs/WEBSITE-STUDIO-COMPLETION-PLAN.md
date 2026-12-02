@@ -1112,3 +1112,9 @@ Do not describe the Website Studio as complete until the development scope above
 - Added a per-page Social Share Image URL field to the page SEO editor, used for Open Graph and Twitter/X preview metadata.
 - The URL passes through the existing safe image-source normalizer; unsafe schemes are discarded. A configured page-specific image takes priority, otherwise the existing hero/section image fallback remains in place.
 - Added regression coverage for valid HTTPS and unsafe social-image URLs. Recommended image guidance is 1200 × 630; browser/social crawler preview verification remains in final acceptance.
+
+## Reduced-motion accessibility support — 2026-12-02
+
+- Generated website styles now respect `prefers-reduced-motion: reduce`, disabling most animations/transitions and smooth scrolling for visitors who request reduced motion at OS/browser level.
+- The rule is emitted after user custom CSS so the accessibility preference remains effective against ordinary custom declarations; essential layout remains unchanged.
+- Added a focused regression test for the media query and key motion-reduction properties. This does not replace final real-browser assistive-technology testing.
