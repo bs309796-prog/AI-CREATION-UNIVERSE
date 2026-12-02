@@ -3957,7 +3957,7 @@ export default function WebsiteStudio({ onBack }) {
               New shared custom-domain connections are disabled. Existing domains can still be checked or removed.
             </p>}
             <label>Custom Domain</label>
-            <input style={inputStyle} value={sharedDomainInput} disabled={!sharedDomainCapability?.ready || !sharedDomainCapability?.creationEnabled}
+            <input aria-label="Custom domain for shared hosting" style={inputStyle} value={sharedDomainInput} disabled={!sharedDomainCapability?.ready || !sharedDomainCapability?.creationEnabled}
               onChange={e => setSharedDomainInput(e.target.value)}
               placeholder="www.example.com or shop.example.com" />
             <button style={buttonStyle} onClick={() => manageSharedDomain("add")}
@@ -3989,7 +3989,7 @@ export default function WebsiteStudio({ onBack }) {
           </>
         ) : <>
         <label>Custom Domain</label>
-        <input style={inputStyle} value={customDomainInput} onChange={e => setCustomDomainInput(e.target.value)}
+        <input aria-label="Custom domain" style={inputStyle} value={customDomainInput} onChange={e => setCustomDomainInput(e.target.value)}
           placeholder="www.example.com or example.com" />
         <button style={buttonStyle} onClick={addCustomDomain} disabled={cloudLoading || !customDomainInput.trim()}>
           {cloudLoading ? "Connecting..." : "Connect Custom Domain"}
@@ -4276,7 +4276,8 @@ export default function WebsiteStudio({ onBack }) {
       <div className="studio-panel" style={{ marginBottom: 14 }}>
         <h3 style={{ marginTop: 0 }}>Start from a Website Template</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-          <select style={{ ...inputStyle, flex: "1 1 220px", margin: 0 }} value={selectedTemplate}
+          <label htmlFor="ws-template-select">Website template</label>
+          <select id="ws-template-select" style={{ ...inputStyle, flex: "1 1 220px", margin: 0 }} value={selectedTemplate}
             onChange={e => setSelectedTemplate(e.target.value)}>
             {WEBSITE_TEMPLATES.map(template => <option key={template.id} value={template.id}>{template.label}</option>)}
           </select>
@@ -4368,7 +4369,8 @@ export default function WebsiteStudio({ onBack }) {
           <hr />
           <h4>Reusable Component Library</h4>
           <p style={{ fontSize: 12 }}>Save a designed section once, then insert copies on any page in this website.</p>
-          <input style={inputStyle} value={reusableComponentName} maxLength={80}
+          <label htmlFor="ws-reusable-component-name">Reusable component name</label>
+          <input id="ws-reusable-component-name" style={inputStyle} value={reusableComponentName} maxLength={80}
             onChange={event => setReusableComponentName(event.target.value)} placeholder="Component name (e.g. Premium Hero)" />
           <button type="button" style={{ ...buttonStyle, width: "100%" }} onClick={saveActiveSectionAsReusable} disabled={!activeSection}>Save Selected Section as Component</button>
           {(website.reusableComponents || []).length ? (website.reusableComponents || []).map(component => (
@@ -4607,10 +4609,10 @@ export default function WebsiteStudio({ onBack }) {
             <select id="ws-theme-heading-font" style={inputStyle} value={website.theme.headingFont || website.theme.font} onChange={e => updateWebsite({ theme: { ...website.theme, headingFont: e.target.value } })}>
               <option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="'Trebuchet MS', sans-serif">Trebuchet</option><option value="Verdana, sans-serif">Verdana</option>
             </select>
-            <label>Body Font Size ({website.theme.bodyFontSize || 18}px)</label>
-            <input type="range" min="14" max="22" value={website.theme.bodyFontSize || 18} onChange={e => updateWebsite({ theme: { ...website.theme, bodyFontSize: Number(e.target.value) } })} style={{ width: "100%" }} />
-            <label>Section Spacing ({website.theme.sectionSpacing || 65}px)</label>
-            <input type="range" min="32" max="100" step="4" value={website.theme.sectionSpacing || 65} onChange={e => updateWebsite({ theme: { ...website.theme, sectionSpacing: Number(e.target.value) } })} style={{ width: "100%" }} />
+            <label htmlFor="ws-theme-body-font-size">Body Font Size ({website.theme.bodyFontSize || 18}px)</label>
+            <input id="ws-theme-body-font-size" type="range" min="14" max="22" value={website.theme.bodyFontSize || 18} onChange={e => updateWebsite({ theme: { ...website.theme, bodyFontSize: Number(e.target.value) } })} style={{ width: "100%" }} />
+            <label htmlFor="ws-theme-section-spacing">Section Spacing ({website.theme.sectionSpacing || 65}px)</label>
+            <input id="ws-theme-section-spacing" type="range" min="32" max="100" step="4" value={website.theme.sectionSpacing || 65} onChange={e => updateWebsite({ theme: { ...website.theme, sectionSpacing: Number(e.target.value) } })} style={{ width: "100%" }} />
             <label>Upload Custom Font (.woff2, .woff, .ttf, .otf)</label>
             <input type="file" aria-label="Upload custom font" accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf" style={inputStyle} onChange={uploadCustomFont} />
             {(website.customFonts || []).map(font => <div key={font.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: 8, border: "1px solid #64748b", borderRadius: 8, marginTop: 7 }}>
@@ -4623,8 +4625,8 @@ export default function WebsiteStudio({ onBack }) {
             <small>Upload up to 4 custom fonts. Each file is limited to 120 KB; total embedded font data is limited to 360 KB.</small>
             <hr />
             <h4>Header Settings</h4>
-            <label>Header Brand / Logo Text</label>
-            <input style={inputStyle} maxLength={100} value={website.header?.brandText || website.name}
+            <label htmlFor="ws-header-brand-text">Header Brand / Logo Text</label>
+            <input id="ws-header-brand-text" style={inputStyle} maxLength={100} value={website.header?.brandText || website.name}
               onChange={e => updateWebsite({ header: { ...(website.header || {}), brandText: e.target.value } })} />
             <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
               <input type="checkbox" checked={website.header?.showBrand !== false}
@@ -4643,8 +4645,8 @@ export default function WebsiteStudio({ onBack }) {
             </label>
             <hr />
             <h4>Footer Settings</h4>
-            <label>Footer Text</label>
-            <textarea style={inputStyle} maxLength={300} value={website.footer?.text ?? ""}
+            <label htmlFor="ws-footer-text">Footer Text</label>
+            <textarea id="ws-footer-text" style={inputStyle} maxLength={300} value={website.footer?.text ?? ""}
               onChange={e => updateWebsite({ footer: { ...(website.footer || {}), text: e.target.value } })} />
             <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
               <input type="checkbox" checked={website.footer?.show !== false}
@@ -4657,15 +4659,15 @@ export default function WebsiteStudio({ onBack }) {
           <button style={buttonStyle} onClick={() => setShowIntegrations(!showIntegrations)}>🔌 Database & API Integrations</button>
           {showIntegrations && <div style={{ marginTop: 12 }}>
             <h4>Supabase Database</h4>
-            <label>Supabase Project URL</label>
-            <input style={inputStyle} type="url" placeholder="https://your-project.supabase.co"
+            <label htmlFor="ws-supabase-url">Supabase Project URL</label>
+            <input id="ws-supabase-url" style={inputStyle} type="url" placeholder="https://your-project.supabase.co"
               value={website.integrations?.supabase?.url || ""}
               onChange={e => updateWebsite({ integrations: {
                 ...(website.integrations || {}),
                 supabase: { ...(website.integrations?.supabase || {}), url: e.target.value }
               } })} />
-            <label>Supabase Publishable / Anon Key</label>
-            <textarea style={inputStyle} rows={3} placeholder="sb_publishable_... or legacy anon JWT"
+            <label htmlFor="ws-supabase-anon-key">Supabase Publishable / Anon Key</label>
+            <textarea id="ws-supabase-anon-key" style={inputStyle} rows={3} placeholder="sb_publishable_... or legacy anon JWT"
               value={website.integrations?.supabase?.anonKey || ""}
               onChange={e => updateWebsite({ integrations: {
                 ...(website.integrations || {}),
@@ -4673,8 +4675,8 @@ export default function WebsiteStudio({ onBack }) {
               } })} />
             <p style={{ fontSize: 12, opacity: 0.85 }}>This key is public by design and will be included in exported website code. Enable Supabase Row Level Security (RLS) and write strict policies for every exposed table. Never enter a service_role key or database password here.</p>
             <h4>Public REST API</h4>
-            <label>HTTPS API Base URL</label>
-            <input style={inputStyle} type="url" placeholder="https://api.example.com/v1"
+            <label htmlFor="ws-rest-api-base-url">HTTPS API Base URL</label>
+            <input id="ws-rest-api-base-url" style={inputStyle} type="url" placeholder="https://api.example.com/v1"
               value={website.integrations?.rest?.baseUrl || ""}
               onChange={e => updateWebsite({ integrations: {
                 ...(website.integrations || {}),
@@ -4693,19 +4695,19 @@ export default function WebsiteStudio({ onBack }) {
           <hr />
           <button style={buttonStyle} onClick={() => setShowSEO(!showSEO)}>🔎 SEO Settings</button>
           {showSEO && <div style={{ marginTop: 12 }}>
-            <label>SEO Title</label>
-            <input style={inputStyle} value={website.seo.title}
+            <label htmlFor="ws-site-seo-title">SEO Title</label>
+            <input id="ws-site-seo-title" style={inputStyle} value={website.seo.title}
               onChange={e => updateWebsite({ seo: { ...website.seo, title: e.target.value } })} />
-            <label>SEO Description</label>
-            <textarea style={inputStyle} value={website.seo.description}
+            <label htmlFor="ws-site-seo-description">SEO Description</label>
+            <textarea id="ws-site-seo-description" style={inputStyle} value={website.seo.description}
               onChange={e => updateWebsite({ seo: { ...website.seo, description: e.target.value } })} />
-            <label>Favicon URL (browser tab icon)</label>
-            <input style={inputStyle} type="url" value={website.seo.faviconUrl || ""}
+            <label htmlFor="ws-site-favicon-url">Favicon URL (browser tab icon)</label>
+            <input id="ws-site-favicon-url" style={inputStyle} type="url" value={website.seo.faviconUrl || ""}
               onChange={e => updateWebsite({ seo: { ...website.seo, faviconUrl: e.target.value.slice(0, 2048) } })}
               placeholder="https://example.com/favicon.png" />
             <small>Use an HTTPS image URL. It will appear as the browser tab icon on every page.</small>
-            <label>Website Language</label>
-            <select style={inputStyle} value={website.seo.language || "en"}
+            <label htmlFor="ws-site-language">Website Language</label>
+            <select id="ws-site-language" style={inputStyle} value={website.seo.language || "en"}
               onChange={e => updateWebsite({ seo: { ...website.seo, language: e.target.value } })}>
               {WEBSITE_LANGUAGES.map(language => <option key={language.value} value={language.value}>{language.label}</option>)}
             </select>
