@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - website-studio-generation-quotas
+      - website-studio-step1-editor-accessibility
   pull_request:
     branches:
       - main
