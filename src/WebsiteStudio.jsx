@@ -4082,9 +4082,18 @@ export default function WebsiteStudio({ onBack }) {
                 <textarea style={{ ...inputStyle, minHeight: 180, fontFamily: "monospace" }} value={blogDraft.contentMarkdown} onChange={event => setBlogDraft(old => ({ ...old, contentMarkdown: event.target.value }))} placeholder="# Your article\n\nWrite the complete article here..." />
         <section aria-label="Live article preview" style={{ marginTop: 12, padding: 16, border: "1px solid #64748b", borderRadius: 10, background: "rgba(100,116,139,.06)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 10 }}><strong>Live Article Preview</strong><small style={{ opacity: .7 }}>Updates as you type</small></div>
+          {blogDraft.coverImageUrl.trim() && (() => { try { const url = new URL(blogDraft.coverImageUrl); if (url.protocol === "https:" && url.hostname && !url.username && !url.password) return <img src={url.href} alt={blogDraft.title.trim() ? blogDraft.title + " cover" : "Article cover"} loading="lazy" decoding="async" referrerPolicy="no-referrer" style={{ display: "block", width: "100%", maxHeight: 280, objectFit: "cover", borderRadius: 8, marginBottom: 14 }} />; } catch {} return null; })()}
           {blogDraft.title.trim() && <h2 style={{ marginTop: 0 }}>{blogDraft.title}</h2>}
           {blogDraft.excerpt.trim() && <p style={{ opacity: .8 }}>{blogDraft.excerpt}</p>}
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", fontSize: 12, opacity: .78, marginBottom: 12 }}>
+            {blogDraft.authorName.trim() && <span>By {blogDraft.authorName.trim()}</span>}
+            {blogDraft.categoryId && <span>{blogCategories.find(category => category.id === blogDraft.categoryId)?.name || "Selected category"}</span>}
+            <span style={{ padding: "2px 7px", borderRadius: 999, border: "1px solid currentColor" }}>{blogDraft.status === "published" ? "Published" : blogDraft.status === "scheduled" ? "Scheduled" : "Draft preview"}</span>
+            {blogDraft.slug.trim() && <span>/{blogDraft.slug.trim()}</span>}
+          </div>
+          {String(blogDraft.tags || "").split(",").map(tag => tag.trim()).filter(Boolean).length > 0 && <div aria-label="Article tags preview" style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>{String(blogDraft.tags || "").split(",").map(tag => tag.trim()).filter(Boolean).map((tag, index) => <span key={tag + index} style={{ borderRadius: 999, padding: "3px 8px", background: "rgba(100,116,139,.16)", fontSize: 12 }}>#{tag}</span>)}</div>}
           <div style={{ lineHeight: 1.7, overflowWrap: "anywhere" }}>{renderBlogMarkdownPreview(blogDraft.contentMarkdown)}</div>
+          {(blogDraft.seoTitle.trim() || blogDraft.seoDescription.trim()) && <div style={{ marginTop: 16, paddingTop: 10, borderTop: "1px solid #64748b", fontSize: 12, opacity: .75 }}><strong>Search preview</strong>{blogDraft.seoTitle.trim() && <div>{blogDraft.seoTitle}</div>}{blogDraft.seoDescription.trim() && <div>{blogDraft.seoDescription}</div>}</div>}
         </section>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 10 }}>
           <div><label>SEO title</label><input style={inputStyle} value={blogDraft.seoTitle} onChange={event => setBlogDraft(old => ({ ...old, seoTitle: event.target.value }))} /></div>
