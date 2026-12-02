@@ -1337,3 +1337,10 @@ Do not describe the Website Studio as complete until the development scope above
 - CSV output includes order identity/time, customer contact, order/payment status, currency and minor-unit totals, and shipping address. It is an operational export, not a tax invoice or payment receipt.
 - Dedicated regression coverage verifies search/filter combinations, malformed records, CSV quoting and formula neutralization.
 - This remains owner-side client functionality; server pagination, formal invoices, online payment/refunds, shipping-carrier integrations and Preview runtime acceptance remain outstanding.
+
+## Store Manager CSV export hardening — 2026-12-02
+
+- Fixed the filtered Store order CSV download to prepend a real UTF-8 BOM for spreadsheet compatibility; previously it emitted the escaped text sequence instead of the BOM character.
+- Corrected and expanded the CSV regression test to check real CRLF record boundaries for empty and multiple-order exports.
+- Verification: GitHub Actions run `46913546303` passed **260 regression tests, 0 failures**, and the Vite production build. The build emits a non-fatal JavaScript chunk-size advisory for the main bundle; consider code-splitting as a later performance task.
+- The two no-R2 Preview D1 jobs succeeded. Access and R2/Worker deployment remain gated; this does not constitute shared-hosting completion or end-to-end runtime acceptance.
