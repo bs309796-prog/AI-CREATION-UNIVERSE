@@ -288,3 +288,9 @@ For every task update, record:
 - Corrected doubled regex escapes in feedback helper so word-boundary, whitespace and digit matching work as intended (source 1382c4b).
 - Expanded success feedback for deletion, archive, open, add, insert, duplicate, download, undo, reorder and mark-read operations; added negative-action regressions (source 28ff888; tests eeb9910).
 - Exact-head CI/build and Preview: PENDING. Prior commits with doubled regex escapes are superseded, not accepted. WS-006 remains IN PROGRESS.
+
+
+### WS-006 — limit and validation recovery states — 2026-12-03
+- Usage/credit limits, max-page limits and valid-input prompts are now warnings rather than hard failures; recovery guidance tells users to preserve work, inspect credits/reset windows and correct named fields.
+- Source: 1299add and c78317c; regression tests: 241d790 and bc5aa6a.
+- Exact-head automated tests/build and Preview: PENDING. WS-006 remains IN PROGRESS.
