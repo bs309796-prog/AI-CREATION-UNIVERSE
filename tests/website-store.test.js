@@ -27,6 +27,7 @@ function mock(ownerHash) {
           return {
             async first() {
               if (query.includes("SELECT owner_key_hash")) return { owner_key_hash: ownerHash };
+              if (query.includes("SELECT * FROM website_store_products WHERE project_id=? AND slug=?")) return products.find(item => item.project_id === values[0] && item.slug === values[1] && item.is_active === 1) || null;
               if (query.includes("SELECT currency,cod_enabled")) return settings;
               if (query.includes("INSERT INTO website_store_order_rate_limits")) return { attempt_count: 1 };
               if (query.includes("SELECT id,project_id,sku,name,price_minor")) return products.find(item => item.id === values[0] && item.project_id === values[1] && item.is_active === 1) || null;
@@ -143,4 +144,23 @@ test("Store checkout refuses to proceed without trusted Cloudflare client IP", a
   });
   const response = await onRequestPost({ request, env: { DB: db } });
   assert.equal(response.status, 503);
+});
+
+
+test("public Store product detail responses include verified-origin CORS headers", async () => {
+  const db = mock(null);
+  db.products.push({ id: "product-0001", project_id: PROJECT, sku: "SKU-1", slug: "gaming-mouse", name: "Gaming Mouse", description: "Wireless mouse", image_url: "https://images.example/mouse.png", price_minor: 129900, compare_at_minor: null, currency: "INR", inventory_quantity: 12, is_active: 1 });
+  const request = new Request("https://preview.example/api/website-store?projectId=" + PROJECT + "&productSlug=gaming-mouse", { headers: { Origin: "https://preview.example" } });
+  const response = await onRequestGet({ request, env: { DB: db } });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), "https://preview.example");
+  assert.equal((await response.json()).product.slug, "gaming-mouse");
+});
+
+test("missing public Store product detail responses also include verified-origin CORS headers", async () => {
+  const db = mock(null);
+  const request = new Request("https://preview.example/api/website-store?projectId=" + PROJECT + "&productSlug=missing", { headers: { Origin: "https://preview.example" } });
+  const response = await onRequestGet({ request, env: { DB: db } });
+  assert.equal(response.status, 404);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), "https://preview.example");
 });
