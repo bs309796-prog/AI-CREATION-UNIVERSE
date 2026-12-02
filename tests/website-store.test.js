@@ -236,6 +236,19 @@ test("Store owner can rename and delete only categories belonging to the current
 });
 
 
+test("Store owner order listing includes purchased line-item snapshots", async () => {
+  const db = mock(await hash(OWNER));
+  db.orders.push({ id: "order-0004", project_id: PROJECT, order_number: "ACU-0004", status: "placed", payment_status: "unpaid", shipping_address_json: "{}" });
+  db.orderItems.push({ order_id: "order-0004", project_id: PROJECT, product_name_snapshot: "Gaming Mouse", sku_snapshot: "MOUSE-01", unit_price_minor: 129900, quantity: 2, line_total_minor: 259800 });
+  const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "list_orders" }), env: { DB: db } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.orders[0].items.length, 1);
+  assert.equal(data.orders[0].items[0].product_name_snapshot, "Gaming Mouse");
+  assert.equal(data.orders[0].items[0].quantity, 2);
+  assert.equal(data.orders[0].items[0].line_total_minor, 259800);
+});
+
 test("Store order status updates use compare-and-set to prevent stale concurrent transitions", async () => {
   const db = mock(await hash(OWNER));
   db.orders.push({ id: "order-0001", project_id: PROJECT, status: "placed", payment_status: "unpaid" });
