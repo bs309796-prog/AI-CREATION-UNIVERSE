@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { filterStoreOrders, STORE_ORDER_FILTER_STATUSES } from "../src/studio/store-admin.js";
+import { filterStoreOrders, STORE_ORDER_FILTER_STATUSES, buildStoreOrdersCsv } from "../src/studio/store-admin.js";
 
 const orders = [
   { orderNumber: "ACU-1001", customerName: "Asha Sharma", customerEmail: "asha@example.com", customerPhone: "+91 9876543210", status: "placed", shippingAddress: { city: "Jaipur", postalCode: "302001" } },
@@ -27,4 +27,15 @@ test("Store order filtering handles malformed records and invalid status safely"
   assert.deepEqual(filterStoreOrders([null, {}, ...orders], "", "not-a-status"), []);
   assert.equal(filterStoreOrders([null, {}, ...orders], "").length, 3);
   assert.equal(filterStoreOrders(orders, "no-such-order").length, 0);
+});
+
+test("Store order CSV exports selected rows and neutralizes spreadsheet formulas", () => {
+  const csv = buildStoreOrdersCsv([
+    { orderNumber: "=HYPERLINK(\"https://bad.example\")", customerName: "Asha, Sharma", customerEmail: "asha@example.com", status: "placed", shippingAddress: { city: "Jaipur" }, totalMinor: 12500 }
+  ]);
+  assert.match(csv, /Order Number/);
+  assert.match(csv, /'=HYPERLINK/);
+  assert.match(csv, /"Asha, Sharma"/);
+  assert.match(csv, /"Jaipur"/);
+  assert.equal(buildStoreOrdersCsv(null).split("\\r\\n").length, 1);
 });
