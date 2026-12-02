@@ -668,6 +668,8 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
  let panel,toggle,itemsNode,totalNode,statusNode,form;
  function renderCart(){
   if(!panel)return;
+  const submitButton=form?.querySelector("[data-cart-submit]");
+  if(submitButton)submitButton.disabled=!cart.size||!storeSettings.cod_enabled;
   toggle.textContent="Cart ("+[...cart.values()].reduce((n,x)=>n+x.quantity,0)+")";
   itemsNode.replaceChildren(); let subtotal=0;
   for(const [id,item] of cart){
@@ -685,7 +687,7 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
   if(panel)return;
   toggle=node("button","Cart (0)");toggle.type="button";toggle.style.cssText="position:fixed;right:18px;bottom:18px;z-index:9998;padding:13px 18px;border:0;border-radius:999px;background:#111827;color:#fff;font-weight:800;box-shadow:0 8px 28px #0003;cursor:pointer";
   panel=document.createElement("aside");panel.hidden=true;panel.style.cssText="position:fixed;right:16px;bottom:76px;z-index:9999;width:min(440px,calc(100vw - 32px));max-height:78vh;overflow:auto;padding:18px;background:#fff;color:#111827;border:1px solid #cbd5e1;border-radius:16px;box-shadow:0 18px 55px #0004;text-align:left";
-  panel.innerHTML='<h2 style="margin:0 0 12px;color:#111827">Your Cart & Checkout</h2><div data-cart-items></div><p data-cart-total style="font-weight:800"></p><form data-cart-form style="display:grid;gap:9px"><label>Name<input name="name" required maxlength="120"></label><label>Email<input name="email" type="email" required maxlength="254"></label><label>Phone<input name="phone" type="tel" required maxlength="32"></label><label>Address<input name="line1" required maxlength="180"></label><label>City<input name="city" required maxlength="80"></label><label>State<input name="state" maxlength="80"></label><label>Postal code<input name="postalCode" required maxlength="20"></label><label>Country<input name="country" required maxlength="80"></label><label>Order note<textarea name="note" maxlength="500"></textarea></label><button type="submit">Place Cash-on-Delivery Order</button></form><p data-cart-status role="status" aria-live="polite"></p>';
+  panel.innerHTML='<h2 style="margin:0 0 12px;color:#111827">Your Cart & Checkout</h2><div data-cart-items></div><p data-cart-total style="font-weight:800"></p><form data-cart-form style="display:grid;gap:9px"><label>Name<input name="name" required maxlength="120"></label><label>Email<input name="email" type="email" required maxlength="254"></label><label>Phone<input name="phone" type="tel" required maxlength="32"></label><label>Address<input name="line1" required maxlength="180"></label><label>City<input name="city" required maxlength="80"></label><label>State<input name="state" maxlength="80"></label><label>Postal code<input name="postalCode" required maxlength="20"></label><label>Country<input name="country" required maxlength="80"></label><label>Order note<textarea name="note" maxlength="500"></textarea></label><button type="submit" data-cart-submit>Place Cash-on-Delivery Order</button></form><p data-cart-status role="status" aria-live="polite"></p>';
   itemsNode=panel.querySelector("[data-cart-items]");totalNode=panel.querySelector("[data-cart-total]");statusNode=panel.querySelector("[data-cart-status]");form=panel.querySelector("[data-cart-form]");
   toggle.addEventListener("click",()=>{panel.hidden=!panel.hidden;toggle.setAttribute("aria-expanded",String(!panel.hidden));});
   form.addEventListener("submit",async event=>{
@@ -914,7 +916,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
       const cardClass = section.type === "products" ? "product-card" : "article-card";
       const cardLabel = section.type === "products" ? "Product" : "Article";
       const cards = Array.isArray(section.items) ? section.items.slice(0, 20) : [];
-      const catalog = `<div class="catalog-grid">${cards.map((item, index) => {
+      const catalog = `<div class="catalog-grid" data-acu-catalog="${section.type}">${cards.map((item, index) => {
         const fields = String(item).split("|").map(part => part.trim());
         const heading = fields[0] || (cardLabel + " " + (index + 1));
         const detail = section.type === "products" ? fields[2] : fields.slice(1).join(" | ");
@@ -928,7 +930,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
           : "";
         return `<article class="${cardClass}">${productImageHTML}<span class="catalog-label">${cardLabel} ${index + 1}</span><h3>${escapeHTML(heading)}</h3>${section.type === "products" && fields[1] ? `<strong class="catalog-price">${escapeHTML(fields[1])}</strong>` : ""}${comparePrice ? `<del class="catalog-compare-price">${escapeHTML(comparePrice)}</del>` : ""}${detail ? `<p>${escapeHTML(detail)}</p>` : fields[1] && section.type === "blog" ? `<p>${escapeHTML(fields[1])}</p>` : ""}${productAction}</article>`;
       }).join("")}</div>`;
-      return `<section class="${section.type}-section" data-acu-catalog="${section.type}">${title}${content}${image}${catalog}${button}</section>`;
+      return `<section class="${section.type}-section">${title}${content}${image}${catalog}${button}</section>`;
     }
     if (section.type === "features" || section.type === "services" ||
         section.type === "gallery" || section.type === "team" ||
