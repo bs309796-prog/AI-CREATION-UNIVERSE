@@ -48,3 +48,18 @@ test("advanced code fields retain label, help and mobile keyboard protections", 
   }
   assert.match(source, /autoCapitalize="off" autoCorrect="off"/);
 });
+
+
+test("page and section reordering use stable ids and accessible move controls", () => {
+  assert.match(source, /application\/x-acu-page-id/);
+  assert.match(source, /application\/x-acu-section-id/);
+  assert.match(source, /findIndex\(page => page\.id === draggedPageId\)/);
+  assert.match(source, /findIndex\(section => section\.id === draggedSectionId\)/);
+  assert.match(source, /Move page up/);
+  assert.match(source, /Move page down/);
+  assert.match(source, /Move section up/);
+  assert.match(source, /Move section down/);
+  assert.match(source, /ws-page-reorder-help/);
+  assert.match(source, /ws-section-reorder-help/);
+  assert.match(source, /effectAllowed = "move"/);
+});
