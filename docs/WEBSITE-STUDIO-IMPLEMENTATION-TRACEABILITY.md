@@ -390,3 +390,12 @@ Automated evidence: GitHub Actions run 46885783110 passed **244 tests, 0 failure
 | Authenticated AI credit usage | `functions/api/_generation-quota.js`, `functions/api/generate.js`, `src/WebsiteStudio.jsx`, `tests/user-generation-quota.test.js` | Daily plan allowance is used first; after exhaustion, a signed-in user can spend one available credit via an atomic balance-guarded ledger debit. API and UI report the debit and remaining balance. Failed provider/output attempts trigger an idempotent ledger refund. Credit pack purchase, payment activation, and admin credit-grant UX remain pending. |
 
 Automated evidence: GitHub Actions run 46886922653 passed **246 tests, 0 failures**, Vite production build and isolated Preview D1 jobs. Production unchanged.
+
+
+## Additive Blog rich-content rendering increment — 2026-12-02
+
+| Requirement | New implementation | Current state / remaining work |
+|---|---|---|
+| Inline article images in published Blog content | `src/WebsiteStudio.jsx`, `tests/website-blog-rendering.test.js` | Markdown image syntax now renders HTTPS-only images through DOM-created `img` elements, with alt text, lazy loading, async decoding, no-referrer policy and responsive max-width. Unsafe schemes and credential-bearing URLs remain inert text; raw HTML is not interpreted. The CMS editor documents the syntax. Direct media upload/asset management, image transformations, preview, and full browser/runtime acceptance remain pending. |
+
+Automated evidence: GitHub Actions run `46889580605` completed successfully on `website-studio-completion`; regression tests and Vite production build passed. Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Cloudflare Access and R2/Worker provisioning remained gated/skipped. Production `main` and Production D1 were not changed.
