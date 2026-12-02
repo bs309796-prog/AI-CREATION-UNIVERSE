@@ -242,3 +242,15 @@ At the end of every session append:
 - CI/checks for the new head were not yet visible at the time this entry was written. Retest status is PENDING; do not infer a pass. Cloudflare Preview for this exact head is also not yet confirmed. Prior Preview success for an earlier commit is not reusable evidence.
 - WS-006 remains IN PROGRESS. Next: confirm fresh GitHub Actions test/build result; fix any new failures; then confirm Cloudflare Preview for this head and perform browser/keyboard/screen-reader/mobile acceptance. Continue the remaining cloud, inbox, export/import and publish recovery interaction audit only where a real gap is found.
 - Production `main`, Production D1, live Production deployment, DNS, secrets and paid infrastructure: UNCHANGED.
+
+## WS-006 loading-announcement follow-up — 2026-12-02
+
+- Verified saved development branch commit `5c12d10b1c5150ab2ed1a925235fad5f9396be20`: GitHub Actions run `46939345415` completed successfully. Exact job log shows **282 tests passed, 0 failed** and `npm run build` succeeded. The earlier duplicate run `46939189414` was cancelled by the newer run and is not used as passing evidence.
+- Preview smoke-test was skipped because the workflow condition runs it only for `workflow_dispatch`; the only Cloudflare bot Preview comment still references an earlier commit, so exact-head Preview is NOT VERIFIED.
+- Continued WS-006 source audit: cloud project save/load/history/restore, publish, domain operations and Owner Inbox actions already have request locks and completion/error feedback, but did not announce in-progress states through dedicated live regions.
+- Added polite atomic live announcements for cloud/publishing/domain work, Owner Inbox loading/processing, and shared-release history loading.
+- Source commit: `11acd8978c8918a10e5e66d3712cf07fbd5511f3`; regression test commit: `bbe3a3ca1e472ae59743f1bc48fa0647e4036832`.
+- Audit doc commit: `3f93803f5300788ed4503b80477ced9e59adddfa`; granular register commit: `cd8900952b4b39aac1cb21758798f01c79bae720`. This ledger entry is committed after those source/test/documentation checkpoints; the latest branch head must receive fresh CI.
+- Latest expected head before this ledger write: `cd8900952b4b39aac1cb21758798f01c79bae720`. Refresh branch head after commit and verify fresh CI/build. Preview/browser/screen-reader/keyboard/touch acceptance remains outstanding. WS-006 and Step 1 remain OPEN.
+- Production `main`, Production D1, live deployment, DNS, secrets and billable infrastructure: UNCHANGED.
+- Next: validate the new head; then obtain a Preview for the exact head and complete browser/keyboard/screen-reader/mobile acceptance. Continue remaining WS-006 recovery-path checks only where source evidence shows gaps.
