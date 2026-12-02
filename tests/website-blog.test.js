@@ -52,6 +52,12 @@ function fakeDb(ownerHash) {
               categories.push({ id, project_id, name, slug, created_at, updated_at });
               return { meta: { changes: 1 } };
             }
+            if (query.startsWith("UPDATE website_blog_categories")) {
+              const [name, slug, updated_at, id, project_id] = values;
+              const row = categories.find(x => x.id === id && x.project_id === project_id);
+              if (row) Object.assign(row, { name, slug, updated_at });
+              return { meta: { changes: row ? 1 : 0 } };
+            }
             if (query.startsWith("INSERT INTO website_blog_posts")) {
               const [id, project_id, category_id, slug, title, excerpt, content_markdown, author_name, cover_image_url, tags_json, status, seo_title, seo_description, published_at, created_at, updated_at] = values;
               posts.push({ id, project_id, category_id, slug, title, excerpt, content_markdown, author_name, cover_image_url, tags_json, status, seo_title, seo_description, published_at, created_at, updated_at });
@@ -166,4 +172,19 @@ test("public Blog API rejects malformed pagination cursors", async () => {
   const db = fakeDb(await hash(OWNER));
   const response = await onRequestGet({ request: new Request("https://site.test/api/website-blog?projectId=" + PROJECT + "&cursor=invalid"), env: { DB: db } });
   assert.equal(response.status, 400);
+});
+
+
+test("Blog CMS category rename and deletion remain tenant-scoped", async () => {
+  const db = fakeDb(await hash(OWNER));
+  const created = await onRequestPost({ request: postRequest({ projectId: PROJECT, ownerKey: OWNER, action: "create_category", name: "News" }), env: { DB: db } });
+  const category = (await created.json()).category;
+  const renamed = await onRequestPost({ request: postRequest({ projectId: PROJECT, ownerKey: OWNER, action: "update_category", id: category.id, name: "Announcements" }), env: { DB: db } });
+  assert.equal(renamed.status, 200);
+  assert.equal((await renamed.json()).category.name, "Announcements");
+  const foreign = await onRequestPost({ request: postRequest({ projectId: "223e4567-e89b-42d3-a456-426614174000", ownerKey: OWNER, action: "delete_category", id: category.id }), env: { DB: db } });
+  assert.equal(foreign.status, 404);
+  const deleted = await onRequestPost({ request: postRequest({ projectId: PROJECT, ownerKey: OWNER, action: "delete_category", id: category.id }), env: { DB: db } });
+  assert.equal(deleted.status, 200);
+  assert.equal(db.categories.length, 0);
 });
