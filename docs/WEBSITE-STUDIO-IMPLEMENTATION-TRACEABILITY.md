@@ -399,3 +399,12 @@ Automated evidence: GitHub Actions run 46886922653 passed **246 tests, 0 failure
 | Inline article images in published Blog content | `src/WebsiteStudio.jsx`, `tests/website-blog-rendering.test.js` | Markdown image syntax now renders HTTPS-only images through DOM-created `img` elements, with alt text, lazy loading, async decoding, no-referrer policy and responsive max-width. Unsafe schemes and credential-bearing URLs remain inert text; raw HTML is not interpreted. The CMS editor documents the syntax. Direct media upload/asset management, image transformations, preview, and full browser/runtime acceptance remain pending. |
 
 Automated evidence: GitHub Actions run `46889580605` completed successfully on `website-studio-completion`; regression tests and Vite production build passed. Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Cloudflare Access and R2/Worker provisioning remained gated/skipped. Production `main` and Production D1 were not changed.
+
+
+## Blog CMS live article preview increment — 2026-12-02
+
+| Requirement | New implementation | Current state / remaining work |
+|---|---|---|
+| Preview article content while editing | src/WebsiteStudio.jsx, tests/website-blog-rendering.test.js | CMS editor now displays an updating article preview with headings, paragraphs, lists, blockquotes, fenced code, links and inline images. Preview builds React elements/text rather than injecting raw HTML; image URLs are HTTPS-only and credential-free, lazy-loaded and no-referrer. Browser/device acceptance, direct upload/media library and parity checks against the published renderer remain pending. |
+
+Automated evidence: GitHub Actions run 46891241106 completed successfully: regression tests and Vite build passed; isolated Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Cloudflare Access and R2/Worker jobs remain gated/skipped. Production main and Production D1 unchanged.
