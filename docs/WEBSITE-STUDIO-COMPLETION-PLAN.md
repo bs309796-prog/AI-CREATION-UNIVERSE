@@ -1318,3 +1318,12 @@ Do not describe the Website Studio as complete until the development scope above
 - Missing slugs are generated from the title; article metadata is trimmed and tags are normalized/capped.
 - Added dedicated unit tests for Unicode/punctuation slug handling, required fields, invalid statuses, unsafe cover URLs and tag normalization.
 - This is authoring-side validation; server-side enforcement remains authoritative and is not replaced by client checks.
+
+
+## Store Manager order administration increment — 2026-12-02
+
+- Added client-side Store Manager order search across order number, customer name/email/phone, payment/order status and shipping address fields.
+- Added an independent order-status filter covering all supported lifecycle states; search and status filters combine without mutating stored orders.
+- Added safe handling for malformed order arrays/records and unknown filter values, plus dedicated regression tests.
+- This improves owner-side order administration only. It does not add server-side order pagination, online payment, shipping-carrier integrations, invoices/refunds, or Preview runtime acceptance.
+- Development branch only; Production `main`, Production D1, R2 activation and public hosting routes remain unchanged.
