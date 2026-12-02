@@ -14,6 +14,7 @@ import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-la
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES } from "./studio/website-normalization.js";
 import { filterBlogPosts } from "./studio/blog-admin.js";
+import { prepareBlogPostPayload } from "./studio/blog-post-validation.js";
 
 const SECTION_TYPES = WEBSITE_SECTION_TYPES;
 
@@ -1771,12 +1772,14 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const saveBlogDraft = async () => {
+    const prepared = prepareBlogPostPayload(blogDraft);
+    if (prepared.errors.length) {
+      setMessage(prepared.errors.join(" "));
+      return;
+    }
     setBlogLoading(true);
     try {
-      const payload = {
-        ...blogDraft,
-        tags: String(blogDraft.tags || "").split(",").map(tag => tag.trim()).filter(Boolean)
-      };
+      const payload = prepared.payload;
       const data = await blogCMSRequest(blogDraft.id ? "update_post" : "create_post", payload);
       setBlogDraft({ id: "", title: "", slug: "", excerpt: "", contentMarkdown: "", authorName: "", coverImageUrl: "", tags: "", categoryId: "", status: "draft", seoTitle: "", seoDescription: "" });
       const [posts, categories] = await Promise.all([blogCMSRequest("list"), blogCMSRequest("list_categories")]);
