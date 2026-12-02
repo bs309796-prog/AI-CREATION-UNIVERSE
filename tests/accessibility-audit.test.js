@@ -34,3 +34,22 @@ test("accepts aria-labelled controls and titled frames", () => {
     []
   );
 });
+
+test("reports duplicate IDs and skipped heading levels", () => {
+  const findings = auditCustomHtmlAccessibility('<div id="intro"></div><a id="intro" href="#intro">Intro</a><h1>Title</h1><h3>Skipped level</h3>');
+  assert.deepEqual(findings.map(item => item.code), ["duplicate-ids", "heading-order"]);
+  assert.equal(findings[0].count, 1);
+});
+
+test("reports multiple custom H1 headings", () => {
+  const findings = auditCustomHtmlAccessibility('<h1>First</h1><h2>Details</h2><h1>Second</h1>');
+  assert.deepEqual(findings.map(item => item.code), ["multiple-h1"]);
+  assert.equal(findings[0].count, 2);
+});
+
+test("accepts unique IDs and a sequential heading hierarchy", () => {
+  assert.deepEqual(
+    auditCustomHtmlAccessibility('<h1>Title</h1><h2>Section</h2><h3>Subsection</h3><div id="one"></div><div id="two"></div>'),
+    []
+  );
+});
