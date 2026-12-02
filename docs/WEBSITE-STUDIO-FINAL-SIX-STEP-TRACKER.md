@@ -123,3 +123,11 @@ Final testing, browser/device acceptance, extracted ZIP verification, bug fixing
 
 - GitHub Actions run `46824584466` completed successfully: **207 regression tests passed, 0 failed; Vite production build passed**.
 - The isolated Pages Preview D1 job and the no-R2 Shared Hosting Preview D1-only preparation job both succeeded. Shared-hosting migrations were applied to the dedicated Worker Preview D1; R2/Worker deployment and Cloudflare Access remained skipped/gated. Production `main` and Production D1 were not changed.
+
+## Website Studio Blog CMS development increment — 2026-12-02
+
+- Added project-scoped Blog CMS schema (migration 0012), Owner-Key-authenticated article/category CRUD API, published-only public read API, and active Builder management panel.
+- Added four regression tests; GitHub Actions run `46839102880` passed **211 tests, 0 failures**, and Vite build.
+- Pages Preview D1 job verified 12 migrations and the isolated Pages Preview binding. Shared Hosting Preview D1 preparation succeeded; R2/Worker and Access jobs remain safely skipped/gated.
+- This closes only the CMS data/API/editor foundation. Public generated-site blog pages, safe Markdown rendering, media integration and runtime acceptance are still pending. Step 6 remains IN PROGRESS.
+- Production `main`, Production D1 and Live Website remain untouched.

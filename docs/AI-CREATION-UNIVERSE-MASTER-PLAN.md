@@ -305,3 +305,15 @@ When this document is shared in a future conversation, treat it as the project's
 - Current user action needed to unblock Step 3: enable R2 for the Cloudflare account in the Cloudflare Dashboard, then report that activation is complete so the manual Preview provisioning job can be rerun.
 
 This update does not reduce or replace any Phase B requirement. Do not mark Website Studio 100% or start final acceptance/bug-fixing until the six agreed development steps and required Preview infrastructure are complete.
+
+## Website Studio continuation — Blog CMS foundation — 2026-12-02
+
+The Website Studio source now includes a first real Blog CMS foundation; this is additive Phase B implementation and does not remove any original roadmap requirement.
+
+- Added migration `0012_website_blog_cms.sql` with project-scoped blog categories and article records, unique per-site slugs, draft/published/archived states, Markdown content, author, cover image, tags, and SEO fields.
+- Added `functions/api/website-blog.js`: Owner-Key-authenticated article/category management; public read endpoints expose published posts only; category ownership is checked against the same Website ID; cover images require HTTPS; request bodies are streamed and bounded.
+- Integrated a Blog CMS workspace into the active `src/WebsiteStudio.jsx` editor for category creation and article create/edit/delete, draft/publish/archive state, author, tags, cover image, and SEO fields.
+- Added `tests/website-blog.test.js` for Owner Key rejection, tenant-scoped category/article creation, publishing, public listing, and draft privacy.
+- GitHub Actions run `46839102880` completed successfully: **211 regression tests passed, 0 failed; Vite production build passed**. The Pages Preview D1 provisioning job applied/verified **12 migrations** and read back the dedicated Preview `DB` binding; shared-hosting D1 preparation succeeded without requesting R2. Access and R2/Worker deployment remain gated.
+- This is a CMS data/API and editor foundation, not yet the complete public blog publishing experience. Article-detail rendering in generated websites, public listing integration, rich-text/Markdown rendering and sanitization, media uploads, SEO/canonical output, and full runtime acceptance remain outstanding.
+- Production `main`, Production D1 and the live website were not changed.

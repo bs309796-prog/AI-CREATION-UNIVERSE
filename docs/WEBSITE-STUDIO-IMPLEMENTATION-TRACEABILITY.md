@@ -302,3 +302,11 @@ This checklist maps the approved Master Product Plan's Phase B requirements to s
 
 - GitHub Actions run `46824584466` completed successfully: **207 regression tests passed, 0 failed; Vite production build passed**.
 - The isolated Pages Preview D1 job and the no-R2 Shared Hosting Preview D1-only preparation job both succeeded. Shared-hosting migrations were applied to the dedicated Worker Preview D1; R2/Worker deployment and Cloudflare Access remained skipped/gated. Production `main` and Production D1 were not changed.
+
+## Additive Phase B traceability update — Blog CMS — 2026-12-02
+
+| Phase B requirement | New source implementation | Current state / remaining work |
+|---|---|---|
+| Real blog/news article management | `migrations/0012_website_blog_cms.sql`, `functions/api/website-blog.js`, active Blog CMS panel in `src/WebsiteStudio.jsx` | Project-scoped categories and article CRUD, tags, Markdown body, author, cover image, SEO fields, and draft/published/archived state are implemented; owner authentication and published-only public reads are implemented. Public generated-site listing/detail rendering, safe Markdown rendering, media workflow and Preview runtime acceptance remain. |
+
+Automated evidence: run `46839102880` passed **211 regression tests**, 0 failures, and Vite build. Pages Preview D1 migration job applied/verified 12 migrations and read back the isolated binding. This does not count as final end-to-end CMS acceptance.
