@@ -19,3 +19,19 @@ test("Blog and Store admin lists distinguish first-use empty from filtered-empty
   assert.match(source, /storeProducts\.length \? "No products match the current search or catalog filter\." : "No catalog products loaded/);
   assert.match(source, /storeOrders\.length \? "No orders match the current search or status filter\." : "No customer orders loaded\."/);
 });
+
+import { classifyWebsiteStudioFeedback } from "../src/studio/feedback.js";
+
+test("feedback severity classification distinguishes success, warning, error and info", () => {
+  assert.equal(classifyWebsiteStudioFeedback("Website published successfully."), "success");
+  assert.equal(classifyWebsiteStudioFeedback("Publishing blocked: fix errors first."), "error");
+  assert.equal(classifyWebsiteStudioFeedback("Shared hosting is not ready."), "warning");
+  assert.equal(classifyWebsiteStudioFeedback("Choose a template to continue."), "info");
+  assert.equal(classifyWebsiteStudioFeedback(""), "info");
+});
+
+test("error feedback uses assertive alert semantics while non-errors use status", () => {
+  assert.match(source, /role=\{messageSeverity === "error" \? "alert" : "status"\}/);
+  assert.match(source, /aria-live=\{messageSeverity === "error" \|\| messageSeverity === "warning" \? "assertive" : "polite"\}/);
+  assert.match(source, /data-feedback-severity=\{messageSeverity\}/);
+});
