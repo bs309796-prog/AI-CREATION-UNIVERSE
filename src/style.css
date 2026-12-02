@@ -1660,3 +1660,19 @@ footer {color:#6e83b7!important;}
 .website-studio-workspace .ws-generation-bar{width:34%;height:100%;border-radius:99px;background:linear-gradient(90deg,#48c5ed,#a5f3fc);animation:ws-generation-indeterminate 1.35s ease-in-out infinite}
 @keyframes ws-generation-indeterminate{0%{transform:translateX(-120%)}100%{transform:translateX(360%)}}
 @media(prefers-reduced-motion:reduce){.website-studio-workspace .ws-generation-bar{width:100%;animation:none}}
+
+
+/* Subscription catalog: six transparent tiers, checkout stays disabled until verified billing is configured. */
+.premium-plan-grid.six-tier{grid-template-columns:repeat(3,minmax(0,1fr))}
+.premium-plan-card .plan-status{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 8px;border:1px solid #6e8bb544;border-radius:999px;color:#a9c2e4;font-size:9px}
+.premium-plan-card .plan-status.live{border-color:#4bbd9a55;color:#91e5c5}
+.premium-plan-card .plan-cycle{margin:12px 0;color:#9eb2d0;font-size:10px}
+.premium-plan-card .plan-limits{margin:0 0 15px;padding:11px;border-radius:9px;background:#0b1730;color:#b9c9df;font-size:10px;line-height:1.6}
+.premium-plan-card .plan-limits strong{display:block;margin-bottom:3px;color:#e5edff}
+.premium-plan-footnote{margin:15px 0 0;color:#91a6c5;font-size:10px;line-height:1.7}
+.premium-billing-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.premium-billing-steps article{padding:15px;border:1px solid rgba(119,166,228,.18);border-radius:12px;background:#0c1931}
+.premium-billing-steps strong{display:block;margin-bottom:5px;color:#e6efff;font-size:11px}
+.premium-billing-steps p{margin:0;color:#9eb2d0;font-size:10px;line-height:1.6}
+@media(max-width:850px){.premium-plan-grid.six-tier{grid-template-columns:repeat(2,minmax(0,1fr))}.premium-billing-steps{grid-template-columns:1fr}}
+@media(max-width:600px){.premium-plan-grid.six-tier{grid-template-columns:1fr}}

@@ -15,6 +15,7 @@ import DashboardHome from "./DashboardHome";
 import WorkspacePages from "./WorkspacePages";
 import AdminDashboard from "./AdminDashboard";
 import PlayerAuth from "./PlayerAuth";
+import PremiumPlans from "./PremiumPlans";
 import "./style.css";
 
 const menu = [
@@ -226,7 +227,7 @@ function App() {
   if(active==="App Studio")return <AppStudio/>;
   if(active==="AI Studio")return <AIStudio/>;
   if(active==="AI Video Studio"||active==="AI Image Studio"||active==="AI Voice Studio")return <MediaStudio kind={active}/>;
-  if(active==="Premium Plans")return <PremiumPage/>;
+  if(active==="Premium Plans")return <PremiumPlans/>;
   if(active==="My Projects")return <ProjectsPage/>;
   if(active==="Earnings Dashboard")return <EarningsPage/>;
   if(active==="AI Assistant")return <AssistantPage/>;
