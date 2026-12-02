@@ -168,3 +168,11 @@ Final testing, browser/device acceptance, extracted ZIP verification, bug fixing
 - Added slug-based article detail views, category labels, author/date, tags, cover image, SEO/canonical/Open Graph metadata and safe text-only Markdown block formatting.
 - Fixed Blog CORS rejection response ordering.
 - Run `46848635130`: **238 tests passed, 0 failures; Vite build passed**. Preview D1 and Shared Hosting Preview D1-only jobs succeeded; Access/R2 jobs skipped safely. Production unchanged.
+
+
+## Public Blog search and pagination development update — 2026-12-02
+
+- Added published-article search across title, excerpt and tags, plus bounded keyset pagination.
+- Published-site Blog listings now expose Search and Load more controls; public API rejects malformed cursors and returns only published tenant-owned articles.
+- GitHub Actions run `46881625651`: **242 tests passed, 0 failed; Vite build passed**. Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Access and R2/Worker deployment remain gated/skipped.
+- Step 6 remains IN PROGRESS because traceability and final runtime integrations/acceptance are not complete. Production `main` and Production D1 remain unchanged.
