@@ -1,8 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-
-const editorSource = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
 import {
   countUnbundledAssetReferences,
   countUnbundledNavigationReferences,
@@ -10,6 +8,8 @@ import {
   countUnbundledCssReferences,
   countRemovedSrcsetReferences
 } from "../src/studio/html-import.js";
+
+const editorSource = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
 
 function element(tagName, attributes = {}) {
   return {
@@ -73,6 +73,7 @@ test("HTML import records missing local references before sanitizing their attri
   assert.match(parser, /unbundledNavigationCount \?/);
   assert.match(parser, /unbundledStylesheetCount \?/);
   assert.match(parser, /unbundledCssReferenceCount \?/);
+  assert.match(parser, /removedSrcsetCount \?/);
 });
 
 test("counts responsive srcset attributes that single-file import removes", () => {
