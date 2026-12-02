@@ -53,6 +53,32 @@ export function auditCustomHtmlAccessibility(source = "") {
       message: `${unlabeledControls} custom HTML form control(s) have no associated label or accessible name.` });
   }
 
+  const idCounts = new Map();
+  for (const match of html.matchAll(/\\bid\\s*=\\s*(["'])(.*?)\\1/gi)) {
+    const id = match[2].trim();
+    if (id) idCounts.set(id, (idCounts.get(id) || 0) + 1);
+  }
+  const duplicateIdCount = [...idCounts.values()].filter(count => count > 1).length;
+  if (duplicateIdCount) {
+    findings.push({ code: "duplicate-ids", count: duplicateIdCount,
+      message: `${duplicateIdCount} custom HTML ID value(s) are duplicated; IDs should be unique for reliable links and labels.` });
+  }
+
+  const headingLevels = [...html.matchAll(/<h([1-6])\\b[^>]*>([\\s\\S]*?)<\\/h[1-6]\\s*>/gi)]
+    .map(match => Number(match[1]));
+  const skippedHeadingLevels = headingLevels.some((level, index) =>
+    index > 0 && level > headingLevels[index - 1] + 1
+  );
+  if (skippedHeadingLevels) {
+    findings.push({ code: "heading-order", count: 1,
+      message: "Custom HTML heading levels skip a level; use a logical heading hierarchy for screen-reader navigation." });
+  }
+  const customH1Count = headingLevels.filter(level => level === 1).length;
+  if (customH1Count > 1) {
+    findings.push({ code: "multiple-h1", count: customH1Count,
+      message: `Custom HTML contains ${customH1Count} H1 headings; use one clear primary page heading.` });
+  }
+
   const untitledFrames = [...html.matchAll(/<iframe\b([^>]*)>/gi)]
     .filter(match => !/\btitle\s*=\s*(["'])\s*\S[\s\S]*?\1/i.test(match[1])).length;
   if (untitledFrames) {
