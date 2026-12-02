@@ -241,3 +241,15 @@ For every task update, record:
 - Existing source/tests for editor controls already assert visible labels, unique IDs, stable-ID drag/drop, labelled Move Up/Down controls, 42px mobile page targets, touch-action and visible focus styling. These are automated source-level checks only; keyboard/screen-reader/touch real-device acceptance is still outstanding.
 - No granular task is marked DONE by this CI result. Stage A remains open. No Production branch, Production D1, live deployment, DNS, secrets, billable resources or customer data changed.
 - Next: run the Preview smoke workflow manually only if approved Access secrets are configured; otherwise obtain a safe public/authorized browser verification route. In parallel continue Step A's dependency-ready gaps from the task register, beginning with WS-006/WS-007 UX states and onboarding audit, and keep the bundle-size warning in performance backlog. Do not repeat already-passing source-level accessibility work.
+
+
+## WS-006 latest continuation checkpoint — 2026-12-03
+
+- Active task: `WS-006` — Loading, empty, success, warning, error and recovery states.
+- New verified source correction: recovery guidance now routes cloud version restore failures to cloud recovery, project import failures to private-backup recovery, and shared release rollback failures to publish/release recovery.
+- Source commit: `7d3c4c9123b9d03141ee06e565dbb073c58468df`; test commit/head: `d12282985dad909ec8f2ea839e057f197949d5bd`.
+- Added three regression cases in `tests/website-studio-workflow-feedback.test.js`; prior feedback/accessibility/loading tests remain in the same suite.
+- CI status for `d122829`: **PENDING / no run returned**. Preview and interactive acceptance: **NOT VERIFIED**.
+- Historical failures and older passing runs remain preserved; no previous result is re-labelled as current-head validation.
+- Production impact: none. PR #13 remains OPEN/DRAFT and unmerged.
+- Exact next action: trigger/verify the feature-branch validation workflow on the latest branch head; if green, continue remaining WS-006 workflow-state gaps and obtain exact-head Preview/runtime acceptance. Do not close WS-006 or Step 1 from source/tests alone.
