@@ -58,6 +58,16 @@ test("recognizes explicit and wrapping labels and ignores hidden inputs", () => 
   assert.deepEqual(auditCustomHtmlAccessibility(html), []);
 });
 
+test("does not accept empty or whitespace-only associated labels", () => {
+  const findings = auditCustomHtmlAccessibility('<label for="a"></label><input id="a"><label for="b">&Tab;&NewLine;</label><select id="b"></select><label><textarea></textarea></label>');
+  assert.deepEqual(findings.map(item => item.code), ["unlabeled-controls"]);
+  assert.equal(findings[0].count, 3);
+});
+
+test("accepts meaningful explicit and wrapping label text", () => {
+  assert.deepEqual(auditCustomHtmlAccessibility('<label for="a">Email address</label><input id="a"><label>Message <textarea></textarea></label>'), []);
+});
+
 test("reports unlabeled controls and untitled iframes", () => {
   const findings = auditCustomHtmlAccessibility('<input type="email"><select></select><iframe src="/embed"></iframe>');
   assert.deepEqual(findings.map(item => item.code), ["unlabeled-controls", "untitled-frames"]);
