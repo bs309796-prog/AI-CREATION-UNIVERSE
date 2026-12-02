@@ -1,5 +1,5 @@
 const SUCCESS_FEEDBACK = /\b(saved|created|updated|published|loaded|applied|restored|removed|deleted|archived|exported|imported|copied|activated|connected|opened|added|inserted|duplicated|downloaded|undone|reordered|generated|optimized|renamed|successful|marked as read|sent successfully)\b|लागू कर दिए|तैयार कर दिया|बदलाव लागू कर दिए/i;
-const WARNING_FEEDBACK = /\b(warning|blocked|not ready|review|attention|limited|limit|maximum|required|at least one|valid|partial|could not verify)\b|\b(select|choose|add|enter)\b.{0,55}\b(before|first|required|continue)\b|\benter\b.{0,55}\b(name|title|text|value|url|domain|email|price|description)\b|project name not found|already exists|name already in use|duplicate name|\bchoose\b.{0,55}\b(png|jpg|webp|gif|file|image|format)\b|\b(before|first)\b.{0,35}\b(save|publish|insert|continue)\b|पहले.{0,55}(लिखें|बताइए|बनाइए|चुनें|जोड़ें)/i;
+const WARNING_FEEDBACK = /\b(warning|blocked|not ready|review|attention|limited|limit|maximum|required|at least one|valid|partial|could not verify)\b|\b(select|choose|add|enter)\b.{0,55}\b(before|first|required|continue)\b|\benter\b.{0,55}\b(name|title|text|value|url|domain|email|price|description)\b|project name not found|already exists|name already in use|duplicate name|\bchoose\b.{0,55}\b(png|jpg|webp|gif|file|image|format)\b|\bpublish\b.{0,55}\bbefore\b.{0,35}\b(connect|connecting|custom domain)\b|\bmust be (?:smaller|less) than\b|\b(before|first)\b.{0,35}\b(save|publish|insert|continue)\b|पहले.{0,55}(लिखें|बताइए|बनाइए|चुनें|जोड़ें)/i;
 const ERROR_FEEDBACK = /\b(errors?|failed|failure|invalid|unavailable|unable|could not|cannot|denied|rejected|timed out|timeout)\b/i;
 const ZERO_ISSUE_SUMMARY = /\b(?:0\s+errors?|no errors?)\b/i;
 const ZERO_WARNING_SUMMARY = /\b(?:0\s+warnings?|no warnings?)\b/i;
@@ -23,6 +23,28 @@ export function classifyWebsiteStudioFeedback(message) {
 }
 
 export function getWebsiteStudioRecoveryGuidance(message) {
+  const rawMessage = String(message || "").toLowerCase();
+  if (/cloud save limit|1\.5\s*mb/.test(rawMessage)) {
+    return "Cloud Save accepts projects up to 1.5 MB. Reduce or replace large embedded images, icons, custom fonts, or custom code, then check the project size again. Keep the editor open and export a private JSON backup before retrying.";
+  }
+  if (/project size could not be estimated/.test(rawMessage)) {
+    return "Keep the current project open and unchanged. Export a private JSON backup first, then retry Cloud Save; if size estimation fails again, preserve the exact message and do not repeatedly retry.";
+  }
+  if (/zip export blocked|private website owner key|exposed private credentials/.test(rawMessage)) {
+    return "Open the pre-publish security report and locate the credential exposure in public page content or custom code. Remove only the exposed secret from public content; keep the private Owner Key secure and never paste or share it.";
+  }
+  if (/image url must be|valid https image url|valid https icon url/.test(rawMessage)) {
+    return "Use a complete HTTPS image or icon URL with a valid hostname and no embedded username, password, or other credentials. Alternatively, upload a supported image file; keep the current section content unchanged.";
+  }
+  if (/image upload failed|icon upload failed|custom font upload failed|original image must be smaller/.test(rawMessage)) {
+    return "Keep the current page and section unchanged. Check the file type and size limit, retry with a smaller supported file, and verify the image or font preview before saving. Do not repeatedly upload the same failing file.";
+  }
+  if (/could not read saved projects|could not load saved project|could not read local version history|could not delete the local saved copy|could not duplicate the local project|local project rename failed|could not rename the local project/.test(rawMessage)) {
+    return "Do not clear browser data or overwrite the current project. Keep the editor open, check available device storage and browser site-data permissions, and confirm whether the local copy still appears before retrying. Export a private backup if the project can still be opened.";
+  }
+  if (/publish the website before connecting a custom domain/.test(rawMessage)) {
+    return "Publish the website first and confirm that its Pages URL opens successfully. Then return to Custom Domain and connect the domain; keep the existing published URL available until DNS and HTTPS are verified.";
+  }
   const value = String(message || "").toLowerCase();
   if (/daily limit|rate limit|quota|credit|credits/.test(value)) {
     return "Keep your prompt and current project unchanged. Check the displayed usage and remaining credits, wait for the stated reset window if a daily limit was reached, and avoid repeated retries that could consume additional credits.";
