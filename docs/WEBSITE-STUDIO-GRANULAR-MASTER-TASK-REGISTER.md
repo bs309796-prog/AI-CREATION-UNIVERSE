@@ -49,7 +49,7 @@ Then: consolidated Testing, Bug Fixing, Accessibility, Performance, Security Aud
 | WS-003 | Define complete Website Studio information architecture/navigation | IMPLEMENTED — UNVERIFIED | Active Builder/history; audit every route and screen |
 | WS-004 | Premium consistent design system, tokens, typography, spacing, themes | IMPLEMENTED — UNVERIFIED | Source recorded; visual acceptance pending |
 | WS-005 | Responsive desktop/tablet/mobile shell and editor layout | IMPLEMENTED — UNVERIFIED | Historical preview controls; device acceptance pending |
-| WS-006 | Loading, empty, success, warning, error and recovery states | PENDING | Inventory each workflow and implement missing states |
+| WS-006 | Loading, empty, success, warning, error and recovery states | IN PROGRESS — AUDIT COMPLETE | Audit: `docs/WEBSITE-STUDIO-WS-006-UX-STATE-AUDIT.md`; implement accessible shared feedback and admin empty states, then test/Preview acceptance |
 | WS-007 | Clear onboarding, contextual help, tooltips and safe confirmations | PENDING | Audit novice usability and destructive actions |
 | WS-008 | Performance budgets, telemetry policy and user-safe diagnostics | PENDING | Define measurable targets and privacy-safe events |
 
