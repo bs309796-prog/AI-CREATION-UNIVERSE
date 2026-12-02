@@ -389,3 +389,10 @@ For every task update, record:
 - Source commit: `a89035f5a14e073a7b1d0634669eb9d8aaa9bb2f`; regression test commit: `5c29450bef5d799280a8a46f3745b7b794fa7758`.
 - Regression test count in the workflow-feedback file is now 38. Tests remain unexecuted; exact-head CI/status is still pending. Preview success currently recorded only for earlier commit `6c3c358`, not these latest source/test commits.
 - WS-006 remains IN PROGRESS; Step 1 remains OPEN. Production remains unchanged.
+
+
+### WS-006 — mixed quality-summary and operational-failure precedence — 2026-12-03
+- Prevented a mixed Pre-publish message from being classified as success when its zero-issue summary is accompanied by an unavailable/failed operation.
+- Source `56a88de`; regression assertions committed in `199b2a5`.
+- Exact-head Actions run `46956031237`: **317/317 tests pass; production build succeeds**. Cloudflare Preview for this exact head and browser/device acceptance remain pending.
+- WS-006 remains IN PROGRESS; Step 1 OPEN; no Production changes.
