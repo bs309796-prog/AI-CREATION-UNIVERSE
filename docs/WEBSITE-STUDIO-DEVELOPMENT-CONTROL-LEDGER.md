@@ -488,3 +488,13 @@ At the end of every session append:
 - Source commit: `a89035f5a14e073a7b1d0634669eb9d8aaa9bb2f`; regression test commit: `5c29450bef5d799280a8a46f3745b7b794fa7758`.
 - Regression test count in the workflow-feedback file is now 38. Tests remain unexecuted; exact-head CI/status is still pending. Preview success currently recorded only for earlier commit `6c3c358`, not these latest source/test commits.
 - WS-006 remains IN PROGRESS; Step 1 remains OPEN. Production remains unchanged.
+
+
+## 2026-12-03 — WS-006 exact-head CI/build/Preview verification and regression fix
+- Reconciled the live development branch: prior HEAD `3788ba4ea1e4555f4ea46c1804edc2b04b02bd14`; found the CI failure was caused by classifier ordering: generic error recognition was occurring after the negated-success guard, so phrases such as “could not load…” were downgraded to warnings; zero-error quality summaries also contained the word “errors” and could be misclassified.
+- Additional targeted correction: HTML-specific recovery must run before generic import recovery; the Hindi prerequisite matcher was adjusted to recognize the actual “पहले…” wording. Changes are in source commit `d4ad1c4ee6d3db03065cc610db0611116dce1bf2`.
+- Exact-head GitHub Actions run `46955184983`, job `143727358792`: **317/317 tests passed, 0 failed**; `npm run build` succeeded (Vite 6.4.6, 1,651 modules transformed). Build emitted an existing chunk-size advisory for the main JS bundle; it did not fail the build.
+- Exact-head Cloudflare Pages check `143727691290`: **Preview deployment successful** for `d4ad1c4`; URL: `https://8080b30d.ai-creation-universe.pages.dev` (branch Preview: `https://website-studio-step1-editor.ai-creation-universe.pages.dev`).
+- Browser-level interactive acceptance (keyboard/focus, screen-reader announcements, touch/mobile, Cloud Save/Load, Owner Inbox, import/export and publish flows) has NOT been performed by this verification. Preview deployment is not a substitute for those checks.
+- PR #13 remains OPEN/DRAFT, base `website-studio-completion`; no merge to Production. Production `main`, Production D1, DNS and secrets unchanged.
+- WS-006 remains IN PROGRESS pending browser/device acceptance and any fixes found there; Step 1 remains OPEN; Step 2 NOT STARTED.
