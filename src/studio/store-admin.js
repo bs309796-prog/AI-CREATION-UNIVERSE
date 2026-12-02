@@ -110,7 +110,7 @@ export function buildStoreCategoriesCsv(categories) {
     ["Category Name", category => category.name],
     ["Category ID", category => category.id],
     ["Slug", category => category.slug],
-    ["Created At", category => category.createdAt]
+    ["Created At", category => category.created_at ?? category.createdAt]
   ];
   const rows = Array.isArray(categories) ? categories.filter(category => category && typeof category === "object") : [];
   return [columns.map(([label]) => csvCell(label)).join(","), ...rows.map(category =>
