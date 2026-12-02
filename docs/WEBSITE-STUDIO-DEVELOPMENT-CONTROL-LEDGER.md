@@ -313,3 +313,14 @@ At the end of every session append:
 - Cloudflare Preview deployment and interactive runtime acceptance for this code: NOT YET VERIFIED.
 - WS-006 and Step 1 remain IN PROGRESS. Production main/D1/live deployment and billable infrastructure remain unchanged.
 - Next action: verify the exact new branch head, CI run and Preview check; then continue the remaining feedback-message classification/recovery-path audit.
+
+
+## WS-006 recovery guidance and verification-severity follow-up — 2026-12-03
+
+- Further call-site audit found two separate cases needing contextual handling: optional verification failures should be warnings rather than hard errors, and the existing single-HTML importer must not receive private-JSON-backup recovery instructions.
+- Feedback classification now treats “Could not verify …” as warning while preserving true operation failures as errors.
+- Recovery guidance now distinguishes standalone HTML import (5 MB limit; not a ZIP/folder importer; relative assets may need separate handling) from private Website Studio JSON backup import (keep current project unchanged; protect Website ID/Owner Key).
+- Source commit: bc50472657927d9fd231d510aa1469479720fee5.
+- Regression test commit: 7a975e35e35204db410282a13e44a85e6f3e1fcc.
+- Automated CI/build and exact-head Preview: still NOT VERIFIED; no workflow run/status is currently returned for the branch head. Do not claim validation passed.
+- WS-006 remains IN PROGRESS; Step 1 remains OPEN; Production remains unchanged.
