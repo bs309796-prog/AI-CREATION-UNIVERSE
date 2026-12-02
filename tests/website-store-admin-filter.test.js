@@ -83,7 +83,7 @@ test("Store catalog filtering safely handles malformed products and filters", ()
 
 test("Store categories can be searched and exported with safe CSV formatting", () => {
   const categories = [
-    { id: "cat-1", name: "Gaming, Accessories", slug: "gaming-accessories", createdAt: "2026-12-01" },
+    { id: "cat-1", name: "Gaming, Accessories", slug: "gaming-accessories", created_at: "2026-12-01" },
     { id: "cat-2", name: "=HYPERLINK(\"https://bad.example\")", slug: "unsafe-name" },
     { id: "cat-3", name: "Home & Living", slug: "home-living" }
   ];
@@ -93,6 +93,7 @@ test("Store categories can be searched and exported with safe CSV formatting", (
   assert.equal(filterStoreCategories(null).length, 0);
   const csv = buildStoreCategoriesCsv(categories);
   assert.match(csv, /"Gaming, Accessories"/);
+  assert.match(csv, /2026-12-01/);
   assert.match(csv, /'=HYPERLINK/);
   assert.equal(csv.split("\r\n").length, 4);
   assert.equal(buildStoreCategoriesCsv([]).split("\r\n").length, 1);
