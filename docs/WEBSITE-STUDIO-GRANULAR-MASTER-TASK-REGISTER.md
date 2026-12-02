@@ -69,7 +69,7 @@ Then: consolidated Testing, Bug Fixing, Accessibility, Performance, Security Aud
 | WS-ED-011 | Theme colors, typography, spacing, backgrounds and layout | IMPLEMENTED — UNVERIFIED | Source recorded; visual acceptance pending |
 | WS-ED-012 | Buttons, links, interactions and section-specific content controls | IMPLEMENTED — UNVERIFIED | Source recorded; interaction matrix pending |
 | WS-ED-013 | Advanced HTML/CSS/JS/React code editing | IMPLEMENTED — UNVERIFIED | Source recorded; editor/runtime safety checks pending |
-| WS-ED-014 | Existing website import with explicit supported-format limits | IMPLEMENTED — UNVERIFIED | Single standalone HTML only; full archive import separate |
+| WS-ED-014 | Existing website import with explicit supported-format limits | IN PROGRESS | Standalone HTML import sanitizes unsafe scripts/frames/actions and now warns before stripping local assets, navigation, stylesheets, CSS URLs, srcset and form actions; browser acceptance pending |
 | WS-ED-015 | Full multi-file ZIP/folder website import with assets and safe mapping | PENDING | Not recorded as implemented; scope/design/test |
 | WS-ED-016 | Reusable components, symbols, global styles and design tokens | IN PROGRESS | Per-website reusable section save/insert/delete and global theme controls exist; capacity guard prevents silent eviction. Audit symbols, cross-project reuse, token consistency and acceptance |
 | WS-ED-017 | Multi-selection, alignment, layers/tree and precision editing | PENDING | Audit master scope and decide requirements |
@@ -473,3 +473,8 @@ For every task update, record:
 - 30-item library now blocks an additional save rather than silently evicting the oldest component. Capacity message is classified as a warning.
 - Source d9f2514 / 012d846; tests 83e9252 / af3f6dd. Exact-head Actions run 46962921043: 341/341 tests passed; build succeeded. Preview success confirmed for ancestor code 83e9252; exact wording commit Preview pending.
 - Remaining scope: symbols/cross-project reuse decision, design-token consistency and interactive acceptance. Keep IN PROGRESS.
+
+## WS-ED-014 progress — missing-reference and form-loss warnings — 2026-12-03
+- Corrected relative asset warning count to run before sanitization removes local src/poster paths. Added diagnostics for local page links, stylesheets, CSS asset URLs/imports, srcset variants and forms whose submit actions/scripts are stripped.
+- Source 9d4c1aa / 1c737e8 / 42cb298; helper bd036d5; tests 2efec10 / 2d45a4b / 98a66f7 / ed4ee40 / 2cf8004. Exact-head Actions run 46963968168: 347/347 pass; build succeeds. Preview successful for source 42cb298 at https://d5192c8b.ai-creation-universe.pages.dev.
+- Manual browser import acceptance remains pending. Full multi-file ZIP/folder import is a separate pending task WS-ED-015.
