@@ -429,3 +429,9 @@ For every task update, record:
 - GitHub Actions run `46959343395` / job `143742594192` reports overall completed/success and build step success. Job-step API anomalously lists regression-test step pending, so test count/result is not claimed pending reconciliation.
 - Browser/device, keyboard/focus, screen-reader, and live Preview interaction acceptance remain NOT VERIFIED. Actions Preview smoke step was skipped; web fetch could not load Preview in this environment.
 - WS-006 remains IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
+
+
+## WS-006 follow-up — named whitespace entities
+- Added normalization for additional HTML whitespace entities that could otherwise make visually blank accessible-name attributes appear non-empty. Source `87d1a56`; tests `e73efce`.
+- Exact-head Actions pending; Cloudflare Preview is building for source commit `87d1a56`. Do not reuse previous commit's successful Preview or workflow result as evidence for this new code.
+- Browser/device/keyboard/screen-reader acceptance still pending. WS-006 IN PROGRESS; Step 1 OPEN; Step 2 NOT STARTED; PR #13 unmerged; Production unchanged.
