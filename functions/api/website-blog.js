@@ -130,10 +130,10 @@ function mapPost(row) {
 }
 
 export async function onRequestGet({ request, env }) {
-  if (!env?.DB) return send({ success: false, error: "Blog storage is not configured." }, 503);
+  if (!env?.DB) return json({ success: false, error: "Blog storage is not configured." }, 503);
   const url = new URL(request.url);
   const projectId = url.searchParams.get("projectId") || "";
-  if (!PROJECT_RE.test(projectId)) return send({ success: false, error: "A valid projectId is required." }, 400);
+  if (!PROJECT_RE.test(projectId)) return json({ success: false, error: "A valid projectId is required." }, 400);
   const access = await verifyWebsitePublicOrigin(request, env, projectId);
   if (!access.allowed) return send({ success: false, error: "This origin is not verified for this website." }, 403);
   const send = (data, status = 200) => withWebsiteCors(json(data, status), access.origin);
@@ -157,10 +157,10 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!previewDatabaseIsolated(request, env)) return send(previewDatabaseIsolationError(), 503);
-  if (!env?.DB) return send({ success: false, error: "Blog storage is not configured." }, 503);
+  if (!previewDatabaseIsolated(request, env)) return json(previewDatabaseIsolationError(), 503);
+  if (!env?.DB) return json({ success: false, error: "Blog storage is not configured." }, 503);
   const body = await readBody(request);
-  if (!body) return send({ success: false, error: "A valid JSON request under 96 KB is required." }, 400);
+  if (!body) return json({ success: false, error: "A valid JSON request under 96 KB is required." }, 400);
   const projectId = text(body.projectId, 80);
   const ownerKey = text(body.ownerKey, 80);
   const access = await verifyWebsitePublicOrigin(request, env, projectId);

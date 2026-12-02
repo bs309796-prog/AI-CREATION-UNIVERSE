@@ -14,8 +14,8 @@ function productRow(r){return{id:r.id,projectId:r.project_id,categoryId:r.catego
 function orderRow(r){let a={};try{a=JSON.parse(r.shipping_address_json||"{}");}catch{}return{id:r.id,orderNumber:r.order_number,customerName:r.customer_name,customerEmail:r.customer_email,customerPhone:r.customer_phone,shippingAddress:a,currency:r.currency,subtotalMinor:r.subtotal_minor,shippingMinor:r.shipping_minor,totalMinor:r.total_minor,paymentMethod:r.payment_method,paymentStatus:r.payment_status,status:r.status,createdAt:r.created_at,updatedAt:r.updated_at};}
 async function products(db,p,active){const r=await db.prepare("SELECT * FROM website_store_products WHERE project_id=? "+(active?"AND is_active=1 ":"")+"ORDER BY updated_at DESC LIMIT 100").bind(p).all();return(r.results||[]).map(productRow);}
 export async function onRequestGet({request,env}){
- if(!env?.DB)return send({success:false,error:"Store database is not configured."},503);
- const u=new URL(request.url),p=u.searchParams.get("projectId")||"";if(!PROJECT_RE.test(p))return send({success:false,error:"A valid projectId is required."},400);
+ if(!env?.DB)return reply({success:false,error:"Store database is not configured."},503);
+ const u=new URL(request.url),p=u.searchParams.get("projectId")||"";if(!PROJECT_RE.test(p))return reply({success:false,error:"A valid projectId is required."},400);
  const access=await verifyWebsitePublicOrigin(request,env,p);
  if(!access.allowed)return send({success:false,error:"This origin is not verified for this website."},403);
  const send=(data,status=200)=>withWebsiteCors(reply(data,status),access.origin);
@@ -25,9 +25,9 @@ export async function onRequestGet({request,env}){
  }catch{return send({success:false,error:"Store migration is not applied in this environment."},503);}
 }
 export async function onRequestPost({request,env}){
- if(!previewDatabaseIsolated(request,env))return send(previewDatabaseIsolationError(),503);
- if(!env?.DB)return send({success:false,error:"Store database is not configured."},503);
- const b=await bodyOf(request);if(!b)return send({success:false,error:"A valid JSON request under 64 KB is required."},400);
+ if(!previewDatabaseIsolated(request,env))return reply(previewDatabaseIsolationError(),503);
+ if(!env?.DB)return reply({success:false,error:"Store database is not configured."},503);
+ const b=await bodyOf(request);if(!b)return reply({success:false,error:"A valid JSON request under 64 KB is required."},400);
  const p=clean(b.projectId,80),a=clean(b.action,40),now=new Date().toISOString();
  const access=await verifyWebsitePublicOrigin(request,env,p);
  if(!access.allowed)return send({success:false,error:"This origin is not verified for this website."},403);
