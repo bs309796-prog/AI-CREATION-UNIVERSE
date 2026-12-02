@@ -135,3 +135,18 @@ At the end of every session append:
 - Existing source/tests for editor controls already assert visible labels, unique IDs, stable-ID drag/drop, labelled Move Up/Down controls, 42px mobile page targets, touch-action and visible focus styling. These are automated source-level checks only; keyboard/screen-reader/touch real-device acceptance is still outstanding.
 - No granular task is marked DONE by this CI result. Stage A remains open. No Production branch, Production D1, live deployment, DNS, secrets, billable resources or customer data changed.
 - Next: run the Preview smoke workflow manually only if approved Access secrets are configured; otherwise obtain a safe public/authorized browser verification route. In parallel continue Step A's dependency-ready gaps from the task register, beginning with WS-006/WS-007 UX states and onboarding audit, and keep the bundle-size warning in performance backlog. Do not repeat already-passing source-level accessibility work.
+
+
+## WS-006 workflow-state audit checkpoint — 2026-12-02
+
+- Audit document: `docs/WEBSITE-STUDIO-WS-006-UX-STATE-AUDIT.md`.
+- Audit commit: `5a46124024dcaaeffabe73bbebf9c09cad12367a`.
+- Register update commit: `fd02071775a65bebcd73d10f4aff6808ae755915`.
+- Task status: **IN PROGRESS — AUDIT COMPLETE**. It is not DONE.
+- Source reviewed: active `src/WebsiteStudio.jsx`, including AI generation, Blog CMS, Store Manager, Cloud operations, publishing/release, image loading and global feedback.
+- Confirmed gaps: shared global message is a plain div without live-region semantics or severity; Blog/Store admin empty states need explicit first-use vs filtered-empty distinction; publish/cloud recovery paths need a systematic pass.
+- Existing source already has some loading locks, AI retry/error UI, public blog/store empty states, image checking state and publish validation. Do not recreate those; extend only verified gaps.
+- No product runtime code changed in this audit checkpoint. No tests were run by this documentation-only audit. Prior 276/276 CI and Preview deployment evidence applies only to base commit `5a158f18ab755a71142c3ed8495cb0e72a7541d5`.
+- Preview/browser/screen-reader/mobile acceptance: NOT VERIFIED.
+- Production `main`, Production D1, DNS, secrets, billable infrastructure and customer data: UNCHANGED.
+- Exact next task: continue **WS-006** by implementing accessible shared feedback severity/live announcements and explicit Blog/Store admin empty states, then add regression tests and verify Preview.
