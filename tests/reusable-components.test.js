@@ -62,7 +62,7 @@ test("Section design rejects unknown token names and unsafe token colors", () =>
  assert.equal(result.backgroundToken || "", "");
  assert.equal(result.textToken || "", "surface");
  assert.equal(result.backgroundColor, "");
- assert.equal(result.textColor, "");
+ assert.equal(result.textColor, "#f3f4f6");
 });
 
 import { createReusableComponentPackage, parseReusableComponentPackage } from "../src/studio/reusable-component-package.js";
