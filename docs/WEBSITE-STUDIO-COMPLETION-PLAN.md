@@ -1886,3 +1886,7 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **Latest docs-head CI:** run `47099908594` on `55b6df8b00e96153ddaa21ebc3dab34046b8ead0` passed **335/335 tests** and Vite build. Preview runtime still blocked at Cloudflare Access because service-token secrets are not configured. PR #15 is draft/open, mergeable, 42 ahead / 0 behind; no Production changes.
+
+
+
+**Latest CI and workflow gate:** workflow change `0a25ba72edfdb052fa06ab4675e7220aaad031bc` skips app validation for docs-only changes. Exact-head run `47100274161` passed **335/335 tests** and Vite build. Preview smoke still safely skips at Cloudflare Access because `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` are not configured; no runtime acceptance. PR #15 remains draft/open, mergeable, 46 ahead / 0 behind; Production unchanged.
