@@ -2000,3 +2000,6 @@ The Preview Access provisioner now retrieves every page of Cloudflare Access app
 
 
 **Pagination validation correction (2026-12-04):** Initial run `47223210727` exposed one failing regression for an empty final page. Fixed in `3afb1476`; follow-up exact-head validation pending. Do not count the initial run as passed.
+
+
+**Validation update (2026-12-04):** Pagination fail-closed correction `3afb1476` passed workflow `47223346149`: 358/358 tests, zero failures/skips, Vite build passed. Separate Preview D1/Build Check run `47223346088` was still in progress; Access/runtime still pending owner secrets.
