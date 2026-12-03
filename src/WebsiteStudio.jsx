@@ -2086,7 +2086,7 @@ export default function WebsiteStudio({ onBack }) {
       id: makeId(),
       title: `${page.title} Copy`,
       slug: uniquePageSlug(page.title + "-copy", website.pages),
-      sections: page.sections.map(s => ({ ...s, id: makeId() }))
+      sections: page.sections.map(s => ({ ...s, id: makeId(), linkedComponentId: "" }))
     };
     updateWebsite({ pages: [...website.pages, copy] });
     setActivePageId(copy.id);
