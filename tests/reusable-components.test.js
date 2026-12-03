@@ -234,3 +234,12 @@ test("Editing a section with a dangling reusable symbol ID does not update orpha
  assert.equal(updated.pages[1].sections[0].linkedComponentId, "deleted-symbol");
  assert.equal(website.pages[0].sections[0].title, "Target");
 });
+
+test("Duplicating a linked section creates an independent copy by default", () => {
+ const start = editorSource.indexOf("const duplicateSection");
+ const end = editorSource.indexOf("const movePage", start);
+ assert.ok(start >= 0 && end > start, "duplicate section handler must exist");
+ const handler = editorSource.slice(start, end);
+ assert.match(handler, /linkedComponentId:\s*""/);
+ assert.match(handler, /id:\s*makeId\(\)/);
+});
