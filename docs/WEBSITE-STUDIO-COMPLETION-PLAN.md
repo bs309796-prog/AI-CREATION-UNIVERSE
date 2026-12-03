@@ -1488,3 +1488,9 @@ Do not describe the Website Studio as complete until the development scope above
 - Fixed normalization so reusable library source sections cannot retain stale/foreign `linkedComponentId` references; library sources are templates, while linked relationships belong to inserted page instances.
 - Added targeted regression test. Implementation `432190c`; test/current head `5ae0a6f`.
 - Exact-head CI/Preview pending. Previous head `2da1213` passed 382/382 tests; this new change is not yet verified. Browser acceptance pending. WS-ED-016 IN PROGRESS; Step 1 ACTIVE; Step 2 NOT STARTED; PR #13 unmerged; production untouched.
+
+## WS-ED-016 — prevent dangling link edit fan-out — 2026-12-03
+
+- Fixed linked edit propagation to require an existing reusable library symbol. Stale/dangling linked IDs no longer cause orphan sections on other pages to be modified.
+- Added targeted regression test. Implementation `89bc9ed`; test/current head `9563887`.
+- Exact-head CI/Preview pending. Previous `96e2129` passed 383/383 tests; this new change is not yet verified. Browser acceptance pending. WS-ED-016 IN PROGRESS; Step 1 ACTIVE; Step 2 NOT STARTED; PR #13 unmerged; production untouched.
