@@ -403,3 +403,11 @@ The Website Studio Phase B scope remains additive; no original roadmap requireme
 The owner's explicit delivery sequence is: (1) complete Website Studio development to 100%; (2) only then perform consolidated testing, audit and bug fixing; (3) complete the separate NEXUS ESPORTS tournament website and publish it; (4) use tournament revenue to fund further AI CREATION UNIVERSE development. Game Studio is not the next task and must not be started now. Preserve this sequence in all future handoffs.
 
 Latest development branch head: `0655b6afa3ee374e4e2c8ba781e7572aa00c4cde`. Production `main` remains `b5f5ad1eef6e51defbd337790f5d88a78a8acb1a`. CI `47070434841` failed due to a syntax error in the first attempted test correction (274 passed, 1 failed). Follow-up commit `0655b6afa3ee374e4e2c8ba781e7572aa00c4cde` corrected the test using literal source checks; CI `47070828792` was pending at time of update. Do not report a pass until confirmed. PR #13 remains Draft/open/unmerged and is not the current branch head. Pages Preview D1 jobs passed; R2/Worker and Access remain gated. Production and billable services remain untouched.
+
+
+
+## CI result confirmation — 2026-12-03
+
+- Follow-up code commit `0655b6afa3ee374e4e2c8ba781e7572aa00c4cde` was validated by GitHub Actions run `47070828792`: **277 tests passed, 0 failed, 0 skipped**; Vite production build passed; Preview D1 provisioning passed; Shared Hosting Preview D1-only preparation passed. Cloudflare Access and full R2/Worker deployment were skipped by their explicit gates.
+- This closes the current automated regression/build failure for the reorder-accessibility test only. It does **not** complete the entire Website Studio Step 1 or overall Website Studio. Actual editor interactions, touch/keyboard/browser checks, all remaining scope requirements and later Preview integrations remain to be developed/accepted.
+- Run `47070828792` validated code commit `0655b6a`; subsequent commits update only project-control documentation. Production `main` remains unchanged.
