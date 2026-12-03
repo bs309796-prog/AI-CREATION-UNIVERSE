@@ -53,7 +53,7 @@ export async function onRequestPost({request,env}){
   if(!valid)return send({success:false,error:"Razorpay payment signature is invalid."},400);
   const providerPayment=await fetchRazorpayPayment({keyId:account.key_id,keySecret,paymentId,expectedOrderId:gatewayOrderId,expectedAmountMinor:order.total_minor,expectedCurrency:order.currency},env.RAZORPAY_FETCH||fetch);
   if(providerPayment.status!=="captured"||providerPayment.captured!==true)return send({success:false,error:"Payment is not captured yet. Please wait for confirmation."},409);
-  const paymentUpdate=env.DB.prepare("UPDATE website_store_order_payments SET gateway_payment_id=?,status='captured',updated_at=? WHERE project_id=? AND order_id=? AND gateway_order_id=? AND amount_minor=? AND currency=? AND status IN ('created','authorized') AND (gateway_payment_id IS NULL OR gateway_payment_id=?)").bind(paymentId,now,p,orderId,gatewayOrderId,order.total_minor,order.currency,paymentId);
+  const paymentUpdate=env.DB.prepare("UPDATE website_store_order_payments SET gateway_payment_id=?,status='captured',updated_at=? WHERE project_id=? AND order_id=? AND gateway_order_id=? AND amount_minor=? AND currency=? AND status IN ('created','authorized','failed') AND (gateway_payment_id IS NULL OR gateway_payment_id=?)").bind(paymentId,now,p,orderId,gatewayOrderId,order.total_minor,order.currency,paymentId);
   const orderUpdate=env.DB.prepare("UPDATE website_store_orders SET payment_status='paid',updated_at=? WHERE id=? AND project_id=? AND payment_status='unpaid' AND status<>'cancelled'").bind(now,orderId,p);
   const results=await env.DB.batch([paymentUpdate,orderUpdate]);
   const paymentChanged=Number(results?.[0]?.meta?.changes||0),orderChanged=Number(results?.[1]?.meta?.changes||0);
