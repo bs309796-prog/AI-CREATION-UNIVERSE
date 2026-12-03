@@ -1997,3 +1997,6 @@ The WS-SEC-026 implementation now verifies the complete read-back policy shape, 
 ## 2026-12-04 — Security follow-up: Cloudflare list pagination
 
 The Preview Access provisioner now retrieves every page of Cloudflare Access app/policy and D1 database list responses, including the policy read-back, and fails closed on invalid or incomplete pagination. This prevents later-page Bypass or unrelated Allow policies from being silently omitted. Added page-two Bypass regression; focused policy suite is now 11 tests. Commits: `a8ac3777`, `2e857f94`, `571ad881`. Exact-head CI/build validation is pending; previous 355/355 result predates this change. Production remains unchanged.
+
+
+**Pagination validation correction (2026-12-04):** Initial run `47223210727` exposed one failing regression for an empty final page. Fixed in `3afb1476`; follow-up exact-head validation pending. Do not count the initial run as passed.
