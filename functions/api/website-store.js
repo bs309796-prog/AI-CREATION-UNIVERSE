@@ -204,7 +204,7 @@ export async function onRequestPost({request,env}){
   const refundsProcessedMinor=rows.filter(x=>x.type==="refund"&&x.status==="processed").reduce((sum,x)=>sum+x.amountMinor,0);
   const refundsPendingMinor=rows.filter(x=>x.type==="refund"&&["requested","pending"].includes(x.status)).reduce((sum,x)=>sum+x.amountMinor,0);
   const paymentPendingMinor=rows.filter(x=>x.type==="payment_attempt"&&["created","authorized"].includes(x.status)).reduce((sum,x)=>sum+x.amountMinor,0);
-  return send({success:true,summary:{transactionCount:rows.length,capturedGrossMinor,refundsProcessedMinor,refundsPendingMinor,netCapturedMinor:capturedGrossMinor-refundsProcessedMinor,paymentPendingMinor,failedCount:rows.filter(x=>["failed","refunded"].includes(x.status)).length},transactions:rows});
+  return send({success:true,summary:{transactionCount:rows.length,currency:(attempts.results?.[0]?.currency||refunds.results?.[0]?.currency||"INR"),capturedGrossMinor,refundsProcessedMinor,refundsPendingMinor,netCapturedMinor:capturedGrossMinor-refundsProcessedMinor,paymentPendingMinor,failedCount:rows.filter(x=>x.status==="failed").length},transactions:rows});
  }
  if(a==="save_payment_credentials"){
   if(!env.PAYMENT_ENCRYPTION_KEY)return send({success:false,error:"Payment credential vault is not configured on this environment. Ask the platform administrator to configure PAYMENT_ENCRYPTION_KEY."},503);
