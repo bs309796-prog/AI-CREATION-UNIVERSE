@@ -1947,3 +1947,10 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Required fix: define branch-specific expected row counts and intentional idempotent outcomes; verify every financial mutation result (including each D1 batch item) before marking the event processed; avoid acknowledging partial/failed state application. Keep stale claim-token fencing from WS-PAY-024.
 - Required regression coverage: forced zero-row writes and mixed batch results for payment authorized/failed, partial refund processed/failed, and legacy full refund processed/failed; verify event remains retryable/failed and no inconsistent order/payment state is committed.
 - Status: **AUDIT FINDING CONFIRMED; IMPLEMENTATION PENDING**. Do not merge PR #15, deploy Production, apply migration 0027 to Production, or activate live Razorpay until WS-PAY-025 and Preview release gates are cleared.
+
+
+### WS-PAY-025 — implementation and exact-head CI update (2026-12-03)
+
+- Implemented row-count validation for all webhook financial batch updates and the standalone partial-refund update. Event completion is separated from financial batches and only follows confirmed financial writes; retry handling reconciles partial legacy full-refund updates before acknowledging duplicates.
+- Added zero-row, partial-batch and retry regression cases. Exact source/test commit `163ba9784f3a15dac1a81fc6913f954a987559e8` passed workflow `47165700902`: **347/347 tests passed, 0 failed, 0 skipped**, Vite production build passed.
+- Preview smoke reached Cloudflare Access sign-in and skipped app/bundle/API runtime checks because Access service-token secrets are missing. Migration 0027 isolated Preview application/verification remains outstanding. Keep release gate closed; no Production merge/deployment or live Razorpay activity.
