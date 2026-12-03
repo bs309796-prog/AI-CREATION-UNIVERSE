@@ -1299,11 +1299,11 @@ async function parseImportedExistingHTMLZip(file) {
   if (!entries.length || entries.length > 100) throw new Error("ZIP must contain between 1 and 100 files.");
   const totalUncompressed = entries.reduce((sum, entry) => sum + archiveEntrySize(entry), 0);
   if (totalUncompressed > 15 * 1024 * 1024) throw new Error("ZIP expands beyond the 15 MB safe import limit.");
-  const htmlEntries = entries.filter(entry => /\\.html?$/i.test(entry.name));
+  const htmlEntries = entries.filter(entry => /\.html?$/i.test(entry.name));
   if (!htmlEntries.length) throw new Error("ZIP archive must contain at least one .html file.");
   htmlEntries.sort((a, b) => {
-    const aIndex = /(^|\\/)index\\.html?$/i.test(a.name) ? 0 : 1;
-    const bIndex = /(^|\\/)index\\.html?$/i.test(b.name) ? 0 : 1;
+    const aIndex = /(^|\/)index\.html?$/i.test(a.name) ? 0 : 1;
+    const bIndex = /(^|\/)index\.html?$/i.test(b.name) ? 0 : 1;
     return aIndex - bIndex || a.name.length - b.name.length;
   });
   const htmlEntry = htmlEntries[0];
@@ -1328,24 +1328,24 @@ async function parseImportedExistingHTMLZip(file) {
     if (!base64 || base64.length > 1_000_000) return "";
     embeddedBytes += size;
     embeddedAssets += 1;
-    return `data:${mimeType};base64,${base64}`;
+    return "data:" + mimeType + ";base64," + base64;
   };
 
   for (const link of [...document.querySelectorAll('link[rel~="stylesheet"][href]')]) {
     const href = link.getAttribute("href") || "";
-    if (/^https:\\/\\//i.test(href)) continue;
+    if (/^https:\/\//i.test(href)) continue;
     const cssPath = resolveArchivePath(htmlEntry.name, href);
     const cssEntry = cssPath ? archive.file(cssPath) : null;
-    if (cssEntry && !cssEntry.dir && /\\.css$/i.test(cssPath) && archiveEntrySize(cssEntry) <= 100 * 1024) {
+    if (cssEntry && !cssEntry.dir && /\.css$/i.test(cssPath) && archiveEntrySize(cssEntry) <= 100 * 1024) {
       let css = await cssEntry.async("string");
-      if (!/<\\/style/i.test(css)) {
-        css = css.replace(/@import\\s+[^;]+;?/gi, "").replace(/expression\\s*\\([^)]*\\)/gi, "");
-        const matches = [...css.matchAll(/url\\(\\s*(['"]?)(.*?)\\1\\s*\\)/gi)];
+      if (!/<\/style/i.test(css)) {
+        css = css.replace(/@import\s+[^;]+;?/gi, "").replace(/expression\s*\([^)]*\)/gi, "");
+        const matches = [...css.matchAll(/url\(\s*(['"]?)(.*?)\1\s*\)/gi)];
         for (const match of matches) {
           const reference = String(match[2] || "").trim();
           if (!reference || safeImageSource(reference)) continue;
           const embedded = await embedImage(cssPath, reference);
-          css = css.replace(match[0], embedded ? `url("${embedded}")` : 'url("")');
+          css = css.replace(match[0], embedded ? 'url("' + embedded + '")' : 'url("")');
           if (!embedded) skippedAssets += 1;
         }
         const style = document.createElement("style");
@@ -1376,13 +1376,13 @@ async function parseImportedExistingHTMLZip(file) {
 
   const relativePageLinks = [...document.querySelectorAll("a[href]")].filter(anchor => {
     const href = String(anchor.getAttribute("href") || "").trim();
-    return href && !/^(?:https:\\/\\/|mailto:|tel:|#|javascript:)/i.test(href) && /\\.html?(?:[?#].*)?$/i.test(href);
+    return href && !/^(?:https:\/\/|mailto:|tel:|#|javascript:)/i.test(href) && /\.html?(?:[?#].*)?$/i.test(href);
   }).length;
-  if (relativePageLinks) warnings.push(`${relativePageLinks} links point to other HTML pages in the archive; recreate those pages in Pages Manager and update navigation after import.`);
-  if (htmlEntries.length > 1) warnings.push(`Archive contains ${htmlEntries.length} HTML documents. The main index page was imported; create the remaining pages separately in Pages Manager.`);
-  if (embeddedAssets) warnings.push(`${embeddedAssets} local image asset(s) were embedded into the imported HTML (${Math.round(embeddedBytes / 1024)} KB total).`);
-  if (skippedAssets) warnings.push(`${skippedAssets} local image/style asset reference(s) could not be embedded because they were missing, unsupported or above the safe import size limit.`);
-  if (inlinedStylesheets) warnings.push(`${inlinedStylesheets} local CSS stylesheet(s) were inlined into the imported project.`);
+  if (relativePageLinks) warnings.push(relativePageLinks + " links point to other HTML pages in the archive; recreate those pages in Pages Manager and update navigation after import.");
+  if (htmlEntries.length > 1) warnings.push("Archive contains " + htmlEntries.length + " HTML documents. The main index page was imported; create the remaining pages separately in Pages Manager.");
+  if (embeddedAssets) warnings.push(embeddedAssets + " local image asset(s) were embedded into the imported HTML (" + Math.round(embeddedBytes / 1024) + " KB total).");
+  if (skippedAssets) warnings.push(skippedAssets + " local image/style asset reference(s) could not be embedded because they were missing, unsupported or above the safe import size limit.");
+  if (inlinedStylesheets) warnings.push(inlinedStylesheets + " local CSS stylesheet(s) were inlined into the imported project.");
 
   const imported = parseImportedExistingHTML(document.documentElement.outerHTML, htmlEntry.name.split("/").pop());
   return { ...imported, warnings: [...imported.warnings, ...warnings] };
