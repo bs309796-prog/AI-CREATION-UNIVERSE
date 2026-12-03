@@ -8,8 +8,8 @@ test("Website Studio exposes a hierarchical layers and structure tree", () => {
   assert.match(editor, /className="studio-layers-tree"/);
   assert.match(editor, /role="tree" aria-label="Website pages and sections"/);
   assert.match(editor, /role="treeitem" aria-expanded={expanded}/);
-  assert.match(editor, /Expand all/);
-  assert.match(editor, /Collapse all/);
+  assert.match(editor, /onClick={() => setCollapsedLayerPageIds\\(\\[\\]\\)}>Expand all/);
+  assert.match(editor, /onClick={() => setCollapsedLayerPageIds\\(website\\.pages\\.map\\(page => page\\.id\\)\\)}>Collapse all/);
 });
 
 test("layer tree can navigate to pages and select their sections", () => {
