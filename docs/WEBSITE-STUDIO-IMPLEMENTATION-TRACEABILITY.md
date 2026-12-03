@@ -864,3 +864,11 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Regression: `tests/website-store-webhook.test.js` (commit `42d8dd453b3b2cf7a52c162a2c36145c0a300b2f`) covers a compare-and-set race returning zero changed rows and verifies the order is not marked paid.
 - Evidence: PR #14 workflow `47092308622` — **333/333 tests passed, 0 failed, 0 skipped; Vite production build passed**. PR Preview smoke was skipped by workflow design.
 - No Production `main` merge, Production D1 mutation, live payment or refund was performed.
+
+## WS-PAY-021 — Financial transaction ledger
+
+- API: `functions/api/website-store.js`, action `get_payment_ledger` (commit `3e1488eecec7b7fc70c2417c6312b0cd431bb4f2`), owner-authenticated and scoped by `project_id`; combines payment attempts and refunds with linked order number, gateway reference, amount, currency, status and timestamps.
+- UI: `src/WebsiteStudio.jsx` (commit `ae286d18455f5edaa9e9a08f1c055c24b458e999`) adds refreshable Store Manager ledger and summary totals.
+- Test: `tests/website-store.test.js` (commit `7881da4d293982f28b9742753169c9884d4d3490`) covers captured gross less processed refunds, pending refund amount and cross-project exclusion.
+- Evidence: PR #15 run `47094473037` — **335/335 tests passed, 0 failures, 0 skipped; Vite production build passed**. Preview smoke skipped by PR workflow design.
+- Limitation: internal records only; no claim of direct Razorpay settlement/bank reconciliation. No Production merge or D1 mutation.
