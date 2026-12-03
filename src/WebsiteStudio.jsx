@@ -211,7 +211,8 @@ const starterWebsite = (createIdentity = true) => ({
     font: "Arial, sans-serif",
     headingFont: "Arial, sans-serif",
     bodyFontSize: 18,
-    sectionSpacing: 65
+    sectionSpacing: 65,
+    designTokens: normalizeWebsiteDesignTokens({}, { background: "#ffffff", surface: "#f3f4f6", text: "#172033", accent: "#6c5ce7", bodyFontSize: 18, sectionSpacing: 65 })
   },
   seo: {
     title: "My Website",
