@@ -536,3 +536,13 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - WS-PAY-024 is therefore **OPEN / BLOCKING**: add claim-token fencing to every payment/refund side effect (including batched updates), check affected-row counts, and add a regression test simulating lease takeover while the first worker is still running. Do not mark WS-PAY-023 as fully production-safe until this is fixed and validated.
 - Latest PR head `0ae6b542186ceadda9f3ed014c89d5755ad0bf9f` is documentation-only after the tested commit; workflow lookup found no CI run for that latest head. Preview smoke is also not accepted: Cloudflare Access secrets are absent and app-shell/bundle/API checks are skipped.
 - PR #15 remains open/Draft (61 ahead / 0 behind); Production `main`, Production D1 and live Razorpay processing remain unchanged. No credentials or secrets were changed.
+
+
+## 2026-12-03 — WS-PAY-024 implementation design checkpoint
+
+- Began implementation work by tracing every financial write in `functions/api/website-store-webhook.js` and the current D1 mock behavior in `tests/website-store-webhook.test.js`.
+- Confirmed the issue is broader than the terminal event marker: payment authorized/failed/captured, order paid/refunded, partial refund processed/failed, and legacy full-refund writes all need a fencing predicate. Merely checking the claim before each write is insufficient because lease takeover can occur between check and mutation.
+- Safe design selected: add a distinct random `processing_claim_token` column (do not overload the timestamp used for lease expiry); every financial UPDATE must include an atomic `EXISTS` predicate matching provider, project, event ID, active status, and exact claim token. The event completion/failure update must use the same token. A stale worker then cannot write after a newer claim replaces its token.
+- Required sequencing: claim writes both lease timestamp and random token; all D1 batches fence each side-effect statement; inspect each statement's affected-row count; only then acknowledge processed. A failed/stale claim must return retryable conflict without marking the newer worker's event failed.
+- Added deterministic test design: pause worker A after claim, expire/take over with worker B, then resume A and assert A cannot change payment, order, partial-refund, or legacy-refund rows and cannot clear B's claim. Also cover current-owner success and retry after lease expiry.
+- Status remains **IN PROGRESS / NOT IMPLEMENTED**. No source code or migration has been changed in this checkpoint; no CI success is claimed. Production and live payment state untouched.
