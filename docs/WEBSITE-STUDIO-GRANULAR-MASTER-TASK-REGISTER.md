@@ -601,3 +601,8 @@ For every task update, record:
 
 - Normalization now strips `linkedComponentId` from reusable library source sections: library entries are templates, not linked page instances. Added regression coverage for stale/foreign symbol IDs.
 - Commits: implementation `432190c`; test/current code-test head `5ae0a6f`. Exact-head CI and Preview pending; previous 382/382 result applies only to prior head `2da1213`. WS-ED-016 IN PROGRESS; Step 1 ACTIVE; Step 2 NOT STARTED; production untouched.
+
+## 2026-12-03 — WS-ED-016 dangling reusable-link isolation
+
+- Linked edit propagation now requires the referenced reusable library symbol to exist. Stale/dangling symbol IDs only update the selected source section and do not mutate orphan instances on other pages.
+- Commits: implementation `89bc9ed`; test/current code-test head `9563887`. Exact-head CI/Preview pending; previous 383/383 test result applies only to earlier head `96e2129`. WS-ED-016 IN PROGRESS; Step 1 ACTIVE; Step 2 NOT STARTED; production untouched.
