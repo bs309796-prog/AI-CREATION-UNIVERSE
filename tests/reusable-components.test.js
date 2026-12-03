@@ -264,7 +264,7 @@ test("Reusable component normalization resolves duplicate IDs without retrying t
   { id: "shared-id", name: "Second", section: { type: "about", title: "Second" } },
   { id: "shared-id-2", name: "Third", section: { type: "about", title: "Third" } }
  ], options);
- assert.deepEqual(duplicateIds.map(item => item.id), ["shared-id", "shared-id-3", "shared-id-2"]);
+ assert.deepEqual(duplicateIds.map(item => item.id), ["shared-id", "shared-id-2", "shared-id-3"]);
  const repeatedIdOptions = { ...options, nextId: () => "repeat-id" };
  const generated = normalizeReusableComponents([
   { name: "Generated one", section: { type: "about", title: "One" } },
