@@ -3,7 +3,7 @@ const TEXT_ALIGNMENTS = new Set(["left", "center", "right"]);
 const SHADOW_STYLES = new Set(["none", "soft", "lifted"]);
 const HERO_POSITIONS = new Set(["center", "center top", "center bottom", "left center", "right center", "left top", "right top", "left bottom", "right bottom"]);
 
-export function normalizeSectionDesign(section = {}) {
+export function normalizeSectionDesign(section = {}, designTokens = null) {
   const rawPadding = Number(section.paddingY);
   const paddingY = Number.isFinite(rawPadding)
     ? Math.min(160, Math.max(24, Math.round(rawPadding)))
