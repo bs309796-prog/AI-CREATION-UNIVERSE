@@ -39,38 +39,22 @@ function claimScopedDatabase(db, projectId, eventId, claimToken) {
   const fence = " AND EXISTS (SELECT 1 FROM website_store_payment_webhook_events e WHERE e.provider='razorpay' AND e.project_id=? AND e.provider_event_id=? AND e.processing_status IN ('received','failed') AND e.processing_claim_token=?)";
   return {
     prepare(sql) {
-      const isUpdate = /^UPDATE\\s/i.test(sql.trim());
-      const isEventUpdate = /^UPDATE\\s+website_store_payment_webhook_events\\s/i.test(sql.trim());
-      const prepared = db.prepare(isUpdate ? sql + fence : sql);
+      if (!/^UPDATE\\s/i.test(sql.trim())) return db.prepare(sql);
       return {
         bind(...values) {
-          const statement = prepared.bind(...(isUpdate ? [...values, projectId, eventId, claimToken] : values));
-          if (!isEventUpdate) return statement;
-          return {
-            __claimEventUpdate: true,
-            async run() {
-              const result = await statement.run();
-              if (Number(result?.meta?.changes || 0) !== 1) {
-                throw new Error("Webhook claim is no longer owned by this worker.");
-              }
-              return result;
-            }
-          };
+          return db.prepare(sql + fence).bind(...values, projectId, eventId, claimToken);
         }
       };
     },
     async batch(statements) {
       const results = await db.batch(statements);
-      for (let i = 0; i < statements.length; i++) {
-        if (statements[i]?.__claimEventUpdate && Number(results?.[i]?.meta?.changes || 0) !== 1) {
-          throw new Error("Webhook claim is no longer owned by this worker.");
-        }
+      if (Number(results?.[statements.length - 1]?.meta?.changes || 0) !== 1) {
+        throw new Error("Webhook claim is no longer owned by this worker.");
       }
       return results;
     }
   };
 }
-
 function eventPayment(event, payload) {
   if (["payment.authorized", "payment.captured", "payment.failed"].includes(event)) {
     return { kind: "payment", entity: payload?.payment?.entity || null };
@@ -146,10 +130,15 @@ export async function onRequestPost({ request, env }) {
     }
 
     const claimedDB = claimScopedDatabase(env.DB, attempt.project_id, eventId, claimToken);
-    const markEvent = (status) => claimedDB.prepare("UPDATE website_store_payment_webhook_events SET processing_status=?,processed_at=?,processing_started_at=NULL,processing_claim_token=NULL WHERE provider='razorpay' AND project_id=? AND provider_event_id=? AND processing_started_at=?")
-      .bind(status, now, attempt.project_id, eventId, now);
+    const markEvent = (status) => env.DB.prepare("UPDATE website_store_payment_webhook_events SET processing_status=?,processed_at=?,processing_started_at=NULL,processing_claim_token=NULL WHERE provider='razorpay' AND project_id=? AND provider_event_id=? AND processing_started_at=? AND processing_claim_token=?")
+      .bind(status, now, attempt.project_id, eventId, now, claimToken);
+    const completeEvent = async (status) => {
+      const result = await markEvent(status).run();
+      if (Number(result?.meta?.changes || 0) !== 1) throw new Error("Webhook claim is no longer owned by this worker.");
+      return result;
+    };
     const finish = async (status, result = {}) => {
-      await markEvent(status).run();
+      await completeEvent(status);
       return response({ success: true, event: body.event, status, ...result });
     };
 
@@ -185,18 +174,18 @@ export async function onRequestPost({ request, env }) {
           .bind(now, attempt.order_id, attempt.project_id, attempt.project_id, attempt.order_id, entity.id)
       ]);
       if (Number(reconciliation?.[0]?.meta?.changes || 0) !== 1) {
-        await markEvent("failed").run();
+        await completeEvent("failed");
         return response({ success: false, error: "Payment attempt changed concurrently. Razorpay may retry this webhook." }, 409);
       }
       if (Number(reconciliation?.[1]?.meta?.changes || 0) !== 1) {
         const currentOrder = await claimedDB.prepare("SELECT payment_status,status FROM website_store_orders WHERE id=? AND project_id=? LIMIT 1")
           .bind(attempt.order_id, attempt.project_id).first();
         if (currentOrder?.payment_status !== "paid") {
-          await markEvent("failed").run();
+          await completeEvent("failed");
           return response({ success: false, error: "Order state changed during payment confirmation. Reconciliation is required." }, 409);
         }
       }
-      await markEvent("processed").run();
+      await completeEvent("processed");
       return response({ success: true, event: body.event, status: "processed" });
     }
 
