@@ -4548,11 +4548,11 @@ export default function WebsiteStudio({ onBack }) {
                 <strong>Financial Transaction Ledger</strong>
                 {storePaymentLedger.success === false ? <small style={{ display: "block" }}>{storePaymentLedger.error}</small> : <>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(145px,1fr))", gap: 8, marginTop: 8 }}>
-                    <small>Captured gross: {(storePaymentLedger.summary?.capturedGrossMinor || 0) / 100} minor-unit currency display</small>
-                    <small>Processed refunds: {(storePaymentLedger.summary?.refundsProcessedMinor || 0) / 100}</small>
-                    <small>Pending refunds: {(storePaymentLedger.summary?.refundsPendingMinor || 0) / 100}</small>
-                    <small>Net captured: {(storePaymentLedger.summary?.netCapturedMinor || 0) / 100}</small>
-                    <small>Pending payments: {(storePaymentLedger.summary?.paymentPendingMinor || 0) / 100}</small>
+                    <small>Captured gross: {new Intl.NumberFormat("en-IN", { style: "currency", currency: storePaymentLedger.summary?.currency || "INR" }).format((storePaymentLedger.summary?.capturedGrossMinor || 0) / 100)}</small>
+                    <small>Processed refunds: {new Intl.NumberFormat("en-IN", { style: "currency", currency: storePaymentLedger.summary?.currency || "INR" }).format((storePaymentLedger.summary?.refundsProcessedMinor || 0) / 100)}</small>
+                    <small>Pending refunds: {new Intl.NumberFormat("en-IN", { style: "currency", currency: storePaymentLedger.summary?.currency || "INR" }).format((storePaymentLedger.summary?.refundsPendingMinor || 0) / 100)}</small>
+                    <small>Net captured: {new Intl.NumberFormat("en-IN", { style: "currency", currency: storePaymentLedger.summary?.currency || "INR" }).format((storePaymentLedger.summary?.netCapturedMinor || 0) / 100)}</small>
+                    <small>Pending payments: {new Intl.NumberFormat("en-IN", { style: "currency", currency: storePaymentLedger.summary?.currency || "INR" }).format((storePaymentLedger.summary?.paymentPendingMinor || 0) / 100)}</small>
                   </div>
                   <div style={{ overflowX: "auto", marginTop: 8 }}>
                     <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, minWidth: 620 }}>
