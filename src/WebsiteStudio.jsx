@@ -1399,7 +1399,7 @@ export default function WebsiteStudio({ onBack }) {
   const [activePageId, setActivePageId] = useState(null);
   const [activeSectionId, setActiveSectionId] = useState(null);
   const [selectedSectionIds, setSelectedSectionIds] = useState([]);
-  const [expandedLayerPageIds, setExpandedLayerPageIds] = useState([]);
+  const [collapsedLayerPageIds, setCollapsedLayerPageIds] = useState([]);
   const [reusableComponentName, setReusableComponentName] = useState("");
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
@@ -4520,19 +4520,19 @@ export default function WebsiteStudio({ onBack }) {
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
               <h3 style={{ margin: 0 }}>Layers &amp; Structure</h3>
               <div style={{ display: "flex", gap: 6 }}>
-                <button type="button" style={buttonStyle} onClick={() => setExpandedLayerPageIds(website.pages.map(page => page.id))}>Expand all</button>
-                <button type="button" style={buttonStyle} onClick={() => setExpandedLayerPageIds([])}>Collapse all</button>
+                <button type="button" style={buttonStyle} onClick={() => setCollapsedLayerPageIds([])}>Expand all</button>
+                <button type="button" style={buttonStyle} onClick={() => setCollapsedLayerPageIds(website.pages.map(page => page.id))}>Collapse all</button>
               </div>
             </div>
             <p style={{ margin: "6px 0", fontSize: 12, color: "#475569" }}>Navigate the page hierarchy and select any section from one place.</p>
             <ul role="tree" aria-label="Website pages and sections" style={{ listStyle: "none", padding: 0, margin: 0 }}>
               {website.pages.map((page, pageIndex) => {
-                const expanded = expandedLayerPageIds.length === 0 || expandedLayerPageIds.includes(page.id);
+                const expanded = !collapsedLayerPageIds.includes(page.id);
                 return (
                   <li role="treeitem" aria-expanded={expanded} key={page.id} style={{ margin: "4px 0" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                       <button type="button" style={{ ...buttonStyle, minWidth: 30 }} aria-label={expanded ? `Collapse page ${page.title}` : `Expand page ${page.title}`} aria-expanded={expanded}
-                        onClick={() => setExpandedLayerPageIds(current => expanded ? current.filter(id => id !== page.id) : [...current, page.id])}>{expanded ? "▾" : "▸"}</button>
+                        onClick={() => setCollapsedLayerPageIds(current => expanded ? [...current, page.id] : current.filter(id => id !== page.id))}>{expanded ? "▾" : "▸"}</button>
                       <button type="button" style={{ ...buttonStyle, flex: 1, textAlign: "left", background: activePage?.id === page.id ? "#ede9fe" : "#fff" }} aria-current={activePage?.id === page.id ? "page" : undefined}
                         onClick={() => { setActivePageId(page.id); setActiveSectionId(null); setSelectedSectionIds([]); }}>📄 {page.title} <small>({page.sections.length})</small></button>
                     </div>
