@@ -11,7 +11,7 @@ async function sign(secret, value) {
   return [...new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value)))].map(byte => byte.toString(16).padStart(2, "0")).join("");
 }
 function database() {
-  const attempt = { project_id: PROJECT, order_id: "local-order-123", gateway_order_id: "order_gateway123", gateway_payment_id: null, amount_minor: 20500, currency: "INR", status: "created", total_minor: 20500, order_currency: "INR", payment_status: "unpaid", order_status: "placed" };
+  const attempt = { project_id: PROJECT, order_id: "local-order-123", gateway_order_id: "order_gateway123", gateway_payment_id: null, amount_minor: 20500, currency: "INR", status: "created", refund_status: null, gateway_refund_id: null, total_minor: 20500, order_currency: "INR", payment_status: "unpaid", order_status: "placed" };
   const order = { id: attempt.order_id, project_id: PROJECT, payment_status: "unpaid" };
   const events = [];
   const db = {
@@ -56,6 +56,15 @@ function database() {
             }
             if (query.startsWith("UPDATE website_store_order_payments SET gateway_payment_id=?,status='authorized'")) {
               const [paymentId] = values; Object.assign(attempt, { gateway_payment_id: paymentId, status: "authorized" }); return { meta: { changes: 1 } };
+            }
+            if (query.startsWith("UPDATE website_store_order_payments SET status='refunded'")) {
+              const [refundId, amount] = values; Object.assign(attempt, { status: "refunded", refund_status: "processed", gateway_refund_id: refundId, refund_amount_minor: amount }); return { meta: { changes: 1 } };
+            }
+            if (query.startsWith("UPDATE website_store_orders SET payment_status='refunded'")) {
+              order.payment_status = "refunded"; return { meta: { changes: 1 } };
+            }
+            if (query.startsWith("UPDATE website_store_order_payments SET refund_status='failed'")) {
+              const [description] = values; Object.assign(attempt, { refund_status: "failed", refund_failure_description: description }); return { meta: { changes: 1 } };
             }
             return { meta: { changes: 0 } };
           }
@@ -115,4 +124,18 @@ test("Razorpay webhook refuses an amount mismatch and records the signed event a
   assert.equal(response.status, 409);
   assert.equal(db.order.payment_status, "unpaid");
   assert.equal(db.events[0].processing_status, "failed");
+});
+
+
+test("Razorpay refund.processed webhook marks the captured payment and order refunded", async () => {
+  const db = await configuredDb();
+  Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured", refund_status: "pending" });
+  Object.assign(db.order, { payment_status: "paid" });
+  const event = { event: "refund.processed", payload: { refund: { entity: { id: "rfnd_gateway123", payment_id: "pay_gateway123", amount: 20500, currency: "INR", status: "processed" } } } };
+  const response = await invoke(db, event, "evt_refund_12345");
+  assert.equal(response.status, 200);
+  assert.equal(db.attempt.status, "refunded");
+  assert.equal(db.attempt.gateway_refund_id, "rfnd_gateway123");
+  assert.equal(db.order.payment_status, "refunded");
+  assert.equal(db.events[0].processing_status, "processed");
 });
