@@ -634,3 +634,15 @@ This update reconciles older checklist text in this document against the active 
 - Validation completed: workflow run 47076778975 passed on commit 72679126a0d69c1ba322035f070055ea48a8000f — 297/297 tests, 0 failed, 0 skipped; Vite production build passed; isolated Preview D1 and Shared Hosting Preview D1-only jobs passed; Preview D1 binding read back successfully and 19 migrations applied. R2, Cloudflare Access and full Shared Hosting Preview remained gated/skipped.
 
 - Validation completed: workflow run 47076778975 passed on commit 72679126a0d69c1ba322035f070055ea48a8000f — 297/297 tests, 0 failed, 0 skipped; Vite production build passed; isolated Preview D1 and Shared Hosting Preview D1-only jobs passed; Preview D1 binding read back successfully and 19 migrations applied. R2, Cloudflare Access and full Shared Hosting Preview remained gated/skipped.
+
+
+## WS-PAY-003 — Tenant-scoped payment attempts and webhook event ledger
+**Date:** 2026-12-03  
+**Status:** DATABASE MIGRATION COMMITTED; isolated Preview D1/CI validation pending.
+
+- Migration: `migrations/0020_website_store_payment_events.sql`.
+- Commit: `a8bb32bed5c19ace79fc9c03d3cc9b36886c413b`.
+- Adds project-scoped Razorpay payment attempt records with unique order binding, gateway order/payment IDs, amount/currency snapshots, explicit created/authorized/captured/failed/refunded states, idempotency key and failure metadata.
+- Adds a webhook event ledger with provider event uniqueness, project/order association, payload SHA-256 digest and received/processed/ignored/failed processing states to prevent duplicate webhook application.
+- Existing storefront order schema and COD behavior are intentionally preserved in this increment; this migration alone does not enable online checkout or alter Production D1.
+- Routine CI and Preview D1 migration application must pass before marking the schema increment validated. No Production deployment or secret provisioning is authorized/performed.
