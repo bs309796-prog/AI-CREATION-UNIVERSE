@@ -128,3 +128,11 @@ Do not paste the API token into chat or commit it to the repository. Add it unde
 - Preview smoke reached Cloudflare Access sign-in (`Sign in ・ Cloudflare Access`, no app root element). Because service-token secrets `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` are not configured, the script skipped app-shell, JS-bundle and API checks. Do not mark Preview runtime verified.
 - Preview D1 workflow `47223550440` succeeded: database `acu-website-studio-preview-db`, ID `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`, 27 migrations, webhook claim-token schema verified, Preview `DB` binding read back; Production D1 ID `7748e174-b1ff-4d00-ae99-33155bd2dafb` remains distinct and Production binding unchanged.
 - Remaining owner action: add repository Actions secrets `PREVIEW_ACCESS_EMAIL`, `CF_ACCESS_CLIENT_ID`, and `CF_ACCESS_CLIENT_SECRET`; then manually run **Website Studio Preview Access Setup** and rerun feature validation. Keep `PREVIEW_DB_ISOLATED` unset/false until Access and binding checks pass.
+
+
+## 2026-12-04 — pagination consistency guard validated
+
+- Exact-head feature validation workflow `47227899901` on `dd46412829c41c6007b7d0afa686e108278696c8` passed **359/359 tests, 0 failed, 0 skipped**; Vite production build passed.
+- The new regression confirms the collector rejects inconsistent `total_pages` values across pages.
+- Preview D1 workflow `47227889078` succeeded: 27 migrations, webhook claim-token schema and Preview `DB` binding verified; Production D1 remains distinct and unchanged.
+- Pull-request validation skipped deployed Preview smoke. App shell, JS bundle and API runtime remain unverified until owner-only Access and service-token setup are completed. Keep `PREVIEW_DB_ISOLATED` unset/false until then.
