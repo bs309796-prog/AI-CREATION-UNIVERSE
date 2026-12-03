@@ -154,3 +154,40 @@ test("ZIP importer refuses unsafe CSS data URLs such as SVG and HTML payloads", 
   assert.match(result.css, /background:none/);
   assert.doesNotMatch(result.css, /data:image\/svg\+xml|data:text\/html/i);
 });
+
+
+class FakeImportElement {
+  constructor(tagName, attributes = {}) {
+    this.tagName = tagName.toUpperCase();
+    this.attributes = Object.entries(attributes).map(([name, value]) => ({ name, value }));
+  }
+  getAttribute(name) { return this.attributes.find(attribute => attribute.name === name)?.value ?? null; }
+  setAttribute(name, value) {
+    const current = this.attributes.find(attribute => attribute.name === name);
+    if (current) current.value = value;
+    else this.attributes.push({ name, value });
+  }
+  removeAttribute(name) { this.attributes = this.attributes.filter(attribute => attribute.name !== name); }
+}
+
+test("ZIP HTML sanitizer removes SVG xlink script targets and link ping tracking", async () => {
+  const element = new FakeImportElement("a", {
+    "xlink:href": "javascript:alert(1)",
+    ping: "https://tracker.example/ping",
+    onclick: "evil()",
+    href: "javascript:alert(1)"
+  });
+  const fakeDocument = new FakeImportDocument();
+  fakeDocument.body.querySelectorAll = () => [element];
+  class Parser { parseFromString() { return fakeDocument; } }
+  await prepareWebsiteZipImport(new Blob(["fake zip"]), {
+    JSZip: makeFakeZip({ "index.html": "<html><body><a>Safe</a></body></html>" }),
+    DOMParserCtor: Parser,
+    safeLinkTarget: () => "",
+    safeImageSource: () => ""
+  });
+  assert.equal(element.getAttribute("xlink:href"), null);
+  assert.equal(element.getAttribute("ping"), null);
+  assert.equal(element.getAttribute("onclick"), null);
+  assert.equal(element.getAttribute("href"), null);
+});
