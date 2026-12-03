@@ -19,7 +19,9 @@ test("Reusable components preserve supported section design and safe fields",()=
 });
 test("Reusable component library drops malformed entries and caps saved components at 30",()=>{
  const malformed=normalizeReusableComponents([null,{id:"bad",name:"Missing section"},...Array.from({length:35},(_,i)=>({id:"component-"+i,name:"Component "+i,section:{type:"about",title:"About "+i}}))],options);
- assert.equal(malformed.length,28);
+ assert.equal(malformed.length,30);
+ assert.equal(malformed[0].name, "Component 0");
+ assert.equal(malformed.every(item => item.section), true);
  const capped=normalizeReusableComponents(Array.from({length:35},(_,i)=>({id:"valid-"+i,name:"Valid "+i,section:{type:"about",title:"About "+i}})),options);
  assert.equal(capped.length,30);
  assert.equal(capped.every(item=>item.id&&item.section),true);
@@ -242,4 +244,16 @@ test("Duplicating a linked section creates an independent copy by default", () =
  const handler = editorSource.slice(start, end);
  assert.match(handler, /linkedComponentId:\s*""/);
  assert.match(handler, /id:\s*makeId\(\)/);
+});
+
+
+test("Reusable component normalization skips malformed records until it collects 30 valid entries", () => {
+ const entries = [
+  ...Array.from({ length: 45 }, (_, i) => ({ id: "invalid-" + i, name: "Invalid " + i })),
+  ...Array.from({ length: 35 }, (_, i) => ({ id: "valid-after-" + i, name: "Valid " + i, section: { type: "about", title: "Valid " + i } }))
+ ];
+ const normalized = normalizeReusableComponents(entries, options);
+ assert.equal(normalized.length, 30);
+ assert.equal(normalized[0].id, "valid-after-0");
+ assert.equal(normalized[29].id, "valid-after-29");
 });
