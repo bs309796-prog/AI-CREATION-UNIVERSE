@@ -8,6 +8,7 @@ import { csvCell } from "./studio/csv.js";
 import { normalizeSectionDesign } from "./studio/section-design.js";
 import { normalizeWebsiteDesignTokens } from "./studio/design-tokens.js";
 import { createReusableComponentPackage, parseReusableComponentPackage } from "./studio/reusable-component-package.js";
+import { attachReusableComponentLink, updateWebsiteLinkedComponent, removeReusableComponentAndDetach } from "./studio/reusable-component-links.js";
 import { auditCustomHtmlAccessibility } from "./studio/accessibility-audit.js";
 import { countUnbundledAssetReferences, countUnbundledNavigationReferences, countUnbundledStylesheetReferences, countUnbundledCssReferences, countRemovedSrcsetReferences } from "./studio/html-import.js";
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
@@ -2043,15 +2044,7 @@ export default function WebsiteStudio({ onBack }) {
   const updateSection = (sectionId, changes) => {
     if (!activePage) return;
     const pageId = activePage.id;
-    setWebsite(current => ({
-      ...current,
-      pages: current.pages.map(page => page.id !== pageId ? page : ({
-        ...page,
-        sections: page.sections.map(section =>
-          section.id === sectionId ? { ...section, ...changes } : section
-        )
-      }))
-    }));
+    setWebsite(current => updateWebsiteLinkedComponent(current, pageId, sectionId, changes));
   };
 
   const addPage = () => {
@@ -2109,7 +2102,7 @@ export default function WebsiteStudio({ onBack }) {
     if ((website.reusableComponents || []).length >= 30) {
       return setMessage("Maximum 30 reusable components reached. Delete one before saving another.");
     }
-    const snapshot = JSON.parse(JSON.stringify(activeSection));
+    const snapshot = JSON.parse(JSON.stringify({ ...activeSection, linkedComponentId: "" }));
     setWebsite(current => ({
       ...current,
       reusableComponents: [
@@ -2121,12 +2114,12 @@ export default function WebsiteStudio({ onBack }) {
     setMessage("Reusable component saved in this website project.");
   };
 
-  const insertReusableComponent = componentId => {
+  const insertReusableComponent = (componentId, linkMode = "copy") => {
     if (!activePage) return setMessage("Select a page before inserting a reusable component.");
     if (activePage.sections.length >= 20) return setMessage("Maximum 20 sections per page.");
     const component = (website.reusableComponents || []).find(item => item.id === componentId);
     if (!component) return;
-    const section = { ...JSON.parse(JSON.stringify(component.section)), id: makeId() };
+    let section = { ...JSON.parse(JSON.stringify(component.section)), id: makeId(), linkedComponentId: "" };\n    if (linkMode === "linked") section = attachReusableComponentLink(section, component.id);
     if (Array.isArray(section.items)) section.items = [...section.items];
     updatePage(activePage.id, { sections: [...activePage.sections, section] });
     setActiveSectionId(section.id);
@@ -2180,8 +2173,8 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const deleteReusableComponent = componentId => {
-    updateWebsite({ reusableComponents: (website.reusableComponents || []).filter(item => item.id !== componentId) });
-    setMessage("Reusable component removed from this project library.");
+    setWebsite(current => removeReusableComponentAndDetach(current, componentId));
+    setMessage("Reusable component removed. Linked sections were detached and their current content was preserved.");
   };
 
   const addSection = (type) => {
@@ -4446,11 +4439,11 @@ export default function WebsiteStudio({ onBack }) {
           {(website.reusableComponents || []).length ? (website.reusableComponents || []).map(component => (
             <div key={component.id} style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 7 }}>
               <span style={{ flex: 1, minWidth: 0, fontSize: 13, overflowWrap: "anywhere" }}><strong>{component.name}</strong><small style={{ display: "block", opacity: .7 }}>{component.section?.type || "section"}</small></span>
-              <button type="button" style={buttonStyle} onClick={() => insertReusableComponent(component.id)} disabled={!activePage || activePage.sections.length >= 20}>Insert</button>
+              <button type="button" style={buttonStyle} onClick={() => insertReusableComponent(component.id, "copy")} disabled={!activePage || activePage.sections.length >= 20}>Insert Copy</button>\n              <button type="button" style={buttonStyle} onClick={() => insertReusableComponent(component.id, "linked")} disabled={!activePage || activePage.sections.length >= 20}>Insert Linked</button>
               <button type="button" style={buttonStyle} onClick={() => exportReusableComponent(component.id)} aria-label={"Export reusable component " + component.name}>Export</button>
               <button type="button" style={buttonStyle} onClick={() => deleteReusableComponent(component.id)} aria-label={"Delete reusable component " + component.name}>×</button>
             </div>
-          )) : <small>No reusable components saved yet.</small>}
+          )) : <small>No reusable components saved yet.</small>}\n          <small style={{ display: "block", marginTop: 8 }}>Linked instances update together when edited. Deleting a component detaches linked sections without deleting their content.</small>
         </div>
 
         <div className="studio-live-editor" style={{ border: "1px solid #ddd", borderRadius: 12, padding: 14, minWidth: 0 }}>
