@@ -968,3 +968,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Required enforcement: each financial UPDATE uses an atomic event-row `EXISTS` predicate bound to the current project/event/token; terminal event updates use the same token; every statement in a batch is fenced; affected-row counts are checked before acknowledgement.
 - Required race regression: worker A claims; worker B takes over after expiry; A resumes and is unable to mutate payment/order/refund data or clear B's claim. Also verify B can complete normally.
 - Current status: design checkpoint only; no source/migration change or CI run from this checkpoint. Production remains unchanged.
+
+
+### WS-PAY-024 — Claim-token fencing implementation (2026-12-03)
+
+- Migration: migrations/0027_website_store_webhook_claim_token.sql adds processing_claim_token; lease expiry continues to use processing_started_at.
+- Handler: claim-scoped wrapper fences all subsequent SQL UPDATEs with provider + project + event ID + active status + exact token. Terminal event transitions are token-conditional, clear only the owning token, and require one affected row. Batch acknowledgement validates its final event transition; captured-payment reconciliation remains separately guarded by payment/order affected-row checks.
+- Tests: D1 mock enforces claim ownership; deterministic takeover test resumes stale worker A after worker B replaces the token and checks that A cannot change payment/order state or clear B's token.
+- Commits: migration c6a5abac17439d8dfa0d1136556cb345089fb62d; handler 1edb2d7d1af7eb6740518c472cebde0046f27a03; test 8fb255466190b9b99131007df4acb3f6abe65984.
+- Exact-head CI run 47106274546 was in progress when this record was written; no pass claimed. Preview runtime is not accepted because Cloudflare Access service-token secrets remain absent. Production main/D1 untouched.
