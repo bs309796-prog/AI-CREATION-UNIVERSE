@@ -4,7 +4,7 @@ import { normalizeReusableComponents } from "../src/studio/website-normalization
 import { safeLinkTarget } from "../src/studio/website-links.js";
 import { safeImageSource } from "../src/studio/website-images.js";
 import { normalizeSectionDesign } from "../src/studio/section-design.js";
-import { createUniqueSectionId } from "../src/studio/reusable-component-links.js";
+import { createUniqueSectionId, createUniquePageId } from "../src/studio/reusable-component-links.js";
 import { readFile } from "node:fs/promises";
 
 const editorSource = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
@@ -327,4 +327,17 @@ test("Add, duplicate and reusable insert allocate section IDs against the curren
   "id: createUniqueSectionId(activePage.sections, makeId()), linkedComponentId: \"\""
  ]) assert.ok(editorSource.includes(marker), marker);
  assert.ok(editorSource.includes("createUniqueSectionId(copied.slice(0, index), makeId())"));
+});
+
+
+test("New page IDs are unique across the project when the ID generator collides", () => {
+ const existing = [{ id: "page-id" }, { id: "page-id-2" }];
+ assert.equal(createUniquePageId(existing, "page-id"), "page-id-3");
+ assert.equal(createUniquePageId(existing, "fresh-page"), "fresh-page");
+ assert.throws(() => createUniquePageId(existing, "../unsafe"), /safe page ID/);
+});
+
+test("Add Page and Duplicate Page allocate IDs against existing project pages", () => {
+ assert.ok(editorSource.includes("id: createUniquePageId(website.pages, makeId()), title, slug:"));
+ assert.ok(editorSource.includes("id: createUniquePageId(website.pages, makeId()),\n      title: `${page.title} Copy`,"));
 });
