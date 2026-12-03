@@ -952,3 +952,7 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 ## 2026-12-03 — Website Store payment reliability increment (WS-PAY-019)
 
 The Razorpay payment-captured webhook now prevents an order from being marked paid when its payment-attempt compare-and-set fails under concurrent state changes. The order update is guarded by a matching captured attempt in the same tenant/order and refuses cancelled orders; event acknowledgement follows successful reconciliation. A focused race regression test was added. PR #14 validation run `47092308622` passed **333/333 tests** and the Vite production build. Preview smoke was skipped for PR validation; live merchant processing and Production deployment remain disabled/unclaimed.
+
+## 2026-12-03 — WS-PAY-021 financial transaction ledger
+
+Added an owner-authenticated, project-scoped ACU Store ledger for Razorpay payment attempts and refunds, with order/gateway references, statuses, timestamps and failure information. Store Manager now displays refreshable ledger totals for captured gross, processed/pending refunds, net captured and pending payments. Regression validation PR #15 run `47094473037` passed **335/335 tests** and the Vite build. Preview smoke skipped; external Razorpay/bank settlement reconciliation and merchant runtime remain pending. Production `main` and D1 unchanged.
