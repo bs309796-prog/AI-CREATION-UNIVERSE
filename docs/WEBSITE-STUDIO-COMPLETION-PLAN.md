@@ -1762,3 +1762,13 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Regression test commit `ff2c07b459bdd5e6b2af129a4c1e3f6116c8f734` covers a processed partial refund without prematurely marking the whole order refunded; test mock cleanup commit `940524a574ce030a62c09c5d04e7081fc161820f` removes duplicate query handling.
 - Earlier CI run `47089337990` failed 326/328 because legacy webhook test mocks did not account for the new refund-ledger lookup; the test mocks were updated. Workflow run `47089572481` passed: **329/329 tests passed, 0 failed, 0 skipped**; Vite production build passed. Dedicated Website Studio Preview D1 reported **25 migrations applied**, Pages Preview `DB` binding read back successfully, and isolated Shared Hosting Preview D1 preparation passed. Pages Production binding remained unchanged. Cloudflare Access/full Shared Hosting Preview remained gated/skipped.
 - This validates code and automated Preview preparation only; live merchant refunds and owner UI for issuing/viewing partial refunds remain outstanding. No Production deployment or live payment activation occurred.
+
+## WS-PAY-016 — Owner partial-refund history and Store Manager controls (CI pending)
+
+**Status:** OWNER API HISTORY AND UI CONTROLS COMMITTED; focused list-history regression test committed; latest CI validation pending.
+
+- Owner order-list API commit `16dd2ef3f8d6c0631db670c0ebdf0b5921e21433` returns tenant-scoped partial/full refund ledger history without exposing secrets or idempotency keys.
+- Store Manager UI commit `2e0f2549ead925ca5a6d6d0c9ecdc876fe276926` adds a partial refund amount field and explicit confirmation, refreshes order history after submission, displays each refund record/status/provider ID, and suppresses the legacy full-refund button once partial-ledger history exists to avoid over-refunding.
+- Owner order-history regression test commit `8e1d210675ddc4d6592ffb4ce86a4ff61484cc57` verifies refund amount and provider ID are returned to the owner.
+- Prior CI run `47090017699` passed on UI commit `2e0f2549`: **329/329 tests passed, 0 failed, 0 skipped**, Vite build passed, Preview D1 had 25 migrations, Pages Preview binding read back, Production binding unchanged. The additional owner-history test was committed afterward; its CI run is pending.
+- The UI depends on the partial-refund API/webhook work in WS-PAY-014/015. No live refund, Production deployment, or payment activation is claimed.
