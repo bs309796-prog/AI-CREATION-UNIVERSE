@@ -611,3 +611,8 @@ For every task update, record:
 
 - Duplicating a linked reusable section now creates an independent copy by clearing its linked symbol ID and generating a fresh section ID.
 - Commits: implementation `49fc9c2`; regression test/current code-test head `affe9667`. Exact-head CI/Preview pending; previous 384/384 result applies only to earlier head `2b156ae`. WS-ED-016 IN PROGRESS; Step 1 ACTIVE; production untouched.
+
+## 2026-12-03 — valid reusable library entry retention
+
+- Normalization now skips malformed library records while collecting up to 30 valid components, instead of slicing the first 30 raw entries and potentially dropping valid later entries.
+- Implementation `6dd0ea9`; regression test/current code-test head `189d559`. Exact-head CI/Preview pending; previous 385/385 result applies only to `36bd6a1`. WS-ED-016 IN PROGRESS; production untouched.
