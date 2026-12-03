@@ -561,3 +561,11 @@ When the owner shares this roadmap or says "check the master plan and continue":
 **Mandatory owner sequence:** Website Studio development reaches 100% → separate consolidated testing/audit/bug fixing → NEXUS ESPORTS tournament website is completed and published → tournament revenue is reinvested into AI CREATION UNIVERSE. Game Studio must not be started before these stages; it is not the next priority.
 
 Current Website Studio development branch head: `0655b6afa3ee374e4e2c8ba781e7572aa00c4cde`; Production `main`: `b5f5ad1eef6e51defbd337790f5d88a78a8acb1a` (unchanged). CI run `47070434841` failed because the first test correction introduced invalid JavaScript regex syntax (274 passed / 1 failed). Follow-up commit `0655b6afa3ee374e4e2c8ba781e7572aa00c4cde` corrected the test using literal source checks; CI `47070828792` was still pending at update time. PR #13 remains Draft/open/unmerged. Preview D1 preparation succeeded; R2/Worker and Access remain gated. Do not treat any of these source/CI/Preview facts as final Website Studio acceptance or Production release.
+
+
+
+## CI result confirmation — 2026-12-03
+
+- Follow-up code commit `0655b6afa3ee374e4e2c8ba781e7572aa00c4cde` was validated by GitHub Actions run `47070828792`: **277 tests passed, 0 failed, 0 skipped**; Vite production build passed; Preview D1 provisioning passed; Shared Hosting Preview D1-only preparation passed. Cloudflare Access and full R2/Worker deployment were skipped by their explicit gates.
+- This closes the current automated regression/build failure for the reorder-accessibility test only. It does **not** complete the entire Website Studio Step 1 or overall Website Studio. Actual editor interactions, touch/keyboard/browser checks, all remaining scope requirements and later Preview integrations remain to be developed/accepted.
+- Run `47070828792` validated code commit `0655b6a`; subsequent commits update only project-control documentation. Production `main` remains unchanged.
