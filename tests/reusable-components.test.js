@@ -34,3 +34,34 @@ test("Website Studio refuses to evict existing reusable components at the 30-ite
  assert.match(saveHandler,/Delete one before saving another/);
  assert.doesNotMatch(saveHandler,/\.slice\(-30\)/);
 });
+
+import { normalizeWebsiteDesignTokens, resolveDesignTokenColor } from "../src/studio/design-tokens.js";
+import { normalizeSectionDesign } from "../src/studio/section-design.js";
+
+test("Design tokens migrate legacy theme values and clamp numeric tokens", () => {
+ const tokens = normalizeWebsiteDesignTokens({ colors: { accent: "#123456", surface: "red" }, spacing: { section: 999 }, radius: { card: -2 }, typography: { bodySize: 8 } }, { background: "#010203", surface: "#fefefe", text: "#111111", accent: "#222222", sectionSpacing: 48, bodyFontSize: 19 });
+ assert.deepEqual(tokens.colors, { background: "#010203", surface: "#fefefe", text: "#111111", accent: "#123456" });
+ assert.equal(tokens.spacing.section, 100);
+ assert.equal(tokens.radius.card, 0);
+ assert.equal(tokens.typography.bodySize, 14);
+});
+
+test("Section design resolves semantic color tokens while explicit colors take precedence", () => {
+ const tokens = normalizeWebsiteDesignTokens({ colors: { surface: "#abcdef", accent: "#123456" } }, {});
+ const linked = normalizeSectionDesign({ backgroundToken: "surface", textToken: "accent" }, tokens);
+ assert.equal(linked.backgroundColor, "#abcdef");
+ assert.equal(linked.textColor, "#123456");
+ const overridden = normalizeSectionDesign({ backgroundToken: "surface", backgroundColor: "#010203" }, tokens);
+ assert.equal(overridden.backgroundColor, "#010203");
+ assert.equal(resolveDesignTokenColor("surface", tokens), "#abcdef");
+ assert.equal(resolveDesignTokenColor("unknown", tokens, "#ffffff"), "#ffffff");
+});
+
+test("Section design rejects unknown token names and unsafe token colors", () => {
+ const tokens = normalizeWebsiteDesignTokens({ colors: { surface: "url(javascript:alert(1))" } }, {});
+ const result = normalizeSectionDesign({ backgroundToken: "unknown", textToken: "surface" }, tokens);
+ assert.equal(result.backgroundToken, "");
+ assert.equal(result.textToken, "surface");
+ assert.equal(result.backgroundColor, "");
+ assert.equal(result.textColor, "");
+});
