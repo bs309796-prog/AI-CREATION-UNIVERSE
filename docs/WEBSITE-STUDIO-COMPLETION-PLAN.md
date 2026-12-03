@@ -1509,3 +1509,10 @@ Do not describe the Website Studio as complete until the development scope above
 
 - Hardened reusable component normalization: generated IDs are validated and duplicate IDs receive deterministic suffixes without potentially infinite retries.
 - Implementation `ab57d78`; regression tests `d6b9658`, assertion correction `a420b18`. Exact-head CI/Preview pending; previous `8b19d4c` passed 386/386 but does not cover this change. Browser acceptance pending; production untouched.
+
+
+## WS-ED-016 follow-up — bounded page/section ID allocation — 2026-12-03
+
+- Adjacent normalization audit found `normalizeWebsitePages` still retried `nextId()` indefinitely when page/section IDs collided and could accept an unsafe generated value. This affected page and section IDs, independently of the reusable-library ID fix.
+- Replaced retry-until-unique behavior with safe-ID validation and deterministic collision suffixes. Added regression tests for collisions between page and section IDs, a helper that always returns the same ID, and unsafe generated IDs.
+- Implementation `0d5d9aa`; tests `86413a7`. Exact-head CI/Preview pending. The prior test-expectation correction is `8b04012`; its CI is not yet accepted. Browser/device acceptance remains pending; PR #13 open/draft/unmerged; Production untouched.
