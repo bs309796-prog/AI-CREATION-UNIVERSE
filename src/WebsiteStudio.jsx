@@ -453,8 +453,9 @@ function normalizeWebsite(input, identityFallback = null) {
       accent: safeThemeColor(input.theme?.accent, base.theme.accent),
       font: safeFontFamily(input.theme?.font, customFonts),
       headingFont: safeFontFamily(input.theme?.headingFont || input.theme?.font, customFonts),
-      bodyFontSize: Math.max(14, Math.min(22, Number.isFinite(Number(input.theme?.bodyFontSize)) ? Number(input.theme.bodyFontSize) : 18)),
-      sectionSpacing: Math.max(32, Math.min(100, Number.isFinite(Number(input.theme?.sectionSpacing)) ? Number(input.theme.sectionSpacing) : 65))
+      bodyFontSize: Math.max(14, Math.min(22, Number.isFinite(Number(input.theme?.bodyFontSize)) ? Number(input.theme.bodyFontSize) : designTokens.typography.bodySize)),
+      sectionSpacing: Math.max(32, Math.min(100, Number.isFinite(Number(input.theme?.sectionSpacing)) ? Number(input.theme.sectionSpacing) : designTokens.spacing.section)),
+      designTokens
     },
     customFonts,
     reusableComponents,
@@ -4468,7 +4469,7 @@ export default function WebsiteStudio({ onBack }) {
             <h4>Section Design</h4>
             <label htmlFor="ws-section-background">Section Background Color</label>
             <input id="ws-section-background" type="color" style={{ ...inputStyle, height: 46, padding: 4 }}
-              value={activeSection.backgroundColor || website.theme.surface || "#ffffff"}
+              value={normalizeSectionDesign(activeSection, website.theme.designTokens).backgroundColor || website.theme.surface || "#ffffff"}
               onChange={e => updateSection(activeSection.id, { backgroundColor: e.target.value, backgroundToken: "" })} />
             <label htmlFor="ws-section-background-token">Background Design Token</label>
             <select id="ws-section-background-token" style={inputStyle} value={activeSection.backgroundToken || ""}
@@ -4477,7 +4478,7 @@ export default function WebsiteStudio({ onBack }) {
             </select>
             <label htmlFor="ws-section-text-color">Section Text Color</label>
             <input id="ws-section-text-color" type="color" style={{ ...inputStyle, height: 46, padding: 4 }}
-              value={activeSection.textColor || website.theme.text || "#172033"}
+              value={normalizeSectionDesign(activeSection, website.theme.designTokens).textColor || website.theme.text || "#172033"}
               onChange={e => updateSection(activeSection.id, { textColor: e.target.value, textToken: "" })} />
             <label htmlFor="ws-section-text-token">Text Design Token</label>
             <select id="ws-section-text-token" style={inputStyle} value={activeSection.textToken || ""}
