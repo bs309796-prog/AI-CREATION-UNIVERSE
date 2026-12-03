@@ -85,7 +85,7 @@ async function main() {
     const schemaResponse = await cloudflare("/accounts/" + ACCOUNT_ID + "/d1/database/" + previewDatabase.uuid + "/raw", {
       method: "POST",
       body: {
-        sql: "SELECT name,type,\\"notnull\\" AS notnull_flag FROM pragma_table_info('website_store_payment_webhook_events')",
+        sql: `SELECT name,type,"notnull" AS notnull_flag FROM pragma_table_info('website_store_payment_webhook_events')`,
         params: []
       }
     });
