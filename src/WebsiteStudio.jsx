@@ -2086,7 +2086,7 @@ export default function WebsiteStudio({ onBack }) {
       id: makeId(),
       title: `${page.title} Copy`,
       slug: uniquePageSlug(page.title + "-copy", website.pages),
-      sections: page.sections.map(s => ({ ...s, id: makeId(), linkedComponentId: "" }))
+      sections: page.sections.map((s, index, copied) => ({ ...s, id: createUniqueSectionId(copied.slice(0, index), makeId()), linkedComponentId: "" }))
     };
     updateWebsite({ pages: [...website.pages, copy] });
     setActivePageId(copy.id);
@@ -2202,7 +2202,7 @@ export default function WebsiteStudio({ onBack }) {
       return setMessage("Maximum 20 sections per page.");
     }
     const section = {
-      id: makeId(), type, title: type.charAt(0).toUpperCase() + type.slice(1),
+      id: createUniqueSectionId(activePage.sections, makeId()), type, title: type.charAt(0).toUpperCase() + type.slice(1),
       subtitle: "Write a short subtitle here.",
       content: "Add your content here.",
       buttonText: type === "hero" || type === "cta" ? "Learn More" : "",
