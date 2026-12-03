@@ -886,3 +886,12 @@ At the end of every session append:
 - Cloudflare Preview for implementation commit a5f3075 deployed successfully: https://591bcb9e.ai-creation-universe.pages.dev. CI browser smoke step skipped; no manual browser/device acceptance claimed. Build warning: main bundle >500 KB, track for later optimization.
 - Current active branch remains website-studio-step1-editor-accessibility; PR #13 OPEN/DRAFT/UNMERGED. Step 1 ACTIVE; Step 2 NOT STARTED. Production main untouched.
 - Next: owner/browser acceptance of nested CSS and PNG image rendering, export round-trip, multi-HTML rejection without project mutation, and folder import. Then WS-ED-016 real editor acceptance.
+
+
+## 2026-12-03 — ZIP import bounded CRC verification hardening
+
+- Follow-up security review found JSZip `checkCRC32: true` verifies entries eagerly during archive loading, before this importer applies its per-file and total-uncompressed-size limits. Replaced that eager pass with bounded sequential verification: load metadata without CRC extraction, validate archive paths/count/declared sizes first, then read each permitted file, enforce actual byte length, calculate CRC32 and compare against the ZIP entry checksum. Verified bytes are cached for subsequent parsing and asset embedding.
+- Source implementation: `1a0e3426d9a7ab554d9c109698e86a7bba701aaf`. Regression tests: `0ef6d89a430aa88c46b9121c09becddc1ff9d51e` (400/400 pass).
+- GitHub Actions run #1104 / 47064005343 succeeded: 400/400 tests passed, 0 failures, 0 skipped; Vite build succeeded. CI browser smoke step skipped.
+- Cloudflare Preview `https://90bdf5b4.ai-creation-universe.pages.dev` deployed commit `0b3422e`, which contains the same ZIP importer source implementation; final test-only head `0ef6d89` has not yet been separately confirmed by Cloudflare. No manual browser acceptance claimed.
+- WS-ED-015 remains IN PROGRESS pending real Preview acceptance of nested CSS/image rendering, export round-trip, multi-HTML rejection without project mutation and folder import. PR #13 OPEN/DRAFT/UNMERGED; Production main untouched.
