@@ -402,3 +402,10 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 **WS-PAY-018 test correction:** the corrected fixture then exposed a second test-data issue: a fabricated Razorpay refund ID contained an underscore not allowed by the provider-ID validator (331 passed, 1 failed in run `47090988395`). Fixture commit `9c95e1892c5dd4ea42c0dedb317f578c01e3085d` now uses a valid provider-shaped ID; CI is pending. Application code was not changed by this fixture correction.
 
 **WS-PAY-018 validation:** workflow run `47091188091` passed on corrected fixture commit `9c95e1892c5dd4ea42c0dedb317f578c01e3085d`: **332/332 tests passed, 0 failed, 0 skipped**; Vite production build passed. Dedicated Website Studio Preview D1 was identity-checked with **25 migrations applied**, Pages Preview `DB` binding read back successfully, and isolated Shared Hosting Preview D1 preparation passed. Production binding unchanged; Access/full Shared Hosting Preview remain gated/skipped. Partial-refund processed, failed, and cumulative-full-completion webhook regression tests now pass.
+
+## WS-PAY-019 — Owner refund balance summary and remaining amount guidance (CI pending)
+
+- Owner order-list API commit `3467ac7a48ac60a30d940256e47f7a19fdcaadf9` derives processed, reserved (requested/pending/processed), and remaining refundable minor-unit totals from the refund ledger, with backward-compatible fallback to legacy full-refund fields.
+- Store Manager UI commit `f2140bdf68ecf9979dfafdf06b0c207b158b6e86` displays refunded/reserved/remaining balances and constrains the partial-refund input maximum to the remaining amount.
+- Regression test commit `b492945c3b6d6a2324062a984accd9d59a3c4d15` checks the 5,000 processed / 5,000 reserved / 15,500 remaining example against a 20,500 captured payment.
+- CI workflow run `47091554033` was queued at record time; test totals, build and Preview migration validation remain pending. No live refund or Production change.
