@@ -164,7 +164,7 @@ export async function onRequestPost({request,env}){
   const encryptedKeySecret=await encryptPaymentSecret(credentials.keySecret,env);
   const encryptedWebhookSecret=await encryptPaymentSecret(credentials.webhookSecret,env);
   await env.DB.prepare("INSERT INTO website_store_payment_accounts (project_id,provider,key_id,encrypted_key_secret,encrypted_webhook_secret,credential_version,enabled,created_at,updated_at) VALUES (?,'razorpay',?,?,?,1,0,?,?) ON CONFLICT(project_id) DO UPDATE SET provider='razorpay',key_id=excluded.key_id,encrypted_key_secret=excluded.encrypted_key_secret,encrypted_webhook_secret=excluded.encrypted_webhook_secret,credential_version=1,enabled=0,updated_at=excluded.updated_at").bind(p,credentials.keyId,encryptedKeySecret,encryptedWebhookSecret,now,now).run();
-  return send({success:true,configuration:{provider:"razorpay",configured:true,mode:credentials.mode,enabled:false,webhookConfigured:true,activationRequired:true},message:"Credentials encrypted and saved. Online checkout remains disabled until payment creation, signed webhook verification and end-to-end activation are implemented."},201);
+  return send({success:true,configuration:{provider:"razorpay",configured:true,mode:credentials.mode,enabled:false,webhookConfigured:true,activationRequired:true},message:"Credentials encrypted and saved. Online checkout remains disabled until customer checkout, retry, refund reconciliation and merchant end-to-end tests are complete and an owner explicitly activates payments."},201);
  }
  if(a==="remove_payment_credentials"){
   await env.DB.prepare("DELETE FROM website_store_payment_accounts WHERE project_id=?").bind(p).run();
