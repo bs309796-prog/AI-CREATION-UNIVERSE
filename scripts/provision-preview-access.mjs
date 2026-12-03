@@ -21,6 +21,36 @@ export function isVerifiedOwnerOnlyAccessPolicy(policy, ownerEmail) {
     require.length === 0;
 }
 
+export async function collectCloudflarePages(fetchPage, resultKey) {
+  const records = [];
+  let page = 1;
+  let totalPages = 1;
+  do {
+    const payload = await fetchPage(page);
+    const pageRecords = Array.isArray(payload?.result)
+      ? payload.result
+      : payload?.result && Array.isArray(payload.result[resultKey])
+        ? payload.result[resultKey]
+        : null;
+    if (!pageRecords) {
+      throw new Error("Cloudflare list response did not contain the expected " + resultKey + " array.");
+    }
+    records.push(...pageRecords);
+    const reportedPages = payload?.result_info?.total_pages;
+    if (reportedPages !== undefined) {
+      totalPages = Number(reportedPages);
+      if (!Number.isInteger(totalPages) || totalPages < 1 || totalPages > 100) {
+        throw new Error("Cloudflare list response returned an invalid or excessive page count.");
+      }
+    }
+    if (pageRecords.length === 0 && page < totalPages) {
+      throw new Error("Cloudflare list pagination ended before all reported pages were retrieved.");
+    }
+    page += 1;
+  } while (page <= totalPages);
+  return records;
+}
+
 export function planOwnerOnlyAccessPolicy(policies, ownerEmail) {
   const list = Array.isArray(policies) ? policies : [];
   if (list.some(item => item.decision === "bypass")) {
@@ -69,14 +99,28 @@ async function cloudflare(pathname, options = {}) {
   return payload.result;
 }
 
+async function cloudflareList(pathname, resultKey) {
+  return collectCloudflarePages(async page => {
+    const separator = pathname.includes("?") ? "&" : "?";
+    const response = await fetch(API + pathname + separator + "page=" + page, {
+      headers: { Authorization: "Bearer " + API_TOKEN, "Content-Type": "application/json" }
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || payload.success !== true) {
+      const detail = (payload.errors || []).map(item => item.message).filter(Boolean).join("; ");
+      throw new Error("Cloudflare Access list GET " + pathname + " failed (HTTP " + response.status + ")" + (detail ? ": " + detail : ""));
+    }
+    return payload;
+  }, resultKey);
+}
+
 async function main() {
   if (!ACCOUNT_ID || !API_TOKEN) throw new Error("Cloudflare account credentials are required.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(OWNER_EMAIL)) {
     throw new Error("Set PREVIEW_ACCESS_EMAIL to the owner's sign-in email as a protected GitHub Actions secret.");
   }
 
-  const listed = await cloudflare("/accounts/" + ACCOUNT_ID + "/access/apps?per_page=100");
-  const apps = Array.isArray(listed) ? listed : (listed.apps || []);
+  const apps = await cloudflareList("/accounts/" + ACCOUNT_ID + "/access/apps?per_page=100", "apps");
   const app = apps.find(item => item.domain === PREVIEW_DOMAIN);
   if (!app?.id) {
     throw new Error(
@@ -84,8 +128,7 @@ async function main() {
     );
   }
 
-  const policyResult = await cloudflare("/accounts/" + ACCOUNT_ID + "/access/apps/" + app.id + "/policies?per_page=100");
-  const policies = Array.isArray(policyResult) ? policyResult : (policyResult.policies || []);
+  const policies = await cloudflareList("/accounts/" + ACCOUNT_ID + "/access/apps/" + app.id + "/policies?per_page=100", "policies");
   const policyPlan = planOwnerOnlyAccessPolicy(policies, OWNER_EMAIL);
   const policiesPath = "/accounts/" + ACCOUNT_ID + "/access/apps/" + app.id + "/policies";
   if (policyPlan.existingPolicyId) {
@@ -100,8 +143,7 @@ async function main() {
     });
   }
 
-  const verifiedResult = await cloudflare("/accounts/" + ACCOUNT_ID + "/access/apps/" + app.id + "/policies?per_page=100");
-  const verifiedPolicies = Array.isArray(verifiedResult) ? verifiedResult : (verifiedResult.policies || []);
+  const verifiedPolicies = await cloudflareList("/accounts/" + ACCOUNT_ID + "/access/apps/" + app.id + "/policies?per_page=100", "policies");
   const verifiedAllowPolicies = verifiedPolicies.filter(item => item.decision === "allow");
   if (verifiedAllowPolicies.length !== 1 ||
       !isVerifiedOwnerOnlyAccessPolicy(verifiedAllowPolicies[0], OWNER_EMAIL)) {
@@ -113,7 +155,7 @@ async function main() {
 
   // Only open Preview write access after Access and the isolated D1 binding
   // have both been read back successfully.
-  const databases = await cloudflare("/accounts/" + ACCOUNT_ID + "/d1/database?per_page=100");
+  const databases = await cloudflareList("/accounts/" + ACCOUNT_ID + "/d1/database?per_page=100", "databases");
   const previewDatabase = databases.find(item => item.name === "acu-website-studio-preview-db");
   if (!previewDatabase?.uuid) throw new Error("The dedicated Pages Preview D1 database could not be found.");
   const projectPath = "/accounts/" + ACCOUNT_ID + "/pages/projects/" + PROJECT_NAME;
