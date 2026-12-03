@@ -1541,3 +1541,10 @@ Do not describe the Website Studio as complete until the development scope above
 - Exact-head CI, Preview and manual browser checks pending; Production untouched.
 
 - CI follow-up: first run for implementation head `1a43209` reported 395/396 tests passing; the sole failure was an older source-level regression assertion still expecting direct `makeId()` in Duplicate Section. The implementation correctly uses `createUniqueSectionId`; updated that assertion in test commit `4f2c789`. Revalidation against the corrected head is pending.
+
+
+### 2026-12-03 — ZIP import integrity verification is now bounded
+- CRC checking no longer uses JSZip eager verification before the importer validates size limits. Archive metadata is validated first; each allowed entry is then read sequentially, checked against actual byte length and CRC32, and cached.
+- Source `1a0e3426d9a7ab554d9c109698e86a7bba701aaf`; regression test head `0ef6d89a430aa88c46b9121c09becddc1ff9d51e`.
+- Exact-head Actions run #1104: 400/400 tests passed; build succeeded. Workflow browser smoke step skipped. Preview for same source implementation at `https://90bdf5b4.ai-creation-universe.pages.dev`.
+- WS-ED-015 remains open for manual ZIP/folder rendering, export round-trip and failure-isolation acceptance. No Production deployment or merge.
