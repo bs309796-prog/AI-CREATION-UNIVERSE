@@ -599,3 +599,13 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Exact-head Actions run `47033571877`, job `144004104940`, commit `c112ba019ab8d830e887b92e777eaf0f870a69ff`: 355/355 pass, 0 failed, 0 skipped; Vite build succeeds. Cloudflare Preview deployment confirmed for source commit `6013abe` at https://7296bef2.ai-creation-universe.pages.dev; workflow Preview smoke step is skipped and manual browser/device acceptance is not claimed.
 - Failure history: run `47033286974` had duplicate import/legacy shape test failures; run `47033497895` had 1 incorrect fallback expectation (354/355). Corrections followed by green exact-head run `47033571877`.
 - WS-ED-016 remains IN PROGRESS pending manual cross-project round-trip and token-propagation acceptance; Step 1 remains ACTIVE, Step 2 NOT STARTED.
+
+## 2026-12-03 — WS-ED-016 linked reusable symbols
+
+- Added `src/studio/reusable-component-links.js` with validated linked-symbol attachment, synchronized updates and content-preserving detach.
+- Website Studio reusable library now supports Insert Copy and Insert Linked. Editing a linked section updates the library source and all linked instances across pages. Deleting the symbol detaches instances but retains their current content.
+- Section normalization preserves only bounded `linkedComponentId` values. Portable component package export/import removes linked references so a source project's symbol ID cannot accidentally bind to a destination project's unrelated component.
+- Regression tests verify linked updates across pages, independent copy isolation, content-preserving detach and malformed ID rejection.
+- Exact-head Actions run `47033822728`, job `144005011422`, commit `c7344ae7b0a5f29a4506a1680030a84303368202`: 359/359 pass, 0 failed, 0 skipped; Vite production build succeeds. Preview smoke step is skipped.
+- Cloudflare bot reports failed Preview for intermediate commit `64dc049`; later source fixes `08a4d9d`, `afa6cde`, `531dbf1` have no newer successful deployment confirmation in the current PR comment feed. Do not claim latest Preview success. The earlier `6013abe` Preview predates linked symbols.
+- WS-ED-016 remains IN PROGRESS pending real editor interaction and cross-project round-trip acceptance. Step 1 ACTIVE; Step 2 NOT STARTED.
