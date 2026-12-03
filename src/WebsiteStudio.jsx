@@ -10,6 +10,7 @@ import { auditCustomHtmlAccessibility } from "./studio/accessibility-audit.js";
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
 import { safeImageSource } from "./studio/website-images.js";
+import { resolveArchivePath, archiveImageMimeType, archiveEntrySize } from "./studio/website-import.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES } from "./studio/website-normalization.js";
@@ -1288,6 +1289,104 @@ document.addEventListener("click", function(event) {
 </body></html>`;
 }
 
+
+
+async function parseImportedExistingHTMLZip(file) {
+  if (typeof DOMParser === "undefined") throw new Error("This browser does not support website archive import.");
+  if (file.size > 10 * 1024 * 1024) throw new Error("Website ZIP archive must be smaller than 10 MB.");
+  const archive = await JSZip.loadAsync(file, { checkCRC32: true });
+  const entries = Object.values(archive.files).filter(entry => !entry.dir);
+  if (!entries.length || entries.length > 100) throw new Error("ZIP must contain between 1 and 100 files.");
+  const totalUncompressed = entries.reduce((sum, entry) => sum + archiveEntrySize(entry), 0);
+  if (totalUncompressed > 15 * 1024 * 1024) throw new Error("ZIP expands beyond the 15 MB safe import limit.");
+  const htmlEntries = entries.filter(entry => /\\.html?$/i.test(entry.name));
+  if (!htmlEntries.length) throw new Error("ZIP archive must contain at least one .html file.");
+  htmlEntries.sort((a, b) => {
+    const aIndex = /(^|\\/)index\\.html?$/i.test(a.name) ? 0 : 1;
+    const bIndex = /(^|\\/)index\\.html?$/i.test(b.name) ? 0 : 1;
+    return aIndex - bIndex || a.name.length - b.name.length;
+  });
+  const htmlEntry = htmlEntries[0];
+  if (archiveEntrySize(htmlEntry) > 5 * 1024 * 1024) throw new Error("The selected HTML document is larger than 5 MB.");
+  const source = await htmlEntry.async("string");
+  const document = new DOMParser().parseFromString(source, "text/html");
+  const warnings = [];
+  let embeddedAssets = 0;
+  let skippedAssets = 0;
+  let embeddedBytes = 0;
+  let inlinedStylesheets = 0;
+
+  const embedImage = async (basePath, reference) => {
+    const assetPath = resolveArchivePath(basePath, reference);
+    if (!assetPath) return "";
+    const entry = archive.file(assetPath);
+    const mimeType = archiveImageMimeType(assetPath);
+    if (!entry || entry.dir || !mimeType) return "";
+    const size = archiveEntrySize(entry);
+    if (!size || size > 200 * 1024 || embeddedBytes + size > 750 * 1024) return "";
+    const base64 = await entry.async("base64");
+    if (!base64 || base64.length > 1_000_000) return "";
+    embeddedBytes += size;
+    embeddedAssets += 1;
+    return `data:${mimeType};base64,${base64}`;
+  };
+
+  for (const link of [...document.querySelectorAll('link[rel~="stylesheet"][href]')]) {
+    const href = link.getAttribute("href") || "";
+    if (/^https:\\/\\//i.test(href)) continue;
+    const cssPath = resolveArchivePath(htmlEntry.name, href);
+    const cssEntry = cssPath ? archive.file(cssPath) : null;
+    if (cssEntry && !cssEntry.dir && /\\.css$/i.test(cssPath) && archiveEntrySize(cssEntry) <= 100 * 1024) {
+      let css = await cssEntry.async("string");
+      if (!/<\\/style/i.test(css)) {
+        css = css.replace(/@import\\s+[^;]+;?/gi, "").replace(/expression\\s*\\([^)]*\\)/gi, "");
+        const matches = [...css.matchAll(/url\\(\\s*(['"]?)(.*?)\\1\\s*\\)/gi)];
+        for (const match of matches) {
+          const reference = String(match[2] || "").trim();
+          if (!reference || safeImageSource(reference)) continue;
+          const embedded = await embedImage(cssPath, reference);
+          css = css.replace(match[0], embedded ? `url("${embedded}")` : 'url("")');
+          if (!embedded) skippedAssets += 1;
+        }
+        const style = document.createElement("style");
+        style.textContent = css;
+        document.head.append(style);
+        inlinedStylesheets += 1;
+      } else {
+        skippedAssets += 1;
+      }
+    } else {
+      skippedAssets += 1;
+    }
+    link.remove();
+  }
+
+  for (const element of [...document.querySelectorAll("[src], [poster]")]) {
+    for (const attribute of ["src", "poster"]) {
+      const reference = element.getAttribute(attribute);
+      if (!reference || safeImageSource(reference)) continue;
+      const embedded = await embedImage(htmlEntry.name, reference);
+      if (embedded) element.setAttribute(attribute, embedded);
+      else {
+        element.removeAttribute(attribute);
+        skippedAssets += 1;
+      }
+    }
+  }
+
+  const relativePageLinks = [...document.querySelectorAll("a[href]")].filter(anchor => {
+    const href = String(anchor.getAttribute("href") || "").trim();
+    return href && !/^(?:https:\\/\\/|mailto:|tel:|#|javascript:)/i.test(href) && /\\.html?(?:[?#].*)?$/i.test(href);
+  }).length;
+  if (relativePageLinks) warnings.push(`${relativePageLinks} links point to other HTML pages in the archive; recreate those pages in Pages Manager and update navigation after import.`);
+  if (htmlEntries.length > 1) warnings.push(`Archive contains ${htmlEntries.length} HTML documents. The main index page was imported; create the remaining pages separately in Pages Manager.`);
+  if (embeddedAssets) warnings.push(`${embeddedAssets} local image asset(s) were embedded into the imported HTML (${Math.round(embeddedBytes / 1024)} KB total).`);
+  if (skippedAssets) warnings.push(`${skippedAssets} local image/style asset reference(s) could not be embedded because they were missing, unsupported or above the safe import size limit.`);
+  if (inlinedStylesheets) warnings.push(`${inlinedStylesheets} local CSS stylesheet(s) were inlined into the imported project.`);
+
+  const imported = parseImportedExistingHTML(document.documentElement.outerHTML, htmlEntry.name.split("/").pop());
+  return { ...imported, warnings: [...imported.warnings, ...warnings] };
+}
 
 function parseImportedExistingHTML(source, fileName) {
   if (typeof DOMParser === "undefined") {
@@ -3552,10 +3651,12 @@ export default function WebsiteStudio({ onBack }) {
     const file = event.target.files?.[0];
     if (!file) return;
     try {
-      if (file.size > 5 * 1024 * 1024) {
-        throw new Error("HTML file is larger than 5 MB.");
-      }
-      const imported = parseImportedExistingHTML(await file.text(), file.name);
+      const isArchive = /\\.zip$/i.test(file.name);
+      if (isArchive && file.size > 10 * 1024 * 1024) throw new Error("Website ZIP archive must be smaller than 10 MB.");
+      if (!isArchive && file.size > 5 * 1024 * 1024) throw new Error("HTML file is larger than 5 MB.");
+      const imported = isArchive
+        ? await parseImportedExistingHTMLZip(file)
+        : parseImportedExistingHTML(await file.text(), file.name);
       const fresh = starterWebsite();
       const next = normalizeWebsite({
         ...fresh,
@@ -4047,13 +4148,13 @@ export default function WebsiteStudio({ onBack }) {
         <button style={buttonStyle} onClick={() => { const next = !showHistory; setShowHistory(next); if (next) loadVersionHistory(); }}>Local History</button>
         <button style={buttonStyle} onClick={downloadProjectJSON} title="Exports a private backup that includes the Owner Key">Export Private JSON</button>
         <button style={buttonStyle} onClick={() => importRef.current?.click()}>Import JSON</button>
-        <button style={buttonStyle} onClick={() => existingHtmlImportRef.current?.click()}>Import Existing HTML</button>
+        <button style={buttonStyle} onClick={() => existingHtmlImportRef.current?.click()}>Import Existing HTML / ZIP</button>
         <button style={{ ...buttonStyle, background: "#6c5ce7", color: "#fff" }} onClick={exportWebsite}>Export Website ZIP</button>
         <button style={{ ...buttonStyle, background: "#0f766e", color: "#fff" }} onClick={publishWebsite} disabled={cloudLoading}>{cloudLoading ? "Publishing..." : "Publish / Update Website"}</button>
         {website.hostingProvider === "shared" && <button style={buttonStyle} onClick={loadSharedReleases} disabled={sharedReleaseLoading || cloudLoading}>{sharedReleaseLoading ? "Loading releases..." : "Shared Release History"}</button>}
         <button style={buttonStyle} onClick={runWebsiteAudit}>Pre-publish Quality Check</button>
         <input ref={importRef} type="file" accept=".json,application/json" hidden onChange={importProject} />
-        <input ref={existingHtmlImportRef} type="file" accept=".html,.htm,text/html" hidden onChange={importExistingHTML} />
+        <input ref={existingHtmlImportRef} type="file" accept=".html,.htm,.zip,text/html,application/zip" hidden onChange={importExistingHTML} />
       </div>
 
       {message && <div style={{ padding: 10, background: "#eef2ff", borderRadius: 8, marginBottom: 12 }}>{message}</div>}
