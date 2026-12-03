@@ -349,3 +349,17 @@ This update reconciles older checklist text in this document against the active 
 - Shared hosting/R2 source is present but external activation/runtime remains gated. Preview D1 has 18 migrations applied; Preview R2/Worker, Cloudflare Access and related account-level setup are not active.
 
 **Next development focus:** continue closing the remaining Website Studio product-development requirements, starting with a secure online payment integration design for the storefront (without storing customer secrets in browser code). Preserve the R2 activation gate. Do not start the consolidated final QA/bug-fix phase until Website Studio development is closed to 100%; routine CI/build checks remain allowed to protect ongoing code changes.
+
+
+## WS-PAY-001 — Tenant-isolated Razorpay credential vault foundation
+**Date:** 2026-12-03  
+**Status:** SOURCE COMMITTED — corrected regression run pending.
+
+- Migration commit: 471df497b2d9684a45ac7655324f101b999ad542 — adds a project-scoped website_store_payment_accounts table with encrypted credential columns; payment remains disabled by default.
+- Vault helper commit: 8270010c0046897e2be7ab1252cc88b183683314 — validates Razorpay test/live Key ID and applies AES-256-GCM encryption with a fresh 96-bit IV per secret; requires a platform PAYMENT_ENCRYPTION_KEY (base64-encoded 32-byte Cloudflare secret).
+- Owner-only API commit: 372c3a8ebfb1d6e36462208cfbac3928d6023389 — supports save/read-status/remove. Raw Key Secret and Webhook Secret are never returned. Missing platform encryption secret fails closed with HTTP 503. Saving credentials explicitly leaves checkout disabled.
+- Cryptography tests commit: b1200f1b5b1a9a57c1346e9d17ca3503f6897dec — validates input, randomized IV, successful decryption and wrong/missing key rejection.
+- API/UI tests commit: 84604e5d3604bc9b0bf46197d8aaec950b20066a — added owner isolation, encrypted-at-rest and no-secret-response coverage. Its first run failed at test-file parsing because of an escaped newline in the test mock; corrected in commit 918563e4e6def2bd83081d7f3fa5e319f7b40582.
+- Website Studio UI commit: 514335e31ad20894924a6f8fc2fec43ba6f89827 — adds the Razorpay credentials panel and shows configured/test/live state without echoing credentials.
+- Latest corrected CI run: 47076305449 (commit 918563e4e6def2bd83081d7f3fa5e319f7b40582) was in progress when this entry was added. The UI commit is newer and requires its own CI result as well.
+- Scope boundary: this increment only saves credentials encrypted and provides owner controls. Razorpay order creation, payment signature verification, webhook verification/reconciliation, refunds, live/test end-to-end validation, and checkout activation are NOT implemented yet. No payment account has been enabled, no Cloudflare secret has been created, no Production resources have been changed.
