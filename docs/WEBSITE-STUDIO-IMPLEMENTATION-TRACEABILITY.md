@@ -708,3 +708,9 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Requirement: invalid reusable library records must not consume the 30-component valid-entry limit or hide valid records later in the input.
 - Implementation now iterates until 30 valid normalized components are collected; malformed records are skipped. Regression test places 45 malformed records before 35 valid entries and verifies 30 valid entries survive.
 - Commits: implementation `6dd0ea93fff89bdb5d7f3fd70dd51902ce14be92`; test `189d559279530dafdfe3fb37b5eecdf48e1ae8a5`. Status IMPLEMENTED — VERIFICATION PENDING.
+
+## WS-ED-016 — bounded reusable ID allocation — 2026-12-03
+
+- Requirement: duplicate or unsafe reusable component IDs must not cause an unbounded ID-helper retry loop or introduce unsafe identifiers.
+- Implementation validates helper output against the safe ID format and resolves collisions with deterministic suffixes. Regression coverage includes duplicate persisted IDs, a repeating helper, and unsafe helper output.
+- Commits: implementation `ab57d78571b2df733f30a07186a51135b8fcd030`; tests `d6b9658376bde1b0c5064ca51a3ed5ed6701389a`, corrected expected order `a420b18018fbe79f2637b03137ab65f1a347eabb`. Status IMPLEMENTED — VERIFICATION PENDING.
