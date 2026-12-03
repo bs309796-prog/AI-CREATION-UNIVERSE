@@ -4,7 +4,8 @@ import {
   normalizeWebsiteZipPath,
   resolveWebsiteZipReference,
   validateWebsiteZipEntries,
-  prepareWebsiteZipImport
+  prepareWebsiteZipImport,
+  prepareWebsiteFolderImport
 } from "../src/studio/zip-import.js";
 
 const entry = (name, size = 10, extra = {}) => ({
@@ -190,4 +191,45 @@ test("ZIP HTML sanitizer removes SVG xlink script targets and link ping tracking
   assert.equal(element.getAttribute("ping"), null);
   assert.equal(element.getAttribute("onclick"), null);
   assert.equal(element.getAttribute("href"), null);
+});
+
+
+function fakeFolderFile(path, content) {
+  const bytes = content instanceof Uint8Array ? content : new TextEncoder().encode(String(content));
+  return {
+    name: path.split("/").pop(),
+    webkitRelativePath: path,
+    size: bytes.byteLength,
+    arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
+  };
+}
+
+test("Folder import reads relative assets and uses the same safe ZIP pipeline", async () => {
+  const fakeDocument = new FakeImportDocument(".hero{background:url(images/hero.webp)}");
+  class Parser { parseFromString() { return fakeDocument; } }
+  const result = await prepareWebsiteFolderImport([
+    fakeFolderFile("site/index.html", "<html><body><h1>Folder Site</h1></body></html>"),
+    fakeFolderFile("site/images/hero.webp", new Uint8Array([5, 6, 7]))
+  ], {
+    DOMParserCtor: Parser,
+    safeLinkTarget: value => value,
+    safeImageSource: value => value
+  });
+  assert.equal(result.htmlPath, "site/index.html");
+  assert.match(result.css, /data:image\/webp;base64,/);
+  assert.equal(result.importedAssetCount, 1);
+});
+
+test("Folder import rejects duplicate and traversal paths before reading file bytes", async () => {
+  const file = fakeFolderFile("site/index.html", "<html></html>");
+  const duplicate = { ...file };
+  await assert.rejects(
+    () => prepareWebsiteFolderImport([file, duplicate], { DOMParserCtor: class {} }),
+    /duplicate file paths/i
+  );
+  const traversal = fakeFolderFile("../index.html", "<html></html>");
+  await assert.rejects(
+    () => prepareWebsiteFolderImport([traversal], { DOMParserCtor: class {} }),
+    /unsafe|traversal/i
+  );
 });
