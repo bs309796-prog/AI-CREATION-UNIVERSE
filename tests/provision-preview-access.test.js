@@ -47,4 +47,31 @@ test("refuses duplicate dedicated owner policies rather than guessing", () => {
   );
 });
 
-\ntest("rejects a read-back policy that also includes an extra identity selector", async () => {\n  const { isVerifiedOwnerOnlyAccessPolicy } = await import("../scripts/provision-preview-access.mjs");\n  assert.equal(isVerifiedOwnerOnlyAccessPolicy({\n    name: TARGET, decision: "allow",\n    include: [{ email: { email: OWNER } }, { everyone: {} }], exclude: [], require: []\n  }, OWNER), false);\n});\n\ntest("rejects read-back policies with exclusions or requirements", async () => {\n  const { isVerifiedOwnerOnlyAccessPolicy } = await import("../scripts/provision-preview-access.mjs");\n  assert.equal(isVerifiedOwnerOnlyAccessPolicy({\n    name: TARGET, decision: "allow", include: [{ email: { email: OWNER } }],\n    exclude: [{ email: { email: "other@example.com" } }], require: []\n  }, OWNER), false);\n  assert.equal(isVerifiedOwnerOnlyAccessPolicy({\n    name: TARGET, decision: "allow", include: [{ email: { email: OWNER } }],\n    exclude: [], require: [{ email: { email: OWNER } }]\n  }, OWNER), false);\n});\n\ntest("accepts only the exact single-owner policy on read-back", async () => {\n  const { isVerifiedOwnerOnlyAccessPolicy } = await import("../scripts/provision-preview-access.mjs");\n  assert.equal(isVerifiedOwnerOnlyAccessPolicy({\n    name: TARGET, decision: "allow", include: [{ email: { email: OWNER } }],\n    exclude: [], require: []\n  }, OWNER), true);\n});\n
+
+test("rejects a read-back policy that also includes an extra identity selector", async () => {
+  const { isVerifiedOwnerOnlyAccessPolicy } = await import("../scripts/provision-preview-access.mjs");
+  assert.equal(isVerifiedOwnerOnlyAccessPolicy({
+    name: TARGET, decision: "allow",
+    include: [{ email: { email: OWNER } }, { everyone: {} }], exclude: [], require: []
+  }, OWNER), false);
+});
+
+test("rejects read-back policies with exclusions or requirements", async () => {
+  const { isVerifiedOwnerOnlyAccessPolicy } = await import("../scripts/provision-preview-access.mjs");
+  assert.equal(isVerifiedOwnerOnlyAccessPolicy({
+    name: TARGET, decision: "allow", include: [{ email: { email: OWNER } }],
+    exclude: [{ email: { email: "other@example.com" } }], require: []
+  }, OWNER), false);
+  assert.equal(isVerifiedOwnerOnlyAccessPolicy({
+    name: TARGET, decision: "allow", include: [{ email: { email: OWNER } }],
+    exclude: [], require: [{ email: { email: OWNER } }]
+  }, OWNER), false);
+});
+
+test("accepts only the exact single-owner policy on read-back", async () => {
+  const { isVerifiedOwnerOnlyAccessPolicy } = await import("../scripts/provision-preview-access.mjs");
+  assert.equal(isVerifiedOwnerOnlyAccessPolicy({
+    name: TARGET, decision: "allow", include: [{ email: { email: OWNER } }],
+    exclude: [], require: []
+  }, OWNER), true);
+});
