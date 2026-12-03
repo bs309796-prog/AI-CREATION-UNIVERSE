@@ -1,0 +1,151 @@
+import { decryptPaymentSecret } from "./_store-payment-vault.js";
+import { verifyRazorpayWebhookSignature } from "./_razorpay.js";
+import { previewDatabaseIsolated, previewDatabaseIsolationError } from "./_contact.js";
+
+function response(data, status = 200) {
+  return Response.json(data, { status, headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+}
+
+async function readRawBody(request, maxBytes = 128 * 1024) {
+  const declared = Number(request.headers.get("Content-Length") || 0);
+  if (Number.isFinite(declared) && declared > maxBytes) return null;
+  if (!request.body) return null;
+  const reader = request.body.getReader(), chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const part = await reader.read();
+      if (part.done) break;
+      size += part.value.byteLength;
+      if (size > maxBytes) { await reader.cancel().catch(() => {}); return null; }
+      chunks.push(part.value);
+    }
+  } catch { return null; }
+  finally { reader.releaseLock(); }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+  catch { return null; }
+}
+
+async function sha256(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function eventPayment(event, payload) {
+  if (["payment.authorized", "payment.captured", "payment.failed"].includes(event)) {
+    return { kind: "payment", entity: payload?.payment?.entity || null };
+  }
+  if (event === "refund.processed") return { kind: "refund", entity: payload?.refund?.entity || null };
+  return { kind: "unknown", entity: null };
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!previewDatabaseIsolated(request, env)) return response(previewDatabaseIsolationError(), 503);
+  if (!env?.DB) return response({ success: false, error: "Payment database is unavailable." }, 503);
+  const rawBody = await readRawBody(request);
+  if (!rawBody) return response({ success: false, error: "A valid webhook body under 128 KB is required." }, 400);
+  let body;
+  try { body = JSON.parse(rawBody); } catch { return response({ success: false, error: "Webhook JSON is invalid." }, 400); }
+  if (!body || typeof body !== "object" || Array.isArray(body) || typeof body.event !== "string") {
+    return response({ success: false, error: "Webhook event is invalid." }, 400);
+  }
+  const eventId = request.headers.get("x-razorpay-event-id") || "";
+  const signature = request.headers.get("x-razorpay-signature") || "";
+  if (!/^[A-Za-z0-9_-]{8,128}$/.test(eventId) || !/^[a-f0-9]{64}$/i.test(signature)) {
+    return response({ success: false, error: "Webhook authentication headers are invalid." }, 400);
+  }
+  const selected = eventPayment(body.event, body.payload);
+  if (selected.kind === "unknown") return response({ success: false, error: "Unsupported webhook event." }, 400);
+  const entity = selected.entity;
+  const gatewayOrderId = selected.kind === "payment" ? entity?.order_id : null;
+  const gatewayPaymentId = selected.kind === "refund" ? entity?.payment_id : entity?.id;
+  if ((selected.kind === "payment" && !/^order_[A-Za-z0-9]+$/.test(gatewayOrderId || "")) ||
+      !/^pay_[A-Za-z0-9]+$/.test(gatewayPaymentId || "")) {
+    return response({ success: false, error: "Webhook payment reference is invalid." }, 400);
+  }
+
+  try {
+    const attempt = await env.DB.prepare(selected.kind === "payment"
+      ? "SELECT p.project_id,p.order_id,p.gateway_order_id,p.gateway_payment_id,p.amount_minor,p.currency,p.status,o.total_minor,o.currency AS order_currency,o.payment_status,o.status AS order_status FROM website_store_order_payments p JOIN website_store_orders o ON o.id=p.order_id AND o.project_id=p.project_id WHERE p.gateway_order_id=? LIMIT 1"
+      : "SELECT p.project_id,p.order_id,p.gateway_order_id,p.gateway_payment_id,p.amount_minor,p.currency,p.status,o.total_minor,o.currency AS order_currency,o.payment_status,o.status AS order_status FROM website_store_order_payments p JOIN website_store_orders o ON o.id=p.order_id AND o.project_id=p.project_id WHERE p.gateway_payment_id=? LIMIT 1")
+      .bind(selected.kind === "payment" ? gatewayOrderId : gatewayPaymentId).first();
+    if (!attempt || (selected.kind === "payment" && attempt.gateway_order_id !== gatewayOrderId) ||
+        (selected.kind === "refund" && attempt.gateway_payment_id !== gatewayPaymentId)) {
+      return response({ success: false, error: "Payment reference was not found." }, 404);
+    }
+    const account = await env.DB.prepare("SELECT encrypted_webhook_secret FROM website_store_payment_accounts WHERE project_id=? LIMIT 1").bind(attempt.project_id).first();
+    if (!account?.encrypted_webhook_secret) return response({ success: false, error: "Webhook account is not configured." }, 503);
+    const webhookSecret = await decryptPaymentSecret(account.encrypted_webhook_secret, env);
+    if (!await verifyRazorpayWebhookSignature({ rawBody, signature, webhookSecret })) {
+      return response({ success: false, error: "Webhook signature is invalid." }, 401);
+    }
+
+    const payloadHash = await sha256(rawBody), now = new Date().toISOString(), eventRowId = crypto.randomUUID();
+    const inserted = await env.DB.prepare("INSERT OR IGNORE INTO website_store_payment_webhook_events (id,provider,provider_event_id,project_id,order_id,event_type,processing_status,payload_sha256,received_at) VALUES (?,'razorpay',?,?,?,?,'received',?,?)")
+      .bind(eventRowId, eventId, attempt.project_id, attempt.order_id, body.event.slice(0, 100), payloadHash, now).run();
+    if (!inserted.meta?.changes) {
+      const previous = await env.DB.prepare("SELECT processing_status,payload_sha256 FROM website_store_payment_webhook_events WHERE provider='razorpay' AND project_id=? AND provider_event_id=? LIMIT 1").bind(attempt.project_id, eventId).first();
+      if (!previous || previous.payload_sha256 !== payloadHash) return response({ success: false, error: "Webhook event ID was reused with different content." }, 409);
+      if (["processed", "ignored"].includes(previous.processing_status)) return response({ success: true, duplicate: true, status: previous.processing_status });
+    }
+
+    const markEvent = (status) => env.DB.prepare("UPDATE website_store_payment_webhook_events SET processing_status=?,processed_at=? WHERE provider='razorpay' AND project_id=? AND provider_event_id=?")
+      .bind(status, now, attempt.project_id, eventId);
+    const finish = async (status, result = {}) => {
+      await markEvent(status).run();
+      return response({ success: true, event: body.event, status, ...result });
+    };
+
+    if (selected.kind === "payment") {
+      if (entity.order_id !== attempt.gateway_order_id || entity.amount !== attempt.amount_minor ||
+          entity.currency !== attempt.currency || attempt.total_minor !== attempt.amount_minor ||
+          attempt.order_currency !== attempt.currency || !/^pay_[A-Za-z0-9]+$/.test(entity.id || "")) {
+        return await finish("failed", { reason: "amount_currency_or_order_mismatch" }).then(() => response({ success: false, error: "Webhook payment does not match the stored order." }, 409));
+      }
+      if (body.event === "payment.authorized") {
+        if (!["created", "authorized"].includes(attempt.status)) return finish("ignored", { reason: "payment_state_not_authorizable" });
+        await env.DB.batch([
+          env.DB.prepare("UPDATE website_store_order_payments SET gateway_payment_id=?,status='authorized',updated_at=? WHERE project_id=? AND order_id=? AND status IN ('created','authorized') AND (gateway_payment_id IS NULL OR gateway_payment_id=?)").bind(entity.id, now, attempt.project_id, attempt.order_id, entity.id),
+          markEvent("processed")
+        ]);
+        return response({ success: true, event: body.event, status: "processed" });
+      }
+      if (body.event === "payment.failed") {
+        if (attempt.status === "captured" || attempt.status === "refunded") return finish("ignored", { reason: "payment_already_captured_or_refunded" });
+        await env.DB.batch([
+          env.DB.prepare("UPDATE website_store_order_payments SET gateway_payment_id=?,status='failed',failure_code=?,failure_description=?,updated_at=? WHERE project_id=? AND order_id=? AND status IN ('created','authorized','failed') AND (gateway_payment_id IS NULL OR gateway_payment_id=?)")
+            .bind(entity.id, String(entity.error_code || "").slice(0, 80), String(entity.error_description || "").slice(0, 240), now, attempt.project_id, attempt.order_id, entity.id),
+          markEvent("processed")
+        ]);
+        return response({ success: true, event: body.event, status: "processed" });
+      }
+      if (entity.status !== "captured") return finish("ignored", { reason: "provider_payment_not_captured" });
+      if (attempt.status === "refunded" || (attempt.gateway_payment_id && attempt.gateway_payment_id !== entity.id)) return finish("failed", { reason: "payment_identity_conflict" });
+      await env.DB.batch([
+        env.DB.prepare("UPDATE website_store_order_payments SET gateway_payment_id=?,status='captured',failure_code='',failure_description='',updated_at=? WHERE project_id=? AND order_id=? AND status IN ('created','authorized','failed','captured') AND (gateway_payment_id IS NULL OR gateway_payment_id=?)")
+          .bind(entity.id, now, attempt.project_id, attempt.order_id, entity.id),
+        env.DB.prepare("UPDATE website_store_orders SET payment_status='paid',updated_at=? WHERE id=? AND project_id=? AND payment_status='unpaid'").bind(now, attempt.order_id, attempt.project_id),
+        markEvent("processed")
+      ]);
+      return response({ success: true, event: body.event, status: "processed" });
+    }
+
+    if (entity.status !== "processed" || entity.amount !== attempt.amount_minor ||
+        entity.currency !== attempt.currency || attempt.status !== "captured") {
+      return finish("ignored", { reason: "refund_not_full_or_payment_not_captured" });
+    }
+    await env.DB.batch([
+      env.DB.prepare("UPDATE website_store_order_payments SET status='refunded',updated_at=? WHERE project_id=? AND order_id=? AND status='captured' AND gateway_payment_id=?")
+        .bind(now, attempt.project_id, attempt.order_id, gatewayPaymentId),
+      env.DB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid'")
+        .bind(now, attempt.order_id, attempt.project_id),
+      markEvent("processed")
+    ]);
+    return response({ success: true, event: body.event, status: "processed" });
+  } catch {
+    return response({ success: false, error: "Webhook could not be processed. Provider may retry this event." }, 500);
+  }
+}
