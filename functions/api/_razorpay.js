@@ -47,3 +47,26 @@ export async function createRazorpayOrder({ keyId, keySecret, amountMinor, curre
   }
   return { id: data.id, amount: data.amount, currency: data.currency, status: data.status };
 }
+
+
+export async function fetchRazorpayPayment({ keyId, keySecret, paymentId, expectedOrderId, expectedAmountMinor, expectedCurrency }, fetchImpl = fetch) {
+  if (!/^rzp_(test|live)_[A-Za-z0-9]{8,40}$/.test(keyId || "") || typeof keySecret !== "string" || keySecret.length < 20) throw new Error("Razorpay credentials are invalid.");
+  if (!/^pay_[A-Za-z0-9]+$/.test(paymentId || "") || !/^order_[A-Za-z0-9]+$/.test(expectedOrderId || "")) throw new Error("Razorpay payment or order ID is invalid.");
+  if (!Number.isSafeInteger(expectedAmountMinor) || expectedAmountMinor < 100 || !/^[A-Z]{3}$/.test(expectedCurrency || "")) throw new Error("Expected payment amount or currency is invalid.");
+  const auth = btoa(keyId + ":" + keySecret);
+  let response;
+  try {
+    response = await fetchImpl("https://api.razorpay.com/v1/payments/" + encodeURIComponent(paymentId), {
+      method: "GET",
+      headers: { Authorization: "Basic " + auth },
+      signal: AbortSignal.timeout(15000)
+    });
+  } catch {
+    throw new Error("Razorpay payment status could not be reached. Please retry verification.");
+  }
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data || data.id !== paymentId || data.order_id !== expectedOrderId || data.amount !== expectedAmountMinor || data.currency !== expectedCurrency || !["created", "authorized", "captured", "refunded", "failed"].includes(data.status)) {
+    throw new Error("Razorpay payment details do not match this order.");
+  }
+  return { id: data.id, orderId: data.order_id, amount: data.amount, currency: data.currency, status: data.status, captured: data.captured === true };
+}
