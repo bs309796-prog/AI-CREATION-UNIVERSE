@@ -16,7 +16,7 @@ function mock(attempt,account){
  const events=[],order={id:attempt.order_id,project_id:PROJECT,payment_status:"unpaid",status:"placed"};
  return {
   events,attempt,order,
-  prepare(sql){const query=sql.replace(/\\s+/g," ").trim();return{bind(...values){return{
+  prepare(sql){const query=sql.replace(/\s+/g," ").trim();return{bind(...values){return{
    async first(){
     if(query.includes("SELECT project_id,order_id,gateway_order_id,amount_minor,currency,status,gateway_payment_id"))return attempt;
     if(query.includes("SELECT encrypted_webhook_secret"))return account;
