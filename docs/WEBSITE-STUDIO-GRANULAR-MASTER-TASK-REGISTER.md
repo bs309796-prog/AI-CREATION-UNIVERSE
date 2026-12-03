@@ -583,3 +583,10 @@ For every task update, record:
 - Cloudflare Pages deployment for commit 40eed79 completed successfully. Exact Preview: https://c946279a.ai-creation-universe.pages.dev; branch alias: https://website-studio-step1-editor.ai-creation-universe.pages.dev.
 - Workflow step Smoke test deployed Cloudflare Preview was SKIPPED. This is not browser acceptance. User must re-import the valid nested-assets ZIP on this new Preview and confirm that the app automatically switches to Rendered Website, then inspect the nested CSS styling and image. Until this happens, WS-ED-015 remains IN PROGRESS / interactive acceptance NOT VERIFIED.
 - No merge to main, no Production deploy, and no D1/DNS/secrets/customer-data changes.
+
+## 2026-12-03 — WS-ED-016 linked identity safety regression
+
+- Hardened `src/studio/reusable-component-links.js`: linked section edit payloads can no longer overwrite section `id` or `linkedComponentId`; normal design-token/content changes still propagate to every linked instance and the library source.
+- Added regression test covering token propagation across pages, explicit color propagation, preservation of instance/source IDs and link identity, and immutable input data.
+- Source commit `939e43c`; test commit/current code-test head `8d40faf`. Actions run `47058275814` was QUEUED when recorded; CI/build and exact-head Preview remain pending. Do not mark accepted until the real editor behavior is verified.
+- WS-ED-016 IN PROGRESS; Step 1 ACTIVE; Step 2 NOT STARTED. PR #13 OPEN/DRAFT/unmerged and mergeable=false; no Production changes.
