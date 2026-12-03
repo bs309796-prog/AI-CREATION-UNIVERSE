@@ -630,3 +630,16 @@ At the end of every session append:
 - Production `main`, Production D1, live site, DNS, secrets, paid resources and customer data: UNCHANGED. No PR merge or Production deployment.
 - Tomorrow's first action: re-read this ledger, `docs/WEBSITE-STUDIO-GRANULAR-MASTER-TASK-REGISTER.md`, Unified Master Roadmap and current source; refresh live PR #13 head, branch state, latest Actions run/jobs/logs and Cloudflare bot Preview status. Reconcile any changes since this checkpoint before editing. Then continue the earliest dependency-ready Step 1 task; do not redo verified work or begin Step 2.
 - Resume rule: evidence first, no guessed status, no unsupported percentage, preserve failed-run history, update ledger/register after work, and never merge/deploy Production without explicit owner approval.
+
+## Live resume reconciliation — 2026-12-03
+
+- Refreshed live PR #13: OPEN, DRAFT, unmerged; head branch `website-studio-step1-editor-accessibility`; exact head at reconciliation start `31a2953f3719404bf5d652e9165319d14dad7da6`.
+- Exact-head Actions push run `46966014560`, job `143767032197`: 350/350 tests passed, 0 failed, 0 skipped; Vite production build succeeded. Cloudflare Preview smoke step was skipped.
+- Cloudflare Pages bot confirmed successful exact-head Preview `https://efbe81de.ai-creation-universe.pages.dev` for `31a2953`; branch alias `https://website-studio-step1-editor.ai-creation-universe.pages.dev`. Independent browser/device acceptance remains outstanding; direct web retrieval of the Preview was unavailable in this session.
+- WS-ED-007 and WS-ED-014 remain IN PROGRESS pending real interactive keyboard/focus/screen-reader and standalone HTML import acceptance respectively.
+- WS-ED-015 remains PENDING after an initial architecture audit. JSZip is already used for ZIP export, not import. A secure importer must enforce archive path/entry/size/type limits, reject traversal/absolute paths/backslashes/duplicate collisions/symlinks/encrypted archives, sanitize HTML/CSS, safely map local assets and pages, and preserve the current project on any failed import. Do not implement until the design and test matrix are explicit.
+- WS-ED-016 remains IN PROGRESS. Current reusable components are project-local snapshots, limited to 30, and inserted as independent copies; linked/global symbols and cross-project persistence are not implemented. Project-level theme and per-section design values exist, but a semantic shared token model is not evidenced. Next engineering action: define portable/cross-project reuse and token semantics, then implement and test within Step 1.
+- WS-006 remains IN PROGRESS; feedback tests are included in the exact-head green 350-test suite, but manual acceptance is not inferred.
+- The granular register was updated in commit `3bfc8d0adc8da053275be3911ae7501dfd2bdadf` with the live-head CI/Preview evidence and architecture audit.
+- Step 1 remains ACTIVE; Step 2 NOT STARTED. Production `main`, Production D1, live site, DNS, secrets, paid resources and customer data remain unchanged. PR #13 must stay open/unmerged unless the owner explicitly approves a merge.
+- Next action: reconcile CI/Preview for the new documentation commit, then continue WS-ED-016's portable-symbol/token design and implementation; do not claim Step 1 completion.
