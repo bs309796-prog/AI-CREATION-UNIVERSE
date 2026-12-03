@@ -3508,6 +3508,7 @@ export default function WebsiteStudio({ onBack }) {
         sharedDomain: null
       });
       setWebsite(next);
+      setPreviewMode("rendered");
       setProjectName(`${imported.name} Project`.slice(0, 80));
       setActivePageId(next.pages[0].id);
       setActiveSectionId(null);
@@ -3553,6 +3554,7 @@ export default function WebsiteStudio({ onBack }) {
       sharedDomain: null
     });
     setWebsite(next);
+    setPreviewMode("rendered");
     setProjectName(`${imported.name} Project`.slice(0, 80));
     setActivePageId(next.pages[0].id);
     setActiveSectionId(null);
