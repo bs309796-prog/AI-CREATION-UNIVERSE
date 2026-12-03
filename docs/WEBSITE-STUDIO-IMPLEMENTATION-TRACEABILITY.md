@@ -676,3 +676,10 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Evidence added: `tests/reusable-components.test.js` verifies token/color propagation, cross-page linked instances, immutable IDs/link references and non-mutation of source website data.
 - Commits: implementation `939e43c62347496cfa5ac8e0faacd61f92496f29`; tests `8d40faf647241bbb251d89df60f13601fc7f822a`. Exact-head Actions run `47058275814` queued at documentation time; no green CI or Preview claim yet.
 - Status: IMPLEMENTED — VERIFICATION PENDING. Real editor/browser acceptance and existing linked-symbol workflows remain open.
+
+## WS-ED-016 — independent-section collision isolation — 2026-12-03
+
+- Requirement: editing one independent section must not mutate an unrelated section on another page, even if section IDs collide; true linked instances must continue to synchronize.
+- Implementation: `updateWebsiteLinkedComponent` now scopes an independent source match by both `page.id` and `section.id`; linked instances continue to match by `linkedComponentId`.
+- Regression coverage: duplicate section IDs across two independent pages; confirms only the selected page changes and original state is not mutated.
+- Commits: implementation `96d6757b0ad614cc0c7241cffd2e9e21a23eaa7f`; test `71c9587fae2d39471b2a7b715ed24ca56fd8e26d`. Exact-head CI/Preview pending. Status IMPLEMENTED — VERIFICATION PENDING.
