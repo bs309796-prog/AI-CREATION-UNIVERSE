@@ -764,3 +764,11 @@ Production main and Production D1 remain unchanged.
 
 
 **WS-SEC-026 exact-head validation:** commit `8184de59`, workflow `47222575018`: **355/355 passed**, zero failures/skips; Vite production build passed. Preview D1 provisioning run `47222574862` succeeded, but Access/runtime remained gated. PR #15 remains Draft/open; Production unchanged.
+
+
+## 2026-12-04 — WS-SEC-026 paginated Cloudflare list verification (PENDING CI)
+
+- Access setup now enumerates all pages for Apps, Policies (including read-back), and D1 databases instead of trusting only page 1. Invalid/incomplete pagination fails closed.
+- Added regressions including detection/rejection of a Bypass policy on page 2; focused policy tests now total 11.
+- Commits: `a8ac3777`, `2e857f94`, `571ad881`. No latest-head Actions run returned yet; validation pending. Prior 355/355 is an earlier baseline only.
+- Runtime Access and app/API smoke still gated on owner-side secrets; Production unchanged.
