@@ -14,17 +14,27 @@ function database() {
   const attempt = { project_id: PROJECT, order_id: "local-order-123", gateway_order_id: "order_gateway123", gateway_payment_id: null, amount_minor: 20500, currency: "INR", status: "created", refund_status: null, gateway_refund_id: null, total_minor: 20500, order_currency: "INR", payment_status: "unpaid", order_status: "placed" };
   const order = { id: attempt.order_id, project_id: PROJECT, payment_status: "unpaid" };
   const events = [];
+  const refunds = [];
   const db = {
-    attempt, order, events,
+    attempt, order, events, refunds,
     prepare(sql) {
       const query = sql.replace(/\\s+/g, " ").trim();
       return { bind(...values) {
         return {
           async first() {
+            if (query.includes("LEFT JOIN website_store_payment_refunds r")) {
+              const [refundId, refundRowId, paymentId] = values;
+              if (attempt.gateway_payment_id !== paymentId) return null;
+              const refund = refunds.find(row => row.gateway_refund_id === refundId || row.id === refundRowId) || null;
+              return { ...attempt, refund_record_id: refund?.id || null, refund_payment_attempt_id: refund?.payment_attempt_id || null, ledger_refund_amount_minor: refund?.amount_minor ?? null, ledger_refund_currency: refund?.currency || null, ledger_refund_status: refund?.status || null, ledger_gateway_refund_id: refund?.gateway_refund_id || null };
+            }
             if (query.includes("FROM website_store_order_payments p JOIN website_store_orders")) {
               return query.includes("gateway_order_id=?")
                 ? (attempt.gateway_order_id === values[0] ? attempt : null)
                 : (attempt.gateway_payment_id === values[0] ? attempt : null);
+            }
+            if (query.includes("SELECT COALESCE(SUM(amount_minor),0) AS processed_minor FROM website_store_payment_refunds")) {
+              return { processed_minor: refunds.filter(row => row.project_id === values[0] && row.payment_attempt_id === values[1] && row.status === "processed").reduce((sum, row) => sum + row.amount_minor, 0) };
             }
             if (query.includes("SELECT encrypted_webhook_secret")) return { encrypted_webhook_secret: db.encryptedSecret };
             if (query.includes("SELECT processing_status,payload_sha256")) {
@@ -44,6 +54,18 @@ function database() {
             }
             if (query.startsWith("UPDATE website_store_orders SET payment_status='paid'")) {
               order.payment_status = "paid"; attempt.payment_status = "paid"; return { meta: { changes: 1 } };
+            }
+            if (query.startsWith("UPDATE website_store_payment_refunds SET gateway_refund_id=?,status='processed'")) {
+              const [refundId, updatedAt, refundRowId, projectId] = values;
+              const row = refunds.find(x => x.id === refundRowId && x.project_id === projectId);
+              if (row) Object.assign(row, { gateway_refund_id: refundId, status: "processed", updated_at: updatedAt });
+              return { meta: { changes: row ? 1 : 0 } };
+            }
+            if (query.startsWith("UPDATE website_store_payment_refunds SET gateway_refund_id=?,status='failed'")) {
+              const [refundId, description, updatedAt, refundRowId, projectId] = values;
+              const row = refunds.find(x => x.id === refundRowId && x.project_id === projectId);
+              if (row) Object.assign(row, { gateway_refund_id: refundId, status: "failed", failure_description: description, updated_at: updatedAt });
+              return { meta: { changes: row ? 1 : 0 } };
             }
             if (query.startsWith("UPDATE website_store_payment_webhook_events SET processing_status")) {
               const [status, processedAt, projectId, eventId] = values;
@@ -151,6 +173,21 @@ test("Razorpay refund.failed webhook keeps the payment captured and records the 
   assert.equal(db.attempt.status, "captured");
   assert.equal(db.attempt.refund_status, "failed");
   assert.equal(db.attempt.refund_failure_description, "Bank rejected refund");
+  assert.equal(db.order.payment_status, "paid");
+  assert.equal(db.events[0].processing_status, "processed");
+});
+
+
+test("Razorpay partial refund webhook reconciles one ledger entry without marking the whole order refunded", async () => {
+  const db = await configuredDb();
+  Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured" });
+  Object.assign(db.order, { payment_status: "paid" });
+  db.refunds.push({ id: "refund-row-1", project_id: PROJECT, order_id: db.attempt.order_id, payment_attempt_id: "attempt-1", gateway_payment_id: "pay_gateway123", gateway_refund_id: "rfnd_partial123", amount_minor: 5000, currency: "INR", status: "pending" });
+  const event = { event: "refund.processed", payload: { refund: { entity: { id: "rfnd_partial123", payment_id: "pay_gateway123", amount: 5000, currency: "INR", status: "processed", notes: { refund_record_id: "refund-row-1" } } } } };
+  const response = await invoke(db, event, "evt_partial_refund_123");
+  assert.equal(response.status, 200);
+  assert.equal(db.refunds[0].status, "processed");
+  assert.equal(db.attempt.status, "captured");
   assert.equal(db.order.payment_status, "paid");
   assert.equal(db.events[0].processing_status, "processed");
 });
