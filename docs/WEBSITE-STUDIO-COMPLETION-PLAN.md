@@ -1530,3 +1530,5 @@ Do not describe the Website Studio as complete until the development scope above
 - Rationale: consistent with Duplicate Section semantics; prevent copied pages from unexpectedly synchronizing with original page instances.
 - Regression test committed. Implementation `8bc5e472d4b8d8297fd464c137f0cea16b046c09`; test `bca60fdf18e817926056cea6b3c66c4112cc802d`.
 - CI/Preview/browser acceptance pending; production remains untouched.
+
+- CI follow-up: first regression assertion was over-escaped and failed to match the correct implementation text (393/394 pass; implementation itself matched expected behavior). Assertion changed to an exact source-string check in test commit `ffc5f46bd1488d4c94f9e0f529aef671ff97e098`. Re-run validation pending.
