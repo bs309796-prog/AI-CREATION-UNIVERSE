@@ -63,7 +63,7 @@ Record every completed substep immediately with date, exact commit, CI/build res
 
 ### WS-IMPORT-001 — Existing website ZIP import
 **Date:** 2026-12-03  
-**Status:** SOURCE IMPLEMENTED — final routine CI for latest bounds/decompression changes pending.
+**Status:** SOURCE IMPLEMENTED AND ROUTINE CI PASSED.
 
 - Added safe archive path/MIME/size helpers in src/studio/website-import.js (commit c729abd55cde7ec822bbb2b7eed02c3bc2267f10), with focused path traversal and MIME tests in tests/website-import.test.js (commit 78d7ab0a347b5b3561199dadce2adee9687f7ad3).
 - Corrected helper validation regexes (commit 6e0ed4ca80df718cc2ac59558807a91f93c42fa3).
@@ -71,3 +71,5 @@ Record every completed substep immediately with date, exact commit, CI/build res
 - Expanded ZIP import to bundle local image assets from HTML, inline CSS and style attributes, and local CSS stylesheets; external HTTPS references are retained. Added bounds: ZIP <=10 MB, <=100 files, <=15 MB expanded, selected HTML <=5 MB, local image <=200 KB each and <=750 KB total, imported local CSS <=100 KB total. Scripts/frames are removed by the existing safe HTML importer; multi-page links are surfaced as warnings for manual page creation.
 - Bounded repeated asset processing and CSS size, and deferred decompression until archive metadata bounds are checked (commits b8e4d26c0ba2fccb8805911b9fbcca35991263e4, 5fc07ab41c77d2910f136f4dd20ad6250f444a96, 843272a7b5d7354bc361749a53bcce8898ca24f2).
 - Latest CI run 47074941926 was queued at this diary entry time. Inspect its final test/build and Preview D1 jobs before marking this step validated. Real browser ZIP import is part of the separate final QA phase after all Website Studio development is complete.
+
+- Validation completed: workflow run 47074941926 passed; 287/287 tests passed, 0 failed, 0 skipped; Vite production build passed; isolated Preview D1 and Shared Hosting Preview D1-only jobs passed. Pages Preview DB binding was configured/read back and 18 migrations were applied. R2/Access remain gated/skipped. The ZIP import still requires actual browser interaction in the consolidated final QA phase.
