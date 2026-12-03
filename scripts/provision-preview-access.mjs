@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { pathToFileURL } from "node:url";
 
 const API = "https://api.cloudflare.com/client/v4";
 const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
@@ -6,6 +7,35 @@ const API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 const OWNER_EMAIL = String(process.env.PREVIEW_ACCESS_EMAIL || "").trim().toLowerCase();
 const PROJECT_NAME = "ai-creation-universe";
 const PREVIEW_DOMAIN = "*.ai-creation-universe.pages.dev";
+
+export function planOwnerOnlyAccessPolicy(policies, ownerEmail) {
+  const list = Array.isArray(policies) ? policies : [];
+  if (list.some(item => item.decision === "bypass")) {
+    throw new Error("A Bypass policy exists on the Pages Preview Access application. Remove/review it manually; refusing to enable Preview writes.");
+  }
+
+  const allowPolicies = list.filter(item => item.decision === "allow");
+  const targetPolicies = allowPolicies.filter(item => item.name === "Allow Website Studio owner Preview access");
+  const unrelatedPolicies = allowPolicies.filter(item => item.name !== "Allow Website Studio owner Preview access");
+
+  if (unrelatedPolicies.length) {
+    throw new Error("Unrecognized Cloudflare Access Allow policies exist. Refusing to modify existing policies or enable Preview writes; review them manually first.");
+  }
+  if (targetPolicies.length > 1) {
+    throw new Error("Multiple Website Studio owner Preview Access policies exist. Refusing to guess which policy to update.");
+  }
+
+  return {
+    existingPolicyId: targetPolicies[0]?.id || null,
+    policyBody: {
+      name: "Allow Website Studio owner Preview access",
+      decision: "allow",
+      include: [{ email: { email: String(ownerEmail || "").trim().toLowerCase() } }],
+      exclude: [],
+      require: []
+    }
+  };
+}
 
 async function cloudflare(pathname, options = {}) {
   const response = await fetch(API + pathname, {
@@ -43,40 +73,27 @@ async function main() {
 
   const policyResult = await cloudflare("/accounts/" + ACCOUNT_ID + "/access/apps/" + app.id + "/policies?per_page=100");
   const policies = Array.isArray(policyResult) ? policyResult : (policyResult.policies || []);
-  if (policies.some(item => item.decision === "bypass")) {
-    throw new Error("A Bypass policy exists on the Pages Preview Access application. Remove/review it manually; refusing to enable Preview writes.");
-  }
-
-  const allowPolicies = policies.filter(item => item.decision === "allow");
-  const policyBody = {
-    name: "Allow Website Studio owner Preview access",
-    decision: "allow",
-    include: [{ email: { email: OWNER_EMAIL } }],
-    exclude: [],
-    require: []
-  };
-
-  if (allowPolicies.length) {
-    for (const policy of allowPolicies) {
-      await cloudflare("/accounts/" + ACCOUNT_ID + "/access/apps/" + app.id + "/policies/" + policy.id, {
-        method: "PUT",
-        body: { ...policyBody, name: policyBody.name }
-      });
-    }
+  const policyPlan = planOwnerOnlyAccessPolicy(policies, OWNER_EMAIL);
+  const policiesPath = "/accounts/" + ACCOUNT_ID + "/access/apps/" + app.id + "/policies";
+  if (policyPlan.existingPolicyId) {
+    await cloudflare(policiesPath + "/" + policyPlan.existingPolicyId, {
+      method: "PUT",
+      body: policyPlan.policyBody
+    });
   } else {
-    await cloudflare("/accounts/" + ACCOUNT_ID + "/access/apps/" + app.id + "/policies", {
+    await cloudflare(policiesPath, {
       method: "POST",
-      body: policyBody
+      body: policyPlan.policyBody
     });
   }
 
   const verifiedResult = await cloudflare("/accounts/" + ACCOUNT_ID + "/access/apps/" + app.id + "/policies?per_page=100");
   const verifiedPolicies = Array.isArray(verifiedResult) ? verifiedResult : (verifiedResult.policies || []);
   const verifiedAllowPolicies = verifiedPolicies.filter(item => item.decision === "allow");
-  if (!verifiedAllowPolicies.length || verifiedAllowPolicies.some(item =>
-    !(item.include || []).some(rule => rule.email?.email?.toLowerCase() === OWNER_EMAIL)
-  )) {
-    throw new Error("Cloudflare Access did not return the owner-only allow policy after configuration.");
+  if (verifiedAllowPolicies.length !== 1 ||
+      verifiedAllowPolicies[0]?.name !== "Allow Website Studio owner Preview access" ||
+      !(verifiedAllowPolicies[0]?.include || []).some(rule => rule.email?.email?.toLowerCase() === OWNER_EMAIL)) {
+    throw new Error("Cloudflare Access policy read-back is not a single owner-only Allow policy; Preview writes remain disabled.");
   }
   if (verifiedPolicies.some(item => item.decision === "bypass")) {
     throw new Error("A Bypass policy remains on the Pages Preview Access application.");
@@ -129,7 +146,9 @@ async function main() {
   console.log(summary);
 }
 
-main().catch(error => {
-  console.error("Preview Access provisioning failed:", error?.message || error);
-  process.exitCode = 1;
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch(error => {
+    console.error("Preview Access provisioning failed:", error?.message || error);
+    process.exitCode = 1;
+  });
+}
