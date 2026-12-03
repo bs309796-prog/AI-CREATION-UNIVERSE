@@ -362,7 +362,8 @@ export async function prepareWebsiteFolderImport(files, options = {}) {
   const selected = Array.from(files || []);
   if (!selected.length) throw new TypeError("Choose a website folder that contains an HTML file.");
   let totalBytes = 0;
-  const archiveFiles = {};
+  const archiveFiles = Object.create(null);
+  if (selected.length > WEBSITE_ZIP_IMPORT_LIMITS.entries) throw new TypeError("The selected folder contains more than 100 files.");
   for (const file of selected) {
     const path = String(file.webkitRelativePath || file.name || "");
     const normalizedPath = normalizeWebsiteZipPath(path);
@@ -371,7 +372,11 @@ export async function prepareWebsiteFolderImport(files, options = {}) {
     if (!Number.isSafeInteger(size) || size < 0) {
       throw new TypeError("A selected folder file has missing or invalid size metadata.");
     }
+    if (size > WEBSITE_ZIP_IMPORT_LIMITS.fileBytes) throw new TypeError(`Folder file exceeds the per-file limit: ${normalizedPath}`);
     totalBytes += size;
+    if (totalBytes > WEBSITE_ZIP_IMPORT_LIMITS.totalUncompressedBytes || totalBytes > WEBSITE_ZIP_IMPORT_LIMITS.archiveBytes) {
+      throw new TypeError("The selected folder exceeds the 10 MB total safety limit.");
+    }
     archiveFiles[normalizedPath] = {
       name: normalizedPath,
       unsafeOriginalName: path,
