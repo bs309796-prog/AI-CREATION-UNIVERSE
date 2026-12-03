@@ -2137,7 +2137,9 @@ export default function WebsiteStudio({ onBack }) {
     const component = (website.reusableComponents || []).find(item => item.id === componentId);
     if (!component) return;
     try {
-      const bundle = createReusableComponentPackage(component, {\n        nextId: makeId, slugify, safeLinkTarget, safeImageSource, normalizeSectionDesign\n      });
+      const bundle = createReusableComponentPackage(component, {
+        nextId: makeId, slugify, safeLinkTarget, safeImageSource, normalizeSectionDesign
+      });
       const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json;charset=utf-8" });
       triggerBlobDownload(blob, `${slugify(component.name)}-acu-component.json`, {
         documentRef: document,
