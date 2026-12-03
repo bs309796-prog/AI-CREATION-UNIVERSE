@@ -233,3 +233,30 @@ test("Folder import rejects duplicate and traversal paths before reading file by
     /unsafe|traversal/i
   );
 });
+
+test("ZIP importer embeds an HTML img src as a portable data URL", async () => {
+  const image = new FakeImportElement("img", {
+    src: "assets/images/hero.png",
+    alt: "Imported hero"
+  });
+  const fakeDocument = new FakeImportDocument();
+  fakeDocument.body.querySelectorAll = selector => selector === "*" ? [image] : [];
+  Object.defineProperty(fakeDocument.body, "innerHTML", {
+    configurable: true,
+    get: () => `<main><img src="${image.getAttribute("src")}" alt="Imported hero"></main>`
+  });
+  class Parser { parseFromString() { return fakeDocument; } }
+  const imageBytes = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+  const result = await prepareWebsiteZipImport(new Blob(["fake zip"]), {
+    JSZip: makeFakeZip({
+      "index.html": "<html><body><img src='assets/images/hero.png' alt='Imported hero'></body></html>",
+      "assets/images/hero.png": imageBytes
+    }),
+    DOMParserCtor: Parser,
+    safeLinkTarget: value => value,
+    safeImageSource: value => value
+  });
+  assert.match(image.getAttribute("src"), /^data:image\/png;base64,/);
+  assert.match(result.html, /src="data:image\/png;base64,/);
+  assert.equal(result.importedAssetCount, 1);
+});
