@@ -1409,3 +1409,11 @@ Owner-approved sequence: Website Studio development to 100% → separate consoli
 - Earlier CI `46941336576` had 276/277 passing because the test's source slice for Section Manager was empty. Keep these historical failures distinct.
 - Latest Preview D1 and isolated Shared Hosting Preview D1-only jobs passed; R2/Worker and Access remain gated. No Production or billable infrastructure changes.
 - PR #13 remains Draft/open/unmerged and is not the current development branch head. Preview deployment success is not full acceptance.
+
+
+
+## CI result confirmation — 2026-12-03
+
+- Follow-up code commit `0655b6afa3ee374e4e2c8ba781e7572aa00c4cde` was validated by GitHub Actions run `47070828792`: **277 tests passed, 0 failed, 0 skipped**; Vite production build passed; Preview D1 provisioning passed; Shared Hosting Preview D1-only preparation passed. Cloudflare Access and full R2/Worker deployment were skipped by their explicit gates.
+- This closes the current automated regression/build failure for the reorder-accessibility test only. It does **not** complete the entire Website Studio Step 1 or overall Website Studio. Actual editor interactions, touch/keyboard/browser checks, all remaining scope requirements and later Preview integrations remain to be developed/accepted.
+- Run `47070828792` validated code commit `0655b6a`; subsequent commits update only project-control documentation. Production `main` remains unchanged.
