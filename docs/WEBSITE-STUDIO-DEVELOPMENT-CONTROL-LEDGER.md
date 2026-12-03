@@ -799,3 +799,10 @@ At the end of every session append:
 
 - Exact-head CI for `1d7d631` exposed one regression-test expectation mismatch: the deterministic allocator correctly returned `shared-id-2-2` when the requested `shared-id-2` was already occupied by an earlier collision resolution. The implementation remained unique and safe; the test incorrectly expected `shared-id-3`.
 - Corrected only the assertion in `tests/reusable-components.test.js` (`8b04012`). This is a test correction, not a change to production behavior. Re-run exact-head CI before accepting the checkpoint. Preview/browser acceptance remains separate; PR #13 open/draft/unmerged; production untouched.
+
+
+## WS-ED-016 follow-up — bounded page/section ID allocation — 2026-12-03
+
+- Adjacent normalization audit found `normalizeWebsitePages` still retried `nextId()` indefinitely when page/section IDs collided and could accept an unsafe generated value. This affected page and section IDs, independently of the reusable-library ID fix.
+- Replaced retry-until-unique behavior with safe-ID validation and deterministic collision suffixes. Added regression tests for collisions between page and section IDs, a helper that always returns the same ID, and unsafe generated IDs.
+- Implementation `0d5d9aa`; tests `86413a7`. Exact-head CI/Preview pending. The prior test-expectation correction is `8b04012`; its CI is not yet accepted. Browser/device acceptance remains pending; PR #13 open/draft/unmerged; Production untouched.
