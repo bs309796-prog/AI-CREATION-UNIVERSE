@@ -16,10 +16,10 @@ function req(body) {
   });
 }
 function mock(ownerHash) {
-  const products = [], categories = [], orders = [], orderItems = [], paymentAccounts = [];
+  const products = [], categories = [], orders = [], orderItems = [], paymentAccounts = [], paymentAttempts = [];
   let settings = { store_name: "Demo Store", currency: "INR", cod_enabled: 1, shipping_fee_minor: 500, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 };
   const db = {
-    products, categories, orders, orderItems, paymentAccounts,
+    products, categories, orders, orderItems, paymentAccounts, paymentAttempts,
     get settings() { return settings; },
     set settings(value) { settings = value; },
     prepare(sql) {
@@ -29,7 +29,7 @@ function mock(ownerHash) {
           return {
             async first() {
               if (query.includes("SELECT owner_key_hash")) return { owner_key_hash: ownerHash };
-              if (query.includes("SELECT provider,key_id,enabled,updated_at FROM website_store_payment_accounts")) return paymentAccounts.find(item => item.project_id === values[0]) || null;
+              if (query.includes("SELECT provider,key_id,enabled,updated_at FROM website_store_payment_accounts")) return paymentAccounts.find(item => item.project_id === values[0]) || null;\n              if (query.includes("SELECT id,project_id,customer_email,currency,total_minor,payment_status,status FROM website_store_orders")) return orders.find(item => item.id === values[0] && item.project_id === values[1]) || null;\n              if (query.includes("SELECT order_id,gateway_order_id,amount_minor,currency,status FROM website_store_order_payments")) return paymentAttempts.find(item => item.project_id === values[0] && (item.idempotency_key === values[1] || item.order_id === values[2])) || null;\n              if (query.includes("SELECT key_id,encrypted_key_secret,enabled FROM website_store_payment_accounts")) return paymentAccounts.find(item => item.project_id === values[0]) || null;
               if (query.includes("SELECT * FROM website_store_products WHERE project_id=? AND slug=?")) return products.find(item => item.project_id === values[0] && item.slug === values[1] && item.is_active === 1) || null;
               if (query.includes("SELECT currency,cod_enabled")) return settings;
               if (query.includes("SELECT store_name,currency")) return settings;
@@ -49,7 +49,7 @@ function mock(ownerHash) {
               return { results: [] };
             },
             async run() {
-              if (query.startsWith("INSERT INTO website_store_payment_accounts")) {
+              if (query.startsWith("INSERT INTO website_store_order_payments")) {\n                const [id, project_id, order_id, gateway_order_id, amount_minor, currency, idempotency_key, created_at, updated_at] = values;\n                paymentAttempts.push({ id, project_id, order_id, provider: "razorpay", payment_method: "razorpay", gateway_order_id, amount_minor, currency, status: "created", idempotency_key, created_at, updated_at });\n                return { meta: { changes: 1 } };\n              }\n              if (query.startsWith("INSERT INTO website_store_payment_accounts")) {
                 const [project_id, key_id, encrypted_key_secret, encrypted_webhook_secret, created_at, updated_at] = values;
                 const existing = paymentAccounts.find(item => item.project_id === project_id);
                 if (existing) Object.assign(existing, { key_id, encrypted_key_secret, encrypted_webhook_secret, enabled: 0, updated_at });
@@ -325,4 +325,34 @@ test("Store payment credential setup rejects invalid input and missing vault con
   const missingVault = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "save_payment_credentials", keyId: "rzp_test_abcdefgh1234", keySecret: "s".repeat(24), webhookSecret: "w".repeat(24) }), env: { DB: db } });
   assert.equal(missingVault.status, 503);
   assert.equal(db.paymentAccounts.length, 0);
+});
+
+
+test("public online payment order creation is fail-closed while the owner has not enabled payments", async () => {
+  const db = mock(null);
+  db.orders.push({ id: "order-0008", project_id: PROJECT, customer_email: "buyer@example.com", currency: "INR", total_minor: 20500, payment_status: "unpaid", status: "placed" });
+  db.paymentAccounts.push({ project_id: PROJECT, key_id: "rzp_test_abcdefgh1234", encrypted_key_secret: "v1.invalid", enabled: 0 });
+  const response = await onRequestPost({ request: req({
+    projectId: PROJECT, action: "start_online_payment", orderId: "order-0008",
+    customerEmail: "buyer@example.com", idempotencyKey: "checkout_key_00000001"
+  }), env: { DB: db } });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.match(data.error, /not enabled/i);
+  assert.equal(db.paymentAttempts.length, 0);
+});
+
+test("public online payment order creation does not reveal orders across email or project boundaries", async () => {
+  const db = mock(null);
+  db.orders.push({ id: "order-0008", project_id: PROJECT, customer_email: "buyer@example.com", currency: "INR", total_minor: 20500, payment_status: "unpaid", status: "placed" });
+  const wrongEmail = await onRequestPost({ request: req({
+    projectId: PROJECT, action: "start_online_payment", orderId: "order-0008",
+    customerEmail: "other@example.com", idempotencyKey: "checkout_key_00000001"
+  }), env: { DB: db } });
+  assert.equal(wrongEmail.status, 404);
+  const otherProject = await onRequestPost({ request: req({
+    projectId: "223e4567-e89b-42d3-a456-426614174000", action: "start_online_payment", orderId: "order-0008",
+    customerEmail: "buyer@example.com", idempotencyKey: "checkout_key_00000002"
+  }), env: { DB: db } });
+  assert.equal(otherProject.status, 404);
 });
