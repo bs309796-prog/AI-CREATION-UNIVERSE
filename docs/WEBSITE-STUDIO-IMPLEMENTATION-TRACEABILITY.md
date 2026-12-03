@@ -697,3 +697,6 @@ This update reconciles older checklist text in this document against the active 
 - Focused retry/API and storefront-source test commit: `274deff362edaeb7969a46abfa8137eee17cc389`.
 - Payment setup messaging commit: `2ba64fde76a396ab12472da0c8828743b2884d04` — accurately states that activation remains disabled pending complete end-to-end lifecycle tests and explicit owner activation.
 - Test/live merchant transactions, refund initiation/partial refunds and payment activation remain outstanding. No Production configuration was changed.
+
+
+**WS-PAY-007 validation:** workflow run `47085965990` passed on focused test commit `274deff362edaeb7969a46abfa8137eee17cc389` — **310/310 tests passed, 0 failed, 0 skipped**; both the failed-payment retry API test and storefront fresh-idempotency/original-email test passed. Vite production build passed. Isolated Preview D1 and isolated Shared Hosting Preview D1 migration jobs passed. This remains code/CI validation only; no live Razorpay merchant checkout, refund initiation or Production activation has been performed.
