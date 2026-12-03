@@ -26,8 +26,8 @@ export function normalizeSectionDesign(section = {}, designTokens = null) {
   };
 
   return {
-    backgroundToken,
-    textToken,
+    ...(backgroundToken ? { backgroundToken } : {}),
+    ...(textToken ? { textToken } : {}),
     backgroundColor: typeof section.backgroundColor === "string" && HEX_COLOR.test(section.backgroundColor)
       ? section.backgroundColor
       : tokenColor(backgroundToken),
