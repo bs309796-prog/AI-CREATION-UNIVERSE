@@ -1992,3 +1992,8 @@ The WS-SEC-026 implementation now verifies the complete read-back policy shape, 
 
 
 **Validation update (2026-12-04):** Strict Preview Access read-back verifier and three regressions passed exact-head workflow `47222575018` on commit `8184de59`: 355/355 tests, zero failures/skips, Vite production build passed. Preview D1 provisioning succeeded separately; Access/runtime smoke remains pending owner secrets.
+
+
+## 2026-12-04 — Security follow-up: Cloudflare list pagination
+
+The Preview Access provisioner now retrieves every page of Cloudflare Access app/policy and D1 database list responses, including the policy read-back, and fails closed on invalid or incomplete pagination. This prevents later-page Bypass or unrelated Allow policies from being silently omitted. Added page-two Bypass regression; focused policy suite is now 11 tests. Commits: `a8ac3777`, `2e857f94`, `571ad881`. Exact-head CI/build validation is pending; previous 355/355 result predates this change. Production remains unchanged.
