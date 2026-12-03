@@ -850,3 +850,10 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Workflow run `47091554033` passed with 332/332 tests, production build, and 25-migration isolated Preview D1 validation. No live refund or Production change.
 
 **WS-PAY-019 validation:** workflow run `47091554033` passed on regression-test commit `b492945c3b6d6a2324062a984accd9d59a3c4d15`: **332/332 tests passed, 0 failed, 0 skipped**; Vite production build passed. Dedicated Website Studio Preview D1 reported **25 migrations applied**, Pages Preview `DB` binding read back successfully, and isolated Shared Hosting Preview D1 preparation passed. Pages Production binding unchanged; Access/full Shared Hosting Preview remain gated/skipped.
+
+## WS-PAY-020 — Owner payment diagnostics panel (CI pending)
+
+- The existing owner-authenticated `get_payment_diagnostics` API reports safe configuration readiness, vault/webhook configuration flags, payment attempt counts and recent webhook event metadata; it does not return encrypted credentials.
+- Store Manager UI commit `69ca0f6486c2ddf961b42aadcf9b1df9bf922334` loads the diagnostics with the Store workspace and adds a refreshable panel for vault readiness, webhook endpoint, attempt counts and recent event statuses/timestamps.
+- Regression test commit `57963a6b6d761ea32998b19f0d142e3e2274e7c8` verifies diagnostic status is returned without exposing encrypted key or webhook secret values.
+- CI workflow run `47092493210` was queued at record time; test totals, build and Preview migration evidence are pending. This is diagnostics visibility only; it does not perform a merchant transaction or activate payments.
