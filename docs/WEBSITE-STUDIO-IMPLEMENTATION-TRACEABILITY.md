@@ -589,3 +589,13 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Source commit: `a89035f5a14e073a7b1d0634669eb9d8aaa9bb2f`; regression test commit: `5c29450bef5d799280a8a46f3745b7b794fa7758`.
 - Regression test count in the workflow-feedback file is now 38. Tests remain unexecuted; exact-head CI/status is still pending. Preview success currently recorded only for earlier commit `6c3c358`, not these latest source/test commits.
 - WS-006 remains IN PROGRESS; Step 1 remains OPEN. Production remains unchanged.
+
+## 2026-12-03 — WS-ED-016 semantic design tokens and portable component packages
+
+- Added `src/studio/design-tokens.js` with versioned semantic color tokens, bounded spacing/radius/typography values, and legacy theme migration.
+- Updated `src/studio/section-design.js` and `src/studio/website-normalization.js` to retain safe section token references and resolve them against the current project token palette. The Website Studio theme editor updates token values; section editor offers background/text token selectors and preserves custom color override behavior. Preview and standalone HTML export resolve the same tokens.
+- Added `src/studio/reusable-component-package.js`: versioned JSON package creation/parsing. Both directions pass through reusable component normalization; unsupported package versions/section types are rejected; unrecognized fields and unsafe URLs are stripped; package contents do not include project identity/Owner Key. UI adds per-component Export and JSON Import with 256 KB file-size and existing 30-item library limits.
+- Regression coverage added for token fallback/migration/clamping, semantic resolution, explicit override precedence, invalid values, package round-trip, credential omission, unsupported envelopes and untrusted extra fields.
+- Exact-head Actions run `47033571877`, job `144004104940`, commit `c112ba019ab8d830e887b92e777eaf0f870a69ff`: 355/355 pass, 0 failed, 0 skipped; Vite build succeeds. Cloudflare Preview deployment confirmed for source commit `6013abe` at https://7296bef2.ai-creation-universe.pages.dev; workflow Preview smoke step is skipped and manual browser/device acceptance is not claimed.
+- Failure history: run `47033286974` had duplicate import/legacy shape test failures; run `47033497895` had 1 incorrect fallback expectation (354/355). Corrections followed by green exact-head run `47033571877`.
+- WS-ED-016 remains IN PROGRESS pending manual cross-project round-trip and token-propagation acceptance; Step 1 remains ACTIVE, Step 2 NOT STARTED.
