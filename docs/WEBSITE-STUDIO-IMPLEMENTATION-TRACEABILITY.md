@@ -951,3 +951,11 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - `functions/api/website-store-webhook.js`: atomically claims `received/failed` events only when no active five-minute lease exists; releases the lease on terminal processing state; safely rejects concurrent delivery and permits stale-lease recovery.
 - `tests/website-store-webhook.test.js`: tests active lease rejection and stale lease recovery.
 - CI run `47102193913`, exact head `f5f4b1baedacf9bbedfd21f3fe2eaeec53fa9282`: **338/338 tests passed**, Vite production build passed. Preview app/bundle/API runtime checks were skipped at Cloudflare Access because service-token secrets are missing. No Production or live Razorpay changes.
+
+
+### WS-PAY-024 — Webhook stale-worker fencing audit (OPEN / BLOCKING)
+
+- Finding in `functions/api/website-store-webhook.js`: lease claim and terminal event update use `processing_started_at`, but payment/refund state mutation queries are not uniformly fenced by that claim token. A stale worker resuming after lease takeover may still reach side effects.
+- Required implementation: include an active-claim predicate in all payment/order/refund writes and D1 batches, require expected affected-row counts, and prevent stale event completion. Add deterministic takeover race coverage.
+- Evidence status: WS-PAY-023 tested commit `f5f4b1baedacf9bbedfd21f3fe2eaeec53fa9282` → run `47102193913` passed 338/338 and build. PR #15 current head `0ae6b542186ceadda9f3ed014c89d5755ad0bf9f` is later documentation-only and has no CI run. Preview runtime is not validated due missing Access secrets.
+- Gate: do not mark payment webhook release-ready, merge PR #15, deploy Production, or activate live Razorpay until WS-PAY-024 is implemented, tested on the exact head, and Preview runtime checks pass.
