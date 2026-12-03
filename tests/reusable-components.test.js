@@ -218,3 +218,19 @@ test("Reusable component normalization strips project-local linked symbol refere
  assert.equal(normalized[0].section.linkedComponentId, "");
  assert.equal(normalized[0].section.title, "Template");
 });
+
+
+test("Editing a section with a dangling reusable symbol ID does not update orphan instances", () => {
+ const website = {
+  pages: [
+   { id: "page-a", sections: [{ id: "instance-a", title: "Target", linkedComponentId: "deleted-symbol" }] },
+   { id: "page-b", sections: [{ id: "instance-b", title: "Orphan", linkedComponentId: "deleted-symbol" }] }
+  ],
+  reusableComponents: []
+ };
+ const updated = updateWebsiteLinkedComponent(website, "page-a", "instance-a", { title: "Edited target" });
+ assert.equal(updated.pages[0].sections[0].title, "Edited target");
+ assert.equal(updated.pages[1].sections[0].title, "Orphan");
+ assert.equal(updated.pages[1].sections[0].linkedComponentId, "deleted-symbol");
+ assert.equal(website.pages[0].sections[0].title, "Target");
+});
