@@ -1057,3 +1057,6 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **2026-12-04 exact-head result — strict Cloudflare pagination metadata:** workflow `47223550620` on code/test head `87ee2501091b5c0d06ab5a9777fb523216538793` passed **358/358 tests, 0 failed, 0 skipped**, and Vite production build passed. Preview D1 workflow `47223550440` succeeded with 27 migrations, verified webhook schema and Preview `DB` binding; Production DB remained distinct/unchanged. The Preview smoke step reached Cloudflare Access sign-in, but service-token secrets were empty, so app shell, JS bundle and API runtime were **not tested**. PR #15 remains Draft/unmerged; Production unchanged.
+
+
+**WS-SEC-026 additional pagination consistency guard (2026-12-04):** The collector now rejects changing `result_info.total_pages` between page responses instead of allowing a later page to shorten the retrieval loop. Regression added for page count changing from 3 to 1. Source commit `f25084e1b036f26359a0894535a3c61488357b68`; test commit `dd46412829c41c6007b7d0afa686e108278696c8`. Exact-head workflow `47227899901` pending; no pass claimed. Production unchanged.
