@@ -445,3 +445,17 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Associated the Website Name, page identity/slug, page SEO and social-image fields, section type/content/design controls, section image URL/alt text/icon URL, and theme font selectors with their visible labels using unique IDs and `htmlFor`.
 - These changes complement the HTML/CSS/JavaScript/React code editor accessibility work. They do not change the website data model or generation/export behavior.
 - Regression checks verify every targeted label/control pair. Full browser, touch, keyboard and assistive-technology acceptance remains scheduled for the separate testing phase.
+
+
+
+## Evidence update — 2026-12-03
+
+| Item | Evidence / state | Acceptance interpretation |
+|---|---|---|
+| Reorder accessibility test correction attempt 1 | Commit `cbfa92eb89cd3266b6fa72454c1e03d2eed97bad0`; CI `47070434841` failed with a JavaScript regular-expression syntax error; 274 passed, 1 failed (275 total). | Do not accept; correction itself introduced invalid test syntax. |
+| Reorder accessibility test correction attempt 2 | Commit `0655b6afa3ee374e4e2c8ba781e7572aa00c4cde`; replaces regex checks with literal source assertions. CI `47070828792` was queued/in progress at diary time. | Pending final CI result and log inspection. |
+| Active development / Production separation | Development branch `website-studio-completion` at `0655b6afa3ee374e4e2c8ba781e7572aa00c4cde`; Production `main` remains `b5f5ad1eef6e51defbd337790f5d88a78a8acb1a`. | No Production merge/deployment. |
+| PR #13 | Open, Draft, unmerged; separate validation head `475f29f9092f8868ff691aba2b82ec7951d75126`. | Its successful Preview deployment is not Step 1 acceptance. |
+| Infrastructure | Pages Preview D1 and Shared Hosting Preview D1-only jobs passed in run `47070434841`; R2/Worker and Access jobs skipped/gated. | Shared hosting remains partial/blocked. |
+
+The owner's required sequence is Website Studio development 100%, then consolidated testing/bug fixing, then NEXUS ESPORTS completion and publication; tournament proceeds are intended to fund AI CREATION UNIVERSE. Do not start Game Studio now. This owner sequencing is a project constraint, not a claim of feature completion.
