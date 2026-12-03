@@ -787,3 +787,6 @@ Production main and Production D1 remain unchanged.
 
 
 **WS-SEC-026 pagination consistency follow-up (CI PENDING):** Collector now pins the initial `total_pages` and rejects any later page whose metadata changes, preventing a shortened page count from silently truncating the security policy list. Source `f25084e1`, regression `dd464128`. Exact-head validation run `47227899901` is pending; do not count this change as passed yet. Production unchanged.
+
+
+**WS-SEC-026 pagination consistency guard validated:** Workflow `47227899901` on `dd46412829c41c6007b7d0afa686e108278696c8` passed **359/359 tests**, zero failures/skips; Vite build passed. The new changing-total-pages regression passed. Preview D1 run `47227889078` succeeded with 27 migrations and isolated binding read-back. Pull-request validation skipped deployed Preview smoke; app/API runtime still unverified. Production unchanged.
