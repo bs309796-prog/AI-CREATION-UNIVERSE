@@ -356,3 +356,36 @@ export async function prepareWebsiteZipImport(file, {
     embeddedAssetDataUrlChars
   };
 }
+
+
+export async function prepareWebsiteFolderImport(files, options = {}) {
+  const selected = Array.from(files || []);
+  if (!selected.length) throw new TypeError("Choose a website folder that contains an HTML file.");
+  let totalBytes = 0;
+  const archiveFiles = {};
+  for (const file of selected) {
+    const path = String(file.webkitRelativePath || file.name || "");
+    const normalizedPath = normalizeWebsiteZipPath(path);
+    const size = Number(file.size);
+    if (!Number.isSafeInteger(size) || size < 0) {
+      throw new TypeError("A selected folder file has missing or invalid size metadata.");
+    }
+    totalBytes += size;
+    archiveFiles[normalizedPath] = {
+      name: normalizedPath,
+      unsafeOriginalName: path,
+      dir: false,
+      _data: { uncompressedSize: size },
+      async: async type => {
+        if (type !== "uint8array" || typeof file.arrayBuffer !== "function") {
+          throw new TypeError("This browser cannot read one of the selected folder files.");
+        }
+        return new Uint8Array(await file.arrayBuffer());
+      }
+    };
+  }
+  return prepareWebsiteZipImport({ size: totalBytes }, {
+    ...options,
+    JSZip: { loadAsync: async () => ({ files: archiveFiles }) }
+  });
+}
