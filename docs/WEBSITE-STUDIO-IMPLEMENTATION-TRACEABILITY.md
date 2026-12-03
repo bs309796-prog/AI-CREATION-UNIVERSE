@@ -999,3 +999,10 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Implemented per-statement affected-row validation for webhook payment authorization/failure/capture and partial/legacy refund writes. Financial writes are claim-token fenced and execute separately from terminal event acknowledgement; the event is acknowledged only after all required writes are confirmed. Standalone partial-refund writes validate their result and safely recognize an already-applied identical refund.
 - Added zero-row and partial-batch regression coverage, including retry reconciliation after a partial legacy full-refund batch. Source/test exact-head commit `163ba9784f3a15dac1a81fc6913f954a987559e8` passed workflow `47165700902`: **347/347 tests passed, 0 failed, 0 skipped**, and Vite production build passed.
 - Preview smoke reached Cloudflare Access sign-in but skipped app-shell/bundle/API runtime checks because the Access service-token secrets are absent. Migration 0027 still requires isolated Preview application/verification. WS-PAY-025 implementation is CI-validated but remains open until Preview/runtime and the remaining release gates are satisfied. Production `main` and D1 unchanged; no live Razorpay payment/refund.
+
+
+### WS-PAY-025 — Preview D1 migration evidence (2026-12-03)
+
+- Commit `6df57df9939bae300eb0ab9ad4b32420eabeb46a` enables the dedicated Preview D1 provisioning job on the payment development branch. Workflow `47166653268` passed its Preview D1 job.
+- Isolated DB `acu-website-studio-preview-db` (`d353b7b8-01b4-4cd4-a779-7a5eefdc2729`) has **27 migrations applied**, including `0026` and `0027`; Pages Preview `DB` binding was read back successfully. Production D1 `7748e174-b1ff-4d00-ae99-33155bd2dafb` was verified distinct and unchanged.
+- Exact source/test commit `163ba9784f3a15dac1a81fc6913f954a987559e8` passed `47165700902` with **347/347 tests** and production build. Cloudflare Access and Preview app-shell/bundle/API runtime checks remain pending; `PREVIEW_DB_ISOLATED` remains false/unset until Access is configured. This is not full Preview runtime acceptance.
