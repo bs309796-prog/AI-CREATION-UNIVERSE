@@ -59,3 +59,16 @@ test("ZIP validation enforces per-file, total uncompressed and entry-count limit
   for (let i = 0; i < 100; i += 1) many.push(entry(`assets/${i}.png`));
   assert.throws(() => validateWebsiteZipEntries(many), /more than 100 files/i);
 });
+
+test("ZIP validation rejects symbolic links with octal string permission metadata", () => {
+  assert.throws(() => validateWebsiteZipEntries([
+    entry("index.html"),
+    entry("assets/link.webp", 10, { unixPermissions: "120777" })
+  ]), /symbolic link/i);
+});
+
+test("ZIP validation counts directory entries against the archive entry cap", () => {
+  const manyDirectories = [entry("index.html")];
+  for (let i = 0; i < 100; i += 1) manyDirectories.push({ name: `folder-${i}/`, dir: true, uncompressedSize: 0 });
+  assert.throws(() => validateWebsiteZipEntries(manyDirectories), /more than 100 entries/i);
+});
