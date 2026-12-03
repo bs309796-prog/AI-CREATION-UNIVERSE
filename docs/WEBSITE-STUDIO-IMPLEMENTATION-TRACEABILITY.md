@@ -1012,3 +1012,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 - `scripts/provision-preview-d1.mjs` now verifies the live isolated Preview schema after migration: `processing_claim_token` must exist as nullable `TEXT`, and `processing_started_at` must exist. Final code commit `c1c96b992a04004f3ec4d26ca74ccdb7eae3b1a4` passed workflow `47167158523`; 27 migrations verified and Pages Preview binding read back. Production DB identity was verified distinct/unchanged.
 - Exact-head CI `47167158216` passed **347/347 tests, 0 failed, 0 skipped** and Vite build. Preview smoke still skips app/bundle/API checks due missing Access service-token secrets. Earlier malformed SQL-string quoting runs failed and were corrected before the successful final run.
+
+
+### WS-SEC-026 — Cloudflare Preview Access policy non-destructive hardening
+
+- Source: scripts/provision-preview-access.mjs; regression: tests/provision-preview-access.test.js.
+- The previous script rewrote every existing Allow policy. It now changes only the dedicated Website Studio owner policy and refuses unrelated Allow, Bypass, or duplicate target policies. Read-back requires exactly one owner-only Allow policy before setting PREVIEW_DB_ISOLATED=true.
+- Five focused policy-planning tests added. Code commit 97b5366081e5ff6286259a257edca80cb4489f02; test commit/current PR head 218e515365dbd83ed9a60dc9b2a9e8e73483044c.
+- Workflow 47221259914 exact-head validation was in progress when recorded; no CI pass claimed.
+- Runtime gate: owner-configured service-token secrets and owner email, manually run Access provisioning, then confirm Preview shell, JS bundle and API isolation. Production unchanged.
