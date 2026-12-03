@@ -636,3 +636,6 @@ This update reconciles older checklist text in this document against the active 
 
 
 **WS-PAY-009 validation completed:** workflow `47082479877` passed on webhook test commit `cd0e486d112010567160c6db86e72c08097eaa26` — **304/304 tests passed, 0 failed, 0 skipped**; Vite production build passed. The run also passed isolated Preview D1 and Shared Hosting Preview D1-only jobs. The subsequent COD-vs-Razorpay collection guard is commit `bbee2f247e5dbcd045762ad13d039163768f0725`; its CI run is pending.
+
+
+**Follow-up validation:** workflow `47082573277` passed on payment-state guard commit `bbee2f247e5dbcd045762ad13d039163768f0725` — **304/304 tests passed, 0 failed, 0 skipped**; Vite build, isolated Preview D1 and Shared Hosting Preview D1-only jobs passed. No Production deployment was performed.
