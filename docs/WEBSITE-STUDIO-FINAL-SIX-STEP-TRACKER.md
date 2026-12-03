@@ -694,3 +694,13 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Store Manager UI commit `69ca0f6486c2ddf961b42aadcf9b1df9bf922334` loads the diagnostics with the Store workspace and adds a refreshable panel for vault readiness, webhook endpoint, attempt counts and recent event statuses/timestamps.
 - Regression test commit `57963a6b6d761ea32998b19f0d142e3e2274e7c8` verifies diagnostic status is returned without exposing encrypted key or webhook secret values.
 - CI workflow run `47092493210` was queued at record time; test totals, build and Preview migration evidence are pending. This is diagnostics visibility only; it does not perform a merchant transaction or activate payments.
+
+## WS-PAY-019 — Razorpay captured-payment concurrency safety
+
+- [x] Payment-attempt compare-and-set result is checked before order payment state can change.
+- [x] Order-paid transition requires the matching captured attempt and excludes cancelled orders.
+- [x] Webhook event acknowledgement follows successful reconciliation checks; concurrent conflicts return HTTP 409.
+- [x] Added race regression test; CI/build evidence: run `47092308622`, **333/333 passed**, production build passed.
+- [ ] Real merchant/Preview webhook runtime and end-to-end payment confirmation remain separate release gates.
+
+Production `main` and Production D1 remain unchanged.
