@@ -1476,3 +1476,9 @@ Do not describe the Website Studio as complete until the development scope above
 - Added a regression test for linked token/color propagation across pages and immutable identities. Implementation commit `939e43c`; test commit `8d40faf`.
 - Exact-head Actions run `47058275814` was queued; build/test and Cloudflare Preview evidence are pending. Browser acceptance is not claimed.
 - WS-ED-016 remains IN PROGRESS. Step 1 remains ACTIVE; Step 2 NOT STARTED. PR #13 remains OPEN/DRAFT/unmerged; Production remains untouched.
+
+## WS-ED-016 — isolate independent section updates — 2026-12-03
+
+- Fixed an edge case where duplicate independent section IDs on different pages could cause unintended cross-page edits. Independent edits now match page ID + section ID; linked edits continue propagating by symbol ID.
+- Added targeted regression test. Source commit `96d6757`; test/current source-test head `71c9587`.
+- Exact-head CI and Preview pending; prior 381/381 result applies only to earlier head `8a9e896`. Browser acceptance still pending. WS-ED-016 remains IN PROGRESS; Step 1 ACTIVE; Step 2 NOT STARTED; PR #13 unmerged; production untouched.
