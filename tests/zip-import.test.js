@@ -260,3 +260,23 @@ test("ZIP importer embeds an HTML img src as a portable data URL", async () => {
   assert.match(result.html, /src="data:image\/png;base64,/);
   assert.equal(result.importedAssetCount, 1);
 });
+
+
+test("ZIP importer enables CRC verification before extracting archive entries", async () => {
+  let receivedOptions;
+  const zip = makeFakeZip({ "index.html": "<html><body><h1>Verified</h1></body></html>" });
+  const JSZip = {
+    loadAsync: async (file, options) => {
+      receivedOptions = options;
+      return zip.loadAsync(file, options);
+    }
+  };
+  class Parser { parseFromString() { return new FakeImportDocument(); } }
+  await prepareWebsiteZipImport(new Blob(["fake zip"]), {
+    JSZip,
+    DOMParserCtor: Parser,
+    safeLinkTarget: value => value,
+    safeImageSource: value => value
+  });
+  assert.deepEqual(receivedOptions, { checkCRC32: true, createFolders: false });
+});
