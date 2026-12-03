@@ -1396,3 +1396,16 @@ Do not describe the Website Studio as complete until the development scope above
 - Store order CSV now includes purchased line-item snapshots: item count, product/SKU/quantity summary, and per-line totals in minor currency units.
 - Product CSV export now follows the active product search/status filter, matching the already-filtered order and category export behavior. UI messaging and disabled state use the filtered result count.
 - Regression coverage verifies order CSV line items and spreadsheet-formula neutralization. GitHub Actions verification for these changes is pending.
+
+
+
+## Development control checkpoint — 2026-12-03
+
+Owner-approved sequence: Website Studio development to 100% → separate consolidated testing/audit/bug fixing → complete and publish NEXUS ESPORTS → use tournament revenue to fund further AI CREATION UNIVERSE development. Game Studio is not the next project and must not be started now. The eight-step Website Studio sequence is the active product scope; the six-step tracker is only the nested infrastructure checklist.
+
+- Current development branch head: `0655b6afa3ee374e4e2c8ba781e7572aa00c4cde`. Production `main`: `b5f5ad1eef6e51defbd337790f5d88a78a8acb1a`, unchanged.
+- CI `47070434841`: failed after an attempted test correction because the test file had a JavaScript regular-expression syntax error; suite summary 274 pass / 1 fail (275 total). This was a test-harness parse failure, not proof of an editor runtime defect.
+- Follow-up commit `0655b6afa3ee374e4e2c8ba781e7572aa00c4cde` replaces fragile regex parsing with literal source checks. CI run `47070828792` was queued/in progress when this entry was written. Result is intentionally not assumed; inspect final jobs/logs before marking the accessibility test green.
+- Earlier CI `46941336576` had 276/277 passing because the test's source slice for Section Manager was empty. Keep these historical failures distinct.
+- Latest Preview D1 and isolated Shared Hosting Preview D1-only jobs passed; R2/Worker and Access remain gated. No Production or billable infrastructure changes.
+- PR #13 remains Draft/open/unmerged and is not the current development branch head. Preview deployment success is not full acceptance.
