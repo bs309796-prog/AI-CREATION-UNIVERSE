@@ -191,6 +191,21 @@ export async function onRequestPost({request,env}){
   ]);
   return send({success:true,readiness:{configured:!!account,mode:account?(account.key_id.startsWith("rzp_test_")?"test":"live"):null,enabled:!!account?.enabled,encryptionKeyReady:!!env.PAYMENT_ENCRYPTION_KEY,webhookSecretConfigured:!!account?.encrypted_webhook_secret,webhookEndpoint:"/api/website-store-webhook",credentialsUpdatedAt:account?.updated_at||null},attemptCounts:(attempts.results||[]).map(x=>({status:x.status,total:Number(x.total)||0})),recentWebhookEvents:(events.results||[]).map(x=>({eventType:x.event_type,status:x.processing_status,receivedAt:x.received_at,processedAt:x.processed_at}))});
  }
+ if(a==="get_payment_ledger"){
+  const [attempts,refunds]=await Promise.all([
+   env.DB.prepare("SELECT p.id,p.order_id,o.order_number,p.gateway_order_id,p.gateway_payment_id,p.amount_minor,p.currency,p.status,p.failure_code,p.failure_description,p.created_at,p.updated_at FROM website_store_order_payments p JOIN website_store_orders o ON o.id=p.order_id AND o.project_id=p.project_id WHERE p.project_id=? ORDER BY p.created_at DESC LIMIT 100").bind(p).all(),
+   env.DB.prepare("SELECT r.id,r.order_id,o.order_number,r.gateway_payment_id,r.gateway_refund_id,r.amount_minor,r.currency,r.status,r.failure_description,r.created_at,r.updated_at FROM website_store_payment_refunds r JOIN website_store_orders o ON o.id=r.order_id AND o.project_id=r.project_id WHERE r.project_id=? ORDER BY r.created_at DESC LIMIT 100").bind(p).all()
+  ]);
+  const rows=[
+   ...(attempts.results||[]).map(x=>({id:x.id,orderId:x.order_id,orderNumber:x.order_number,type:"payment_attempt",gatewayReference:x.gateway_payment_id||x.gateway_order_id||null,amountMinor:Number(x.amount_minor)||0,currency:x.currency,status:x.status,failureCode:x.failure_code||"",failureDescription:x.failure_description||"",createdAt:x.created_at,updatedAt:x.updated_at})),
+   ...(refunds.results||[]).map(x=>({id:x.id,orderId:x.order_id,orderNumber:x.order_number,type:"refund",gatewayReference:x.gateway_refund_id||x.gateway_payment_id||null,amountMinor:Number(x.amount_minor)||0,currency:x.currency,status:x.status,failureCode:"",failureDescription:x.failure_description||"",createdAt:x.created_at,updatedAt:x.updated_at}))
+  ].sort((x,y)=>String(y.createdAt||"").localeCompare(String(x.createdAt||""))).slice(0,150);
+  const capturedGrossMinor=rows.filter(x=>x.type==="payment_attempt"&&x.status==="captured").reduce((sum,x)=>sum+x.amountMinor,0);
+  const refundsProcessedMinor=rows.filter(x=>x.type==="refund"&&x.status==="processed").reduce((sum,x)=>sum+x.amountMinor,0);
+  const refundsPendingMinor=rows.filter(x=>x.type==="refund"&&["requested","pending"].includes(x.status)).reduce((sum,x)=>sum+x.amountMinor,0);
+  const paymentPendingMinor=rows.filter(x=>x.type==="payment_attempt"&&["created","authorized"].includes(x.status)).reduce((sum,x)=>sum+x.amountMinor,0);
+  return send({success:true,summary:{transactionCount:rows.length,capturedGrossMinor,refundsProcessedMinor,refundsPendingMinor,netCapturedMinor:capturedGrossMinor-refundsProcessedMinor,paymentPendingMinor,failedCount:rows.filter(x=>["failed","refunded"].includes(x.status)).length},transactions:rows});
+ }
  if(a==="save_payment_credentials"){
   if(!env.PAYMENT_ENCRYPTION_KEY)return send({success:false,error:"Payment credential vault is not configured on this environment. Ask the platform administrator to configure PAYMENT_ENCRYPTION_KEY."},503);
   const activePayments=await env.DB.prepare("SELECT COUNT(*) AS count FROM website_store_order_payments WHERE project_id=? AND (status IN ('created','authorized','captured') OR refund_status IN ('requested','pending'))").bind(p).first();
