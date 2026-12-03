@@ -748,3 +748,11 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Validation remains pending against latest head; no browser acceptance or Production deployment claimed.
 
 - CI follow-up: first run for implementation head `1a43209` reported 395/396 tests passing; the sole failure was an older source-level regression assertion still expecting direct `makeId()` in Duplicate Section. The implementation correctly uses `createUniqueSectionId`; updated that assertion in test commit `4f2c789`. Revalidation against the corrected head is pending.
+
+
+### 2026-12-03 — ZIP CRC verification follows bounded metadata validation
+- Risk: JSZip eager CRC mode can decompress archive entries during `loadAsync`, before this importer applies declared per-file and aggregate uncompressed-size limits.
+- Resolution: load ZIP metadata without eager CRC pass; validate paths/count/declared sizes; then sequentially decompress each allowed entry, enforce actual byte length, calculate CRC32 against the central-directory checksum and cache verified bytes.
+- Regression coverage verifies the load mode and rejects altered bytes whose CRC no longer matches.
+- Source commit: `1a0e3426d9a7ab554d9c109698e86a7bba701aaf`; test commit: `0ef6d89a430aa88c46b9121c09becddc1ff9d51e`.
+- Validation: Actions run #1104 `47064005343`, 400/400 pass, 0 fail, 0 skipped; Vite build passed. Browser smoke skipped. Preview for source commit `0b3422e`: `https://90bdf5b4.ai-creation-universe.pages.dev`. Manual browser acceptance remains open; Production untouched.
