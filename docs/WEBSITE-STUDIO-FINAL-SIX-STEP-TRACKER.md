@@ -730,6 +730,7 @@ Production `main` and Production D1 unchanged.
 - [x] Added zero-row, partial-batch and retry-after-partial-legacy-refund regression tests.
 - [x] Exact source/test CI: workflow `47165700902`, commit `163ba9784f3a15dac1a81fc6913f954a987559e8`, **347/347 passed, 0 failed, 0 skipped**; Vite production build passed.
 - [x] Isolated Preview D1 workflow `47166653268` passed; migrations `0026` and `0027` applied and verified (**27 total**); Preview DB binding read back; Production DB verified distinct and unchanged.
+- [x] Added live Preview schema-shape verification; final code commit `c1c96b992a04004f3ec4d26ca74ccdb7eae3b1a4`, workflow `47167158523` confirms nullable TEXT `processing_claim_token` and existing `processing_started_at`.
 - [ ] Configure Cloudflare Access service-token secrets and run Preview app-shell, JS bundle and API-isolation runtime checks. Keep `PREVIEW_DB_ISOLATED` unset/false until Access protection is verified.
 
 Production `main`, Production D1, payment credentials and live Razorpay activity remain unchanged.
