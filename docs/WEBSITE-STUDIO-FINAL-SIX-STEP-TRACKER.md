@@ -784,3 +784,6 @@ Production main and Production D1 remain unchanged.
 
 
 **2026-12-04 exact-head result — strict Cloudflare pagination metadata:** workflow `47223550620` on code/test head `87ee2501091b5c0d06ab5a9777fb523216538793` passed **358/358 tests, 0 failed, 0 skipped**, and Vite production build passed. Preview D1 workflow `47223550440` succeeded with 27 migrations, verified webhook schema and Preview `DB` binding; Production DB remained distinct/unchanged. The Preview smoke step reached Cloudflare Access sign-in, but service-token secrets were empty, so app shell, JS bundle and API runtime were **not tested**. PR #15 remains Draft/unmerged; Production unchanged.
+
+
+**WS-SEC-026 pagination consistency follow-up (CI PENDING):** Collector now pins the initial `total_pages` and rejects any later page whose metadata changes, preventing a shortened page count from silently truncating the security policy list. Source `f25084e1`, regression `dd464128`. Exact-head validation run `47227899901` is pending; do not count this change as passed yet. Production unchanged.
