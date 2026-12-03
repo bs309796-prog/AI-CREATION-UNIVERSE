@@ -313,3 +313,46 @@ test("ZIP importer checks bounded entry CRCs after metadata limits and rejects c
     /failed its integrity check/i
   );
 });
+
+
+function fakeChunkStream(chunks) {
+  const handlers = new Map();
+  let paused = false;
+  return {
+    on(event, callback) {
+      handlers.set(event, callback);
+      return this;
+    },
+    pause() { paused = true; },
+    resume() {
+      for (const chunk of chunks) {
+        if (paused) return;
+        handlers.get("data")?.(chunk);
+      }
+      if (!paused) handlers.get("end")?.();
+    }
+  };
+}
+
+test("ZIP importer enforces actual decompressed byte limits while streaming entries", async () => {
+  const declared = new Uint8Array([1, 2, 3, 4]);
+  const oversized = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]);
+  const archive = {
+    files: {
+      "index.html": {
+        name: "index.html",
+        dir: false,
+        _data: { uncompressedSize: declared.byteLength, crc32: crc32ForTest(declared) },
+        async: async () => { throw new Error("buffered async() must not be used for ZIP entries"); },
+        internalStream: () => fakeChunkStream([oversized.subarray(0, 3), oversized.subarray(3)])
+      }
+    }
+  };
+  await assert.rejects(
+    () => prepareWebsiteZipImport(new Blob(["fake zip"]), {
+      JSZip: { loadAsync: async () => archive },
+      DOMParserCtor: class {}
+    }),
+    /actual decompressed size limit/i
+  );
+});
