@@ -1,4 +1,22 @@
 const COMPONENT_ID = /^[A-Za-z0-9_-]{1,80}$/;
+export function createUniqueReusableComponentId(components, candidate) {
+  if (typeof candidate !== "string" || !COMPONENT_ID.test(candidate)) {
+    throw new TypeError("A safe reusable component ID is required.");
+  }
+  const usedIds = new Set((Array.isArray(components) ? components : [])
+    .filter(component => component && typeof component.id === "string")
+    .map(component => component.id));
+  if (!usedIds.has(candidate)) return candidate;
+  const base = candidate.slice(0, 70);
+  let suffix = 2;
+  let uniqueId = `${base}-${suffix}`;
+  while (usedIds.has(uniqueId)) {
+    suffix += 1;
+    uniqueId = `${base}-${suffix}`;
+  }
+  return uniqueId;
+}
+
 
 export function attachReusableComponentLink(section, componentId) {
   if (!section || typeof section !== "object" || Array.isArray(section) ||
