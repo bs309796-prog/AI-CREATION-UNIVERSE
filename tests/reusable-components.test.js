@@ -191,3 +191,18 @@ test("Linked component edits preserve instance and symbol identity while propaga
  assert.equal(updated.reusableComponents[0].section.textToken, "accent");
  assert.equal(website.pages[0].sections[0].backgroundToken, undefined);
 });
+
+
+test("Editing an independent section does not update another page with a colliding section ID", () => {
+ const website = {
+  pages: [
+   { id: "page-a", sections: [{ id: "shared-section-id", title: "Target", linkedComponentId: "" }] },
+   { id: "page-b", sections: [{ id: "shared-section-id", title: "Unrelated", linkedComponentId: "" }] }
+  ],
+  reusableComponents: []
+ };
+ const updated = updateWebsiteLinkedComponent(website, "page-a", "shared-section-id", { title: "Changed target" });
+ assert.equal(updated.pages[0].sections[0].title, "Changed target");
+ assert.equal(updated.pages[1].sections[0].title, "Unrelated");
+ assert.equal(website.pages[0].sections[0].title, "Target");
+});
