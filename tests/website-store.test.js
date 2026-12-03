@@ -35,6 +35,7 @@ function mock(ownerHash) {
               if (query.includes("SELECT order_id,gateway_order_id,amount_minor,currency,status FROM website_store_order_payments")) return paymentAttempts.find(item => item.project_id === values[0] && item.idempotency_key === values[1]) || null;
               if (query.includes("SELECT attempt_number,gateway_order_id,amount_minor,currency,status FROM website_store_order_payments")) return paymentAttempts.filter(item => item.project_id === values[0] && item.order_id === values[1]).sort((a,b) => b.attempt_number - a.attempt_number)[0] || null;
               if (query.includes("SELECT key_id,encrypted_key_secret,enabled FROM website_store_payment_accounts")) return paymentAccounts.find(item => item.project_id === values[0]) || null;
+              if (query.includes("SELECT COUNT(*) AS count FROM website_store_order_payments")) return { count: paymentAttempts.filter(item => item.project_id === values[0] && (["created","authorized","captured"].includes(item.status) || ["requested","pending"].includes(item.refund_status))).length };
               if (query.includes("SELECT * FROM website_store_products WHERE project_id=? AND slug=?")) return products.find(item => item.project_id === values[0] && item.slug === values[1] && item.is_active === 1) || null;
               if (query.includes("SELECT currency,cod_enabled")) return settings;
               if (query.includes("SELECT store_name,currency")) return settings;
@@ -480,5 +481,17 @@ test("owner can disable new online checkout without deleting payment credentials
   const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "disable_online_payments" }), env: { DB: db } });
   assert.equal(response.status, 200);
   assert.equal(db.paymentAccounts[0].enabled, 0);
+  assert.equal(db.paymentAccounts.length, 1);
+});
+
+
+test("owner cannot replace or remove Razorpay credentials while payment or refund obligations remain", async () => {
+  const db = mock(await hash(OWNER));
+  db.paymentAccounts.push({ project_id: PROJECT, provider: "razorpay", key_id: "rzp_test_abcdefgh1234", enabled: 0 });
+  db.paymentAttempts.push({ project_id: PROJECT, order_id: "order-0001", status: "captured", refund_status: null });
+  const removed = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "remove_payment_credentials" }), env: { DB: db } });
+  assert.equal(removed.status, 409);
+  const replaced = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "save_payment_credentials", keyId: "rzp_test_abcdefgh1234", keySecret: "s".repeat(24), webhookSecret: "w".repeat(24) }), env: { DB: db, PAYMENT_ENCRYPTION_KEY: "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=" } });
+  assert.equal(replaced.status, 409);
   assert.equal(db.paymentAccounts.length, 1);
 });
