@@ -8,7 +8,20 @@ const OWNER_EMAIL = String(process.env.PREVIEW_ACCESS_EMAIL || "").trim().toLowe
 const PROJECT_NAME = "ai-creation-universe";
 const PREVIEW_DOMAIN = "*.ai-creation-universe.pages.dev";
 
-export function isVerifiedOwnerOnlyAccessPolicy(policy, ownerEmail) {\n  const expectedEmail = String(ownerEmail || "").trim().toLowerCase();\n  const include = Array.isArray(policy?.include) ? policy.include : [];\n  const exclude = Array.isArray(policy?.exclude) ? policy.exclude : [];\n  const require = Array.isArray(policy?.require) ? policy.require : [];\n  return policy?.name === "Allow Website Studio owner Preview access" &&\n    policy?.decision === "allow" &&\n    include.length === 1 &&\n    include[0]?.email?.email?.toLowerCase() === expectedEmail &&\n    exclude.length === 0 &&\n    require.length === 0;\n}\n\nexport function planOwnerOnlyAccessPolicy(policies, ownerEmail) {
+export function isVerifiedOwnerOnlyAccessPolicy(policy, ownerEmail) {
+  const expectedEmail = String(ownerEmail || "").trim().toLowerCase();
+  const include = Array.isArray(policy?.include) ? policy.include : [];
+  const exclude = Array.isArray(policy?.exclude) ? policy.exclude : [];
+  const require = Array.isArray(policy?.require) ? policy.require : [];
+  return policy?.name === "Allow Website Studio owner Preview access" &&
+    policy?.decision === "allow" &&
+    include.length === 1 &&
+    include[0]?.email?.email?.toLowerCase() === expectedEmail &&
+    exclude.length === 0 &&
+    require.length === 0;
+}
+
+export function planOwnerOnlyAccessPolicy(policies, ownerEmail) {
   const list = Array.isArray(policies) ? policies : [];
   if (list.some(item => item.decision === "bypass")) {
     throw new Error("A Bypass policy exists on the Pages Preview Access application. Remove/review it manually; refusing to enable Preview writes.");
