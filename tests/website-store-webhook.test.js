@@ -417,9 +417,9 @@ test("partial and legacy refund zero-row writes remain retryable and unacknowled
     let payload;
     if (item.partial) {
       db.refunds.push({ id: "refund-zero-row", project_id: PROJECT, order_id: db.attempt.order_id, payment_attempt_id: "attempt-1", gateway_payment_id: "pay_gateway123", gateway_refund_id: null, amount_minor: 5000, currency: "INR", status: "pending" });
-      payload = { refund: { entity: { id: "rfnd_zero_partial", payment_id: "pay_gateway123", amount: 5000, currency: "INR", status: item.status, error_description: "Refund rejected", notes: { refund_record_id: "refund-zero-row" } } } };
+      payload = { refund: { entity: { id: "rfnd_zeropartial", payment_id: "pay_gateway123", amount: 5000, currency: "INR", status: item.status, error_description: "Refund rejected", notes: { refund_record_id: "refund-zero-row" } } } };
     } else {
-      payload = { refund: { entity: { id: "rfnd_zero_legacy", payment_id: "pay_gateway123", amount: 20500, currency: "INR", status: item.status, error_description: "Refund rejected" } } };
+      payload = { refund: { entity: { id: "rfnd_zerolegacy", payment_id: "pay_gateway123", amount: 20500, currency: "INR", status: item.status, error_description: "Refund rejected" } } };
     }
     db.zeroNextBatchIndex = 0;
     const result = await invoke(db, { event: item.event, payload }, item.eventId);
@@ -436,7 +436,7 @@ test("partial refund processed zero-row standalone update is never acknowledged"
   Object.assign(db.order, { payment_status: "paid" });
   db.refunds.push({ id: "refund-zero-standalone", project_id: PROJECT, order_id: db.attempt.order_id, payment_attempt_id: "attempt-1", gateway_payment_id: "pay_gateway123", gateway_refund_id: null, amount_minor: 5000, currency: "INR", status: "pending" });
   db.zeroPartialRefundWrite = true;
-  const event = { event: "refund.processed", payload: { refund: { entity: { id: "rfnd_zero_standalone", payment_id: "pay_gateway123", amount: 5000, currency: "INR", status: "processed", notes: { refund_record_id: "refund-zero-standalone" } } } } };
+  const event = { event: "refund.processed", payload: { refund: { entity: { id: "rfnd_zerostandalone", payment_id: "pay_gateway123", amount: 5000, currency: "INR", status: "processed", notes: { refund_record_id: "refund-zero-standalone" } } } } };
   const result = await invoke(db, event, "evt_zero_partial_standalone_123");
   assert.equal(result.status, 409);
   assert.equal(db.refunds[0].status, "pending");
