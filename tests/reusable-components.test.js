@@ -137,3 +137,26 @@ test("Portable packages never transfer project-local linked symbol references", 
  }, options);
  assert.equal(imported.section.linkedComponentId || "", "");
 });
+
+import { detachReusableComponentInstance } from "../src/studio/reusable-component-links.js";
+
+test("Unlinking one reusable component instance leaves other instances and library source linked", () => {
+ const website = {
+  pages: [
+   { id: "page-a", sections: [{ id: "instance-a", title: "Independent now", linkedComponentId: "symbol-1" }] },
+   { id: "page-b", sections: [{ id: "instance-b", title: "Still linked", linkedComponentId: "symbol-1" }] }
+  ],
+  reusableComponents: [{ id: "symbol-1", name: "Shared", section: { id: "source", title: "Library source" } }]
+ };
+ const updated = detachReusableComponentInstance(website, "page-a", "instance-a");
+ assert.equal(updated.pages[0].sections[0].linkedComponentId, "");
+ assert.equal(updated.pages[1].sections[0].linkedComponentId, "symbol-1");
+ assert.equal(updated.reusableComponents[0].section.title, "Library source");
+ assert.equal(website.pages[0].sections[0].linkedComponentId, "symbol-1");
+});
+
+test("Unlinking a missing or already independent section is a safe no-op", () => {
+ const website = { pages: [{ id: "page", sections: [{ id: "section", title: "Copy" }] }] };
+ assert.equal(detachReusableComponentInstance(website, "page", "section"), website);
+ assert.equal(detachReusableComponentInstance(website, "missing", "section"), website);
+});
