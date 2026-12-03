@@ -590,3 +590,9 @@ For every task update, record:
 - Added regression test covering token propagation across pages, explicit color propagation, preservation of instance/source IDs and link identity, and immutable input data.
 - Source commit `939e43c`; test commit/current code-test head `8d40faf`. Actions run `47058275814` was QUEUED when recorded; CI/build and exact-head Preview remain pending. Do not mark accepted until the real editor behavior is verified.
 - WS-ED-016 IN PROGRESS; Step 1 ACTIVE; Step 2 NOT STARTED. PR #13 OPEN/DRAFT/unmerged and mergeable=false; no Production changes.
+
+## 2026-12-03 — WS-ED-016 independent section collision isolation
+
+- Corrected linked-component update matching: independent sections now require both page ID and section ID to match; linked instances continue to match their reusable symbol ID. This prevents an unrelated section on another page with a colliding section ID from being modified.
+- Added regression test for duplicate IDs across independent pages and immutable original input. Implementation `96d6757`; test/current code-test head `71c9587`.
+- CI/Preview for this head pending. Previous head's 381 passing tests are not evidence for this change. WS-ED-016 IN PROGRESS; Step 1 ACTIVE; Step 2 NOT STARTED; production untouched.
