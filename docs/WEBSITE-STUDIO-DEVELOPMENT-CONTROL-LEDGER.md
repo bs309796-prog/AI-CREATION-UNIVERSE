@@ -787,3 +787,9 @@ At the end of every session append:
 - Audit found normalization sliced the incoming library to 30 raw entries before validation. Malformed records at the start could therefore cause valid reusable components later in the saved list to be silently discarded.
 - Changed normalization to skip invalid records and collect up to 30 valid normalized components. Added regression coverage with 45 malformed entries before valid entries.
 - Implementation `6dd0ea93fff89bdb5d7f3fd70dd51902ce14be92`; test/current code-test head `189d559279530dafdfe3fb37b5eecdf48e1ae8a5`. Exact-head CI/Preview pending. Previous head `36bd6a1` passed 385/385 tests; that does not verify this change. WS-ED-016 IN PROGRESS; browser acceptance pending; PR #13 open/draft/unmerged; production untouched.
+
+## WS-ED-016 follow-up — bounded safe reusable-component ID allocation — 2026-12-03
+
+- Audit found duplicate reusable IDs relied on repeatedly calling `options.nextId()` until a unique value appeared. A faulty/repeating ID helper could loop indefinitely; an unsafe generated ID could also enter normalized state.
+- Normalization now validates generated IDs and resolves collisions with deterministic bounded suffix allocation. Added regression tests for duplicate source IDs, a helper that always returns the same ID, and an unsafe helper result.
+- Implementation `ab57d78571b2df733f30a07186a51135b8fcd030`; tests `d6b9658376bde1b0c5064ca51a3ed5ed6701389a` and expectation correction `a420b18018fbe79f2637b03137ab65f1a347eabb`. Exact-head CI/Preview pending. Previous head `8b19d4c` passed 386/386 tests; that result does not verify this change. WS-ED-016 IN PROGRESS; browser acceptance pending; PR #13 open/draft/unmerged; production untouched.
