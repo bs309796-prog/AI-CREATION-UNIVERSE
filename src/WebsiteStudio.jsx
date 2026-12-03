@@ -1605,7 +1605,7 @@ export default function WebsiteStudio({ onBack }) {
   const [storeProductStatus, setStoreProductStatus] = useState("all");
   const [storeCategorySearch, setStoreCategorySearch] = useState("");
   const [storeSettings, setStoreSettings] = useState({ store_name: "", currency: "INR", cod_enabled: 1, shipping_fee_minor: 0, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 });
-  const [storePaymentConfig, setStorePaymentConfig] = useState({ provider: "razorpay", configured: false, mode: null, enabled: false, webhookConfigured: false });
+  const [storePaymentConfig, setStorePaymentConfig] = useState({ provider: "razorpay", configured: false, mode: null, enabled: false, webhookConfigured: false, activationReady: false, activationReason: "Save Razorpay credentials for this website first." });
   const [storePaymentDraft, setStorePaymentDraft] = useState({ keyId: "", keySecret: "", webhookSecret: "" });
   const [storeOrders, setStoreOrders] = useState([]);
   const [storeOrderSearch, setStoreOrderSearch] = useState("");
@@ -2220,10 +2220,33 @@ export default function WebsiteStudio({ onBack }) {
     setStoreLoading(true);
     try {
       await storeRequest("remove_payment_credentials");
-      setStorePaymentConfig({ provider: "razorpay", configured: false, mode: null, enabled: false, webhookConfigured: false });
+      setStorePaymentConfig({ provider: "razorpay", configured: false, mode: null, enabled: false, webhookConfigured: false, activationReady: false, activationReason: "Save Razorpay credentials for this website first." });
       setStorePaymentDraft({ keyId: "", keySecret: "", webhookSecret: "" });
       setMessage("Saved payment credentials removed.");
     } catch (error) { setMessage(error.message || "Could not remove payment credentials."); }
+    finally { setStoreLoading(false); }
+  };
+  const enableStorePayments = async () => {
+    if (!storePaymentConfig.activationReady) return;
+    if (!window.confirm("Enable Razorpay checkout for this website? Customers will be able to make real payments if live credentials are configured.")) return;
+    setStoreLoading(true);
+    try {
+      const result = await storeRequest("enable_online_payments");
+      const config = await storeRequest("get_payment_configuration");
+      setStorePaymentConfig(config.configuration || storePaymentConfig);
+      setMessage(result.message || "Online payments enabled.");
+    } catch (error) { setMessage(error.message || "Payment activation is still blocked."); }
+    finally { setStoreLoading(false); }
+  };
+  const disableStorePayments = async () => {
+    if (!window.confirm("Disable new online checkouts for this website? Existing payments and refunds will still be reconciled.")) return;
+    setStoreLoading(true);
+    try {
+      const result = await storeRequest("disable_online_payments");
+      const config = await storeRequest("get_payment_configuration");
+      setStorePaymentConfig(config.configuration || storePaymentConfig);
+      setMessage(result.message || "New online checkouts disabled.");
+    } catch (error) { setMessage(error.message || "Could not disable online payments."); }
     finally { setStoreLoading(false); }
   };
   const saveStoreSettings = async () => {
@@ -4476,6 +4499,9 @@ export default function WebsiteStudio({ onBack }) {
             <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginTop: 10 }}>
               <span style={{ fontSize: 12 }}>Status: <strong>{storePaymentConfig.configured ? (storePaymentConfig.mode || "configured").toUpperCase() + " credentials saved" : "Not configured"}</strong> · Checkout: <strong>{storePaymentConfig.enabled ? "Enabled" : "Not active yet"}</strong></span>
               <button style={buttonStyle} onClick={saveStorePaymentCredentials} disabled={storeLoading}>Encrypt & Save Credentials</button>
+              {storePaymentConfig.configured && !storePaymentConfig.enabled && <button style={{ ...buttonStyle, background: "#0f766e", color: "#fff" }} onClick={enableStorePayments} disabled={storeLoading || !storePaymentConfig.activationReady}>Enable Online Payments</button>}
+              {storePaymentConfig.enabled && <button style={{ ...buttonStyle, background: "#991b1b", color: "#fff" }} onClick={disableStorePayments} disabled={storeLoading}>Disable New Online Payments</button>}
+              {storePaymentConfig.activationReason && <small style={{ flexBasis: "100%", fontSize: 12, opacity: .82 }}>Activation readiness: {storePaymentConfig.activationReady ? "Ready for owner confirmation" : storePaymentConfig.activationReason}</small>}
               {storePaymentConfig.configured && <button style={buttonStyle} onClick={removeStorePaymentCredentials} disabled={storeLoading}>Remove Credentials</button>}
             </div>
           </div>
