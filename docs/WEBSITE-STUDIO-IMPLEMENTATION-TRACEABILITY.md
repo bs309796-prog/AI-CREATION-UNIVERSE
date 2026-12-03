@@ -459,3 +459,11 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 | Infrastructure | Pages Preview D1 and Shared Hosting Preview D1-only jobs passed in run `47070434841`; R2/Worker and Access jobs skipped/gated. | Shared hosting remains partial/blocked. |
 
 The owner's required sequence is Website Studio development 100%, then consolidated testing/bug fixing, then NEXUS ESPORTS completion and publication; tournament proceeds are intended to fund AI CREATION UNIVERSE. Do not start Game Studio now. This owner sequencing is a project constraint, not a claim of feature completion.
+
+
+
+## CI result confirmation — 2026-12-03
+
+- Follow-up code commit `0655b6afa3ee374e4e2c8ba781e7572aa00c4cde` was validated by GitHub Actions run `47070828792`: **277 tests passed, 0 failed, 0 skipped**; Vite production build passed; Preview D1 provisioning passed; Shared Hosting Preview D1-only preparation passed. Cloudflare Access and full R2/Worker deployment were skipped by their explicit gates.
+- This closes the current automated regression/build failure for the reorder-accessibility test only. It does **not** complete the entire Website Studio Step 1 or overall Website Studio. Actual editor interactions, touch/keyboard/browser checks, all remaining scope requirements and later Preview integrations remain to be developed/accepted.
+- Run `47070828792` validated code commit `0655b6a`; subsequent commits update only project-control documentation. Production `main` remains unchanged.
