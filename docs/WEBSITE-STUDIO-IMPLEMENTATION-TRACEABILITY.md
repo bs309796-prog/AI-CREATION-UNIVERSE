@@ -728,3 +728,11 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Source audit found that saving or importing a reusable component appended a newly generated ID without checking the existing library. A rare collision could make `.find(component.id)` resolve the wrong symbol and link unrelated instances to it.
 - Added `createUniqueReusableComponentId`, which validates the candidate and deterministically suffixes collisions against the current library. Both Save Selected Section and JSON package import now allocate inside the functional state update against current state, also rechecking the 30-item limit there.
 - Implementation commits: `be2c482` (allocator), `747b132` (save/import integration). Regression tests: `57567f8`. Exact-head CI and Preview pending; browser acceptance pending; PR #13 remains open/draft/unmerged; production untouched.
+
+
+### 2026-12-03 — Duplicate Page reusable-component isolation
+- Finding: duplicate page cloned section link IDs despite assigning new section IDs, so copied sections could remain linked to the same reusable symbol as the original page.
+- Resolution: clear `linkedComponentId` on every duplicated section. Original page and library source are not modified.
+- Regression test added for duplicate-page behavior.
+- Evidence commits: `8bc5e472d4b8d8297fd464c137f0cea16b046c09` (implementation), `bca60fdf18e817926056cea6b3c66c4112cc802d` (test).
+- Validation state: pending CI and Preview; no manual browser acceptance recorded.
