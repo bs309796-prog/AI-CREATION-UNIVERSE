@@ -1021,3 +1021,6 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Five focused policy-planning tests added. Code commit 97b5366081e5ff6286259a257edca80cb4489f02; test commit/current PR head 218e515365dbd83ed9a60dc9b2a9e8e73483044c.
 - Workflow 47221259914 exact-head validation was in progress when recorded; no CI pass claimed.
 - Runtime gate: owner-configured service-token secrets and owner email, manually run Access provisioning, then confirm Preview shell, JS bundle and API isolation. Production unchanged.
+
+
+**WS-SEC-026 exact-head evidence:** workflow 47221259914 on source/test commit 218e515365dbd83ed9a60dc9b2a9e8e73483044c passed **352/352 tests, 0 failed, 0 skipped**, and Vite production build. Preview smoke was skipped for the PR event; Access/runtime acceptance is not claimed. Documentation-only updates follow the validated source/test commit.
