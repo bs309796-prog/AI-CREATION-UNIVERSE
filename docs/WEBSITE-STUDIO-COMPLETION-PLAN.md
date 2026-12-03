@@ -1421,3 +1421,12 @@ Do not describe the Website Studio as complete until the development scope above
 - Exact-head Actions run `47034224974`: **361/361 tests passed, 0 failed, 0 skipped; Vite build succeeded**. Preview smoke test skipped.
 - Cloudflare deployment confirmed for helper commit `6129337`; latest editor UI commit `947c790` is newer and not yet confirmed deployed. Browser/device acceptance remains outstanding.
 - WS-ED-016 remains IN PROGRESS pending manual validation of linked edits, unlink, delete-symbol detach, cross-project package import/export and token propagation. Step 1 ACTIVE; Step 2 NOT STARTED.
+
+## WS-ED-015 — Secure ZIP and folder import v1 — 2026-12-03
+
+- Added Import Website ZIP and Import Website Folder controls, backed by a shared validation/sanitization pipeline. Imports one HTML entry page plus referenced local CSS, raster images and web fonts; local CSS imports/assets are embedded. Import creates a fresh project only after processing succeeds.
+- Enforces 10 MB archive/folder total, 100 entries, 5 MB per file, 900 KB embedded asset data URLs, 100 KB HTML/CSS; rejects traversal, absolute/drive/backslash/encoded paths, symlinks, duplicate case-insensitive paths, unsupported extensions and corrupt/encrypted ZIPs. Removes scripts, frames, unsafe links/assets, event handlers, form actions, srcset/srcdoc, xlink:href and ping.
+- Limitation: v1 requires exactly one HTML entry. Other HTML pages and their navigation are not merged; this remains a follow-up scope gate.
+- Exact-head Actions run `47035193874`: **377/377 tests passed, 0 failed, 0 skipped; Vite build succeeded**. Preview smoke-test step skipped.
+- Cloudflare Preview successful for processor commit `255b966` at https://193b4903.ai-creation-universe.pages.dev; latest folder picker UI and final commit not yet confirmed deployed. Browser/device acceptance outstanding.
+- WS-ED-015 remains IN PROGRESS pending latest Preview confirmation and real ZIP/folder import, preview/export, failure atomicity, keyboard/mobile and multi-page scope acceptance. Step 1 ACTIVE; Step 2 NOT STARTED.
