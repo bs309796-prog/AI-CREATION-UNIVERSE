@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
   normalizeWebsiteZipPath,
   resolveWebsiteZipReference,
-  validateWebsiteZipEntries
+  validateWebsiteZipEntries,
+  prepareWebsiteZipImport
 } from "../src/studio/zip-import.js";
 
 const entry = (name, size = 10, extra = {}) => ({
@@ -71,4 +72,85 @@ test("ZIP validation counts directory entries against the archive entry cap", ()
   const manyDirectories = [entry("index.html")];
   for (let i = 0; i < 100; i += 1) manyDirectories.push({ name: `folder-${i}/`, dir: true, uncompressedSize: 0 });
   assert.throws(() => validateWebsiteZipEntries(manyDirectories), /more than 100 entries/i);
+});
+
+
+class FakeStyleNode {
+  constructor(textContent) { this.textContent = textContent; this.removed = false; }
+  remove() { this.removed = true; }
+}
+
+class FakeImportDocument {
+  constructor(styleText = "") {
+    this.title = "ZIP Imported Site";
+    this.documentElement = { lang: "en" };
+    this.body = { innerHTML: "<main><h1>Imported</h1></main>", querySelectorAll: () => [] };
+    this.styleNode = new FakeStyleNode(styleText);
+  }
+  querySelectorAll(selector) {
+    return selector === "style" && this.styleNode.textContent ? [this.styleNode] : [];
+  }
+  querySelector() { return null; }
+}
+
+function makeFakeZip(files) {
+  const archiveFiles = {};
+  for (const [name, value] of Object.entries(files)) {
+    const bytes = value instanceof Uint8Array ? value : new TextEncoder().encode(String(value));
+    archiveFiles[name] = {
+      name,
+      dir: false,
+      _data: { uncompressedSize: bytes.byteLength },
+      async: async type => type === "uint8array" ? bytes : bytes
+    };
+  }
+  return { loadAsync: async () => ({ files: archiveFiles }) };
+}
+
+test("ZIP importer embeds referenced raster assets and rewrites local CSS URLs", async () => {
+  const imageBytes = new Uint8Array([1, 2, 3, 4]);
+  const html = "<html><head><title>ZIP Imported Site</title></head><body><main>Imported</main></body></html>";
+  const fakeDocument = new FakeImportDocument(".hero{background-image:url(images/hero.webp)}");
+  class Parser { parseFromString() { return fakeDocument; } }
+  const result = await prepareWebsiteZipImport(new Blob(["fake zip"]), {
+    JSZip: makeFakeZip({ "index.html": html, "images/hero.webp": imageBytes }),
+    DOMParserCtor: Parser,
+    safeLinkTarget: value => value,
+    safeImageSource: value => value
+  });
+  assert.equal(result.name, "ZIP Imported Site");
+  assert.match(result.css, /data:image\/webp;base64,/);
+  assert.equal(result.importedAssetCount, 1);
+  assert.ok(result.embeddedAssetDataUrlChars > 0);
+  assert.ok(result.warnings.some(warning => warning.includes("one custom-code page")));
+});
+
+test("ZIP importer rejects archives over the compressed-size limit before extraction", async () => {
+  await assert.rejects(
+    () => prepareWebsiteZipImport({ size: 10 * 1024 * 1024 + 1 }, { JSZip: makeFakeZip({}), DOMParserCtor: class {} }),
+    /10 MB or smaller/i
+  );
+});
+
+test("ZIP importer reports corrupt or encrypted archives without exposing parser internals", async () => {
+  await assert.rejects(
+    () => prepareWebsiteZipImport(new Blob(["fake"]), {
+      JSZip: { loadAsync: async () => { throw new Error("internal parser detail"); } },
+      DOMParserCtor: class {}
+    }),
+    /invalid, encrypted, corrupted/i
+  );
+});
+
+test("ZIP importer refuses unsafe CSS data URLs such as SVG and HTML payloads", async () => {
+  const fakeDocument = new FakeImportDocument(".unsafe{background:url(data:image/svg+xml;base64,PHN2Zz4=)} .html{background:url(data:text/html;base64,PGgxPg==)}");
+  class Parser { parseFromString() { return fakeDocument; } }
+  const result = await prepareWebsiteZipImport(new Blob(["fake zip"]), {
+    JSZip: makeFakeZip({ "index.html": "<html><body><h1>Safe</h1></body></html>" }),
+    DOMParserCtor: Parser,
+    safeLinkTarget: value => value,
+    safeImageSource: value => value
+  });
+  assert.match(result.css, /background:none/);
+  assert.doesNotMatch(result.css, /data:image\/svg\+xml|data:text\/html/i);
 });
