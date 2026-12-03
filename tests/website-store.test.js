@@ -30,7 +30,7 @@ function mock(ownerHash) {
           return {
             async first() {
               if (query.includes("SELECT owner_key_hash")) return { owner_key_hash: ownerHash };
-              if (query.includes("SELECT provider,key_id,enabled,updated_at FROM website_store_payment_accounts")) return paymentAccounts.find(item => item.project_id === values[0]) || null;
+              if (query.includes("FROM website_store_payment_accounts WHERE project_id=?")) return paymentAccounts.find(item => item.project_id === values[0]) || null;
               if (query.includes("SELECT id,project_id,customer_email,currency,total_minor,payment_status,status FROM website_store_orders")) return orders.find(item => item.id === values[0] && item.project_id === values[1]) || null;
               if (query.includes("SELECT order_id,gateway_order_id,amount_minor,currency,status FROM website_store_order_payments")) return paymentAttempts.find(item => item.project_id === values[0] && item.idempotency_key === values[1]) || null;
               if (query.includes("SELECT attempt_number,gateway_order_id,amount_minor,currency,status FROM website_store_order_payments")) return paymentAttempts.filter(item => item.project_id === values[0] && item.order_id === values[1]).sort((a,b) => b.attempt_number - a.attempt_number)[0] || null;
@@ -71,6 +71,20 @@ function mock(ownerHash) {
                 const index = paymentAccounts.findIndex(item => item.project_id === values[0]);
                 if (index < 0) return { meta: { changes: 0 } };
                 paymentAccounts.splice(index, 1);
+                return { meta: { changes: 1 } };
+              }
+              if (query.startsWith("UPDATE website_store_payment_accounts SET enabled=1")) {
+                const [updated_at, project_id] = values;
+                const account = paymentAccounts.find(item => item.project_id === project_id);
+                if (!account || account.enabled) return { meta: { changes: 0 } };
+                Object.assign(account, { enabled: 1, updated_at });
+                return { meta: { changes: 1 } };
+              }
+              if (query.startsWith("UPDATE website_store_payment_accounts SET enabled=0")) {
+                const [updated_at, project_id] = values;
+                const account = paymentAccounts.find(item => item.project_id === project_id);
+                if (!account) return { meta: { changes: 0 } };
+                Object.assign(account, { enabled: 0, updated_at });
                 return { meta: { changes: 1 } };
               }
               if (query.startsWith("UPDATE website_store_orders SET status=")) {
@@ -423,4 +437,48 @@ test("storefront retry creates a fresh idempotency key and remains bound to the 
   assert.match(source, /action:"start_online_payment"[^}]*idempotencyKey:crypto\.randomUUID\(\)\.replace\(\/-\//);
   assert.match(source, /pendingOnlineOrder&&customer\.email\.trim\(\)\.toLowerCase\(\)!==pendingOnlineOrder\.email\.trim\(\)\.toLowerCase\(\)/);
   assert.doesNotMatch(source, /idempotencyKey:pendingOnlineOrder\.idempotencyKey/);
+});
+
+
+test("Razorpay owner activation stays locked until platform gate and credential vault are ready", async () => {
+  const { encryptPaymentSecret } = await import("../functions/api/_store-payment-vault.js");
+  const db = mock(await hash(OWNER));
+  const key = "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=";
+  db.paymentAccounts.push({
+    project_id: PROJECT, provider: "razorpay", key_id: "rzp_test_abcdefgh1234",
+    encrypted_key_secret: await encryptPaymentSecret("s".repeat(24), { PAYMENT_ENCRYPTION_KEY: key }),
+    encrypted_webhook_secret: await encryptPaymentSecret("w".repeat(24), { PAYMENT_ENCRYPTION_KEY: key }),
+    enabled: 0
+  });
+  const blocked = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "enable_online_payments" }), env: { DB: db, PAYMENT_ENCRYPTION_KEY: key } });
+  assert.equal(blocked.status, 409);
+  assert.equal(db.paymentAccounts[0].enabled, 0);
+  const config = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "get_payment_configuration" }), env: { DB: db, PAYMENT_ENCRYPTION_KEY: key } });
+  const data = await config.json();
+  assert.equal(data.configuration.activationReady, false);
+  assert.match(data.configuration.activationReason, /activation gate/i);
+});
+
+test("Razorpay test payments can be enabled only with explicit platform gates and decryptable credentials", async () => {
+  const { encryptPaymentSecret } = await import("../functions/api/_store-payment-vault.js");
+  const db = mock(await hash(OWNER));
+  const key = "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=";
+  db.paymentAccounts.push({
+    project_id: PROJECT, provider: "razorpay", key_id: "rzp_test_abcdefgh1234",
+    encrypted_key_secret: await encryptPaymentSecret("s".repeat(24), { PAYMENT_ENCRYPTION_KEY: key }),
+    encrypted_webhook_secret: await encryptPaymentSecret("w".repeat(24), { PAYMENT_ENCRYPTION_KEY: key }),
+    enabled: 0
+  });
+  const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "enable_online_payments" }), env: { DB: db, PAYMENT_ENCRYPTION_KEY: key, PAYMENT_ACTIVATION_ALLOWED: "true", PAYMENT_TEST_ENABLED: "true" } });
+  assert.equal(response.status, 200);
+  assert.equal(db.paymentAccounts[0].enabled, 1);
+});
+
+test("owner can disable new online checkout without deleting payment credentials", async () => {
+  const db = mock(await hash(OWNER));
+  db.paymentAccounts.push({ project_id: PROJECT, provider: "razorpay", key_id: "rzp_test_abcdefgh1234", enabled: 1 });
+  const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "disable_online_payments" }), env: { DB: db } });
+  assert.equal(response.status, 200);
+  assert.equal(db.paymentAccounts[0].enabled, 0);
+  assert.equal(db.paymentAccounts.length, 1);
 });
