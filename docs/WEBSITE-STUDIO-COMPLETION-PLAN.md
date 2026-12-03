@@ -1846,3 +1846,10 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Added `website-store-financial-ledger` to the validation workflow push branches in commit `31b8f1629a26692fbaacc32949a6252a073f3db1`; this workflow runs `npm test` and `npm run build`.
 - Validation of the workflow change and WS-PAY-021 final head is pending until a run for the exact new commit completes successfully. Existing 335/335 result is historical and does not validate later refinements.
 - PR #15 remains open; no Production merge or D1 mutation.
+
+
+## 2026-12-03 — WS-PAY-021 final-head CI result and integration gate
+
+- Exact feature head `af0a46bc4363af7923d54ba46fbaed1f1b7a93c7` passed GitHub Actions run `47097010972`: dependency installation, `npm test`, and `npm run build` succeeded.
+- Preview smoke was skipped by workflow condition (`workflow_dispatch` only); Preview runtime is still pending.
+- PR #15 is not merge-ready: GitHub reports `dirty`; feature branch is 25 commits ahead / 8 behind target `website-studio-completion`. Reconcile target commits and resolve conflicts without force-pushing; then rerun CI and Preview smoke. No merge or Production changes.
