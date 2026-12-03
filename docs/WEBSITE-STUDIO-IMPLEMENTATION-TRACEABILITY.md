@@ -609,3 +609,12 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Exact-head Actions run `47033822728`, job `144005011422`, commit `c7344ae7b0a5f29a4506a1680030a84303368202`: 359/359 pass, 0 failed, 0 skipped; Vite production build succeeds. Preview smoke step is skipped.
 - Cloudflare bot reports failed Preview for intermediate commit `64dc049`; later source fixes `08a4d9d`, `afa6cde`, `531dbf1` have no newer successful deployment confirmation in the current PR comment feed. Do not claim latest Preview success. The earlier `6013abe` Preview predates linked symbols.
 - WS-ED-016 remains IN PROGRESS pending real editor interaction and cross-project round-trip acceptance. Step 1 ACTIVE; Step 2 NOT STARTED.
+
+## 2026-12-03 — Single-instance linked component detach
+
+- Added `detachReusableComponentInstance` to `src/studio/reusable-component-links.js`. The helper detaches only the selected section, preserves content, does not mutate the input website, and leaves the reusable library and sibling linked instances intact.
+- Added selected-section UI status identifying its linked symbol and an **Unlink This Section** action. Deleting the library symbol remains a separate operation that detaches all its instances without content loss.
+- Added two regression tests for isolation and safe no-op behavior.
+- Exact-head Actions run `47034224974`, job `144006285454`, commit `508f3e98a4a6d7aa58fa9a9e08ebb824e5c2cfae`: 361/361 pass, 0 failed, 0 skipped; Vite build succeeds. Preview smoke test skipped.
+- Cloudflare deployment is confirmed for helper commit `6129337` only; newer editor UI commit `947c790` is not yet confirmed deployed. No interactive browser/device acceptance claimed.
+- WS-ED-016 remains IN PROGRESS; Step 1 ACTIVE, Step 2 NOT STARTED.
