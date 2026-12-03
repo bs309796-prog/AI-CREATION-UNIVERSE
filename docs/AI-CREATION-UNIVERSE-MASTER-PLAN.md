@@ -479,3 +479,5 @@ This update reconciles older checklist text in this document against the active 
 - CI run 47076778975 was queued at entry time. Payment APIs are not yet wired to these primitives; no online checkout is enabled.
 
 - Validation completed: workflow run 47076778975 passed on commit 72679126a0d69c1ba322035f070055ea48a8000f — 297/297 tests, 0 failed, 0 skipped; Vite production build passed; isolated Preview D1 and Shared Hosting Preview D1-only jobs passed; Preview D1 binding read back successfully and 19 migrations applied. R2, Cloudflare Access and full Shared Hosting Preview remained gated/skipped.
+
+- Validation completed: workflow run 47076778975 passed on commit 72679126a0d69c1ba322035f070055ea48a8000f — 297/297 tests, 0 failed, 0 skipped; Vite production build passed; isolated Preview D1 and Shared Hosting Preview D1-only jobs passed; Preview D1 binding read back successfully and 19 migrations applied. R2, Cloudflare Access and full Shared Hosting Preview remained gated/skipped.
