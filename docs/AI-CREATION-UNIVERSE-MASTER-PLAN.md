@@ -799,3 +799,7 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 ## 2026-12-03 — WS-PAY-019 payment-state integrity
 
 Added a concurrency guard to Razorpay captured-payment webhook reconciliation: the Store order can transition to paid only when its tenant-scoped payment attempt was successfully updated to the matching captured payment, and cancelled orders are excluded. Webhook event acknowledgement is delayed until reconciliation checks pass; concurrent conflicts return HTTP 409. Regression validation PR #14 passed **333/333 tests** and the production asset build (run `47092308622`). No Production main/D1 change or live payment activation occurred.
+
+## 2026-12-03 — WS-PAY-021 financial ledger
+
+Implemented an owner-only, tenant-scoped financial transaction ledger for Store payment attempts and refunds, with linked order IDs, gateway references and integer minor-unit reconciliation totals. Added a Store Manager ledger panel and regression test for arithmetic and tenant isolation. PR #15 CI run `47094473037` passed **335/335 tests** and production build. Preview smoke and external settlement reconciliation remain outstanding; no Production deployment or D1 change.
