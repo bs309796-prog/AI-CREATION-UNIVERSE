@@ -52,7 +52,12 @@ function mock(ownerHash) {
               return { results: [] };
             },
             async run() {
-              if (query.startsWith("INSERT INTO website_store_order_payments")) {\n                const [id, project_id, order_id, gateway_order_id, amount_minor, currency, idempotency_key, created_at, updated_at] = values;\n                paymentAttempts.push({ id, project_id, order_id, provider: "razorpay", payment_method: "razorpay", gateway_order_id, amount_minor, currency, status: "created", idempotency_key, created_at, updated_at });\n                return { meta: { changes: 1 } };\n              }\n              if (query.startsWith("INSERT INTO website_store_payment_accounts")) {
+              if (query.startsWith("INSERT INTO website_store_order_payments")) {
+                const [id, project_id, order_id, gateway_order_id, amount_minor, currency, idempotency_key, created_at, updated_at] = values;
+                paymentAttempts.push({ id, project_id, order_id, provider: "razorpay", payment_method: "razorpay", gateway_order_id, amount_minor, currency, status: "created", idempotency_key, created_at, updated_at });
+                return { meta: { changes: 1 } };
+              }
+              if (query.startsWith("INSERT INTO website_store_payment_accounts")) {
                 const [project_id, key_id, encrypted_key_secret, encrypted_webhook_secret, created_at, updated_at] = values;
                 const existing = paymentAccounts.find(item => item.project_id === project_id);
                 if (existing) Object.assign(existing, { key_id, encrypted_key_secret, encrypted_webhook_secret, enabled: 0, updated_at });
