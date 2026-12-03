@@ -918,3 +918,11 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - GitHub compare: **32 ahead / 0 behind**; PR #15 `mergeable=true`, open/unmerged.
 - CI run `47099019853` passed on the exact merge commit: dependency installation, regression tests, and production build succeeded. Cloudflare Preview smoke skipped; no runtime validation claim.
 - Production `main` remains `b5f5ad1eef6e51defbd337790f5d88a78a8acb1a`; no Production D1 changes or live Razorpay activity.
+
+
+
+### WS-PAY-021 — Preview smoke test evidence (2026-12-03)
+
+- `scripts/preview-smoke.mjs` now uses a validated `PREVIEW_BASE_URL`; workflow maps the selected Git ref to its Pages Preview host. Configured but rejected Cloudflare Access credentials now fail the smoke step. Commits: `a8019569d953db9d249f8945594a09bf994d574b`, `96feae0d2e8a70eb343af34b92141094306e278f`, `a469d9be9a26906b30c831007e2fcef653780feb`.
+- CI run `47099627781`: **335/335 tests passed**, Vite build passed. Smoke step output identified Cloudflare Access sign-in and no configured `CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET`; app shell, JS bundle and API isolation were not checked. No Preview runtime acceptance is claimed.
+- PR #15 is draft/open, 39 ahead / 0 behind and mergeable. Production `main`/D1 and payment activation remain untouched. Add Access service-token secrets in GitHub repository settings and rerun before treating Preview as validated.
