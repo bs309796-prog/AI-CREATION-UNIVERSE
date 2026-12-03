@@ -139,3 +139,18 @@ test("Razorpay refund.processed webhook marks the captured payment and order ref
   assert.equal(db.order.payment_status, "refunded");
   assert.equal(db.events[0].processing_status, "processed");
 });
+
+
+test("Razorpay refund.failed webhook keeps the payment captured and records the failure", async () => {
+  const db = await configuredDb();
+  Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured", refund_status: "pending" });
+  Object.assign(db.order, { payment_status: "paid" });
+  const event = { event: "refund.failed", payload: { refund: { entity: { id: "rfnd_gateway123", payment_id: "pay_gateway123", status: "failed", error_description: "Bank rejected refund" } } } };
+  const response = await invoke(db, event, "evt_refund_fail_123");
+  assert.equal(response.status, 200);
+  assert.equal(db.attempt.status, "captured");
+  assert.equal(db.attempt.refund_status, "failed");
+  assert.equal(db.attempt.refund_failure_description, "Bank rejected refund");
+  assert.equal(db.order.payment_status, "paid");
+  assert.equal(db.events[0].processing_status, "processed");
+});
