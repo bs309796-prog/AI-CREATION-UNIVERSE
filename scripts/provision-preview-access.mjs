@@ -37,11 +37,12 @@ export async function collectCloudflarePages(fetchPage, resultKey) {
     }
     records.push(...pageRecords);
     const reportedPages = payload?.result_info?.total_pages;
-    if (reportedPages !== undefined) {
-      totalPages = Number(reportedPages);
-      if (!Number.isInteger(totalPages) || totalPages < 1 || totalPages > 100) {
-        throw new Error("Cloudflare list response returned an invalid or excessive page count.");
-      }
+    if (reportedPages === undefined || reportedPages === null) {
+      throw new Error("Cloudflare list response omitted pagination metadata; refusing to assume the first page is complete.");
+    }
+    totalPages = Number(reportedPages);
+    if (!Number.isInteger(totalPages) || totalPages < 1 || totalPages > 100) {
+      throw new Error("Cloudflare list response returned an invalid or excessive page count.");
     }
     if (pageRecords.length === 0 && page > 1) {
       throw new Error("Cloudflare list pagination ended before all reported pages were retrieved.");
