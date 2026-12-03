@@ -2012,3 +2012,6 @@ The Preview Access provisioner now retrieves every page of Cloudflare Access app
 
 
 **Security audit follow-up — inconsistent pagination metadata (2026-12-04):** Cloudflare list responses could report a different `total_pages` on subsequent pages; the collector now requires the value to remain stable and fails closed if it changes. Added a regression for a page-1 total of 3 followed by page-2 total of 1. Source `f25084e1`, test `dd464128`. Exact-head CI `47227899901` is pending. No Production changes.
+
+
+**Validation update — pagination metadata consistency (2026-12-04):** Exact-head workflow `47227899901` on test commit `dd46412829c41c6007b7d0afa686e108278696c8` passed **359/359 tests, 0 failed, 0 skipped**, and Vite build passed. New regression verifies inconsistent Cloudflare page totals fail closed. Preview D1 workflow `47227889078` succeeded (27 migrations, claim-token schema and Preview binding verified; Production D1 distinct/unchanged). PR validation skipped Preview runtime smoke; Access/service-token gate remains open. Production unchanged.
