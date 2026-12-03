@@ -1,6 +1,7 @@
 import { getPlatformUser } from "./_platform-auth.js";
 import { verifyWebsitePublicOrigin, withWebsiteCors, websitePreflightResponse } from "./_website-public-origin.js";
 import { previewDatabaseIsolated, previewDatabaseIsolationError } from "./_contact.js";
+import { encryptPaymentSecret, validateRazorpayCredentials } from "./_store-payment-vault.js";
 const PROJECT_RE=/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i, KEY_RE=/^[A-Za-z0-9_-]{40,64}$/, ID_RE=/^[A-Za-z0-9_-]{8,80}$/;
 function reply(data,status=200){return Response.json(data,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});}
 function clean(v,n=1000){return typeof v==="string"?v.trim().slice(0,n):"";}
@@ -64,6 +65,23 @@ export async function onRequestPost({request,env}){
  }
  let platformUser=null;try{platformUser=await getPlatformUser(request,env);}catch(authError){return send({success:false,error:authError?.message||"Platform account session is invalid."},authError?.status||401);}
  if(!await owner(env.DB,p,clean(b.ownerKey,80),platformUser?.id||null))return send({success:false,error:"Website owner authentication failed."},401);
+ if(a==="get_payment_configuration"){
+  const row=await env.DB.prepare("SELECT provider,key_id,enabled,updated_at FROM website_store_payment_accounts WHERE project_id=? LIMIT 1").bind(p).first();
+  return send({success:true,configuration:row?{provider:row.provider,configured:true,mode:row.key_id.startsWith("rzp_test_")?"test":"live",enabled:!!row.enabled,webhookConfigured:true,updatedAt:row.updated_at}:{provider:"razorpay",configured:false,mode:null,enabled:false,webhookConfigured:false}});
+ }
+ if(a==="save_payment_credentials"){
+  if(!env.PAYMENT_ENCRYPTION_KEY)return send({success:false,error:"Payment credential vault is not configured on this environment. Ask the platform administrator to configure PAYMENT_ENCRYPTION_KEY."},503);
+  const credentials=validateRazorpayCredentials({keyId:b.keyId,keySecret:b.keySecret,webhookSecret:b.webhookSecret});
+  if(!credentials.valid)return send({success:false,error:credentials.error},400);
+  const encryptedKeySecret=await encryptPaymentSecret(credentials.keySecret,env);
+  const encryptedWebhookSecret=await encryptPaymentSecret(credentials.webhookSecret,env);
+  await env.DB.prepare("INSERT INTO website_store_payment_accounts (project_id,provider,key_id,encrypted_key_secret,encrypted_webhook_secret,credential_version,enabled,created_at,updated_at) VALUES (?,'razorpay',?,?,?,1,0,?,?) ON CONFLICT(project_id) DO UPDATE SET provider='razorpay',key_id=excluded.key_id,encrypted_key_secret=excluded.encrypted_key_secret,encrypted_webhook_secret=excluded.encrypted_webhook_secret,credential_version=1,enabled=0,updated_at=excluded.updated_at").bind(p,credentials.keyId,encryptedKeySecret,encryptedWebhookSecret,now,now).run();
+  return send({success:true,configuration:{provider:"razorpay",configured:true,mode:credentials.mode,enabled:false,webhookConfigured:true,activationRequired:true},message:"Credentials encrypted and saved. Online checkout remains disabled until payment creation, signed webhook verification and end-to-end activation are implemented."},201);
+ }
+ if(a==="remove_payment_credentials"){
+  await env.DB.prepare("DELETE FROM website_store_payment_accounts WHERE project_id=?").bind(p).run();
+  return send({success:true,removed:true});
+ }
  if(a==="get_settings"){
   const settings=await env.DB.prepare("SELECT store_name,currency,cod_enabled,shipping_fee_minor,tax_rate_bps,tax_label,tax_shipping_enabled FROM website_store_settings WHERE project_id=? LIMIT 1").bind(p).first();
   return send({success:true,settings:settings||{store_name:"",currency:"INR",cod_enabled:1,shipping_fee_minor:0,tax_rate_bps:0,tax_label:"Tax",tax_shipping_enabled:0}});
