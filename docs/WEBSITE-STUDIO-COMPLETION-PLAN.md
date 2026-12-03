@@ -1557,3 +1557,11 @@ Do not describe the Website Studio as complete until the development scope above
 - Implementation commit: `2e180b6d9a5c6e50237921192c58ab0c92f56809`; regression test commit: `223f5bd1f70691510fc8535612171b3c70b4e66a`. Added a test where declared size is smaller than streamed output and verified the buffered async path is not used.
 - Exact-head Actions run `47065461997` was QUEUED at this entry. No test/build pass or Preview deployment is claimed yet. Next: verify the real JSZip worker-stream API against installed JSZip 3.10.x, resolve any CI issues, obtain exact-head Preview and retain manual ZIP/browser acceptance as outstanding.
 - WS-ED-015 remains IN PROGRESS. PR #13 remains development-only; Production main, D1, DNS, secrets and customer data unchanged.
+
+
+## 2026-12-03 — WS-ED-015 streaming-limit validation and real JSZip integration follow-up
+
+- Streaming decompression hardening commit `2e180b6d9a5c6e50237921192c58ab0c92f56809` plus regression test `223f5bd1f70691510fc8535612171b3c70b4e66a` passed Actions run `47065568233`: **401/401 tests passed, 0 failed, 0 skipped**; Vite production build succeeded. The browser smoke step was skipped, so no browser acceptance is inferred.
+- A further integration gap was identified: the stream-limit test used a controlled fake stream. Added a real JSZip-generated DEFLATE archive test using the installed `jszip` package to exercise the actual worker-stream interface and CRC verification. Test commits: `a6c287b52a9350ef1cb2cb586b7a9db3e04f70a1`, fixture correction `bbfb36a611097953aff7c877b80de47eb8eaeceb`.
+- Exact-head Actions run `47065831065` was QUEUED when this entry was written. Do not claim real-JSZip integration passed until this run completes. Cloudflare Preview for these latest source/test commits is not yet confirmed. Manual Preview/browser acceptance remains outstanding.
+- WS-ED-015 remains IN PROGRESS. PR #13 remains OPEN/DRAFT/UNMERGED; Production `main`, D1, DNS, secrets and customer data unchanged.
