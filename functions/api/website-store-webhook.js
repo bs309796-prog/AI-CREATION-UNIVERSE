@@ -62,16 +62,19 @@ export async function onRequestPost({ request, env }) {
   const entity = selected.entity;
   const gatewayOrderId = selected.kind === "payment" ? entity?.order_id : null;
   const gatewayPaymentId = selected.kind === "refund" ? entity?.payment_id : entity?.id;
+  const gatewayRefundId = selected.kind === "refund" ? entity?.id : null;
+  const refundRecordId = selected.kind === "refund" ? String(entity?.notes?.refund_record_id || "") : "";
   if ((selected.kind === "payment" && !/^order_[A-Za-z0-9]+$/.test(gatewayOrderId || "")) ||
-      !/^pay_[A-Za-z0-9]+$/.test(gatewayPaymentId || "")) {
+      !/^pay_[A-Za-z0-9]+$/.test(gatewayPaymentId || "") ||
+      (selected.kind === "refund" && !/^rfnd_[A-Za-z0-9]+$/.test(gatewayRefundId || ""))) {
     return response({ success: false, error: "Webhook payment reference is invalid." }, 400);
   }
 
   try {
     const attempt = await env.DB.prepare(selected.kind === "payment"
       ? "SELECT p.project_id,p.order_id,p.gateway_order_id,p.gateway_payment_id,p.amount_minor,p.currency,p.status,p.refund_status,p.gateway_refund_id,o.total_minor,o.currency AS order_currency,o.payment_status,o.status AS order_status FROM website_store_order_payments p JOIN website_store_orders o ON o.id=p.order_id AND o.project_id=p.project_id WHERE p.gateway_order_id=? LIMIT 1"
-      : "SELECT p.project_id,p.order_id,p.gateway_order_id,p.gateway_payment_id,p.amount_minor,p.currency,p.status,o.total_minor,o.currency AS order_currency,o.payment_status,o.status AS order_status FROM website_store_order_payments p JOIN website_store_orders o ON o.id=p.order_id AND o.project_id=p.project_id WHERE p.gateway_payment_id=? LIMIT 1")
-      .bind(selected.kind === "payment" ? gatewayOrderId : gatewayPaymentId).first();
+      : "SELECT p.project_id,p.order_id,p.gateway_order_id,p.gateway_payment_id,p.amount_minor,p.currency,p.status,p.refund_status,p.gateway_refund_id,o.total_minor,o.currency AS order_currency,o.payment_status,o.status AS order_status,r.id AS refund_record_id,r.amount_minor AS ledger_refund_amount_minor,r.currency AS ledger_refund_currency,r.status AS ledger_refund_status,r.gateway_refund_id AS ledger_gateway_refund_id FROM website_store_order_payments p JOIN website_store_orders o ON o.id=p.order_id AND o.project_id=p.project_id LEFT JOIN website_store_payment_refunds r ON r.project_id=p.project_id AND r.payment_attempt_id=p.id AND (r.gateway_refund_id=? OR r.id=?) WHERE p.gateway_payment_id=? ORDER BY r.created_at DESC LIMIT 1")
+      .bind(...(selected.kind === "payment" ? [gatewayOrderId] : [gatewayRefundId, refundRecordId, gatewayPaymentId])).first();
     if (!attempt || (selected.kind === "payment" && attempt.gateway_order_id !== gatewayOrderId) ||
         (selected.kind === "refund" && attempt.gateway_payment_id !== gatewayPaymentId)) {
       return response({ success: false, error: "Payment reference was not found." }, 404);
@@ -131,6 +134,47 @@ export async function onRequestPost({ request, env }) {
         markEvent("processed")
       ]);
       return response({ success: true, event: body.event, status: "processed" });
+    }
+
+    if (selected.kind === "refund" && attempt.refund_record_id) {
+      if (attempt.ledger_refund_currency !== attempt.currency ||
+          entity.amount !== attempt.ledger_refund_amount_minor) {
+        return finish("failed", { reason: "refund_amount_or_currency_mismatch" }).then(() => response({ success: false, error: "Webhook refund does not match the stored refund request." }, 409));
+      }
+      if (attempt.ledger_gateway_refund_id && attempt.ledger_gateway_refund_id !== gatewayRefundId) {
+        return finish("failed", { reason: "refund_identity_conflict" }).then(() => response({ success: false, error: "Webhook refund ID does not match the stored refund request." }, 409));
+      }
+      if (body.event === "refund.failed") {
+        if (entity.status !== "failed" || !["requested", "pending"].includes(attempt.ledger_refund_status)) {
+          return finish("ignored", { reason: "partial_refund_failure_not_current" });
+        }
+        await env.DB.batch([
+          env.DB.prepare("UPDATE website_store_payment_refunds SET gateway_refund_id=?,status='failed',failure_description=?,updated_at=? WHERE id=? AND project_id=? AND status IN ('requested','pending')")
+            .bind(gatewayRefundId, String(entity.error_description || "Razorpay reported refund failure.").slice(0, 240), now, attempt.refund_record_id, attempt.project_id),
+          markEvent("processed")
+        ]);
+        return response({ success: true, event: body.event, status: "processed" });
+      }
+      if (entity.status !== "processed") return finish("ignored", { reason: "partial_refund_not_processed" });
+      if (attempt.ledger_refund_status === "processed" && attempt.ledger_gateway_refund_id === gatewayRefundId) {
+        return finish("processed", { duplicate: true });
+      }
+      if (!["requested", "pending"].includes(attempt.ledger_refund_status)) {
+        return finish("ignored", { reason: "partial_refund_state_not_active" });
+      }
+      await env.DB.prepare("UPDATE website_store_payment_refunds SET gateway_refund_id=?,status='processed',failure_description='',updated_at=? WHERE id=? AND project_id=? AND status IN ('requested','pending')")
+        .bind(gatewayRefundId, now, attempt.refund_record_id, attempt.project_id).run();
+      const totals = await env.DB.prepare("SELECT COALESCE(SUM(amount_minor),0) AS processed_minor FROM website_store_payment_refunds WHERE project_id=? AND payment_attempt_id=? AND status='processed'")
+        .bind(attempt.project_id, attempt.refund_record_id ? (await env.DB.prepare("SELECT payment_attempt_id FROM website_store_payment_refunds WHERE id=? AND project_id=? LIMIT 1").bind(attempt.refund_record_id, attempt.project_id).first())?.payment_attempt_id : "").first();
+      const fullyRefunded = Number(totals?.processed_minor || 0) >= attempt.amount_minor;
+      await env.DB.batch([
+        ...(fullyRefunded ? [
+          env.DB.prepare("UPDATE website_store_order_payments SET status='refunded',updated_at=? WHERE project_id=? AND order_id=? AND gateway_payment_id=? AND status='captured'").bind(now, attempt.project_id, attempt.order_id, gatewayPaymentId),
+          env.DB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid'").bind(now, attempt.order_id, attempt.project_id)
+        ] : []),
+        markEvent("processed")
+      ]);
+      return response({ success: true, event: body.event, status: "processed", fullyRefunded });
     }
 
     if (body.event === "refund.failed") {
