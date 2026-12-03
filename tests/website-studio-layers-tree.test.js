@@ -22,3 +22,13 @@ test("layer tree expansion is independently controlled per page", () => {
   assert.ok(editor.includes('const [collapsedLayerPageIds, setCollapsedLayerPageIds] = useState([]);'));
   assert.ok(editor.includes('setCollapsedLayerPageIds(current => expanded ? [...current, page.id] : current.filter(id => id !== page.id))'));
 });
+
+test("layers tree exposes accessible page and section reorder controls", () => {
+  assert.ok(editor.includes('aria-label={`Move page ${page.title} up`}'));
+  assert.ok(editor.includes('aria-label={`Move page ${page.title} down`}'));
+  assert.ok(editor.includes('aria-label={`Move ${section.title || section.type} up in layers`}'));
+  assert.ok(editor.includes('aria-label={`Move ${section.title || section.type} down in layers`}'));
+  assert.ok(editor.includes('onClick={() => movePage(pageIndex, -1)}'));
+  assert.ok(editor.includes('onClick={() => moveSection(sectionIndex, -1)}'));
+  assert.ok(editor.includes('disabled={activePage?.id !== page.id || sectionIndex === 0}'));
+});
