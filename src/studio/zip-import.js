@@ -284,7 +284,7 @@ export async function prepareWebsiteZipImport(file, {
       const name = attribute.name.toLowerCase();
       const value = attribute.value || "";
       if (name.startsWith("on") || name === "srcset" || name === "srcdoc" ||
-          name === "action" || name === "formaction") {
+          name === "action" || name === "formaction" || name === "xlink:href" || name === "ping") {
         element.removeAttribute(attribute.name);
         if (name === "action" || name === "formaction") warnings.add("Form submission actions were removed for safety. Reconnect forms to a trusted endpoint after import.");
         continue;
