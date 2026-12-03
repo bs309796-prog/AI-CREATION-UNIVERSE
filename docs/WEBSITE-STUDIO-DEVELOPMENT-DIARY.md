@@ -455,3 +455,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Workflow change commit: `31b8f1629a26692fbaacc32949a6252a073f3db1`.
 - This commit should trigger the branch validation workflow; run result is pending at the time of this entry. Do not infer success from the trigger alone. Verify that the run's head SHA is this commit and inspect test/build conclusion before marking WS-PAY-021 final-head validation complete.
 - PR #15 remains open and targets `website-studio-completion`. No merge, Production `main`, Production D1, Preview D1, credentials, or live payment activity was changed.
+
+
+## 2026-12-03 — WS-PAY-021 final-head CI result and PR integration gate
+
+- GitHub Actions run `47097010972` completed with conclusion `success` on exact head commit `af0a46bc4363af7923d54ba46bfaed1f1b7a93c7`.
+- Verified job `test-and-build`: dependency installation, `npm test`, and `npm run build` all succeeded. The Cloudflare Preview smoke step was **skipped** because the workflow runs it only for `workflow_dispatch`; this is not Preview runtime verification.
+- PR #15 remains open. GitHub currently reports `mergeable_state=dirty`, and compare reports the feature branch is 25 commits ahead and 8 commits behind `website-studio-completion`. Do not merge or force-update. Safely reconcile the 8 base-branch commits and resolve any conflicts, then rerun CI and perform Preview runtime validation.
+- CI evidence: https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/47097010972
+- Production `main`, Production D1, Preview D1, payment credentials, and live transactions remain unchanged.
