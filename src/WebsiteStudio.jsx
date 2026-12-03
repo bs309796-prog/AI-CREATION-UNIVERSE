@@ -8,7 +8,7 @@ import { csvCell } from "./studio/csv.js";
 import { normalizeSectionDesign } from "./studio/section-design.js";
 import { normalizeWebsiteDesignTokens } from "./studio/design-tokens.js";
 import { createReusableComponentPackage, parseReusableComponentPackage } from "./studio/reusable-component-package.js";
-import { attachReusableComponentLink, updateWebsiteLinkedComponent, removeReusableComponentAndDetach } from "./studio/reusable-component-links.js";
+import { attachReusableComponentLink, updateWebsiteLinkedComponent, removeReusableComponentAndDetach, detachReusableComponentInstance } from "./studio/reusable-component-links.js";
 import { auditCustomHtmlAccessibility } from "./studio/accessibility-audit.js";
 import { countUnbundledAssetReferences, countUnbundledNavigationReferences, countUnbundledStylesheetReferences, countUnbundledCssReferences, countRemovedSrcsetReferences } from "./studio/html-import.js";
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
@@ -2039,6 +2039,12 @@ export default function WebsiteStudio({ onBack }) {
       ...current,
       pages: current.pages.map(page => page.id === pageId ? { ...page, ...changes } : page)
     }));
+  };
+
+  const detachActiveReusableComponent = () => {
+    if (!activePage || !activeSection?.linkedComponentId) return;
+    setWebsite(current => detachReusableComponentInstance(current, activePage.id, activeSection.id));
+    setMessage("This section is now independent. Other linked instances remain connected.");
   };
 
   const updateSection = (sectionId, changes) => {
@@ -4499,6 +4505,14 @@ export default function WebsiteStudio({ onBack }) {
           {activeSection ? <>
             <hr />
             <h3>Edit Selected Section</h3>
+            {activeSection.linkedComponentId && <>
+              <p role="status" style={{ fontSize: 13, padding: 9, borderRadius: 8, background: "#eef2ff", color: "#3730a3" }}>
+                Linked to: {(website.reusableComponents || []).find(item => item.id === activeSection.linkedComponentId)?.name || "Reusable component"}
+              </p>
+              <button type="button" style={buttonStyle} onClick={detachActiveReusableComponent}>
+                Unlink This Section
+              </button>
+            </>}
             <label htmlFor="ws-section-type">Section Type</label>
             <select id="ws-section-type" style={inputStyle} value={activeSection.type}
               onChange={e => updateSection(activeSection.id, { type: e.target.value })}>
