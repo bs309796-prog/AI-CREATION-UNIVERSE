@@ -1954,3 +1954,10 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Implemented row-count validation for all webhook financial batch updates and the standalone partial-refund update. Event completion is separated from financial batches and only follows confirmed financial writes; retry handling reconciles partial legacy full-refund updates before acknowledging duplicates.
 - Added zero-row, partial-batch and retry regression cases. Exact source/test commit `163ba9784f3a15dac1a81fc6913f954a987559e8` passed workflow `47165700902`: **347/347 tests passed, 0 failed, 0 skipped**, Vite production build passed.
 - Preview smoke reached Cloudflare Access sign-in and skipped app/bundle/API runtime checks because Access service-token secrets are missing. Migration 0027 isolated Preview application/verification remains outstanding. Keep release gate closed; no Production merge/deployment or live Razorpay activity.
+
+
+### WS-PAY-025 — Preview D1 migration verified (2026-12-03)
+
+- Commit `6df57df9939bae300eb0ab9ad4b32420eabeb46a` adds the payment branch to the isolated Preview D1 provisioning trigger.
+- Workflow `47166653268` succeeded: Preview D1 `acu-website-studio-preview-db` (`d353b7b8-01b4-4cd4-a779-7a5eefdc2729`) applied and verified migrations `0026` and `0027`; 27 migrations total. Pages Preview `DB` binding read back successfully; Production D1 `7748e174-b1ff-4d00-ae99-33155bd2dafb` remained unchanged.
+- Exact source/test validation remains `47165700902`: **347/347 tests passed, 0 failed, 0 skipped**, Vite build passed. Preview Access/runtime checks remain pending; do not merge or activate Production payment flow until those gates pass.
