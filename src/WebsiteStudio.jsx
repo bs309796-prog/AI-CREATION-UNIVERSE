@@ -4502,7 +4502,7 @@ export default function WebsiteStudio({ onBack }) {
               {storePaymentConfig.configured && !storePaymentConfig.enabled && <button style={{ ...buttonStyle, background: "#0f766e", color: "#fff" }} onClick={enableStorePayments} disabled={storeLoading || !storePaymentConfig.activationReady}>Enable Online Payments</button>}
               {storePaymentConfig.enabled && <button style={{ ...buttonStyle, background: "#991b1b", color: "#fff" }} onClick={disableStorePayments} disabled={storeLoading}>Disable New Online Payments</button>}
               {storePaymentConfig.activationReason && <small style={{ flexBasis: "100%", fontSize: 12, opacity: .82 }}>Activation readiness: {storePaymentConfig.activationReady ? "Ready for owner confirmation" : storePaymentConfig.activationReason}</small>}
-              {storePaymentConfig.configured && <button style={buttonStyle} onClick={removeStorePaymentCredentials} disabled={storeLoading}>Remove Credentials</button>}
+              {storePaymentConfig.configured && <button style={buttonStyle} onClick={removeStorePaymentCredentials} disabled={storeLoading || storePaymentConfig.enabled}>Remove Credentials</button>}
             </div>
           </div>
         </div>
