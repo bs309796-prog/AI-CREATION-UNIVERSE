@@ -2221,6 +2221,8 @@ export default function WebsiteStudio({ onBack }) {
     const duplicate = {
       ...source,
       id: makeId(),
+      // Duplicating a linked instance creates an independent copy by default.
+      linkedComponentId: "",
       items: Array.isArray(source.items) ? [...source.items] : []
     };
     const sections = [...activePage.sections];
