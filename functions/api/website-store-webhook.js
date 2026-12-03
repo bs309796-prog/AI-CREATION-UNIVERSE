@@ -127,12 +127,25 @@ export async function onRequestPost({ request, env }) {
       }
       if (entity.status !== "captured") return finish("ignored", { reason: "provider_payment_not_captured" });
       if (attempt.status === "refunded" || (attempt.gateway_payment_id && attempt.gateway_payment_id !== entity.id)) return finish("failed", { reason: "payment_identity_conflict" });
-      await env.DB.batch([
+      const reconciliation = await env.DB.batch([
         env.DB.prepare("UPDATE website_store_order_payments SET gateway_payment_id=?,status='captured',failure_code='',failure_description='',updated_at=? WHERE project_id=? AND order_id=? AND status IN ('created','authorized','failed','captured') AND (gateway_payment_id IS NULL OR gateway_payment_id=?)")
           .bind(entity.id, now, attempt.project_id, attempt.order_id, entity.id),
-        env.DB.prepare("UPDATE website_store_orders SET payment_status='paid',updated_at=? WHERE id=? AND project_id=? AND payment_status='unpaid'").bind(now, attempt.order_id, attempt.project_id),
-        markEvent("processed")
+        env.DB.prepare("UPDATE website_store_orders SET payment_status='paid',updated_at=? WHERE id=? AND project_id=? AND payment_status='unpaid' AND status<>'cancelled' AND EXISTS (SELECT 1 FROM website_store_order_payments p WHERE p.project_id=? AND p.order_id=? AND p.gateway_payment_id=? AND p.status='captured')")
+          .bind(now, attempt.order_id, attempt.project_id, attempt.project_id, attempt.order_id, entity.id)
       ]);
+      if (Number(reconciliation?.[0]?.meta?.changes || 0) !== 1) {
+        await markEvent("failed").run();
+        return response({ success: false, error: "Payment attempt changed concurrently. Razorpay may retry this webhook." }, 409);
+      }
+      if (Number(reconciliation?.[1]?.meta?.changes || 0) !== 1) {
+        const currentOrder = await env.DB.prepare("SELECT payment_status,status FROM website_store_orders WHERE id=? AND project_id=? LIMIT 1")
+          .bind(attempt.order_id, attempt.project_id).first();
+        if (currentOrder?.payment_status !== "paid") {
+          await markEvent("failed").run();
+          return response({ success: false, error: "Order state changed during payment confirmation. Reconciliation is required." }, 409);
+        }
+      }
+      await markEvent("processed").run();
       return response({ success: true, event: body.event, status: "processed" });
     }
 
