@@ -645,3 +645,11 @@ For every task update, record:
 - Pending exact-head CI, Cloudflare Preview and real browser acceptance.
 
 - CI follow-up: first regression assertion was over-escaped and failed to match the correct implementation text (393/394 pass; implementation itself matched expected behavior). Assertion changed to an exact source-string check in test commit `ffc5f46bd1488d4c94f9e0f529aef671ff97e098`. Re-run validation pending.
+
+
+### 2026-12-03 — Page-local section ID collision protection
+- Risk: a generated section ID could collide with an existing section ID on the same page, making ID-based selection/update ambiguous.
+- Added a deterministic unique section ID allocator and applied it to Add Section, Insert Reusable Component, Duplicate Section and Duplicate Page copied sections.
+- Regression tests cover collisions, unsafe IDs and all editor action call sites.
+- Commits: allocator `628a494`; editor integration `f7ba666`, `acaa043`, `1a43209`; tests `7fd8e4d`, `26d5bad`.
+- Exact-head CI/Preview/browser verification pending; not production accepted.
