@@ -1908,3 +1908,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Migration: `0026_website_store_webhook_processing_lease.sql`. Added regression tests for active duplicate rejection and expired-lease recovery.
 - Exact-head CI run `47102193913` passed on `f5f4b1baedacf9bbedfd21f3fe2eaeec53fa9282`: **338/338 tests**, no failures/skips; production build passed.
 - Preview runtime is still unverified because Cloudflare Access service-token secrets are absent. PR #15 remains Draft/open; Production unchanged; no live payments.
+
+
+### WS-PAY-024 — Stale-worker fencing for webhook lease takeover (OPEN / BLOCKING)
+
+- Audit finding: the event completion update is claim-token-fenced, but payment/refund mutation statements are not consistently conditioned on the current `processing_started_at` token. If a worker stalls beyond the five-minute lease and a retry takes over, the stale worker may still attempt financial state mutations.
+- Required fix: fence every payment/refund UPDATE (including each statement in D1 batches) with the active event claim token; verify affected-row counts before acknowledging success; ensure a stale claimant cannot mutate payment, order, or refund state after takeover.
+- Required regression: orchestrate a lease takeover while the original handler is paused, then prove the stale handler cannot alter payment/order/refund rows or mark the event complete.
+- Status: **OPEN — do not claim webhook production safety or enable live payments until fixed, CI-validated, and Preview-tested.**
+- Evidence: reviewed PR #15 head `0ae6b542186ceadda9f3ed014c89d5755ad0bf9f`; latest tested code commit `f5f4b1baedacf9bbedfd21f3fe2eaeec53fa9282` has CI run `47102193913` (338/338 + build). The current documentation-only head has no workflow run. Preview runtime remains gated by missing Cloudflare Access service-token secrets.
