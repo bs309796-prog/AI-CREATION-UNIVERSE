@@ -980,3 +980,6 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **WS-PAY-024 validation evidence:** workflow run 47106274546 on exact code/test head 8fb255466190b9b99131007df4acb3f6abe65984 succeeded with 339/339 tests (0 failed, 0 skipped) and Vite build success; the stale-worker takeover regression passed. Preview smoke was not a runtime pass: Cloudflare Access blocked the app and missing service-token secrets caused app-shell/bundle/API checks to skip. Current branch contains later documentation-only commits. Production main and D1 unchanged; release gate remains closed pending isolated Preview runtime and migration validation.
+
+
+**WS-PAY-024 expanded exact-head CI evidence:** commit ecbbc45a212ecd0e27cec839e0cb711c2253b2a8 passed workflow 47106863646: 342/342 tests (0 failed, 0 skipped), Vite production build passed. Deterministic takeover coverage includes payment authorized/failed/captured, partial refund processed/failed and legacy full refund processed/failed; stale worker cannot mutate financial rows or clear the replacement token. Preview app-shell/bundle/API runtime checks were skipped at Cloudflare Access because CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET are not configured. Migration 0027 Preview application/verification remains pending. Production main and D1 unchanged; PR #15 remains Draft/open.
