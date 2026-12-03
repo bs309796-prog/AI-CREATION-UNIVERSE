@@ -397,3 +397,14 @@ This update reconciles older checklist text in this document against the active 
 
 
 **Validation completed:** workflow run `47077877476` passed on migration commit `a8bb32bed5c19ace79fc9c03d3cc9b36886c413b` — **297/297 tests passed, 0 failed, 0 skipped**; Vite production build passed (existing large-chunk advisory only). Isolated Preview D1 applied migration `0020_website_store_payment_events.sql` successfully and reports **20 migrations applied**; Preview DB binding read back successfully. Isolated Shared Hosting Preview D1 preparation passed. Cloudflare Access and full Shared Hosting Preview remain gated/skipped. Production D1 ID/binding were left unchanged.
+
+
+## WS-PAY-004 — Server-authenticated Razorpay payment status lookup
+**Date:** 2026-12-03  
+**Status:** SOURCE AND FOCUSED TESTS COMMITTED; routine CI pending.
+
+- Helper commit: `3ff5a9b465794d97b3ca2a846d5b1ce46c321b9e`.
+- Test commit: `72cb6082b66fb3f069bf6baa86a74b172629030e`.
+- Added a server-to-server Razorpay payment lookup using Basic Auth and a 15-second timeout. The helper validates the requested payment/order IDs and rejects provider responses whose payment ID, linked order ID, amount or currency differs from the server-side order snapshot.
+- The helper returns the provider's payment status and explicit captured flag; a valid Checkout signature alone will not be treated as proof of capture.
+- Focused tests cover authenticated GET shape, captured result and order/amount/currency/ID mismatch rejection. Checkout/API wiring is still pending; payment remains disabled.
