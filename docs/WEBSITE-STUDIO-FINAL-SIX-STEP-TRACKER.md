@@ -704,3 +704,14 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - [ ] Real merchant/Preview webhook runtime and end-to-end payment confirmation remain separate release gates.
 
 Production `main` and Production D1 remain unchanged.
+
+## WS-PAY-021 — Financial transaction ledger
+
+- [x] Owner-authenticated, project-scoped payment/refund ledger API added.
+- [x] Store Manager refreshable ledger panel and totals added.
+- [x] Regression coverage for refund arithmetic and cross-tenant isolation.
+- [x] PR #15 run `47094473037`: **335/335 tests passed**, build passed.
+- [ ] Cloudflare Preview runtime and real merchant test still required.
+- [ ] External Razorpay settlement report reconciliation remains future work.
+
+Production `main` and Production D1 unchanged.
