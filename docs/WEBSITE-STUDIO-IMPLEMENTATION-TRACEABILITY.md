@@ -977,3 +977,6 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Tests: D1 mock enforces claim ownership; deterministic takeover test resumes stale worker A after worker B replaces the token and checks that A cannot change payment/order state or clear B's token.
 - Commits: migration c6a5abac17439d8dfa0d1136556cb345089fb62d; handler 1edb2d7d1af7eb6740518c472cebde0046f27a03; test 8fb255466190b9b99131007df4acb3f6abe65984.
 - Exact-head CI run 47106274546 was in progress when this record was written; no pass claimed. Preview runtime is not accepted because Cloudflare Access service-token secrets remain absent. Production main/D1 untouched.
+
+
+**WS-PAY-024 validation evidence:** workflow run 47106274546 on exact code/test head 8fb255466190b9b99131007df4acb3f6abe65984 succeeded with 339/339 tests (0 failed, 0 skipped) and Vite build success; the stale-worker takeover regression passed. Preview smoke was not a runtime pass: Cloudflare Access blocked the app and missing service-token secrets caused app-shell/bundle/API checks to skip. Current branch contains later documentation-only commits. Production main and D1 unchanged; release gate remains closed pending isolated Preview runtime and migration validation.
