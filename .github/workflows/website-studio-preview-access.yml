@@ -1,0 +1,28 @@
+name: Website Studio Preview Access Setup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  configure-preview-access:
+    name: Configure and verify owner-only Preview Access
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Configure owner-only Cloudflare Access and verify Preview D1 isolation
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIEW_ACCESS_EMAIL: ${{ secrets.PREVIEW_ACCESS_EMAIL }}
+        run: node scripts/provision-preview-access.mjs
