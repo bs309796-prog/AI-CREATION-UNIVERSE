@@ -857,3 +857,10 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Store Manager UI commit `69ca0f6486c2ddf961b42aadcf9b1df9bf922334` loads the diagnostics with the Store workspace and adds a refreshable panel for vault readiness, webhook endpoint, attempt counts and recent event statuses/timestamps.
 - Regression test commit `57963a6b6d761ea32998b19f0d142e3e2274e7c8` verifies diagnostic status is returned without exposing encrypted key or webhook secret values.
 - CI workflow run `47092493210` was queued at record time; test totals, build and Preview migration evidence are pending. This is diagnostics visibility only; it does not perform a merchant transaction or activate payments.
+
+## WS-PAY-019 — Captured-payment webhook race protection
+
+- Source: `functions/api/website-store-webhook.js` (commit `9fac95634be8153bcb06d8ccdfea8af254da99ae`). The payment-captured path checks the payment-attempt update result before accepting the order transition; the order update requires a matching captured attempt for the same project/order/payment ID and refuses cancelled orders.
+- Regression: `tests/website-store-webhook.test.js` (commit `42d8dd453b3b2cf7a52c162a2c36145c0a300b2f`) covers a compare-and-set race returning zero changed rows and verifies the order is not marked paid.
+- Evidence: PR #14 workflow `47092308622` — **333/333 tests passed, 0 failed, 0 skipped; Vite production build passed**. PR Preview smoke was skipped by workflow design.
+- No Production `main` merge, Production D1 mutation, live payment or refund was performed.
