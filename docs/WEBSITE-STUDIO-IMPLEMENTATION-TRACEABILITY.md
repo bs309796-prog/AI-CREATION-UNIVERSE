@@ -736,3 +736,5 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Regression test added for duplicate-page behavior.
 - Evidence commits: `8bc5e472d4b8d8297fd464c137f0cea16b046c09` (implementation), `bca60fdf18e817926056cea6b3c66c4112cc802d` (test).
 - Validation state: pending CI and Preview; no manual browser acceptance recorded.
+
+- CI follow-up: first regression assertion was over-escaped and failed to match the correct implementation text (393/394 pass; implementation itself matched expected behavior). Assertion changed to an exact source-string check in test commit `ffc5f46bd1488d4c94f9e0f529aef671ff97e098`. Re-run validation pending.
