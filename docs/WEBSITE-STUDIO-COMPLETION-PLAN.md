@@ -1829,3 +1829,5 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Regression test covers refund arithmetic and cross-project data isolation.
 - PR #15 run `47094473037`: **335/335 tests passed, 0 failed, 0 skipped**; Vite production build passed. Preview smoke skipped.
 - Remaining: actual Preview runtime/merchant transaction verification and external Razorpay settlement-report reconciliation. Production `main`/D1 unchanged.
+
+**Post-CI refinement note:** after run `47094473037` (335/335 pass), ledger summary was refined to include the store currency and the failed-count metric now counts only failed transactions; Store Manager totals now use currency-aware formatting. These small follow-up code changes are present in PR #15 but have **not yet received a fresh CI rerun**, so final-head validation remains pending.
