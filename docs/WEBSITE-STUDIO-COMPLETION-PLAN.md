@@ -1989,3 +1989,6 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 ## 2026-12-04 — Security follow-up: strict Preview Access policy verification
 
 The WS-SEC-026 implementation now verifies the complete read-back policy shape, not merely the presence of the owner email: exactly one include selector, exact owner email, and no exclude/require selectors. Three regression tests were added (eight focused policy tests total). Commits: `bd20a273`, `76117fd4`, `8184de59`. CI has not yet reported a run for the latest commit; this change is pending exact-head automated validation. Preview runtime remains gated by owner-configured service-token secrets. Production remains unchanged.
+
+
+**Validation update (2026-12-04):** Strict Preview Access read-back verifier and three regressions passed exact-head workflow `47222575018` on commit `8184de59`: 355/355 tests, zero failures/skips, Vite production build passed. Preview D1 provisioning succeeded separately; Access/runtime smoke remains pending owner secrets.
