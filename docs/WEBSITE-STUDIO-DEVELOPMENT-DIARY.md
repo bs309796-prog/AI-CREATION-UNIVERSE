@@ -628,3 +628,13 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **WS-SEC-026 exact-head validation update — 2026-12-04:** Latest security verifier commit `8184de5969e032fbd384be1ac9e1762b40fd67cc` passed GitHub Actions workflow `47222575018`: **355/355 tests passed, 0 failed, 0 skipped**, and Vite production build passed. The 3 new strict read-back regressions are included. Preview D1 provisioning workflow `47222574862` completed successfully; Access protection and app runtime remain gated/skipped because owner secrets are not configured. A duplicate PR validation run `47222584684` was cancelled after the branch push workflow had already completed; it is not counted. PR #15 remains Draft/open; Production unchanged.
+
+
+## 2026-12-04 — WS-SEC-026 Cloudflare API pagination audit (VALIDATION PENDING)
+
+- Further audit found the Preview Access setup listed Access applications, Access policies, and D1 databases with `per_page=100` but evaluated only the first API page. A Bypass or unrelated Allow policy on a later page could therefore have been missed.
+- Added `collectCloudflarePages()` and `cloudflareList()` to enumerate every Cloudflare result page (bounded at 100 pages), fail closed on invalid/incomplete pagination metadata, and use complete results for Access apps, policies, read-back, and D1 database lookup.
+- Added pagination regressions including a Bypass policy on page 2; asserts the full policy planner refuses it. Focused Preview Access test file now contains 11 tests.
+- Implementation commit: `a8ac3777c968d5b5be2f0bbb699bd5961c026433`; pagination test commits: `2e857f94945b7fc9dddda3a06793e1da89f68610`, `571ad881cd24454dd14e240ce1ce1b1b25c8af15`.
+- No GitHub Actions run was returned yet for the latest test commit; exact-head syntax, full test suite and build remain pending. Prior validated baseline remains 355/355 on workflow `47222575018`, which predates pagination change.
+- Cloudflare Preview Access service-token configuration and actual app/API runtime smoke remain owner-side gates. PR #15 remains Draft/open; Production untouched.
