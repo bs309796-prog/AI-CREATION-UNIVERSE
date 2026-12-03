@@ -644,3 +644,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **Pagination exact-head validation passed — 2026-12-04:** Follow-up workflow `47223346149` on fix commit `3afb14760eb1cc0113968be3a5ac2ea679a17379` passed **358/358 tests, 0 failed, 0 skipped**, and Vite production build passed. This validates the 11 focused Preview Access policy/pagination tests along with the full suite. The separate Website Studio Build Check `47223346088` was still running at the time of this entry. Preview Access app/API runtime remains gated on owner-configured secrets; Production untouched.
+
+
+## 2026-12-04 — WS-SEC-026 pagination metadata fail-closed hardening (CI PENDING)
+
+- Final audit identified one more fail-open edge: if Cloudflare omitted `result_info.total_pages`, the collector assumed a single page. That assumption could again omit later policies.
+- Updated collector to require explicit pagination metadata and reject missing/null, invalid, excessive, or inconsistent pagination. Added a missing-metadata regression.
+- Source commit `bfdf61ee2c8a8e0c22d9cd96167e28d35dd4b900`; test commit `87ee2501091b5c0d06ab5a9777fb523216538793`.
+- Previous exact-head pagination checkpoint remains workflow `47223346149`: 358/358 passed and Vite build passed on the earlier collector revision. The new metadata-required revision has not yet been validated; no pass claimed for it yet.
+- PR #15 remains Draft/open. Preview Access/runtime remains gated by owner secrets. Production untouched.
