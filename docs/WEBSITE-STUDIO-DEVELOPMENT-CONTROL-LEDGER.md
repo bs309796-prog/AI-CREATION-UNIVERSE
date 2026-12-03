@@ -781,3 +781,9 @@ At the end of every session append:
 - Source audit found `duplicateSection` copied `linkedComponentId` via object spread. Duplicating a linked instance therefore silently created another synchronized instance instead of an independent copy.
 - Updated the duplicate handler to clear `linkedComponentId` while assigning a fresh section ID; source and other linked instances remain unchanged by edits to the duplicate.
 - Implementation `49fc9c2a7cc866f057bdcaaa986cffd5fe9b39b3`; regression test `affe9667e3844d66c6593d2c4ced1a7a6c7b97c0`. Exact-head CI/Preview pending. Prior head `2b156ae` passed 384/384 tests; that result does not verify this change. WS-ED-016 IN PROGRESS; browser acceptance pending; PR #13 open/draft/unmerged; production untouched.
+
+## WS-ED-016 follow-up — malformed library records no longer consume valid-item quota — 2026-12-03
+
+- Audit found normalization sliced the incoming library to 30 raw entries before validation. Malformed records at the start could therefore cause valid reusable components later in the saved list to be silently discarded.
+- Changed normalization to skip invalid records and collect up to 30 valid normalized components. Added regression coverage with 45 malformed entries before valid entries.
+- Implementation `6dd0ea93fff89bdb5d7f3fd70dd51902ce14be92`; test/current code-test head `189d559279530dafdfe3fb37b5eecdf48e1ae8a5`. Exact-head CI/Preview pending. Previous head `36bd6a1` passed 385/385 tests; that does not verify this change. WS-ED-016 IN PROGRESS; browser acceptance pending; PR #13 open/draft/unmerged; production untouched.
