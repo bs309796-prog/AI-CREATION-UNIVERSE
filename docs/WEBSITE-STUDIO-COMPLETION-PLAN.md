@@ -1984,3 +1984,8 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **WS-SEC-026 orchestration and final validation:** Added dedicated manual-only Preview Access workflow (commit 249c07ea33555a4adb2b168feec1b0b304cb7d9f) and configured Build Check to ignore docs-only pushes (commit d81028b39c1336701c869f7ba526fe6a6be0484d). Latest code/workflow head d81028b passed run 47221542977: **352/352 tests, 0 failed/skipped; Vite build passed**. Preview D1 run 47221542964 confirmed 27 migrations, claim-token schema, Preview binding and Production separation. Runtime remains unverified: smoke skipped because CF_ACCESS_CLIENT_ID/CF_ACCESS_CLIENT_SECRET are not configured. PR #15 remains Draft/open; no Production changes.
+
+
+## 2026-12-04 — Security follow-up: strict Preview Access policy verification
+
+The WS-SEC-026 implementation now verifies the complete read-back policy shape, not merely the presence of the owner email: exactly one include selector, exact owner email, and no exclude/require selectors. Three regression tests were added (eight focused policy tests total). Commits: `bd20a273`, `76117fd4`, `8184de59`. CI has not yet reported a run for the latest commit; this change is pending exact-head automated validation. Preview runtime remains gated by owner-configured service-token secrets. Production remains unchanged.
