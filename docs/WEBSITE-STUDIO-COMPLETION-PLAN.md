@@ -1831,3 +1831,10 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Remaining: actual Preview runtime/merchant transaction verification and external Razorpay settlement-report reconciliation. Production `main`/D1 unchanged.
 
 **Post-CI refinement note:** after run `47094473037` (335/335 pass), ledger summary was refined to include the store currency and the failed-count metric now counts only failed transactions; Store Manager totals now use currency-aware formatting. These small follow-up code changes are present in PR #15 but have **not yet received a fresh CI rerun**, so final-head validation remains pending.
+
+
+## 2026-12-03 — WS-PAY-021 final-head validation gate
+
+- Regression coverage added for ledger currency and failed transaction count on commit dc5957a7d632e98bcc915a401dbb98fe501c3a91.
+- Development diary entry committed in 3871f25e0a11b42b0dd3255e89085c8d567dd486.
+- Current status remains IMPLEMENTED; final-head CI/build is PENDING. The workflow-run lookup has not surfaced a run for the new commits, so no pass is claimed. Do not merge to Production or apply Production D1 changes.
