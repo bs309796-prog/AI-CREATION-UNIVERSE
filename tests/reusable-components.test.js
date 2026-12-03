@@ -70,11 +70,11 @@ import { createReusableComponentPackage, parseReusableComponentPackage } from ".
 
 test("Reusable component packages are portable and exclude project credentials", () => {
  const source = { id: "source-id", name: "Portable Hero", section: { id: "section-id", type: "hero", title: "Welcome", backgroundToken: "surface", buttonUrl: "javascript:alert(1)" } };
- const bundle = createReusableComponentPackage(source);
+ const bundle = createReusableComponentPackage(source, options);
  assert.equal(bundle.format, "acu-reusable-component");
  assert.equal(bundle.version, 1);
  assert.equal(Object.hasOwn(bundle, "projectId"), false);
- assert.equal(Object.hasOwn(bundle, "ownerKey"), false);
+ assert.equal(Object.hasOwn(bundle, "ownerKey"), false);\n assert.equal(Object.hasOwn(bundle.component.section, "ownerKey"), false);
  const imported = parseReusableComponentPackage(bundle, options);
  assert.equal(imported.name, "Portable Hero");
  assert.equal(imported.section.type, "hero");
