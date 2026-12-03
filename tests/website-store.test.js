@@ -16,10 +16,10 @@ function req(body) {
   });
 }
 function mock(ownerHash) {
-  const products = [], categories = [], orders = [], orderItems = [];
+  const products = [], categories = [], orders = [], orderItems = [], paymentAccounts = [];
   let settings = { store_name: "Demo Store", currency: "INR", cod_enabled: 1, shipping_fee_minor: 500, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 };
   const db = {
-    products, categories, orders, orderItems,
+    products, categories, orders, orderItems, paymentAccounts,
     get settings() { return settings; },
     set settings(value) { settings = value; },
     prepare(sql) {
@@ -28,7 +28,7 @@ function mock(ownerHash) {
         bind(...values) {
           return {
             async first() {
-              if (query.includes("SELECT owner_key_hash")) return { owner_key_hash: ownerHash };
+              if (query.includes("SELECT owner_key_hash")) return { owner_key_hash: ownerHash };\n              if (query.includes("SELECT provider,key_id,enabled,updated_at FROM website_store_payment_accounts")) return paymentAccounts.find(item => item.project_id === values[0]) || null;
               if (query.includes("SELECT * FROM website_store_products WHERE project_id=? AND slug=?")) return products.find(item => item.project_id === values[0] && item.slug === values[1] && item.is_active === 1) || null;
               if (query.includes("SELECT currency,cod_enabled")) return settings;
               if (query.includes("SELECT store_name,currency")) return settings;
@@ -48,6 +48,19 @@ function mock(ownerHash) {
               return { results: [] };
             },
             async run() {
+              if (query.startsWith("INSERT INTO website_store_payment_accounts")) {
+                const [project_id, key_id, encrypted_key_secret, encrypted_webhook_secret, created_at, updated_at] = values;
+                const existing = paymentAccounts.find(item => item.project_id === project_id);
+                if (existing) Object.assign(existing, { key_id, encrypted_key_secret, encrypted_webhook_secret, enabled: 0, updated_at });
+                else paymentAccounts.push({ project_id, provider: "razorpay", key_id, encrypted_key_secret, encrypted_webhook_secret, enabled: 0, created_at, updated_at });
+                return { meta: { changes: 1 } };
+              }
+              if (query.startsWith("DELETE FROM website_store_payment_accounts")) {
+                const index = paymentAccounts.findIndex(item => item.project_id === values[0]);
+                if (index < 0) return { meta: { changes: 0 } };
+                paymentAccounts.splice(index, 1);
+                return { meta: { changes: 1 } };
+              }
               if (query.startsWith("UPDATE website_store_orders SET status=")) {
                 const [status, updated_at, id, project_id, expected_status] = values;
                 const order = orders.find(item => item.id === id && item.project_id === project_id && item.status === expected_status);
@@ -284,3 +297,31 @@ test("owner can confirm COD collection only after delivery", async () => {
   assert.equal(db.orders[0].payment_status, "paid");
 });
 
+test("Store payment credential setup is owner-only, encrypted and never returns secret values", async () => {
+  const db = mock(await hash(OWNER));
+  const env = { DB: db, PAYMENT_ENCRYPTION_KEY: "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=" };
+  const secret = "s".repeat(24), webhook = "w".repeat(24);
+  const saved = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "save_payment_credentials", keyId: "rzp_test_abcdefgh1234", keySecret: secret, webhookSecret: webhook }), env });
+  const data = await saved.json();
+  assert.equal(saved.status, 201);
+  assert.equal(data.configuration.configured, true);
+  assert.equal(data.configuration.enabled, false);
+  assert.equal(db.paymentAccounts.length, 1);
+  assert.notEqual(db.paymentAccounts[0].encrypted_key_secret, secret);
+  assert.notEqual(db.paymentAccounts[0].encrypted_webhook_secret, webhook);
+  assert.equal(JSON.stringify(data).includes(secret), false);
+  const read = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "get_payment_configuration" }), env });
+  const readData = await read.json();
+  assert.equal(read.status, 200);
+  assert.equal(readData.configuration.mode, "test");
+  assert.equal(JSON.stringify(readData).includes(webhook), false);
+});
+
+test("Store payment credential setup rejects invalid input and missing vault configuration", async () => {
+  const db = mock(await hash(OWNER));
+  const invalid = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "save_payment_credentials", keyId: "invalid", keySecret: "short", webhookSecret: "short" }), env: { DB: db, PAYMENT_ENCRYPTION_KEY: "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=" } });
+  assert.equal(invalid.status, 400);
+  const missingVault = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "save_payment_credentials", keyId: "rzp_test_abcdefgh1234", keySecret: "s".repeat(24), webhookSecret: "w".repeat(24) }), env: { DB: db } });
+  assert.equal(missingVault.status, 503);
+  assert.equal(db.paymentAccounts.length, 0);
+});
