@@ -1398,6 +1398,7 @@ export default function WebsiteStudio({ onBack }) {
   currentWebsiteRef.current = website;
   const [activePageId, setActivePageId] = useState(null);
   const [activeSectionId, setActiveSectionId] = useState(null);
+  const [selectedSectionIds, setSelectedSectionIds] = useState([]);
   const [reusableComponentName, setReusableComponentName] = useState("");
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
@@ -1527,6 +1528,20 @@ export default function WebsiteStudio({ onBack }) {
 
   const activePage = website.pages.find(p => p.id === activePageId) || website.pages[0];
   const activeSection = activePage?.sections.find(s => s.id === activeSectionId);
+
+  useEffect(() => {
+    setSelectedSectionIds([]);
+  }, [activePageId]);
+
+  const alignSelectedSections = textAlign => {
+    if (!activePage || selectedSectionIds.length < 2) return;
+    const selectedIds = new Set(selectedSectionIds);
+    const pageId = activePage.id;
+    setWebsite(current => current.pages.some(page => page.id === pageId)
+      ? selectedSectionIds.reduce((next, sectionId) => updateWebsiteLinkedComponent(next, pageId, sectionId, { textAlign }), current)
+      : current);
+    setMessage(`Aligned ${selectedIds.size} selected sections.`);
+  };
 
   useEffect(() => {
     if (!activePageId && website.pages[0]) setActivePageId(website.pages[0].id);
@@ -4507,14 +4522,34 @@ export default function WebsiteStudio({ onBack }) {
             <option value="" disabled>+ Add a section</option>
             {SECTION_TYPES.map(type => <option key={type} value={type}>{type.toUpperCase()}</option>)}
           </select>
+          {activePage?.sections.length > 0 && (
+            <div className="studio-multi-select-toolbar" role="group" aria-label="Multi-section alignment tools" style={{ display: "grid", gap: 6, padding: 8, border: "1px solid #cbd5e1", borderRadius: 8, marginBottom: 8 }}>
+              <small aria-live="polite">{selectedSectionIds.length} sections selected. Ctrl/Cmd-click section names to select multiple.</small>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                <button type="button" style={buttonStyle} disabled={selectedSectionIds.length < 2} onClick={() => alignSelectedSections("left")}>Align left</button>
+                <button type="button" style={buttonStyle} disabled={selectedSectionIds.length < 2} onClick={() => alignSelectedSections("center")}>Align center</button>
+                <button type="button" style={buttonStyle} disabled={selectedSectionIds.length < 2} onClick={() => alignSelectedSections("right")}>Align right</button>
+                <button type="button" style={buttonStyle} disabled={selectedSectionIds.length === 0} onClick={() => setSelectedSectionIds(activeSectionId ? [activeSectionId] : [])}>Select active only</button>
+              </div>
+            </div>
+          )}
           {activePage?.sections.map((section, index) => (
             <div className="studio-section-row" key={section.id} draggable
               onDragStart={e => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("application/x-acu-section-id", section.id); e.dataTransfer.setData("text/plain", section.id); }}
               onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; }}
               onDrop={e => onSectionDrop(e, index)}
               style={{}}>
-              <button className="studio-section-name" type="button" aria-label={`Select ${section.type} section ${section.title || "Untitled"}`} aria-pressed={activeSectionId === section.id} style={{ ...buttonStyle, background: activeSectionId === section.id ? "#ede9fe" : "#fff" }}
-                onClick={() => setActiveSectionId(section.id)}>
+              <button className="studio-section-name" type="button" aria-label={`Select ${section.type} section ${section.title || "Untitled"}`} aria-pressed={activeSectionId === section.id} style={{ ...buttonStyle, background: selectedSectionIds.includes(section.id) ? "#dbeafe" : activeSectionId === section.id ? "#ede9fe" : "#fff", outline: selectedSectionIds.includes(section.id) ? "2px solid #2563eb" : "none" }}
+                onClick={event => {
+                  setActiveSectionId(section.id);
+                  if (event.ctrlKey || event.metaKey) {
+                    setSelectedSectionIds(current => current.includes(section.id)
+                      ? current.filter(id => id !== section.id)
+                      : [...current, section.id]);
+                  } else {
+                    setSelectedSectionIds([section.id]);
+                  }
+                }}>
                 ⠿ {section.type}: {section.title || "Untitled"}
               </button>
               <button type="button" style={buttonStyle} title="Move section up" aria-label={`Move ${section.type} section up`} aria-describedby="ws-section-reorder-help" disabled={index === 0} onClick={() => moveSection(index, -1)}>↑</button>
