@@ -15,18 +15,22 @@ export function updateWebsiteLinkedComponent(website, pageId, sectionId, changes
   const sourceSection = sourcePage?.sections?.find(section => section.id === sectionId);
   if (!sourceSection) return website;
   const linkedId = sourceSection.linkedComponentId || "";
+  // Section edits must never mutate the section identity or its link relationship.
+  const safeChanges = { ...changes };
+  delete safeChanges.id;
+  delete safeChanges.linkedComponentId;
   const pages = website.pages.map(page => ({
     ...page,
     sections: (page.sections || []).map(section => {
       const shouldUpdate = section.id === sectionId ||
         (linkedId && section.linkedComponentId === linkedId);
-      return shouldUpdate ? { ...section, ...changes, id: section.id } : section;
+      return shouldUpdate ? { ...section, ...safeChanges, id: section.id } : section;
     })
   }));
   if (!linkedId) return { ...website, pages };
   const reusableComponents = (website.reusableComponents || []).map(component =>
     component.id === linkedId
-      ? { ...component, section: { ...component.section, ...changes, id: component.section.id, linkedComponentId: undefined } }
+      ? { ...component, section: { ...component.section, ...safeChanges, id: component.section.id, linkedComponentId: undefined } }
       : component
   );
   return { ...website, pages, reusableComponents };
