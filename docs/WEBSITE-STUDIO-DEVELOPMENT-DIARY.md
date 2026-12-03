@@ -318,3 +318,6 @@ Mandatory workflow for every development increment, small or large:
 6. Preserve an auditable distinction between code complete, automated tests passed, Preview validated, Production deployed, and real merchant/payment activation. These are separate milestones.
 
 This rule is permanent for the AI CREATION UNIVERSE project and applies to every subsequent Website Studio/payment increment.
+
+
+**WS-PAY-009 validation:** workflow run `47087461389` passed on focused test commit `1a5c1eaa5076e4684c28ae9cb2a1663a17431a7b` — **318/318 tests passed, 0 failed, 0 skipped**; uncertain refund response, refund.processed and refund.failed webhook tests passed. Vite production build passed. Both isolated Preview D1 and isolated Shared Hosting Preview D1 migration jobs passed, including migration `0023_website_store_refund_tracking.sql`. No Production D1, deployment, live refund or payment activation was changed. Cloudflare Access and full Shared Hosting Preview remain gated/skipped.
