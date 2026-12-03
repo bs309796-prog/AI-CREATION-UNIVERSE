@@ -1737,3 +1737,13 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **WS-PAY-010 validation:** workflow run `47088462670` passed on focused test commit `7380feffb4ab5bf85482fed067e5ebf02316a77d` — **324/324 tests passed, 0 failed, 0 skipped**; gated activation, explicit test-mode platform gate, disable control and unsettled-payment credential protection tests passed. Vite production build passed. Isolated Preview D1 and isolated Shared Hosting Preview D1 migration jobs passed (schema already at 23 migrations). No platform activation gates, payment secrets, live merchant credentials or Production settings were provisioned/changed; online checkout remains disabled by default.
+
+## WS-PAY-014 — Owner partial-refund initiation API (CI pending)
+
+**Status:** API, concurrency migration and focused tests committed; latest CI validation pending.
+
+- API commit `af0e0b4921bf1332695d3d4f472b21c061d8448d` adds owner-authenticated partial-refund requests with validated minor-unit amount, per-project idempotency, captured-payment/order matching, cumulative remaining-balance checks, encrypted server-side credentials, and fail-closed handling of uncertain provider responses.
+- Migration `0025_website_store_refund_active_guard.sql` commit `43cad93d8d93f0cdfec21dc6ec4021bcf8cdd7e1` adds a unique partial index allowing at most one requested/pending refund per payment attempt while allowing subsequent refunds after processed/failed outcomes.
+- Schema guard test commit `9147d89218d7f7d1014ead8189956f732440835a`; API regression tests commit `bff1a311761ca05545711893bf78a69efda24648`, corrected assertion/mock commit `6ee0936393ac911dc2f56424947f1b5fc3eb036e`.
+- Latest CI workflow run `47088540372` was queued at record time. Test totals, build and Preview migration evidence remain pending.
+- This increment does not yet add partial-refund webhook reconciliation or Store Manager UI; those remain the next dependent steps. No live refund, Production deployment, or Production D1 change is claimed.
