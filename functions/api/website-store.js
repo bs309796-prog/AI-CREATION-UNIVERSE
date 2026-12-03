@@ -1,7 +1,8 @@
 import { getPlatformUser } from "./_platform-auth.js";
 import { verifyWebsitePublicOrigin, withWebsiteCors, websitePreflightResponse } from "./_website-public-origin.js";
 import { previewDatabaseIsolated, previewDatabaseIsolationError } from "./_contact.js";
-import { encryptPaymentSecret, validateRazorpayCredentials } from "./_store-payment-vault.js";
+import { decryptPaymentSecret, encryptPaymentSecret, validateRazorpayCredentials } from "./_store-payment-vault.js";
+import { createRazorpayOrder } from "./_razorpay.js";
 const PROJECT_RE=/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i, KEY_RE=/^[A-Za-z0-9_-]{40,64}$/, ID_RE=/^[A-Za-z0-9_-]{8,80}$/;
 function reply(data,status=200){return Response.json(data,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});}
 function clean(v,n=1000){return typeof v==="string"?v.trim().slice(0,n):"";}
@@ -35,6 +36,30 @@ export async function onRequestPost({request,env}){
  if(!access.allowed)return send({success:false,error:"This origin is not verified for this website."},403);
  const send=(data,status=200)=>withWebsiteCors(reply(data,status),access.origin);
  try{
+ if(a==="start_online_payment"){
+  if(!PROJECT_RE.test(p))return send({success:false,error:"A valid projectId is required."},400);
+  const orderId=clean(b.orderId,80),email=clean(b.customerEmail,254).toLowerCase(),idempotencyKey=clean(b.idempotencyKey,80);
+  if(!ID_RE.test(orderId)||! /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||!/^[A-Za-z0-9_-]{16,80}$/.test(idempotencyKey))return send({success:false,error:"Valid order, customer email and idempotency key are required."},400);
+  const order=await env.DB.prepare("SELECT id,project_id,customer_email,currency,total_minor,payment_status,status FROM website_store_orders WHERE id=? AND project_id=? LIMIT 1").bind(orderId,p).first();
+  if(!order||order.customer_email!==email)return send({success:false,error:"Order not found for these checkout details."},404);
+  if(order.status==="cancelled"||order.payment_status==="paid"||order.payment_status==="refunded")return send({success:false,error:"This order is not eligible for online payment."},409);
+  const existing=await env.DB.prepare("SELECT gateway_order_id,amount_minor,currency,status FROM website_store_order_payments WHERE project_id=? AND idempotency_key=? LIMIT 1").bind(p,idempotencyKey).first();
+  if(existing){if(existing.amount_minor!==order.total_minor||existing.currency!==order.currency)return send({success:false,error:"Idempotency key is already bound to a different order amount."},409);return send({success:true,payment:{provider:"razorpay",orderId:existing.gateway_order_id,amount:existing.amount_minor,currency:existing.currency,status:existing.status},reused:true});}
+  const account=await env.DB.prepare("SELECT key_id,encrypted_key_secret,enabled FROM website_store_payment_accounts WHERE project_id=? LIMIT 1").bind(p).first();
+  if(!account||!account.enabled)return send({success:false,error:"Online payment is not enabled for this website. The owner must complete payment setup and activation first."},503);
+  if(!Number.isSafeInteger(order.total_minor)||order.total_minor<100||!/^[A-Z]{3}$/.test(order.currency||""))return send({success:false,error:"Order amount or currency is invalid for online payment."},409);
+  const keySecret=await decryptPaymentSecret(account.encrypted_key_secret,env);
+  const gateway=await createRazorpayOrder({keyId:account.key_id,keySecret,amountMinor:order.total_minor,currency:order.currency,receipt:("acu"+order.id.replace(/-/g,"")).slice(0,40),notes:{project_id:p,store_order_id:order.id}},env.RAZORPAY_FETCH||fetch);
+  const paymentId=crypto.randomUUID();
+  try{
+   await env.DB.prepare("INSERT INTO website_store_order_payments (id,project_id,order_id,provider,payment_method,gateway_order_id,amount_minor,currency,status,idempotency_key,created_at,updated_at) VALUES (?,?,?,'razorpay','razorpay',?,?,?,'created',?,?,?)").bind(paymentId,p,order.id,gateway.id,gateway.amount,gateway.currency,idempotencyKey,now,now).run();
+  }catch(error){
+   const winner=await env.DB.prepare("SELECT gateway_order_id,amount_minor,currency,status FROM website_store_order_payments WHERE project_id=? AND idempotency_key=? LIMIT 1").bind(p,idempotencyKey).first();
+   if(winner&&winner.amount_minor===order.total_minor&&winner.currency===order.currency)return send({success:true,payment:{provider:"razorpay",orderId:winner.gateway_order_id,amount:winner.amount_minor,currency:winner.currency,status:winner.status},reused:true});
+   throw error;
+  }
+  return send({success:true,payment:{provider:"razorpay",keyId:account.key_id,orderId:gateway.id,amount:gateway.amount,currency:gateway.currency,status:gateway.status,localOrderId:order.id}},201);
+ }
  if(a==="place_order"){
   if(!PROJECT_RE.test(p))return send({success:false,error:"A valid projectId is required."},400);
   const n=clean(b.customer?.name,120),email=clean(b.customer?.email,254).toLowerCase(),phone=clean(b.customer?.phone,32),addr=b.shippingAddress;
