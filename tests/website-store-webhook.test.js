@@ -1,0 +1,118 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { onRequestPost } from "../functions/api/website-store-webhook.js";
+import { encryptPaymentSecret } from "../functions/api/_store-payment-vault.js";
+
+const PROJECT = "123e4567-e89b-42d3-a456-426614174000";
+const KEY = "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=";
+const WEBHOOK_SECRET = "webhook-secret-123456";
+async function sign(secret, value) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return [...new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value)))].map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
+function database() {
+  const attempt = { project_id: PROJECT, order_id: "local-order-123", gateway_order_id: "order_gateway123", gateway_payment_id: null, amount_minor: 20500, currency: "INR", status: "created", total_minor: 20500, order_currency: "INR", payment_status: "unpaid", order_status: "placed" };
+  const order = { id: attempt.order_id, project_id: PROJECT, payment_status: "unpaid" };
+  const events = [];
+  const db = {
+    attempt, order, events,
+    prepare(sql) {
+      const query = sql.replace(/\\s+/g, " ").trim();
+      return { bind(...values) {
+        return {
+          async first() {
+            if (query.includes("FROM website_store_order_payments p JOIN website_store_orders")) {
+              return query.includes("gateway_order_id=?")
+                ? (attempt.gateway_order_id === values[0] ? attempt : null)
+                : (attempt.gateway_payment_id === values[0] ? attempt : null);
+            }
+            if (query.includes("SELECT encrypted_webhook_secret")) return { encrypted_webhook_secret: db.encryptedSecret };
+            if (query.includes("SELECT processing_status,payload_sha256")) {
+              return events.find(e => e.project_id === values[0] && e.provider_event_id === values[1]) || null;
+            }
+            return null;
+          },
+          async run() {
+            if (query.startsWith("INSERT OR IGNORE INTO website_store_payment_webhook_events")) {
+              const [id, eventId, projectId, orderId, eventType, digest, receivedAt] = values;
+              if (events.some(e => e.project_id === projectId && e.provider_event_id === eventId)) return { meta: { changes: 0 } };
+              events.push({ id, provider_event_id: eventId, project_id: projectId, order_id: orderId, event_type: eventType, processing_status: "received", payload_sha256: digest, received_at: receivedAt });
+              return { meta: { changes: 1 } };
+            }
+            if (query.startsWith("UPDATE website_store_order_payments SET gateway_payment_id=?,status='captured'")) {
+              const [paymentId] = values; attempt.gateway_payment_id = paymentId; attempt.status = "captured"; return { meta: { changes: 1 } };
+            }
+            if (query.startsWith("UPDATE website_store_orders SET payment_status='paid'")) {
+              order.payment_status = "paid"; attempt.payment_status = "paid"; return { meta: { changes: 1 } };
+            }
+            if (query.startsWith("UPDATE website_store_payment_webhook_events SET processing_status")) {
+              const [status, processedAt, projectId, eventId] = values;
+              const row = events.find(e => e.project_id === projectId && e.provider_event_id === eventId);
+              if (row) Object.assign(row, { processing_status: status, processed_at: processedAt });
+              return { meta: { changes: row ? 1 : 0 } };
+            }
+            if (query.startsWith("UPDATE website_store_order_payments SET gateway_payment_id=?,status='failed'")) {
+              const [paymentId, code, description] = values; Object.assign(attempt, { gateway_payment_id: paymentId, status: "failed", failure_code: code, failure_description: description }); return { meta: { changes: 1 } };
+            }
+            if (query.startsWith("UPDATE website_store_order_payments SET gateway_payment_id=?,status='authorized'")) {
+              const [paymentId] = values; Object.assign(attempt, { gateway_payment_id: paymentId, status: "authorized" }); return { meta: { changes: 1 } };
+            }
+            return { meta: { changes: 0 } };
+          }
+        };
+      }};
+    },
+    async batch(statements) { const results=[]; for (const statement of statements) results.push(await statement.run()); return results; }
+  };
+  return db;
+}
+async function invoke(db, body, eventId = "evt_12345678", secret = WEBHOOK_SECRET) {
+  const raw = JSON.stringify(body), signature = await sign(secret, raw);
+  const request = new Request("https://ai-creation-universe.pages.dev/api/website-store-webhook", {
+    method: "POST", headers: { "Content-Type": "application/json", "x-razorpay-event-id": eventId, "x-razorpay-signature": signature }, body: raw
+  });
+  return onRequestPost({ request, env: { DB: db, PAYMENT_ENCRYPTION_KEY: KEY } });
+}
+async function configuredDb() {
+  const db = database();
+  db.encryptedSecret = await encryptPaymentSecret(WEBHOOK_SECRET, { PAYMENT_ENCRYPTION_KEY: KEY });
+  return db;
+}
+function capturedEvent(paymentId = "pay_gateway123", amount = 20500) {
+  return { event: "payment.captured", payload: { payment: { entity: { id: paymentId, order_id: "order_gateway123", amount, currency: "INR", status: "captured" } } } };
+}
+
+test("Razorpay captured webhook verifies signature and reconciles tenant order exactly once", async () => {
+  const db = await configuredDb();
+  const first = await invoke(db, capturedEvent());
+  assert.equal(first.status, 200);
+  assert.equal((await first.json()).status, "processed");
+  assert.equal(db.attempt.status, "captured");
+  assert.equal(db.attempt.gateway_payment_id, "pay_gateway123");
+  assert.equal(db.order.payment_status, "paid");
+  assert.equal(db.events.length, 1);
+  const duplicate = await invoke(db, capturedEvent());
+  assert.equal(duplicate.status, 200);
+  assert.equal((await duplicate.json()).duplicate, true);
+  assert.equal(db.events.length, 1);
+});
+
+test("Razorpay webhook rejects invalid signatures without writing an event", async () => {
+  const db = await configuredDb();
+  const raw = JSON.stringify(capturedEvent());
+  const request = new Request("https://ai-creation-universe.pages.dev/api/website-store-webhook", {
+    method: "POST", headers: { "Content-Type": "application/json", "x-razorpay-event-id": "evt_12345678", "x-razorpay-signature": "a".repeat(64) }, body: raw
+  });
+  const response = await onRequestPost({ request, env: { DB: db, PAYMENT_ENCRYPTION_KEY: KEY } });
+  assert.equal(response.status, 401);
+  assert.equal(db.events.length, 0);
+  assert.equal(db.order.payment_status, "unpaid");
+});
+
+test("Razorpay webhook refuses an amount mismatch and records the signed event as failed", async () => {
+  const db = await configuredDb();
+  const response = await invoke(db, capturedEvent("pay_gateway123", 1));
+  assert.equal(response.status, 409);
+  assert.equal(db.order.payment_status, "unpaid");
+  assert.equal(db.events[0].processing_status, "failed");
+});
