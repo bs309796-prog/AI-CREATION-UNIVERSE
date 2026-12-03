@@ -912,3 +912,12 @@ At the end of every session append:
 - A further integration gap was identified: the stream-limit test used a controlled fake stream. Added a real JSZip-generated DEFLATE archive test using the installed `jszip` package to exercise the actual worker-stream interface and CRC verification. Test commits: `a6c287b52a9350ef1cb2cb586b7a9db3e04f70a1`, fixture correction `bbfb36a611097953aff7c877b80de47eb8eaeceb`.
 - Exact-head Actions run `47065831065` was QUEUED when this entry was written. Do not claim real-JSZip integration passed until this run completes. Cloudflare Preview for these latest source/test commits is not yet confirmed. Manual Preview/browser acceptance remains outstanding.
 - WS-ED-015 remains IN PROGRESS. PR #13 remains OPEN/DRAFT/UNMERGED; Production `main`, D1, DNS, secrets and customer data unchanged.
+
+
+## 2026-12-03 — WS-ED-015 real JSZip stream and CRC integration verified
+
+- Exact-head Actions run `47066202323` on test commit `4efb4b4388262be15a8397d45943e53a250364e8` succeeded: **403/403 tests passed, 0 failed, 0 skipped**; Vite production build passed. The workflow's Cloudflare Preview smoke-test step was skipped.
+- Added real JSZip-generated DEFLATE archive integration coverage for the worker-stream extraction path, plus a real JSZip stream test that deliberately corrupts the expected CRC and verifies rejection. The tests verify both normal worker-stream compatibility and integrity failure handling.
+- Earlier exact code/test head `bbfb36a611097953aff7c877b80de47eb8eaeceb` passed 402/402 tests and build. New CRC test head now supersedes it with 403/403.
+- Cloudflare Preview deployment confirmed for documentation commit `b594072242eaac8b125c0c22e70a1a235c4eac37` at `https://076a9778.ai-creation-universe.pages.dev`; that deployment includes the streaming implementation and real JSZip normal-path test, but predates the latest CRC-failure test-only commit. No latest-head Preview confirmation or browser/device acceptance is claimed.
+- WS-ED-015 remains IN PROGRESS pending user/browser acceptance: nested CSS/images, ZIP export round-trip, multi-HTML rejection without mutating the active project, and folder import. PR #13 remains OPEN/DRAFT/UNMERGED; Production `main`, D1, DNS, secrets and customer data unchanged.
