@@ -20,7 +20,7 @@ async function setup() {
   const attempt = { id: "attempt-0001", project_id: PROJECT, order_id: order.id, gateway_payment_id: "pay_gateway123", amount_minor: 20500, currency: "INR", status: "captured", refund_status: null, refund_idempotency_key: null, gateway_refund_id: null };
   const account = { key_id: "rzp_test_abcdefgh1234", encrypted_key_secret: await encryptPaymentSecret("s".repeat(24), { PAYMENT_ENCRYPTION_KEY: KEY }) };
   const db = {
-    order, attempt, account,
+    order, attempt, account, partialRefundReserved: 0,
     prepare(sql) {
       const query = sql.replace(/\\s+/g, " ").trim();
       return { bind(...values) {
@@ -29,6 +29,7 @@ async function setup() {
             if (query.includes("SELECT owner_key_hash,owner_user_id")) return { owner_key_hash: await hash(OWNER), owner_user_id: null };
             if (query.includes("SELECT id,project_id,total_minor,currency,payment_status,status FROM website_store_orders")) return order.id === values[0] && order.project_id === values[1] ? order : null;
             if (query.includes("SELECT id,gateway_payment_id,amount_minor,currency,status,refund_status")) return attempt.project_id === values[0] && attempt.order_id === values[1] ? attempt : null;
+            if (query.includes("SELECT COALESCE(SUM(CASE WHEN status IN ('requested','pending','processed') THEN amount_minor")) return { reserved_minor: db.partialRefundReserved };
             if (query.includes("SELECT key_id,encrypted_key_secret FROM website_store_payment_accounts")) return account;
             return null;
           },
@@ -100,5 +101,19 @@ test("uncertain Razorpay refund network result stays locked against automatic du
   const response = await onRequestPost({ request: request(body()), env: { DB: db, PAYMENT_ENCRYPTION_KEY: KEY, RAZORPAY_FETCH: async () => { throw new Error("network unavailable"); } } });
   assert.equal(response.status, 503);
   assert.equal(db.attempt.refund_status, "requested");
+  assert.equal(db.order.payment_status, "paid");
+});
+
+
+test("legacy full-refund endpoint refuses to over-refund after partial refund ledger activity", async () => {
+  const db = await setup();
+  db.partialRefundReserved = 5000;
+  let providerCalled = false;
+  const response = await onRequestPost({ request: request(body()), env: {
+    DB: db, PAYMENT_ENCRYPTION_KEY: KEY,
+    RAZORPAY_FETCH: async () => { providerCalled = true; throw new Error("must not call provider"); }
+  } });
+  assert.equal(response.status, 409);
+  assert.equal(providerCalled, false);
   assert.equal(db.order.payment_status, "paid");
 });
