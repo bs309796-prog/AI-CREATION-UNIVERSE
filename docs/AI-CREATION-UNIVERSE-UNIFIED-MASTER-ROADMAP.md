@@ -675,3 +675,13 @@ This update reconciles older checklist text in this document against the active 
 - Credentials remain decrypted only in the server request path. The API does not accept client-supplied amount, currency, key secret or webhook secret.
 - Current owner credential save continues to force `enabled=0`; this endpoint therefore fails closed until the remaining verification/webhook flow is complete and activation is explicitly implemented. It does not activate or charge real payments now.
 - Tests added for disabled-account fail-closed behavior, customer-email mismatch and cross-project order isolation. Test source commit: `6dd9b62a7b5aafc4d155614bf120692b27c978bd`. CI result pending at time of entry.
+
+
+## WS-PAY-006 — Verify Razorpay capture before marking order paid
+**Date:** 2026-12-03  
+**Status:** API IMPLEMENTED; routine CI validation pending.
+
+- API commit: `7efe65b485ba4a1bde4b1215af1660a4e89d21ca`; email-validation correction: `bde54081a4472d56326741934515d75406040e48`.
+- Added `verify_online_payment` endpoint. It binds customer email, project, local order, Razorpay order ID, payment ID and signature; decrypts the stored key secret server-side; verifies the Checkout HMAC signature; then fetches payment details directly from Razorpay.
+- The order is marked paid only when provider order ID, payment ID, amount, currency and captured status all match the local immutable order/payment snapshot. Non-captured payments remain unpaid; cancelled orders are rejected. Database updates use compare-and-set conditions and concurrent duplicate callbacks are handled idempotently.
+- This is a server API increment only. Browser Checkout integration, signed webhook processing/reconciliation, refunds and owner payment-state UI remain pending; credentials continue to be saved disabled and no live payment is activated.
