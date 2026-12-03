@@ -485,3 +485,11 @@ The owner's required sequence is Website Studio development 100%, then consolida
 ## WS-MEDIA-001 diary link — 2026-12-03
 
 The canonical per-step record is docs/WEBSITE-STUDIO-DEVELOPMENT-DIARY.md. It records the Website Media Library D1 schema, Owner-Key API, UI, tests, corrective commits, CI run 47072704672 (283/283 pass), Preview D1 result (18 migrations applied), and the remaining Preview R2 runtime gate. The feature is in progress, not fully accepted; no Production deployment or billable Cloudflare resource was changed. Owner's mandatory sequence remains Website Studio development 100% → consolidated final QA/bug fixes → NEXUS ESPORTS completion and publication → reinvest revenue into AI CREATION UNIVERSE. Do not start Game Studio now.
+
+
+## WS-MEDIA-002 — Media optimization increment verified — 2026-12-03
+
+- Browser upload now optimizes raster images to WebP/JPEG with a maximum 1400 px first pass and a 1000 px fallback; upload payload is capped at 300 KB. Animated GIFs remain animated and are capped at 300 KB. Original selection remains capped at 5 MB.
+- Source commit: c085c8cfb88ceb50556f1a58fcded627e8820d41.
+- GitHub Actions run 47073505521 passed: 283/283 tests, 0 failed, 0 skipped; Vite production build passed; Preview D1 provisioning and Shared Hosting Preview D1-only preparation passed.
+- The canonical step-by-step entry is docs/WEBSITE-STUDIO-DEVELOPMENT-DIARY.md. This is source/CI acceptance only. R2-backed runtime upload and public media delivery remain blocked until isolated Preview R2 is provisioned; no R2/billable resource or Production environment was changed.
