@@ -19,7 +19,7 @@ import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES } from "./studio/website-normalization.js";
 import { classifyWebsiteStudioFeedback, getWebsiteStudioRecoveryGuidance } from "./studio/feedback.js";
 import { filterBlogPosts } from "./studio/blog-admin.js";
-import { prepareWebsiteZipImport } from "./studio/zip-import.js";
+import { prepareWebsiteZipImport, prepareWebsiteFolderImport } from "./studio/zip-import.js";
 import { prepareBlogPostPayload } from "./studio/blog-post-validation.js";
 import { filterStoreOrders, STORE_ORDER_FILTER_STATUSES, buildStoreOrdersCsv, buildStoreProductsCsv, filterStoreProducts, STORE_PRODUCT_FILTER_STATUSES, filterStoreCategories, buildStoreCategoriesCsv } from "./studio/store-admin.js";
 
@@ -1500,6 +1500,7 @@ export default function WebsiteStudio({ onBack }) {
   const importRef = useRef(null);
   const existingHtmlImportRef = useRef(null);
   const existingZipImportRef = useRef(null);
+  const existingFolderImportRef = useRef(null);
   const previewFrameRef = useRef(null);
   const imageRef = useRef(null);
 
@@ -3521,56 +3522,72 @@ export default function WebsiteStudio({ onBack }) {
     event.target.value = "";
   };
 
+  const applyImportedWebsite = (imported, sourceLabel) => {
+    const fresh = starterWebsite();
+    const next = normalizeWebsite({
+      ...fresh,
+      name: imported.name,
+      header: { ...fresh.header, brandText: imported.name },
+      seo: {
+        title: imported.name,
+        description: imported.description || `Welcome to ${imported.name}.`,
+        language: imported.language
+      },
+      customCode: {
+        html: imported.html,
+        css: imported.css,
+        js: "",
+        react: ""
+      },
+      pages: [{
+        id: makeId(),
+        title: "Home",
+        slug: "index",
+        seoTitle: imported.name,
+        seoDescription: imported.description,
+        sections: []
+      }],
+      publishedUrl: "",
+      hostingProvider: "pages",
+      customDomain: null,
+      sharedDomain: null
+    });
+    setWebsite(next);
+    setProjectName(`${imported.name} Project`.slice(0, 80));
+    setActivePageId(next.pages[0].id);
+    setActiveSectionId(null);
+    setInboxActivated(false);
+    setPublishedUrl("");
+    setCustomDomainResult(null);
+    setCustomDomainInput("");
+    setMessage(`${sourceLabel} imported as a new project. ${imported.importedAssetCount} local asset(s) were embedded. ${imported.warnings.join(" ")}`);
+  };
+
   const importExistingWebsiteZip = async event => {
     const file = event.target.files?.[0];
     if (!file) return;
     try {
       const imported = await prepareWebsiteZipImport(file, {
-        JSZip,
-        DOMParserCtor: DOMParser,
-        safeLinkTarget,
-        safeImageSource
+        JSZip, DOMParserCtor: DOMParser, safeLinkTarget, safeImageSource
       });
-      const fresh = starterWebsite();
-      const next = normalizeWebsite({
-        ...fresh,
-        name: imported.name,
-        header: { ...fresh.header, brandText: imported.name },
-        seo: {
-          title: imported.name,
-          description: imported.description || `Welcome to ${imported.name}.`,
-          language: imported.language
-        },
-        customCode: {
-          html: imported.html,
-          css: imported.css,
-          js: "",
-          react: ""
-        },
-        pages: [{
-          id: makeId(),
-          title: "Home",
-          slug: "index",
-          seoTitle: imported.name,
-          seoDescription: imported.description,
-          sections: []
-        }],
-        publishedUrl: "",
-        hostingProvider: "pages",
-        customDomain: null,
-        sharedDomain: null
-      });
-      setWebsite(next);
-      setProjectName(`${imported.name} Project`.slice(0, 80));
-      setActivePageId(next.pages[0].id);
-      setActiveSectionId(null);
-      setInboxActivated(false);
-      setPublishedUrl("");
-      setCustomDomainResult(null);
-      setCustomDomainInput("");
-      setMessage(`Website ZIP imported as a new project. ${imported.importedAssetCount} local asset(s) were embedded. ${imported.warnings.join(" ")}`);
+      applyImportedWebsite(imported, "Website ZIP");
     } catch (error) {
       setMessage(error.message || "Could not import this website ZIP.");
+    } finally {
+      event.target.value = "";
+    }
+  };
+
+  const importExistingWebsiteFolder = async event => {
+    const files = event.target.files;
+    if (!files?.length) return;
+    try {
+      const imported = await prepareWebsiteFolderImport(files, {
+        DOMParserCtor: DOMParser, safeLinkTarget, safeImageSource
+      });
+      applyImportedWebsite(imported, "Website folder");
+    } catch (error) {
+      setMessage(error.message || "Could not import this website folder.");
     } finally {
       event.target.value = "";
     }
@@ -4025,6 +4042,7 @@ export default function WebsiteStudio({ onBack }) {
         <button style={buttonStyle} onClick={() => importRef.current?.click()}>Import JSON</button>
         <button style={buttonStyle} onClick={() => existingHtmlImportRef.current?.click()}>Import Existing HTML</button>
         <button style={buttonStyle} onClick={() => existingZipImportRef.current?.click()}>Import Website ZIP</button>
+        <button style={buttonStyle} onClick={() => existingFolderImportRef.current?.click()}>Import Website Folder</button>
         <button style={{ ...buttonStyle, background: "#6c5ce7", color: "#fff" }} onClick={exportWebsite}>Export Website ZIP</button>
         <button style={{ ...buttonStyle, background: "#0f766e", color: "#fff" }} onClick={publishWebsite} disabled={cloudLoading}>{cloudLoading ? "Publishing..." : "Publish / Update Website"}</button>
         {website.hostingProvider === "shared" && <button style={buttonStyle} onClick={loadSharedReleases} disabled={sharedReleaseLoading || cloudLoading}>{sharedReleaseLoading ? "Loading releases..." : "Shared Release History"}</button>}
@@ -4032,6 +4050,7 @@ export default function WebsiteStudio({ onBack }) {
         <input ref={importRef} type="file" accept=".json,application/json" hidden onChange={importProject} />
         <input ref={existingHtmlImportRef} type="file" accept=".html,.htm,text/html" hidden onChange={importExistingHTML} />
         <input ref={existingZipImportRef} type="file" accept=".zip,application/zip" hidden onChange={importExistingWebsiteZip} />
+        <input ref={existingFolderImportRef} type="file" accept=".html,.htm,.css,.png,.jpg,.jpeg,.gif,.webp,.woff,.woff2,.ttf,.otf" webkitdirectory="" directory="" multiple hidden onChange={importExistingWebsiteFolder} />
       </div>
 
       {cloudLoading && <p role="status" aria-live="polite" aria-atomic="true" style={{ fontSize: 12, margin: "0 0 10px", color: "#475569" }}>Website Studio operation in progress. Please wait…</p>}
