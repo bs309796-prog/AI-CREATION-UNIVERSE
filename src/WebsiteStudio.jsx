@@ -8,7 +8,7 @@ import { csvCell } from "./studio/csv.js";
 import { normalizeSectionDesign } from "./studio/section-design.js";
 import { normalizeWebsiteDesignTokens } from "./studio/design-tokens.js";
 import { createReusableComponentPackage, parseReusableComponentPackage } from "./studio/reusable-component-package.js";
-import { attachReusableComponentLink, updateWebsiteLinkedComponent, removeReusableComponentAndDetach, detachReusableComponentInstance } from "./studio/reusable-component-links.js";
+import { attachReusableComponentLink, updateWebsiteLinkedComponent, removeReusableComponentAndDetach, detachReusableComponentInstance, createUniqueReusableComponentId } from "./studio/reusable-component-links.js";
 import { auditCustomHtmlAccessibility } from "./studio/accessibility-audit.js";
 import { countUnbundledAssetReferences, countUnbundledNavigationReferences, countUnbundledStylesheetReferences, countUnbundledCssReferences, countRemovedSrcsetReferences } from "./studio/html-import.js";
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
@@ -2112,13 +2112,18 @@ export default function WebsiteStudio({ onBack }) {
       return setMessage("Maximum 30 reusable components reached. Delete one before saving another.");
     }
     const snapshot = JSON.parse(JSON.stringify({ ...activeSection, linkedComponentId: "" }));
-    setWebsite(current => ({
-      ...current,
-      reusableComponents: [
-        ...(current.reusableComponents || []),
-        { id: makeId(), name, section: { ...snapshot, id: makeId() } }
-      ]
-    }));
+    setWebsite(current => {
+      const reusableComponents = current.reusableComponents || [];
+      if (reusableComponents.length >= 30) return current;
+      const id = createUniqueReusableComponentId(reusableComponents, makeId());
+      return {
+        ...current,
+        reusableComponents: [
+          ...reusableComponents,
+          { id, name, section: { ...snapshot, id: makeId() } }
+        ]
+      };
+    });
     setReusableComponentName("");
     setMessage("Reusable component saved in this website project.");
   };
@@ -2170,10 +2175,15 @@ export default function WebsiteStudio({ onBack }) {
       const component = parseReusableComponentPackage(parsed, {
         nextId: makeId, slugify, safeLinkTarget, safeImageSource, normalizeSectionDesign
       });
-      setWebsite(current => ({
-        ...current,
-        reusableComponents: [...(current.reusableComponents || []), component]
-      }));
+      setWebsite(current => {
+        const reusableComponents = current.reusableComponents || [];
+        if (reusableComponents.length >= 30) return current;
+        const id = createUniqueReusableComponentId(reusableComponents, component.id);
+        return {
+          ...current,
+          reusableComponents: [...reusableComponents, { ...component, id }]
+        };
+      });
       setMessage(`Imported "${component.name}". Its semantic design-token references use this project's token palette.`);
     } catch (error) {
       setMessage(error.message || "Could not import this reusable component package.");
