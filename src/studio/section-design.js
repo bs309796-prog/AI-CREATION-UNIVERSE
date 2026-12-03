@@ -17,13 +17,23 @@ export function normalizeSectionDesign(section = {}, designTokens = null) {
     ? Math.min(90, Math.max(0, Math.round(rawOverlay)))
     : 62;
 
+  const tokenNames = new Set(["background", "surface", "text", "accent"]);
+  const backgroundToken = tokenNames.has(section.backgroundToken) ? section.backgroundToken : "";
+  const textToken = tokenNames.has(section.textToken) ? section.textToken : "";
+  const tokenColor = key => {
+    const value = designTokens?.colors?.[key];
+    return typeof value === "string" && HEX_COLOR.test(value) ? value : "";
+  };
+
   return {
+    backgroundToken,
+    textToken,
     backgroundColor: typeof section.backgroundColor === "string" && HEX_COLOR.test(section.backgroundColor)
       ? section.backgroundColor
-      : "",
+      : tokenColor(backgroundToken),
     textColor: typeof section.textColor === "string" && HEX_COLOR.test(section.textColor)
       ? section.textColor
-      : "",
+      : tokenColor(textToken),
     textAlign: TEXT_ALIGNMENTS.has(section.textAlign) ? section.textAlign : "center",
     paddingY,
     cornerRadius,
