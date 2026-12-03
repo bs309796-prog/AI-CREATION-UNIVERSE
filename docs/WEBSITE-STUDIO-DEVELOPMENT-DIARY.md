@@ -51,9 +51,11 @@ Record every completed substep immediately with date, exact commit, CI/build res
 
 ### WS-MEDIA-003 — Reuse Media Library assets across Website Studio editors
 **Date:** 2026-12-03  
-**Status:** SOURCE COMMITTED — routine CI pending.
+**Status:** SOURCE COMMITTED AND ROUTINE CI PASSED.
 
 - Commit: 9650f089c74083852f6ed760f5c68f6decc3c367.
 - Each library asset can now be selected as a Blog cover, inserted at the Blog editor cursor, assigned to the current Store product image, or applied to the selected website section (including Hero background/image).
 - This keeps a single project media collection reusable across the supported authoring surfaces.
 - The next CI run must be checked before recording validation. Real R2 runtime remains blocked by the isolated Preview R2 gate.
+
+- Validation completed: workflow run 47073753088 passed; 283/283 tests passed, 0 failed, 0 skipped; Vite production build passed; Preview D1 provisioning and Shared Hosting Preview D1-only preparation passed. The Pages Preview D1 job confirms 18 migrations applied and the DB binding configured/read back. R2 and Access remain gated/skipped.
