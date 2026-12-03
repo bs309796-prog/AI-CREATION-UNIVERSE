@@ -132,6 +132,18 @@ const MIME_BY_EXTENSION = Object.freeze({
   ".otf": "font/otf"
 });
 
+
+function calculateCrc32(bytes) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit += 1) {
+      crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+    }
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
 function bytesToBase64(bytes) {
   let binary = "";
   const chunkSize = 0x8000;
@@ -163,7 +175,7 @@ export async function prepareWebsiteZipImport(file, {
 
   let archive;
   try {
-    archive = await JSZip.loadAsync(file, { checkCRC32: true, createFolders: false });
+    archive = await JSZip.loadAsync(file, { checkCRC32: false, createFolders: false });
   } catch {
     throw new TypeError("The ZIP file is invalid, encrypted, corrupted, or uses an unsupported compression method.");
   }
@@ -177,15 +189,26 @@ export async function prepareWebsiteZipImport(file, {
   })));
   const entryMap = new Map(validated.files.map(item => [item.path, archive.files[item.path]]));
   const decoder = new TextDecoder("utf-8", { fatal: false });
+  const verifiedBytes = new Map();
   const readBytes = async path => {
+    if (verifiedBytes.has(path)) return verifiedBytes.get(path);
     const entry = entryMap.get(path);
     if (!entry || entry.dir || typeof entry.async !== "function") return null;
+    const expectedSize = validated.files.find(item => item.path === path)?.size;
     const bytes = await entry.async("uint8array");
-    if (!(bytes instanceof Uint8Array) || bytes.byteLength !== validated.files.find(item => item.path === path)?.size) {
+    if (!(bytes instanceof Uint8Array) || bytes.byteLength !== expectedSize) {
       throw new TypeError("A ZIP file did not match its declared size. Import was stopped.");
     }
+    const expectedCrc = entry._data?.crc32;
+    if (!Number.isInteger(expectedCrc) || calculateCrc32(bytes) !== (expectedCrc >>> 0)) {
+      throw new TypeError("A ZIP file failed its integrity check. The archive may be corrupted; import was stopped.");
+    }
+    verifiedBytes.set(path, bytes);
     return bytes;
   };
+  // Validate metadata and limits before decompressing any entry. Then verify
+  // each bounded file sequentially, avoiding JSZip's eager whole-archive CRC pass.
+  for (const item of validated.files) await readBytes(item.path);
   const readText = async path => {
     const bytes = await readBytes(path);
     return bytes ? decoder.decode(bytes).replace(/^\uFEFF/, "") : "";
@@ -381,7 +404,7 @@ export async function prepareWebsiteFolderImport(files, options = {}) {
       name: normalizedPath,
       unsafeOriginalName: path,
       dir: false,
-      _data: { uncompressedSize: size },
+      _data: { uncompressedSize: size, crc32: calculateCrc32(new Uint8Array(await file.arrayBuffer())) },
       async: async type => {
         if (type !== "uint8array" || typeof file.arrayBuffer !== "function") {
           throw new TypeError("This browser cannot read one of the selected folder files.");
