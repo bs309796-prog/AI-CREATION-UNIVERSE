@@ -77,11 +77,20 @@ function database() {
               if (row) Object.assign(row, { gateway_refund_id: refundId, status: "failed", failure_description: description, updated_at: updatedAt });
               return { meta: { changes: row ? 1 : 0 } };
             }
-            if (query.startsWith("UPDATE website_store_payment_webhook_events SET processing_status")) {
-              const [status, processedAt, projectId, eventId] = values;
+            if (query.startsWith("UPDATE website_store_payment_webhook_events SET processing_started_at=?")) {
+              const [startedAt, projectId, eventId, staleBefore] = values;
               const row = events.find(e => e.project_id === projectId && e.provider_event_id === eventId);
-              if (row) Object.assign(row, { processing_status: status, processed_at: processedAt });
-              return { meta: { changes: row ? 1 : 0 } };
+              if (!row || !["received", "failed"].includes(row.processing_status) ||
+                  (row.processing_started_at && row.processing_started_at > staleBefore)) return { meta: { changes: 0 } };
+              row.processing_started_at = startedAt;
+              return { meta: { changes: 1 } };
+            }
+            if (query.startsWith("UPDATE website_store_payment_webhook_events SET processing_status")) {
+              const [status, processedAt, projectId, eventId, claimAt] = values;
+              const row = events.find(e => e.project_id === projectId && e.provider_event_id === eventId);
+              if (!row || row.processing_started_at !== claimAt) return { meta: { changes: 0 } };
+              Object.assign(row, { processing_status: status, processed_at: processedAt, processing_started_at: null });
+              return { meta: { changes: 1 } };
             }
             if (query.startsWith("UPDATE website_store_order_payments SET gateway_payment_id=?,status='failed'")) {
               const [paymentId, code, description] = values; Object.assign(attempt, { gateway_payment_id: paymentId, status: "failed", failure_code: code, failure_description: description }); return { meta: { changes: 1 } };
@@ -152,6 +161,34 @@ test("captured webhook cannot mark an order paid when its payment-attempt compar
   assert.equal(db.attempt.status, "created");
   assert.equal(db.order.payment_status, "unpaid");
   assert.equal(db.events[0].processing_status, "failed");
+});
+
+test("Razorpay webhook refuses a concurrent delivery while a valid event lease is active", async () => {
+  const db = await configuredDb();
+  const body = capturedEvent();
+  const raw = JSON.stringify(body);
+  const digest = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw)))].map(byte => byte.toString(16).padStart(2, "0")).join("");
+  db.events.push({ provider_event_id: "evt_active_lease_123", project_id: PROJECT, processing_status: "received", payload_sha256: digest, processing_started_at: new Date().toISOString() });
+  const response = await invoke(db, body, "evt_active_lease_123");
+  assert.equal(response.status, 409);
+  assert.equal(db.attempt.status, "created");
+  assert.equal(db.order.payment_status, "unpaid");
+  assert.equal(db.events[0].processing_status, "received");
+});
+
+test("Razorpay webhook recovers an event whose processing lease expired", async () => {
+  const db = await configuredDb();
+  const body = capturedEvent();
+  const raw = JSON.stringify(body);
+  const digest = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw)))].map(byte => byte.toString(16).padStart(2, "0")).join("");
+  db.events.push({ provider_event_id: "evt_stale_lease_123", project_id: PROJECT, processing_status: "received", payload_sha256: digest, processing_started_at: "2000-01-01T00:00:00.000Z" });
+  const response = await invoke(db, body, "evt_stale_lease_123");
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).status, "processed");
+  assert.equal(db.attempt.status, "captured");
+  assert.equal(db.order.payment_status, "paid");
+  assert.equal(db.events[0].processing_status, "processed");
+  assert.equal(db.events[0].processing_started_at, null);
 });
 
 test("Razorpay webhook rejects invalid signatures without writing an event", async () => {
