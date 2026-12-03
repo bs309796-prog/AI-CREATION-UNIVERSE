@@ -714,3 +714,10 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Requirement: duplicate or unsafe reusable component IDs must not cause an unbounded ID-helper retry loop or introduce unsafe identifiers.
 - Implementation validates helper output against the safe ID format and resolves collisions with deterministic suffixes. Regression coverage includes duplicate persisted IDs, a repeating helper, and unsafe helper output.
 - Commits: implementation `ab57d78571b2df733f30a07186a51135b8fcd030`; tests `d6b9658376bde1b0c5064ca51a3ed5ed6701389a`, corrected expected order `a420b18018fbe79f2637b03137ab65f1a347eabb`. Status IMPLEMENTED — VERIFICATION PENDING.
+
+
+## WS-ED-016 follow-up — bounded page/section ID allocation — 2026-12-03
+
+- Adjacent normalization audit found `normalizeWebsitePages` still retried `nextId()` indefinitely when page/section IDs collided and could accept an unsafe generated value. This affected page and section IDs, independently of the reusable-library ID fix.
+- Replaced retry-until-unique behavior with safe-ID validation and deterministic collision suffixes. Added regression tests for collisions between page and section IDs, a helper that always returns the same ID, and unsafe generated IDs.
+- Implementation `0d5d9aa`; tests `86413a7`. Exact-head CI/Preview pending. The prior test-expectation correction is `8b04012`; its CI is not yet accepted. Browser/device acceptance remains pending; PR #13 open/draft/unmerged; Production untouched.
