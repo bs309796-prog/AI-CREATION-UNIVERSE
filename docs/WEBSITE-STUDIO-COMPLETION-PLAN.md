@@ -1479,3 +1479,15 @@ This update reconciles older checklist text in this document against the active 
 
 - Validation result: corrected code commit 918563e4e6def2bd83081d7f3fa5e319f7b40582 passed workflow 47076305449 — 293/293 tests, 0 failed, 0 skipped; Vite production build passed; isolated Preview D1 and Shared Hosting Preview D1-only jobs passed; Preview DB binding read back successfully and 19 migrations applied. Cloudflare Access/R2/Shared Hosting Preview remain gated/skipped.
 - The later six documentation commits (ending at 57877ce96448bcb4fba57ad1dd36251e4f24c5bd) only record this increment; their own CI workflows were still running at the time of this verification. Do not claim those documentation workflows passed until checked.
+
+
+## WS-PAY-002 — Razorpay order and signature primitives
+**Date:** 2026-12-03  
+**Status:** SOURCE COMMITTED — routine CI pending.
+
+- Helper commit: 03979f465c022be43a44293878572dd7225fadc8.
+- Test commit: 72679126a0d69c1ba322035f070055ea48a8000f.
+- Added server-side Razorpay order creation using Basic Authentication, bounded amount/currency/receipt validation, a 15-second request timeout, and strict validation of provider order ID, amount, currency and created status.
+- Added HMAC-SHA256 verification helpers for the Razorpay Checkout order/payment signature and the exact raw webhook body; signatures must be 64-character hex values and are compared without early-exit string matching.
+- Tests cover correct and incorrect payment signatures, raw-body webhook tampering, server-side auth request shape, invalid amounts/IDs and malformed provider responses.
+- CI run 47076778975 was queued at entry time. Payment APIs are not yet wired to these primitives; no online checkout is enabled.
