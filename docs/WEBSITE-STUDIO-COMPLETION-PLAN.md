@@ -1819,3 +1819,13 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Webhook event status is finalized only after reconciliation checks; concurrent conflicts return HTTP 409 for provider retry.
 - Regression test covers the zero-change compare-and-set race. PR #14 run `47092308622`: **333/333 tests passed, 0 failed, 0 skipped**; Vite production build passed. Preview smoke was skipped on the PR workflow.
 - Real Preview/merchant runtime verification and separate Production approval remain release gates. No Production deployment or live Razorpay processing is claimed.
+
+## WS-PAY-021 — Owner financial transaction ledger
+
+**Status:** IMPLEMENTED AND AUTOMATED CI/BUILD VALIDATED.
+
+- Added owner-authenticated, project-isolated read-only ledger for payment attempts and refunds, linked to Store orders and gateway references.
+- Added integer minor-unit totals for captured gross, processed/pending refunds, net captured and pending payments; surfaced in Store Manager with refreshable transaction table.
+- Regression test covers refund arithmetic and cross-project data isolation.
+- PR #15 run `47094473037`: **335/335 tests passed, 0 failed, 0 skipped**; Vite production build passed. Preview smoke skipped.
+- Remaining: actual Preview runtime/merchant transaction verification and external Razorpay settlement-report reconciliation. Production `main`/D1 unchanged.
