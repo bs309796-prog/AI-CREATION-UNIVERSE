@@ -1917,3 +1917,11 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Required regression: orchestrate a lease takeover while the original handler is paused, then prove the stale handler cannot alter payment/order/refund rows or mark the event complete.
 - Status: **OPEN — do not claim webhook production safety or enable live payments until fixed, CI-validated, and Preview-tested.**
 - Evidence: reviewed PR #15 head `0ae6b542186ceadda9f3ed014c89d5755ad0bf9f`; latest tested code commit `f5f4b1baedacf9bbedfd21f3fe2eaeec53fa9282` has CI run `47102193913` (338/338 + build). The current documentation-only head has no workflow run. Preview runtime remains gated by missing Cloudflare Access service-token secrets.
+
+
+### WS-PAY-024 — Implementation design checkpoint (2026-12-03)
+
+- Completed a source-level write-path inventory. Every payment/order/refund mutation must be fenced; the existing event-row terminal update alone is insufficient.
+- Implementation design: add a dedicated random `processing_claim_token` separate from `processing_started_at` (the latter remains the five-minute lease clock). Include an atomic D1 `EXISTS` check against the exact event/project/token on every financial UPDATE and on terminal event transitions. Fence every statement in D1 batches and validate affected-row counts before returning success.
+- Regression plan: deterministic worker-A/worker-B lease takeover test; after B replaces A's token, A must be unable to mutate payment, order, partial-refund, or legacy full-refund state, and must not clear B's claim. Preserve active duplicate rejection and stale lease recovery tests.
+- Status: **IN PROGRESS — design verified, code/migration/tests pending**. Do not enable live Razorpay, merge PR #15, or claim production readiness.
