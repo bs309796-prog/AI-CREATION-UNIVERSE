@@ -103,7 +103,13 @@ function database() {
         };
       }};
     },
-    async batch(statements) { const results=[]; for (const statement of statements) results.push(await statement.run()); return results; }
+    async batch(statements) {
+      if (db.forcePaymentConflict) {
+        db.forcePaymentConflict = false;
+        return [{ meta: { changes: 0 } }, { meta: { changes: 0 } }];
+      }
+      const results=[]; for (const statement of statements) results.push(await statement.run()); return results;
+    }
   };
   return db;
 }
@@ -136,6 +142,16 @@ test("Razorpay captured webhook verifies signature and reconciles tenant order e
   assert.equal(duplicate.status, 200);
   assert.equal((await duplicate.json()).duplicate, true);
   assert.equal(db.events.length, 1);
+});
+
+test("captured webhook cannot mark an order paid when its payment-attempt compare-and-set loses a race", async () => {
+  const db = await configuredDb();
+  db.forcePaymentConflict = true;
+  const response = await invoke(db, capturedEvent(), "evt_capture_race_123");
+  assert.equal(response.status, 409);
+  assert.equal(db.attempt.status, "created");
+  assert.equal(db.order.payment_status, "unpaid");
+  assert.equal(db.events[0].processing_status, "failed");
 });
 
 test("Razorpay webhook rejects invalid signatures without writing an event", async () => {
