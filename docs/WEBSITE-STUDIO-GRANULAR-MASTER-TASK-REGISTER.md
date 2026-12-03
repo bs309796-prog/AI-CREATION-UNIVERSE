@@ -596,3 +596,8 @@ For every task update, record:
 - Corrected linked-component update matching: independent sections now require both page ID and section ID to match; linked instances continue to match their reusable symbol ID. This prevents an unrelated section on another page with a colliding section ID from being modified.
 - Added regression test for duplicate IDs across independent pages and immutable original input. Implementation `96d6757`; test/current code-test head `71c9587`.
 - CI/Preview for this head pending. Previous head's 381 passing tests are not evidence for this change. WS-ED-016 IN PROGRESS; Step 1 ACTIVE; Step 2 NOT STARTED; production untouched.
+
+## 2026-12-03 — WS-ED-016 reusable library template link isolation
+
+- Normalization now strips `linkedComponentId` from reusable library source sections: library entries are templates, not linked page instances. Added regression coverage for stale/foreign symbol IDs.
+- Commits: implementation `432190c`; test/current code-test head `5ae0a6f`. Exact-head CI and Preview pending; previous 382/382 result applies only to prior head `2da1213`. WS-ED-016 IN PROGRESS; Step 1 ACTIVE; Step 2 NOT STARTED; production untouched.
