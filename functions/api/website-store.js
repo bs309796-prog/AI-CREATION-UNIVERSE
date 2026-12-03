@@ -91,7 +91,18 @@ export async function onRequestPost({request,env}){
   if(!PROJECT_RE.test(p))return send({success:false,error:"A valid projectId is required."},400);
   const n=clean(b.customer?.name,120),email=clean(b.customer?.email,254).toLowerCase(),phone=clean(b.customer?.phone,32),addr=b.shippingAddress;
   if(!n||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||! /^[+0-9() .-]{7,32}$/.test(phone)||!addr||typeof addr!=="object"||!clean(addr.line1,180)||!clean(addr.city,80)||!clean(addr.postalCode,20)||!clean(addr.country,80))return send({success:false,error:"Name, valid email/phone and complete shipping address are required."},400);
-  if(b.paymentMethod!=="cash_on_delivery")return send({success:false,error:"Cash on Delivery is the only enabled checkout method. Online payments are not enabled."},400);
+  const paymentMethod=clean(b.paymentMethod,32);
+  if(!["cash_on_delivery","razorpay"].includes(paymentMethod))return send({success:false,error:"Choose a supported payment method."},400);
+  let onlineAccount=null,onlineKeySecret=null;
+  if(paymentMethod==="razorpay"){
+   const idempotencyKey=clean(b.idempotencyKey,80);
+   if(!/^[A-Za-z0-9_-]{16,80}$/.test(idempotencyKey))return send({success:false,error:"A valid checkout idempotency key is required for online payment."},400);
+   const prior=await env.DB.prepare("SELECT pay.order_id,pay.gateway_order_id,pay.amount_minor,pay.currency,pay.status,o.order_number,o.customer_email FROM website_store_order_payments pay JOIN website_store_orders o ON o.id=pay.order_id AND o.project_id=pay.project_id WHERE pay.project_id=? AND pay.idempotency_key=? LIMIT 1").bind(p,idempotencyKey).first();
+   if(prior){if(prior.customer_email!==email)return send({success:false,error:"Checkout idempotency key is already used."},409);const account=await env.DB.prepare("SELECT key_id,enabled FROM website_store_payment_accounts WHERE project_id=? LIMIT 1").bind(p).first();if(!account?.enabled)return send({success:false,error:"Online payment is not enabled for this website."},503);return send({success:true,reused:true,order:{id:prior.order_id,orderNumber:prior.order_number,totalMinor:prior.amount_minor,currency:prior.currency,paymentMethod:"razorpay",paymentStatus:prior.status==="captured"?"paid":"unpaid"},payment:{provider:"razorpay",keyId:account.key_id,orderId:prior.gateway_order_id,amount:prior.amount_minor,currency:prior.currency,status:prior.status}},200);}
+   onlineAccount=await env.DB.prepare("SELECT key_id,encrypted_key_secret,enabled FROM website_store_payment_accounts WHERE project_id=? LIMIT 1").bind(p).first();
+   if(!onlineAccount?.enabled)return send({success:false,error:"Online payment is not enabled for this website. The owner must complete payment setup and activation first."},503);
+   onlineKeySecret=await decryptPaymentSecret(onlineAccount.encrypted_key_secret,env);
+  }
   const clientIp=request.headers.get("CF-Connecting-IP");
   if(!clientIp)return send({success:false,error:"Trusted client network identity is unavailable; checkout cannot continue safely."},503);
   const ipHash=await hash(clientIp),windowStart=Math.floor(Date.now()/900000)*900000;
@@ -99,7 +110,7 @@ export async function onRequestPost({request,env}){
   if(!rate||rate.attempt_count>5)return send({success:false,error:"Order limit reached. Please wait 15 minutes before trying again."},429);
   if(!Array.isArray(b.items)||b.items.length<1||b.items.length>20)return send({success:false,error:"Choose between 1 and 20 products."},400);
   const settings=await env.DB.prepare("SELECT currency,cod_enabled,shipping_fee_minor,tax_rate_bps,tax_label,tax_shipping_enabled FROM website_store_settings WHERE project_id=? LIMIT 1").bind(p).first();
-  if(settings&&!settings.cod_enabled)return send({success:false,error:"Cash on Delivery is unavailable."},409);
+  if(paymentMethod==="cash_on_delivery"&&settings&&!settings.cod_enabled)return send({success:false,error:"Cash on Delivery is unavailable."},409);
   const currency=(settings?.currency||"INR").toUpperCase(),shipping=money(settings?.shipping_fee_minor??0),taxRateBps=Number(settings?.tax_rate_bps??0),taxLabel=clean(settings?.tax_label||"Tax",40)||"Tax",taxShipping=!!settings?.tax_shipping_enabled;if(shipping===null||!Number.isInteger(taxRateBps)||taxRateBps<0||taxRateBps>10000)return send({success:false,error:"Store shipping or tax settings are invalid."},503);
   const items=[],seen=new Set();let subtotal=0;
   for(const it of b.items){const pid=clean(it?.productId,80),q=Number(it?.quantity);if(!ID_RE.test(pid)||!Number.isInteger(q)||q<1||q>20||seen.has(pid))return send({success:false,error:"Invalid or duplicate cart item."},400);seen.add(pid);
@@ -113,7 +124,20 @@ export async function onRequestPost({request,env}){
   const statements=[env.DB.prepare("INSERT INTO website_store_orders (id,project_id,order_number,customer_name,customer_email,customer_phone,shipping_address_json,currency,subtotal_minor,shipping_minor,tax_minor,tax_rate_bps,tax_label,total_minor,payment_method,payment_status,status,customer_note,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,'cash_on_delivery','unpaid','placed',?,?,?)").bind(id,p,orderNo,n,email,phone,JSON.stringify(address),currency,subtotal,shipping,tax,taxRateBps,taxLabel,total,clean(b.customerNote,500),now,now)];
   for(const it of items)statements.push(env.DB.prepare("INSERT INTO website_store_order_items (id,project_id,order_id,product_id,product_name_snapshot,sku_snapshot,unit_price_minor,quantity,line_total_minor) VALUES (?,?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(),p,id,it.pr.id,it.pr.name,it.pr.sku,it.price,it.q,it.price*it.q));
   try{await env.DB.batch(statements);}catch(e){if(String(e?.message||"").includes("PRODUCT_UNAVAILABLE_OR_OUT_OF_STOCK"))return send({success:false,error:"Stock changed during checkout. Refresh the cart and try again."},409);throw e;}
-  return send({success:true,order:{id,orderNumber:orderNo,currency,subtotalMinor:subtotal,shippingMinor:shipping,taxMinor:tax,taxRateBps,taxLabel,totalMinor:total,status:"placed",paymentMethod:"cash_on_delivery",paymentStatus:"unpaid"}},201);
+  let payment=null;
+  if(paymentMethod==="razorpay"){
+   if(total<100){await env.DB.prepare("UPDATE website_store_orders SET status='cancelled',updated_at=? WHERE id=? AND project_id=? AND status='placed'").bind(now,id,p).run();return send({success:false,error:"Razorpay requires a minimum order amount of ₹1.00."},400);}
+   try{
+    const gateway=await createRazorpayOrder({keyId:onlineAccount.key_id,keySecret:onlineKeySecret,amountMinor:total,currency,receipt:("acu"+id.replace(/-/g,"")).slice(0,40),notes:{project_id:p,store_order_id:id}},env.RAZORPAY_FETCH||fetch);
+    const idempotencyKey=clean(b.idempotencyKey,80);
+    await env.DB.prepare("INSERT INTO website_store_order_payments (id,project_id,order_id,provider,payment_method,gateway_order_id,amount_minor,currency,status,idempotency_key,created_at,updated_at) VALUES (?,?,?,'razorpay','razorpay',?,?,?,'created',?,?,?)").bind(crypto.randomUUID(),p,id,gateway.id,gateway.amount,gateway.currency,idempotencyKey,now,now).run();
+    payment={provider:"razorpay",keyId:onlineAccount.key_id,orderId:gateway.id,amount:gateway.amount,currency:gateway.currency,status:gateway.status};
+   }catch(error){
+    await env.DB.prepare("UPDATE website_store_orders SET status='cancelled',updated_at=? WHERE id=? AND project_id=? AND status='placed'").bind(now,id,p).run();
+    return send({success:false,error:"Online payment could not be started. No payment was taken; please retry checkout."},502);
+   }
+  }
+  return send({success:true,order:{id,orderNumber:orderNo,currency,subtotalMinor:subtotal,shippingMinor:shipping,taxMinor:tax,taxRateBps,taxLabel,totalMinor:total,status:"placed",paymentMethod,paymentStatus:"unpaid"},payment},201);
  }
  let platformUser=null;try{platformUser=await getPlatformUser(request,env);}catch(authError){return send({success:false,error:authError?.message||"Platform account session is invalid."},authError?.status||401);}
  if(!await owner(env.DB,p,clean(b.ownerKey,80),platformUser?.id||null))return send({success:false,error:"Website owner authentication failed."},401);
