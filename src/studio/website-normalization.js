@@ -102,7 +102,15 @@ export function normalizeReusableComponents(inputComponents, options) {
     section.linkedComponentId = "";
     let id = typeof component.id === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(component.id)
       ? component.id : options.nextId();
-    while (usedIds.has(id)) id = options.nextId();
+    if (typeof id !== "string" || !/^[A-Za-z0-9_-]{1,80}$/.test(id)) {
+      throw new TypeError("The reusable component ID helper must return a safe ID.");
+    }
+    if (usedIds.has(id)) {
+      const base = id.slice(0, 70);
+      let suffix = 2;
+      while (usedIds.has(`${base}-${suffix}`)) suffix += 1;
+      id = `${base}-${suffix}`;
+    }
     usedIds.add(id);
     result.push({
       id,
