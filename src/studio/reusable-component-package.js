@@ -3,17 +3,19 @@ import { normalizeReusableComponents, WEBSITE_SECTION_TYPES } from "./website-no
 export const REUSABLE_COMPONENT_PACKAGE_FORMAT = "acu-reusable-component";
 export const REUSABLE_COMPONENT_PACKAGE_VERSION = 1;
 
-export function createReusableComponentPackage(component) {
+export function createReusableComponentPackage(component, options) {
   if (!component || typeof component !== "object" || Array.isArray(component) ||
       !component.section || typeof component.section !== "object" || Array.isArray(component.section)) {
     throw new TypeError("A valid reusable component is required for export.");
   }
+  const normalized = normalizeReusableComponents([{ name: component.name, section: component.section }], options);
+  if (normalized.length !== 1) throw new TypeError("The reusable component contains unsupported or invalid section data.");
   return {
     format: REUSABLE_COMPONENT_PACKAGE_FORMAT,
     version: REUSABLE_COMPONENT_PACKAGE_VERSION,
     component: {
-      name: String(component.name || component.section.title || "Reusable Component").trim().slice(0, 80),
-      section: JSON.parse(JSON.stringify(component.section))
+      name: normalized[0].name,
+      section: normalized[0].section
     }
   };
 }
