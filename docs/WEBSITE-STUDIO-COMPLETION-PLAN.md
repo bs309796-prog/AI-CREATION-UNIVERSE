@@ -1865,3 +1865,11 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **WS-PAY-019 final validation:** workflow run `47092805665` passed **334/334 regression tests** and the Vite production build. Dedicated Preview D1 identity check passed with 25 migrations and Pages Preview `DB` binding read-back; isolated Shared Hosting Preview D1-only preparation passed. Cloudflare Access/full Shared Hosting Preview remained skipped, and `PREVIEW_DB_ISOLATED` remains unset. Production binding unchanged; end-to-end merchant runtime is still outstanding.
+
+
+### WS-PAY-021 — Integration reconciliation evidence (2026-12-03)
+
+- Safely reconciled the eight documentation-only base commits using merge commit `071993c9a0192c515ad0de667178803b5af9b603`, preserving both branch histories and all six project-record updates.
+- PR #15 compare is now **32 ahead / 0 behind** and GitHub reports `mergeable=true` (still open; not merged).
+- Exact merge-commit CI run `47099019853` passed: regression tests and Vite production build succeeded. Preview smoke step was skipped; Preview runtime is not yet accepted.
+- Production `main`/D1 unchanged; payment activation and live transactions remain disabled/unperformed.
