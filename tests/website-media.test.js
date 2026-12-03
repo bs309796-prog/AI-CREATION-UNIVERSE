@@ -20,6 +20,9 @@ function fakeDb(ownerHash) {
         return {
           async first() {
             if (query.includes("SELECT owner_key_hash FROM website_cloud_projects")) return { owner_key_hash: ownerHash };
+            if (query.startsWith("SELECT object_key, content_type, byte_size, file_name FROM website_media_assets")) {
+              return assets.find(row => row.id === values[0] && row.project_id === values[1]) || null;
+            }
             if (query.startsWith("SELECT object_key FROM website_media_assets")) {
               return assets.find(row => row.id === values[0] && row.project_id === values[1]) || null;
             }
