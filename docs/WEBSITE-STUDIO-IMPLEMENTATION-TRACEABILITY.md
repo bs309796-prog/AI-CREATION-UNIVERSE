@@ -654,3 +654,15 @@ This update reconciles older checklist text in this document against the active 
 
 
 **Validation completed:** workflow run `47084574873` passed on test commit `0e0fb4835219e400306f9759d9e35ddcafcfe18a` — **307/307 tests passed, 0 failed, 0 skipped**; focused Razorpay webhook tests passed; Vite production build passed (existing >500 KB main bundle advisory). Isolated Preview D1 and isolated Shared Hosting Preview D1-only migration jobs both passed, including migration `0021_website_store_webhook_tenant_idempotency.sql`. Cloudflare Access and full Shared Hosting Preview remain gated/skipped. No Production deployment or live payment activation occurred.
+
+
+## WS-PAY-010 — Auditable payment retry schema (Migration 0022)
+**Date:** 2026-12-03  
+**Status:** MIGRATION COMMITTED; CI AND BOTH ISOLATED PREVIEW D1 APPLICATIONS PASSED.
+
+- Branch head at verification: `9b69b2387b61916117d12f73240a61d039c79a15` (parent `a4a894bbc84c543e31664f48a3c2521501645726`).
+- Migration: `migrations/0022_website_store_payment_retries.sql`; adds an attempt number to each project/order payment record, replaces the single-attempt-per-order constraint with unique per-order attempt numbering, and retains unique project-scoped gateway order, idempotency key and payment ID constraints.
+- Existing payment rows are preserved during the table rebuild and assigned attempt number 1. Indexes support project/status and per-order attempt history.
+- CI workflow `47085007827` completed successfully: 307/307 regression tests passed; production build passed. Both dedicated Preview D1 (`acu-website-studio-preview-db`, ID `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`) and isolated Shared Hosting Preview D1 (`acu-shared-hosting-preview-db`, ID `3508ed1e-2a55-4209-b2bb-e5d7516bb113`) applied migration 0022 successfully. Pages Preview DB binding read back successfully; 22 migrations applied.
+- Cloudflare Access and full Shared Hosting Worker/R2 deployment remain skipped/gated. No Production D1, Production binding, Production deployment, live payment activation or merchant secret was changed.
+- Next implementation increment: finish and verify the full customer retry path against this schema, including failed-attempt retry, unique attempt numbering, webhook/payment verification mapping, and owner-visible payment method/status/attempt history. Do not call the retry feature complete based on the schema migration alone.
