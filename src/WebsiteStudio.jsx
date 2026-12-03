@@ -1294,7 +1294,7 @@ document.addEventListener("click", function(event) {
 async function parseImportedExistingHTMLZip(file) {
   if (typeof DOMParser === "undefined") throw new Error("This browser does not support website archive import.");
   if (file.size > 10 * 1024 * 1024) throw new Error("Website ZIP archive must be smaller than 10 MB.");
-  const archive = await JSZip.loadAsync(file, { checkCRC32: true });
+  const archive = await JSZip.loadAsync(file);
   const entries = Object.values(archive.files).filter(entry => !entry.dir);
   if (!entries.length || entries.length > 100) throw new Error("ZIP must contain between 1 and 100 files.");
   const totalUncompressed = entries.reduce((sum, entry) => sum + archiveEntrySize(entry), 0);
