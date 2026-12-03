@@ -85,9 +85,11 @@ export function normalizeReusableComponents(inputComponents, options) {
     throw new TypeError("Reusable component normalization requires an ID helper.");
   }
   const usedIds = new Set();
-  return (Array.isArray(inputComponents) ? inputComponents : []).slice(0, 30).map(component => {
+  const result = [];
+  for (const component of (Array.isArray(inputComponents) ? inputComponents : [])) {
+    if (result.length >= 30) break;
     if (!component || typeof component !== "object" || Array.isArray(component) ||
-        !component.section || typeof component.section !== "object" || Array.isArray(component.section)) return null;
+        !component.section || typeof component.section !== "object" || Array.isArray(component.section)) continue;
     const normalized = normalizeWebsitePages([{
       id: "reusable-component",
       title: "Reusable Component",
@@ -95,17 +97,18 @@ export function normalizeReusableComponents(inputComponents, options) {
       sections: [component.section]
     }], options);
     const section = normalized[0]?.sections?.[0];
-    if (!section) return null;
+    if (!section) continue;
     // A library source is a template, never an instance linked to another symbol.
     section.linkedComponentId = "";
     let id = typeof component.id === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(component.id)
       ? component.id : options.nextId();
     while (usedIds.has(id)) id = options.nextId();
     usedIds.add(id);
-    return {
+    result.push({
       id,
       name: String(component.name || section.title || "Reusable Component").trim().slice(0, 80) || "Reusable Component",
       section
-    };
-  }).filter(Boolean);
+    });
+  }
+  return result;
 }
