@@ -65,3 +65,30 @@ test("Section design rejects unknown token names and unsafe token colors", () =>
  assert.equal(result.backgroundColor, "");
  assert.equal(result.textColor, "");
 });
+
+import { createReusableComponentPackage, parseReusableComponentPackage } from "../src/studio/reusable-component-package.js";
+
+test("Reusable component packages are portable and exclude project credentials", () => {
+ const source = { id: "source-id", name: "Portable Hero", section: { id: "section-id", type: "hero", title: "Welcome", backgroundToken: "surface", buttonUrl: "javascript:alert(1)" } };
+ const bundle = createReusableComponentPackage(source);
+ assert.equal(bundle.format, "acu-reusable-component");
+ assert.equal(bundle.version, 1);
+ assert.equal(Object.hasOwn(bundle, "projectId"), false);
+ assert.equal(Object.hasOwn(bundle, "ownerKey"), false);
+ const imported = parseReusableComponentPackage(bundle, options);
+ assert.equal(imported.name, "Portable Hero");
+ assert.equal(imported.section.type, "hero");
+ assert.equal(imported.section.buttonUrl, "");
+ assert.equal(imported.section.backgroundToken, "surface");
+ assert.notEqual(imported.id, source.id);
+});
+
+test("Reusable component package parser rejects unsupported envelopes and strips unknown section fields", () => {
+ assert.throws(() => parseReusableComponentPackage({ format: "other", version: 1 }, options), /not a supported/);
+ const imported = parseReusableComponentPackage({
+  format: "acu-reusable-component", version: 1,
+  component: { name: "Safe", section: { type: "about", title: "Safe", customCode: "<script>alert(1)</script>", onClick: "evil()" } }
+ }, options);
+ assert.equal(Object.hasOwn(imported.section, "customCode"), false);
+ assert.equal(Object.hasOwn(imported.section, "onClick"), false);
+});
