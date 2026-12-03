@@ -193,6 +193,8 @@ export async function onRequestPost({request,env}){
  }
  if(a==="save_payment_credentials"){
   if(!env.PAYMENT_ENCRYPTION_KEY)return send({success:false,error:"Payment credential vault is not configured on this environment. Ask the platform administrator to configure PAYMENT_ENCRYPTION_KEY."},503);
+  const activePayments=await env.DB.prepare("SELECT COUNT(*) AS count FROM website_store_order_payments WHERE project_id=? AND (status IN ('created','authorized','captured') OR refund_status IN ('requested','pending'))").bind(p).first();
+  if(Number(activePayments?.count||0)>0)return send({success:false,error:"Payment credentials cannot be replaced while this website has pending, captured or refund-in-progress payments. Resolve those payments first."},409);
   const credentials=validateRazorpayCredentials({keyId:b.keyId,keySecret:b.keySecret,webhookSecret:b.webhookSecret});
   if(!credentials.valid)return send({success:false,error:credentials.error},400);
   const encryptedKeySecret=await encryptPaymentSecret(credentials.keySecret,env);
@@ -202,6 +204,10 @@ export async function onRequestPost({request,env}){
   return send({success:true,configuration:{provider:"razorpay",configured:true,mode:credentials.mode,enabled:false,webhookConfigured:true,activationReady:readiness.ready,activationReason:readiness.reason,activationRequired:true},message:"Credentials encrypted and saved. Online checkout remains disabled until platform gates are open and the owner explicitly activates payments."},201);
  }
  if(a==="remove_payment_credentials"){
+  const account=await env.DB.prepare("SELECT enabled FROM website_store_payment_accounts WHERE project_id=? LIMIT 1").bind(p).first();
+  if(account?.enabled)return send({success:false,error:"Disable new online checkouts before removing payment credentials."},409);
+  const activePayments=await env.DB.prepare("SELECT COUNT(*) AS count FROM website_store_order_payments WHERE project_id=? AND (status IN ('created','authorized','captured') OR refund_status IN ('requested','pending'))").bind(p).first();
+  if(Number(activePayments?.count||0)>0)return send({success:false,error:"Credentials are still required to verify or refund existing payments. Resolve all pending/captured payments first."},409);
   await env.DB.prepare("DELETE FROM website_store_payment_accounts WHERE project_id=?").bind(p).run();
   return send({success:true,removed:true});
  }
