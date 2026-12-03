@@ -872,3 +872,5 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Test: `tests/website-store.test.js` (commit `7881da4d293982f28b9742753169c9884d4d3490`) covers captured gross less processed refunds, pending refund amount and cross-project exclusion.
 - Evidence: PR #15 run `47094473037` — **335/335 tests passed, 0 failures, 0 skipped; Vite production build passed**. Preview smoke skipped by PR workflow design.
 - Limitation: internal records only; no claim of direct Razorpay settlement/bank reconciliation. No Production merge or D1 mutation.
+
+**Post-CI refinement note:** after run `47094473037` (335/335 pass), ledger summary was refined to include the store currency and the failed-count metric now counts only failed transactions; Store Manager totals now use currency-aware formatting. These small follow-up code changes are present in PR #15 but have **not yet received a fresh CI rerun**, so final-head validation remains pending.
