@@ -641,3 +641,6 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **Pagination regression CI feedback — 2026-12-04:** The first full validation attempt (workflow `47223210727`) exercised 358 tests and found one failure in the new pagination-metadata regression: the implementation did not reject an empty later page when it was the final reported page. Tightened the guard to fail closed on any empty page after page 1 (while still allowing an empty first page when there are no policies). Fix commit: `3afb14760eb1cc0113968be3a5ac2ea679a17379`. The follow-up exact-head Actions run has not yet been returned; the earlier 357/358 result is failed and must not be counted as a pass. PR #15 remains Draft/open; Production unchanged.
+
+
+**Pagination exact-head validation passed — 2026-12-04:** Follow-up workflow `47223346149` on fix commit `3afb14760eb1cc0113968be3a5ac2ea679a17379` passed **358/358 tests, 0 failed, 0 skipped**, and Vite production build passed. This validates the 11 focused Preview Access policy/pagination tests along with the full suite. The separate Website Studio Build Check `47223346088` was still running at the time of this entry. Preview Access app/API runtime remains gated on owner-configured secrets; Production untouched.
