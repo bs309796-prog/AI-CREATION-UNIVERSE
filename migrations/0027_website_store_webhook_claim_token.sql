@@ -1,0 +1,1 @@
+ALTER TABLE website_store_payment_webhook_events ADD COLUMN processing_claim_token TEXT;
