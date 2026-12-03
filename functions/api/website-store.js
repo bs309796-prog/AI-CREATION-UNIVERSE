@@ -2,7 +2,7 @@ import { getPlatformUser } from "./_platform-auth.js";
 import { verifyWebsitePublicOrigin, withWebsiteCors, websitePreflightResponse } from "./_website-public-origin.js";
 import { previewDatabaseIsolated, previewDatabaseIsolationError } from "./_contact.js";
 import { decryptPaymentSecret, encryptPaymentSecret, validateRazorpayCredentials } from "./_store-payment-vault.js";
-import { createRazorpayOrder } from "./_razorpay.js";
+import { createRazorpayOrder, fetchRazorpayPayment, verifyRazorpayPaymentSignature } from "./_razorpay.js";
 const PROJECT_RE=/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i, KEY_RE=/^[A-Za-z0-9_-]{40,64}$/, ID_RE=/^[A-Za-z0-9_-]{8,80}$/;
 function reply(data,status=200){return Response.json(data,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});}
 function clean(v,n=1000){return typeof v==="string"?v.trim().slice(0,n):"";}
@@ -36,6 +36,33 @@ export async function onRequestPost({request,env}){
  if(!access.allowed)return send({success:false,error:"This origin is not verified for this website."},403);
  const send=(data,status=200)=>withWebsiteCors(reply(data,status),access.origin);
  try{
+ if(a==="verify_online_payment"){
+  if(!PROJECT_RE.test(p))return send({success:false,error:"A valid projectId is required."},400);
+  const orderId=clean(b.orderId,80),email=clean(b.customerEmail,254).toLowerCase(),gatewayOrderId=clean(b.razorpay_order_id,80),paymentId=clean(b.razorpay_payment_id,80),signature=clean(b.razorpay_signature,128);
+  if(!ID_RE.test(orderId)||! /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||!/^order_[A-Za-z0-9]+$/.test(gatewayOrderId)||!/^pay_[A-Za-z0-9]+$/.test(paymentId)||! /^[a-f0-9]{64}$/i.test(signature))return send({success:false,error:"Payment verification details are invalid."},400);
+  const order=await env.DB.prepare("SELECT id,project_id,customer_email,currency,total_minor,payment_status,status FROM website_store_orders WHERE id=? AND project_id=? LIMIT 1").bind(orderId,p).first();
+  if(!order||order.customer_email!==email)return send({success:false,error:"Order not found for these checkout details."},404);
+  if(order.status==="cancelled")return send({success:false,error:"Cancelled orders cannot be paid."},409);
+  const attempt=await env.DB.prepare("SELECT gateway_order_id,amount_minor,currency,status,gateway_payment_id FROM website_store_order_payments WHERE project_id=? AND order_id=? LIMIT 1").bind(p,orderId).first();
+  if(!attempt||attempt.gateway_order_id!==gatewayOrderId||attempt.amount_minor!==order.total_minor||attempt.currency!==order.currency)return send({success:false,error:"Payment does not match this website order."},409);
+  if(attempt.status==="captured"&&attempt.gateway_payment_id===paymentId&&order.payment_status==="paid")return send({success:true,verified:true,alreadyVerified:true,orderId});
+  const account=await env.DB.prepare("SELECT key_id,encrypted_key_secret FROM website_store_payment_accounts WHERE project_id=? LIMIT 1").bind(p).first();
+  if(!account)return send({success:false,error:"Payment credentials are unavailable for verification."},503);
+  const keySecret=await decryptPaymentSecret(account.encrypted_key_secret,env);
+  const valid=await verifyRazorpayPaymentSignature({orderId:gatewayOrderId,paymentId,signature,keySecret});
+  if(!valid)return send({success:false,error:"Razorpay payment signature is invalid."},400);
+  const providerPayment=await fetchRazorpayPayment({keyId:account.key_id,keySecret,paymentId,expectedOrderId:gatewayOrderId,expectedAmountMinor:order.total_minor,expectedCurrency:order.currency},env.RAZORPAY_FETCH||fetch);
+  if(providerPayment.status!=="captured"||providerPayment.captured!==true)return send({success:false,error:"Payment is not captured yet. Please wait for confirmation."},409);
+  const paymentUpdate=env.DB.prepare("UPDATE website_store_order_payments SET gateway_payment_id=?,status='captured',updated_at=? WHERE project_id=? AND order_id=? AND gateway_order_id=? AND amount_minor=? AND currency=? AND status IN ('created','authorized') AND (gateway_payment_id IS NULL OR gateway_payment_id=?)").bind(paymentId,now,p,orderId,gatewayOrderId,order.total_minor,order.currency,paymentId);
+  const orderUpdate=env.DB.prepare("UPDATE website_store_orders SET payment_status='paid',updated_at=? WHERE id=? AND project_id=? AND payment_status='unpaid' AND status<>'cancelled'").bind(now,orderId,p);
+  const results=await env.DB.batch([paymentUpdate,orderUpdate]);
+  const paymentChanged=Number(results?.[0]?.meta?.changes||0),orderChanged=Number(results?.[1]?.meta?.changes||0);
+  if(paymentChanged===1&&orderChanged===1)return send({success:true,verified:true,orderId,paymentId,paymentStatus:"paid"});
+  const latest=await env.DB.prepare("SELECT gateway_payment_id,status FROM website_store_order_payments WHERE project_id=? AND order_id=? LIMIT 1").bind(p,orderId).first();
+  const latestOrder=await env.DB.prepare("SELECT payment_status,status FROM website_store_orders WHERE id=? AND project_id=? LIMIT 1").bind(orderId,p).first();
+  if(latest?.status==="captured"&&latest.gateway_payment_id===paymentId&&latestOrder?.payment_status==="paid")return send({success:true,verified:true,alreadyVerified:true,orderId});
+  return send({success:false,error:"Payment state changed concurrently. Refresh the order before retrying."},409);
+ }
  if(a==="start_online_payment"){
   if(!PROJECT_RE.test(p))return send({success:false,error:"A valid projectId is required."},400);
   const orderId=clean(b.orderId,80),email=clean(b.customerEmail,254).toLowerCase(),idempotencyKey=clean(b.idempotencyKey,80);
