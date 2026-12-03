@@ -772,3 +772,6 @@ Production main and Production D1 remain unchanged.
 - Added regressions including detection/rejection of a Bypass policy on page 2; focused policy tests now total 11.
 - Commits: `a8ac3777`, `2e857f94`, `571ad881`. No latest-head Actions run returned yet; validation pending. Prior 355/355 is an earlier baseline only.
 - Runtime Access and app/API smoke still gated on owner-side secrets; Production unchanged.
+
+
+**Pagination CI correction (2026-12-04):** First run `47223210727` found one failure in the new empty-final-page regression (357/358). Guard corrected in `3afb1476` to fail closed on any empty page after page 1 while permitting an empty first page. Follow-up CI pending; no pass claimed.
