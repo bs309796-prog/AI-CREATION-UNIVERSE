@@ -297,7 +297,7 @@ Record every completed substep immediately with date, exact commit, CI/build res
 
 ## WS-PAY-009 — Refund-state visibility and duplicate-refund safety hardening
 **Date:** 2026-12-03  
-**Status:** CODE AND TESTS COMMITTED; CI/Preview validation pending.
+**Status:** CI and isolated Preview D1 validation passed (workflow 47087461389; 318/318 tests).
 
 - Refund provider hardening commit: `beb8794cff5d755c64a704ebfed605e847d065ff` — provider 5xx and malformed successful responses are marked uncertain; the API keeps the refund request locked rather than allowing a duplicate refund.
 - Owner API order-history commit: `919f597d9a539cb2f64d78b533590a69456c8bea` — returns refund ID, amount, state and failure details with payment attempt history.
