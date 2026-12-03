@@ -272,7 +272,7 @@ test("ZIP importer embeds an HTML img src as a portable data URL", async () => {
 });
 
 
-test("ZIP importer enables CRC verification before extracting archive entries", async () => {
+test("ZIP importer defers CRC verification until after bounded entry validation", async () => {
   let receivedOptions;
   const zip = makeFakeZip({ "index.html": "<html><body><h1>Verified</h1></body></html>" });
   const JSZip = {
@@ -296,7 +296,8 @@ test("ZIP importer checks bounded entry CRCs after metadata limits and rejects c
     "index.html": "<html><body><h1>Verified</h1></body></html>",
     "assets/hero.png": new Uint8Array([1, 2, 3, 4])
   });
-  const image = zip.files["assets/hero.png"];
+  const archive = await zip.loadAsync();
+  const image = archive.files["assets/hero.png"];
   image.async = async () => new Uint8Array([4, 3, 2, 1]);
   class Parser { parseFromString() { return new FakeImportDocument(); } }
   await assert.rejects(
