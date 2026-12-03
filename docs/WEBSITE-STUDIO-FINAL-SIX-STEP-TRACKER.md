@@ -752,3 +752,12 @@ Production main and Production D1 remain unchanged.
 
 
 **WS-SEC-026 final code/workflow validation:** Added isolated manual Preview Access workflow (249c07ea) and docs-only push exclusion (d81028b3). Latest code/workflow commit d81028b39c1336701c869f7ba526fe6a6be0484d passed 47221542977 with **352/352 tests, 0 failures, 0 skipped**, and Vite build passed. Preview D1 run 47221542964 re-verified 27 migrations/schema and isolated binding; Production unchanged. Preview app runtime remains unchecked because service-token secrets are not configured; smoke safely skipped. PR #15 remains Draft/open.
+
+
+## 2026-12-04 — WS-SEC-026 strict read-back verifier (PENDING VALIDATION)
+
+- Tightened Cloudflare Access read-back to require exactly one include selector matching the owner email, with empty exclude and require arrays.
+- Added three focused regressions; total focused policy tests now 8.
+- Source/test commits: `bd20a273`, `76117fd4`; final verifier call-site correction: `8184de59`.
+- No workflow run was found for the latest update; CI/build and Preview runtime remain pending. Prior baseline 352/352 is historical and does not validate this change.
+- Keep PR #15 Draft; do not merge or touch Production.
