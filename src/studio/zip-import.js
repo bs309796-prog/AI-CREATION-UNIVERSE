@@ -190,15 +190,71 @@ export async function prepareWebsiteZipImport(file, {
   const entryMap = new Map(validated.files.map(item => [item.path, archive.files[item.path]]));
   const decoder = new TextDecoder("utf-8", { fatal: false });
   const verifiedBytes = new Map();
+  let actualTotalBytes = 0;
+  const readEntryBounded = async (entry, expectedSize, path) => {
+    // JSZip's async() buffers the complete decompressed entry before returning.
+    // Prefer its worker stream so forged size metadata cannot bypass live limits.
+    if (typeof entry.internalStream !== "function") {
+      const bytes = await entry.async("uint8array");
+      if (!(bytes instanceof Uint8Array) || bytes.byteLength !== expectedSize ||
+          bytes.byteLength > WEBSITE_ZIP_IMPORT_LIMITS.fileBytes ||
+          actualTotalBytes + bytes.byteLength > WEBSITE_ZIP_IMPORT_LIMITS.totalUncompressedBytes) {
+        throw new TypeError("A ZIP file exceeded its actual decompressed size limit. Import was stopped.");
+      }
+      actualTotalBytes += bytes.byteLength;
+      return bytes;
+    }
+    const stream = entry.internalStream("uint8array");
+    return new Promise((resolve, reject) => {
+      const chunks = [];
+      let fileBytes = 0;
+      let settled = false;
+      const fail = message => {
+        if (settled) return;
+        settled = true;
+        try { stream.pause(); } catch {}
+        reject(new TypeError(message));
+      };
+      stream.on("data", chunk => {
+        if (settled) return;
+        if (!(chunk instanceof Uint8Array)) {
+          fail("A ZIP entry produced invalid decompressed data. Import was stopped.");
+          return;
+        }
+        fileBytes += chunk.byteLength;
+        if (fileBytes > expectedSize || fileBytes > WEBSITE_ZIP_IMPORT_LIMITS.fileBytes ||
+            actualTotalBytes + fileBytes > WEBSITE_ZIP_IMPORT_LIMITS.totalUncompressedBytes) {
+          fail(`ZIP file exceeded its actual decompressed size limit: ${path}`);
+          return;
+        }
+        chunks.push(chunk);
+      });
+      stream.on("error", () => fail("A ZIP entry could not be safely decompressed. Import was stopped."));
+      stream.on("end", () => {
+        if (settled) return;
+        if (fileBytes !== expectedSize) {
+          fail("A ZIP file did not match its declared size. Import was stopped.");
+          return;
+        }
+        const bytes = new Uint8Array(fileBytes);
+        let offset = 0;
+        for (const chunk of chunks) {
+          bytes.set(chunk, offset);
+          offset += chunk.byteLength;
+        }
+        actualTotalBytes += fileBytes;
+        settled = true;
+        resolve(bytes);
+      });
+      stream.resume();
+    });
+  };
   const readBytes = async path => {
     if (verifiedBytes.has(path)) return verifiedBytes.get(path);
     const entry = entryMap.get(path);
-    if (!entry || entry.dir || typeof entry.async !== "function") return null;
+    if (!entry || entry.dir || (typeof entry.async !== "function" && typeof entry.internalStream !== "function")) return null;
     const expectedSize = validated.files.find(item => item.path === path)?.size;
-    const bytes = await entry.async("uint8array");
-    if (!(bytes instanceof Uint8Array) || bytes.byteLength !== expectedSize) {
-      throw new TypeError("A ZIP file did not match its declared size. Import was stopped.");
-    }
+    const bytes = await readEntryBounded(entry, expectedSize, path);
     const expectedCrc = entry._data?.crc32;
     if (!Number.isInteger(expectedCrc) || calculateCrc32(bytes) !== (expectedCrc >>> 0)) {
       throw new TypeError("A ZIP file failed its integrity check. The archive may be corrupted; import was stopped.");
@@ -206,8 +262,8 @@ export async function prepareWebsiteZipImport(file, {
     verifiedBytes.set(path, bytes);
     return bytes;
   };
-  // Validate metadata and limits before decompressing any entry. Then verify
-  // each bounded file sequentially, avoiding JSZip's eager whole-archive CRC pass.
+  // Validate metadata and limits before decompressing. Stream each entry and
+  // enforce per-file and aggregate limits against actual output, not ZIP claims.
   for (const item of validated.files) await readBytes(item.path);
   const readText = async path => {
     const bytes = await readBytes(path);
