@@ -690,3 +690,9 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Implementation: `normalizeReusableComponents` clears `linkedComponentId` on the normalized library template section; inserted page instances receive their own relationship separately.
 - Test: verifies a foreign/stale symbol reference is removed while template content remains intact.
 - Commits: implementation `432190c6179f80f7ef6db5dd78b0ac3e0594078c`; test/current code-test head `5ae0a6ffc28f19536f860cde9976d5f6c2944ca1`. Status IMPLEMENTED — VERIFICATION PENDING.
+
+## WS-ED-016 — dangling reusable-link isolation — 2026-12-03
+
+- Requirement: a stale linked-component ID with no matching reusable library source must not cause unrelated page sections with the same stale ID to receive edits.
+- Implementation: linked propagation is enabled only when `website.reusableComponents` contains the referenced symbol; otherwise the selected page+section is updated locally.
+- Regression test verifies orphan section content and original input remain unchanged. Commits: implementation `89bc9ed08b2cddbab64f9e63d1b567664c4bb1d8`; test/current code-test head `9563887bc937a1ef925783d156270f7fd1de4540`. Status IMPLEMENTED — VERIFICATION PENDING.
