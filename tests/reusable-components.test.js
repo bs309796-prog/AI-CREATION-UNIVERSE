@@ -96,7 +96,7 @@ test("Reusable component package parser rejects unsupported envelopes and strips
  assert.equal(Object.hasOwn(imported.section, "onClick"), false);
 });
 
-import { attachReusableComponentLink, updateWebsiteLinkedComponent, removeReusableComponentAndDetach } from "../src/studio/reusable-component-links.js";
+import { attachReusableComponentLink, updateWebsiteLinkedComponent, removeReusableComponentAndDetach, createUniqueReusableComponentId } from "../src/studio/reusable-component-links.js";
 
 test("Linked reusable component edits synchronize every instance and the library source", () => {
  const website = {
@@ -279,4 +279,23 @@ test("Reusable component normalization rejects an unsafe ID helper result", () =
  assert.throws(() => normalizeReusableComponents([
   { name: "Generated", section: { type: "about", title: "Generated" } }
  ], unsafeOptions), /safe ID/);
+});
+
+
+test("Reusable component IDs stay unique when saving or importing into an existing library", () => {
+ const existing = [{ id: "shared" }, { id: "shared-2" }];
+ assert.equal(createUniqueReusableComponentId(existing, "shared"), "shared-3");
+ assert.equal(createUniqueReusableComponentId(existing, "fresh-id"), "fresh-id");
+ assert.throws(() => createUniqueReusableComponentId(existing, "../unsafe"), /safe reusable component ID/);
+});
+
+test("Reusable component save and import handlers allocate IDs against current library state", () => {
+ const saveStart = editorSource.indexOf("const saveActiveSectionAsReusable");
+ const saveEnd = editorSource.indexOf("const insertReusableComponent", saveStart);
+ const importStart = editorSource.indexOf("const importReusableComponent");
+ const importEnd = editorSource.indexOf("const deleteReusableComponent", importStart);
+ assert.ok(saveStart >= 0 && saveEnd > saveStart);
+ assert.ok(importStart >= 0 && importEnd > importStart);
+ assert.match(editorSource.slice(saveStart, saveEnd), /createUniqueReusableComponentId\(reusableComponents, makeId\(\)\)/);
+ assert.match(editorSource.slice(importStart, importEnd), /createUniqueReusableComponentId\(reusableComponents, component\.id\)/);
 });
