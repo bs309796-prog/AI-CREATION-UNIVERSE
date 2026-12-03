@@ -37,3 +37,28 @@ test("Razorpay order creation rejects invalid values and malformed provider resp
   await assert.rejects(() => createRazorpayOrder({ keyId: "bad", keySecret: "s".repeat(24), amountMinor: 500, currency: "INR", receipt: "receipt_12345678" }, async () => Response.json({})));
   await assert.rejects(() => createRazorpayOrder({ keyId: "rzp_test_abcdefgh1234", keySecret: "s".repeat(24), amountMinor: 500, currency: "INR", receipt: "receipt_12345678" }, async () => Response.json({ id: "order_abc123", amount: 1, currency: "INR", status: "created" })));
 });
+
+
+test("Razorpay payment lookup authenticates server-side and verifies the full order snapshot", async () => {
+  const { fetchRazorpayPayment } = await import("../functions/api/_razorpay.js");
+  let request;
+  const result = await fetchRazorpayPayment({
+    keyId: "rzp_test_abcdefgh1234", keySecret: "s".repeat(24), paymentId: "pay_abc123",
+    expectedOrderId: "order_abc123", expectedAmountMinor: 12500, expectedCurrency: "INR"
+  }, async (url, options) => {
+    request = { url, options };
+    return Response.json({ id: "pay_abc123", order_id: "order_abc123", amount: 12500, currency: "INR", status: "captured", captured: true });
+  });
+  assert.equal(result.captured, true);
+  assert.equal(request.url, "https://api.razorpay.com/v1/payments/pay_abc123");
+  assert.equal(request.options.method, "GET");
+  assert.equal(request.options.headers.Authorization.startsWith("Basic "), true);
+});
+
+test("Razorpay payment lookup rejects cross-order, amount, currency and malformed responses", async () => {
+  const { fetchRazorpayPayment } = await import("../functions/api/_razorpay.js");
+  const base = { keyId: "rzp_test_abcdefgh1234", keySecret: "s".repeat(24), paymentId: "pay_abc123", expectedOrderId: "order_abc123", expectedAmountMinor: 12500, expectedCurrency: "INR" };
+  for (const change of [{ order_id: "order_other" }, { amount: 1 }, { currency: "USD" }, { id: "bad" }]) {
+    await assert.rejects(() => fetchRazorpayPayment(base, async () => Response.json({ id: "pay_abc123", order_id: "order_abc123", amount: 12500, currency: "INR", status: "captured", ...change })));
+  }
+});
