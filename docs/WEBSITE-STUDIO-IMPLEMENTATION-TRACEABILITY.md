@@ -797,3 +797,6 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Schema guard test commit `9147d89218d7f7d1014ead8189956f732440835a`; API regression tests commit `bff1a311761ca05545711893bf78a69efda24648`, corrected assertion/mock commit `6ee0936393ac911dc2f56424947f1b5fc3eb036e`.
 - Latest CI workflow run `47088540372` was queued at record time. Test totals, build and Preview migration evidence remain pending.
 - This increment does not yet add partial-refund webhook reconciliation or Store Manager UI; those remain the next dependent steps. No live refund, Production deployment, or Production D1 change is claimed.
+
+
+**Latest code validation:** workflow run `47088520513` passed on code commit `0892e64b01cb35d0c54e4281abae5dea0f4cef56` — **328/328 tests passed, 0 failed, 0 skipped**; Vite production build passed. Isolated Preview D1 and isolated Shared Hosting Preview D1 jobs passed. This run includes the activation-readiness UI fallback and all preceding payment activation/credential lifecycle changes. Documentation-only workflow for the latest diary commit is separately in progress; Production remains unchanged.
