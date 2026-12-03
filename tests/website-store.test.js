@@ -31,7 +31,8 @@ function mock(ownerHash) {
               if (query.includes("SELECT owner_key_hash")) return { owner_key_hash: ownerHash };
               if (query.includes("SELECT provider,key_id,enabled,updated_at FROM website_store_payment_accounts")) return paymentAccounts.find(item => item.project_id === values[0]) || null;
               if (query.includes("SELECT id,project_id,customer_email,currency,total_minor,payment_status,status FROM website_store_orders")) return orders.find(item => item.id === values[0] && item.project_id === values[1]) || null;
-              if (query.includes("SELECT order_id,gateway_order_id,amount_minor,currency,status FROM website_store_order_payments")) return paymentAttempts.find(item => item.project_id === values[0] && (item.idempotency_key === values[1] || item.order_id === values[2])) || null;
+              if (query.includes("SELECT order_id,gateway_order_id,amount_minor,currency,status FROM website_store_order_payments")) return paymentAttempts.find(item => item.project_id === values[0] && item.idempotency_key === values[1]) || null;
+              if (query.includes("SELECT attempt_number,gateway_order_id,amount_minor,currency,status FROM website_store_order_payments")) return paymentAttempts.filter(item => item.project_id === values[0] && item.order_id === values[1]).sort((a,b) => b.attempt_number - a.attempt_number)[0] || null;
               if (query.includes("SELECT key_id,encrypted_key_secret,enabled FROM website_store_payment_accounts")) return paymentAccounts.find(item => item.project_id === values[0]) || null;
               if (query.includes("SELECT * FROM website_store_products WHERE project_id=? AND slug=?")) return products.find(item => item.project_id === values[0] && item.slug === values[1] && item.is_active === 1) || null;
               if (query.includes("SELECT currency,cod_enabled")) return settings;
@@ -53,8 +54,8 @@ function mock(ownerHash) {
             },
             async run() {
               if (query.startsWith("INSERT INTO website_store_order_payments")) {
-                const [id, project_id, order_id, gateway_order_id, amount_minor, currency, idempotency_key, created_at, updated_at] = values;
-                paymentAttempts.push({ id, project_id, order_id, provider: "razorpay", payment_method: "razorpay", gateway_order_id, amount_minor, currency, status: "created", idempotency_key, created_at, updated_at });
+                const [id, project_id, order_id, gateway_order_id, amount_minor, currency, attempt_number, idempotency_key, created_at, updated_at] = values;
+                paymentAttempts.push({ id, project_id, order_id, provider: "razorpay", payment_method: "razorpay", gateway_order_id, amount_minor, currency, status: "created", attempt_number, idempotency_key, created_at, updated_at });
                 return { meta: { changes: 1 } };
               }
               if (query.startsWith("INSERT INTO website_store_payment_accounts")) {
@@ -363,4 +364,28 @@ test("public online payment order creation does not reveal orders across email o
     customerEmail: "buyer@example.com", idempotencyKey: "checkout_key_00000002"
   }), env: { DB: db } });
   assert.equal(otherProject.status, 404);
+});
+
+
+test("failed Razorpay payment can be retried as a new auditable gateway attempt on the same order", async () => {
+  const { encryptPaymentSecret } = await import("../functions/api/_store-payment-vault.js");
+  const db = mock(null);
+  db.orders.push({ id: "order-0008", project_id: PROJECT, customer_email: "buyer@example.com", currency: "INR", total_minor: 20500, payment_status: "unpaid", status: "placed" });
+  const key = "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=";
+  db.paymentAccounts.push({ project_id: PROJECT, key_id: "rzp_test_abcdefgh1234", encrypted_key_secret: await encryptPaymentSecret("s".repeat(24), { PAYMENT_ENCRYPTION_KEY: key }), enabled: 1 });
+  db.paymentAttempts.push({ id: "attempt-1", project_id: PROJECT, order_id: "order-0008", gateway_order_id: "order_previous123", gateway_payment_id: "pay_failed123", amount_minor: 20500, currency: "INR", status: "failed", attempt_number: 1, idempotency_key: "checkout_first_0001" });
+  const response = await onRequestPost({ request: req({
+    projectId: PROJECT, action: "start_online_payment", orderId: "order-0008",
+    customerEmail: "buyer@example.com", idempotencyKey: "checkout_retry_00002"
+  }), env: {
+    DB: db, PAYMENT_ENCRYPTION_KEY: key,
+    RAZORPAY_FETCH: async () => Response.json({ id: "order_retry123", amount: 20500, currency: "INR", status: "created" })
+  } });
+  const data = await response.json();
+  assert.equal(response.status, 201);
+  assert.equal(data.payment.attemptNumber, 2);
+  assert.equal(data.payment.orderId, "order_retry123");
+  assert.equal(db.paymentAttempts.length, 2);
+  assert.equal(db.paymentAttempts[1].attempt_number, 2);
+  assert.equal(db.orders[0].status, "placed");
 });
