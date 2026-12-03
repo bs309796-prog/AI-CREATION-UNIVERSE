@@ -877,3 +877,12 @@ At the end of every session append:
 - Implementation a5f307522d373dae50edb3b897858d7572b2ece0; test 035a17e11215aa93f1743d2df8e427edbf61b728.
 - At ledger update time, exact-head GitHub Actions result was not yet visible and Cloudflare Preview build for 035a17e was in progress. Do not carry forward 398/398 as validation of this newer code head; that result applies only to earlier commit c64a056296a4ce5df416b92469a4743c6bf58d0e.
 - Next: verify Actions and Cloudflare Preview for the new code head; if green, retain WS-ED-015 IN PROGRESS until real editor/browser acceptance. Then continue WS-ED-016 interaction acceptance. Step 1 ACTIVE; Step 2 NOT STARTED.
+
+
+## 2026-12-03 — ZIP import CRC verification: exact-head validation passed
+
+- Enabled JSZip CRC32 verification before ZIP extraction (implementation a5f3075) and added regression coverage (test commit 035a17e).
+- Actions run #1098 / 47063204237 completed successfully on exact ledger head 2fb00b1a9d715802a4093ea9b092c773875888d5: **399/399 tests passed, 0 failures, 0 skipped**; Vite build succeeded with 1,656 modules.
+- Cloudflare Preview for implementation commit a5f3075 deployed successfully: https://591bcb9e.ai-creation-universe.pages.dev. CI browser smoke step skipped; no manual browser/device acceptance claimed. Build warning: main bundle >500 KB, track for later optimization.
+- Current active branch remains website-studio-step1-editor-accessibility; PR #13 OPEN/DRAFT/UNMERGED. Step 1 ACTIVE; Step 2 NOT STARTED. Production main untouched.
+- Next: owner/browser acceptance of nested CSS and PNG image rendering, export round-trip, multi-HTML rejection without project mutation, and folder import. Then WS-ED-016 real editor acceptance.
