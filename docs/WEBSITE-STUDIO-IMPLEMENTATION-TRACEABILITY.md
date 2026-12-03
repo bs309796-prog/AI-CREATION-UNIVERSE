@@ -926,3 +926,7 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - `scripts/preview-smoke.mjs` now uses a validated `PREVIEW_BASE_URL`; workflow maps the selected Git ref to its Pages Preview host. Configured but rejected Cloudflare Access credentials now fail the smoke step. Commits: `a8019569d953db9d249f8945594a09bf994d574b`, `96feae0d2e8a70eb343af34b92141094306e278f`, `a469d9be9a26906b30c831007e2fcef653780feb`.
 - CI run `47099627781`: **335/335 tests passed**, Vite build passed. Smoke step output identified Cloudflare Access sign-in and no configured `CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET`; app shell, JS bundle and API isolation were not checked. No Preview runtime acceptance is claimed.
 - PR #15 is draft/open, 39 ahead / 0 behind and mergeable. Production `main`/D1 and payment activation remain untouched. Add Access service-token secrets in GitHub repository settings and rerun before treating Preview as validated.
+
+
+
+**Latest CI evidence:** run `47099908594` passed on exact documentation head `55b6df8b00e96153ddaa21ebc3dab34046b8ead0`: **335/335 tests, 0 failed, 0 skipped**, Vite build passed. Preview smoke did not reach the app because Cloudflare Access service-token secrets are absent; runtime is not accepted. PR #15 remains draft/open, 42 ahead / 0 behind, mergeable; Production unchanged.
