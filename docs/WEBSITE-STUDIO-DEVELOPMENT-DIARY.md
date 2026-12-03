@@ -182,3 +182,15 @@ Record every completed substep immediately with date, exact commit, CI/build res
 - Server checkout integration: `0c20a30aae1371ec3a82fea2749d78bcd02f662b`. Online checkout is accepted only when the website's owner-enabled Razorpay account is active; client amounts are never trusted. Server-calculated order totals are sent to Razorpay, and local order/payment attempt records are linked using a checkout idempotency key. Gateway creation failure cancels the local order so stock-restock triggers run.
 - Published storefront integration: `837dee1b0811017752be8f8b18d471f374dcf76a`. Cart now offers COD and (only when enabled) Razorpay, loads Razorpay Checkout, submits signed response to server verification, and allows a dismissed/failed payment to resume the existing order/payment attempt rather than creating another order.
 - Payment remains fail-closed because credential save still forces the account disabled. No live checkout can start until remaining webhook/refund/admin controls and explicit activation readiness are complete.
+
+
+## WS-PAY-009 — Razorpay checkout wiring and webhook regression coverage
+**Date:** 2026-12-03  
+**Status:** SOURCE + FOCUSED WEBHOOK TESTS COMMITTED; CI validation pending.
+
+- Public Store API now exposes only the payment-enabled flag and publishable Razorpay Key ID when enabled: `0813c216e8094d7c04076c4f6d09ab2d3f3d111c`.
+- Storefront checkout can create a Razorpay order directly from the server-priced cart, with per-checkout idempotency and rollback/restock if gateway order creation fails: `0c20a30aae1371ec3a82fea2749d78bcd02f662b`.
+- Existing payment attempts return the public Key ID for safe retry: `3b6ba7d5f004a69cc7f7e4781f97ad1343675481`.
+- Published storefront now offers COD or Razorpay when enabled, loads Razorpay Checkout, submits the signed callback to server verification, and retries the same local order after modal dismissal/failure: `837dee1b0811017752be8f8b18d471f374dcf76a`.
+- Added webhook tests for valid signed capture, invalid signature rejection and duplicate event delivery: `b851a1818d8735f2ae5be589292d311206c44a32`; test mock syntax correction: `616d433bc696c06456ca1961fec7df288d433223`.
+- Online payments remain disabled by default. Refund event reconciliation, webhook test-event UX, full owner payment management and final activation gates remain pending.
