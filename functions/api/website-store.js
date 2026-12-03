@@ -205,6 +205,50 @@ export async function onRequestPost({request,env}){
   await env.DB.prepare("DELETE FROM website_store_payment_accounts WHERE project_id=?").bind(p).run();
   return send({success:true,removed:true});
  }
+ if(a==="refund_online_order_partial"){
+  const id=clean(b.id,80),idempotencyKey=clean(b.idempotencyKey,80),amountMinor=Number(b.amountMinor);
+  if(!ID_RE.test(id)||!/^[A-Za-z0-9_-]{16,80}$/.test(idempotencyKey)||!Number.isSafeInteger(amountMinor)||amountMinor<100)return send({success:false,error:"A valid order, refund idempotency key and amount of at least 100 minor units are required."},400);
+  const order=await env.DB.prepare("SELECT id,project_id,total_minor,currency,payment_status,status FROM website_store_orders WHERE id=? AND project_id=? LIMIT 1").bind(id,p).first();
+  if(!order)return send({success:false,error:"Order not found."},404);
+  if(order.payment_status!=="paid")return send({success:false,error:"Only paid online orders can receive a partial refund."},409);
+  const attempt=await env.DB.prepare("SELECT id,gateway_payment_id,amount_minor,currency,status,refund_status FROM website_store_order_payments WHERE project_id=? AND order_id=? ORDER BY attempt_number DESC LIMIT 1").bind(p,id).first();
+  if(!attempt||attempt.status!=="captured"||!attempt.gateway_payment_id||attempt.amount_minor!==order.total_minor||attempt.currency!==order.currency)return send({success:false,error:"A matching captured Razorpay payment was not found for this order."},409);
+  const prior=await env.DB.prepare("SELECT id,gateway_refund_id,amount_minor,currency,status FROM website_store_payment_refunds WHERE project_id=? AND idempotency_key=? LIMIT 1").bind(p,idempotencyKey).first();
+  if(prior){
+   if(prior.gateway_refund_id)return send({success:true,reused:true,refund:{id:prior.gateway_refund_id,amount:prior.amount_minor,currency:prior.currency,status:prior.status}});
+   return send({success:false,error:"This refund request is already recorded. Refresh the order before retrying."},409);
+  }
+  if(["requested","pending","processed"].includes(attempt.refund_status))return send({success:false,error:"A legacy full-refund request already exists for this payment."},409);
+  const totals=await env.DB.prepare("SELECT COALESCE(SUM(CASE WHEN status IN ('requested','pending','processed') THEN amount_minor ELSE 0 END),0) AS reserved_minor,COALESCE(SUM(CASE WHEN status='processed' THEN amount_minor ELSE 0 END),0) AS processed_minor FROM website_store_payment_refunds WHERE project_id=? AND payment_attempt_id=?").bind(p,attempt.id).first();
+  const reserved=Number(totals?.reserved_minor)||0,processed=Number(totals?.processed_minor)||0,remaining=attempt.amount_minor-reserved;
+  if(amountMinor>remaining)return send({success:false,error:"Refund amount exceeds the remaining refundable balance."},409);
+  const account=await env.DB.prepare("SELECT key_id,encrypted_key_secret FROM website_store_payment_accounts WHERE project_id=? LIMIT 1").bind(p).first();
+  if(!account)return send({success:false,error:"Razorpay credentials are unavailable for this website."},503);
+  const keySecret=await decryptPaymentSecret(account.encrypted_key_secret,env),refundRowId=crypto.randomUUID();
+  try{
+   await env.DB.prepare("INSERT INTO website_store_payment_refunds (id,project_id,order_id,payment_attempt_id,gateway_payment_id,amount_minor,currency,status,idempotency_key,created_at,updated_at) VALUES (?,?,?,?,?,?,?,'requested',?,?,?)").bind(refundRowId,p,id,attempt.id,attempt.gateway_payment_id,amountMinor,attempt.currency,idempotencyKey,now,now).run();
+  }catch{
+   return send({success:false,error:"Another refund request is already active or this idempotency key was already used. Refresh the order."},409);
+  }
+  let refund;
+  try{
+   refund=await createRazorpayRefund({keyId:account.key_id,keySecret,paymentId:attempt.gateway_payment_id,amountMinor,currency:attempt.currency,notes:{project_id:p,store_order_id:id,refund_record_id:refundRowId}},env.RAZORPAY_FETCH||fetch);
+  }catch(error){
+   if(error?.uncertain)return send({success:false,error:"Razorpay refund status is unknown. Do not retry automatically; reconcile this refund in the merchant dashboard."},503);
+   await env.DB.prepare("UPDATE website_store_payment_refunds SET status='failed',failure_description=?,updated_at=? WHERE id=? AND project_id=? AND status='requested'").bind(String(error?.message||"Refund request failed.").slice(0,240),now,refundRowId,p).run();
+   return send({success:false,error:"Razorpay could not process the partial refund request. Review the merchant dashboard before trying again."},502);
+  }
+  const refundStatus=refund.status==="processed"?"processed":refund.status==="failed"?"failed":"pending";
+  const nextProcessed=processed+(refundStatus==="processed"?refund.amount:0);
+  await env.DB.batch([
+   env.DB.prepare("UPDATE website_store_payment_refunds SET gateway_refund_id=?,status=?,failure_description=?,updated_at=? WHERE id=? AND project_id=? AND status='requested'").bind(refund.id,refundStatus,refundStatus==="failed"?"Razorpay reported refund failure.":"",now,refundRowId,p),
+   ...(refundStatus==="processed"&&nextProcessed>=attempt.amount_minor?[
+    env.DB.prepare("UPDATE website_store_order_payments SET status='refunded',updated_at=? WHERE id=? AND project_id=? AND status='captured'").bind(now,attempt.id,p),
+    env.DB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid'").bind(now,id,p)
+   ]:[])
+  ]);
+  return send({success:true,refund:{id:refund.id,amount:refund.amount,currency:refund.currency,status:refundStatus},processedRefundMinor:nextProcessed,remainingRefundableMinor:Math.max(0,attempt.amount_minor-nextProcessed),paymentStatus:nextProcessed>=attempt.amount_minor?"refunded":"paid"},refundStatus==="failed"?502:200);
+ }
  if(a==="refund_online_order"){
   const id=clean(b.id,80),idempotencyKey=clean(b.idempotencyKey,80);
   if(!ID_RE.test(id)||!/^[A-Za-z0-9_-]{16,80}$/.test(idempotencyKey))return send({success:false,error:"A valid order ID and refund idempotency key are required."},400);
