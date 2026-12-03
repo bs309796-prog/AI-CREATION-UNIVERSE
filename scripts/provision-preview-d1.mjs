@@ -81,6 +81,28 @@ async function main() {
     const appliedSet = new Set(appliedNames.map(name => name.replace(/\.sql$/, "")));
     const missing = migrationFiles.filter(name => !appliedSet.has(name.replace(/\.sql$/, "")));
     if (missing.length) throw new Error("Preview D1 migration verification is incomplete: " + missing.join(", "));
+
+    const schemaResponse = await cloudflare("/accounts/" + ACCOUNT_ID + "/d1/database/" + previewDatabase.uuid + "/raw", {
+      method: "POST",
+      body: {
+        sql: "SELECT name,type,\\"notnull\\" AS notnull FROM pragma_table_info('website_store_payment_webhook_events')",
+        params: []
+      }
+    });
+    const schemaResult = Array.isArray(schemaResponse) ? schemaResponse[0] : schemaResponse;
+    const schemaRows = Array.isArray(schemaResult?.results?.rows) ? schemaResult.results.rows : [];
+    const schemaColumns = schemaRows.map(row => Array.isArray(row)
+      ? { name: String(row[0] || ""), type: String(row[1] || ""), notnull: Number(row[2] || 0) }
+      : { name: String(row.name || ""), type: String(row.type || ""), notnull: Number(row.notnull || 0) });
+    const claimTokenColumn = schemaColumns.find(column => column.name === "processing_claim_token");
+    const processingLeaseColumn = schemaColumns.find(column => column.name === "processing_started_at");
+    if (!claimTokenColumn || claimTokenColumn.type.toUpperCase() !== "TEXT" || claimTokenColumn.notnull !== 0) {
+      throw new Error("Preview D1 webhook claim-token schema verification failed: expected nullable TEXT processing_claim_token column.");
+    }
+    if (!processingLeaseColumn) {
+      throw new Error("Preview D1 webhook processing lease column is missing.");
+    }
+    console.log("Verified Preview webhook schema: nullable TEXT processing_claim_token and processing_started_at are present.");
     migrationCount = migrationFiles.length;
   } finally {
     fs.rmSync(tempConfig, { force: true });
