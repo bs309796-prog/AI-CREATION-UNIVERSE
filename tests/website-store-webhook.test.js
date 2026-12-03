@@ -208,7 +208,7 @@ test("Razorpay partial refund.failed webhook records failure without changing pa
   Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured" });
   Object.assign(db.order, { payment_status: "paid" });
   db.refunds.push({ id: "refund-row-fail", project_id: PROJECT, order_id: db.attempt.order_id, payment_attempt_id: "attempt-1", gateway_payment_id: "pay_gateway123", gateway_refund_id: null, amount_minor: 5000, currency: "INR", status: "pending" });
-  const event = { event: "refund.failed", payload: { refund: { entity: { id: "rfnd_partial_fail123", payment_id: "pay_gateway123", amount: 5000, currency: "INR", status: "failed", error_description: "Bank rejected refund", notes: { refund_record_id: "refund-row-fail" } } } } };
+  const event = { event: "refund.failed", payload: { refund: { entity: { id: "rfnd_partialfail123", payment_id: "pay_gateway123", amount: 5000, currency: "INR", status: "failed", error_description: "Bank rejected refund", notes: { refund_record_id: "refund-row-fail" } } } } };
   const response = await invoke(db, event, "evt_partial_refund_fail_123");
   assert.equal(response.status, 200);
   assert.equal(db.refunds[0].status, "failed");
