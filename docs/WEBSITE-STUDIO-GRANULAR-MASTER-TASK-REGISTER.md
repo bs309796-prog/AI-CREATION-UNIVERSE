@@ -621,3 +621,10 @@ For every task update, record:
 
 - Reusable component normalization now validates IDs returned by the helper and resolves collisions with suffixes instead of unbounded repeated helper calls.
 - Implementation `ab57d78`; regression tests `d6b9658` plus expected suffix-order correction `a420b18`. Exact-head CI/Preview pending; previous 386/386 applies only to earlier head `8b19d4c`. WS-ED-016 IN PROGRESS; production untouched.
+
+
+## WS-ED-016 follow-up — bounded page/section ID allocation — 2026-12-03
+
+- Adjacent normalization audit found `normalizeWebsitePages` still retried `nextId()` indefinitely when page/section IDs collided and could accept an unsafe generated value. This affected page and section IDs, independently of the reusable-library ID fix.
+- Replaced retry-until-unique behavior with safe-ID validation and deterministic collision suffixes. Added regression tests for collisions between page and section IDs, a helper that always returns the same ID, and unsafe generated IDs.
+- Implementation `0d5d9aa`; tests `86413a7`. Exact-head CI/Preview pending. The prior test-expectation correction is `8b04012`; its CI is not yet accepted. Browser/device acceptance remains pending; PR #13 open/draft/unmerged; Production untouched.
