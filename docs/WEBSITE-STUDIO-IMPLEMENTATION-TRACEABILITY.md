@@ -700,3 +700,17 @@ This update reconciles older checklist text in this document against the active 
 
 
 **WS-PAY-007 validation:** workflow run `47085965990` passed on focused test commit `274deff362edaeb7969a46abfa8137eee17cc389` — **310/310 tests passed, 0 failed, 0 skipped**; both the failed-payment retry API test and storefront fresh-idempotency/original-email test passed. Vite production build passed. Isolated Preview D1 and isolated Shared Hosting Preview D1 migration jobs passed. This remains code/CI validation only; no live Razorpay merchant checkout, refund initiation or Production activation has been performed.
+
+## WS-PAY-012 — Owner-authorized full Razorpay refund lifecycle (implementation; CI pending)
+
+**Implementation recorded from verified branch commits (2026-12-03):**
+- Migration `0023_website_store_refund_tracking.sql` adds durable refund lifecycle tracking (`4dc041c0935c06dab386fc730bc823da4452f405`).
+- Authenticated Razorpay full-refund helper added in `functions/api/_razorpay.js` (`2e1e73eed817ec8b7cf1975b24c76fb790521b56`).
+- Owner-only full-refund action added to `functions/api/website-store.js` (`1ccb09b5f9318c42f019752529d7075687398188`).
+- Razorpay refund success/failure webhook reconciliation added in `functions/api/website-store-webhook.js` (`fc948513b19ed51d3fbd4bafa9f1ea67d2e729bf`).
+- Regression coverage added for the authenticated helper and full-refund action, including safe pending states (`cc805369abee6a65f142375882eaf0bb1df12b47`, `23714f6145250bc61416097bab2923503ecfeb89`).
+- Latest branch head at time of recording: `23714f6145250bc61416097bab2923503ecfeb89`.
+- CI workflow run `47086801004` was observed **in progress** on the latest test commit; test totals, build result, and Preview migration result are deliberately not marked passed until the workflow completes and is inspected.
+- No live merchant refund transaction, Production deployment, Production D1 migration, or live payment activation is claimed by this entry. This is implementation and automated-test work only; real-money lifecycle verification remains gated on safe merchant test credentials and explicit owner authorization.
+
+**Recordkeeping rule:** every completed development increment must be recorded in this diary and all five companion control documents immediately; preserve pending/blocked status until evidence is verified.
