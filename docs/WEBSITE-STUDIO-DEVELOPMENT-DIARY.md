@@ -135,3 +135,15 @@ Record every completed substep immediately with date, exact commit, CI/build res
 
 
 **Validation completed:** workflow run `47078285791` passed on test commit `72cb6082b66fb3f069bf6baa86a74b172629030e` — **299/299 tests passed, 0 failed, 0 skipped**; Vite production build passed (existing >500 KB chunk advisory). Isolated Preview D1 and Shared Hosting Preview D1-only jobs passed. Cloudflare Access and full Shared Hosting Preview remain gated/skipped. The D1 schema validation for WS-PAY-003 is separately recorded under run `47077877476`; Production remains unchanged.
+
+
+## WS-PAY-005 — Idempotent server-side Razorpay order creation endpoint
+**Date:** 2026-12-03  
+**Status:** IMPLEMENTED; automated CI validation in progress.
+
+- API commit: `c6485a4957777e2b2702a0f95cc5b75ca7368c35`; idempotency hardening: `bbaec37775c5e4f85f756c00bbadc5c63954f5d9` and `6b884912f8b04559817768385921efad3c81c1db`.
+- Added public-origin-verified `start_online_payment` action. It requires the exact local order ID and customer email, checks project scope, unpaid/non-cancelled order state, server-stored total/currency, encrypted owner credential and explicit account enabled flag, then creates a Razorpay order server-side.
+- The local payment-attempt row binds provider order ID, amount, currency and idempotency key. Repeated requests reuse the existing attempt; the idempotency key is also bound to the exact local order, and a single payment attempt is permitted per local order by the schema's unique order constraint.
+- Credentials remain decrypted only in the server request path. The API does not accept client-supplied amount, currency, key secret or webhook secret.
+- Current owner credential save continues to force `enabled=0`; this endpoint therefore fails closed until the remaining verification/webhook flow is complete and activation is explicitly implemented. It does not activate or charge real payments now.
+- Tests added for disabled-account fail-closed behavior, customer-email mismatch and cross-project order isolation. Test source commit: `6dd9b62a7b5aafc4d155614bf120692b27c978bd`. CI result pending at time of entry.
