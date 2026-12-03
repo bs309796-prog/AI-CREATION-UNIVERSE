@@ -611,3 +611,13 @@ This update reconciles older checklist text in this document against the active 
 - Unknown/unmatched and unsupported events are ignored. Refund reconciliation is not implemented in this increment and remains pending.
 - Follow-up API hardening: verification can accept a retry after a failed attempt (`80245c85632e777fedd40f19b1b5230c473f8073`); owner order listing exposes Razorpay method/status from the payment ledger (`5edb619cdc0061fa3672a531154937c545fc3a99`); cancellation is blocked while a payment is active or captured until refund handling exists (`3a401f669b7648c4c66b5d06b31119f1dc666a2c`).
 - Online payment remains disabled by default; no Production deployment, secret provisioning or live payment was performed.
+
+
+## WS-PAY-008 — Storefront Razorpay checkout integration
+**Date:** 2026-12-03  
+**Status:** SERVER + STOREFRONT SOURCE IMPLEMENTED; CI validation pending.
+
+- Public payment availability response: `0813c216e8094d7c04076c4f6d09ab2d3f3d111c`; resumable checkout key response: `3b6ba7d5f004a69cc7f7e4781f97ad1343675481`.
+- Server checkout integration: `0c20a30aae1371ec3a82fea2749d78bcd02f662b`. Online checkout is accepted only when the website's owner-enabled Razorpay account is active; client amounts are never trusted. Server-calculated order totals are sent to Razorpay, and local order/payment attempt records are linked using a checkout idempotency key. Gateway creation failure cancels the local order so stock-restock triggers run.
+- Published storefront integration: `837dee1b0811017752be8f8b18d471f374dcf76a`. Cart now offers COD and (only when enabled) Razorpay, loads Razorpay Checkout, submits signed response to server verification, and allows a dismissed/failed payment to resume the existing order/payment attempt rather than creating another order.
+- Payment remains fail-closed because credential save still forces the account disabled. No live checkout can start until remaining webhook/refund/admin controls and explicit activation readiness are complete.
