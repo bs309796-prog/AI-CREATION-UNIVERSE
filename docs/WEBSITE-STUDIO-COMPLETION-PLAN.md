@@ -1548,3 +1548,12 @@ Do not describe the Website Studio as complete until the development scope above
 - Source `1a0e3426d9a7ab554d9c109698e86a7bba701aaf`; regression test head `0ef6d89a430aa88c46b9121c09becddc1ff9d51e`.
 - Exact-head Actions run #1104: 400/400 tests passed; build succeeded. Workflow browser smoke step skipped. Preview for same source implementation at `https://90bdf5b4.ai-creation-universe.pages.dev`.
 - WS-ED-015 remains open for manual ZIP/folder rendering, export round-trip and failure-isolation acceptance. No Production deployment or merge.
+
+
+## 2026-12-03 — WS-ED-015 live decompression limit hardening (validation pending)
+
+- Security review found the prior ZIP importer called JSZip `entry.async("uint8array")`, which buffers a complete decompressed entry before comparing its actual size. A malicious archive with falsified uncompressed-size metadata could therefore exceed memory limits before rejection.
+- Updated `src/studio/zip-import.js` to prefer JSZip `internalStream("uint8array")` and enforce actual per-file and aggregate byte limits as chunks arrive; oversized streams are paused and rejected before concatenating output. CRC32 verification remains after bounded extraction. The non-JSZip synthetic folder adapter retains a bounded fallback path because selected browser File objects are pre-limited by file/aggregate metadata.
+- Implementation commit: `2e180b6d9a5c6e50237921192c58ab0c92f56809`; regression test commit: `223f5bd1f70691510fc8535612171b3c70b4e66a`. Added a test where declared size is smaller than streamed output and verified the buffered async path is not used.
+- Exact-head Actions run `47065461997` was QUEUED at this entry. No test/build pass or Preview deployment is claimed yet. Next: verify the real JSZip worker-stream API against installed JSZip 3.10.x, resolve any CI issues, obtain exact-head Preview and retain manual ZIP/browser acceptance as outstanding.
+- WS-ED-015 remains IN PROGRESS. PR #13 remains development-only; Production main, D1, DNS, secrets and customer data unchanged.
