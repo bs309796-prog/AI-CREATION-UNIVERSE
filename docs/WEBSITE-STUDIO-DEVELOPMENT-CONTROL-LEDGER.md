@@ -867,3 +867,13 @@ At the end of every session append:
 - Synchronized the granular task register with this newer evidence. Register update commit: `4905ecd5ea9d7e553dd1e559fc9329b096335160`. WS-ED-015 remains implemented / IN PROGRESS for Preview acceptance; WS-ED-016 remains IN PROGRESS for real editor acceptance.
 - Latest known branch head immediately before this ledger update: `796b90d4e54724837bf868b94793b3ddcc14e5e9`; Actions run `47062430187` was in progress. This ledger update itself will create a new documentation head and requires its own CI check; do not confuse documentation-head CI with the 398-test code-head evidence.
 - Resume order: first inspect latest branch head and CI; then manual WS-ED-015 ZIP/folder acceptance (valid nested assets, automatic Rendered Website preview, CSS/image, export round-trip, invalid multi-HTML rejection, folder import). Afterward perform WS-ED-016 token/component/link acceptance. Step 1 ACTIVE; Step 2 NOT STARTED. PR #13 OPEN/DRAFT/UNMERGED; Production `main` unchanged.
+
+
+## 2026-12-03 — Resume checkpoint: ZIP archive integrity hardening
+
+- Resumed on the correct active branch website-studio-step1-editor-accessibility, PR #13. Current PR remains Draft/Open/unmerged; Production main and Production resources remain untouched.
+- WS-ED-015 source already implements bounded ZIP/folder import, nested CSS and raster asset embedding, sanitization, and one-entry-HTML validation. This task did not claim manual browser acceptance.
+- Code review found CRC32 validation was disabled in JSZip archive loading. Enabled checkCRC32: true and added a regression test for the load options.
+- Implementation a5f307522d373dae50edb3b897858d7572b2ece0; test 035a17e11215aa93f1743d2df8e427edbf61b728.
+- At ledger update time, exact-head GitHub Actions result was not yet visible and Cloudflare Preview build for 035a17e was in progress. Do not carry forward 398/398 as validation of this newer code head; that result applies only to earlier commit c64a056296a4ce5df416b92469a4743c6bf58d0e.
+- Next: verify Actions and Cloudflare Preview for the new code head; if green, retain WS-ED-015 IN PROGRESS until real editor/browser acceptance. Then continue WS-ED-016 interaction acceptance. Step 1 ACTIVE; Step 2 NOT STARTED.
