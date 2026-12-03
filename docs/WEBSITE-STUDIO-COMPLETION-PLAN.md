@@ -1939,3 +1939,11 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **WS-PAY-024 expanded validation:** exact implementation/test head ecbbc45a212ecd0e27cec839e0cb711c2253b2a8 passed workflow 47106863646 with **342/342 tests, 0 failures, 0 skipped**, plus Vite production build. Race coverage now includes stale payment authorization/failure, captured payment/order, partial refund success/failure, and legacy full refund success/failure. Preview smoke is not accepted: Cloudflare Access service-token secrets are missing, so app/bundle/API checks skipped. Migration 0027 still requires isolated Preview application/verification. Release gate remains closed.
+
+
+### WS-PAY-025 — Verify financial side-effect row counts before webhook acknowledgement (OPEN / BLOCKING)
+
+- Audit finding in `functions/api/website-store-webhook.js`: claim-scoped batch wrapper checks only the final event-row update. It does not validate each preceding payment/order/refund UPDATE result. Several branches can mark the webhook event processed even when a conditional financial mutation affected zero rows. The standalone partial-refund processed UPDATE also lacks an affected-row check before totals are recomputed.
+- Required fix: define branch-specific expected row counts and intentional idempotent outcomes; verify every financial mutation result (including each D1 batch item) before marking the event processed; avoid acknowledging partial/failed state application. Keep stale claim-token fencing from WS-PAY-024.
+- Required regression coverage: forced zero-row writes and mixed batch results for payment authorized/failed, partial refund processed/failed, and legacy full refund processed/failed; verify event remains retryable/failed and no inconsistent order/payment state is committed.
+- Status: **AUDIT FINDING CONFIRMED; IMPLEMENTATION PENDING**. Do not merge PR #15, deploy Production, apply migration 0027 to Production, or activate live Razorpay until WS-PAY-025 and Preview release gates are cleared.
