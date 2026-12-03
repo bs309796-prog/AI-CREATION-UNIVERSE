@@ -628,3 +628,10 @@ For every task update, record:
 - Adjacent normalization audit found `normalizeWebsitePages` still retried `nextId()` indefinitely when page/section IDs collided and could accept an unsafe generated value. This affected page and section IDs, independently of the reusable-library ID fix.
 - Replaced retry-until-unique behavior with safe-ID validation and deterministic collision suffixes. Added regression tests for collisions between page and section IDs, a helper that always returns the same ID, and unsafe generated IDs.
 - Implementation `0d5d9aa`; tests `86413a7`. Exact-head CI/Preview pending. The prior test-expectation correction is `8b04012`; its CI is not yet accepted. Browser/device acceptance remains pending; PR #13 open/draft/unmerged; Production untouched.
+
+
+## WS-ED-016 follow-up — reusable library ID uniqueness on save/import — 2026-12-03
+
+- Source audit found that saving or importing a reusable component appended a newly generated ID without checking the existing library. A rare collision could make `.find(component.id)` resolve the wrong symbol and link unrelated instances to it.
+- Added `createUniqueReusableComponentId`, which validates the candidate and deterministically suffixes collisions against the current library. Both Save Selected Section and JSON package import now allocate inside the functional state update against current state, also rechecking the 30-item limit there.
+- Implementation commits: `be2c482` (allocator), `747b132` (save/import integration). Regression tests: `57567f8`. Exact-head CI and Preview pending; browser acceptance pending; PR #13 remains open/draft/unmerged; production untouched.
