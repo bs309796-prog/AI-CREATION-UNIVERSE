@@ -1664,3 +1664,16 @@ This update reconciles older checklist text in this document against the active 
 - No live merchant refund transaction, Production deployment, Production D1 migration, or live payment activation is claimed by this entry. This is implementation and automated-test work only; real-money lifecycle verification remains gated on safe merchant test credentials and explicit owner authorization.
 
 **Recordkeeping rule:** every completed development increment must be recorded in this diary and all five companion control documents immediately; preserve pending/blocked status until evidence is verified.
+
+
+## WS-PAY-008 — Owner-initiated full refunds and webhook reconciliation
+**Date:** 2026-12-03  
+**Status:** SOURCE, MIGRATION, OWNER UI AND FOCUSED TESTS COMMITTED; CI/Preview validation pending.
+
+- Migration `0023_website_store_refund_tracking.sql` commit: `4dc041c0935c06dab386fc730bc823da4452f405` — records refund ID, full-refund amount, request status, idempotency key and failure details per payment attempt.
+- Razorpay refund helper commit: `2e1e73eed817ec8b7cf1975b24c76fb790521b56` — server-authenticated full-refund request; validates provider payment ID, amount, currency and refund response; network uncertainty is fail-closed to prevent automatic duplicate refunds.
+- Owner-only API commit: `1ccb09b5f9318c42f019752529d7075687398188` — full refund only for a matching captured payment; idempotency and concurrency guard; does not mark an order refunded until provider reports processed. Unknown network result remains locked for merchant-dashboard reconciliation.
+- Webhook commit: `fc948513b19ed51d3fbd4bafa9f1ea67d2e729bf` — handles full refund processed/failed events and reconciles the attempt/order.
+- Owner Store Manager refund control commit: `fdb51925c90b35dae27df08609b9f43e66c0c26e` — explicit confirmation before issuing a real full refund.
+- Focused tests: Razorpay helper `cc805369abee6a65f142375882eaf0bb1df12b47`, owner refund API `23714f6145250bc61416097bab2923503ecfeb89`, refund webhook `98aad31dbf9f9f9b82a5ca3d541baf2e992ee393`.
+- Partial refunds are not supported. CI/Preview D1 validation pending; payment activation remains disabled and Production is unchanged.
