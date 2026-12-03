@@ -257,3 +257,26 @@ test("Reusable component normalization skips malformed records until it collects
  assert.equal(normalized[0].id, "valid-after-0");
  assert.equal(normalized[29].id, "valid-after-29");
 });
+
+test("Reusable component normalization resolves duplicate IDs without retrying the ID helper forever", () => {
+ const duplicateIds = normalizeReusableComponents([
+  { id: "shared-id", name: "First", section: { type: "about", title: "First" } },
+  { id: "shared-id", name: "Second", section: { type: "about", title: "Second" } },
+  { id: "shared-id-2", name: "Third", section: { type: "about", title: "Third" } }
+ ], options);
+ assert.deepEqual(duplicateIds.map(item => item.id), ["shared-id", "shared-id-3", "shared-id-2"]);
+ const repeatedIdOptions = { ...options, nextId: () => "repeat-id" };
+ const generated = normalizeReusableComponents([
+  { name: "Generated one", section: { type: "about", title: "One" } },
+  { name: "Generated two", section: { type: "about", title: "Two" } }
+ ], repeatedIdOptions);
+ assert.deepEqual(generated.map(item => item.id), ["repeat-id", "repeat-id-2"]);
+ assert.equal(generated.every(item => /^[A-Za-z0-9_-]{1,80}$/.test(item.id)), true);
+});
+
+test("Reusable component normalization rejects an unsafe ID helper result", () => {
+ const unsafeOptions = { ...options, nextId: () => "../unsafe" };
+ assert.throws(() => normalizeReusableComponents([
+  { name: "Generated", section: { type: "about", title: "Generated" } }
+ ], unsafeOptions), /safe ID/);
+});
