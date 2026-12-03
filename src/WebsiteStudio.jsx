@@ -764,12 +764,12 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
  const apiURL = path => new URL(path, apiBase).toString();
  const money = (minor, currency) => new Intl.NumberFormat(undefined, {style:"currency",currency:currency||"INR"}).format((Number(minor)||0)/100);
  const node = (tag, value, cls) => { const el=document.createElement(tag); if(cls)el.className=cls; el.textContent=value==null?"":String(value); return el; };
- const cart = new Map(); let settings={currency:"INR",shipping_fee_minor:0,cod_enabled:1,tax_rate_bps:0,tax_label:"Tax",tax_shipping_enabled:0};
+ const cart = new Map(); let settings={currency:"INR",shipping_fee_minor:0,cod_enabled:1,tax_rate_bps:0,tax_label:"Tax",tax_shipping_enabled:0,payment:{enabled:false,keyId:null}}; let pendingOnlineOrder=null;
  let panel,toggle,itemsNode,totalNode,statusNode,form;
  function renderCart(){
   if(!panel)return;
   const submitButton=form?.querySelector("[data-cart-submit]");
-  if(submitButton)submitButton.disabled=!cart.size||!storeSettings.cod_enabled;
+  if(submitButton){const method=form?.querySelector('input[name="paymentMethod"]:checked')?.value;const available=method==="cash_on_delivery"?!!settings.cod_enabled:method==="razorpay"?!!settings.payment?.enabled:false;submitButton.disabled=!cart.size||!available;submitButton.textContent=method==="razorpay"?"Continue to Secure Payment":"Place Cash-on-Delivery Order";}
   toggle.textContent="Cart ("+[...cart.values()].reduce((n,x)=>n+x.quantity,0)+")";
   itemsNode.replaceChildren(); let subtotal=0;
   for(const [id,item] of cart){
@@ -783,26 +783,81 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
   const shipping=Number(settings.shipping_fee_minor)||0,taxRate=Number(settings.tax_rate_bps)||0,taxBase=subtotal+(settings.tax_shipping_enabled?shipping:0),tax=Math.round(taxBase*taxRate/10000);
   totalNode.textContent="Subtotal "+money(subtotal,settings.currency)+" · Shipping "+money(shipping,settings.currency)+" · "+(settings.tax_label||"Tax")+" "+money(tax,settings.currency)+" · Total "+money(subtotal+shipping+tax,settings.currency);
  }
+ function syncPaymentChoices(){
+  if(!form)return;
+  const cod=form.querySelector('input[name="paymentMethod"][value="cash_on_delivery"]');
+  const online=form.querySelector('[data-online-payment-option]');
+  const onlineInput=form.querySelector('input[name="paymentMethod"][value="razorpay"]');
+  if(cod)cod.disabled=!settings.cod_enabled||!!pendingOnlineOrder;
+  if(online)online.hidden=!settings.payment?.enabled;
+  if(onlineInput&&!settings.payment?.enabled)onlineInput.checked=false;
+  if(pendingOnlineOrder&&onlineInput){onlineInput.checked=true;}
+  if(!settings.cod_enabled&&settings.payment?.enabled&&onlineInput)onlineInput.checked=true;
+ }
+ function loadRazorpayCheckout(){
+  if(window.Razorpay)return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+   const script=document.createElement("script");script.src="https://checkout.razorpay.com/v1/checkout.js";script.async=true;
+   script.onload=()=>window.Razorpay?resolve():reject(new Error("Razorpay Checkout could not be initialized."));
+   script.onerror=()=>reject(new Error("Secure payment service could not be loaded. Please retry."));
+   document.head.append(script);
+  });
+ }
+ async function openOnlinePayment(order,payment,customer){
+  if(!payment?.keyId||!payment?.orderId||!Number.isSafeInteger(payment.amount))throw new Error("Secure payment order details are incomplete.");
+  await loadRazorpayCheckout();
+  const checkout=new window.Razorpay({
+   key:payment.keyId,amount:payment.amount,currency:payment.currency,name:settings.store_name||"Online Store",
+   order_id:payment.orderId,description:"Order "+(order.orderNumber||order.id),
+   prefill:{name:customer.name,email:customer.email,contact:customer.phone},
+   handler:async result=>{
+    statusNode.textContent="Payment received by gateway. Verifying securely...";
+    try{
+     const response=await fetch(apiURL("/api/website-store?projectId="+encodeURIComponent(projectId)),{method:"POST",mode:"cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({projectId,action:"verify_online_payment",orderId:order.id,customerEmail:customer.email,razorpay_order_id:result.razorpay_order_id,razorpay_payment_id:result.razorpay_payment_id,razorpay_signature:result.razorpay_signature})});
+     const data=await response.json().catch(()=>({}));if(!response.ok||!data.success||!data.verified)throw new Error(data.error||"Payment verification is pending. Keep your order number for support.");
+     pendingOnlineOrder=null;cart.clear();form.reset();statusNode.textContent="Payment confirmed. Order "+(order.orderNumber||order.id)+" is placed successfully.";syncPaymentChoices();renderCart();
+    }catch(error){statusNode.textContent=error.message||"Payment verification is pending. Keep your order number for support.";}
+   },
+   modal:{ondismiss:()=>{statusNode.textContent="Payment window closed. Order "+(order.orderNumber||order.id)+" remains pending. Select Pay Online and submit again to retry.";}}
+  });
+  checkout.on("payment.failed",event=>{statusNode.textContent=event?.error?.description||"Payment failed. Your order remains unpaid; you can retry securely.";});
+  checkout.open();
+ }
  function ensureCart(){
   if(panel)return;
   toggle=node("button","Cart (0)");toggle.type="button";toggle.style.cssText="position:fixed;right:18px;bottom:18px;z-index:9998;padding:13px 18px;border:0;border-radius:999px;background:#111827;color:#fff;font-weight:800;box-shadow:0 8px 28px #0003;cursor:pointer";
   panel=document.createElement("aside");panel.hidden=true;panel.style.cssText="position:fixed;right:16px;bottom:76px;z-index:9999;width:min(440px,calc(100vw - 32px));max-height:78vh;overflow:auto;padding:18px;background:#fff;color:#111827;border:1px solid #cbd5e1;border-radius:16px;box-shadow:0 18px 55px #0004;text-align:left";
-  panel.innerHTML='<h2 style="margin:0 0 12px;color:#111827">Your Cart & Checkout</h2><div data-cart-items></div><p data-cart-total style="font-weight:800"></p><form data-cart-form style="display:grid;gap:9px"><label>Name<input name="name" required maxlength="120"></label><label>Email<input name="email" type="email" required maxlength="254"></label><label>Phone<input name="phone" type="tel" required maxlength="32"></label><label>Address<input name="line1" required maxlength="180"></label><label>City<input name="city" required maxlength="80"></label><label>State<input name="state" maxlength="80"></label><label>Postal code<input name="postalCode" required maxlength="20"></label><label>Country<input name="country" required maxlength="80"></label><label>Order note<textarea name="note" maxlength="500"></textarea></label><button type="submit" data-cart-submit>Place Cash-on-Delivery Order</button></form><p data-cart-status role="status" aria-live="polite"></p>';
-  itemsNode=panel.querySelector("[data-cart-items]");totalNode=panel.querySelector("[data-cart-total]");statusNode=panel.querySelector("[data-cart-status]");form=panel.querySelector("[data-cart-form]");
+  panel.innerHTML='<h2 style="margin:0 0 12px;color:#111827">Your Cart & Checkout</h2><div data-cart-items></div><p data-cart-total style="font-weight:800"></p><form data-cart-form style="display:grid;gap:9px"><label>Name<input name="name" required maxlength="120"></label><label>Email<input name="email" type="email" required maxlength="254"></label><label>Phone<input name="phone" type="tel" required maxlength="32"></label><label>Address<input name="line1" required maxlength="180"></label><label>City<input name="city" required maxlength="80"></label><label>State<input name="state" maxlength="80"></label><label>Postal code<input name="postalCode" required maxlength="20"></label><label>Country<input name="country" required maxlength="80"></label><label>Order note<textarea name="note" maxlength="500"></textarea></label><fieldset style="border:1px solid #cbd5e1;border-radius:10px;padding:10px"><legend>Payment method</legend><label style="display:block"><input type="radio" name="paymentMethod" value="cash_on_delivery" checked> Cash on Delivery</label><label data-online-payment-option hidden style="display:block"><input type="radio" name="paymentMethod" value="razorpay"> Pay Online · Razorpay</label></fieldset><button type="submit" data-cart-submit>Place Cash-on-Delivery Order</button></form><p data-cart-status role="status" aria-live="polite"></p>';
+  itemsNode=panel.querySelector("[data-cart-items]");totalNode=panel.querySelector("[data-cart-total]");statusNode=panel.querySelector("[data-cart-status]");form=panel.querySelector("[data-cart-form]");syncPaymentChoices();
   toggle.addEventListener("click",()=>{panel.hidden=!panel.hidden;toggle.setAttribute("aria-expanded",String(!panel.hidden));});
   form.addEventListener("submit",async event=>{
-   event.preventDefault();if(!cart.size){statusNode.textContent="Your cart is empty.";return;}
+   event.preventDefault();if(!cart.size&&!pendingOnlineOrder){statusNode.textContent="Your cart is empty.";return;}
    const f=new FormData(form),button=form.querySelector("button[type=submit]");
    const customer={name:f.get("name"),email:f.get("email"),phone:f.get("phone")};
    const shippingAddress={line1:f.get("line1"),city:f.get("city"),state:f.get("state"),postalCode:f.get("postalCode"),country:f.get("country")};
    const orderItems=[...cart.values()].map(x=>({productId:x.product.id,quantity:x.quantity}));
-   button.disabled=true;statusNode.textContent="Placing your order...";
+   const paymentMethod=f.get("paymentMethod")||"cash_on_delivery";
+   if(pendingOnlineOrder&&paymentMethod!=="razorpay"){statusNode.textContent="Finish or retry the pending online payment before placing another order.";return;}
+   button.disabled=true;statusNode.textContent=pendingOnlineOrder?"Reopening secure payment...":"Placing your order...";
    try{
-    const response=await fetch(apiURL("/api/website-store?projectId="+encodeURIComponent(projectId)),{method:"POST",mode:"cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({projectId,action:"place_order",paymentMethod:"cash_on_delivery",customer,shippingAddress,customerNote:f.get("note"),items:orderItems})});
-    const data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.error||"Checkout could not be completed.");
-    cart.clear();form.reset();statusNode.textContent="Order placed: "+data.order.orderNumber+". Payment is due on delivery.";renderCart();
+    let data;
+    if(pendingOnlineOrder){
+     const response=await fetch(apiURL("/api/website-store?projectId="+encodeURIComponent(projectId)),{method:"POST",mode:"cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({projectId,action:"start_online_payment",orderId:pendingOnlineOrder.id,customerEmail:customer.email,idempotencyKey:pendingOnlineOrder.idempotencyKey})});
+     data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.error||"Could not resume online payment.");
+     await openOnlinePayment({id:pendingOnlineOrder.id,orderNumber:pendingOnlineOrder.orderNumber},data.payment,customer);
+    }else{
+     const idempotencyKey=paymentMethod==="razorpay"?crypto.randomUUID().replace(/-/g,""):undefined;
+     const response=await fetch(apiURL("/api/website-store?projectId="+encodeURIComponent(projectId)),{method:"POST",mode:"cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({projectId,action:"place_order",paymentMethod,idempotencyKey,customer,shippingAddress,customerNote:f.get("note"),items:orderItems})});
+     data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.error||"Checkout could not be completed.");
+     if(paymentMethod==="razorpay"){
+      pendingOnlineOrder={id:data.order.id,orderNumber:data.order.orderNumber,email:customer.email,idempotencyKey};
+      await openOnlinePayment(data.order,data.payment,customer);
+     }else{
+      cart.clear();form.reset();statusNode.textContent="Order placed: "+data.order.orderNumber+". Payment is due on delivery.";renderCart();
+     }
+    }
    }catch(error){statusNode.textContent=error.message||"Checkout could not be completed.";}
-   finally{button.disabled=false;}
+   finally{button.disabled=false;syncPaymentChoices();renderCart();}
   });
   document.body.append(toggle,panel);renderCart();
  }
@@ -811,7 +866,7 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
   try{
    const response=await fetch(apiURL("/api/website-store?projectId="+encodeURIComponent(projectId)),{mode:"cors",credentials:"omit"});
    const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||"Store catalog unavailable.");
-   settings=data.settings||settings;
+   settings=data.settings||settings;settings.payment=data.payment||{enabled:false,keyId:null};syncPaymentChoices();renderCart();
    for(const root of roots){
     root.replaceChildren();
     const toolbar=node("div","","storefront-toolbar");
