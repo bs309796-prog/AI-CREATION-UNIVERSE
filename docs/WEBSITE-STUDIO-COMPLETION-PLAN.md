@@ -1396,3 +1396,11 @@ Do not describe the Website Studio as complete until the development scope above
 - Store order CSV now includes purchased line-item snapshots: item count, product/SKU/quantity summary, and per-line totals in minor currency units.
 - Product CSV export now follows the active product search/status filter, matching the already-filtered order and category export behavior. UI messaging and disabled state use the filtered result count.
 - Regression coverage verifies order CSV line items and spreadsheet-formula neutralization. GitHub Actions verification for these changes is pending.
+
+## WS-ED-016 — Semantic tokens and reusable component portability — 2026-12-03
+
+- Implemented project-scoped semantic design tokens for colors, section spacing, card radius and body typography, including safe legacy migration. Section background/text token references now resolve in editor preview and exported HTML; custom section colors remain supported as explicit overrides.
+- Implemented portable reusable component JSON export/import across projects. Packages are versioned, section-only, normalized on export and import, exclude private project credentials, reject unsupported package/section types, strip unknown fields and unsafe links, regenerate IDs, enforce a 256 KB import file cap, and respect the existing 30-component limit.
+- Exact-head Actions run `47033571877`: **355/355 tests passed, 0 failed, 0 skipped; Vite production build succeeded**. Cloudflare Preview successful for code-containing commit `6013abe` at https://7296bef2.ai-creation-universe.pages.dev. Preview smoke workflow step skipped; no manual browser/device acceptance claimed.
+- Remaining completion gates: test component export from Project A and import/insert into Project B; change destination design tokens and confirm linked sections update in live preview and exported HTML; verify mobile and keyboard access; confirm legacy projects retain appearance. WS-ED-016 remains IN PROGRESS until these gates pass.
+- Step 1 remains ACTIVE; Step 2 NOT STARTED. PR #13 remains OPEN/DRAFT/unmerged; Production unchanged.
