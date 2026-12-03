@@ -665,3 +665,12 @@ At the end of every session append:
 - WS-ED-016 is IN PROGRESS, not DONE: real two-project export/import round-trip, visual token-change propagation, accessibility and mobile acceptance remain to be manually verified.
 - WS-ED-007 remains IN PROGRESS pending keyboard/focus/screen-reader acceptance; WS-ED-014 remains IN PROGRESS pending interactive standalone HTML import acceptance; WS-ED-015 remains PENDING; WS-006 remains IN PROGRESS. Step 1 ACTIVE; Step 2 NOT STARTED.
 - Production `main`, live site, D1, DNS, secrets, paid resources and customer data remain unchanged.
+
+## WS-ED-016 linked symbol checkpoint — 2026-12-03
+
+- Added linked reusable symbols to Website Studio. Owners can insert a normal copy or a linked instance. Edits made through any linked instance synchronize the same fields across all linked instances and the library source, including instances on other pages. Deleting the library symbol detaches instances without deleting their content. Portable JSON packages strip linked references to avoid cross-project ID collisions.
+- Helper module: `src/studio/reusable-component-links.js`; normalized section references: `linkedComponentId`; tests cover multi-page linked updates, unaffected independent copies, content-preserving detach and malformed IDs.
+- Latest exact PR head `c7344ae7b0a5f29a4506a1680030a84303368202`; Actions run `47033822728`, job `144005011422`: **359/359 tests pass, 0 fail, 0 skipped; Vite production build succeeds**. Cloudflare Preview smoke workflow step is SKIPPED.
+- Cloudflare Pages bot last reported a failed Preview build for intermediate source commit `64dc049`. Later source fixes are `08a4d9d`, `afa6cde`, `531dbf1`; current PR comment feed has no later successful Preview confirmation. Earlier Preview `https://7296bef2.ai-creation-universe.pages.dev` is for `6013abe` and predates linked symbols. Latest code Preview remains UNVERIFIED.
+- Manual two-project export/import and real editor linked-symbol propagation/detach, plus keyboard/mobile acceptance, remain outstanding. WS-ED-016 remains IN PROGRESS, not DONE.
+- PR #13 OPEN/DRAFT/unmerged; no merge or Production deployment. Step 1 ACTIVE; Step 2 NOT STARTED; Production resources unchanged.
