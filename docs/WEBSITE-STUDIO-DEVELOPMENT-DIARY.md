@@ -288,3 +288,6 @@ Record every completed substep immediately with date, exact commit, CI/build res
 - Owner Store Manager refund control commit: `fdb51925c90b35dae27df08609b9f43e66c0c26e` — explicit confirmation before issuing a real full refund.
 - Focused tests: Razorpay helper `cc805369abee6a65f142375882eaf0bb1df12b47`, owner refund API `23714f6145250bc61416097bab2923503ecfeb89`, refund webhook `98aad31dbf9f9f9b82a5ca3d541baf2e992ee393`.
 - Partial refunds are not supported. CI/Preview D1 validation pending; payment activation remains disabled and Production is unchanged.
+
+
+**WS-PAY-008 validation:** workflow run `47086976151` passed on test commit `98aad31dbf9f9f9b82a5ca3d541baf2e992ee393` — **316/316 tests passed, 0 failed, 0 skipped**; Razorpay refund helper, owner full-refund action, pending/uncertain refund safety and refund.processed webhook tests passed. Vite production build passed. Isolated Preview D1 and isolated Shared Hosting Preview D1 jobs passed with migration `0023_website_store_refund_tracking.sql` applied. Cloudflare Access and full Shared Hosting Preview remain gated/skipped. No live refund or Production activation was executed.
