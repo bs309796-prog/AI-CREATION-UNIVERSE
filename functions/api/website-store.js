@@ -264,6 +264,8 @@ export async function onRequestPost({request,env}){
   if(order.payment_status!=="paid")return send({success:false,error:"Only captured and paid online orders can be refunded."},409);
   const attempt=await env.DB.prepare("SELECT id,gateway_payment_id,amount_minor,currency,status,refund_status,refund_idempotency_key,gateway_refund_id FROM website_store_order_payments WHERE project_id=? AND order_id=? ORDER BY attempt_number DESC LIMIT 1").bind(p,id).first();
   if(!attempt||attempt.status!=="captured"||!attempt.gateway_payment_id||attempt.amount_minor!==order.total_minor||attempt.currency!==order.currency)return send({success:false,error:"A matching captured Razorpay payment was not found for this order."},409);
+  const partialRefunds=await env.DB.prepare("SELECT COALESCE(SUM(CASE WHEN status IN ('requested','pending','processed') THEN amount_minor ELSE 0 END),0) AS reserved_minor FROM website_store_payment_refunds WHERE project_id=? AND payment_attempt_id=?").bind(p,attempt.id).first();
+  if(Number(partialRefunds?.reserved_minor)>0)return send({success:false,error:"Partial refund history exists for this payment. Use the partial-refund action for any remaining balance."},409);
   if(attempt.refund_idempotency_key===idempotencyKey){
    if(attempt.gateway_refund_id)return send({success:true,reused:true,refund:{id:attempt.gateway_refund_id,amount:attempt.refund_amount_minor,currency:attempt.currency,status:attempt.refund_status}});
    return send({success:false,error:"This refund request is already being processed or has failed. Refresh the order before retrying."},409);
