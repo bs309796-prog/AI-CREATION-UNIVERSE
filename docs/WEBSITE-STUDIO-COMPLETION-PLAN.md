@@ -1782,3 +1782,8 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - CI workflow for the hardening commit is still running; final result pending. No live refund or Production change.
 
 **WS-PAY-017 validation:** workflow run `47090393563` passed on API hardening commit `94ee18d3a8d2dca5b4c76d5d20943d88fb7453dc`: **329/329 tests passed, 0 failed, 0 skipped**; Vite production build passed. Dedicated Website Studio Preview D1 identity check succeeded with **25 migrations applied**, Pages Preview `DB` binding read back successfully, and isolated Shared Hosting Preview D1 preparation passed. Production binding unchanged; Access/full Shared Hosting Preview remain gated/skipped. The legacy full-refund endpoint now fails closed if the partial-refund ledger already reserves any amount.
+
+## WS-PAY-018 — Partial-refund failure and cumulative completion regression coverage (CI pending)
+
+- Added webhook tests for refund.failed state handling and cumulative processed refunds reaching the full captured amount in commit `2711db50da6ccd86d9afea4e773fdeec40c6e9ae`.
+- The first CI run `47090787032` failed because the new cumulative-completion test fixture had a missing closing brace (324 passed, one test file failed to parse); corrected fixture commit `ac4731623f17d97ea115ff010c085a069fd9f649` fixes the syntax. The next CI run is pending; do not mark these new tests passed until verified.
