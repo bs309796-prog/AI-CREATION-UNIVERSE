@@ -520,3 +520,14 @@ For every task update, record:
 - Cloudflare Pages bot last reported Preview build FAILED for intermediate source commit `64dc049`. Later source fixes were committed at `08a4d9d`, `afa6cde`, and `531dbf1`; no newer successful Cloudflare Preview confirmation is available in the current PR comment feed. Do not claim current Preview success. Existing successful Preview for earlier design-token/portable-transfer code remains `6013abe` at https://7296bef2.ai-creation-universe.pages.dev, but it predates linked symbols.
 - Manual cross-project import/export, linked-instance propagation in the real editor, deletion/detach, mobile/keyboard acceptance and exported HTML visual verification remain pending. WS-ED-016 remains IN PROGRESS.
 - WS-ED-007 and WS-ED-014 manual acceptance remain outstanding; WS-ED-015 remains PENDING; WS-006 remains IN PROGRESS. Step 1 ACTIVE; Step 2 NOT STARTED. PR #13 OPEN/DRAFT/unmerged; Production unchanged.
+
+## WS-ED-016 follow-up — detach a single linked instance — 2026-12-03
+
+- Added `detachReusableComponentInstance(website, pageId, sectionId)` in `src/studio/reusable-component-links.js`. It immutably removes only the selected section's `linkedComponentId`, preserving the section's current content, the library symbol, and all other linked instances. Invalid/missing/already-independent selections are safe no-ops.
+- Website Studio's selected-section editor now displays the linked symbol name and an **Unlink This Section** control. This is distinct from deleting the library symbol: one action detaches only the selected instance; deleting the symbol detaches every remaining instance while preserving their content.
+- Added two regression tests for single-instance unlink isolation and safe no-op behavior.
+- Source commits: helper `6129337`, editor UI `947c790`; latest exact PR head including tests: `508f3e98a4a6d7aa58fa9a9e08ebb824e5c2cfae`.
+- Exact-head GitHub Actions run `47034224974`, job `144006285454`: **361/361 tests passed, 0 failed, 0 skipped; Vite production build succeeded**. Preview smoke-test step SKIPPED.
+- Cloudflare bot confirms deployment of helper commit `6129337` at https://bc16e9aa.ai-creation-universe.pages.dev. The later editor UI commit `947c790` and test commit `508f3e9` are newer than that deployment; exact latest-head Preview is not yet confirmed.
+- Real browser/device acceptance of single-instance unlink, cross-page propagation, delete-symbol detach, JSON import/export and keyboard/mobile behavior remains pending. WS-ED-016 remains IN PROGRESS.
+- WS-ED-007 and WS-ED-014 manual acceptance remain outstanding; WS-ED-015 remains PENDING; WS-006 remains IN PROGRESS. Step 1 ACTIVE; Step 2 NOT STARTED. PR #13 OPEN/DRAFT/unmerged; Production unchanged.
