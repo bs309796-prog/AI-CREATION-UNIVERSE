@@ -704,3 +704,5 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - [ ] Real merchant/Preview webhook runtime and end-to-end payment confirmation remain separate release gates.
 
 Production `main` and Production D1 remain unchanged.
+
+**WS-PAY-020 validation:** workflow run `47092493210` passed on diagnostics regression-test commit `57963a6b6d761ea32998b19f0d142e3e2274e7c8`: **334/334 tests passed, 0 failed, 0 skipped**; Vite production build passed. Dedicated Website Studio Preview D1 identity check succeeded with **25 migrations applied**, Pages Preview `DB` binding read back successfully, and isolated Shared Hosting Preview D1 preparation passed. Pages Production binding unchanged; Cloudflare Access/full Shared Hosting Preview remain gated/skipped. Diagnostics panel is validated as code/UI and automated regression coverage only; no merchant transaction or payment activation occurred.
