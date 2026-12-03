@@ -112,6 +112,10 @@ test("fails closed on invalid or incomplete Cloudflare pagination metadata", asy
     /invalid or excessive page count/
   );
   await assert.rejects(
+    () => collectCloudflarePages(async () => ({ result: [] }), "policies"),
+    /omitted pagination metadata/
+  );
+  await assert.rejects(
     () => collectCloudflarePages(async page => ({
       result: page === 1 ? [{ id: "first" }] : [],
       result_info: { total_pages: 2 }
