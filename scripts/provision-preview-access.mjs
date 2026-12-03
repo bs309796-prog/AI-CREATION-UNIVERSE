@@ -43,7 +43,7 @@ export async function collectCloudflarePages(fetchPage, resultKey) {
         throw new Error("Cloudflare list response returned an invalid or excessive page count.");
       }
     }
-    if (pageRecords.length === 0 && page < totalPages) {
+    if (pageRecords.length === 0 && page > 1) {
       throw new Error("Cloudflare list pagination ended before all reported pages were retrieved.");
     }
     page += 1;
