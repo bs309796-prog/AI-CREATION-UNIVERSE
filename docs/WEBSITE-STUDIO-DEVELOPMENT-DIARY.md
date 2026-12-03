@@ -436,3 +436,5 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Regression coverage (`tests/website-store.test.js`, commit `7881da4d293982f28b9742753169c9884d4d3490`) validates refund arithmetic and tenant isolation.
 - PR #15 validation workflow `47094473037`: **335/335 tests passed, 0 failed, 0 skipped; production build passed**. Cloudflare Preview smoke step was skipped by PR workflow design.
 - Scope note: this is the internal ACU transaction ledger, not external Razorpay/bank settlement reconciliation. Provider settlement report matching and merchant runtime remain future gates. Production `main` and Production D1 were not changed.
+
+**Post-CI refinement note:** after run `47094473037` (335/335 pass), ledger summary was refined to include the store currency and the failed-count metric now counts only failed transactions; Store Manager totals now use currency-aware formatting. These small follow-up code changes are present in PR #15 but have **not yet received a fresh CI rerun**, so final-head validation remains pending.
