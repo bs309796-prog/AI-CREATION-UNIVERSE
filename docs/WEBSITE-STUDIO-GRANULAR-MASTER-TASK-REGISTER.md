@@ -669,3 +669,13 @@ For every task update, record:
 - Added collision-safe, validated, deterministic page ID allocation for Add Page and Duplicate Page (`d392b7e`, `a15f45d`); regression coverage `c64a056`.
 - Exact code-head evidence: GitHub Actions run `47062272106` succeeded on `c64a056296a4ce5df416b92469a4743c6bf58d0e`: 398/398 tests passed, 0 failures, 0 skipped; Vite build passed; Preview `https://249a75df.ai-creation-universe.pages.dev`. Browser smoke test was skipped; manual acceptance remains outstanding.
 - Current development PR #13 remains OPEN/DRAFT/UNMERGED. Latest branch head at the time of this entry is `796b90d4e54724837bf868b94793b3ddcc14e5e9`; run `47062430187` is in progress for the subsequent ledger/documentation head. Production remains untouched.
+
+
+## 2026-12-03 — WS-ED-015 ZIP integrity verification hardening
+
+- Security/reliability review found ZIP import disabled JSZip CRC32 verification (checkCRC32: false). Corrupted archive payloads could therefore proceed until later parsing or asset use.
+- Enabled CRC32 verification during archive loading while retaining the existing bounded archive/entry limits and safe generic error handling.
+- Added regression coverage asserting that CRC verification is explicitly enabled and folder import continues to use the same pipeline.
+- Implementation commit: a5f307522d373dae50edb3b897858d7572b2ece0; regression test commit: 035a17e11215aa93f1743d2df8e427edbf61b728.
+- Exact-head GitHub Actions validation has not yet appeared at the time of this entry. Cloudflare Pages reported the Preview build for 035a17e as in progress; no successful deploy or browser acceptance is claimed yet.
+- WS-ED-015 remains IN PROGRESS pending exact-head automated validation and user/browser acceptance of nested CSS/images, export round-trip, invalid multi-HTML rejection and folder import. Step 1 ACTIVE; Step 2 NOT STARTED. PR #13 remains OPEN/DRAFT/UNMERGED; Production untouched.
