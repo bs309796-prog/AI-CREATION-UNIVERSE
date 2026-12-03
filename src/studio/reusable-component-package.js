@@ -8,7 +8,7 @@ export function createReusableComponentPackage(component, options) {
       !component.section || typeof component.section !== "object" || Array.isArray(component.section)) {
     throw new TypeError("A valid reusable component is required for export.");
   }
-  const normalized = normalizeReusableComponents([{ name: component.name, section: component.section }], options);
+  const normalized = normalizeReusableComponents([{ name: component.name, section: { ...component.section, linkedComponentId: "" } }], options);
   if (normalized.length !== 1) throw new TypeError("The reusable component contains unsupported or invalid section data.");
   return {
     format: REUSABLE_COMPONENT_PACKAGE_FORMAT,
@@ -32,7 +32,7 @@ export function parseReusableComponentPackage(value, options) {
   }
   const normalized = normalizeReusableComponents([{
     name: value.component.name,
-    section: value.component.section
+    section: { ...value.component.section, linkedComponentId: "" }
   }], options);
   if (normalized.length !== 1) {
     throw new TypeError("The reusable component contains unsupported or invalid section data.");
