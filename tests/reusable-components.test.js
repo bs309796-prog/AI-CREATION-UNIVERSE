@@ -160,3 +160,34 @@ test("Unlinking a missing or already independent section is a safe no-op", () =>
  assert.equal(detachReusableComponentInstance(website, "page", "section"), website);
  assert.equal(detachReusableComponentInstance(website, "missing", "section"), website);
 });
+
+
+test("Linked component edits preserve instance and symbol identity while propagating design tokens", () => {
+ const website = {
+  pages: [
+   { id: "page-a", sections: [{ id: "instance-a", title: "Old", linkedComponentId: "symbol-1" }] },
+   { id: "page-b", sections: [{ id: "instance-b", title: "Old", linkedComponentId: "symbol-1" }] }
+  ],
+  reusableComponents: [{ id: "symbol-1", name: "Shared", section: { id: "source", title: "Old" } }]
+ };
+ const updated = updateWebsiteLinkedComponent(website, "page-a", "instance-a", {
+  backgroundToken: "surface",
+  textToken: "accent",
+  backgroundColor: "#123456",
+  id: "attacker-changed-id",
+  linkedComponentId: "different-symbol"
+ });
+ for (const page of updated.pages) {
+  const instance = page.sections[0];
+  assert.equal(instance.backgroundToken, "surface");
+  assert.equal(instance.textToken, "accent");
+  assert.equal(instance.backgroundColor, "#123456");
+  assert.equal(instance.linkedComponentId, "symbol-1");
+  assert.ok(["instance-a", "instance-b"].includes(instance.id));
+ }
+ assert.equal(updated.reusableComponents[0].id, "symbol-1");
+ assert.equal(updated.reusableComponents[0].section.id, "source");
+ assert.equal(updated.reusableComponents[0].section.backgroundToken, "surface");
+ assert.equal(updated.reusableComponents[0].section.textToken, "accent");
+ assert.equal(website.pages[0].sections[0].backgroundToken, undefined);
+});
