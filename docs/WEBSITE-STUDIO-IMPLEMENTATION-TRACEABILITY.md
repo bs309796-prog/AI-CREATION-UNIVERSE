@@ -1006,3 +1006,9 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Commit `6df57df9939bae300eb0ab9ad4b32420eabeb46a` enables the dedicated Preview D1 provisioning job on the payment development branch. Workflow `47166653268` passed its Preview D1 job.
 - Isolated DB `acu-website-studio-preview-db` (`d353b7b8-01b4-4cd4-a779-7a5eefdc2729`) has **27 migrations applied**, including `0026` and `0027`; Pages Preview `DB` binding was read back successfully. Production D1 `7748e174-b1ff-4d00-ae99-33155bd2dafb` was verified distinct and unchanged.
 - Exact source/test commit `163ba9784f3a15dac1a81fc6913f954a987559e8` passed `47165700902` with **347/347 tests** and production build. Cloudflare Access and Preview app-shell/bundle/API runtime checks remain pending; `PREVIEW_DB_ISOLATED` remains false/unset until Access is configured. This is not full Preview runtime acceptance.
+
+
+### WS-PAY-025 — Preview schema contract verification (2026-12-03)
+
+- `scripts/provision-preview-d1.mjs` now verifies the live isolated Preview schema after migration: `processing_claim_token` must exist as nullable `TEXT`, and `processing_started_at` must exist. Final code commit `c1c96b992a04004f3ec4d26ca74ccdb7eae3b1a4` passed workflow `47167158523`; 27 migrations verified and Pages Preview binding read back. Production DB identity was verified distinct/unchanged.
+- Exact-head CI `47167158216` passed **347/347 tests, 0 failed, 0 skipped** and Vite build. Preview smoke still skips app/bundle/API checks due missing Access service-token secrets. Earlier malformed SQL-string quoting runs failed and were corrected before the successful final run.
