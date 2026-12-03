@@ -163,7 +163,7 @@ export async function prepareWebsiteZipImport(file, {
 
   let archive;
   try {
-    archive = await JSZip.loadAsync(file, { checkCRC32: false, createFolders: false });
+    archive = await JSZip.loadAsync(file, { checkCRC32: true, createFolders: false });
   } catch {
     throw new TypeError("The ZIP file is invalid, encrypted, corrupted, or uses an unsupported compression method.");
   }
