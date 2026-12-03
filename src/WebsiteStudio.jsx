@@ -4319,6 +4319,8 @@ export default function WebsiteStudio({ onBack }) {
                 <div style={{ display: "grid", gap: 5, marginTop: 7 }}>
                   <button type="button" style={buttonStyle} onClick={() => insertWebsiteMedia(asset, true)}>Use as Cover</button>
                   <button type="button" style={buttonStyle} onClick={() => insertWebsiteMedia(asset, false)}>Insert in Article</button>
+                  <button type="button" style={buttonStyle} onClick={() => { const url = new URL(asset.url, window.location.origin).href; setStoreDraft(old => ({ ...old, imageUrl: url })); setMessage("Media image selected for the current Store product."); }}>Use for Product</button>
+                  {activeSection && <button type="button" style={buttonStyle} onClick={() => { const url = new URL(asset.url, window.location.origin).href; updateSection(activeSection.id, activeSection.type === "hero" ? { heroBackgroundImage: url, image: url } : { image: url }); setMessage("Media image applied to the selected website section."); }}>Use in Selected Section</button>}
                   <button type="button" style={buttonStyle} onClick={() => deleteWebsiteMedia(asset.id)} disabled={mediaLoading}>Delete</button>
                 </div>
               </article>;
