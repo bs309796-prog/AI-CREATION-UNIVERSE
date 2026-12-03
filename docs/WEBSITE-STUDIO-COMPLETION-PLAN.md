@@ -1968,3 +1968,13 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Provisioning script commit `c1c96b992a04004f3ec4d26ca74ccdb7eae3b1a4` now checks the live Preview D1 table shape: nullable `TEXT processing_claim_token` and existing `processing_started_at`.
 - Preview D1 workflow `47167158523` passed with 27 migrations verified, schema check passed, Pages Preview binding read back, Production DB unchanged. Same-head CI `47167158216` passed **347/347 tests, 0 failed, 0 skipped**, Vite build passed.
 - Preview Access app-shell/bundle/API runtime checks remain blocked by missing Access service-token secrets. Do not merge/deploy Production until this release gate is closed.
+
+
+### WS-SEC-026 — Non-destructive Cloudflare Preview Access policy hardening (CI pending)
+
+- Audit found the Access provisioning script could overwrite all existing allow policies. Updated it to manage only the dedicated Website Studio owner policy and fail closed on unrelated Allow policies, Bypass policies, or duplicate dedicated policies.
+- Added five regression cases covering safe create/update planning and fail-closed policy conflicts.
+- Code commit: 97b5366081e5ff6286259a257edca80cb4489f02; test commit / current PR head: 218e515365dbd83ed9a60dc9b2a9e8e73483044c.
+- Exact-head workflow 47221259914 was queued/in progress at record time; CI/build result pending.
+- Preview runtime remains gated on owner configuration of CF_ACCESS_CLIENT_ID, CF_ACCESS_CLIENT_SECRET, and PREVIEW_ACCESS_EMAIL, followed by verified Cloudflare Access policy provisioning and app-shell/bundle/API smoke. Keep PREVIEW_DB_ISOLATED false until the Access and isolated D1 checks pass.
+- Production main and Production D1 unchanged.
