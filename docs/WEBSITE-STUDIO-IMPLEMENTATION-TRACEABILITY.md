@@ -696,3 +696,9 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Requirement: a stale linked-component ID with no matching reusable library source must not cause unrelated page sections with the same stale ID to receive edits.
 - Implementation: linked propagation is enabled only when `website.reusableComponents` contains the referenced symbol; otherwise the selected page+section is updated locally.
 - Regression test verifies orphan section content and original input remain unchanged. Commits: implementation `89bc9ed08b2cddbab64f9e63d1b567664c4bb1d8`; test/current code-test head `9563887bc937a1ef925783d156270f7fd1de4540`. Status IMPLEMENTED — VERIFICATION PENDING.
+
+## WS-ED-016 — independent duplication semantics — 2026-12-03
+
+- Requirement: duplicate-section action must not silently create another linked instance. Duplicated content is independent unless the user explicitly chooses linked insertion.
+- Implementation clears `linkedComponentId` and assigns a fresh ID in `duplicateSection`. Added source regression test for both invariants.
+- Commits: implementation `49fc9c2a7cc866f057bdcaaa986cffd5fe9b39b3`; test `affe9667e3844d66c6593d2c4ced1a7a6c7b97c0`. Status IMPLEMENTED — VERIFICATION PENDING.
