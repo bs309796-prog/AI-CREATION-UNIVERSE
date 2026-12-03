@@ -930,3 +930,7 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **Latest CI evidence:** run `47099908594` passed on exact documentation head `55b6df8b00e96153ddaa21ebc3dab34046b8ead0`: **335/335 tests, 0 failed, 0 skipped**, Vite build passed. Preview smoke did not reach the app because Cloudflare Access service-token secrets are absent; runtime is not accepted. PR #15 remains draft/open, 42 ahead / 0 behind, mergeable; Production unchanged.
+
+
+
+**Latest workflow validation:** commit `0a25ba72edfdb052fa06ab4675e7220aaad031bc` adds docs-only path exclusions. Run `47100274161` on exact head passed **335/335 tests, 0 failed, 0 skipped**, and Vite production build. Preview Access page was reached; no Access service token secrets were configured, so app shell, JS bundle and API isolation were not checked. PR #15 draft/open, 46 ahead / 0 behind, mergeable; Production `main` and D1 unchanged.
