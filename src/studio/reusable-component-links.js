@@ -1,4 +1,23 @@
 const COMPONENT_ID = /^[A-Za-z0-9_-]{1,80}$/;
+export function createUniqueSectionId(sections, candidate) {
+  if (typeof candidate !== "string" || !/^[A-Za-z0-9_-]{1,80}$/.test(candidate)) {
+    throw new TypeError("A safe section ID is required.");
+  }
+  const usedIds = new Set((Array.isArray(sections) ? sections : [])
+    .filter(section => section && typeof section.id === "string")
+    .map(section => section.id));
+  if (!usedIds.has(candidate)) return candidate;
+  const base = candidate.slice(0, 70);
+  let suffix = 2;
+  let uniqueId = `${base}-${suffix}`;
+  while (usedIds.has(uniqueId)) {
+    suffix += 1;
+    uniqueId = `${base}-${suffix}`;
+  }
+  return uniqueId;
+}
+
+
 export function createUniqueReusableComponentId(components, candidate) {
   if (typeof candidate !== "string" || !COMPONENT_ID.test(candidate)) {
     throw new TypeError("A safe reusable component ID is required.");
