@@ -1413,3 +1413,11 @@ Do not describe the Website Studio as complete until the development scope above
 - Cloudflare bot last reported Preview failure for intermediate commit `64dc049`; subsequent source fixes have no confirmed successful Preview deployment yet. The previously successful `6013abe` Preview predates linked symbols.
 - Remaining gates: manual copy/linked insertion, edit synchronization across pages, detach behavior, cross-project JSON import/export, token propagation in preview/export, mobile and keyboard acceptance, and current-head Cloudflare Preview confirmation. WS-ED-016 remains IN PROGRESS.
 - Step 1 ACTIVE; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
+
+## WS-ED-016 — Single linked-instance detach — 2026-12-03
+
+- Added a selected-section **Unlink This Section** control and linked symbol name indicator. A user can make one instance independent while preserving its current content, leaving other instances linked and keeping the library source intact.
+- Added regression tests for single-instance isolation and safe no-op behavior.
+- Exact-head Actions run `47034224974`: **361/361 tests passed, 0 failed, 0 skipped; Vite build succeeded**. Preview smoke test skipped.
+- Cloudflare deployment confirmed for helper commit `6129337`; latest editor UI commit `947c790` is newer and not yet confirmed deployed. Browser/device acceptance remains outstanding.
+- WS-ED-016 remains IN PROGRESS pending manual validation of linked edits, unlink, delete-symbol detach, cross-project package import/export and token propagation. Step 1 ACTIVE; Step 2 NOT STARTED.
