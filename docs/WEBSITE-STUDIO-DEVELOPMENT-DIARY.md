@@ -321,3 +321,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **WS-PAY-009 validation:** workflow run `47087461389` passed on focused test commit `1a5c1eaa5076e4684c28ae9cb2a1663a17431a7b` — **318/318 tests passed, 0 failed, 0 skipped**; uncertain refund response, refund.processed and refund.failed webhook tests passed. Vite production build passed. Both isolated Preview D1 and isolated Shared Hosting Preview D1 migration jobs passed, including migration `0023_website_store_refund_tracking.sql`. No Production D1, deployment, live refund or payment activation was changed. Cloudflare Access and full Shared Hosting Preview remain gated/skipped.
+
+## WS-PAY-013 — Partial refund ledger foundation (schema + regression guard)
+
+**Status:** MIGRATION AND SCHEMA REGRESSION TEST COMMITTED; CI/Preview validation queued.
+
+- Migration `0024_website_store_partial_refund_ledger.sql` commit: `71101140f32a2b7997a66fd03bf36379059a6c93` — creates a tenant-scoped ledger supporting multiple refund records per captured payment attempt, with order/payment-attempt foreign keys, per-project idempotency, unique provider refund IDs, bounded INR minor-unit minimum, explicit requested/pending/processed/failed states, and lookup indexes.
+- Schema regression test commit: `808b5ad25f189c6695db84f1d8951e41470d941a` — checks tenant ownership, referential links, amount/status constraints, idempotency uniqueness and indexes.
+- CI workflow run `47087939657` was queued at the time of this record; automated test totals, build and Preview migration result are pending and must not be treated as passed.
+- This increment adds the ledger foundation only. Partial-refund API behavior, cumulative refund-limit enforcement, provider webhook reconciliation, owner UI and merchant test transactions remain not implemented/not validated. Existing full-refund behavior is preserved; Production resources remain untouched.
