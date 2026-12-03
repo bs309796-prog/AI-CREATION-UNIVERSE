@@ -1933,3 +1933,6 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Added deterministic worker-A/worker-B takeover regression and D1 mock ownership enforcement.
 - Exact test-head workflow 47106274546 was still in progress at this checkpoint; validation remains pending until its exact-head test and build results are confirmed. Preview runtime remains blocked by missing Cloudflare Access service-token secrets.
 - Release gate remains closed: do not merge PR #15, apply the migration to Production, or activate live payments until exact-head CI passes and isolated Preview runtime is accepted.
+
+
+**WS-PAY-024 CI update:** exact implementation/test head 8fb255466190b9b99131007df4acb3f6abe65984 passed workflow 47106274546: 339/339 tests, 0 failures/skips; Vite production build passed. The stale-worker takeover regression passed. Preview runtime remains pending: Cloudflare Access service-token secrets are absent, so app shell, bundle and API runtime checks were skipped. Do not merge or activate payments until Preview runtime acceptance and migration verification.
