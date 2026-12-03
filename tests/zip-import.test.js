@@ -304,7 +304,7 @@ test("ZIP importer checks bounded entry CRCs after metadata limits and rejects c
     () => prepareWebsiteZipImport(new Blob(["fake zip"]), {
       JSZip: { loadAsync: async (_file, options) => {
         assert.deepEqual(options, { checkCRC32: false, createFolders: false });
-        return zip;
+        return archive;
       } },
       DOMParserCtor: Parser,
       safeLinkTarget: value => value,
