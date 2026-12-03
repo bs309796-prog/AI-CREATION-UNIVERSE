@@ -8,7 +8,7 @@ import { csvCell } from "./studio/csv.js";
 import { normalizeSectionDesign } from "./studio/section-design.js";
 import { normalizeWebsiteDesignTokens } from "./studio/design-tokens.js";
 import { createReusableComponentPackage, parseReusableComponentPackage } from "./studio/reusable-component-package.js";
-import { attachReusableComponentLink, updateWebsiteLinkedComponent, removeReusableComponentAndDetach, detachReusableComponentInstance, createUniqueReusableComponentId, createUniqueSectionId } from "./studio/reusable-component-links.js";
+import { attachReusableComponentLink, updateWebsiteLinkedComponent, removeReusableComponentAndDetach, detachReusableComponentInstance, createUniqueReusableComponentId, createUniqueSectionId, createUniquePageId } from "./studio/reusable-component-links.js";
 import { auditCustomHtmlAccessibility } from "./studio/accessibility-audit.js";
 import { countUnbundledAssetReferences, countUnbundledNavigationReferences, countUnbundledStylesheetReferences, countUnbundledCssReferences, countRemovedSrcsetReferences } from "./studio/html-import.js";
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
@@ -2060,7 +2060,7 @@ export default function WebsiteStudio({ onBack }) {
     if (website.pages.length >= 8) return setMessage("Maximum 8 pages allowed.");
     const title = `New Page ${website.pages.length}`;
     const page = {
-      id: makeId(), title, slug: uniquePageSlug(title, website.pages),
+      id: createUniquePageId(website.pages, makeId()), title, slug: uniquePageSlug(title, website.pages),
       seoTitle: "",
       seoDescription: "",
       sections: [{ id: makeId(), type: "hero", title, subtitle: "Add your page content here.", buttonText: "" }]
@@ -2083,7 +2083,7 @@ export default function WebsiteStudio({ onBack }) {
     if (!page) return;
     const copy = {
       ...JSON.parse(JSON.stringify(page)),
-      id: makeId(),
+      id: createUniquePageId(website.pages, makeId()),
       title: `${page.title} Copy`,
       slug: uniquePageSlug(page.title + "-copy", website.pages),
       sections: page.sections.map((s, index, copied) => ({ ...s, id: createUniqueSectionId(copied.slice(0, index), makeId()), linkedComponentId: "" }))
