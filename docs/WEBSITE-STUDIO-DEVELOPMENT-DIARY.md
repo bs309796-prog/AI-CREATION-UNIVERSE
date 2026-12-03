@@ -614,3 +614,14 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **WS-SEC-026 workflow orchestration and final branch validation — 2026-12-03:** Added dedicated manual-only workflow .github/workflows/website-studio-preview-access.yml so configuring Preview Access does not require dispatching the broader build/provisioning workflow (commit 249c07ea33555a4adb2b168feec1b0b304cb7d9f). Updated Website Studio Build Check to ignore docs-only pushes, preventing diary edits from repeatedly invoking Preview D1 provisioning (commit d81028b39c1336701c869f7ba526fe6a6be0484d). Exact latest workflow commit d81028b passed run 47221542977: **352/352 tests, 0 failures, 0 skipped; Vite production build passed**. Preview D1 provisioning run 47221542964 reused the dedicated database, confirmed no migrations pending, re-verified all 27 migrations and nullable TEXT claim-token schema, read back Preview DB binding, and confirmed Production DB identity/binding unchanged. Preview smoke step returned success only because it safely skipped: CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET are empty; no app-shell, JS-bundle, or API runtime check occurred. Latest docs-only diary/plan/traceability/tracker commits follow this exact code/workflow head. PR #15 description now reflects WS-PAY-021 through WS-PAY-025 and WS-SEC-026; PR remains Draft/open. Production untouched.
+
+
+## 2026-12-04 — WS-SEC-026 strict Access policy read-back audit (CI PENDING)
+
+- Continued from exact PR #15 branch state; Production `main` remains untouched and PR #15 remains Draft/open.
+- A second audit found the Access provisioning read-back check was too permissive: it accepted a policy if the owner email appeared somewhere in `include`, without proving it was the sole include selector or that `exclude` and `require` were empty.
+- Added exported `isVerifiedOwnerOnlyAccessPolicy()` to require exactly one owner-email include, no other include selectors, no exclusions, and no requirements; provisioning now uses this strict verifier before enabling `PREVIEW_DB_ISOLATED`.
+- Added three regression tests for extra identity selectors, exclusions/requirements, and exact single-owner acceptance. The existing five policy-planning tests remain.
+- Source commit: `bd20a273b656b60d1a5e3fd378a96a29aebb8dbb`; test commit: `76117fd46d40eef343948864fe874dc9c1d3fa37`; final read-back enforcement correction: `8184de5969e032fbd384be1ac9e1762b40fd67cc`.
+- GitHub workflow lookup for the updated commit returned no run; therefore the new 8 focused Access-policy tests and full suite are **not yet CI-validated**. No test/build pass is claimed for these commits.
+- Existing last confirmed exact-head baseline remains workflow `47221542977`: 352/352 tests and Vite build passed before this new audit fix. Preview runtime is still not accepted; service-token secrets remain a user-side prerequisite. Production D1, Production deployment, and live Razorpay activity unchanged.
