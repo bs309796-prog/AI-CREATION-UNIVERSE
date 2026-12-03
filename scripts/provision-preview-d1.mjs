@@ -85,7 +85,7 @@ async function main() {
     const schemaResponse = await cloudflare("/accounts/" + ACCOUNT_ID + "/d1/database/" + previewDatabase.uuid + "/raw", {
       method: "POST",
       body: {
-        sql: "SELECT name,type,\\"notnull\\" AS notnull FROM pragma_table_info('website_store_payment_webhook_events')",
+        sql: "SELECT name,type,\\"notnull\\" AS notnull_flag FROM pragma_table_info('website_store_payment_webhook_events')",
         params: []
       }
     });
@@ -93,7 +93,7 @@ async function main() {
     const schemaRows = Array.isArray(schemaResult?.results?.rows) ? schemaResult.results.rows : [];
     const schemaColumns = schemaRows.map(row => Array.isArray(row)
       ? { name: String(row[0] || ""), type: String(row[1] || ""), notnull: Number(row[2] || 0) }
-      : { name: String(row.name || ""), type: String(row.type || ""), notnull: Number(row.notnull || 0) });
+      : { name: String(row.name || ""), type: String(row.type || ""), notnull: Number(row.notnull_flag || 0) });
     const claimTokenColumn = schemaColumns.find(column => column.name === "processing_claim_token");
     const processingLeaseColumn = schemaColumns.find(column => column.name === "processing_started_at");
     if (!claimTokenColumn || claimTokenColumn.type.toUpperCase() !== "TEXT" || claimTokenColumn.notnull !== 0) {
