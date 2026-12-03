@@ -48,6 +48,8 @@ function mock(ownerHash) {
               return null;
             },
             async all() {
+              if (query.includes("FROM website_store_order_payments p JOIN website_store_orders")) return { results: paymentAttempts.filter(item => item.project_id === values[0]).map(item => ({ ...item, order_number: orders.find(order => order.id === item.order_id && order.project_id === item.project_id)?.order_number || "ACU-TEST" })) };
+              if (query.includes("FROM website_store_payment_refunds r JOIN website_store_orders")) return { results: paymentRefunds.filter(item => item.project_id === values[0]).map(item => ({ ...item, order_number: orders.find(order => order.id === item.order_id && order.project_id === item.project_id)?.order_number || "ACU-TEST" })) };
               if (query.includes("website_store_products")) return { results: products.filter(item => item.project_id === values[0] && (!query.includes("is_active=1") || item.is_active === 1)) };
               if (query.includes("website_store_categories")) return { results: categories.filter(item => item.project_id === values[0]) };
               if (query.includes("website_store_orders")) return { results: orders.filter(item => item.project_id === values[0]) };
@@ -503,6 +505,29 @@ test("owner cannot replace or remove Razorpay credentials while payment or refun
   assert.equal(db.paymentAccounts.length, 1);
 });
 
+
+test("owner financial ledger is project-scoped and reconciles captured payments against processed and pending refunds", async () => {
+  const db = mock(await hash(OWNER));
+  db.orders.push({ id: "order-ledger-1", project_id: PROJECT, order_number: "ACU-LEDGER-1" });
+  db.paymentAttempts.push(
+    { id: "attempt-captured", project_id: PROJECT, order_id: "order-ledger-1", gateway_payment_id: "pay_ledger_1", amount_minor: 25000, currency: "INR", status: "captured", created_at: "2026-12-03T10:00:00.000Z", updated_at: "2026-12-03T10:00:00.000Z" },
+    { id: "attempt-other-tenant", project_id: "other-project", order_id: "other-order", amount_minor: 99000, currency: "INR", status: "captured", created_at: "2026-12-03T10:01:00.000Z" }
+  );
+  db.paymentRefunds.push(
+    { id: "refund-processed", project_id: PROJECT, order_id: "order-ledger-1", gateway_payment_id: "pay_ledger_1", gateway_refund_id: "rfnd_done", amount_minor: 5000, currency: "INR", status: "processed", created_at: "2026-12-03T10:02:00.000Z" },
+    { id: "refund-pending", project_id: PROJECT, order_id: "order-ledger-1", gateway_payment_id: "pay_ledger_1", gateway_refund_id: null, amount_minor: 2000, currency: "INR", status: "pending", created_at: "2026-12-03T10:03:00.000Z" }
+  );
+  const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "get_payment_ledger" }), env: { DB: db } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.summary.capturedGrossMinor, 25000);
+  assert.equal(data.summary.refundsProcessedMinor, 5000);
+  assert.equal(data.summary.refundsPendingMinor, 2000);
+  assert.equal(data.summary.netCapturedMinor, 20000);
+  assert.equal(data.summary.paymentPendingMinor, 0);
+  assert.equal(data.transactions.length, 3);
+  assert.equal(data.transactions.some(item => item.id === "attempt-other-tenant"), false);
+});
 
 test("owner payment diagnostics exposes readiness and webhook state without encrypted secrets", async () => {
   const db = mock(await hash(OWNER));
