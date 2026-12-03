@@ -22,8 +22,9 @@ export function updateWebsiteLinkedComponent(website, pageId, sectionId, changes
   const pages = website.pages.map(page => ({
     ...page,
     sections: (page.sections || []).map(section => {
-      const shouldUpdate = section.id === sectionId ||
-        (linkedId && section.linkedComponentId === linkedId);
+      const isSourceInstance = page.id === pageId && section.id === sectionId;
+      const isLinkedInstance = Boolean(linkedId && section.linkedComponentId === linkedId);
+      const shouldUpdate = isSourceInstance || isLinkedInstance;
       return shouldUpdate ? { ...section, ...safeChanges, id: section.id } : section;
     })
   }));
