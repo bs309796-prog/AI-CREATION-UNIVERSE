@@ -942,3 +942,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - `functions/api/website-store.js`: separate project-scoped aggregate queries now calculate all-time transaction count, captured gross, pending payment value, processed/pending refunds and failed count. Recent transaction display remains capped at 150 rows. Legacy full-refund attempts are included correctly in captured gross and refund sums.
 - `tests/website-store.test.js`: added regression case with 120 payment attempts and 120 partial refunds, including a legacy full refund, proving summary totals are not truncated with the display rows.
 - CI evidence: run `47101313952` on `939acd7f0ec6fcc9511a98259b1df4a152909c31` passed **336/336 tests** and Vite build. Preview app/bundle/API runtime was not checked because Cloudflare Access service-token secrets are absent. No Production changes or live payments.
+
+
+
+### WS-PAY-023 — Atomic webhook event claim and crash recovery
+
+- `migrations/0026_website_store_webhook_processing_lease.sql`: adds `processing_started_at` and claim lookup index.
+- `functions/api/website-store-webhook.js`: atomically claims `received/failed` events only when no active five-minute lease exists; releases the lease on terminal processing state; safely rejects concurrent delivery and permits stale-lease recovery.
+- `tests/website-store-webhook.test.js`: tests active lease rejection and stale lease recovery.
+- CI run `47102193913`, exact head `f5f4b1baedacf9bbedfd21f3fe2eaeec53fa9282`: **338/338 tests passed**, Vite production build passed. Preview app/bundle/API runtime checks were skipped at Cloudflare Access because service-token secrets are missing. No Production or live Razorpay changes.
