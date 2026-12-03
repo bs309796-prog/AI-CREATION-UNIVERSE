@@ -104,8 +104,7 @@ async function main() {
   const verifiedPolicies = Array.isArray(verifiedResult) ? verifiedResult : (verifiedResult.policies || []);
   const verifiedAllowPolicies = verifiedPolicies.filter(item => item.decision === "allow");
   if (verifiedAllowPolicies.length !== 1 ||
-      verifiedAllowPolicies[0]?.name !== "Allow Website Studio owner Preview access" ||
-      !(verifiedAllowPolicies[0]?.include || []).some(rule => rule.email?.email?.toLowerCase() === OWNER_EMAIL)) {
+      !isVerifiedOwnerOnlyAccessPolicy(verifiedAllowPolicies[0], OWNER_EMAIL)) {
     throw new Error("Cloudflare Access policy read-back is not a single owner-only Allow policy; Preview writes remain disabled.");
   }
   if (verifiedPolicies.some(item => item.decision === "bypass")) {
