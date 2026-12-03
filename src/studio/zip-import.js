@@ -366,6 +366,7 @@ export async function prepareWebsiteFolderImport(files, options = {}) {
   for (const file of selected) {
     const path = String(file.webkitRelativePath || file.name || "");
     const normalizedPath = normalizeWebsiteZipPath(path);
+    if (Object.hasOwn(archiveFiles, normalizedPath)) throw new TypeError("The selected folder contains duplicate file paths.");
     const size = Number(file.size);
     if (!Number.isSafeInteger(size) || size < 0) {
       throw new TypeError("A selected folder file has missing or invalid size metadata.");
