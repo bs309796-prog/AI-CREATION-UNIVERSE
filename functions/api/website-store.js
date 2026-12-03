@@ -81,7 +81,7 @@ export async function onRequestPost({request,env}){
   try{
    await env.DB.prepare("INSERT INTO website_store_order_payments (id,project_id,order_id,provider,payment_method,gateway_order_id,amount_minor,currency,status,idempotency_key,created_at,updated_at) VALUES (?,?,?,'razorpay','razorpay',?,?,?,'created',?,?,?)").bind(paymentId,p,order.id,gateway.id,gateway.amount,gateway.currency,idempotencyKey,now,now).run();
   }catch(error){
-   const winner=await env.DB.prepare("SELECT order_id,gateway_order_id,amount_minor,currency,status FROM website_store_order_payments WHERE project_id=? AND idempotency_key=? LIMIT 1").bind(p,idempotencyKey).first();
+   const winner=await env.DB.prepare("SELECT order_id,gateway_order_id,amount_minor,currency,status FROM website_store_order_payments WHERE project_id=? AND (idempotency_key=? OR order_id=?) LIMIT 1").bind(p,idempotencyKey,order.id).first();
    if(winner&&winner.order_id===order.id&&winner.amount_minor===order.total_minor&&winner.currency===order.currency)return send({success:true,payment:{provider:"razorpay",orderId:winner.gateway_order_id,amount:winner.amount_minor,currency:winner.currency,status:winner.status},reused:true});
    throw error;
   }
