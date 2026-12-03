@@ -992,3 +992,10 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Required implementation: per-branch expected change counts, explicit safe idempotency handling, all batch item validation, and retryable failure without terminal acknowledgement when a required financial write is not applied.
 - Required tests: zero-row and partial-batch cases for payment authorized/failed and partial/legacy refund processed/failed, plus exact-head CI.
 - Current status: **finding confirmed; no source change yet**. Current PR #15 head `669a85d02172100b206e7e84b07497b75d5a8f97`; workflow `47107109931` test/build succeeded but Preview smoke skipped due missing Cloudflare Access service-token secrets. WS-PAY-024 migration `0027` Preview application/verification remains outstanding. Production unchanged.
+
+
+### WS-PAY-025 implementation update — 2026-12-03
+
+- Implemented per-statement affected-row validation for webhook payment authorization/failure/capture and partial/legacy refund writes. Financial writes are claim-token fenced and execute separately from terminal event acknowledgement; the event is acknowledged only after all required writes are confirmed. Standalone partial-refund writes validate their result and safely recognize an already-applied identical refund.
+- Added zero-row and partial-batch regression coverage, including retry reconciliation after a partial legacy full-refund batch. Source/test exact-head commit `163ba9784f3a15dac1a81fc6913f954a987559e8` passed workflow `47165700902`: **347/347 tests passed, 0 failed, 0 skipped**, and Vite production build passed.
+- Preview smoke reached Cloudflare Access sign-in but skipped app-shell/bundle/API runtime checks because the Access service-token secrets are absent. Migration 0027 still requires isolated Preview application/verification. WS-PAY-025 implementation is CI-validated but remains open until Preview/runtime and the remaining release gates are satisfied. Production `main` and D1 unchanged; no live Razorpay payment/refund.
