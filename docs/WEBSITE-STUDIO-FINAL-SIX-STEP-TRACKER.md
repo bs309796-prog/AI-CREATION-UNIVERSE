@@ -296,3 +296,11 @@ Final testing, browser/device acceptance, extracted ZIP verification, bug fixing
 - Pages Preview D1 and Shared Hosting Preview D1-only preparation succeeded in the latest failed CI run. Full R2/Worker deployment remains blocked by Cloudflare account R2 activation and owner approval; Cloudflare Access remains gated. No billable service or Production resource was activated.
 - PR #13 is OPEN, DRAFT and unmerged; it is a separate validation branch/PR and is not the current development branch head. Its Cloudflare Preview deployment success does not make the PR merged or establish full Step 1 acceptance.
 - Next action: inspect run `47070828792`; if it passes, reconcile the complete active editor Step 1 requirements and interaction evidence before taking the next development task. If it fails, inspect exact logs and correct only the demonstrated defect. Keep the ledger and traceability synchronized with every accepted checkpoint.
+
+
+
+## CI result confirmation — 2026-12-03
+
+- Follow-up code commit `0655b6afa3ee374e4e2c8ba781e7572aa00c4cde` was validated by GitHub Actions run `47070828792`: **277 tests passed, 0 failed, 0 skipped**; Vite production build passed; Preview D1 provisioning passed; Shared Hosting Preview D1-only preparation passed. Cloudflare Access and full R2/Worker deployment were skipped by their explicit gates.
+- This closes the current automated regression/build failure for the reorder-accessibility test only. It does **not** complete the entire Website Studio Step 1 or overall Website Studio. Actual editor interactions, touch/keyboard/browser checks, all remaining scope requirements and later Preview integrations remain to be developed/accepted.
+- Run `47070828792` validated code commit `0655b6a`; subsequent commits update only project-control documentation. Production `main` remains unchanged.
