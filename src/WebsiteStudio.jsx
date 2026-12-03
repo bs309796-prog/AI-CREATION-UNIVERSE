@@ -837,6 +837,7 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
    const shippingAddress={line1:f.get("line1"),city:f.get("city"),state:f.get("state"),postalCode:f.get("postalCode"),country:f.get("country")};
    const orderItems=[...cart.values()].map(x=>({productId:x.product.id,quantity:x.quantity}));
    const paymentMethod=f.get("paymentMethod")||"cash_on_delivery";
+   if(pendingOnlineOrder&&customer.email.trim().toLowerCase()!==pendingOnlineOrder.email.trim().toLowerCase()){statusNode.textContent="Use the same email address used for the pending order so we can securely resume payment.";return;}
    if(pendingOnlineOrder&&paymentMethod!=="razorpay"){statusNode.textContent="Finish or retry the pending online payment before placing another order.";return;}
    button.disabled=true;statusNode.textContent=pendingOnlineOrder?"Reopening secure payment...":"Placing your order...";
    try{
