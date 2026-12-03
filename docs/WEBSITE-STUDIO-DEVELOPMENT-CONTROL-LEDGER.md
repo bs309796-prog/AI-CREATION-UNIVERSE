@@ -761,3 +761,10 @@ At the end of every session append:
 - Implementation commit: `96d6757b0ad614cc0c7241cffd2e9e21a23eaa7f`; regression test commit/current source-test head: `71c9587fae2d39471b2a7b715ed24ca56fd8e26d`.
 - Exact-head CI and Preview are pending; do not claim this follow-up passes until its own run completes. Prior head `8a9e896` had 381/381 tests passing, build successful, Preview `https://731e9f1d.ai-creation-universe.pages.dev`; that evidence does not apply to this new change.
 - WS-ED-016 remains IN PROGRESS pending CI, Preview and real editor acceptance. WS-ED-015 import-image acceptance remains IN PROGRESS. Step 1 ACTIVE; Step 2 NOT STARTED. PR #13 OPEN/DRAFT/unmerged; no production changes.
+
+## WS-ED-016 follow-up — reusable library template link isolation — 2026-12-03
+
+- Source audit found that normalization could retain a `linkedComponentId` on a reusable library source section. Library sources are templates, not page instances; retaining a foreign/stale link could create misleading project-local relationship metadata.
+- Normalization now clears `linkedComponentId` on every reusable library template. Added a regression test proving foreign symbol references are stripped while template content remains.
+- Implementation commit `432190c6179f80f7ef6db5dd78b0ac3e0594078c`; test/current code-test head `5ae0a6ffc28f19536f860cde9976d5f6c2944ca1`.
+- Exact-head CI/Preview pending. Previous head `2da1213` passed 382/382 tests and built successfully; that result does not verify this new change. WS-ED-016 remains IN PROGRESS pending exact-head CI and real Preview acceptance. WS-ED-015 remains IN PROGRESS. Step 1 ACTIVE; Step 2 NOT STARTED; PR #13 open/draft/unmerged; production untouched.
