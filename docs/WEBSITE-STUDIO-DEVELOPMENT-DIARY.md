@@ -332,3 +332,16 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - This increment adds the ledger foundation only. Partial-refund API behavior, cumulative refund-limit enforcement, provider webhook reconciliation, owner UI and merchant test transactions remain not implemented/not validated. Existing full-refund behavior is preserved; Production resources remain untouched.
 
 **WS-PAY-013 validation:** workflow run `47087939657` completed successfully on test commit `808b5ad25f189c6695db84f1d8951e41470d941a`. Website Studio regression suite: **319/319 passed, 0 failed, 0 skipped**; Vite production build passed. Dedicated Website Studio Preview D1 was identity-checked, **24 migrations applied**, and Pages Preview `DB` binding was read back successfully. Isolated Shared Hosting Preview D1 preparation passed. Cloudflare Access protection and full Shared Hosting Preview remained skipped/gated. Pages Production binding remained unchanged. This validates the schema and migration preparation only; partial-refund API/webhook/UI and merchant transactions remain pending.
+
+
+## WS-PAY-010 — Platform-gated owner payment activation and credential lifecycle safety
+**Date:** 2026-12-03  
+**Status:** API/UI/FOCUSED TESTS COMMITTED; CI/Preview validation pending.
+
+- API commit: `b1738ddd31c95f7ef7c33ddbcdbdc3e47eb29cc5` — owner-only enable/disable actions; activation readiness checks require the encryption vault, decryptable key/webhook secrets, `PAYMENT_ACTIVATION_ALLOWED=true`, and separate `PAYMENT_TEST_ENABLED=true` or `PAYMENT_LIVE_ENABLED=true` platform gates. No platform gates or merchant secrets were provisioned.
+- Credential-save readiness response: `4400fd0e2c5a3cf0efaf2103f3c2f5538fe3df66`.
+- Owner UI commit: `f95caec8e2878eb4f655af0494ad3f514fd6fce9` — readiness reason, gated enable button and disable-new-checkouts control.
+- Credential lifecycle safety: API `51ee9b92e7c05d46bd2bcacd90e4d31dc5b5bdda`, UI `fbb44745679e58f1f51fb3b59d97c5132b7ce524` — credentials cannot be removed/replaced while pending, captured or refund-in-progress obligations exist; active checkouts must be disabled before credential removal.
+- Focused tests commit: `7380feffb4ab5bf85482fed067e5ebf02316a77d`.
+- Refresh fallback consistency commit: `0892e64b01cb35d0c54e4281abae5dea0f4cef56`.
+- No payments are enabled by this code alone. Production configuration remains untouched; CI/Preview validation pending.
