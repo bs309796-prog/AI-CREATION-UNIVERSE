@@ -1981,3 +1981,6 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **WS-SEC-026 validation update:** exact source/test head 218e515365dbd83ed9a60dc9b2a9e8e73483044c passed workflow 47221259914: **352/352 tests passed, 0 failed, 0 skipped**, and Vite production build passed. PR validation skipped Preview smoke by design; runtime remains an open release gate. Documentation-only commits follow the validated source/test head. Production unchanged.
+
+
+**WS-SEC-026 orchestration and final validation:** Added dedicated manual-only Preview Access workflow (commit 249c07ea33555a4adb2b168feec1b0b304cb7d9f) and configured Build Check to ignore docs-only pushes (commit d81028b39c1336701c869f7ba526fe6a6be0484d). Latest code/workflow head d81028b passed run 47221542977: **352/352 tests, 0 failed/skipped; Vite build passed**. Preview D1 run 47221542964 confirmed 27 migrations, claim-token schema, Preview binding and Production separation. Runtime remains unverified: smoke skipped because CF_ACCESS_CLIENT_ID/CF_ACCESS_CLIENT_SECRET are not configured. PR #15 remains Draft/open; no Production changes.
