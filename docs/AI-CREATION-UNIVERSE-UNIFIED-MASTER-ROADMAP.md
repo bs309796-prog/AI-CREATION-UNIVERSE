@@ -956,3 +956,5 @@ The Razorpay payment-captured webhook now prevents an order from being marked pa
 ## 2026-12-03 — WS-PAY-021 financial transaction ledger
 
 Added an owner-authenticated, project-scoped ACU Store ledger for Razorpay payment attempts and refunds, with order/gateway references, statuses, timestamps and failure information. Store Manager now displays refreshable ledger totals for captured gross, processed/pending refunds, net captured and pending payments. Regression validation PR #15 run `47094473037` passed **335/335 tests** and the Vite build. Preview smoke skipped; external Razorpay/bank settlement reconciliation and merchant runtime remain pending. Production `main` and D1 unchanged.
+
+**Post-CI refinement note:** after run `47094473037` (335/335 pass), ledger summary was refined to include the store currency and the failed-count metric now counts only failed transactions; Store Manager totals now use currency-aware formatting. These small follow-up code changes are present in PR #15 but have **not yet received a fresh CI rerun**, so final-head validation remains pending.
