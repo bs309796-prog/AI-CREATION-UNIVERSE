@@ -436,3 +436,15 @@ This update reconciles older checklist text in this document against the active 
 
 
 **WS-PAY-005/006 validation completed:** CI workflow `47080444073` passed on source commit `bde54081a4472d56326741934515d75406040e48`: **301/301 tests passed, 0 failed, 0 skipped**; Vite production build passed. Isolated Preview D1 and Shared Hosting Preview D1-only jobs passed. Cloudflare Access and full Shared Hosting Preview remain gated/skipped. This validates source compilation and current regression suite; it does not claim a live Razorpay transaction or webhook test.
+
+
+## WS-PAY-007 — Signed Razorpay webhook reconciliation foundation
+**Date:** 2026-12-03  
+**Status:** ENDPOINT IMPLEMENTED; CI validation pending.
+
+- Initial webhook route: `dfcd97d67853437c6aebac7228094baceab48001`; retry/failed-attempt hardening: `204b21b153af0ea6df84376ca9da74bb709a8115`, `89d9b1eaf16ec40902c4592697a6114c74f730f5`.
+- Added `/api/website-store-payment-webhook`: bounded raw-body intake, Razorpay signature verification against the project-scoped encrypted webhook secret, provider event ID deduplication, payload SHA-256 audit digest and project/order mapping by gateway order ID.
+- Handles captured payments only after amount/currency/order matching; payment failures are recorded without incorrectly marking an order paid. Failed attempts can be retried on the same Razorpay order without pinning the failed payment ID.
+- Unknown/unmatched and unsupported events are ignored. Refund reconciliation is not implemented in this increment and remains pending.
+- Follow-up API hardening: verification can accept a retry after a failed attempt (`80245c85632e777fedd40f19b1b5230c473f8073`); owner order listing exposes Razorpay method/status from the payment ledger (`5edb619cdc0061fa3672a531154937c545fc3a99`); cancellation is blocked while a payment is active or captured until refund handling exists (`3a401f669b7648c4c66b5d06b31119f1dc666a2c`).
+- Online payment remains disabled by default; no Production deployment, secret provisioning or live payment was performed.
