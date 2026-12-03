@@ -784,3 +784,5 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Store Manager UI commit `f2140bdf68ecf9979dfafdf06b0c207b158b6e86` displays refunded/reserved/remaining balances and constrains the partial-refund input maximum to the remaining amount.
 - Regression test commit `b492945c3b6d6a2324062a984accd9d59a3c4d15` checks the 5,000 processed / 5,000 reserved / 15,500 remaining example against a 20,500 captured payment.
 - CI workflow run `47091554033` was queued at record time; test totals, build and Preview migration validation remain pending. No live refund or Production change.
+
+**WS-PAY-019 validation:** workflow run `47091554033` passed on regression-test commit `b492945c3b6d6a2324062a984accd9d59a3c4d15`: **332/332 tests passed, 0 failed, 0 skipped**; Vite production build passed. Dedicated Website Studio Preview D1 reported **25 migrations applied**, Pages Preview `DB` binding read back successfully, and isolated Shared Hosting Preview D1 preparation passed. Pages Production binding unchanged; Access/full Shared Hosting Preview remain gated/skipped.
