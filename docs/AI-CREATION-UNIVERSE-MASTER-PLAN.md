@@ -395,3 +395,11 @@ The Website Studio Phase B scope remains additive; no original roadmap requireme
 - API responses and Website Studio notices show credit use and remaining balance. Failed AI provider or unusable-output attempts receive an idempotent ledger refund.
 - Credit pack purchase, paid subscription activation and payment gateway/webhook/refund/invoice integration remain pending; no live payment service or paid tier was activated.
 - GitHub Actions run 46886922653: **246 regression tests passed, 0 failed; Vite production build passed**. Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded; Access/R2/Worker remain gated. Production main and Production D1 unchanged.
+
+
+
+## Owner sequence and latest control checkpoint — 2026-12-03
+
+The owner's explicit delivery sequence is: (1) complete Website Studio development to 100%; (2) only then perform consolidated testing, audit and bug fixing; (3) complete the separate NEXUS ESPORTS tournament website and publish it; (4) use tournament revenue to fund further AI CREATION UNIVERSE development. Game Studio is not the next task and must not be started now. Preserve this sequence in all future handoffs.
+
+Latest development branch head: `0655b6afa3ee374e4e2c8ba781e7572aa00c4cde`. Production `main` remains `b5f5ad1eef6e51defbd337790f5d88a78a8acb1a`. CI `47070434841` failed due to a syntax error in the first attempted test correction (274 passed, 1 failed). Follow-up commit `0655b6afa3ee374e4e2c8ba781e7572aa00c4cde` corrected the test using literal source checks; CI `47070828792` was pending at time of update. Do not report a pass until confirmed. PR #13 remains Draft/open/unmerged and is not the current branch head. Pages Preview D1 jobs passed; R2/Worker and Access remain gated. Production and billable services remain untouched.
