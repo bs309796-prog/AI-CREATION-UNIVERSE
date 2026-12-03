@@ -809,7 +809,7 @@ Implemented an owner-only, tenant-scoped financial transaction ledger for Store 
 
 **WS-PAY-019 final validation — 2026-12-03:** workflow run `47092805665` passed **334/334 tests** and Vite build. Preview D1 identity check passed (25 migrations present, Pages Preview `DB` binding read back) and Shared Hosting Preview D1-only preparation passed. Access/full Preview runtime is still gated; Production binding unchanged.
 
-## WS-PAY-025 — Webhook financial-write acknowledgement integrity (OPEN / BLOCKING)
+## WS-PAY-025 — Webhook financial-write acknowledgement integrity (IMPLEMENTED; PREVIEW VALIDATION OPEN)
 
 The post-WS-PAY-024 source audit identified that webhook batch handling validates the final event acknowledgement row but not every preceding financial UPDATE. A payment/refund write can therefore affect zero rows while the webhook event is still acknowledged as processed; the partial-refund processed standalone update also lacks a row-count check. Implement branch-specific affected-row validation with explicit idempotent handling and regression coverage before release. Current PR #15 head `669a85d02172100b206e7e84b07497b75d5a8f97` has successful test/build workflow `47107109931`, but Preview smoke was skipped due missing Access secrets. Migration 0027 isolated Preview validation remains outstanding. Production `main` and D1 unchanged.
 
