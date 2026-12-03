@@ -502,3 +502,24 @@ test("owner cannot replace or remove Razorpay credentials while payment or refun
   assert.equal(replaced.status, 409);
   assert.equal(db.paymentAccounts.length, 1);
 });
+
+
+test("owner payment diagnostics exposes readiness and webhook state without encrypted secrets", async () => {
+  const db = mock(await hash(OWNER));
+  db.paymentAccounts.push({
+    project_id: PROJECT, key_id: "rzp_test_abcdefgh1234", enabled: 0,
+    encrypted_key_secret: "encrypted-key-secret-private",
+    encrypted_webhook_secret: "encrypted-webhook-secret-private",
+    updated_at: "2026-12-03T11:00:00.000Z"
+  });
+  const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "get_payment_diagnostics" }), env: { DB: db, PAYMENT_ENCRYPTION_KEY: "configured" } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.readiness.configured, true);
+  assert.equal(data.readiness.mode, "test");
+  assert.equal(data.readiness.enabled, false);
+  assert.equal(data.readiness.webhookSecretConfigured, true);
+  assert.equal(data.readiness.webhookEndpoint, "/api/website-store-webhook");
+  assert.equal(JSON.stringify(data).includes("encrypted-key-secret-private"), false);
+  assert.equal(JSON.stringify(data).includes("encrypted-webhook-secret-private"), false);
+});
