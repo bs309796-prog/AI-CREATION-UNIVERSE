@@ -398,3 +398,5 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 - Added webhook tests for refund.failed state handling and cumulative processed refunds reaching the full captured amount in commit `2711db50da6ccd86d9afea4e773fdeec40c6e9ae`.
 - The first CI run `47090787032` failed because the new cumulative-completion test fixture had a missing closing brace (324 passed, one test file failed to parse); corrected fixture commit `ac4731623f17d97ea115ff010c085a069fd9f649` fixes the syntax. The next CI run is pending; do not mark these new tests passed until verified.
+
+**WS-PAY-018 test correction:** the corrected fixture then exposed a second test-data issue: a fabricated Razorpay refund ID contained an underscore not allowed by the provider-ID validator (331 passed, 1 failed in run `47090988395`). Fixture commit `9c95e1892c5dd4ea42c0dedb317f578c01e3085d` now uses a valid provider-shaped ID; CI is pending. Application code was not changed by this fixture correction.
