@@ -241,7 +241,7 @@ export async function prepareWebsiteZipImport(file, {
       if (/^https:\/\//i.test(reference)) {
         try {
           const url = new URL(reference);
-          if (url.protocol === "https:" && url.hostname && !url.username && !url.password) replacement = url.href;
+          if (url.protocol === "https:" && url.hostname && !url.username && !url.password) {\n            replacement = url.href;\n            warnings.add("External HTTPS CSS assets remain linked and may load when the imported page is previewed or published.");\n          }
         } catch { replacement = ""; }
       } else if (/^data:(?:image\/(?:png|jpeg|gif|webp)|font\/(?:woff2?|ttf|otf));base64,[a-z0-9+/=]+$/i.test(reference) || reference.startsWith("#")) {
         replacement = reference;
@@ -296,7 +296,7 @@ export async function prepareWebsiteZipImport(file, {
       if (name === "src" || name === "poster") {
         let safe = "";
         if (/^https:\/\//i.test(value) || /^data:image\//i.test(value)) {
-          safe = safeImageSource(value);
+          safe = safeImageSource(value);\n          if (safe && /^https:\/\//i.test(safe)) warnings.add("External HTTPS images remain linked and may load when the imported page is previewed or published.");
         } else {
           const resolved = resolveWebsiteZipReference(htmlPath, value);
           if (resolved && entryMap.has(resolved)) safe = await assetDataUrl(resolved);
