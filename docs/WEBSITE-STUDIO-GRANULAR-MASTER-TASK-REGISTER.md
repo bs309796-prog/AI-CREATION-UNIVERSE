@@ -687,3 +687,12 @@ For every task update, record:
 - Actions run #1098 (47063204237) succeeded on exact ledger head 2fb00b1a9d715802a4093ea9b092c773875888d5: 399/399 passed, 0 failed, 0 skipped; Vite build succeeded (1,656 modules).
 - Cloudflare Pages Preview for implementation commit a5f3075 deployed successfully at https://591bcb9e.ai-creation-universe.pages.dev. Browser smoke step skipped; manual acceptance remains open. Build emitted a >500 KB main-bundle warning for later performance work.
 - WS-ED-015 stays IN PROGRESS for real browser/device checks of nested CSS/images, export round-trip, failed multi-HTML import preserving the active project, and folder import. Multi-page HTML merger is outside current v1 scope.
+
+
+## 2026-12-03 — WS-ED-015: bounded ZIP CRC verification
+
+- Replaced JSZip eager `checkCRC32: true` loading with sequential CRC32 verification after archive metadata, entry-count and declared-size limits are checked. Actual byte lengths are checked and verified bytes cached.
+- Implementation commit `1a0e3426d9a7ab554d9c109698e86a7bba701aaf`; regression test head `0ef6d89a430aa88c46b9121c09becddc1ff9d51e`.
+- Exact-head GitHub Actions run #1104 (`47064005343`) succeeded: 400/400 pass, 0 fail, 0 skipped; Vite build succeeded. Browser smoke step skipped.
+- Preview `https://90bdf5b4.ai-creation-universe.pages.dev` is confirmed for `0b3422e`, containing the same implementation source; final test-only commit Preview confirmation not yet available.
+- Status remains IN PROGRESS: manual browser/device acceptance required. Production unchanged.
