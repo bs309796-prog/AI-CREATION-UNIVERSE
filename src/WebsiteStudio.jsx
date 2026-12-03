@@ -1315,10 +1315,13 @@ async function parseImportedExistingHTMLZip(file) {
   let skippedAssets = 0;
   let embeddedBytes = 0;
   let inlinedStylesheets = 0;
+  let embeddedCssBytes = 0;
+  const embeddedAssetCache = new Map();
 
   const embedImage = async (basePath, reference) => {
     const assetPath = resolveArchivePath(basePath, reference);
     if (!assetPath) return "";
+    if (embeddedAssetCache.has(assetPath)) return embeddedAssetCache.get(assetPath);
     const entry = archive.file(assetPath);
     const mimeType = archiveImageMimeType(assetPath);
     if (!entry || entry.dir || !mimeType) return "";
@@ -1328,7 +1331,9 @@ async function parseImportedExistingHTMLZip(file) {
     if (!base64 || base64.length > 1_000_000) return "";
     embeddedBytes += size;
     embeddedAssets += 1;
-    return "data:" + mimeType + ";base64," + base64;
+    const dataUrl = "data:" + mimeType + ";base64," + base64;
+    embeddedAssetCache.set(assetPath, dataUrl);
+    return dataUrl;
   };
   const rewriteCssAssets = async (sourceCss, basePath) => {
     if (/<\/style/i.test(sourceCss)) return "";
@@ -1363,7 +1368,9 @@ async function parseImportedExistingHTMLZip(file) {
     if (/^https:\/\//i.test(href)) continue;
     const cssPath = resolveArchivePath(htmlEntry.name, href);
     const cssEntry = cssPath ? archive.file(cssPath) : null;
-    if (cssEntry && !cssEntry.dir && /\.css$/i.test(cssPath) && archiveEntrySize(cssEntry) <= 100 * 1024) {
+    const cssSize = cssEntry ? archiveEntrySize(cssEntry) : 0;
+    if (cssEntry && !cssEntry.dir && /\.css$/i.test(cssPath) && cssSize > 0 && embeddedCssBytes + cssSize <= 100 * 1024) {
+      embeddedCssBytes += cssSize;
       const css = await rewriteCssAssets(await cssEntry.async("string"), cssPath);
       if (css) {
         const style = document.createElement("style");
