@@ -1,0 +1,23 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+
+test("standalone HTML import opens the imported custom-code page in Rendered Website preview", () => {
+  const start = source.indexOf("const importExistingHTML = async");
+  const end = source.indexOf("const applyImportedWebsite", start);
+  assert.ok(start >= 0 && end > start, "standalone HTML import handler boundaries must exist");
+  const handler = source.slice(start, end);
+  assert.match(handler, /setWebsite\(next\);\s*setPreviewMode\("rendered"\);/);
+});
+
+test("ZIP and folder imports open the imported custom-code page in Rendered Website preview", () => {
+  const start = source.indexOf("const applyImportedWebsite");
+  const end = source.indexOf("const exportWebsite", start);
+  assert.ok(start >= 0 && end > start, "shared ZIP/folder import handler boundaries must exist");
+  const handlers = source.slice(start, end);
+  assert.match(handlers, /setWebsite\(next\);\s*setPreviewMode\("rendered"\);/);
+  assert.match(handlers, /applyImportedWebsite\(imported, "Website ZIP"\)/);
+  assert.match(handlers, /applyImportedWebsite\(imported, "Website folder"\)/);
+});
