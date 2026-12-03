@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createRazorpayOrder, verifyRazorpayPaymentSignature, verifyRazorpayWebhookSignature } from "../functions/api/_razorpay.js";
+import { createRazorpayOrder, createRazorpayRefund, verifyRazorpayPaymentSignature, verifyRazorpayWebhookSignature } from "../functions/api/_razorpay.js";
 
 async function sign(secret, value) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -60,5 +60,31 @@ test("Razorpay payment lookup rejects cross-order, amount, currency and malforme
   const base = { keyId: "rzp_test_abcdefgh1234", keySecret: "s".repeat(24), paymentId: "pay_abc123", expectedOrderId: "order_abc123", expectedAmountMinor: 12500, expectedCurrency: "INR" };
   for (const change of [{ order_id: "order_other" }, { amount: 1 }, { currency: "USD" }, { id: "bad" }]) {
     await assert.rejects(() => fetchRazorpayPayment(base, async () => Response.json({ id: "pay_abc123", order_id: "order_abc123", amount: 12500, currency: "INR", status: "captured", ...change })));
+  }
+});
+
+
+test("Razorpay full refund uses authenticated server request and validates the returned refund", async () => {
+  let request;
+  const result = await createRazorpayRefund({
+    keyId: "rzp_test_abcdefgh1234", keySecret: "s".repeat(24),
+    paymentId: "pay_abc123", amountMinor: 12500, currency: "INR",
+    notes: { store_order_id: "order-12345678" }
+  }, async (url, options) => {
+    request = { url, options };
+    return Response.json({ id: "rfnd_abc123", payment_id: "pay_abc123", amount: 12500, currency: "INR", status: "processed" });
+  });
+  assert.equal(result.id, "rfnd_abc123");
+  assert.equal(result.status, "processed");
+  assert.equal(request.url, "https://api.razorpay.com/v1/payments/pay_abc123/refund");
+  assert.equal(request.options.method, "POST");
+  assert.equal(request.options.headers.Authorization.startsWith("Basic "), true);
+  assert.deepEqual(JSON.parse(request.options.body), { amount: 12500, notes: { store_order_id: "order-12345678" } });
+});
+
+test("Razorpay full refund rejects mismatched payment, amount, currency and malformed provider data", async () => {
+  const base = { keyId: "rzp_test_abcdefgh1234", keySecret: "s".repeat(24), paymentId: "pay_abc123", amountMinor: 12500, currency: "INR" };
+  for (const change of [{ payment_id: "pay_other" }, { amount: 1 }, { currency: "USD" }, { id: "bad" }]) {
+    await assert.rejects(() => createRazorpayRefund(base, async () => Response.json({ id: "rfnd_abc123", payment_id: "pay_abc123", amount: 12500, currency: "INR", status: "processed", ...change })));
   }
 });
