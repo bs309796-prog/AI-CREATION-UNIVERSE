@@ -746,3 +746,6 @@ Production `main`, Production D1, payment credentials and live Razorpay activity
 - [ ] Keep PREVIEW_DB_ISOLATED disabled until Access policy and isolated Preview D1 are both read-back verified.
 
 Production main and Production D1 remain unchanged.
+
+
+**WS-SEC-026 validation evidence:** exact source/test commit 218e515365dbd83ed9a60dc9b2a9e8e73483044c passed workflow 47221259914: **352/352 tests**, zero failures/skips; Vite build passed. PR smoke was skipped; Access/runtime gate remains open. Production unchanged.
