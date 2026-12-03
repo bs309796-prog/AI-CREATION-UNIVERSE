@@ -263,7 +263,25 @@ export async function onRequestPost({ request, env }) {
       return finish("ignored", { reason: "refund_not_full_or_provider_not_processed" });
     }
     if (attempt.status === "refunded" && attempt.gateway_refund_id === entity.id && attempt.refund_status === "processed") {
-      return finish("processed", { duplicate: true });
+      const currentOrder = await claimedDB.prepare("SELECT payment_status FROM website_store_orders WHERE id=? AND project_id=? LIMIT 1")
+        .bind(attempt.order_id, attempt.project_id).first();
+      if (currentOrder?.payment_status === "refunded") return finish("processed", { duplicate: true });
+      if (currentOrder?.payment_status !== "paid") {
+        await completeEvent("failed");
+        return response({ success: false, error: "Refunded payment requires order reconciliation. Razorpay may retry this webhook." }, 409);
+      }
+      const orderUpdate = await claimedDB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid'")
+        .bind(now, attempt.order_id, attempt.project_id).run();
+      if (Number(orderUpdate?.meta?.changes || 0) !== 1) {
+        const verifiedOrder = await claimedDB.prepare("SELECT payment_status FROM website_store_orders WHERE id=? AND project_id=? LIMIT 1")
+          .bind(attempt.order_id, attempt.project_id).first();
+        if (verifiedOrder?.payment_status !== "refunded") {
+          await completeEvent("failed");
+          throw new Error("Webhook financial write was not applied: legacy refund order reconciliation.");
+        }
+      }
+      await completeEvent("processed");
+      return response({ success: true, event: body.event, status: "processed", duplicate: true });
     }
     if (attempt.status !== "captured") return finish("ignored", { reason: "payment_not_captured" });
     await runFinancialBatch([
