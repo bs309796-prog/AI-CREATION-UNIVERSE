@@ -674,3 +674,13 @@ At the end of every session append:
 - Cloudflare Pages bot last reported a failed Preview build for intermediate source commit `64dc049`. Later source fixes are `08a4d9d`, `afa6cde`, `531dbf1`; current PR comment feed has no later successful Preview confirmation. Earlier Preview `https://7296bef2.ai-creation-universe.pages.dev` is for `6013abe` and predates linked symbols. Latest code Preview remains UNVERIFIED.
 - Manual two-project export/import and real editor linked-symbol propagation/detach, plus keyboard/mobile acceptance, remain outstanding. WS-ED-016 remains IN PROGRESS, not DONE.
 - PR #13 OPEN/DRAFT/unmerged; no merge or Production deployment. Step 1 ACTIVE; Step 2 NOT STARTED; Production resources unchanged.
+
+## WS-ED-016 single-instance unlink checkpoint — 2026-12-03
+
+- Added single-instance detach helper and editor control. A selected linked section can now be unlinked without deleting its content, changing the library source or disconnecting sibling instances. The editor indicates the linked symbol name and exposes **Unlink This Section**.
+- Added two regression tests for instance isolation and no-op safety.
+- Source commits: `6129337` helper; `947c790` editor UI; latest PR head `508f3e98a4a6d7aa58fa9a9e08ebb824e5c2cfae`.
+- Exact-head Actions run `47034224974`, job `144006285454`: **361/361 tests passed, 0 failed, 0 skipped; Vite production build succeeded**. Preview smoke-test workflow step SKIPPED.
+- Cloudflare bot confirms deployment of helper commit `6129337` at https://bc16e9aa.ai-creation-universe.pages.dev. This Preview predates UI commit `947c790` and test commit `508f3e9`; latest exact-head deployment not yet confirmed.
+- Browser/device acceptance remains NOT VERIFIED. WS-ED-016 IN PROGRESS; WS-ED-007/014 IN PROGRESS; WS-ED-015 PENDING; WS-006 IN PROGRESS. Step 1 ACTIVE, Step 2 NOT STARTED.
+- PR #13 OPEN/DRAFT/unmerged; Production main/site/D1/DNS/secrets unchanged.
