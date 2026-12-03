@@ -643,3 +643,12 @@ At the end of every session append:
 - The granular register was updated in commit `3bfc8d0adc8da053275be3911ae7501dfd2bdadf` with the live-head CI/Preview evidence and architecture audit.
 - Step 1 remains ACTIVE; Step 2 NOT STARTED. Production `main`, Production D1, live site, DNS, secrets, paid resources and customer data remain unchanged. PR #13 must stay open/unmerged unless the owner explicitly approves a merge.
 - Next action: reconcile CI/Preview for the new documentation commit, then continue WS-ED-016's portable-symbol/token design and implementation; do not claim Step 1 completion.
+
+## Documentation checkpoint validation — 2026-12-03
+
+- Documentation commits: granular register `3bfc8d0adc8da053275be3911ae7501dfd2bdadf`; ledger `bc45f4b2194c3a3cc3bddcebb3d019936a5b7853`.
+- Refreshed PR #13 after these updates: still OPEN/DRAFT/unmerged; current head `bc45f4b2194c3a3cc3bddcebb3d019936a5b7853`.
+- Exact-head Actions lookup for documentation head `bc45f4b` returned no push or pull_request workflow run. No new Actions pass is claimed for this documentation-only head.
+- Latest Cloudflare bot comment still confirms successful deployment for code/documentation predecessor `31a2953`; no newer Preview deployment for `bc45f4b` was returned. The two new commits only changed Markdown documentation; application source/tests were not modified. Keep Preview evidence explicitly attached to `31a2953`, not `bc45f4b`.
+- The source/test evidence remains 350/350 pass + successful Vite build on `31a2953`; Preview deployment success is also for `31a2953`. Manual browser/device/screen-reader acceptance remains outstanding.
+- Production and PR merge state unchanged. Next engineering action remains WS-ED-016 portable-symbol/cross-project reuse and semantic design-token design, after preserving WS-ED-007/014 manual acceptance as outstanding gates.
