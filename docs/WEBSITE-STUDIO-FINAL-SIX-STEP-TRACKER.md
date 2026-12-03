@@ -781,3 +781,6 @@ Production main and Production D1 remain unchanged.
 
 
 **Pagination metadata follow-up (2026-12-04):** Collector now rejects responses missing `result_info.total_pages` instead of assuming one page; added regression. Commits `bfdf61ee`, `87ee2501`. CI pending. Prior 358/358 pass validates the immediately previous collector revision only. Production unchanged.
+
+
+**2026-12-04 exact-head result — strict Cloudflare pagination metadata:** workflow `47223550620` on code/test head `87ee2501091b5c0d06ab5a9777fb523216538793` passed **358/358 tests, 0 failed, 0 skipped**, and Vite production build passed. Preview D1 workflow `47223550440` succeeded with 27 migrations, verified webhook schema and Preview `DB` binding; Production DB remained distinct/unchanged. The Preview smoke step reached Cloudflare Access sign-in, but service-token secrets were empty, so app shell, JS bundle and API runtime were **not tested**. PR #15 remains Draft/unmerged; Production unchanged.
