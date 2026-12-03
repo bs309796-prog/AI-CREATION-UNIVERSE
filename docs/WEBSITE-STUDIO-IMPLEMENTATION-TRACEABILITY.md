@@ -732,3 +732,14 @@ This update reconciles older checklist text in this document against the active 
 
 
 **WS-PAY-008 validation:** workflow run `47086976151` passed on test commit `98aad31dbf9f9f9b82a5ca3d541baf2e992ee393` — **316/316 tests passed, 0 failed, 0 skipped**; Razorpay refund helper, owner full-refund action, pending/uncertain refund safety and refund.processed webhook tests passed. Vite production build passed. Isolated Preview D1 and isolated Shared Hosting Preview D1 jobs passed with migration `0023_website_store_refund_tracking.sql` applied. Cloudflare Access and full Shared Hosting Preview remain gated/skipped. No live refund or Production activation was executed.
+
+
+## WS-PAY-009 — Refund-state visibility and duplicate-refund safety hardening
+**Date:** 2026-12-03  
+**Status:** CODE AND TESTS COMMITTED; CI/Preview validation pending.
+
+- Refund provider hardening commit: `beb8794cff5d755c64a704ebfed605e847d065ff` — provider 5xx and malformed successful responses are marked uncertain; the API keeps the refund request locked rather than allowing a duplicate refund.
+- Owner API order-history commit: `919f597d9a539cb2f64d78b533590a69456c8bea` — returns refund ID, amount, state and failure details with payment attempt history.
+- Owner UI commit: `2c20d5a782b4ddfa6dbc26db536a5cdf50c2f843` — displays refund state and hides the refund action while a request is requested/pending/processed.
+- Additional tests: uncertain provider response `6eb1040228cb1aa46789d8dae7786daf7310f379`; refund.failed webhook `1a5c1eaa5076e4684c28ae9cb2a1663a17431a7b`.
+- CI/Preview D1 validation pending. Full refund only; partial refunds and live merchant verification remain outstanding.
