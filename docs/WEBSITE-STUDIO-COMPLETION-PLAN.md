@@ -1899,3 +1899,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Regression test covers 120 attempts + 120 refunds and verifies full-history totals beyond the display window.
 - CI run `47101313952` passed on exact test head `939acd7f0ec6fcc9511a98259b1df4a152909c31`: **336/336 tests**, 0 failures, 0 skipped; Vite build passed.
 - Preview runtime remains blocked at Cloudflare Access because repository service-token secrets are absent. PR #15 remains draft/open and mergeable; Production unchanged.
+
+
+
+### WS-PAY-023 — Atomic Razorpay webhook processing claims (2026-12-03)
+
+- Added a five-minute atomic processing lease for webhook event IDs. Only one concurrent delivery can claim an event; active duplicates receive 409 for retry. Expired claims can be recovered after worker interruption. Completion/failure clears the lease.
+- Migration: `0026_website_store_webhook_processing_lease.sql`. Added regression tests for active duplicate rejection and expired-lease recovery.
+- Exact-head CI run `47102193913` passed on `f5f4b1baedacf9bbedfd21f3fe2eaeec53fa9282`: **338/338 tests**, no failures/skips; production build passed.
+- Preview runtime is still unverified because Cloudflare Access service-token secrets are absent. PR #15 remains Draft/open; Production unchanged; no live payments.
