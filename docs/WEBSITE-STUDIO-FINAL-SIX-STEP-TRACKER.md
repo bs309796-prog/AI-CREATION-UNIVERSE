@@ -722,3 +722,14 @@ Production `main` and Production D1 unchanged.
 **WS-PAY-020 validation:** workflow run `47092493210` passed on diagnostics regression-test commit `57963a6b6d761ea32998b19f0d142e3e2274e7c8`: **334/334 tests passed, 0 failed, 0 skipped**; Vite production build passed. Dedicated Website Studio Preview D1 identity check succeeded with **25 migrations applied**, Pages Preview `DB` binding read back successfully, and isolated Shared Hosting Preview D1 preparation passed. Pages Production binding unchanged; Cloudflare Access/full Shared Hosting Preview remain gated/skipped. Diagnostics panel is validated as code/UI and automated regression coverage only; no merchant transaction or payment activation occurred.
 
 **WS-PAY-019 final evidence:** run `47092805665` — **334/334 tests passed**, build passed, 25 Preview D1 migrations verified, Pages Preview `DB` binding read back, Shared Hosting Preview D1-only preparation passed. Access protection/full Preview runtime remains gated; Production binding unchanged.
+
+## WS-PAY-025 — Webhook financial-write affected-row verification (OPEN / BLOCKING)
+
+- [x] Audited current PR #15 webhook write paths after WS-PAY-024.
+- [x] Confirmed CI run `47107109931` completed test/build successfully; Preview smoke was skipped (not runtime acceptance).
+- [x] Found batch wrapper validates only final event acknowledgement, not all financial UPDATE result counts; standalone partial-refund processed write also lacks a row-count check.
+- [ ] Implement branch-aware affected-row validation and preserve explicit idempotent cases.
+- [ ] Add zero-row/partial-batch regression tests across payment and refund branches.
+- [ ] Run exact-head CI and validate migration/runtime in isolated Cloudflare Preview.
+
+Production `main` and Production D1 remain unchanged.
