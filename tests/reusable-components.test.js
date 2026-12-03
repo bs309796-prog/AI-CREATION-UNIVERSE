@@ -206,3 +206,15 @@ test("Editing an independent section does not update another page with a collidi
  assert.equal(updated.pages[1].sections[0].title, "Unrelated");
  assert.equal(website.pages[0].sections[0].title, "Target");
 });
+
+
+test("Reusable component normalization strips project-local linked symbol references from library templates", () => {
+ const normalized = normalizeReusableComponents([{
+  id: "symbol-1",
+  name: "Template",
+  section: { id: "source-section", type: "hero", title: "Template", linkedComponentId: "foreign-symbol-9" }
+ }], options);
+ assert.equal(normalized.length, 1);
+ assert.equal(normalized[0].section.linkedComponentId, "");
+ assert.equal(normalized[0].section.title, "Template");
+});
