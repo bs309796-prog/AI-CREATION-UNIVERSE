@@ -511,11 +511,13 @@ test("owner financial ledger is project-scoped and reconciles captured payments 
   db.orders.push({ id: "order-ledger-1", project_id: PROJECT, order_number: "ACU-LEDGER-1" });
   db.paymentAttempts.push(
     { id: "attempt-captured", project_id: PROJECT, order_id: "order-ledger-1", gateway_payment_id: "pay_ledger_1", amount_minor: 25000, currency: "INR", status: "captured", created_at: "2026-12-03T10:00:00.000Z", updated_at: "2026-12-03T10:00:00.000Z" },
+    { id: "attempt-failed", project_id: PROJECT, order_id: "order-ledger-1", gateway_order_id: "order_failed_1", amount_minor: 25000, currency: "INR", status: "failed", created_at: "2026-12-03T10:04:00.000Z" },
     { id: "attempt-other-tenant", project_id: "other-project", order_id: "other-order", amount_minor: 99000, currency: "INR", status: "captured", created_at: "2026-12-03T10:01:00.000Z" }
   );
   db.paymentRefunds.push(
     { id: "refund-processed", project_id: PROJECT, order_id: "order-ledger-1", gateway_payment_id: "pay_ledger_1", gateway_refund_id: "rfnd_done", amount_minor: 5000, currency: "INR", status: "processed", created_at: "2026-12-03T10:02:00.000Z" },
-    { id: "refund-pending", project_id: PROJECT, order_id: "order-ledger-1", gateway_payment_id: "pay_ledger_1", gateway_refund_id: null, amount_minor: 2000, currency: "INR", status: "pending", created_at: "2026-12-03T10:03:00.000Z" }
+    { id: "refund-pending", project_id: PROJECT, order_id: "order-ledger-1", gateway_payment_id: "pay_ledger_1", gateway_refund_id: null, amount_minor: 2000, currency: "INR", status: "pending", created_at: "2026-12-03T10:03:00.000Z" },
+    { id: "refund-failed", project_id: PROJECT, order_id: "order-ledger-1", gateway_payment_id: "pay_ledger_1", gateway_refund_id: "rfnd_failed", amount_minor: 1000, currency: "INR", status: "failed", created_at: "2026-12-03T10:05:00.000Z" }
   );
   const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "get_payment_ledger" }), env: { DB: db } });
   const data = await response.json();
@@ -525,7 +527,9 @@ test("owner financial ledger is project-scoped and reconciles captured payments 
   assert.equal(data.summary.refundsPendingMinor, 2000);
   assert.equal(data.summary.netCapturedMinor, 20000);
   assert.equal(data.summary.paymentPendingMinor, 0);
-  assert.equal(data.transactions.length, 3);
+  assert.equal(data.summary.currency, "INR");
+  assert.equal(data.summary.failedCount, 2);
+  assert.equal(data.transactions.length, 5);
   assert.equal(data.transactions.some(item => item.id === "attempt-other-tenant"), false);
 });
 
