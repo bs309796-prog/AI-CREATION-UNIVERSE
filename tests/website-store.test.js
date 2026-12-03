@@ -29,6 +29,26 @@ function mock(ownerHash) {
         bind(...values) {
           return {
             async first() {
+              if (query.includes("AS captured_gross_minor")) {
+                const rows = paymentAttempts.filter(item => item.project_id === values[0]);
+                return {
+                  total_count: rows.length,
+                  captured_gross_minor: rows.filter(item => ["captured", "refunded"].includes(item.status)).reduce((sum, item) => sum + Number(item.amount_minor || 0), 0),
+                  payment_pending_minor: rows.filter(item => ["created", "authorized"].includes(item.status)).reduce((sum, item) => sum + Number(item.amount_minor || 0), 0),
+                  failed_count: rows.filter(item => item.status === "failed").length,
+                  legacy_refunds_processed_minor: rows.filter(item => item.refund_status === "processed").reduce((sum, item) => sum + Number(item.refund_amount_minor || 0), 0),
+                  legacy_refunds_pending_minor: rows.filter(item => ["requested", "pending"].includes(item.refund_status)).reduce((sum, item) => sum + Number(item.refund_amount_minor ?? item.amount_minor ?? 0), 0)
+                };
+              }
+              if (query.includes("AS processed_refund_minor")) {
+                const rows = paymentRefunds.filter(item => item.project_id === values[0]);
+                return {
+                  total_count: rows.length,
+                  processed_refund_minor: rows.filter(item => item.status === "processed").reduce((sum, item) => sum + Number(item.amount_minor || 0), 0),
+                  pending_refund_minor: rows.filter(item => ["requested", "pending"].includes(item.status)).reduce((sum, item) => sum + Number(item.amount_minor || 0), 0),
+                  failed_count: rows.filter(item => item.status === "failed").length
+                };
+              }
               if (query.includes("SELECT owner_key_hash")) return { owner_key_hash: ownerHash };
               if (query.includes("FROM website_store_payment_accounts WHERE project_id=?")) return paymentAccounts.find(item => item.project_id === values[0]) || null;
               if (query.includes("SELECT id,project_id,customer_email,currency,total_minor,payment_status,status FROM website_store_orders")) return orders.find(item => item.id === values[0] && item.project_id === values[1]) || null;
@@ -48,8 +68,8 @@ function mock(ownerHash) {
               return null;
             },
             async all() {
-              if (query.includes("FROM website_store_order_payments p JOIN website_store_orders")) return { results: paymentAttempts.filter(item => item.project_id === values[0]).map(item => ({ ...item, order_number: orders.find(order => order.id === item.order_id && order.project_id === item.project_id)?.order_number || "ACU-TEST" })) };
-              if (query.includes("FROM website_store_payment_refunds r JOIN website_store_orders")) return { results: paymentRefunds.filter(item => item.project_id === values[0]).map(item => ({ ...item, order_number: orders.find(order => order.id === item.order_id && order.project_id === item.project_id)?.order_number || "ACU-TEST" })) };
+              if (query.includes("FROM website_store_order_payments p JOIN website_store_orders")) return { results: paymentAttempts.filter(item => item.project_id === values[0]).sort((a,b) => String(b.created_at || "").localeCompare(String(a.created_at || ""))).slice(0,100).map(item => ({ ...item, order_number: orders.find(order => order.id === item.order_id && order.project_id === item.project_id)?.order_number || "ACU-TEST" })) };
+              if (query.includes("FROM website_store_payment_refunds r JOIN website_store_orders")) return { results: paymentRefunds.filter(item => item.project_id === values[0]).sort((a,b) => String(b.created_at || "").localeCompare(String(a.created_at || ""))).slice(0,100).map(item => ({ ...item, order_number: orders.find(order => order.id === item.order_id && order.project_id === item.project_id)?.order_number || "ACU-TEST" })) };
               if (query.includes("website_store_products")) return { results: products.filter(item => item.project_id === values[0] && (!query.includes("is_active=1") || item.is_active === 1)) };
               if (query.includes("website_store_categories")) return { results: categories.filter(item => item.project_id === values[0]) };
               if (query.includes("website_store_orders")) return { results: orders.filter(item => item.project_id === values[0]) };
@@ -533,6 +553,38 @@ test("owner financial ledger is project-scoped and reconciles captured payments 
   assert.equal(data.transactions.some(item => item.id === "attempt-other-tenant"), false);
 });
 
+
+test("owner financial ledger summary includes records beyond the recent transaction window and legacy full refunds", async () => {
+  const db = mock(await hash(OWNER));
+  db.orders.push({ id: "order-ledger-large", project_id: PROJECT, order_number: "ACU-LEDGER-LARGE" });
+  for (let index = 0; index < 120; index++) {
+    const status = index === 119 ? "failed" : index === 118 ? "refunded" : "captured";
+    db.paymentAttempts.push({
+      id: "attempt-large-" + index, project_id: PROJECT, order_id: "order-ledger-large",
+      gateway_payment_id: "pay_large_" + index, amount_minor: 10000, currency: "INR", status,
+      refund_status: status === "refunded" ? "processed" : null,
+      refund_amount_minor: status === "refunded" ? 10000 : null,
+      created_at: new Date(Date.UTC(2026, 0, 1, 0, index)).toISOString()
+    });
+    db.paymentRefunds.push({
+      id: "refund-large-" + index, project_id: PROJECT, order_id: "order-ledger-large",
+      gateway_payment_id: "pay_large_" + index, gateway_refund_id: "rfnd_large_" + index,
+      amount_minor: 1000, currency: "INR", status: "processed",
+      created_at: new Date(Date.UTC(2026, 0, 2, 0, index)).toISOString()
+    });
+  }
+  const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "get_payment_ledger" }), env: { DB: db } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.summary.transactionCount, 240);
+  assert.equal(data.summary.capturedGrossMinor, 1190000);
+  assert.equal(data.summary.refundsProcessedMinor, 130000);
+  assert.equal(data.summary.netCapturedMinor, 1060000);
+  assert.equal(data.summary.failedCount, 1);
+  assert.equal(data.transactions.length, 150);
+  assert.equal(data.transactions.some(item => item.id === "attempt-large-0"), false);
+  assert.equal(data.transactions.some(item => item.id === "refund-large-0"), false);
+});
 test("owner payment diagnostics exposes readiness and webhook state without encrypted secrets", async () => {
   const db = mock(await hash(OWNER));
   db.paymentAccounts.push({
