@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - website-studio-completion
+      - website-store-financial-ledger
   workflow_dispatch:
 
 permissions:
@@ -35,7 +36,7 @@ jobs:
         run: npm run build
 
   provision-preview-d1:
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/website-studio-completion') || github.event_name == 'workflow_dispatch'
+    if: (github.event_name == 'push' && (github.ref == 'refs/heads/website-studio-completion' || github.ref == 'refs/heads/website-store-financial-ledger')) || github.event_name == 'workflow_dispatch'
     name: Provision isolated Preview D1 only
     runs-on: ubuntu-latest
     timeout-minutes: 30
