@@ -28,12 +28,6 @@ function database() {
               const refund = refunds.find(row => row.gateway_refund_id === refundId || row.id === refundRowId) || null;
               return { ...attempt, refund_record_id: refund?.id || null, refund_payment_attempt_id: refund?.payment_attempt_id || null, ledger_refund_amount_minor: refund?.amount_minor ?? null, ledger_refund_currency: refund?.currency || null, ledger_refund_status: refund?.status || null, ledger_gateway_refund_id: refund?.gateway_refund_id || null };
             }
-            if (query.includes("LEFT JOIN website_store_payment_refunds r")) {
-              const [refundId, refundRowId, paymentId] = values;
-              if (attempt.gateway_payment_id !== paymentId) return null;
-              const refund = refunds.find(row => row.gateway_refund_id === refundId || row.id === refundRowId) || null;
-              return { ...attempt, refund_record_id: refund?.id || null, refund_payment_attempt_id: refund?.payment_attempt_id || null, ledger_refund_amount_minor: refund?.amount_minor ?? null, ledger_refund_currency: refund?.currency || null, ledger_refund_status: refund?.status || null, ledger_gateway_refund_id: refund?.gateway_refund_id || null };
-            }
             if (query.includes("FROM website_store_order_payments p JOIN website_store_orders")) {
               return query.includes("gateway_order_id=?")
                 ? (attempt.gateway_order_id === values[0] ? attempt : null)
