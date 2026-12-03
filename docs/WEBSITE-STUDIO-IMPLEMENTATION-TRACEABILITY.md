@@ -934,3 +934,11 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **Latest workflow validation:** commit `0a25ba72edfdb052fa06ab4675e7220aaad031bc` adds docs-only path exclusions. Run `47100274161` on exact head passed **335/335 tests, 0 failed, 0 skipped**, and Vite production build. Preview Access page was reached; no Access service token secrets were configured, so app shell, JS bundle and API isolation were not checked. PR #15 draft/open, 46 ahead / 0 behind, mergeable; Production `main` and D1 unchanged.
+
+
+
+### WS-PAY-022 — Financial ledger complete-history aggregation
+
+- `functions/api/website-store.js`: separate project-scoped aggregate queries now calculate all-time transaction count, captured gross, pending payment value, processed/pending refunds and failed count. Recent transaction display remains capped at 150 rows. Legacy full-refund attempts are included correctly in captured gross and refund sums.
+- `tests/website-store.test.js`: added regression case with 120 payment attempts and 120 partial refunds, including a legacy full refund, proving summary totals are not truncated with the display rows.
+- CI evidence: run `47101313952` on `939acd7f0ec6fcc9511a98259b1df4a152909c31` passed **336/336 tests** and Vite build. Preview app/bundle/API runtime was not checked because Cloudflare Access service-token secrets are absent. No Production changes or live payments.
