@@ -95,6 +95,18 @@ export async function onRequestPost({ request, env }) {
       if (["processed", "ignored"].includes(previous.processing_status)) return response({ success: true, duplicate: true, status: previous.processing_status });
     }
 
+    // Claim this provider event atomically. A five-minute lease allows recovery
+    // after an isolate crash without letting concurrent deliveries process it twice.
+    const staleClaimBefore = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+    const claim = await env.DB.prepare("UPDATE website_store_payment_webhook_events SET processing_started_at=? WHERE provider='razorpay' AND project_id=? AND provider_event_id=? AND processing_status IN ('received','failed') AND (processing_started_at IS NULL OR processing_started_at<=?)")
+      .bind(now, attempt.project_id, eventId, staleClaimBefore).run();
+    if (Number(claim.meta?.changes || 0) !== 1) {
+      const current = await env.DB.prepare("SELECT processing_status,payload_sha256 FROM website_store_payment_webhook_events WHERE provider='razorpay' AND project_id=? AND provider_event_id=? LIMIT 1").bind(attempt.project_id, eventId).first();
+      if (current && current.payload_sha256 !== payloadHash) return response({ success: false, error: "Webhook event ID was reused with different content." }, 409);
+      if (current && ["processed", "ignored"].includes(current.processing_status)) return response({ success: true, duplicate: true, status: current.processing_status });
+      return response({ success: false, error: "Webhook event is already being processed. Provider may retry shortly." }, 409);
+    }
+
     const markEvent = (status) => env.DB.prepare("UPDATE website_store_payment_webhook_events SET processing_status=?,processed_at=? WHERE provider='razorpay' AND project_id=? AND provider_event_id=?")
       .bind(status, now, attempt.project_id, eventId);
     const finish = async (status, result = {}) => {
