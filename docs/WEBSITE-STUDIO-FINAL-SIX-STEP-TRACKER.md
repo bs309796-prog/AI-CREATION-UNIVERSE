@@ -734,3 +734,15 @@ Production `main` and Production D1 unchanged.
 - [ ] Configure Cloudflare Access service-token secrets and run Preview app-shell, JS bundle and API-isolation runtime checks. Keep `PREVIEW_DB_ISOLATED` unset/false until Access protection is verified.
 
 Production `main`, Production D1, payment credentials and live Razorpay activity remain unchanged.
+
+
+## WS-SEC-026 — Cloudflare Preview Access policy non-destructive hardening (CI pending)
+
+- [x] Audited Access provisioning and found unrelated Allow policies could be overwritten.
+- [x] Script now updates only the dedicated Website Studio owner policy and fails closed on unrelated Allow, Bypass, or duplicate target policies.
+- [x] Added five regression tests. Code commit 97b5366081e5ff6286259a257edca80cb4489f02; test commit/current PR head 218e515365dbd83ed9a60dc9b2a9e8e73483044c.
+- [ ] Exact-head CI/build: workflow 47221259914 was in progress when recorded.
+- [ ] Owner configures Access service-token secrets and PREVIEW_ACCESS_EMAIL; run Access provisioning and verify Preview app shell, bundle and API isolation.
+- [ ] Keep PREVIEW_DB_ISOLATED disabled until Access policy and isolated Preview D1 are both read-back verified.
+
+Production main and Production D1 remain unchanged.
