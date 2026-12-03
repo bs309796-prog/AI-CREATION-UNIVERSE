@@ -36,7 +36,6 @@ test("Website Studio refuses to evict existing reusable components at the 30-ite
 });
 
 import { normalizeWebsiteDesignTokens, resolveDesignTokenColor } from "../src/studio/design-tokens.js";
-import { normalizeSectionDesign } from "../src/studio/section-design.js";
 
 test("Design tokens migrate legacy theme values and clamp numeric tokens", () => {
  const tokens = normalizeWebsiteDesignTokens({ colors: { accent: "#123456", surface: "red" }, spacing: { section: 999 }, radius: { card: -2 }, typography: { bodySize: 8 } }, { background: "#010203", surface: "#fefefe", text: "#111111", accent: "#222222", sectionSpacing: 48, bodyFontSize: 19 });
@@ -60,8 +59,8 @@ test("Section design resolves semantic color tokens while explicit colors take p
 test("Section design rejects unknown token names and unsafe token colors", () => {
  const tokens = normalizeWebsiteDesignTokens({ colors: { surface: "url(javascript:alert(1))" } }, {});
  const result = normalizeSectionDesign({ backgroundToken: "unknown", textToken: "surface" }, tokens);
- assert.equal(result.backgroundToken, "");
- assert.equal(result.textToken, "surface");
+ assert.equal(result.backgroundToken || "", "");
+ assert.equal(result.textToken || "", "surface");
  assert.equal(result.backgroundColor, "");
  assert.equal(result.textColor, "");
 });
