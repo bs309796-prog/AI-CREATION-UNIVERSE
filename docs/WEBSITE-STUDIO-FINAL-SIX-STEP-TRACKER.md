@@ -749,3 +749,6 @@ Production main and Production D1 remain unchanged.
 
 
 **WS-SEC-026 validation evidence:** exact source/test commit 218e515365dbd83ed9a60dc9b2a9e8e73483044c passed workflow 47221259914: **352/352 tests**, zero failures/skips; Vite build passed. PR smoke was skipped; Access/runtime gate remains open. Production unchanged.
+
+
+**WS-SEC-026 final code/workflow validation:** Added isolated manual Preview Access workflow (249c07ea) and docs-only push exclusion (d81028b3). Latest code/workflow commit d81028b39c1336701c869f7ba526fe6a6be0484d passed 47221542977 with **352/352 tests, 0 failures, 0 skipped**, and Vite build passed. Preview D1 run 47221542964 re-verified 27 migrations/schema and isolated binding; Production unchanged. Preview app runtime remains unchecked because service-token secrets are not configured; smoke safely skipped. PR #15 remains Draft/open.
