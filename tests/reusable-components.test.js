@@ -308,5 +308,5 @@ test("Duplicating a page creates independent copies of linked reusable sections"
  const handler = editorSource.slice(start, end);
  assert.ok(handler.includes('sections: page.sections.map(s => ({ ...s, id: makeId(), linkedComponentId: "" }))'));
  assert.match(handler, /slug: uniquePageSlug/);
- assert.match(handler, /setActivePageId\\(copy\\.id\\)/);
+ assert.ok(handler.includes("setActivePageId(copy.id)"));
 });
