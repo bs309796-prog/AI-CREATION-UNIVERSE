@@ -905,3 +905,8 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Cloudflare Preview smoke step was skipped; no end-to-end Preview runtime pass is claimed.
 - PR #15 is open and GitHub reports `mergeable=false`. Correctly oriented compare `website-studio-completion...website-store-financial-ledger`: 28 ahead / 8 behind, divergent. The workflow, store API/UI/tests, and project documentation have changes on the feature branch. Reconcile safely before merge; no force update.
 - Production `main` and Production D1 remain unchanged; no live Razorpay charge/refund or credential activation.
+
+
+**WS-PAY-020 validation:** workflow run `47092493210` passed on diagnostics regression-test commit `57963a6b6d761ea32998b19f0d142e3e2274e7c8`: **334/334 tests passed, 0 failed, 0 skipped**; Vite production build passed. Dedicated Website Studio Preview D1 identity check succeeded with **25 migrations applied**, Pages Preview `DB` binding read back successfully, and isolated Shared Hosting Preview D1 preparation passed. Pages Production binding unchanged; Cloudflare Access/full Shared Hosting Preview remain gated/skipped. Diagnostics panel is validated as code/UI and automated regression coverage only.
+
+**WS-PAY-019 final validation evidence:** push workflow `47092805665` / run #1072 passed with **334/334 tests, 0 failures, 0 skipped**, and Vite production build success. Dedicated Preview D1 identity check passed (25 migrations present; Pages Preview `DB` binding read back); Shared Hosting Preview D1-only preparation passed. `PREVIEW_DB_ISOLATED` remains unset until Access protection is configured, so this is not end-to-end Preview runtime acceptance. Production binding unchanged.

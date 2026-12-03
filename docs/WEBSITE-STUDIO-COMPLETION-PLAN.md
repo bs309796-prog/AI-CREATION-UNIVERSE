@@ -1862,3 +1862,6 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Preview smoke was skipped (workflow condition is `workflow_dispatch` only), so Preview runtime acceptance is still outstanding.
 - PR #15 remains open and not mergeable. Compare against `website-studio-completion`: feature branch is 28 commits ahead and 8 behind; histories diverge. Safe reconciliation and fresh CI are required before integration.
 - No Production merge, Production D1 mutation, live payment, or credential activation.
+
+
+**WS-PAY-019 final validation:** workflow run `47092805665` passed **334/334 regression tests** and the Vite production build. Dedicated Preview D1 identity check passed with 25 migrations and Pages Preview `DB` binding read-back; isolated Shared Hosting Preview D1-only preparation passed. Cloudflare Access/full Shared Hosting Preview remained skipped, and `PREVIEW_DB_ISOLATED` remains unset. Production binding unchanged; end-to-end merchant runtime is still outstanding.

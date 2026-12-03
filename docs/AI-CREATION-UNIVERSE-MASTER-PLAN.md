@@ -805,3 +805,6 @@ Added a concurrency guard to Razorpay captured-payment webhook reconciliation: t
 Implemented an owner-only, tenant-scoped financial transaction ledger for Store payment attempts and refunds, with linked order IDs, gateway references and integer minor-unit reconciliation totals. Added a Store Manager ledger panel and regression test for arithmetic and tenant isolation. PR #15 CI run `47094473037` passed **335/335 tests** and production build. Preview smoke and external settlement reconciliation remain outstanding; no Production deployment or D1 change.
 
 **Post-CI refinement note:** after run `47094473037` (335/335 pass), ledger summary was refined to include the store currency and the failed-count metric now counts only failed transactions; Store Manager totals now use currency-aware formatting. These small follow-up code changes are present in PR #15 but have **not yet received a fresh CI rerun**, so final-head validation remains pending.
+
+
+**WS-PAY-019 final validation — 2026-12-03:** workflow run `47092805665` passed **334/334 tests** and Vite build. Preview D1 identity check passed (25 migrations present, Pages Preview `DB` binding read back) and Shared Hosting Preview D1-only preparation passed. Access/full Preview runtime is still gated; Production binding unchanged.
