@@ -193,6 +193,9 @@ test("Store owner order list includes safe Razorpay attempt history and correct 
   assert.equal(data.orders[0].paymentAttempts[1].failureCode, "PAYMENT_FAILED");
   assert.equal(data.orders[0].paymentRefunds[0].amountMinor, 5000);
   assert.equal(data.orders[0].paymentRefunds[0].gatewayRefundId, "rfnd_partial123");
+  assert.equal(data.orders[0].refundSummary.processedRefundMinor, 5000);
+  assert.equal(data.orders[0].refundSummary.reservedRefundMinor, 5000);
+  assert.equal(data.orders[0].refundSummary.remainingRefundableMinor, 15500);
   assert.equal(JSON.stringify(data).includes("private-idempotency"), false);
   assert.equal(JSON.stringify(data).includes("encrypted_key_secret"), false);
 });
