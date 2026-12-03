@@ -39,7 +39,7 @@ export async function onRequestPost({request,env}){
  if(a==="verify_online_payment"){
   if(!PROJECT_RE.test(p))return send({success:false,error:"A valid projectId is required."},400);
   const orderId=clean(b.orderId,80),email=clean(b.customerEmail,254).toLowerCase(),gatewayOrderId=clean(b.razorpay_order_id,80),paymentId=clean(b.razorpay_payment_id,80),signature=clean(b.razorpay_signature,128);
-  if(!ID_RE.test(orderId)||! /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||!/^order_[A-Za-z0-9]+$/.test(gatewayOrderId)||!/^pay_[A-Za-z0-9]+$/.test(paymentId)||! /^[a-f0-9]{64}$/i.test(signature))return send({success:false,error:"Payment verification details are invalid."},400);
+  if(!ID_RE.test(orderId)||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!/^order_[A-Za-z0-9]+$/.test(gatewayOrderId)||!/^pay_[A-Za-z0-9]+$/.test(paymentId)||! /^[a-f0-9]{64}$/i.test(signature))return send({success:false,error:"Payment verification details are invalid."},400);
   const order=await env.DB.prepare("SELECT id,project_id,customer_email,currency,total_minor,payment_status,status FROM website_store_orders WHERE id=? AND project_id=? LIMIT 1").bind(orderId,p).first();
   if(!order||order.customer_email!==email)return send({success:false,error:"Order not found for these checkout details."},404);
   if(order.status==="cancelled")return send({success:false,error:"Cancelled orders cannot be paid."},409);
@@ -66,7 +66,7 @@ export async function onRequestPost({request,env}){
  if(a==="start_online_payment"){
   if(!PROJECT_RE.test(p))return send({success:false,error:"A valid projectId is required."},400);
   const orderId=clean(b.orderId,80),email=clean(b.customerEmail,254).toLowerCase(),idempotencyKey=clean(b.idempotencyKey,80);
-  if(!ID_RE.test(orderId)||! /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||!/^[A-Za-z0-9_-]{16,80}$/.test(idempotencyKey))return send({success:false,error:"Valid order, customer email and idempotency key are required."},400);
+  if(!ID_RE.test(orderId)||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!/^[A-Za-z0-9_-]{16,80}$/.test(idempotencyKey))return send({success:false,error:"Valid order, customer email and idempotency key are required."},400);
   const order=await env.DB.prepare("SELECT id,project_id,customer_email,currency,total_minor,payment_status,status FROM website_store_orders WHERE id=? AND project_id=? LIMIT 1").bind(orderId,p).first();
   if(!order||order.customer_email!==email)return send({success:false,error:"Order not found for these checkout details."},404);
   if(order.status==="cancelled"||order.payment_status==="paid"||order.payment_status==="refunded")return send({success:false,error:"This order is not eligible for online payment."},409);
