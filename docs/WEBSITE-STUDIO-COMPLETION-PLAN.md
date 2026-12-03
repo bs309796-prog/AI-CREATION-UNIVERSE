@@ -1619,3 +1619,19 @@ This update reconciles older checklist text in this document against the active 
 
 
 **Retry implementation validation:** workflow run `47085316924` passed on test commit `cf19b3c8fc57ac23b1b99711b8fefcc708e7bdea` — **308/308 tests passed, 0 failed, 0 skipped**; failed-payment retry focused test passed; production build passed. Isolated Preview D1 and isolated Shared Hosting Preview D1 migration jobs passed. Migration 0022 was separately validated on run `47085007827`, including both Preview D1 databases and 22 migrations applied. This validates the retry API's focused mocked test and schema application; live Razorpay merchant checkout remains disabled and has not been end-to-end tested.
+
+
+## WS-PAY-011 — Owner-visible payment method and auditable attempt history
+**Date:** 2026-12-03  
+**Status:** IMPLEMENTED; CI, BUILD AND ISOLATED PREVIEW D1 VALIDATION PASSED.
+
+- API commit: `ac1bef9ac8bf8e71fc885eb4e675e102e675f057`; Website Studio UI commit: `49e4969c37fcb9152fbcddb8e01bd4fac455732f`; regression test commit: `4eba1b208dfa1a7efa71ae3a6c7f96fe56d3e97f`.
+- Owner-authenticated Store Manager order listing now returns up to 20 payment attempts per order, ordered newest-first, with attempt number, gateway order/payment IDs, amount/currency, status, failure code/description and timestamps. It does not return idempotency keys, encrypted credentials or secrets.
+- Store Manager now displays the correct payment method (Razorpay or Cash on Delivery), latest gateway status and each Razorpay attempt's auditable status/failure details instead of incorrectly labelling every order Cash on Delivery.
+- Added regression coverage for attempt ordering, owner-visible status and failure detail, and exclusion of private idempotency/credential fields.
+- CI workflow `47085728348` (run 834) completed successfully: **309/309 tests passed, 0 failed, 0 skipped**; Vite production build passed. Dedicated Website Studio Preview D1 applied/read back **22 migrations** and Pages Preview DB binding was read back; isolated Shared Hosting Preview D1 preparation passed. Pages Production binding remained unchanged.
+- Cloudflare Access and full Shared Hosting Worker/R2 deployment remain gated/skipped. No Production deployment, Production D1 change, credential provisioning or live payment activation occurred.
+
+**WS-PAY-010 clarification:** the retry-capable schema is Migration 0022 (`9b69b2387b61916117d12f73240a61d039c79a15`); the existing server/storefront retry path uses a new gateway order and incremented attempt number for a failed payment while retaining the same local order and stock reservation. It is validated by the 309-test run above. WS-PAY-011 adds the owner-facing audit view; do not recreate the retry flow.
+
+**Next:** WS-PAY-012 — add owner payment operations/readiness and test-mode webhook diagnostics only after inspecting current APIs/UI; keep refund state provider-webhook-controlled, keep activation disabled by default, and do not touch Production.
