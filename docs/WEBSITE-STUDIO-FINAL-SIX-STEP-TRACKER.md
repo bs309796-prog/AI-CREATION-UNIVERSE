@@ -761,3 +761,6 @@ Production main and Production D1 remain unchanged.
 - Source/test commits: `bd20a273`, `76117fd4`; final verifier call-site correction: `8184de59`.
 - No workflow run was found for the latest update; CI/build and Preview runtime remain pending. Prior baseline 352/352 is historical and does not validate this change.
 - Keep PR #15 Draft; do not merge or touch Production.
+
+
+**WS-SEC-026 exact-head validation:** commit `8184de59`, workflow `47222575018`: **355/355 passed**, zero failures/skips; Vite production build passed. Preview D1 provisioning run `47222574862` succeeded, but Access/runtime remained gated. PR #15 remains Draft/open; Production unchanged.
