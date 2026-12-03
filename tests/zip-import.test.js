@@ -375,3 +375,25 @@ test("ZIP importer integrates with real JSZip worker streams and verifies CRC", 
   assert.equal(result.importedAssetCount, 0);
   assert.match(result.html, /Imported/);
 });
+
+
+test("ZIP importer rejects real JSZip entries when streamed bytes fail CRC integrity", async () => {
+  const zip = new JSZip();
+  zip.file("index.html", "<html><head><title>CRC Check</title></head><body><h1>Integrity</h1></body></html>");
+  const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE" });
+  const corruptCrcZip = {
+    loadAsync: async (...args) => {
+      const archive = await JSZip.loadAsync(...args);
+      archive.files["index.html"]._data.crc32 ^= 1;
+      return archive;
+    }
+  };
+  class Parser { parseFromString() { const document = new FakeImportDocument(); document.title = "CRC Check"; return document; } }
+  await assert.rejects(
+    () => prepareWebsiteZipImport(blob, {
+      JSZip: corruptCrcZip,
+      DOMParserCtor: Parser
+    }),
+    /failed its integrity check/i
+  );
+});
