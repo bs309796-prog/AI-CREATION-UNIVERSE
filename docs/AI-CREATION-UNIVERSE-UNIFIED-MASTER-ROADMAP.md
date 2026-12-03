@@ -646,3 +646,6 @@ This update reconciles older checklist text in this document against the active 
 - Adds a webhook event ledger with provider event uniqueness, project/order association, payload SHA-256 digest and received/processed/ignored/failed processing states to prevent duplicate webhook application.
 - Existing storefront order schema and COD behavior are intentionally preserved in this increment; this migration alone does not enable online checkout or alter Production D1.
 - Routine CI and Preview D1 migration application must pass before marking the schema increment validated. No Production deployment or secret provisioning is authorized/performed.
+
+
+**Validation completed:** workflow run `47077877476` passed on migration commit `a8bb32bed5c19ace79fc9c03d3cc9b36886c413b` — **297/297 tests passed, 0 failed, 0 skipped**; Vite production build passed (existing large-chunk advisory only). Isolated Preview D1 applied migration `0020_website_store_payment_events.sql` successfully and reports **20 migrations applied**; Preview DB binding read back successfully. Isolated Shared Hosting Preview D1 preparation passed. Cloudflare Access and full Shared Hosting Preview remain gated/skipped. Production D1 ID/binding were left unchanged.
