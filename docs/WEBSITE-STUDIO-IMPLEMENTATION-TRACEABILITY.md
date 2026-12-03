@@ -618,3 +618,14 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Exact-head Actions run `47034224974`, job `144006285454`, commit `508f3e98a4a6d7aa58fa9a9e08ebb824e5c2cfae`: 361/361 pass, 0 failed, 0 skipped; Vite build succeeds. Preview smoke test skipped.
 - Cloudflare deployment is confirmed for helper commit `6129337` only; newer editor UI commit `947c790` is not yet confirmed deployed. No interactive browser/device acceptance claimed.
 - WS-ED-016 remains IN PROGRESS; Step 1 ACTIVE, Step 2 NOT STARTED.
+
+## 2026-12-03 — WS-ED-015 secure ZIP and folder import v1
+
+- Added `src/studio/zip-import.js` with ZIP entry validation, safe path normalization, local asset path resolution, sanitized HTML/CSS import, local CSS import inlining and data-URL embedding for referenced raster images and web fonts.
+- Connected Website Studio's Import Website ZIP UI through JSZip and added Import Website Folder using browser directory selection; both share the same pipeline. The import is atomic with respect to the current project: a new project is set only after parsing, validation and asset processing succeed.
+- ZIP/folder constraints: one HTML entry only; 10 MB archive/folder total; 100 entries; 5 MB per file; 900 KB embedded asset data URLs; 100 KB HTML/CSS; supported extensions limited to HTML/HTM, CSS, PNG/JPG/JPEG/GIF/WebP and WOFF/WOFF2/TTF/OTF. Path traversal, absolute/drive/backslash/encoded-separator paths, symlinks, duplicate case-insensitive paths, unsupported types and corrupt/encrypted archives are rejected.
+- Sanitizer removes scripts, embedded browsing/plugin content, base/refresh metadata, inline events, srcset/srcdoc, xlink:href, ping, form actions and unsafe assets/links. Local CSS imports and assets are rewritten; external stylesheet links are removed; external HTTPS CSS/image assets can remain and are surfaced in warnings.
+- v1 is not a multi-page HTML site merger: exactly one entry HTML is required and other page navigation is removed with a warning. This is a documented remaining scope gate, not a completed multi-page importer.
+- Regression tests in `tests/zip-import.test.js` cover archive/folder path and size safety, symlinks, duplicate paths, entry count, asset resolution/embedding, unsafe data URLs and sanitizer attributes.
+- Exact-head Actions run `47035193874`, job `144009536843`, commit `160a8ab157ef83f22ff172417d5b6050f25a2c04`: 377/377 pass, 0 fail, 0 skipped; Vite build succeeds. Cloudflare Preview confirmed for `255b966` only; latest folder UI commit is not confirmed deployed. No interactive browser/device acceptance claimed.
+- WS-ED-015 IN PROGRESS; Step 1 ACTIVE, Step 2 NOT STARTED.
