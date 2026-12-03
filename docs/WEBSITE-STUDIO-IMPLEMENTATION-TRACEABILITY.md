@@ -959,3 +959,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Required implementation: include an active-claim predicate in all payment/order/refund writes and D1 batches, require expected affected-row counts, and prevent stale event completion. Add deterministic takeover race coverage.
 - Evidence status: WS-PAY-023 tested commit `f5f4b1baedacf9bbedfd21f3fe2eaeec53fa9282` → run `47102193913` passed 338/338 and build. PR #15 current head `0ae6b542186ceadda9f3ed014c89d5755ad0bf9f` is later documentation-only and has no CI run. Preview runtime is not validated due missing Access secrets.
 - Gate: do not mark payment webhook release-ready, merge PR #15, deploy Production, or activate live Razorpay until WS-PAY-024 is implemented, tested on the exact head, and Preview runtime checks pass.
+
+
+### WS-PAY-024 — Fencing implementation design checkpoint
+
+- Source reviewed: `functions/api/website-store-webhook.js` (all payment and refund branches) and `tests/website-store-webhook.test.js` (D1 mock and lease tests).
+- Required schema: separate random `processing_claim_token` from lease timestamp `processing_started_at`.
+- Required enforcement: each financial UPDATE uses an atomic event-row `EXISTS` predicate bound to the current project/event/token; terminal event updates use the same token; every statement in a batch is fenced; affected-row counts are checked before acknowledgement.
+- Required race regression: worker A claims; worker B takes over after expiry; A resumes and is unable to mutate payment/order/refund data or clear B's claim. Also verify B can complete normally.
+- Current status: design checkpoint only; no source/migration change or CI run from this checkpoint. Production remains unchanged.
