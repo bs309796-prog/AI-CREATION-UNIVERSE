@@ -428,3 +428,11 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Production `main`, Production D1 and live Razorpay processing were not changed. WS-PAY-019 implementation and automated validation are complete; real merchant runtime remains gated.
 
 **WS-PAY-020 validation:** workflow run `47092493210` passed on diagnostics regression-test commit `57963a6b6d761ea32998b19f0d142e3e2274e7c8`: **334/334 tests passed, 0 failed, 0 skipped**; Vite production build passed. Dedicated Website Studio Preview D1 identity check succeeded with **25 migrations applied**, Pages Preview `DB` binding read back successfully, and isolated Shared Hosting Preview D1 preparation passed. Pages Production binding unchanged; Cloudflare Access/full Shared Hosting Preview remain gated/skipped. Diagnostics panel is validated as code/UI and automated regression coverage only; no merchant transaction or payment activation occurred.
+
+## WS-PAY-021 — Owner financial transaction ledger
+
+- Added owner-authenticated `get_payment_ledger` API in `functions/api/website-store.js` (commit `3e1488eecec7b7fc70c2417c6312b0cd431bb4f2`). It returns project-scoped payment attempts and refund transactions with order mapping, gateway references, status, timestamps and failure details; credentials are never included.
+- Ledger summary calculates captured gross, processed refunds, pending refunds, net captured and pending payment totals using integer minor units. API data is surfaced in Store Manager through a refreshable Financial Transaction Ledger table (commit `ae286d18455f5edaa9e9a08f1c055c24b458e999`).
+- Regression coverage (`tests/website-store.test.js`, commit `7881da4d293982f28b9742753169c9884d4d3490`) validates refund arithmetic and tenant isolation.
+- PR #15 validation workflow `47094473037`: **335/335 tests passed, 0 failed, 0 skipped; production build passed**. Cloudflare Preview smoke step was skipped by PR workflow design.
+- Scope note: this is the internal ACU transaction ledger, not external Razorpay/bank settlement reconciliation. Provider settlement report matching and merchant runtime remain future gates. Production `main` and Production D1 were not changed.
