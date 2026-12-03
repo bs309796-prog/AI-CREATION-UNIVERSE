@@ -71,13 +71,20 @@ export function validateWebsiteZipEntries(entries, options = {}) {
   const files = [];
   const seen = new Set();
   let totalBytes = 0;
+  let entryCount = 0;
   for (const entry of entries) {
     if (!entry || typeof entry !== "object") throw new TypeError("The ZIP contains an invalid entry.");
     const rawName = String(entry.unsafeOriginalName || entry.name || "");
     const path = normalizeWebsiteZipPath(rawName);
-    if (entry.dir || String(entry.name || "").endsWith("/")) continue;
     if (isMacMetadata(path)) continue;
-    const permissions = typeof entry.unixPermissions === "number" ? entry.unixPermissions : 0;
+    entryCount += 1;
+    if (entryCount > limits.entries) throw new TypeError("The ZIP contains more than 100 entries.");
+    if (entry.dir || String(entry.name || "").endsWith("/")) continue;
+    const permissions = typeof entry.unixPermissions === "number"
+      ? entry.unixPermissions
+      : typeof entry.unixPermissions === "string" && /^[0-7]{1,8}$/.test(entry.unixPermissions)
+        ? Number.parseInt(entry.unixPermissions, 8)
+        : 0;
     if ((permissions & 0o170000) === 0o120000) {
       throw new TypeError("The ZIP contains a symbolic link, which cannot be imported.");
     }
@@ -98,7 +105,6 @@ export function validateWebsiteZipEntries(entries, options = {}) {
       throw new TypeError("The uncompressed ZIP contents exceed the 10 MB safety limit.");
     }
     files.push({ path, size, extension });
-    if (files.length > limits.entries) throw new TypeError("The ZIP contains more than 100 files.");
   }
   const htmlFiles = files.filter(file => file.extension === ".html" || file.extension === ".htm");
   if (htmlFiles.length !== 1) {
