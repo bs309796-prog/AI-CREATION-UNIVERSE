@@ -621,3 +621,6 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Focused tests commit: `7380feffb4ab5bf85482fed067e5ebf02316a77d`.
 - Refresh fallback consistency commit: `0892e64b01cb35d0c54e4281abae5dea0f4cef56`.
 - No payments are enabled by this code alone. Production configuration remains untouched; CI/Preview validation pending.
+
+
+**WS-PAY-010 validation:** workflow run `47088462670` passed on focused test commit `7380feffb4ab5bf85482fed067e5ebf02316a77d` — **324/324 tests passed, 0 failed, 0 skipped**; gated activation, explicit test-mode platform gate, disable control and unsettled-payment credential protection tests passed. Vite production build passed. Isolated Preview D1 and isolated Shared Hosting Preview D1 migration jobs passed (schema already at 23 migrations). No platform activation gates, payment secrets, live merchant credentials or Production settings were provisioned/changed; online checkout remains disabled by default.
