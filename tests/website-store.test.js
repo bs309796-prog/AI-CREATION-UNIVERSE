@@ -17,10 +17,10 @@ function req(body) {
   });
 }
 function mock(ownerHash) {
-  const products = [], categories = [], orders = [], orderItems = [], paymentAccounts = [], paymentAttempts = [];
+  const products = [], categories = [], orders = [], orderItems = [], paymentAccounts = [], paymentAttempts = [], paymentRefunds = [];
   let settings = { store_name: "Demo Store", currency: "INR", cod_enabled: 1, shipping_fee_minor: 500, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 };
   const db = {
-    products, categories, orders, orderItems, paymentAccounts, paymentAttempts,
+    products, categories, orders, orderItems, paymentAccounts, paymentAttempts, paymentRefunds,
     get settings() { return settings; },
     set settings(value) { settings = value; },
     prepare(sql) {
@@ -52,6 +52,7 @@ function mock(ownerHash) {
               if (query.includes("website_store_categories")) return { results: categories.filter(item => item.project_id === values[0]) };
               if (query.includes("website_store_orders")) return { results: orders.filter(item => item.project_id === values[0]) };
               if (query.includes("website_store_order_items")) return { results: orderItems.filter(item => item.order_id === values[0]) };
+              if (query.includes("website_store_payment_refunds")) return { results: paymentRefunds.filter(item => item.order_id === values[0] && item.project_id === values[1]).sort((a,b) => b.created_at.localeCompare(a.created_at)) };
               if (query.includes("website_store_order_payments")) return { results: paymentAttempts.filter(item => item.order_id === values[0] && item.project_id === values[1]).sort((a,b) => b.attempt_number - a.attempt_number) };
               return { results: [] };
             },
@@ -182,6 +183,7 @@ test("Store owner order list includes safe Razorpay attempt history and correct 
     { id: "attempt-1", project_id: PROJECT, order_id: "order-0008", gateway_order_id: "order_gatewayold", gateway_payment_id: "pay_failed123", amount_minor: 20500, currency: "INR", status: "failed", attempt_number: 1, idempotency_key: "private-idempotency-1", failure_code: "PAYMENT_FAILED", failure_description: "Bank declined", created_at: "2026-12-03T10:00:00.000Z", updated_at: "2026-12-03T10:01:00.000Z" },
     { id: "attempt-2", project_id: PROJECT, order_id: "order-0008", gateway_order_id: "order_gatewaynew", gateway_payment_id: null, amount_minor: 20500, currency: "INR", status: "created", attempt_number: 2, idempotency_key: "private-idempotency-2", failure_code: "", failure_description: "", created_at: "2026-12-03T10:02:00.000Z", updated_at: "2026-12-03T10:02:00.000Z" }
   );
+  db.paymentRefunds.push({ project_id: PROJECT, order_id: "order-0008", amount_minor: 5000, currency: "INR", status: "processed", gateway_refund_id: "rfnd_partial123", failure_description: "", created_at: "2026-12-03T10:05:00.000Z", updated_at: "2026-12-03T10:05:00.000Z" });
   const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "list_orders" }), env: { DB: db, PREVIEW_DB_ISOLATED: "true" } });
   const data = await response.json();
   assert.equal(response.status, 200);
@@ -189,6 +191,8 @@ test("Store owner order list includes safe Razorpay attempt history and correct 
   assert.equal(data.orders[0].paymentGatewayStatus, "created");
   assert.deepEqual(data.orders[0].paymentAttempts.map(x => x.attemptNumber), [2, 1]);
   assert.equal(data.orders[0].paymentAttempts[1].failureCode, "PAYMENT_FAILED");
+  assert.equal(data.orders[0].paymentRefunds[0].amountMinor, 5000);
+  assert.equal(data.orders[0].paymentRefunds[0].gatewayRefundId, "rfnd_partial123");
   assert.equal(JSON.stringify(data).includes("private-idempotency"), false);
   assert.equal(JSON.stringify(data).includes("encrypted_key_secret"), false);
 });
