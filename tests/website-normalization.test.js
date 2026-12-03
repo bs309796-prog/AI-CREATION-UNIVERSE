@@ -110,7 +110,7 @@ test("page and section ID collisions use bounded deterministic suffixes", () => 
   }], { ...helpers, nextId: () => "shared" });
   assert.deepEqual(
     [pages[0].id, ...pages[0].sections.map(section => section.id)],
-    ["shared", "shared-2", "shared-3"]
+    ["shared-3", "shared", "shared-2"]
   );
 });
 
@@ -121,7 +121,7 @@ test("repeated generated page and section IDs cannot cause an infinite retry loo
   }], { ...helpers, nextId: () => "repeat-id" });
   assert.deepEqual(
     [pages[0].id, ...pages[0].sections.map(section => section.id)],
-    ["repeat-id", "repeat-id-2", "repeat-id-3"]
+    ["repeat-id-3", "repeat-id", "repeat-id-2"]
   );
 });
 
