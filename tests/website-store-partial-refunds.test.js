@@ -42,6 +42,10 @@ async function setup({ reserved = 0, processed = 0, duplicate = null, insertFail
               refunds.push({ id: values[0], project_id: values[1], order_id: values[2], payment_attempt_id: values[3], gateway_payment_id: values[4], amount_minor: values[5], currency: values[6], status: "requested", idempotency_key: values[7] });
               return { meta: { changes: 1 } };
             }
+            if (query.startsWith("UPDATE website_store_payment_refunds SET gateway_refund_id")) {
+              Object.assign(refunds[0] || {}, { gateway_refund_id: values[0], status: values[1], failure_description: values[2] });
+              return { meta: { changes: 1 } };
+            }
             if (query.startsWith("UPDATE website_store_payment_refunds SET status='failed'")) {
               Object.assign(refunds[0] || {}, { status: "failed", failure_description: values[0] });
               return { meta: { changes: 1 } };
