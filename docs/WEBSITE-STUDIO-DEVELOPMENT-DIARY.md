@@ -653,3 +653,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Source commit `bfdf61ee2c8a8e0c22d9cd96167e28d35dd4b900`; test commit `87ee2501091b5c0d06ab5a9777fb523216538793`.
 - Previous exact-head pagination checkpoint remains workflow `47223346149`: 358/358 passed and Vite build passed on the earlier collector revision. The new metadata-required revision has not yet been validated; no pass claimed for it yet.
 - PR #15 remains Draft/open. Preview Access/runtime remains gated by owner secrets. Production untouched.
+
+
+## 2026-12-04 — WS-SEC-026 strict pagination metadata exact-head validation
+
+- Exact source/test head `87ee2501091b5c0d06ab5a9777fb523216538793` was validated by feature-branch workflow `47223550620` (job `144671810639`): **358/358 tests passed, 0 failed, 0 skipped**; Vite production build succeeded (1,651 modules transformed).
+- This run includes the regression requiring Cloudflare `result_info.total_pages` metadata and rejects missing/inconsistent pagination rather than assuming a single page.
+- The Preview smoke step executed against the branch URL but received Cloudflare Access sign-in HTML (`root element present: false`). With `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` empty, the script correctly skipped app-shell/bundle/API checks. Therefore Preview runtime is **NOT verified**.
+- Preview D1 workflow `47223550440` (job `144671776559`) succeeded: reused dedicated DB `acu-website-studio-preview-db` (`d353b7b8-01b4-4cd4-a779-7a5eefdc2729`), all **27 migrations** present, webhook schema verified, Pages Preview `DB` binding read back; Production DB ID `7748e174-b1ff-4d00-ae99-33155bd2dafb` remains distinct and Production binding unchanged. `PREVIEW_DB_ISOLATED` remains unset/false pending Access.
+- PR #15 remains Draft/open/unmerged. No Production deployment, D1 write, or live payment activation.
