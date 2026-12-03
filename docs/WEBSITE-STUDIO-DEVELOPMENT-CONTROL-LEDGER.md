@@ -684,3 +684,13 @@ At the end of every session append:
 - Cloudflare bot confirms deployment of helper commit `6129337` at https://bc16e9aa.ai-creation-universe.pages.dev. This Preview predates UI commit `947c790` and test commit `508f3e9`; latest exact-head deployment not yet confirmed.
 - Browser/device acceptance remains NOT VERIFIED. WS-ED-016 IN PROGRESS; WS-ED-007/014 IN PROGRESS; WS-ED-015 PENDING; WS-006 IN PROGRESS. Step 1 ACTIVE, Step 2 NOT STARTED.
 - PR #13 OPEN/DRAFT/unmerged; Production main/site/D1/DNS/secrets unchanged.
+
+## WS-ED-015 secure ZIP/folder import checkpoint — 2026-12-03
+
+- Added a shared secure import pipeline in `src/studio/zip-import.js` and UI controls **Import Website ZIP** and **Import Website Folder**. ZIP uses JSZip; folder import uses browser `webkitdirectory` selection and passes through the same validator.
+- v1 accepts exactly one HTML entry page with referenced local CSS, raster images and web fonts. Local CSS imports are inlined; referenced local assets are embedded as data URLs. It creates a fresh Website Studio project identity only after full validation/processing. Multi-page HTML mapping is explicitly not supported in this first version.
+- Security limits: 10 MB archive/folder total; 100 entries; 5 MB per file; 900 KB embedded asset data URLs; 100 KB HTML and combined CSS. Reject traversal/absolute/drive/backslash/encoded-separator paths, symlinks, case-insensitive duplicates, unsupported extensions, multiple/no HTML entry files and corrupt/encrypted archives. Folder paths/duplicates/size/count are checked before reading file bytes.
+- Sanitization removes scripts/frames/objects/embeds/base/refresh meta, event handlers, srcset/srcdoc, xlink:href, ping, form actions and unsafe/missing assets; removes external stylesheet links; inlines local CSS imports and asset URLs; strips local page links; discloses retained external HTTPS assets in warnings.
+- Exact-head commit `160a8ab157ef83f22ff172417d5b6050f25a2c04`; Actions run `47035193874`, job `144009536843`: **377/377 tests pass, 0 fail, 0 skipped; Vite build succeeds**. Preview smoke step skipped.
+- Cloudflare Preview deployment confirmed for `255b966` at https://193b4903.ai-creation-universe.pages.dev; that commit predates folder picker UI `9b3dc8b` and latest commit `160a8ab`. Latest exact-head Preview unconfirmed; browser/device acceptance not claimed.
+- WS-ED-015 IN PROGRESS. WS-ED-016 IN PROGRESS; WS-ED-007/014 manual acceptance outstanding; WS-006 IN PROGRESS. Step 1 ACTIVE, Step 2 NOT STARTED. PR #13 OPEN/DRAFT/unmerged. No Production changes.
