@@ -662,3 +662,11 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - The Preview smoke step executed against the branch URL but received Cloudflare Access sign-in HTML (`root element present: false`). With `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` empty, the script correctly skipped app-shell/bundle/API checks. Therefore Preview runtime is **NOT verified**.
 - Preview D1 workflow `47223550440` (job `144671776559`) succeeded: reused dedicated DB `acu-website-studio-preview-db` (`d353b7b8-01b4-4cd4-a779-7a5eefdc2729`), all **27 migrations** present, webhook schema verified, Pages Preview `DB` binding read back; Production DB ID `7748e174-b1ff-4d00-ae99-33155bd2dafb` remains distinct and Production binding unchanged. `PREVIEW_DB_ISOLATED` remains unset/false pending Access.
 - PR #15 remains Draft/open/unmerged. No Production deployment, D1 write, or live payment activation.
+
+
+## 2026-12-04 — WS-SEC-026 pagination consistency hardening (CI PENDING)
+
+- Further audit found Cloudflare could return different `result_info.total_pages` values on different pages; the collector previously trusted the latest value and could stop early.
+- Updated `collectCloudflarePages` to pin the first page's total and fail closed if any later page reports a different total.
+- Source commit `f25084e1b036f26359a0894535a3c61488357b68`; regression test commit `dd46412829c41c6007b7d0afa686e108278696c8` verifies the inconsistent-metadata case rejects after page 2.
+- Exact-head validation workflow `47227899901` is queued/in progress; no result claimed yet. Preview D1 Build Check `47227889078` is also in progress. Production `main` remains `b5f5ad1eef6e51defbd337790f5d88a78a8acb1a` and unchanged.
