@@ -911,3 +911,11 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Owner order-history regression test commit `8e1d210675ddc4d6592ffb4ce86a4ff61484cc57` verifies refund amount and provider ID are returned to the owner.
 - Prior CI run `47090017699` passed on UI commit `2e0f2549`: **329/329 tests passed, 0 failed, 0 skipped**, Vite build passed, Preview D1 had 25 migrations, Pages Preview binding read back, Production binding unchanged. The additional owner-history test was committed afterward; its CI run is pending.
 - The UI depends on the partial-refund API/webhook work in WS-PAY-014/015. No live refund, Production deployment, or payment activation is claimed.
+
+**WS-PAY-016 validation:** workflow run `47090298213` completed successfully on the six-document recording commit `16bd38def25318dd6e98760e67a86f5360464388`, including owner partial-refund history test `8e1d210675ddc4d6592ffb4ce86a4ff61484cc57`. Website Studio suite: **329/329 passed, 0 failed, 0 skipped**; Vite production build passed. Dedicated Preview D1 had **25 migrations applied** and Pages Preview `DB` binding read back; isolated Shared Hosting Preview D1 preparation passed. Production binding unchanged; Cloudflare Access/full Shared Hosting Preview remain gated/skipped.
+
+## WS-PAY-017 — Block legacy full refunds after partial refund activity (CI pending)
+
+- API hardening commit `94ee18d3a8d2dca5b4c76d5d20943d88fb7453dc` checks the partial-refund ledger before allowing the legacy full-refund endpoint, preventing a second full-value refund after any requested, pending or processed partial refund.
+- Regression test commit `fcace47340ad9b59ae1dc2a39a988570287552eb` verifies that the legacy endpoint rejects the over-refund and never calls Razorpay when partial-refund balance is already reserved.
+- CI workflow for the hardening commit is still running; final result pending. No live refund or Production change.
