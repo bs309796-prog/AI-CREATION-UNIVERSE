@@ -38,7 +38,7 @@ function eventPayment(event, payload) {
   if (["payment.authorized", "payment.captured", "payment.failed"].includes(event)) {
     return { kind: "payment", entity: payload?.payment?.entity || null };
   }
-  if (event === "refund.processed") return { kind: "refund", entity: payload?.refund?.entity || null };
+  if (["refund.processed", "refund.failed"].includes(event)) return { kind: "refund", entity: payload?.refund?.entity || null };
   return { kind: "unknown", entity: null };
 }
 
@@ -69,7 +69,7 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const attempt = await env.DB.prepare(selected.kind === "payment"
-      ? "SELECT p.project_id,p.order_id,p.gateway_order_id,p.gateway_payment_id,p.amount_minor,p.currency,p.status,o.total_minor,o.currency AS order_currency,o.payment_status,o.status AS order_status FROM website_store_order_payments p JOIN website_store_orders o ON o.id=p.order_id AND o.project_id=p.project_id WHERE p.gateway_order_id=? LIMIT 1"
+      ? "SELECT p.project_id,p.order_id,p.gateway_order_id,p.gateway_payment_id,p.amount_minor,p.currency,p.status,p.refund_status,p.gateway_refund_id,o.total_minor,o.currency AS order_currency,o.payment_status,o.status AS order_status FROM website_store_order_payments p JOIN website_store_orders o ON o.id=p.order_id AND o.project_id=p.project_id WHERE p.gateway_order_id=? LIMIT 1"
       : "SELECT p.project_id,p.order_id,p.gateway_order_id,p.gateway_payment_id,p.amount_minor,p.currency,p.status,o.total_minor,o.currency AS order_currency,o.payment_status,o.status AS order_status FROM website_store_order_payments p JOIN website_store_orders o ON o.id=p.order_id AND o.project_id=p.project_id WHERE p.gateway_payment_id=? LIMIT 1")
       .bind(selected.kind === "payment" ? gatewayOrderId : gatewayPaymentId).first();
     if (!attempt || (selected.kind === "payment" && attempt.gateway_order_id !== gatewayOrderId) ||
@@ -133,13 +133,28 @@ export async function onRequestPost({ request, env }) {
       return response({ success: true, event: body.event, status: "processed" });
     }
 
-    if (entity.status !== "processed" || entity.amount !== attempt.amount_minor ||
-        entity.currency !== attempt.currency || attempt.status !== "captured") {
-      return finish("ignored", { reason: "refund_not_full_or_payment_not_captured" });
+    if (body.event === "refund.failed") {
+      if (entity.status !== "failed" || !["requested", "pending"].includes(attempt.refund_status)) {
+        return finish("ignored", { reason: "refund_failure_not_current" });
+      }
+      await env.DB.batch([
+        env.DB.prepare("UPDATE website_store_order_payments SET refund_status='failed',refund_failure_description=?,updated_at=? WHERE project_id=? AND order_id=? AND gateway_payment_id=? AND status='captured' AND refund_status IN ('requested','pending')")
+          .bind(String(entity.error_description || "Razorpay reported refund failure.").slice(0, 240), now, attempt.project_id, attempt.order_id, gatewayPaymentId),
+        markEvent("processed")
+      ]);
+      return response({ success: true, event: body.event, status: "processed" });
     }
+    if (entity.status !== "processed" || entity.amount !== attempt.amount_minor ||
+        entity.currency !== attempt.currency) {
+      return finish("ignored", { reason: "refund_not_full_or_provider_not_processed" });
+    }
+    if (attempt.status === "refunded" && attempt.gateway_refund_id === entity.id && attempt.refund_status === "processed") {
+      return finish("processed", { duplicate: true });
+    }
+    if (attempt.status !== "captured") return finish("ignored", { reason: "payment_not_captured" });
     await env.DB.batch([
-      env.DB.prepare("UPDATE website_store_order_payments SET status='refunded',updated_at=? WHERE project_id=? AND order_id=? AND status='captured' AND gateway_payment_id=?")
-        .bind(now, attempt.project_id, attempt.order_id, gatewayPaymentId),
+      env.DB.prepare("UPDATE website_store_order_payments SET status='refunded',refund_status='processed',gateway_refund_id=?,refund_amount_minor=?,refund_failure_description='',updated_at=? WHERE project_id=? AND order_id=? AND status='captured' AND gateway_payment_id=?")
+        .bind(entity.id, entity.amount, now, attempt.project_id, attempt.order_id, gatewayPaymentId),
       env.DB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid'")
         .bind(now, attempt.order_id, attempt.project_id),
       markEvent("processed")
