@@ -464,3 +464,13 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - PR #15 remains open. GitHub currently reports `mergeable_state=dirty`, and compare reports the feature branch is 25 commits ahead and 8 commits behind `website-studio-completion`. Do not merge or force-update. Safely reconcile the 8 base-branch commits and resolve any conflicts, then rerun CI and perform Preview runtime validation.
 - CI evidence: https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/47097010972
 - Production `main`, Production D1, Preview D1, payment credentials, and live transactions remain unchanged.
+
+
+
+## 2026-12-03 — WS-PAY-021 latest-head CI and integration recheck
+
+- Latest branch head at validation: `1d802b6b1361360af9dce2909758a1d9c54fe20e`.
+- GitHub Actions run `47097415837` completed successfully on that exact SHA. Job `test-and-build`: dependency installation, `npm test`, and `npm run build` succeeded.
+- Cloudflare Preview smoke step was skipped by the workflow condition (it runs only on `workflow_dispatch`); this is not Preview runtime acceptance.
+- PR #15 remains open/unmerged and GitHub reports `mergeable=false`. Correctly oriented compare `website-studio-completion...website-store-financial-ledger` reports the feature branch **28 commits ahead and 8 commits behind** its PR base, with a divergent history. Changed paths include the validation workflow, three Website Store implementation/test files, and six project records. No merge/rebase/force update was attempted because a safe conflict-resolved integration tree has not been produced.
+- Production `main`, Production D1, Preview D1, payment credentials, and live transactions remain unchanged. Next gate: reconcile the eight base commits safely, then run fresh CI and a manually dispatched Preview smoke only after verifying its required Cloudflare Access secrets/configuration.
