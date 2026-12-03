@@ -8,7 +8,7 @@ import { csvCell } from "./studio/csv.js";
 import { normalizeSectionDesign } from "./studio/section-design.js";
 import { normalizeWebsiteDesignTokens } from "./studio/design-tokens.js";
 import { createReusableComponentPackage, parseReusableComponentPackage } from "./studio/reusable-component-package.js";
-import { attachReusableComponentLink, updateWebsiteLinkedComponent, removeReusableComponentAndDetach, detachReusableComponentInstance, createUniqueReusableComponentId } from "./studio/reusable-component-links.js";
+import { attachReusableComponentLink, updateWebsiteLinkedComponent, removeReusableComponentAndDetach, detachReusableComponentInstance, createUniqueReusableComponentId, createUniqueSectionId } from "./studio/reusable-component-links.js";
 import { auditCustomHtmlAccessibility } from "./studio/accessibility-audit.js";
 import { countUnbundledAssetReferences, countUnbundledNavigationReferences, countUnbundledStylesheetReferences, countUnbundledCssReferences, countRemovedSrcsetReferences } from "./studio/html-import.js";
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
