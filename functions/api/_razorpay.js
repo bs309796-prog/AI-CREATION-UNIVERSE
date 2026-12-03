@@ -90,8 +90,15 @@ export async function createRazorpayRefund({ keyId, keySecret, paymentId, amount
     throw error;
   }
   const data = await response.json().catch(() => null);
-  if (!response.ok || !data || !/^rfnd_[A-Za-z0-9]+$/.test(data.id || "") || data.payment_id !== paymentId || data.amount !== amountMinor || data.currency !== currency || !["created", "pending", "processed", "failed"].includes(data.status)) {
-    throw new Error("Razorpay did not return a valid full-refund confirmation.");
+  if (!response.ok) {
+    const error = new Error("Razorpay refund request was rejected.");
+    if (response.status >= 500) error.uncertain = true;
+    throw error;
+  }
+  if (!data || !/^rfnd_[A-Za-z0-9]+$/.test(data.id || "") || data.payment_id !== paymentId || data.amount !== amountMinor || data.currency !== currency || !["created", "pending", "processed", "failed"].includes(data.status)) {
+    const error = new Error("Razorpay response did not safely identify the refund.");
+    error.uncertain = true;
+    throw error;
   }
   return { id: data.id, paymentId: data.payment_id, amount: data.amount, currency: data.currency, status: data.status };
 }
