@@ -1961,3 +1961,10 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Commit `6df57df9939bae300eb0ab9ad4b32420eabeb46a` adds the payment branch to the isolated Preview D1 provisioning trigger.
 - Workflow `47166653268` succeeded: Preview D1 `acu-website-studio-preview-db` (`d353b7b8-01b4-4cd4-a779-7a5eefdc2729`) applied and verified migrations `0026` and `0027`; 27 migrations total. Pages Preview `DB` binding read back successfully; Production D1 `7748e174-b1ff-4d00-ae99-33155bd2dafb` remained unchanged.
 - Exact source/test validation remains `47165700902`: **347/347 tests passed, 0 failed, 0 skipped**, Vite build passed. Preview Access/runtime checks remain pending; do not merge or activate Production payment flow until those gates pass.
+
+
+### WS-PAY-025 — live Preview schema verification added (2026-12-03)
+
+- Provisioning script commit `c1c96b992a04004f3ec4d26ca74ccdb7eae3b1a4` now checks the live Preview D1 table shape: nullable `TEXT processing_claim_token` and existing `processing_started_at`.
+- Preview D1 workflow `47167158523` passed with 27 migrations verified, schema check passed, Pages Preview binding read back, Production DB unchanged. Same-head CI `47167158216` passed **347/347 tests, 0 failed, 0 skipped**, Vite build passed.
+- Preview Access app-shell/bundle/API runtime checks remain blocked by missing Access service-token secrets. Do not merge/deploy Production until this release gate is closed.
