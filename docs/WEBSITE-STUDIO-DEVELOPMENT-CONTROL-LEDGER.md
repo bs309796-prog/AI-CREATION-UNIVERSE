@@ -768,3 +768,10 @@ At the end of every session append:
 - Normalization now clears `linkedComponentId` on every reusable library template. Added a regression test proving foreign symbol references are stripped while template content remains.
 - Implementation commit `432190c6179f80f7ef6db5dd78b0ac3e0594078c`; test/current code-test head `5ae0a6ffc28f19536f860cde9976d5f6c2944ca1`.
 - Exact-head CI/Preview pending. Previous head `2da1213` passed 382/382 tests and built successfully; that result does not verify this new change. WS-ED-016 remains IN PROGRESS pending exact-head CI and real Preview acceptance. WS-ED-015 remains IN PROGRESS. Step 1 ACTIVE; Step 2 NOT STARTED; PR #13 open/draft/unmerged; production untouched.
+
+## WS-ED-016 follow-up — dangling linked-symbol isolation — 2026-12-03
+
+- Audit found that an edited section carrying a stale `linkedComponentId` could propagate its changes to other orphan sections even when the reusable library no longer contained that symbol.
+- Updated linked edit logic to fan out only when the referenced reusable library source actually exists. A dangling reference is now treated as a local edit; unrelated orphan instances are left untouched.
+- Implementation commit `89bc9ed08b2cddbab64f9e63d1b567664c4bb1d8`; regression test/current code-test head `9563887bc937a1ef925783d156270f7fd1de4540`.
+- Exact-head CI/Preview pending. Previous head `96e2129` passed 383/383 tests and built successfully; that does not verify this new change. WS-ED-016 remains IN PROGRESS pending exact-head CI and browser acceptance. WS-ED-015 remains IN PROGRESS. Step 1 ACTIVE; Step 2 NOT STARTED; PR #13 open/draft/unmerged; production untouched.
