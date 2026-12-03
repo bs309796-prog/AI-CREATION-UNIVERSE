@@ -46,6 +46,10 @@ async function setup({ reserved = 0, processed = 0, duplicate = null, insertFail
               Object.assign(refunds[0] || {}, { gateway_refund_id: values[0], status: values[1], failure_description: values[2] });
               return { meta: { changes: 1 } };
             }
+            if (query.startsWith("UPDATE website_store_payment_refunds SET gateway_refund_id")) {
+              Object.assign(refunds[0] || {}, { gateway_refund_id: values[0], status: values[1], failure_description: values[2] });
+              return { meta: { changes: 1 } };
+            }
             if (query.startsWith("UPDATE website_store_payment_refunds SET status='failed'")) {
               Object.assign(refunds[0] || {}, { status: "failed", failure_description: values[0] });
               return { meta: { changes: 1 } };
@@ -85,7 +89,7 @@ test("owner can issue a partial refund without prematurely marking the order ful
   assert.equal(data.remainingRefundableMinor, 15500);
   assert.equal(db.order.payment_status, "paid");
   assert.equal(db.attempt.status, "captured");
-  assert.equal(db.refunds[0].status, "requested");
+  assert.equal(db.refunds[0].status, "processed");
 });
 
 test("partial refund rejects an amount above the remaining refundable balance", async () => {
