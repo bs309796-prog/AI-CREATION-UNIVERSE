@@ -1,0 +1,39 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createRazorpayOrder, verifyRazorpayPaymentSignature, verifyRazorpayWebhookSignature } from "../functions/api/_razorpay.js";
+
+async function sign(secret, value) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return [...new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value)))].map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+test("Razorpay checkout signature validates the exact order and payment pair", async () => {
+  const signature = await sign("test-key-secret", "order_abc123|pay_xyz789");
+  assert.equal(await verifyRazorpayPaymentSignature({ orderId: "order_abc123", paymentId: "pay_xyz789", signature, keySecret: "test-key-secret" }), true);
+  assert.equal(await verifyRazorpayPaymentSignature({ orderId: "order_other|", paymentId: "pay_xyz789", signature, keySecret: "test-key-secret" }), false);
+  assert.equal(await verifyRazorpayPaymentSignature({ orderId: "order_abc123", paymentId: "pay_xyz789", signature: "invalid", keySecret: "test-key-secret" }), false);
+});
+
+test("Razorpay webhook signature validates the exact raw request body", async () => {
+  const body = '{"event":"payment.captured","payload":{"payment":{"entity":{"id":"pay_123"}}}}';
+  const signature = await sign("webhook-secret", body);
+  assert.equal(await verifyRazorpayWebhookSignature({ rawBody: body, signature, webhookSecret: "webhook-secret" }), true);
+  assert.equal(await verifyRazorpayWebhookSignature({ rawBody: body + " ", signature, webhookSecret: "webhook-secret" }), false);
+});
+
+test("Razorpay order creation sends server-side Basic Auth and checks returned amount/currency", async () => {
+  let request;
+  const result = await createRazorpayOrder({ keyId: "rzp_test_abcdefgh1234", keySecret: "s".repeat(24), amountMinor: 12500, currency: "INR", receipt: "receipt_12345678" }, async (url, options) => {
+    request = { url, options };
+    return Response.json({ id: "order_abc123", amount: 12500, currency: "INR", status: "created" });
+  });
+  assert.equal(result.id, "order_abc123");
+  assert.equal(request.url, "https://api.razorpay.com/v1/orders");
+  assert.equal(request.options.headers.Authorization.startsWith("Basic "), true);
+  assert.deepEqual(JSON.parse(request.options.body), { amount: 12500, currency: "INR", receipt: "receipt_12345678", notes: {} });
+});
+
+test("Razorpay order creation rejects invalid values and malformed provider responses", async () => {
+  await assert.rejects(() => createRazorpayOrder({ keyId: "bad", keySecret: "s".repeat(24), amountMinor: 500, currency: "INR", receipt: "receipt_12345678" }, async () => Response.json({})));
+  await assert.rejects(() => createRazorpayOrder({ keyId: "rzp_test_abcdefgh1234", keySecret: "s".repeat(24), amountMinor: 500, currency: "INR", receipt: "receipt_12345678" }, async () => Response.json({ id: "order_abc123", amount: 1, currency: "INR", status: "created" })));
+});
