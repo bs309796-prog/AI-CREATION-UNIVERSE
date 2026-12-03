@@ -424,3 +424,8 @@ Latest development branch head: `0655b6afa3ee374e4e2c8ba781e7572aa00c4cde`. Prod
 - Documentation-only checkpoint commit `2a2450a033004213a43e23d9e32563fc138f5027` has documentation workflow run `47071184819` completed successfully. Development branch head is therefore a documentation commit after the tested code commit; no code changes occurred in that docs commit.
 - Production `main` remains `b5f5ad1eef6e51defbd337790f5d88a78a8acb1a`, unchanged. PR #13 remains open, Draft and unmerged. No Production database/deployment or billable resource was changed.
 - Owner delivery sequence remains: Website Studio development 100% → final testing/audit/bug fixing → NEXUS ESPORTS completion and publication → reinvest tournament proceeds into AI CREATION UNIVERSE. Do not start Game Studio now.
+
+
+## WS-MEDIA-001 diary link — 2026-12-03
+
+The canonical per-step record is docs/WEBSITE-STUDIO-DEVELOPMENT-DIARY.md. It records the Website Media Library D1 schema, Owner-Key API, UI, tests, corrective commits, CI run 47072704672 (283/283 pass), Preview D1 result (18 migrations applied), and the remaining Preview R2 runtime gate. The feature is in progress, not fully accepted; no Production deployment or billable Cloudflare resource was changed. Owner's mandatory sequence remains Website Studio development 100% → consolidated final QA/bug fixes → NEXUS ESPORTS completion and publication → reinvest revenue into AI CREATION UNIVERSE. Do not start Game Studio now.
