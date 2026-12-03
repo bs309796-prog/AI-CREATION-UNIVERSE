@@ -157,6 +157,14 @@ export async function onRequestPost({request,env}){
   const row=await env.DB.prepare("SELECT provider,key_id,enabled,updated_at FROM website_store_payment_accounts WHERE project_id=? LIMIT 1").bind(p).first();
   return send({success:true,configuration:row?{provider:row.provider,configured:true,mode:row.key_id.startsWith("rzp_test_")?"test":"live",enabled:!!row.enabled,webhookConfigured:true,updatedAt:row.updated_at}:{provider:"razorpay",configured:false,mode:null,enabled:false,webhookConfigured:false}});
  }
+ if(a==="get_payment_diagnostics"){
+  const account=await env.DB.prepare("SELECT key_id,enabled,encrypted_key_secret,encrypted_webhook_secret,updated_at FROM website_store_payment_accounts WHERE project_id=? LIMIT 1").bind(p).first();
+  const [events,attempts]=await Promise.all([
+   env.DB.prepare("SELECT event_type,processing_status,received_at,processed_at FROM website_store_payment_webhook_events WHERE project_id=? ORDER BY received_at DESC LIMIT 20").bind(p).all(),
+   env.DB.prepare("SELECT status,COUNT(*) AS total FROM website_store_order_payments WHERE project_id=? GROUP BY status").bind(p).all()
+  ]);
+  return send({success:true,readiness:{configured:!!account,mode:account?(account.key_id.startsWith("rzp_test_")?"test":"live"):null,enabled:!!account?.enabled,encryptionKeyReady:!!env.PAYMENT_ENCRYPTION_KEY,webhookSecretConfigured:!!account?.encrypted_webhook_secret,webhookEndpoint:"/api/website-store-webhook",credentialsUpdatedAt:account?.updated_at||null},attemptCounts:(attempts.results||[]).map(x=>({status:x.status,total:Number(x.total)||0})),recentWebhookEvents:(events.results||[]).map(x=>({eventType:x.event_type,status:x.processing_status,receivedAt:x.received_at,processedAt:x.processed_at}))});
+ }
  if(a==="save_payment_credentials"){
   if(!env.PAYMENT_ENCRYPTION_KEY)return send({success:false,error:"Payment credential vault is not configured on this environment. Ask the platform administrator to configure PAYMENT_ENCRYPTION_KEY."},503);
   const credentials=validateRazorpayCredentials({keyId:b.keyId,keySecret:b.keySecret,webhookSecret:b.webhookSecret});
