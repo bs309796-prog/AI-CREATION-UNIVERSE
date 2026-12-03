@@ -11,6 +11,20 @@ function safeImage(v){const s=clean(v,2048);if(!s)return"";try{const u=new URL(s
 function money(v){return Number.isSafeInteger(v)&&v>=0?v:null;}
 async function bodyOf(req){const n=Number(req.headers.get("Content-Length")||0);if(Number.isFinite(n)&&n>65536)return null;const rd=req.body?.getReader();if(!rd)return null;const chunks=[];let size=0;try{while(true){const p=await rd.read();if(p.done)break;size+=p.value.byteLength;if(size>65536){await rd.cancel().catch(()=>{});return null;}chunks.push(p.value);}}catch{return null;}finally{rd.releaseLock();}try{const b=new Uint8Array(size);let o=0;for(const c of chunks){b.set(c,o);o+=c.length;}const x=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(b));return x&&typeof x==="object"&&!Array.isArray(x)?x:null;}catch{return null;}}
 async function hash(s){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+async function paymentActivationReadiness(env,row){
+ if(!row)return{ready:false,reason:"Save Razorpay credentials for this website first."};
+ if(!env?.PAYMENT_ENCRYPTION_KEY)return{ready:false,reason:"Platform payment encryption secret is not configured."};
+ if(env.PAYMENT_ACTIVATION_ALLOWED!=="true")return{ready:false,reason:"Platform administrator has not opened the payment activation gate."};
+ const mode=String(row.key_id||"").startsWith("rzp_live_")?"live":"test";
+ if(mode==="live"&&env.PAYMENT_LIVE_ENABLED!=="true")return{ready:false,reason:"Live payments are locked until the platform administrator enables live merchant processing."};
+ if(mode==="test"&&env.PAYMENT_TEST_ENABLED!=="true")return{ready:false,reason:"Test payments are locked until the platform administrator enables the sandbox gate."};
+ try{
+  const keySecret=await decryptPaymentSecret(row.encrypted_key_secret,env);
+  const webhookSecret=await decryptPaymentSecret(row.encrypted_webhook_secret,env);
+  if(!keySecret||!webhookSecret)return{ready:false,reason:"Saved payment credentials could not be verified."};
+  return{ready:true,reason:"Credential vault and platform activation gates are ready for owner confirmation.",mode};
+ }catch{return{ready:false,reason:"Saved credentials could not be decrypted. Re-save the Razorpay credentials or check the platform vault secret."};}
+}
 function same(a,b){if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;let x=0;for(let i=0;i<a.length;i++)x|=a.charCodeAt(i)^b.charCodeAt(i);return x===0;}
 async function owner(db,p,k,userId=null){if(!PROJECT_RE.test(p))return false;const r=await db.prepare("SELECT owner_key_hash,owner_user_id FROM website_cloud_projects WHERE project_id=? LIMIT 1").bind(p).first();if(!r)return false;if(userId&&r.owner_user_id===userId)return true;if(!KEY_RE.test(k))return false;return !!r.owner_key_hash&&same(r.owner_key_hash,await hash(k));}
 function productRow(r){return{id:r.id,projectId:r.project_id,categoryId:r.category_id,sku:r.sku,slug:r.slug,name:r.name,description:r.description,imageUrl:r.image_url,priceMinor:r.price_minor,compareAtMinor:r.compare_at_minor,currency:r.currency,inventoryQuantity:r.inventory_quantity,isActive:!!r.is_active};}
@@ -154,8 +168,20 @@ export async function onRequestPost({request,env}){
  let platformUser=null;try{platformUser=await getPlatformUser(request,env);}catch(authError){return send({success:false,error:authError?.message||"Platform account session is invalid."},authError?.status||401);}
  if(!await owner(env.DB,p,clean(b.ownerKey,80),platformUser?.id||null))return send({success:false,error:"Website owner authentication failed."},401);
  if(a==="get_payment_configuration"){
-  const row=await env.DB.prepare("SELECT provider,key_id,enabled,updated_at FROM website_store_payment_accounts WHERE project_id=? LIMIT 1").bind(p).first();
-  return send({success:true,configuration:row?{provider:row.provider,configured:true,mode:row.key_id.startsWith("rzp_test_")?"test":"live",enabled:!!row.enabled,webhookConfigured:true,updatedAt:row.updated_at}:{provider:"razorpay",configured:false,mode:null,enabled:false,webhookConfigured:false}});
+  const row=await env.DB.prepare("SELECT provider,key_id,encrypted_key_secret,encrypted_webhook_secret,enabled,updated_at FROM website_store_payment_accounts WHERE project_id=? LIMIT 1").bind(p).first();
+  const readiness=await paymentActivationReadiness(env,row);
+  return send({success:true,configuration:row?{provider:row.provider,configured:true,mode:row.key_id.startsWith("rzp_test_")?"test":"live",enabled:!!row.enabled,webhookConfigured:!!row.encrypted_webhook_secret,activationReady:readiness.ready,activationReason:readiness.reason,updatedAt:row.updated_at}:{provider:"razorpay",configured:false,mode:null,enabled:false,webhookConfigured:false,activationReady:false,activationReason:readiness.reason}});
+ }
+ if(a==="enable_online_payments"){
+  const row=await env.DB.prepare("SELECT provider,key_id,encrypted_key_secret,encrypted_webhook_secret,enabled FROM website_store_payment_accounts WHERE project_id=? LIMIT 1").bind(p).first();
+  const readiness=await paymentActivationReadiness(env,row);
+  if(!readiness.ready)return send({success:false,error:readiness.reason,activationReady:false},409);
+  const updated=await env.DB.prepare("UPDATE website_store_payment_accounts SET enabled=1,updated_at=? WHERE project_id=? AND enabled=0").bind(now,p).run();
+  return send({success:true,enabled:true,activationReady:true,message:updated.meta?.changes?"Online payments enabled for this website.":"Online payments were already enabled."});
+ }
+ if(a==="disable_online_payments"){
+  await env.DB.prepare("UPDATE website_store_payment_accounts SET enabled=0,updated_at=? WHERE project_id=?").bind(now,p).run();
+  return send({success:true,enabled:false,message:"New online checkouts are disabled. Existing payments, refunds and webhook reconciliation can still complete."});
  }
  if(a==="get_payment_diagnostics"){
   const account=await env.DB.prepare("SELECT key_id,enabled,encrypted_key_secret,encrypted_webhook_secret,updated_at FROM website_store_payment_accounts WHERE project_id=? LIMIT 1").bind(p).first();
