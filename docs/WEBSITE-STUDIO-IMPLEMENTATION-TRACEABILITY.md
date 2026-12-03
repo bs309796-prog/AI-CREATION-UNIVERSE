@@ -746,3 +746,5 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Tests cover deterministic collision suffixing, unsafe candidates and source integration for each action.
 - Evidence commits: `628a494`, `f7ba666`, `acaa043`, `1a43209`; tests `7fd8e4d`, `26d5bad`.
 - Validation remains pending against latest head; no browser acceptance or Production deployment claimed.
+
+- CI follow-up: first run for implementation head `1a43209` reported 395/396 tests passing; the sole failure was an older source-level regression assertion still expecting direct `makeId()` in Duplicate Section. The implementation correctly uses `createUniqueSectionId`; updated that assertion in test commit `4f2c789`. Revalidation against the corrected head is pending.
