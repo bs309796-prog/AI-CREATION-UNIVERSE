@@ -2133,7 +2133,7 @@ export default function WebsiteStudio({ onBack }) {
     if (activePage.sections.length >= 20) return setMessage("Maximum 20 sections per page.");
     const component = (website.reusableComponents || []).find(item => item.id === componentId);
     if (!component) return;
-    let section = { ...JSON.parse(JSON.stringify(component.section)), id: makeId(), linkedComponentId: "" };
+    let section = { ...JSON.parse(JSON.stringify(component.section)), id: createUniqueSectionId(activePage.sections, makeId()), linkedComponentId: "" };
     if (linkMode === "linked") section = attachReusableComponentLink(section, component.id);
     if (Array.isArray(section.items)) section.items = [...section.items];
     updatePage(activePage.id, { sections: [...activePage.sections, section] });
@@ -2230,7 +2230,7 @@ export default function WebsiteStudio({ onBack }) {
     const source = activePage.sections[sourceIndex];
     const duplicate = {
       ...source,
-      id: makeId(),
+      id: createUniqueSectionId(activePage.sections, makeId()),
       // Duplicating a linked instance creates an independent copy by default.
       linkedComponentId: "",
       items: Array.isArray(source.items) ? [...source.items] : []
