@@ -28,7 +28,8 @@ function mock(ownerHash) {
         bind(...values) {
           return {
             async first() {
-              if (query.includes("SELECT owner_key_hash")) return { owner_key_hash: ownerHash };\n              if (query.includes("SELECT provider,key_id,enabled,updated_at FROM website_store_payment_accounts")) return paymentAccounts.find(item => item.project_id === values[0]) || null;
+              if (query.includes("SELECT owner_key_hash")) return { owner_key_hash: ownerHash };
+              if (query.includes("SELECT provider,key_id,enabled,updated_at FROM website_store_payment_accounts")) return paymentAccounts.find(item => item.project_id === values[0]) || null;
               if (query.includes("SELECT * FROM website_store_products WHERE project_id=? AND slug=?")) return products.find(item => item.project_id === values[0] && item.slug === values[1] && item.is_active === 1) || null;
               if (query.includes("SELECT currency,cod_enabled")) return settings;
               if (query.includes("SELECT store_name,currency")) return settings;
