@@ -2119,7 +2119,8 @@ export default function WebsiteStudio({ onBack }) {
     if (activePage.sections.length >= 20) return setMessage("Maximum 20 sections per page.");
     const component = (website.reusableComponents || []).find(item => item.id === componentId);
     if (!component) return;
-    let section = { ...JSON.parse(JSON.stringify(component.section)), id: makeId(), linkedComponentId: "" };\n    if (linkMode === "linked") section = attachReusableComponentLink(section, component.id);
+    let section = { ...JSON.parse(JSON.stringify(component.section)), id: makeId(), linkedComponentId: "" };
+    if (linkMode === "linked") section = attachReusableComponentLink(section, component.id);
     if (Array.isArray(section.items)) section.items = [...section.items];
     updatePage(activePage.id, { sections: [...activePage.sections, section] });
     setActiveSectionId(section.id);
@@ -4439,11 +4440,13 @@ export default function WebsiteStudio({ onBack }) {
           {(website.reusableComponents || []).length ? (website.reusableComponents || []).map(component => (
             <div key={component.id} style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 7 }}>
               <span style={{ flex: 1, minWidth: 0, fontSize: 13, overflowWrap: "anywhere" }}><strong>{component.name}</strong><small style={{ display: "block", opacity: .7 }}>{component.section?.type || "section"}</small></span>
-              <button type="button" style={buttonStyle} onClick={() => insertReusableComponent(component.id, "copy")} disabled={!activePage || activePage.sections.length >= 20}>Insert Copy</button>\n              <button type="button" style={buttonStyle} onClick={() => insertReusableComponent(component.id, "linked")} disabled={!activePage || activePage.sections.length >= 20}>Insert Linked</button>
+              <button type="button" style={buttonStyle} onClick={() => insertReusableComponent(component.id, "copy")} disabled={!activePage || activePage.sections.length >= 20}>Insert Copy</button>
+              <button type="button" style={buttonStyle} onClick={() => insertReusableComponent(component.id, "linked")} disabled={!activePage || activePage.sections.length >= 20}>Insert Linked</button>
               <button type="button" style={buttonStyle} onClick={() => exportReusableComponent(component.id)} aria-label={"Export reusable component " + component.name}>Export</button>
               <button type="button" style={buttonStyle} onClick={() => deleteReusableComponent(component.id)} aria-label={"Delete reusable component " + component.name}>×</button>
             </div>
-          )) : <small>No reusable components saved yet.</small>}\n          <small style={{ display: "block", marginTop: 8 }}>Linked instances update together when edited. Deleting a component detaches linked sections without deleting their content.</small>
+          )) : <small>No reusable components saved yet.</small>}
+          <small style={{ display: "block", marginTop: 8 }}>Linked instances update together when edited. Deleting a component detaches linked sections without deleting their content.</small>
         </div>
 
         <div className="studio-live-editor" style={{ border: "1px solid #ddd", borderRadius: 12, padding: 14, minWidth: 0 }}>
