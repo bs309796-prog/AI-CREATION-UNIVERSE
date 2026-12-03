@@ -59,3 +59,15 @@ Record every completed substep immediately with date, exact commit, CI/build res
 - The next CI run must be checked before recording validation. Real R2 runtime remains blocked by the isolated Preview R2 gate.
 
 - Validation completed: workflow run 47073753088 passed; 283/283 tests passed, 0 failed, 0 skipped; Vite production build passed; Preview D1 provisioning and Shared Hosting Preview D1-only preparation passed. The Pages Preview D1 job confirms 18 migrations applied and the DB binding configured/read back. R2 and Access remain gated/skipped.
+
+
+### WS-IMPORT-001 — Existing website ZIP import
+**Date:** 2026-12-03  
+**Status:** SOURCE IMPLEMENTED — final routine CI for latest bounds/decompression changes pending.
+
+- Added safe archive path/MIME/size helpers in src/studio/website-import.js (commit c729abd55cde7ec822bbb2b7eed02c3bc2267f10), with focused path traversal and MIME tests in tests/website-import.test.js (commit 78d7ab0a347b5b3561199dadce2adee9687f7ad3).
+- Corrected helper validation regexes (commit 6e0ed4ca80df718cc2ac59558807a91f93c42fa3).
+- Added HTML/ZIP import entry point in the active Website Studio (commit f8026e54ca7332091e7b9e66cacaf3dbc6f038de); the first attempt's regex syntax caused CI failure and was corrected in commit e63f647fe0200aa5eadf58ca1a2b64479adb6ca8. Run 47074478516 then passed 287/287 tests and the Vite build.
+- Expanded ZIP import to bundle local image assets from HTML, inline CSS and style attributes, and local CSS stylesheets; external HTTPS references are retained. Added bounds: ZIP <=10 MB, <=100 files, <=15 MB expanded, selected HTML <=5 MB, local image <=200 KB each and <=750 KB total, imported local CSS <=100 KB total. Scripts/frames are removed by the existing safe HTML importer; multi-page links are surfaced as warnings for manual page creation.
+- Bounded repeated asset processing and CSS size, and deferred decompression until archive metadata bounds are checked (commits b8e4d26c0ba2fccb8805911b9fbcca35991263e4, 5fc07ab41c77d2910f136f4dd20ad6250f444a96, 843272a7b5d7354bc361749a53bcce8898ca24f2).
+- Latest CI run 47074941926 was queued at this diary entry time. Inspect its final test/build and Preview D1 jobs before marking this step validated. Real browser ZIP import is part of the separate final QA phase after all Website Studio development is complete.
