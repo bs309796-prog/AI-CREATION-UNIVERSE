@@ -6,11 +6,15 @@ on:
     branches:
       - website-studio-generation-quotas
       - website-store-financial-ledger
+    paths-ignore:
+      - 'docs/**'
   pull_request:
     branches:
       - main
       - website-studio-completion
       - website-studio-generation-quotas
+    paths-ignore:
+      - 'docs/**'
 
 permissions:
   contents: read
