@@ -7,6 +7,7 @@ import { safePublishedUrl } from "./studio/website-urls.js";
 import { csvCell } from "./studio/csv.js";
 import { normalizeSectionDesign } from "./studio/section-design.js";
 import { normalizeWebsiteDesignTokens } from "./studio/design-tokens.js";
+import { createReusableComponentPackage, parseReusableComponentPackage } from "./studio/reusable-component-package.js";
 import { auditCustomHtmlAccessibility } from "./studio/accessibility-audit.js";
 import { countUnbundledAssetReferences, countUnbundledNavigationReferences, countUnbundledStylesheetReferences, countUnbundledCssReferences, countRemovedSrcsetReferences } from "./studio/html-import.js";
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
@@ -2130,6 +2131,50 @@ export default function WebsiteStudio({ onBack }) {
     updatePage(activePage.id, { sections: [...activePage.sections, section] });
     setActiveSectionId(section.id);
     setMessage("Reusable component inserted into the selected page.");
+  };
+
+  const exportReusableComponent = componentId => {
+    const component = (website.reusableComponents || []).find(item => item.id === componentId);
+    if (!component) return;
+    try {
+      const bundle = createReusableComponentPackage(component);
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json;charset=utf-8" });
+      triggerBlobDownload(blob, `${slugify(component.name)}-acu-component.json`, {
+        documentRef: document,
+        urlApi: URL,
+        schedule: window.setTimeout.bind(window),
+        revokeDelayMs: 60000
+      });
+      setMessage("Reusable component package exported. It contains section data only, not project credentials.");
+    } catch (error) {
+      setMessage(error.message || "Could not export this reusable component.");
+    }
+  };
+
+  const importReusableComponent = async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      if (file.size <= 0 || file.size > 256 * 1024) {
+        throw new Error("Reusable component JSON must be between 1 byte and 256 KB.");
+      }
+      if ((website.reusableComponents || []).length >= 30) {
+        throw new Error("Maximum 30 reusable components reached. Delete one before importing another.");
+      }
+      const parsed = JSON.parse(await file.text());
+      const component = parseReusableComponentPackage(parsed, {
+        nextId: makeId, slugify, safeLinkTarget, safeImageSource, normalizeSectionDesign
+      });
+      setWebsite(current => ({
+        ...current,
+        reusableComponents: [...(current.reusableComponents || []), component]
+      }));
+      setMessage(`Imported "${component.name}". Its semantic design-token references use this project's token palette.`);
+    } catch (error) {
+      setMessage(error.message || "Could not import this reusable component package.");
+    } finally {
+      event.target.value = "";
+    }
   };
 
   const deleteReusableComponent = componentId => {
@@ -4394,10 +4439,13 @@ export default function WebsiteStudio({ onBack }) {
           <input id="ws-reusable-component-name" style={inputStyle} value={reusableComponentName} maxLength={80}
             onChange={event => setReusableComponentName(event.target.value)} placeholder="Component name (e.g. Premium Hero)" />
           <button type="button" style={{ ...buttonStyle, width: "100%" }} onClick={saveActiveSectionAsReusable} disabled={!activeSection}>Save Selected Section as Component</button>
+          <label htmlFor="ws-import-reusable-component" style={{ display: "block", marginTop: 10 }}>Import component package (.json)</label>
+          <input id="ws-import-reusable-component" type="file" accept=".json,application/json" style={inputStyle} onChange={importReusableComponent} />
           {(website.reusableComponents || []).length ? (website.reusableComponents || []).map(component => (
             <div key={component.id} style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 7 }}>
               <span style={{ flex: 1, minWidth: 0, fontSize: 13, overflowWrap: "anywhere" }}><strong>{component.name}</strong><small style={{ display: "block", opacity: .7 }}>{component.section?.type || "section"}</small></span>
               <button type="button" style={buttonStyle} onClick={() => insertReusableComponent(component.id)} disabled={!activePage || activePage.sections.length >= 20}>Insert</button>
+              <button type="button" style={buttonStyle} onClick={() => exportReusableComponent(component.id)} aria-label={"Export reusable component " + component.name}>Export</button>
               <button type="button" style={buttonStyle} onClick={() => deleteReusableComponent(component.id)} aria-label={"Delete reusable component " + component.name}>×</button>
             </div>
           )) : <small>No reusable components saved yet.</small>}
