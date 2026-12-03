@@ -4,6 +4,7 @@ import { normalizeReusableComponents } from "../src/studio/website-normalization
 import { safeLinkTarget } from "../src/studio/website-links.js";
 import { safeImageSource } from "../src/studio/website-images.js";
 import { normalizeSectionDesign } from "../src/studio/section-design.js";
+import { createUniqueSectionId } from "../src/studio/reusable-component-links.js";
 import { readFile } from "node:fs/promises";
 
 const editorSource = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
@@ -309,4 +310,21 @@ test("Duplicating a page creates independent copies of linked reusable sections"
  assert.ok(handler.includes('sections: page.sections.map(s => ({ ...s, id: makeId(), linkedComponentId: "" }))'));
  assert.match(handler, /slug: uniquePageSlug/);
  assert.ok(handler.includes("setActivePageId(copy.id)"));
+});
+
+
+test("New section IDs are unique within the target page even when the ID generator collides", () => {
+ const existing = [{ id: "reused-id" }, { id: "reused-id-2" }];
+ assert.equal(createUniqueSectionId(existing, "reused-id"), "reused-id-3");
+ assert.equal(createUniqueSectionId(existing, "fresh-id"), "fresh-id");
+ assert.throws(() => createUniqueSectionId(existing, "../unsafe"), /safe section ID/);
+});
+
+test("Add, duplicate and reusable insert allocate section IDs against the current page", () => {
+ for (const marker of [
+  "id: createUniqueSectionId(activePage.sections, makeId()), type, title:",
+  "id: createUniqueSectionId(activePage.sections, makeId()),",
+  "id: createUniqueSectionId(activePage.sections, makeId()), linkedComponentId: \"\""
+ ]) assert.ok(editorSource.includes(marker), marker);
+ assert.ok(editorSource.includes("createUniqueSectionId(copied.slice(0, index), makeId())"));
 });
