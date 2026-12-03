@@ -282,3 +282,17 @@ Final testing, browser/device acceptance, extracted ZIP verification, bug fixing
 - Store order CSV now includes purchased line-item snapshots: item count, product/SKU/quantity summary, and per-line totals in minor currency units.
 - Product CSV export now follows the active product search/status filter, matching the already-filtered order and category export behavior. UI messaging and disabled state use the filtered result count.
 - Regression coverage verifies order CSV line items and spreadsheet-formula neutralization. GitHub Actions verification for these changes is pending.
+
+
+
+## Development control checkpoint — 2026-12-03
+
+- Owner's execution order reconfirmed: complete all Website Studio development to 100% first; only after the development scope is closed, run the consolidated testing/audit/bug-fixing phase; after Website Studio is fully accepted, resume the separate NEXUS ESPORTS tournament website, complete and publish it. Revenue from the tournament project is intended to fund further AI CREATION UNIVERSE development. Do not start Game Studio now.
+- The owner's eight-step Website Studio sequence in the project history inventory is the product-development sequence. This six-step tracker is a nested Preview/infrastructure checklist and must not be confused with or substituted for the eight product steps.
+- Current development branch head at checkpoint: `0655b6afa3ee374e4e2c8ba781e7572aa00c4cde` (`test(website-studio): correct reorder accessibility assertions`). Production `main` remains at `b5f5ad1eef6e51defbd337790f5d88a78a8acb1a`; no Production merge/deployment is authorized.
+- CI run `47070434841` failed because the first test correction introduced a JavaScript regular-expression syntax error in `tests/website-studio-reorder-accessibility.test.js`. Its suite summary was 274 passed / 1 failed (275 total); the failure was a parse error, not a verified runtime defect in the editor controls.
+- Corrected the test assertions using literal source-string checks in commit `0655b6afa3ee374e4e2c8ba781e7572aa00c4cde`. CI run `47070828792` was queued/in progress at the time of this diary update. Do not record a pass count or close the task until its final workflow result and job logs are inspected.
+- The earlier run `46941336576` had 276 passed / 1 failed out of 277; that failure came from the test slicing an empty Section Manager region. The subsequent correction attempts and their CI outcomes are separately recorded above; do not quote the older 276/277 as the current state.
+- Pages Preview D1 and Shared Hosting Preview D1-only preparation succeeded in the latest failed CI run. Full R2/Worker deployment remains blocked by Cloudflare account R2 activation and owner approval; Cloudflare Access remains gated. No billable service or Production resource was activated.
+- PR #13 is OPEN, DRAFT and unmerged; it is a separate validation branch/PR and is not the current development branch head. Its Cloudflare Preview deployment success does not make the PR merged or establish full Step 1 acceptance.
+- Next action: inspect run `47070828792`; if it passes, reconcile the complete active editor Step 1 requirements and interaction evidence before taking the next development task. If it fails, inspect exact logs and correct only the demonstrated defect. Keep the ledger and traceability synchronized with every accepted checkpoint.
