@@ -1603,3 +1603,13 @@ Do not describe the Website Studio as complete until the development scope above
 - Cloudflare Pages Preview deployment is confirmed for commit `499841231c0939bd71e7f83d48d90a43b5b44adb` at `https://742d085b.ai-creation-universe.pages.dev`; this includes the layers/tree source but predates the final test-only commit. Direct browser acceptance remains outstanding.
 - WS-ED-017 remains IN PROGRESS: precision editing and interactive Preview acceptance remain open. WS-ED-015 ZIP/folder import browser acceptance and WS-ED-016 reusable-component/token acceptance also remain open. Owner-facing Step 1 (Editor & Visual Building) remains ACTIVE; Step 2 (Media & Blog CMS) has NOT started. The full Website Studio scope across all eight owner-facing stages remains the target before consolidated testing and remediation.
 - PR #13 remains OPEN/DRAFT/UNMERGED on `website-studio-step1-editor-accessibility` against `website-studio-completion`. Production `main`, Production D1, DNS, secrets, billing and customer data remain unchanged.
+
+
+## 2026-12-03 — WS-ED-017 layer-tree ordering controls
+
+- Extended the hierarchical Layers & Structure tree with accessible Move page up/down controls and Move section up/down controls. Page moves use the existing page-order operation; section moves are enabled only when their page is active and respect first/last boundaries, avoiding accidental edits to an inactive page.
+- Added regression assertions for accessible reorder labels, action wiring and boundary/active-page disabling in `tests/website-studio-layers-tree.test.js`.
+- Implementation commit `220a8e39b1498dd353a744ecf54ad6631006df13`; test commit `7a4e3aa9781150ec53643016971bb311711669bd`.
+- Exact-head GitHub Actions run `47069466223` succeeded: **410/410 tests passed, 0 failed, 0 skipped**; Vite production build succeeded. Cloudflare Pages Preview deployed the implementation commit at `https://cac979b4.ai-creation-universe.pages.dev`. Workflow browser smoke step was skipped; direct browser/device acceptance remains open.
+- WS-ED-017 remains IN PROGRESS pending interactive Preview acceptance and remaining precision-editing scope. This milestone does not complete owner-facing Step 1 or the full Website Studio. WS-ED-015 ZIP/folder import acceptance and WS-ED-016 component/token acceptance remain open. Step 2 remains NOT STARTED until all Step 1 requirements are accepted.
+- PR #13 remains OPEN/DRAFT/UNMERGED; Production `main`, Production D1, DNS, secrets, billing and customer data unchanged.
