@@ -92,3 +92,33 @@ test("Reusable component package parser rejects unsupported envelopes and strips
  assert.equal(Object.hasOwn(imported.section, "customCode"), false);
  assert.equal(Object.hasOwn(imported.section, "onClick"), false);
 });
+
+import { attachReusableComponentLink, updateWebsiteLinkedComponent, removeReusableComponentAndDetach } from "../src/studio/reusable-component-links.js";
+
+test("Linked reusable component edits synchronize every instance and the library source", () => {
+ const website = {
+  pages: [
+   { id: "page-a", sections: [{ id: "instance-a", title: "Old", linkedComponentId: "symbol-1" }] },
+   { id: "page-b", sections: [{ id: "instance-b", title: "Old", linkedComponentId: "symbol-1" }, { id: "copy", title: "Old" }] }
+  ],
+  reusableComponents: [{ id: "symbol-1", name: "Shared", section: { id: "source", title: "Old" } }]
+ };
+ const updated = updateWebsiteLinkedComponent(website, "page-a", "instance-a", { title: "Updated" });
+ assert.equal(updated.pages[0].sections[0].title, "Updated");
+ assert.equal(updated.pages[1].sections[0].title, "Updated");
+ assert.equal(updated.pages[1].sections[1].title, "Old");
+ assert.equal(updated.reusableComponents[0].section.title, "Updated");
+ assert.equal(updated.reusableComponents[0].section.id, "source");
+});
+
+test("Deleting a reusable symbol detaches linked instances but preserves their content", () => {
+ const website = { pages: [{ id: "page", sections: [{ id: "instance", title: "Keep me", linkedComponentId: "symbol-1" }] }], reusableComponents: [{ id: "symbol-1", name: "Shared", section: { id: "source" } }] };
+ const updated = removeReusableComponentAndDetach(website, "symbol-1");
+ assert.equal(updated.reusableComponents.length, 0);
+ assert.equal(updated.pages[0].sections[0].title, "Keep me");
+ assert.equal(updated.pages[0].sections[0].linkedComponentId, "");
+});
+
+test("Linked component attachment rejects malformed component IDs", () => {
+ assert.throws(() => attachReusableComponentLink({ id: "section" }, "../bad"), /valid section/);
+});
