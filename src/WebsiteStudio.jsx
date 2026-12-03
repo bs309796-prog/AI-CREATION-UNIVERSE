@@ -1549,6 +1549,8 @@ export default function WebsiteStudio({ onBack }) {
   const [storeProductStatus, setStoreProductStatus] = useState("all");
   const [storeCategorySearch, setStoreCategorySearch] = useState("");
   const [storeSettings, setStoreSettings] = useState({ store_name: "", currency: "INR", cod_enabled: 1, shipping_fee_minor: 0, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 });
+  const [storePaymentConfig, setStorePaymentConfig] = useState({ provider: "razorpay", configured: false, mode: null, enabled: false, webhookConfigured: false });
+  const [storePaymentDraft, setStorePaymentDraft] = useState({ keyId: "", keySecret: "", webhookSecret: "" });
   const [storeOrders, setStoreOrders] = useState([]);
   const [storeOrderSearch, setStoreOrderSearch] = useState("");
   const [storeOrderStatus, setStoreOrderStatus] = useState("all");
@@ -2137,10 +2139,35 @@ export default function WebsiteStudio({ onBack }) {
   const loadStoreWorkspace = async () => {
     setStoreLoading(true);
     try {
-      const [p, cats, orders, settings] = await Promise.all([storeRequest("list_products"), storeRequest("list_categories"), storeRequest("list_orders"), storeRequest("get_settings")]);
-      setStoreProducts(p.products || []); setStoreCategories(cats.categories || []); setStoreOrders(orders.orders || []); setStoreSettings(settings.settings || { store_name: "", currency: "INR", cod_enabled: 1, shipping_fee_minor: 0, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 });
+      const [p, cats, orders, settings, payment] = await Promise.all([storeRequest("list_products"), storeRequest("list_categories"), storeRequest("list_orders"), storeRequest("get_settings"), storeRequest("get_payment_configuration")]);
+      setStoreProducts(p.products || []); setStoreCategories(cats.categories || []); setStoreOrders(orders.orders || []); setStoreSettings(settings.settings || { store_name: "", currency: "INR", cod_enabled: 1, shipping_fee_minor: 0, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 }); setStorePaymentConfig(payment.configuration || { provider: "razorpay", configured: false, mode: null, enabled: false, webhookConfigured: false });
       setMessage("Store catalog and orders loaded for this website.");
     } catch (error) { setMessage(error.message || "Could not load Store Manager."); }
+    finally { setStoreLoading(false); }
+  };
+  const saveStorePaymentCredentials = async () => {
+    if (!storePaymentDraft.keyId.trim() || !storePaymentDraft.keySecret.trim() || !storePaymentDraft.webhookSecret.trim()) {
+      setMessage("Enter the Razorpay Key ID, Key Secret and Webhook Secret to save the payment account.");
+      return;
+    }
+    setStoreLoading(true);
+    try {
+      const data = await storeRequest("save_payment_credentials", storePaymentDraft);
+      setStorePaymentConfig(data.configuration);
+      setStorePaymentDraft({ keyId: "", keySecret: "", webhookSecret: "" });
+      setMessage(data.message || "Payment credentials encrypted and saved. Online checkout remains disabled.");
+    } catch (error) { setMessage(error.message || "Could not save payment credentials."); }
+    finally { setStoreLoading(false); }
+  };
+  const removeStorePaymentCredentials = async () => {
+    if (!window.confirm("Remove the saved Razorpay credentials for this website?")) return;
+    setStoreLoading(true);
+    try {
+      await storeRequest("remove_payment_credentials");
+      setStorePaymentConfig({ provider: "razorpay", configured: false, mode: null, enabled: false, webhookConfigured: false });
+      setStorePaymentDraft({ keyId: "", keySecret: "", webhookSecret: "" });
+      setMessage("Saved payment credentials removed.");
+    } catch (error) { setMessage(error.message || "Could not remove payment credentials."); }
     finally { setStoreLoading(false); }
   };
   const saveStoreSettings = async () => {
@@ -4369,6 +4396,20 @@ export default function WebsiteStudio({ onBack }) {
             <div><label>Tax label</label><input style={inputStyle} maxLength={40} value={storeSettings.tax_label || "Tax"} onChange={event => setStoreSettings(old => ({ ...old, tax_label: event.target.value }))} placeholder="GST / VAT / Sales tax" /></div>
             <div><label>Tax rate (%)</label><input style={inputStyle} type="number" min="0" max="100" step="0.01" inputMode="decimal" value={storeSettings.tax_rate_percent ?? (Number(storeSettings.tax_rate_bps || 0) / 100).toFixed(2)} onChange={event => setStoreSettings(old => ({ ...old, tax_rate_percent: event.target.value }))} placeholder="0.00" /></div>
             <div><label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={!!storeSettings.tax_shipping_enabled} onChange={event => setStoreSettings(old => ({ ...old, tax_shipping_enabled: event.target.checked ? 1 : 0 }))} /> Apply tax to shipping</label><label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={!!storeSettings.cod_enabled} onChange={event => setStoreSettings(old => ({ ...old, cod_enabled: event.target.checked ? 1 : 0 }))} /> Enable Cash on Delivery</label><button style={{ ...buttonStyle, marginTop: 8 }} onClick={saveStoreSettings} disabled={storeLoading}>Save Store Settings</button></div>
+          </div>
+          <div style={{ marginTop: 14, padding: 12, border: "1px solid #64748b", borderRadius: 10 }}>
+            <strong>Online Payments — Razorpay Account</strong>
+            <p style={{ fontSize: 12, opacity: .82 }}>Save this website owner's Razorpay credentials. They are encrypted before storage and are never returned to the browser. Payment activation remains locked until secure order creation, signature verification and webhook reconciliation are completed.</p>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 10 }}>
+              <div><label>Razorpay Key ID</label><input style={inputStyle} autoComplete="off" value={storePaymentDraft.keyId} onChange={event => setStorePaymentDraft(old => ({ ...old, keyId: event.target.value }))} placeholder="rzp_test_… or rzp_live_…" /></div>
+              <div><label>Razorpay Key Secret</label><input style={inputStyle} type="password" autoComplete="new-password" value={storePaymentDraft.keySecret} onChange={event => setStorePaymentDraft(old => ({ ...old, keySecret: event.target.value }))} placeholder="Enter Key Secret" /></div>
+              <div><label>Razorpay Webhook Secret</label><input style={inputStyle} type="password" autoComplete="new-password" value={storePaymentDraft.webhookSecret} onChange={event => setStorePaymentDraft(old => ({ ...old, webhookSecret: event.target.value }))} placeholder="Enter Webhook Secret" /></div>
+            </div>
+            <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginTop: 10 }}>
+              <span style={{ fontSize: 12 }}>Status: <strong>{storePaymentConfig.configured ? (storePaymentConfig.mode || "configured").toUpperCase() + " credentials saved" : "Not configured"}</strong> · Checkout: <strong>{storePaymentConfig.enabled ? "Enabled" : "Not active yet"}</strong></span>
+              <button style={buttonStyle} onClick={saveStorePaymentCredentials} disabled={storeLoading}>Encrypt & Save Credentials</button>
+              {storePaymentConfig.configured && <button style={buttonStyle} onClick={removeStorePaymentCredentials} disabled={storeLoading}>Remove Credentials</button>}
+            </div>
           </div>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 10, marginTop: 12 }}>
