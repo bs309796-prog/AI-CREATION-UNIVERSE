@@ -449,14 +449,14 @@ function normalizeWebsite(input, identityFallback = null) {
       rest: { baseUrl: safePublicHttpsBase(input.integrations?.rest?.baseUrl) }
     },
     theme: {
-      background: safeThemeColor(input.theme?.background, base.theme.background),
-      surface: safeThemeColor(input.theme?.surface, base.theme.surface),
-      text: safeThemeColor(input.theme?.text, base.theme.text),
-      accent: safeThemeColor(input.theme?.accent, base.theme.accent),
+      background: designTokens.colors.background,
+      surface: designTokens.colors.surface,
+      text: designTokens.colors.text,
+      accent: designTokens.colors.accent,
       font: safeFontFamily(input.theme?.font, customFonts),
       headingFont: safeFontFamily(input.theme?.headingFont || input.theme?.font, customFonts),
-      bodyFontSize: Math.max(14, Math.min(22, Number.isFinite(Number(input.theme?.bodyFontSize)) ? Number(input.theme.bodyFontSize) : designTokens.typography.bodySize)),
-      sectionSpacing: Math.max(32, Math.min(100, Number.isFinite(Number(input.theme?.sectionSpacing)) ? Number(input.theme.sectionSpacing) : designTokens.spacing.section)),
+      bodyFontSize: designTokens.typography.bodySize,
+      sectionSpacing: designTokens.spacing.section,
       designTokens
     },
     customFonts,
@@ -1166,7 +1166,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
           : "";
         return `<article class="${cardClass}">${productImageHTML}<span class="catalog-label">${cardLabel} ${index + 1}</span><h3>${escapeHTML(heading)}</h3>${section.type === "products" && fields[1] ? `<strong class="catalog-price">${escapeHTML(fields[1])}</strong>` : ""}${comparePrice ? `<del class="catalog-compare-price">${escapeHTML(comparePrice)}</del>` : ""}${detail ? `<p>${escapeHTML(detail)}</p>` : fields[1] && section.type === "blog" ? `<p>${escapeHTML(fields[1])}</p>` : ""}${productAction}</article>`;
       }).join("")}</div>`;
-      return `<section class="${section.type}-section">${title}${content}${image}${catalog}${button}</section>`;
+      return `<section class="${section.type}-section"${designStyle}>${title}${content}${image}${catalog}${button}</section>`;
     }
     if (section.type === "features" || section.type === "services" ||
         section.type === "gallery" || section.type === "team" ||
