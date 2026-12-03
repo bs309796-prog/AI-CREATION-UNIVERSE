@@ -18,10 +18,18 @@ export function normalizeWebsitePages(inputPages, {
   const usedSlugs = new Set();
   const usedIds = new Set();
   const createId = value => {
-    let id = typeof value === "string" && value.trim()
-      ? value.trim().slice(0, 80)
+    let id = typeof value === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(value.trim())
+      ? value.trim()
       : nextId();
-    while (usedIds.has(id)) id = nextId();
+    if (typeof id !== "string" || !/^[A-Za-z0-9_-]{1,80}$/.test(id)) {
+      throw new TypeError("The website ID helper must return a safe ID.");
+    }
+    if (usedIds.has(id)) {
+      const base = id.slice(0, 70);
+      let suffix = 2;
+      while (usedIds.has(`${base}-${suffix}`)) suffix += 1;
+      id = `${base}-${suffix}`;
+    }
     usedIds.add(id);
     return id;
   };
