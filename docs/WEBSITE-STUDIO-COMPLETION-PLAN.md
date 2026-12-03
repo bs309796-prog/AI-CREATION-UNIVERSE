@@ -1504,3 +1504,8 @@ Do not describe the Website Studio as complete until the development scope above
 
 - Fixed normalization so malformed reusable component records do not consume the 30-valid-component quota. Valid records later in the input are retained up to the cap.
 - Implementation `6dd0ea9`; regression test `189d559`. Exact-head CI/Preview pending; prior `36bd6a1` result was 385/385 and does not cover this change. Browser acceptance pending; production untouched.
+
+## WS-ED-016 — safe bounded ID collision handling — 2026-12-03
+
+- Hardened reusable component normalization: generated IDs are validated and duplicate IDs receive deterministic suffixes without potentially infinite retries.
+- Implementation `ab57d78`; regression tests `d6b9658`, assertion correction `a420b18`. Exact-head CI/Preview pending; previous `8b19d4c` passed 386/386 but does not cover this change. Browser acceptance pending; production untouched.
