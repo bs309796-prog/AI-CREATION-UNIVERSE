@@ -485,3 +485,13 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - GitHub compare now reports **32 ahead / 0 behind**; PR #15 is open and `mergeable=true`. No force update was used.
 - CI run `47099019853` passed on exact merge commit `071993c9a0192c515ad0de667178803b5af9b603`: dependency install, regression tests and Vite production build succeeded. Cloudflare Preview smoke remains skipped by workflow condition; no Preview runtime pass is claimed.
 - Production `main` remains `b5f5ad1eef6e51defbd337790f5d88a78a8acb1a`; no Production merge, D1 mutation, secret provisioning, checkout activation, or live payment/refund occurred. Next: validate isolated Preview runtime through the approved manual workflow path, then review PR before any Production action.
+
+
+
+## 2026-12-03 — WS-PAY-021 Preview smoke routing and access gate
+
+- Corrected `scripts/preview-smoke.mjs` to accept a validated HTTPS Cloudflare Pages URL through `PREVIEW_BASE_URL`; the workflow now derives the target from `github.ref_name` (Production root only for `main`, branch subdomain otherwise). Code commits: `a8019569d953db9d249f8945594a09bf994d574b`, `96feae0d2e8a70eb343af34b92141094306e278f`.
+- The smoke test now fails if a configured Cloudflare Access service token is rejected instead of reporting a false pass. Workflow commit `a469d9be9a26906b30c831007e2fcef653780feb` also runs the smoke step on feature-branch pushes as well as manual dispatch.
+- CI run `47099627781` passed on exact workflow head `a469d9be9a26906b30c831007e2fcef653780feb`: **335/335 tests passed, 0 failed, 0 skipped**; Vite production build passed.
+- Important Preview result: the smoke script reached a Cloudflare Access sign-in page, but GitHub Actions has no `CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET` secrets configured. It therefore explicitly skipped app-shell, JS-bundle and API-isolation checks. The step's green status is **not** a Preview runtime pass.
+- Next gate: repository owner must add the two Cloudflare Access service-token values as GitHub Actions repository secrets (do not place them in source or project diary). Then rerun validation to execute real Preview checks. PR #15 remains draft/open; compare is 39 ahead / 0 behind and mergeable. Production `main` and D1 unchanged; no live payment or refund.
