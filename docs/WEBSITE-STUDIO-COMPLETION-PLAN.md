@@ -2003,3 +2003,6 @@ The Preview Access provisioner now retrieves every page of Cloudflare Access app
 
 
 **Validation update (2026-12-04):** Pagination fail-closed correction `3afb1476` passed workflow `47223346149`: 358/358 tests, zero failures/skips, Vite build passed. Separate Preview D1/Build Check run `47223346088` was still in progress; Access/runtime still pending owner secrets.
+
+
+**Security follow-up:** Cloudflare list pagination now also requires explicit `result_info.total_pages`; missing metadata fails closed. Added regression. Commits `bfdf61ee`, `87ee2501`. Exact-head CI pending; prior 358/358 result is earlier baseline only.
