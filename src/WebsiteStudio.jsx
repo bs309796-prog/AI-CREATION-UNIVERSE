@@ -1414,6 +1414,10 @@ export default function WebsiteStudio({ onBack }) {
   const [blogDraft, setBlogDraft] = useState({ id: "", title: "", slug: "", excerpt: "", contentMarkdown: "", authorName: "", coverImageUrl: "", tags: "", categoryId: "", status: "draft", seoTitle: "", seoDescription: "" });
   const [blogImageUrl, setBlogImageUrl] = useState("");
   const [blogImageAlt, setBlogImageAlt] = useState("");
+  const [mediaAssets, setMediaAssets] = useState([]);
+  const [mediaLoading, setMediaLoading] = useState(false);
+  const [mediaUploading, setMediaUploading] = useState(false);
+  const blogMediaInputRef = useRef(null);
   const blogContentRef = useRef(null);
   const [storeProducts, setStoreProducts] = useState([]);
   const [storeCategories, setStoreCategories] = useState([]);
@@ -1718,6 +1722,108 @@ export default function WebsiteStudio({ onBack }) {
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.success) throw new Error(data.error || "Blog CMS request failed.");
     return data;
+  };
+
+  const websiteMediaRequest = async (action, extra = {}) => {
+    if (!website.ownerKey) throw new Error("पहले Website को Save to Cloud करें।");
+    const response = await fetch("/api/website-media", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ projectId: website.projectId, ownerKey: website.ownerKey, action, ...extra })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) throw new Error(data.error || "Website Media Library request failed.");
+    return data;
+  };
+
+  const loadWebsiteMedia = async () => {
+    setMediaLoading(true);
+    try {
+      const data = await websiteMediaRequest("list");
+      setMediaAssets(data.assets || []);
+      if (!data.assets?.length) setMessage("Media Library is empty. Upload an image to begin.");
+    } catch (error) {
+      setMessage(error.message || "Could not load Website Media Library.");
+    } finally {
+      setMediaLoading(false);
+    }
+  };
+
+  const insertWebsiteMedia = (asset, asCover = false) => {
+    const imageUrl = new URL(asset.url, window.location.origin).href;
+    if (asCover) {
+      setBlogDraft(old => ({ ...old, coverImageUrl: imageUrl }));
+      setMessage("Media image selected as the article cover.");
+      return;
+    }
+    const alt = String(blogImageAlt || asset.fileName || "Article image").trim().slice(0, 180);
+    const markdown = `![${alt.split("]").join("")}](${imageUrl})`;
+    const textarea = blogContentRef.current;
+    const selectionStart = Number.isInteger(textarea?.selectionStart) ? textarea.selectionStart : blogDraft.contentMarkdown.length;
+    const selectionEnd = Number.isInteger(textarea?.selectionEnd) ? textarea.selectionEnd : selectionStart;
+    let nextCursor = selectionStart;
+    setBlogDraft(old => {
+      const source = String(old.contentMarkdown || "");
+      const start = Math.min(selectionStart, source.length);
+      const end = Math.min(Math.max(selectionEnd, start), source.length);
+      const before = source.slice(0, start);
+      const after = source.slice(end);
+      const insertion = (before ? (before.endsWith("\\n") ? "\\n" : "\\n\\n") : "") + markdown + (after ? (after.startsWith("\\n") ? "" : "\\n\\n") : "\\n");
+      nextCursor = before.length + insertion.length;
+      return { ...old, contentMarkdown: before + insertion + after };
+    });
+    window.setTimeout(() => {
+      const editor = blogContentRef.current;
+      if (!editor) return;
+      editor.focus();
+      editor.setSelectionRange(nextCursor, nextCursor);
+    }, 0);
+    setMessage("Image inserted into the article at the cursor position.");
+  };
+
+  const uploadWebsiteMedia = async event => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
+      setMessage("Choose a JPEG, PNG, WebP or GIF image. SVG uploads are disabled.");
+      return;
+    }
+    if (file.size < 1 || file.size > 5 * 1024 * 1024) {
+      setMessage("Image must be between 1 byte and 5 MB.");
+      return;
+    }
+    setMediaUploading(true);
+    try {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("Image file could not be read."));
+        reader.readAsDataURL(file);
+      });
+      const encoded = dataUrl.slice(dataUrl.indexOf(",") + 1);
+      const data = await websiteMediaRequest("upload", { fileName: file.name, mimeType: file.type, data: encoded });
+      setMediaAssets(current => [data.asset, ...current.filter(asset => asset.id !== data.asset.id)].slice(0, 100));
+      setMessage("Image uploaded to this website's private Media Library.");
+    } catch (error) {
+      setMessage(error.message || "Image upload failed.");
+    } finally {
+      setMediaUploading(false);
+    }
+  };
+
+  const deleteWebsiteMedia = async assetId => {
+    if (!window.confirm("Delete this image from the website Media Library? Existing pages or articles using it may show a missing image.")) return;
+    setMediaLoading(true);
+    try {
+      await websiteMediaRequest("delete", { assetId });
+      setMediaAssets(current => current.filter(asset => asset.id !== assetId));
+      setMessage("Media asset deleted.");
+    } catch (error) {
+      setMessage(error.message || "Media asset could not be deleted.");
+    } finally {
+      setMediaLoading(false);
+    }
   };
 
   const loadBlogCMS = async () => {
@@ -4152,6 +4258,32 @@ export default function WebsiteStudio({ onBack }) {
             <button type="button" style={buttonStyle} onClick={() => insertBlogImage(true)} disabled={!blogImageUrl.trim()}>Use as Cover</button>
           </div>
         </div>
+        <section aria-label="Website Media Library" style={{ marginTop: 12, padding: 12, border: "1px solid #64748b", borderRadius: 10 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+            <div><strong>Website Media Library</strong><p style={{ fontSize: 12, margin: "4px 0", opacity: .8 }}>Project-private image storage · JPEG, PNG, WebP, GIF · Maximum 5 MB per image</p></div>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              <button type="button" style={buttonStyle} onClick={loadWebsiteMedia} disabled={mediaLoading}>{mediaLoading ? "Loading..." : "Refresh Library"}</button>
+              <button type="button" style={{ ...buttonStyle, background: "#0f766e", color: "#fff" }} onClick={() => blogMediaInputRef.current?.click()} disabled={mediaUploading || !website.ownerKey}>{mediaUploading ? "Uploading..." : "Upload Image"}</button>
+            </div>
+          </div>
+          <input ref={blogMediaInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={uploadWebsiteMedia} style={{ display: "none" }} aria-label="Upload image to Website Media Library" />
+          {!website.ownerKey && <p role="status" style={{ fontSize: 12 }}>Save this website to Cloud to activate its private Media Library.</p>}
+          {mediaAssets.length > 0 ? <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(150px,1fr))", gap: 10, marginTop: 12 }}>
+            {mediaAssets.map(asset => {
+              const imageUrl = new URL(asset.url, window.location.origin).href;
+              return <article key={asset.id} style={{ minWidth: 0, border: "1px solid #64748b", borderRadius: 8, padding: 8 }}>
+                <img src={imageUrl} alt={asset.fileName} loading="lazy" style={{ width: "100%", height: 96, objectFit: "cover", borderRadius: 6, background: "#1e293b" }} />
+                <p title={asset.fileName} style={{ fontSize: 12, overflowWrap: "anywhere", margin: "6px 0" }}>{asset.fileName}</p>
+                <small style={{ opacity: .75 }}>{(asset.size / 1024).toFixed(0)} KB</small>
+                <div style={{ display: "grid", gap: 5, marginTop: 7 }}>
+                  <button type="button" style={buttonStyle} onClick={() => insertWebsiteMedia(asset, true)}>Use as Cover</button>
+                  <button type="button" style={buttonStyle} onClick={() => insertWebsiteMedia(asset, false)}>Insert in Article</button>
+                  <button type="button" style={buttonStyle} onClick={() => deleteWebsiteMedia(asset.id)} disabled={mediaLoading}>Delete</button>
+                </div>
+              </article>;
+            })}
+          </div> : <p style={{ fontSize: 12, margin: "10px 0 0", opacity: .8 }}>No saved images loaded. Refresh the library or upload an image.</p>}
+        </section>
                 <textarea ref={blogContentRef} aria-label="Article Markdown content" style={{ ...inputStyle, minHeight: 180, fontFamily: "monospace" }} value={blogDraft.contentMarkdown} onChange={event => setBlogDraft(old => ({ ...old, contentMarkdown: event.target.value }))} placeholder="# Your article\n\nWrite the complete article here..." />
         <section aria-label="Live article preview" style={{ marginTop: 12, padding: 16, border: "1px solid #64748b", borderRadius: 10, background: "rgba(100,116,139,.06)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 10 }}><strong>Live Article Preview</strong><small style={{ opacity: .7 }}>Updates as you type</small></div>
