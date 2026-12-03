@@ -39,16 +39,16 @@ function claimScopedDatabase(db, projectId, eventId, claimToken) {
   const fence = " AND EXISTS (SELECT 1 FROM website_store_payment_webhook_events e WHERE e.provider='razorpay' AND e.project_id=? AND e.provider_event_id=? AND e.processing_status IN ('received','failed') AND e.processing_claim_token=?)";
   return {
     prepare(sql) {
-      if (!/^UPDATE\\s/i.test(sql.trim())) return db.prepare(sql);
+      if (!/^UPDATE\s/i.test(sql.trim())) return db.prepare(sql);
       return {
         bind(...values) {
           return db.prepare(sql + fence).bind(...values, projectId, eventId, claimToken);
         }
       };
     },
-    async batch(statements) {
+    async batch(statements, requireEventClaim = true) {
       const results = await db.batch(statements);
-      if (Number(results?.[statements.length - 1]?.meta?.changes || 0) !== 1) {
+      if (requireEventClaim && Number(results?.[statements.length - 1]?.meta?.changes || 0) !== 1) {
         throw new Error("Webhook claim is no longer owned by this worker.");
       }
       return results;
@@ -172,7 +172,7 @@ export async function onRequestPost({ request, env }) {
           .bind(entity.id, now, attempt.project_id, attempt.order_id, entity.id),
         claimedDB.prepare("UPDATE website_store_orders SET payment_status='paid',updated_at=? WHERE id=? AND project_id=? AND payment_status='unpaid' AND status<>'cancelled' AND EXISTS (SELECT 1 FROM website_store_order_payments p WHERE p.project_id=? AND p.order_id=? AND p.gateway_payment_id=? AND p.status='captured')")
           .bind(now, attempt.order_id, attempt.project_id, attempt.project_id, attempt.order_id, entity.id)
-      ]);
+      ], false);
       if (Number(reconciliation?.[0]?.meta?.changes || 0) !== 1) {
         await completeEvent("failed");
         return response({ success: false, error: "Payment attempt changed concurrently. Razorpay may retry this webhook." }, 409);
