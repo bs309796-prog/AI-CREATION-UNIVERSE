@@ -837,3 +837,5 @@ At the end of every session append:
 - Added regression tests for collision suffixing, unsafe candidates and editor-handler integration.
 - Implementation commits: `628a494` (allocator), `f7ba666` (initial editor integration), `acaa043` (import), `1a43209` (insert/duplicate integration). Test commits: `7fd8e4d`, `26d5bad`.
 - Validation: exact-head CI and Preview pending. No manual browser acceptance recorded; PR #13 remains open/draft/unmerged; Production untouched.
+
+- CI follow-up: first run for implementation head `1a43209` reported 395/396 tests passing; the sole failure was an older source-level regression assertion still expecting direct `makeId()` in Duplicate Section. The implementation correctly uses `createUniqueSectionId`; updated that assertion in test commit `4f2c789`. Revalidation against the corrected head is pending.
