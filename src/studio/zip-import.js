@@ -238,8 +238,13 @@ export async function prepareWebsiteZipImport(file, {
     for (const match of matches) {
       const reference = (match[1] ?? match[2] ?? match[3] ?? "").trim();
       let replacement = "";
-      if (/^(?:https:\/\/|data:|blob:|#)/i.test(reference)) {
-        replacement = /^https:\/\//i.test(reference) ? reference : reference;
+      if (/^https:\/\//i.test(reference)) {
+        try {
+          const url = new URL(reference);
+          if (url.protocol === "https:" && url.hostname && !url.username && !url.password) replacement = url.href;
+        } catch { replacement = ""; }
+      } else if (/^data:(?:image\/(?:png|jpeg|gif|webp)|font\/(?:woff2?|ttf|otf));base64,[a-z0-9+/=]+$/i.test(reference) || reference.startsWith("#")) {
+        replacement = reference;
       } else {
         const resolved = resolveWebsiteZipReference(cssPath, reference);
         if (resolved && entryMap.has(resolved)) replacement = await assetDataUrl(resolved);
