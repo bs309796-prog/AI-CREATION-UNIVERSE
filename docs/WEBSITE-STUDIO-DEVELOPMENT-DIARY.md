@@ -477,3 +477,11 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **WS-PAY-019 final branch validation:** push workflow run `47092805665` (run #1072) completed successfully after the six-document diary update. Regression suite: **334/334 passed, 0 failed, 0 skipped**; Vite production build passed. Dedicated Website Studio Preview D1 was identity-checked, all **25 migrations** were already applied, and Pages Preview `DB` binding was read back successfully. Isolated Shared Hosting Preview D1 preparation also passed. Preview isolation flag remains unset until Cloudflare Access protection is configured; full Shared Hosting Preview and Access jobs were skipped. Production DB binding was left unchanged.
+
+
+## 2026-12-03 — WS-PAY-021 safe branch reconciliation
+
+- Reconciled the eight documentation-only commits from PR base `website-studio-completion` into the feature branch without rewriting history. Merge commit: `071993c9a0192c515ad0de667178803b5af9b603` (parents: feature `dc01443d1980f7286245ebd71ebc4e53882e790c` and base `b7ac97d67f432ae4d47eed06fd119b2854947a68`). Six project records retain the feature-branch payment-ledger history and include the base-branch WS-PAY-019/020 validation notes.
+- GitHub compare now reports **32 ahead / 0 behind**; PR #15 is open and `mergeable=true`. No force update was used.
+- CI run `47099019853` passed on exact merge commit `071993c9a0192c515ad0de667178803b5af9b603`: dependency install, regression tests and Vite production build succeeded. Cloudflare Preview smoke remains skipped by workflow condition; no Preview runtime pass is claimed.
+- Production `main` remains `b5f5ad1eef6e51defbd337790f5d88a78a8acb1a`; no Production merge, D1 mutation, secret provisioning, checkout activation, or live payment/refund occurred. Next: validate isolated Preview runtime through the approved manual workflow path, then review PR before any Production action.
