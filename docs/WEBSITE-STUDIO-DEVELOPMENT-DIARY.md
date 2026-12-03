@@ -499,3 +499,7 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **Latest documentation-head verification:** workflow run `47099908594` completed successfully on exact head `55b6df8b00e96153ddaa21ebc3dab34046b8ead0`; **335/335 tests passed, 0 failed, 0 skipped**, and Vite production build passed. Preview smoke again reached Cloudflare Access sign-in and explicitly skipped runtime checks because the two service-token repository secrets remain absent. PR #15 remains draft/open, mergeable, 42 ahead / 0 behind; Production unchanged.
+
+
+
+**Final workflow hardening and verification — 2026-12-03:** added `paths-ignore: docs/**` for push and pull-request events so diary/plan/traceability-only commits do not repeatedly run application CI; source/workflow changes still trigger validation. Workflow commit `0a25ba72edfdb052fa06ab4675e7220aaad031bc`. Exact-head run `47100274161` passed: **335/335 tests, 0 failures, 0 skipped**, Vite production build passed. Smoke again reached Cloudflare Access sign-in and skipped all app/bundle/API runtime checks because the Access service-token repository secrets are absent. PR #15 remains draft/open and mergeable (46 ahead / 0 behind). Production main/D1 unchanged.
