@@ -35,7 +35,7 @@ export async function onRequestPost({request,env}){
    statements.push(env.DB.prepare("UPDATE website_store_order_payments SET gateway_payment_id=?,status='captured',updated_at=? WHERE project_id=? AND order_id=? AND gateway_order_id=? AND amount_minor=? AND currency=? AND status IN ('created','authorized','failed') AND (gateway_payment_id IS NULL OR gateway_payment_id=?)").bind(payment.id,now,attempt.project_id,attempt.order_id,attempt.gateway_order_id,attempt.amount_minor,attempt.currency,payment.id));
    statements.push(env.DB.prepare("UPDATE website_store_orders SET payment_status='paid',updated_at=? WHERE id=? AND project_id=? AND payment_status='unpaid' AND status<>'cancelled'").bind(now,attempt.order_id,attempt.project_id));
   }else if(processable&&isFailed){
-   statements.push(env.DB.prepare("undefined").bind(String(payment.error_code||"").slice(0,80),String(payment.error_description||"").slice(0,500),now,attempt.project_id,attempt.order_id,attempt.gateway_order_id));
+   statements.push(env.DB.prepare("UPDATE website_store_order_payments SET status='failed',failure_code=?,failure_description=?,updated_at=? WHERE project_id=? AND order_id=? AND gateway_order_id=? AND status IN ('created','authorized') AND gateway_payment_id IS NULL").bind(String(payment.error_code||"").slice(0,80),String(payment.error_description||"").slice(0,500),now,attempt.project_id,attempt.order_id,attempt.gateway_order_id));
   }
   try{await env.DB.batch(statements);}catch(error){
    const duplicate=await env.DB.prepare("SELECT provider_event_id FROM website_store_payment_webhook_events WHERE provider='razorpay' AND provider_event_id=? LIMIT 1").bind(eventId).first();
