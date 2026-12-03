@@ -75,3 +75,46 @@ test("accepts only the exact single-owner policy on read-back", async () => {
     exclude: [], require: []
   }, OWNER), true);
 });
+
+
+test("collects every Cloudflare page before security policy evaluation", async () => {
+  const { collectCloudflarePages } = await import("../scripts/provision-preview-access.mjs");
+  const requested = [];
+  const records = await collectCloudflarePages(async page => {
+    requested.push(page);
+    return {
+      success: true,
+      result: [{ id: "policy-" + page, decision: page === 2 ? "bypass" : "deny" }],
+      result_info: { page, total_pages: 2 }
+    };
+  }, "policies");
+  assert.deepEqual(requested, [1, 2]);
+  assert.deepEqual(records.map(item => item.id), ["policy-1", "policy-2"]);
+  assert.equal(records.some(item => item.decision === "bypass"), true);
+});
+
+test("supports Cloudflare list responses wrapped in a named result array", async () => {
+  const { collectCloudflarePages } = await import("../scripts/provision-preview-access.mjs");
+  const records = await collectCloudflarePages(async page => ({
+    result: { policies: [{ id: "wrapped-" + page }] },
+    result_info: { page, total_pages: 1 }
+  }), "policies");
+  assert.deepEqual(records, [{ id: "wrapped-1" }]);
+});
+
+test("fails closed on invalid or incomplete Cloudflare pagination metadata", async () => {
+  const { collectCloudflarePages } = await import("../scripts/provision-preview-access.mjs");
+  await assert.rejects(
+    () => collectCloudflarePages(async () => ({
+      result: [], result_info: { total_pages: 0 }
+    }), "policies"),
+    /invalid or excessive page count/
+  );
+  await assert.rejects(
+    () => collectCloudflarePages(async page => ({
+      result: page === 1 ? [{ id: "first" }] : [],
+      result_info: { total_pages: 2 }
+    }), "policies"),
+    /ended before all reported pages/
+  );
+});
