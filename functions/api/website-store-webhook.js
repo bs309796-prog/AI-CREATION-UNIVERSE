@@ -107,8 +107,8 @@ export async function onRequestPost({ request, env }) {
       return response({ success: false, error: "Webhook event is already being processed. Provider may retry shortly." }, 409);
     }
 
-    const markEvent = (status) => env.DB.prepare("UPDATE website_store_payment_webhook_events SET processing_status=?,processed_at=? WHERE provider='razorpay' AND project_id=? AND provider_event_id=?")
-      .bind(status, now, attempt.project_id, eventId);
+    const markEvent = (status) => env.DB.prepare("UPDATE website_store_payment_webhook_events SET processing_status=?,processed_at=?,processing_started_at=NULL WHERE provider='razorpay' AND project_id=? AND provider_event_id=? AND processing_started_at=?")
+      .bind(status, now, attempt.project_id, eventId, now);
     const finish = async (status, result = {}) => {
       await markEvent(status).run();
       return response({ success: true, event: body.event, status, ...result });
