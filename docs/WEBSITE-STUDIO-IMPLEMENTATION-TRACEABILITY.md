@@ -983,3 +983,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **WS-PAY-024 expanded exact-head CI evidence:** commit ecbbc45a212ecd0e27cec839e0cb711c2253b2a8 passed workflow 47106863646: 342/342 tests (0 failed, 0 skipped), Vite production build passed. Deterministic takeover coverage includes payment authorized/failed/captured, partial refund processed/failed and legacy full refund processed/failed; stale worker cannot mutate financial rows or clear the replacement token. Preview app-shell/bundle/API runtime checks were skipped at Cloudflare Access because CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET are not configured. Migration 0027 Preview application/verification remains pending. Production main and D1 unchanged; PR #15 remains Draft/open.
+
+
+### WS-PAY-025 — Webhook financial side-effect row-count audit
+
+- Source: `functions/api/website-store-webhook.js`, `claimScopedDatabase.batch`, payment authorization/failure, captured payment, partial refund and legacy full-refund branches.
+- Finding: the wrapper currently checks only the last batch statement (event acknowledgement) for one changed row. It does not validate each preceding financial UPDATE. A conditional UPDATE may affect zero rows while the event row is still marked processed. The standalone partial-refund processed UPDATE is also not checked before refund totals are calculated.
+- Required implementation: per-branch expected change counts, explicit safe idempotency handling, all batch item validation, and retryable failure without terminal acknowledgement when a required financial write is not applied.
+- Required tests: zero-row and partial-batch cases for payment authorized/failed and partial/legacy refund processed/failed, plus exact-head CI.
+- Current status: **finding confirmed; no source change yet**. Current PR #15 head `669a85d02172100b206e7e84b07497b75d5a8f97`; workflow `47107109931` test/build succeeded but Preview smoke skipped due missing Cloudflare Access service-token secrets. WS-PAY-024 migration `0027` Preview application/verification remains outstanding. Production unchanged.
