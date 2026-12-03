@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - website-studio-generation-quotas
+      - website-store-financial-ledger
   pull_request:
     branches:
       - main
