@@ -1060,3 +1060,6 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **WS-SEC-026 additional pagination consistency guard (2026-12-04):** The collector now rejects changing `result_info.total_pages` between page responses instead of allowing a later page to shorten the retrieval loop. Regression added for page count changing from 3 to 1. Source commit `f25084e1b036f26359a0894535a3c61488357b68`; test commit `dd46412829c41c6007b7d0afa686e108278696c8`. Exact-head workflow `47227899901` pending; no pass claimed. Production unchanged.
+
+
+**WS-SEC-026 pagination consistency guard — validated:** Exact-head workflow `47227899901` on `dd46412829c41c6007b7d0afa686e108278696c8` passed **359/359 tests, 0 failed, 0 skipped**, and Vite production build passed. Added regression covers page 1 reporting 3 pages and page 2 reporting 1; collector rejects the inconsistent response. Preview D1 run `47227889078` succeeded with 27 migrations and verified Preview DB binding; Production DB remained separate/unchanged. Pull-request event skipped deployed Preview smoke; Access/runtime remains outstanding.
