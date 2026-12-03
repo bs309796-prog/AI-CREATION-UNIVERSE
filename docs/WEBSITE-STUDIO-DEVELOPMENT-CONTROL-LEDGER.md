@@ -753,3 +753,11 @@ At the end of every session append:
 - Exact-head GitHub Actions run `47058275814` was QUEUED at this checkpoint; no pass count/build result is claimed yet. Cloudflare Preview for this exact code-test head is not yet confirmed. Preview smoke step has historically been skipped; manual acceptance remains separate.
 - PR #13 remains OPEN/DRAFT/UNMERGED, base `website-studio-completion`; GitHub currently reports mergeable=false. No rebase/base change or merge was attempted. Production `main`, live site, D1, DNS, secrets and paid resources remain untouched.
 - WS-ED-016 remains IN PROGRESS pending CI, Preview deployment and real editor acceptance. WS-ED-015 ZIP/folder and imported-image acceptance remains IN PROGRESS; WS-ED-007/014 and WS-006 remain open. Step 1 ACTIVE; Step 2 NOT STARTED.
+
+## WS-ED-016 follow-up — independent section ID collision isolation — 2026-12-03
+
+- Further source audit found an edge case: when an independent section ID is duplicated across pages (for example, imported or malformed project data), the previous update matcher could edit both sections even though they were not linked.
+- Changed matching so the independent source section is updated only when both owning page ID and section ID match. Genuine linked instances still synchronize by linked symbol ID.
+- Implementation commit: `96d6757b0ad614cc0c7241cffd2e9e21a23eaa7f`; regression test commit/current source-test head: `71c9587fae2d39471b2a7b715ed24ca56fd8e26d`.
+- Exact-head CI and Preview are pending; do not claim this follow-up passes until its own run completes. Prior head `8a9e896` had 381/381 tests passing, build successful, Preview `https://731e9f1d.ai-creation-universe.pages.dev`; that evidence does not apply to this new change.
+- WS-ED-016 remains IN PROGRESS pending CI, Preview and real editor acceptance. WS-ED-015 import-image acceptance remains IN PROGRESS. Step 1 ACTIVE; Step 2 NOT STARTED. PR #13 OPEN/DRAFT/unmerged; no production changes.
