@@ -9,7 +9,7 @@ const IMAGE_TYPES = {
 export function resolveArchivePath(baseFilePath, reference) {
   const raw = typeof reference === "string" ? reference.trim() : "";
   if (!raw || raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\") ||
-      /^(?:[a-z][a-z0-9+.-]*:|#)/i.test(raw) || /[\\u0000-\\u001f\\u007f]/.test(raw)) return "";
+      /^(?:[a-z][a-z0-9+.-]*:|#)/i.test(raw) || /[\u0000-\u001f\u007f]/.test(raw)) return "";
   let decoded;
   try { decoded = decodeURIComponent(raw.split(/[?#]/, 1)[0]); } catch { return ""; }
   if (!decoded || decoded.startsWith("/") || decoded.includes("\\")) return "";
@@ -21,14 +21,14 @@ export function resolveArchivePath(baseFilePath, reference) {
       base.pop();
       continue;
     }
-    if (segment.includes(":") || /[\\u0000-\\u001f\\u007f]/.test(segment)) return "";
+    if (segment.includes(":") || /[\u0000-\u001f\u007f]/.test(segment)) return "";
     base.push(segment);
   }
   return base.length ? base.join("/") : "";
 }
 
 export function archiveImageMimeType(path) {
-  const match = String(path || "").toLowerCase().match(/\\.[a-z0-9]+$/);
+  const match = String(path || "").toLowerCase().match(/\.[a-z0-9]+$/);
   return match ? IMAGE_TYPES[match[0]] || "" : "";
 }
 
