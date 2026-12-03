@@ -94,6 +94,16 @@ class FakeImportDocument {
   querySelector() { return null; }
 }
 
+
+function crc32ForTest(bytes) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit += 1) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
 function makeFakeZip(files) {
   const archiveFiles = {};
   for (const [name, value] of Object.entries(files)) {
@@ -101,7 +111,7 @@ function makeFakeZip(files) {
     archiveFiles[name] = {
       name,
       dir: false,
-      _data: { uncompressedSize: bytes.byteLength },
+      _data: { uncompressedSize: bytes.byteLength, crc32: crc32ForTest(bytes) },
       async: async type => type === "uint8array" ? bytes : bytes
     };
   }
@@ -278,5 +288,27 @@ test("ZIP importer enables CRC verification before extracting archive entries", 
     safeLinkTarget: value => value,
     safeImageSource: value => value
   });
-  assert.deepEqual(receivedOptions, { checkCRC32: true, createFolders: false });
+  assert.deepEqual(receivedOptions, { checkCRC32: false, createFolders: false });
+});
+
+test("ZIP importer checks bounded entry CRCs after metadata limits and rejects corrupted content", async () => {
+  const zip = makeFakeZip({
+    "index.html": "<html><body><h1>Verified</h1></body></html>",
+    "assets/hero.png": new Uint8Array([1, 2, 3, 4])
+  });
+  const image = zip.files["assets/hero.png"];
+  image.async = async () => new Uint8Array([4, 3, 2, 1]);
+  class Parser { parseFromString() { return new FakeImportDocument(); } }
+  await assert.rejects(
+    () => prepareWebsiteZipImport(new Blob(["fake zip"]), {
+      JSZip: { loadAsync: async (_file, options) => {
+        assert.deepEqual(options, { checkCRC32: false, createFolders: false });
+        return zip;
+      } },
+      DOMParserCtor: Parser,
+      safeLinkTarget: value => value,
+      safeImageSource: value => value
+    }),
+    /failed its integrity check/i
+  );
 });
