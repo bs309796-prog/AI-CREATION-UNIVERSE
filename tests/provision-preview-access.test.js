@@ -91,6 +91,7 @@ test("collects every Cloudflare page before security policy evaluation", async (
   assert.deepEqual(requested, [1, 2]);
   assert.deepEqual(records.map(item => item.id), ["policy-1", "policy-2"]);
   assert.equal(records.some(item => item.decision === "bypass"), true);
+  assert.throws(() => planOwnerOnlyAccessPolicy(records, OWNER), /Bypass policy exists/);
 });
 
 test("supports Cloudflare list responses wrapped in a named result array", async () => {
