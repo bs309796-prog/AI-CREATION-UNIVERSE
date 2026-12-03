@@ -1606,6 +1606,7 @@ export default function WebsiteStudio({ onBack }) {
   const [storeCategorySearch, setStoreCategorySearch] = useState("");
   const [storeSettings, setStoreSettings] = useState({ store_name: "", currency: "INR", cod_enabled: 1, shipping_fee_minor: 0, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 });
   const [storePaymentConfig, setStorePaymentConfig] = useState({ provider: "razorpay", configured: false, mode: null, enabled: false, webhookConfigured: false, activationReady: false, activationReason: "Save Razorpay credentials for this website first." });
+  const [storePaymentDiagnostics, setStorePaymentDiagnostics] = useState(null);
   const [storePaymentDraft, setStorePaymentDraft] = useState({ keyId: "", keySecret: "", webhookSecret: "" });
   const [storeOrders, setStoreOrders] = useState([]);
   const [storePartialRefundAmounts, setStorePartialRefundAmounts] = useState({});
@@ -2193,11 +2194,20 @@ export default function WebsiteStudio({ onBack }) {
     if (!response.ok || !data.success) throw new Error(data.error || "Store request failed.");
     return data;
   };
+  const loadStorePaymentDiagnostics = async () => {
+    try {
+      const data = await storeRequest("get_payment_diagnostics");
+      setStorePaymentDiagnostics(data);
+    } catch (error) {
+      setStorePaymentDiagnostics({ success: false, error: error.message || "Payment diagnostics are unavailable." });
+    }
+  };
   const loadStoreWorkspace = async () => {
     setStoreLoading(true);
     try {
       const [p, cats, orders, settings, payment] = await Promise.all([storeRequest("list_products"), storeRequest("list_categories"), storeRequest("list_orders"), storeRequest("get_settings"), storeRequest("get_payment_configuration")]);
       setStoreProducts(p.products || []); setStoreCategories(cats.categories || []); setStoreOrders(orders.orders || []); setStoreSettings(settings.settings || { store_name: "", currency: "INR", cod_enabled: 1, shipping_fee_minor: 0, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 }); setStorePaymentConfig(payment.configuration || { provider: "razorpay", configured: false, mode: null, enabled: false, webhookConfigured: false, activationReady: false, activationReason: "Save Razorpay credentials for this website first." });
+      await loadStorePaymentDiagnostics();
       setMessage("Store catalog and orders loaded for this website.");
     } catch (error) { setMessage(error.message || "Could not load Store Manager."); }
     finally { setStoreLoading(false); }
@@ -4523,6 +4533,16 @@ export default function WebsiteStudio({ onBack }) {
               {storePaymentConfig.enabled && <button style={{ ...buttonStyle, background: "#991b1b", color: "#fff" }} onClick={disableStorePayments} disabled={storeLoading}>Disable New Online Payments</button>}
               {storePaymentConfig.activationReason && <small style={{ flexBasis: "100%", fontSize: 12, opacity: .82 }}>Activation readiness: {storePaymentConfig.activationReady ? "Ready for owner confirmation" : storePaymentConfig.activationReason}</small>}
               {storePaymentConfig.configured && <button style={buttonStyle} onClick={removeStorePaymentCredentials} disabled={storeLoading || storePaymentConfig.enabled}>Remove Credentials</button>}
+              <button style={buttonStyle} onClick={loadStorePaymentDiagnostics} disabled={storeLoading}>Refresh Payment Diagnostics</button>
+              {storePaymentDiagnostics && <div style={{ flexBasis: "100%", marginTop: 8, padding: 10, border: "1px solid #64748b", borderRadius: 8 }}>
+                <strong>Payment Diagnostics</strong>
+                {storePaymentDiagnostics.success === false ? <small style={{ display: "block" }}>{storePaymentDiagnostics.error}</small> : <>
+                  <small style={{ display: "block", marginTop: 5 }}>Vault: {storePaymentDiagnostics.readiness?.encryptionKeyReady ? "Ready" : "Not configured"} · Webhook secret: {storePaymentDiagnostics.readiness?.webhookSecretConfigured ? "Saved" : "Not saved"} · Endpoint: {storePaymentDiagnostics.readiness?.webhookEndpoint || "/api/website-store-webhook"}</small>
+                  <small style={{ display: "block", marginTop: 5 }}>Payment attempts: {(storePaymentDiagnostics.attemptCounts || []).map(item => item.status + " " + item.total).join(" · ") || "No attempts recorded"}</small>
+                  <strong style={{ display: "block", marginTop: 8, fontSize: 12 }}>Recent webhook events</strong>
+                  {(storePaymentDiagnostics.recentWebhookEvents || []).length ? storePaymentDiagnostics.recentWebhookEvents.map((event, index) => <small key={event.eventType + event.receivedAt + index} style={{ display: "block", marginTop: 4 }}>{event.eventType} · {event.status} · {event.receivedAt ? new Date(event.receivedAt).toLocaleString() : "time unavailable"}</small>) : <small style={{ display: "block", marginTop: 4 }}>No webhook events received yet.</small>}
+                </>}
+              </div>}
             </div>
           </div>
         </div>
