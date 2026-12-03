@@ -47,3 +47,20 @@ export function removeReusableComponentAndDetach(website, componentId) {
     }))
   };
 }
+
+export function detachReusableComponentInstance(website, pageId, sectionId) {
+  if (!website || typeof website !== "object" || !Array.isArray(website.pages)) return website;
+  let detached = false;
+  const pages = website.pages.map(page => {
+    if (page.id !== pageId || !Array.isArray(page.sections)) return page;
+    return {
+      ...page,
+      sections: page.sections.map(section => {
+        if (section.id !== sectionId || !section.linkedComponentId) return section;
+        detached = true;
+        return { ...section, linkedComponentId: "" };
+      })
+    };
+  });
+  return detached ? { ...website, pages } : website;
+}
