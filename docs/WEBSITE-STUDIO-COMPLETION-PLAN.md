@@ -1651,7 +1651,7 @@ This update reconciles older checklist text in this document against the active 
 
 **WS-PAY-007 validation:** workflow run `47085965990` passed on focused test commit `274deff362edaeb7969a46abfa8137eee17cc389` — **310/310 tests passed, 0 failed, 0 skipped**; both the failed-payment retry API test and storefront fresh-idempotency/original-email test passed. Vite production build passed. Isolated Preview D1 and isolated Shared Hosting Preview D1 migration jobs passed. This remains code/CI validation only; no live Razorpay merchant checkout, refund initiation or Production activation has been performed.
 
-## WS-PAY-012 — Owner-authorized full Razorpay refund lifecycle (implementation; CI pending)
+## WS-PAY-012 — Owner-authorized full Razorpay refund lifecycle (implementation; CI passed)
 
 **Implementation recorded from verified branch commits (2026-12-03):**
 - Migration `0023_website_store_refund_tracking.sql` adds durable refund lifecycle tracking (`4dc041c0935c06dab386fc730bc823da4452f405`).
@@ -1713,7 +1713,7 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 ## WS-PAY-013 — Partial refund ledger foundation (schema + regression guard)
 
-**Status:** MIGRATION AND SCHEMA REGRESSION TEST COMMITTED; CI/Preview validation queued.
+**Status:** MIGRATION AND SCHEMA REGRESSION TEST COMMITTED; CI/Preview validation passed (319/319).
 
 - Migration `0024_website_store_partial_refund_ledger.sql` commit: `71101140f32a2b7997a66fd03bf36379059a6c93` — creates a tenant-scoped ledger supporting multiple refund records per captured payment attempt, with order/payment-attempt foreign keys, per-project idempotency, unique provider refund IDs, bounded INR minor-unit minimum, explicit requested/pending/processed/failed states, and lookup indexes.
 - Schema regression test commit: `808b5ad25f189c6695db84f1d8951e41470d941a` — checks tenant ownership, referential links, amount/status constraints, idempotency uniqueness and indexes.
@@ -1738,9 +1738,9 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 **WS-PAY-010 validation:** workflow run `47088462670` passed on focused test commit `7380feffb4ab5bf85482fed067e5ebf02316a77d` — **324/324 tests passed, 0 failed, 0 skipped**; gated activation, explicit test-mode platform gate, disable control and unsettled-payment credential protection tests passed. Vite production build passed. Isolated Preview D1 and isolated Shared Hosting Preview D1 migration jobs passed (schema already at 23 migrations). No platform activation gates, payment secrets, live merchant credentials or Production settings were provisioned/changed; online checkout remains disabled by default.
 
-## WS-PAY-014 — Owner partial-refund initiation API (CI pending)
+## WS-PAY-014 — Owner partial-refund initiation API (CI passed)
 
-**Status:** API, concurrency migration and focused tests committed; latest CI validation pending.
+**Status:** API, concurrency migration and focused tests committed; CI validation passed (328/328).
 
 - API commit `af0e0b4921bf1332695d3d4f472b21c061d8448d` adds owner-authenticated partial-refund requests with validated minor-unit amount, per-project idempotency, captured-payment/order matching, cumulative remaining-balance checks, encrypted server-side credentials, and fail-closed handling of uncertain provider responses.
 - Migration `0025_website_store_refund_active_guard.sql` commit `43cad93d8d93f0cdfec21dc6ec4021bcf8cdd7e1` adds a unique partial index allowing at most one requested/pending refund per payment attempt while allowing subsequent refunds after processed/failed outcomes.
@@ -1761,11 +1761,11 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Follow-up binding correction commit `77a452343f042b9070d122e07027789fc60c38a3` scopes cumulative refund aggregation to the correct payment attempt.
 - Regression test commit `ff2c07b459bdd5e6b2af129a4c1e3f6116c8f734` covers a processed partial refund without prematurely marking the whole order refunded; test mock cleanup commit `940524a574ce030a62c09c5d04e7081fc161820f` removes duplicate query handling.
 - Earlier CI run `47089337990` failed 326/328 because legacy webhook test mocks did not account for the new refund-ledger lookup; the test mocks were updated. Workflow run `47089572481` passed: **329/329 tests passed, 0 failed, 0 skipped**; Vite production build passed. Dedicated Website Studio Preview D1 reported **25 migrations applied**, Pages Preview `DB` binding read back successfully, and isolated Shared Hosting Preview D1 preparation passed. Pages Production binding remained unchanged. Cloudflare Access/full Shared Hosting Preview remained gated/skipped.
-- This validates code and automated Preview preparation only; live merchant refunds and owner UI for issuing/viewing partial refunds remain outstanding. No Production deployment or live payment activation occurred.
+- This validates code and automated Preview preparation only; live merchant refunds remain outstanding. Owner UI for issuing/viewing partial refunds was subsequently implemented and validated in WS-PAY-016/019. No Production deployment or live payment activation occurred.
 
-## WS-PAY-016 — Owner partial-refund history and Store Manager controls (CI pending)
+## WS-PAY-016 — Owner partial-refund history and Store Manager controls (CI passed)
 
-**Status:** OWNER API HISTORY AND UI CONTROLS COMMITTED; focused list-history regression test committed; latest CI validation pending.
+**Status:** OWNER API HISTORY AND UI CONTROLS COMMITTED; focused list-history regression test and CI/build/Preview D1 validation passed (329/329).
 
 - Owner order-list API commit `16dd2ef3f8d6c0631db670c0ebdf0b5921e21433` returns tenant-scoped partial/full refund ledger history without exposing secrets or idempotency keys.
 - Store Manager UI commit `2e0f2549ead925ca5a6d6d0c9ecdc876fe276926` adds a partial refund amount field and explicit confirmation, refreshes order history after submission, displays each refund record/status/provider ID, and suppresses the legacy full-refund button once partial-ledger history exists to avoid over-refunding.
@@ -1775,28 +1775,28 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 **WS-PAY-016 validation:** workflow run `47090298213` completed successfully on the six-document recording commit `16bd38def25318dd6e98760e67a86f5360464388`, including owner partial-refund history test `8e1d210675ddc4d6592ffb4ce86a4ff61484cc57`. Website Studio suite: **329/329 passed, 0 failed, 0 skipped**; Vite production build passed. Dedicated Preview D1 had **25 migrations applied** and Pages Preview `DB` binding read back; isolated Shared Hosting Preview D1 preparation passed. Production binding unchanged; Cloudflare Access/full Shared Hosting Preview remain gated/skipped.
 
-## WS-PAY-017 — Block legacy full refunds after partial refund activity (CI pending)
+## WS-PAY-017 — Block legacy full refunds after partial refund activity (CI passed)
 
 - API hardening commit `94ee18d3a8d2dca5b4c76d5d20943d88fb7453dc` checks the partial-refund ledger before allowing the legacy full-refund endpoint, preventing a second full-value refund after any requested, pending or processed partial refund.
 - Regression test commit `fcace47340ad9b59ae1dc2a39a988570287552eb` verifies that the legacy endpoint rejects the over-refund and never calls Razorpay when partial-refund balance is already reserved.
-- CI workflow for the hardening commit is still running; final result pending. No live refund or Production change.
+- Workflow run `47090393563` passed with 329/329 tests and Preview D1 validation; no live refund or Production change.
 
 **WS-PAY-017 validation:** workflow run `47090393563` passed on API hardening commit `94ee18d3a8d2dca5b4c76d5d20943d88fb7453dc`: **329/329 tests passed, 0 failed, 0 skipped**; Vite production build passed. Dedicated Website Studio Preview D1 identity check succeeded with **25 migrations applied**, Pages Preview `DB` binding read back successfully, and isolated Shared Hosting Preview D1 preparation passed. Production binding unchanged; Access/full Shared Hosting Preview remain gated/skipped. The legacy full-refund endpoint now fails closed if the partial-refund ledger already reserves any amount.
 
-## WS-PAY-018 — Partial-refund failure and cumulative completion regression coverage (CI pending)
+## WS-PAY-018 — Partial-refund failure and cumulative completion regression coverage (CI passed)
 
 - Added webhook tests for refund.failed state handling and cumulative processed refunds reaching the full captured amount in commit `2711db50da6ccd86d9afea4e773fdeec40c6e9ae`.
-- The first CI run `47090787032` failed because the new cumulative-completion test fixture had a missing closing brace (324 passed, one test file failed to parse); corrected fixture commit `ac4731623f17d97ea115ff010c085a069fd9f649` fixes the syntax. The next CI run is pending; do not mark these new tests passed until verified.
+- The first CI run `47090787032` failed because the new cumulative-completion test fixture had a missing closing brace (324 passed, one test file failed to parse); corrected fixture commit `ac4731623f17d97ea115ff010c085a069fd9f649` fixes the syntax; the final corrected test run is recorded below.
 
-**WS-PAY-018 test correction:** the corrected fixture then exposed a second test-data issue: a fabricated Razorpay refund ID contained an underscore not allowed by the provider-ID validator (331 passed, 1 failed in run `47090988395`). Fixture commit `9c95e1892c5dd4ea42c0dedb317f578c01e3085d` now uses a valid provider-shaped ID; CI is pending. Application code was not changed by this fixture correction.
+**WS-PAY-018 test correction:** the corrected fixture then exposed a second test-data issue: a fabricated Razorpay refund ID contained an underscore not allowed by the provider-ID validator (331 passed, 1 failed in run `47090988395`). Fixture commit `9c95e1892c5dd4ea42c0dedb317f578c01e3085d` now uses a valid provider-shaped ID; final workflow run `47091188091` passed 332/332. Application code was not changed by this fixture correction.
 
 **WS-PAY-018 validation:** workflow run `47091188091` passed on corrected fixture commit `9c95e1892c5dd4ea42c0dedb317f578c01e3085d`: **332/332 tests passed, 0 failed, 0 skipped**; Vite production build passed. Dedicated Website Studio Preview D1 was identity-checked with **25 migrations applied**, Pages Preview `DB` binding read back successfully, and isolated Shared Hosting Preview D1 preparation passed. Production binding unchanged; Access/full Shared Hosting Preview remain gated/skipped. Partial-refund processed, failed, and cumulative-full-completion webhook regression tests now pass.
 
-## WS-PAY-019 — Owner refund balance summary and remaining amount guidance (CI pending)
+## WS-PAY-019 — Owner refund balance summary and remaining amount guidance (CI passed)
 
 - Owner order-list API commit `3467ac7a48ac60a30d940256e47f7a19fdcaadf9` derives processed, reserved (requested/pending/processed), and remaining refundable minor-unit totals from the refund ledger, with backward-compatible fallback to legacy full-refund fields.
 - Store Manager UI commit `f2140bdf68ecf9979dfafdf06b0c207b158b6e86` displays refunded/reserved/remaining balances and constrains the partial-refund input maximum to the remaining amount.
 - Regression test commit `b492945c3b6d6a2324062a984accd9d59a3c4d15` checks the 5,000 processed / 5,000 reserved / 15,500 remaining example against a 20,500 captured payment.
-- CI workflow run `47091554033` was queued at record time; test totals, build and Preview migration validation remain pending. No live refund or Production change.
+- Workflow run `47091554033` passed with 332/332 tests, production build, and 25-migration isolated Preview D1 validation. No live refund or Production change.
 
 **WS-PAY-019 validation:** workflow run `47091554033` passed on regression-test commit `b492945c3b6d6a2324062a984accd9d59a3c4d15`: **332/332 tests passed, 0 failed, 0 skipped**; Vite production build passed. Dedicated Website Studio Preview D1 reported **25 migrations applied**, Pages Preview `DB` binding read back successfully, and isolated Shared Hosting Preview D1 preparation passed. Pages Production binding unchanged; Access/full Shared Hosting Preview remain gated/skipped.
