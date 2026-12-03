@@ -580,3 +580,17 @@ This update reconciles older checklist text in this document against the active 
 - Owner UI commit: `2c20d5a782b4ddfa6dbc26db536a5cdf50c2f843` — displays refund state and hides the refund action while a request is requested/pending/processed.
 - Additional tests: uncertain provider response `6eb1040228cb1aa46789d8dae7786daf7310f379`; refund.failed webhook `1a5c1eaa5076e4684c28ae9cb2a1663a17431a7b`.
 - CI/Preview D1 validation pending. Full refund only; partial refunds and live merchant verification remain outstanding.
+
+## Permanent development continuity and recordkeeping rule (confirmed 2026-12-03)
+
+The Git repository's Development Diary, master plan, unified roadmap, Website Studio completion plan, six-step tracker, and implementation traceability are the durable project record and source of truth. Their purpose is to prevent loss of completed work, preserve the agreed development path across unexpected mobile lag/new chats, and make completed, in-progress, blocked, and remaining work recoverable without restarting or guessing.
+
+Mandatory workflow for every development increment, small or large:
+1. Before starting, inspect the current development branch HEAD, master scope, latest diary/tracker/traceability entries, relevant source/migrations/tests, and latest CI/Preview evidence. Resume from the exact verified next task; do not rely only on chat memory or stale summaries.
+2. After each completed increment, immediately update the Development Diary and all five companion control documents on the active development branch. Record task ID, concise change, source/migration/test files, commit SHA(s), CI run and exact test totals, build result, Preview D1/migration/binding evidence, and Production safety status as applicable.
+3. If CI, Preview, or deployment is still pending, record it as pending; if gated/skipped/blocked, state that plainly. Never invent evidence or mark a task complete before verification.
+4. Re-fetch all six documents and branch HEAD after writes to verify the entries actually exist on GitHub. Do not tell the user a record is saved until this read-back succeeds.
+5. On every new chat or interruption, use these GitHub records and the actual branch state to continue from the recorded next step. Do not restart completed work, change direction, or alter Production main/Production D1 unless explicitly authorized.
+6. Preserve an auditable distinction between code complete, automated tests passed, Preview validated, Production deployed, and real merchant/payment activation. These are separate milestones.
+
+This rule is permanent for the AI CREATION UNIVERSE project and applies to every subsequent Website Studio/payment increment.
