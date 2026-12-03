@@ -29,7 +29,10 @@ function mock(ownerHash) {
           return {
             async first() {
               if (query.includes("SELECT owner_key_hash")) return { owner_key_hash: ownerHash };
-              if (query.includes("SELECT provider,key_id,enabled,updated_at FROM website_store_payment_accounts")) return paymentAccounts.find(item => item.project_id === values[0]) || null;\n              if (query.includes("SELECT id,project_id,customer_email,currency,total_minor,payment_status,status FROM website_store_orders")) return orders.find(item => item.id === values[0] && item.project_id === values[1]) || null;\n              if (query.includes("SELECT order_id,gateway_order_id,amount_minor,currency,status FROM website_store_order_payments")) return paymentAttempts.find(item => item.project_id === values[0] && (item.idempotency_key === values[1] || item.order_id === values[2])) || null;\n              if (query.includes("SELECT key_id,encrypted_key_secret,enabled FROM website_store_payment_accounts")) return paymentAccounts.find(item => item.project_id === values[0]) || null;
+              if (query.includes("SELECT provider,key_id,enabled,updated_at FROM website_store_payment_accounts")) return paymentAccounts.find(item => item.project_id === values[0]) || null;
+              if (query.includes("SELECT id,project_id,customer_email,currency,total_minor,payment_status,status FROM website_store_orders")) return orders.find(item => item.id === values[0] && item.project_id === values[1]) || null;
+              if (query.includes("SELECT order_id,gateway_order_id,amount_minor,currency,status FROM website_store_order_payments")) return paymentAttempts.find(item => item.project_id === values[0] && (item.idempotency_key === values[1] || item.order_id === values[2])) || null;
+              if (query.includes("SELECT key_id,encrypted_key_secret,enabled FROM website_store_payment_accounts")) return paymentAccounts.find(item => item.project_id === values[0]) || null;
               if (query.includes("SELECT * FROM website_store_products WHERE project_id=? AND slug=?")) return products.find(item => item.project_id === values[0] && item.slug === values[1] && item.is_active === 1) || null;
               if (query.includes("SELECT currency,cod_enabled")) return settings;
               if (query.includes("SELECT store_name,currency")) return settings;
