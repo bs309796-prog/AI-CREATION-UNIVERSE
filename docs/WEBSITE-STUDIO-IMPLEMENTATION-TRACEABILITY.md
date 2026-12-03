@@ -782,3 +782,11 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Earlier exact code/test head `bbfb36a611097953aff7c877b80de47eb8eaeceb` passed 402/402 tests and build. New CRC test head now supersedes it with 403/403.
 - Cloudflare Preview deployment confirmed for documentation commit `b594072242eaac8b125c0c22e70a1a235c4eac37` at `https://076a9778.ai-creation-universe.pages.dev`; that deployment includes the streaming implementation and real JSZip normal-path test, but predates the latest CRC-failure test-only commit. No latest-head Preview confirmation or browser/device acceptance is claimed.
 - WS-ED-015 remains IN PROGRESS pending user/browser acceptance: nested CSS/images, ZIP export round-trip, multi-HTML rejection without mutating the active project, and folder import. PR #13 remains OPEN/DRAFT/UNMERGED; Production `main`, D1, DNS, secrets and customer data unchanged.
+
+
+## 2026-12-03 — WS-ED-015 latest ledger/Preview checkpoint
+
+- Latest docs head `a0b22dc127f17a7bb647f55ec0c50fd7bed6cd8b` passed Actions run `47066374830`: **403/403 tests passed, 0 failed, 0 skipped**; Vite production build succeeded. Cloudflare Preview smoke step skipped.
+- Cloudflare Pages confirmed successful Preview for docs commit `3941f38d8008e7d3d7a62c3d06cd53e93f936d0c` at `https://70ea896f.ai-creation-universe.pages.dev`. This commit includes the current ZIP streaming source and real JSZip stream/CRC regression tests. Browser/device acceptance still requires direct Preview use.
+- WS-ED-015 remains IN PROGRESS until nested CSS/images, ZIP round-trip, invalid multi-HTML rejection without project mutation, and folder import are accepted in the browser. WS-ED-016 remains IN PROGRESS pending token propagation, reusable package round-trip, linked update/unlink/delete and exported HTML acceptance. Step 1 remains active; Step 2 not started.
+- PR #13 remains OPEN/DRAFT/UNMERGED on development branch `website-studio-step1-editor-accessibility` against `website-studio-completion`. Production `main`, D1, DNS, secrets and customer data unchanged.
