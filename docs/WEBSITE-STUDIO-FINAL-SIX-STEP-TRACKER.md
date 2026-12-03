@@ -778,3 +778,6 @@ Production main and Production D1 remain unchanged.
 
 
 **Pagination exact-head CI passed:** Workflow `47223346149` on `3afb1476`: **358/358 tests**, zero failures/skips; Vite production build passed. Separate Build Check `47223346088` was still running. Preview runtime gate remains open; Production unchanged.
+
+
+**Pagination metadata follow-up (2026-12-04):** Collector now rejects responses missing `result_info.total_pages` instead of assuming one page; added regression. Commits `bfdf61ee`, `87ee2501`. CI pending. Prior 358/358 pass validates the immediately previous collector revision only. Production unchanged.
