@@ -96,6 +96,8 @@ export function normalizeReusableComponents(inputComponents, options) {
     }], options);
     const section = normalized[0]?.sections?.[0];
     if (!section) return null;
+    // A library source is a template, never an instance linked to another symbol.
+    section.linkedComponentId = "";
     let id = typeof component.id === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(component.id)
       ? component.id : options.nextId();
     while (usedIds.has(id)) id = options.nextId();
