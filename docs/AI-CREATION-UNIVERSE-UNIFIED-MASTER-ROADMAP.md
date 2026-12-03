@@ -553,3 +553,11 @@ When the owner shares this roadmap or says "check the master plan and continue":
 6. Continue from the real next task. Do not ask the owner to repeat known vision or completed tests; do not claim completion without evidence.
 
 **Compact vision reminder:** Build AI Creation Universe as a premium, coherent, genuinely functional and memorable global AI creation platform—Website Studio first, then the owner's intended Nexus tournament business sequence, then the remaining Studios and shared systems. Users should be delighted by real usefulness and quality, not hype. Preserve every approved requirement, protect the owner's budget and production systems, and earn trust through working features and evidence.
+
+
+
+## Owner delivery sequence and evidence checkpoint — 2026-12-03
+
+**Mandatory owner sequence:** Website Studio development reaches 100% → separate consolidated testing/audit/bug fixing → NEXUS ESPORTS tournament website is completed and published → tournament revenue is reinvested into AI CREATION UNIVERSE. Game Studio must not be started before these stages; it is not the next priority.
+
+Current Website Studio development branch head: `0655b6afa3ee374e4e2c8ba781e7572aa00c4cde`; Production `main`: `b5f5ad1eef6e51defbd337790f5d88a78a8acb1a` (unchanged). CI run `47070434841` failed because the first test correction introduced invalid JavaScript regex syntax (274 passed / 1 failed). Follow-up commit `0655b6afa3ee374e4e2c8ba781e7572aa00c4cde` corrected the test using literal source checks; CI `47070828792` was still pending at update time. PR #13 remains Draft/open/unmerged. Preview D1 preparation succeeded; R2/Worker and Access remain gated. Do not treat any of these source/CI/Preview facts as final Website Studio acceptance or Production release.
