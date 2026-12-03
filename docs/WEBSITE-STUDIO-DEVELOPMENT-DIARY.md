@@ -34,3 +34,14 @@
 
 ## Evidence policy
 Record every completed substep immediately with date, exact commit, CI/build result, Preview/database/deployment evidence, and any blocked dependency. Never mark a feature complete based only on source code or unit tests when its required runtime/storage integration is not yet available.
+
+
+### WS-MEDIA-002 — Browser-side media optimization
+**Date:** 2026-12-03  
+**Status:** SOURCE COMMITTED — routine CI pending at diary entry time.
+
+- Commit: c085c8cfb88ceb50556f1a58fcded627e8820d41.
+- Non-GIF images are resized to a maximum 1400 px dimension and converted to WebP/JPEG; a second 1000 px compression pass is attempted if needed.
+- Stored uploads are capped at 300 KB; animated GIFs are preserved and capped at 300 KB. The source file is still capped at 5 MB before optimization.
+- Filename extension follows the optimized MIME type.
+- CI run 47073505521 was queued when this entry was written. Do not mark this increment validated until the final workflow and build result are inspected.
