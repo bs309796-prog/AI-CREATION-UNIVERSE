@@ -728,3 +728,15 @@ This update reconciles older checklist text in this document against the active 
 
 
 **Follow-up validation:** workflow `47082573277` passed on payment-state guard commit `bbee2f247e5dbcd045762ad13d039163768f0725` — **304/304 tests passed, 0 failed, 0 skipped**; Vite build, isolated Preview D1 and Shared Hosting Preview D1-only jobs passed. No Production deployment was performed.
+
+
+## WS-PAY-005 — Signed Razorpay webhook reconciliation
+**Date:** 2026-12-03  
+**Status:** SOURCE, TENANT-SCOPED MIGRATION AND FOCUSED TESTS COMMITTED; CI/Preview validation pending.
+
+- Webhook handler commit: `fa955273b4c385dc34184cb844b8b3696811a032`.
+- Focused tests commit: `0e0fb4835219e400306f9759d9e35ddcafcfe18a`.
+- Tenant idempotency migration commit: `f51325f9af76e4e3180e49e108a73f39089b8058`; migration index-order correction: `12ced28ede320f03a9214e3fd648aec1f89999b9`.
+- Added `/api/website-store-webhook`: bounded exact-raw-body read, Razorpay signature validation using the project's encrypted webhook secret, project/order lookup from stored gateway IDs, event payload digest and idempotent event ledger, payment authorized/captured/failed reconciliation, and full-refund reconciliation. Duplicate processed events do not reapply state changes; mismatched amount/currency/order is rejected.
+- Corrected webhook event uniqueness to `(provider, project_id, provider_event_id)`, because multiple Website tenants may have separate Razorpay merchant accounts. The table rebuild preserves existing event rows and recreates its index after the old table is dropped.
+- Focused tests cover captured-payment reconciliation, duplicate delivery, invalid signatures and amount mismatch. Online checkout remains disabled; no merchant secret or Production deployment was configured.
