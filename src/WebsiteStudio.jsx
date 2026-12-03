@@ -5,7 +5,8 @@ import JSZip from "jszip";
 import { getContactSubmitUrl, safeLinkTarget } from "./studio/website-links.js";
 import { safePublishedUrl } from "./studio/website-urls.js";
 import { csvCell } from "./studio/csv.js";
-import { normalizeSectionDesign } from "./studio/section-design.js";\nimport { normalizeWebsiteDesignTokens } from "./studio/design-tokens.js";
+import { normalizeSectionDesign } from "./studio/section-design.js";
+import { normalizeWebsiteDesignTokens } from "./studio/design-tokens.js";
 import { auditCustomHtmlAccessibility } from "./studio/accessibility-audit.js";
 import { countUnbundledAssetReferences, countUnbundledNavigationReferences, countUnbundledStylesheetReferences, countUnbundledCssReferences, countRemovedSrcsetReferences } from "./studio/html-import.js";
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
@@ -408,7 +409,8 @@ function normalizeWebsite(input, identityFallback = null) {
   const validOwnerKey = value => typeof value === "string" &&
     /^[A-Za-z0-9_-]{40,64}$/.test(value);
 
-  const customFonts = normalizeCustomFonts(input.customFonts);\n  const designTokens = normalizeWebsiteDesignTokens(input.theme?.designTokens, input.theme);
+  const customFonts = normalizeCustomFonts(input.customFonts);
+  const designTokens = normalizeWebsiteDesignTokens(input.theme?.designTokens, input.theme);
   const pages = normalizeWebsitePages(input.pages, {
     nextId: makeId,
     slugify,
@@ -4467,11 +4469,21 @@ export default function WebsiteStudio({ onBack }) {
             <label htmlFor="ws-section-background">Section Background Color</label>
             <input id="ws-section-background" type="color" style={{ ...inputStyle, height: 46, padding: 4 }}
               value={activeSection.backgroundColor || website.theme.surface || "#ffffff"}
-              onChange={e => updateSection(activeSection.id, { backgroundColor: e.target.value, backgroundToken: "" })} />\n            <label htmlFor="ws-section-background-token">Background Design Token</label>\n            <select id="ws-section-background-token" style={inputStyle} value={activeSection.backgroundToken || ""}\n              onChange={e => updateSection(activeSection.id, { backgroundToken: e.target.value, backgroundColor: "" })}>\n              <option value="">Custom / none</option><option value="background">Background</option><option value="surface">Surface</option><option value="accent">Accent</option><option value="text">Text</option>\n            </select>
+              onChange={e => updateSection(activeSection.id, { backgroundColor: e.target.value, backgroundToken: "" })} />
+            <label htmlFor="ws-section-background-token">Background Design Token</label>
+            <select id="ws-section-background-token" style={inputStyle} value={activeSection.backgroundToken || ""}
+              onChange={e => updateSection(activeSection.id, { backgroundToken: e.target.value, backgroundColor: "" })}>
+              <option value="">Custom / none</option><option value="background">Background</option><option value="surface">Surface</option><option value="accent">Accent</option><option value="text">Text</option>
+            </select>
             <label htmlFor="ws-section-text-color">Section Text Color</label>
             <input id="ws-section-text-color" type="color" style={{ ...inputStyle, height: 46, padding: 4 }}
               value={activeSection.textColor || website.theme.text || "#172033"}
-              onChange={e => updateSection(activeSection.id, { textColor: e.target.value, textToken: "" })} />\n            <label htmlFor="ws-section-text-token">Text Design Token</label>\n            <select id="ws-section-text-token" style={inputStyle} value={activeSection.textToken || ""}\n              onChange={e => updateSection(activeSection.id, { textToken: e.target.value, textColor: "" })}>\n              <option value="">Custom / none</option><option value="text">Text</option><option value="background">Background</option><option value="surface">Surface</option><option value="accent">Accent</option>\n            </select>
+              onChange={e => updateSection(activeSection.id, { textColor: e.target.value, textToken: "" })} />
+            <label htmlFor="ws-section-text-token">Text Design Token</label>
+            <select id="ws-section-text-token" style={inputStyle} value={activeSection.textToken || ""}
+              onChange={e => updateSection(activeSection.id, { textToken: e.target.value, textColor: "" })}>
+              <option value="">Custom / none</option><option value="text">Text</option><option value="background">Background</option><option value="surface">Surface</option><option value="accent">Accent</option>
+            </select>
             <label htmlFor="ws-section-text-align">Text Alignment</label>
             <select id="ws-section-text-align" style={inputStyle} value={activeSection.textAlign || "center"}
               onChange={e => updateSection(activeSection.id, { textAlign: e.target.value })}>
