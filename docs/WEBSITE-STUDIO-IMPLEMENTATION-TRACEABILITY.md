@@ -991,7 +991,7 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Finding: the wrapper currently checks only the last batch statement (event acknowledgement) for one changed row. It does not validate each preceding financial UPDATE. A conditional UPDATE may affect zero rows while the event row is still marked processed. The standalone partial-refund processed UPDATE is also not checked before refund totals are calculated.
 - Required implementation: per-branch expected change counts, explicit safe idempotency handling, all batch item validation, and retryable failure without terminal acknowledgement when a required financial write is not applied.
 - Required tests: zero-row and partial-batch cases for payment authorized/failed and partial/legacy refund processed/failed, plus exact-head CI.
-- Current status: **finding confirmed; no source change yet**. Current PR #15 head `669a85d02172100b206e7e84b07497b75d5a8f97`; workflow `47107109931` test/build succeeded but Preview smoke skipped due missing Cloudflare Access service-token secrets. WS-PAY-024 migration `0027` Preview application/verification remains outstanding. Production unchanged.
+- Current status: **IMPLEMENTED; exact-head CI VALIDATED (347/347)** on source/test commit `163ba9784f3a15dac1a81fc6913f954a987559e8`, workflow `47165700902`. Cloudflare Preview runtime and migration `0027` application/verification remain outstanding because Access service-token secrets are not configured. Production unchanged.
 
 
 ### WS-PAY-025 implementation update — 2026-12-03
