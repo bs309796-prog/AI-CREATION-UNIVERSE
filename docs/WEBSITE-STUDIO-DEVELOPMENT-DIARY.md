@@ -526,3 +526,13 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Code commits: `596e52a2f44577d3a28bb3aecf74025fdcabc6b2`, `24ee2246d79fb9ca7ce90c16c348b1dac5ea774d`; migration `c1841632bdc30a41bd085a46ad7f2eb2e5eafd30`; tests `f5f4b1baedacf9bbedfd21f3fe2eaeec53fa9282`.
 - Exact-head CI run `47102193913` on `f5f4b1baedacf9bbedfd21f3fe2eaeec53fa9282` completed successfully: **338/338 tests passed, 0 failed, 0 skipped**, production build passed. Preview smoke reached Cloudflare Access sign-in; service-token secrets are absent, so app-shell/bundle/API runtime checks were skipped. This is not Preview runtime acceptance.
 - PR #15 remains open/Draft; Production `main` and Production D1 unchanged. No live Razorpay transaction or refund was initiated.
+
+
+## 2026-12-03 — WS-PAY-024 fencing-token audit finding (IN PROGRESS; NOT FIXED)
+
+- Reviewed the current PR #15 head `0ae6b542186ceadda9f3ed014c89d5755ad0bf9f` and the webhook handler after WS-PAY-023.
+- Confirmed the five-minute lease claim prevents ordinary concurrent duplicate deliveries, and the exact test commit `f5f4b1baedacf9bbedfd21f3fe2eaeec53fa9282` has CI run `47102193913` passing 338/338 tests plus the production build.
+- Additional race audit found a remaining edge case: if an old worker continues after its five-minute lease expires and a retry worker takes over, the old worker's financial-state UPDATE statements are not consistently fenced by the current `processing_started_at` claim token. The terminal event update is fenced, but that alone does not prevent a stale worker from reaching payment/refund mutations.
+- WS-PAY-024 is therefore **OPEN / BLOCKING**: add claim-token fencing to every payment/refund side effect (including batched updates), check affected-row counts, and add a regression test simulating lease takeover while the first worker is still running. Do not mark WS-PAY-023 as fully production-safe until this is fixed and validated.
+- Latest PR head `0ae6b542186ceadda9f3ed014c89d5755ad0bf9f` is documentation-only after the tested commit; workflow lookup found no CI run for that latest head. Preview smoke is also not accepted: Cloudflare Access secrets are absent and app-shell/bundle/API checks are skipped.
+- PR #15 remains open/Draft (61 ahead / 0 behind); Production `main`, Production D1 and live Razorpay processing remain unchanged. No credentials or secrets were changed.
