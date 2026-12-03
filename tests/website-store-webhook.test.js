@@ -141,6 +141,25 @@ async function configuredDb() {
   db.encryptedSecret = await encryptPaymentSecret(WEBHOOK_SECRET, { PAYMENT_ENCRYPTION_KEY: KEY });
   return db;
 }
+
+async function resumeAfterClaimTakeover(db, body, eventId) {
+  let announceClaim;
+  let releaseWorker;
+  const claimed = new Promise(resolve => { announceClaim = resolve; });
+  const resume = new Promise(resolve => { releaseWorker = resolve; });
+  db.afterClaim = async row => { announceClaim(row); await resume; };
+  const pending = invoke(db, body, eventId);
+  const row = await claimed;
+  row.processing_started_at = new Date(Date.now() + 1000).toISOString();
+  row.processing_claim_token = "worker-b-claim-token";
+  releaseWorker();
+  const result = await pending;
+  assert.equal(result.status, 409);
+  assert.equal(row.processing_status, "received");
+  assert.equal(row.processing_claim_token, "worker-b-claim-token");
+  return row;
+}
+
 function capturedEvent(paymentId = "pay_gateway123", amount = 20500) {
   return { event: "payment.captured", payload: { payment: { entity: { id: paymentId, order_id: "order_gateway123", amount, currency: "INR", status: "captured" } } } };
 }
@@ -312,4 +331,42 @@ test("stale webhook worker cannot mutate financial records or clear a newer work
   assert.equal(db.order.payment_status, "unpaid");
   assert.equal(row.processing_status, "received");
   assert.equal(row.processing_claim_token, "worker-b-claim-token");
+});
+
+test("stale worker cannot apply payment authorization or failure after takeover", async () => {
+  for (const eventName of ["payment.authorized", "payment.failed"]) {
+    const db = await configuredDb();
+    const body = { event: eventName, payload: { payment: { entity: { id: "pay_gateway123", order_id: "order_gateway123", amount: 20500, currency: "INR", status: eventName === "payment.authorized" ? "authorized" : "failed", error_code: "BANK_ERROR", error_description: "Declined" } } } };
+    await resumeAfterClaimTakeover(db, body, eventName === "payment.authorized" ? "evt_stale_auth_123" : "evt_stale_fail_123");
+    assert.equal(db.attempt.status, "created");
+    assert.equal(db.attempt.gateway_payment_id, null);
+    assert.equal(db.order.payment_status, "unpaid");
+  }
+});
+
+test("stale worker cannot apply partial-refund processed or failed updates after takeover", async () => {
+  for (const eventName of ["refund.processed", "refund.failed"]) {
+    const db = await configuredDb();
+    Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured" });
+    Object.assign(db.order, { payment_status: "paid" });
+    db.refunds.push({ id: "refund-row-stale", project_id: PROJECT, order_id: db.attempt.order_id, payment_attempt_id: "attempt-1", gateway_payment_id: "pay_gateway123", gateway_refund_id: null, amount_minor: 5000, currency: "INR", status: "pending" });
+    const body = { event: eventName, payload: { refund: { entity: { id: "rfnd_stale123", payment_id: "pay_gateway123", amount: 5000, currency: "INR", status: eventName === "refund.processed" ? "processed" : "failed", error_description: "Refund rejected", notes: { refund_record_id: "refund-row-stale" } } } } };
+    await resumeAfterClaimTakeover(db, body, eventName === "refund.processed" ? "evt_stale_partproc_123" : "evt_stale_partfail_123");
+    assert.equal(db.refunds[0].status, "pending");
+    assert.equal(db.attempt.status, "captured");
+    assert.equal(db.order.payment_status, "paid");
+  }
+});
+
+test("stale worker cannot apply legacy full-refund processed or failed updates after takeover", async () => {
+  for (const eventName of ["refund.processed", "refund.failed"]) {
+    const db = await configuredDb();
+    Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured", refund_status: "pending" });
+    Object.assign(db.order, { payment_status: "paid" });
+    const body = { event: eventName, payload: { refund: { entity: { id: "rfnd_legacy123", payment_id: "pay_gateway123", amount: 20500, currency: "INR", status: eventName === "refund.processed" ? "processed" : "failed", error_description: "Refund rejected" } } } };
+    await resumeAfterClaimTakeover(db, body, eventName === "refund.processed" ? "evt_stale_legacyproc_123" : "evt_stale_legacyfail_123");
+    assert.equal(db.attempt.status, "captured");
+    assert.equal(db.attempt.refund_status, "pending");
+    assert.equal(db.order.payment_status, "paid");
+  }
 });
