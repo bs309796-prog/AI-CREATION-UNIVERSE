@@ -1499,3 +1499,8 @@ Do not describe the Website Studio as complete until the development scope above
 
 - Fixed duplicate-section behavior: duplicated linked instances now receive a fresh section ID and no linked symbol ID, preventing unintended synchronization.
 - Implementation `49fc9c2`; regression test `affe9667`. Exact-head CI/Preview pending; prior 384/384 test result does not cover this new commit. Browser acceptance pending; PR #13 remains unmerged and production untouched.
+
+## WS-ED-016 — preserve valid library entries past malformed records — 2026-12-03
+
+- Fixed normalization so malformed reusable component records do not consume the 30-valid-component quota. Valid records later in the input are retained up to the cap.
+- Implementation `6dd0ea9`; regression test `189d559`. Exact-head CI/Preview pending; prior `36bd6a1` result was 385/385 and does not cover this change. Browser acceptance pending; production untouched.
