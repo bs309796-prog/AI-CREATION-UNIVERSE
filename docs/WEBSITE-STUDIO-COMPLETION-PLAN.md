@@ -1946,7 +1946,7 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Audit finding in `functions/api/website-store-webhook.js`: claim-scoped batch wrapper checks only the final event-row update. It does not validate each preceding payment/order/refund UPDATE result. Several branches can mark the webhook event processed even when a conditional financial mutation affected zero rows. The standalone partial-refund processed UPDATE also lacks an affected-row check before totals are recomputed.
 - Required fix: define branch-specific expected row counts and intentional idempotent outcomes; verify every financial mutation result (including each D1 batch item) before marking the event processed; avoid acknowledging partial/failed state application. Keep stale claim-token fencing from WS-PAY-024.
 - Required regression coverage: forced zero-row writes and mixed batch results for payment authorized/failed, partial refund processed/failed, and legacy full refund processed/failed; verify event remains retryable/failed and no inconsistent order/payment state is committed.
-- Status: **AUDIT FINDING CONFIRMED; IMPLEMENTATION PENDING**. Do not merge PR #15, deploy Production, apply migration 0027 to Production, or activate live Razorpay until WS-PAY-025 and Preview release gates are cleared.
+- Status: **IMPLEMENTATION + EXACT-HEAD CI VALIDATED (347/347); PREVIEW RUNTIME PENDING**. Do not merge PR #15, deploy Production, apply migration 0027 to Production, or activate live Razorpay until isolated Preview runtime and migration verification gates are cleared.
 
 
 ### WS-PAY-025 — implementation and exact-head CI update (2026-12-03)
