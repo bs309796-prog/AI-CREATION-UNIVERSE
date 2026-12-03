@@ -2,7 +2,7 @@ import { getPlatformUser } from "./_platform-auth.js";
 import { verifyWebsitePublicOrigin, withWebsiteCors, websitePreflightResponse } from "./_website-public-origin.js";
 import { previewDatabaseIsolated, previewDatabaseIsolationError } from "./_contact.js";
 import { decryptPaymentSecret, encryptPaymentSecret, validateRazorpayCredentials } from "./_store-payment-vault.js";
-import { createRazorpayOrder, fetchRazorpayPayment, verifyRazorpayPaymentSignature } from "./_razorpay.js";
+import { createRazorpayOrder, createRazorpayRefund, fetchRazorpayPayment, verifyRazorpayPaymentSignature } from "./_razorpay.js";
 const PROJECT_RE=/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i, KEY_RE=/^[A-Za-z0-9_-]{40,64}$/, ID_RE=/^[A-Za-z0-9_-]{8,80}$/;
 function reply(data,status=200){return Response.json(data,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});}
 function clean(v,n=1000){return typeof v==="string"?v.trim().slice(0,n):"";}
@@ -177,6 +177,41 @@ export async function onRequestPost({request,env}){
  if(a==="remove_payment_credentials"){
   await env.DB.prepare("DELETE FROM website_store_payment_accounts WHERE project_id=?").bind(p).run();
   return send({success:true,removed:true});
+ }
+ if(a==="refund_online_order"){
+  const id=clean(b.id,80),idempotencyKey=clean(b.idempotencyKey,80);
+  if(!ID_RE.test(id)||!/^[A-Za-z0-9_-]{16,80}$/.test(idempotencyKey))return send({success:false,error:"A valid order ID and refund idempotency key are required."},400);
+  const order=await env.DB.prepare("SELECT id,project_id,total_minor,currency,payment_status,status FROM website_store_orders WHERE id=? AND project_id=? LIMIT 1").bind(id,p).first();
+  if(!order)return send({success:false,error:"Order not found."},404);
+  if(order.payment_status==="refunded")return send({success:true,alreadyRefunded:true,paymentStatus:"refunded"});
+  if(order.payment_status!=="paid")return send({success:false,error:"Only captured and paid online orders can be refunded."},409);
+  const attempt=await env.DB.prepare("SELECT id,gateway_payment_id,amount_minor,currency,status,refund_status,refund_idempotency_key,gateway_refund_id FROM website_store_order_payments WHERE project_id=? AND order_id=? ORDER BY attempt_number DESC LIMIT 1").bind(p,id).first();
+  if(!attempt||attempt.status!=="captured"||!attempt.gateway_payment_id||attempt.amount_minor!==order.total_minor||attempt.currency!==order.currency)return send({success:false,error:"A matching captured Razorpay payment was not found for this order."},409);
+  if(attempt.refund_idempotency_key===idempotencyKey){
+   if(attempt.gateway_refund_id)return send({success:true,reused:true,refund:{id:attempt.gateway_refund_id,amount:attempt.refund_amount_minor,currency:attempt.currency,status:attempt.refund_status}});
+   return send({success:false,error:"This refund request is already being processed or has failed. Refresh the order before retrying."},409);
+  }
+  if(["requested","pending","processed"].includes(attempt.refund_status))return send({success:false,error:"A refund request already exists for this payment. Refresh the order for its latest status."},409);
+  const account=await env.DB.prepare("SELECT key_id,encrypted_key_secret FROM website_store_payment_accounts WHERE project_id=? LIMIT 1").bind(p).first();
+  if(!account)return send({success:false,error:"Razorpay credentials are unavailable for this website."},503);
+  const keySecret=await decryptPaymentSecret(account.encrypted_key_secret,env);
+  const claimed=await env.DB.prepare("UPDATE website_store_order_payments SET refund_status='requested',refund_idempotency_key=?,refund_amount_minor=?,refund_failure_description='',updated_at=? WHERE id=? AND project_id=? AND status='captured' AND (refund_status IS NULL OR refund_status='failed')").bind(idempotencyKey,attempt.amount_minor,now,attempt.id,p).run();
+  if(!claimed.meta?.changes)return send({success:false,error:"Payment or refund state changed concurrently. Refresh orders and try again."},409);
+  let refund;
+  try{
+   refund=await createRazorpayRefund({keyId:account.key_id,keySecret,paymentId:attempt.gateway_payment_id,amountMinor:attempt.amount_minor,currency:attempt.currency,notes:{project_id:p,store_order_id:id}},env.RAZORPAY_FETCH||fetch);
+  }catch(error){
+   if(error?.uncertain)return send({success:false,error:"Razorpay refund status is unknown. Do not retry automatically; check the Razorpay merchant dashboard and refresh this order."},503);
+   await env.DB.prepare("UPDATE website_store_order_payments SET refund_status='failed',refund_failure_description=?,updated_at=? WHERE id=? AND project_id=? AND refund_idempotency_key=? AND refund_status='requested'").bind(String(error?.message||"Refund request failed.").slice(0,240),now,attempt.id,p,idempotencyKey).run();
+   return send({success:false,error:"Razorpay could not process the refund request. Review the merchant dashboard before trying again."},502);
+  }
+  const refundStatus=refund.status==="processed"?"processed":refund.status==="failed"?"failed":"pending";
+  await env.DB.batch([
+   env.DB.prepare("UPDATE website_store_order_payments SET gateway_refund_id=?,refund_amount_minor=?,refund_status=?,refund_failure_description=?,status=CASE WHEN ?='processed' THEN 'refunded' ELSE status END,updated_at=? WHERE id=? AND project_id=? AND refund_idempotency_key=?")
+    .bind(refund.id,refund.amount,refundStatus,refundStatus==="failed"?"Razorpay reported refund failure.":"",refundStatus,now,attempt.id,p,idempotencyKey),
+   ...(refundStatus==="processed"?[env.DB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid'").bind(now,id,p)]:[])
+  ]);
+  return send({success:true,refund:{id:refund.id,amount:refund.amount,currency:refund.currency,status:refundStatus},paymentStatus:refundStatus==="processed"?"refunded":"paid"},refundStatus==="failed"?502:200);
  }
  if(a==="get_settings"){
   const settings=await env.DB.prepare("SELECT store_name,currency,cod_enabled,shipping_fee_minor,tax_rate_bps,tax_label,tax_shipping_enabled FROM website_store_settings WHERE project_id=? LIMIT 1").bind(p).first();
