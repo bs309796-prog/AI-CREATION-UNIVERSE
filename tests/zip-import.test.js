@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import JSZip from "jszip";
 import {
   normalizeWebsiteZipPath,
   resolveWebsiteZipReference,
@@ -355,4 +356,22 @@ test("ZIP importer enforces actual decompressed byte limits while streaming entr
     }),
     /actual decompressed size limit/i
   );
+});
+
+
+test("ZIP importer integrates with real JSZip worker streams and verifies CRC", async () => {
+  const zip = new JSZip();
+  zip.file("index.html", "<html><head><title>Real JSZip</title></head><body><h1>Real archive</h1></body></html>");
+  zip.file("assets/hero.webp", new Uint8Array([9, 8, 7, 6, 5]));
+  const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE" });
+  class Parser { parseFromString() { return new FakeImportDocument(); } }
+  const result = await prepareWebsiteZipImport(blob, {
+    JSZip,
+    DOMParserCtor: Parser,
+    safeLinkTarget: value => value,
+    safeImageSource: value => value
+  });
+  assert.equal(result.name, "Real JSZip");
+  assert.equal(result.importedAssetCount, 0);
+  assert.match(result.html, /Imported/);
 });
