@@ -364,7 +364,7 @@ test("ZIP importer integrates with real JSZip worker streams and verifies CRC", 
   zip.file("index.html", "<html><head><title>Real JSZip</title></head><body><h1>Real archive</h1></body></html>");
   zip.file("assets/hero.webp", new Uint8Array([9, 8, 7, 6, 5]));
   const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE" });
-  class Parser { parseFromString() { return new FakeImportDocument(); } }
+  class Parser { parseFromString() { const document = new FakeImportDocument(); document.title = "Real JSZip"; return document; } }
   const result = await prepareWebsiteZipImport(blob, {
     JSZip,
     DOMParserCtor: Parser,
