@@ -616,3 +616,8 @@ For every task update, record:
 
 - Normalization now skips malformed library records while collecting up to 30 valid components, instead of slicing the first 30 raw entries and potentially dropping valid later entries.
 - Implementation `6dd0ea9`; regression test/current code-test head `189d559`. Exact-head CI/Preview pending; previous 385/385 result applies only to `36bd6a1`. WS-ED-016 IN PROGRESS; production untouched.
+
+## 2026-12-03 — safe bounded reusable ID collision handling
+
+- Reusable component normalization now validates IDs returned by the helper and resolves collisions with suffixes instead of unbounded repeated helper calls.
+- Implementation `ab57d78`; regression tests `d6b9658` plus expected suffix-order correction `a420b18`. Exact-head CI/Preview pending; previous 386/386 applies only to earlier head `8b19d4c`. WS-ED-016 IN PROGRESS; production untouched.
