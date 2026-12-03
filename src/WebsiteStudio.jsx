@@ -4535,16 +4535,22 @@ export default function WebsiteStudio({ onBack }) {
                         onClick={() => setCollapsedLayerPageIds(current => expanded ? [...current, page.id] : current.filter(id => id !== page.id))}>{expanded ? "▾" : "▸"}</button>
                       <button type="button" style={{ ...buttonStyle, flex: 1, textAlign: "left", background: activePage?.id === page.id ? "#ede9fe" : "#fff" }} aria-current={activePage?.id === page.id ? "page" : undefined}
                         onClick={() => { setActivePageId(page.id); setActiveSectionId(null); setSelectedSectionIds([]); }}>📄 {page.title} <small>({page.sections.length})</small></button>
+                      <button type="button" style={buttonStyle} title="Move page up" aria-label={`Move page ${page.title} up`} disabled={pageIndex === 0} onClick={() => movePage(pageIndex, -1)}>↑</button>
+                      <button type="button" style={buttonStyle} title="Move page down" aria-label={`Move page ${page.title} down`} disabled={pageIndex === website.pages.length - 1} onClick={() => movePage(pageIndex, 1)}>↓</button>
                     </div>
                     {expanded && (
                       <ul role="group" style={{ listStyle: "none", paddingLeft: 30, margin: "4px 0" }}>
                         {page.sections.map((section, sectionIndex) => (
                           <li role="treeitem" aria-level={2} key={section.id} style={{ margin: "3px 0" }}>
-                            <button type="button" style={{ ...buttonStyle, width: "100%", textAlign: "left", background: activePage?.id === page.id && activeSectionId === section.id ? "#dbeafe" : "#fff" }}
-                              aria-current={activePage?.id === page.id && activeSectionId === section.id ? "true" : undefined}
-                              onClick={() => { setActivePageId(page.id); setActiveSectionId(section.id); setSelectedSectionIds([section.id]); }}>
-                              {sectionIndex + 1}. {section.type.toUpperCase()} — {section.title || "Untitled"}
-                            </button>
+                            <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
+                              <button type="button" style={{ ...buttonStyle, flex: 1, textAlign: "left", background: activePage?.id === page.id && activeSectionId === section.id ? "#dbeafe" : "#fff" }}
+                                aria-current={activePage?.id === page.id && activeSectionId === section.id ? "true" : undefined}
+                                onClick={() => { setActivePageId(page.id); setActiveSectionId(section.id); setSelectedSectionIds([section.id]); }}>
+                                {sectionIndex + 1}. {section.type.toUpperCase()} — {section.title || "Untitled"}
+                              </button>
+                              <button type="button" style={buttonStyle} title="Move section up in active page" aria-label={`Move ${section.title || section.type} up in layers`} disabled={activePage?.id !== page.id || sectionIndex === 0} onClick={() => moveSection(sectionIndex, -1)}>↑</button>
+                              <button type="button" style={buttonStyle} title="Move section down in active page" aria-label={`Move ${section.title || section.type} down in layers`} disabled={activePage?.id !== page.id || sectionIndex === page.sections.length - 1} onClick={() => moveSection(sectionIndex, 1)}>↓</button>
+                            </div>
                           </li>
                         ))}
                         {page.sections.length === 0 && <li><small>No sections yet</small></li>}
