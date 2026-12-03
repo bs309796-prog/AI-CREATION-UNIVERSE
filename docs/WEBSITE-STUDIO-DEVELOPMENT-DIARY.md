@@ -514,3 +514,15 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Code commit: `f2f6e34724c018ff597182139760f2df147edb17`; regression test commit: `939acd7f0ec6fcc9511a98259b1df4a152909c31`.
 - Exact-head CI run `47101313952` passed on `939acd7f0ec6fcc9511a98259b1df4a152909c31`: **336/336 tests passed, 0 failed, 0 skipped**, Vite production build passed. Preview smoke reached Cloudflare Access sign-in and skipped app/bundle/API runtime checks because service-token secrets remain absent; no Preview runtime acceptance.
 - PR #15 remains draft/open and mergeable; Production `main` and D1 unchanged. No real Razorpay payment/refund was initiated.
+
+
+
+## 2026-12-03 — WS-PAY-023 atomic Razorpay webhook processing claims
+
+- Audit identified a concurrency gap: a duplicate delivery arriving while the original webhook row was still `received` could pass the duplicate check and both requests could apply state changes concurrently.
+- Added migration `0026_website_store_webhook_processing_lease.sql` with a nullable `processing_started_at` claim timestamp and supporting index.
+- Webhook handler now atomically claims only unprocessed/failed events with no active lease. A five-minute lease prevents simultaneous processing and permits recovery after a worker crash. Completion/failure releases the lease; processed/ignored duplicates return safely, active duplicates receive HTTP 409 for provider retry.
+- Added tests for active-lease duplicate rejection and stale-lease recovery.
+- Code commits: `596e52a2f44577d3a28bb3aecf74025fdcabc6b2`, `24ee2246d79fb9ca7ce90c16c348b1dac5ea774d`; migration `c1841632bdc30a41bd085a46ad7f2eb2e5eafd30`; tests `f5f4b1baedacf9bbedfd21f3fe2eaeec53fa9282`.
+- Exact-head CI run `47102193913` on `f5f4b1baedacf9bbedfd21f3fe2eaeec53fa9282` completed successfully: **338/338 tests passed, 0 failed, 0 skipped**, production build passed. Preview smoke reached Cloudflare Access sign-in; service-token secrets are absent, so app-shell/bundle/API runtime checks were skipped. This is not Preview runtime acceptance.
+- PR #15 remains open/Draft; Production `main` and Production D1 unchanged. No live Razorpay transaction or refund was initiated.
