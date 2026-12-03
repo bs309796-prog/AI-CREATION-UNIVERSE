@@ -858,3 +858,12 @@ At the end of every session append:
 - Regression tests cover collision resolution, unsafe candidates and both editor call sites.
 - Implementation: `d392b7e` (allocator), `a15f45d` (editor integration); tests `c64a056`.
 - Exact code-head validation: run `47062272106` on `c64a056296a4ce5df416b92469a4743c6bf58d0e` — 398/398 tests passed, 0 failures, 0 skipped; Vite build succeeded (1,656 modules). Cloudflare Preview for `c64a056` deployed successfully at `https://249a75df.ai-creation-universe.pages.dev`. CI smoke-test step skipped. PR currently has a subsequent documentation-only reconciliation commit; manual browser acceptance remains pending and Production is untouched.
+
+
+## 2026-12-03 — page-ID hardening and task-register sync
+
+- Continued beyond the 396-test checkpoint: added project-wide collision-safe page ID allocation for Add Page and Duplicate Page. Implementation commits `d392b7e`, `a15f45d`; regression tests `c64a056`.
+- Exact code-head CI run `47062272106` on `c64a056296a4ce5df416b92469a4743c6bf58d0e` passed **398/398 tests, 0 failed, 0 skipped**; Vite production build passed. Cloudflare Preview deployed at `https://249a75df.ai-creation-universe.pages.dev`. Automated browser smoke-test step skipped; manual acceptance still pending.
+- Synchronized the granular task register with this newer evidence. Register update commit: `4905ecd5ea9d7e553dd1e559fc9329b096335160`. WS-ED-015 remains implemented / IN PROGRESS for Preview acceptance; WS-ED-016 remains IN PROGRESS for real editor acceptance.
+- Latest known branch head immediately before this ledger update: `796b90d4e54724837bf868b94793b3ddcc14e5e9`; Actions run `47062430187` was in progress. This ledger update itself will create a new documentation head and requires its own CI check; do not confuse documentation-head CI with the 398-test code-head evidence.
+- Resume order: first inspect latest branch head and CI; then manual WS-ED-015 ZIP/folder acceptance (valid nested assets, automatic Rendered Website preview, CSS/image, export round-trip, invalid multi-HTML rejection, folder import). Afterward perform WS-ED-016 token/component/link acceptance. Step 1 ACTIVE; Step 2 NOT STARTED. PR #13 OPEN/DRAFT/UNMERGED; Production `main` unchanged.
