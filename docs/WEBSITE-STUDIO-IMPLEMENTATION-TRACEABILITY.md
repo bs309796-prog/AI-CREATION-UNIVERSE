@@ -660,3 +660,11 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Exact-head GitHub Actions run #990 (`47057726967`) is pending at documentation time; no test count/build result is claimed yet. Fresh Cloudflare Preview deployment for this code/test head is not yet confirmed. Previous 378/378 CI and Preview `https://ebf10b84.ai-creation-universe.pages.dev` apply only to the earlier image-data-URL regression commit `a3849f2`, not this mode-selection fix.
 - Next: verify run #990 tests/build; obtain exact-head Cloudflare Preview; re-import the same valid ZIP and confirm the editor switches to Rendered Website and displays both nested CSS styling and PNG. If the image still fails in Rendered Website mode, inspect the iframe's actual DOM/image load error/CSP rather than guessing.
 - WS-ED-015 remains IN PROGRESS; no task marked DONE. WS-ED-014 also benefits from the shared HTML import preview correction but still needs interactive acceptance. Step 1 ACTIVE; Step 2 NOT STARTED. PR #13 OPEN/DRAFT/unmerged. Production main, live site, D1, DNS, secrets and paid resources unchanged.
+
+
+### Verification update — 2026-12-03 (supersedes pending status above)
+- GitHub Actions Run #994 (47057798949) completed SUCCESS on commit 40eed79e90d53ac909847cf677847e22aaea5833.
+- Exact job log confirms 380 tests, 380 pass, 0 fail, 0 skipped; Vite production build succeeded (1,656 modules). A non-failing chunk-size advisory remains for the 605.91 kB main JS chunk.
+- Cloudflare Pages deployment for commit 40eed79 completed successfully. Exact Preview: https://c946279a.ai-creation-universe.pages.dev; branch alias: https://website-studio-step1-editor.ai-creation-universe.pages.dev.
+- Workflow step Smoke test deployed Cloudflare Preview was SKIPPED. This is not browser acceptance. User must re-import the valid nested-assets ZIP on this new Preview and confirm that the app automatically switches to Rendered Website, then inspect the nested CSS styling and image. Until this happens, WS-ED-015 remains IN PROGRESS / interactive acceptance NOT VERIFIED.
+- No merge to main, no Production deploy, and no D1/DNS/secrets/customer-data changes.
