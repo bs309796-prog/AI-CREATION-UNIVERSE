@@ -493,3 +493,22 @@ The canonical per-step record is docs/WEBSITE-STUDIO-DEVELOPMENT-DIARY.md. It re
 - Source commit: c085c8cfb88ceb50556f1a58fcded627e8820d41.
 - GitHub Actions run 47073505521 passed: 283/283 tests, 0 failed, 0 skipped; Vite production build passed; Preview D1 provisioning and Shared Hosting Preview D1-only preparation passed.
 - The canonical step-by-step entry is docs/WEBSITE-STUDIO-DEVELOPMENT-DIARY.md. This is source/CI acceptance only. R2-backed runtime upload and public media delivery remain blocked until isolated Preview R2 is provisioned; no R2/billable resource or Production environment was changed.
+
+
+## Website Studio source-scope reconciliation — 2026-12-03
+
+This update reconciles older checklist text in this document against the active source and the canonical diary (docs/WEBSITE-STUDIO-DEVELOPMENT-DIARY.md). Older statements that Blog CMS, Store Manager or advanced visual controls were still only presentation-level must not override the later verified implementation entries.
+
+**Current source-development increments recorded today:**
+- Project-scoped Website Media Library foundation: D1 migration 0018, Owner-Key API, list/upload/delete, Blog CMS library UI, and reuse for Blog cover/article, Store product image and selected section. Browser raster optimization targets <=300 KB; animated GIF remains intact <=300 KB. Source and routine CI passed (283/283 at the media increments). Runtime upload/public delivery remains blocked until isolated Preview R2 is approved and bound; do not claim live R2 storage.
+- Existing website ZIP import: safe archive path helpers and tests, index HTML selection, local image embedding and local CSS/style inlining with bounded archive/file/asset sizes; scripts and frames remain stripped, and secondary HTML pages are reported as requiring manual creation. Routine CI passed 287/287 and Vite build passed. Actual browser import is reserved for the consolidated final QA phase.
+
+**Reconciled source capabilities now present:**
+- Advanced header/footer, navigation, page/section design settings and responsive editor controls.
+- Blog CMS with project-scoped categories/posts, drafts/publishing, metadata, safe Markdown, image insertion, public detail/search/pagination and authoring preview.
+- Storefront with project-scoped catalog/categories, cart/checkout, Cash on Delivery order creation, inventory snapshots/stock handling, order lifecycle, tax configuration, order/product/category exports and admin management.
+- The storefront payment schema and checkout currently support Cash on Delivery only. A real online payment gateway with secure tenant onboarding, provider credentials, callback/webhook verification and settlement handling is still a product-development gap; do not describe online payments as implemented.
+- Existing ZIP import currently imports the primary index document plus bounded local raster assets/CSS; it does not yet convert every secondary HTML file into separate editable Website Studio pages.
+- Shared hosting/R2 source is present but external activation/runtime remains gated. Preview D1 has 18 migrations applied; Preview R2/Worker, Cloudflare Access and related account-level setup are not active.
+
+**Next development focus:** continue closing the remaining Website Studio product-development requirements, starting with a secure online payment integration design for the storefront (without storing customer secrets in browser code). Preserve the R2 activation gate. Do not start the consolidated final QA/bug-fix phase until Website Studio development is closed to 100%; routine CI/build checks remain allowed to protect ongoing code changes.
