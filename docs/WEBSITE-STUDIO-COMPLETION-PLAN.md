@@ -1925,3 +1925,11 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Implementation design: add a dedicated random `processing_claim_token` separate from `processing_started_at` (the latter remains the five-minute lease clock). Include an atomic D1 `EXISTS` check against the exact event/project/token on every financial UPDATE and on terminal event transitions. Fence every statement in D1 batches and validate affected-row counts before returning success.
 - Regression plan: deterministic worker-A/worker-B lease takeover test; after B replaces A's token, A must be unable to mutate payment, order, partial-refund, or legacy full-refund state, and must not clear B's claim. Preserve active duplicate rejection and stale lease recovery tests.
 - Status: **IN PROGRESS — design verified, code/migration/tests pending**. Do not enable live Razorpay, merge PR #15, or claim production readiness.
+
+
+### WS-PAY-024 — Stale webhook worker fencing
+
+- Implementation checkpoint: migration 0027_website_store_webhook_claim_token.sql adds a dedicated claim token separate from the lease timestamp. Every payment/order/refund UPDATE after claim is fenced by an atomic exact-event/project/token EXISTS predicate. Terminal event writes are token-conditional and checked for one affected row; stale claim returns retryable 409.
+- Added deterministic worker-A/worker-B takeover regression and D1 mock ownership enforcement.
+- Exact test-head workflow 47106274546 was still in progress at this checkpoint; validation remains pending until its exact-head test and build results are confirmed. Preview runtime remains blocked by missing Cloudflare Access service-token secrets.
+- Release gate remains closed: do not merge PR #15, apply the migration to Production, or activate live payments until exact-head CI passes and isolated Preview runtime is accepted.
