@@ -446,3 +446,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Test commit: dc5957a7d632e98bcc915a401dbb98fe501c3a91 in website-store-financial-ledger.
 - Expected coverage now includes one failed payment attempt and one failed refund alongside captured/pending/processed rows, while retaining cross-project isolation assertions.
 - **Validation status: pending.** The new commit has not yet reported a GitHub Actions run in the commit workflow lookup. Do not mark WS-PAY-021 final-head validation complete until CI/build pass on this commit. No Production main, Production D1, Preview D1, payment credentials, or live transactions changed.
+
+
+## 2026-12-03 — WS-PAY-021 CI trigger correction
+
+- Investigation confirmed PR #15 targets `website-studio-completion` from `website-store-financial-ledger`. The validation workflow had a PR trigger for that base, but its push trigger omitted the financial-ledger branch; the separate Build workflow also intentionally did not run on this feature branch. This explains why branch push commits did not get a fresh push validation run.
+- Updated `.github/workflows/website-studio-validation.yml` to run the same regression-test and production-build job on pushes to `website-store-financial-ledger`.
+- Workflow change commit: `31b8f1629a26692fbaacc32949a6252a073f3db1`.
+- This commit should trigger the branch validation workflow; run result is pending at the time of this entry. Do not infer success from the trigger alone. Verify that the run's head SHA is this commit and inspect test/build conclusion before marking WS-PAY-021 final-head validation complete.
+- PR #15 remains open and targets `website-studio-completion`. No merge, Production `main`, Production D1, Preview D1, credentials, or live payment activity was changed.
