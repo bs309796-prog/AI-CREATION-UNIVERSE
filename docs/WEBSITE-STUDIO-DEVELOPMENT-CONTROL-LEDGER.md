@@ -793,3 +793,9 @@ At the end of every session append:
 - Audit found duplicate reusable IDs relied on repeatedly calling `options.nextId()` until a unique value appeared. A faulty/repeating ID helper could loop indefinitely; an unsafe generated ID could also enter normalized state.
 - Normalization now validates generated IDs and resolves collisions with deterministic bounded suffix allocation. Added regression tests for duplicate source IDs, a helper that always returns the same ID, and an unsafe helper result.
 - Implementation `ab57d78571b2df733f30a07186a51135b8fcd030`; tests `d6b9658376bde1b0c5064ca51a3ed5ed6701389a` and expectation correction `a420b18018fbe79f2637b03137ab65f1a347eabb`. Exact-head CI/Preview pending. Previous head `8b19d4c` passed 386/386 tests; that result does not verify this change. WS-ED-016 IN PROGRESS; browser acceptance pending; PR #13 open/draft/unmerged; production untouched.
+
+
+## WS-ED-016 follow-up — collision test expectation correction — 2026-12-03
+
+- Exact-head CI for `1d7d631` exposed one regression-test expectation mismatch: the deterministic allocator correctly returned `shared-id-2-2` when the requested `shared-id-2` was already occupied by an earlier collision resolution. The implementation remained unique and safe; the test incorrectly expected `shared-id-3`.
+- Corrected only the assertion in `tests/reusable-components.test.js` (`8b04012`). This is a test correction, not a change to production behavior. Re-run exact-head CI before accepting the checkpoint. Preview/browser acceptance remains separate; PR #13 open/draft/unmerged; production untouched.
