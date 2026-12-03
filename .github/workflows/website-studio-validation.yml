@@ -44,6 +44,7 @@ jobs:
       - name: Smoke test deployed Cloudflare Preview
         if: github.event_name == 'workflow_dispatch'
         env:
+          PREVIEW_BASE_URL: ${{ github.ref_name == 'main' && 'https://ai-creation-universe.pages.dev' || format('https://{0}.ai-creation-universe.pages.dev', github.ref_name) }}
           CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
           CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: node scripts/preview-smoke.mjs
