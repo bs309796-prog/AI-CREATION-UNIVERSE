@@ -1330,6 +1330,33 @@ async function parseImportedExistingHTMLZip(file) {
     embeddedAssets += 1;
     return "data:" + mimeType + ";base64," + base64;
   };
+  const rewriteCssAssets = async (sourceCss, basePath) => {
+    if (/<\/style/i.test(sourceCss)) return "";
+    let css = String(sourceCss || "").replace(/@import\s+[^;]+;?/gi, "").replace(/expression\s*\([^)]*\)/gi, "");
+    const matches = [...css.matchAll(/url\(\s*(['"]?)(.*?)\1\s*\)/gi)];
+    for (const match of matches) {
+      const reference = String(match[2] || "").trim();
+      let safeExternal = false;
+      try {
+        const url = new URL(reference);
+        safeExternal = url.protocol === "https:" && Boolean(url.hostname) && !url.username && !url.password;
+      } catch {}
+      if (!reference || safeImageSource(reference) || safeExternal) continue;
+      const embedded = await embedImage(basePath, reference);
+      css = css.replace(match[0], embedded ? 'url("' + embedded + '")' : 'url("")');
+      if (!embedded) skippedAssets += 1;
+    }
+    return css;
+  };
+
+  for (const style of [...document.querySelectorAll("style")]) {
+    const safeCss = await rewriteCssAssets(style.textContent || "", htmlEntry.name);
+    if (safeCss) style.textContent = safeCss;
+    else style.remove();
+  }
+  for (const element of [...document.querySelectorAll("[style]")]) {
+    element.setAttribute("style", await rewriteCssAssets(element.getAttribute("style") || "", htmlEntry.name));
+  }
 
   for (const link of [...document.querySelectorAll('link[rel~="stylesheet"][href]')]) {
     const href = link.getAttribute("href") || "";
@@ -1337,17 +1364,8 @@ async function parseImportedExistingHTMLZip(file) {
     const cssPath = resolveArchivePath(htmlEntry.name, href);
     const cssEntry = cssPath ? archive.file(cssPath) : null;
     if (cssEntry && !cssEntry.dir && /\.css$/i.test(cssPath) && archiveEntrySize(cssEntry) <= 100 * 1024) {
-      let css = await cssEntry.async("string");
-      if (!/<\/style/i.test(css)) {
-        css = css.replace(/@import\s+[^;]+;?/gi, "").replace(/expression\s*\([^)]*\)/gi, "");
-        const matches = [...css.matchAll(/url\(\s*(['"]?)(.*?)\1\s*\)/gi)];
-        for (const match of matches) {
-          const reference = String(match[2] || "").trim();
-          if (!reference || safeImageSource(reference)) continue;
-          const embedded = await embedImage(cssPath, reference);
-          css = css.replace(match[0], embedded ? 'url("' + embedded + '")' : 'url("")');
-          if (!embedded) skippedAssets += 1;
-        }
+      const css = await rewriteCssAssets(await cssEntry.async("string"), cssPath);
+      if (css) {
         const style = document.createElement("style");
         style.textContent = css;
         document.head.append(style);
