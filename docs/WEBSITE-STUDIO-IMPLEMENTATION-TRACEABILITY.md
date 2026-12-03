@@ -668,3 +668,11 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Cloudflare Pages deployment for commit 40eed79 completed successfully. Exact Preview: https://c946279a.ai-creation-universe.pages.dev; branch alias: https://website-studio-step1-editor.ai-creation-universe.pages.dev.
 - Workflow step Smoke test deployed Cloudflare Preview was SKIPPED. This is not browser acceptance. User must re-import the valid nested-assets ZIP on this new Preview and confirm that the app automatically switches to Rendered Website, then inspect the nested CSS styling and image. Until this happens, WS-ED-015 remains IN PROGRESS / interactive acceptance NOT VERIFIED.
 - No merge to main, no Production deploy, and no D1/DNS/secrets/customer-data changes.
+
+## WS-ED-016 — linked component identity protection — 2026-12-03
+
+- Requirement: linked component edits must propagate design/content changes without changing section identity or breaking the symbol relationship.
+- Implementation: `src/studio/reusable-component-links.js` now filters `id` and `linkedComponentId` from incoming changes before applying them to linked instances and library source.
+- Evidence added: `tests/reusable-components.test.js` verifies token/color propagation, cross-page linked instances, immutable IDs/link references and non-mutation of source website data.
+- Commits: implementation `939e43c62347496cfa5ac8e0faacd61f92496f29`; tests `8d40faf647241bbb251d89df60f13601fc7f822a`. Exact-head Actions run `47058275814` queued at documentation time; no green CI or Preview claim yet.
+- Status: IMPLEMENTED — VERIFICATION PENDING. Real editor/browser acceptance and existing linked-symbol workflows remain open.
