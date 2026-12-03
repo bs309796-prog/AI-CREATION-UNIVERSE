@@ -702,3 +702,9 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Requirement: duplicate-section action must not silently create another linked instance. Duplicated content is independent unless the user explicitly chooses linked insertion.
 - Implementation clears `linkedComponentId` and assigns a fresh ID in `duplicateSection`. Added source regression test for both invariants.
 - Commits: implementation `49fc9c2a7cc866f057bdcaaa986cffd5fe9b39b3`; test `affe9667e3844d66c6593d2c4ced1a7a6c7b97c0`. Status IMPLEMENTED — VERIFICATION PENDING.
+
+## WS-ED-016 — valid-entry quota after normalization — 2026-12-03
+
+- Requirement: invalid reusable library records must not consume the 30-component valid-entry limit or hide valid records later in the input.
+- Implementation now iterates until 30 valid normalized components are collected; malformed records are skipped. Regression test places 45 malformed records before 35 valid entries and verifies 30 valid entries survive.
+- Commits: implementation `6dd0ea93fff89bdb5d7f3fd70dd51902ce14be92`; test `189d559279530dafdfe3fb37b5eecdf48e1ae8a5`. Status IMPLEMENTED — VERIFICATION PENDING.
