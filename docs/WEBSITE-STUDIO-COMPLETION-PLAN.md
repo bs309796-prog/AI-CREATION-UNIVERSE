@@ -1404,3 +1404,12 @@ Do not describe the Website Studio as complete until the development scope above
 - Exact-head Actions run `47033571877`: **355/355 tests passed, 0 failed, 0 skipped; Vite production build succeeded**. Cloudflare Preview successful for code-containing commit `6013abe` at https://7296bef2.ai-creation-universe.pages.dev. Preview smoke workflow step skipped; no manual browser/device acceptance claimed.
 - Remaining completion gates: test component export from Project A and import/insert into Project B; change destination design tokens and confirm linked sections update in live preview and exported HTML; verify mobile and keyboard access; confirm legacy projects retain appearance. WS-ED-016 remains IN PROGRESS until these gates pass.
 - Step 1 remains ACTIVE; Step 2 NOT STARTED. PR #13 remains OPEN/DRAFT/unmerged; Production unchanged.
+
+## WS-ED-016 — Linked reusable symbols follow-up — 2026-12-03
+
+- Added distinct Insert Copy and Insert Linked workflows. Linked-instance edits synchronize across all linked sections in the project and update the library source; deleting the source symbol detaches instances while preserving content. Portable packages explicitly strip source-project link references.
+- Added regression tests for multi-page symbol propagation, independent copies, safe detach and invalid linked IDs.
+- Exact-head Actions run `47033822728`: **359/359 tests passed, 0 failed, 0 skipped; Vite production build succeeded**. Workflow Preview smoke step skipped.
+- Cloudflare bot last reported Preview failure for intermediate commit `64dc049`; subsequent source fixes have no confirmed successful Preview deployment yet. The previously successful `6013abe` Preview predates linked symbols.
+- Remaining gates: manual copy/linked insertion, edit synchronization across pages, detach behavior, cross-project JSON import/export, token propagation in preview/export, mobile and keyboard acceptance, and current-head Cloudflare Preview confirmation. WS-ED-016 remains IN PROGRESS.
+- Step 1 ACTIVE; Step 2 NOT STARTED; PR #13 OPEN/DRAFT/unmerged; Production unchanged.
