@@ -775,3 +775,9 @@ At the end of every session append:
 - Updated linked edit logic to fan out only when the referenced reusable library source actually exists. A dangling reference is now treated as a local edit; unrelated orphan instances are left untouched.
 - Implementation commit `89bc9ed08b2cddbab64f9e63d1b567664c4bb1d8`; regression test/current code-test head `9563887bc937a1ef925783d156270f7fd1de4540`.
 - Exact-head CI/Preview pending. Previous head `96e2129` passed 383/383 tests and built successfully; that does not verify this new change. WS-ED-016 remains IN PROGRESS pending exact-head CI and browser acceptance. WS-ED-015 remains IN PROGRESS. Step 1 ACTIVE; Step 2 NOT STARTED; PR #13 open/draft/unmerged; production untouched.
+
+## WS-ED-016 follow-up — duplicate linked sections as independent copies — 2026-12-03
+
+- Source audit found `duplicateSection` copied `linkedComponentId` via object spread. Duplicating a linked instance therefore silently created another synchronized instance instead of an independent copy.
+- Updated the duplicate handler to clear `linkedComponentId` while assigning a fresh section ID; source and other linked instances remain unchanged by edits to the duplicate.
+- Implementation `49fc9c2a7cc866f057bdcaaa986cffd5fe9b39b3`; regression test `affe9667e3844d66c6593d2c4ced1a7a6c7b97c0`. Exact-head CI/Preview pending. Prior head `2b156ae` passed 384/384 tests; that result does not verify this change. WS-ED-016 IN PROGRESS; browser acceptance pending; PR #13 open/draft/unmerged; production untouched.
