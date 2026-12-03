@@ -1038,3 +1038,10 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **WS-SEC-026 validation result:** Exact verifier commit `8184de59` passed workflow `47222575018` with 355/355 tests and Vite production build. Preview D1 provisioning run `47222574862` succeeded; Access/runtime remains pending.
+
+
+## 2026-12-04 — WS-SEC-026 Cloudflare list pagination
+
+- Full pagination added for Access apps, Access policies/read-back, and D1 databases; invalid/incomplete page metadata fails closed.
+- Regression confirms a page-two Bypass policy is detected and rejected. Focused policy tests: 11.
+- Commits: `a8ac3777`, `2e857f94`, `571ad881`. Exact-head CI/build not yet returned; prior 355/355 is historical baseline only. Preview runtime remains gated by owner secrets; Production unchanged.
