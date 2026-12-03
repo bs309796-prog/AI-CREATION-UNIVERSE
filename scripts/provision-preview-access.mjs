@@ -25,6 +25,7 @@ export async function collectCloudflarePages(fetchPage, resultKey) {
   const records = [];
   let page = 1;
   let totalPages = 1;
+  let expectedTotalPages = null;
   do {
     const payload = await fetchPage(page);
     const pageRecords = Array.isArray(payload?.result)
@@ -43,6 +44,11 @@ export async function collectCloudflarePages(fetchPage, resultKey) {
     totalPages = Number(reportedPages);
     if (!Number.isInteger(totalPages) || totalPages < 1 || totalPages > 100) {
       throw new Error("Cloudflare list response returned an invalid or excessive page count.");
+    }
+    if (expectedTotalPages === null) {
+      expectedTotalPages = totalPages;
+    } else if (totalPages !== expectedTotalPages) {
+      throw new Error("Cloudflare list pagination metadata changed between pages; refusing to return a partial list.");
     }
     if (pageRecords.length === 0 && page > 1) {
       throw new Error("Cloudflare list pagination ended before all reported pages were retrieved.");
