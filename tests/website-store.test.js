@@ -50,6 +50,7 @@ function mock(ownerHash) {
               if (query.includes("website_store_categories")) return { results: categories.filter(item => item.project_id === values[0]) };
               if (query.includes("website_store_orders")) return { results: orders.filter(item => item.project_id === values[0]) };
               if (query.includes("website_store_order_items")) return { results: orderItems.filter(item => item.order_id === values[0]) };
+              if (query.includes("website_store_order_payments")) return { results: paymentAttempts.filter(item => item.order_id === values[0] && item.project_id === values[1]).sort((a,b) => b.attempt_number - a.attempt_number) };
               return { results: [] };
             },
             async run() {
@@ -151,6 +152,31 @@ test("Store owner actions reject an incorrect Owner Key", async () => {
   const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "list_products" }), env: { DB: db } });
   assert.equal(response.status, 401);
 });
+test("Store owner order list includes safe Razorpay attempt history and correct payment method", async () => {
+  const db = mock(await hash(OWNER));
+  db.orders.push({
+    id: "order-0008", project_id: PROJECT, order_number: "ACU-0008",
+    customer_name: "Buyer", customer_email: "buyer@example.com", customer_phone: "1234567890",
+    shipping_address_json: "{}", currency: "INR", subtotal_minor: 20000, shipping_minor: 500,
+    tax_minor: 0, tax_rate_bps: 0, tax_label: "Tax", total_minor: 20500,
+    payment_status: "unpaid", status: "placed", created_at: "2026-12-03T10:00:00.000Z",
+    gateway_order_id: "order_gatewaynew", gateway_payment_id: null, gateway_payment_status: "created"
+  });
+  db.paymentAttempts.push(
+    { id: "attempt-1", project_id: PROJECT, order_id: "order-0008", gateway_order_id: "order_gatewayold", gateway_payment_id: "pay_failed123", amount_minor: 20500, currency: "INR", status: "failed", attempt_number: 1, idempotency_key: "private-idempotency-1", failure_code: "PAYMENT_FAILED", failure_description: "Bank declined", created_at: "2026-12-03T10:00:00.000Z", updated_at: "2026-12-03T10:01:00.000Z" },
+    { id: "attempt-2", project_id: PROJECT, order_id: "order-0008", gateway_order_id: "order_gatewaynew", gateway_payment_id: null, amount_minor: 20500, currency: "INR", status: "created", attempt_number: 2, idempotency_key: "private-idempotency-2", failure_code: "", failure_description: "", created_at: "2026-12-03T10:02:00.000Z", updated_at: "2026-12-03T10:02:00.000Z" }
+  );
+  const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "list_orders" }), env: { DB: db, PREVIEW_DB_ISOLATED: "true" } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.orders[0].paymentMethod, "razorpay");
+  assert.equal(data.orders[0].paymentGatewayStatus, "created");
+  assert.deepEqual(data.orders[0].paymentAttempts.map(x => x.attemptNumber), [2, 1]);
+  assert.equal(data.orders[0].paymentAttempts[1].failureCode, "PAYMENT_FAILED");
+  assert.equal(JSON.stringify(data).includes("private-idempotency"), false);
+  assert.equal(JSON.stringify(data).includes("encrypted_key_secret"), false);
+});
+
 test("Store owner can create categories and validated products", async () => {
   const db = mock(await hash(OWNER));
   const categoryResponse = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "create_category", name: "Accessories" }), env: { DB: db } });
