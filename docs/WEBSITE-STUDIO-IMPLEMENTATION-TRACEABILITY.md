@@ -633,3 +633,6 @@ This update reconciles older checklist text in this document against the active 
 - Published storefront now offers COD or Razorpay when enabled, loads Razorpay Checkout, submits the signed callback to server verification, and retries the same local order after modal dismissal/failure: `837dee1b0811017752be8f8b18d471f374dcf76a`.
 - Added webhook tests for valid signed capture, invalid signature rejection and duplicate event delivery: `b851a1818d8735f2ae5be589292d311206c44a32`; test mock syntax correction: `616d433bc696c06456ca1961fec7df288d433223`.
 - Online payments remain disabled by default. Refund event reconciliation, webhook test-event UX, full owner payment management and final activation gates remain pending.
+
+
+**WS-PAY-009 validation completed:** workflow `47082479877` passed on webhook test commit `cd0e486d112010567160c6db86e72c08097eaa26` — **304/304 tests passed, 0 failed, 0 skipped**; Vite production build passed. The run also passed isolated Preview D1 and Shared Hosting Preview D1-only jobs. The subsequent COD-vs-Razorpay collection guard is commit `bbee2f247e5dbcd045762ad13d039163768f0725`; its CI run is pending.
