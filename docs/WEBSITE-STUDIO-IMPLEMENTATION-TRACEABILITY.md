@@ -889,3 +889,10 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Change commit: `31b8f1629a26692fbaacc32949a6252a073f3db1`.
 - Evidence status: awaiting GitHub Actions run for the exact workflow-change head SHA. Do not mark final-head CI/build validated until the run completes and is inspected.
 - PR #15 remains unmerged; Production `main` and Production D1 untouched.
+
+
+## 2026-12-03 — WS-PAY-021 final-head CI evidence
+
+- Head SHA `af0a46bc4363af7923d54ba46bfaed1f1b7a93c7`; Actions run `47097010972` succeeded. Dependency install, regression tests (`npm test`), and Vite build (`npm run build`) passed.
+- Preview smoke step was skipped because the workflow condition only runs it on `workflow_dispatch`; no Preview runtime pass is claimed.
+- PR #15 integration state: `dirty`; compare `website-studio-completion...website-store-financial-ledger` = 25 ahead / 8 behind. Integration/conflict resolution remains a release gate. No merge, Production `main`, or D1 mutation.
