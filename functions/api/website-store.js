@@ -23,8 +23,8 @@ export async function onRequestGet({request,env}){
  if(!access.allowed)return send({success:false,error:"This origin is not verified for this website."},403);
  const send=(data,status=200)=>withWebsiteCors(reply(data,status),access.origin);
  try{const s=clean(u.searchParams.get("productSlug")||"",110);if(s){const r=await env.DB.prepare("SELECT * FROM website_store_products WHERE project_id=? AND slug=? AND is_active=1 LIMIT 1").bind(p,s).first();return r?send({success:true,product:productRow(r)}):send({success:false,error:"Product not found."},404);}
- const [ps,cs,settings]=await Promise.all([products(env.DB,p,true),env.DB.prepare("SELECT id,name,slug,created_at FROM website_store_categories WHERE project_id=? ORDER BY name LIMIT 100").bind(p).all(),env.DB.prepare("SELECT store_name,currency,cod_enabled,shipping_fee_minor,tax_rate_bps,tax_label,tax_shipping_enabled FROM website_store_settings WHERE project_id=? LIMIT 1").bind(p).first()]);
- return send({success:true,products:ps,categories:cs.results||[],settings:settings||{store_name:"",currency:"INR",cod_enabled:1,shipping_fee_minor:0,tax_rate_bps:0,tax_label:"Tax",tax_shipping_enabled:0}});
+ const [ps,cs,settings,payment]=await Promise.all([products(env.DB,p,true),env.DB.prepare("SELECT id,name,slug,created_at FROM website_store_categories WHERE project_id=? ORDER BY name LIMIT 100").bind(p).all(),env.DB.prepare("SELECT store_name,currency,cod_enabled,shipping_fee_minor,tax_rate_bps,tax_label,tax_shipping_enabled FROM website_store_settings WHERE project_id=? LIMIT 1").bind(p).first(),env.DB.prepare("SELECT key_id,enabled FROM website_store_payment_accounts WHERE project_id=? LIMIT 1").bind(p).first()]);
+ return send({success:true,products:ps,categories:cs.results||[],settings:settings||{store_name:"",currency:"INR",cod_enabled:1,shipping_fee_minor:0,tax_rate_bps:0,tax_label:"Tax",tax_shipping_enabled:0},payment:{enabled:!!payment?.enabled,keyId:payment?.enabled?payment.key_id:null,provider:"razorpay"}});
  }catch{return send({success:false,error:"Store migration is not applied in this environment."},503);}
 }
 export async function onRequestPost({request,env}){
