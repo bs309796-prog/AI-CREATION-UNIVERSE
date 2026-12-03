@@ -1838,3 +1838,11 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Regression coverage added for ledger currency and failed transaction count on commit dc5957a7d632e98bcc915a401dbb98fe501c3a91.
 - Development diary entry committed in 3871f25e0a11b42b0dd3255e89085c8d567dd486.
 - Current status remains IMPLEMENTED; final-head CI/build is PENDING. The workflow-run lookup has not surfaced a run for the new commits, so no pass is claimed. Do not merge to Production or apply Production D1 changes.
+
+
+## 2026-12-03 — WS-PAY-021 CI trigger correction
+
+- Found that `website-studio-validation.yml` did not include `website-store-financial-ledger` in its push branch filters, so feature-branch commits were not guaranteed to start push validation. The build workflow also excludes this feature branch from its push filters.
+- Added `website-store-financial-ledger` to the validation workflow push branches in commit `31b8f1629a26692fbaacc32949a6252a073f3db1`; this workflow runs `npm test` and `npm run build`.
+- Validation of the workflow change and WS-PAY-021 final head is pending until a run for the exact new commit completes successfully. Existing 335/335 result is historical and does not validate later refinements.
+- PR #15 remains open; no Production merge or D1 mutation.
