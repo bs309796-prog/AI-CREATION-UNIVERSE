@@ -57,7 +57,7 @@ test("ZIP validation enforces per-file, total uncompressed and entry-count limit
   assert.throws(() => validateWebsiteZipEntries([entry("index.html", 4 * 1024 * 1024), entry("assets/a.webp", 4 * 1024 * 1024), entry("assets/b.webp", 4 * 1024 * 1024)]), /10 MB safety/i);
   const many = [entry("index.html")];
   for (let i = 0; i < 100; i += 1) many.push(entry(`assets/${i}.png`));
-  assert.throws(() => validateWebsiteZipEntries(many), /more than 100 files/i);
+  assert.throws(() => validateWebsiteZipEntries(many), /more than 100 entries/i);
 });
 
 test("ZIP validation rejects symbolic links with octal string permission metadata", () => {
