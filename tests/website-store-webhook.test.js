@@ -225,7 +225,7 @@ test("cumulative partial refunds mark the order refunded only when the captured 
     { id: "refund-row-old", project_id: PROJECT, order_id: db.attempt.order_id, payment_attempt_id: "attempt-1", gateway_payment_id: "pay_gateway123", gateway_refund_id: "rfnd_old123", amount_minor: 15500, currency: "INR", status: "processed" },
     { id: "refund-row-final", project_id: PROJECT, order_id: db.attempt.order_id, payment_attempt_id: "attempt-1", gateway_payment_id: "pay_gateway123", gateway_refund_id: "rfnd_final123", amount_minor: 5000, currency: "INR", status: "pending" }
   );
-  const event = { event: "refund.processed", payload: { refund: { entity: { id: "rfnd_final123", payment_id: "pay_gateway123", amount: 5000, currency: "INR", status: "processed", notes: { refund_record_id: "refund-row-final" } } } };
+  const event = { event: "refund.processed", payload: { refund: { entity: { id: "rfnd_final123", payment_id: "pay_gateway123", amount: 5000, currency: "INR", status: "processed", notes: { refund_record_id: "refund-row-final" } } } } };
   const response = await invoke(db, event, "evt_partial_refund_final_123");
   assert.equal(response.status, 200);
   assert.equal(db.refunds[1].status, "processed");
