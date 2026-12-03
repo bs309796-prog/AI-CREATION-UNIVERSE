@@ -13,7 +13,7 @@ function reply(data, status = 200) {
 }
 
 function safeFileName(value) {
-  const name = String(value || "image").normalize("NFKC").replace(/[\\/\\u0000-\\u001f\\u007f]/g, "-").trim().slice(0, 120);
+  const name = String(value || "image").normalize("NFKC").replace(/[\/\\\x00-\x1f\x7f]/g, "-").trim().slice(0, 120);
   return name || "image";
 }
 
@@ -86,7 +86,7 @@ export async function onRequestPost({ request, env }) {
         createdAt: row.created_at, url: `/api/website-media?projectId=${encodeURIComponent(projectId)}&assetId=${encodeURIComponent(row.id)}`
       })) });
     } catch (error) {
-      if (/no such table:\\s*website_media_assets/i.test(String(error?.message || ""))) return reply({ success: false, error: "Website Media Library migration 0018 is required." }, 503);
+      if (/no such table:\s*website_media_assets/i.test(String(error?.message || ""))) return reply({ success: false, error: "Website Media Library migration 0018 is required." }, 503);
       throw error;
     }
   }
@@ -111,7 +111,7 @@ export async function onRequestPost({ request, env }) {
         .bind(id, projectId, safeFileName(body.fileName), mimeType, bytes.byteLength, objectKey, sha256, createdAt).run();
     } catch (error) {
       try { await env.SITE_ASSETS.delete(objectKey); } catch {}
-      if (/no such table:\\s*website_media_assets/i.test(String(error?.message || ""))) return reply({ success: false, error: "Website Media Library migration 0018 is required." }, 503);
+      if (/no such table:\s*website_media_assets/i.test(String(error?.message || ""))) return reply({ success: false, error: "Website Media Library migration 0018 is required." }, 503);
       return reply({ success: false, error: "Image could not be stored. No asset was added to the library." }, 503);
     }
     return reply({ success: true, asset: { id, fileName: safeFileName(body.fileName), mimeType, size: bytes.byteLength, createdAt, url: `/api/website-media?projectId=${encodeURIComponent(projectId)}&assetId=${encodeURIComponent(id)}` } }, 201);
