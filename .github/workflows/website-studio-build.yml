@@ -6,6 +6,8 @@ on:
       - main
       - website-studio-completion
       - website-store-financial-ledger
+    paths-ignore:
+      - 'docs/**'
   workflow_dispatch:
 
 permissions:
