@@ -123,3 +123,20 @@ test("fails closed on invalid or incomplete Cloudflare pagination metadata", asy
     /ended before all reported pages/
   );
 });
+
+
+test("fails closed when Cloudflare changes total_pages between list responses", async () => {
+  const { collectCloudflarePages } = await import("../scripts/provision-preview-access.mjs");
+  const requested = [];
+  await assert.rejects(
+    () => collectCloudflarePages(async page => {
+      requested.push(page);
+      return {
+        result: [{ id: "policy-" + page }],
+        result_info: { page, total_pages: page === 1 ? 3 : 1 }
+      };
+    }, "policies"),
+    /pagination metadata changed between pages/
+  );
+  assert.deepEqual(requested, [1, 2]);
+});
