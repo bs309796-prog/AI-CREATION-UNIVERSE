@@ -54,7 +54,7 @@ test("ZIP validation rejects symbolic links and unsafe paths", () => {
 
 test("ZIP validation enforces per-file, total uncompressed and entry-count limits", () => {
   assert.throws(() => validateWebsiteZipEntries([entry("index.html", 6 * 1024 * 1024)]), /per-file limit/i);
-  assert.throws(() => validateWebsiteZipEntries([entry("index.html", 5 * 1024 * 1024), entry("assets/a.webp", 5 * 1024 * 1024 + 1)]), /10 MB safety/i);
+  assert.throws(() => validateWebsiteZipEntries([entry("index.html", 4 * 1024 * 1024), entry("assets/a.webp", 4 * 1024 * 1024), entry("assets/b.webp", 4 * 1024 * 1024)]), /10 MB safety/i);
   const many = [entry("index.html")];
   for (let i = 0; i < 100; i += 1) many.push(entry(`assets/${i}.png`));
   assert.throws(() => validateWebsiteZipEntries(many), /more than 100 files/i);
