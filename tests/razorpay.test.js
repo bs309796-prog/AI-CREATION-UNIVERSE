@@ -88,3 +88,16 @@ test("Razorpay full refund rejects mismatched payment, amount, currency and malf
     await assert.rejects(() => createRazorpayRefund(base, async () => Response.json({ id: "rfnd_abc123", payment_id: "pay_abc123", amount: 12500, currency: "INR", status: "processed", ...change })));
   }
 });
+
+
+test("Razorpay refund helper marks server errors and malformed successful responses as uncertain", async () => {
+  const base = { keyId: "rzp_test_abcdefgh1234", keySecret: "s".repeat(24), paymentId: "pay_abc123", amountMinor: 12500, currency: "INR" };
+  await assert.rejects(
+    () => createRazorpayRefund(base, async () => new Response("temporary provider failure", { status: 503 })),
+    error => error.uncertain === true
+  );
+  await assert.rejects(
+    () => createRazorpayRefund(base, async () => Response.json({ id: "rfnd_abc123", payment_id: "pay_other", amount: 12500, currency: "INR", status: "processed" })),
+    error => error.uncertain === true
+  );
+});
