@@ -723,13 +723,13 @@ Production `main` and Production D1 unchanged.
 
 **WS-PAY-019 final evidence:** run `47092805665` — **334/334 tests passed**, build passed, 25 Preview D1 migrations verified, Pages Preview `DB` binding read back, Shared Hosting Preview D1-only preparation passed. Access protection/full Preview runtime remains gated; Production binding unchanged.
 
-## WS-PAY-025 — Webhook financial-write affected-row verification (OPEN / BLOCKING)
+## WS-PAY-025 — Webhook financial-write affected-row verification (IMPLEMENTED; PREVIEW RUNTIME GATE OPEN)
 
 - [x] Audited current PR #15 webhook write paths after WS-PAY-024.
-- [x] Confirmed CI run `47107109931` completed test/build successfully; Preview smoke was skipped (not runtime acceptance).
-- [x] Found batch wrapper validates only final event acknowledgement, not all financial UPDATE result counts; standalone partial-refund processed write also lacks a row-count check.
-- [ ] Implement branch-aware affected-row validation and preserve explicit idempotent cases.
-- [ ] Add zero-row/partial-batch regression tests across payment and refund branches.
-- [ ] Run exact-head CI and validate migration/runtime in isolated Cloudflare Preview.
+- [x] Implemented branch-aware affected-row validation and explicit idempotent reconciliation.
+- [x] Added zero-row, partial-batch and retry-after-partial-legacy-refund regression tests.
+- [x] Exact source/test CI: workflow `47165700902`, commit `163ba9784f3a15dac1a81fc6913f954a987559e8`, **347/347 passed, 0 failed, 0 skipped**; Vite production build passed.
+- [x] Isolated Preview D1 workflow `47166653268` passed; migrations `0026` and `0027` applied and verified (**27 total**); Preview DB binding read back; Production DB verified distinct and unchanged.
+- [ ] Configure Cloudflare Access service-token secrets and run Preview app-shell, JS bundle and API-isolation runtime checks. Keep `PREVIEW_DB_ISOLATED` unset/false until Access protection is verified.
 
-Production `main` and Production D1 remain unchanged.
+Production `main`, Production D1, payment credentials and live Razorpay activity remain unchanged.
