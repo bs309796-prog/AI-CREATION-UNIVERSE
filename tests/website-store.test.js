@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { onRequestGet, onRequestPost } from "../functions/api/website-store.js";
 
@@ -414,4 +415,12 @@ test("failed Razorpay payment can be retried as a new auditable gateway attempt 
   assert.equal(db.paymentAttempts.length, 2);
   assert.equal(db.paymentAttempts[1].attempt_number, 2);
   assert.equal(db.orders[0].status, "placed");
+});
+
+
+test("storefront retry creates a fresh idempotency key and remains bound to the original email", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  assert.match(source, /action:"start_online_payment"[^}]*idempotencyKey:crypto\.randomUUID\(\)\.replace\(\/-\//);
+  assert.match(source, /pendingOnlineOrder&&customer\.email\.trim\(\)\.toLowerCase\(\)!==pendingOnlineOrder\.email\.trim\(\)\.toLowerCase\(\)/);
+  assert.doesNotMatch(source, /idempotencyKey:pendingOnlineOrder\.idempotencyKey/);
 });
