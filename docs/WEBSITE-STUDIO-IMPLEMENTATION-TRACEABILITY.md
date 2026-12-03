@@ -1024,3 +1024,6 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **WS-SEC-026 exact-head evidence:** workflow 47221259914 on source/test commit 218e515365dbd83ed9a60dc9b2a9e8e73483044c passed **352/352 tests, 0 failed, 0 skipped**, and Vite production build. Preview smoke was skipped for the PR event; Access/runtime acceptance is not claimed. Documentation-only updates follow the validated source/test commit.
+
+
+**WS-SEC-026 orchestration/final evidence:** Dedicated manual-only workflow .github/workflows/website-studio-preview-access.yml added (249c07ea); Build Check now ignores docs-only pushes (d81028b3). Exact latest code/workflow head d81028b39c1336701c869f7ba526fe6a6be0484d passed workflow 47221542977: **352/352 tests, 0 failed, 0 skipped; Vite build passed**. Preview D1 workflow 47221542964 verified 27 migrations, claim-token schema, Preview DB binding and distinct unchanged Production DB. Smoke did not execute runtime checks: service-token secrets were empty and the script safely skipped. Production unchanged.
