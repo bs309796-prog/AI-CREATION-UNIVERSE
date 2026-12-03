@@ -118,3 +118,232 @@ export function validateWebsiteZipEntries(entries, options = {}) {
     totalUncompressedBytes: totalBytes
   };
 }
+
+
+const MIME_BY_EXTENSION = Object.freeze({
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".gif": "image/gif",
+  ".webp": "image/webp",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
+  ".ttf": "font/ttf",
+  ".otf": "font/otf"
+});
+
+function bytesToBase64(bytes) {
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+  }
+  if (typeof btoa !== "function") throw new Error("This browser cannot safely encode imported website assets.");
+  return btoa(binary);
+}
+
+export async function prepareWebsiteZipImport(file, {
+  JSZip,
+  DOMParserCtor,
+  safeLinkTarget = value => value,
+  safeImageSource = value => value
+} = {}) {
+  if (!file || !Number.isFinite(file.size) || file.size <= 0) {
+    throw new TypeError("Choose a non-empty website ZIP file.");
+  }
+  if (file.size > WEBSITE_ZIP_IMPORT_LIMITS.archiveBytes) {
+    throw new TypeError("The compressed ZIP archive must be 10 MB or smaller.");
+  }
+  if (!JSZip || typeof JSZip.loadAsync !== "function") {
+    throw new TypeError("ZIP import is unavailable because the archive reader could not be loaded.");
+  }
+  if (typeof DOMParserCtor !== "function") {
+    throw new TypeError("This browser does not support secure website ZIP import.");
+  }
+
+  let archive;
+  try {
+    archive = await JSZip.loadAsync(file, { checkCRC32: false, createFolders: false });
+  } catch {
+    throw new TypeError("The ZIP file is invalid, encrypted, corrupted, or uses an unsupported compression method.");
+  }
+  const entries = Object.entries(archive.files || {});
+  const validated = validateWebsiteZipEntries(entries.map(([name, entry]) => ({
+    name,
+    unsafeOriginalName: entry.unsafeOriginalName,
+    dir: entry.dir,
+    unixPermissions: entry.unixPermissions,
+    uncompressedSize: entry._data?.uncompressedSize
+  })));
+  const entryMap = new Map(validated.files.map(item => [item.path, archive.files[item.path]]));
+  const decoder = new TextDecoder("utf-8", { fatal: false });
+  const readBytes = async path => {
+    const entry = entryMap.get(path);
+    if (!entry || entry.dir || typeof entry.async !== "function") return null;
+    const bytes = await entry.async("uint8array");
+    if (!(bytes instanceof Uint8Array) || bytes.byteLength !== validated.files.find(item => item.path === path)?.size) {
+      throw new TypeError("A ZIP file did not match its declared size. Import was stopped.");
+    }
+    return bytes;
+  };
+  const readText = async path => {
+    const bytes = await readBytes(path);
+    return bytes ? decoder.decode(bytes).replace(/^\uFEFF/, "") : "";
+  };
+
+  const warnings = new Set();
+  const assetCache = new Map();
+  let embeddedAssetDataUrlChars = 0;
+  const assetDataUrl = async path => {
+    if (assetCache.has(path)) return assetCache.get(path);
+    const mime = MIME_BY_EXTENSION[extensionOf(path)];
+    if (!mime) return "";
+    const bytes = await readBytes(path);
+    if (!bytes) return "";
+    const dataUrl = `data:${mime};base64,${bytesToBase64(bytes)}`;
+    embeddedAssetDataUrlChars += dataUrl.length;
+    if (embeddedAssetDataUrlChars > WEBSITE_ZIP_IMPORT_LIMITS.embeddedAssetDataUrlChars) {
+      throw new TypeError("Imported images and fonts exceed the 900 KB project asset limit. Optimize the assets and try again.");
+    }
+    assetCache.set(path, dataUrl);
+    return dataUrl;
+  };
+
+  const rewriteCss = async (source, cssPath, depth = 0) => {
+    if (depth > 5) throw new TypeError("CSS imports are nested too deeply. Simplify the stylesheet and try again.");
+    let css = String(source || "");
+    const importPattern = /@import\s+(?:url\(\s*)?(?:"([^"]+)"|'([^']+)'|([^)\s;]+))\s*\)?\s*([^;]*);/gi;
+    const importMatches = Array.from(css.matchAll(importPattern));
+    for (const match of importMatches) {
+      const reference = (match[1] ?? match[2] ?? match[3] ?? "").trim();
+      const media = String(match[4] || "").trim();
+      let replacement = "";
+      if (/^https:\/\//i.test(reference)) {
+        warnings.add("Remote CSS @import references were removed. Add reviewed CSS files to the ZIP instead.");
+      } else {
+        const resolved = resolveWebsiteZipReference(cssPath, reference);
+        if (resolved && extensionOf(resolved) === ".css" && entryMap.has(resolved)) {
+          const imported = await readText(resolved);
+          const rewritten = await rewriteCss(imported, resolved, depth + 1);
+          replacement = media ? `@media ${media}{\n${rewritten}\n}` : rewritten;
+        } else {
+          warnings.add("A missing or unsupported local CSS import was removed.");
+        }
+      }
+      css = css.replace(match[0], replacement);
+    }
+
+    const urlPattern = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))\s*\)/gi;
+    const matches = Array.from(css.matchAll(urlPattern));
+    for (const match of matches) {
+      const reference = (match[1] ?? match[2] ?? match[3] ?? "").trim();
+      let replacement = "";
+      if (/^(?:https:\/\/|data:|blob:|#)/i.test(reference)) {
+        replacement = /^https:\/\//i.test(reference) ? reference : reference;
+      } else {
+        const resolved = resolveWebsiteZipReference(cssPath, reference);
+        if (resolved && entryMap.has(resolved)) replacement = await assetDataUrl(resolved);
+        if (!replacement) warnings.add("A missing, unsafe or unsupported CSS asset reference was removed.");
+      }
+      css = css.replace(match[0], replacement ? `url("${replacement}")` : "none");
+    }
+    return css;
+  };
+
+  const htmlPath = validated.htmlPath;
+  const htmlSource = await readText(htmlPath);
+  if (!htmlSource) throw new TypeError("The ZIP entry HTML file is empty.");
+  const document = new DOMParserCtor().parseFromString(htmlSource, "text/html");
+  document.querySelectorAll("script, iframe, object, embed, base, meta[http-equiv], link[rel~=\"import\"]").forEach(node => node.remove());
+
+  const cssParts = [];
+  for (const styleNode of Array.from(document.querySelectorAll("style"))) {
+    cssParts.push(await rewriteCss(styleNode.textContent || "", htmlPath));
+    styleNode.remove();
+  }
+  for (const link of Array.from(document.querySelectorAll('link[rel~="stylesheet"]'))) {
+    const href = link.getAttribute("href") || "";
+    const resolved = resolveWebsiteZipReference(htmlPath, href);
+    if (resolved && extensionOf(resolved) === ".css" && entryMap.has(resolved)) {
+      cssParts.push(await rewriteCss(await readText(resolved), resolved));
+    } else if (/^https:\/\//i.test(href)) {
+      warnings.add("External HTTPS stylesheets were removed. Add reviewed CSS files to the ZIP to keep the import self-contained.");
+    } else {
+      warnings.add("A missing or unsafe stylesheet reference was removed.");
+    }
+    link.remove();
+  }
+
+  for (const element of Array.from(document.body.querySelectorAll("*"))) {
+    for (const attribute of Array.from(element.attributes)) {
+      const name = attribute.name.toLowerCase();
+      const value = attribute.value || "";
+      if (name.startsWith("on") || name === "srcset" || name === "srcdoc" ||
+          name === "action" || name === "formaction") {
+        element.removeAttribute(attribute.name);
+        if (name === "action" || name === "formaction") warnings.add("Form submission actions were removed for safety. Reconnect forms to a trusted endpoint after import.");
+        continue;
+      }
+      if (name === "style") {
+        element.setAttribute("style", await rewriteCss(value, htmlPath));
+        continue;
+      }
+      if (name === "src" || name === "poster") {
+        let safe = "";
+        if (/^https:\/\//i.test(value) || /^data:image\//i.test(value)) {
+          safe = safeImageSource(value);
+        } else {
+          const resolved = resolveWebsiteZipReference(htmlPath, value);
+          if (resolved && entryMap.has(resolved)) safe = await assetDataUrl(resolved);
+        }
+        if (safe) element.setAttribute(name, safe);
+        else {
+          element.removeAttribute(name);
+          warnings.add("A missing, unsafe or unsupported image/media reference was removed.");
+        }
+        continue;
+      }
+      if (name === "href") {
+        if (element.tagName === "A") {
+          const safe = safeLinkTarget(value, "");
+          if (safe && (/^https:\/\//i.test(safe) || /^(?:mailto:|tel:|#)/i.test(safe))) {
+            element.setAttribute("href", safe);
+            if (safe.startsWith("https://")) {
+              element.setAttribute("rel", "noopener noreferrer");
+              if (!element.getAttribute("target")) element.setAttribute("target", "_blank");
+            }
+          } else {
+            element.removeAttribute("href");
+            if (value && !value.startsWith("#")) warnings.add("Local page navigation links were removed. This ZIP import currently imports one entry HTML page.");
+          }
+        } else {
+          element.removeAttribute("href");
+        }
+      }
+    }
+  }
+
+  const bodyHTML = document.body.innerHTML.trim();
+  const css = cssParts.filter(Boolean).join("\n\n").trim();
+  if (!bodyHTML) throw new TypeError("The ZIP entry HTML file has no safe page content to import.");
+  if (bodyHTML.length > WEBSITE_ZIP_IMPORT_LIMITS.htmlBytes || css.length > WEBSITE_ZIP_IMPORT_LIMITS.cssBytes) {
+    throw new TypeError("Imported HTML or combined CSS exceeds the 100 KB editor limit. Reduce the source and try again.");
+  }
+  const fallbackName = htmlPath.split("/").pop().replace(/\.(html?|xhtml)$/i, "");
+  const name = String(document.title || fallbackName || "Imported Website").trim().slice(0, 100);
+  const description = String(document.querySelector('meta[name="description"]')?.getAttribute("content") || "").trim().slice(0, 300);
+  const language = ["en", "hi", "en-IN", "hi-IN"].includes(document.documentElement.lang) ? document.documentElement.lang : "en";
+  warnings.add("Scripts, embedded frames and original form actions were removed for safety. Review the imported page before publishing.");
+  warnings.add("This ZIP import creates one custom-code page. Other HTML pages and their local navigation are not imported in this version.");
+  return {
+    name,
+    description,
+    language,
+    html: bodyHTML,
+    css,
+    warnings: Array.from(warnings),
+    htmlPath,
+    importedAssetCount: assetCache.size,
+    embeddedAssetDataUrlChars
+  };
+}
