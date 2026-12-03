@@ -546,3 +546,13 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Required sequencing: claim writes both lease timestamp and random token; all D1 batches fence each side-effect statement; inspect each statement's affected-row count; only then acknowledge processed. A failed/stale claim must return retryable conflict without marking the newer worker's event failed.
 - Added deterministic test design: pause worker A after claim, expire/take over with worker B, then resume A and assert A cannot change payment, order, partial-refund, or legacy-refund rows and cannot clear B's claim. Also cover current-owner success and retry after lease expiry.
 - Status remains **IN PROGRESS / NOT IMPLEMENTED**. No source code or migration has been changed in this checkpoint; no CI success is claimed. Production and live payment state untouched.
+
+
+## 2026-12-03 — WS-PAY-024 implementation checkpoint (claim-token fencing)
+
+- Added migration 0027_website_store_webhook_claim_token.sql with a dedicated nullable processing_claim_token; processing_started_at remains the five-minute lease clock.
+- Webhook claim now generates and stores a unique token. Payment/order/refund UPDATE statements are routed through a claim-scoped D1 wrapper that appends an atomic event-row ownership predicate. Terminal event transitions require the same token and clear it only when that token still owns the event.
+- D1 batches that include terminal event acknowledgement verify that the event transition changed exactly one row; standalone terminal transitions also verify affected-row count. Superseded claims return retryable HTTP 409.
+- Added deterministic stale-worker takeover regression: worker A pauses after claim, worker B's token replaces it, then A resumes; assertions cover unchanged payment/order state and preservation of B's claim token.
+- Code/migration/test commits: handler 1edb2d7d1af7eb6740518c472cebde0046f27a03; migration c6a5abac17439d8dfa0d1136556cb345089fb62d; tests 8fb255466190b9b99131007df4acb3f6abe65984.
+- Exact-head GitHub Actions run 47106274546 was observed in progress at documentation time. No test/build pass is claimed yet. Preview runtime remains gated by missing Cloudflare Access service-token secrets. PR #15 remains Draft/open; Production main and Production D1 unchanged; no live Razorpay payment/refund was initiated.
