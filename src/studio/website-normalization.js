@@ -55,7 +55,7 @@ export function normalizeWebsitePages(inputPages, {
         image: typeof safeImageSource === "function" ? safeImageSource(section.image) : "",
         imageAlt: String(section.imageAlt || "").slice(0, 300),
         iconImage: typeof safeImageSource === "function" ? safeImageSource(section.iconImage) : "",
-        ...(typeof normalizeSectionDesign === "function" ? normalizeSectionDesign(section) : {}),
+        ...(typeof normalizeSectionDesign === "function" ? normalizeSectionDesign(section) : {}),\n        backgroundToken: ["background", "surface", "text", "accent"].includes(section.backgroundToken) ? section.backgroundToken : "",\n        textToken: ["background", "surface", "text", "accent"].includes(section.textToken) ? section.textToken : "",
         heroBackgroundImage: typeof safeImageSource === "function" ? safeImageSource(section.heroBackgroundImage) : "",
         items: Array.isArray(section.items)
           ? section.items.slice(0, 12)
