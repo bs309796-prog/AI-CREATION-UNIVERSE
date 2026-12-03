@@ -744,3 +744,12 @@ At the end of every session append:
 - Cloudflare Pages deployment for commit 40eed79 completed successfully. Exact Preview: https://c946279a.ai-creation-universe.pages.dev; branch alias: https://website-studio-step1-editor.ai-creation-universe.pages.dev.
 - Workflow step Smoke test deployed Cloudflare Preview was SKIPPED. This is not browser acceptance. User must re-import the valid nested-assets ZIP on this new Preview and confirm that the app automatically switches to Rendered Website, then inspect the nested CSS styling and image. Until this happens, WS-ED-015 remains IN PROGRESS / interactive acceptance NOT VERIFIED.
 - No merge to main, no Production deploy, and no D1/DNS/secrets/customer-data changes.
+
+## WS-ED-016 linked-symbol identity hardening — 2026-12-03
+
+- Source audit found that `updateWebsiteLinkedComponent` spread caller-provided changes over linked section objects. Although current editor fields do not intentionally edit IDs, this allowed an unexpected `id` or `linkedComponentId` property to overwrite instance/link identity.
+- Hardened the helper to ignore `id` and `linkedComponentId` in edit payloads while continuing to propagate ordinary content and semantic design-token changes to all linked instances and the reusable library source.
+- Source commit: `939e43c62347496cfa5ac8e0faacd61f92496f29`. Added regression coverage for cross-page token propagation, explicit color updates, immutable instance/source IDs, preserved linked symbol identity and non-mutation of the input object. Test commit/current code-test head: `8d40faf647241bbb251d89df60f13601fc7f822a`.
+- Exact-head GitHub Actions run `47058275814` was QUEUED at this checkpoint; no pass count/build result is claimed yet. Cloudflare Preview for this exact code-test head is not yet confirmed. Preview smoke step has historically been skipped; manual acceptance remains separate.
+- PR #13 remains OPEN/DRAFT/UNMERGED, base `website-studio-completion`; GitHub currently reports mergeable=false. No rebase/base change or merge was attempted. Production `main`, live site, D1, DNS, secrets and paid resources remain untouched.
+- WS-ED-016 remains IN PROGRESS pending CI, Preview deployment and real editor acceptance. WS-ED-015 ZIP/folder and imported-image acceptance remains IN PROGRESS; WS-ED-007/014 and WS-006 remain open. Step 1 ACTIVE; Step 2 NOT STARTED.
