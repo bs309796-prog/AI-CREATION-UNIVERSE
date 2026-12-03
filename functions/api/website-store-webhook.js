@@ -257,7 +257,10 @@ export async function onRequestPost({ request, env }) {
       markEvent("processed")
     ]);
     return response({ success: true, event: body.event, status: "processed" });
-  } catch {
+  } catch (error) {
+    if (String(error?.message || "").includes("claim is no longer owned")) {
+      return response({ success: false, error: "Webhook claim was superseded. Provider may retry this event." }, 409);
+    }
     return response({ success: false, error: "Webhook could not be processed. Provider may retry this event." }, 500);
   }
 }
