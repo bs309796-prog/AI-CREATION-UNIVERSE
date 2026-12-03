@@ -685,3 +685,15 @@ This update reconciles older checklist text in this document against the active 
 **WS-PAY-010 clarification:** the retry-capable schema is Migration 0022 (`9b69b2387b61916117d12f73240a61d039c79a15`); the existing server/storefront retry path uses a new gateway order and incremented attempt number for a failed payment while retaining the same local order and stock reservation. It is validated by the 309-test run above. WS-PAY-011 adds the owner-facing audit view; do not recreate the retry flow.
 
 **Next:** WS-PAY-012 — add owner payment operations/readiness and test-mode webhook diagnostics only after inspecting current APIs/UI; keep refund state provider-webhook-controlled, keep activation disabled by default, and do not touch Production.
+
+
+## WS-PAY-007 — Customer online checkout retry and owner payment history integration
+**Date:** 2026-12-03  
+**Status:** INTEGRATION CHANGES COMMITTED; latest CI validation pending.
+
+- Payment retry API commit: `73d925b8657065f65de785f6b46977e3823f91e5` — exact gateway-order binding for verification; replay-safe idempotency; create a new auditable gateway attempt only after the latest attempt is failed; owner order list resolves latest attempt.
+- Owner order history UI commit: `49e4969c37fcb9152fbcddb8e01bd4fac455732f` — displays Razorpay/COD method, payment/gateway state and per-attempt identifiers/status/failure details.
+- Customer retry UI commits: `cb34f0619c7648347b1a7dde3e5a1f6e731fc462` and `6956338f21eb44e1bcb2e8a1875bad54a5afb73a` — each explicit retry uses a fresh idempotency key, while the pending order remains bound to its original customer email.
+- Focused retry/API and storefront-source test commit: `274deff362edaeb7969a46abfa8137eee17cc389`.
+- Payment setup messaging commit: `2ba64fde76a396ab12472da0c8828743b2884d04` — accurately states that activation remains disabled pending complete end-to-end lifecycle tests and explicit owner activation.
+- Test/live merchant transactions, refund initiation/partial refunds and payment activation remain outstanding. No Production configuration was changed.
