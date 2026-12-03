@@ -70,3 +70,28 @@ export async function fetchRazorpayPayment({ keyId, keySecret, paymentId, expect
   }
   return { id: data.id, orderId: data.order_id, amount: data.amount, currency: data.currency, status: data.status, captured: data.captured === true };
 }
+
+
+export async function createRazorpayRefund({ keyId, keySecret, paymentId, amountMinor, currency, notes = {} }, fetchImpl = fetch) {
+  if (!/^rzp_(test|live)_[A-Za-z0-9]{8,40}$/.test(keyId || "") || typeof keySecret !== "string" || keySecret.length < 20) throw new Error("Razorpay credentials are invalid.");
+  if (!/^pay_[A-Za-z0-9]+$/.test(paymentId || "") || !Number.isSafeInteger(amountMinor) || amountMinor < 100 || !/^[A-Z]{3}$/.test(currency || "")) throw new Error("Refund payment, amount or currency is invalid.");
+  const auth = btoa(keyId + ":" + keySecret);
+  let response;
+  try {
+    response = await fetchImpl("https://api.razorpay.com/v1/payments/" + encodeURIComponent(paymentId) + "/refund", {
+      method: "POST",
+      headers: { Authorization: "Basic " + auth, "Content-Type": "application/json" },
+      body: JSON.stringify({ amount: amountMinor, notes }),
+      signal: AbortSignal.timeout(15000)
+    });
+  } catch {
+    const error = new Error("Razorpay refund status is unknown. Check the merchant dashboard before retrying.");
+    error.uncertain = true;
+    throw error;
+  }
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data || !/^rfnd_[A-Za-z0-9]+$/.test(data.id || "") || data.payment_id !== paymentId || data.amount !== amountMinor || data.currency !== currency || !["created", "pending", "processed", "failed"].includes(data.status)) {
+    throw new Error("Razorpay did not return a valid full-refund confirmation.");
+  }
+  return { id: data.id, paymentId: data.payment_id, amount: data.amount, currency: data.currency, status: data.status };
+}
