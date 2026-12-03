@@ -795,3 +795,7 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - CI workflow run `47092493210` was queued at record time; test totals, build and Preview migration evidence are pending. This is diagnostics visibility only; it does not perform a merchant transaction or activate payments.
 
 **WS-PAY-020 validation:** workflow run `47092493210` passed on diagnostics regression-test commit `57963a6b6d761ea32998b19f0d142e3e2274e7c8`: **334/334 tests passed, 0 failed, 0 skipped**; Vite production build passed. Dedicated Website Studio Preview D1 identity check succeeded with **25 migrations applied**, Pages Preview `DB` binding read back successfully, and isolated Shared Hosting Preview D1 preparation passed. Pages Production binding unchanged; Cloudflare Access/full Shared Hosting Preview remain gated/skipped. Diagnostics panel is validated as code/UI and automated regression coverage only; no merchant transaction or payment activation occurred.
+
+## 2026-12-03 — WS-PAY-019 payment-state integrity
+
+Added a concurrency guard to Razorpay captured-payment webhook reconciliation: the Store order can transition to paid only when its tenant-scoped payment attempt was successfully updated to the matching captured payment, and cancelled orders are excluded. Webhook event acknowledgement is delayed until reconciliation checks pass; concurrent conflicts return HTTP 409. Regression validation PR #14 passed **333/333 tests** and the production asset build (run `47092308622`). No Production main/D1 change or live payment activation occurred.
