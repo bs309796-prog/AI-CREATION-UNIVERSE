@@ -683,3 +683,10 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Implementation: `updateWebsiteLinkedComponent` now scopes an independent source match by both `page.id` and `section.id`; linked instances continue to match by `linkedComponentId`.
 - Regression coverage: duplicate section IDs across two independent pages; confirms only the selected page changes and original state is not mutated.
 - Commits: implementation `96d6757b0ad614cc0c7241cffd2e9e21a23eaa7f`; test `71c9587fae2d39471b2a7b715ed24ca56fd8e26d`. Exact-head CI/Preview pending. Status IMPLEMENTED — VERIFICATION PENDING.
+
+## WS-ED-016 — reusable library template link isolation — 2026-12-03
+
+- Requirement: reusable library source sections must not carry project-local links to other reusable symbols.
+- Implementation: `normalizeReusableComponents` clears `linkedComponentId` on the normalized library template section; inserted page instances receive their own relationship separately.
+- Test: verifies a foreign/stale symbol reference is removed while template content remains intact.
+- Commits: implementation `432190c6179f80f7ef6db5dd78b0ac3e0594078c`; test/current code-test head `5ae0a6ffc28f19536f860cde9976d5f6c2944ca1`. Status IMPLEMENTED — VERIFICATION PENDING.
