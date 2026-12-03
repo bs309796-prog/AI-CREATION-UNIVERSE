@@ -244,7 +244,7 @@ test("Duplicating a linked section creates an independent copy by default", () =
  assert.ok(start >= 0 && end > start, "duplicate section handler must exist");
  const handler = editorSource.slice(start, end);
  assert.match(handler, /linkedComponentId:\s*""/);
- assert.match(handler, /id:\s*makeId\(\)/);
+ assert.match(handler, /id:\s*createUniqueSectionId\(activePage\.sections, makeId\(\)\)/);
 });
 
 
