@@ -46,8 +46,13 @@ function database() {
             if (query.startsWith("INSERT OR IGNORE INTO website_store_payment_webhook_events")) {
               const [id, eventId, projectId, orderId, eventType, digest, receivedAt] = values;
               if (events.some(e => e.project_id === projectId && e.provider_event_id === eventId)) return { meta: { changes: 0 } };
-              events.push({ id, provider_event_id: eventId, project_id: projectId, order_id: orderId, event_type: eventType, processing_status: "received", payload_sha256: digest, received_at: receivedAt });
+              events.push({ id, provider: "razorpay", provider_event_id: eventId, project_id: projectId, order_id: orderId, event_type: eventType, processing_status: "received", payload_sha256: digest, received_at: receivedAt });
               return { meta: { changes: 1 } };
+            }
+            if (/^UPDATE (?!website_store_payment_webhook_events)/.test(query) && query.includes("processing_claim_token")) {
+              const [projectId, eventId, token] = values.slice(-3);
+              const owner = events.find(e => e.project_id === projectId && e.provider_event_id === eventId);
+              if (!owner || owner.processing_claim_token !== token || !["received", "failed"].includes(owner.processing_status)) return { meta: { changes: 0 } };
             }
             if (query.startsWith("UPDATE website_store_order_payments SET gateway_payment_id=?,status='captured'")) {
               const [paymentId] = values; attempt.gateway_payment_id = paymentId; attempt.status = "captured"; return { meta: { changes: 1 } };
@@ -78,18 +83,20 @@ function database() {
               return { meta: { changes: row ? 1 : 0 } };
             }
             if (query.startsWith("UPDATE website_store_payment_webhook_events SET processing_started_at=?")) {
-              const [startedAt, projectId, eventId, staleBefore] = values;
+              const [startedAt, token, projectId, eventId, staleBefore] = values;
               const row = events.find(e => e.project_id === projectId && e.provider_event_id === eventId);
               if (!row || !["received", "failed"].includes(row.processing_status) ||
                   (row.processing_started_at && row.processing_started_at > staleBefore)) return { meta: { changes: 0 } };
               row.processing_started_at = startedAt;
+              row.processing_claim_token = token;
+              if (db.afterClaim) await db.afterClaim(row);
               return { meta: { changes: 1 } };
             }
             if (query.startsWith("UPDATE website_store_payment_webhook_events SET processing_status")) {
-              const [status, processedAt, projectId, eventId, claimAt] = values;
+              const [status, processedAt, projectId, eventId, claimAt, token] = values;
               const row = events.find(e => e.project_id === projectId && e.provider_event_id === eventId);
-              if (!row || row.processing_started_at !== claimAt) return { meta: { changes: 0 } };
-              Object.assign(row, { processing_status: status, processed_at: processedAt, processing_started_at: null });
+              if (!row || row.processing_started_at !== claimAt || row.processing_claim_token !== token) return { meta: { changes: 0 } };
+              Object.assign(row, { processing_status: status, processed_at: processedAt, processing_started_at: null, processing_claim_token: null });
               return { meta: { changes: 1 } };
             }
             if (query.startsWith("UPDATE website_store_order_payments SET gateway_payment_id=?,status='failed'")) {
@@ -284,4 +291,25 @@ test("cumulative partial refunds mark the order refunded only when the captured 
   assert.equal(db.refunds[1].status, "processed");
   assert.equal(db.attempt.status, "refunded");
   assert.equal(db.order.payment_status, "refunded");
+});
+
+test("stale webhook worker cannot mutate financial records or clear a newer worker claim", async () => {
+  const db = await configuredDb();
+  let announceClaim;
+  let releaseWorker;
+  const claimed = new Promise(resolve => { announceClaim = resolve; });
+  const resume = new Promise(resolve => { releaseWorker = resolve; });
+  db.afterClaim = async row => { announceClaim(row); await resume; };
+  const pending = invoke(db, capturedEvent(), "evt_stale_worker_123");
+  const row = await claimed;
+  row.processing_started_at = new Date(Date.now() + 1000).toISOString();
+  row.processing_claim_token = "worker-b-claim-token";
+  releaseWorker();
+  const response = await pending;
+  assert.equal(response.status, 409);
+  assert.equal(db.attempt.status, "created");
+  assert.equal(db.attempt.gateway_payment_id, null);
+  assert.equal(db.order.payment_status, "unpaid");
+  assert.equal(row.processing_status, "received");
+  assert.equal(row.processing_claim_token, "worker-b-claim-token");
 });
