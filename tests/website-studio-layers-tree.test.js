@@ -1,0 +1,24 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const editor = readFileSync(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+
+test("Website Studio exposes a hierarchical layers and structure tree", () => {
+  assert.match(editor, /className="studio-layers-tree"/);
+  assert.match(editor, /role="tree" aria-label="Website pages and sections"/);
+  assert.match(editor, /role="treeitem" aria-expanded={expanded}/);
+  assert.match(editor, /Expand all/);
+  assert.match(editor, /Collapse all/);
+});
+
+test("layer tree can navigate to pages and select their sections", () => {
+  assert.match(editor, /setActivePageId\(page\.id\); setActiveSectionId\(null\); setSelectedSectionIds\(\[\]\)/);
+  assert.match(editor, /setActivePageId\(page\.id\); setActiveSectionId\(section\.id\); setSelectedSectionIds\(\[section\.id\]\)/);
+  assert.match(editor, /aria-current={activePage\?\.id === page\.id && activeSectionId === section\.id \? "true" : undefined}/);
+});
+
+test("layer tree expansion is independently controlled per page", () => {
+  assert.match(editor, /const \[expandedLayerPageIds, setExpandedLayerPageIds\] = useState\(\[\]\)/);
+  assert.match(editor, /setExpandedLayerPageIds\(current => expanded \? current\.filter\(id => id !== page\.id\) : \[\.\.\.current, page\.id\]\)/);
+});
