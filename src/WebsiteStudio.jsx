@@ -4623,7 +4623,7 @@ export default function WebsiteStudio({ onBack }) {
               <label key={key} style={{ display: "block", marginBottom: 10 }}>
                 {key.toUpperCase()}
                 <input type="color" aria-label={`${key} theme color`} value={website.theme[key] || "#ffffff"}
-                  onChange={e => updateWebsite({ theme: { ...website.theme, [key]: e.target.value } })}
+                  onChange={e => updateWebsite({ theme: { ...website.theme, [key]: e.target.value, designTokens: { ...website.theme.designTokens, colors: { ...website.theme.designTokens?.colors, [key]: e.target.value } } } })}
                   style={{ display: "block", width: "100%", height: 38 }} />
               </label>
             ))}
