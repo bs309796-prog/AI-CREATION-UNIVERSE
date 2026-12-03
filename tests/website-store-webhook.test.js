@@ -61,6 +61,16 @@ function database() {
               if (row) Object.assign(row, { gateway_refund_id: refundId, status: "processed", updated_at: updatedAt });
               return { meta: { changes: row ? 1 : 0 } };
             }
+            if (query.startsWith("UPDATE website_store_order_payments SET status='refunded',updated_at=?")) {
+              attempt.status = "refunded";
+              return { meta: { changes: 1 } };
+            }
+            if (query.startsWith("UPDATE website_store_payment_refunds SET gateway_refund_id=?,status='failed'")) {
+              const [refundId, description, updatedAt, refundRowId, projectId] = values;
+              const row = refunds.find(x => x.id === refundRowId && x.project_id === projectId);
+              if (row) Object.assign(row, { gateway_refund_id: refundId, status: "failed", failure_description: description, updated_at: updatedAt });
+              return { meta: { changes: row ? 1 : 0 } };
+            }
             if (query.startsWith("UPDATE website_store_payment_refunds SET gateway_refund_id=?,status='failed'")) {
               const [refundId, description, updatedAt, refundRowId, projectId] = values;
               const row = refunds.find(x => x.id === refundRowId && x.project_id === projectId);
@@ -190,4 +200,35 @@ test("Razorpay partial refund webhook reconciles one ledger entry without markin
   assert.equal(db.attempt.status, "captured");
   assert.equal(db.order.payment_status, "paid");
   assert.equal(db.events[0].processing_status, "processed");
+});
+
+
+test("Razorpay partial refund.failed webhook records failure without changing paid order state", async () => {
+  const db = await configuredDb();
+  Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured" });
+  Object.assign(db.order, { payment_status: "paid" });
+  db.refunds.push({ id: "refund-row-fail", project_id: PROJECT, order_id: db.attempt.order_id, payment_attempt_id: "attempt-1", gateway_payment_id: "pay_gateway123", gateway_refund_id: null, amount_minor: 5000, currency: "INR", status: "pending" });
+  const event = { event: "refund.failed", payload: { refund: { entity: { id: "rfnd_partial_fail123", payment_id: "pay_gateway123", amount: 5000, currency: "INR", status: "failed", error_description: "Bank rejected refund", notes: { refund_record_id: "refund-row-fail" } } } } };
+  const response = await invoke(db, event, "evt_partial_refund_fail_123");
+  assert.equal(response.status, 200);
+  assert.equal(db.refunds[0].status, "failed");
+  assert.equal(db.attempt.status, "captured");
+  assert.equal(db.order.payment_status, "paid");
+  assert.equal(db.events[0].processing_status, "processed");
+});
+
+test("cumulative partial refunds mark the order refunded only when the captured amount is fully returned", async () => {
+  const db = await configuredDb();
+  Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured" });
+  Object.assign(db.order, { payment_status: "paid" });
+  db.refunds.push(
+    { id: "refund-row-old", project_id: PROJECT, order_id: db.attempt.order_id, payment_attempt_id: "attempt-1", gateway_payment_id: "pay_gateway123", gateway_refund_id: "rfnd_old123", amount_minor: 15500, currency: "INR", status: "processed" },
+    { id: "refund-row-final", project_id: PROJECT, order_id: db.attempt.order_id, payment_attempt_id: "attempt-1", gateway_payment_id: "pay_gateway123", gateway_refund_id: "rfnd_final123", amount_minor: 5000, currency: "INR", status: "pending" }
+  );
+  const event = { event: "refund.processed", payload: { refund: { entity: { id: "rfnd_final123", payment_id: "pay_gateway123", amount: 5000, currency: "INR", status: "processed", notes: { refund_record_id: "refund-row-final" } } } };
+  const response = await invoke(db, event, "evt_partial_refund_final_123");
+  assert.equal(response.status, 200);
+  assert.equal(db.refunds[1].status, "processed");
+  assert.equal(db.attempt.status, "refunded");
+  assert.equal(db.order.payment_status, "refunded");
 });
