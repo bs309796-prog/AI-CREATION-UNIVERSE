@@ -1494,3 +1494,8 @@ Do not describe the Website Studio as complete until the development scope above
 - Fixed linked edit propagation to require an existing reusable library symbol. Stale/dangling linked IDs no longer cause orphan sections on other pages to be modified.
 - Added targeted regression test. Implementation `89bc9ed`; test/current head `9563887`.
 - Exact-head CI/Preview pending. Previous `96e2129` passed 383/383 tests; this new change is not yet verified. Browser acceptance pending. WS-ED-016 IN PROGRESS; Step 1 ACTIVE; Step 2 NOT STARTED; PR #13 unmerged; production untouched.
+
+## WS-ED-016 — duplicate linked section as independent copy — 2026-12-03
+
+- Fixed duplicate-section behavior: duplicated linked instances now receive a fresh section ID and no linked symbol ID, preventing unintended synchronization.
+- Implementation `49fc9c2`; regression test `affe9667`. Exact-head CI/Preview pending; prior 384/384 test result does not cover this new commit. Browser acceptance pending; PR #13 remains unmerged and production untouched.
