@@ -503,3 +503,14 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **Final workflow hardening and verification — 2026-12-03:** added `paths-ignore: docs/**` for push and pull-request events so diary/plan/traceability-only commits do not repeatedly run application CI; source/workflow changes still trigger validation. Workflow commit `0a25ba72edfdb052fa06ab4675e7220aaad031bc`. Exact-head run `47100274161` passed: **335/335 tests, 0 failures, 0 skipped**, Vite production build passed. Smoke again reached Cloudflare Access sign-in and skipped all app/bundle/API runtime checks because the Access service-token repository secrets are absent. PR #15 remains draft/open and mergeable (46 ahead / 0 behind). Production main/D1 unchanged.
+
+
+
+## 2026-12-03 — WS-PAY-022 complete-history financial ledger totals
+
+- Found a correctness issue in `get_payment_ledger`: the UI intentionally returned only the latest 150 transaction rows, but summary totals were also calculated from those truncated rows. Stores with more than 100 payment attempts or refund records could therefore see understated gross, net, pending and failed totals. Legacy full refunds were also omitted from the processed-refund total because fully refunded attempts no longer have status `captured`.
+- Updated `functions/api/website-store.js` to keep the latest 100 attempts + 100 partial refunds for the display window, while computing all-time counts and totals with separate project-scoped SQL aggregates. Captured gross now includes both `captured` and `refunded` attempts; legacy full-refund processed/pending amounts are included alongside the new partial-refund ledger. Tenant scoping is retained in every query.
+- Added regression coverage in `tests/website-store.test.js` with 120 attempts + 120 partial refunds, including a legacy full refund, and asserts full-history summary totals while the transaction display remains capped at 150.
+- Code commit: `f2f6e34724c018ff597182139760f2df147edb17`; regression test commit: `939acd7f0ec6fcc9511a98259b1df4a152909c31`.
+- Exact-head CI run `47101313952` passed on `939acd7f0ec6fcc9511a98259b1df4a152909c31`: **336/336 tests passed, 0 failed, 0 skipped**, Vite production build passed. Preview smoke reached Cloudflare Access sign-in and skipped app/bundle/API runtime checks because service-token secrets remain absent; no Preview runtime acceptance.
+- PR #15 remains draft/open and mergeable; Production `main` and D1 unchanged. No real Razorpay payment/refund was initiated.
