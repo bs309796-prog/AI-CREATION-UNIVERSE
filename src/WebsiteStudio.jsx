@@ -5,7 +5,7 @@ import JSZip from "jszip";
 import { getContactSubmitUrl, safeLinkTarget } from "./studio/website-links.js";
 import { safePublishedUrl } from "./studio/website-urls.js";
 import { csvCell } from "./studio/csv.js";
-import { normalizeSectionDesign } from "./studio/section-design.js";
+import { normalizeSectionDesign } from "./studio/section-design.js";\nimport { normalizeWebsiteDesignTokens } from "./studio/design-tokens.js";
 import { auditCustomHtmlAccessibility } from "./studio/accessibility-audit.js";
 import { countUnbundledAssetReferences, countUnbundledNavigationReferences, countUnbundledStylesheetReferences, countUnbundledCssReferences, countRemovedSrcsetReferences } from "./studio/html-import.js";
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
@@ -408,7 +408,7 @@ function normalizeWebsite(input, identityFallback = null) {
   const validOwnerKey = value => typeof value === "string" &&
     /^[A-Za-z0-9_-]{40,64}$/.test(value);
 
-  const customFonts = normalizeCustomFonts(input.customFonts);
+  const customFonts = normalizeCustomFonts(input.customFonts);\n  const designTokens = normalizeWebsiteDesignTokens(input.theme?.designTokens, input.theme);
   const pages = normalizeWebsitePages(input.pages, {
     nextId: makeId,
     slugify,
@@ -1112,7 +1112,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
       ? `<div class="items">${section.items.map(item => `<article>${escapeHTML(item)}</article>`).join("")}</div>` : "";
     const button = section.buttonText
       ? `<a class="cta-button" href="${escapeHTML(safeLinkTarget(section.buttonUrl, "#contact"))}">${escapeHTML(section.buttonText)}</a>` : "";
-    const design = normalizeSectionDesign(section);
+    const design = normalizeSectionDesign(section, theme.designTokens);
     const designStyles = [
       design.backgroundColor ? `background-color:${design.backgroundColor}` : "",
       design.textColor ? `color:${design.textColor}` : "",
@@ -3759,14 +3759,14 @@ export default function WebsiteStudio({ onBack }) {
               minHeight: section.type === "hero" ? 360 : undefined,
               display: section.type === "hero" ? "flex" : "block",
               flexDirection: "column", alignItems: "center", justifyContent: "center",
-              textAlign: "center", cursor: "pointer",
-              backgroundColor: section.type === "hero" ? theme.accent : "transparent",
+              textAlign: normalizeSectionDesign(section, theme.designTokens).textAlign, cursor: "pointer",
+              backgroundColor: section.type === "hero" ? (theme.designTokens?.colors?.accent || theme.accent) : (normalizeSectionDesign(section, theme.designTokens).backgroundColor || "transparent"),
               backgroundImage: section.type === "hero" && (section.heroBackgroundImage || section.image)
-                ? `linear-gradient(110deg,rgba(5,9,18,${normalizeSectionDesign(section).heroOverlayOpacity / 100}),rgba(5,9,18,${normalizeSectionDesign(section).heroOverlayOpacity / 100 * .58})),url("${section.heroBackgroundImage || section.image}")`
+                ? `linear-gradient(110deg,rgba(5,9,18,${normalizeSectionDesign(section, theme.designTokens).heroOverlayOpacity / 100}),rgba(5,9,18,${normalizeSectionDesign(section).heroOverlayOpacity / 100 * .58})),url("${section.heroBackgroundImage || section.image}")`
                 : undefined,
               backgroundSize: "cover",
-              backgroundPosition: section.type === "hero" ? normalizeSectionDesign(section).heroBackgroundPosition : "center",
-              color: section.type === "hero" ? "#fff" : theme.text,
+              backgroundPosition: section.type === "hero" ? normalizeSectionDesign(section, theme.designTokens).heroBackgroundPosition : "center",
+              color: section.type === "hero" ? "#fff" : (normalizeSectionDesign(section, theme.designTokens).textColor || theme.text),
               border: activeSectionId === section.id ? "2px solid #f59e0b" : "2px solid transparent",
               borderRadius: (section.cornerRadius || 0) + "px",
               boxShadow: section.shadow === "lifted" ? "0 18px 48px rgba(15,23,42,.18)" : section.shadow === "soft" ? "0 8px 28px rgba(15,23,42,.10)" : "none"
@@ -4467,11 +4467,11 @@ export default function WebsiteStudio({ onBack }) {
             <label htmlFor="ws-section-background">Section Background Color</label>
             <input id="ws-section-background" type="color" style={{ ...inputStyle, height: 46, padding: 4 }}
               value={activeSection.backgroundColor || website.theme.surface || "#ffffff"}
-              onChange={e => updateSection(activeSection.id, { backgroundColor: e.target.value })} />
+              onChange={e => updateSection(activeSection.id, { backgroundColor: e.target.value, backgroundToken: "" })} />\n            <label htmlFor="ws-section-background-token">Background Design Token</label>\n            <select id="ws-section-background-token" style={inputStyle} value={activeSection.backgroundToken || ""}\n              onChange={e => updateSection(activeSection.id, { backgroundToken: e.target.value, backgroundColor: "" })}>\n              <option value="">Custom / none</option><option value="background">Background</option><option value="surface">Surface</option><option value="accent">Accent</option><option value="text">Text</option>\n            </select>
             <label htmlFor="ws-section-text-color">Section Text Color</label>
             <input id="ws-section-text-color" type="color" style={{ ...inputStyle, height: 46, padding: 4 }}
               value={activeSection.textColor || website.theme.text || "#172033"}
-              onChange={e => updateSection(activeSection.id, { textColor: e.target.value })} />
+              onChange={e => updateSection(activeSection.id, { textColor: e.target.value, textToken: "" })} />\n            <label htmlFor="ws-section-text-token">Text Design Token</label>\n            <select id="ws-section-text-token" style={inputStyle} value={activeSection.textToken || ""}\n              onChange={e => updateSection(activeSection.id, { textToken: e.target.value, textColor: "" })}>\n              <option value="">Custom / none</option><option value="text">Text</option><option value="background">Background</option><option value="surface">Surface</option><option value="accent">Accent</option>\n            </select>
             <label htmlFor="ws-section-text-align">Text Alignment</label>
             <select id="ws-section-text-align" style={inputStyle} value={activeSection.textAlign || "center"}
               onChange={e => updateSection(activeSection.id, { textAlign: e.target.value })}>
@@ -4491,12 +4491,12 @@ export default function WebsiteStudio({ onBack }) {
               <option value="none">No shadow</option><option value="soft">Soft</option><option value="lifted">Lifted</option>
             </select>
             {activeSection.type === "hero" && <>
-              <label htmlFor="ws-hero-overlay-opacity">Hero Image Overlay: {normalizeSectionDesign(activeSection).heroOverlayOpacity}%</label>
+              <label htmlFor="ws-hero-overlay-opacity">Hero Image Overlay: {normalizeSectionDesign(activeSection, website.theme.designTokens).heroOverlayOpacity}%</label>
               <input id="ws-hero-overlay-opacity" type="range" min="0" max="90" step="1" style={{ ...inputStyle, padding: 0 }}
                 value={normalizeSectionDesign(activeSection).heroOverlayOpacity}
                 onChange={e => updateSection(activeSection.id, { heroOverlayOpacity: Number(e.target.value) })} />
               <label htmlFor="ws-hero-image-position">Hero Image Position</label>
-              <select id="ws-hero-image-position" style={inputStyle} value={normalizeSectionDesign(activeSection).heroBackgroundPosition}
+              <select id="ws-hero-image-position" style={inputStyle} value={normalizeSectionDesign(activeSection, website.theme.designTokens).heroBackgroundPosition}
                 onChange={e => updateSection(activeSection.id, { heroBackgroundPosition: e.target.value })}>
                 <option value="center">Center</option><option value="center top">Top</option>
                 <option value="center bottom">Bottom</option><option value="left center">Left</option>
@@ -4627,9 +4627,9 @@ export default function WebsiteStudio({ onBack }) {
               <option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="'Trebuchet MS', sans-serif">Trebuchet</option><option value="Verdana, sans-serif">Verdana</option>
             </select>
             <label htmlFor="ws-theme-body-font-size">Body Font Size ({website.theme.bodyFontSize || 18}px)</label>
-            <input id="ws-theme-body-font-size" type="range" min="14" max="22" value={website.theme.bodyFontSize || 18} onChange={e => updateWebsite({ theme: { ...website.theme, bodyFontSize: Number(e.target.value) } })} style={{ width: "100%" }} />
+            <input id="ws-theme-body-font-size" type="range" min="14" max="22" value={website.theme.bodyFontSize || 18} onChange={e => updateWebsite({ theme: { ...website.theme, bodyFontSize: Number(e.target.value), designTokens: { ...website.theme.designTokens, typography: { ...website.theme.designTokens?.typography, bodySize: Number(e.target.value) } } } })} style={{ width: "100%" }} />
             <label htmlFor="ws-theme-section-spacing">Section Spacing ({website.theme.sectionSpacing || 65}px)</label>
-            <input id="ws-theme-section-spacing" type="range" min="32" max="100" step="4" value={website.theme.sectionSpacing || 65} onChange={e => updateWebsite({ theme: { ...website.theme, sectionSpacing: Number(e.target.value) } })} style={{ width: "100%" }} />
+            <input id="ws-theme-section-spacing" type="range" min="32" max="100" step="4" value={website.theme.sectionSpacing || 65} onChange={e => updateWebsite({ theme: { ...website.theme, sectionSpacing: Number(e.target.value), designTokens: { ...website.theme.designTokens, spacing: { ...website.theme.designTokens?.spacing, section: Number(e.target.value) } } } })} style={{ width: "100%" }} />
             <label htmlFor="ws-custom-font-upload">Upload Custom Font (.woff2, .woff, .ttf, .otf)</label>
             <input id="ws-custom-font-upload" type="file" aria-label="Upload custom font" accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf" style={inputStyle} onChange={uploadCustomFont} />
             {(website.customFonts || []).map(font => <div key={font.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: 8, border: "1px solid #64748b", borderRadius: 8, marginTop: 7 }}>
