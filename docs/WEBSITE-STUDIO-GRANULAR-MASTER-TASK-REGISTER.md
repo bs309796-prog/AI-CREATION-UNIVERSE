@@ -653,3 +653,5 @@ For every task update, record:
 - Regression tests cover collisions, unsafe IDs and all editor action call sites.
 - Commits: allocator `628a494`; editor integration `f7ba666`, `acaa043`, `1a43209`; tests `7fd8e4d`, `26d5bad`.
 - Exact-head CI/Preview/browser verification pending; not production accepted.
+
+- CI follow-up: first run for implementation head `1a43209` reported 395/396 tests passing; the sole failure was an older source-level regression assertion still expecting direct `makeId()` in Duplicate Section. The implementation correctly uses `createUniqueSectionId`; updated that assertion in test commit `4f2c789`. Revalidation against the corrected head is pending.
