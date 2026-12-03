@@ -775,3 +775,6 @@ Production main and Production D1 remain unchanged.
 
 
 **Pagination CI correction (2026-12-04):** First run `47223210727` found one failure in the new empty-final-page regression (357/358). Guard corrected in `3afb1476` to fail closed on any empty page after page 1 while permitting an empty first page. Follow-up CI pending; no pass claimed.
+
+
+**Pagination exact-head CI passed:** Workflow `47223346149` on `3afb1476`: **358/358 tests**, zero failures/skips; Vite production build passed. Separate Build Check `47223346088` was still running. Preview runtime gate remains open; Production unchanged.
