@@ -73,7 +73,7 @@ export async function onRequestPost({ request, env }) {
   try {
     const attempt = await env.DB.prepare(selected.kind === "payment"
       ? "SELECT p.project_id,p.order_id,p.gateway_order_id,p.gateway_payment_id,p.amount_minor,p.currency,p.status,p.refund_status,p.gateway_refund_id,o.total_minor,o.currency AS order_currency,o.payment_status,o.status AS order_status FROM website_store_order_payments p JOIN website_store_orders o ON o.id=p.order_id AND o.project_id=p.project_id WHERE p.gateway_order_id=? LIMIT 1"
-      : "SELECT p.project_id,p.order_id,p.gateway_order_id,p.gateway_payment_id,p.amount_minor,p.currency,p.status,p.refund_status,p.gateway_refund_id,o.total_minor,o.currency AS order_currency,o.payment_status,o.status AS order_status,r.id AS refund_record_id,r.amount_minor AS ledger_refund_amount_minor,r.currency AS ledger_refund_currency,r.status AS ledger_refund_status,r.gateway_refund_id AS ledger_gateway_refund_id FROM website_store_order_payments p JOIN website_store_orders o ON o.id=p.order_id AND o.project_id=p.project_id LEFT JOIN website_store_payment_refunds r ON r.project_id=p.project_id AND r.payment_attempt_id=p.id AND (r.gateway_refund_id=? OR r.id=?) WHERE p.gateway_payment_id=? ORDER BY r.created_at DESC LIMIT 1")
+      : "SELECT p.project_id,p.order_id,p.gateway_order_id,p.gateway_payment_id,p.amount_minor,p.currency,p.status,p.refund_status,p.gateway_refund_id,o.total_minor,o.currency AS order_currency,o.payment_status,o.status AS order_status,r.id AS refund_record_id,r.payment_attempt_id AS refund_payment_attempt_id,r.amount_minor AS ledger_refund_amount_minor,r.currency AS ledger_refund_currency,r.status AS ledger_refund_status,r.gateway_refund_id AS ledger_gateway_refund_id FROM website_store_order_payments p JOIN website_store_orders o ON o.id=p.order_id AND o.project_id=p.project_id LEFT JOIN website_store_payment_refunds r ON r.project_id=p.project_id AND r.payment_attempt_id=p.id AND (r.gateway_refund_id=? OR r.id=?) WHERE p.gateway_payment_id=? ORDER BY r.created_at DESC LIMIT 1")
       .bind(...(selected.kind === "payment" ? [gatewayOrderId] : [gatewayRefundId, refundRecordId, gatewayPaymentId])).first();
     if (!attempt || (selected.kind === "payment" && attempt.gateway_order_id !== gatewayOrderId) ||
         (selected.kind === "refund" && attempt.gateway_payment_id !== gatewayPaymentId)) {
@@ -165,7 +165,7 @@ export async function onRequestPost({ request, env }) {
       await env.DB.prepare("UPDATE website_store_payment_refunds SET gateway_refund_id=?,status='processed',failure_description='',updated_at=? WHERE id=? AND project_id=? AND status IN ('requested','pending')")
         .bind(gatewayRefundId, now, attempt.refund_record_id, attempt.project_id).run();
       const totals = await env.DB.prepare("SELECT COALESCE(SUM(amount_minor),0) AS processed_minor FROM website_store_payment_refunds WHERE project_id=? AND payment_attempt_id=? AND status='processed'")
-        .bind(attempt.project_id, attempt.refund_record_id ? (await env.DB.prepare("SELECT payment_attempt_id FROM website_store_payment_refunds WHERE id=? AND project_id=? LIMIT 1").bind(attempt.refund_record_id, attempt.project_id).first())?.payment_attempt_id : "").first();
+        .bind(attempt.project_id, attempt.refund_payment_attempt_id).first();
       const fullyRefunded = Number(totals?.processed_minor || 0) >= attempt.amount_minor;
       await env.DB.batch([
         ...(fullyRefunded ? [
