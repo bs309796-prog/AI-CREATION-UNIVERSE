@@ -660,3 +660,6 @@ This update reconciles older checklist text in this document against the active 
 - Added a server-to-server Razorpay payment lookup using Basic Auth and a 15-second timeout. The helper validates the requested payment/order IDs and rejects provider responses whose payment ID, linked order ID, amount or currency differs from the server-side order snapshot.
 - The helper returns the provider's payment status and explicit captured flag; a valid Checkout signature alone will not be treated as proof of capture.
 - Focused tests cover authenticated GET shape, captured result and order/amount/currency/ID mismatch rejection. Checkout/API wiring is still pending; payment remains disabled.
+
+
+**Validation completed:** workflow run `47078285791` passed on test commit `72cb6082b66fb3f069bf6baa86a74b172629030e` — **299/299 tests passed, 0 failed, 0 skipped**; Vite production build passed (existing >500 KB chunk advisory). Isolated Preview D1 and Shared Hosting Preview D1-only jobs passed. Cloudflare Access and full Shared Hosting Preview remain gated/skipped. The D1 schema validation for WS-PAY-003 is separately recorded under run `47077877476`; Production remains unchanged.
