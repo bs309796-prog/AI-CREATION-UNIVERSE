@@ -9,7 +9,7 @@ if (
 ) {
   throw new Error("PREVIEW_BASE_URL must be an HTTPS AI Creation Universe Cloudflare Pages URL.");
 }
-const baseUrl = previewUrl.toString().replace(/\\/$/, "");
+const baseUrl = previewUrl.toString().endsWith("/") ? previewUrl.toString().slice(0, -1) : previewUrl.toString();
 
 const sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 const hasAccessServiceToken = Boolean(
