@@ -36,6 +36,9 @@ function database() {
             if (query.includes("SELECT status,gateway_refund_id FROM website_store_payment_refunds")) {
               return refunds.find(row => row.id === values[0] && row.project_id === values[1]) || null;
             }
+            if (query.includes("SELECT payment_status FROM website_store_orders")) {
+              return { payment_status: order.payment_status };
+            }
             if (query.includes("SELECT COALESCE(SUM(amount_minor),0) AS processed_minor FROM website_store_payment_refunds")) {
               return { processed_minor: refunds.filter(row => row.project_id === values[0] && row.payment_attempt_id === values[1] && row.status === "processed").reduce((sum, row) => sum + row.amount_minor, 0) };
             }
@@ -451,4 +454,24 @@ test("captured payment partial batch cannot acknowledge when the order update af
   assert.equal(db.attempt.status, "captured");
   assert.equal(db.order.payment_status, "unpaid");
   assert.equal(db.events[0].processing_status, "failed");
+});
+
+test("legacy full-refund retry reconciles the order after a partial batch write", async () => {
+  const db = await configuredDb();
+  Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured", refund_status: "pending" });
+  Object.assign(db.order, { payment_status: "paid" });
+  const event = { event: "refund.processed", payload: { refund: { entity: { id: "rfnd_legacyretry123", payment_id: "pay_gateway123", amount: 20500, currency: "INR", status: "processed" } } } };
+  db.zeroNextBatchIndex = 1;
+  const first = await invoke(db, event, "evt_legacy_partial_batch_123");
+  assert.equal(first.status, 409);
+  assert.equal(db.attempt.status, "refunded");
+  assert.equal(db.order.payment_status, "paid");
+  assert.equal(db.events[0].processing_status, "failed");
+
+  const retry = await invoke(db, event, "evt_legacy_partial_batch_123");
+  assert.equal(retry.status, 200);
+  assert.equal((await retry.json()).duplicate, true);
+  assert.equal(db.attempt.status, "refunded");
+  assert.equal(db.order.payment_status, "refunded");
+  assert.equal(db.events[0].processing_status, "processed");
 });
