@@ -100,3 +100,33 @@ test("page indexing preference is normalized to an explicit boolean", () => {
   assert.equal(hidden.noIndex, true);
   assert.equal(visible.noIndex, false);
 });
+
+
+test("page and section ID collisions use bounded deterministic suffixes", () => {
+  const pages = normalizeWebsitePages([{
+    id: "shared",
+    title: "Home",
+    sections: [{ id: "shared", type: "hero" }, { id: "shared", type: "about" }]
+  }], { ...helpers, nextId: () => "shared" });
+  assert.deepEqual(
+    [pages[0].id, ...pages[0].sections.map(section => section.id)],
+    ["shared", "shared-2", "shared-3"]
+  );
+});
+
+test("repeated generated page and section IDs cannot cause an infinite retry loop", () => {
+  const pages = normalizeWebsitePages([{
+    title: "Home",
+    sections: [{ type: "hero" }, { type: "about" }]
+  }], { ...helpers, nextId: () => "repeat-id" });
+  assert.deepEqual(
+    [pages[0].id, ...pages[0].sections.map(section => section.id)],
+    ["repeat-id", "repeat-id-2", "repeat-id-3"]
+  );
+});
+
+test("unsafe generated page or section IDs are rejected", () => {
+  assert.throws(() => normalizeWebsitePages([{
+    title: "Home", sections: []
+  }], { ...helpers, nextId: () => "../unsafe" }), /safe ID/);
+});
