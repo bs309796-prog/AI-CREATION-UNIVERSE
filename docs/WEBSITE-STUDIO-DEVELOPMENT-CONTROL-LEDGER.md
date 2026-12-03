@@ -706,3 +706,14 @@ At the end of every session append:
 - WS-ED-015 remains IN PROGRESS pending real Preview interaction: import representative ZIP and folder fixtures with nested CSS/images/fonts; verify rendering and exported output; confirm failed imports leave the current project unchanged; verify warnings and keyboard/mobile operation; review the single-page limitation and decide multi-page scope. Do not mark complete based on CI/deployment alone.
 - WS-ED-016 remains IN PROGRESS pending real editor acceptance of semantic token propagation, portable component round-trip, linked update/unlink/delete behavior and exported HTML. WS-ED-007/014 manual acceptance remains outstanding; WS-006 remains IN PROGRESS. Step 1 ACTIVE; Step 2 NOT STARTED.
 - Production `main`, live site, D1, DNS, secrets and customer data remain unchanged.
+
+## WS-ED-015 — Preview checkpoint and next manual acceptance — 2026-12-03
+
+- Re-read the live PR and Actions evidence before continuing. PR #13 is OPEN, DRAFT and UNMERGED; head branch `website-studio-step1-editor-accessibility`, base `website-studio-completion`; exact head `2559367215f66101308fcbdae5626eb164f48ddf` (`2559367`). Production `main` remains untouched.
+- Exact-head GitHub Actions run #982 (`47035760547`), job `144011416018`: **377 tests passed, 0 failed**; Vite production asset build succeeded. The workflow's own “Smoke test deployed Cloudflare Preview” step was SKIPPED; do not represent this as a browser smoke test.
+- Cloudflare Pages bot independently confirms **Deploy successful** for exact commit `2559367`: https://3246925b.ai-creation-universe.pages.dev. Branch Preview alias: https://website-studio-step1-editor.ai-creation-universe.pages.dev.
+- This updates/corrects the older checkpoint below that cited head `6342239` and Preview `39f4e12a`; those were an earlier commit. The current exact PR head is `2559367`.
+- Prepared two controlled acceptance fixtures in this chat: `WS-ED-015-valid-nested-assets.zip` (one HTML page, nested local CSS with nested @import, and local PNG) and `WS-ED-015-invalid-multiple-html.zip` (two HTML files; v1 must reject). These are test inputs, not evidence of a passed runtime test.
+- Next required manual acceptance on the Preview: import the valid ZIP and verify page styling/image rendering; export and verify the imported result; attempt the two-HTML ZIP and confirm rejection leaves the currently loaded project unchanged. Then test folder import with the extracted valid fixture, keyboard/touch operation, and mobile browser behavior. Record each result separately.
+- WS-ED-015 remains IN PROGRESS until these Preview interactions pass. WS-ED-016 remains IN PROGRESS pending semantic token propagation, portable component round-trip, linked update/unlink/delete behavior and exported HTML acceptance. Step 1 ACTIVE; Step 2 NOT STARTED.
+- No Production merge/deployment, Production D1, DNS, secrets, or paid Cloudflare resource changes.
