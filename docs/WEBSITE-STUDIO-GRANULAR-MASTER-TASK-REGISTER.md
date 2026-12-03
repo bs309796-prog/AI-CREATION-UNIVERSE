@@ -606,3 +606,8 @@ For every task update, record:
 
 - Linked edit propagation now requires the referenced reusable library symbol to exist. Stale/dangling symbol IDs only update the selected source section and do not mutate orphan instances on other pages.
 - Commits: implementation `89bc9ed`; test/current code-test head `9563887`. Exact-head CI/Preview pending; previous 383/383 test result applies only to earlier head `96e2129`. WS-ED-016 IN PROGRESS; Step 1 ACTIVE; Step 2 NOT STARTED; production untouched.
+
+## 2026-12-03 — duplicate linked section isolation
+
+- Duplicating a linked reusable section now creates an independent copy by clearing its linked symbol ID and generating a fresh section ID.
+- Commits: implementation `49fc9c2`; regression test/current code-test head `affe9667`. Exact-head CI/Preview pending; previous 384/384 result applies only to earlier head `2b156ae`. WS-ED-016 IN PROGRESS; Step 1 ACTIVE; production untouched.
