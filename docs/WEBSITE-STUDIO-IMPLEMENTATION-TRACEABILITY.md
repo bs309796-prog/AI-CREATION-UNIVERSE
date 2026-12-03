@@ -1051,3 +1051,6 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **Cloudflare pagination fix validation:** Exact-head workflow `47223346149` passed on `3afb1476`: 358/358 tests, no failures/skips, Vite production build passed. Separate Build Check `47223346088` pending at record time. Preview runtime remains gated; Production unchanged.
+
+
+**WS-SEC-026 final pagination hardening:** Missing Cloudflare `result_info.total_pages` is now rejected rather than silently treating the response as one page; regression added. Commits `bfdf61ee`, `87ee2501`. CI pending. Production unchanged.
