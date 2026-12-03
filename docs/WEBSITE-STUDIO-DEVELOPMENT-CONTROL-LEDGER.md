@@ -929,3 +929,13 @@ At the end of every session append:
 - Cloudflare Pages confirmed successful Preview for docs commit `3941f38d8008e7d3d7a62c3d06cd53e93f936d0c` at `https://70ea896f.ai-creation-universe.pages.dev`. This commit includes the current ZIP streaming source and real JSZip stream/CRC regression tests. Browser/device acceptance still requires direct Preview use.
 - WS-ED-015 remains IN PROGRESS until nested CSS/images, ZIP round-trip, invalid multi-HTML rejection without project mutation, and folder import are accepted in the browser. WS-ED-016 remains IN PROGRESS pending token propagation, reusable package round-trip, linked update/unlink/delete and exported HTML acceptance. Step 1 remains active; Step 2 not started.
 - PR #13 remains OPEN/DRAFT/UNMERGED on development branch `website-studio-step1-editor-accessibility` against `website-studio-completion`. Production `main`, D1, DNS, secrets and customer data unchanged.
+
+
+## 2026-12-03 — WS-ED-017 multi-section selection and alignment implementation
+
+- Implemented modifier-key multi-selection in the active Website Studio Section Manager: Ctrl-click (Windows/Linux) or Cmd-click (macOS) toggles section membership; ordinary click selects one section. Selection is cleared when the active page changes.
+- Added selected-section count/status and multi-selection actions for left, center and right text alignment. Alignment updates use the linked-component update path so linked symbol instances remain consistent; active-only selection reset is available.
+- Added focused regression coverage in `tests/website-studio-multi-selection.test.js` for modifier selection, selection clearing, and alignment controls.
+- Implementation commit: `9ca44a4f29c0e6873a7a97008c3c6bed03940e17`. Exact-head Actions run `47067794499`: **406/406 tests passed, 0 failed, 0 skipped**; Vite production build succeeded. Build reports the existing main application chunk-size advisory (>500 kB); no build failure.
+- Cloudflare Preview/browser/device acceptance is not yet confirmed. This is a source + automated-regression milestone, not full WS-ED-017 completion. Next: validate multi-select behavior and alignment in the Preview editor, then continue with layer/tree ordering and precision controls.
+- WS-ED-017 status: IN PROGRESS. PR #13 remains OPEN/DRAFT/UNMERGED on the Website Studio development branch. Production `main`, Production D1, DNS, secrets, billing and customer data remain unchanged.

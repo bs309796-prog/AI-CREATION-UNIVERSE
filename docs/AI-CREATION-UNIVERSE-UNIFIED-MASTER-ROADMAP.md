@@ -11,6 +11,21 @@
 
 ---
 
+## 0. Owner-approved execution order (2026-12-03)
+
+The following sequence is an explicit owner-approved project execution decision and takes precedence over any ambiguous interpretation of step labels or parallel-work suggestions:
+
+1. Complete **the entire Website Studio development scope** across all Website Studio phases and granular task groups in this roadmap. Completing only the Editor/Step 1 group does not mean Website Studio is complete.
+2. After all Website Studio development is complete, run the full Website Studio acceptance, browser/device, integration, security, export, publishing, recovery and regression test programme.
+3. Fix every discovered defect, incomplete interaction, missing feature, accessibility issue and reliability gap; repeat relevant tests until all required gates pass. Website Studio is not declared complete while any required feature or task remains unfinished.
+4. Complete the separate Free Fire/BGMI Nexus Esports Tournament Website, validate its real flows, and publish it.
+5. Begin monetization of the Tournament Website. Reinvest its proceeds into AI Creation Universe infrastructure and capabilities (including R2/shared storage where useful), subject to explicit owner approval for any billable activation or spending.
+6. Only after the above priorities, proceed to Game Studio and later roadmap phases in the approved sequence.
+
+Do not start Game Studio while Website Studio development/testing/bug-fixing or the preceding Tournament Website milestones remain incomplete. Keep the detailed task register and development ledger synchronized with this order.
+
+---
+
 ## 1. Product vision and quality bar
 
 AI CREATION UNIVERSE is a professional, international-quality, multi-AI creation SaaS platform—not merely an AI chat page, a template gallery, or a visual demo. A person with no coding knowledge should be able to describe an idea in ordinary language, generate a useful digital product, visually edit it, preview it, save it, test it, and publish or export it.
