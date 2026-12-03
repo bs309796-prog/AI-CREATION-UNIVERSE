@@ -1539,3 +1539,5 @@ Do not describe the Website Studio as complete until the development scope above
 - Added `createUniqueSectionId` and applied it to Add Section, Insert Reusable Component, Duplicate Section and Duplicate Page copies.
 - Added regression coverage for collisions, unsafe IDs and editor integration. Commits: `628a494`, `f7ba666`, `acaa043`, `1a43209`; tests `7fd8e4d`, `26d5bad`.
 - Exact-head CI, Preview and manual browser checks pending; Production untouched.
+
+- CI follow-up: first run for implementation head `1a43209` reported 395/396 tests passing; the sole failure was an older source-level regression assertion still expecting direct `makeId()` in Duplicate Section. The implementation correctly uses `createUniqueSectionId`; updated that assertion in test commit `4f2c789`. Revalidation against the corrected head is pending.
