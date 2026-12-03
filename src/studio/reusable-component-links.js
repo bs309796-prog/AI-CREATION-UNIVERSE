@@ -1,4 +1,23 @@
 const COMPONENT_ID = /^[A-Za-z0-9_-]{1,80}$/;
+export function createUniquePageId(pages, candidate) {
+  if (typeof candidate !== "string" || !COMPONENT_ID.test(candidate)) {
+    throw new TypeError("A safe page ID is required.");
+  }
+  const usedIds = new Set((Array.isArray(pages) ? pages : [])
+    .filter(page => page && typeof page.id === "string")
+    .map(page => page.id));
+  if (!usedIds.has(candidate)) return candidate;
+  const base = candidate.slice(0, 70);
+  let suffix = 2;
+  let uniqueId = `${base}-${suffix}`;
+  while (usedIds.has(uniqueId)) {
+    suffix += 1;
+    uniqueId = `${base}-${suffix}`;
+  }
+  return uniqueId;
+}
+
+
 export function createUniqueSectionId(sections, candidate) {
   if (typeof candidate !== "string" || !/^[A-Za-z0-9_-]{1,80}$/.test(candidate)) {
     throw new TypeError("A safe section ID is required.");
