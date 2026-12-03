@@ -1,4 +1,4 @@
-import { normalizeReusableComponents } from "./website-normalization.js";
+import { normalizeReusableComponents, WEBSITE_SECTION_TYPES } from "./website-normalization.js";
 
 export const REUSABLE_COMPONENT_PACKAGE_FORMAT = "acu-reusable-component";
 export const REUSABLE_COMPONENT_PACKAGE_VERSION = 1;
@@ -24,7 +24,8 @@ export function parseReusableComponentPackage(value, options) {
       value.version !== REUSABLE_COMPONENT_PACKAGE_VERSION ||
       !value.component || typeof value.component !== "object" ||
       !value.component.section || typeof value.component.section !== "object" ||
-      Array.isArray(value.component.section)) {
+      Array.isArray(value.component.section) ||
+      !WEBSITE_SECTION_TYPES.includes(value.component.section.type)) {
     throw new TypeError("This file is not a supported AI Creation Universe reusable component package.");
   }
   const normalized = normalizeReusableComponents([{
