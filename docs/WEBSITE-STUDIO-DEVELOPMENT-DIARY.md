@@ -438,3 +438,11 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Scope note: this is the internal ACU transaction ledger, not external Razorpay/bank settlement reconciliation. Provider settlement report matching and merchant runtime remain future gates. Production `main` and Production D1 were not changed.
 
 **Post-CI refinement note:** after run `47094473037` (335/335 pass), ledger summary was refined to include the store currency and the failed-count metric now counts only failed transactions; Store Manager totals now use currency-aware formatting. These small follow-up code changes are present in PR #15 but have **not yet received a fresh CI rerun**, so final-head validation remains pending.
+
+
+## 2026-12-03 — WS-PAY-021 final-head regression coverage
+
+- Added explicit regression fixtures/assertions for the post-CI ledger refinements: the API returns the store currency (INR) and counts only failed payment/refund transactions in summary.failedCount.
+- Test commit: dc5957a7d632e98bcc915a401dbb98fe501c3a91 in website-store-financial-ledger.
+- Expected coverage now includes one failed payment attempt and one failed refund alongside captured/pending/processed rows, while retaining cross-project isolation assertions.
+- **Validation status: pending.** The new commit has not yet reported a GitHub Actions run in the commit workflow lookup. Do not mark WS-PAY-021 final-head validation complete until CI/build pass on this commit. No Production main, Production D1, Preview D1, payment credentials, or live transactions changed.
