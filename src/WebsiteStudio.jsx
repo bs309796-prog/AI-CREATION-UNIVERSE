@@ -1795,16 +1795,57 @@ export default function WebsiteStudio({ onBack }) {
     }
     setMediaUploading(true);
     try {
+      let optimizedFile = file;
+      if (file.type !== "image/gif") {
+        const objectUrl = URL.createObjectURL(file);
+        try {
+          const image = new Image();
+          const loaded = new Promise((resolve, reject) => {
+            image.onload = resolve;
+            image.onerror = () => reject(new Error("Image could not be decoded."));
+          });
+          image.src = objectUrl;
+          await loaded;
+          const drawScaled = maxDimension => {
+            const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+            canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+            const context = canvas.getContext("2d");
+            if (!context) throw new Error("Image optimization is unavailable in this browser.");
+            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+            return canvas;
+          };
+          let canvas = drawScaled(1400);
+          optimizedFile = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.78));
+          if (!optimizedFile) optimizedFile = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.76));
+          if (!optimizedFile) throw new Error("Image could not be optimized.");
+          if (optimizedFile.size > 300 * 1024) {
+            canvas = drawScaled(1000);
+            optimizedFile = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.64));
+            if (!optimizedFile) optimizedFile = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.62));
+          }
+        } finally {
+          URL.revokeObjectURL(objectUrl);
+        }
+      } else if (file.size > 300 * 1024) {
+        throw new Error("Animated GIFs must be smaller than 300 KB. Use an optimized GIF.");
+      }
+      if (!optimizedFile || optimizedFile.size > 300 * 1024) {
+        throw new Error("Image is still too large after optimization. Choose a smaller image.");
+      }
       const dataUrl = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result || ""));
         reader.onerror = () => reject(new Error("Image file could not be read."));
-        reader.readAsDataURL(file);
+        reader.readAsDataURL(optimizedFile);
       });
       const encoded = dataUrl.slice(dataUrl.indexOf(",") + 1);
-      const data = await websiteMediaRequest("upload", { fileName: file.name, mimeType: file.type, data: encoded });
+      const extension = optimizedFile.type === "image/webp" ? ".webp" : optimizedFile.type === "image/jpeg" ? ".jpg" : ".gif";
+      const fileName = file.name.replace(/\\.[^.]*$/, "") + extension;
+      const data = await websiteMediaRequest("upload", { fileName, mimeType: optimizedFile.type, data: encoded });
       setMediaAssets(current => [data.asset, ...current.filter(asset => asset.id !== data.asset.id)].slice(0, 100));
-      setMessage("Image uploaded to this website's private Media Library.");
+      setMessage("Optimized image uploaded to this website's private Media Library.");
     } catch (error) {
       setMessage(error.message || "Image upload failed.");
     } finally {
