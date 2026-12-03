@@ -80,6 +80,7 @@ test("Reusable component packages are portable and exclude project credentials",
  assert.equal(imported.section.type, "hero");
  assert.equal(imported.section.buttonUrl, "");
  assert.equal(imported.section.backgroundToken, "surface");
+ assert.equal(imported.section.linkedComponentId || "", "");
  assert.notEqual(imported.id, source.id);
 });
 
@@ -121,4 +122,18 @@ test("Deleting a reusable symbol detaches linked instances but preserves their c
 
 test("Linked component attachment rejects malformed component IDs", () => {
  assert.throws(() => attachReusableComponentLink({ id: "section" }, "../bad"), /valid section/);
+});
+
+test("Portable packages never transfer project-local linked symbol references", () => {
+ const bundle = createReusableComponentPackage({
+  id: "component",
+  name: "Linked Source",
+  section: { id: "section", type: "about", title: "Portable", linkedComponentId: "source-project-symbol" }
+ }, options);
+ assert.equal(bundle.component.section.linkedComponentId || "", "");
+ const imported = parseReusableComponentPackage({
+  ...bundle,
+  component: { ...bundle.component, section: { ...bundle.component.section, linkedComponentId: "other-project-symbol" } }
+ }, options);
+ assert.equal(imported.section.linkedComponentId || "", "");
 });
