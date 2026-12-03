@@ -1027,3 +1027,11 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **WS-SEC-026 orchestration/final evidence:** Dedicated manual-only workflow .github/workflows/website-studio-preview-access.yml added (249c07ea); Build Check now ignores docs-only pushes (d81028b3). Exact latest code/workflow head d81028b39c1336701c869f7ba526fe6a6be0484d passed workflow 47221542977: **352/352 tests, 0 failed, 0 skipped; Vite build passed**. Preview D1 workflow 47221542964 verified 27 migrations, claim-token schema, Preview DB binding and distinct unchanged Production DB. Smoke did not execute runtime checks: service-token secrets were empty and the script safely skipped. Production unchanged.
+
+
+## 2026-12-04 — WS-SEC-026 strict owner-only policy read-back
+
+- New verifier checks the entire policy shape: exactly one owner-email include selector and empty exclude/require arrays.
+- Added three regression tests; eight focused policy tests total.
+- Latest enforcement commit `8184de5969e032fbd384be1ac9e1762b40fd67cc`; no CI run found yet, so exact-head validation remains pending.
+- Runtime Access setup and app/API smoke remain blocked on owner-side GitHub Actions secrets. Production unchanged.
