@@ -1890,3 +1890,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **Latest CI and workflow gate:** workflow change `0a25ba72edfdb052fa06ab4675e7220aaad031bc` skips app validation for docs-only changes. Exact-head run `47100274161` passed **335/335 tests** and Vite build. Preview smoke still safely skips at Cloudflare Access because `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` are not configured; no runtime acceptance. PR #15 remains draft/open, mergeable, 46 ahead / 0 behind; Production unchanged.
+
+
+
+### WS-PAY-022 — Complete-history financial ledger accuracy (2026-12-03)
+
+- Corrected summary calculations to aggregate every project-scoped payment attempt and refund in SQL rather than deriving financial totals from the latest 150 displayed rows. The display remains capped; summary transaction count and amounts are all-time. Legacy full refunds are counted in captured gross and refund totals.
+- Regression test covers 120 attempts + 120 refunds and verifies full-history totals beyond the display window.
+- CI run `47101313952` passed on exact test head `939acd7f0ec6fcc9511a98259b1df4a152909c31`: **336/336 tests**, 0 failures, 0 skipped; Vite build passed.
+- Preview runtime remains blocked at Cloudflare Access because repository service-token secrets are absent. PR #15 remains draft/open and mergeable; Production unchanged.
