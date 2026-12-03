@@ -15,6 +15,9 @@ export function updateWebsiteLinkedComponent(website, pageId, sectionId, changes
   const sourceSection = sourcePage?.sections?.find(section => section.id === sectionId);
   if (!sourceSection) return website;
   const linkedId = sourceSection.linkedComponentId || "";
+  const hasLibrarySource = Boolean(linkedId && (website.reusableComponents || []).some(component => component.id === linkedId));
+  // A stale/dangling link must not fan edits out to unrelated orphan instances.
+  const activeLinkedId = hasLibrarySource ? linkedId : "";
   // Section edits must never mutate the section identity or its link relationship.
   const safeChanges = { ...changes };
   delete safeChanges.id;
@@ -23,12 +26,12 @@ export function updateWebsiteLinkedComponent(website, pageId, sectionId, changes
     ...page,
     sections: (page.sections || []).map(section => {
       const isSourceInstance = page.id === pageId && section.id === sectionId;
-      const isLinkedInstance = Boolean(linkedId && section.linkedComponentId === linkedId);
+      const isLinkedInstance = Boolean(activeLinkedId && section.linkedComponentId === activeLinkedId);
       const shouldUpdate = isSourceInstance || isLinkedInstance;
       return shouldUpdate ? { ...section, ...safeChanges, id: section.id } : section;
     })
   }));
-  if (!linkedId) return { ...website, pages };
+  if (!hasLibrarySource) return { ...website, pages };
   const reusableComponents = (website.reusableComponents || []).map(component =>
     component.id === linkedId
       ? { ...component, section: { ...component.section, ...safeChanges, id: component.section.id, linkedComponentId: undefined } }
