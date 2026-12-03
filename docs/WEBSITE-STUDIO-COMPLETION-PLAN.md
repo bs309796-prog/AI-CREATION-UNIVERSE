@@ -1873,3 +1873,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - PR #15 compare is now **32 ahead / 0 behind** and GitHub reports `mergeable=true` (still open; not merged).
 - Exact merge-commit CI run `47099019853` passed: regression tests and Vite production build succeeded. Preview smoke step was skipped; Preview runtime is not yet accepted.
 - Production `main`/D1 unchanged; payment activation and live transactions remain disabled/unperformed.
+
+
+
+### WS-PAY-021 — Preview smoke routing and access dependency (2026-12-03)
+
+- Smoke URL now follows the selected branch's Cloudflare Pages Preview hostname via `PREVIEW_BASE_URL`; configured-but-rejected Access tokens now fail rather than silently pass. The smoke step runs on feature pushes and manual dispatch.
+- CI run `47099627781` passed: **335/335 tests, 0 failures, 0 skipped**; Vite build passed.
+- Preview smoke reached Cloudflare Access sign-in, but `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` are not configured in GitHub Actions. The script safely skipped app-shell/bundle/API runtime checks. Green job status must not be treated as Preview runtime acceptance.
+- Required next dependency: add those two service-token values as GitHub Actions repository secrets, then rerun. PR #15 remains draft/open, 39 ahead / 0 behind, mergeable; Production remains unchanged.
