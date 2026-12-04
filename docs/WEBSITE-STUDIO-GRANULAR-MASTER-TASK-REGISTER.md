@@ -962,3 +962,11 @@ For every task update, record:
 - Tested head `ff6a184f03b6fa369b9640de70ced8d1732ca092`: **450/450 tests PASS**, build PASS.
 - HTTP 403 follows the smoke script's configured service-token rejection path: both token fields are configured in the workflow environment, but Access rejects the presented token for the Preview. Secret values were not exposed; no secrets/policies changed. Owner-authorized credential/hostname-policy review is required before browser acceptance.
 - No app shell/browser acceptance; WS-ED-015 remains IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1 unchanged.
+
+
+## 2026-12-04 — Latest exact-head validation — run 47396328786
+- Tested head: `bbef7f2fb9e713ef8b365c544115baf67b225a13`; job `145262704206`.
+- **450/450 automated tests PASS; 0 failed; 0 skipped.** Vite production build PASS (6.4.6; 1,658 modules). Main JS chunk 605.91 kB is a non-fatal advisory.
+- Preview smoke remains BLOCKED at HTTP 403 Cloudflare Access (`a64cd1586ad50c31-PDX`). Configured service-token credentials are rejected for this Preview hostname/policy. No app/browser acceptance; no secrets/policies modified.
+- WS-ED-015 remains IN PROGRESS; ZIP/folder browser import, nested CSS/image/font rendering, export→re-import and failed-import project preservation still require interactive acceptance.
+- PR #13 OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no paid resources or deployment.
