@@ -990,3 +990,12 @@ Production main and Production D1 remain unchanged.
 - [x] Exact-head Build Check `47273064939` at `3f1e7b60096a9f43a8795061b85b0b2de721177b`: **372/372 tests passed, 0 failed, 0 skipped; Vite production build passed**.
 - [ ] Feature Validation `47273064851`: regression tests/build passed, but Preview smoke remains blocked by HTTP 403 titled `Error ・ Cloudflare Access`; deployed Preview app/API runtime is not verified.
 - Feature branch only. Production `main`, Pages/Access configuration, Production D1/R2 and live payments unchanged; PR #16 remains Draft/unmerged.
+
+
+## WS-SEC-039 — Canonical raster image Base64
+
+- [x] Validate canonical Base64 padding and unused pad bits in Website Studio image-source validation.
+- [x] Apply the same canonical validation to generated HTML image rendering.
+- [x] Add regression coverage for malformed padding and non-canonical pad bits.
+- [ ] Exact-head CI result pending; deployed Preview remains blocked by Cloudflare Access HTTP 403.
+- Feature branch only; Production unchanged.
