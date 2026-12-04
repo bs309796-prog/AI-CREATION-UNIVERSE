@@ -336,7 +336,7 @@ export async function onRequestPost({request,env}){
    writes=await env.DB.batch([
     env.DB.prepare("UPDATE website_store_order_payments SET gateway_refund_id=?,refund_amount_minor=?,refund_status=?,refund_failure_description=?,status=CASE WHEN ?='processed' THEN 'refunded' ELSE status END,updated_at=? WHERE id=? AND project_id=? AND refund_idempotency_key=? AND refund_status='requested'")
      .bind(refund.id,refund.amount,refundStatus,refundStatus==="failed"?"Razorpay reported refund failure.":"",refundStatus,now,attempt.id,p,idempotencyKey),
-    ...(refundStatus==="processed"?[env.DB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid'").bind(now,id,p)]:[])
+    ...(refundStatus==="processed"?[env.DB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid' AND EXISTS (SELECT 1 FROM website_store_order_payments p WHERE p.id=? AND p.project_id=? AND p.gateway_refund_id=? AND p.refund_status='processed' AND p.status='refunded')").bind(now,id,p,attempt.id,p,refund.id)]:[])
    ]);
   }catch{
    return send({success:false,error:"Razorpay returned a refund, but the Website Studio ledger write could not be confirmed. Do not retry; reconcile this refund in the merchant dashboard."},503);
