@@ -13,7 +13,15 @@ export function resolveArchivePath(baseFilePath, reference) {
   let decoded;
   try { decoded = decodeURIComponent(raw.split(/[?#]/, 1)[0]); } catch { return ""; }
   if (!decoded || decoded.startsWith("/") || decoded.includes("\\")) return "";
-  const base = String(baseFilePath || "").split("/").slice(0, -1).filter(Boolean);
+  const baseRaw = typeof baseFilePath === "string" ? baseFilePath : "";
+  // The archive entry used as the resolution base is untrusted too. Reject
+  // absolute, drive-qualified, backslash, control-character and traversal paths
+  // before resolving a relative asset against its directory.
+  if (!baseRaw || baseRaw.startsWith("/") || baseRaw.startsWith("//") ||
+      baseRaw.includes("\\\\") || /[\\u0000-\\u001f\\u007f]/.test(baseRaw)) return "";
+  const baseSegments = baseRaw.split("/");
+  if (baseSegments.some(segment => segment === "." || segment === ".." || segment.includes(":"))) return "";
+  const base = baseSegments.slice(0, -1).filter(Boolean);
   for (const segment of decoded.split("/")) {
     if (!segment || segment === ".") continue;
     if (segment === "..") {
