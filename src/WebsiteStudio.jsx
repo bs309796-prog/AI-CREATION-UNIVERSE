@@ -1,4 +1,5 @@
 import { getPlatformAuthHeaders } from "./platform-auth-client.js";
+import { toggleWebsiteStudioSectionSelection } from "./studio/section-selection.js";
 
 import React, { useState, useEffect, useRef } from "react";
 import JSZip from "jszip";
@@ -4588,13 +4589,21 @@ export default function WebsiteStudio({ onBack }) {
                                   const multiSelect = event.ctrlKey || event.metaKey;
                                   const samePage = activePage?.id === page.id;
                                   setActivePageId(page.id);
-                                  setActiveSectionId(section.id);
+
                                   if (multiSelect && samePage) {
-                                    setSelectedSectionIds(current => current.includes(section.id)
-                                      ? current.filter(id => id !== section.id)
-                                      : [...current, section.id]);
+
+                                    const selection = toggleWebsiteStudioSectionSelection(selectedSectionIds, section.id, activeSectionId);
+
+                                    setSelectedSectionIds(selection.selectedSectionIds);
+
+                                    setActiveSectionId(selection.activeSectionId);
+
                                   } else {
+
+                                    setActiveSectionId(section.id);
+
                                     setSelectedSectionIds([section.id]);
+
                                   }
                                 }}>
                                 {sectionIndex + 1}. {section.type.toUpperCase()} — {section.title || "Untitled"}
@@ -4636,14 +4645,14 @@ export default function WebsiteStudio({ onBack }) {
               onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; }}
               onDrop={e => onSectionDrop(e, index)}
               style={{}}>
-              <button className="studio-section-name" type="button" aria-label={`Select ${section.type} section ${section.title || "Untitled"}`} aria-pressed={activeSectionId === section.id} style={{ ...buttonStyle, background: selectedSectionIds.includes(section.id) ? "#dbeafe" : activeSectionId === section.id ? "#ede9fe" : "#fff", outline: selectedSectionIds.includes(section.id) ? "2px solid #2563eb" : "none" }}
+              <button className="studio-section-name" type="button" aria-label={`Select ${section.type} section ${section.title || "Untitled"}`} aria-pressed={selectedSectionIds.includes(section.id)} style={{ ...buttonStyle, background: selectedSectionIds.includes(section.id) ? "#dbeafe" : activeSectionId === section.id ? "#ede9fe" : "#fff", outline: selectedSectionIds.includes(section.id) ? "2px solid #2563eb" : "none" }}
                 onClick={event => {
-                  setActiveSectionId(section.id);
                   if (event.ctrlKey || event.metaKey) {
-                    setSelectedSectionIds(current => current.includes(section.id)
-                      ? current.filter(id => id !== section.id)
-                      : [...current, section.id]);
+                    const selection = toggleWebsiteStudioSectionSelection(selectedSectionIds, section.id, activeSectionId);
+                    setSelectedSectionIds(selection.selectedSectionIds);
+                    setActiveSectionId(selection.activeSectionId);
                   } else {
+                    setActiveSectionId(section.id);
                     setSelectedSectionIds([section.id]);
                   }
                 }}>
