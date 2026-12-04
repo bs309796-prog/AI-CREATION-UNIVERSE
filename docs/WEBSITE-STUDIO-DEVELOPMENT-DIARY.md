@@ -846,3 +846,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Added a race regression that invalidates the payment attempt between the initial read and order update; the order must remain paid and the webhook event must remain failed/retryable.
 - Source commit `9afcdce934164c42c95d790365c29e94bed18f1d`; test commit `9accff849d08ecac854cffbe1a72acc6a27da506`. Build Check `47268185816` passed **370/370 tests, 0 failed, 0 skipped; Vite production build passed**. Feature Validation `47268185822` passed tests/build but Preview smoke remains failed with HTTP 403.
 - Feature branch only. No Production merge/deployment, D1 mutation, Access policy change or live Razorpay transaction.
+
+
+## 2026-12-04 — WS-PAY-034 reject refund ID collisions across partial-refund ledger entries
+
+- Review found the partial-refund webhook trusted the selected refund row's notes/reference and did not explicitly check whether the same Razorpay refund ID was already bound to a different ledger entry in the same project. The database unique index is a final guard, but relying on a constraint exception would produce a generic retry response.
+- Added a tenant-scoped lookup before processing a partial-refund event. If the provider refund ID belongs to a different ledger row, the event is marked failed and the webhook returns HTTP 409 without changing either refund row or order/payment state.
+- Added regression coverage for a notes-selected target row colliding with another row that already owns the gateway refund ID.
+- Source commit `92e8edb5739ab40757924d6a80ff25ab637b6f82`; test commit `5707da77efaba0ce3852e8a3c2cc15f7635ad12b`. Build Check `47268585861` and Feature Validation `47268585881` are running; no test/build result is claimed yet.
+- Feature branch only. No Production merge/deployment, D1 mutation, Access policy change or live Razorpay transaction.
