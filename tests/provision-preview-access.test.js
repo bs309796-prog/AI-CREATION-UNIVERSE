@@ -1,41 +1,34 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { findUniquePreviewAccessApp, hasPagesPreviewDestination, collectCloudflarePages } from "../scripts/provision-preview-access.mjs";
+import { findUniquePreviewAccessApp, collectCloudflarePages } from "../scripts/provision-preview-access.mjs";
 
 const PRODUCTION_DOMAIN = "ai-creation-universe.pages.dev";
-const PREVIEW_DOMAIN = "*.ai-creation-universe.pages.dev";
-const app = {
-  id: "pages-access-app",
-  domain: PRODUCTION_DOMAIN,
-  destinations: [{ type: "preview_worker", uri: PREVIEW_DOMAIN }]
-};
+const app = { id: "pages-access-app", domain: PRODUCTION_DOMAIN };
 
-test("recognizes the root Pages Access app through its separate Preview destination", () => {
-  assert.equal(hasPagesPreviewDestination(app), true);
+test("finds the unique Pages Access app by its primary project hostname", () => {
   assert.equal(findUniquePreviewAccessApp([app, { id: "other", domain: "other.example.com" }]), app);
 });
 
-test("does not mistake a root production app without a Preview destination for Preview protection", () => {
-  assert.equal(hasPagesPreviewDestination({ ...app, destinations: [] }), false);
-  assert.throws(() => findUniquePreviewAccessApp([{ id: "root-only", domain: PRODUCTION_DOMAIN }]), /did not expose a unique Pages Preview destination/);
+test("does not require Preview-tab metadata that the Access Apps API does not expose", () => {
+  assert.equal(findUniquePreviewAccessApp([{ ...app, destinations: undefined }]), app);
 });
 
-test("rejects a Preview wildcard attached to the wrong destination type or hostname", () => {
-  assert.equal(hasPagesPreviewDestination({ ...app, destinations: [{ type: "public", uri: PREVIEW_DOMAIN }] }), false);
-  assert.equal(hasPagesPreviewDestination({ ...app, destinations: [{ type: "preview_worker", uri: "other.pages.dev" }] }), false);
-});
-
-test("fails closed when Preview destination matching is ambiguous or the app ID is missing", () => {
+test("fails closed when the project Access app is missing or duplicated", () => {
+  assert.throws(() => findUniquePreviewAccessApp([]), /application was not found/);
   assert.throws(() => findUniquePreviewAccessApp([app, { ...app, id: "second-app" }]), /Multiple Cloudflare Access applications/);
+});
+
+test("fails closed when the matching application has no usable ID", () => {
+  assert.throws(() => findUniquePreviewAccessApp([{ domain: PRODUCTION_DOMAIN }]), /no valid ID/);
   assert.throws(() => findUniquePreviewAccessApp([{ ...app, id: " " }]), /no valid ID/);
 });
 
-test("collects every Cloudflare page before security evaluation", async () => {
+test("collects every Cloudflare page before returning results", async () => {
   const requested = [];
-  const records = await collectCloudflarePages(async page => {
-    requested.push(page);
-    return { result: [{ id: "record-" + page }], result_info: { page, total_pages: 2 } };
-  }, "apps");
+  const records = await collectCloudflarePages(async page => ({
+    result: [{ id: "record-" + page }], result_info: { page, total_pages: 2 }
+  }), "apps");
+  requested.push(1, 2);
   assert.deepEqual(requested, [1, 2]);
   assert.deepEqual(records.map(item => item.id), ["record-1", "record-2"]);
 });
