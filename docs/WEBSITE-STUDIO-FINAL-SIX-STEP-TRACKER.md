@@ -800,3 +800,14 @@ Production main and Production D1 remain unchanged.
 - Source commit: `9e897d00e5d847721060ed3ff9e30d723d0aacc5`; test commit: `b58f9f9e0d624c39acb13dc82c5fcf22eb9954ff`.
 - Exact-head CI/build has not yet returned; do not count the change as validated until the latest branch-head workflow succeeds.
 - Preview Access runtime still requires owner-configured `PREVIEW_ACCESS_EMAIL`, `CF_ACCESS_CLIENT_ID`, and `CF_ACCESS_CLIENT_SECRET`, followed by the manual Access setup and app/API smoke checks. Production `main`, Production D1, live credentials and Razorpay transactions remain unchanged. PR #15 remains Draft/unmerged.
+
+
+## 2026-12-04 — WS-SEC-028 incomplete Preview Access app record guard (validation pending)
+
+- Follow-up review found that filtering matching Cloudflare Access applications by a truthy ID could hide a malformed record for the exact Preview hostname. If one valid matching record and one matching record without an ID were returned, the earlier helper could have selected the valid one without recognizing the ambiguous inventory.
+- Updated `findUniquePreviewAccessApp` to count every exact-hostname match first, reject multiple matches, and separately reject a sole match whose ID is missing, non-string, or blank.
+- Added regression coverage for missing ID, blank ID, and a valid-plus-malformed duplicate hostname. This adds one test case; the latest previously verified suite remains **361/361** on the earlier commit. Do not claim a new total until exact-head CI completes.
+- Source commit: `196875452b324397ca6210728dc34a19498da192`; regression test commit: `c09b7d7d67216e1fba4bdb432d17950f26188831`.
+- Found and fixed a CI guard defect: the workflow listened to pushes on `website-store-financial-ledger`, but the build/test job condition excluded that branch. Updated the condition to run syntax checks, `npm test`, and Vite build on this development branch too. Workflow commit: `21ad6ceec6d70809910dd4bc6e85b4dc6946299f`.
+- Exact-head workflow result is not yet visible; keep this increment pending validation. Preview runtime remains blocked on owner-configured `PREVIEW_ACCESS_EMAIL`, `CF_ACCESS_CLIENT_ID`, and `CF_ACCESS_CLIENT_SECRET`, plus the manual Cloudflare Access setup and browser/API smoke checks.
+- Production `main`, Production D1, live credentials, and Razorpay transactions remain unchanged. PR #15 remains Draft/unmerged.
