@@ -162,3 +162,15 @@ test("legacy full refund returns reconciliation guidance when the ledger batch t
   assert.match(data.error, /Do not retry/);
   assert.equal(db.attempt.refund_status, "requested");
 });
+
+
+test("legacy full refund reports provider-declared failure instead of success", async () => {
+  const db = await setup();
+  const response = await onRequestPost({ request: request(body()), env: env(db, "failed") });
+  const data = await response.json();
+  assert.equal(response.status, 502);
+  assert.equal(data.success, false);
+  assert.equal(data.refund.status, "failed");
+  assert.equal(db.attempt.refund_status, "failed");
+  assert.equal(db.order.payment_status, "paid");
+});
