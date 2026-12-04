@@ -800,4 +800,30 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 Added a concurrency guard to Razorpay captured-payment webhook reconciliation: the Store order can transition to paid only when its tenant-scoped payment attempt was successfully updated to the matching captured payment, and cancelled orders are excluded. Webhook event acknowledgement is delayed until reconciliation checks pass; concurrent conflicts return HTTP 409. Regression validation PR #14 passed **333/333 tests** and the production asset build (run `47092308622`). No Production main/D1 change or live payment activation occurred.
 
+## 2026-12-03 — WS-PAY-021 financial ledger
+
+Implemented an owner-only, tenant-scoped financial transaction ledger for Store payment attempts and refunds, with linked order IDs, gateway references and integer minor-unit reconciliation totals. Added a Store Manager ledger panel and regression test for arithmetic and tenant isolation. PR #15 CI run `47094473037` passed **335/335 tests** and production build. Preview smoke and external settlement reconciliation remain outstanding; no Production deployment or D1 change.
+
+**Post-CI refinement note:** after run `47094473037` (335/335 pass), ledger summary was refined to include the store currency and the failed-count metric now counts only failed transactions; Store Manager totals now use currency-aware formatting. These small follow-up code changes are present in PR #15 but have **not yet received a fresh CI rerun**, so final-head validation remains pending.
+
+
 **WS-PAY-019 final validation — 2026-12-03:** workflow run `47092805665` passed **334/334 tests** and Vite build. Preview D1 identity check passed (25 migrations present, Pages Preview `DB` binding read back) and Shared Hosting Preview D1-only preparation passed. Access/full Preview runtime is still gated; Production binding unchanged.
+
+## WS-PAY-025 — Webhook financial-write acknowledgement integrity (IMPLEMENTED; PREVIEW VALIDATION OPEN)
+
+The post-WS-PAY-024 source audit identified that webhook batch handling validates the final event acknowledgement row but not every preceding financial UPDATE. A payment/refund write can therefore affect zero rows while the webhook event is still acknowledged as processed; the partial-refund processed standalone update also lacks a row-count check. Implement branch-specific affected-row validation with explicit idempotent handling and regression coverage before release. Current PR #15 head `669a85d02172100b206e7e84b07497b75d5a8f97` has successful test/build workflow `47107109931`, but Preview smoke was skipped due missing Access secrets. Migration 0027 isolated Preview validation remains outstanding. Production `main` and D1 unchanged.
+
+
+## WS-PAY-025 implementation and CI update — 2026-12-03
+
+The webhook acknowledgement integrity fix is now implemented in `functions/api/website-store-webhook.js`. Every financial batch statement is checked for its expected affected-row count; standalone partial-refund writes are checked and idempotent duplicate processing is reconciled; event acknowledgement occurs only after financial writes are confirmed. Zero-row, partial-batch and retry-after-partial-legacy-refund regressions were added. Exact source/test commit `163ba9784f3a15dac1a81fc6913f954a987559e8` passed workflow `47165700902` with **347/347 tests, 0 failed, 0 skipped**, and the production build passed. Cloudflare Preview smoke could not validate app runtime because the Access service-token secrets are not configured. Migration 0027 Preview application/verification remains outstanding. Status: implementation and CI validation complete; Preview/release gate remains open. Production `main` and D1 unchanged.
+
+
+## WS-PAY-025 Preview database verification update — 2026-12-03
+
+The payment development branch now runs the isolated Preview D1 provisioning workflow. Commit `6df57df9939bae300eb0ab9ad4b32420eabeb46a`; workflow `47166653268` succeeded. Dedicated Preview D1 `acu-website-studio-preview-db` (`d353b7b8-01b4-4cd4-a779-7a5eefdc2729`) applied and verified migrations `0026` and `0027` (**27 migrations total**), and Pages Preview `DB` binding was read back successfully. Production D1 ID `7748e174-b1ff-4d00-ae99-33155bd2dafb` remained distinct and unchanged. Exact source/test commit `163ba9784f3a15dac1a81fc6913f954a987559e8` remains validated at **347/347 tests** and successful Vite build (`47165700902`). Access-protected app runtime smoke remains outstanding; Preview isolation flag remains unset/false until Access is configured. No Production deployment or live payment activation.
+
+
+## WS-PAY-025 Preview schema verification update — 2026-12-03
+
+The isolated Preview provisioning script now validates the actual `website_store_payment_webhook_events` schema, not only the migration ledger. It confirms `processing_claim_token` is nullable `TEXT` and `processing_started_at` exists. Final code commit `c1c96b992a04004f3ec4d26ca74ccdb7eae3b1a4` passed Preview D1 workflow `47167158523`: 27 migrations verified, schema check passed, Pages Preview binding read back and Production DB remained distinct/unchanged. Same-head regression/build workflow `47167158216` passed **347/347 tests, 0 failed, 0 skipped**, Vite build passed. Preview Access/runtime smoke remains pending because Access service-token secrets are unavailable. Initial malformed SQL quoting attempts failed and were corrected; final exact-head validation is green. No Production deployment/payment activity.

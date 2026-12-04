@@ -705,6 +705,156 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 Production `main` and Production D1 remain unchanged.
 
+## WS-PAY-021 — Financial transaction ledger
+
+- [x] Owner-authenticated, project-scoped payment/refund ledger API added.
+- [x] Store Manager refreshable ledger panel and totals added.
+- [x] Regression coverage for refund arithmetic and cross-tenant isolation.
+- [x] PR #15 run `47094473037`: **335/335 tests passed**, build passed.
+- [ ] Cloudflare Preview runtime and real merchant test still required.
+- [ ] External Razorpay settlement report reconciliation remains future work.
+
+Production `main` and Production D1 unchanged.
+
+**Post-CI refinement note:** after run `47094473037` (335/335 pass), ledger summary was refined to include the store currency and the failed-count metric now counts only failed transactions; Store Manager totals now use currency-aware formatting. These small follow-up code changes are present in PR #15 but have **not yet received a fresh CI rerun**, so final-head validation remains pending.
+
+
 **WS-PAY-020 validation:** workflow run `47092493210` passed on diagnostics regression-test commit `57963a6b6d761ea32998b19f0d142e3e2274e7c8`: **334/334 tests passed, 0 failed, 0 skipped**; Vite production build passed. Dedicated Website Studio Preview D1 identity check succeeded with **25 migrations applied**, Pages Preview `DB` binding read back successfully, and isolated Shared Hosting Preview D1 preparation passed. Pages Production binding unchanged; Cloudflare Access/full Shared Hosting Preview remain gated/skipped. Diagnostics panel is validated as code/UI and automated regression coverage only; no merchant transaction or payment activation occurred.
 
 **WS-PAY-019 final evidence:** run `47092805665` — **334/334 tests passed**, build passed, 25 Preview D1 migrations verified, Pages Preview `DB` binding read back, Shared Hosting Preview D1-only preparation passed. Access protection/full Preview runtime remains gated; Production binding unchanged.
+
+## WS-PAY-025 — Webhook financial-write affected-row verification (IMPLEMENTED; PREVIEW RUNTIME GATE OPEN)
+
+- [x] Audited current PR #15 webhook write paths after WS-PAY-024.
+- [x] Implemented branch-aware affected-row validation and explicit idempotent reconciliation.
+- [x] Added zero-row, partial-batch and retry-after-partial-legacy-refund regression tests.
+- [x] Exact source/test CI: workflow `47165700902`, commit `163ba9784f3a15dac1a81fc6913f954a987559e8`, **347/347 passed, 0 failed, 0 skipped**; Vite production build passed.
+- [x] Isolated Preview D1 workflow `47166653268` passed; migrations `0026` and `0027` applied and verified (**27 total**); Preview DB binding read back; Production DB verified distinct and unchanged.
+- [x] Added live Preview schema-shape verification; final code commit `c1c96b992a04004f3ec4d26ca74ccdb7eae3b1a4`, workflow `47167158523` confirms nullable TEXT `processing_claim_token` and existing `processing_started_at`.
+- [ ] Configure Cloudflare Access service-token secrets and run Preview app-shell, JS bundle and API-isolation runtime checks. Keep `PREVIEW_DB_ISOLATED` unset/false until Access protection is verified.
+
+Production `main`, Production D1, payment credentials and live Razorpay activity remain unchanged.
+
+
+## WS-SEC-026 — Cloudflare Preview Access policy non-destructive hardening (CI pending)
+
+- [x] Audited Access provisioning and found unrelated Allow policies could be overwritten.
+- [x] Script now updates only the dedicated Website Studio owner policy and fails closed on unrelated Allow, Bypass, or duplicate target policies.
+- [x] Added five regression tests. Code commit 97b5366081e5ff6286259a257edca80cb4489f02; test commit/current PR head 218e515365dbd83ed9a60dc9b2a9e8e73483044c.
+- [ ] Exact-head CI/build: workflow 47221259914 was in progress when recorded.
+- [ ] Owner configures Access service-token secrets and PREVIEW_ACCESS_EMAIL; run Access provisioning and verify Preview app shell, bundle and API isolation.
+- [ ] Keep PREVIEW_DB_ISOLATED disabled until Access policy and isolated Preview D1 are both read-back verified.
+
+Production main and Production D1 remain unchanged.
+
+
+**WS-SEC-026 validation evidence:** exact source/test commit 218e515365dbd83ed9a60dc9b2a9e8e73483044c passed workflow 47221259914: **352/352 tests**, zero failures/skips; Vite build passed. PR smoke was skipped; Access/runtime gate remains open. Production unchanged.
+
+
+**WS-SEC-026 final code/workflow validation:** Added isolated manual Preview Access workflow (249c07ea) and docs-only push exclusion (d81028b3). Latest code/workflow commit d81028b39c1336701c869f7ba526fe6a6be0484d passed 47221542977 with **352/352 tests, 0 failures, 0 skipped**, and Vite build passed. Preview D1 run 47221542964 re-verified 27 migrations/schema and isolated binding; Production unchanged. Preview app runtime remains unchecked because service-token secrets are not configured; smoke safely skipped. PR #15 remains Draft/open.
+
+
+## 2026-12-04 — WS-SEC-026 strict read-back verifier (PENDING VALIDATION)
+
+- Tightened Cloudflare Access read-back to require exactly one include selector matching the owner email, with empty exclude and require arrays.
+- Added three focused regressions; total focused policy tests now 8.
+- Source/test commits: `bd20a273`, `76117fd4`; final verifier call-site correction: `8184de59`.
+- No workflow run was found for the latest update; CI/build and Preview runtime remain pending. Prior baseline 352/352 is historical and does not validate this change.
+- Keep PR #15 Draft; do not merge or touch Production.
+
+
+**WS-SEC-026 exact-head validation:** commit `8184de59`, workflow `47222575018`: **355/355 passed**, zero failures/skips; Vite production build passed. Preview D1 provisioning run `47222574862` succeeded, but Access/runtime remained gated. PR #15 remains Draft/open; Production unchanged.
+
+
+## 2026-12-04 — WS-SEC-026 paginated Cloudflare list verification (PENDING CI)
+
+- Access setup now enumerates all pages for Apps, Policies (including read-back), and D1 databases instead of trusting only page 1. Invalid/incomplete pagination fails closed.
+- Added regressions including detection/rejection of a Bypass policy on page 2; focused policy tests now total 11.
+- Commits: `a8ac3777`, `2e857f94`, `571ad881`. No latest-head Actions run returned yet; validation pending. Prior 355/355 is an earlier baseline only.
+- Runtime Access and app/API smoke still gated on owner-side secrets; Production unchanged.
+
+
+**Pagination CI correction (2026-12-04):** First run `47223210727` found one failure in the new empty-final-page regression (357/358). Guard corrected in `3afb1476` to fail closed on any empty page after page 1 while permitting an empty first page. Follow-up CI pending; no pass claimed.
+
+
+**Pagination exact-head CI passed:** Workflow `47223346149` on `3afb1476`: **358/358 tests**, zero failures/skips; Vite production build passed. Separate Build Check `47223346088` was still running. Preview runtime gate remains open; Production unchanged.
+
+
+**Pagination metadata follow-up (2026-12-04):** Collector now rejects responses missing `result_info.total_pages` instead of assuming one page; added regression. Commits `bfdf61ee`, `87ee2501`. CI pending. Prior 358/358 pass validates the immediately previous collector revision only. Production unchanged.
+
+
+**2026-12-04 exact-head result — strict Cloudflare pagination metadata:** workflow `47223550620` on code/test head `87ee2501091b5c0d06ab5a9777fb523216538793` passed **358/358 tests, 0 failed, 0 skipped**, and Vite production build passed. Preview D1 workflow `47223550440` succeeded with 27 migrations, verified webhook schema and Preview `DB` binding; Production DB remained distinct/unchanged. The Preview smoke step reached Cloudflare Access sign-in, but service-token secrets were empty, so app shell, JS bundle and API runtime were **not tested**. PR #15 remains Draft/unmerged; Production unchanged.
+
+
+**WS-SEC-026 pagination consistency follow-up (CI PENDING):** Collector now pins the initial `total_pages` and rejects any later page whose metadata changes, preventing a shortened page count from silently truncating the security policy list. Source `f25084e1`, regression `dd464128`. Exact-head validation run `47227899901` is pending; do not count this change as passed yet. Production unchanged.
+
+
+**WS-SEC-026 pagination consistency guard validated:** Workflow `47227899901` on `dd46412829c41c6007b7d0afa686e108278696c8` passed **359/359 tests**, zero failures/skips; Vite build passed. The new changing-total-pages regression passed. Preview D1 run `47227889078` succeeded with 27 migrations and isolated binding read-back. Pull-request validation skipped deployed Preview smoke; app/API runtime still unverified. Production unchanged.
+
+
+## 2026-12-04 — WS-SEC-027 reject ambiguous Preview Access applications (CI pending)
+
+- Security review found the provisioning script selected the first Cloudflare Access application matching the Pages Preview hostname. If duplicate matching applications existed, it could modify one arbitrarily while leaving the other in place.
+- Added `findUniquePreviewAccessApp`: provisioning now requires exactly one matching application with an ID; missing and duplicate matches fail closed before any policy mutation.
+- Added regression coverage for one exact match, no match, and duplicate matches.
+- Source commit: `9e897d00e5d847721060ed3ff9e30d723d0aacc5`; test commit: `b58f9f9e0d624c39acb13dc82c5fcf22eb9954ff`.
+- Exact-head CI/build has not yet returned; do not count the change as validated until the latest branch-head workflow succeeds.
+- Preview Access runtime still requires owner-configured `PREVIEW_ACCESS_EMAIL`, `CF_ACCESS_CLIENT_ID`, and `CF_ACCESS_CLIENT_SECRET`, followed by the manual Access setup and app/API smoke checks. Production `main`, Production D1, live credentials and Razorpay transactions remain unchanged. PR #15 remains Draft/unmerged.
+
+
+## 2026-12-04 — WS-SEC-028 incomplete Preview Access app record guard (validation pending)
+
+- Follow-up review found that filtering matching Cloudflare Access applications by a truthy ID could hide a malformed record for the exact Preview hostname. If one valid matching record and one matching record without an ID were returned, the earlier helper could have selected the valid one without recognizing the ambiguous inventory.
+- Updated `findUniquePreviewAccessApp` to count every exact-hostname match first, reject multiple matches, and separately reject a sole match whose ID is missing, non-string, or blank.
+- Added regression coverage for missing ID, blank ID, and a valid-plus-malformed duplicate hostname. This adds one test case; the latest previously verified suite remains **361/361** on the earlier commit. Do not claim a new total until exact-head CI completes.
+- Source commit: `196875452b324397ca6210728dc34a19498da192`; regression test commit: `c09b7d7d67216e1fba4bdb432d17950f26188831`.
+- Found and fixed a CI guard defect: the workflow listened to pushes on `website-store-financial-ledger`, but the build/test job condition excluded that branch. Updated the condition to run syntax checks, `npm test`, and Vite build on this development branch too. Workflow commit: `21ad6ceec6d70809910dd4bc6e85b4dc6946299f`.
+- Exact-head workflow result is not yet visible; keep this increment pending validation. Preview runtime remains blocked on owner-configured `PREVIEW_ACCESS_EMAIL`, `CF_ACCESS_CLIENT_ID`, and `CF_ACCESS_CLIENT_SECRET`, plus the manual Cloudflare Access setup and browser/API smoke checks.
+- Production `main`, Production D1, live credentials, and Razorpay transactions remain unchanged. PR #15 remains Draft/unmerged.
+
+
+## 2026-12-04 — WS-SEC-028 validated; WS-SEC-029 pending
+
+- Latest branch-head feature validation workflow `47256133681` on `1df1a47126080455512077aea22a73372dff7606` completed successfully: **362/362 tests passed, 0 failed, 0 skipped**; Vite production build passed (1,651 modules transformed). This confirms WS-SEC-028 and supersedes the prior 361/361 count.
+- Preview deployed smoke was skipped on this pull-request validation. Cloudflare Access owner-only app/API runtime remains unverified.
+- Additional review found that a malformed Access policy read-back selector (for example a numeric or object value instead of an email string) could throw during verification. Updated `isVerifiedOwnerOnlyAccessPolicy` to validate types and return false for malformed/blank owner selectors; added regression coverage. Source commit `69e04f481f22533c4777a8b134a77d94847a8e00`; test commit `fdafe1a140728d8a74bc3cf0c1c4845c33ffa934`.
+- New validation runs for the latest code/test head are queued/pending: feature validation `47256382872`, build check `47256382875`. Do not count the added test as passed until these exact-head runs finish successfully.
+- Production `main`, Production D1, live credentials, and live Razorpay transactions remain unchanged; PR #15 remains Draft/unmerged.
+
+
+## 2026-12-04 — WS-SEC-029 validated; Preview D1 reverified
+
+- Exact code/test head `fdafe1a140728d8a74bc3cf0c1c4845c33ffa934` passed feature validation workflow `47256382872`: **363/363 tests passed, 0 failed, 0 skipped**; Vite production build passed (1,651 modules transformed). Build Check workflow `47256382875` also succeeded.
+- WS-SEC-029 hardens owner-policy read-back: malformed email selector values (null, number, object, array) and blank expected owner email now return false instead of throwing. Regression test added. This is the latest verified total and supersedes 362/362.
+- Preview D1 provisioning job in `47256382875` succeeded: reused dedicated `acu-website-studio-preview-db`, verified webhook claim-token schema, read back Pages Preview `DB` binding; Production DB ID remained distinct. `PREVIEW_DB_ISOLATED` intentionally remains unset/false until Access is configured.
+- Preview smoke reached Cloudflare Access sign-in page, with `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` empty. App shell, JS bundle and API runtime checks were skipped; Preview runtime is still unverified.
+- Access provisioning job was skipped because owner/service-token secrets are not configured. Owner action remains to add `PREVIEW_ACCESS_EMAIL`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`, then run the manual Preview Access setup and feature validation.
+- Production `main`, Production D1, live credentials and live Razorpay transactions remain unchanged. PR #15 remains Draft/unmerged.
+
+
+## 2026-12-04 — WS-SEC-030 exact owner-selector shape verified
+
+- Tightened `isVerifiedOwnerOnlyAccessPolicy` to accept only the exact Cloudflare selector shape `{ email: { email: owner } }`; extra nested selector fields or extra sibling selectors are rejected. Added regressions for both cases.
+- Source commit `59bf8754cbe76a2b75ee4365131896a5e2433afa`; test commit `2bdc60cb3b9143125518b71859083909e3036e7d`.
+- Exact-head feature validation workflow `47256725474` succeeded: **364/364 tests passed, 0 failed, 0 skipped**; Vite build passed (1,651 modules transformed). Build Check workflow `47256725702` also succeeded.
+- Preview smoke attempted the branch Preview URL but encountered Cloudflare Access sign-in HTML. `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` remain unset; app shell, JS bundle and API runtime were not tested. Do not count Preview runtime as verified.
+- Isolated Preview D1 provisioning job in `47256725702` succeeded. Keep `PREVIEW_DB_ISOLATED` false until owner-only Access setup and its read-back are verified.
+- Owner action remains: configure `PREVIEW_ACCESS_EMAIL`, `CF_ACCESS_CLIENT_ID`, and `CF_ACCESS_CLIENT_SECRET`, then manually run the Website Studio Preview Access Setup workflow and repeat Preview smoke.
+- Production `main`, Production D1, live credentials, and live Razorpay transactions remain unchanged; PR #15 remains Draft/unmerged.
+
+
+## 2026-12-04 — WS-SEC-031 Preview deployment configuration preservation
+
+- Hardened the Preview Access setup read-back so it verifies every pre-existing Preview and Production environment variable retains its original type and value after the Pages configuration PATCH. It also verifies the Production D1 binding ID is exactly unchanged, not merely different from the Preview DB. New helper `hasPreservedEnvironmentVariables` and regression tests cover unchanged values, changed secret values, missing keys and invalid input.
+- Source commit `ac32c864b9fbc0146faa0ff65f6fea9f01de37f2`; test commit `5aa1ba0064b1c0c3a8f13604786f1716b9e6ed6a`.
+- Exact-head feature validation workflow `47256986579` succeeded: **365/365 tests passed, 0 failed, 0 skipped**; Vite build passed (1,651 modules transformed).
+- Build Check workflow `47256986281` app build/test job succeeded. Isolated Preview D1 job succeeded: 27 migrations present, webhook claim-token schema verified, Preview DB `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`, Production DB `7748e174-b1ff-4d00-ae99-33155bd2dafb`, Preview `DB` binding read back, Production binding unchanged.
+- Preview smoke reached Cloudflare Access sign-in HTML. `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` remain unavailable; app shell, JS bundle and API runtime were not tested. Preview runtime is not verified and `PREVIEW_DB_ISOLATED` remains unset/false.
+- Owner still needs to configure `PREVIEW_ACCESS_EMAIL`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`, then run manual Website Studio Preview Access Setup and rerun runtime smoke.
+- Production `main`, Production D1, live credentials and Razorpay live transactions remain unchanged; PR #15 remains Draft/unmerged.
+
+
+### WS-SEC-032 — Completed in code; exact-head CI verified
+- Preview Access provisioning now rejects `non_identity` and unknown policy decisions both before configuration changes and during read-back; `allow` and restrictive `deny` are the only accepted decisions. Regression coverage added.
+- Commits: source `c92b9f9471d3d425b3ab88d108461c95211eedbe`; tests `f7373c583af37092c2a00081ed4ad2ed6403f4c3`.
+- CI run `47257556678`: 366/366 pass, 0 fail, 0 skipped; production build passed. Preview runtime smoke skipped due missing Access service-token secrets. Production untouched; PR #15 Draft/unmerged.

@@ -33,6 +33,12 @@ function database() {
                 ? (attempt.gateway_order_id === values[0] ? attempt : null)
                 : (attempt.gateway_payment_id === values[0] ? attempt : null);
             }
+            if (query.includes("SELECT status,gateway_refund_id FROM website_store_payment_refunds")) {
+              return refunds.find(row => row.id === values[0] && row.project_id === values[1]) || null;
+            }
+            if (query.includes("SELECT payment_status FROM website_store_orders")) {
+              return { payment_status: order.payment_status };
+            }
             if (query.includes("SELECT COALESCE(SUM(amount_minor),0) AS processed_minor FROM website_store_payment_refunds")) {
               return { processed_minor: refunds.filter(row => row.project_id === values[0] && row.payment_attempt_id === values[1] && row.status === "processed").reduce((sum, row) => sum + row.amount_minor, 0) };
             }
@@ -43,11 +49,20 @@ function database() {
             return null;
           },
           async run() {
+            if (db.zeroPartialRefundWrite && query.startsWith("UPDATE website_store_payment_refunds SET gateway_refund_id=?,status='processed'")) {
+              db.zeroPartialRefundWrite = false;
+              return { meta: { changes: 0 } };
+            }
             if (query.startsWith("INSERT OR IGNORE INTO website_store_payment_webhook_events")) {
               const [id, eventId, projectId, orderId, eventType, digest, receivedAt] = values;
               if (events.some(e => e.project_id === projectId && e.provider_event_id === eventId)) return { meta: { changes: 0 } };
-              events.push({ id, provider_event_id: eventId, project_id: projectId, order_id: orderId, event_type: eventType, processing_status: "received", payload_sha256: digest, received_at: receivedAt });
+              events.push({ id, provider: "razorpay", provider_event_id: eventId, project_id: projectId, order_id: orderId, event_type: eventType, processing_status: "received", payload_sha256: digest, received_at: receivedAt });
               return { meta: { changes: 1 } };
+            }
+            if (/^UPDATE (?!website_store_payment_webhook_events)/.test(query) && query.includes("processing_claim_token")) {
+              const [projectId, eventId, token] = values.slice(-3);
+              const owner = events.find(e => e.project_id === projectId && e.provider_event_id === eventId);
+              if (!owner || owner.processing_claim_token !== token || !["received", "failed"].includes(owner.processing_status)) return { meta: { changes: 0 } };
             }
             if (query.startsWith("UPDATE website_store_order_payments SET gateway_payment_id=?,status='captured'")) {
               const [paymentId] = values; attempt.gateway_payment_id = paymentId; attempt.status = "captured"; return { meta: { changes: 1 } };
@@ -77,11 +92,22 @@ function database() {
               if (row) Object.assign(row, { gateway_refund_id: refundId, status: "failed", failure_description: description, updated_at: updatedAt });
               return { meta: { changes: row ? 1 : 0 } };
             }
-            if (query.startsWith("UPDATE website_store_payment_webhook_events SET processing_status")) {
-              const [status, processedAt, projectId, eventId] = values;
+            if (query.startsWith("UPDATE website_store_payment_webhook_events SET processing_started_at=?")) {
+              const [startedAt, token, projectId, eventId, staleBefore] = values;
               const row = events.find(e => e.project_id === projectId && e.provider_event_id === eventId);
-              if (row) Object.assign(row, { processing_status: status, processed_at: processedAt });
-              return { meta: { changes: row ? 1 : 0 } };
+              if (!row || !["received", "failed"].includes(row.processing_status) ||
+                  (row.processing_started_at && row.processing_started_at > staleBefore)) return { meta: { changes: 0 } };
+              row.processing_started_at = startedAt;
+              row.processing_claim_token = token;
+              if (db.afterClaim) await db.afterClaim(row);
+              return { meta: { changes: 1 } };
+            }
+            if (query.startsWith("UPDATE website_store_payment_webhook_events SET processing_status")) {
+              const [status, processedAt, projectId, eventId, claimAt, token] = values;
+              const row = events.find(e => e.project_id === projectId && e.provider_event_id === eventId);
+              if (!row || row.processing_started_at !== claimAt || row.processing_claim_token !== token) return { meta: { changes: 0 } };
+              Object.assign(row, { processing_status: status, processed_at: processedAt, processing_started_at: null, processing_claim_token: null });
+              return { meta: { changes: 1 } };
             }
             if (query.startsWith("UPDATE website_store_order_payments SET gateway_payment_id=?,status='failed'")) {
               const [paymentId, code, description] = values; Object.assign(attempt, { gateway_payment_id: paymentId, status: "failed", failure_code: code, failure_description: description }); return { meta: { changes: 1 } };
@@ -106,9 +132,18 @@ function database() {
     async batch(statements) {
       if (db.forcePaymentConflict) {
         db.forcePaymentConflict = false;
-        return [{ meta: { changes: 0 } }, { meta: { changes: 0 } }];
+        return statements.map(() => ({ meta: { changes: 0 } }));
       }
-      const results=[]; for (const statement of statements) results.push(await statement.run()); return results;
+      const results = [];
+      for (let index = 0; index < statements.length; index += 1) {
+        if (db.zeroNextBatchIndex === index) {
+          db.zeroNextBatchIndex = null;
+          results.push({ meta: { changes: 0 } });
+        } else {
+          results.push(await statements[index].run());
+        }
+      }
+      return results;
     }
   };
   return db;
@@ -125,6 +160,25 @@ async function configuredDb() {
   db.encryptedSecret = await encryptPaymentSecret(WEBHOOK_SECRET, { PAYMENT_ENCRYPTION_KEY: KEY });
   return db;
 }
+
+async function resumeAfterClaimTakeover(db, body, eventId) {
+  let announceClaim;
+  let releaseWorker;
+  const claimed = new Promise(resolve => { announceClaim = resolve; });
+  const resume = new Promise(resolve => { releaseWorker = resolve; });
+  db.afterClaim = async row => { announceClaim(row); await resume; };
+  const pending = invoke(db, body, eventId);
+  const row = await claimed;
+  row.processing_started_at = new Date(Date.now() + 1000).toISOString();
+  row.processing_claim_token = "worker-b-claim-token";
+  releaseWorker();
+  const result = await pending;
+  assert.equal(result.status, 409);
+  assert.equal(row.processing_status, "received");
+  assert.equal(row.processing_claim_token, "worker-b-claim-token");
+  return row;
+}
+
 function capturedEvent(paymentId = "pay_gateway123", amount = 20500) {
   return { event: "payment.captured", payload: { payment: { entity: { id: paymentId, order_id: "order_gateway123", amount, currency: "INR", status: "captured" } } } };
 }
@@ -152,6 +206,34 @@ test("captured webhook cannot mark an order paid when its payment-attempt compar
   assert.equal(db.attempt.status, "created");
   assert.equal(db.order.payment_status, "unpaid");
   assert.equal(db.events[0].processing_status, "failed");
+});
+
+test("Razorpay webhook refuses a concurrent delivery while a valid event lease is active", async () => {
+  const db = await configuredDb();
+  const body = capturedEvent();
+  const raw = JSON.stringify(body);
+  const digest = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw)))].map(byte => byte.toString(16).padStart(2, "0")).join("");
+  db.events.push({ provider_event_id: "evt_active_lease_123", project_id: PROJECT, processing_status: "received", payload_sha256: digest, processing_started_at: new Date().toISOString() });
+  const response = await invoke(db, body, "evt_active_lease_123");
+  assert.equal(response.status, 409);
+  assert.equal(db.attempt.status, "created");
+  assert.equal(db.order.payment_status, "unpaid");
+  assert.equal(db.events[0].processing_status, "received");
+});
+
+test("Razorpay webhook recovers an event whose processing lease expired", async () => {
+  const db = await configuredDb();
+  const body = capturedEvent();
+  const raw = JSON.stringify(body);
+  const digest = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw)))].map(byte => byte.toString(16).padStart(2, "0")).join("");
+  db.events.push({ provider_event_id: "evt_stale_lease_123", project_id: PROJECT, processing_status: "received", payload_sha256: digest, processing_started_at: "2000-01-01T00:00:00.000Z" });
+  const response = await invoke(db, body, "evt_stale_lease_123");
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).status, "processed");
+  assert.equal(db.attempt.status, "captured");
+  assert.equal(db.order.payment_status, "paid");
+  assert.equal(db.events[0].processing_status, "processed");
+  assert.equal(db.events[0].processing_started_at, null);
 });
 
 test("Razorpay webhook rejects invalid signatures without writing an event", async () => {
@@ -247,4 +329,149 @@ test("cumulative partial refunds mark the order refunded only when the captured 
   assert.equal(db.refunds[1].status, "processed");
   assert.equal(db.attempt.status, "refunded");
   assert.equal(db.order.payment_status, "refunded");
+});
+
+test("stale webhook worker cannot mutate financial records or clear a newer worker claim", async () => {
+  const db = await configuredDb();
+  let announceClaim;
+  let releaseWorker;
+  const claimed = new Promise(resolve => { announceClaim = resolve; });
+  const resume = new Promise(resolve => { releaseWorker = resolve; });
+  db.afterClaim = async row => { announceClaim(row); await resume; };
+  const pending = invoke(db, capturedEvent(), "evt_stale_worker_123");
+  const row = await claimed;
+  row.processing_started_at = new Date(Date.now() + 1000).toISOString();
+  row.processing_claim_token = "worker-b-claim-token";
+  releaseWorker();
+  const response = await pending;
+  assert.equal(response.status, 409);
+  assert.equal(db.attempt.status, "created");
+  assert.equal(db.attempt.gateway_payment_id, null);
+  assert.equal(db.order.payment_status, "unpaid");
+  assert.equal(row.processing_status, "received");
+  assert.equal(row.processing_claim_token, "worker-b-claim-token");
+});
+
+test("stale worker cannot apply payment authorization or failure after takeover", async () => {
+  for (const eventName of ["payment.authorized", "payment.failed"]) {
+    const db = await configuredDb();
+    const body = { event: eventName, payload: { payment: { entity: { id: "pay_gateway123", order_id: "order_gateway123", amount: 20500, currency: "INR", status: eventName === "payment.authorized" ? "authorized" : "failed", error_code: "BANK_ERROR", error_description: "Declined" } } } };
+    await resumeAfterClaimTakeover(db, body, eventName === "payment.authorized" ? "evt_stale_auth_123" : "evt_stale_fail_123");
+    assert.equal(db.attempt.status, "created");
+    assert.equal(db.attempt.gateway_payment_id, null);
+    assert.equal(db.order.payment_status, "unpaid");
+  }
+});
+
+test("stale worker cannot apply partial-refund processed or failed updates after takeover", async () => {
+  for (const eventName of ["refund.processed", "refund.failed"]) {
+    const db = await configuredDb();
+    Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured" });
+    Object.assign(db.order, { payment_status: "paid" });
+    db.refunds.push({ id: "refund-row-stale", project_id: PROJECT, order_id: db.attempt.order_id, payment_attempt_id: "attempt-1", gateway_payment_id: "pay_gateway123", gateway_refund_id: null, amount_minor: 5000, currency: "INR", status: "pending" });
+    const body = { event: eventName, payload: { refund: { entity: { id: "rfnd_stale123", payment_id: "pay_gateway123", amount: 5000, currency: "INR", status: eventName === "refund.processed" ? "processed" : "failed", error_description: "Refund rejected", notes: { refund_record_id: "refund-row-stale" } } } } };
+    await resumeAfterClaimTakeover(db, body, eventName === "refund.processed" ? "evt_stale_partproc_123" : "evt_stale_partfail_123");
+    assert.equal(db.refunds[0].status, "pending");
+    assert.equal(db.attempt.status, "captured");
+    assert.equal(db.order.payment_status, "paid");
+  }
+});
+
+test("stale worker cannot apply legacy full-refund processed or failed updates after takeover", async () => {
+  for (const eventName of ["refund.processed", "refund.failed"]) {
+    const db = await configuredDb();
+    Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured", refund_status: "pending" });
+    Object.assign(db.order, { payment_status: "paid" });
+    const body = { event: eventName, payload: { refund: { entity: { id: "rfnd_legacy123", payment_id: "pay_gateway123", amount: 20500, currency: "INR", status: eventName === "refund.processed" ? "processed" : "failed", error_description: "Refund rejected" } } } };
+    await resumeAfterClaimTakeover(db, body, eventName === "refund.processed" ? "evt_stale_legacyproc_123" : "evt_stale_legacyfail_123");
+    assert.equal(db.attempt.status, "captured");
+    assert.equal(db.attempt.refund_status, "pending");
+    assert.equal(db.order.payment_status, "paid");
+  }
+});
+
+
+test("webhook financial zero-row writes are not acknowledged as processed", async () => {
+  const paymentEvents = [
+    ["payment.authorized", { payment: { entity: { id: "pay_gateway123", order_id: "order_gateway123", amount: 20500, currency: "INR", status: "authorized" } } }, "evt_zero_auth_123"],
+    ["payment.failed", { payment: { entity: { id: "pay_gateway123", order_id: "order_gateway123", amount: 20500, currency: "INR", status: "failed", error_code: "BANK_ERROR" } } }, "evt_zero_fail_123"]
+  ];
+  for (const [event, payload, eventId] of paymentEvents) {
+    const db = await configuredDb();
+    db.zeroNextBatchIndex = 0;
+    const result = await invoke(db, { event, payload }, eventId);
+    assert.equal(result.status, 409);
+    assert.equal(db.events[0].processing_status, "failed");
+    assert.equal(db.attempt.status, "created");
+    assert.equal(db.events[0].processing_claim_token, null);
+  }
+});
+
+test("partial and legacy refund zero-row writes remain retryable and unacknowledged", async () => {
+  const cases = [
+    { partial: true, event: "refund.failed", status: "failed", eventId: "evt_zero_partial_fail_123" },
+    { partial: false, event: "refund.failed", status: "failed", eventId: "evt_zero_legacy_fail_123" },
+    { partial: false, event: "refund.processed", status: "processed", eventId: "evt_zero_legacy_proc_123" }
+  ];
+  for (const item of cases) {
+    const db = await configuredDb();
+    Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured", refund_status: "pending" });
+    Object.assign(db.order, { payment_status: "paid" });
+    let payload;
+    if (item.partial) {
+      db.refunds.push({ id: "refund-zero-row", project_id: PROJECT, order_id: db.attempt.order_id, payment_attempt_id: "attempt-1", gateway_payment_id: "pay_gateway123", gateway_refund_id: null, amount_minor: 5000, currency: "INR", status: "pending" });
+      payload = { refund: { entity: { id: "rfnd_zeropartial", payment_id: "pay_gateway123", amount: 5000, currency: "INR", status: item.status, error_description: "Refund rejected", notes: { refund_record_id: "refund-zero-row" } } } };
+    } else {
+      payload = { refund: { entity: { id: "rfnd_zerolegacy", payment_id: "pay_gateway123", amount: 20500, currency: "INR", status: item.status, error_description: "Refund rejected" } } };
+    }
+    db.zeroNextBatchIndex = 0;
+    const result = await invoke(db, { event: item.event, payload }, item.eventId);
+    assert.equal(result.status, 409);
+    assert.equal(db.events[0].processing_status, "failed");
+    if (item.partial) assert.equal(db.refunds[0].status, "pending");
+    else assert.equal(db.attempt.status, "captured");
+  }
+});
+
+test("partial refund processed zero-row standalone update is never acknowledged", async () => {
+  const db = await configuredDb();
+  Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured" });
+  Object.assign(db.order, { payment_status: "paid" });
+  db.refunds.push({ id: "refund-zero-standalone", project_id: PROJECT, order_id: db.attempt.order_id, payment_attempt_id: "attempt-1", gateway_payment_id: "pay_gateway123", gateway_refund_id: null, amount_minor: 5000, currency: "INR", status: "pending" });
+  db.zeroPartialRefundWrite = true;
+  const event = { event: "refund.processed", payload: { refund: { entity: { id: "rfnd_zerostandalone", payment_id: "pay_gateway123", amount: 5000, currency: "INR", status: "processed", notes: { refund_record_id: "refund-zero-standalone" } } } } };
+  const result = await invoke(db, event, "evt_zero_partial_standalone_123");
+  assert.equal(result.status, 409);
+  assert.equal(db.refunds[0].status, "pending");
+  assert.equal(db.events[0].processing_status, "failed");
+});
+
+test("captured payment partial batch cannot acknowledge when the order update affects zero rows", async () => {
+  const db = await configuredDb();
+  db.zeroNextBatchIndex = 1;
+  const result = await invoke(db, capturedEvent(), "evt_zero_capture_order_123");
+  assert.equal(result.status, 409);
+  assert.equal(db.attempt.status, "captured");
+  assert.equal(db.order.payment_status, "unpaid");
+  assert.equal(db.events[0].processing_status, "failed");
+});
+
+test("legacy full-refund retry reconciles the order after a partial batch write", async () => {
+  const db = await configuredDb();
+  Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured", refund_status: "pending" });
+  Object.assign(db.order, { payment_status: "paid" });
+  const event = { event: "refund.processed", payload: { refund: { entity: { id: "rfnd_legacyretry123", payment_id: "pay_gateway123", amount: 20500, currency: "INR", status: "processed" } } } };
+  db.zeroNextBatchIndex = 1;
+  const first = await invoke(db, event, "evt_legacy_partial_batch_123");
+  assert.equal(first.status, 409);
+  assert.equal(db.attempt.status, "refunded");
+  assert.equal(db.order.payment_status, "paid");
+  assert.equal(db.events[0].processing_status, "failed");
+
+  const retry = await invoke(db, event, "evt_legacy_partial_batch_123");
+  assert.equal(retry.status, 200);
+  assert.equal((await retry.json()).duplicate, true);
+  assert.equal(db.attempt.status, "refunded");
+  assert.equal(db.order.payment_status, "refunded");
+  assert.equal(db.events[0].processing_status, "processed");
 });

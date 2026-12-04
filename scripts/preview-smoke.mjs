@@ -1,4 +1,15 @@
-const baseUrl = "https://website-studio-generation-qu.ai-creation-universe.pages.dev";
+const configuredPreviewUrl = process.env.PREVIEW_BASE_URL || "https://website-studio-generation-qu.ai-creation-universe.pages.dev";
+const previewUrl = new URL(configuredPreviewUrl);
+if (
+  previewUrl.protocol !== "https:" ||
+  !(
+    previewUrl.hostname === "ai-creation-universe.pages.dev" ||
+    previewUrl.hostname.endsWith(".ai-creation-universe.pages.dev")
+  )
+) {
+  throw new Error("PREVIEW_BASE_URL must be an HTTPS AI Creation Universe Cloudflare Pages URL.");
+}
+const baseUrl = previewUrl.toString().endsWith("/") ? previewUrl.toString().slice(0, -1) : previewUrl.toString();
 
 const sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 const hasAccessServiceToken = Boolean(
@@ -38,10 +49,13 @@ for (let attempt = 1; attempt <= 18; attempt += 1) {
     const hasRoot = html.includes('id="root"');
     console.log(`Preview shell title: "${pageTitle || "(missing)"}"; root element present: ${hasRoot}`);
     if (/Cloudflare Access/i.test(pageTitle) || /cloudflareaccess\.com/i.test(html.slice(0, 5000))) {
+      if (hasAccessServiceToken) {
+        throw permanentError(
+          "Cloudflare Access rejected the configured service token. No app, bundle, or API runtime check was performed; verify the token's hostname policy and GitHub Actions secret values."
+        );
+      }
       console.log(
-        hasAccessServiceToken
-          ? "Preview smoke blocked: Cloudflare Access did not accept the configured service token. No app, bundle, or API runtime check was performed; verify the token's hostname policy and secret values in GitHub Actions."
-          : "Preview smoke skipped: no Cloudflare Access service token is configured. No app, bundle, or API runtime check was performed; add CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET GitHub Actions secrets to enable this check."
+        "Preview smoke skipped: no Cloudflare Access service token is configured. No app, bundle, or API runtime check was performed; add CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET GitHub Actions secrets to enable this check."
       );
       process.exit(0);
     }

@@ -34,6 +34,21 @@ async function sha256(value) {
   return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
+
+function claimScopedDatabase(db, projectId, eventId, claimToken) {
+  const fence = " AND EXISTS (SELECT 1 FROM website_store_payment_webhook_events e WHERE e.provider='razorpay' AND e.project_id=? AND e.provider_event_id=? AND e.processing_status IN ('received','failed') AND e.processing_claim_token=?)";
+  return {
+    prepare(sql) {
+      if (!/^UPDATE\s/i.test(sql.trim())) return db.prepare(sql);
+      return {
+        bind(...values) {
+          return db.prepare(sql + fence).bind(...values, projectId, eventId, claimToken);
+        }
+      };
+    },
+    async batch(statements) { return db.batch(statements); }
+  };
+}
 function eventPayment(event, payload) {
   if (["payment.authorized", "payment.captured", "payment.failed"].includes(event)) {
     return { kind: "payment", entity: payload?.payment?.entity || null };
@@ -95,11 +110,39 @@ export async function onRequestPost({ request, env }) {
       if (["processed", "ignored"].includes(previous.processing_status)) return response({ success: true, duplicate: true, status: previous.processing_status });
     }
 
-    const markEvent = (status) => env.DB.prepare("UPDATE website_store_payment_webhook_events SET processing_status=?,processed_at=? WHERE provider='razorpay' AND project_id=? AND provider_event_id=?")
-      .bind(status, now, attempt.project_id, eventId);
+    // Claim this provider event atomically. A five-minute lease allows recovery
+    // after an isolate crash without letting concurrent deliveries process it twice.
+    const staleClaimBefore = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+    const claimToken = crypto.randomUUID();
+    const claim = await env.DB.prepare("UPDATE website_store_payment_webhook_events SET processing_started_at=?,processing_claim_token=? WHERE provider='razorpay' AND project_id=? AND provider_event_id=? AND processing_status IN ('received','failed') AND (processing_started_at IS NULL OR processing_started_at<=?)")
+      .bind(now, claimToken, attempt.project_id, eventId, staleClaimBefore).run();
+    if (Number(claim.meta?.changes || 0) !== 1) {
+      const current = await env.DB.prepare("SELECT processing_status,payload_sha256 FROM website_store_payment_webhook_events WHERE provider='razorpay' AND project_id=? AND provider_event_id=? LIMIT 1").bind(attempt.project_id, eventId).first();
+      if (current && current.payload_sha256 !== payloadHash) return response({ success: false, error: "Webhook event ID was reused with different content." }, 409);
+      if (current && ["processed", "ignored"].includes(current.processing_status)) return response({ success: true, duplicate: true, status: current.processing_status });
+      return response({ success: false, error: "Webhook event is already being processed. Provider may retry shortly." }, 409);
+    }
+
+    const claimedDB = claimScopedDatabase(env.DB, attempt.project_id, eventId, claimToken);
+    const markEvent = (status) => env.DB.prepare("UPDATE website_store_payment_webhook_events SET processing_status=?,processed_at=?,processing_started_at=NULL,processing_claim_token=NULL WHERE provider='razorpay' AND project_id=? AND provider_event_id=? AND processing_started_at=? AND processing_claim_token=?")
+      .bind(status, now, attempt.project_id, eventId, now, claimToken);
+    const completeEvent = async (status) => {
+      const result = await markEvent(status).run();
+      if (Number(result?.meta?.changes || 0) !== 1) throw new Error("Webhook claim is no longer owned by this worker.");
+      return result;
+    };
     const finish = async (status, result = {}) => {
-      await markEvent(status).run();
+      await completeEvent(status);
       return response({ success: true, event: body.event, status, ...result });
+    };
+    const runFinancialBatch = async (statements, labels, allowZero = []) => {
+      const results = await claimedDB.batch(statements);
+      for (let index = 0; index < statements.length; index += 1) {
+        if (Number(results?.[index]?.meta?.changes || 0) === 1 || allowZero.includes(index)) continue;
+        await completeEvent("failed");
+        throw new Error(`Webhook financial write was not applied: ${labels[index] || "unknown update"}.`);
+      }
+      return results;
     };
 
     if (selected.kind === "payment") {
@@ -110,42 +153,38 @@ export async function onRequestPost({ request, env }) {
       }
       if (body.event === "payment.authorized") {
         if (!["created", "authorized"].includes(attempt.status)) return finish("ignored", { reason: "payment_state_not_authorizable" });
-        await env.DB.batch([
-          env.DB.prepare("UPDATE website_store_order_payments SET gateway_payment_id=?,status='authorized',updated_at=? WHERE project_id=? AND order_id=? AND status IN ('created','authorized') AND (gateway_payment_id IS NULL OR gateway_payment_id=?)").bind(entity.id, now, attempt.project_id, attempt.order_id, entity.id),
-          markEvent("processed")
-        ]);
+        await runFinancialBatch([
+          claimedDB.prepare("UPDATE website_store_order_payments SET gateway_payment_id=?,status='authorized',updated_at=? WHERE project_id=? AND order_id=? AND status IN ('created','authorized') AND (gateway_payment_id IS NULL OR gateway_payment_id=?)").bind(entity.id, now, attempt.project_id, attempt.order_id, entity.id)
+        ], ["payment authorization"]);
+        await completeEvent("processed");
         return response({ success: true, event: body.event, status: "processed" });
       }
       if (body.event === "payment.failed") {
         if (attempt.status === "captured" || attempt.status === "refunded") return finish("ignored", { reason: "payment_already_captured_or_refunded" });
-        await env.DB.batch([
-          env.DB.prepare("UPDATE website_store_order_payments SET gateway_payment_id=?,status='failed',failure_code=?,failure_description=?,updated_at=? WHERE project_id=? AND order_id=? AND status IN ('created','authorized','failed') AND (gateway_payment_id IS NULL OR gateway_payment_id=?)")
-            .bind(entity.id, String(entity.error_code || "").slice(0, 80), String(entity.error_description || "").slice(0, 240), now, attempt.project_id, attempt.order_id, entity.id),
-          markEvent("processed")
-        ]);
+        await runFinancialBatch([
+          claimedDB.prepare("UPDATE website_store_order_payments SET gateway_payment_id=?,status='failed',failure_code=?,failure_description=?,updated_at=? WHERE project_id=? AND order_id=? AND status IN ('created','authorized','failed') AND (gateway_payment_id IS NULL OR gateway_payment_id=?)")
+            .bind(entity.id, String(entity.error_code || "").slice(0, 80), String(entity.error_description || "").slice(0, 240), now, attempt.project_id, attempt.order_id, entity.id)
+        ], ["payment failure"]);
+        await completeEvent("processed");
         return response({ success: true, event: body.event, status: "processed" });
       }
       if (entity.status !== "captured") return finish("ignored", { reason: "provider_payment_not_captured" });
       if (attempt.status === "refunded" || (attempt.gateway_payment_id && attempt.gateway_payment_id !== entity.id)) return finish("failed", { reason: "payment_identity_conflict" });
-      const reconciliation = await env.DB.batch([
-        env.DB.prepare("UPDATE website_store_order_payments SET gateway_payment_id=?,status='captured',failure_code='',failure_description='',updated_at=? WHERE project_id=? AND order_id=? AND status IN ('created','authorized','failed','captured') AND (gateway_payment_id IS NULL OR gateway_payment_id=?)")
+      const reconciliation = await runFinancialBatch([
+        claimedDB.prepare("UPDATE website_store_order_payments SET gateway_payment_id=?,status='captured',failure_code='',failure_description='',updated_at=? WHERE project_id=? AND order_id=? AND status IN ('created','authorized','failed','captured') AND (gateway_payment_id IS NULL OR gateway_payment_id=?)")
           .bind(entity.id, now, attempt.project_id, attempt.order_id, entity.id),
-        env.DB.prepare("UPDATE website_store_orders SET payment_status='paid',updated_at=? WHERE id=? AND project_id=? AND payment_status='unpaid' AND status<>'cancelled' AND EXISTS (SELECT 1 FROM website_store_order_payments p WHERE p.project_id=? AND p.order_id=? AND p.gateway_payment_id=? AND p.status='captured')")
+        claimedDB.prepare("UPDATE website_store_orders SET payment_status='paid',updated_at=? WHERE id=? AND project_id=? AND payment_status='unpaid' AND status<>'cancelled' AND EXISTS (SELECT 1 FROM website_store_order_payments p WHERE p.project_id=? AND p.order_id=? AND p.gateway_payment_id=? AND p.status='captured')")
           .bind(now, attempt.order_id, attempt.project_id, attempt.project_id, attempt.order_id, entity.id)
-      ]);
-      if (Number(reconciliation?.[0]?.meta?.changes || 0) !== 1) {
-        await markEvent("failed").run();
-        return response({ success: false, error: "Payment attempt changed concurrently. Razorpay may retry this webhook." }, 409);
-      }
+      ], ["payment capture", "order paid transition"], [1]);
       if (Number(reconciliation?.[1]?.meta?.changes || 0) !== 1) {
-        const currentOrder = await env.DB.prepare("SELECT payment_status,status FROM website_store_orders WHERE id=? AND project_id=? LIMIT 1")
+        const currentOrder = await claimedDB.prepare("SELECT payment_status,status FROM website_store_orders WHERE id=? AND project_id=? LIMIT 1")
           .bind(attempt.order_id, attempt.project_id).first();
         if (currentOrder?.payment_status !== "paid") {
-          await markEvent("failed").run();
+          await completeEvent("failed");
           return response({ success: false, error: "Order state changed during payment confirmation. Reconciliation is required." }, 409);
         }
       }
-      await markEvent("processed").run();
+      await completeEvent("processed");
       return response({ success: true, event: body.event, status: "processed" });
     }
 
@@ -161,32 +200,50 @@ export async function onRequestPost({ request, env }) {
         if (entity.status !== "failed" || !["requested", "pending"].includes(attempt.ledger_refund_status)) {
           return finish("ignored", { reason: "partial_refund_failure_not_current" });
         }
-        await env.DB.batch([
-          env.DB.prepare("UPDATE website_store_payment_refunds SET gateway_refund_id=?,status='failed',failure_description=?,updated_at=? WHERE id=? AND project_id=? AND status IN ('requested','pending')")
-            .bind(gatewayRefundId, String(entity.error_description || "Razorpay reported refund failure.").slice(0, 240), now, attempt.refund_record_id, attempt.project_id),
-          markEvent("processed")
-        ]);
+        await runFinancialBatch([
+          claimedDB.prepare("UPDATE website_store_payment_refunds SET gateway_refund_id=?,status='failed',failure_description=?,updated_at=? WHERE id=? AND project_id=? AND status IN ('requested','pending')")
+            .bind(gatewayRefundId, String(entity.error_description || "Razorpay reported refund failure.").slice(0, 240), now, attempt.refund_record_id, attempt.project_id)
+        ], ["partial refund failure"]);
+        await completeEvent("processed");
         return response({ success: true, event: body.event, status: "processed" });
       }
       if (entity.status !== "processed") return finish("ignored", { reason: "partial_refund_not_processed" });
-      if (attempt.ledger_refund_status === "processed" && attempt.ledger_gateway_refund_id === gatewayRefundId) {
-        return finish("processed", { duplicate: true });
-      }
-      if (!["requested", "pending"].includes(attempt.ledger_refund_status)) {
+      const refundAlreadyProcessed = attempt.ledger_refund_status === "processed" && attempt.ledger_gateway_refund_id === gatewayRefundId;
+      if (!refundAlreadyProcessed && !["requested", "pending"].includes(attempt.ledger_refund_status)) {
         return finish("ignored", { reason: "partial_refund_state_not_active" });
       }
-      await env.DB.prepare("UPDATE website_store_payment_refunds SET gateway_refund_id=?,status='processed',failure_description='',updated_at=? WHERE id=? AND project_id=? AND status IN ('requested','pending')")
-        .bind(gatewayRefundId, now, attempt.refund_record_id, attempt.project_id).run();
-      const totals = await env.DB.prepare("SELECT COALESCE(SUM(amount_minor),0) AS processed_minor FROM website_store_payment_refunds WHERE project_id=? AND payment_attempt_id=? AND status='processed'")
+      if (!refundAlreadyProcessed) {
+        const refundUpdate = await claimedDB.prepare("UPDATE website_store_payment_refunds SET gateway_refund_id=?,status='processed',failure_description='',updated_at=? WHERE id=? AND project_id=? AND status IN ('requested','pending')")
+          .bind(gatewayRefundId, now, attempt.refund_record_id, attempt.project_id).run();
+        if (Number(refundUpdate?.meta?.changes || 0) !== 1) {
+          const currentRefund = await claimedDB.prepare("SELECT status,gateway_refund_id FROM website_store_payment_refunds WHERE id=? AND project_id=? LIMIT 1")
+            .bind(attempt.refund_record_id, attempt.project_id).first();
+          if (currentRefund?.status !== "processed" || currentRefund?.gateway_refund_id !== gatewayRefundId) {
+            await completeEvent("failed");
+            throw new Error("Webhook financial write was not applied: partial refund processed.");
+          }
+        }
+      }
+      const totals = await claimedDB.prepare("SELECT COALESCE(SUM(amount_minor),0) AS processed_minor FROM website_store_payment_refunds WHERE project_id=? AND payment_attempt_id=? AND status='processed'")
         .bind(attempt.project_id, attempt.refund_payment_attempt_id).first();
       const fullyRefunded = Number(totals?.processed_minor || 0) >= attempt.amount_minor;
-      await env.DB.batch([
-        ...(fullyRefunded ? [
-          env.DB.prepare("UPDATE website_store_order_payments SET status='refunded',updated_at=? WHERE project_id=? AND order_id=? AND gateway_payment_id=? AND status='captured'").bind(now, attempt.project_id, attempt.order_id, gatewayPaymentId),
-          env.DB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid'").bind(now, attempt.order_id, attempt.project_id)
-        ] : []),
-        markEvent("processed")
-      ]);
+      if (fullyRefunded) {
+        const finalization = await runFinancialBatch([
+          claimedDB.prepare("UPDATE website_store_order_payments SET status='refunded',updated_at=? WHERE project_id=? AND order_id=? AND gateway_payment_id=? AND status='captured'").bind(now, attempt.project_id, attempt.order_id, gatewayPaymentId),
+          claimedDB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid'").bind(now, attempt.order_id, attempt.project_id)
+        ], ["partial refund payment finalization", "partial refund order finalization"], [0, 1]);
+        if (Number(finalization?.[0]?.meta?.changes || 0) !== 1 || Number(finalization?.[1]?.meta?.changes || 0) !== 1) {
+          const currentPayment = await claimedDB.prepare("SELECT status FROM website_store_order_payments WHERE project_id=? AND order_id=? AND gateway_payment_id=? LIMIT 1")
+            .bind(attempt.project_id, attempt.order_id, gatewayPaymentId).first();
+          const currentOrder = await claimedDB.prepare("SELECT payment_status FROM website_store_orders WHERE id=? AND project_id=? LIMIT 1")
+            .bind(attempt.order_id, attempt.project_id).first();
+          if (currentPayment?.status !== "refunded" || currentOrder?.payment_status !== "refunded") {
+            await completeEvent("failed");
+            throw new Error("Webhook financial write was not applied: partial refund finalization.");
+          }
+        }
+      }
+      await completeEvent("processed");
       return response({ success: true, event: body.event, status: "processed", fullyRefunded });
     }
 
@@ -194,11 +251,11 @@ export async function onRequestPost({ request, env }) {
       if (entity.status !== "failed" || !["requested", "pending"].includes(attempt.refund_status)) {
         return finish("ignored", { reason: "refund_failure_not_current" });
       }
-      await env.DB.batch([
-        env.DB.prepare("UPDATE website_store_order_payments SET refund_status='failed',refund_failure_description=?,updated_at=? WHERE project_id=? AND order_id=? AND gateway_payment_id=? AND status='captured' AND refund_status IN ('requested','pending')")
-          .bind(String(entity.error_description || "Razorpay reported refund failure.").slice(0, 240), now, attempt.project_id, attempt.order_id, gatewayPaymentId),
-        markEvent("processed")
-      ]);
+      await runFinancialBatch([
+        claimedDB.prepare("UPDATE website_store_order_payments SET refund_status='failed',refund_failure_description=?,updated_at=? WHERE project_id=? AND order_id=? AND gateway_payment_id=? AND status='captured' AND refund_status IN ('requested','pending')")
+          .bind(String(entity.error_description || "Razorpay reported refund failure.").slice(0, 240), now, attempt.project_id, attempt.order_id, gatewayPaymentId)
+      ], ["legacy refund failure"]);
+      await completeEvent("processed");
       return response({ success: true, event: body.event, status: "processed" });
     }
     if (entity.status !== "processed" || entity.amount !== attempt.amount_minor ||
@@ -206,18 +263,42 @@ export async function onRequestPost({ request, env }) {
       return finish("ignored", { reason: "refund_not_full_or_provider_not_processed" });
     }
     if (attempt.status === "refunded" && attempt.gateway_refund_id === entity.id && attempt.refund_status === "processed") {
-      return finish("processed", { duplicate: true });
+      const currentOrder = await claimedDB.prepare("SELECT payment_status FROM website_store_orders WHERE id=? AND project_id=? LIMIT 1")
+        .bind(attempt.order_id, attempt.project_id).first();
+      if (currentOrder?.payment_status === "refunded") return finish("processed", { duplicate: true });
+      if (currentOrder?.payment_status !== "paid") {
+        await completeEvent("failed");
+        return response({ success: false, error: "Refunded payment requires order reconciliation. Razorpay may retry this webhook." }, 409);
+      }
+      const orderUpdate = await claimedDB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid'")
+        .bind(now, attempt.order_id, attempt.project_id).run();
+      if (Number(orderUpdate?.meta?.changes || 0) !== 1) {
+        const verifiedOrder = await claimedDB.prepare("SELECT payment_status FROM website_store_orders WHERE id=? AND project_id=? LIMIT 1")
+          .bind(attempt.order_id, attempt.project_id).first();
+        if (verifiedOrder?.payment_status !== "refunded") {
+          await completeEvent("failed");
+          throw new Error("Webhook financial write was not applied: legacy refund order reconciliation.");
+        }
+      }
+      await completeEvent("processed");
+      return response({ success: true, event: body.event, status: "processed", duplicate: true });
     }
     if (attempt.status !== "captured") return finish("ignored", { reason: "payment_not_captured" });
-    await env.DB.batch([
-      env.DB.prepare("UPDATE website_store_order_payments SET status='refunded',refund_status='processed',gateway_refund_id=?,refund_amount_minor=?,refund_failure_description='',updated_at=? WHERE project_id=? AND order_id=? AND status='captured' AND gateway_payment_id=?")
+    await runFinancialBatch([
+      claimedDB.prepare("UPDATE website_store_order_payments SET status='refunded',refund_status='processed',gateway_refund_id=?,refund_amount_minor=?,refund_failure_description='',updated_at=? WHERE project_id=? AND order_id=? AND status='captured' AND gateway_payment_id=?")
         .bind(entity.id, entity.amount, now, attempt.project_id, attempt.order_id, gatewayPaymentId),
-      env.DB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid'")
-        .bind(now, attempt.order_id, attempt.project_id),
-      markEvent("processed")
-    ]);
+      claimedDB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid'")
+        .bind(now, attempt.order_id, attempt.project_id)
+    ], ["legacy full refund payment update", "legacy full refund order update"]);
+    await completeEvent("processed");
     return response({ success: true, event: body.event, status: "processed" });
-  } catch {
+  } catch (error) {
+    if (String(error?.message || "").includes("claim is no longer owned")) {
+      return response({ success: false, error: "Webhook claim was superseded. Provider may retry this event." }, 409);
+    }
+    if (String(error?.message || "").includes("financial write was not applied")) {
+      return response({ success: false, error: "A financial update was not confirmed. Razorpay may retry this webhook." }, 409);
+    }
     return response({ success: false, error: "Webhook could not be processed. Provider may retry this event." }, 500);
   }
 }

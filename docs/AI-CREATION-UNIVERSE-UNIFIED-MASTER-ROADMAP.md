@@ -953,4 +953,11 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 The Razorpay payment-captured webhook now prevents an order from being marked paid when its payment-attempt compare-and-set fails under concurrent state changes. The order update is guarded by a matching captured attempt in the same tenant/order and refuses cancelled orders; event acknowledgement follows successful reconciliation. A focused race regression test was added. PR #14 validation run `47092308622` passed **333/333 tests** and the Vite production build. Preview smoke was skipped for PR validation; live merchant processing and Production deployment remain disabled/unclaimed.
 
+## 2026-12-03 — WS-PAY-021 financial transaction ledger
+
+Added an owner-authenticated, project-scoped ACU Store ledger for Razorpay payment attempts and refunds, with order/gateway references, statuses, timestamps and failure information. Store Manager now displays refreshable ledger totals for captured gross, processed/pending refunds, net captured and pending payments. Regression validation PR #15 run `47094473037` passed **335/335 tests** and the Vite build. Preview smoke skipped; external Razorpay/bank settlement reconciliation and merchant runtime remain pending. Production `main` and D1 unchanged.
+
+**Post-CI refinement note:** after run `47094473037` (335/335 pass), ledger summary was refined to include the store currency and the failed-count metric now counts only failed transactions; Store Manager totals now use currency-aware formatting. These small follow-up code changes are present in PR #15 but have **not yet received a fresh CI rerun**, so final-head validation remains pending.
+
+
 **WS-PAY-019 final validation — 2026-12-03:** development-branch push workflow `47092805665` passed **334/334 tests** and Vite build. Dedicated Preview D1 was identity-checked with 25 migrations already applied; Pages Preview `DB` binding read back successfully; isolated Shared Hosting Preview D1-only preparation passed. Cloudflare Access/full Shared Hosting Preview remained skipped, `PREVIEW_DB_ISOLATED` remains unset, and Production binding was left unchanged.

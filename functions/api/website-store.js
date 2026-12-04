@@ -191,6 +191,25 @@ export async function onRequestPost({request,env}){
   ]);
   return send({success:true,readiness:{configured:!!account,mode:account?(account.key_id.startsWith("rzp_test_")?"test":"live"):null,enabled:!!account?.enabled,encryptionKeyReady:!!env.PAYMENT_ENCRYPTION_KEY,webhookSecretConfigured:!!account?.encrypted_webhook_secret,webhookEndpoint:"/api/website-store-webhook",credentialsUpdatedAt:account?.updated_at||null},attemptCounts:(attempts.results||[]).map(x=>({status:x.status,total:Number(x.total)||0})),recentWebhookEvents:(events.results||[]).map(x=>({eventType:x.event_type,status:x.processing_status,receivedAt:x.received_at,processedAt:x.processed_at}))});
  }
+ if(a==="get_payment_ledger"){
+  const [attempts,refunds,attemptTotals,refundTotals]=await Promise.all([
+   env.DB.prepare("SELECT p.id,p.order_id,o.order_number,p.gateway_order_id,p.gateway_payment_id,p.amount_minor,p.currency,p.status,p.failure_code,p.failure_description,p.created_at,p.updated_at FROM website_store_order_payments p JOIN website_store_orders o ON o.id=p.order_id AND o.project_id=p.project_id WHERE p.project_id=? ORDER BY p.created_at DESC LIMIT 100").bind(p).all(),
+   env.DB.prepare("SELECT r.id,r.order_id,o.order_number,r.gateway_payment_id,r.gateway_refund_id,r.amount_minor,r.currency,r.status,r.failure_description,r.created_at,r.updated_at FROM website_store_payment_refunds r JOIN website_store_orders o ON o.id=r.order_id AND o.project_id=r.project_id WHERE r.project_id=? ORDER BY r.created_at DESC LIMIT 100").bind(p).all(),
+   env.DB.prepare("SELECT COUNT(*) AS total_count,COALESCE(SUM(CASE WHEN status IN ('captured','refunded') THEN amount_minor ELSE 0 END),0) AS captured_gross_minor,COALESCE(SUM(CASE WHEN status IN ('created','authorized') THEN amount_minor ELSE 0 END),0) AS payment_pending_minor,COALESCE(SUM(CASE WHEN status='failed' THEN 1 ELSE 0 END),0) AS failed_count,COALESCE(SUM(CASE WHEN refund_status='processed' THEN refund_amount_minor ELSE 0 END),0) AS legacy_refunds_processed_minor,COALESCE(SUM(CASE WHEN refund_status IN ('requested','pending') THEN COALESCE(refund_amount_minor,amount_minor) ELSE 0 END),0) AS legacy_refunds_pending_minor FROM website_store_order_payments WHERE project_id=?").bind(p).first(),
+   env.DB.prepare("SELECT COUNT(*) AS total_count,COALESCE(SUM(CASE WHEN status='processed' THEN amount_minor ELSE 0 END),0) AS processed_refund_minor,COALESCE(SUM(CASE WHEN status IN ('requested','pending') THEN amount_minor ELSE 0 END),0) AS pending_refund_minor,COALESCE(SUM(CASE WHEN status='failed' THEN 1 ELSE 0 END),0) AS failed_count FROM website_store_payment_refunds WHERE project_id=?").bind(p).first()
+  ]);
+  const rows=[
+   ...(attempts.results||[]).map(x=>({id:x.id,orderId:x.order_id,orderNumber:x.order_number,type:"payment_attempt",gatewayReference:x.gateway_payment_id||x.gateway_order_id||null,amountMinor:Number(x.amount_minor)||0,currency:x.currency,status:x.status,failureCode:x.failure_code||"",failureDescription:x.failure_description||"",createdAt:x.created_at,updatedAt:x.updated_at})),
+   ...(refunds.results||[]).map(x=>({id:x.id,orderId:x.order_id,orderNumber:x.order_number,type:"refund",gatewayReference:x.gateway_refund_id||x.gateway_payment_id||null,amountMinor:Number(x.amount_minor)||0,currency:x.currency,status:x.status,failureCode:"",failureDescription:x.failure_description||"",createdAt:x.created_at,updatedAt:x.updated_at}))
+  ].sort((x,y)=>String(y.createdAt||"").localeCompare(String(x.createdAt||""))).slice(0,150);
+  const capturedGrossMinor=Number(attemptTotals?.captured_gross_minor)||0;
+  const refundsProcessedMinor=(Number(attemptTotals?.legacy_refunds_processed_minor)||0)+(Number(refundTotals?.processed_refund_minor)||0);
+  const refundsPendingMinor=(Number(attemptTotals?.legacy_refunds_pending_minor)||0)+(Number(refundTotals?.pending_refund_minor)||0);
+  const paymentPendingMinor=Number(attemptTotals?.payment_pending_minor)||0;
+  const transactionCount=(Number(attemptTotals?.total_count)||0)+(Number(refundTotals?.total_count)||0);
+  const failedCount=(Number(attemptTotals?.failed_count)||0)+(Number(refundTotals?.failed_count)||0);
+  return send({success:true,summary:{transactionCount,currency:(attempts.results?.[0]?.currency||refunds.results?.[0]?.currency||"INR"),capturedGrossMinor,refundsProcessedMinor,refundsPendingMinor,netCapturedMinor:capturedGrossMinor-refundsProcessedMinor,paymentPendingMinor,failedCount},transactions:rows});
+ }
  if(a==="save_payment_credentials"){
   if(!env.PAYMENT_ENCRYPTION_KEY)return send({success:false,error:"Payment credential vault is not configured on this environment. Ask the platform administrator to configure PAYMENT_ENCRYPTION_KEY."},503);
   const activePayments=await env.DB.prepare("SELECT COUNT(*) AS count FROM website_store_order_payments WHERE project_id=? AND (status IN ('created','authorized','captured') OR refund_status IN ('requested','pending'))").bind(p).first();

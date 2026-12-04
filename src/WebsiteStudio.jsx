@@ -1607,6 +1607,7 @@ export default function WebsiteStudio({ onBack }) {
   const [storeSettings, setStoreSettings] = useState({ store_name: "", currency: "INR", cod_enabled: 1, shipping_fee_minor: 0, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 });
   const [storePaymentConfig, setStorePaymentConfig] = useState({ provider: "razorpay", configured: false, mode: null, enabled: false, webhookConfigured: false, activationReady: false, activationReason: "Save Razorpay credentials for this website first." });
   const [storePaymentDiagnostics, setStorePaymentDiagnostics] = useState(null);
+  const [storePaymentLedger, setStorePaymentLedger] = useState(null);
   const [storePaymentDraft, setStorePaymentDraft] = useState({ keyId: "", keySecret: "", webhookSecret: "" });
   const [storeOrders, setStoreOrders] = useState([]);
   const [storePartialRefundAmounts, setStorePartialRefundAmounts] = useState({});
@@ -2200,6 +2201,14 @@ export default function WebsiteStudio({ onBack }) {
       setStorePaymentDiagnostics(data);
     } catch (error) {
       setStorePaymentDiagnostics({ success: false, error: error.message || "Payment diagnostics are unavailable." });
+    }
+  };
+  const loadStorePaymentLedger = async () => {
+    try {
+      const data = await storeRequest("get_payment_ledger");
+      setStorePaymentLedger(data);
+    } catch (error) {
+      setStorePaymentLedger({ success: false, error: error.message || "Financial ledger is unavailable." });
     }
   };
   const loadStoreWorkspace = async () => {
@@ -4534,6 +4543,34 @@ export default function WebsiteStudio({ onBack }) {
               {storePaymentConfig.activationReason && <small style={{ flexBasis: "100%", fontSize: 12, opacity: .82 }}>Activation readiness: {storePaymentConfig.activationReady ? "Ready for owner confirmation" : storePaymentConfig.activationReason}</small>}
               {storePaymentConfig.configured && <button style={buttonStyle} onClick={removeStorePaymentCredentials} disabled={storeLoading || storePaymentConfig.enabled}>Remove Credentials</button>}
               <button style={buttonStyle} onClick={loadStorePaymentDiagnostics} disabled={storeLoading}>Refresh Payment Diagnostics</button>
+              <button style={buttonStyle} onClick={loadStorePaymentLedger} disabled={storeLoading}>Refresh Financial Ledger</button>
+              {storePaymentLedger && <div style={{ flexBasis: "100%", marginTop: 8, padding: 10, border: "1px solid #64748b", borderRadius: 8 }}>
+                <strong>Financial Transaction Ledger</strong>
+                {storePaymentLedger.success === false ? <small style={{ display: "block" }}>{storePaymentLedger.error}</small> : <>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(145px,1fr))", gap: 8, marginTop: 8 }}>
+                    <small>Captured gross: {new Intl.NumberFormat("en-IN", { style: "currency", currency: storePaymentLedger.summary?.currency || "INR" }).format((storePaymentLedger.summary?.capturedGrossMinor || 0) / 100)}</small>
+                    <small>Processed refunds: {new Intl.NumberFormat("en-IN", { style: "currency", currency: storePaymentLedger.summary?.currency || "INR" }).format((storePaymentLedger.summary?.refundsProcessedMinor || 0) / 100)}</small>
+                    <small>Pending refunds: {new Intl.NumberFormat("en-IN", { style: "currency", currency: storePaymentLedger.summary?.currency || "INR" }).format((storePaymentLedger.summary?.refundsPendingMinor || 0) / 100)}</small>
+                    <small>Net captured: {new Intl.NumberFormat("en-IN", { style: "currency", currency: storePaymentLedger.summary?.currency || "INR" }).format((storePaymentLedger.summary?.netCapturedMinor || 0) / 100)}</small>
+                    <small>Pending payments: {new Intl.NumberFormat("en-IN", { style: "currency", currency: storePaymentLedger.summary?.currency || "INR" }).format((storePaymentLedger.summary?.paymentPendingMinor || 0) / 100)}</small>
+                  </div>
+                  <div style={{ overflowX: "auto", marginTop: 8 }}>
+                    <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, minWidth: 620 }}>
+                      <thead><tr>{["Order", "Type", "Gateway reference", "Amount (minor units)", "Status", "Updated"].map(label => <th key={label} style={{ textAlign: "left", padding: 6, borderBottom: "1px solid #64748b" }}>{label}</th>)}</tr></thead>
+                      <tbody>{(storePaymentLedger.transactions || []).map(item => <tr key={item.id}>
+                        <td style={{ padding: 6, borderBottom: "1px solid #64748b" }}>{item.orderNumber || item.orderId}</td>
+                        <td style={{ padding: 6, borderBottom: "1px solid #64748b" }}>{item.type === "refund" ? "Refund" : "Payment"}</td>
+                        <td style={{ padding: 6, borderBottom: "1px solid #64748b" }}>{item.gatewayReference || "—"}</td>
+                        <td style={{ padding: 6, borderBottom: "1px solid #64748b" }}>{item.amountMinor} {item.currency}</td>
+                        <td style={{ padding: 6, borderBottom: "1px solid #64748b" }}>{item.status}</td>
+                        <td style={{ padding: 6, borderBottom: "1px solid #64748b" }}>{item.updatedAt ? new Date(item.updatedAt).toLocaleString() : "—"}</td>
+                      </tr>)}</tbody>
+                    </table>
+                    {!storePaymentLedger.transactions?.length && <small style={{ display: "block", padding: 8 }}>No payment or refund transactions recorded yet.</small>}
+                  </div>
+                  <small style={{ display: "block", marginTop: 6 }}>Internal ledger totals only. Reconcile against Razorpay settlement reports before accounting or payout decisions.</small>
+                </>}
+              </div>}
               {storePaymentDiagnostics && <div style={{ flexBasis: "100%", marginTop: 8, padding: 10, border: "1px solid #64748b", borderRadius: 8 }}>
                 <strong>Payment Diagnostics</strong>
                 {storePaymentDiagnostics.success === false ? <small style={{ display: "block" }}>{storePaymentDiagnostics.error}</small> : <>

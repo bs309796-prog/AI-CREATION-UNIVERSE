@@ -5,6 +5,9 @@ on:
     branches:
       - main
       - website-studio-completion
+      - website-store-financial-ledger
+    paths-ignore:
+      - 'docs/**'
   workflow_dispatch:
 
 permissions:
@@ -12,7 +15,7 @@ permissions:
 
 jobs:
   build:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/website-studio-completion'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/website-studio-completion' || github.ref == 'refs/heads/website-store-financial-ledger'))
     name: Install dependencies and build app
     runs-on: ubuntu-latest
     steps:
@@ -35,7 +38,7 @@ jobs:
         run: npm run build
 
   provision-preview-d1:
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/website-studio-completion') || github.event_name == 'workflow_dispatch'
+    if: (github.event_name == 'push' && (github.ref == 'refs/heads/website-studio-completion' || github.ref == 'refs/heads/website-store-financial-ledger')) || github.event_name == 'workflow_dispatch'
     name: Provision isolated Preview D1 only
     runs-on: ubuntu-latest
     timeout-minutes: 30
