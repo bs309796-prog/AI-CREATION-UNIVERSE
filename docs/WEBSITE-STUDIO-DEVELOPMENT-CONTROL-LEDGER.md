@@ -1268,3 +1268,10 @@ At the end of every session append:
 - Exact-head workflow `47396877174`, job `145264643969`: **452/452 tests PASS, 0 failed, 0 skipped**; Vite production build PASS (3.49 s).
 - Preview smoke alone fails HTTP 403 Cloudflare Access (cf-ray `a64cd57c9fb46183-ORD`). No browser/screen-reader acceptance; no Access policy/secrets changes. WS-ED-007 stays IN PROGRESS pending manual keyboard/screen-reader acceptance.
 - PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no paid resources or deployment. Next: continue first incomplete Step 1 task and preserve Preview/browser acceptance as an explicit gate.
+
+
+## 2026-12-04 — Diary checkpoint: latest CI and exact resume point — run 47397029004
+- CI run `47397029004`, job `145265213068`, tested documentation head `f0bf069e659abae5501e68f9774fb0881624742e`: **452/452 tests PASS, 0 failed, 0 skipped**; production build PASS (2.78 s).
+- Cloudflare Preview smoke remains blocked: HTTP 403 Access page, cf-ray `a64cd6d9eaf2acd5-MSP`; no protected Preview/browser acceptance.
+- Exact resume point: Website Studio Step 1 Editor. WS-ED-007 remains IN PROGRESS (automated announcements tests added; manual keyboard/screen-reader acceptance pending). WS-ED-015 remains IN PROGRESS (Preview Access + ZIP/folder import, nested assets, export/re-import and failed-import preservation acceptance pending). Next source/test audit: WS-ED-008, WS-ED-009, WS-ED-016, WS-ED-017.
+- No PR merge, Production deployment, live D1 write, DNS/secrets/Access policy change, or paid action occurred.
