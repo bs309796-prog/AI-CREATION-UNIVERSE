@@ -106,6 +106,7 @@ function renderSection(section, registrationUrl, contactUrl) {
 
   if (section.type === "hero") {
     const buttonUrl = registrationUrl || contactUrl;
+    const heroImage = safeImage(section.image);
 
     return `
       <section class="hero">
@@ -121,8 +122,8 @@ function renderSection(section, registrationUrl, contactUrl) {
         </div>
 
         ${
-          safeImage(section.image)
-            ? `<img class="hero-image" src="${safeImage(section.image)}" alt="${title}">`
+          heroImage
+            ? `<img class="hero-image" src="${heroImage}" alt="${title}" referrerpolicy="no-referrer" decoding="async">`
             : ""
         }
       </section>
