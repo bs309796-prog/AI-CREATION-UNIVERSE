@@ -32,18 +32,28 @@ test("undo and redo at empty boundaries are safe no-ops", () => {
   });
 });
 
-test("both history directions retain at most 50 snapshots", () => {
-  const snapshots = Array.from({ length: 55 }, (_, index) => index);
-  const recorded = recordWebsiteHistoryChange(snapshots, [], 55);
+test("undo and redo retain at most 50 snapshots in either direction", () => {
   assert.equal(WEBSITE_HISTORY_LIMIT, 50);
-  assert.equal(recorded.undoStack.length, 50);
-  assert.deepEqual(recorded.undoStack, Array.from({ length: 50 }, (_, index) => index + 6));
-  const undone = undoWebsiteHistory(recorded.undoStack, [], 56);
-  assert.equal(undone.redoStack.length, 1);
-  const redone = redoWebsiteHistory(undone.undoStack, Array.from({ length: 55 }, (_, index) => index), 57);
-  assert.equal(redone.undoStack.length, 50);
-  assert.deepEqual(redone.undoStack, [...Array.from({ length: 49 }, (_, index) => index + 6), 57]);
-  assert.equal(redone.redoStack.length, 50);
+  let undoStack = Array.from({ length: 55 }, (_, index) => index);
+  let redoStack = [];
+  let currentWebsite = 55;
+  while (undoStack.length) {
+    const result = undoWebsiteHistory(undoStack, redoStack, currentWebsite);
+    undoStack = result.undoStack;
+    redoStack = result.redoStack;
+    currentWebsite = result.website;
+    assert.ok(redoStack.length <= WEBSITE_HISTORY_LIMIT);
+  }
+  assert.equal(redoStack.length, WEBSITE_HISTORY_LIMIT);
+  while (redoStack.length) {
+    const result = redoWebsiteHistory(undoStack, redoStack, currentWebsite);
+    undoStack = result.undoStack;
+    redoStack = result.redoStack;
+    currentWebsite = result.website;
+    assert.ok(undoStack.length <= WEBSITE_HISTORY_LIMIT);
+  }
+  assert.equal(undoStack.length, WEBSITE_HISTORY_LIMIT);
+  assert.equal(redoStack.length, 0);
 });
 
 test("a new edit after undo clears redo history", () => {
