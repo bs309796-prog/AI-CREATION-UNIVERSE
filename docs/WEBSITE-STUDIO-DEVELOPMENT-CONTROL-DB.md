@@ -243,3 +243,11 @@ Append one record per independently completed substep with: permanent WS task ID
 - Preview smoke: **BLOCKED/FAIL**, homepage HTTP 403 from Cloudflare Access; cf-ray `a64cd1586ad50c31-PDX`. Workflow has both service-token environment fields configured, but Access rejects the credentials for this Preview hostname/policy. No secrets were exposed or changed; no Access policy changed.
 - This is not an importer/test failure and provides no app-shell/browser acceptance. WS-ED-015 remains IN PROGRESS pending authorized Preview access and real ZIP/folder import, nested asset rendering, export→re-import and failed-import preservation checks.
 - PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1, DNS and secrets unchanged; no paid resources or Production deployment.
+
+
+## 2026-12-04 — WS-ED-007 reorder announcement regression coverage — run 47396877174
+- Test-only commit: `86933c46c736d4f4ac36b2fdbfdf2d4b7a37bee4`; workflow run `47396877174`; job `145264643969`.
+- Added two regression checks confirming page/section reorder actions publish the updated position through the editor's live feedback region and that the region is atomic for assistive technology.
+- Exact-head automated suite: **452/452 PASS; 0 failed; 0 skipped**. Production build: **PASS** (Vite 6.4.6; built in 3.49 s).
+- Preview smoke remains BLOCKED: HTTP 403 Cloudflare Access, cf-ray `a64cd57c9fb46183-ORD`; no app/browser or screen-reader acceptance. WS-ED-007 remains IN PROGRESS pending manual keyboard/screen-reader acceptance; WS-ED-015 remains blocked for protected Preview import acceptance.
+- PR #13 OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no Access policy/secrets changes, paid resources or deployment.
