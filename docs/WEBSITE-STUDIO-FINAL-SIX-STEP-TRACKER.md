@@ -938,3 +938,12 @@ Production main and Production D1 remain unchanged.
 - Feature Validation `47269830945`: regression tests/build passed; Preview homepage still returns HTTP 403.
 - Source: `15752cf613cf2ab9ab0db9bd59daed270b53a484`, `4dccc0f9a99e7591b16024805daddc4204f0e2fa`; tests: `1a0a807d64772770b7688986d7b3066ab20b91b7`, `e5b1fb6c80161a6531a79832ae68c4b20896b7f0`.
 - Production untouched; Preview runtime remains unverified until the separate 403 blocker is resolved.
+
+## 2026-12-04 — WS-PERF-001 route and vendor code splitting
+
+- Implemented lazy loading for six secondary workspace pages, with an accessible Suspense fallback; Website Studio remains lazy-loaded.
+- Added React and Supabase production vendor chunks. Main entry: 55.93 kB (previously 512.15 kB); no >500 kB chunk warning.
+- Exact-head Build Check `47270398193`: **377/377 tests passed, 0 failed, 0 skipped; Vite build passed**.
+- Feature Validation `47270398178`: Preview homepage still HTTP 403. Access policy API returned 403 with current API token, so policy contents are not verified.
+- Commits: `31697c37f8057e48b0fed8e737ec526f7ae7abbf`, `c31fa114c0068e8958016087d75eb5ebb1996381`, `37e8f04c5dc3aed7064f02f4d77c5c1f86c149a6`, `debc2c514d5c66db0fc0fe43713cd868788fb5de`.
+- Production untouched; Preview runtime remains unverified.
