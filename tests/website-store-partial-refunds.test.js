@@ -16,13 +16,13 @@ function request(amountMinor, idempotencyKey = "partial_refund_key_0001") {
     body: JSON.stringify({ projectId: PROJECT, ownerKey: OWNER, action: "refund_online_order_partial", id: "order-0008", amountMinor, idempotencyKey })
   });
 }
-async function setup({ reserved = 0, processed = 0, duplicate = null, insertFails = false, zeroBatchIndex = -1 } = {}) {
+async function setup({ reserved = 0, processed = 0, duplicate = null, insertFails = false, zeroBatchIndex = -1, batchThrows = false } = {}) {
   const order = { id: "order-0008", project_id: PROJECT, total_minor: 20500, currency: "INR", payment_status: "paid", status: "delivered" };
   const attempt = { id: "attempt-0001", project_id: PROJECT, order_id: order.id, gateway_payment_id: "pay_gateway123", amount_minor: 20500, currency: "INR", status: "captured", refund_status: null };
   const account = { key_id: "rzp_test_abcdefgh1234", encrypted_key_secret: await encryptPaymentSecret("s".repeat(24), { PAYMENT_ENCRYPTION_KEY: KEY }) };
   const refunds = [];
   const db = {
-    order, attempt, account, refunds, zeroBatchIndex,
+    order, attempt, account, refunds, zeroBatchIndex, batchThrows,
     prepare(sql) {
       const query = sql.replace(/\\s+/g, " ").trim();
       return { bind(...values) {
@@ -64,6 +64,7 @@ async function setup({ reserved = 0, processed = 0, duplicate = null, insertFail
       }};
     },
     async batch(statements) {
+      if (batchThrows) throw new Error("D1 batch result unavailable");
       const results = [];
       for (let index = 0; index < statements.length; index += 1) {
         if (index === zeroBatchIndex) { results.push({ meta: { changes: 0 } }); continue; }
@@ -140,4 +141,14 @@ test("fully processed partial refund is not acknowledged until payment and order
   const data = await response.json();
   assert.equal(response.status, 503);
   assert.match(data.error, /final payment\/order reconciliation is incomplete/);
+});
+
+
+test("partial refund returns a reconciliation warning when the ledger batch throws after provider acceptance", async () => {
+  const db = await setup({ batchThrows: true });
+  const response = await onRequestPost({ request: request(5000), env: env(db) });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.match(data.error, /Do not retry this refund/);
+  assert.equal(db.refunds[0].status, "requested");
 });
