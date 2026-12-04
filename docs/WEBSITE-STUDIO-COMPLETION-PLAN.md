@@ -2092,3 +2092,10 @@ The Preview Access provisioner now retrieves every page of Cloudflare Access app
 - [x] Add three regression tests for zero-row payment update, missing order transition and thrown batch.
 - Exact-head Build Check 47261941053: **372/372 tests passed, 0 failed, 0 skipped; Vite production build passed**.
 - [ ] Preview Access policy and app/API runtime verification remain open; Production untouched.
+
+
+### WS-PAY-028 — Customer payment verification order-state dependency
+- [x] Guard the order-paid UPDATE in verify_online_payment with an EXISTS condition requiring the exact tenant/project, local order, gateway order, gateway payment ID, amount and currency to match a captured payment attempt.
+- [x] Add a regression guard for the required captured-attempt dependency.
+- Exact-head Build Check 47262228559: **373/373 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- [ ] Preview app/API runtime remains unverified because the deployed branch Preview returns HTTP 403 until Pages Preview Access is enabled.
