@@ -1006,6 +1006,7 @@ Production main and Production D1 remain unchanged.
 
 - [x] Reject missing or malformed uncompressed-size metadata by returning an over-limit sentinel.
 - [x] Add regression coverage for missing, string, negative and unsafe-integer values.
-- [ ] Exact-head CI runs 47274471777 / 47274471793 pending.
+- [x] Exact-head Build Check `47274476075`: 372/372 tests passed, 0 failed, 0 skipped; Vite production build passed.
+- [ ] Feature Validation `47274476175`: Preview blocked by Cloudflare Access HTTP 403.
 - [ ] Preview runtime remains blocked by Cloudflare Access HTTP 403.
 - Feature branch only; Production unchanged.
