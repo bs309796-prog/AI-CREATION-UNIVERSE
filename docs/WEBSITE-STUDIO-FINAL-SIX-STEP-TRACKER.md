@@ -922,3 +922,11 @@ Production main and Production D1 remain unchanged.
 - Added a regression that simulates the payment attempt changing between read and update; expected result is order remains paid and event remains failed/retryable.
 - Source `9afcdce934164c42c95d790365c29e94bed18f1d`; test `9accff849d08ecac854cffbe1a72acc6a27da506`. Build Check `47268185816`: **370/370 tests passed, 0 failed, 0 skipped; Vite production build passed**. Feature Validation `47268185822` still fails Preview smoke with HTTP 403.
 - Production untouched; Preview runtime still requires separate HTTP 403 resolution.
+
+
+## 2026-12-04 — WS-PAY-034 partial-refund ID collision guard
+
+- WS-PAY-034 IMPLEMENTED IN SOURCE: A partial-refund webhook cannot attach a Razorpay refund ID already owned by another ledger row in the same project. Conflicts are marked failed/retryable and return HTTP 409 without mutating refund/order financial state.
+- Added a regression with a notes-selected target row and a different row already owning the provider refund ID.
+- Source `92e8edb5739ab40757924d6a80ff25ab637b6f82`; test `5707da77efaba0ce3852e8a3c2cc15f7635ad12b`. Exact-head CI pending.
+- Production untouched; Preview runtime still has separate HTTP 403 blocker.
