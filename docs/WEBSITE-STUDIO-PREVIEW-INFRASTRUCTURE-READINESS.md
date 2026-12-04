@@ -251,3 +251,11 @@ Do not paste the API token into chat or commit it to the repository. Add it unde
 - Latest Feature Validation `47270595710`: Preview homepage HTTP 403 even with service-token headers. Access policy inventory remains unavailable because Cloudflare policy-list API returned HTTP 403 for the current API token.
 - Do not infer the missing policy from the HTTP 403 alone. Next required diagnostic is read-only Access policy visibility via a token with Access application/policy read permission, or user inspection of the existing Preview Service Auth policy in dashboard.
 - No policy, Pages setting, hostname, environment variable, D1/R2 resource or Production configuration changed.
+
+## 2026-12-04 — WS-SEC-035 Preview 403 source diagnosis
+
+- Exact-head Build Check `47271359877` at `985d035541eb86872a489ea1be484a31829019f7`: **368/368 tests passed, 0 failed, 0 skipped; Vite build passed**.
+- Feature Validation `47271359893` reports HTTP 403 with response title `Error ・ Cloudflare Access`, server `cloudflare`, and a Cloudflare Ray ID. The safe diagnostic now confirms this is a Cloudflare Access denial, not an unidentified HTTP 403.
+- The read-only policy-list API continues to return HTTP 403 with the current `CLOUDFLARE_API_TOKEN`; therefore the actual policy inventory cannot yet be inspected. This is not evidence that a Service Auth policy is absent.
+- Required owner action: update the existing Cloudflare API token used by GitHub Actions to include Account-level **Access: Apps and Policies — Read**, then rerun the read-only audit. Do not create extra tokens or alter Access policies yet. Verify that the existing Service Auth policy includes the already-created service token and covers the Pages Preview hostname.
+- Preview app shell, JS bundle and isolated API/D1 remain unverified until the Access denial is resolved. No Access policy, Pages setting, hostname, secret, environment variable, D1/R2 resource or Production configuration was changed.
