@@ -88,7 +88,7 @@ test("Website owner can issue a full Razorpay refund and the order is marked ref
   const db = await setup();
   const response = await onRequestPost({ request: request(body()), env: env(db) });
   const data = await response.json();
-  assert.equal(response.status, 200);
+  assert.equal(response.status, 200, JSON.stringify(data));
   assert.equal(data.refund.status, "processed");
   assert.equal(db.attempt.status, "refunded");
   assert.equal(db.attempt.gateway_refund_id, "rfnd_12345678");
