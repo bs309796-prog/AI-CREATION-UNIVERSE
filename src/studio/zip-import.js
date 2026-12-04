@@ -442,41 +442,39 @@ export async function prepareWebsiteZipImport(file, {
 export async function prepareWebsiteFolderImport(files, options = {}) {
   const selected = Array.from(files || []);
   if (!selected.length) throw new TypeError("Choose a website folder that contains an HTML file.");
-  let totalBytes = 0;
+
+  // Validate the complete manifest before reading any user-selected file bytes.
+  // This rejects unsupported files, duplicate paths, oversized folders and
+  // multiple HTML entry pages without doing unnecessary I/O first.
+  const fileByPath = new Map();
+  const manifest = selected.map(file => {
+    const rawPath = String(file.webkitRelativePath || file.name || "");
+    const path = normalizeWebsiteZipPath(rawPath);
+    fileByPath.set(path, file);
+    return {
+      name: path,
+      unsafeOriginalName: rawPath,
+      dir: false,
+      uncompressedSize: Number(file.size)
+    };
+  });
+  const validated = validateWebsiteZipEntries(manifest);
   const archiveFiles = Object.create(null);
-  let entryCount = 0;
-  for (const file of selected) {
-    const path = String(file.webkitRelativePath || file.name || "");
-    const normalizedPath = normalizeWebsiteZipPath(path);
-    // Match ZIP import behavior: ignore operating-system metadata instead of
-    // reading it, charging it against limits, or treating it as site content.
-    if (isMacMetadata(normalizedPath)) continue;
-    entryCount += 1;
-    if (entryCount > WEBSITE_ZIP_IMPORT_LIMITS.entries) throw new TypeError("The selected folder contains more than 100 files.");
-    if (Object.hasOwn(archiveFiles, normalizedPath)) throw new TypeError("The selected folder contains duplicate file paths.");
-    const size = Number(file.size);
-    if (!Number.isSafeInteger(size) || size < 0) {
-      throw new TypeError("A selected folder file has missing or invalid size metadata.");
-    }
-    if (size > WEBSITE_ZIP_IMPORT_LIMITS.fileBytes) throw new TypeError(`Folder file exceeds the per-file limit: ${normalizedPath}`);
-    totalBytes += size;
-    if (totalBytes > WEBSITE_ZIP_IMPORT_LIMITS.totalUncompressedBytes || totalBytes > WEBSITE_ZIP_IMPORT_LIMITS.archiveBytes) {
-      throw new TypeError("The selected folder exceeds the 10 MB total safety limit.");
-    }
-    if (typeof file.arrayBuffer !== "function") {
+
+  for (const item of validated.files) {
+    const file = fileByPath.get(item.path);
+    if (!file || typeof file.arrayBuffer !== "function") {
       throw new TypeError("This browser cannot read one of the selected folder files.");
     }
-    // Read each selected file once: CRC validation and the shared ZIP pipeline
-    // both consume the same bounded byte buffer instead of duplicating I/O.
     const bytes = new Uint8Array(await file.arrayBuffer());
-    if (bytes.byteLength !== size) {
+    if (bytes.byteLength !== item.size) {
       throw new TypeError("A selected folder file changed while it was being imported.");
     }
-    archiveFiles[normalizedPath] = {
-      name: normalizedPath,
-      unsafeOriginalName: path,
+    archiveFiles[item.path] = {
+      name: item.path,
+      unsafeOriginalName: item.path,
       dir: false,
-      _data: { uncompressedSize: size, crc32: calculateCrc32(bytes) },
+      _data: { uncompressedSize: item.size, crc32: calculateCrc32(bytes) },
       async: async type => {
         if (type !== "uint8array") {
           throw new TypeError("This browser cannot read one of the selected folder files.");
@@ -485,7 +483,8 @@ export async function prepareWebsiteFolderImport(files, options = {}) {
       }
     };
   }
-  return prepareWebsiteZipImport({ size: totalBytes }, {
+
+  return prepareWebsiteZipImport({ size: validated.totalUncompressedBytes }, {
     ...options,
     JSZip: { loadAsync: async () => ({ files: archiveFiles }) }
   });
