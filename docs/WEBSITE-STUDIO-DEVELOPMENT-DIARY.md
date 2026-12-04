@@ -939,3 +939,11 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Exact-head Build Check `47274476075` at `e96595ddfaa574551077f90d86193092b50c011a`: **372/372 tests passed, 0 failed, 0 skipped; Vite production build passed**.
 - Feature Validation `47274476175`: tests/build passed; Preview smoke still fails with Cloudflare Access HTTP 403, so deployed Preview runtime remains unverified.
 - Preview remains blocked by Cloudflare Access HTTP 403. Feature branch only; Production unchanged.
+
+
+## 2026-12-04 — WS-SEC-041 ZIP import base-path validation
+
+- Hardened relative asset resolution to validate the imported HTML entry path as untrusted input too. Absolute paths, drive-qualified segments, backslashes, control characters, and `.` / `..` segments in the base entry are rejected before resolving image/CSS assets.
+- Added regression tests for traversal, absolute, drive-qualified, and backslash base paths.
+- Source/test commits: `5a03095afa3a42c96ea8d402830cebb7c794f261`, `de46410bb730678dc97cc911a5efe74d04051ca8`; follow-up correction `432a370141ad0d33b7d0f76586ea45f018f7010c` ensures the single-backslash and control-character guard is exact.
+- CI for the initial test commit is running; exact-head validation of the corrected branch remains pending. Preview remains blocked by Cloudflare Access HTTP 403.
