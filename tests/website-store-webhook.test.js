@@ -17,7 +17,7 @@ function database() {
   const refunds = [];
   const legacyRefundOwners = [];
   const db = {
-    attempt, order, events, refunds,
+    attempt, order, events, refunds, legacyRefundOwners,
     prepare(sql) {
       const query = sql.replace(/\\s+/g, " ").trim();
       return { bind(...values) {
