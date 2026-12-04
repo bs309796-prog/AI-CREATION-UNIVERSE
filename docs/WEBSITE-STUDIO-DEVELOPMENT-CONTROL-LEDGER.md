@@ -1291,3 +1291,11 @@ At the end of every session append:
 - Added focused regression coverage in `34cb82fceaa255314f3906969fb6b1d3e2f8b3e7`; run `47397697239` currently IN PROGRESS (dependency installation at last check).
 - Status remains IN PROGRESS pending exact-head CI and full call-site audit. Resume by checking run `47397697239`, then inspect all project-replacement routes; do not mark complete based on source edits alone.
 - No PR merge, Production deployment, live D1 write, security-policy change or paid action.
+
+
+## 2026-12-04 — Completed code/CI checkpoint for WS-ED-009
+- Fixed history isolation for Existing HTML and shared ZIP/Folder imports: both now call `replaceWebsiteAndResetHistory(next)` rather than direct `setWebsite(next)`. Source commit `0a32a976a52698ed4a6ea2b1dfe39d905c188c14`.
+- Added import-path regression coverage; updated two legacy preview assertions to reflect the history-reset helper after first CI showed they still expected direct state replacement. Test assertion fix commit `2114b525a7ee33ec9636541d10d5a5e03549bd3d`.
+- Exact-head run `47397913532`, job `145268301278`: **454/454 tests PASS, 0 failed, 0 skipped**; production build PASS (2.22 s). Cloudflare Preview smoke HTTP 403 Access (cf-ray `a64cde48492be22a-PDX`).
+- Code and automated validation passed; runtime/browser import and Undo/Redo isolation acceptance is still pending. Next resume: audit remaining project replacement routes, then WS-ED-016 and WS-ED-017. WS-ED-007/008/015 retain their manual acceptance gates.
+- No PR merge, Production deployment, live D1 write, security-policy/secrets change or paid action.
