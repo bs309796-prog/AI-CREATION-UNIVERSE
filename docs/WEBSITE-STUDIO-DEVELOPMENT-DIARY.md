@@ -803,3 +803,11 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Separate Preview runtime smoke in validation run `47263800371` remains **failed with HTTP 403** while service-token headers were sent. No authenticated app-shell/bundle/API check is complete.
 - Cloudflare documents that Strict Service Token Authentication requires a Service Auth policy and ignores ordinary Allow policies. The reported Preview policy is `Allow Members - Cloudflare Pages`; this likely explains the token denial, but it must be verified in Access logs/policy configuration. No policy was changed.
 - PR #16 remains Draft and unmerged. Production `main`, Production D1, Preview D1, Pages bindings, and Access policies remain untouched.
+
+
+## 2026-12-04 — WS-PAY-029 provider-declared refund failure response semantics
+
+- Code review found both partial-refund and legacy full-refund routes returned `success: true` with HTTP 502 when Razorpay explicitly reported `status='failed'`. This could mislead clients even though the refund record was correctly marked failed.
+- Both routes now return `success: false` with an explicit provider-declared failure message while preserving the refund ID/status and HTTP 502. The order/payment remains unpaid-to-refund (still paid/captured) and is not marked refunded.
+- Added one regression test for each route. Exact-head CI validation is pending; do not count these tests as passed until the workflow completes.
+- Change is on `website-store-refund-write-ack-hardening` / PR #16. No production merge, deployment, D1 mutation, or live Razorpay transaction.
