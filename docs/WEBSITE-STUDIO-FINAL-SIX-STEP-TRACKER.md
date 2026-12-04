@@ -1028,6 +1028,7 @@ Production main and Production D1 remain unchanged.
 - [x] Preserve existing snapshot when storage write fails.
 - [x] Surface quota/unavailable errors during autosave and final flush with backup guidance.
 - [x] Add regression coverage for success, quota, unavailable storage and serialization failure.
-- [ ] Exact-head CI pending (runs `47275174543` / `47275174558`).
+- [x] Exact-head Build Check `47275174558`: 376/376 tests passed, 0 failed, 0 skipped; Vite production build passed.
+- [ ] Feature Validation `47275174543`: Preview smoke blocked by Cloudflare Access HTTP 403.
 - [ ] Preview runtime remains blocked by Cloudflare Access HTTP 403.
 - Feature branch only; Production unchanged.
