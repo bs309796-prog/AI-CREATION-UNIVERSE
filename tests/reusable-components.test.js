@@ -69,6 +69,8 @@ test("Section design rejects unknown token names and unsafe token colors", () =>
 });
 
 import { createReusableComponentPackage, parseReusableComponentPackage } from "../src/studio/reusable-component-package.js";
+import { createWebsiteSchema } from "../src/studio/websiteSchema.js";
+import { renderWebsiteHTML } from "../src/studio/websiteRenderer.js";
 
 test("Reusable component packages are portable and exclude project credentials", () => {
  const source = { id: "source-id", name: "Portable Hero", section: { id: "section-id", type: "hero", title: "Welcome", backgroundToken: "surface", buttonUrl: "javascript:alert(1)" } };
@@ -340,4 +342,67 @@ test("New page IDs are unique across the project when the ID generator collides"
 test("Add Page and Duplicate Page allocate IDs against existing project pages", () => {
  assert.ok(editorSource.includes("id: createUniquePageId(website.pages, makeId()), title, slug:"));
  assert.ok(editorSource.includes("id: createUniquePageId(website.pages, makeId()),\n      title: `${page.title} Copy`,"));
+});
+
+
+test("Reusable component export-import round trip works across separate projects and renders the imported section", () => {
+ const original = {
+  id: "project-a-component-id",
+  name: "Portable About",
+  section: {
+   id: "project-a-section-id",
+   type: "about",
+   title: "Cross-project reusable content",
+   content: "This content must survive package export and import.",
+   backgroundToken: "surface",
+   textToken: "accent",
+   paddingY: 76,
+   cornerRadius: 16,
+   linkedComponentId: "project-a-component-id",
+   ownerKey: "must-not-export",
+   projectId: "must-not-export"
+  }
+ };
+ const exported = createReusableComponentPackage(original, options);
+ const downloadedFileContents = JSON.stringify(exported);
+ const importedPackage = JSON.parse(downloadedFileContents);
+ const secondProjectOptions = { ...options, nextId: () => "project-b-generated-id" };
+ const imported = parseReusableComponentPackage(importedPackage, secondProjectOptions);
+ assert.equal(imported.name, "Portable About");
+ assert.equal(imported.section.title, original.section.title);
+ assert.equal(imported.section.content, original.section.content);
+ assert.equal(imported.section.backgroundToken, "surface");
+ assert.equal(imported.section.textToken, "accent");
+ assert.equal(imported.section.paddingY, 76);
+ assert.equal(imported.section.cornerRadius, 16);
+ assert.equal(imported.section.linkedComponentId, "");
+ assert.notEqual(imported.id, original.id);
+ assert.equal(downloadedFileContents.includes("must-not-export"), false);
+ assert.equal(downloadedFileContents.includes("project-a-component-id"), false);
+
+ const secondProject = createWebsiteSchema("Second Project");
+ const libraryEntry = { ...imported, id: "project-b-library-entry" };
+ secondProject.reusableComponents = [libraryEntry];
+ secondProject.pages[0].sections = [{
+  ...libraryEntry.section,
+  id: "project-b-instance",
+  linkedComponentId: libraryEntry.id
+ }];
+ const html = renderWebsiteHTML(secondProject, secondProject.pages[0].id);
+ assert.match(html, /Cross-project reusable content/);
+ assert.match(html, /This content must survive package export and import\./);
+ assert.doesNotMatch(html, /project-a-component-id|must-not-export/);
+});
+
+test("Reusable component package import creates a detached library template, not a stale project link", () => {
+ const imported = parseReusableComponentPackage({
+  format: "acu-reusable-component",
+  version: 1,
+  component: {
+   name: "Detached template",
+   section: { id: "source-section", type: "about", title: "Template", linkedComponentId: "source-project-library-id" }
+  }
+ }, options);
+ assert.equal(imported.section.linkedComponentId, "");
+ assert.equal(imported.section.id, "source-section");
 });
