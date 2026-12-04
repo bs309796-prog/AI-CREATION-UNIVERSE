@@ -38,8 +38,8 @@ test("deleting a non-selected section preserves the active section selection", (
   assert.match(handler, /if \(activeSectionId === sectionId\) setActiveSectionId\(null\)/);
 });
 
-test("Section Manager announces which section is selected", () => {
-  assert.match(source, /aria-pressed=\{activeSectionId === section\.id\}/);
+test("Section Manager exposes multi-selection state to assistive technology", () => {
+  assert.match(source, /aria-pressed=\{selectedSectionIds\.includes\(section\.id\)\}/);
 });
 
 test("page and section move buttons reference their keyboard and touch instructions", () => {
