@@ -821,3 +821,12 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Exact-head GitHub Actions run `47069466223` succeeded: **410/410 tests passed, 0 failed, 0 skipped**; Vite production build succeeded. Cloudflare Pages Preview deployed the implementation commit at `https://cac979b4.ai-creation-universe.pages.dev`. Workflow browser smoke step was skipped; direct browser/device acceptance remains open.
 - WS-ED-017 remains IN PROGRESS pending interactive Preview acceptance and remaining precision-editing scope. This milestone does not complete owner-facing Step 1 or the full Website Studio. WS-ED-015 ZIP/folder import acceptance and WS-ED-016 component/token acceptance remain open. Step 2 remains NOT STARTED until all Step 1 requirements are accepted.
 - PR #13 remains OPEN/DRAFT/UNMERGED; Production `main`, Production D1, DNS, secrets, billing and customer data unchanged.
+
+
+## 2026-12-04 — WS-ED-009 keyboard shortcut traceability
+
+- Requirement: provide conventional keyboard alternatives for Website Studio Undo/Redo without intercepting native text-field editing.
+- Implementation: Ctrl/Cmd+Z Undo; Ctrl/Cmd+Shift+Z and Ctrl+Y Redo. Events are scoped to `.website-studio-workspace`; editable form/textbox targets and Alt combinations are excluded.
+- Source commits: `b0108198ce0597f3400cb366a77331f2b343f0b9`, `fb412a8b3e3633dc670272ad54b18b5191480494`; regression test commit: `bfebb5ff8da0d87ea8b7d049ea23f9a376a85f87`.
+- Exact-head run `47319003317`: **440/440 tests passed, 0 failed, 0 skipped**; Vite build passed. Preview smoke failed HTTP 403 due Cloudflare Access, so browser/device behavior remains unverified.
+- Status: WS-ED-009 IN PROGRESS; do not mark DONE until interactive keyboard, undo/redo, project-switch and reload acceptance passes.
