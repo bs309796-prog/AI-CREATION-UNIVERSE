@@ -925,5 +925,7 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Rejects malformed padding forms and non-zero unused pad bits (for example `AB==` and `AAB=`) while retaining canonical padded payloads and complete four-character groups.
 - Added regression cases in `tests/website-images.test.js` and `tests/website-renderer.test.js`.
 - Source commits: `956de8a9f16e5b2b0b140f8b3fb64f162a97ef26`, `e2b669293cdccd1cc2764d473c2d82ff41256eff`; test commits: `3a8b4e2aece3834bd02aac697a779537ad1d6f9a`, `58990f5e0f3e4bd89347644aa2357f6ba2188629`.
-- Exact-head CI validation is running; no test count or Preview runtime success is claimed yet.
+- Initial CI attempt exposed a duplicate helper declaration in the renderer; removed the duplicate in commit `7dcb744c04e946d1b2d336c0b81fe7777c718050`.
+- Exact-head Build Check `47273615828` at `7dcb744c04e946d1b2d336c0b81fe7777c718050`: **372/372 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Feature Validation / Preview homepage remains blocked by Cloudflare Access HTTP 403; deployed Preview app/API runtime is not verified.
 - Feature branch only. Production `main`, Pages/Access configuration, Production D1/R2 and live payments remain unchanged; PR #16 remains Draft/unmerged.
