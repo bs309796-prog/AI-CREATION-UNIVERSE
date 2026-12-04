@@ -192,3 +192,10 @@ Append one record per independently completed substep with: permanent WS task ID
 - Source change commit: 8fdd716cde7c4ef05892ecf949037b53d6e72a89. Folder import now reads each selected file once, reuses the same bounded byte buffer for CRC and import pipeline, and rejects a file whose actual byte length differs from its selected metadata size.
 - Regression test commit: 9961b0ee284a0e2c406c3b08f948c9088fc6dcaf; asserts HTML and asset File.arrayBuffer() are each called exactly once.
 - Exact-head CI for this new test is pending; do not count 448/448 as passed until workflow finishes. WS-ED-015 remains IN PROGRESS pending interactive Preview/browser acceptance, import/render/export round-trip and failure-preservation checks. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no Access policy/secrets changes, paid resources or production deployment.
+
+
+## 2026-12-04 — WS-ED-015 folder import metadata filtering
+- Exact-head workflow run 47323611178, tested head b397a2408d67010d69509384c12430f42b4492a0: **448/448 tests passed, 0 failed, 0 skipped**; Vite production build PASS (2.32 s). Preview smoke blocked by Cloudflare Access HTTP 403, cf-ray a64a65f22f33d600-IAD; no browser acceptance.
+- Source commit 0e089ddf18cff6eb532557aecfe9811741dccc29: folder import now ignores macOS metadata paths (such as __MACOSX and .DS_Store) before reading bytes or counting files/bytes, matching ZIP import behavior.
+- Regression test commit 549b526af8853984a1f9a4d1f3bd1c179e14b6a8: verifies metadata files are skipped and their arrayBuffer is never read.
+- Exact-head CI for the new metadata test is pending. WS-ED-015 remains IN PROGRESS pending browser/device acceptance and ZIP/folder render/export round-trip. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no Access policy/secrets changes, paid resources or production deployment.
