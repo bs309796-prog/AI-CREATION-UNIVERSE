@@ -4,18 +4,25 @@ import { readFileSync } from "node:fs";
 
 const editor = readFileSync(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
 
-test("Website Studio exposes a hierarchical layers and structure tree", () => {
+test("Website Studio exposes hierarchical layers through native nested lists", () => {
   assert.ok(editor.includes('className="studio-layers-tree"'));
-  assert.ok(editor.includes('role="tree" aria-label="Website pages and sections"'));
-  assert.ok(editor.includes('role="treeitem" aria-expanded={expanded}'));
+  assert.ok(editor.includes('<ul aria-label="Website pages and sections"'));
+  assert.ok(editor.includes('<ul style={{ listStyle: "none", paddingLeft: 30, margin: "4px 0" }}>'));
+  assert.ok(!editor.includes('role="tree"'));
+  assert.ok(!editor.includes('role="treeitem"'));
+  assert.ok(editor.includes('<li key={page.id} style={{ margin: "4px 0" }}>'));
   assert.ok(editor.includes('onClick={() => setCollapsedLayerPageIds([])}>Expand all'));
   assert.ok(editor.includes('onClick={() => setCollapsedLayerPageIds(website.pages.map(page => page.id))}>Collapse all'));
 });
 
-test("layer tree can navigate to pages and select their sections", () => {
+test("layers navigation can select pages and multi-select sections", () => {
   assert.ok(editor.includes('setActivePageId(page.id); setActiveSectionId(null); setSelectedSectionIds([]);'));
-  assert.ok(editor.includes('setActivePageId(page.id); setActiveSectionId(section.id); setSelectedSectionIds([section.id]);'));
-  assert.ok(editor.includes('aria-current={activePage?.id === page.id && activeSectionId === section.id ? "true" : undefined}'));
+  assert.ok(editor.includes('setActivePageId(page.id);'));
+  assert.ok(editor.includes('setActiveSectionId(section.id);'));
+  assert.ok(editor.includes('const multiSelect = event.ctrlKey || event.metaKey;'));
+  assert.ok(editor.includes('if (multiSelect && samePage)'));
+  assert.ok(editor.includes('aria-pressed={activePage?.id === page.id && selectedSectionIds.includes(section.id)}'));
+  assert.ok(editor.includes('aria-label={`Select ${section.type} section ${section.title || "Untitled"} on ${page.title}`}'));
 });
 
 test("layer tree expansion is independently controlled per page", () => {
