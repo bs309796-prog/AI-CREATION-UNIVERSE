@@ -1093,3 +1093,13 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Additional review found that a malformed Access policy read-back selector (for example a numeric or object value instead of an email string) could throw during verification. Updated `isVerifiedOwnerOnlyAccessPolicy` to validate types and return false for malformed/blank owner selectors; added regression coverage. Source commit `69e04f481f22533c4777a8b134a77d94847a8e00`; test commit `fdafe1a140728d8a74bc3cf0c1c4845c33ffa934`.
 - New validation runs for the latest code/test head are queued/pending: feature validation `47256382872`, build check `47256382875`. Do not count the added test as passed until these exact-head runs finish successfully.
 - Production `main`, Production D1, live credentials, and live Razorpay transactions remain unchanged; PR #15 remains Draft/unmerged.
+
+
+## 2026-12-04 — WS-SEC-029 validated; Preview D1 reverified
+
+- Exact code/test head `fdafe1a140728d8a74bc3cf0c1c4845c33ffa934` passed feature validation workflow `47256382872`: **363/363 tests passed, 0 failed, 0 skipped**; Vite production build passed (1,651 modules transformed). Build Check workflow `47256382875` also succeeded.
+- WS-SEC-029 hardens owner-policy read-back: malformed email selector values (null, number, object, array) and blank expected owner email now return false instead of throwing. Regression test added. This is the latest verified total and supersedes 362/362.
+- Preview D1 provisioning job in `47256382875` succeeded: reused dedicated `acu-website-studio-preview-db`, verified webhook claim-token schema, read back Pages Preview `DB` binding; Production DB ID remained distinct. `PREVIEW_DB_ISOLATED` intentionally remains unset/false until Access is configured.
+- Preview smoke reached Cloudflare Access sign-in page, with `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` empty. App shell, JS bundle and API runtime checks were skipped; Preview runtime is still unverified.
+- Access provisioning job was skipped because owner/service-token secrets are not configured. Owner action remains to add `PREVIEW_ACCESS_EMAIL`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`, then run the manual Preview Access setup and feature validation.
+- Production `main`, Production D1, live credentials and live Razorpay transactions remain unchanged. PR #15 remains Draft/unmerged.
