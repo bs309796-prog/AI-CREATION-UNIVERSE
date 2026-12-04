@@ -958,3 +958,13 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Source commits: `f593beda15d421bd698b626565106d67d79f9ab3`, `aa424e8b9a5c0a1698a0d2975db47ad7031069ad`; test commit `a18895f8d22e8c6047038a231887d5ebcd08b659`.
 - Exact-head Build Check `47275174558` at `a18895f8d22e8c6047038a231887d5ebcd08b659`: **376/376 tests passed, 0 failed, 0 skipped; Vite production build passed**.
 - Feature Validation `47275174543`: tests/build passed; Preview smoke failed on Cloudflare Access HTTP 403. Deployed Preview runtime remains unverified.
+
+
+## 2026-12-04 — WS-REC-002 Damaged local history and project recovery
+
+- Added `parseWebsiteHistory` to parse local restore points defensively: malformed JSON/non-array history fails closed; invalid entries are skipped; only entries with a positive safe-integer version, valid timestamp and object project snapshot are exposed; newest five valid entries are retained.
+- Local History now reports damaged storage without touching the saved project and explains when invalid entries were skipped.
+- Restore History and opening a saved project now catch malformed/unrestorable snapshots and leave the current editor content unchanged.
+- Regression tests cover mixed valid/damaged entries, malformed JSON, non-array history, empty history, and five-entry retention.
+- Source commits: `152057e93ae0751b39b013c3638839103f7d3925`, `08ad21517ef57b658abcd018486d50af8b7445e7`; test commit `082e8e432cf0675b0521e6b5dc7d19c1a2c0ca26`.
+- Exact-head CI queued as runs `47275432616` / `47275432641`; results pending. Preview remains blocked by Cloudflare Access HTTP 403.
