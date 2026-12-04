@@ -1206,3 +1206,12 @@ The Access Apps API did not return a root-hostname match for this Pages-managed 
 - [x] Exact-head Build Check `47272671270` at `fbb2515374dc76d997895ca36ab85d5b04bd1c98`: **370/370 tests passed, 0 failed, 0 skipped; Vite production build passed**.
 - [ ] Feature Validation `47272671335`: regression tests/build passed, but deployed Preview smoke still returns HTTP 403 titled `Error ・ Cloudflare Access`; Preview app shell, JS bundle and API/D1 runtime remain unverified.
 - Feature branch only. Production `main`, Pages/Access configuration, Production D1/R2 and live payments unchanged; PR #16 remains Draft/unmerged.
+
+
+### WS-SEC-038 — Strict raster data-URL Base64 validation
+- [x] Tightened Website Studio raster data-URL validation in both image import validation and generated HTML rendering. Base64 payloads must now have structurally valid 4-character groups and legal final padding; malformed/interior/excess padding is rejected.
+- [x] Retained supported PNG/JPEG/JPG/WebP/GIF data URLs and HTTPS image URLs; no new protocols or SVG data URLs are allowed.
+- [x] Added regression cases for malformed payloads (`A===`, `AA=A`, excess padding, invalid lengths, and data after padding) plus valid padded and unpadded 4-character payloads.
+- [x] Exact-head Build Check `47273064939` at `3f1e7b60096a9f43a8795061b85b0b2de721177b`: **372/372 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- [ ] Feature Validation `47273064851`: regression tests/build passed, but Preview smoke remains blocked by HTTP 403 titled `Error ・ Cloudflare Access`; deployed Preview app/API runtime is not verified.
+- Feature branch only. Production `main`, Pages/Access configuration, Production D1/R2 and live payments unchanged; PR #16 remains Draft/unmerged.
