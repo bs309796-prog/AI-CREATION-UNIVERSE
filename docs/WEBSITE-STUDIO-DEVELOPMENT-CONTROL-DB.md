@@ -65,3 +65,14 @@ Append one record per independently completed substep with: permanent WS task ID
 **Latest full-suite evidence:** 437/437 passed at run `47285942590`; latest-head run `47286048243` confirms tests/build steps succeeded but Preview smoke failed HTTP 403.  
 **Next:** continue Step 1 source/interaction audit and Media Library implementation audit, with every completed substep recorded immediately in all control records.  
 **Never restart from 0 or mislabel 379/379 as the latest progress.**
+
+
+## 7. Reconciliation record — 2026-12-04
+
+- Recovered the exact user-recalled milestone: **422/422**, run `47283974910`, head `ee4aeb86f52d284d072002e53be41b9249143dec`.
+- Confirmed later full-suite progression: **426/426** at run `47284564267`, then **437/437** at run `47285728807`; the mobile touch-target test head `26681b1c4b913cd96952b3abf00b59822ebc7c14` also passed **437/437** in run `47285942590`.
+- Added the task-specific WS-ED-008/009 and counter recovery details to the Granular Master Task Register; commit `59c81d73c198bea61678d937924c1216930a809c`.
+- Added the recovered checkpoint and recording rule to the Development Control Ledger; commit `12c1752200ee860194dd87635677e6c0b8ec730f`.
+- This database was created in the active Step 1 branch by commit `f0d2c4ec8364e16bb40eb12a41879d3aee3f1926`. Its current content is updated with this reconciliation.
+- Latest code head evidence remains `1646a9b5a0cd475e612ebe0147ae3117093133f9`; latest run `47286048243` confirms tests/build steps succeeded but Preview smoke failed HTTP 403.
+- Resume after `WS-ED-008` automated validation; keep `WS-ED-008`, `WS-ED-009`, `WS-ED-015`, `WS-ED-016`, `WS-ED-017` and other incomplete Step 1 requirements open as defined above.
