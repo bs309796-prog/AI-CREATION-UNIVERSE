@@ -106,5 +106,18 @@ test("replacing local, imported, cloud or restored projects clears both history 
   assert.match(source, /redoStackRef\.current = \[\]/);
   assert.match(source, /setUndoStack\(\[\]\)/);
   assert.match(source, /setRedoStack\(\[\]\)/);
-  assert.equal((source.match(/replaceWebsiteAndResetHistory\(/g) || []).length, 5);
+  assert.equal((source.match(/replaceWebsiteAndResetHistory\(/g) || []).length, 7);
+});
+
+
+test("existing HTML, ZIP and folder imports reset history when replacing the active project", () => {
+  const source = readFileSync(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  const htmlImport = source.match(/const importExistingHTML = async \(event\) => \{[\s\S]*?\n  \};/);
+  const importedWebsite = source.match(/const applyImportedWebsite = \(imported, sourceLabel\) => \{[\s\S]*?\n  \};/);
+  assert.ok(htmlImport, "existing HTML import handler must exist");
+  assert.ok(importedWebsite, "shared ZIP/folder import handler must exist");
+  assert.match(htmlImport[0], /replaceWebsiteAndResetHistory\(next\)/);
+  assert.match(importedWebsite[0], /replaceWebsiteAndResetHistory\(next\)/);
+  assert.doesNotMatch(htmlImport[0], /setWebsite\(next\)/);
+  assert.doesNotMatch(importedWebsite[0], /setWebsite\(next\)/);
 });
