@@ -2142,3 +2142,11 @@ The Preview Access provisioner now retrieves every page of Cloudflare Access app
 - [x] Add a focused collision regression test.
 - [x] Build Check `47268585861`: **371/371 tests passed, 0 failed, 0 skipped; Vite production build passed**.
 - [ ] Preview runtime remains blocked by HTTP 403; app shell, JS bundle and API isolation are not verified.
+
+### WS-PAY-035 — Bidirectional partial/legacy refund ID collision guard
+- [x] Reject a partial-refund webhook when its provider refund ID is already owned by a legacy full-refund row.
+- [x] Reject a legacy full-refund webhook when its provider refund ID is already owned by a partial-refund ledger row.
+- [x] Reject a legacy refund ID mapped to a different gateway payment attempt.
+- [x] Add regression coverage for the reverse collision direction and ensure no financial state is mutated.
+- [x] Build Check `47269830922`: **373/373 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- [ ] Preview runtime remains blocked by HTTP 403; app shell, JS bundle and API isolation are not verified.
