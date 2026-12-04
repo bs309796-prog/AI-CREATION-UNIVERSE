@@ -103,6 +103,20 @@ test("accepts only the exact single-owner policy on read-back", async () => {
   }, OWNER), true);
 });
 
+test("fails closed on malformed owner email selectors without throwing", async () => {
+  const { isVerifiedOwnerOnlyAccessPolicy } = await import("../scripts/provision-preview-access.mjs");
+  for (const malformedEmail of [null, 7, {}, []]) {
+    assert.equal(isVerifiedOwnerOnlyAccessPolicy({
+      name: TARGET, decision: "allow", include: [{ email: { email: malformedEmail } }],
+      exclude: [], require: []
+    }, OWNER), false);
+  }
+  assert.equal(isVerifiedOwnerOnlyAccessPolicy({
+    name: TARGET, decision: "allow", include: [{ email: { email: OWNER } }],
+    exclude: [], require: []
+  }, "  "), false);
+});
+
 
 test("collects every Cloudflare page before security policy evaluation", async () => {
   const { collectCloudflarePages } = await import("../scripts/provision-preview-access.mjs");
