@@ -1,9 +1,20 @@
-const baseUrl = "https://website-studio-generation-qu.ai-creation-universe.pages.dev";
+const configuredBaseUrl = process.env.PREVIEW_BASE_URL || "https://website-studio-step1-editor.ai-creation-universe.pages.dev";
+const parsedBaseUrl = new URL(configuredBaseUrl);
+if (parsedBaseUrl.protocol !== "https:" || !parsedBaseUrl.hostname.endsWith(".ai-creation-universe.pages.dev")) {
+  throw new Error("PREVIEW_BASE_URL must be an HTTPS AI Creation Universe Cloudflare Pages URL.");
+}
+const baseUrl = configuredBaseUrl.replace(/\\/+$/, "");
 
 const sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 const hasAccessServiceToken = Boolean(
   process.env.CF_ACCESS_CLIENT_ID && process.env.CF_ACCESS_CLIENT_SECRET
 );
+const hasPartialAccessServiceToken = Boolean(
+  process.env.CF_ACCESS_CLIENT_ID || process.env.CF_ACCESS_CLIENT_SECRET
+);
+if (hasPartialAccessServiceToken && !hasAccessServiceToken) {
+  throw new Error("Both CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET must be configured together.");
+}
 
 function permanentError(message) {
   const error = new Error(message);
@@ -38,11 +49,10 @@ for (let attempt = 1; attempt <= 18; attempt += 1) {
     const hasRoot = html.includes('id="root"');
     console.log(`Preview shell title: "${pageTitle || "(missing)"}"; root element present: ${hasRoot}`);
     if (/Cloudflare Access/i.test(pageTitle) || /cloudflareaccess\.com/i.test(html.slice(0, 5000))) {
-      console.log(
-        hasAccessServiceToken
-          ? "Preview smoke blocked: Cloudflare Access did not accept the configured service token. No app, bundle, or API runtime check was performed; verify the token's hostname policy and secret values in GitHub Actions."
-          : "Preview smoke skipped: no Cloudflare Access service token is configured. No app, bundle, or API runtime check was performed; add CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET GitHub Actions secrets to enable this check."
-      );
+      if (hasAccessServiceToken) {
+        throw permanentError("Cloudflare Access rejected the configured service token. No app, bundle, or API runtime check was performed; verify the token's hostname policy and GitHub Actions secret values.");
+      }
+      console.log("Preview smoke skipped: no Cloudflare Access service token is configured. No app, bundle, or API runtime check was performed; configure CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET GitHub Actions secrets to enable this check.");
       process.exit(0);
     }
     if (!/AI Creation Universe/i.test(pageTitle) || !hasRoot) {
