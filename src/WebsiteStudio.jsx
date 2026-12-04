@@ -1540,6 +1540,21 @@ export default function WebsiteStudio({ onBack }) {
   const historyProjectIdRef = useRef(website.projectId);
   const previousWebsiteRef = useRef(null);
   const skipHistoryRef = useRef(false);
+
+  // Replacing a project/backup/version is a history boundary even when the
+  // imported project keeps the same projectId. Never let Undo restore snapshots
+  // from the document that was open before this replacement.
+  const replaceWebsiteAndResetHistory = nextWebsite => {
+    historyProjectIdRef.current = nextWebsite.projectId;
+    previousWebsiteRef.current = nextWebsite;
+    skipHistoryRef.current = true;
+    undoStackRef.current = [];
+    redoStackRef.current = [];
+    setUndoStack([]);
+    setRedoStack([]);
+    setWebsite(nextWebsite);
+  };
+
   const importRef = useRef(null);
   const existingHtmlImportRef = useRef(null);
   const existingZipImportRef = useRef(null);
@@ -2809,7 +2824,7 @@ export default function WebsiteStudio({ onBack }) {
         projectId: entry.projectId,
         ownerKey: entry.ownerKey
       }, website);
-      setWebsite(loaded);
+      replaceWebsiteAndResetHistory(loaded);
       setProjectName(data.projectName || entry.projectName || "Website Project");
       setActivePageId(loaded.pages[0]?.id || null);
       setActiveSectionId(null);
@@ -3159,7 +3174,7 @@ export default function WebsiteStudio({ onBack }) {
     try {
       const data = await cloudProjectAction("load");
       const loaded = normalizeWebsite({ ...data.project, ownerKey: website.ownerKey }, website);
-      setWebsite(loaded);
+      replaceWebsiteAndResetHistory(loaded);
       rememberCloudProject(loaded, data.projectName || projectName);
       setInboxActivated(true);
       setActivePageId(loaded.pages[0]?.id || null);
@@ -3193,7 +3208,7 @@ export default function WebsiteStudio({ onBack }) {
     try {
       const data = await cloudProjectAction("restore", { version });
       const restored = normalizeWebsite(data.project, website);
-      setWebsite(restored);
+      replaceWebsiteAndResetHistory(restored);
       rememberCloudProject(restored, projectName);
       setInboxActivated(true);
       setActivePageId(restored.pages[0]?.id || null);
@@ -3474,7 +3489,7 @@ export default function WebsiteStudio({ onBack }) {
         return setMessage("Project name not found. Please choose an exact saved name.");
       }
       const loaded = normalizeWebsite(saved[choice], website);
-      setWebsite(loaded);
+      replaceWebsiteAndResetHistory(loaded);
       setInboxActivated(false);
       setActivePageId(loaded.pages[0].id);
       setActiveSectionId(null);
@@ -3545,7 +3560,7 @@ export default function WebsiteStudio({ onBack }) {
             ? { domain: importedDomain, status: "pending" }
             : null
       }, { projectId: rawProject.projectId, ownerKey: rawProject.ownerKey });
-      setWebsite(imported);
+      replaceWebsiteAndResetHistory(imported);
       setInboxActivated(Boolean(trustedCloudProject));
       if (trustedCloudProject) {
         rememberCloudProject(imported, trustedCloudProjectName || `${imported.name || "Website"} Project`);
