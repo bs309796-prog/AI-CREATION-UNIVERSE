@@ -899,3 +899,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Exact-head Build Check `47272061103` at `25eb41ac8f0cbb3e74ced85da6607314665f1b8b`: **369/369 tests passed, 0 failed, 0 skipped; Vite production build passed**.
 - Feature Validation `47272061106`: regression tests/build passed; Preview smoke still returns HTTP 403 with title `Error ・ Cloudflare Access`. Preview app shell, JS bundle and API/D1 runtime remain unverified.
 - Production `main`, Access policies, Pages configuration, Production D1 and live payments unchanged; PR #16 remains Draft/unmerged.
+
+
+### WS-SEC-037 — Generated hero-image referrer privacy
+- [x] Render generated external hero images with `referrerpolicy="no-referrer"` so third-party image hosts do not receive the visitor's originating website URL through the Referer header.
+- [x] Resolve the validated hero image once per section and add asynchronous image decoding without changing the accepted image URL policy.
+- [x] Add a renderer regression test for the no-referrer and async-decoding attributes.
+- [x] Exact-head Build Check `47272671270` at `fbb2515374dc76d997895ca36ab85d5b04bd1c98`: **370/370 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- [ ] Feature Validation `47272671335`: regression tests/build passed, but deployed Preview smoke still returns HTTP 403 titled `Error ・ Cloudflare Access`; Preview app shell, JS bundle and API/D1 runtime remain unverified.
+- Feature branch only. Production `main`, Pages/Access configuration, Production D1/R2 and live payments unchanged; PR #16 remains Draft/unmerged.
