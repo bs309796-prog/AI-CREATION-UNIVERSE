@@ -890,3 +890,10 @@ Production main and Production D1 remain unchanged.
 - WS-PAY-029 IMPLEMENTED IN SOURCE: Both partial and legacy full-refund routes now return `success:false` / HTTP 502 when Razorpay explicitly reports a failed refund; response retains provider refund details and the order is not marked refunded.
 - Two regression tests added. Exact-head validation pending; not yet counted as passed.
 - Feature branch PR #16 remains Draft/unmerged. Production `main`, Production D1 and live Razorpay remain untouched.
+
+
+## 2026-12-04 — WS-PAY-030 failed-refund replay semantics
+
+- WS-PAY-030 IMPLEMENTED IN SOURCE: Idempotent replay of a provider-declared failed partial or full refund no longer returns API success. Stored refund reference and failure state remain visible; response is HTTP 502 / `success:false`.
+- Two regression tests added; exact-head CI pending.
+- PR #16 remains Draft/unmerged; Production `main`, Production D1 and live Razorpay untouched.
