@@ -117,6 +117,20 @@ test("fails closed on malformed owner email selectors without throwing", async (
   }, "  "), false);
 });
 
+test("rejects extra fields in the owner email selector shape", async () => {
+  const { isVerifiedOwnerOnlyAccessPolicy } = await import("../scripts/provision-preview-access.mjs");
+  assert.equal(isVerifiedOwnerOnlyAccessPolicy({
+    name: TARGET, decision: "allow",
+    include: [{ email: { email: OWNER, domain: "example.com" } }],
+    exclude: [], require: []
+  }, OWNER), false);
+  assert.equal(isVerifiedOwnerOnlyAccessPolicy({
+    name: TARGET, decision: "allow",
+    include: [{ email: { email: OWNER }, everyone: {} }],
+    exclude: [], require: []
+  }, OWNER), false);
+});
+
 
 test("collects every Cloudflare page before security policy evaluation", async () => {
   const { collectCloudflarePages } = await import("../scripts/provision-preview-access.mjs");
