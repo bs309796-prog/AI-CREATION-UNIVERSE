@@ -1131,3 +1131,5 @@ At the end of every session append:
 - Status: IMPLEMENTED — CI PENDING; WS-ED-009 stays IN PROGRESS until automated and interactive acceptance pass.
 
 - CI correction record: first exact-head run `47319659574` exposed a test assertion counting the five replacement call sites incorrectly (expected 6, actual 5); implementation paths themselves were not reported failing. Corrected the assertion to 5 in commit `35def1c839d38f6d47131d47fc19613c7fb6d217`. New exact-head run `47319922668` is queued; final test/build/Preview status pending.
+
+- **Final exact-head CI result:** run `47319974210`, tested head `353de7f340ea6fb6199444423ac7a286bc404197`: **441/441 tests passed, 0 failed, 0 skipped**; Vite production build passed (built in 2.81 s). The only failed workflow step was Cloudflare Preview smoke: HTTP 403 from Cloudflare Access (cf-ray `a64a43893c7ab4be-ATL`). Thus code/test/build are green, but Preview/browser acceptance remains blocked and is not claimed complete.
