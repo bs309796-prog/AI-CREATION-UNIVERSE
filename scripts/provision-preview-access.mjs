@@ -98,6 +98,9 @@ export function planOwnerOnlyAccessPolicy(policies, ownerEmail) {
   if (list.some(item => item.decision === "bypass")) {
     throw new Error("A Bypass policy exists on the Pages Preview Access application. Remove/review it manually; refusing to enable Preview writes.");
   }
+  if (list.some(item => !["allow", "deny"].includes(item?.decision))) {
+    throw new Error("An unsupported or non-identity Cloudflare Access policy exists. Refusing to enable Preview writes until every policy is reviewed manually.");
+  }
 
   const allowPolicies = list.filter(item => item.decision === "allow");
   const targetPolicies = allowPolicies.filter(item => item.name === "Allow Website Studio owner Preview access");
@@ -196,8 +199,8 @@ async function main() {
       !isVerifiedOwnerOnlyAccessPolicy(verifiedAllowPolicies[0], OWNER_EMAIL)) {
     throw new Error("Cloudflare Access policy read-back is not a single owner-only Allow policy; Preview writes remain disabled.");
   }
-  if (verifiedPolicies.some(item => item.decision === "bypass")) {
-    throw new Error("A Bypass policy remains on the Pages Preview Access application.");
+  if (verifiedPolicies.some(item => !["allow", "deny"].includes(item?.decision))) {
+    throw new Error("An unsupported or non-identity Access policy remains on the Preview application.");
   }
 
   // Only open Preview write access after Access and the isolated D1 binding
