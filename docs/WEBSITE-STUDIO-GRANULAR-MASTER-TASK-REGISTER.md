@@ -977,3 +977,11 @@ For every task update, record:
 - Added regression assertions that page and section reorder actions update the accessible live feedback region with the resulting position, and that the message is announced atomically.
 - Preview smoke remains blocked by Cloudflare Access HTTP 403 (cf-ray `a64cd57c9fb46183-ORD`). This test coverage does not replace manual keyboard/screen-reader acceptance. WS-ED-007 remains IN PROGRESS; WS-ED-015 interactive import/render/export acceptance remains blocked.
 - PR #13 OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no secrets/policies modified, paid resources or deployment.
+
+
+## 2026-12-04 — Resume checkpoint after run 47397029004
+- Exact-head CI: `452/452 PASS; 0 failed; 0 skipped`; production build PASS (Vite build 2.78 s). Preview smoke: HTTP 403 Cloudflare Access; cf-ray `a64cd6d9eaf2acd5-MSP`.
+- WS-ED-007: automated regression coverage added for reorder position announcements and atomic live feedback; status remains IN PROGRESS until manual keyboard/screen-reader acceptance.
+- WS-ED-015: IN PROGRESS; protected Preview browser acceptance remains blocked. Required: ZIP/folder import, nested CSS/image/font assets, export→re-import, failed import preserves current project.
+- Next audit queue: WS-ED-008 mobile touch target sizing; WS-ED-009 same-ID project replacement history reset; WS-ED-016 reusable components/design tokens and linked edits/unlink/round-trip/export; WS-ED-017 precision controls and Layers & Structure interactions. Mark complete only with code + regression + runtime evidence.
+- PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no paid actions or security-policy changes.
