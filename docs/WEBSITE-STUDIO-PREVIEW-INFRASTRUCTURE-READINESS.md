@@ -214,3 +214,11 @@ Do not paste the API token into chat or commit it to the repository. Add it unde
 - Once enabled, rerun the guarded Access setup workflow. It will only configure the unique Pages Preview app, enforce the owner-only policy, verify the isolated Preview D1 binding, preserve existing Preview/Production variables and confirm Production D1 is unchanged before enabling PREVIEW_DB_ISOLATED.
 - Latest Build Check 47261217381: 369/369 tests pass, Vite build passes. Feature Preview smoke returned HTTP 403, so app shell/JS/API runtime remains unverified.
 - Production Pages, Production D1, Production routes and live Razorpay transactions remain untouched. R2 activation and any billable shared-hosting resources remain off pending explicit approval.
+
+### 4 Dec 2026 — WS-SEC-034 Preview Access verification result
+
+- The Cloudflare Access app is associated with primary hostname `ai-creation-universe.pages.dev`; the Preview wildcard is a separate destination, not the app's `domain` field.
+- The repository verifier now uses read-only destination-aware matching and does not mutate Access policies or Pages configuration.
+- Automated evidence: 363/363 regression tests passed and Vite production build passed in Actions run `47263427575` (commit `49fb0ba62fd81ddf32ae4f0ab368fe8f7faafd6a`).
+- **Blocked:** authenticated Preview smoke returned HTTP 403 even though the two service-token headers were sent. Do not mark Preview runtime readiness complete. The app shell, JS bundle and Preview API/D1 isolation have not been authenticated and verified in this run.
+- No change was made to Production/Preview Access policies, hostnames, D1 bindings or deployment environment variables. PR #16 remains Draft; no merge/deployment to `main`.
