@@ -993,3 +993,10 @@ For every task update, record:
 - WS-ED-008 status: IN PROGRESS pending physical/mobile browser tap-target acceptance. WS-ED-009 has reset helper and existing unit/source assertions; next action is inspect all replacement call sites and ensure each import/local/cloud/restore route uses it.
 - Resume order: WS-ED-009 audit, then WS-ED-016 reusable components/design tokens, then WS-ED-017 precision controls/Layers interactions. WS-ED-007 and WS-ED-015 remain pending manual browser/screen-reader acceptance.
 - PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no paid resources or security-policy changes.
+
+
+## 2026-12-04 — WS-ED-009 found and fix under CI validation
+- Audit found Existing HTML and Existing Website ZIP/Folder imports bypassed history isolation with direct `setWebsite(next)`.
+- Fix: commits `0a32a976a52698ed4a6ea2b1dfe39d905c188c14` (both handlers now call `replaceWebsiteAndResetHistory(next)`) and `34cb82fceaa255314f3906969fb6b1d3e2f8b3e7` (regression test for HTML/ZIP/Folder; expected helper call count updated to 7).
+- CI run `47397697239` IN PROGRESS at dependency installation. WS-ED-009 remains IN PROGRESS pending exact-head test/build pass, full call-site audit and runtime verification.
+- Resume: check run `47397697239`; then inspect all project replacement paths. Do not merge PR #13 or deploy Production. No live D1 write or paid action.
