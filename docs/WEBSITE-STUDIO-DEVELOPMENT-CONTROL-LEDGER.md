@@ -1035,3 +1035,13 @@ At the end of every session append:
 - The Preview smoke step still fails because Cloudflare Access returns **HTTP 403** at `https://website-studio-step1-editor-accessibility.ai-creation-universe.pages.dev` (response title `Error ・ Cloudflare Access`, cf-ray `a648d1745998ad0c-MSP`). This remains an Access authorization blocker, not a test/build failure. No browser/editor runtime acceptance is claimed.
 - PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, DNS, billing, paid plans and customer data remain untouched. No purchase or paid upgrade is authorized or required for this source-level work.
 - Next: continue the Step 1 editor interaction audit (keyboard operation, mobile touch behavior, section/page reorder and layer-tree selection), strengthen tests for real state transitions where practical, and preserve Preview runtime acceptance as blocked until the existing no-cost Access setup authorizes the smoke request.
+
+
+## 2026-12-04 — WS-ED-007 section reorder screen-reader announcements
+
+- The editor's global feedback region already uses `role="status"`, `aria-live="polite"` and `aria-atomic="true"`. Keyboard/touch move buttons and drag-and-drop both reordered sections, but neither section handler changed that live status text; assistive-technology users therefore received no confirmation of the completed reorder.
+- Added a live announcement after both keyboard/touch button reordering (`moveSection`) and drag-and-drop (`onSectionDrop`). The message identifies the moved section and its new ordinal position (for example, “Features moved to position 2 of 5”), so repeated moves provide updated, useful feedback rather than repeating a generic status string.
+- Source commit: `f0fd22597215bd915f445f1c8413303458f5c3bd`; refined named-position announcement: `8407df501b2a368506bda998cc3b115a09599e84`. Regression test: `tests/website-editor-controls-accessibility.test.js`, final assertion commit `c7736d84c3fb75ee3560ce50902d53037fca9e0e`.
+- Exact-head Actions run `47283595579` on `c7736d84c3fb75ee3560ce50902d53037fca9e0e`: **421/421 tests passed, 0 failed, 0 skipped**; Vite production build succeeded. Preview smoke still returned **HTTP 403 / Cloudflare Access** at the exact Step 1 branch hostname (cf-ray `a648d7526e1c2f26-LAX`). Thus browser/editor acceptance remains blocked; do not interpret CI smoke failure as a test/build failure.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, DNS, billing and customer data unchanged; no paid plan or resource used.
+- Next: continue keyboard/mobile interaction review of Layers & Structure selection and reordering; keep the Access 403 as a separately tracked Preview acceptance blocker.
