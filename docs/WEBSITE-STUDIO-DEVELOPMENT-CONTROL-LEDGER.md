@@ -1103,3 +1103,13 @@ At the end of every session append:
 - `WS-ED-009` remains IN PROGRESS pending actual Undo/Redo, project switching, import/load reset, reload and keyboard acceptance. `WS-ED-008` remains IN PROGRESS pending real Android/tablet/browser touch acceptance. WS-ED-015/016/017 and other Step 1 interactive gates remain open as recorded.
 - Production `main`, Production D1, DNS, secrets, billing, customer data and paid resources remain unchanged. No paid plan, R2 resource, live payment or merchant transaction was enabled.
 - Next: continue the first incomplete Step 1 development requirement from the Granular Master Task Register; update this ledger, the new Control DB and task register immediately for every completed substep, then fetch and verify each saved record before proceeding.
+
+
+## 2026-12-04 — WS-ED-009 editor keyboard shortcuts
+
+- Added `getWebsiteHistoryShortcut` in `src/studio/website-history.js` and wired it to the active Website Studio workspace.
+- Supported: Ctrl/Cmd+Z Undo; Ctrl/Cmd+Shift+Z and Ctrl+Y Redo. The handler only runs for events originating inside `.website-studio-workspace`; native editing remains untouched for input, textarea, select, contenteditable and textbox targets. Alt combinations and unrelated keys are ignored.
+- Commits: `b0108198ce0597f3400cb366a77331f2b343f0b9` (shortcut resolver), `bfebb5ff8da0d87ea8b7d049ea23f9a376a85f87` (regression tests), `fb412a8b3e3633dc670272ad54b18b5191480494` (editor integration).
+- Exact-head Actions run `47319003317`: **440/440 passed, 0 failed, 0 skipped**; Vite build succeeded (1,658 modules, 2.70 s).
+- Preview smoke failed HTTP 403 at the Cloudflare Access page (cf-ray `a64a3a6fcc2845a9-IAD`). Do not report browser shortcut acceptance as passed.
+- WS-ED-009 remains IN PROGRESS; pending actual editor keyboard/undo/redo, project-switch, import/load reset and reload acceptance. PR #13 Draft/unmerged; Production unchanged.
