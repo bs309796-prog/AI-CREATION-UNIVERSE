@@ -1,5 +1,6 @@
 import { getPlatformAuthHeaders } from "./platform-auth-client.js";
 import { toggleWebsiteStudioSectionSelection } from "./studio/section-selection.js";
+import { normalizeBoundedIntegerDraft } from "./studio/bounded-number.js";
 import { recordWebsiteHistoryChange, undoWebsiteHistory, redoWebsiteHistory, getWebsiteHistoryShortcut } from "./studio/website-history.js";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -1391,16 +1392,11 @@ function BoundedNumberInput({ id, value, min, max, onCommit, ariaLabel, style })
   useEffect(() => setDraft(String(value)), [value]);
 
   const commitDraft = () => {
-    if (draft.trim() === "") {
+    const nextValue = normalizeBoundedIntegerDraft(draft, min, max);
+    if (nextValue === null) {
       setDraft(String(value));
       return;
     }
-    const parsed = Number(draft);
-    if (!Number.isFinite(parsed)) {
-      setDraft(String(value));
-      return;
-    }
-    const nextValue = Math.min(max, Math.max(min, Math.round(parsed)));
     setDraft(String(nextValue));
     if (nextValue !== value) onCommit(nextValue);
   };
