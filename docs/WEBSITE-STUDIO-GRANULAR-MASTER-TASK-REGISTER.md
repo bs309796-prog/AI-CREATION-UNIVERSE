@@ -985,3 +985,11 @@ For every task update, record:
 - WS-ED-015: IN PROGRESS; protected Preview browser acceptance remains blocked. Required: ZIP/folder import, nested CSS/image/font assets, export→re-import, failed import preserves current project.
 - Next audit queue: WS-ED-008 mobile touch target sizing; WS-ED-009 same-ID project replacement history reset; WS-ED-016 reusable components/design tokens and linked edits/unlink/round-trip/export; WS-ED-017 precision controls and Layers & Structure interactions. Mark complete only with code + regression + runtime evidence.
 - PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no paid actions or security-policy changes.
+
+
+## 2026-12-04 — WS-ED-008 mobile touch-target regression coverage
+- Test commit `55578b6c8630254b6a2331dc7ad1dd480064605d`; run `47397442833`: **453/453 PASS; 0 failed; 0 skipped**; production build PASS.
+- Added checks for 44px editor button height, mobile page/section reorder target height, full-width first control and touch-action behavior. Cloudflare Preview remains HTTP 403 Access-blocked (cf-ray `a64cda466d34920c-IAD`).
+- WS-ED-008 status: IN PROGRESS pending physical/mobile browser tap-target acceptance. WS-ED-009 has reset helper and existing unit/source assertions; next action is inspect all replacement call sites and ensure each import/local/cloud/restore route uses it.
+- Resume order: WS-ED-009 audit, then WS-ED-016 reusable components/design tokens, then WS-ED-017 precision controls/Layers interactions. WS-ED-007 and WS-ED-015 remain pending manual browser/screen-reader acceptance.
+- PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no paid resources or security-policy changes.
