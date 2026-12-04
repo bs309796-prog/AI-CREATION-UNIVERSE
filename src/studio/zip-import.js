@@ -49,6 +49,8 @@ export function resolveWebsiteZipReference(fromPath, reference) {
   if (!raw || /^(?:https?:|data:|blob:|mailto:|tel:|#|\/\/)/i.test(raw)) return "";
   if (/^[a-z][a-z0-9+.-]*:/i.test(raw) || raw.startsWith("/")) return "";
   const withoutQuery = raw.split(/[?#]/, 1)[0];
+  // Encoded path separators can disguise traversal boundaries; reject them before decoding.
+  if (/%(?:2f|5c)/i.test(withoutQuery)) return "";
   let decoded;
   try { decoded = decodeURIComponent(withoutQuery); } catch { return ""; }
   if (decoded.includes("\\") || /[\u0000-\u001f\u007f]/.test(decoded)) return "";
