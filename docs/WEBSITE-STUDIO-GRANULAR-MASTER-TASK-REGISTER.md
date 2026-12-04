@@ -811,3 +811,13 @@ For every task update, record:
 - Later run `47285728807`: 437/437 passed.
 - Latest branch head `1646a9b5a0cd475e612ebe0147ae3117093133f9`, run `47286048243`: test and production-build steps succeeded; Cloudflare Preview smoke failed HTTP 403. Browser/device acceptance is not verified.
 - The owner-recalled 422 milestone is therefore confirmed; 437 is the later recorded automated suite result. Step 1 remains ACTIVE; Step 2 remains NOT STARTED; PR #13 remains Draft/unmerged; Production untouched.
+
+
+### WS-ED-009 follow-up — safe keyboard Undo/Redo shortcuts (2026-12-04)
+
+- **Status:** IN PROGRESS — source and automated regression validation passed; interactive Preview acceptance remains blocked.
+- Added Ctrl/Cmd+Z Undo; Ctrl/Cmd+Shift+Z and Ctrl+Y Redo inside the Website Studio workspace.
+- Native text editing is preserved: shortcuts are ignored for input, textarea, select, contenteditable and textbox targets; Alt combinations and unrelated keys are ignored.
+- Commits: helper `b0108198ce0597f3400cb366a77331f2b343f0b9`; tests `bfebb5ff8da0d87ea8b7d049ea23f9a376a85f87`; integration `fb412a8b3e3633dc670272ad54b18b5191480494`.
+- Exact-head run `47319003317`: **440/440 tests passed, 0 failed, 0 skipped; Vite production build passed**. Preview smoke returned HTTP 403 from Cloudflare Access; real browser keyboard acceptance remains NOT VERIFIED.
+- Remaining WS-ED-009 acceptance: editor undo/redo sequences, native text undo preservation, project switching, import/load reset, reload and keyboard operation in Preview/browser.
