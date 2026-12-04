@@ -221,3 +221,10 @@ Append one record per independently completed substep with: permanent WS task ID
 - Cloudflare Preview smoke: **FAIL/BLOCKED** at homepage request, HTTP 403, Cloudflare Access; cf-ray `a64a6dbf3f014c9d-MSP`. Tests and build passed; overall workflow conclusion is failure only at Preview smoke. No app-shell/browser acceptance is established.
 - WS-ED-015 remains **IN PROGRESS** pending Preview/browser acceptance of ZIP/folder import, nested CSS/image/font rendering, export→re-import round-trip, and failed-import preservation of the active project.
 - Current branch head confirmed `647f6dd...`; PR #13 remains OPEN/DRAFT/UNMERGED, base `website-studio-completion`, mergeable=false/dirty. Production `main`, live D1, DNS and secrets unchanged; no Access policy edits, paid resources or production deployment.
+
+
+## 2026-12-04 — Documentation-head validation — run 47395264329
+- Exact tested head: `400bfa659bc619df75fd70bece3265dced280c3c`; job `145259065496`.
+- Regression suite: **450/450 passed, 0 failed, 0 skipped**; Vite production build PASS. Main JS 605.91 kB warning remains non-fatal.
+- Preview smoke again failed HTTP 403 Cloudflare Access (homepage); no browser/runtime acceptance. This run validates the diary update head but does not resolve the Preview blocker.
+- WS-ED-015 remains IN PROGRESS; PR #13 open/draft/unmerged; Production main/D1 unchanged; no Access/secrets edits, paid resources or deployment.
