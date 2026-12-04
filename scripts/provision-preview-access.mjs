@@ -59,11 +59,15 @@ export async function collectCloudflarePages(fetchPage, resultKey) {
 }
 
 export function findUniquePreviewAccessApp(apps, domain = PREVIEW_DOMAIN) {
-  const matches = (Array.isArray(apps) ? apps : []).filter(item => item?.domain === domain && item?.id);
-  if (matches.length !== 1) {
-    throw new Error(matches.length === 0
-      ? "Cloudflare Pages Preview Access application was not found for the expected hostname."
-      : "Multiple Cloudflare Access applications match the Pages Preview hostname; refusing to configure an ambiguous application.");
+  const matches = (Array.isArray(apps) ? apps : []).filter(item => item?.domain === domain);
+  if (matches.length === 0) {
+    throw new Error("Cloudflare Pages Preview Access application was not found for the expected hostname.");
+  }
+  if (matches.length > 1) {
+    throw new Error("Multiple Cloudflare Access applications match the Pages Preview hostname; refusing to configure an ambiguous application.");
+  }
+  if (typeof matches[0]?.id !== "string" || !matches[0].id.trim()) {
+    throw new Error("The matching Cloudflare Pages Preview Access application has no valid ID; refusing to configure an incomplete application.");
   }
   return matches[0];
 }
