@@ -92,6 +92,19 @@ test("page and section reordering use stable ids and accessible move controls", 
 });
 
 
+test("keyboard and drag section reordering announce completion to assistive technology", () => {
+  const moveSection = source.match(/const moveSection = \(index, direction\) => \{[\s\S]*?\n  \};/);
+  assert.ok(moveSection, "section move handler must exist");
+  assert.match(moveSection[0], /updatePage\(activePage\.id, \{ sections \}\)/);
+  assert.match(moveSection[0], /setMessage\("Section order updated\."\)/);
+
+  const dropSection = source.match(/const onSectionDrop = \(event, targetIndex\) => \{[\s\S]*?\n  \};/);
+  assert.ok(dropSection, "section drop handler must exist");
+  assert.match(dropSection[0], /updatePage\(activePage\.id, \{ sections \}\)/);
+  assert.match(dropSection[0], /setMessage\("Section order updated\."\)/);
+  assert.match(source, /message && <div role=\{messageSeverity === "error" \? "alert" : "status"\} aria-live=/);
+});
+
 test("Website Studio keeps visible keyboard focus and usable mobile reorder targets", () => {
   assert.match(styles, /website-studio-workspace :is\(button, input, textarea, select, a, \[tabindex\]\):focus-visible/);
   assert.match(styles, /outline: 3px solid #55d9f4/);
