@@ -257,6 +257,16 @@ export async function onRequestPost({ request, env }) {
       return response({ success: true, event: body.event, status: "processed", fullyRefunded });
     }
 
+    const partialRefundIdOwner = await claimedDB.prepare("SELECT id FROM website_store_payment_refunds WHERE project_id=? AND gateway_refund_id=? LIMIT 1")
+      .bind(attempt.project_id, gatewayRefundId).first();
+    if (partialRefundIdOwner) {
+      return finish("failed", { reason: "refund_identity_conflict" }).then(() => response({ success: false, error: "Razorpay refund ID is already linked to a partial refund ledger entry." }, 409));
+    }
+    const legacyRefundIdOwner = await claimedDB.prepare("SELECT gateway_payment_id FROM website_store_order_payments WHERE project_id=? AND gateway_refund_id=? LIMIT 1")
+      .bind(attempt.project_id, gatewayRefundId).first();
+    if (legacyRefundIdOwner && legacyRefundIdOwner.gateway_payment_id !== gatewayPaymentId) {
+      return finish("failed", { reason: "refund_identity_conflict" }).then(() => response({ success: false, error: "Razorpay refund ID is already linked to a different legacy payment entry." }, 409));
+    }
     if (body.event === "refund.failed") {
       if (entity.status !== "failed" || !["requested", "pending"].includes(attempt.refund_status)) {
         return finish("ignored", { reason: "refund_failure_not_current" });
