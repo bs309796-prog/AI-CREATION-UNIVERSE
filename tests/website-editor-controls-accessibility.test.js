@@ -124,3 +124,12 @@ test("Website Studio keeps visible keyboard focus and usable mobile reorder targ
   assert.match(styles, /studio-section-row > button/);
   assert.match(styles, /touch-action: manipulation/);
 });
+
+
+test("Website Studio editor controls preserve minimum 44px mobile touch targets", () => {
+  assert.match(source, /const buttonStyle = \{[\s\S]*?minHeight: 44/);
+  assert.match(source, /\.website-studio-workspace \.studio-section-row button \{ min-width: 44px; \}/);
+  assert.match(styles, /\.website-studio-workspace \.studio-page-row > button,[\s\S]*?\.website-studio-workspace \.studio-section-row > button \{[\s\S]*?min-height: 44px !important;/);
+  assert.match(styles, /\.website-studio-workspace \.studio-page-row > button:first-child,[\s\S]*?\.website-studio-workspace \.studio-section-row > button:first-child \{[\s\S]*?flex-basis: 100%;/);
+  assert.match(styles, /\.website-studio-workspace \.studio-page-row > button,[\s\S]*?\.website-studio-workspace \.studio-section-row > button \{[\s\S]*?touch-action: manipulation;/);
+});
