@@ -735,3 +735,13 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Preview smoke reached Cloudflare Access sign-in HTML. `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` remain unavailable; app shell, JS bundle and API runtime were not tested. Preview runtime is not verified and `PREVIEW_DB_ISOLATED` remains unset/false.
 - Owner still needs to configure `PREVIEW_ACCESS_EMAIL`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`, then run manual Website Studio Preview Access Setup and rerun runtime smoke.
 - Production `main`, Production D1, live credentials and Razorpay live transactions remain unchanged; PR #15 remains Draft/unmerged.
+
+
+## 2026-12-04 — WS-SEC-032 reject non-identity Preview Access policies
+
+- Review found the Access provisioning logic rejected `bypass` policies but did not explicitly reject Cloudflare `non_identity` (or unknown future) policy decisions. Such policies must never be silently ignored when enabling Preview writes.
+- `planOwnerOnlyAccessPolicy` now fails closed for every policy decision other than `allow` or `deny`; restrictive `deny` policies remain supported. Post-write read-back also rejects any unsupported/non-identity decision. Added regressions for `non_identity` and unknown decisions while retaining the existing deny-policy coverage.
+- Source commit `c92b9f9471d3d425b3ab88d108461c95211eedbe`; test commit `f7373c583af37092c2a00081ed4ad2ed6403f4c3`.
+- Exact-head feature validation workflow `47257556678` succeeded: **366/366 tests passed, 0 failed, 0 skipped**; Vite production build passed (1,651 modules transformed). Preview smoke was skipped because Access service-token secrets are unavailable; Preview app/API runtime remains unverified.
+- Owner action remains: configure `PREVIEW_ACCESS_EMAIL`, `CF_ACCESS_CLIENT_ID`, and `CF_ACCESS_CLIENT_SECRET`, enable Pages Preview Access if not already enabled, run the manual Preview Access Setup workflow, and rerun runtime smoke.
+- Production `main`, Production D1, live credentials and live Razorpay transactions remain unchanged; PR #15 remains Draft/unmerged.
