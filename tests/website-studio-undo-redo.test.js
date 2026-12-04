@@ -5,7 +5,8 @@ import {
   WEBSITE_HISTORY_LIMIT,
   recordWebsiteHistoryChange,
   undoWebsiteHistory,
-  redoWebsiteHistory
+  redoWebsiteHistory,
+  getWebsiteHistoryShortcut
 } from "../src/studio/website-history.js";
 
 test("new edits append one prior snapshot and clear the redo branch", () => {
@@ -70,4 +71,26 @@ test("React history effect reads current stack refs instead of stale effect clos
   assert.match(source, /recordWebsiteHistoryChange\(undoStackRef\.current, redoStackRef\.current, previousWebsiteRef\.current\)/);
   assert.match(source, /undoWebsiteHistory\(undoStackRef\.current, redoStackRef\.current, website\)/);
   assert.match(source, /redoWebsiteHistory\(undoStackRef\.current, redoStackRef\.current, website\)/);
+});
+
+
+test("history shortcuts support Ctrl/Cmd+Z, Shift+Z and Ctrl+Y", () => {
+  const target = { isContentEditable: false, closest: () => null };
+  assert.equal(getWebsiteHistoryShortcut({ key: "z", ctrlKey: true, target }), "undo");
+  assert.equal(getWebsiteHistoryShortcut({ key: "Z", metaKey: true, shiftKey: true, target }), "redo");
+  assert.equal(getWebsiteHistoryShortcut({ key: "y", ctrlKey: true, target }), "redo");
+});
+
+test("history shortcuts do not intercept native editing inside form controls", () => {
+  const input = { isContentEditable: false, closest: selector => selector.includes("input") ? {} : null };
+  const editable = { isContentEditable: true, closest: () => null };
+  assert.equal(getWebsiteHistoryShortcut({ key: "z", ctrlKey: true, target: input }), null);
+  assert.equal(getWebsiteHistoryShortcut({ key: "z", metaKey: true, target: editable }), null);
+});
+
+test("history shortcuts require a command modifier and reject Alt combinations", () => {
+  const target = { isContentEditable: false, closest: () => null };
+  assert.equal(getWebsiteHistoryShortcut({ key: "z", target }), null);
+  assert.equal(getWebsiteHistoryShortcut({ key: "z", ctrlKey: true, altKey: true, target }), null);
+  assert.equal(getWebsiteHistoryShortcut({ key: "Escape", ctrlKey: true, target }), null);
 });
