@@ -2056,3 +2056,9 @@ The Preview Access provisioner now retrieves every page of Cloudflare Access app
 - Preview smoke reached Cloudflare Access sign-in HTML. `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` remain unavailable; app shell, JS bundle and API runtime were not tested. Preview runtime is not verified and `PREVIEW_DB_ISOLATED` remains unset/false.
 - Owner still needs to configure `PREVIEW_ACCESS_EMAIL`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`, then run manual Website Studio Preview Access Setup and rerun runtime smoke.
 - Production `main`, Production D1, live credentials and Razorpay live transactions remain unchanged; PR #15 remains Draft/unmerged.
+
+
+### WS-SEC-032 — Preview Access policy decision validation
+- [x] Fail closed on Cloudflare Access `non_identity` and unknown policy decisions before provisioning and on read-back; continue supporting `allow` and restrictive `deny` policies.
+- [x] Add regression tests; exact-head CI `47257556678` passed 366/366 tests and production build.
+- [ ] Owner must configure `PREVIEW_ACCESS_EMAIL`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`, complete manual Preview Access setup, then verify Preview app shell, JS bundle and API runtime. Preview runtime remains unverified; PR #15 remains Draft/unmerged and Production untouched.
