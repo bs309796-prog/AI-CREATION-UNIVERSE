@@ -2215,3 +2215,8 @@ ZIP import size metadata is now fail-closed: absent or malformed uncompressed-si
 ## 2026-12-04 — WS-SEC-041 ZIP import base path
 
 Relative image/CSS asset resolution now rejects unsafe archive HTML entry base paths (absolute, drive-qualified, backslash, control-character and traversal segments). Regression coverage added. Exact-head Build Check `47274831212` at `432a370141ad0d33b7d0f76586ea45f018f7010c`: **373/373 tests passed, 0 failed, 0 skipped; Vite production build passed**. Feature Validation `47274831255` shows deployed Preview smoke is still blocked by Cloudflare Access HTTP 403.
+
+
+## 2026-12-04 — WS-REC-001 Local autosave reliability
+
+Current Website Studio autosave and final pagehide/navigation flush now use a tested persistence helper. Quota exhaustion or unavailable storage is surfaced to the user with an instruction to export a Private JSON backup; a failed write leaves the previous snapshot intact. Regression tests are added. Exact-head CI is pending; Preview runtime remains blocked by Cloudflare Access HTTP 403.
