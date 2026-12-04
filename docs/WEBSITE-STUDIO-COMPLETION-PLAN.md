@@ -2205,3 +2205,8 @@ The Preview Access provisioner now retrieves every page of Cloudflare Access app
 ## 2026-12-04 — WS-SEC-039 image payload canonicalization
 
 The active Website Studio image validator and generated HTML renderer now validate canonical Base64 padding and unused pad bits for raster image data URLs. Regression coverage rejects malformed padding and non-canonical pad-bit encodings. Exact-head Build Check `47273615828` at `7dcb744c04e946d1b2d336c0b81fe7777c718050`: **372/372 tests passed, 0 failed, 0 skipped; Vite production build passed**. Preview runtime remains unverified because Cloudflare Access returns HTTP 403.
+
+
+## 2026-12-04 — WS-SEC-040 ZIP import metadata validation
+
+ZIP import size metadata is now fail-closed: absent or malformed uncompressed-size values no longer coerce to zero and bypass aggregate/per-entry safety limits. Regression tests cover missing, string, negative and unsafe-integer metadata. Exact-head CI is queued; deployed Preview runtime remains unverified.
