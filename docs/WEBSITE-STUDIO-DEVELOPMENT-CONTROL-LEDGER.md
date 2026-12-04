@@ -998,3 +998,11 @@ At the end of every session append:
 - Added safe 403 diagnostics to `scripts/preview-smoke.mjs`: response host, server header, Cloudflare Ray ID, HTML title and a short normalized body excerpt. No request credentials or cookies are logged.
 - Added regression assertions for these diagnostics. Commits: diagnostic implementation `bbe3b6ed2da23910922f16bb083f54c781003425`, regex correction `7cc5826bb042bf631b7c7663bc97aa9515543367`, test update `66e17ac3c45780ce7cda13bc359dcd83ae9eaa7d`.
 - Exact-head CI and repeat Preview smoke for the diagnostic update are PENDING. Next: inspect the safe 403 response details from the next run and determine whether the Preview alias or Access application/service-token policy is rejecting the request. Do not recreate secrets without evidence.
+
+
+### Step 1 Preview alias correction — 2026-12-04
+
+- The first 403 diagnostic confirmed that Cloudflare Access returned its own error page at the previously recorded shortened hostname `website-studio-step1-editor.ai-creation-universe.pages.dev`. Review of Cloudflare Pages branch-alias rules showed that the branch alias is derived from the actual branch name, lowercased with non-alphanumeric characters replaced by hyphens. The active branch is `website-studio-step1-editor-accessibility`; therefore the correct candidate alias is `https://website-studio-step1-editor-accessibility.ai-creation-universe.pages.dev`.
+- Updated the smoke script fallback, workflow `PREVIEW_BASE_URL`, and config regression test to use the exact branch-derived hostname. This corrects the prior shortened alias assumption; it does not yet prove that the alias is deployed or that Access authorizes the service token.
+- Cloudflare's branch-alias documentation: https://developers.cloudflare.com/pages/configuration/preview-deployments/ . A Service Auth policy must explicitly authorize the service token for machine-to-machine Access requests; an ordinary Allow policy is not equivalent.
+- Exact-head CI and smoke result for this correction: PENDING. Keep Step 1 active and PR #13 draft/unmerged; Production unchanged.
