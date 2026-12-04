@@ -1000,3 +1000,12 @@ For every task update, record:
 - Fix: commits `0a32a976a52698ed4a6ea2b1dfe39d905c188c14` (both handlers now call `replaceWebsiteAndResetHistory(next)`) and `34cb82fceaa255314f3906969fb6b1d3e2f8b3e7` (regression test for HTML/ZIP/Folder; expected helper call count updated to 7).
 - CI run `47397697239` IN PROGRESS at dependency installation. WS-ED-009 remains IN PROGRESS pending exact-head test/build pass, full call-site audit and runtime verification.
 - Resume: check run `47397697239`; then inspect all project replacement paths. Do not merge PR #13 or deploy Production. No live D1 write or paid action.
+
+
+## 2026-12-04 — WS-ED-009: import history isolation code + CI passed
+- Fixed Existing HTML import and shared ZIP/Folder import to use `replaceWebsiteAndResetHistory(next)`, clearing undo/redo when a new project replaces the active one. Source commit `0a32a976a52698ed4a6ea2b1dfe39d905c188c14`.
+- Added focused tests for all three import types. Two existing preview tests initially failed because they asserted the previous `setWebsite(next)` code; corrected those assertions in `2114b525a7ee33ec9636541d10d5a5e03549bd3d`.
+- Exact-head run `47397913532`: **454/454 PASS; 0 failed; 0 skipped**; production build PASS. Preview smoke HTTP 403 Cloudflare Access (cf-ray `a64cde48492be22a-PDX`).
+- WS-ED-009 status: code + automated CI validated; browser/runtime acceptance still pending, so not fully closed. Continue remaining replacement-path audit.
+- Next queue: WS-ED-016 reusable components/design tokens, then WS-ED-017 precision controls/Layers. Manual gates still pending for WS-ED-007, WS-ED-008 and WS-ED-015.
+- PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no paid action or security-policy changes.
