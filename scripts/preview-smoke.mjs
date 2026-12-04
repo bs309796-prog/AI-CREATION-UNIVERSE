@@ -20,7 +20,7 @@ export function classifyPreviewHttpFailure(status, headers = {}, body = "") {
   const server = getHeader("server");
   const cfMitigated = getHeader("cf-mitigated");
   const cfRay = getHeader("cf-ray");
-  const title = String(body).match(/<title[^>]*>([^<]*)<\\/title>/i)?.[1]?.trim() || "";
+  const title = String(body).match(/<title[^>]*>([^<]*)<\/title>/i)?.[1]?.trim() || "";
   const accessMarker = /cloudflare access|cloudflareaccess\\.com|access denied/i.test(title + " " + String(body).slice(0, 5000));
   const challenge = /challenge/i.test(cfMitigated) || /just a moment|checking your browser/i.test(title);
   let diagnosis = "The response was not identified as a Cloudflare Access denial; inspect the Pages deployment, WAF/security events, and origin response.";
