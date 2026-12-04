@@ -268,3 +268,11 @@ Append one record per independently completed substep with: permanent WS task ID
 - WS-ED-008 remains IN PROGRESS until actual mobile device/browser tap-target acceptance. Source audit also confirms WS-ED-009 has a project replacement history reset helper and existing regression tests; still requires coverage review across each real replacement path/runtime.
 - Resume point: continue Step 1 Editor; audit WS-ED-009 call-site coverage next, then WS-ED-016 and WS-ED-017. WS-ED-007 and WS-ED-015 manual Preview acceptance remain outstanding.
 - PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no paid actions, Access-policy or secret changes.
+
+
+## 2026-12-04 — WS-ED-009 active fix in validation
+- Source audit found two project-replacement paths bypassing the history reset helper: Existing HTML import and shared Existing Website ZIP/Folder import used direct `setWebsite(next)`. That could leave undo/redo snapshots from the previous project available after importing a new project.
+- Fix commit `0a32a976a52698ed4a6ea2b1dfe39d905c188c14`: both paths now call `replaceWebsiteAndResetHistory(next)`.
+- Regression test commit `34cb82fceaa255314f3906969fb6b1d3e2f8b3e7`: adds coverage that HTML, ZIP and Folder import route through the reset helper; updates expected replacement-helper call count to 7.
+- Validation run `47397697239` is IN PROGRESS at dependency installation as of this diary entry. Do not mark WS-ED-009 complete until exact-head tests/build pass and remaining project replacement routes are audited. No browser/Preview acceptance yet.
+- Resume after CI: inspect run `47397697239`; if tests/build pass, record exact totals, then continue remaining direct replacement paths and interactive acceptance. PR #13 remains unmerged; Production main/live D1 unchanged.
