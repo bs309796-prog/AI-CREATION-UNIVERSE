@@ -1144,3 +1144,17 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 | WS-PAY-028 | Prevent verify_online_payment from marking an order paid unless the matching tenant-scoped payment attempt is captured | functions/api/website-store.js; tests/website-store.test.js | Guard order-paid UPDATE with EXISTS on same project/order/gateway order/payment ID/amount/currency and status=captured | source a26470bfa8d61eb4a87d96d7f83656462e4b7189; regression ab7db6cb91b1c5d4713ee5cab2e8afae9947f85c | Build Check 47262228559: 373/373 pass; Vite build pass | Preview smoke HTTP 403; Access setup pending |
 
 2026-12-04 latest payment integrity checkpoint: WS-PAY-026, WS-PAY-027 and WS-PAY-028 are implemented in source. Exact-head Build Check 47262228559 passed 373/373 tests and Vite build. Feature validation 47262228542 passed tests/build but Preview app-shell smoke returned HTTP 403. No Preview runtime pass is claimed; Production unchanged.
+
+### WS-SEC-034 — Cloudflare Pages Preview Access app discovery made read-only
+
+**Status:** Code implemented; regression/build verified; authenticated Preview runtime blocked.
+
+**Implementation:** `scripts/provision-preview-access.mjs` now identifies the Access application by its root project hostname plus the separate Preview destination (`preview_worker` / `all_preview_workers` with the exact Preview wildcard). It only reads the Access application list. It does not create/update/delete Access policies and does not patch Pages deployment settings or D1 bindings.
+
+**Regression coverage:** `tests/provision-preview-access.test.js` covers root-domain plus Preview-destination discovery, root-only app rejection, wrong destination type/hostname, ambiguous apps, invalid IDs, and pagination integrity.
+
+**Evidence:** Commit `49fb0ba62fd81ddf32ae4f0ab368fe8f7faafd6a`; Actions run `47263427575`; 363 tests passed; production build passed. `scripts/preview-smoke.mjs` received HTTP 403 from the protected Preview hostname while sending `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET`. This is not a successful runtime smoke test; app shell, JS bundle and isolated Preview API remain unverified.
+
+**Safety:** Existing `Legacy` policy, Pages Preview policy, production hostname, Preview/Production D1 bindings and environment variables were not changed. PR #16 remains Draft and unmerged.
+
+**Next:** Inspect Cloudflare Pages Preview-tab service-token support/policy requirements and validate token-to-policy association. Do not alter the normal Access Policies tab or Production configuration as a workaround.
