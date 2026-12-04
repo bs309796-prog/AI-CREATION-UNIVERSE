@@ -2200,3 +2200,8 @@ The Preview Access provisioner now retrieves every page of Cloudflare Access app
 - [x] Exact-head Build Check `47273064939` at `3f1e7b60096a9f43a8795061b85b0b2de721177b`: **372/372 tests passed, 0 failed, 0 skipped; Vite production build passed**.
 - [ ] Feature Validation `47273064851`: regression tests/build passed, but Preview smoke remains blocked by HTTP 403 titled `Error ・ Cloudflare Access`; deployed Preview app/API runtime is not verified.
 - Feature branch only. Production `main`, Pages/Access configuration, Production D1/R2 and live payments unchanged; PR #16 remains Draft/unmerged.
+
+
+## 2026-12-04 — WS-SEC-039 image payload canonicalization
+
+The active Website Studio image validator and generated HTML renderer now validate canonical Base64 padding and unused pad bits for raster image data URLs. Regression coverage rejects malformed padding and non-canonical pad-bit encodings. Exact-head CI is pending; this is source-level hardening and is not a claim of Preview/runtime acceptance.
