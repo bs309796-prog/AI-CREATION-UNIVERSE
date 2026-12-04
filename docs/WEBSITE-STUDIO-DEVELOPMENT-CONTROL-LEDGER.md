@@ -1067,3 +1067,15 @@ At the end of every session append:
 - Exact-head Actions run `47284564267` on `9fc71a263aae442daef97a3c3ee1a284c08ceba8`: **426/426 tests passed, 0 failed, 0 skipped**; Vite production build succeeded. Preview smoke still failed at the external gate with HTTP 403 / Cloudflare Access (`Error ・ Cloudflare Access`, cf-ray `a648e2581af79b4f-MSP`). No browser/editor runtime acceptance is claimed.
 - PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, DNS, customer data, billing and paid services remain unchanged.
 - Next: continue the Step 1 Undo/Redo and mobile touch interaction audit; keep real Preview/browser/device acceptance blocked until the existing no-cost Access path authorizes the branch Preview. Do not ask the owner to purchase a plan or recreate the already configured service tokens.
+
+
+## 2026-12-04 — WS-ED-009 Undo/Redo history hardening
+
+- Refactored Undo/Redo transitions into `src/studio/website-history.js`: new edits append the previous snapshot and clear the redo branch; undo/redo are safe no-ops at empty boundaries; both stacks are bounded to 50 snapshots.
+- Regression coverage verifies traversal, 50-entry limits in both directions, empty boundaries, redo-branch clearing, and React integration.
+- A deeper React audit identified a stale-closure risk: the history effect depends on `website` while also reading `undoStack` and `redoStack`. Added current stack refs and made the effect/handlers use those refs, including synchronous reset on project identity changes.
+- Hardened snapshot filtering to remove only `null`/ `undefined`, preserving valid falsy snapshots in the generic history helper.
+- Relevant commits: history helper `b8905491e6906ed08e560c29e9bfaee5fd018082`; history integration `59ba9171a7d966bf737b9f30e6250f23c374b466`; history tests `bd17acc0dcfb21e17803729029143eeb7e2e0f9f`; React ref fix `fa9f917e65b0274a1405809529c404e8e519fedb`; stale-closure regression `56be7052496e91216ab6000f6fab6693d9937236`; final snapshot-filter fix `5c8e2bdd58e70b5b4c81e226a69b940456ab74c1`.
+- Exact-head Actions run `47285728807` completed: **437/437 tests passed, 0 failed, 0 skipped**; Vite production build passed. Preview smoke remains blocked by Cloudflare Access HTTP 403 (`Error ・ Cloudflare Access`, cf-ray `a648ef853dcb4bce-MSP`). No interactive browser acceptance is claimed.
+- WS-ED-009 remains IN PROGRESS until actual editor undo/redo sequences, project switching, import/load reset, reload behavior and keyboard usage are accepted. PR #13 remains OPEN/DRAFT/UNMERGED; Production `main`, D1, DNS, billing and customer data unchanged.
+- Next: continue mobile/touch and media-library implementation audits; do not mark the owner-facing Step 1 complete until all its granular requirements and acceptance evidence are reconciled.
