@@ -745,3 +745,20 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Exact-head feature validation workflow `47257556678` succeeded: **366/366 tests passed, 0 failed, 0 skipped**; Vite production build passed (1,651 modules transformed). Preview smoke was skipped because Access service-token secrets are unavailable; Preview app/API runtime remains unverified.
 - Owner action remains: configure `PREVIEW_ACCESS_EMAIL`, `CF_ACCESS_CLIENT_ID`, and `CF_ACCESS_CLIENT_SECRET`, enable Pages Preview Access if not already enabled, run the manual Preview Access Setup workflow, and rerun runtime smoke.
 - Production `main`, Production D1, live credentials and live Razorpay transactions remain unchanged; PR #15 remains Draft/unmerged.
+
+
+## 2026-12-04 — WS-PAY-026 partial-refund write acknowledgement hardening
+
+- Review found that the partial-refund action returned success after the Razorpay refund API call without validating D1 affected-row results for the refund ledger update or final payment/order transitions. A failed/zero-row database write could therefore leave the provider refund accepted while the API response implied local reconciliation had succeeded.
+- The action now validates the provider response against the requested payment ID, amount and currency; checks the refund ledger update affected-row count and reads the row back when the write reports zero; and confirms both payment and order are fully-refunded before returning a full-refund success.
+- A thrown D1 batch after provider acceptance now returns an explicit HTTP 503 reconciliation warning instructing the owner not to retry automatically. This avoids false success and duplicate refund attempts.
+- Added three regression tests for zero-row ledger writes, incomplete full-refund reconciliation, and a thrown ledger batch. Exact-head Build Check 47261217381 on 135fe9747d4b69ac55c8d1680d02ab77b7f0d818: **369/369 tests passed, 0 failed, 0 skipped; Vite production build passed**. Feature validation 47261217385 also passed tests/build but its deployed Preview smoke returned HTTP 403.
+- Production main, Production D1 and live Razorpay transactions remain unchanged. Work is on website-store-refund-write-ack-hardening; PR #15 remains Draft/unmerged.
+
+## 2026-12-04 — WS-SEC-033 Cloudflare empty Access inventory handling
+
+- The first owner-only Access provisioning attempt showed Cloudflare can return an empty Access app inventory with result_info.total_pages=0. The pagination collector incorrectly rejected this valid empty response as malformed, masking the actionable state that Pages Preview Access had not been enabled.
+- Updated collectCloudflarePages to accept only the well-formed first-page empty/zero-pages case as an empty inventory while continuing to fail closed on missing metadata, invalid/excessive counts, inconsistent counts and prematurely empty later pages.
+- Added regression coverage for the empty inventory and retained invalid/incomplete pagination tests. Exact-head Build Check 47261217381 passed 369/369 tests and Vite build.
+- The Access setup now reaches the expected actionable message: enable Access policy for Preview deployments in Cloudflare Pages, ai-creation-universe, Settings, General, then rerun. The API token, account ID and owner email secrets are present; no policy or Pages setting was changed by the failed attempt.
+- Preview smoke remains blocked with HTTP 403 until the Pages Preview Access app/policy exists. Production remains unchanged; no R2 activation or billable resource creation occurred.
