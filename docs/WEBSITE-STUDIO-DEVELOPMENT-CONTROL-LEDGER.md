@@ -1283,3 +1283,11 @@ At the end of every session append:
 - WS-ED-008 remains IN PROGRESS pending actual mobile device/browser acceptance. WS-ED-009 source/tests already contain `replaceWebsiteAndResetHistory` and assertions that replacement resets both stacks; next audit must verify every import/local/cloud/restore replacement path invokes it correctly.
 - Exact resume: Step 1 Editor → WS-ED-009 call-site coverage audit → WS-ED-016 → WS-ED-017. WS-ED-007 screen-reader and WS-ED-015 import/browser acceptance still pending.
 - PR #13 OPEN/DRAFT/UNMERGED; no Production merge/deployment or live D1 write; no security setting or paid resource changed.
+
+
+## 2026-12-04 — Current in-progress checkpoint: WS-ED-009 history isolation fix
+- Found a real project-history isolation gap: Existing HTML import and the shared ZIP/Folder import handler replaced the active project with direct `setWebsite(next)` instead of clearing undo/redo.
+- Fixed both paths in commit `0a32a976a52698ed4a6ea2b1dfe39d905c188c14` to use `replaceWebsiteAndResetHistory(next)`.
+- Added focused regression coverage in `34cb82fceaa255314f3906969fb6b1d3e2f8b3e7`; run `47397697239` currently IN PROGRESS (dependency installation at last check).
+- Status remains IN PROGRESS pending exact-head CI and full call-site audit. Resume by checking run `47397697239`, then inspect all project-replacement routes; do not mark complete based on source edits alone.
+- No PR merge, Production deployment, live D1 write, security-policy change or paid action.
