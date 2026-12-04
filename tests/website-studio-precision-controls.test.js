@@ -35,3 +35,10 @@ test("bounded numeric controls expose accessible numeric keyboard input", () => 
     "ws-theme-section-spacing-exact"
   ]) assert.ok(editor.includes('BoundedNumberInput id="' + id + '"'), id + " uses shared accessible input");
 });
+
+
+test("bounded numeric editor commits through the shared tested clamp helper", () => {
+  assert.match(editor, /normalizeBoundedIntegerDraft\(draft, min, max\)/);
+  assert.match(editor, /if \(nextValue === null\) \{[\s\S]*?setDraft\(String\(value\)\)/);
+  assert.match(editor, /if \(nextValue !== value\) onCommit\(nextValue\)/);
+});
