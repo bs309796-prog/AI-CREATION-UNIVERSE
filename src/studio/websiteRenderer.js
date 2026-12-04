@@ -43,6 +43,17 @@ function safeSlug(value, fallback = "#") {
   return escapeHTML(slug);
 }
 
+function isCanonicalBase64(value) {
+  if (typeof value !== "string" || !value) return false;
+  const match = /^(?:[a-z0-9+/]{4})*(?:([a-z0-9+/]{2})==|([a-z0-9+/]{3})=)?$/i.exec(value);
+  if (!match) return false;
+
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  if (match[1] && alphabet.indexOf(match[1][1]) % 16 !== 0) return false;
+  if (match[2] && alphabet.indexOf(match[2][2]) % 4 !== 0) return false;
+  return true;
+}
+
 function safeImage(value) {
   const image = String(value || "").trim();
   if (!image || image.length > 1000000 || /[\u0000-\u0020\\\\]/.test(image)) return "";
