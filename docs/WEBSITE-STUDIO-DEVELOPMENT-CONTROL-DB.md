@@ -98,3 +98,15 @@ Append one record per independently completed substep with: permanent WS task ID
 - Exact-head workflow `47319659574` is running on `c6d35236c1efd76f46efdc737f1deed8265aead1`; dependency install is in progress. Test/build/Preview results are pending.
 - **Acceptance remains open:** CI result pending; Preview currently has known Cloudflare Access HTTP 403; browser confirmation of same-ID import/load and undo/redo isolation has not occurred. WS-ED-009 remains IN PROGRESS.
 - PR #13 remains OPEN/DRAFT/UNMERGED. Production `main` and D1 unchanged. No paid resource or live financial action.
+
+## 2026-12-04 — WS-ED-009 same-ID project replacement history boundary
+
+- **Implementation status:** IMPLEMENTED — CI pending; not marked DONE.
+- Audit found a real history-isolation gap: the history effect reset stacks only when `website.projectId` changed. Re-importing a private JSON backup or loading/restoring another snapshot with the same project ID could therefore retain undo snapshots from the previous document.
+- Added `replaceWebsiteAndResetHistory(nextWebsite)` in `src/WebsiteStudio.jsx`. It synchronously updates history project identity and previous snapshot, sets the one-render history skip, clears undo/redo refs and state, then replaces the active website.
+- Applied to five replacement paths: local project load, private JSON import, cloud project shortcut open, cloud project load, and cloud version restore.
+- Source commit: `eb0c5ce37244ed938f50c2f964e9a29c08e0c21a`; regression test commit: `c6d35236c1efd76f46efdc737f1deed8265aead1`.
+- Added a regression guard confirming the reset helper clears both refs and state and is wired to all five replacement paths.
+- Exact-head workflow `47319659574` is running on `c6d35236c1efd76f46efdc737f1deed8265aead1`; dependency install was in progress at the last check. Test/build/Preview results are pending.
+- **Acceptance remains open:** CI result pending; Preview currently has known Cloudflare Access HTTP 403; browser confirmation of same-ID import/load and undo/redo isolation has not occurred. WS-ED-009 remains IN PROGRESS.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Production `main` and D1 unchanged. No paid resource or live financial action.
