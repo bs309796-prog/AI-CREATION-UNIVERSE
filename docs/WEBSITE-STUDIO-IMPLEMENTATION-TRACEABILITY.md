@@ -1158,3 +1158,11 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 **Safety:** Existing `Legacy` policy, Pages Preview policy, production hostname, Preview/Production D1 bindings and environment variables were not changed. PR #16 remains Draft and unmerged.
 
 **Next:** Inspect Cloudflare Pages Preview-tab service-token support/policy requirements and validate token-to-policy association. Do not alter the normal Access Policies tab or Production configuration as a workaround.
+
+### WS-SEC-034 clarification — Pages-managed Access policy is not API-verifiable
+
+The Access Apps API did not return a root-hostname match for this Pages-managed configuration. The verifier therefore treats that case as a successful read-only/manual-review result, not as proof that the Preview destination exists. The owner-provided Cloudflare Pages Preview-tab settings remain manual evidence; no Access policy is changed.
+
+**Runtime blocker:** Preview smoke received HTTP 403 while sending the configured service-token headers. Cloudflare documents that Strict Service Token Authentication authorizes only Service Auth policies and ignores Allow policies. The Preview tab was reported as using `Allow Members - Cloudflare Pages`; a Service Auth policy association may be required for CI service-token access. This has not been changed or assumed. Authenticated app-shell, JS bundle and Preview API/D1 isolation remain unverified.
+
+**Latest code commit:** `78508f42346fbd5361b9e2d44642fff0ad074625`. Follow-up Actions run `47263713983` is validating this read-only/manual-gate behavior.
