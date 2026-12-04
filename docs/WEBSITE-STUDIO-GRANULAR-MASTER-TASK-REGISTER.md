@@ -830,3 +830,12 @@ For every task update, record:
 - Wired to: local Load, private JSON Import, cloud project shortcut open, cloud Load and cloud version Restore.
 - Commits: implementation `eb0c5ce37244ed938f50c2f964e9a29c08e0c21a`; regression test `c6d35236c1efd76f46efdc737f1deed8265aead1`.
 - Exact-head CI run `47319659574` currently in progress; test/build/Preview outcome pending.
+
+### WS-ED-009 follow-up — same-ID project replacement history isolation (2026-12-04)
+
+- **Status:** IMPLEMENTED — CI PENDING; interactive acceptance NOT VERIFIED.
+- Fixed a gap where undo/redo stacks could survive replacing the active document with a private backup or cloud/local snapshot carrying the same `projectId`.
+- New helper clears undo/redo refs and React state and resets the prior snapshot before document replacement.
+- Wired to: local Load, private JSON Import, cloud project shortcut open, cloud Load and cloud version Restore.
+- Commits: implementation `eb0c5ce37244ed938f50c2f964e9a29c08e0c21a`; regression test `c6d35236c1efd76f46efdc737f1deed8265aead1`.
+- Exact-head CI run `47319659574` currently in progress; test/build/Preview outcome pending.
