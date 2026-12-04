@@ -852,3 +852,9 @@ Production main and Production D1 remain unchanged.
 - Preview smoke reached Cloudflare Access sign-in HTML. `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` remain unavailable; app shell, JS bundle and API runtime were not tested. Preview runtime is not verified and `PREVIEW_DB_ISOLATED` remains unset/false.
 - Owner still needs to configure `PREVIEW_ACCESS_EMAIL`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`, then run manual Website Studio Preview Access Setup and rerun runtime smoke.
 - Production `main`, Production D1, live credentials and Razorpay live transactions remain unchanged; PR #15 remains Draft/unmerged.
+
+
+### WS-SEC-032 — Completed in code; exact-head CI verified
+- Preview Access provisioning now rejects `non_identity` and unknown policy decisions both before configuration changes and during read-back; `allow` and restrictive `deny` are the only accepted decisions. Regression coverage added.
+- Commits: source `c92b9f9471d3d425b3ab88d108461c95211eedbe`; tests `f7373c583af37092c2a00081ed4ad2ed6403f4c3`.
+- CI run `47257556678`: 366/366 pass, 0 fail, 0 skipped; production build passed. Preview runtime smoke skipped due missing Access service-token secrets. Production untouched; PR #15 Draft/unmerged.
