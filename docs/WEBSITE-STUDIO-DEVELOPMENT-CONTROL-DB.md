@@ -285,3 +285,11 @@ Append one record per independently completed substep with: permanent WS task ID
 - WS-ED-009 code paths for HTML, ZIP and Folder now covered and CI-validated. Keep final acceptance IN PROGRESS until browser runtime confirms import and undo/redo isolation; continue auditing any other direct project-replacement routes.
 - Resume point: Website Studio Step 1 Editor; next audit WS-ED-016 reusable components/design tokens, then WS-ED-017 precision controls/Layers. WS-ED-007 keyboard/screen-reader and WS-ED-008 mobile device acceptance, plus WS-ED-015 protected Preview import/render/export, remain manual gates.
 - PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no Access policy/secrets changes, paid resources or Production deployment.
+
+
+## 2026-12-04 — WS-ED-016 cross-project reusable component validation
+- Test commit `45efa43c80e5ce4f76d61b9ab8b02bc76629bed7` adds end-to-end unit coverage for reusable component package JSON export/import across separate project contexts, safe removal of source project IDs/owner credentials, preservation of supported section content/design fields, fresh target-library identity, and rendering of the imported section in exported HTML.
+- Exact-head workflow run `47398358638`, job `145269821859`: **456/456 tests PASS; 0 failed; 0 skipped**; production build PASS (Vite build 2.68 s).
+- Preview smoke remains blocked by Cloudflare Access HTTP 403; cf-ray `a64ce1c11e062527-LAX`. No browser-based Preview/export acceptance. WS-ED-016 remains IN PROGRESS pending runtime checks of linked edits, unlink/detach, cross-project import and exported output.
+- Resume: continue WS-ED-016 runtime/source coverage audit, then WS-ED-017 precision controls/Layers. WS-ED-007 screen-reader, WS-ED-008 mobile touch, WS-ED-009 import history runtime, WS-ED-015 ZIP/folder import runtime acceptance remain pending.
+- PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no Access policy/secrets change, paid resources or deployment.

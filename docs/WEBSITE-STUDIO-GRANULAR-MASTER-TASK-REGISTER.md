@@ -1009,3 +1009,11 @@ For every task update, record:
 - WS-ED-009 status: code + automated CI validated; browser/runtime acceptance still pending, so not fully closed. Continue remaining replacement-path audit.
 - Next queue: WS-ED-016 reusable components/design tokens, then WS-ED-017 precision controls/Layers. Manual gates still pending for WS-ED-007, WS-ED-008 and WS-ED-015.
 - PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no paid action or security-policy changes.
+
+
+## 2026-12-04 — WS-ED-016 cross-project package test checkpoint
+- Test commit `45efa43c80e5ce4f76d61b9ab8b02bc76629bed7`; run `47398358638`: **456/456 PASS; 0 failed; 0 skipped**; production build PASS.
+- Added cross-project JSON package round-trip test with secret/source-ID exclusion, supported field preservation, fresh target identity and exported HTML render check.
+- Preview smoke remains Cloudflare Access HTTP 403 (cf-ray `a64ce1c11e062527-LAX`). WS-ED-016 remains IN PROGRESS pending real browser acceptance for linked edits/unlink/import/export.
+- Resume order: finish WS-ED-016 runtime/source audit, then WS-ED-017. Manual acceptance still pending for WS-ED-007, WS-ED-008, WS-ED-009 and WS-ED-015.
+- PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no paid actions or security policy/secrets modifications.

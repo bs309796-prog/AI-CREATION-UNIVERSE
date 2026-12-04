@@ -1299,3 +1299,11 @@ At the end of every session append:
 - Exact-head run `47397913532`, job `145268301278`: **454/454 tests PASS, 0 failed, 0 skipped**; production build PASS (2.22 s). Cloudflare Preview smoke HTTP 403 Access (cf-ray `a64cde48492be22a-PDX`).
 - Code and automated validation passed; runtime/browser import and Undo/Redo isolation acceptance is still pending. Next resume: audit remaining project replacement routes, then WS-ED-016 and WS-ED-017. WS-ED-007/008/015 retain their manual acceptance gates.
 - No PR merge, Production deployment, live D1 write, security-policy/secrets change or paid action.
+
+
+## 2026-12-04 — Diary checkpoint: WS-ED-016 package round-trip tests
+- Added test coverage in `45efa43c80e5ce4f76d61b9ab8b02bc76629bed7`: JSON package export/import between separate projects; no source project ID/owner secret leakage; portable section fields retained; imported instance renders in exported HTML.
+- CI run `47398358638`, job `145269821859`: **456/456 PASS, 0 failed, 0 skipped**; production build PASS (2.68 s). Preview smoke HTTP 403 Cloudflare Access; cf-ray `a64ce1c11e062527-LAX`.
+- WS-ED-016 remains IN PROGRESS pending browser/runtime verification of linked updates, detach/unlink, cross-project import and generated output. No claims of production/runtime completion.
+- Exact resume point: WS-ED-016 runtime/source audit; next WS-ED-017. Outstanding manual gates: WS-ED-007 screen-reader, WS-ED-008 mobile touch, WS-ED-009 import undo/redo, WS-ED-015 protected Preview import/export.
+- PR #13 remains OPEN/DRAFT/UNMERGED; no Production merge/deployment or live D1 write; no security changes or paid action.
