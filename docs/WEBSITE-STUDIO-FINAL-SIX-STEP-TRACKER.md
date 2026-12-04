@@ -811,3 +811,12 @@ Production main and Production D1 remain unchanged.
 - Found and fixed a CI guard defect: the workflow listened to pushes on `website-store-financial-ledger`, but the build/test job condition excluded that branch. Updated the condition to run syntax checks, `npm test`, and Vite build on this development branch too. Workflow commit: `21ad6ceec6d70809910dd4bc6e85b4dc6946299f`.
 - Exact-head workflow result is not yet visible; keep this increment pending validation. Preview runtime remains blocked on owner-configured `PREVIEW_ACCESS_EMAIL`, `CF_ACCESS_CLIENT_ID`, and `CF_ACCESS_CLIENT_SECRET`, plus the manual Cloudflare Access setup and browser/API smoke checks.
 - Production `main`, Production D1, live credentials, and Razorpay transactions remain unchanged. PR #15 remains Draft/unmerged.
+
+
+## 2026-12-04 — WS-SEC-028 validated; WS-SEC-029 pending
+
+- Latest branch-head feature validation workflow `47256133681` on `1df1a47126080455512077aea22a73372dff7606` completed successfully: **362/362 tests passed, 0 failed, 0 skipped**; Vite production build passed (1,651 modules transformed). This confirms WS-SEC-028 and supersedes the prior 361/361 count.
+- Preview deployed smoke was skipped on this pull-request validation. Cloudflare Access owner-only app/API runtime remains unverified.
+- Additional review found that a malformed Access policy read-back selector (for example a numeric or object value instead of an email string) could throw during verification. Updated `isVerifiedOwnerOnlyAccessPolicy` to validate types and return false for malformed/blank owner selectors; added regression coverage. Source commit `69e04f481f22533c4777a8b134a77d94847a8e00`; test commit `fdafe1a140728d8a74bc3cf0c1c4845c33ffa934`.
+- New validation runs for the latest code/test head are queued/pending: feature validation `47256382872`, build check `47256382875`. Do not count the added test as passed until these exact-head runs finish successfully.
+- Production `main`, Production D1, live credentials, and live Razorpay transactions remain unchanged; PR #15 remains Draft/unmerged.
