@@ -1113,3 +1113,11 @@ At the end of every session append:
 - Exact-head Actions run `47319003317`: **440/440 passed, 0 failed, 0 skipped**; Vite build succeeded (1,658 modules, 2.70 s).
 - Preview smoke failed HTTP 403 at the Cloudflare Access page (cf-ray `a64a3a6fcc2845a9-IAD`). Do not report browser shortcut acceptance as passed.
 - WS-ED-009 remains IN PROGRESS; pending actual editor keyboard/undo/redo, project-switch, import/load reset and reload acceptance. PR #13 Draft/unmerged; Production unchanged.
+
+## 2026-12-04 — WS-ED-009: isolate history on same-ID replacement
+
+- Found that history reset depended only on `website.projectId` changing; same-ID private backup imports and snapshot restores could carry stale undo/redo history across document replacement.
+- Added `replaceWebsiteAndResetHistory(nextWebsite)` and wired it to local load, private JSON import, cloud shortcut open, cloud load and cloud version restore. It resets both refs and React stack state before replacing the document, including when projectId is unchanged.
+- Commits: `eb0c5ce37244ed938f50c2f964e9a29c08e0c21a` (implementation), `c6d35236c1efd76f46efdc737f1deed8265aead1` (regression guard).
+- Exact-head workflow `47319659574` is in progress; install underway, tests/build/Preview pending. Do not report pass until exact-head job completes.
+- Status: IMPLEMENTED — CI PENDING; WS-ED-009 stays IN PROGRESS until automated and interactive acceptance pass.
