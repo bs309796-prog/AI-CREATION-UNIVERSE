@@ -790,3 +790,13 @@ Production main and Production D1 remain unchanged.
 
 
 **WS-SEC-026 pagination consistency guard validated:** Workflow `47227899901` on `dd46412829c41c6007b7d0afa686e108278696c8` passed **359/359 tests**, zero failures/skips; Vite build passed. The new changing-total-pages regression passed. Preview D1 run `47227889078` succeeded with 27 migrations and isolated binding read-back. Pull-request validation skipped deployed Preview smoke; app/API runtime still unverified. Production unchanged.
+
+
+## 2026-12-04 — WS-SEC-027 reject ambiguous Preview Access applications (CI pending)
+
+- Security review found the provisioning script selected the first Cloudflare Access application matching the Pages Preview hostname. If duplicate matching applications existed, it could modify one arbitrarily while leaving the other in place.
+- Added `findUniquePreviewAccessApp`: provisioning now requires exactly one matching application with an ID; missing and duplicate matches fail closed before any policy mutation.
+- Added regression coverage for one exact match, no match, and duplicate matches.
+- Source commit: `9e897d00e5d847721060ed3ff9e30d723d0aacc5`; test commit: `b58f9f9e0d624c39acb13dc82c5fcf22eb9954ff`.
+- Exact-head CI/build has not yet returned; do not count the change as validated until the latest branch-head workflow succeeds.
+- Preview Access runtime still requires owner-configured `PREVIEW_ACCESS_EMAIL`, `CF_ACCESS_CLIENT_ID`, and `CF_ACCESS_CLIENT_SECRET`, followed by the manual Access setup and app/API smoke checks. Production `main`, Production D1, live credentials and Razorpay transactions remain unchanged. PR #15 remains Draft/unmerged.
