@@ -1056,3 +1056,14 @@ At the end of every session append:
 - Exact tested head `ee4aeb86f52d284d072002e53be41b9249143dec`, Actions run `47283974910`: **422/422 tests passed, 0 failed, 0 skipped**; Vite production build succeeded. Preview smoke returned HTTP 403 from Cloudflare Access, so manual browser/mobile acceptance remains blocked.
 - PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, DNS, billing and customer data unchanged. No paid services used.
 - Next: continue editor keyboard/mobile interaction audit, then return to the outstanding import/export and browser acceptance tasks when the existing Preview access path permits.
+
+
+## 2026-12-04 — WS-ED-017 active-section and multi-selection consistency fix
+
+- Source audit found that Ctrl/Cmd-clicking a selected section removed it from `selectedSectionIds` while leaving `activeSectionId` pointing to that now-deselected section. The editor could therefore show one selection set while continuing to edit a section outside that set.
+- Added shared pure helper `src/studio/section-selection.js` and used it from both Layers & Structure and Section Manager. Deselecting the active section moves the active editor target to another remaining selected section; deselecting a non-active selected section preserves the active target; adding a section makes it active; removing the last selected section clears the active target. Section Manager `aria-pressed` now reflects selection membership.
+- Added four behavioral unit tests in `tests/website-studio-section-selection.test.js`. Updated two older source-contract tests to assert the shared helper and current multi-selection accessibility state.
+- Source commit: `74d815fd69cbbfa9b97e5e84e85773fcdd1d44be`; helper: `b8905491e6906ed08e560c29e9bfaee5fd018082`; behavioral tests: `66b91a374bb29517030b7b31ba93196b5369e87a`; corrected existing test expectations: `b4d33c61d166af26504c4218c28267c2cab01e92`, `9fc71a263aae442daef97a3c3ee1a284c08ceba8`.
+- Exact-head Actions run `47284564267` on `9fc71a263aae442daef97a3c3ee1a284c08ceba8`: **426/426 tests passed, 0 failed, 0 skipped**; Vite production build succeeded. Preview smoke still failed at the external gate with HTTP 403 / Cloudflare Access (`Error ・ Cloudflare Access`, cf-ray `a648e2581af79b4f-MSP`). No browser/editor runtime acceptance is claimed.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, DNS, customer data, billing and paid services remain unchanged.
+- Next: continue the Step 1 Undo/Redo and mobile touch interaction audit; keep real Preview/browser/device acceptance blocked until the existing no-cost Access path authorizes the branch Preview. Do not ask the owner to purchase a plan or recreate the already configured service tokens.
