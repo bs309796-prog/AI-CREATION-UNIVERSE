@@ -935,3 +935,9 @@ For every task update, record:
 - Source commit 823775c0daca9214431815568410ea3402b23fe5: folder import now validates the full manifest using the same ZIP entry validator before reading file bytes. It rejects unsupported files, case-insensitive duplicate paths, oversized folders and multiple HTML entry pages before file I/O; accepted files are then read once and checked against declared sizes.
 - Regression test commit 4cf3e9c1b2e6f5b7bca69060d1e091d89100e298: asserts case-only duplicate paths and multiple HTML pages are rejected with zero file reads.
 - Exact-head CI for this preflight change is pending. WS-ED-015 remains IN PROGRESS pending real browser/device acceptance and import/render/export round-trip. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no Access policy/secrets changes, paid resources or production deployment.
+
+
+## 2026-12-04 — WS-ED-015 folder preflight regression correction
+- Workflow run 47324233702 at docs head b4cce50a2bd157ef67198578c46870b19c7e4de3: 450 tests, 449 passed, 1 failed, 0 skipped. The single failure was a stale test regex expecting wording from the former folder-specific duplicate validator; the shared ZIP manifest validator correctly returned its established duplicate-file-name message. No product-code failure was observed in that test.
+- Test-only correction commit d4bac998d1ecf1c4804cdf0b47b76f42b39f6731 updates the assertion to match the shared validator's existing message. Exact-head CI is pending; do not count this as passed until the final run confirms.
+- WS-ED-015 remains IN PROGRESS pending successful exact-head CI and actual browser/device acceptance. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no Access policy/secrets changes, paid resources or production deployment.
