@@ -120,6 +120,10 @@ function database() {
             }
             if (query.startsWith("UPDATE website_store_orders SET payment_status='refunded'")) {
               const guarded = query.includes("AND EXISTS (SELECT 1 FROM website_store_order_payments p");
+              if (db.invalidateLegacyAttemptBeforeOrderReconcile && guarded) {
+                db.invalidateLegacyAttemptBeforeOrderReconcile = false;
+                attempt.status = "captured";
+              }
               const legacyRefundMatch = attempt.gateway_refund_id === values[6] && attempt.refund_status === "processed";
               const partialRefundMatch = refunds.some(row => row.project_id === attempt.project_id && row.payment_attempt_id === attempt.id && row.gateway_refund_id === values[6] && row.status === "processed") && refunds.filter(row => row.project_id === attempt.project_id && row.payment_attempt_id === attempt.id && row.status === "processed").reduce((sum, row) => sum + row.amount_minor, 0) >= attempt.amount_minor;
               const eligible = !guarded || (attempt.project_id === values[3] && attempt.order_id === values[4] && attempt.gateway_payment_id === values[5] && attempt.status === "refunded" && (legacyRefundMatch || partialRefundMatch));
@@ -481,6 +485,30 @@ test("legacy full-refund retry reconciles the order after a partial batch write"
   assert.equal(db.events[0].processing_status, "processed");
 });
 
+
+test("legacy full-refund retry rechecks the refunded payment attempt before reconciling the order", async () => {
+  const db = await configuredDb();
+  Object.assign(db.attempt, {
+    gateway_payment_id: "pay_gateway123",
+    gateway_refund_id: "rfnd_legacyretryguard123",
+    status: "refunded",
+    refund_status: "processed"
+  });
+  Object.assign(db.order, { payment_status: "paid" });
+  db.invalidateLegacyAttemptBeforeOrderReconcile = true;
+  const event = { event: "refund.processed", payload: { refund: { entity: {
+    id: "rfnd_legacyretryguard123",
+    payment_id: "pay_gateway123",
+    amount: 20500,
+    currency: "INR",
+    status: "processed"
+  } } } };
+  const result = await invoke(db, event, "evt_legacy_retry_guard_123");
+  assert.equal(result.status, 409);
+  assert.equal(db.attempt.status, "captured");
+  assert.equal(db.order.payment_status, "paid");
+  assert.equal(db.events[0].processing_status, "failed");
+});
 
 test("legacy full-refund webhook cannot mark the order refunded when the payment-ledger write affects zero rows", async () => {
   const db = await configuredDb();
