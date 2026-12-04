@@ -26,7 +26,7 @@ function database() {
             if (query.includes("LEFT JOIN website_store_payment_refunds r")) {
               const [refundId, refundRowId, paymentId] = values;
               if (attempt.gateway_payment_id !== paymentId) return null;
-              const refund = refunds.find(row => row.gateway_refund_id === refundId || row.id === refundRowId) || null;
+              const refund = refunds.find(row => row.payment_attempt_id === attempt.id && (row.gateway_refund_id === refundId || row.id === refundRowId)) || null;
               return { ...attempt, refund_record_id: refund?.id || null, refund_payment_attempt_id: refund?.payment_attempt_id || null, ledger_refund_amount_minor: refund?.amount_minor ?? null, ledger_refund_currency: refund?.currency || null, ledger_refund_status: refund?.status || null, ledger_gateway_refund_id: refund?.gateway_refund_id || null };
             }
             if (query.includes("FROM website_store_order_payments p JOIN website_store_orders")) {
@@ -37,8 +37,9 @@ function database() {
             if (query.includes("SELECT id FROM website_store_payment_refunds WHERE project_id=? AND gateway_refund_id=?")) {
               return refunds.find(row => row.project_id === values[0] && row.gateway_refund_id === values[1]) || null;
             }
-            if (query.includes("SELECT id FROM website_store_order_payments WHERE project_id=? AND gateway_refund_id=?")) {
-              return legacyRefundOwners.find(row => row.project_id === values[0] && row.gateway_refund_id === values[1]) || null;
+            if (query.includes("FROM website_store_order_payments WHERE project_id=? AND gateway_refund_id=?")) {
+              const owner = legacyRefundOwners.find(row => row.project_id === values[0] && row.gateway_refund_id === values[1]);
+              return owner ? { ...owner, gateway_payment_id: owner.gateway_payment_id || null } : null;
             }
             if (query.includes("SELECT status,gateway_refund_id FROM website_store_payment_refunds")) {
               return refunds.find(row => row.id === values[0] && row.project_id === values[1]) || null;
@@ -593,6 +594,24 @@ test("partial refund webhook rejects a provider refund ID already owned by a leg
   assert.equal(db.refunds[0].status, "pending");
   assert.equal(db.refunds[0].gateway_refund_id, null);
   assert.equal(db.attempt.status, "captured");
+  assert.equal(db.order.payment_status, "paid");
+  assert.equal(db.events[0].processing_status, "failed");
+});
+
+test("legacy full refund webhook rejects a provider refund ID already owned by a partial-refund ledger entry", async () => {
+  const db = await configuredDb();
+  Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured" });
+  Object.assign(db.order, { payment_status: "paid" });
+  db.refunds.push({ id: "refund-row-other", project_id: PROJECT, payment_attempt_id: "another-attempt", gateway_refund_id: "rfnd_partialowner123", amount_minor: 5000, currency: "INR", status: "processed" });
+  const event = { event: "refund.processed", payload: { refund: { entity: { id: "rfnd_partialowner123", payment_id: "pay_gateway123", amount: 20500, currency: "INR", status: "processed" } } } };
+  const response = await invoke(db, event, "evt_legacy_cross_table_123");
+  const data = await response.json();
+  assert.equal(response.status, 409);
+  assert.equal(data.success, false);
+  assert.match(data.error, /partial refund ledger entry/);
+  assert.equal(db.refunds[0].gateway_refund_id, "rfnd_partialowner123");
+  assert.equal(db.attempt.status, "captured");
+  assert.equal(db.attempt.gateway_refund_id, null);
   assert.equal(db.order.payment_status, "paid");
   assert.equal(db.events[0].processing_status, "failed");
 });
