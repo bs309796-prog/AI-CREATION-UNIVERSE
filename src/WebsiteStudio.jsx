@@ -4728,10 +4728,18 @@ export default function WebsiteStudio({ onBack }) {
             <input id="ws-section-padding-y" type="range" min="24" max="160" step="1" style={{ ...inputStyle, padding: 0 }}
               value={activeSection.paddingY ?? 65}
               onChange={e => updateSection(activeSection.id, { paddingY: Number(e.target.value) })} />
+            <label htmlFor="ws-section-padding-y-exact">Exact vertical spacing (24–160 px)</label>
+            <input id="ws-section-padding-y-exact" type="number" min="24" max="160" step="1" inputMode="numeric" style={inputStyle}
+              aria-label="Exact vertical spacing in pixels" value={activeSection.paddingY ?? 65}
+              onChange={e => { if (e.target.value !== "") updateSection(activeSection.id, { paddingY: Math.min(160, Math.max(24, Number(e.target.value))) }); }} />
             <label htmlFor="ws-section-corner-radius">Corner Radius: {activeSection.cornerRadius ?? 0}px</label>
             <input id="ws-section-corner-radius" type="range" min="0" max="40" step="1" style={{ ...inputStyle, padding: 0 }}
               value={activeSection.cornerRadius ?? 0}
               onChange={e => updateSection(activeSection.id, { cornerRadius: Number(e.target.value) })} />
+            <label htmlFor="ws-section-corner-radius-exact">Exact corner radius (0–40 px)</label>
+            <input id="ws-section-corner-radius-exact" type="number" min="0" max="40" step="1" inputMode="numeric" style={inputStyle}
+              aria-label="Exact corner radius in pixels" value={activeSection.cornerRadius ?? 0}
+              onChange={e => { if (e.target.value !== "") updateSection(activeSection.id, { cornerRadius: Math.min(40, Math.max(0, Number(e.target.value))) }); }} />
             <label htmlFor="ws-section-shadow">Section Shadow</label>
             <select id="ws-section-shadow" style={inputStyle} value={activeSection.shadow || "none"}
               onChange={e => updateSection(activeSection.id, { shadow: e.target.value })}>
@@ -4742,6 +4750,10 @@ export default function WebsiteStudio({ onBack }) {
               <input id="ws-hero-overlay-opacity" type="range" min="0" max="90" step="1" style={{ ...inputStyle, padding: 0 }}
                 value={normalizeSectionDesign(activeSection).heroOverlayOpacity}
                 onChange={e => updateSection(activeSection.id, { heroOverlayOpacity: Number(e.target.value) })} />
+              <label htmlFor="ws-hero-overlay-opacity-exact">Exact overlay opacity (0–90%)</label>
+              <input id="ws-hero-overlay-opacity-exact" type="number" min="0" max="90" step="1" inputMode="numeric" style={inputStyle}
+                aria-label="Exact hero image overlay opacity percentage" value={normalizeSectionDesign(activeSection).heroOverlayOpacity}
+                onChange={e => { if (e.target.value !== "") updateSection(activeSection.id, { heroOverlayOpacity: Math.min(90, Math.max(0, Number(e.target.value))) }); }} />
               <label htmlFor="ws-hero-image-position">Hero Image Position</label>
               <select id="ws-hero-image-position" style={inputStyle} value={normalizeSectionDesign(activeSection, website.theme.designTokens).heroBackgroundPosition}
                 onChange={e => updateSection(activeSection.id, { heroBackgroundPosition: e.target.value })}>
@@ -4875,8 +4887,16 @@ export default function WebsiteStudio({ onBack }) {
             </select>
             <label htmlFor="ws-theme-body-font-size">Body Font Size ({website.theme.bodyFontSize || 18}px)</label>
             <input id="ws-theme-body-font-size" type="range" min="14" max="22" value={website.theme.bodyFontSize || 18} onChange={e => updateWebsite({ theme: { ...website.theme, bodyFontSize: Number(e.target.value), designTokens: { ...website.theme.designTokens, typography: { ...website.theme.designTokens?.typography, bodySize: Number(e.target.value) } } } })} style={{ width: "100%" }} />
+            <label htmlFor="ws-theme-body-font-size-exact">Exact body font size (14–22 px)</label>
+            <input id="ws-theme-body-font-size-exact" type="number" min="14" max="22" step="1" inputMode="numeric" style={inputStyle}
+              aria-label="Exact body font size in pixels" value={website.theme.bodyFontSize || 18}
+              onChange={e => { if (e.target.value !== "") { const value = Math.min(22, Math.max(14, Number(e.target.value))); updateWebsite({ theme: { ...website.theme, bodyFontSize: value, designTokens: { ...website.theme.designTokens, typography: { ...website.theme.designTokens?.typography, bodySize: value } } } }); } }} />
             <label htmlFor="ws-theme-section-spacing">Section Spacing ({website.theme.sectionSpacing || 65}px)</label>
             <input id="ws-theme-section-spacing" type="range" min="32" max="100" step="4" value={website.theme.sectionSpacing || 65} onChange={e => updateWebsite({ theme: { ...website.theme, sectionSpacing: Number(e.target.value), designTokens: { ...website.theme.designTokens, spacing: { ...website.theme.designTokens?.spacing, section: Number(e.target.value) } } } })} style={{ width: "100%" }} />
+            <label htmlFor="ws-theme-section-spacing-exact">Exact section spacing (32–100 px)</label>
+            <input id="ws-theme-section-spacing-exact" type="number" min="32" max="100" step="1" inputMode="numeric" style={inputStyle}
+              aria-label="Exact section spacing in pixels" value={website.theme.sectionSpacing || 65}
+              onChange={e => { if (e.target.value !== "") { const value = Math.min(100, Math.max(32, Number(e.target.value))); updateWebsite({ theme: { ...website.theme, sectionSpacing: value, designTokens: { ...website.theme.designTokens, spacing: { ...website.theme.designTokens?.spacing, section: value } } } }); } }} />
             <label htmlFor="ws-custom-font-upload">Upload Custom Font (.woff2, .woff, .ttf, .otf)</label>
             <input id="ws-custom-font-upload" type="file" aria-label="Upload custom font" accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf" style={inputStyle} onChange={uploadCustomFont} />
             {(website.customFonts || []).map(font => <div key={font.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: 8, border: "1px solid #64748b", borderRadius: 8, marginTop: 7 }}>
