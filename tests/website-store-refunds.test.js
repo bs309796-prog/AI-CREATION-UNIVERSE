@@ -174,3 +174,16 @@ test("legacy full refund reports provider-declared failure instead of success", 
   assert.equal(db.attempt.refund_status, "failed");
   assert.equal(db.order.payment_status, "paid");
 });
+
+
+test("legacy full refund idempotent replay preserves provider failure", async () => {
+  const db = await setup();
+  Object.assign(db.attempt, { gateway_refund_id: "rfnd_failed123", refund_status: "failed", refund_amount_minor: 20500, refund_idempotency_key: "refund_key_00000001" });
+  const response = await onRequestPost({ request: request(body()), env: env(db) });
+  const data = await response.json();
+  assert.equal(response.status, 502);
+  assert.equal(data.success, false);
+  assert.equal(data.reused, true);
+  assert.equal(data.refund.status, "failed");
+  assert.equal(db.order.payment_status, "paid");
+});
