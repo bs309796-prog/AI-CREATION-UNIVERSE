@@ -23,7 +23,7 @@ test("Website Studio image validation rejects unsafe protocols and malformed URL
 });
 
 test("Website Studio image validation rejects malformed base64 padding", () => {
-  for (const payload of ["A===", "AA=A", "AAAA====", "abcde", "AA==AAAA"]) {
+  for (const payload of ["A===", "AA=A", "AAAA====", "abcde", "AA==AAAA", "AB==", "AAB="]) {
     assert.equal(safeImageSource(`data:image/png;base64,${payload}`), "", payload);
   }
   assert.equal(safeImageSource("data:image/png;base64,aGVsbG8="), "data:image/png;base64,aGVsbG8=");
