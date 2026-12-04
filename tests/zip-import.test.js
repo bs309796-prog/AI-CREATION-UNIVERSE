@@ -432,3 +432,29 @@ test("ZIP importer resolves nested linked CSS imports and assets relative to eac
   assert.equal(result.importedAssetCount, 3);
   assert.equal(result.warnings.some(warning => warning.includes("missing") || warning.includes("unsupported")), false);
 });
+
+
+test("ZIP HTML image sanitizer rejects SVG, HTTP and protocol-relative sources", async () => {
+  const svg = new FakeImportElement("img", { src: "data:image/svg+xml;base64,PHN2Zz4=" });
+  const insecure = new FakeImportElement("img", { src: "http://images.example/hero.png" });
+  const protocolRelative = new FakeImportElement("img", { src: "//images.example/hero.png" });
+  const secure = new FakeImportElement("img", { src: "https://images.example/hero.png" });
+  const fakeDocument = new FakeImportDocument();
+  fakeDocument.body.querySelectorAll = selector => selector === "*" ? [svg, insecure, protocolRelative, secure] : [];
+  class Parser { parseFromString() { return fakeDocument; } }
+
+  const { safeImageSource } = await import("../src/studio/website-images.js");
+  const result = await prepareWebsiteZipImport(new Blob(["fake zip"]), {
+    JSZip: makeFakeZip({ "index.html": "<html><body><img></body></html>" }),
+    DOMParserCtor: Parser,
+    safeLinkTarget: value => value,
+    safeImageSource
+  });
+
+  assert.equal(svg.getAttribute("src"), null);
+  assert.equal(insecure.getAttribute("src"), null);
+  assert.equal(protocolRelative.getAttribute("src"), null);
+  assert.equal(secure.getAttribute("src"), "https://images.example/hero.png");
+  assert.ok(result.warnings.some(warning => warning.includes("External HTTPS images")));
+  assert.ok(result.warnings.some(warning => warning.includes("missing, unsafe or unsupported image")));
+});
