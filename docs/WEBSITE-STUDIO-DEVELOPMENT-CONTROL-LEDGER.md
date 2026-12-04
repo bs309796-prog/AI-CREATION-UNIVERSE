@@ -1240,3 +1240,9 @@ At the end of every session append:
 - Preview smoke step: **FAIL/BLOCKED**, first homepage fetch returned HTTP 403 Cloudflare Access (cf-ray `a64a6dbf3f014c9d-MSP`). Overall workflow conclusion is failure due to Preview access only; no app/browser interaction or Preview acceptance is claimed.
 - WS-ED-015 remains IN PROGRESS for actual ZIP/folder import, nested CSS/assets rendering, export→re-import and failed-import project-preservation browser acceptance.
 - Branch head `647f6dd...`; PR #13 OPEN/DRAFT/UNMERGED, base `website-studio-completion`, mergeable=false/dirty. Production main/D1 unchanged. No Access/secrets changes, paid resources or deployment.
+
+
+## 2026-12-04 — Exact documentation-head CI — run 47395264329
+- Tested head `400bfa659bc619df75fd70bece3265dced280c3c`, job `145259065496`: **450/450 tests passed, 0 failed, 0 skipped**; Vite build PASS.
+- Preview smoke remains the sole failing step: HTTP 403 Cloudflare Access. This is not app/browser acceptance and does not demonstrate an importer defect.
+- Bundle-size advisory remains non-fatal. WS-ED-015 IN PROGRESS pending interactive import/render/export checks. Production main/D1 unchanged; PR #13 remains open/draft/unmerged.
