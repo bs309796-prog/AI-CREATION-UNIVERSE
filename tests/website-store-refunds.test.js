@@ -53,7 +53,12 @@ async function setup({ zeroBatchIndex = -1, batchThrows = false } = {}) {
               return { meta: { changes: 1 } };
             }
             if (query.startsWith("UPDATE website_store_orders SET payment_status='refunded'")) {
-              order.payment_status = "refunded"; return { meta: { changes: 1 } };
+              const [updated,orderId,projectId,attemptId,attemptProjectId,refundId] = values;
+              const eligible = order.id === orderId && order.project_id === projectId &&
+                attempt.id === attemptId && attempt.project_id === attemptProjectId &&
+                attempt.gateway_refund_id === refundId && attempt.refund_status === "processed" && attempt.status === "refunded";
+              if (eligible) order.payment_status = "refunded";
+              return { meta: { changes: eligible ? 1 : 0 } };
             }
             return { meta: { changes: 0 } };
           }
