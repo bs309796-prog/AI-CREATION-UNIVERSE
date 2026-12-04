@@ -929,3 +929,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Exact-head Build Check `47273615828` at `7dcb744c04e946d1b2d336c0b81fe7777c718050`: **372/372 tests passed, 0 failed, 0 skipped; Vite production build passed**.
 - Feature Validation / Preview homepage remains blocked by Cloudflare Access HTTP 403; deployed Preview app/API runtime is not verified.
 - Feature branch only. Production `main`, Pages/Access configuration, Production D1/R2 and live payments remain unchanged; PR #16 remains Draft/unmerged.
+
+
+## 2026-12-04 — WS-SEC-040 ZIP import size metadata fail-closed validation
+
+- Hardened `archiveEntrySize` so missing, string-coerced, negative, or unsafe-integer uncompressed-size metadata returns `Infinity` rather than zero. Existing aggregate (15 MB), selected HTML (5 MB), and per-image (200 KB / 750 KB aggregate) checks now reject malformed metadata instead of treating it as a zero-byte entry.
+- Added regression coverage for missing, string, negative and unsafe-integer size metadata.
+- Source commit: `97b2b8682849ea230e793a458b1b1819f48bfbad`; test commit: `e96595ddfaa574551077f90d86193092b50c011a`.
+- Exact-head CI runs 47274471777 and 47274471793 queued; no test/build result claimed yet.
+- Preview remains blocked by Cloudflare Access HTTP 403. Feature branch only; Production unchanged.
