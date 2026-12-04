@@ -1252,3 +1252,12 @@ At the end of every session append:
 - Exact head `ff6a184f03b6fa369b9640de70ced8d1732ca092`; tests **450/450 PASS**, build PASS.
 - Preview smoke fails HTTP 403 through the script's configured-token-rejected branch. Both GitHub Actions token fields are present, but Access rejects the token for this Preview hostname/policy. Never log secret values. Resolution requires owner-authorized review of token validity/hostname policy; no secrets or Access policy were modified.
 - No app/browser acceptance. WS-ED-015 remains IN PROGRESS; PR #13 open/draft/unmerged; Production main/D1 unchanged.
+
+
+## 2026-12-04 — Exact-head CI / Preview Access result — run 47396328786
+- Tested branch head: `bbef7f2fb9e713ef8b365c544115baf67b225a13`; job `145262704206`.
+- Automated regression suite: **450/450 PASS, 0 failed, 0 skipped**. `npm run build`: **PASS**, Vite 6.4.6, 1,658 modules. Main JS 605.91 kB is a non-fatal chunk advisory.
+- Preview smoke: **BLOCKED**, homepage HTTP 403 Cloudflare Access; cf-ray `a64cd1586ad50c31-PDX`. The smoke script confirms configured service-token rejection; both token variables exist, but Access rejects the presented credentials for the Preview hostname/policy. No secret values logged; no secrets or Access policies changed.
+- No app-shell/browser/device acceptance was obtained. WS-ED-015 stays IN PROGRESS for authorized Preview access plus interactive ZIP/folder import, nested asset rendering, export/re-import and failed-import project-preservation checks.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Production main, D1, DNS and secrets unchanged; no paid resources or deployment.
+- Next action: continue source/test audit of the remaining Step 1 editor tasks without bypassing Access or weakening the smoke test. Owner-side Access credential/hostname policy review is required before protected Preview acceptance.
