@@ -1,4 +1,4 @@
-const configuredBaseUrl = process.env.PREVIEW_BASE_URL || "https://website-studio-step1-editor.ai-creation-universe.pages.dev";
+const configuredBaseUrl = process.env.PREVIEW_BASE_URL || "https://website-studio-step1-editor-accessibility.ai-creation-universe.pages.dev";
 const parsedBaseUrl = new URL(configuredBaseUrl);
 if (parsedBaseUrl.protocol !== "https:" || !parsedBaseUrl.hostname.endsWith(".ai-creation-universe.pages.dev")) {
   throw new Error("PREVIEW_BASE_URL must be an HTTPS AI Creation Universe Cloudflare Pages URL.");
