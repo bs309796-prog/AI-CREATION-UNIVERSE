@@ -980,3 +980,13 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Aggregate exact-head Build Check `47275432641` at `082e8e432cf0675b0521e6b5dc7d19c1a2c0ca26` passed **379/379 tests, 0 failed, 0 skipped; Vite production build passed**. This later full-suite run includes the current payment regression tests; it is not a live Razorpay transaction.
 - Status: source + regression tests + aggregate CI verified. Live/Preview end-to-end payment/refund acceptance remains OPEN because the deployed Preview smoke is blocked by Cloudflare Access HTTP 403. No Production merge/deployment, D1 mutation, credential activation, or live Razorpay transaction.
 - Next payment release gate: resolve Preview-only Cloudflare Access authorization safely, then verify authenticated Preview app/API/D1 runtime before any merchant test. Production remains unchanged.
+
+
+## 2026-12-04 — Development control database restored and rebuilt
+
+- Restored the active resume state from the existing Development Diary, Implementation Traceability, Completion Plan, Master Plan, Preview Readiness record and open PR #16.
+- Created the new canonical recovery/index file `docs/WEBSITE-STUDIO-DEVELOPMENT-CONTROL-DB.md` (commit `19a902bb13f6b19194e032013ad93078e644ef30`). It preserves the existing WS task IDs and records the exact verified checkpoint, source/test commits, CI run, Preview blocker, Production safety state, media/R2 and Razorpay status, and the per-step recording template.
+- The owner-reported historic 420–422 counter is explicitly preserved as **not yet reconciled**. The recovered exact-head Build Check currently visible in the diary is `47275432641` with **379/379 tests passed**. This evidence mismatch does not disprove the owner's recollection; no numeric step was invented and work is not restarted from step 1.
+- Restored resume pointer: after `WS-REC-002`, on `website-store-refund-write-ack-hardening`; PR #16 is Draft/open/unmerged, head `03597ec5ba5039725955e4cce7bd25502ebd4acf`, base `website-store-financial-ledger`.
+- Current Preview runtime blocker remains Cloudflare Access HTTP 403. Production `main`, Production D1, Access policies and live Razorpay activity remain unchanged. No paid Cloudflare resource or plan was enabled.
+- **Recording rule reaffirmed:** every next small/large completed substep must be appended to the control DB and this diary in the same work session, with exact commits and CI/runtime evidence; read both files back from GitHub before reporting it saved.
