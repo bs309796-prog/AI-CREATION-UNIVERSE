@@ -1010,3 +1010,12 @@ Production main and Production D1 remain unchanged.
 - [ ] Feature Validation `47274476175`: Preview blocked by Cloudflare Access HTTP 403.
 - [ ] Preview runtime remains blocked by Cloudflare Access HTTP 403.
 - Feature branch only; Production unchanged.
+
+
+## WS-SEC-041 — ZIP import base-path validation
+
+- [x] Reject unsafe archive entry base paths before resolving relative assets.
+- [x] Add regression tests for traversal, absolute, drive-qualified and backslash base paths.
+- [ ] Corrected exact-head CI pending.
+- [ ] Preview runtime remains blocked by Cloudflare Access HTTP 403.
+- Feature branch only; Production unchanged.
