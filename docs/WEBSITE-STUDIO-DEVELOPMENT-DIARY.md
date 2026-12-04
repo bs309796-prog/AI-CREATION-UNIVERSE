@@ -969,3 +969,14 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Source commits: `152057e93ae0751b39b013c3638839103f7d3925`, `08ad21517ef57b658abcd018486d50af8b7445e7`; test commit `082e8e432cf0675b0521e6b5dc7d19c1a2c0ca26`.
 - Exact-head Build Check `47275432641` at `082e8e432cf0675b0521e6b5dc7d19c1a2c0ca26`: **379/379 tests passed, 0 failed, 0 skipped; Vite production build passed**.
 - Feature Validation `47275432616`: test/build step passed; Preview smoke failed because homepage returned Cloudflare Access HTTP 403. Deployed Preview runtime remains unverified.
+
+
+## 2026-12-04 — WS-PAY-029 / WS-PAY-030 validation reconciliation
+
+- Reconciled the two earlier traceability rows against the current feature-branch test files and the later exact-head aggregate Build Check.
+- WS-PAY-029 coverage is present in both partial and legacy full-refund routes: explicit Razorpay-declared `failed` results return `success:false` / HTTP 502, preserve provider refund reference/status, and do not mark the order/payment refunded.
+- WS-PAY-030 coverage is present in both idempotent replay paths: a stored failed refund remains `success:false` / HTTP 502 and is not converted into success on replay.
+- Current tests include `partial refund idempotent replay preserves provider failure` and `legacy full refund idempotent replay preserves provider failure`; test files are `tests/website-store-partial-refunds.test.js` and `tests/website-store-refunds.test.js`.
+- Aggregate exact-head Build Check `47275432641` at `082e8e432cf0675b0521e6b5dc7d19c1a2c0ca26` passed **379/379 tests, 0 failed, 0 skipped; Vite production build passed**. This later full-suite run includes the current payment regression tests; it is not a live Razorpay transaction.
+- Status: source + regression tests + aggregate CI verified. Live/Preview end-to-end payment/refund acceptance remains OPEN because the deployed Preview smoke is blocked by Cloudflare Access HTTP 403. No Production merge/deployment, D1 mutation, credential activation, or live Razorpay transaction.
+- Next payment release gate: resolve Preview-only Cloudflare Access authorization safely, then verify authenticated Preview app/API/D1 runtime before any merchant test. Production remains unchanged.
