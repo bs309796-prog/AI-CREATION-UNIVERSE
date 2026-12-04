@@ -262,6 +262,29 @@ test("Folder import rejects duplicate and traversal paths before reading file by
   );
 });
 
+test("Folder import validates duplicate paths and HTML entry count before reading bytes", async () => {
+  let reads = 0;
+  const first = fakeFolderFile("site/index.html", "<html><body>one</body></html>");
+  const second = fakeFolderFile("site/INDEX.HTML", "<html><body>two</body></html>");
+  first.arrayBuffer = async () => { reads += 1; return new TextEncoder().encode("<html><body>one</body></html>").buffer; };
+  second.arrayBuffer = async () => { reads += 1; return new TextEncoder().encode("<html><body>two</body></html>").buffer; };
+  await assert.rejects(
+    () => prepareWebsiteFolderImport([first, second], { DOMParserCtor: class {} }),
+    /duplicate file names/i
+  );
+  assert.equal(reads, 0);
+
+  const index = fakeFolderFile("site/index.html", "<html></html>");
+  const about = fakeFolderFile("site/about.html", "<html></html>");
+  index.arrayBuffer = async () => { reads += 1; return new TextEncoder().encode("<html></html>").buffer; };
+  about.arrayBuffer = async () => { reads += 1; return new TextEncoder().encode("<html></html>").buffer; };
+  await assert.rejects(
+    () => prepareWebsiteFolderImport([index, about], { DOMParserCtor: class {} }),
+    /one entry HTML file/i
+  );
+  assert.equal(reads, 0);
+});
+
 test("Folder import ignores macOS metadata without reading or counting it", async () => {
   let metadataReads = 0;
   const metadata = fakeFolderFile("site/__MACOSX/._index.html", "metadata");
