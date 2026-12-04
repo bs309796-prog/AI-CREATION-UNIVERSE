@@ -270,8 +270,8 @@ export async function onRequestPost({ request, env }) {
         await completeEvent("failed");
         return response({ success: false, error: "Refunded payment requires order reconciliation. Razorpay may retry this webhook." }, 409);
       }
-      const orderUpdate = await claimedDB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid'")
-        .bind(now, attempt.order_id, attempt.project_id).run();
+      const orderUpdate = await claimedDB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid' AND EXISTS (SELECT 1 FROM website_store_order_payments p WHERE p.project_id=? AND p.order_id=? AND p.gateway_payment_id=? AND p.gateway_refund_id=? AND p.refund_status='processed' AND p.status='refunded')")
+        .bind(now, attempt.order_id, attempt.project_id, attempt.project_id, attempt.order_id, gatewayPaymentId, gatewayRefundId).run();
       if (Number(orderUpdate?.meta?.changes || 0) !== 1) {
         const verifiedOrder = await claimedDB.prepare("SELECT payment_status FROM website_store_orders WHERE id=? AND project_id=? LIMIT 1")
           .bind(attempt.order_id, attempt.project_id).first();
