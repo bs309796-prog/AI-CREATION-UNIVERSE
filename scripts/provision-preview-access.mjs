@@ -83,6 +83,16 @@ export function findUniquePreviewAccessApp(apps, domain = PREVIEW_DOMAIN) {
   return matches[0];
 }
 
+export function hasPreservedEnvironmentVariables(before = {}, after = {}) {
+  if (!before || typeof before !== "object" || Array.isArray(before) ||
+      !after || typeof after !== "object" || Array.isArray(after)) return false;
+  return Object.entries(before).every(([key, value]) =>
+    Object.hasOwn(after, key) &&
+    after[key]?.type === value?.type &&
+    after[key]?.value === value?.value
+  );
+}
+
 export function planOwnerOnlyAccessPolicy(policies, ownerEmail) {
   const list = Array.isArray(policies) ? policies : [];
   if (list.some(item => item.decision === "bypass")) {
@@ -220,8 +230,10 @@ async function main() {
   const afterProduction = after.deployment_configs?.production || {};
   if (afterPreview.env_vars?.PREVIEW_DB_ISOLATED?.value !== "true" ||
       afterPreview.d1_databases?.DB?.id !== previewDatabase.uuid ||
-      afterProduction.d1_databases?.DB?.id === previewDatabase.uuid) {
-    throw new Error("Preview isolation settings failed read-back verification; check the Pages deployment configuration.");
+      afterProduction.d1_databases?.DB?.id !== productionDbId ||
+      !hasPreservedEnvironmentVariables(beforePreview.env_vars || {}, afterPreview.env_vars || {}) ||
+      !hasPreservedEnvironmentVariables(beforeProduction.env_vars || {}, afterProduction.env_vars || {})) {
+    throw new Error("Preview isolation settings or existing deployment environment preservation failed read-back verification; check the Pages deployment configuration.");
   }
 
   const summary = [
