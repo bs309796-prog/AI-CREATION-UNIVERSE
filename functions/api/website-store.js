@@ -296,7 +296,7 @@ export async function onRequestPost({request,env}){
     return send({success:false,error:"The refund was accepted, but final payment/order reconciliation is incomplete. Do not retry; reconcile this order in the merchant dashboard."},503);
    }
   }
-  return send({success:true,refund:{id:refund.id,amount:refund.amount,currency:refund.currency,status:refundStatus},processedRefundMinor:nextProcessed,remainingRefundableMinor:Math.max(0,attempt.amount_minor-nextProcessed),paymentStatus:fullyRefunded?"refunded":"paid"},refundStatus==="failed"?502:200);
+  return send({success:refundStatus!=="failed",error:refundStatus==="failed"?"Razorpay reported that the refund failed. Check the merchant dashboard before creating a new request.":undefined,refund:{id:refund.id,amount:refund.amount,currency:refund.currency,status:refundStatus},processedRefundMinor:nextProcessed,remainingRefundableMinor:Math.max(0,attempt.amount_minor-nextProcessed),paymentStatus:fullyRefunded?"refunded":"paid"},refundStatus==="failed"?502:200);
  }
  if(a==="refund_online_order"){
   const id=clean(b.id,80),idempotencyKey=clean(b.idempotencyKey,80);
@@ -354,7 +354,7 @@ export async function onRequestPost({request,env}){
     return send({success:false,error:"The refund was accepted, but the order refund state is not confirmed. Do not retry; reconcile this order in the merchant dashboard."},503);
    }
   }
-  return send({success:true,refund:{id:refund.id,amount:refund.amount,currency:refund.currency,status:refundStatus},paymentStatus:refundStatus==="processed"?"refunded":"paid"},refundStatus==="failed"?502:200);
+  return send({success:refundStatus!=="failed",error:refundStatus==="failed"?"Razorpay reported that the refund failed. Check the merchant dashboard before creating a new request.":undefined,refund:{id:refund.id,amount:refund.amount,currency:refund.currency,status:refundStatus},paymentStatus:refundStatus==="processed"?"refunded":"paid"},refundStatus==="failed"?502:200);
  }
  if(a==="get_settings"){
   const settings=await env.DB.prepare("SELECT store_name,currency,cod_enabled,shipping_fee_minor,tax_rate_bps,tax_label,tax_shipping_enabled FROM website_store_settings WHERE project_id=? LIMIT 1").bind(p).first();
