@@ -835,5 +835,14 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - A second batch-integrity audit found the cumulative partial-refund webhook had the same order-transition gap: D1 executes both batch statements before the handler inspects the first statement's affected-row count.
 - Added an order transition guard requiring the matching payment attempt to be refunded and the matching processed partial-refund ledger entry plus cumulative processed amount to cover the captured amount.
 - Added a regression forcing the payment-finalization statement to affect zero rows; the order must remain paid even though the provider refund ledger entry is processed.
-- Source commit `9aff95725ded488f764fa12f626e295e5186f3a5`; test commit `ca743b138f466bddd1cf623250aa5f2307596cce`. Exact-head CI pending.
+- Source commit `9aff95725ded488f764fa12f626e295e5186f3a5`; test commit `acf9637b4087b6684db680894933636dfbfe000c`. Build Check `47267747019` passed **369/369 tests, 0 failed, 0 skipped; Vite production build passed**. Feature Validation `47267746999` passed tests/build but Preview smoke remains failed with HTTP 403.
 - Feature branch only; no Production changes or live Razorpay activity.
+
+
+## 2026-12-04 — WS-PAY-033 legacy refund retry reconciliation race guard
+
+- Follow-up review found the legacy full-refund duplicate/retry recovery branch could mark the order refunded using only the earlier payment-attempt read, without rechecking that the same attempt still remained refunded with the same gateway refund ID at the moment of the order update.
+- Added an `EXISTS` predicate to the retry-path order transition requiring matching project, order, gateway payment/refund IDs, `refund_status='processed'`, and payment `status='refunded'`.
+- Added a race regression that invalidates the payment attempt between the initial read and order update; the order must remain paid and the webhook event must remain failed/retryable.
+- Source commit `9afcdce934164c42c95d790365c29e94bed18f1d`; test commit `9accff849d08ecac854cffbe1a72acc6a27da506`. Exact-head CI pending.
+- Feature branch only. No Production merge/deployment, D1 mutation, Access policy change or live Razorpay transaction.
