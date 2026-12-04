@@ -1000,3 +1000,12 @@ Production main and Production D1 remain unchanged.
 - [x] Exact-head Build Check `47273615828`: 372/372 tests passed, 0 failed, 0 skipped; Vite production build passed.
 - [ ] Deployed Preview remains blocked by Cloudflare Access HTTP 403.
 - Feature branch only; Production unchanged.
+
+
+## WS-SEC-040 — ZIP import size metadata
+
+- [x] Reject missing or malformed uncompressed-size metadata by returning an over-limit sentinel.
+- [x] Add regression coverage for missing, string, negative and unsafe-integer values.
+- [ ] Exact-head CI runs 47274471777 / 47274471793 pending.
+- [ ] Preview runtime remains blocked by Cloudflare Access HTTP 403.
+- Feature branch only; Production unchanged.
