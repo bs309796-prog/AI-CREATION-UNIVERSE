@@ -36,3 +36,16 @@ export function redoWebsiteHistory(undoStack, redoStack, currentWebsite) {
     redoStack: redo.slice(0, -1)
   };
 }
+
+export function getWebsiteHistoryShortcut(event) {
+  if (!event || (!event.ctrlKey && !event.metaKey) || event.altKey) return null;
+  const key = String(event.key || "").toLowerCase();
+  if (key !== "z" && key !== "y") return null;
+
+  const target = event.target;
+  const editable = target?.isContentEditable === true ||
+    Boolean(target?.closest?.("input, textarea, select, [contenteditable]:not([contenteditable='false']), [role='textbox']"));
+  if (editable) return null;
+
+  return key === "y" || event.shiftKey ? "redo" : "undo";
+}
