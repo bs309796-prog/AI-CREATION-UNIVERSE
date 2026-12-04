@@ -811,3 +811,11 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Both routes now return `success: false` with an explicit provider-declared failure message while preserving the refund ID/status and HTTP 502. The order/payment remains unpaid-to-refund (still paid/captured) and is not marked refunded.
 - Added one regression test for each route. Exact-head CI validation is pending; do not count these tests as passed until the workflow completes.
 - Change is on `website-store-refund-write-ack-hardening` / PR #16. No production merge, deployment, D1 mutation, or live Razorpay transaction.
+
+
+## 2026-12-04 — WS-PAY-030 failed-refund idempotent replay semantics
+
+- Follow-up audit found the idempotent replay branches could return `success:true` for a provider refund already stored with `status='failed'`, despite the first response now correctly returning failure.
+- Both partial-refund ledger replay and legacy full-refund replay now preserve the failed state as `success:false` / HTTP 502, while returning the stored refund reference/status and advising merchant-dashboard reconciliation.
+- Added focused regression coverage for both replay paths. Exact-head CI validation pending.
+- Feature branch only; no Production merge, deployment, D1 mutation, or live Razorpay transaction.
