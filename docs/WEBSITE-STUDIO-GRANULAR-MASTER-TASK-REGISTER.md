@@ -898,3 +898,11 @@ For every task update, record:
 - Cloudflare Preview smoke: BLOCKED; HTTP 403 Cloudflare Access, cf-ray a64a5b08a8903744-IAD. This is not counted as Preview acceptance.
 - Status: source hardening + automated tests/build PASS; WS-ED-015 remains IN PROGRESS pending interactive Preview/browser acceptance and remaining import/export round-trip checks.
 - Production main/deployment: unchanged; PR #13 remains open and unmerged.
+
+
+## 2026-12-04 — WS-ED-015 failed-import project preservation: exact-head CI
+- Exact tested branch head: 3d69f42362e186dc19b2f0d7748b90d0fbd694b2; workflow run: 47322773345.
+- Automated tests: **447/447 passed, 0 failed, 0 skipped**. This includes ZIP and Folder import failure-preservation regression tests, encoded ZIP reference traversal/separator rejection, real JSZip stream/CRC integration, nested CSS and asset handling.
+- Production build: PASS (Vite 6.4.6; 1658 modules transformed; built in 2.64s). Existing advisory: main JS chunk exceeds 500 KB.
+- Cloudflare Preview smoke: BLOCKED by Cloudflare Access HTTP 403; cf-ray a64a5df528824a7e-SEA. This is not browser/Preview acceptance.
+- WS-ED-015 remains IN PROGRESS pending actual Preview/browser import, folder import, rendering, export round-trip and failure-preservation acceptance. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no Access policy/secrets change, paid resource or production deployment.
