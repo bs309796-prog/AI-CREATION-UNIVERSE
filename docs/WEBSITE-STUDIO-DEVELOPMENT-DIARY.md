@@ -873,3 +873,11 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Exact-head Build Check `47270398193` at `debc2c514d5c66db0fc0fe43713cd868788fb5de`: **377/377 tests passed, 0 failed, 0 skipped; Vite production build passed**.
 - Feature Validation `47270398178` still fails only at Preview smoke: homepage HTTP 403. The read-only Cloudflare Access policy endpoint also returned HTTP 403 for the configured API token; this does not prove whether the service-token policy itself is missing.
 - No Production merge/deployment, Access policy change, database mutation or live payment operation.
+
+## 2026-12-04 — WS-PERF-002 defer Supabase session client
+
+- Removed the static app-entry import of `platform-auth-client.js`; the My Projects loader now imports the session client only when the user opens the project library. This allows the Supabase vendor chunk to stay out of the initial app route until required.
+- Added a regression test proving the session client is dynamically imported from the project-library loader.
+- Exact-head Build Check `47270595712` at `8d329433eab11b1a098d8c2123ed97339bc2b325`: **377/377 tests passed, 0 failed, 0 skipped; Vite build passed**. Main entry is 55.39 kB; Supabase vendor is a separate 232.04 kB async dependency.
+- Feature Validation `47270595710`: Preview homepage still HTTP 403 even with the configured Access service-token headers. The Access policy API read also returned HTTP 403 for the current Cloudflare API token, so the actual Service Auth policy inventory remains unknown.
+- Production remains untouched; no Access policy or D1/R2 resource was changed.
