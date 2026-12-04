@@ -920,5 +920,5 @@ Production main and Production D1 remain unchanged.
 
 - WS-PAY-033 IMPLEMENTED IN SOURCE: Legacy full-refund retry reconciliation now rechecks the exact refunded payment attempt inside the order UPDATE, preventing a stale earlier read from authorizing the order transition.
 - Added a regression that simulates the payment attempt changing between read and update; expected result is order remains paid and event remains failed/retryable.
-- Source `9afcdce934164c42c95d790365c29e94bed18f1d`; test `9accff849d08ecac854cffbe1a72acc6a27da506`. Exact-head CI pending.
+- Source `9afcdce934164c42c95d790365c29e94bed18f1d`; test `9accff849d08ecac854cffbe1a72acc6a27da506`. Build Check `47268185816`: **370/370 tests passed, 0 failed, 0 skipped; Vite production build passed**. Feature Validation `47268185822` still fails Preview smoke with HTTP 403.
 - Production untouched; Preview runtime still requires separate HTTP 403 resolution.
