@@ -2062,3 +2062,22 @@ The Preview Access provisioner now retrieves every page of Cloudflare Access app
 - [x] Fail closed on Cloudflare Access `non_identity` and unknown policy decisions before provisioning and on read-back; continue supporting `allow` and restrictive `deny` policies.
 - [x] Add regression tests; exact-head CI `47257556678` passed 366/366 tests and production build.
 - [ ] Owner must configure `PREVIEW_ACCESS_EMAIL`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`, complete manual Preview Access setup, then verify Preview app shell, JS bundle and API runtime. Preview runtime remains unverified; PR #15 remains Draft/unmerged and Production untouched.
+
+
+## 2026-12-04 — Additional Store and Preview security completion increments
+
+### WS-PAY-026 — Partial-refund reconciliation acknowledgement
+- [x] Validate Razorpay's returned payment ID, amount and currency against the requested refund.
+- [x] Verify the partial-refund ledger update affected exactly one row; on a zero-row result, read the ledger row back and only continue if the same refund is already recorded.
+- [x] For cumulative full refunds, verify both payment status and order payment status are refunded before acknowledging success.
+- [x] Convert thrown/uncertain D1 batch results after provider acceptance into HTTP 503 with explicit do-not-retry/reconcile guidance.
+- [x] Add regression tests for zero-row ledger write, incomplete finalization and thrown batch.
+- Exact-head Build Check 47261217381: **369/369 tests passed, 0 failed, 0 skipped; Vite build passed**.
+- This closes the source-level acknowledgement gap; live merchant/provider settlement remains an end-to-end test-phase gate.
+
+### WS-SEC-033 — Empty Cloudflare Access inventory
+- [x] Treat an empty first-page Cloudflare list with total_pages=0 as an empty inventory, not a malformed response.
+- [x] Preserve fail-closed handling for missing/invalid metadata, excessive pages, inconsistent pagination and empty later pages.
+- [x] Regression test added and exact-head Build Check 47261217381 passed 369/369 and Vite build.
+- [ ] Enable Cloudflare Pages Preview Access policy for Preview deployments, then rerun owner-only Access provisioning and Preview app/API smoke. Latest Access job reports Preview Access app is not enabled; feature smoke returns HTTP 403. No secret values need to be re-entered based on the latest workflow check; their presence was confirmed without exposing values.
+- PR #15 remains Draft/unmerged; Production main, Production D1 and live Razorpay remain unchanged.
