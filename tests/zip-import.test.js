@@ -397,3 +397,38 @@ test("ZIP importer rejects real JSZip entries when streamed bytes fail CRC integ
     /failed its integrity check/i
   );
 });
+
+
+test("ZIP importer resolves nested linked CSS imports and assets relative to each stylesheet", async () => {
+  const link = new FakeImportElement("link", { rel: "stylesheet", href: "css/site.css" });
+  link.remove = () => { link.removed = true; };
+  const fakeDocument = new FakeImportDocument();
+  fakeDocument.querySelectorAll = selector => {
+    if (selector === "style") return [];
+    if (selector === 'link[rel~="stylesheet"]') return [link];
+    return [];
+  };
+  class Parser { parseFromString() { return fakeDocument; } }
+
+  const result = await prepareWebsiteZipImport(new Blob(["fake zip"]), {
+    JSZip: makeFakeZip({
+      "index.html": '<html><head><title>Nested CSS</title><link rel="stylesheet" href="css/site.css"></head><body><main>Nested assets</main></body></html>',
+      "css/site.css": '@import "../themes/colors.css"; .hero{background:url("../images/hero.webp")}',
+      "themes/colors.css": '@import "./tokens.css"; .pattern{background:url("../images/pattern.png")}',
+      "themes/tokens.css": '.brand{src:url("../fonts/brand.woff2")}',
+      "images/hero.webp": new Uint8Array([1, 2, 3]),
+      "images/pattern.png": new Uint8Array([4, 5, 6]),
+      "fonts/brand.woff2": new Uint8Array([7, 8, 9])
+    }),
+    DOMParserCtor: Parser,
+    safeLinkTarget: value => value,
+    safeImageSource: value => value
+  });
+
+  assert.equal(link.removed, true);
+  assert.match(result.css, /data:image\/webp;base64,/);
+  assert.match(result.css, /data:image\/png;base64,/);
+  assert.match(result.css, /data:font\/woff2;base64,/);
+  assert.equal(result.importedAssetCount, 3);
+  assert.equal(result.warnings.some(warning => warning.includes("missing") || warning.includes("unsupported")), false);
+});
