@@ -3618,7 +3618,7 @@ export default function WebsiteStudio({ onBack }) {
         customDomain: null,
         sharedDomain: null
       });
-      setWebsite(next);
+      replaceWebsiteAndResetHistory(next);
       setPreviewMode("rendered");
       setProjectName(`${imported.name} Project`.slice(0, 80));
       setActivePageId(next.pages[0].id);
@@ -3664,7 +3664,7 @@ export default function WebsiteStudio({ onBack }) {
       customDomain: null,
       sharedDomain: null
     });
-    setWebsite(next);
+    replaceWebsiteAndResetHistory(next);
     setPreviewMode("rendered");
     setProjectName(`${imported.name} Project`.slice(0, 80));
     setActivePageId(next.pages[0].id);
