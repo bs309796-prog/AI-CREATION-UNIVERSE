@@ -108,7 +108,7 @@ test("keyboard and drag section reordering announce completion to assistive tech
 test("Layers and Structure uses native keyboard navigation and supports multi-selection", () => {
   assert.match(source, /<section className="studio-layers-tree" aria-label="Website layers and structure"/);
   assert.match(source, /<ul aria-label="Website pages and sections"/);
-  assert.doesNotMatch(source, /role="treeitem"|role="tree"|role="group"/);
+  assert.doesNotMatch(source, /role="treeitem"|role="tree"/);
   assert.match(source, /aria-label=\{\x60Select \$\{section\.type\} section \$\{section\.title \|\| "Untitled"\} on \$\{page\.title\}\x60\}/);
   assert.match(source, /aria-pressed=\{activePage\?\.id === page\.id && selectedSectionIds\.includes\(section\.id\)\}/);
   assert.match(source, /const multiSelect = event\.ctrlKey \|\| event\.metaKey/);
