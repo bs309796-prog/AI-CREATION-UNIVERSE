@@ -990,3 +990,11 @@ At the end of every session append:
 - Source commits: `60503fa74c4c4d41bb941600aba602184b3e84f0`, `297de65bf91a1d2d460d3cf80ec496f769066835`; workflow commit: `7509d0d3e660e8ef29fa6330d30aa9488bd335b7`; regression test commit: `de9a57651b25fc3febda8dd12c90777c8293a4c2`.
 - CI and live Preview smoke result for this new change set: PENDING. This is test-pipeline hardening; it does not establish that the Preview app or its editor interactions passed. Keep Step 1 ACTIVE; PR #13 OPEN/DRAFT/UNMERGED; no Production merge/deployment or Production D1 changes.
 - Next: verify exact-head Actions including the now-automatic Step 1 Preview smoke step. If Access or Preview readiness fails, diagnose the actual hostname/token/policy response from logs; do not ask the owner to recreate secrets already configured.
+
+
+### Step 1 Preview smoke — first authenticated run and diagnostic follow-up
+
+- First automatic Step 1 push smoke run `47277595099` on commit `f72d8ef0689b22f8309c6f5206ef4a65e101645e`: regression suite **411 passed, 0 failed, 0 skipped**; Vite production build succeeded; authenticated Preview smoke failed immediately with **HTTP 403** from the configured Step 1 Preview URL. This is a real Preview/Access failure, not a regression-test failure.
+- Added safe 403 diagnostics to `scripts/preview-smoke.mjs`: response host, server header, Cloudflare Ray ID, HTML title and a short normalized body excerpt. No request credentials or cookies are logged.
+- Added regression assertions for these diagnostics. Commits: diagnostic implementation `bbe3b6ed2da23910922f16bb083f54c781003425`, regex correction `7cc5826bb042bf631b7c7663bc97aa9515543367`, test update `66e17ac3c45780ce7cda13bc359dcd83ae9eaa7d`.
+- Exact-head CI and repeat Preview smoke for the diagnostic update are PENDING. Next: inspect the safe 403 response details from the next run and determine whether the Preview alias or Access application/service-token policy is rejecting the request. Do not recreate secrets without evidence.
