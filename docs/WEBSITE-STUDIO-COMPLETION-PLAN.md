@@ -2106,3 +2106,10 @@ The Preview Access provisioner now retrieves every page of Cloudflare Access app
 - [x] Preserve provider refund ID/status for reconciliation and keep the order/payment state from being marked refunded.
 - [x] Add one focused regression test for each refund path.
 - [ ] Exact-head CI tests and Vite build pending; do not count this task as validated until green.
+
+
+### WS-PAY-030 — Failed refund idempotent replay semantics
+- [x] Ensure replay of a stored failed partial refund returns `success:false` / HTTP 502.
+- [x] Ensure replay of a stored failed legacy full refund returns `success:false` / HTTP 502.
+- [x] Add regression tests for both replay paths.
+- [ ] Exact-head CI validation pending.
