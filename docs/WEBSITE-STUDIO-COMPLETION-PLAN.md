@@ -2081,3 +2081,14 @@ The Preview Access provisioner now retrieves every page of Cloudflare Access app
 - [x] Regression test added and exact-head Build Check 47261217381 passed 369/369 and Vite build.
 - [ ] Enable Cloudflare Pages Preview Access policy for Preview deployments, then rerun owner-only Access provisioning and Preview app/API smoke. Latest Access job reports Preview Access app is not enabled; feature smoke returns HTTP 403. No secret values need to be re-entered based on the latest workflow check; their presence was confirmed without exposing values.
 - PR #15 remains Draft/unmerged; Production main, Production D1 and live Razorpay remain unchanged.
+
+
+### WS-PAY-027 — Legacy full-refund reconciliation acknowledgement
+- [x] Validate the Razorpay refund response against the captured payment ID, amount and currency.
+- [x] Check the legacy payment-ledger update affected-row result and read back the payment attempt if the update reports zero.
+- [x] Guard the order-refunded transition with an EXISTS check requiring the matching payment attempt to be refunded with the same gateway refund ID.
+- [x] Verify the order's final payment_status is refunded before acknowledging a processed full refund.
+- [x] Return explicit HTTP 503 do-not-retry/reconcile guidance if the D1 batch throws or the provider refund cannot be confirmed in the local ledger.
+- [x] Add three regression tests for zero-row payment update, missing order transition and thrown batch.
+- Exact-head Build Check 47261941053: **372/372 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- [ ] Preview Access policy and app/API runtime verification remain open; Production untouched.
