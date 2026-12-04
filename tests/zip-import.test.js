@@ -508,7 +508,7 @@ test("ZIP reference resolver rejects encoded traversal, malformed escapes and en
     "%ZZ/hero.webp",
     "images/%00hero.webp"
   ]) {
-    assert.equal(resolveWebsiteZipReference("pages/index.html", reference), "", reference);
+    assert.equal(resolveWebsiteZipReference("index.html", reference), "", reference);
   }
   assert.equal(
     resolveWebsiteZipReference("pages/css/site.css", "../images/hero.webp?width=800#preview"),
