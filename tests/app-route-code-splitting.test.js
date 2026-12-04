@@ -17,3 +17,9 @@ test("production build separates React and Supabase vendor dependencies", async 
   assert.match(config, /return "react-vendor"/);
   assert.match(config, /return "supabase-vendor"/);
 });
+
+test("Supabase client is deferred until the project library is opened", async () => {
+  const source = await readFile(new URL("../src/main.jsx", import.meta.url), "utf8");
+  assert.ok(!source.includes('import { getPlatformSession } from "./platform-auth-client.js"'), "Supabase session client must not be a static app-entry import");
+  assert.ok(source.includes('const { getPlatformSession } = await import("./platform-auth-client.js")'), "project library should load the session client on demand");
+});
