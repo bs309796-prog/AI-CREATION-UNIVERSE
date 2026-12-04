@@ -844,5 +844,5 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Follow-up review found the legacy full-refund duplicate/retry recovery branch could mark the order refunded using only the earlier payment-attempt read, without rechecking that the same attempt still remained refunded with the same gateway refund ID at the moment of the order update.
 - Added an `EXISTS` predicate to the retry-path order transition requiring matching project, order, gateway payment/refund IDs, `refund_status='processed'`, and payment `status='refunded'`.
 - Added a race regression that invalidates the payment attempt between the initial read and order update; the order must remain paid and the webhook event must remain failed/retryable.
-- Source commit `9afcdce934164c42c95d790365c29e94bed18f1d`; test commit `9accff849d08ecac854cffbe1a72acc6a27da506`. Exact-head CI pending.
+- Source commit `9afcdce934164c42c95d790365c29e94bed18f1d`; test commit `9accff849d08ecac854cffbe1a72acc6a27da506`. Build Check `47268185816` passed **370/370 tests, 0 failed, 0 skipped; Vite production build passed**. Feature Validation `47268185822` passed tests/build but Preview smoke remains failed with HTTP 403.
 - Feature branch only. No Production merge/deployment, D1 mutation, Access policy change or live Razorpay transaction.
