@@ -33,6 +33,9 @@ function database() {
                 ? (attempt.gateway_order_id === values[0] ? attempt : null)
                 : (attempt.gateway_payment_id === values[0] ? attempt : null);
             }
+            if (query.includes("SELECT id FROM website_store_payment_refunds WHERE project_id=? AND gateway_refund_id=?")) {
+              return refunds.find(row => row.project_id === values[0] && row.gateway_refund_id === values[1]) || null;
+            }
             if (query.includes("SELECT status,gateway_refund_id FROM website_store_payment_refunds")) {
               return refunds.find(row => row.id === values[0] && row.project_id === values[1]) || null;
             }
@@ -309,6 +312,34 @@ test("Razorpay partial refund webhook reconciles one ledger entry without markin
   assert.equal(db.events[0].processing_status, "processed");
 });
 
+
+test("partial refund webhook rejects a provider refund ID already linked to a different ledger entry", async () => {
+  const db = await configuredDb();
+  Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured" });
+  Object.assign(db.order, { payment_status: "paid" });
+  db.refunds.push(
+    { id: "refund-row-target", project_id: PROJECT, order_id: db.attempt.order_id, payment_attempt_id: "attempt-1", gateway_payment_id: "pay_gateway123", gateway_refund_id: null, amount_minor: 5000, currency: "INR", status: "pending" },
+    { id: "refund-row-owner", project_id: PROJECT, order_id: db.attempt.order_id, payment_attempt_id: "attempt-1", gateway_payment_id: "pay_gateway123", gateway_refund_id: "rfnd_alreadybound123", amount_minor: 3000, currency: "INR", status: "processed" }
+  );
+  const event = { event: "refund.processed", payload: { refund: { entity: {
+    id: "rfnd_alreadybound123",
+    payment_id: "pay_gateway123",
+    amount: 5000,
+    currency: "INR",
+    status: "processed",
+    notes: { refund_record_id: "refund-row-target" }
+  } } } };
+  const response = await invoke(db, event, "evt_refund_id_collision_123");
+  const data = await response.json();
+  assert.equal(response.status, 409);
+  assert.equal(data.success, false);
+  assert.match(data.error, /already linked to a different refund ledger entry/);
+  assert.equal(db.refunds[0].status, "pending");
+  assert.equal(db.refunds[0].gateway_refund_id, null);
+  assert.equal(db.refunds[1].status, "processed");
+  assert.equal(db.order.payment_status, "paid");
+  assert.equal(db.events[0].processing_status, "failed");
+});
 
 test("Razorpay partial refund.failed webhook records failure without changing paid order state", async () => {
   const db = await configuredDb();
