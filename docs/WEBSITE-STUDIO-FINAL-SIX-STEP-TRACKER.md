@@ -930,3 +930,11 @@ Production main and Production D1 remain unchanged.
 - Added a regression with a notes-selected target row and a different row already owning the provider refund ID.
 - Source `92e8edb5739ab40757924d6a80ff25ab637b6f82`; test `5707da77efaba0ce3852e8a3c2cc15f7635ad12b`. Exact-head CI pending.
 - Production untouched; Preview runtime still has separate HTTP 403 blocker.
+
+## 2026-12-04 — WS-PAY-035 bidirectional refund ID collision guard
+
+- WS-PAY-035 IMPLEMENTED IN SOURCE: both partial and legacy refund webhook paths now reject conflicting provider refund ID ownership across the two ledger types; the reverse-direction regression verifies no payment/order/refund financial mutation.
+- Exact-head Build Check `47269830922`: **373/373 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Feature Validation `47269830945`: regression tests/build passed; Preview homepage still returns HTTP 403.
+- Source: `15752cf613cf2ab9ab0db9bd59daed270b53a484`, `4dccc0f9a99e7591b16024805daddc4204f0e2fa`; tests: `1a0a807d64772770b7688986d7b3066ab20b91b7`, `e5b1fb6c80161a6531a79832ae68c4b20896b7f0`.
+- Production untouched; Preview runtime remains unverified until the separate 403 blocker is resolved.
