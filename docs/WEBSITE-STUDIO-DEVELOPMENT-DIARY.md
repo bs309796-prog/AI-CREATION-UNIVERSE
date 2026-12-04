@@ -824,5 +824,7 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Audit found the legacy `refund.processed` webhook batch could execute the order `payment_status='refunded'` update even when the preceding payment-attempt update affected zero rows, because D1 batches execute all statements before results are checked.
 - Added an `EXISTS` guard to the order transition requiring the same project/order/payment/refund IDs and a payment attempt already in `status='refunded'`, `refund_status='processed'`.
 - Added a regression case forcing the payment-ledger batch statement to affect zero rows and asserting the order remains paid and the event remains retryable/failed.
-- Source commit `85475335333c9e94469b9a2cd927ae6848142a38`; test commit `3304ca80c917dd45fd0128d205459c63ba4ff7c8`. Exact-head CI validation pending; do not count the new test as passed until the workflow completes.
+- Source commit `85475335333c9e94469b9a2cd927ae6848142a38`; test commit `3304ca80c917dd45fd0128d205459c63ba4ff7c8`.
+- Exact test/build commit `3304ca80c917dd45fd0128d205459c63ba4ff7c8`: Build Check run `47267442690` passed **368/368 tests, 0 failed, 0 skipped; Vite production build passed**.
+- Feature validation run `47267442617` still failed only at the deployed Preview smoke: HTTP 403. The read-only Access check passed; authenticated app shell/bundle/API runtime remains unverified.
 - Feature branch only. No Production merge/deployment, D1 mutation, Access policy change or live Razorpay transaction.
