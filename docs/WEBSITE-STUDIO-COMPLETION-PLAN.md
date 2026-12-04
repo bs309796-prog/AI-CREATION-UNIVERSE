@@ -2127,3 +2127,10 @@ The Preview Access provisioner now retrieves every page of Cloudflare Access app
 - [x] Require cumulative processed refund amount to cover the captured payment amount.
 - [x] Add regression coverage for zero-row payment finalization; the order must remain paid.
 - [ ] Exact-head test/build validation pending.
+
+
+### WS-PAY-033 — Legacy refund retry reconciliation race guard
+- [x] Recheck the exact tenant/project, order, gateway payment ID, gateway refund ID, `status='refunded'` and `refund_status='processed'` inside the retry-path order UPDATE itself.
+- [x] Add a regression that simulates the payment attempt changing after the initial read but before order reconciliation; the order must remain paid and the webhook event retryable.
+- [ ] Exact-head CI tests/build pending.
+- [ ] Preview app/API runtime remains blocked by HTTP 403; no Production changes.
