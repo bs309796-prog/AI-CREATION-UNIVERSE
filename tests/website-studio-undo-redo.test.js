@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   WEBSITE_HISTORY_LIMIT,
   recordWebsiteHistoryChange,
@@ -60,4 +61,13 @@ test("a new edit after undo clears redo history", () => {
   const undone = undoWebsiteHistory(["v1", "v2"], [], "v3");
   const branched = recordWebsiteHistoryChange(undone.undoStack, undone.redoStack, "v2");
   assert.deepEqual(branched, { undoStack: ["v1", "v2"], redoStack: [] });
+});
+
+test("React history effect reads current stack refs instead of stale effect closures", () => {
+  const source = readFileSync(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  assert.match(source, /const undoStackRef = useRef\(undoStack\)/);
+  assert.match(source, /const redoStackRef = useRef\(redoStack\)/);
+  assert.match(source, /recordWebsiteHistoryChange\(undoStackRef\.current, redoStackRef\.current, previousWebsiteRef\.current\)/);
+  assert.match(source, /undoWebsiteHistory\(undoStackRef\.current, redoStackRef\.current, website\)/);
+  assert.match(source, /redoWebsiteHistory\(undoStackRef\.current, redoStackRef\.current, website\)/);
 });
