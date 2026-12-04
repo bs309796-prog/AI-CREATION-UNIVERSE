@@ -287,8 +287,8 @@ export async function onRequestPost({ request, env }) {
     await runFinancialBatch([
       claimedDB.prepare("UPDATE website_store_order_payments SET status='refunded',refund_status='processed',gateway_refund_id=?,refund_amount_minor=?,refund_failure_description='',updated_at=? WHERE project_id=? AND order_id=? AND status='captured' AND gateway_payment_id=?")
         .bind(entity.id, entity.amount, now, attempt.project_id, attempt.order_id, gatewayPaymentId),
-      claimedDB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid'")
-        .bind(now, attempt.order_id, attempt.project_id)
+      claimedDB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid' AND EXISTS (SELECT 1 FROM website_store_order_payments p WHERE p.project_id=? AND p.order_id=? AND p.gateway_payment_id=? AND p.gateway_refund_id=? AND p.refund_status='processed' AND p.status='refunded')")
+        .bind(now, attempt.order_id, attempt.project_id, attempt.project_id, attempt.order_id, gatewayPaymentId, gatewayRefundId)
     ], ["legacy full refund payment update", "legacy full refund order update"]);
     await completeEvent("processed");
     return response({ success: true, event: body.event, status: "processed" });
