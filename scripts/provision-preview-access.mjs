@@ -58,6 +58,16 @@ export async function collectCloudflarePages(fetchPage, resultKey) {
   return records;
 }
 
+export function findUniquePreviewAccessApp(apps, domain = PREVIEW_DOMAIN) {
+  const matches = (Array.isArray(apps) ? apps : []).filter(item => item?.domain === domain && item?.id);
+  if (matches.length !== 1) {
+    throw new Error(matches.length === 0
+      ? "Cloudflare Pages Preview Access application was not found for the expected hostname."
+      : "Multiple Cloudflare Access applications match the Pages Preview hostname; refusing to configure an ambiguous application.");
+  }
+  return matches[0];
+}
+
 export function planOwnerOnlyAccessPolicy(policies, ownerEmail) {
   const list = Array.isArray(policies) ? policies : [];
   if (list.some(item => item.decision === "bypass")) {
@@ -128,11 +138,16 @@ async function main() {
   }
 
   const apps = await cloudflareList("/accounts/" + ACCOUNT_ID + "/access/apps?per_page=100", "apps");
-  const app = apps.find(item => item.domain === PREVIEW_DOMAIN);
-  if (!app?.id) {
-    throw new Error(
-      "Cloudflare Pages Preview Access is not enabled yet. In Workers & Pages > ai-creation-universe > Settings > General, enable 'Access policy' for Preview deployments, then rerun this job."
-    );
+  let app;
+  try {
+    app = findUniquePreviewAccessApp(apps, PREVIEW_DOMAIN);
+  } catch (error) {
+    if (String(error?.message || "").includes("was not found")) {
+      throw new Error(
+        "Cloudflare Pages Preview Access is not enabled yet. In Workers & Pages > ai-creation-universe > Settings > General, enable 'Access policy' for Preview deployments, then rerun this job."
+      );
+    }
+    throw error;
   }
 
   const policies = await cloudflareList("/accounts/" + ACCOUNT_ID + "/access/apps/" + app.id + "/policies?per_page=100", "policies");
