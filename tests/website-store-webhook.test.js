@@ -583,8 +583,8 @@ test("partial refund webhook rejects a provider refund ID already owned by a leg
   Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured" });
   Object.assign(db.order, { payment_status: "paid" });
   db.refunds.push({ id: "refund-row-target", project_id: PROJECT, order_id: db.attempt.order_id, payment_attempt_id: "attempt-1", gateway_payment_id: "pay_gateway123", gateway_refund_id: null, amount_minor: 5000, currency: "INR", status: "pending" });
-  db.legacyRefundOwners.push({ id: "another-payment-attempt", project_id: PROJECT, gateway_refund_id: "rfnd_cross_table123" });
-  const event = { event: "refund.processed", payload: { refund: { entity: { id: "rfnd_cross_table123", payment_id: "pay_gateway123", amount: 5000, currency: "INR", status: "processed", notes: { refund_record_id: "refund-row-target" } } } } };
+  db.legacyRefundOwners.push({ id: "another-payment-attempt", project_id: PROJECT, gateway_refund_id: "rfnd_crosstable123" });
+  const event = { event: "refund.processed", payload: { refund: { entity: { id: "rfnd_crosstable123", payment_id: "pay_gateway123", amount: 5000, currency: "INR", status: "processed", notes: { refund_record_id: "refund-row-target" } } } } };
   const response = await invoke(db, event, "evt_cross_table_refund_123");
   const data = await response.json();
   assert.equal(response.status, 409);
