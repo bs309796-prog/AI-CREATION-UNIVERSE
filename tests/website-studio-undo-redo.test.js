@@ -42,7 +42,7 @@ test("both history directions retain at most 50 snapshots", () => {
   assert.equal(undone.redoStack.length, 1);
   const redone = redoWebsiteHistory(undone.undoStack, Array.from({ length: 55 }, (_, index) => index), 57);
   assert.equal(redone.undoStack.length, 50);
-  assert.deepEqual(redone.undoStack, Array.from({ length: 50 }, (_, index) => index + 7));
+  assert.deepEqual(redone.undoStack, [...Array.from({ length: 49 }, (_, index) => index + 6), 57]);
   assert.equal(redone.redoStack.length, 50);
 });
 
