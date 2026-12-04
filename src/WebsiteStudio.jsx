@@ -1,6 +1,6 @@
 import { getPlatformAuthHeaders } from "./platform-auth-client.js";
 import { toggleWebsiteStudioSectionSelection } from "./studio/section-selection.js";
-import { recordWebsiteHistoryChange, undoWebsiteHistory, redoWebsiteHistory } from "./studio/website-history.js";
+import { recordWebsiteHistoryChange, undoWebsiteHistory, redoWebsiteHistory, getWebsiteHistoryShortcut } from "./studio/website-history.js";
 
 import React, { useState, useEffect, useRef } from "react";
 import JSZip from "jszip";
@@ -1729,6 +1729,21 @@ export default function WebsiteStudio({ onBack }) {
     setWebsite(history.website);
     setMessage("Change restored.");
   };
+
+  // Standard editor shortcuts are active only inside Website Studio. Native
+  // text-field/contenteditable undo remains untouched.
+  useEffect(() => {
+    const handleHistoryShortcut = event => {
+      if (!event.target?.closest?.(".website-studio-workspace")) return;
+      const action = getWebsiteHistoryShortcut(event);
+      if (!action) return;
+      event.preventDefault();
+      if (action === "undo") undoWebsiteChange();
+      else redoWebsiteChange();
+    };
+    window.addEventListener("keydown", handleHistoryShortcut);
+    return () => window.removeEventListener("keydown", handleHistoryShortcut);
+  }, [website, undoStack, redoStack]);
 
   // A device-local directory remembers which Owner-Key-protected cloud projects
   // this browser can reopen. It is not an account-wide or cross-device project list.
