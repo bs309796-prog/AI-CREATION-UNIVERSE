@@ -948,3 +948,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Source/test commits: `5a03095afa3a42c96ea8d402830cebb7c794f261`, `de46410bb730678dc97cc911a5efe74d04051ca8`; follow-up correction `432a370141ad0d33b7d0f76586ea45f018f7010c` ensures the single-backslash and control-character guard is exact.
 - Exact-head Build Check `47274831212` at `432a370141ad0d33b7d0f76586ea45f018f7010c`: **373/373 tests passed, 0 failed, 0 skipped; Vite production build passed**.
 - Feature Validation `47274831255`: tests/build passed; deployed Preview smoke remains blocked by Cloudflare Access HTTP 403.
+
+
+## 2026-12-04 — WS-REC-001 Visible local autosave failure handling
+
+- Added a testable current-project persistence helper. It distinguishes storage quota exhaustion from unavailable storage and does not overwrite the prior snapshot when `setItem` fails.
+- Debounced autosave and pagehide/navigation flush now surface an actionable message asking the user to export a Private JSON backup if local persistence fails; failures are no longer console-only.
+- Regression tests cover successful serialization, quota failure preserving the previous snapshot, unavailable storage, and serialization errors.
+- Source commits: `f593beda15d421bd698b626565106d67d79f9ab3`, `aa424e8b9a5c0a1698a0d2975db47ad7031069ad`; test commit `a18895f8d22e8c6047038a231887d5ebcd08b659`.
+- Exact-head CI queued as runs `47275174543` / `47275174558`; results pending. Preview remains blocked by Cloudflare Access HTTP 403.
