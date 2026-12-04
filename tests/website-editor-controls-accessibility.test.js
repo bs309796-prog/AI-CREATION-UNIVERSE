@@ -120,7 +120,7 @@ test("Website Studio keeps visible keyboard focus and usable mobile reorder targ
   assert.match(styles, /website-studio-workspace :is\(button, input, textarea, select, a, \[tabindex\]\):focus-visible/);
   assert.match(styles, /outline: 3px solid #55d9f4/);
   assert.match(styles, /@media \(max-width: 700px\)/);
-  assert.match(styles, /studio-page-row > button,[\s\S]*?min-height: 42px !important/);
+  assert.match(styles, /studio-page-row > button,[\s\S]*?min-height: 44px !important/);
   assert.match(styles, /studio-section-row > button/);
   assert.match(styles, /touch-action: manipulation/);
 });
