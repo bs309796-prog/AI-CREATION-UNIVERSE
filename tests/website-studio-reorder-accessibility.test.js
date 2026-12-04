@@ -46,3 +46,14 @@ test("page and section move buttons reference their keyboard and touch instructi
   assert.match(source, /aria-label=\{\x60Move page \$\{page\.title\} up\x60\} aria-describedby="ws-page-reorder-help"/);
   assert.match(source, /aria-label=\{\x60Move \$\{section\.type\} section up\x60\} aria-describedby="ws-section-reorder-help"/);
 });
+
+
+test("page and section reorder actions announce the completed position through the live feedback region", () => {
+  assert.match(source, /setMessage\("Page order updated\."\)/);
+  assert.match(source, /setMessage\(\x60\$\{movedSection\.title \|\| movedSection\.type\} moved to position \$\{target \+ 1\} of \$\{sections\.length\}\.\x60\)/);
+  assert.match(source, /role=\{messageSeverity === "error" \? "alert" : "status"\} aria-live=\{messageSeverity === "error" \|\| messageSeverity === "warning" \? "assertive" : "polite"\}/);
+});
+
+test("reorder live feedback is atomic so assistive technology receives each complete update", () => {
+  assert.match(source, /aria-atomic="true" data-feedback-severity=\{messageSeverity\}/);
+});
