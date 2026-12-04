@@ -1,0 +1,67 @@
+# Website Studio Development Control Database
+
+**Restored and rebuilt:** 2026-12-04  
+**Active source of truth:** this database + `docs/WEBSITE-STUDIO-DEVELOPMENT-CONTROL-LEDGER.md` + `docs/WEBSITE-STUDIO-GRANULAR-MASTER-TASK-REGISTER.md`  
+**Scope authority:** `docs/AI-CREATION-UNIVERSE-UNIFIED-MASTER-ROADMAP.md` and original owner-approved ZERO TO FINAL roadmap  
+**Active branch:** `website-studio-step1-editor-accessibility`  
+**PR:** #13 — OPEN / DRAFT / UNMERGED, base `website-studio-completion`  
+**Production:** `main` unchanged; no Production merge/deployment authorized.
+
+## 1. Recovery: owner’s 420–422 checkpoint FOUND
+
+The user's remembered 420–422 progress is confirmed in the existing Development Control Ledger. It was not the last checkpoint: work continued through 437 tests.
+
+| Historical milestone | Exact Actions run | Tested head | Result |
+|---|---:|---|---|
+| Step/test 420 | `47283073518` | `36175aeda0c32205874ce2c243657ab50f3bb163` | 420/420 passed, 0 failed, 0 skipped; Vite build passed |
+| Step/test 421 | `47283595579` | `c7736d84c3fb75ee3560ce50902d53037fca9e0e` | 421/421 passed, 0 failed, 0 skipped; Vite build passed |
+| Step/test 422 | `47283974910` | `ee4aeb86f52d284d072002e53be41b9249143dec` | 422/422 passed, 0 failed, 0 skipped; Vite build passed |
+| Later selection fix | `47284564267` | `9fc71a263aae442daef97a3c3ee1a284c08ceba8` | 426/426 passed, 0 failed, 0 skipped; Vite build passed |
+| Undo/Redo hardening | `47285728807` | `5c8e2bdd58e70b5b4c81e226a69b940456ab74c1` | 437/437 passed, 0 failed, 0 skipped; Vite build passed |
+| Mobile touch target refinement | `47285942590` | `26681b1c4b913cd96952b3abf00b59822ebc7c14` | 437/437 passed, 0 failed, 0 skipped; Vite build passed |
+| Latest head smoke | `47286048243` | `1646a9b5a0cd475e612ebe0147ae3117093133f9` | Regression test step SUCCESS; production asset build SUCCESS; Preview smoke FAILED with Cloudflare Access HTTP 403. Do not label whole workflow green. |
+
+**Important:** 422/422 was a genuine recorded milestone, and the later 437/437 result supersedes it as the latest recorded full-suite total. The latest branch head still has a separate Preview Access failure. No browser/device acceptance is implied by automated tests.
+
+## 2. Exact current task checkpoint
+
+- Owner-facing stage: **Step 1 — Editor & Visual Building ACTIVE**.
+- Step 2 — Media & Blog CMS: **NOT STARTED**. Do not move to Step 2 until Step 1 is complete and accepted.
+- `WS-ED-009` Undo/Redo history hardening: implementation and 437-test automated validation recorded; remains IN PROGRESS pending actual editor undo/redo sequences, project switching, import/load reset, reload behavior and keyboard acceptance.
+- `WS-ED-008` mobile touch target refinement: page/section controls increased from 42px to 44px minimum height; 437-test automated validation recorded; remains IN PROGRESS pending real Android/tablet/browser acceptance.
+- `WS-ED-007` section reorder screen-reader announcements: implementation and 421-test validation recorded; remains IN PROGRESS pending manual accessibility/browser acceptance.
+- `WS-ED-017` precision controls and Layers & Structure interactions: source/test milestones through 426+ recorded; remains IN PROGRESS pending interactive acceptance.
+- `WS-ED-015` safe ZIP/folder import and nested CSS/image rendering: source and automated milestones recorded; real Preview/browser round-trip acceptance remains open.
+- `WS-ED-016` reusable components/design tokens: source and automated milestones recorded; linked edits, unlink/detach, cross-project round-trip and exported HTML acceptance remain open.
+
+## 3. Preview / infrastructure / safety state
+
+- Exact Step 1 Preview alias: `https://website-studio-step1-editor-accessibility.ai-creation-universe.pages.dev`.
+- Preview smoke returns HTTP 403 with Cloudflare Access denial. Latest run `47286048243`: tests and Vite build succeeded; only deployed Preview smoke failed.
+- Cloudflare Pages Preview deployment success, where recorded for a source commit, is not proof that the protected app shell/editor can be accessed.
+- Do not ask the owner to buy a Cloudflare plan, create a new service token, or repeat secret setup without evidence. Resolve the existing no-cost Access configuration with read-only diagnostics first.
+- Production `main`, Production D1, DNS, secrets, customer data, billing and paid resources remain unchanged.
+- Do not enable billable R2/Worker resources, paid plans, subscriptions or storage upgrades. Preserve the strict zero-budget rule.
+- No live payment, merchant refund, or customer transaction is claimed.
+
+## 4. Resume sequence
+
+1. Read this database, the Development Control Ledger, Granular Master Task Register, Unified Master Roadmap, Completion Plan, Final Six-Step Tracker and relevant source/tests before every continuation.
+2. Continue the first incomplete Step 1 requirement; do not redo tasks already marked DONE. Current ledger says after WS-ED-008, continue mobile/touch and Media Library implementation audits while preserving the WS-ED-015/016/017 interactive acceptance gates.
+3. Reconcile all later commits and exact-head workflow evidence before coding. Latest branch commit is `1646a9b5a0cd475e612ebe0147ae3117093133f9`; latest PR #13 is Draft/open/unmerged.
+4. For every small or large completed substep, immediately update this database, Development Control Ledger and Granular Master Task Register in the same branch/work session; update diary/traceability/completion plan when relevant.
+5. Verify each saved document by fetching it again from GitHub. Only then report it saved/completed.
+6. Do not start consolidated final QA until Website Studio development reaches 100%. Do not start Game Studio. Follow the owner's sequence for later projects.
+
+## 5. Per-step evidence record
+
+Append one record per independently completed substep with: permanent WS task ID; date; Master Plan requirement; branch; source and test commit SHAs; exact Actions run/head; pass/fail/skip totals; build result; Preview/runtime/browser/device evidence; security/production/financial safety state; status; next task ID.
+
+**Status vocabulary:** DONE; IMPLEMENTED — UNVERIFIED; IN PROGRESS; BLOCKED; PENDING; REOPENED; NOT APPLICABLE (with reason). Source code or unit tests alone never mean full end-to-end DONE.
+
+## 6. Current resume pointer
+
+**Resume from:** `website-studio-step1-editor-accessibility`, after the `WS-ED-008` 44px mobile touch-target automated validation milestone. Keep Step 1 ACTIVE.  
+**Latest full-suite evidence:** 437/437 passed at run `47285942590`; latest-head run `47286048243` confirms tests/build steps succeeded but Preview smoke failed HTTP 403.  
+**Next:** continue Step 1 source/interaction audit and Media Library implementation audit, with every completed substep recorded immediately in all control records.  
+**Never restart from 0 or mislabel 379/379 as the latest progress.**
