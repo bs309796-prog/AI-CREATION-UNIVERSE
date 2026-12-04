@@ -1,0 +1,31 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const smoke = readFileSync(new URL("../scripts/preview-smoke.mjs", import.meta.url), "utf8");
+const workflow = readFileSync(new URL("../.github/workflows/website-studio-validation.yml", import.meta.url), "utf8");
+
+test("Preview smoke defaults to the active Website Studio Step 1 branch URL", () => {
+  assert.ok(smoke.includes('process.env.PREVIEW_BASE_URL || "https://website-studio-step1-editor.ai-creation-universe.pages.dev"'));
+  assert.ok(smoke.includes('parsedBaseUrl.protocol !== "https:"'));
+  assert.ok(smoke.includes('parsedBaseUrl.hostname.endsWith(".ai-creation-universe.pages.dev")'));
+});
+
+test("Preview smoke fails when configured Cloudflare Access credentials are rejected", () => {
+  const accessStart = smoke.indexOf('if (/Cloudflare Access/i.test(pageTitle)');
+  const appShellStart = smoke.indexOf('if (!/AI Creation Universe/i.test(pageTitle)', accessStart);
+  assert.notEqual(accessStart, -1);
+  assert.notEqual(appShellStart, -1);
+  const accessHandling = smoke.slice(accessStart, appShellStart);
+  assert.ok(accessHandling.includes("if (hasAccessServiceToken)"));
+  assert.ok(accessHandling.includes("throw permanentError("));
+  assert.ok(accessHandling.includes("process.exit(0)"), "only the no-token skip path may exit successfully");
+});
+
+test("Step 1 push validation runs the authenticated Preview smoke check", () => {
+  assert.ok(workflow.includes("github.event_name == 'push'"));
+  assert.ok(workflow.includes("github.ref == 'refs/heads/website-studio-step1-editor-accessibility'"));
+  assert.ok(workflow.includes("PREVIEW_BASE_URL: https://website-studio-step1-editor.ai-creation-universe.pages.dev"));
+  assert.ok(workflow.includes("CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}"));
+  assert.ok(workflow.includes("CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}"));
+});
