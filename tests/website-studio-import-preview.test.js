@@ -9,7 +9,7 @@ test("standalone HTML import opens the imported custom-code page in Rendered Web
   const end = source.indexOf("const applyImportedWebsite", start);
   assert.ok(start >= 0 && end > start, "standalone HTML import handler boundaries must exist");
   const handler = source.slice(start, end);
-  assert.match(handler, /setWebsite\(next\);\s*setPreviewMode\("rendered"\);/);
+  assert.match(handler, /replaceWebsiteAndResetHistory\(next\);\s*setPreviewMode\("rendered"\);/);
 });
 
 test("ZIP and folder imports open the imported custom-code page in Rendered Website preview", () => {
@@ -17,7 +17,7 @@ test("ZIP and folder imports open the imported custom-code page in Rendered Webs
   const end = source.indexOf("const exportWebsite", start);
   assert.ok(start >= 0 && end > start, "shared ZIP/folder import handler boundaries must exist");
   const handlers = source.slice(start, end);
-  assert.match(handlers, /setWebsite\(next\);\s*setPreviewMode\("rendered"\);/);
+  assert.match(handlers, /replaceWebsiteAndResetHistory\(next\);\s*setPreviewMode\("rendered"\);/);
   assert.match(handlers, /applyImportedWebsite\(imported, "Website ZIP"\)/);
   assert.match(handlers, /applyImportedWebsite\(imported, "Website folder"\)/);
 });
