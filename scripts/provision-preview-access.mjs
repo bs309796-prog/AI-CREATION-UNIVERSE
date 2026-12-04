@@ -4,31 +4,16 @@ import { pathToFileURL } from "node:url";
 const API = "https://api.cloudflare.com/client/v4";
 const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
-const PROJECT_NAME = "ai-creation-universe";
 const PRODUCTION_DOMAIN = "ai-creation-universe.pages.dev";
 const PREVIEW_DOMAIN = "*.ai-creation-universe.pages.dev";
-const PREVIEW_DESTINATION_TYPES = new Set(["preview_worker", "all_preview_workers"]);
 
-export function hasPagesPreviewDestination(app, previewDomain = PREVIEW_DOMAIN) {
-  const destinations = Array.isArray(app?.destinations) ? app.destinations : [];
-  return destinations.some(destination =>
-    PREVIEW_DESTINATION_TYPES.has(destination?.type) &&
-    typeof destination?.uri === "string" &&
-    destination.uri.trim().toLowerCase() === String(previewDomain).trim().toLowerCase()
-  );
-}
-
-export function findUniquePreviewAccessApp(apps, productionDomain = PRODUCTION_DOMAIN, previewDomain = PREVIEW_DOMAIN) {
-  const matches = (Array.isArray(apps) ? apps : []).filter(item =>
-    item?.domain === productionDomain && hasPagesPreviewDestination(item, previewDomain)
-  );
+export function findUniquePreviewAccessApp(apps, productionDomain = PRODUCTION_DOMAIN) {
+  const matches = (Array.isArray(apps) ? apps : []).filter(item => item?.domain === productionDomain);
   if (matches.length === 0) {
-    throw new Error(
-      "Cloudflare Access API did not expose a unique Pages Preview destination on the expected project application. No Access policy or Pages setting was changed."
-    );
+    throw new Error("The project's Cloudflare Access application was not found by its primary hostname. No Access policy or Pages setting was changed.");
   }
   if (matches.length > 1) {
-    throw new Error("Multiple Cloudflare Access applications expose the Pages Preview destination; refusing an ambiguous verification.");
+    throw new Error("Multiple Cloudflare Access applications match the project's primary hostname; refusing an ambiguous verification.");
   }
   if (typeof matches[0]?.id !== "string" || !matches[0].id.trim()) {
     throw new Error("The matching Cloudflare Access application has no valid ID.");
@@ -91,13 +76,14 @@ async function main() {
   const apps = await cloudflareList("/accounts/" + ACCOUNT_ID + "/access/apps?per_page=100", "apps");
   const app = findUniquePreviewAccessApp(apps);
   const summary = [
-    "## Website Studio Preview Access verification",
+    "## Website Studio Preview Access application check",
     "",
     "- Cloudflare Access application: found (" + app.id + ")",
     "- Primary hostname: " + PRODUCTION_DOMAIN,
-    "- Preview destination: " + PREVIEW_DOMAIN,
+    "- Expected Pages Preview destination: " + PREVIEW_DOMAIN,
+    "- Important limitation: the Access Apps API response does not expose the Pages Settings > Preview tab's destination/policy configuration in a way this workflow can independently verify",
+    "- Required manual gate: confirm the Preview tab still shows the expected wildcard destination and intended members policy in Cloudflare Pages settings",
     "- Verification mode: read-only; no Access policies, hostnames, Pages settings, environment variables, or databases were changed",
-    "- Policy note: Cloudflare Pages Preview-tab policy membership is not independently verified by this API response; confirm it in the Pages Preview settings before enabling Preview write operations",
     "- Production configuration: untouched"
   ].join("\n");
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + "\n");
@@ -106,7 +92,7 @@ async function main() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch(error => {
-    console.error("Preview Access verification failed:", error?.message || error);
+    console.error("Preview Access application check failed:", error?.message || error);
     process.exitCode = 1;
   });
 }
