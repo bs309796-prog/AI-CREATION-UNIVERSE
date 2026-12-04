@@ -779,3 +779,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Added a tenant/order/gateway/payment/amount/currency-scoped EXISTS condition to the order-paid update. The order can transition to paid only after the same payment attempt is captured with the matching gateway payment ID and amount/currency.
 - Added a regression guard to ensure the captured-attempt dependency remains present. Exact-head Build Check 47262228559 on test commit ab7db6cb91b1c5d4713ee5cab2e8afae9947f85c: **373/373 tests passed, 0 failed, 0 skipped; Vite production build passed**.
 - Feature validation 47262228542 also passed tests/build, but deployed Preview smoke returned HTTP 403. Cloudflare Access provisioning reports Preview Access is not enabled. Production and live Razorpay remain untouched.
+
+### 4 Dec 2026 — WS-SEC-034: Read-only Cloudflare Pages Preview Access verification
+
+- Corrected the Pages Access app lookup: the Access application's primary `domain` is `ai-creation-universe.pages.dev`; the Pages Preview wildcard is represented separately in the application's `destinations` array.
+- Added strict matching for the project's `preview_worker` / `all_preview_workers` destination `*.ai-creation-universe.pages.dev`; missing, wrong-type, wrong-host, duplicate, or ID-less matches fail closed.
+- Removed Access policy creation/update and all Pages deployment configuration writes from this verifier. The existing `Legacy` policy, Pages Preview-tab policy, Preview/Production hostnames, D1 bindings, and environment variables are not modified.
+- Updated the validation workflow label to state that this job is read-only.
+- CI run `47263427575`, commit `49fb0ba62fd81ddf32ae4f0ab368fe8f7faafd6a`: regression tests **363/363 passed**, `npm run build` passed. Preview runtime smoke reached the Access gate but received HTTP 403 despite the configured service-token headers; authenticated app-shell, bundle, and API checks therefore remain unverified.
+- No production merge or deployment. PR #16 remains Draft. Next gate: determine why the Pages Preview Access policy rejects the configured service token, without changing the existing Production or Preview policy automatically.
