@@ -890,3 +890,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Exact-head Feature Validation `47271359893`: tests/build passed, but Preview smoke confirmed the response title `Error ・ Cloudflare Access`, HTTP 403, and Cloudflare server response. This establishes an Access denial (not merely a generic Cloudflare/WAF 403). App shell, JS bundle and Preview API/D1 runtime remain unverified.
 - Read-only Access policy audit still receives HTTP 403 from the policy-list API using the configured Cloudflare API token. This does not prove a Service Auth policy is absent; policy inventory is still unavailable.
 - No Access policy, Pages setting, hostname, secret, environment variable, D1/R2 resource or Production configuration was changed. PR #16 remains Draft/unmerged.
+
+## 2026-12-04 — WS-SEC-036 Reject credentialed external HTTPS links
+
+- Hardened `safeLinkTarget` so CTA links are accepted as HTTPS only after URL parsing confirms a hostname and no embedded username/password; malformed/backslash-containing HTTPS strings are rejected to the configured fallback.
+- Existing HTTPS, mailto, tel, fragment and supported internal relative links retain their behavior.
+- Added regression coverage for username-only, username/password, malformed authority and backslash URL forms.
+- Exact-head Build Check `47272061103` at `25eb41ac8f0cbb3e74ced85da6607314665f1b8b`: **369/369 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Feature Validation `47272061106`: regression tests/build passed; Preview smoke still returns HTTP 403 with title `Error ・ Cloudflare Access`. Preview app shell, JS bundle and API/D1 runtime remain unverified.
+- Production `main`, Access policies, Pages configuration, Production D1 and live payments unchanged; PR #16 remains Draft/unmerged.
