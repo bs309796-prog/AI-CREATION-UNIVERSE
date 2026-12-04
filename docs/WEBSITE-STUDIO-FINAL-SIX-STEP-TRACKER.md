@@ -858,3 +858,13 @@ Production main and Production D1 remain unchanged.
 - Preview Access provisioning now rejects `non_identity` and unknown policy decisions both before configuration changes and during read-back; `allow` and restrictive `deny` are the only accepted decisions. Regression coverage added.
 - Commits: source `c92b9f9471d3d425b3ab88d108461c95211eedbe`; tests `f7373c583af37092c2a00081ed4ad2ed6403f4c3`.
 - CI run `47257556678`: 366/366 pass, 0 fail, 0 skipped; production build passed. Preview runtime smoke skipped due missing Access service-token secrets. Production untouched; PR #15 Draft/unmerged.
+
+
+## 2026-12-04 — Latest development increments (separate from final test phase)
+
+- WS-PAY-026 COMPLETE IN SOURCE: Partial-refund route now verifies provider identity/amount/currency, checks ledger affected rows, confirms full-refund payment/order state and fails with explicit 503 reconciliation guidance on uncertain D1 writes. Three regression cases added.
+- WS-SEC-033 COMPLETE IN SOURCE: Cloudflare pagination accepts the valid empty inventory response (total_pages=0) and correctly explains that Pages Preview Access is not enabled; malformed/incomplete pagination remains fail-closed.
+- Exact-head Build Check 47261217381 on 135fe9747d4b69ac55c8d1680d02ab77b7f0d818: **369/369 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Access provisioning job is not complete: it stopped before policy mutation because Cloudflare Pages Preview Access is not enabled. Feature Preview smoke returned HTTP 403; do not count app/API runtime as passed.
+- Required owner dashboard action: Cloudflare Pages, ai-creation-universe, Settings, General, enable Access policy for Preview deployments. Then the feature branch's guarded Access setup job can be rerun by a new push. No secret values should be shared in chat.
+- R2 account activation remains blocked and must not be enabled without explicit informed approval. Production untouched; PR #15 remains Draft/unmerged.
