@@ -1045,3 +1045,14 @@ At the end of every session append:
 - Exact-head Actions run `47283595579` on `c7736d84c3fb75ee3560ce50902d53037fca9e0e`: **421/421 tests passed, 0 failed, 0 skipped**; Vite production build succeeded. Preview smoke still returned **HTTP 403 / Cloudflare Access** at the exact Step 1 branch hostname (cf-ray `a648d7526e1c2f26-LAX`). Thus browser/editor acceptance remains blocked; do not interpret CI smoke failure as a test/build failure.
 - PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, DNS, billing and customer data unchanged; no paid plan or resource used.
 - Next: continue keyboard/mobile interaction review of Layers & Structure selection and reordering; keep the Access 403 as a separately tracked Preview acceptance blocker.
+
+
+## 2026-12-04 — Layers & Structure native navigation and multi-selection
+
+- Audit found the Layers & Structure panel declared ARIA `role="tree"` / `treeitem` semantics but did not implement the required arrow-key tree navigation pattern. This could mislead assistive technology and keyboard users.
+- Replaced the unsupported ARIA tree pattern with native nested `ul/li` lists and ordinary labelled buttons. The panel now explicitly explains Tab navigation and Ctrl/Cmd-click multi-selection. Section buttons expose descriptive accessible names and `aria-pressed` selection state.
+- Added Ctrl/Cmd-click multi-selection in the Layers panel for sections on the active page; selecting a section on a different page resets selection to that section to avoid mixing page scopes.
+- Regression coverage updated in `tests/website-editor-controls-accessibility.test.js` and `tests/website-studio-layers-tree.test.js`; source commit `0487b6925aad9c40a0f2a43416e6567bda3584cc`, final tests commits `a392d7aa4f25054001fd712c702594770a7cd812` and `ee4aeb86f52d284d072002e53be41b9249143dec`.
+- Exact tested head `ee4aeb86f52d284d072002e53be41b9249143dec`, Actions run `47283974910`: **422/422 tests passed, 0 failed, 0 skipped**; Vite production build succeeded. Preview smoke returned HTTP 403 from Cloudflare Access, so manual browser/mobile acceptance remains blocked.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, DNS, billing and customer data unchanged. No paid services used.
+- Next: continue editor keyboard/mobile interaction audit, then return to the outstanding import/export and browser acceptance tasks when the existing Preview access path permits.
