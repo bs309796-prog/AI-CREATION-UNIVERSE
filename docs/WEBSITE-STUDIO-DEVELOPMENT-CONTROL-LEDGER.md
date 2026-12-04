@@ -1204,3 +1204,10 @@ At the end of every session append:
 - Production build: PASS; Vite 6.4.6, 1658 modules transformed, built in 2.82s. Advisory remains: app JS chunk 605.91 kB exceeds 500 kB warning threshold.
 - Preview smoke: FAIL/BLOCKED at first homepage request, HTTP 403 Cloudflare Access; cf-ray a64a605489701ee8-MSP; no app-shell/browser acceptance obtained.
 - Therefore overall workflow conclusion is failure solely at Preview smoke; automated tests and build passed. WS-ED-015 remains IN PROGRESS pending authorized Access resolution and real browser import/render/export round-trip acceptance. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no Access policy/secrets edits, paid resources or production deployment.
+
+
+## 2026-12-04 — WS-ED-015 folder-import single-read optimization
+- Prior exact-head workflow run 47323319714, tested head 58358707af94903acd619a45a722d18e36699ecb: **447/447 tests passed, 0 failed, 0 skipped**; production build PASS (Vite built in 3.17s). Preview smoke failed HTTP 403 Cloudflare Access; cf-ray a64a630afb178970-IAD. Workflow conclusion failed only at Preview smoke; no browser acceptance.
+- Source change commit: 8fdd716cde7c4ef05892ecf949037b53d6e72a89. Folder import now reads each selected file once, reuses the same bounded byte buffer for CRC and import pipeline, and rejects a file whose actual byte length differs from its selected metadata size.
+- Regression test commit: 9961b0ee284a0e2c406c3b08f948c9088fc6dcaf; asserts HTML and asset File.arrayBuffer() are each called exactly once.
+- Exact-head CI for this new test is pending; do not count 448/448 as passed until workflow finishes. WS-ED-015 remains IN PROGRESS pending interactive Preview/browser acceptance, import/render/export round-trip and failure-preservation checks. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no Access policy/secrets changes, paid resources or production deployment.
