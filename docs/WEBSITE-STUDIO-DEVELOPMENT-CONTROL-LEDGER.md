@@ -1261,3 +1261,10 @@ At the end of every session append:
 - No app-shell/browser/device acceptance was obtained. WS-ED-015 stays IN PROGRESS for authorized Preview access plus interactive ZIP/folder import, nested asset rendering, export/re-import and failed-import project-preservation checks.
 - PR #13 remains OPEN/DRAFT/UNMERGED. Production main, D1, DNS and secrets unchanged; no paid resources or deployment.
 - Next action: continue source/test audit of the remaining Step 1 editor tasks without bypassing Access or weakening the smoke test. Owner-side Access credential/hostname policy review is required before protected Preview acceptance.
+
+
+## 2026-12-04 — WS-ED-007 reorder live-announcement test hardening
+- Commit `86933c46c736d4f4ac36b2fdbfdf2d4b7a37bee4` adds two checks for page/section reorder announcements and atomic live feedback.
+- Exact-head workflow `47396877174`, job `145264643969`: **452/452 tests PASS, 0 failed, 0 skipped**; Vite production build PASS (3.49 s).
+- Preview smoke alone fails HTTP 403 Cloudflare Access (cf-ray `a64cd57c9fb46183-ORD`). No browser/screen-reader acceptance; no Access policy/secrets changes. WS-ED-007 stays IN PROGRESS pending manual keyboard/screen-reader acceptance.
+- PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no paid resources or deployment. Next: continue first incomplete Step 1 task and preserve Preview/browser acceptance as an explicit gate.
