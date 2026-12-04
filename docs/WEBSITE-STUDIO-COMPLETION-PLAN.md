@@ -2015,3 +2015,12 @@ The Preview Access provisioner now retrieves every page of Cloudflare Access app
 
 
 **Validation update — pagination metadata consistency (2026-12-04):** Exact-head workflow `47227899901` on test commit `dd46412829c41c6007b7d0afa686e108278696c8` passed **359/359 tests, 0 failed, 0 skipped**, and Vite build passed. New regression verifies inconsistent Cloudflare page totals fail closed. Preview D1 workflow `47227889078` succeeded (27 migrations, claim-token schema and Preview binding verified; Production D1 distinct/unchanged). PR validation skipped Preview runtime smoke; Access/service-token gate remains open. Production unchanged.
+
+
+## 2026-12-04 — WS-SEC-028 validated; WS-SEC-029 pending
+
+- Latest branch-head feature validation workflow `47256133681` on `1df1a47126080455512077aea22a73372dff7606` completed successfully: **362/362 tests passed, 0 failed, 0 skipped**; Vite production build passed (1,651 modules transformed). This confirms WS-SEC-028 and supersedes the prior 361/361 count.
+- Preview deployed smoke was skipped on this pull-request validation. Cloudflare Access owner-only app/API runtime remains unverified.
+- Additional review found that a malformed Access policy read-back selector (for example a numeric or object value instead of an email string) could throw during verification. Updated `isVerifiedOwnerOnlyAccessPolicy` to validate types and return false for malformed/blank owner selectors; added regression coverage. Source commit `69e04f481f22533c4777a8b134a77d94847a8e00`; test commit `fdafe1a140728d8a74bc3cf0c1c4845c33ffa934`.
+- New validation runs for the latest code/test head are queued/pending: feature validation `47256382872`, build check `47256382875`. Do not count the added test as passed until these exact-head runs finish successfully.
+- Production `main`, Production D1, live credentials, and live Razorpay transactions remain unchanged; PR #15 remains Draft/unmerged.
