@@ -821,3 +821,12 @@ For every task update, record:
 - Commits: helper `b0108198ce0597f3400cb366a77331f2b343f0b9`; tests `bfebb5ff8da0d87ea8b7d049ea23f9a376a85f87`; integration `fb412a8b3e3633dc670272ad54b18b5191480494`.
 - Exact-head run `47319003317`: **440/440 tests passed, 0 failed, 0 skipped; Vite production build passed**. Preview smoke returned HTTP 403 from Cloudflare Access; real browser keyboard acceptance remains NOT VERIFIED.
 - Remaining WS-ED-009 acceptance: editor undo/redo sequences, native text undo preservation, project switching, import/load reset, reload and keyboard operation in Preview/browser.
+
+### WS-ED-009 follow-up — same-ID project replacement history isolation (2026-12-04)
+
+- **Status:** IMPLEMENTED — CI PENDING; interactive acceptance NOT VERIFIED.
+- Fixed a gap where undo/redo stacks could survive replacing the active document with a private backup or cloud/local snapshot carrying the same `projectId`.
+- New helper clears undo/redo refs and React state and resets the prior snapshot before document replacement.
+- Wired to: local Load, private JSON Import, cloud project shortcut open, cloud Load and cloud version Restore.
+- Commits: implementation `eb0c5ce37244ed938f50c2f964e9a29c08e0c21a`; regression test `c6d35236c1efd76f46efdc737f1deed8265aead1`.
+- Exact-head CI run `47319659574` currently in progress; test/build/Preview outcome pending.
