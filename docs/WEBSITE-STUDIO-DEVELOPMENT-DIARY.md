@@ -795,3 +795,11 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - The Pages Preview-tab configuration supplied by the owner remains the authoritative manual evidence; the workflow no longer tries to infer or mutate that managed configuration.
 - Preview smoke still returned HTTP 403 when sending the configured service-token headers. Cloudflare's current documentation states that with Strict Service Token Authentication enabled, only **Service Auth** policies authorize service tokens; ordinary **Allow** policies are ignored. The currently reported Pages Preview policy is `Allow Members - Cloudflare Pages`, so this is a plausible explanation for the 403. No policy has been changed; verify service-token policy support/assignment for Preview before changing anything.
 - Official references: Cloudflare Service Tokens docs (strict service-token behavior) and Access policy docs (Service Auth action).
+
+### WS-SEC-034 final verification correction — 4 Dec 2026
+
+- The Access Apps API did not return an exact root-hostname match for the Pages-managed app. The verifier therefore reports **manual verification required** and exits safely; it does not claim to have verified the Preview destination or policy.
+- Final code commit `c286ad4f0fc788412b08290cb88debfc758f8df1`; Actions run `47263800507` completed **success**: script syntax passed, **363/363 tests passed**, Vite production build passed, and the read-only/manual-gate Access job passed.
+- Separate Preview runtime smoke in validation run `47263800371` remains **failed with HTTP 403** while service-token headers were sent. No authenticated app-shell/bundle/API check is complete.
+- Cloudflare documents that Strict Service Token Authentication requires a Service Auth policy and ignores ordinary Allow policies. The reported Preview policy is `Allow Members - Cloudflare Pages`; this likely explains the token denial, but it must be verified in Access logs/policy configuration. No policy was changed.
+- PR #16 remains Draft and unmerged. Production `main`, Production D1, Preview D1, Pages bindings, and Access policies remain untouched.
