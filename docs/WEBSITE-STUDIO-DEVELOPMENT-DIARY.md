@@ -762,3 +762,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Added regression coverage for the empty inventory and retained invalid/incomplete pagination tests. Exact-head Build Check 47261217381 passed 369/369 tests and Vite build.
 - The Access setup now reaches the expected actionable message: enable Access policy for Preview deployments in Cloudflare Pages, ai-creation-universe, Settings, General, then rerun. The API token, account ID and owner email secrets are present; no policy or Pages setting was changed by the failed attempt.
 - Preview smoke remains blocked with HTTP 403 until the Pages Preview Access app/policy exists. Production remains unchanged; no R2 activation or billable resource creation occurred.
+
+
+## 2026-12-04 — WS-PAY-027 legacy full-refund reconciliation hardening
+
+- The follow-up audit found the legacy full-refund action had the same acknowledgement gap as the partial-refund action: it did not check the payment-ledger batch result or verify that the order reached refunded state before returning success.
+- The legacy route now validates Razorpay payment ID/amount/currency, checks the payment-ledger affected-row result and reads back the attempt when needed, verifies the order refund state, and returns HTTP 503 with do-not-retry/reconcile guidance when a database batch is uncertain or throws.
+- The order transition is now guarded by an EXISTS condition requiring the matching payment attempt to already be marked refunded with the same gateway refund ID. This prevents the order from being marked refunded if the payment-ledger update did not succeed.
+- Added three regressions: zero-row payment-ledger write, unconfirmed order transition, and thrown D1 batch. Exact-head Build Check 47261941053 on 6b2f16f629162dcd74553e7780a801c5dc140077: **372/372 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Preview Access provisioning remains blocked until Pages Preview Access is enabled; no Production changes or live refund attempts.
