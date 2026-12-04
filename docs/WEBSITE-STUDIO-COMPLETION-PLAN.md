@@ -2120,3 +2120,10 @@ The Preview Access provisioner now retrieves every page of Cloudflare Access app
 - [x] Add regression coverage where the payment-ledger batch statement affects zero rows; order must remain paid and webhook event must remain retryable.
 - [x] Build Check `47267442690`: **368/368 tests passed, 0 failed, 0 skipped; Vite production build passed**.
 - [ ] Preview app/API runtime verification remains blocked by HTTP 403; no production changes.
+
+
+### WS-PAY-032 — Cumulative partial-refund webhook dependency
+- [x] Gate the order-refunded transition on the matching payment attempt being refunded and the exact processed refund ledger entry being present.
+- [x] Require cumulative processed refund amount to cover the captured payment amount.
+- [x] Add regression coverage for zero-row payment finalization; the order must remain paid.
+- [ ] Exact-head test/build validation pending.
