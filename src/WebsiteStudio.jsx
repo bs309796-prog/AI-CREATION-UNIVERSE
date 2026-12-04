@@ -4503,7 +4503,7 @@ export default function WebsiteStudio({ onBack }) {
               style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 7, alignItems: "center" }}>
               <button type="button" style={{ ...buttonStyle, flex: 1, minWidth: 120, textAlign: "left", background: activePage?.id === page.id ? "#ede9fe" : "#fff" }}
                 aria-current={activePage?.id === page.id ? "page" : undefined}
-                onClick={() => { setActivePageId(page.id); setActiveSectionId(null); }}>
+                onClick={() => { setActivePageId(page.id); setActiveSectionId(null); setSelectedSectionIds([]); }}>
                 ⠿ {page.title} <small>/{page.slug === "index" ? "" : page.slug}</small>
               </button>
               <button type="button" style={buttonStyle} title="Move page up" aria-label={`Move page ${page.title} up`} aria-describedby="ws-page-reorder-help" disabled={index === 0} onClick={() => movePage(index, -1)}>↑</button>
