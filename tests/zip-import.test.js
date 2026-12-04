@@ -497,3 +497,21 @@ test("ZIP importer resolves real JSZip linked CSS and embeds HTML and CSS assets
   assert.equal(result.importedAssetCount, 2);
   assert.equal(result.warnings.some(warning => warning.includes("missing") || warning.includes("unsupported")), false);
 });
+
+
+test("ZIP reference resolver rejects encoded traversal, malformed escapes and encoded separators", () => {
+  for (const reference of [
+    "%2e%2e/secret.webp",
+    "%2E%2E/%2e%2e/secret.webp",
+    "images%2f..%2fsecret.webp",
+    "images%5c..%5csecret.webp",
+    "%ZZ/hero.webp",
+    "images/%00hero.webp"
+  ]) {
+    assert.equal(resolveWebsiteZipReference("pages/index.html", reference), "", reference);
+  }
+  assert.equal(
+    resolveWebsiteZipReference("pages/css/site.css", "../images/hero.webp?width=800#preview"),
+    "pages/images/hero.webp"
+  );
+});
