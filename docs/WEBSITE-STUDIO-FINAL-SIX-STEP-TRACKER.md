@@ -876,3 +876,10 @@ Production main and Production D1 remain unchanged.
 - Three regression cases cover zero-row payment update, unconfirmed order transition and thrown D1 batch.
 - Exact-head Build Check 47261941053: **372/372 tests passed, 0 failed, 0 skipped; Vite production build passed**.
 - Preview Access remains the only immediate Pages runtime gate: enable Access policy for Preview deployments in Cloudflare Pages Settings → General. Do not merge to Production or claim runtime verification yet.
+
+
+## 2026-12-04 — WS-PAY-028 customer payment verification guard
+
+- WS-PAY-028 COMPLETE IN SOURCE: The verify_online_payment endpoint can no longer mark an order paid unless the exact matching tenant-scoped Razorpay payment attempt is captured. The SQL transition verifies project, order, gateway order, payment ID, amount and currency.
+- Regression guard added. Exact-head Build Check 47262228559: **373/373 tests passed, 0 failed, 0 skipped; Vite build passed**.
+- Feature Preview smoke still returns HTTP 403 because Pages Preview Access is not enabled. Production untouched; PR #16 remains Draft.
