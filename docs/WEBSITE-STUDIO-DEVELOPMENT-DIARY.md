@@ -936,5 +936,6 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Hardened `archiveEntrySize` so missing, string-coerced, negative, or unsafe-integer uncompressed-size metadata returns `Infinity` rather than zero. Existing aggregate (15 MB), selected HTML (5 MB), and per-image (200 KB / 750 KB aggregate) checks now reject malformed metadata instead of treating it as a zero-byte entry.
 - Added regression coverage for missing, string, negative and unsafe-integer size metadata.
 - Source commit: `97b2b8682849ea230e793a458b1b1819f48bfbad`; test commit: `e96595ddfaa574551077f90d86193092b50c011a`.
-- Exact-head CI runs 47274471777 and 47274471793 queued; no test/build result claimed yet.
+- Exact-head Build Check `47274476075` at `e96595ddfaa574551077f90d86193092b50c011a`: **372/372 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Feature Validation `47274476175`: tests/build passed; Preview smoke still fails with Cloudflare Access HTTP 403, so deployed Preview runtime remains unverified.
 - Preview remains blocked by Cloudflare Access HTTP 403. Feature branch only; Production unchanged.
