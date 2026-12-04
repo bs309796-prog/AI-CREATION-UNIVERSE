@@ -2174,3 +2174,11 @@ The Preview Access provisioner now retrieves every page of Cloudflare Access app
 - [x] Feature Validation `47271359893` confirms HTTP 403 response title `Error ・ Cloudflare Access`; this is an Access denial, not an unidentified WAF/origin response.
 - [ ] Read-only Access policy inventory remains blocked because the configured API token receives HTTP 403 from the policy-list endpoint. This does not prove Service Auth policy absence. Add Account-level **Access: Apps and Policies — Read** to the existing API token, rerun the audit, and verify the existing service token is included in the applicable Service Auth policy.
 - [ ] After Access is correctly configured, rerun Preview smoke to verify app shell, JS bundle and isolated API/D1 runtime. Production remains untouched.
+
+
+### WS-SEC-036 — Credentialed external HTTPS link rejection
+- [x] Parse external HTTPS CTA links and require a valid hostname with no embedded username/password.
+- [x] Reject malformed/backslash-containing HTTPS values while preserving supported HTTPS, mailto, tel, fragment and internal relative destinations.
+- [x] Add regression coverage for username-only, username/password, malformed authority and backslash URL forms.
+- [x] Build Check `47272061103`: **369/369 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- [ ] Preview runtime remains blocked by Cloudflare Access HTTP 403; app shell, JS bundle and isolated API/D1 runtime are not verified. Production unchanged.
