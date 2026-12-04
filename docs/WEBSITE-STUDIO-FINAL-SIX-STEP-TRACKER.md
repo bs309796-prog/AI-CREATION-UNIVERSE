@@ -972,3 +972,12 @@ Production main and Production D1 remain unchanged.
 - Added four credentialed/malformed URL regression cases. Exact-head Build Check `47272061103`: **369/369 tests passed, 0 failed, 0 skipped; Vite build passed**.
 - Feature Validation `47272061106`: tests/build passed; Preview smoke still receives HTTP 403 titled `Error ・ Cloudflare Access`. Preview runtime remains unverified until the Access policy/API-read permission blocker is resolved.
 - Production `main`, Production D1, live payments and Cloudflare Access policies unchanged; PR #16 remains Draft/unmerged.
+
+
+### WS-SEC-037 — Generated hero-image referrer privacy
+- [x] Render generated external hero images with `referrerpolicy="no-referrer"` so third-party image hosts do not receive the visitor's originating website URL through the Referer header.
+- [x] Resolve the validated hero image once per section and add asynchronous image decoding without changing the accepted image URL policy.
+- [x] Add a renderer regression test for the no-referrer and async-decoding attributes.
+- [x] Exact-head Build Check `47272671270` at `fbb2515374dc76d997895ca36ab85d5b04bd1c98`: **370/370 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- [ ] Feature Validation `47272671335`: regression tests/build passed, but deployed Preview smoke still returns HTTP 403 titled `Error ・ Cloudflare Access`; Preview app shell, JS bundle and API/D1 runtime remain unverified.
+- Feature branch only. Production `main`, Pages/Access configuration, Production D1/R2 and live payments unchanged; PR #16 remains Draft/unmerged.
