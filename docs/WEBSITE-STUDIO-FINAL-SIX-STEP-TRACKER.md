@@ -1032,3 +1032,15 @@ Production main and Production D1 remain unchanged.
 - [ ] Feature Validation `47275174543`: Preview smoke blocked by Cloudflare Access HTTP 403.
 - [ ] Preview runtime remains blocked by Cloudflare Access HTTP 403.
 - Feature branch only; Production unchanged.
+
+
+## WS-REC-002 — Local history and project recovery
+
+- [x] Validate local history JSON and root type before presenting restore points.
+- [x] Skip damaged entries while retaining valid snapshots.
+- [x] Retain the newest five valid restore points.
+- [x] Guard restore/open operations so damaged project data does not replace current editor state.
+- [x] Add regression tests for malformed, mixed, empty and over-limit histories.
+- [ ] Exact-head CI pending (runs `47275432616` / `47275432641`).
+- [ ] Preview runtime remains blocked by Cloudflare Access HTTP 403.
+- Feature branch only; Production unchanged.
