@@ -188,9 +188,13 @@ test("supports Cloudflare list responses wrapped in a named result array", async
 
 test("fails closed on invalid or incomplete Cloudflare pagination metadata", async () => {
   const { collectCloudflarePages } = await import("../scripts/provision-preview-access.mjs");
+  const empty = await collectCloudflarePages(async () => ({
+    result: [], result_info: { total_pages: 0 }
+  }), "policies");
+  assert.deepEqual(empty, []);
   await assert.rejects(
     () => collectCloudflarePages(async () => ({
-      result: [], result_info: { total_pages: 0 }
+      result: [], result_info: { total_pages: 101 }
     }), "policies"),
     /invalid or excessive page count/
   );
