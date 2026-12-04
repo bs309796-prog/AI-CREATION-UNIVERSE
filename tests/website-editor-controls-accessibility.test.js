@@ -49,7 +49,7 @@ test("exact numeric controls keep an editable draft and clamp only on commit", (
     "useEffect(() => setDraft(String(value)), [value])",
     "onChange={event => setDraft(event.target.value)}",
     "onBlur={commitDraft}",
-    "Math.min(max, Math.max(min, Math.round(parsed)))"
+    "normalizeBoundedIntegerDraft(draft, min, max)"
   ]) assert.ok(source.includes(snippet), "missing bounded numeric input behavior: " + snippet);
   for (const id of [
     "ws-section-padding-y-exact",
