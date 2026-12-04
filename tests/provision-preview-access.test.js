@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { findUniquePreviewAccessApp, collectCloudflarePages } from "../scripts/provision-preview-access.mjs";
+import { findUniquePreviewAccessApp, collectCloudflarePages, summarizeServiceAuthPolicies } from "../scripts/provision-preview-access.mjs";
 
 const PRODUCTION_DOMAIN = "ai-creation-universe.pages.dev";
 const app = { id: "pages-access-app", domain: PRODUCTION_DOMAIN };
@@ -59,4 +59,29 @@ test("fails closed when Cloudflare changes total_pages between list responses", 
     return { result: [{ id: "record-" + page }], result_info: { page, total_pages: page === 1 ? 3 : 1 } };
   }, "apps"), /pagination metadata changed between pages/);
   assert.deepEqual(requested, [1, 2]);
+});
+
+test("summarizes service-token policies without exposing token identifiers", () => {
+  const summary = summarizeServiceAuthPolicies([
+    { name: "Members Allow", decision: "allow", include: [{ email: { email: "owner@example.com" } }] },
+    { name: "CI Preview Service Token", decision: "non_identity", include: [{ service_token: { token_id: "secret-token-id" } }] },
+    { name: "mTLS Automation", decision: "non_identity", include: [{ certificate: {} }] },
+    { name: "Tagged Service Tokens", decision: "non_identity", include: [{ service_token_tag: { key: "env", value: "ci" } }] }
+  ]);
+  assert.deepEqual(summary, {
+    totalPolicies: 4,
+    serviceAuthPolicyCount: 3,
+    serviceTokenPolicyCount: 2,
+    serviceTokenPolicyNames: ["CI Preview Service Token", "Tagged Service Tokens"]
+  });
+  assert.equal(JSON.stringify(summary).includes("secret-token-id"), false);
+});
+
+test("reports an empty policy inventory as no Service Auth authorization", () => {
+  assert.deepEqual(summarizeServiceAuthPolicies([]), {
+    totalPolicies: 0,
+    serviceAuthPolicyCount: 0,
+    serviceTokenPolicyCount: 0,
+    serviceTokenPolicyNames: []
+  });
 });
