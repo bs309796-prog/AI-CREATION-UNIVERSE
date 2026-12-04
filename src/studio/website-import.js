@@ -18,7 +18,7 @@ export function resolveArchivePath(baseFilePath, reference) {
   // absolute, drive-qualified, backslash, control-character and traversal paths
   // before resolving a relative asset against its directory.
   if (!baseRaw || baseRaw.startsWith("/") || baseRaw.startsWith("//") ||
-      baseRaw.includes("\\\\") || /[\\u0000-\\u001f\\u007f]/.test(baseRaw)) return "";
+      baseRaw.includes("\\") || /[\u0000-\u001f\u007f]/.test(baseRaw)) return "";
   const baseSegments = baseRaw.split("/");
   if (baseSegments.some(segment => segment === "." || segment === ".." || segment.includes(":"))) return "";
   const base = baseSegments.slice(0, -1).filter(Boolean);
