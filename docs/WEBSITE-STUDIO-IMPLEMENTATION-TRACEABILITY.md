@@ -1125,3 +1125,6 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Preview smoke reached Cloudflare Access sign-in HTML. `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` remain unavailable; app shell, JS bundle and API runtime were not tested. Preview runtime is not verified and `PREVIEW_DB_ISOLATED` remains unset/false.
 - Owner still needs to configure `PREVIEW_ACCESS_EMAIL`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`, then run manual Website Studio Preview Access Setup and rerun runtime smoke.
 - Production `main`, Production D1, live credentials and Razorpay live transactions remain unchanged; PR #15 remains Draft/unmerged.
+
+
+| WS-SEC-032 | Preview Access policy decision validation | `scripts/provision-preview-access.mjs`; `tests/provision-preview-access.test.js` | Reject `non_identity` and unknown decisions before write and in read-back; retain `allow`/`deny` support | `c92b9f9471d3d425b3ab88d108461c95211eedbe`; tests `f7373c583af37092c2a00081ed4ad2ed6403f4c3` | CI `47257556678`: 366/366 pass; build pass | Preview runtime not verified; Access secrets required |
