@@ -13,10 +13,13 @@ export function isVerifiedOwnerOnlyAccessPolicy(policy, ownerEmail) {
   const include = Array.isArray(policy?.include) ? policy.include : [];
   const exclude = Array.isArray(policy?.exclude) ? policy.exclude : [];
   const require = Array.isArray(policy?.require) ? policy.require : [];
-  return policy?.name === "Allow Website Studio owner Preview access" &&
+  const includedEmail = include[0]?.email?.email;
+  return typeof expectedEmail === "string" && expectedEmail.length > 0 &&
+    typeof includedEmail === "string" &&
+    policy?.name === "Allow Website Studio owner Preview access" &&
     policy?.decision === "allow" &&
     include.length === 1 &&
-    include[0]?.email?.email?.toLowerCase() === expectedEmail &&
+    includedEmail.trim().toLowerCase() === expectedEmail &&
     exclude.length === 0 &&
     require.length === 0;
 }
