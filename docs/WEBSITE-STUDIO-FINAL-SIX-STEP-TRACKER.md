@@ -906,3 +906,11 @@ Production main and Production D1 remain unchanged.
 - Source `85475335333c9e94469b9a2cd927ae6848142a38`; test `3304ca80c917dd45fd0128d205459c63ba4ff7c8`.
 - Build Check `47267442690`: **368/368 tests passed, 0 failed, 0 skipped; Vite production build passed**.
 - Feature validation `47267442617` still fails Preview smoke with HTTP 403; app/API runtime not verified. PR #16 remains Draft/unmerged; Production untouched.
+
+
+## 2026-12-04 — WS-PAY-032 cumulative partial-refund webhook guard
+
+- WS-PAY-032 IMPLEMENTED IN SOURCE: The cumulative partial-refund webhook can only mark the order refunded after the matching payment attempt is refunded and the processed refund ledger proves the full captured amount has been returned.
+- Added regression coverage forcing a zero-row payment-finalization write; order remains paid and webhook event is not acknowledged as processed.
+- Source `9aff95725ded488f764fa12f626e295e5186f3a5`; test `ca743b138f466bddd1cf623250aa5f2307596cce`. Exact-head CI pending.
+- Production untouched; Preview runtime still requires separate HTTP 403 resolution.
