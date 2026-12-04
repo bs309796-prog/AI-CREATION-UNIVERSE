@@ -955,3 +955,12 @@ Production main and Production D1 remain unchanged.
 - Feature Validation `47270595710`: Preview homepage HTTP 403; current Cloudflare API token also cannot read Access policies (HTTP 403), so Service Auth policy presence remains unverified.
 - Commits: source `502f0bf43dd52ab45e148307561e6a80cfc5f030`; test `8d329433eab11b1a098d8c2123ed97339bc2b325`.
 - Production and Cloudflare Access configuration unchanged.
+
+
+## 2026-12-04 — WS-SEC-035 Preview Access 403 diagnosis
+
+- WS-SEC-035 COMPLETE IN SOURCE: Preview smoke now emits safe metadata and differentiates Cloudflare Access denial, challenge response, and unknown 403 without exposing response body or credentials.
+- Added three regression tests. Exact-head Build Check `47271359877`: **368/368 tests passed, 0 failed, 0 skipped; Vite build passed**.
+- Feature Validation `47271359893` confirms the response title is `Error ・ Cloudflare Access`; this is an Access denial. The policy inventory endpoint also returns HTTP 403 to the current API token, so the exact Service Auth policy is not yet visible and its absence must not be assumed.
+- Next owner step: add Account-level **Access: Apps and Policies — Read** to the existing Cloudflare API token in GitHub Actions, then rerun read-only policy audit. Do not create additional tokens or modify Access policies yet.
+- Preview runtime remains blocked; app shell, bundle and API/D1 isolation are not verified. Production `main`, Production D1 and live payments untouched; PR #16 remains Draft/unmerged.
