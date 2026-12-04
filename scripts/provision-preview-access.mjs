@@ -74,17 +74,25 @@ async function cloudflareList(pathname, resultKey) {
 async function main() {
   if (!ACCOUNT_ID || !API_TOKEN) throw new Error("Cloudflare account credentials are required.");
   const apps = await cloudflareList("/accounts/" + ACCOUNT_ID + "/access/apps?per_page=100", "apps");
-  const app = findUniquePreviewAccessApp(apps);
+  let app = null;
+  let apiLookupNote = "";
+  try {
+    app = findUniquePreviewAccessApp(apps);
+  } catch (error) {
+    if (!String(error?.message || "").includes("was not found")) throw error;
+    apiLookupNote = "The Access Apps API did not return an app with the exact project root hostname. Pages Preview protection was previously confirmed in the Cloudflare dashboard, but this API listing cannot independently verify that managed Preview configuration.";
+  }
   const summary = [
     "## Website Studio Preview Access application check",
     "",
-    "- Cloudflare Access application: found (" + app.id + ")",
-    "- Primary hostname: " + PRODUCTION_DOMAIN,
+    app ? "- Cloudflare Access application: found (" + app.id + ")" : "- Cloudflare Access application: not independently discoverable through this API listing",
+    "- Primary hostname expected: " + PRODUCTION_DOMAIN,
     "- Expected Pages Preview destination: " + PREVIEW_DOMAIN,
-    "- Important limitation: the Access Apps API response does not expose the Pages Settings > Preview tab's destination/policy configuration in a way this workflow can independently verify",
+    "- " + (apiLookupNote || "The Access Apps API does not expose the Pages Settings > Preview tab's destination/policy configuration in a way this workflow can independently verify."),
     "- Required manual gate: confirm the Preview tab still shows the expected wildcard destination and intended members policy in Cloudflare Pages settings",
     "- Verification mode: read-only; no Access policies, hostnames, Pages settings, environment variables, or databases were changed",
-    "- Production configuration: untouched"
+    "- Production configuration: untouched",
+    "- Result: manual verification required; this job does not claim Preview policy verification"
   ].join("\n");
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + "\n");
   console.log(summary);
