@@ -94,3 +94,17 @@ test("history shortcuts require a command modifier and reject Alt combinations",
   assert.equal(getWebsiteHistoryShortcut({ key: "z", ctrlKey: true, altKey: true, target }), null);
   assert.equal(getWebsiteHistoryShortcut({ key: "Escape", ctrlKey: true, target }), null);
 });
+
+
+test("replacing local, imported, cloud or restored projects clears both history stacks", () => {
+  const source = readFileSync(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  assert.match(source, /const replaceWebsiteAndResetHistory = nextWebsite =>/);
+  assert.match(source, /historyProjectIdRef\.current = nextWebsite\.projectId/);
+  assert.match(source, /previousWebsiteRef\.current = nextWebsite/);
+  assert.match(source, /skipHistoryRef\.current = true/);
+  assert.match(source, /undoStackRef\.current = \[\]/);
+  assert.match(source, /redoStackRef\.current = \[\]/);
+  assert.match(source, /setUndoStack\(\[\]\)/);
+  assert.match(source, /setRedoStack\(\[\]\)/);
+  assert.equal((source.match(/replaceWebsiteAndResetHistory\(/g) || []).length, 6);
+});
