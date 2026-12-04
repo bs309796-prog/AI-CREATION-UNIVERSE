@@ -912,7 +912,7 @@ Production main and Production D1 remain unchanged.
 
 - WS-PAY-032 IMPLEMENTED IN SOURCE: The cumulative partial-refund webhook can only mark the order refunded after the matching payment attempt is refunded and the processed refund ledger proves the full captured amount has been returned.
 - Added regression coverage forcing a zero-row payment-finalization write; order remains paid and webhook event is not acknowledged as processed.
-- Source `9aff95725ded488f764fa12f626e295e5186f3a5`; test `ca743b138f466bddd1cf623250aa5f2307596cce`. Exact-head CI pending.
+- Source `9aff95725ded488f764fa12f626e295e5186f3a5`; test `ca743b138f466bddd1cf623250aa5f2307596cce`. Build Check `47268585861`: **371/371 tests passed, 0 failed, 0 skipped; Vite production build passed**. Feature Validation `47268585881` still fails Preview smoke with HTTP 403.
 - Production untouched; Preview runtime still requires separate HTTP 403 resolution.
 
 
