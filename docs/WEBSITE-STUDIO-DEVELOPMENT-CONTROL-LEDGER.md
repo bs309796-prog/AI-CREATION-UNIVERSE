@@ -1246,3 +1246,9 @@ At the end of every session append:
 - Tested head `400bfa659bc619df75fd70bece3265dced280c3c`, job `145259065496`: **450/450 tests passed, 0 failed, 0 skipped**; Vite build PASS.
 - Preview smoke remains the sole failing step: HTTP 403 Cloudflare Access. This is not app/browser acceptance and does not demonstrate an importer defect.
 - Bundle-size advisory remains non-fatal. WS-ED-015 IN PROGRESS pending interactive import/render/export checks. Production main/D1 unchanged; PR #13 remains open/draft/unmerged.
+
+
+## 2026-12-04 — Preview Access service-token diagnosis — run 47395464994
+- Exact head `ff6a184f03b6fa369b9640de70ced8d1732ca092`; tests **450/450 PASS**, build PASS.
+- Preview smoke fails HTTP 403 through the script's configured-token-rejected branch. Both GitHub Actions token fields are present, but Access rejects the token for this Preview hostname/policy. Never log secret values. Resolution requires owner-authorized review of token validity/hostname policy; no secrets or Access policy were modified.
+- No app/browser acceptance. WS-ED-015 remains IN PROGRESS; PR #13 open/draft/unmerged; Production main/D1 unchanged.
