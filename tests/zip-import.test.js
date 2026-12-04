@@ -262,6 +262,26 @@ test("Folder import rejects duplicate and traversal paths before reading file by
   );
 });
 
+test("Folder import ignores macOS metadata without reading or counting it", async () => {
+  let metadataReads = 0;
+  const metadata = fakeFolderFile("site/__MACOSX/._index.html", "metadata");
+  metadata.arrayBuffer = async () => { metadataReads += 1; return new TextEncoder().encode("metadata").buffer; };
+  const dsStore = fakeFolderFile("site/.DS_Store", "metadata");
+  dsStore.arrayBuffer = async () => { metadataReads += 1; return new TextEncoder().encode("metadata").buffer; };
+  class Parser { parseFromString() { return new FakeImportDocument(); } }
+  const result = await prepareWebsiteFolderImport([
+    fakeFolderFile("site/index.html", "<html><body><h1>Folder</h1></body></html>"),
+    metadata,
+    dsStore
+  ], {
+    DOMParserCtor: Parser,
+    safeLinkTarget: value => value,
+    safeImageSource: value => value
+  });
+  assert.equal(result.htmlPath, "site/index.html");
+  assert.equal(metadataReads, 0);
+});
+
 test("ZIP importer embeds an HTML img src as a portable data URL", async () => {
   const image = new FakeImportElement("img", {
     src: "assets/images/hero.png",
