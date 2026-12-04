@@ -1231,3 +1231,12 @@ At the end of every session append:
 - Workflow run 47324233702 at docs head b4cce50a2bd157ef67198578c46870b19c7e4de3: 450 tests, 449 passed, 1 failed, 0 skipped. The single failure was a stale test regex expecting wording from the former folder-specific duplicate validator; the shared ZIP manifest validator correctly returned its established duplicate-file-name message. No product-code failure was observed in that test.
 - Test-only correction commit d4bac998d1ecf1c4804cdf0b47b76f42b39f6731 updates the assertion to match the shared validator's existing message. Exact-head CI is pending; do not count this as passed until the final run confirms.
 - WS-ED-015 remains IN PROGRESS pending successful exact-head CI and actual browser/device acceptance. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no Access policy/secrets changes, paid resources or production deployment.
+
+
+## 2026-12-04 — WS-ED-015 exact-head CI reconciliation — run 47324450445
+- Exact head `647f6dd18d5ec3987d78d20c834bf5e36d986937`; workflow run `47324450445`; job `145011922461`; trigger `push`.
+- Logs confirm **450/450 regression tests passed; 0 failed; 0 skipped**. The previous handover's "IN_PROGRESS" CI status is superseded: the test assertion correction is now validated on the exact current branch head.
+- `npm run build`: **PASS**, Vite 6.4.6, 1,658 modules, 2.63 s. Main JS bundle warning remains at 605.91 kB (>500 kB advisory; not a build failure).
+- Preview smoke step: **FAIL/BLOCKED**, first homepage fetch returned HTTP 403 Cloudflare Access (cf-ray `a64a6dbf3f014c9d-MSP`). Overall workflow conclusion is failure due to Preview access only; no app/browser interaction or Preview acceptance is claimed.
+- WS-ED-015 remains IN PROGRESS for actual ZIP/folder import, nested CSS/assets rendering, export→re-import and failed-import project-preservation browser acceptance.
+- Branch head `647f6dd...`; PR #13 OPEN/DRAFT/UNMERGED, base `website-studio-completion`, mergeable=false/dirty. Production main/D1 unchanged. No Access/secrets changes, paid resources or deployment.
