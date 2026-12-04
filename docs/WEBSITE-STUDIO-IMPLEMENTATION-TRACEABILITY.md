@@ -1197,3 +1197,12 @@ The Access Apps API did not return a root-hostname match for this Pages-managed 
 | WS-SEC-035 | Diagnose Cloudflare Preview HTTP 403 without exposing response bodies or credentials | `scripts/preview-smoke.mjs`; `tests/provision-preview-access.test.js` | Safe metadata classifier distinguishes Access-branded denial, challenge response, and unidentified 403; regression tests ensure no raw body is emitted | source `009a6058f719390337acedc0b0aa75c413bcf201`, `985d035541eb86872a489ea1be484a31829019f7`; tests `6e09b58a9371d7d8999a86213aa0b938c25b4563` | Build Check `47271359877`: **368/368 pass, 0 fail/skip; build passed** | Feature Validation `47271359893`: HTTP 403 title `Error ・ Cloudflare Access`; confirmed Access denial; Access policy API still 403; Preview runtime not verified; Production unchanged |
 
 | WS-SEC-036 | Reject credentialed/malformed external HTTPS CTA links | `src/studio/website-links.js`; `tests/website-links.test.js` | Parse HTTPS URLs and require hostname with no username/password; reject backslash/malformed forms; preserve supported link types | source `51f0edd10bba05924f0e0ffa80209d7961c6d9a7`; tests `25eb41ac8f0cbb3e74ced85da6607314665f1b8b` | Build Check `47272061103`: **369/369 pass, 0 fail/skip; build passed** | Feature Validation `47272061106`: tests/build passed; Preview smoke HTTP 403 Access denial; Production unchanged |
+
+
+### WS-SEC-037 — Generated hero-image referrer privacy
+- [x] Render generated external hero images with `referrerpolicy="no-referrer"` so third-party image hosts do not receive the visitor's originating website URL through the Referer header.
+- [x] Resolve the validated hero image once per section and add asynchronous image decoding without changing the accepted image URL policy.
+- [x] Add a renderer regression test for the no-referrer and async-decoding attributes.
+- [x] Exact-head Build Check `47272671270` at `fbb2515374dc76d997895ca36ab85d5b04bd1c98`: **370/370 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- [ ] Feature Validation `47272671335`: regression tests/build passed, but deployed Preview smoke still returns HTTP 403 titled `Error ・ Cloudflare Access`; Preview app shell, JS bundle and API/D1 runtime remain unverified.
+- Feature branch only. Production `main`, Pages/Access configuration, Production D1/R2 and live payments unchanged; PR #16 remains Draft/unmerged.
