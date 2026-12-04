@@ -276,3 +276,12 @@ Append one record per independently completed substep with: permanent WS task ID
 - Regression test commit `34cb82fceaa255314f3906969fb6b1d3e2f8b3e7`: adds coverage that HTML, ZIP and Folder import route through the reset helper; updates expected replacement-helper call count to 7.
 - Validation run `47397697239` is IN PROGRESS at dependency installation as of this diary entry. Do not mark WS-ED-009 complete until exact-head tests/build pass and remaining project replacement routes are audited. No browser/Preview acceptance yet.
 - Resume after CI: inspect run `47397697239`; if tests/build pass, record exact totals, then continue remaining direct replacement paths and interactive acceptance. PR #13 remains unmerged; Production main/live D1 unchanged.
+
+
+## 2026-12-04 — WS-ED-009 import history isolation fix — validated
+- Source fix: `0a32a976a52698ed4a6ea2b1dfe39d905c188c14`. Existing HTML and shared ZIP/Folder import handlers now call `replaceWebsiteAndResetHistory(next)`, clearing both undo and redo stacks when replacing the active project.
+- Regression coverage: `34cb82fceaa255314f3906969fb6b1d3e2f8b3e7`; the first CI attempt found two legacy preview tests still asserting the old direct `setWebsite(next)` implementation. Those assertions were updated to expect the new helper in `2114b525a7ee33ec9636541d10d5a5e03549bd3d`; this was a test expectation mismatch, not a product-code failure.
+- Exact-head CI run `47397913532`, job `145268301278`: **454/454 tests PASS; 0 failed; 0 skipped**; production build PASS (2.22 s). Preview smoke remains blocked by Cloudflare Access HTTP 403; cf-ray `a64cde48492be22a-PDX`.
+- WS-ED-009 code paths for HTML, ZIP and Folder now covered and CI-validated. Keep final acceptance IN PROGRESS until browser runtime confirms import and undo/redo isolation; continue auditing any other direct project-replacement routes.
+- Resume point: Website Studio Step 1 Editor; next audit WS-ED-016 reusable components/design tokens, then WS-ED-017 precision controls/Layers. WS-ED-007 keyboard/screen-reader and WS-ED-008 mobile device acceptance, plus WS-ED-015 protected Preview import/render/export, remain manual gates.
+- PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no Access policy/secrets changes, paid resources or Production deployment.
