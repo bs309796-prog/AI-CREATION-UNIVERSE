@@ -2340,9 +2340,10 @@ export default function WebsiteStudio({ onBack }) {
     const sections = [...activePage.sections];
     const target = index + direction;
     if (target < 0 || target >= sections.length) return;
+    const movedSection = sections[index];
     [sections[index], sections[target]] = [sections[target], sections[index]];
     updatePage(activePage.id, { sections });
-    setMessage("Section order updated.");
+    setMessage(`${movedSection.title || movedSection.type} moved to position ${target + 1} of ${sections.length}.`);
   };
 
   const onSectionDrop = (event, targetIndex) => {
@@ -2358,7 +2359,7 @@ export default function WebsiteStudio({ onBack }) {
     const [moved] = sections.splice(sourceIndex, 1);
     sections.splice(targetIndex, 0, moved);
     updatePage(activePage.id, { sections });
-    setMessage("Section order updated.");
+    setMessage(`${moved.title || moved.type} moved to position ${targetIndex + 1} of ${sections.length}.`);
   };
 
   const generateWebsite = async () => {
