@@ -1177,3 +1177,6 @@ The Access Apps API did not return a root-hostname match for this Pages-managed 
 
 
 | WS-PAY-029 | Ensure explicit provider-declared failed refunds are never returned as API success | `functions/api/website-store.js`; `tests/website-store-partial-refunds.test.js`; `tests/website-store-refunds.test.js` | Both partial and legacy full-refund routes return `success:false` and HTTP 502 when Razorpay returns failed; retain refund ID/status and keep order/payment unrefunded | source commit `23dc3811262f92affeace00bb2685ec43fa76116`; tests `1c514b237bded1b8e50fb04c93af61f48daf1c16`, `b61dd4e38ead011a5f3ee47c5f95665d77b59bd9` | Exact-head CI validation pending | Feature branch only; Production unchanged |
+
+
+| WS-PAY-030 | Preserve provider-declared failed status on idempotent refund replay | `functions/api/website-store.js`; both refund test files | Stored failed refund replay returns `success:false` / HTTP 502, not success, for partial and legacy full refund | source `1e8a9b6c638b519efae90864cef51f429e182ebc`; tests `3081f7cc7ffb2e656fc630996ee27381c8ec9e3d`, `b7510a143e06ed7f3878dbad54bfcb869f92f91a` | CI pending | Feature branch only |
