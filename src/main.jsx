@@ -16,7 +16,6 @@ const WorkspacePages = React.lazy(() => import("./WorkspacePages"));
 const AdminDashboard = React.lazy(() => import("./AdminDashboard"));
 const PlayerAuth = React.lazy(() => import("./PlayerAuth"));
 const PlatformAccount = React.lazy(() => import("./PlatformAccount"));
-import { getPlatformSession } from "./platform-auth-client.js";
 const PremiumPlans = React.lazy(() => import("./PremiumPlans"));
 import "./style.css";
 
@@ -143,6 +142,7 @@ function ProjectsPage({onNavigate}) {
       const local=Object.entries(saved).map(([name,data])=>({name,type:"Website",updated:"Saved on this device",data,source:"local"}));
       let cloud=[];
       try{
+        const { getPlatformSession } = await import("./platform-auth-client.js");
         const session=await getPlatformSession();
         if(session?.access_token){
           const response=await fetch("/api/account/projects",{headers:{Authorization:"Bearer "+session.access_token},cache:"no-store"});
