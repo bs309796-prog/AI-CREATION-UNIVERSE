@@ -970,3 +970,10 @@ For every task update, record:
 - Preview smoke remains BLOCKED at HTTP 403 Cloudflare Access (`a64cd1586ad50c31-PDX`). Configured service-token credentials are rejected for this Preview hostname/policy. No app/browser acceptance; no secrets/policies modified.
 - WS-ED-015 remains IN PROGRESS; ZIP/folder browser import, nested CSS/image/font rendering, export→re-import and failed-import project preservation still require interactive acceptance.
 - PR #13 OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no paid resources or deployment.
+
+
+## 2026-12-04 — WS-ED-007 reorder live-announcement regression coverage
+- Test commit `86933c46c736d4f4ac36b2fdbfdf2d4b7a37bee4`; workflow run `47396877174`; exact-head result **452/452 PASS, 0 failed, 0 skipped**; production build PASS.
+- Added regression assertions that page and section reorder actions update the accessible live feedback region with the resulting position, and that the message is announced atomically.
+- Preview smoke remains blocked by Cloudflare Access HTTP 403 (cf-ray `a64cd57c9fb46183-ORD`). This test coverage does not replace manual keyboard/screen-reader acceptance. WS-ED-007 remains IN PROGRESS; WS-ED-015 interactive import/render/export acceptance remains blocked.
+- PR #13 OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no secrets/policies modified, paid resources or deployment.
