@@ -27,6 +27,8 @@ test("archive image MIME is derived only from supported safe raster extensions",
 
 test("archive entry size reads the uncompressed size defensively", () => {
   assert.equal(archiveEntrySize({ _data: { uncompressedSize: 1234 } }), 1234);
-  assert.equal(archiveEntrySize({ _data: { uncompressedSize: -1 } }), 0);
-  assert.equal(archiveEntrySize({}), 0);
+  assert.equal(archiveEntrySize({ _data: { uncompressedSize: -1 } }), Infinity);
+  assert.equal(archiveEntrySize({ _data: { uncompressedSize: "1234" } }), Infinity);
+  assert.equal(archiveEntrySize({ _data: { uncompressedSize: Number.MAX_SAFE_INTEGER + 1 } }), Infinity);
+  assert.equal(archiveEntrySize({}), Infinity);
 });
