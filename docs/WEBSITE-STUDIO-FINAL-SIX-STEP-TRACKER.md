@@ -1020,3 +1020,14 @@ Production main and Production D1 remain unchanged.
 - [ ] Feature Validation `47274831255`: Preview smoke blocked by Cloudflare Access HTTP 403.
 - [ ] Preview runtime remains blocked by Cloudflare Access HTTP 403.
 - Feature branch only; Production unchanged.
+
+
+## WS-REC-001 — Local autosave reliability
+
+- [x] Add safe persistence helper for current project snapshot.
+- [x] Preserve existing snapshot when storage write fails.
+- [x] Surface quota/unavailable errors during autosave and final flush with backup guidance.
+- [x] Add regression coverage for success, quota, unavailable storage and serialization failure.
+- [ ] Exact-head CI pending (runs `47275174543` / `47275174558`).
+- [ ] Preview runtime remains blocked by Cloudflare Access HTTP 403.
+- Feature branch only; Production unchanged.
