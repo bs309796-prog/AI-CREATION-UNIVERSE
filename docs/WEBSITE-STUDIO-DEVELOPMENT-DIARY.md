@@ -673,3 +673,13 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 **WS-SEC-026 pagination consistency validation passed — 2026-12-04:** Exact source/test head `dd46412829c41c6007b7d0afa686e108278696c8`, feature validation workflow `47227899901`: **359/359 tests passed, 0 failed, 0 skipped**; Vite production build passed (1,651 modules transformed). The added regression confirms changing Cloudflare `total_pages` between page responses fails closed. Preview D1 workflow `47227889078` succeeded: 27 migrations and webhook schema verified, Preview DB binding read back, Production DB remained distinct/unchanged. Because this validation was a pull_request event, Preview smoke was skipped; runtime remains unverified and owner Access/service-token setup is still required. Production unchanged.
+
+
+## 2026-12-04 — WS-SEC-027 reject ambiguous Preview Access applications (CI pending)
+
+- Security review found the provisioning script selected the first Cloudflare Access application matching the Pages Preview hostname. If duplicate matching applications existed, it could modify one arbitrarily while leaving the other in place.
+- Added `findUniquePreviewAccessApp`: provisioning now requires exactly one matching application with an ID; missing and duplicate matches fail closed before any policy mutation.
+- Added regression coverage for one exact match, no match, and duplicate matches.
+- Source commit: `9e897d00e5d847721060ed3ff9e30d723d0aacc5`; test commit: `b58f9f9e0d624c39acb13dc82c5fcf22eb9954ff`.
+- Exact-head CI/build has not yet returned; do not count the change as validated until the latest branch-head workflow succeeds.
+- Preview Access runtime still requires owner-configured `PREVIEW_ACCESS_EMAIL`, `CF_ACCESS_CLIENT_ID`, and `CF_ACCESS_CLIENT_SECRET`, followed by the manual Access setup and app/API smoke checks. Production `main`, Production D1, live credentials and Razorpay transactions remain unchanged. PR #15 remains Draft/unmerged.
