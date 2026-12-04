@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { findUniquePreviewAccessApp, collectCloudflarePages, summarizeServiceAuthPolicies } from "../scripts/provision-preview-access.mjs";
+import { classifyPreviewHttpFailure } from "../scripts/preview-smoke.mjs";
 
 const PRODUCTION_DOMAIN = "ai-creation-universe.pages.dev";
 const app = { id: "pages-access-app", domain: PRODUCTION_DOMAIN };
@@ -84,4 +85,31 @@ test("reports an empty policy inventory as no Service Auth authorization", () =>
     serviceTokenPolicyCount: 0,
     serviceTokenPolicyNames: []
   });
+});
+
+test("classifies an Access-branded 403 without logging the response body", () => {
+  const result = classifyPreviewHttpFailure(403, {
+    server: "cloudflare",
+    "cf-ray": "abc123"
+  }, "<html><title>Cloudflare Access</title><p>private content</p></html>");
+  assert.equal(result.status, 403);
+  assert.equal(result.server, "cloudflare");
+  assert.equal(result.cfRay, "abc123");
+  assert.match(result.diagnosis, /Cloudflare Access denial/);
+  assert.equal(JSON.stringify(result).includes("private content"), false);
+});
+
+test("distinguishes Cloudflare challenge responses from Access denials", () => {
+  const result = classifyPreviewHttpFailure(403, {
+    "cf-mitigated": "challenge",
+    "cf-ray": "ray456"
+  }, "<html><title>Just a moment...</title></html>");
+  assert.match(result.diagnosis, /security challenge/);
+  assert.equal(result.cfMitigated, "challenge");
+});
+
+test("keeps unidentified 403 responses actionable without assuming Access is the cause", () => {
+  const result = classifyPreviewHttpFailure(403, {}, "<html><title>Forbidden</title></html>");
+  assert.match(result.diagnosis, /not identified as a Cloudflare Access denial/);
+  assert.equal(result.server, "not reported");
 });
