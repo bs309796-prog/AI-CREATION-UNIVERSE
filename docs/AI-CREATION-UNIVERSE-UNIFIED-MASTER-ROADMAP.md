@@ -961,3 +961,11 @@ Added an owner-authenticated, project-scoped ACU Store ledger for Razorpay payme
 
 
 **WS-PAY-019 final validation — 2026-12-03:** development-branch push workflow `47092805665` passed **334/334 tests** and Vite build. Dedicated Preview D1 was identity-checked with 25 migrations already applied; Pages Preview `DB` binding read back successfully; isolated Shared Hosting Preview D1-only preparation passed. Cloudflare Access/full Shared Hosting Preview remained skipped, `PREVIEW_DB_ISOLATED` remains unset, and Production binding was left unchanged.
+
+## 2026-12-04 — Website Studio development checkpoint (WS-PAY-026 / WS-SEC-033)
+
+- WS-PAY-026: partial-refund API now verifies the Razorpay response payment ID, amount and currency; validates the refund ledger affected-row result; verifies payment/order finalization for cumulative full refunds; and returns HTTP 503 with explicit no-auto-retry reconciliation guidance if the D1 batch is uncertain or throws. Three regression tests cover zero-row ledger writes, incomplete finalization and thrown batches.
+- WS-SEC-033: Cloudflare Access pagination now accepts a valid empty first-page inventory where total_pages=0, while preserving fail-closed handling for missing, invalid, excessive, inconsistent or prematurely truncated pagination. The Access setup now gives an actionable message when Pages Preview Access is not enabled.
+- Exact-head Build Check 47261217381 on 135fe9747d4b69ac55c8d1680d02ab77b7f0d818: **369/369 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Preview runtime remains unverified: feature smoke returned HTTP 403; guarded Access provisioning reports that Cloudflare Pages Preview Access is not enabled. Enable Access policy for Preview deployments in Pages Settings → General, then rerun the owner-only setup and smoke checks.
+- No Production main/D1 change, no live Razorpay transaction, no R2 activation, and no billable shared-hosting resource creation. PR #15 remains Draft/unmerged; follow-up PR #16 is Draft against the Website Store development branch.
