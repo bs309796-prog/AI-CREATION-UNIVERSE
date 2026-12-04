@@ -3,7 +3,7 @@ const parsedBaseUrl = new URL(configuredBaseUrl);
 if (parsedBaseUrl.protocol !== "https:" || !parsedBaseUrl.hostname.endsWith(".ai-creation-universe.pages.dev")) {
   throw new Error("PREVIEW_BASE_URL must be an HTTPS AI Creation Universe Cloudflare Pages URL.");
 }
-const baseUrl = configuredBaseUrl.replace(/\\/+$/, "");
+const baseUrl = configuredBaseUrl.replace(/\/+$/, "");
 
 const sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 const hasAccessServiceToken = Boolean(
