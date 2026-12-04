@@ -110,3 +110,5 @@ Append one record per independently completed substep with: permanent WS task ID
 - Exact-head workflow `47319659574` is running on `c6d35236c1efd76f46efdc737f1deed8265aead1`; dependency install was in progress at the last check. Test/build/Preview results are pending.
 - **Acceptance remains open:** CI result pending; Preview currently has known Cloudflare Access HTTP 403; browser confirmation of same-ID import/load and undo/redo isolation has not occurred. WS-ED-009 remains IN PROGRESS.
 - PR #13 remains OPEN/DRAFT/UNMERGED. Production `main` and D1 unchanged. No paid resource or live financial action.
+
+- CI correction record: first exact-head run `47319659574` exposed a test assertion counting the five replacement call sites incorrectly (expected 6, actual 5); implementation paths themselves were not reported failing. Corrected the assertion to 5 in commit `35def1c839d38f6d47131d47fc19613c7fb6d217`. New exact-head run `47319922668` is queued; final test/build/Preview status pending.
