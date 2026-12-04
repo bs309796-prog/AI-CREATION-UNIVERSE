@@ -458,16 +458,25 @@ export async function prepareWebsiteFolderImport(files, options = {}) {
     if (totalBytes > WEBSITE_ZIP_IMPORT_LIMITS.totalUncompressedBytes || totalBytes > WEBSITE_ZIP_IMPORT_LIMITS.archiveBytes) {
       throw new TypeError("The selected folder exceeds the 10 MB total safety limit.");
     }
+    if (typeof file.arrayBuffer !== "function") {
+      throw new TypeError("This browser cannot read one of the selected folder files.");
+    }
+    // Read each selected file once: CRC validation and the shared ZIP pipeline
+    // both consume the same bounded byte buffer instead of duplicating I/O.
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (bytes.byteLength !== size) {
+      throw new TypeError("A selected folder file changed while it was being imported.");
+    }
     archiveFiles[normalizedPath] = {
       name: normalizedPath,
       unsafeOriginalName: path,
       dir: false,
-      _data: { uncompressedSize: size, crc32: calculateCrc32(new Uint8Array(await file.arrayBuffer())) },
+      _data: { uncompressedSize: size, crc32: calculateCrc32(bytes) },
       async: async type => {
-        if (type !== "uint8array" || typeof file.arrayBuffer !== "function") {
+        if (type !== "uint8array") {
           throw new TypeError("This browser cannot read one of the selected folder files.");
         }
-        return new Uint8Array(await file.arrayBuffer());
+        return bytes;
       }
     };
   }
