@@ -1224,3 +1224,6 @@ The Access Apps API did not return a root-hostname match for this Pages-managed 
 
 
 | WS-SEC-041 | Validate ZIP HTML entry base path before resolving relative assets | `src/studio/website-import.js`; `tests/website-import.test.js` | Reject absolute, drive-qualified, backslash, control-character, and dot/traversal base segments; add regression cases | commits `5a03095afa3a42c96ea8d402830cebb7c794f261`, `de46410bb730678dc97cc911a5efe74d04051ca8`, correction `432a370141ad0d33b7d0f76586ea45f018f7010c` | Exact-head Build Check `47274831212`: 373/373 passed, 0 failed, 0 skipped; Vite build passed. Feature Validation `47274831255`: Preview blocked by Cloudflare Access HTTP 403 | Feature branch only |
+
+
+| WS-REC-001 | Surface local autosave failures and protect the previous snapshot | `src/WebsiteStudio.jsx`; `src/studio/website-project-storage.js`; `tests/website-project-storage.test.js` | Testable persistence helper; quota/unavailable failures surfaced to user on debounce and pagehide flush; preserve previous snapshot on quota failure | source `f593beda15d421bd698b626565106d67d79f9ab3`, helper `aa424e8b9a5c0a1698a0d2975db47ad7031069ad`, tests `a18895f8d22e8c6047038a231887d5ebcd08b659` | Exact-head CI queued; Preview runtime blocked by Cloudflare Access HTTP 403 | Feature branch only; Production unchanged |
