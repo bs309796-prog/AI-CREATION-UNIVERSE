@@ -2132,5 +2132,5 @@ The Preview Access provisioner now retrieves every page of Cloudflare Access app
 ### WS-PAY-033 — Legacy refund retry reconciliation race guard
 - [x] Recheck the exact tenant/project, order, gateway payment ID, gateway refund ID, `status='refunded'` and `refund_status='processed'` inside the retry-path order UPDATE itself.
 - [x] Add a regression that simulates the payment attempt changing after the initial read but before order reconciliation; the order must remain paid and the webhook event retryable.
-- [ ] Exact-head CI tests/build pending.
+- [x] Build Check `47268185816`: **370/370 tests passed, 0 failed, 0 skipped; Vite production build passed**.
 - [ ] Preview app/API runtime remains blocked by HTTP 403; no Production changes.
