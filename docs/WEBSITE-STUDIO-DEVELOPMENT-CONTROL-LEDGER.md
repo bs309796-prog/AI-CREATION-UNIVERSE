@@ -1275,3 +1275,11 @@ At the end of every session append:
 - Cloudflare Preview smoke remains blocked: HTTP 403 Access page, cf-ray `a64cd6d9eaf2acd5-MSP`; no protected Preview/browser acceptance.
 - Exact resume point: Website Studio Step 1 Editor. WS-ED-007 remains IN PROGRESS (automated announcements tests added; manual keyboard/screen-reader acceptance pending). WS-ED-015 remains IN PROGRESS (Preview Access + ZIP/folder import, nested assets, export/re-import and failed-import preservation acceptance pending). Next source/test audit: WS-ED-008, WS-ED-009, WS-ED-016, WS-ED-017.
 - No PR merge, Production deployment, live D1 write, DNS/secrets/Access policy change, or paid action occurred.
+
+
+## 2026-12-04 — Diary checkpoint: WS-ED-008 regression test added
+- Commit `55578b6c8630254b6a2331dc7ad1dd480064605d`; run `47397442833`; exact-head result **453/453 PASS, 0 failed, 0 skipped**; production build PASS (3.31 s).
+- Added mobile target regression assertions for 44px button height, reorder-row mobile sizing, first-button full-width layout and touch-action. Preview remains blocked by Cloudflare Access HTTP 403 (cf-ray `a64cda466d34920c-IAD`).
+- WS-ED-008 remains IN PROGRESS pending actual mobile device/browser acceptance. WS-ED-009 source/tests already contain `replaceWebsiteAndResetHistory` and assertions that replacement resets both stacks; next audit must verify every import/local/cloud/restore replacement path invokes it correctly.
+- Exact resume: Step 1 Editor → WS-ED-009 call-site coverage audit → WS-ED-016 → WS-ED-017. WS-ED-007 screen-reader and WS-ED-015 import/browser acceptance still pending.
+- PR #13 OPEN/DRAFT/UNMERGED; no Production merge/deployment or live D1 write; no security setting or paid resource changed.
