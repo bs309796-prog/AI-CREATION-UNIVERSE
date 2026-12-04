@@ -604,3 +604,9 @@ test("owner payment diagnostics exposes readiness and webhook state without encr
   assert.equal(JSON.stringify(data).includes("encrypted-key-secret-private"), false);
   assert.equal(JSON.stringify(data).includes("encrypted-webhook-secret-private"), false);
 });
+
+
+test("online payment verification cannot mark an order paid unless its matching payment attempt is captured", async () => {
+  const source = await readFile(new URL("../functions/api/website-store.js", import.meta.url), "utf8");
+  assert.ok(source.includes("AND EXISTS (SELECT 1 FROM website_store_order_payments p WHERE p.project_id=? AND p.order_id=? AND p.gateway_order_id=? AND p.gateway_payment_id=? AND p.amount_minor=? AND p.currency=? AND p.status='captured')"));
+});
