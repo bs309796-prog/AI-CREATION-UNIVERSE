@@ -139,7 +139,7 @@ jobs:
         run: node scripts/provision-preview-shared-hosting.mjs
 
   provision-preview-access:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/website-store-refund-write-ack-hardening')
     name: Protect Website Studio Preview with Cloudflare Access
     runs-on: ubuntu-latest
     timeout-minutes: 10
