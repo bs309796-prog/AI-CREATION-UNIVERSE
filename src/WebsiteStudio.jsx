@@ -1,5 +1,6 @@
 import { getPlatformAuthHeaders } from "./platform-auth-client.js";
 import { toggleWebsiteStudioSectionSelection } from "./studio/section-selection.js";
+import { recordWebsiteHistoryChange, undoWebsiteHistory, redoWebsiteHistory } from "./studio/website-history.js";
 
 import React, { useState, useEffect, useRef } from "react";
 import JSZip from "jszip";
@@ -1689,30 +1690,31 @@ export default function WebsiteStudio({ onBack }) {
       previousWebsiteRef.current = website;
       return;
     }
-    setUndoStack(stack => [...stack, previousWebsiteRef.current].filter(Boolean).slice(-50));
-    setRedoStack([]);
+    const history = recordWebsiteHistoryChange(undoStack, redoStack, previousWebsiteRef.current);
+    setUndoStack(history.undoStack);
+    setRedoStack(history.redoStack);
     previousWebsiteRef.current = website;
   }, [website]);
 
   const undoWebsiteChange = () => {
-    if (!undoStack.length) return;
-    const previous = undoStack[undoStack.length - 1];
+    const history = undoWebsiteHistory(undoStack, redoStack, website);
+    if (!history.changed) return;
     skipHistoryRef.current = true;
-    previousWebsiteRef.current = previous;
-    setRedoStack(stack => [...stack, website].slice(-50));
-    setUndoStack(stack => stack.slice(0, -1));
-    setWebsite(previous);
+    previousWebsiteRef.current = history.website;
+    setRedoStack(history.redoStack);
+    setUndoStack(history.undoStack);
+    setWebsite(history.website);
     setMessage("Last change undone.");
   };
 
   const redoWebsiteChange = () => {
-    if (!redoStack.length) return;
-    const next = redoStack[redoStack.length - 1];
+    const history = redoWebsiteHistory(undoStack, redoStack, website);
+    if (!history.changed) return;
     skipHistoryRef.current = true;
-    previousWebsiteRef.current = next;
-    setUndoStack(stack => [...stack, website].slice(-50));
-    setRedoStack(stack => stack.slice(0, -1));
-    setWebsite(next);
+    previousWebsiteRef.current = history.website;
+    setUndoStack(history.undoStack);
+    setRedoStack(history.redoStack);
+    setWebsite(history.website);
     setMessage("Change restored.");
   };
 
