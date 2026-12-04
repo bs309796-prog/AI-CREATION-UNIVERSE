@@ -771,3 +771,11 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - The order transition is now guarded by an EXISTS condition requiring the matching payment attempt to already be marked refunded with the same gateway refund ID. This prevents the order from being marked refunded if the payment-ledger update did not succeed.
 - Added three regressions: zero-row payment-ledger write, unconfirmed order transition, and thrown D1 batch. Exact-head Build Check 47261941053 on 6b2f16f629162dcd74553e7780a801c5dc140077: **372/372 tests passed, 0 failed, 0 skipped; Vite production build passed**.
 - Preview Access provisioning remains blocked until Pages Preview Access is enabled; no Production changes or live refund attempts.
+
+
+## 2026-12-04 — WS-PAY-028 verified-payment order transition guard
+
+- Audit found the customer-facing verify_online_payment endpoint updated the payment attempt and order in one D1 batch but the order update did not require the matching payment attempt to have become captured. If the payment compare-and-set affected zero rows, the order update could still mark the order paid.
+- Added a tenant/order/gateway/payment/amount/currency-scoped EXISTS condition to the order-paid update. The order can transition to paid only after the same payment attempt is captured with the matching gateway payment ID and amount/currency.
+- Added a regression guard to ensure the captured-attempt dependency remains present. Exact-head Build Check 47262228559 on test commit ab7db6cb91b1c5d4713ee5cab2e8afae9947f85c: **373/373 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Feature validation 47262228542 also passed tests/build, but deployed Preview smoke returned HTTP 403. Cloudflare Access provisioning reports Preview Access is not enabled. Production and live Razorpay remain untouched.
