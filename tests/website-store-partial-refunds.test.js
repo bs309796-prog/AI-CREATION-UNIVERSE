@@ -164,3 +164,15 @@ test("partial refund reports a provider-declared failure instead of success", as
   assert.equal(db.refunds[0].status, "failed");
   assert.equal(db.order.payment_status, "paid");
 });
+
+
+test("partial refund idempotent replay preserves provider failure", async () => {
+  const duplicate = { id: "refund-row-failed", gateway_refund_id: "rfnd_failed123", amount_minor: 5000, currency: "INR", status: "failed" };
+  const db = await setup({ duplicate });
+  const response = await onRequestPost({ request: request(5000), env: env(db) });
+  const data = await response.json();
+  assert.equal(response.status, 502);
+  assert.equal(data.success, false);
+  assert.equal(data.reused, true);
+  assert.equal(data.refund.status, "failed");
+});
