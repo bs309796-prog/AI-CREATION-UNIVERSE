@@ -10,7 +10,7 @@ test("finds the unique Pages Access app by its primary project hostname", () => 
 });
 
 test("does not require Preview-tab metadata that the Access Apps API does not expose", () => {
-  assert.equal(findUniquePreviewAccessApp([{ ...app, destinations: undefined }]), app);
+  assert.equal(findUniquePreviewAccessApp([{ ...app, destinations: undefined }]).id, app.id);
 });
 
 test("fails closed when the project Access app is missing or duplicated", () => {
