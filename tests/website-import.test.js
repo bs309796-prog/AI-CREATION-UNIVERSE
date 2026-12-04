@@ -17,6 +17,14 @@ test("archive asset paths reject absolute URLs, encoded traversal and unsafe sep
   assert.equal(resolveArchivePath("site/index.html", "javascript:alert(1)"), "");
 });
 
+test("archive asset resolution rejects unsafe HTML entry base paths", () => {
+  assert.equal(resolveArchivePath("../outside/index.html", "hero.png"), "");
+  assert.equal(resolveArchivePath("site/../index.html", "hero.png"), "");
+  assert.equal(resolveArchivePath("/site/index.html", "hero.png"), "");
+  assert.equal(resolveArchivePath("C:/site/index.html", "hero.png"), "");
+  assert.equal(resolveArchivePath("site\\\\pages/index.html", "hero.png"), "");
+});
+
 test("archive image MIME is derived only from supported safe raster extensions", () => {
   assert.equal(archiveImageMimeType("assets/photo.JPG"), "image/jpeg");
   assert.equal(archiveImageMimeType("assets/hero.webp"), "image/webp");
