@@ -229,3 +229,10 @@ Do not paste the API token into chat or commit it to the repository. Add it unde
 - The owner-provided Preview-tab settings are retained as manual evidence. The existing `Legacy` policy and `Allow Members - Cloudflare Pages` Preview policy remain untouched.
 - CI's service-token request received HTTP 403. Cloudflare documents that Strict Service Token Authentication accepts only Service Auth policies and ignores Allow policies. The reported Preview policy is an Allow policy, which may explain the denial. Confirm whether a Service Auth policy can be attached to the Pages Preview-only scope before making any policy change.
 - Preview runtime status remains **blocked / not verified**: app shell, JS bundle and isolated Preview API/D1 checks did not complete successfully.
+
+### WS-SEC-034 final status — 4 Dec 2026
+
+- Read-only/manual Access verification and build workflow: **success** in run `47263800507` (commit `c286ad4f0fc788412b08290cb88debfc758f8df1`); 363/363 tests and production build passed.
+- Access Apps API does not expose a matching Pages-managed app in the returned list; job records manual verification required. The owner's Pages Preview-tab screenshot remains manual evidence only.
+- Authenticated Preview runtime: **blocked**. Run `47263800371` received HTTP 403 with service-token headers. Cloudflare strict service-token authentication requires a Service Auth policy; an Allow policy is not sufficient under strict mode. The reported `Allow Members - Cloudflare Pages` policy may be the reason, but verify using Access logs and the Preview-only policy UI before making changes.
+- App shell, JS bundle and Preview API/D1 isolation are not yet verified. No Access policy, Pages configuration, hostname or database binding was changed. PR #16 remains Draft; Production remains untouched.
