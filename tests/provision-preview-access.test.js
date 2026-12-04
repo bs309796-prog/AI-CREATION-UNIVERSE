@@ -132,6 +132,25 @@ test("rejects extra fields in the owner email selector shape", async () => {
 });
 
 
+test("requires existing deployment environment variables to survive Preview isolation update", async () => {
+  const { hasPreservedEnvironmentVariables } = await import("../scripts/provision-preview-access.mjs");
+  const before = {
+    PUBLIC_API_URL: { type: "plain_text", value: "https://api.example.test" },
+    SECRET_TOKEN: { type: "secret_text", value: "unchanged-secret" }
+  };
+  assert.equal(hasPreservedEnvironmentVariables(before, {
+    ...before, PREVIEW_DB_ISOLATED: { type: "plain_text", value: "true" }
+  }), true);
+  assert.equal(hasPreservedEnvironmentVariables(before, {
+    PUBLIC_API_URL: before.PUBLIC_API_URL,
+    SECRET_TOKEN: { type: "secret_text", value: "changed-secret" }
+  }), false);
+  assert.equal(hasPreservedEnvironmentVariables(before, {
+    PUBLIC_API_URL: before.PUBLIC_API_URL
+  }), false);
+  assert.equal(hasPreservedEnvironmentVariables(before, null), false);
+});
+
 test("collects every Cloudflare page before security policy evaluation", async () => {
   const { collectCloudflarePages } = await import("../scripts/provision-preview-access.mjs");
   const requested = [];
