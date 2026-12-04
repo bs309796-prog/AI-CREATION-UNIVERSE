@@ -236,3 +236,11 @@ Do not paste the API token into chat or commit it to the repository. Add it unde
 - Access Apps API does not expose a matching Pages-managed app in the returned list; job records manual verification required. The owner's Pages Preview-tab screenshot remains manual evidence only.
 - Authenticated Preview runtime: **blocked**. Run `47263800371` received HTTP 403 with service-token headers. Cloudflare strict service-token authentication requires a Service Auth policy; an Allow policy is not sufficient under strict mode. The reported `Allow Members - Cloudflare Pages` policy may be the reason, but verify using Access logs and the Preview-only policy UI before making changes.
 - App shell, JS bundle and Preview API/D1 isolation are not yet verified. No Access policy, Pages configuration, hostname or database binding was changed. PR #16 remains Draft; Production remains untouched.
+
+## 2026-12-04 — Preview Access audit clarification
+
+- Latest Build Check `47270398193` passed **377/377 tests, 0 failed, 0 skipped**, and Vite build passed.
+- The read-only Access application audit job succeeded, but it could not enumerate policies: Cloudflare policy-list endpoint returned HTTP 403 for the configured API token. The API Apps listing also did not independently return the Pages-managed Access application. Therefore the current CI audit cannot determine whether a Service Auth policy is configured.
+- Feature Validation `47270398178` confirms the Preview homepage still returns HTTP 403 even with configured service-token headers.
+- Required next diagnostic: grant the Cloudflare API token read-only Access application/policy read permission (or inspect the policy in dashboard) and verify the Service Auth policy includes the already-created service token. Do not change or delete policies until this evidence is available.
+- No Cloudflare policy, Pages setting, hostname, environment variable, D1/R2 resource or Production configuration was changed.
