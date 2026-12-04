@@ -15,12 +15,12 @@ function request(body) {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
   });
 }
-async function setup() {
+async function setup({ zeroBatchIndex = -1, batchThrows = false } = {}) {
   const order = { id: "order-0008", project_id: PROJECT, total_minor: 20500, currency: "INR", payment_status: "paid", status: "delivered" };
   const attempt = { id: "attempt-0001", project_id: PROJECT, order_id: order.id, gateway_payment_id: "pay_gateway123", amount_minor: 20500, currency: "INR", status: "captured", refund_status: null, refund_idempotency_key: null, gateway_refund_id: null };
   const account = { key_id: "rzp_test_abcdefgh1234", encrypted_key_secret: await encryptPaymentSecret("s".repeat(24), { PAYMENT_ENCRYPTION_KEY: KEY }) };
   const db = {
-    order, attempt, account, partialRefundReserved: 0,
+    order, attempt, account, partialRefundReserved: 0, zeroBatchIndex, batchThrows,
     prepare(sql) {
       const query = sql.replace(/\\s+/g, " ").trim();
       return { bind(...values) {
@@ -28,6 +28,8 @@ async function setup() {
           async first() {
             if (query.includes("SELECT owner_key_hash,owner_user_id")) return { owner_key_hash: await hash(OWNER), owner_user_id: null };
             if (query.includes("SELECT id,project_id,total_minor,currency,payment_status,status FROM website_store_orders")) return order.id === values[0] && order.project_id === values[1] ? order : null;
+            if (query.includes("SELECT status,refund_status,gateway_refund_id,refund_amount_minor,refund_idempotency_key")) return attempt;
+            if (query.includes("SELECT payment_status FROM website_store_orders")) return { payment_status: order.payment_status };
             if (query.includes("SELECT id,gateway_payment_id,amount_minor,currency,status,refund_status")) return attempt.project_id === values[0] && attempt.order_id === values[1] ? attempt : null;
             if (query.includes("SELECT COALESCE(SUM(CASE WHEN status IN ('requested','pending','processed') THEN amount_minor")) return { reserved_minor: db.partialRefundReserved };
             if (query.includes("SELECT key_id,encrypted_key_secret FROM website_store_payment_accounts")) return account;
@@ -58,7 +60,15 @@ async function setup() {
         };
       }};
     },
-    async batch(statements) { const results=[]; for(const statement of statements)results.push(await statement.run()); return results; }
+    async batch(statements) {
+      if (batchThrows) throw new Error("D1 batch result unavailable");
+      const results=[];
+      for(let index=0;index<statements.length;index+=1){
+        if(index===zeroBatchIndex){results.push({meta:{changes:0}});continue;}
+        results.push(await statements[index].run());
+      }
+      return results;
+    }
   };
   return db;
 }
@@ -116,4 +126,34 @@ test("legacy full-refund endpoint refuses to over-refund after partial refund le
   assert.equal(response.status, 409);
   assert.equal(providerCalled, false);
   assert.equal(db.order.payment_status, "paid");
+});
+
+
+test("legacy full refund does not report success when its payment ledger update affects zero rows", async () => {
+  const db = await setup({ zeroBatchIndex: 0 });
+  const response = await onRequestPost({ request: request(body()), env: env(db) });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.match(data.error, /Do not retry/);
+  assert.equal(db.attempt.refund_status, "requested");
+  assert.equal(db.order.payment_status, "paid");
+});
+
+test("legacy full refund is not acknowledged until the order refund state is confirmed", async () => {
+  const db = await setup({ zeroBatchIndex: 1 });
+  const response = await onRequestPost({ request: request(body()), env: env(db) });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.match(data.error, /order refund state is not confirmed/);
+  assert.equal(db.attempt.status, "refunded");
+  assert.equal(db.order.payment_status, "paid");
+});
+
+test("legacy full refund returns reconciliation guidance when the ledger batch throws", async () => {
+  const db = await setup({ batchThrows: true });
+  const response = await onRequestPost({ request: request(body()), env: env(db) });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.match(data.error, /Do not retry/);
+  assert.equal(db.attempt.refund_status, "requested");
 });
