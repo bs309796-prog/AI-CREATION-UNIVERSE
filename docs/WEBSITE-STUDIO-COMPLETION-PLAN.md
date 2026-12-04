@@ -2210,3 +2210,8 @@ The active Website Studio image validator and generated HTML renderer now valida
 ## 2026-12-04 — WS-SEC-040 ZIP import metadata validation
 
 ZIP import size metadata is now fail-closed: absent or malformed uncompressed-size values no longer coerce to zero and bypass aggregate/per-entry safety limits. Regression tests cover missing, string, negative and unsafe-integer metadata. Exact-head Build Check `47274476075` at `e96595ddfaa574551077f90d86193092b50c011a`: **372/372 tests passed, 0 failed, 0 skipped; Vite production build passed**. Feature Validation `47274476175` confirms Preview remains blocked by Cloudflare Access HTTP 403; deployed runtime is unverified.
+
+
+## 2026-12-04 — WS-SEC-041 ZIP import base path
+
+Relative image/CSS asset resolution now rejects unsafe archive HTML entry base paths (absolute, drive-qualified, backslash, control-character and traversal segments). Regression coverage added. The corrected branch's exact-head CI and Preview runtime validation remain pending; Preview currently returns Cloudflare Access HTTP 403.
