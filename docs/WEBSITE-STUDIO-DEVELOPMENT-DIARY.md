@@ -946,4 +946,5 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Hardened relative asset resolution to validate the imported HTML entry path as untrusted input too. Absolute paths, drive-qualified segments, backslashes, control characters, and `.` / `..` segments in the base entry are rejected before resolving image/CSS assets.
 - Added regression tests for traversal, absolute, drive-qualified, and backslash base paths.
 - Source/test commits: `5a03095afa3a42c96ea8d402830cebb7c794f261`, `de46410bb730678dc97cc911a5efe74d04051ca8`; follow-up correction `432a370141ad0d33b7d0f76586ea45f018f7010c` ensures the single-backslash and control-character guard is exact.
-- CI for the initial test commit is running; exact-head validation of the corrected branch remains pending. Preview remains blocked by Cloudflare Access HTTP 403.
+- Exact-head Build Check `47274831212` at `432a370141ad0d33b7d0f76586ea45f018f7010c`: **373/373 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Feature Validation `47274831255`: tests/build passed; deployed Preview smoke remains blocked by Cloudflare Access HTTP 403.
