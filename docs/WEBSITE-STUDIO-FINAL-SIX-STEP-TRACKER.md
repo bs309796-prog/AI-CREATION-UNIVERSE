@@ -964,3 +964,11 @@ Production main and Production D1 remain unchanged.
 - Feature Validation `47271359893` confirms the response title is `Error ・ Cloudflare Access`; this is an Access denial. The policy inventory endpoint also returns HTTP 403 to the current API token, so the exact Service Auth policy is not yet visible and its absence must not be assumed.
 - Next owner step: add Account-level **Access: Apps and Policies — Read** to the existing Cloudflare API token in GitHub Actions, then rerun read-only policy audit. Do not create additional tokens or modify Access policies yet.
 - Preview runtime remains blocked; app shell, bundle and API/D1 isolation are not verified. Production `main`, Production D1 and live payments untouched; PR #16 remains Draft/unmerged.
+
+
+## 2026-12-04 — WS-SEC-036 external CTA URL hardening
+
+- WS-SEC-036 COMPLETE IN SOURCE: CTA HTTPS links now require a parseable HTTPS URL with a hostname and no embedded credentials; malformed/backslash URL forms fall back safely. Existing supported destinations remain accepted.
+- Added four credentialed/malformed URL regression cases. Exact-head Build Check `47272061103`: **369/369 tests passed, 0 failed, 0 skipped; Vite build passed**.
+- Feature Validation `47272061106`: tests/build passed; Preview smoke still receives HTTP 403 titled `Error ・ Cloudflare Access`. Preview runtime remains unverified until the Access policy/API-read permission blocker is resolved.
+- Production `main`, Production D1, live payments and Cloudflare Access policies unchanged; PR #16 remains Draft/unmerged.
