@@ -44,11 +44,13 @@ test("Website Studio generation and section controls have programmatic labels", 
 });
 
 test("exact numeric controls keep an editable draft and clamp only on commit", () => {
-  assert.match(source, /function BoundedNumberInput\\(\\{ id, value, min, max, onCommit/);
-  assert.match(source, /useEffect\\(\\(\\) => setDraft\\(String\\(value\\)\\), \\[value\\]\\)/);
-  assert.match(source, /onChange=\\{event => setDraft\\(event\\.target\\.value\\)\\}/);
-  assert.match(source, /onBlur=\\{commitDraft\\}/);
-  assert.match(source, /Math\\.min\\(max, Math\\.max\\(min, Math\\.round\\(parsed\\)\\)\\)/);
+  for (const snippet of [
+    "function BoundedNumberInput({ id, value, min, max, onCommit",
+    "useEffect(() => setDraft(String(value)), [value])",
+    "onChange={event => setDraft(event.target.value)}",
+    "onBlur={commitDraft}",
+    "Math.min(max, Math.max(min, Math.round(parsed)))"
+  ]) assert.ok(source.includes(snippet), "missing bounded numeric input behavior: " + snippet);
   for (const id of [
     "ws-section-padding-y-exact",
     "ws-section-corner-radius-exact",
@@ -56,7 +58,7 @@ test("exact numeric controls keep an editable draft and clamp only on commit", (
     "ws-theme-body-font-size-exact",
     "ws-theme-section-spacing-exact"
   ]) {
-    assert.match(source, new RegExp('BoundedNumberInput id="' + id + '"'));
+    assert.ok(source.includes('BoundedNumberInput id="' + id + '"'), id + " must use the draft-safe numeric control");
   }
 });
 
