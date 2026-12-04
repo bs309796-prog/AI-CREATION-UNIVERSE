@@ -956,3 +956,9 @@ For every task update, record:
 - Exact head `400bfa659bc619df75fd70bece3265dced280c3c`; **450/450 tests PASS**, 0 failures/skips; production build PASS.
 - Cloudflare Preview smoke remains blocked by HTTP 403 Access. No real Preview/browser acceptance is claimed; WS-ED-015 remains IN PROGRESS.
 - This validates the docs-only update head. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no paid resources or Access/secrets changes.
+
+
+## 2026-12-04 — Preview Access diagnosis — run 47395464994
+- Tested head `ff6a184f03b6fa369b9640de70ced8d1732ca092`: **450/450 tests PASS**, build PASS.
+- HTTP 403 follows the smoke script's configured service-token rejection path: both token fields are configured in the workflow environment, but Access rejects the presented token for the Preview. Secret values were not exposed; no secrets/policies changed. Owner-authorized credential/hostname-policy review is required before browser acceptance.
+- No app shell/browser acceptance; WS-ED-015 remains IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1 unchanged.
