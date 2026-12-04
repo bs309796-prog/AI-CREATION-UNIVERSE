@@ -13,6 +13,7 @@ import { safeImageSource } from "./studio/website-images.js";
 import { resolveArchivePath, archiveImageMimeType, archiveEntrySize } from "./studio/website-import.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
+import { persistWebsiteSnapshot } from "./studio/website-project-storage.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES } from "./studio/website-normalization.js";
 import { filterBlogPosts } from "./studio/blog-admin.js";
 import { prepareBlogPostPayload } from "./studio/blog-post-validation.js";
@@ -1848,10 +1849,12 @@ export default function WebsiteStudio({ onBack }) {
     // Debounce device autosave so rapid typing does not synchronously serialize
     // the full project (including compressed images) on every keystroke.
     const timeoutId = window.setTimeout(() => {
-      try {
-        localStorage.setItem("acu-website-current-project", JSON.stringify(website));
-      } catch (error) {
-        console.warn("Could not persist the current Website Studio project:", error?.message || error);
+      const result = persistWebsiteSnapshot(localStorage, "acu-website-current-project", website);
+      if (!result.ok) {
+        console.warn("Could not persist the current Website Studio project:", result.error);
+        setMessage(result.reason === "quota"
+          ? "Auto-save paused: device storage is full. Export a Private JSON backup or remove large images before continuing."
+          : "Auto-save is unavailable in this browser. Export a Private JSON backup before leaving Website Studio.");
       }
     }, 250);
     return () => window.clearTimeout(timeoutId);
@@ -1859,10 +1862,12 @@ export default function WebsiteStudio({ onBack }) {
 
   useEffect(() => {
     const flushCurrentProject = () => {
-      try {
-        localStorage.setItem("acu-website-current-project", JSON.stringify(currentWebsiteRef.current));
-      } catch (error) {
-        console.warn("Could not flush the current Website Studio project:", error?.message || error);
+      const result = persistWebsiteSnapshot(localStorage, "acu-website-current-project", currentWebsiteRef.current);
+      if (!result.ok) {
+        console.warn("Could not flush the current Website Studio project:", result.error);
+        setMessage(result.reason === "quota"
+          ? "Final auto-save failed: device storage is full. Export a Private JSON backup before leaving."
+          : "Final auto-save failed. Export a Private JSON backup before leaving.");
       }
     };
     window.addEventListener("pagehide", flushCurrentProject);
