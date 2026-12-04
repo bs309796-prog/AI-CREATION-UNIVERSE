@@ -1166,3 +1166,11 @@ The Access Apps API did not return a root-hostname match for this Pages-managed 
 **Runtime blocker:** Preview smoke received HTTP 403 while sending the configured service-token headers. Cloudflare documents that Strict Service Token Authentication authorizes only Service Auth policies and ignores Allow policies. The Preview tab was reported as using `Allow Members - Cloudflare Pages`; a Service Auth policy association may be required for CI service-token access. This has not been changed or assumed. Authenticated app-shell, JS bundle and Preview API/D1 isolation remain unverified.
 
 **Latest code commit:** `78508f42346fbd5361b9e2d44642fff0ad074625`. Follow-up Actions run `47263713983` is validating this read-only/manual-gate behavior.
+
+### WS-SEC-034 final evidence update — 4 Dec 2026
+
+**Code/build gate:** Actions run `47263800507` on `c286ad4f0fc788412b08290cb88debfc758f8df1` completed successfully. Preview verifier syntax passed; 363/363 regression tests passed; Vite production build passed. The Access job is a read-only/manual gate: because the Access Apps API did not return an exact root-hostname match, it records manual verification required. It does not prove the Pages Preview destination/policy via API.
+
+**Runtime gate:** Validation run `47263800371` passed tests and build but failed the authenticated Preview smoke with HTTP 403. The CI service token was sent but not authorized. Cloudflare's current strict service-token behavior requires a Service Auth policy and ignores Allow policies; the owner-reported Pages Preview policy is an Allow policy. Treat this as a likely root cause, not a verified diagnosis. Access logs and the Preview-only policy assignment must be checked. App shell, JS bundle, and Preview API/D1 isolation remain unverified.
+
+**Safety:** No policy or Pages/D1 configuration was modified. PR #16 remains Draft and unmerged; Production `main` is unchanged.
