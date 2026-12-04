@@ -152,3 +152,9 @@ Append one record per independently completed substep with: permanent WS task ID
 - Test commit: `d4b5acb177b6efbbfdd1c66932acc879ced4df56`.
 - The previously latest exact-head CI run `47321486180` for head `9f9d2aa2c36b1ddb8dc7b24272cdd87cb96ced42` confirmed **444/444 tests passed, 0 failed, 0 skipped**, Vite build passed (2.37 s), Preview smoke failed Cloudflare Access HTTP 403 (cf-ray `a64a52349a9bca33-SEA`). That result predates this new test; exact-head validation for `d4b5acb` is pending.
 - WS-ED-015 remains IN PROGRESS. Browser/device import acceptance remains blocked pending Preview Access resolution. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no paid resources or Access-policy/secrets changes.
+
+## 2026-12-04 — WS-ED-015 encoded traversal fixture correction
+
+- Exact-head run `47321806194`, head `12713dbb76c017e5552ae90261e9e381370d46a1`, ran 445 tests: 444 passed, 1 failed. The new test incorrectly treated `../secret.webp` from `pages/index.html` as escaping the archive root; that reference correctly resolves to the archive-root `secret.webp`. This was a fixture expectation error, not a confirmed importer vulnerability.
+- Corrected the test to evaluate encoded traversal from root-level `index.html`, where `%2e%2e` and encoded separators truly escape the archive root. Correction commit: `b871431427da46f587d0d677e0621845305e8eb5`.
+- New exact-head validation is pending. No source-code change was made for this fixture correction. WS-ED-015 remains IN PROGRESS; Preview/browser acceptance still blocked by Cloudflare Access HTTP 403; PR #13 draft/unmerged; Production main/D1 unchanged; no paid resources or policy/secrets changes.
