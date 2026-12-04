@@ -864,3 +864,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Source commits: `15752cf613cf2ab9ab0db9bd59daed270b53a484` (partial-to-legacy guard) and `4dccc0f9a99e7591b16024805daddc4204f0e2fa` (legacy-to-partial guard). Test commits: `1a0a807d64772770b7688986d7b3066ab20b91b7` and `e5b1fb6c80161a6531a79832ae68c4b20896b7f0`.
 - Exact-head Build Check `47269830922` passed **373/373 tests, 0 failed, 0 skipped; Vite production build passed**. Feature Validation `47269830945` passed regression tests/build but the deployed Preview homepage still returned HTTP 403; app shell, JS bundle and API/D1 runtime remain unverified.
 - Feature branch only. No Production merge/deployment, D1 mutation, Access policy change or live Razorpay transaction.
+
+## 2026-12-04 — WS-PERF-001 route-level and vendor code splitting
+
+- Lazy-loaded DashboardHome, WorkspacePages, AdminDashboard, PlayerAuth, PlatformAccount and PremiumPlans behind an app-level accessible React Suspense fallback. Website Studio was already lazy-loaded.
+- Added production manual chunks for React/React DOM/Scheduler and Supabase. This reduced the main app entry chunk from 512.15 kB to 55.93 kB; React vendor is 223.34 kB and Supabase vendor 232.04 kB. Website Studio remains a separate 364.78 kB chunk. The previous >500 kB chunk warning is no longer present.
+- Added static regression coverage for route lazy-loading and vendor chunk boundaries.
+- Exact-head Build Check `47270398193` at `debc2c514d5c66db0fc0fe43713cd868788fb5de`: **377/377 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Feature Validation `47270398178` still fails only at Preview smoke: homepage HTTP 403. The read-only Cloudflare Access policy endpoint also returned HTTP 403 for the configured API token; this does not prove whether the service-token policy itself is missing.
+- No Production merge/deployment, Access policy change, database mutation or live payment operation.
