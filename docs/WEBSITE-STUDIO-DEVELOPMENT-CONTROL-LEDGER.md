@@ -1218,3 +1218,10 @@ At the end of every session append:
 - Source commit 0e089ddf18cff6eb532557aecfe9811741dccc29: folder import now ignores macOS metadata paths (such as __MACOSX and .DS_Store) before reading bytes or counting files/bytes, matching ZIP import behavior.
 - Regression test commit 549b526af8853984a1f9a4d1f3bd1c179e14b6a8: verifies metadata files are skipped and their arrayBuffer is never read.
 - Exact-head CI for the new metadata test is pending. WS-ED-015 remains IN PROGRESS pending browser/device acceptance and ZIP/folder render/export round-trip. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no Access policy/secrets changes, paid resources or production deployment.
+
+
+## 2026-12-04 — WS-ED-015 folder manifest preflight
+- Exact-head workflow run 47323891615, tested head 6d0ab19dd8e1683b3cbc6eb19177831bb699bfb3: **449/449 tests passed, 0 failed, 0 skipped**; production build PASS (Vite built in 3.30s). Preview smoke blocked by Cloudflare Access HTTP 403, cf-ray a64a686fdacdd864-LAX. No browser acceptance.
+- Source commit 823775c0daca9214431815568410ea3402b23fe5: folder import now validates the full manifest using the same ZIP entry validator before reading file bytes. It rejects unsupported files, case-insensitive duplicate paths, oversized folders and multiple HTML entry pages before file I/O; accepted files are then read once and checked against declared sizes.
+- Regression test commit 4cf3e9c1b2e6f5b7bca69060d1e091d89100e298: asserts case-only duplicate paths and multiple HTML pages are rejected with zero file reads.
+- Exact-head CI for this preflight change is pending. WS-ED-015 remains IN PROGRESS pending real browser/device acceptance and import/render/export round-trip. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no Access policy/secrets changes, paid resources or production deployment.
