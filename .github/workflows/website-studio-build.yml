@@ -140,7 +140,7 @@ jobs:
 
   provision-preview-access:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/website-store-refund-write-ack-hardening')
-    name: Protect Website Studio Preview with Cloudflare Access
+    name: Verify Website Studio Preview Cloudflare Access safely
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -161,9 +161,9 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Add PREVIEW_ACCESS_EMAIL as a GitHub Actions secret before configuring owner-only Preview Access."
+            echo "::warning::Add PREVIEW_ACCESS_EMAIL only if a future policy workflow explicitly requires it; this verification is read-only."
           fi
-      - name: Create and verify owner-only Cloudflare Access policy
+      - name: Read-only verify existing Pages Preview Access destination
         if: steps.credentials.outputs.ready == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
