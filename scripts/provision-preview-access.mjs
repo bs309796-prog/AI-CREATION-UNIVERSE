@@ -13,8 +13,16 @@ export function isVerifiedOwnerOnlyAccessPolicy(policy, ownerEmail) {
   const include = Array.isArray(policy?.include) ? policy.include : [];
   const exclude = Array.isArray(policy?.exclude) ? policy.exclude : [];
   const require = Array.isArray(policy?.require) ? policy.require : [];
-  const includedEmail = include[0]?.email?.email;
+  const selector = include[0];
+  const emailSelector = selector?.email;
+  const includedEmail = emailSelector?.email;
+  const hasExactSelectorShape =
+    selector && typeof selector === "object" && !Array.isArray(selector) &&
+    Object.keys(selector).length === 1 && Object.hasOwn(selector, "email") &&
+    emailSelector && typeof emailSelector === "object" && !Array.isArray(emailSelector) &&
+    Object.keys(emailSelector).length === 1 && Object.hasOwn(emailSelector, "email");
   return typeof expectedEmail === "string" && expectedEmail.length > 0 &&
+    hasExactSelectorShape &&
     typeof includedEmail === "string" &&
     policy?.name === "Allow Website Studio owner Preview access" &&
     policy?.decision === "allow" &&
