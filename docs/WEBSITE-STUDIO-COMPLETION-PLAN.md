@@ -2118,5 +2118,5 @@ The Preview Access provisioner now retrieves every page of Cloudflare Access app
 ### WS-PAY-031 — Legacy full-refund webhook ledger dependency
 - [x] Gate the legacy full-refund webhook order transition on a matching payment attempt already marked refunded with the same project, order, payment ID and refund ID.
 - [x] Add regression coverage where the payment-ledger batch statement affects zero rows; order must remain paid and webhook event must remain retryable.
-- [ ] Exact-head test/build validation pending.
+- [x] Build Check `47267442690`: **368/368 tests passed, 0 failed, 0 skipped; Vite production build passed**.
 - [ ] Preview app/API runtime verification remains blocked by HTTP 403; no production changes.
