@@ -1079,3 +1079,12 @@ At the end of every session append:
 - Exact-head Actions run `47285728807` completed: **437/437 tests passed, 0 failed, 0 skipped**; Vite production build passed. Preview smoke remains blocked by Cloudflare Access HTTP 403 (`Error ・ Cloudflare Access`, cf-ray `a648ef853dcb4bce-MSP`). No interactive browser acceptance is claimed.
 - WS-ED-009 remains IN PROGRESS until actual editor undo/redo sequences, project switching, import/load reset, reload behavior and keyboard usage are accepted. PR #13 remains OPEN/DRAFT/UNMERGED; Production `main`, D1, DNS, billing and customer data unchanged.
 - Next: continue mobile/touch and media-library implementation audits; do not mark the owner-facing Step 1 complete until all its granular requirements and acceptance evidence are reconciled.
+
+
+## 2026-12-04 — WS-ED-008 mobile touch target refinement
+
+- Mobile Layers & Structure controls already used stacked rows and `touch-action: manipulation`, with 42px minimum heights. Increased page/section controls to **44px minimum height** at the <=700px breakpoint to provide a more comfortable touch target while preserving full-width primary row labels.
+- Updated `tests/website-editor-controls-accessibility.test.js` to assert the 44px rule.
+- CSS commit: `6acaeda8d85d7dd3e443bb64c4bf1acbcf2a8cd7`; regression test commit: `26681b1c4b913cd96952b3abf00b59822ebc7c14`.
+- Exact-head Actions run `47285942590`: **437/437 tests passed, 0 failed, 0 skipped**; Vite production build succeeded. Preview smoke returned HTTP 403 / Cloudflare Access (`Error ・ Cloudflare Access`, cf-ray `a648f1e6f9ad2506-SEA`). This is automated source/build evidence only; actual Android/tablet touch testing remains outstanding.
+- WS-ED-008 remains IN PROGRESS pending browser/device acceptance. PR #13 remains OPEN/DRAFT/UNMERGED; Production unchanged.
