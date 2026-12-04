@@ -1,9 +1,23 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { planOwnerOnlyAccessPolicy } from "../scripts/provision-preview-access.mjs";
+import { findUniquePreviewAccessApp, planOwnerOnlyAccessPolicy } from "../scripts/provision-preview-access.mjs";
 
 const OWNER = "owner@example.com";
 const TARGET = "Allow Website Studio owner Preview access";
+const PREVIEW_DOMAIN = "*.ai-creation-universe.pages.dev";
+
+test("selects the sole exact-hostname Pages Preview Access application", () => {
+  const app = { id: "preview-app-1", domain: PREVIEW_DOMAIN };
+  assert.equal(findUniquePreviewAccessApp([app, { id: "other", domain: "other.example.com" }]), app);
+});
+
+test("fails closed when the Pages Preview Access application is missing or duplicated", () => {
+  assert.throws(() => findUniquePreviewAccessApp([]), /application was not found/);
+  assert.throws(() => findUniquePreviewAccessApp([
+    { id: "preview-app-1", domain: PREVIEW_DOMAIN },
+    { id: "preview-app-2", domain: PREVIEW_DOMAIN }
+  ]), /Multiple Cloudflare Access applications/);
+});
 
 test("plans a new owner-only policy when no Allow policy exists", () => {
   const plan = planOwnerOnlyAccessPolicy([{ id: "deny-1", decision: "deny", name: "Deny unknown" }], OWNER);
