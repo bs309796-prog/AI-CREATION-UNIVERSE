@@ -2134,3 +2134,10 @@ The Preview Access provisioner now retrieves every page of Cloudflare Access app
 - [x] Add a regression that simulates the payment attempt changing after the initial read but before order reconciliation; the order must remain paid and the webhook event retryable.
 - [x] Build Check `47268185816`: **370/370 tests passed, 0 failed, 0 skipped; Vite production build passed**.
 - [ ] Preview app/API runtime remains blocked by HTTP 403; no Production changes.
+
+
+### WS-PAY-034 — Partial-refund gateway ID collision guard
+- [x] Check whether the Razorpay refund ID is already assigned to another refund ledger row in the same project before processing the webhook.
+- [x] Reject a conflicting mapping with HTTP 409, leaving the target refund row, existing refund row, and order state unchanged.
+- [x] Add a focused collision regression test.
+- [ ] Exact-head Build Check and Preview validation pending.
