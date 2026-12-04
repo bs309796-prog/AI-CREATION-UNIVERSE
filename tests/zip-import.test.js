@@ -253,7 +253,7 @@ test("Folder import rejects duplicate and traversal paths before reading file by
   const duplicate = { ...file };
   await assert.rejects(
     () => prepareWebsiteFolderImport([file, duplicate], { DOMParserCtor: class {} }),
-    /duplicate file paths/i
+    /duplicate file names/i
   );
   const traversal = fakeFolderFile("../index.html", "<html></html>");
   await assert.rejects(
