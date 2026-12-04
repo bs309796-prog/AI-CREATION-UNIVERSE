@@ -212,3 +212,12 @@ Append one record per independently completed substep with: permanent WS task ID
 - Workflow run 47324233702 at docs head b4cce50a2bd157ef67198578c46870b19c7e4de3: 450 tests, 449 passed, 1 failed, 0 skipped. The single failure was a stale test regex expecting wording from the former folder-specific duplicate validator; the shared ZIP manifest validator correctly returned its established duplicate-file-name message. No product-code failure was observed in that test.
 - Test-only correction commit d4bac998d1ecf1c4804cdf0b47b76f42b39f6731 updates the assertion to match the shared validator's existing message. Exact-head CI is pending; do not count this as passed until the final run confirms.
 - WS-ED-015 remains IN PROGRESS pending successful exact-head CI and actual browser/device acceptance. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no Access policy/secrets changes, paid resources or production deployment.
+
+
+## 2026-12-04 — WS-ED-015 final exact-head CI result (run 47324450445)
+- Exact tested branch head: `647f6dd18d5ec3987d78d20c834bf5e36d986937`; GitHub Actions run `47324450445`, job `145011922461`, event `push`.
+- Final regression suite: **450/450 passed, 0 failed, 0 skipped**. This resolves the prior handover's pending status; the test-only message-regex correction is validated.
+- Vite production asset build: **PASS** (Vite 6.4.6; 1,658 modules; built in 2.63 s). Non-fatal advisory remains: main JS chunk 605.91 kB exceeds 500 kB warning threshold (gzip 168.13 kB).
+- Cloudflare Preview smoke: **FAIL/BLOCKED** at homepage request, HTTP 403, Cloudflare Access; cf-ray `a64a6dbf3f014c9d-MSP`. Tests and build passed; overall workflow conclusion is failure only at Preview smoke. No app-shell/browser acceptance is established.
+- WS-ED-015 remains **IN PROGRESS** pending Preview/browser acceptance of ZIP/folder import, nested CSS/image/font rendering, export→re-import round-trip, and failed-import preservation of the active project.
+- Current branch head confirmed `647f6dd...`; PR #13 remains OPEN/DRAFT/UNMERGED, base `website-studio-completion`, mergeable=false/dirty. Production `main`, live D1, DNS and secrets unchanged; no Access policy edits, paid resources or production deployment.
