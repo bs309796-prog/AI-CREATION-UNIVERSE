@@ -1215,3 +1215,6 @@ The Access Apps API did not return a root-hostname match for this Pages-managed 
 - [x] Exact-head Build Check `47273064939` at `3f1e7b60096a9f43a8795061b85b0b2de721177b`: **372/372 tests passed, 0 failed, 0 skipped; Vite production build passed**.
 - [ ] Feature Validation `47273064851`: regression tests/build passed, but Preview smoke remains blocked by HTTP 403 titled `Error ・ Cloudflare Access`; deployed Preview app/API runtime is not verified.
 - Feature branch only. Production `main`, Pages/Access configuration, Production D1/R2 and live payments unchanged; PR #16 remains Draft/unmerged.
+
+
+| WS-SEC-039 | Enforce canonical Base64 padding and pad bits for raster data URLs in editor validation and exported HTML rendering | `src/studio/website-images.js`; `src/studio/websiteRenderer.js`; `tests/website-images.test.js`; `tests/website-renderer.test.js` | Reject invalid padding and non-zero unused pad bits; preserve canonical Base64 image payloads | source `956de8a9f16e5b2b0b140f8b3fb64f162a97ef26`, `e2b669293cdccd1cc2764d473c2d82ff41256eff`; tests `3a8b4e2aece3834bd02aac697a779537ad1d6f9a`, `58990f5e0f3e4bd89347644aa2357f6ba2188629` | Exact-head CI pending; Preview runtime remains blocked by Cloudflare Access HTTP 403 | Feature branch only; Production unchanged |
