@@ -956,4 +956,5 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Debounced autosave and pagehide/navigation flush now surface an actionable message asking the user to export a Private JSON backup if local persistence fails; failures are no longer console-only.
 - Regression tests cover successful serialization, quota failure preserving the previous snapshot, unavailable storage, and serialization errors.
 - Source commits: `f593beda15d421bd698b626565106d67d79f9ab3`, `aa424e8b9a5c0a1698a0d2975db47ad7031069ad`; test commit `a18895f8d22e8c6047038a231887d5ebcd08b659`.
-- Exact-head CI queued as runs `47275174543` / `47275174558`; results pending. Preview remains blocked by Cloudflare Access HTTP 403.
+- Exact-head Build Check `47275174558` at `a18895f8d22e8c6047038a231887d5ebcd08b659`: **376/376 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Feature Validation `47275174543`: tests/build passed; Preview smoke failed on Cloudflare Access HTTP 403. Deployed Preview runtime remains unverified.
