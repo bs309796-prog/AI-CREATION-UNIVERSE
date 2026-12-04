@@ -950,3 +950,9 @@ For every task update, record:
 - Preview smoke: **BLOCKED/FAIL**, HTTP 403 Cloudflare Access on homepage (cf-ray `a64a6dbf3f014c9d-MSP`). Do not interpret this as a product-code/test failure; do not claim Preview/browser acceptance.
 - WS-ED-015 remains IN PROGRESS pending interactive Preview/browser checks: ZIP and folder import, nested CSS/image/font rendering, export→re-import round-trip, and preserving the existing project after rejected/failed imports.
 - PR #13 remains OPEN/DRAFT/UNMERGED; branch `website-studio-step1-editor-accessibility`; Production main/D1 unchanged; no Access policy/secrets edits, paid resources or production deployment.
+
+
+## 2026-12-04 — Documentation-head CI — run 47395264329
+- Exact head `400bfa659bc619df75fd70bece3265dced280c3c`; **450/450 tests PASS**, 0 failures/skips; production build PASS.
+- Cloudflare Preview smoke remains blocked by HTTP 403 Access. No real Preview/browser acceptance is claimed; WS-ED-015 remains IN PROGRESS.
+- This validates the docs-only update head. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no paid resources or Access/secrets changes.
