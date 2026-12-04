@@ -114,3 +114,12 @@ Append one record per independently completed substep with: permanent WS task ID
 - CI correction record: first exact-head run `47319659574` exposed a test assertion counting the five replacement call sites incorrectly (expected 6, actual 5); implementation paths themselves were not reported failing. Corrected the assertion to 5 in commit `35def1c839d38f6d47131d47fc19613c7fb6d217`. New exact-head run `47319922668` is queued; final test/build/Preview status pending.
 
 - **Final exact-head CI result:** run `47319974210`, tested head `353de7f340ea6fb6199444423ac7a286bc404197`: **441/441 tests passed, 0 failed, 0 skipped**; Vite production build passed (built in 2.81 s). The only failed workflow step was Cloudflare Preview smoke: HTTP 403 from Cloudflare Access (cf-ray `a64a43893c7ab4be-ATL`). Thus code/test/build are green, but Preview/browser acceptance remains blocked and is not claimed complete.
+
+## 2026-12-04 — WS-ED-015 nested stylesheet asset regression coverage
+
+- Audited ZIP import pipeline and confirmed existing implementation recursively resolves CSS `@import` files relative to the importing stylesheet and embeds relative image/font assets.
+- Added a focused regression test using a linked nested stylesheet, a second-level CSS import, and relative WebP/PNG/WOFF2 assets. It asserts each asset becomes a portable data URL, all three are counted, and no missing/unsupported-asset warning is emitted.
+- Test commit: `3949da126fd90bf5477dec990368ee89cccb3d29`.
+- Latest exact-head workflow run `47320517818` is queued/in progress; test/build/Preview result pending. No test pass claim yet for this added test.
+- Browser/device ZIP import round-trip acceptance remains open. Existing Preview smoke remains blocked by Cloudflare Access HTTP 403; no policy or secret changes made.
+- WS-ED-015 remains IN PROGRESS; PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no paid resources or production deployment.
