@@ -43,9 +43,9 @@ for (let attempt = 1; attempt <= 18; attempt += 1) {
       let diagnostic = "";
       if (page.status === 403) {
         const body = await page.text().catch(() => "");
-        const responseTitle = body.match(/<title>([^<]*)<\\/title>/i)?.[1]?.trim() || "";
+        const responseTitle = body.match(/<title>([^<]*)<\/title>/i)?.[1]?.trim() || "";
         const responseHost = (() => { try { return new URL(page.url).host; } catch { return "unknown"; } })();
-        const bodyExcerpt = body.slice(0, 350).replace(/\\s+/g, " ");
+        const bodyExcerpt = body.slice(0, 350).replace(/\s+/g, " ");
         diagnostic = ` (response host: ${responseHost}; server: ${page.headers.get("server") || "unknown"}; cf-ray: ${page.headers.get("cf-ray") || "not supplied"}; title: ${responseTitle || "missing"}; body: ${bodyExcerpt || "empty"})`;
       }
       const error = new Error(`Preview homepage returned HTTP ${page.status}${diagnostic}`);
