@@ -839,3 +839,5 @@ For every task update, record:
 - Wired to: local Load, private JSON Import, cloud project shortcut open, cloud Load and cloud version Restore.
 - Commits: implementation `eb0c5ce37244ed938f50c2f964e9a29c08e0c21a`; regression test `c6d35236c1efd76f46efdc737f1deed8265aead1`.
 - Exact-head CI run `47319659574` currently in progress; test/build/Preview outcome pending.
+
+- CI correction record: first exact-head run `47319659574` exposed a test assertion counting the five replacement call sites incorrectly (expected 6, actual 5); implementation paths themselves were not reported failing. Corrected the assertion to 5 in commit `35def1c839d38f6d47131d47fc19613c7fb6d217`. New exact-head run `47319922668` is queued; final test/build/Preview status pending.
