@@ -1157,3 +1157,10 @@ At the end of every session append:
 - Test commit: `2d041f1983ea7fe3a147edf755c4083ac241de75`.
 - The preceding HTML image-source sanitizer test commit `a4a0409d08eea4db1c0fee01286a197c6e4b43a1` has not yet received an exact-head CI result; its queued workflow was superseded by subsequent commits. This newer commit requires its own exact-head validation.
 - WS-ED-015 remains IN PROGRESS. Browser/device acceptance remains blocked by Cloudflare Access HTTP 403; no production merge/deploy, Access policy change, secrets change or paid resource.
+
+## 2026-12-04 — WS-ED-015 image sanitizer and real JSZip integration CI results
+
+- Exact-head run `47321085348`, tested head `a90fe8f66daad1ec08f8facec84a354e556540b4`: **443/443 tests passed, 0 failed, 0 skipped**; Vite build passed (2.87 s). Preview smoke failed only because Cloudflare Access returned HTTP 403 (cf-ray `a64a4e709c4d3a10-SEA`).
+- Newer exact-head run `47321291376`, tested head `75c78cd82a57cce236df9d6aaf6c787d95e3e8a8`, includes the real JSZip linked-CSS/image-asset integration test: **444/444 tests passed, 0 failed, 0 skipped**; Vite build passed (2.04 s). Preview smoke again failed HTTP 403 from Cloudflare Access (cf-ray `a64a5013cf5736e7-LAX`); app shell/bundle/API runtime and browser import remain NOT VERIFIED.
+- This confirms automated regression coverage only. WS-ED-015 stays IN PROGRESS pending actual Preview/browser interaction: ZIP + folder import, nested CSS/image/font rendering, export round-trip, and failed import preserving the existing project. Multi-page HTML remains outside v1.
+- PR #13 remains OPEN/DRAFT/UNMERGED; Production `main` and D1 unchanged. No Access policy/secrets changes, paid resources or production deployment.
