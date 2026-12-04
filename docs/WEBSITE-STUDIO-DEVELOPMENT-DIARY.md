@@ -828,3 +828,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Exact test/build commit `3304ca80c917dd45fd0128d205459c63ba4ff7c8`: Build Check run `47267442690` passed **368/368 tests, 0 failed, 0 skipped; Vite production build passed**.
 - Feature validation run `47267442617` still failed only at the deployed Preview smoke: HTTP 403. The read-only Access check passed; authenticated app shell/bundle/API runtime remains unverified.
 - Feature branch only. No Production merge/deployment, D1 mutation, Access policy change or live Razorpay transaction.
+
+
+## 2026-12-04 — WS-PAY-032 cumulative partial-refund webhook finalization guard
+
+- A second batch-integrity audit found the cumulative partial-refund webhook had the same order-transition gap: D1 executes both batch statements before the handler inspects the first statement's affected-row count.
+- Added an order transition guard requiring the matching payment attempt to be refunded and the matching processed partial-refund ledger entry plus cumulative processed amount to cover the captured amount.
+- Added a regression forcing the payment-finalization statement to affect zero rows; the order must remain paid even though the provider refund ledger entry is processed.
+- Source commit `9aff95725ded488f764fa12f626e295e5186f3a5`; test commit `ca743b138f466bddd1cf623250aa5f2307596cce`. Exact-head CI pending.
+- Feature branch only; no Production changes or live Razorpay activity.
