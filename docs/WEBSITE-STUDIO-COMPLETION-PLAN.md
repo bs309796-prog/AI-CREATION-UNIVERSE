@@ -2099,3 +2099,10 @@ The Preview Access provisioner now retrieves every page of Cloudflare Access app
 - [x] Add a regression guard for the required captured-attempt dependency.
 - Exact-head Build Check 47262228559: **373/373 tests passed, 0 failed, 0 skipped; Vite production build passed**.
 - [ ] Preview app/API runtime remains unverified because the deployed branch Preview returns HTTP 403 until Pages Preview Access is enabled.
+
+
+### WS-PAY-029 — Provider-declared failed refund response semantics
+- [x] Correct partial-refund and legacy full-refund APIs so a Razorpay `failed` refund is represented as `success:false` (HTTP 502), not `success:true`.
+- [x] Preserve provider refund ID/status for reconciliation and keep the order/payment state from being marked refunded.
+- [x] Add one focused regression test for each refund path.
+- [ ] Exact-head CI tests and Vite build pending; do not count this task as validated until green.
