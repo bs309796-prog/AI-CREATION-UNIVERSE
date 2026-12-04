@@ -33,6 +33,10 @@ export function archiveImageMimeType(path) {
 }
 
 export function archiveEntrySize(entry) {
-  const size = Number(entry?._data?.uncompressedSize ?? 0);
-  return Number.isSafeInteger(size) && size >= 0 ? size : 0;
+  const size = entry?._data?.uncompressedSize;
+  // Missing or malformed ZIP size metadata must fail closed. Returning Infinity
+  // makes aggregate and per-entry import limits reject the archive.
+  return typeof size === "number" && Number.isSafeInteger(size) && size >= 0
+    ? size
+    : Infinity;
 }
