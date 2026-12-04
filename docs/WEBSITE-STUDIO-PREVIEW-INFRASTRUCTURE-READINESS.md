@@ -204,3 +204,13 @@ Do not paste the API token into chat or commit it to the repository. Add it unde
 - Provisioning rejects all policy decisions other than `allow` and `deny`; `non_identity` and unknown decisions fail closed. Read-back applies the same decision allowlist. Regression tests cover both unsupported cases.
 - Commits: `c92b9f9471d3d425b3ab88d108461c95211eedbe`, `f7373c583af37092c2a00081ed4ad2ed6403f4c3`.
 - CI `47257556678`: 366/366 tests pass and Vite build passes. Preview smoke skipped because `CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET` are not configured. Do not mark Preview runtime verified or enable `PREVIEW_DB_ISOLATED` until owner-only Access policy and read-back are completed.
+
+
+## 2026-12-04 — Preview Access provisioning diagnosis
+
+- The latest guarded setup run confirms GitHub Actions secrets CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, and PREVIEW_ACCESS_EMAIL are present (values remain masked). The Preview smoke workflow also received non-empty CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET; never expose or paste these values.
+- First setup attempt exposed a valid Cloudflare empty Access app inventory (total_pages=0) that the collector previously rejected. WS-SEC-033 now accepts this exact empty first-page case while continuing to fail closed on incomplete/invalid pagination.
+- After the fix, the provisioner reports the actionable prerequisite: Pages Preview Access is not enabled. Enable Access policy for Preview deployments in Cloudflare Pages, ai-creation-universe, Settings, General. The setup script stops before policy or Pages environment writes when the app is absent.
+- Once enabled, rerun the guarded Access setup workflow. It will only configure the unique Pages Preview app, enforce the owner-only policy, verify the isolated Preview D1 binding, preserve existing Preview/Production variables and confirm Production D1 is unchanged before enabling PREVIEW_DB_ISOLATED.
+- Latest Build Check 47261217381: 369/369 tests pass, Vite build passes. Feature Preview smoke returned HTTP 403, so app shell/JS/API runtime remains unverified.
+- Production Pages, Production D1, Production routes and live Razorpay transactions remain untouched. R2 activation and any billable shared-hosting resources remain off pending explicit approval.
