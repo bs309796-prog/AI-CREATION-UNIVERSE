@@ -235,3 +235,11 @@ Append one record per independently completed substep with: permanent WS task ID
 - Regression suite: **450/450 PASS, 0 failed, 0 skipped**; Vite production build PASS.
 - Preview smoke reached Cloudflare Access and failed HTTP 403. Script's exact failure path is the configured-service-token rejection branch (not the no-token skip branch). This indicates GitHub Actions supplied both service-token values, but Cloudflare Access did not accept the presented credentials for this hostname/policy. Do not expose or print secret values. Do not edit secrets or Access policies without owner authorization.
 - No app shell, bundle, API, or browser acceptance occurred. WS-ED-015 remains IN PROGRESS. PR #13 open/draft/unmerged; Production main/D1 unchanged; no policy/secrets changes, paid services or deployment.
+
+
+## 2026-12-04 — Exact-head CI and Preview Access follow-up — run 47396328786
+- Tested head: `bbef7f2fb9e713ef8b365c544115baf67b225a13`; job `145262704206`.
+- Regression suite: **450/450 PASS; 0 failed; 0 skipped**. Production build: **PASS** (Vite 6.4.6; 1,658 modules; main JS 605.91 kB, non-fatal >500 kB advisory).
+- Preview smoke: **BLOCKED/FAIL**, homepage HTTP 403 from Cloudflare Access; cf-ray `a64cd1586ad50c31-PDX`. Workflow has both service-token environment fields configured, but Access rejects the credentials for this Preview hostname/policy. No secrets were exposed or changed; no Access policy changed.
+- This is not an importer/test failure and provides no app-shell/browser acceptance. WS-ED-015 remains IN PROGRESS pending authorized Preview access and real ZIP/folder import, nested asset rendering, export→re-import and failed-import preservation checks.
+- PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1, DNS and secrets unchanged; no paid resources or Production deployment.
