@@ -1041,6 +1041,7 @@ Production main and Production D1 remain unchanged.
 - [x] Retain the newest five valid restore points.
 - [x] Guard restore/open operations so damaged project data does not replace current editor state.
 - [x] Add regression tests for malformed, mixed, empty and over-limit histories.
-- [ ] Exact-head CI pending (runs `47275432616` / `47275432641`).
+- [x] Exact-head Build Check `47275432641`: 379/379 tests passed, 0 failed, 0 skipped; Vite production build passed.
+- [ ] Feature Validation `47275432616`: Preview smoke blocked by Cloudflare Access HTTP 403.
 - [ ] Preview runtime remains blocked by Cloudflare Access HTTP 403.
 - Feature branch only; Production unchanged.
