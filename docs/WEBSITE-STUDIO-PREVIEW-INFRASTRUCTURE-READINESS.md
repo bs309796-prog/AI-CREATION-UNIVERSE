@@ -244,3 +244,10 @@ Do not paste the API token into chat or commit it to the repository. Add it unde
 - Feature Validation `47270398178` confirms the Preview homepage still returns HTTP 403 even with configured service-token headers.
 - Required next diagnostic: grant the Cloudflare API token read-only Access application/policy read permission (or inspect the policy in dashboard) and verify the Service Auth policy includes the already-created service token. Do not change or delete policies until this evidence is available.
 - No Cloudflare policy, Pages setting, hostname, environment variable, D1/R2 resource or Production configuration was changed.
+
+## 2026-12-04 — latest Preview validation
+
+- Latest Build Check `47270595712`: **377/377 tests passed, 0 failed, 0 skipped; Vite build passed**. App entry is 55.39 kB; Supabase session client is dynamically loaded only when My Projects is opened.
+- Latest Feature Validation `47270595710`: Preview homepage HTTP 403 even with service-token headers. Access policy inventory remains unavailable because Cloudflare policy-list API returned HTTP 403 for the current API token.
+- Do not infer the missing policy from the HTTP 403 alone. Next required diagnostic is read-only Access policy visibility via a token with Access application/policy read permission, or user inspection of the existing Preview Service Auth policy in dashboard.
+- No policy, Pages setting, hostname, environment variable, D1/R2 resource or Production configuration changed.
