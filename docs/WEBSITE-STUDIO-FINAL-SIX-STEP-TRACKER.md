@@ -1016,6 +1016,7 @@ Production main and Production D1 remain unchanged.
 
 - [x] Reject unsafe archive entry base paths before resolving relative assets.
 - [x] Add regression tests for traversal, absolute, drive-qualified and backslash base paths.
-- [ ] Corrected exact-head CI pending.
+- [x] Exact-head Build Check `47274831212`: 373/373 tests passed, 0 failed, 0 skipped; Vite production build passed.
+- [ ] Feature Validation `47274831255`: Preview smoke blocked by Cloudflare Access HTTP 403.
 - [ ] Preview runtime remains blocked by Cloudflare Access HTTP 403.
 - Feature branch only; Production unchanged.
