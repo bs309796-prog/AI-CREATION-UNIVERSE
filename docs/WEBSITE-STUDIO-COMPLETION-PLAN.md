@@ -2165,3 +2165,12 @@ The Preview Access provisioner now retrieves every page of Cloudflare Access app
 - [x] Add regression coverage for the deferred import.
 - [x] Build Check `47270595712`: **377/377 tests passed, 0 failed, 0 skipped; Vite build passed**; main entry 55.39 kB and Supabase remains a separate async vendor chunk.
 - [ ] Preview runtime remains blocked by HTTP 403; app shell, JS bundle and API isolation are not verified.
+
+
+### WS-SEC-035 — Preview HTTP 403 source diagnosis
+- [x] Add safe diagnostic metadata to the Preview smoke test without logging raw response bodies or credentials.
+- [x] Add regression tests for Access-branded 403, Cloudflare challenge, and unidentified 403 responses.
+- [x] Build Check `47271359877`: **368/368 tests passed, 0 failed, 0 skipped; Vite build passed**.
+- [x] Feature Validation `47271359893` confirms HTTP 403 response title `Error ・ Cloudflare Access`; this is an Access denial, not an unidentified WAF/origin response.
+- [ ] Read-only Access policy inventory remains blocked because the configured API token receives HTTP 403 from the policy-list endpoint. This does not prove Service Auth policy absence. Add Account-level **Access: Apps and Policies — Read** to the existing API token, rerun the audit, and verify the existing service token is included in the applicable Service Auth policy.
+- [ ] After Access is correctly configured, rerun Preview smoke to verify app shell, JS bundle and isolated API/D1 runtime. Production remains untouched.
