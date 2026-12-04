@@ -827,3 +827,12 @@ The payment development branch now runs the isolated Preview D1 provisioning wor
 ## WS-PAY-025 Preview schema verification update — 2026-12-03
 
 The isolated Preview provisioning script now validates the actual `website_store_payment_webhook_events` schema, not only the migration ledger. It confirms `processing_claim_token` is nullable `TEXT` and `processing_started_at` exists. Final code commit `c1c96b992a04004f3ec4d26ca74ccdb7eae3b1a4` passed Preview D1 workflow `47167158523`: 27 migrations verified, schema check passed, Pages Preview binding read back and Production DB remained distinct/unchanged. Same-head regression/build workflow `47167158216` passed **347/347 tests, 0 failed, 0 skipped**, Vite build passed. Preview Access/runtime smoke remains pending because Access service-token secrets are unavailable. Initial malformed SQL quoting attempts failed and were corrected; final exact-head validation is green. No Production deployment/payment activity.
+
+
+## 2026-12-04 — Website Studio development checkpoint (WS-PAY-026 / WS-SEC-033)
+
+- WS-PAY-026: partial-refund API now verifies the Razorpay response payment ID, amount and currency; validates the refund ledger affected-row result; verifies payment/order finalization for cumulative full refunds; and returns HTTP 503 with explicit no-auto-retry reconciliation guidance if the D1 batch is uncertain or throws. Three regression tests cover zero-row ledger writes, incomplete finalization and thrown batches.
+- WS-SEC-033: Cloudflare Access pagination now accepts a valid empty first-page inventory where total_pages=0, while preserving fail-closed handling for missing, invalid, excessive, inconsistent or prematurely truncated pagination. The Access setup now gives an actionable message when Pages Preview Access is not enabled.
+- Exact-head Build Check 47261217381 on 135fe9747d4b69ac55c8d1680d02ab77b7f0d818: **369/369 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Preview runtime remains unverified: feature smoke returned HTTP 403; guarded Access provisioning reports that Cloudflare Pages Preview Access is not enabled. Enable Access policy for Preview deployments in Pages Settings → General, then rerun the owner-only setup and smoke checks.
+- No Production main/D1 change, no live Razorpay transaction, no R2 activation, and no billable shared-hosting resource creation. PR #15 remains Draft/unmerged; follow-up PR #16 is Draft against the Website Store development branch.
