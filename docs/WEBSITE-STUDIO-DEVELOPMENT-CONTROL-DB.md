@@ -259,3 +259,12 @@ Append one record per independently completed substep with: permanent WS task ID
 - Preview smoke remains blocked by Cloudflare Access HTTP 403; cf-ray `a64cd6d9eaf2acd5-MSP`. This is an external protected-Preview access blocker, not a regression-suite failure. No browser/device acceptance.
 - Resume checkpoint: Step 1 Editor work; WS-ED-007 test coverage added but still awaits keyboard/screen-reader acceptance; WS-ED-015 awaits authorized Preview and import/render/export acceptance. Continue auditing remaining Step 1 tasks (WS-ED-008/009/016/017) from source and tests; do not infer completion from unit tests alone.
 - PR #13 remains OPEN/DRAFT/UNMERGED; Production main and live D1 unchanged; no secrets/Access policies changed, no paid resources or deployment.
+
+
+## 2026-12-04 — WS-ED-008 mobile touch-target test evidence — run 47397442833
+- Test commit `55578b6c8630254b6a2331dc7ad1dd480064605d`; exact-head workflow `47397442833`, job `145266679994`.
+- Added regression assertions locking Website Studio's 44px minimum editor button height, 44px mobile page/section reorder target height, full-width first row controls on small screens, and touch-action behavior.
+- CI: **453/453 tests PASS; 0 failed; 0 skipped**; production build PASS (3.31 s). Preview smoke remains blocked by Cloudflare Access HTTP 403; cf-ray `a64cda466d34920c-IAD`.
+- WS-ED-008 remains IN PROGRESS until actual mobile device/browser tap-target acceptance. Source audit also confirms WS-ED-009 has a project replacement history reset helper and existing regression tests; still requires coverage review across each real replacement path/runtime.
+- Resume point: continue Step 1 Editor; audit WS-ED-009 call-site coverage next, then WS-ED-016 and WS-ED-017. WS-ED-007 and WS-ED-015 manual Preview acceptance remain outstanding.
+- PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no paid actions, Access-policy or secret changes.
