@@ -15,6 +15,7 @@ function database() {
   const order = { id: attempt.order_id, project_id: PROJECT, payment_status: "unpaid" };
   const events = [];
   const refunds = [];
+  const legacyRefundOwners = [];
   const db = {
     attempt, order, events, refunds,
     prepare(sql) {
@@ -35,6 +36,9 @@ function database() {
             }
             if (query.includes("SELECT id FROM website_store_payment_refunds WHERE project_id=? AND gateway_refund_id=?")) {
               return refunds.find(row => row.project_id === values[0] && row.gateway_refund_id === values[1]) || null;
+            }
+            if (query.includes("SELECT id FROM website_store_order_payments WHERE project_id=? AND gateway_refund_id=?")) {
+              return legacyRefundOwners.find(row => row.project_id === values[0] && row.gateway_refund_id === values[1]) || null;
             }
             if (query.includes("SELECT status,gateway_refund_id FROM website_store_payment_refunds")) {
               return refunds.find(row => row.id === values[0] && row.project_id === values[1]) || null;
@@ -570,6 +574,25 @@ test("cumulative partial-refund webhook cannot mark the order refunded when paym
   assert.equal(result.status, 409);
   assert.equal(db.attempt.status, "captured");
   assert.equal(db.refunds[1].status, "processed");
+  assert.equal(db.order.payment_status, "paid");
+  assert.equal(db.events[0].processing_status, "failed");
+});
+
+test("partial refund webhook rejects a provider refund ID already owned by a legacy full-refund entry", async () => {
+  const db = await configuredDb();
+  Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured" });
+  Object.assign(db.order, { payment_status: "paid" });
+  db.refunds.push({ id: "refund-row-target", project_id: PROJECT, order_id: db.attempt.order_id, payment_attempt_id: "attempt-1", gateway_payment_id: "pay_gateway123", gateway_refund_id: null, amount_minor: 5000, currency: "INR", status: "pending" });
+  db.legacyRefundOwners.push({ id: "another-payment-attempt", project_id: PROJECT, gateway_refund_id: "rfnd_cross_table123" });
+  const event = { event: "refund.processed", payload: { refund: { entity: { id: "rfnd_cross_table123", payment_id: "pay_gateway123", amount: 5000, currency: "INR", status: "processed", notes: { refund_record_id: "refund-row-target" } } } } };
+  const response = await invoke(db, event, "evt_cross_table_refund_123");
+  const data = await response.json();
+  assert.equal(response.status, 409);
+  assert.equal(data.success, false);
+  assert.match(data.error, /legacy refund entry/);
+  assert.equal(db.refunds[0].status, "pending");
+  assert.equal(db.refunds[0].gateway_refund_id, null);
+  assert.equal(db.attempt.status, "captured");
   assert.equal(db.order.payment_status, "paid");
   assert.equal(db.events[0].processing_status, "failed");
 });
