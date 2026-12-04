@@ -868,3 +868,11 @@ Production main and Production D1 remain unchanged.
 - Access provisioning job is not complete: it stopped before policy mutation because Cloudflare Pages Preview Access is not enabled. Feature Preview smoke returned HTTP 403; do not count app/API runtime as passed.
 - Required owner dashboard action: Cloudflare Pages, ai-creation-universe, Settings, General, enable Access policy for Preview deployments. Then the feature branch's guarded Access setup job can be rerun by a new push. No secret values should be shared in chat.
 - R2 account activation remains blocked and must not be enabled without explicit informed approval. Production untouched; PR #15 remains Draft/unmerged.
+
+
+## 2026-12-04 — WS-PAY-027 legacy full-refund safety
+
+- WS-PAY-027 COMPLETE IN SOURCE: Legacy full refunds now verify the provider response, payment-ledger affected rows/read-back, and final order refund state. Order status cannot transition to refunded unless the matching payment attempt is already refunded with the same gateway refund ID.
+- Three regression cases cover zero-row payment update, unconfirmed order transition and thrown D1 batch.
+- Exact-head Build Check 47261941053: **372/372 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Preview Access remains the only immediate Pages runtime gate: enable Access policy for Preview deployments in Cloudflare Pages Settings → General. Do not merge to Production or claim runtime verification yet.
