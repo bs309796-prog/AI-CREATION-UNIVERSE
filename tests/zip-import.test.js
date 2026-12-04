@@ -231,6 +231,23 @@ test("Folder import reads relative assets and uses the same safe ZIP pipeline", 
   assert.equal(result.importedAssetCount, 1);
 });
 
+test("Folder import reads each selected file only once for CRC and asset processing", async () => {
+  const html = fakeFolderFile("site/index.html", "<html><body><h1>Single Read</h1></body></html>");
+  const image = fakeFolderFile("site/images/hero.webp", new Uint8Array([8, 9, 10]));
+  let htmlReads = 0;
+  let imageReads = 0;
+  html.arrayBuffer = async () => { htmlReads += 1; return new TextEncoder().encode("<html><body><h1>Single Read</h1></body></html>").buffer; };
+  image.arrayBuffer = async () => { imageReads += 1; return new Uint8Array([8, 9, 10]).buffer; };
+  class Parser { parseFromString() { return new FakeImportDocument(); } }
+  await prepareWebsiteFolderImport([html, image], {
+    DOMParserCtor: Parser,
+    safeLinkTarget: value => value,
+    safeImageSource: value => value
+  });
+  assert.equal(htmlReads, 1);
+  assert.equal(imageReads, 1);
+});
+
 test("Folder import rejects duplicate and traversal paths before reading file bytes", async () => {
   const file = fakeFolderFile("site/index.html", "<html></html>");
   const duplicate = { ...file };
