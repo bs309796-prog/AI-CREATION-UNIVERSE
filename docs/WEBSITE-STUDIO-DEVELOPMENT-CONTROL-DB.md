@@ -158,3 +158,14 @@ Append one record per independently completed substep with: permanent WS task ID
 - Exact-head run `47321806194`, head `12713dbb76c017e5552ae90261e9e381370d46a1`, ran 445 tests: 444 passed, 1 failed. The new test incorrectly treated `../secret.webp` from `pages/index.html` as escaping the archive root; that reference correctly resolves to the archive-root `secret.webp`. This was a fixture expectation error, not a confirmed importer vulnerability.
 - Corrected the test to evaluate encoded traversal from root-level `index.html`, where `%2e%2e` and encoded separators truly escape the archive root. Correction commit: `b871431427da46f587d0d677e0621845305e8eb5`.
 - New exact-head validation is pending. No source-code change was made for this fixture correction. WS-ED-015 remains IN PROGRESS; Preview/browser acceptance still blocked by Cloudflare Access HTTP 403; PR #13 draft/unmerged; Production main/D1 unchanged; no paid resources or policy/secrets changes.
+
+
+## WS-ED-015 — encoded ZIP path separator hardening validation
+- Date: 2026-12-04
+- Source commit: 2d90495e889c69fc6228634fb7f338607b93fab8
+- Validation run: 47322445793 (head exact match)
+- Automated regression tests: 445 passed / 445 total; 0 failed; 0 skipped. Includes regression test rejecting encoded traversal, malformed escapes, encoded slash/backslash separators.
+- Production build: PASS (Vite 6.4.6; 1658 modules transformed; built in 3.78s). Existing large-chunk advisory remains.
+- Cloudflare Preview smoke: BLOCKED; HTTP 403 Cloudflare Access, cf-ray a64a5b08a8903744-IAD. This is not counted as Preview acceptance.
+- Status: source hardening + automated tests/build PASS; WS-ED-015 remains IN PROGRESS pending interactive Preview/browser acceptance and remaining import/export round-trip checks.
+- Production main/deployment: unchanged; PR #13 remains open and unmerged.
