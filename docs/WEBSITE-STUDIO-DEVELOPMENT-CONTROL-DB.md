@@ -251,3 +251,11 @@ Append one record per independently completed substep with: permanent WS task ID
 - Exact-head automated suite: **452/452 PASS; 0 failed; 0 skipped**. Production build: **PASS** (Vite 6.4.6; built in 3.49 s).
 - Preview smoke remains BLOCKED: HTTP 403 Cloudflare Access, cf-ray `a64cd57c9fb46183-ORD`; no app/browser or screen-reader acceptance. WS-ED-007 remains IN PROGRESS pending manual keyboard/screen-reader acceptance; WS-ED-015 remains blocked for protected Preview import acceptance.
 - PR #13 OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no Access policy/secrets changes, paid resources or deployment.
+
+
+## 2026-12-04 — Documentation checkpoint / CI confirmation — run 47397029004
+- Documentation head `f0bf069e659abae5501e68f9774fb0881624742e`; workflow run `47397029004`, job `145265213068`.
+- Exact-head CI confirms **452/452 tests PASS; 0 failed; 0 skipped** and production build PASS (Vite build 2.78 s).
+- Preview smoke remains blocked by Cloudflare Access HTTP 403; cf-ray `a64cd6d9eaf2acd5-MSP`. This is an external protected-Preview access blocker, not a regression-suite failure. No browser/device acceptance.
+- Resume checkpoint: Step 1 Editor work; WS-ED-007 test coverage added but still awaits keyboard/screen-reader acceptance; WS-ED-015 awaits authorized Preview and import/render/export acceptance. Continue auditing remaining Step 1 tasks (WS-ED-008/009/016/017) from source and tests; do not infer completion from unit tests alone.
+- PR #13 remains OPEN/DRAFT/UNMERGED; Production main and live D1 unchanged; no secrets/Access policies changed, no paid resources or deployment.
