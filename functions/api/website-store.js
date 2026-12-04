@@ -240,7 +240,7 @@ export async function onRequestPost({request,env}){
   if(!attempt||attempt.status!=="captured"||!attempt.gateway_payment_id||attempt.amount_minor!==order.total_minor||attempt.currency!==order.currency)return send({success:false,error:"A matching captured Razorpay payment was not found for this order."},409);
   const prior=await env.DB.prepare("SELECT id,gateway_refund_id,amount_minor,currency,status FROM website_store_payment_refunds WHERE project_id=? AND idempotency_key=? LIMIT 1").bind(p,idempotencyKey).first();
   if(prior){
-   if(prior.gateway_refund_id)return send({success:true,reused:true,refund:{id:prior.gateway_refund_id,amount:prior.amount_minor,currency:prior.currency,status:prior.status}});
+   if(prior.gateway_refund_id)return send({success:prior.status!=="failed",reused:true,error:prior.status==="failed"?"This refund was marked failed by Razorpay. Check the merchant dashboard before creating another request.":undefined,refund:{id:prior.gateway_refund_id,amount:prior.amount_minor,currency:prior.currency,status:prior.status}},prior.status==="failed"?502:200);
    return send({success:false,error:"This refund request is already recorded. Refresh the order before retrying."},409);
   }
   if(["requested","pending","processed"].includes(attempt.refund_status))return send({success:false,error:"A legacy full-refund request already exists for this payment."},409);
@@ -310,7 +310,7 @@ export async function onRequestPost({request,env}){
   const partialRefunds=await env.DB.prepare("SELECT COALESCE(SUM(CASE WHEN status IN ('requested','pending','processed') THEN amount_minor ELSE 0 END),0) AS reserved_minor FROM website_store_payment_refunds WHERE project_id=? AND payment_attempt_id=?").bind(p,attempt.id).first();
   if(Number(partialRefunds?.reserved_minor)>0)return send({success:false,error:"Partial refund history exists for this payment. Use the partial-refund action for any remaining balance."},409);
   if(attempt.refund_idempotency_key===idempotencyKey){
-   if(attempt.gateway_refund_id)return send({success:true,reused:true,refund:{id:attempt.gateway_refund_id,amount:attempt.refund_amount_minor,currency:attempt.currency,status:attempt.refund_status}});
+   if(attempt.gateway_refund_id)return send({success:attempt.refund_status!=="failed",reused:true,error:attempt.refund_status==="failed"?"This refund was marked failed by Razorpay. Check the merchant dashboard before creating another request.":undefined,refund:{id:attempt.gateway_refund_id,amount:attempt.refund_amount_minor,currency:attempt.currency,status:attempt.refund_status}},attempt.refund_status==="failed"?502:200);
    return send({success:false,error:"This refund request is already being processed or has failed. Refresh the order before retrying."},409);
   }
   if(["requested","pending","processed"].includes(attempt.refund_status))return send({success:false,error:"A refund request already exists for this payment. Refresh the order for its latest status."},409);
