@@ -40,7 +40,15 @@ for (let attempt = 1; attempt <= 18; attempt += 1) {
     console.log(`Preview smoke attempt ${attempt}/18: fetching app shell`);
     const page = await fetchWithTimeout(baseUrl);
     if (!page.ok) {
-      const error = new Error(`Preview homepage returned HTTP ${page.status}`);
+      let diagnostic = "";
+      if (page.status === 403) {
+        const body = await page.text().catch(() => "");
+        const responseTitle = body.match(/<title>([^<]*)<\\/title>/i)?.[1]?.trim() || "";
+        const responseHost = (() => { try { return new URL(page.url).host; } catch { return "unknown"; } })();
+        const bodyExcerpt = body.slice(0, 350).replace(/\\s+/g, " ");
+        diagnostic = ` (response host: ${responseHost}; server: ${page.headers.get("server") || "unknown"}; cf-ray: ${page.headers.get("cf-ray") || "not supplied"}; title: ${responseTitle || "missing"}; body: ${bodyExcerpt || "empty"})`;
+      }
+      const error = new Error(`Preview homepage returned HTTP ${page.status}${diagnostic}`);
       if (![502, 503, 504].includes(page.status)) error.permanent = true;
       throw error;
     }
