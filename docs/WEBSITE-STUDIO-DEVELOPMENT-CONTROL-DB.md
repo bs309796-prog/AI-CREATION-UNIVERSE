@@ -76,3 +76,13 @@ Append one record per independently completed substep with: permanent WS task ID
 - This database was created in the active Step 1 branch by commit `f0d2c4ec8364e16bb40eb12a41879d3aee3f1926`. Its current content is updated with this reconciliation.
 - Latest code head evidence remains `1646a9b5a0cd475e612ebe0147ae3117093133f9`; latest run `47286048243` confirms tests/build steps succeeded but Preview smoke failed HTTP 403.
 - Resume after `WS-ED-008` automated validation; keep `WS-ED-008`, `WS-ED-009`, `WS-ED-015`, `WS-ED-016`, `WS-ED-017` and other incomplete Step 1 requirements open as defined above.
+
+
+## 2026-12-04 — WS-ED-009 keyboard shortcut implementation and CI evidence
+
+- Added safe editor-level Undo/Redo keyboard shortcuts: Ctrl/Cmd+Z = Undo; Ctrl/Cmd+Shift+Z and Ctrl+Y = Redo.
+- Shortcuts activate only when the event originates inside `.website-studio-workspace`; input, textarea, select, contenteditable and textbox targets are excluded so native text editing is preserved. Alt combinations and unrelated keys are ignored.
+- Source commits: helper `b0108198ce0597f3400cb366a77331f2b343f0b9`; tests `bfebb5ff8da0d87ea8b7d049ea23f9a376a85f87`; editor integration `fb412a8b3e3633dc670272ad54b18b5191480494`.
+- Exact-head Actions run `47319003317`, head `fb412a8b3e3633dc670272ad54b18b5191480494`: **440/440 tests passed, 0 failed, 0 skipped**; Vite production build passed (1,658 modules, 2.70 s).
+- The overall workflow is **FAILED only at Preview smoke**: branch Preview returned Cloudflare Access HTTP 403 (`Error ・ Cloudflare Access`, cf-ray `a64a3a6fcc2845a9-IAD`). This does not invalidate the passing test/build steps, but editor/browser keyboard behavior is not yet runtime-verified.
+- WS-ED-009 remains IN PROGRESS pending interactive undo/redo, project switch/import/load reset, reload and keyboard acceptance. PR #13 remains OPEN/DRAFT/UNMERGED; Production main and D1 unchanged; no paid resources or live financial actions.
