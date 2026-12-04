@@ -57,6 +57,15 @@ test("refuses to rewrite an unrelated existing Allow policy", () => {
   );
 });
 
+test("refuses non-identity and unknown Access policy decisions before changing configuration", () => {
+  for (const decision of ["non_identity", "unexpected"]) {
+    assert.throws(
+      () => planOwnerOnlyAccessPolicy([{ id: "policy-1", decision, name: "Unexpected policy" }], OWNER),
+      /unsupported or non-identity/
+    );
+  }
+});
+
 test("refuses any Bypass policy before changing Access configuration", () => {
   assert.throws(
     () => planOwnerOnlyAccessPolicy([{ id: "bypass-1", decision: "bypass", name: "Emergency bypass" }], OWNER),
