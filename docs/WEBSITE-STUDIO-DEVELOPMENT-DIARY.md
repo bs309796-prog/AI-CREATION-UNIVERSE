@@ -967,4 +967,5 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Restore History and opening a saved project now catch malformed/unrestorable snapshots and leave the current editor content unchanged.
 - Regression tests cover mixed valid/damaged entries, malformed JSON, non-array history, empty history, and five-entry retention.
 - Source commits: `152057e93ae0751b39b013c3638839103f7d3925`, `08ad21517ef57b658abcd018486d50af8b7445e7`; test commit `082e8e432cf0675b0521e6b5dc7d19c1a2c0ca26`.
-- Exact-head CI queued as runs `47275432616` / `47275432641`; results pending. Preview remains blocked by Cloudflare Access HTTP 403.
+- Exact-head Build Check `47275432641` at `082e8e432cf0675b0521e6b5dc7d19c1a2c0ca26`: **379/379 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Feature Validation `47275432616`: test/build step passed; Preview smoke failed because homepage returned Cloudflare Access HTTP 403. Deployed Preview runtime remains unverified.
