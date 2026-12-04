@@ -941,3 +941,12 @@ For every task update, record:
 - Workflow run 47324233702 at docs head b4cce50a2bd157ef67198578c46870b19c7e4de3: 450 tests, 449 passed, 1 failed, 0 skipped. The single failure was a stale test regex expecting wording from the former folder-specific duplicate validator; the shared ZIP manifest validator correctly returned its established duplicate-file-name message. No product-code failure was observed in that test.
 - Test-only correction commit d4bac998d1ecf1c4804cdf0b47b76f42b39f6731 updates the assertion to match the shared validator's existing message. Exact-head CI is pending; do not count this as passed until the final run confirms.
 - WS-ED-015 remains IN PROGRESS pending successful exact-head CI and actual browser/device acceptance. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no Access policy/secrets changes, paid resources or production deployment.
+
+
+## 2026-12-04 — WS-ED-015 final exact-head CI result — run 47324450445
+- Exact tested head: `647f6dd18d5ec3987d78d20c834bf5e36d986937`; workflow run `47324450445`; job `145011922461`.
+- Regression tests: **450/450 PASS; 0 failed; 0 skipped**. This supersedes the pending CI note following the folder preflight assertion wording correction.
+- Production asset build: **PASS** (Vite 6.4.6, 1,658 modules, 2.63 s). Non-fatal chunk advisory: main JS 605.91 kB, above 500 kB threshold.
+- Preview smoke: **BLOCKED/FAIL**, HTTP 403 Cloudflare Access on homepage (cf-ray `a64a6dbf3f014c9d-MSP`). Do not interpret this as a product-code/test failure; do not claim Preview/browser acceptance.
+- WS-ED-015 remains IN PROGRESS pending interactive Preview/browser checks: ZIP and folder import, nested CSS/image/font rendering, export→re-import round-trip, and preserving the existing project after rejected/failed imports.
+- PR #13 remains OPEN/DRAFT/UNMERGED; branch `website-studio-step1-editor-accessibility`; Production main/D1 unchanged; no Access policy/secrets edits, paid resources or production deployment.
