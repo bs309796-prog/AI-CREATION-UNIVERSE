@@ -152,3 +152,15 @@ test("partial refund returns a reconciliation warning when the ledger batch thro
   assert.match(data.error, /Do not retry this refund/);
   assert.equal(db.refunds[0].status, "requested");
 });
+
+
+test("partial refund reports a provider-declared failure instead of success", async () => {
+  const db = await setup();
+  const response = await onRequestPost({ request: request(5000), env: env(db, "failed") });
+  const data = await response.json();
+  assert.equal(response.status, 502);
+  assert.equal(data.success, false);
+  assert.equal(data.refund.status, "failed");
+  assert.equal(db.refunds[0].status, "failed");
+  assert.equal(db.order.payment_status, "paid");
+});
