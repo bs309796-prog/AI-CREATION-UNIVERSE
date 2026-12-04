@@ -53,6 +53,9 @@ export async function collectCloudflarePages(fetchPage, resultKey) {
       throw new Error("Cloudflare list response omitted pagination metadata; refusing to assume the first page is complete.");
     }
     totalPages = Number(reportedPages);
+    if (totalPages === 0 && page === 1 && pageRecords.length === 0 && records.length === 0) {
+      return [];
+    }
     if (!Number.isInteger(totalPages) || totalPages < 1 || totalPages > 100) {
       throw new Error("Cloudflare list response returned an invalid or excessive page count.");
     }
