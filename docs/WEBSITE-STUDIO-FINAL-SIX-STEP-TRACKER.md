@@ -883,3 +883,10 @@ Production main and Production D1 remain unchanged.
 - WS-PAY-028 COMPLETE IN SOURCE: The verify_online_payment endpoint can no longer mark an order paid unless the exact matching tenant-scoped Razorpay payment attempt is captured. The SQL transition verifies project, order, gateway order, payment ID, amount and currency.
 - Regression guard added. Exact-head Build Check 47262228559: **373/373 tests passed, 0 failed, 0 skipped; Vite build passed**.
 - Feature Preview smoke still returns HTTP 403 because Pages Preview Access is not enabled. Production untouched; PR #16 remains Draft.
+
+
+## 2026-12-04 — WS-PAY-029 provider-declared refund failure semantics
+
+- WS-PAY-029 IMPLEMENTED IN SOURCE: Both partial and legacy full-refund routes now return `success:false` / HTTP 502 when Razorpay explicitly reports a failed refund; response retains provider refund details and the order is not marked refunded.
+- Two regression tests added. Exact-head validation pending; not yet counted as passed.
+- Feature branch PR #16 remains Draft/unmerged. Production `main`, Production D1 and live Razorpay remain untouched.
