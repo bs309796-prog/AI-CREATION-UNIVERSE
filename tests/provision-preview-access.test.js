@@ -25,10 +25,10 @@ test("fails closed when the matching application has no usable ID", () => {
 
 test("collects every Cloudflare page before returning results", async () => {
   const requested = [];
-  const records = await collectCloudflarePages(async page => ({
-    result: [{ id: "record-" + page }], result_info: { page, total_pages: 2 }
-  }), "apps");
-  requested.push(1, 2);
+  const records = await collectCloudflarePages(async page => {
+    requested.push(page);
+    return { result: [{ id: "record-" + page }], result_info: { page, total_pages: 2 } };
+  }, "apps");
   assert.deepEqual(requested, [1, 2]);
   assert.deepEqual(records.map(item => item.id), ["record-1", "record-2"]);
 });
