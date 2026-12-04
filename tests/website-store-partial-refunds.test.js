@@ -16,13 +16,13 @@ function request(amountMinor, idempotencyKey = "partial_refund_key_0001") {
     body: JSON.stringify({ projectId: PROJECT, ownerKey: OWNER, action: "refund_online_order_partial", id: "order-0008", amountMinor, idempotencyKey })
   });
 }
-async function setup({ reserved = 0, processed = 0, duplicate = null, insertFails = false } = {}) {
+async function setup({ reserved = 0, processed = 0, duplicate = null, insertFails = false, zeroBatchIndex = -1 } = {}) {
   const order = { id: "order-0008", project_id: PROJECT, total_minor: 20500, currency: "INR", payment_status: "paid", status: "delivered" };
   const attempt = { id: "attempt-0001", project_id: PROJECT, order_id: order.id, gateway_payment_id: "pay_gateway123", amount_minor: 20500, currency: "INR", status: "captured", refund_status: null };
   const account = { key_id: "rzp_test_abcdefgh1234", encrypted_key_secret: await encryptPaymentSecret("s".repeat(24), { PAYMENT_ENCRYPTION_KEY: KEY }) };
   const refunds = [];
   const db = {
-    order, attempt, account, refunds,
+    order, attempt, account, refunds, zeroBatchIndex,
     prepare(sql) {
       const query = sql.replace(/\\s+/g, " ").trim();
       return { bind(...values) {
@@ -32,6 +32,9 @@ async function setup({ reserved = 0, processed = 0, duplicate = null, insertFail
             if (query.includes("SELECT id,project_id,total_minor,currency,payment_status,status FROM website_store_orders")) return order.id === values[0] && order.project_id === values[1] ? order : null;
             if (query.includes("SELECT id,gateway_payment_id,amount_minor,currency,status,refund_status FROM website_store_order_payments")) return attempt;
             if (query.includes("SELECT id,gateway_refund_id,amount_minor,currency,status FROM website_store_payment_refunds")) return duplicate;
+            if (query.includes("SELECT status,gateway_refund_id FROM website_store_payment_refunds")) return refunds.find(row => row.id === values[0] && row.project_id === values[1]) || null;
+            if (query.includes("SELECT status FROM website_store_order_payments")) return attempt.id === values[0] && attempt.project_id === values[1] ? { status: attempt.status } : null;
+            if (query.includes("SELECT payment_status FROM website_store_orders")) return order.id === values[0] && order.project_id === values[1] ? { payment_status: order.payment_status } : null;
             if (query.includes("SUM(CASE WHEN status IN ('requested','pending','processed')")) return { reserved_minor: reserved, processed_minor: processed };
             if (query.includes("SELECT key_id,encrypted_key_secret FROM website_store_payment_accounts")) return account;
             return null;
@@ -43,8 +46,9 @@ async function setup({ reserved = 0, processed = 0, duplicate = null, insertFail
               return { meta: { changes: 1 } };
             }
             if (query.startsWith("UPDATE website_store_payment_refunds SET gateway_refund_id")) {
-              Object.assign(refunds[0] || {}, { gateway_refund_id: values[0], status: values[1], failure_description: values[2] });
-              return { meta: { changes: 1 } };
+              const row = refunds.find(item => item.id === values[4] && item.project_id === values[5] && item.status === "requested");
+              if (row) Object.assign(row, { gateway_refund_id: values[0], status: values[1], failure_description: values[2] });
+              return { meta: { changes: row ? 1 : 0 } };
             }
             if (query.startsWith("UPDATE website_store_payment_refunds SET gateway_refund_id")) {
               Object.assign(refunds[0] || {}, { gateway_refund_id: values[0], status: values[1], failure_description: values[2] });
@@ -60,8 +64,12 @@ async function setup({ reserved = 0, processed = 0, duplicate = null, insertFail
       }};
     },
     async batch(statements) {
-      for (const s of statements) await s.run();
-      return [];
+      const results = [];
+      for (let index = 0; index < statements.length; index += 1) {
+        if (index === zeroBatchIndex) { results.push({ meta: { changes: 0 } }); continue; }
+        results.push(await statements[index].run());
+      }
+      return results;
     }
   };
   return db;
@@ -114,4 +122,22 @@ test("partial refund fails closed when another active request wins the concurren
   const response = await onRequestPost({ request: request(5000), env: env(db) });
   assert.equal(response.status, 409);
   assert.equal(db.refunds.length, 0);
+});
+
+
+test("partial refund does not report success when the provider refund cannot be confirmed in the ledger", async () => {
+  const db = await setup({ zeroBatchIndex: 0 });
+  const response = await onRequestPost({ request: request(5000), env: env(db) });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.match(data.error, /Do not retry this refund/);
+  assert.equal(db.refunds[0].status, "requested");
+});
+
+test("fully processed partial refund is not acknowledged until payment and order states are reconciled", async () => {
+  const db = await setup({ processed: 15500, reserved: 15500, zeroBatchIndex: 1 });
+  const response = await onRequestPost({ request: request(5000, "partial_refund_key_final_02"), env: env(db) });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.match(data.error, /final payment\/order reconciliation is incomplete/);
 });
