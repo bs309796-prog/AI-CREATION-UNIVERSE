@@ -59,7 +59,7 @@ test("website renderer suppresses referrer leakage for external hero images", ()
 });
 
 test("website renderer rejects malformed raster data URL base64 padding", () => {
-  for (const payload of ["A===", "AA=A", "AAAA====", "abcde", "AA==AAAA"]) {
+  for (const payload of ["A===", "AA=A", "AAAA====", "abcde", "AA==AAAA", "AB==", "AAB="]) {
     const html = renderWithImage(`data:image/png;base64,${payload}`);
     assert.doesNotMatch(html, /class="hero-image"/, payload);
   }
