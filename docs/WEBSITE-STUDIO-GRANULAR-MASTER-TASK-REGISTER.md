@@ -784,3 +784,30 @@ For every task update, record:
 - Updated existing Layers tests to assert the new intended behavior rather than obsolete tree roles.
 - Exact-head Actions run `47283974910`: **422/422 tests passed, 0 failed, 0 skipped**; production build passed. Cloudflare Access HTTP 403 still blocks Preview/browser acceptance.
 - WS-ED-007 and WS-ED-017 remain IN PROGRESS pending manual acceptance. PR #13 remains Draft/unmerged; Production unchanged.
+
+
+## 2026-12-04 — Restored 422+ checkpoint and reconciled Step 1 editor tasks
+
+### WS-ED-009 — Undo/Redo history integrity
+- **Status:** IN PROGRESS — source and automated regression validation passed; real editor acceptance remains open.
+- Extracted bounded 50-snapshot undo/redo transitions into `src/studio/website-history.js`; empty-boundary operations are safe no-ops; new edits clear redo history; valid falsy snapshot values are preserved.
+- Hardened React integration against stale closures using current stack refs and synchronous reset on project identity changes.
+- Key implementation/test commits: `b8905491e6906ed08e560c29e9bfaee5fd018082`, `59ba9171a7d966bf737b9f30e6250f23c374b466`, `bd17acc0dcfb21e17803729029143eeb7e2e0f9f`, `fa9f917e65b0274a1405809529c404e8e519fedb`, `56be7052496e91216ab6000f6fab6693d9937236`, `5c8e2bdd58e70b5b4c81e226a69b940456ab74c1`.
+- Exact-head run `47285728807`: **437/437 passed, 0 failed, 0 skipped; Vite production build passed**.
+- Remaining acceptance: actual editor undo/redo sequences, project switching, import/load reset, reload behavior and keyboard use in Preview/browser.
+
+### WS-ED-008 — Mobile editor touch target sizing
+- **Status:** IN PROGRESS — source and automated regression validation passed; real Android/tablet acceptance remains open.
+- Increased mobile Layers & Structure page/section controls from 42px to **44px minimum height** at the <=700px breakpoint.
+- Source commit `6acaeda8d85d7dd3e443bb64c4bf1acbcf2a8cd7`; regression test commit `26681b1c4b913cd96952b3abf00b59822ebc7c14`.
+- Exact-head run `47285942590`: **437/437 passed, 0 failed, 0 skipped; Vite production build passed**.
+- Remaining acceptance: real Android/tablet/browser touch operation and layout checks.
+
+### Historical test-counter recovery
+- Run `47283073518`: 420/420 passed.
+- Run `47283595579`: 421/421 passed.
+- Run `47283974910`: **422/422 passed**.
+- Later run `47284564267`: 426/426 passed.
+- Later run `47285728807`: 437/437 passed.
+- Latest branch head `1646a9b5a0cd475e612ebe0147ae3117093133f9`, run `47286048243`: test and production-build steps succeeded; Cloudflare Preview smoke failed HTTP 403. Browser/device acceptance is not verified.
+- The owner-recalled 422 milestone is therefore confirmed; 437 is the later recorded automated suite result. Step 1 remains ACTIVE; Step 2 remains NOT STARTED; PR #13 remains Draft/unmerged; Production untouched.
