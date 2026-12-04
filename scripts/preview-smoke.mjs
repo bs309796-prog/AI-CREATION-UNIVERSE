@@ -11,6 +11,31 @@ if (
 }
 const baseUrl = previewUrl.toString().endsWith("/") ? previewUrl.toString().slice(0, -1) : previewUrl.toString();
 
+export function classifyPreviewHttpFailure(status, headers = {}, body = "") {
+  const getHeader = name => {
+    if (headers && typeof headers.get === "function") return headers.get(name) || "";
+    const key = Object.keys(headers || {}).find(item => item.toLowerCase() === name.toLowerCase());
+    return key ? String(headers[key] || "") : "";
+  };
+  const server = getHeader("server");
+  const cfMitigated = getHeader("cf-mitigated");
+  const cfRay = getHeader("cf-ray");
+  const title = String(body).match(/<title[^>]*>([^<]*)<\\/title>/i)?.[1]?.trim() || "";
+  const accessMarker = /cloudflare access|cloudflareaccess\\.com|access denied/i.test(title + " " + String(body).slice(0, 5000));
+  const challenge = /challenge/i.test(cfMitigated) || /just a moment|checking your browser/i.test(title);
+  let diagnosis = "The response was not identified as a Cloudflare Access denial; inspect the Pages deployment, WAF/security events, and origin response.";
+  if (accessMarker) diagnosis = "The response appears to be a Cloudflare Access denial. Verify the Preview hostname is covered by the intended Service Auth policy and that the configured service token is included.";
+  else if (challenge) diagnosis = "The response appears to be a Cloudflare security challenge rather than an Access login denial. Review Cloudflare security/WAF rules for the Preview hostname.";
+  return {
+    status,
+    server: server || "not reported",
+    cfMitigated: cfMitigated || "not reported",
+    cfRay: cfRay || "not reported",
+    responseTitle: title || "not reported",
+    diagnosis
+  };
+}
+
 const sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 const hasAccessServiceToken = Boolean(
   process.env.CF_ACCESS_CLIENT_ID && process.env.CF_ACCESS_CLIENT_SECRET
@@ -40,6 +65,11 @@ for (let attempt = 1; attempt <= 18; attempt += 1) {
     console.log(`Preview smoke attempt ${attempt}/18: fetching app shell`);
     const page = await fetchWithTimeout(baseUrl);
     if (!page.ok) {
+      const body = await page.text().catch(() => "");
+      if (page.status === 403) {
+        const diagnostic = classifyPreviewHttpFailure(page.status, page.headers, body);
+        console.error("Preview HTTP 403 diagnostic (no response body or credentials are logged):", JSON.stringify(diagnostic));
+      }
       const error = new Error(`Preview homepage returned HTTP ${page.status}`);
       if (![502, 503, 504].includes(page.status)) error.permanent = true;
       throw error;
