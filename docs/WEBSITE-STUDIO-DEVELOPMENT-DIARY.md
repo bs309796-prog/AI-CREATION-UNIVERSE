@@ -855,3 +855,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Added regression coverage for a notes-selected target row colliding with another row that already owns the gateway refund ID.
 - Source commit `92e8edb5739ab40757924d6a80ff25ab637b6f82`; test commit `5707da77efaba0ce3852e8a3c2cc15f7635ad12b`. Build Check `47268585861` passed **371/371 tests, 0 failed, 0 skipped; Vite production build passed**. Feature Validation `47268585881` passed tests/build but the deployed Preview smoke still fails with HTTP 403; app shell/bundle/API runtime remain unverified.
 - Feature branch only. No Production merge/deployment, D1 mutation, Access policy change or live Razorpay transaction.
+
+## 2026-12-04 — WS-PAY-035 bidirectional partial/legacy refund ID collision guard
+
+- Follow-up review found the first collision guard protected partial-refund webhook events from IDs already owned by legacy full-refund rows, but the reverse legacy-webhook path also needed to reject IDs already assigned to a partial-refund ledger row.
+- Added the reciprocal project-scoped lookup to the legacy full-refund webhook path. It rejects a provider refund ID owned by a partial-refund ledger entry, and rejects an existing legacy mapping only when it belongs to a different gateway payment ID.
+- Tightened the webhook test mock's LEFT JOIN behavior to respect payment-attempt ownership and added a reverse-direction regression proving the conflicting partial ledger row, payment attempt, and order remain unchanged.
+- Source commits: `15752cf613cf2ab9ab0db9bd59daed270b53a484` (partial-to-legacy guard) and `4dccc0f9a99e7591b16024805daddc4204f0e2fa` (legacy-to-partial guard). Test commits: `1a0a807d64772770b7688986d7b3066ab20b91b7` and `e5b1fb6c80161a6531a79832ae68c4b20896b7f0`.
+- Exact-head Build Check `47269830922` passed **373/373 tests, 0 failed, 0 skipped; Vite production build passed**. Feature Validation `47269830945` passed regression tests/build but the deployed Preview homepage still returned HTTP 403; app shell, JS bundle and API/D1 runtime remain unverified.
+- Feature branch only. No Production merge/deployment, D1 mutation, Access policy change or live Razorpay transaction.
