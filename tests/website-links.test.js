@@ -19,6 +19,19 @@ test("safe CTA links reject script and traversal destinations", () => {
   assert.equal(safeLinkTarget("https://example.com/unsafe path"), "#contact");
 });
 
+test("safe CTA links reject credentialed or malformed HTTPS URLs", () => {
+  for (const value of [
+    "https://user@example.com/path",
+    "https://user:password@example.com/path",
+    "https://:password@example.com/path",
+    "https:\\\\evil.example/path",
+    "https://example.com\\\\@evil.example/path"
+  ]) {
+    assert.equal(safeLinkTarget(value), "#contact", value);
+  }
+  assert.equal(safeLinkTarget("https://example.com/path"), "https://example.com/path");
+});
+
 test("safe CTA links use the requested fallback for empty or invalid values", () => {
   assert.equal(safeLinkTarget("", ""), "");
   assert.equal(safeLinkTarget("javascript:alert(1)", "/"), "/");
