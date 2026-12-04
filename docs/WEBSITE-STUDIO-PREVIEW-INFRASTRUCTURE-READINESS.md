@@ -222,3 +222,10 @@ Do not paste the API token into chat or commit it to the repository. Add it unde
 - Automated evidence: 363/363 regression tests passed and Vite production build passed in Actions run `47263427575` (commit `49fb0ba62fd81ddf32ae4f0ab368fe8f7faafd6a`).
 - **Blocked:** authenticated Preview smoke returned HTTP 403 even though the two service-token headers were sent. Do not mark Preview runtime readiness complete. The app shell, JS bundle and Preview API/D1 isolation have not been authenticated and verified in this run.
 - No change was made to Production/Preview Access policies, hostnames, D1 bindings or deployment environment variables. PR #16 remains Draft; no merge/deployment to `main`.
+
+### WS-SEC-034 follow-up — current Preview readiness
+
+- The repository's Access verifier is now read-only. If the Access Apps API does not return a unique exact root-hostname match, it reports manual verification required and exits without changing configuration. This is not an automated verification of the Pages Preview tab.
+- The owner-provided Preview-tab settings are retained as manual evidence. The existing `Legacy` policy and `Allow Members - Cloudflare Pages` Preview policy remain untouched.
+- CI's service-token request received HTTP 403. Cloudflare documents that Strict Service Token Authentication accepts only Service Auth policies and ignores Allow policies. The reported Preview policy is an Allow policy, which may explain the denial. Confirm whether a Service Auth policy can be attached to the Pages Preview-only scope before making any policy change.
+- Preview runtime status remains **blocked / not verified**: app shell, JS bundle and isolated Preview API/D1 checks did not complete successfully.
