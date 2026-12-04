@@ -3,7 +3,7 @@ export const WEBSITE_HISTORY_LIMIT = 50;
 export function recordWebsiteHistoryChange(undoStack, redoStack, previousWebsite) {
   return {
     undoStack: [...(Array.isArray(undoStack) ? undoStack : []), previousWebsite]
-      .filter(Boolean)
+      .filter(item => item !== null && item !== undefined)
       .slice(-WEBSITE_HISTORY_LIMIT),
     redoStack: []
   };
@@ -19,7 +19,7 @@ export function undoWebsiteHistory(undoStack, redoStack, currentWebsite) {
     changed: true,
     website: undo[undo.length - 1],
     undoStack: undo.slice(0, -1),
-    redoStack: [...redo, currentWebsite].filter(Boolean).slice(-WEBSITE_HISTORY_LIMIT)
+    redoStack: [...redo, currentWebsite].filter(item => item !== null && item !== undefined).slice(-WEBSITE_HISTORY_LIMIT)
   };
 }
 
@@ -32,7 +32,7 @@ export function redoWebsiteHistory(undoStack, redoStack, currentWebsite) {
   return {
     changed: true,
     website: redo[redo.length - 1],
-    undoStack: [...undo, currentWebsite].filter(Boolean).slice(-WEBSITE_HISTORY_LIMIT),
+    undoStack: [...undo, currentWebsite].filter(item => item !== null && item !== undefined).slice(-WEBSITE_HISTORY_LIMIT),
     redoStack: redo.slice(0, -1)
   };
 }
