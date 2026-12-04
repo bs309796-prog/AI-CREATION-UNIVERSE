@@ -960,3 +960,14 @@ At the end of every session append:
 - Exact-head GitHub Actions run `47069466223` succeeded: **410/410 tests passed, 0 failed, 0 skipped**; Vite production build succeeded. Cloudflare Pages Preview deployed the implementation commit at `https://cac979b4.ai-creation-universe.pages.dev`. Workflow browser smoke step was skipped; direct browser/device acceptance remains open.
 - WS-ED-017 remains IN PROGRESS pending interactive Preview acceptance and remaining precision-editing scope. This milestone does not complete owner-facing Step 1 or the full Website Studio. WS-ED-015 ZIP/folder import acceptance and WS-ED-016 component/token acceptance remain open. Step 2 remains NOT STARTED until all Step 1 requirements are accepted.
 - PR #13 remains OPEN/DRAFT/UNMERGED; Production `main`, Production D1, DNS, secrets, billing and customer data unchanged.
+
+
+## 2026-12-04 — WS-ED-017 page-switch selection consistency fix
+
+- Resumed from the active Website Studio Step 1 branch `website-studio-step1-editor-accessibility`, PR #13; verified branch head before changes was `475f29f9092f8868ff691aba2b82ec7951d75126`. No Production merge or deployment was performed.
+- Found a real editor-state inconsistency: the Pages Manager page-selection button changed `activePageId` but did not explicitly clear `activeSectionId` or `selectedSectionIds`, unlike the Layers & Structure page-navigation control. This could leave stale section/multi-selection state after switching pages.
+- Fixed the Pages Manager handler to clear both active section and multi-selection on page change. Source commit: `5f45ab4d001e32d83cf0c0259fdc701899235dc4`.
+- Added regression test `tests/website-studio-page-selection.test.js` to assert that the Pages Manager clears active section and selected sections when navigating to another page. Test commit: `832cb522cca9e8490207296e7800540b7c42a3be`.
+- Validation: GitHub Actions for the source commit was observed running as run `47277175440`; exact test-head CI result is PENDING at this entry. No local test/build result is claimed. Cloudflare Preview and interactive browser/device acceptance are NOT VERIFIED.
+- Next: verify exact-head Actions for `832cb522cca9e8490207296e7800540b7c42a3be`; if green, obtain/verify Preview and confirm switching between pages clears stale selection without affecting project content. Keep WS-ED-017 IN PROGRESS until interactive acceptance.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, DNS, secrets, billing, and customer data remain unchanged.
