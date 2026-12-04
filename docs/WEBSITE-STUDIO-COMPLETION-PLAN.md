@@ -2224,4 +2224,4 @@ Current Website Studio autosave and final pagehide/navigation flush now use a te
 
 ## 2026-12-04 — WS-REC-002 Local history and project recovery
 
-Local History now filters damaged restore entries and fails closed for malformed history data. Opening a saved project or restoring a history snapshot catches invalid state and keeps the current editor untouched. Regression coverage added for mixed-validity data, malformed JSON, wrong root type, and retention. Exact-head CI pending; Preview runtime remains blocked by Cloudflare Access HTTP 403.
+Local History now filters damaged restore entries and fails closed for malformed history data. Opening a saved project or restoring a history snapshot catches invalid state and keeps the current editor untouched. Regression coverage added for mixed-validity data, malformed JSON, wrong root type, and retention. Exact-head Build Check `47275432641` at `082e8e432cf0675b0521e6b5dc7d19c1a2c0ca26`: **379/379 tests passed, 0 failed, 0 skipped; Vite production build passed**. Feature Validation `47275432616` confirms Preview smoke remains blocked by Cloudflare Access HTTP 403; deployed runtime is unverified.
