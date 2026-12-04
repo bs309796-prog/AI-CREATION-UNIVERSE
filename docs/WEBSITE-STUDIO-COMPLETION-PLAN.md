@@ -2219,4 +2219,4 @@ Relative image/CSS asset resolution now rejects unsafe archive HTML entry base p
 
 ## 2026-12-04 — WS-REC-001 Local autosave reliability
 
-Current Website Studio autosave and final pagehide/navigation flush now use a tested persistence helper. Quota exhaustion or unavailable storage is surfaced to the user with an instruction to export a Private JSON backup; a failed write leaves the previous snapshot intact. Regression tests are added. Exact-head CI is pending; Preview runtime remains blocked by Cloudflare Access HTTP 403.
+Current Website Studio autosave and final pagehide/navigation flush now use a tested persistence helper. Quota exhaustion or unavailable storage is surfaced to the user with an instruction to export a Private JSON backup; a failed write leaves the previous snapshot intact. Regression tests are added. Exact-head Build Check `47275174558` at `a18895f8d22e8c6047038a231887d5ebcd08b659`: **376/376 tests passed, 0 failed, 0 skipped; Vite production build passed**. Feature Validation `47275174543` confirms Preview smoke remains blocked by Cloudflare Access HTTP 403; deployed runtime is unverified.
