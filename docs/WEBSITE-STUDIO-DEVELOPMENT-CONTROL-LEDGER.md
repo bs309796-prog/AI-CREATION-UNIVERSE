@@ -971,3 +971,11 @@ At the end of every session append:
 - Validation: GitHub Actions for the source commit was observed running as run `47277175440`; exact test-head CI result is PENDING at this entry. No local test/build result is claimed. Cloudflare Preview and interactive browser/device acceptance are NOT VERIFIED.
 - Next: verify exact-head Actions for `832cb522cca9e8490207296e7800540b7c42a3be`; if green, obtain/verify Preview and confirm switching between pages clears stale selection without affecting project content. Keep WS-ED-017 IN PROGRESS until interactive acceptance.
 - PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, DNS, secrets, billing, and customer data remain unchanged.
+
+
+### WS-ED-017 page-switch selection fix — CI result
+
+- Follow-up to the 2026-12-04 page-switch fix: latest branch documentation head `d8c0374ec6cc3955198360320286a4b853cad2e0` includes source commit `5f45ab4d001e32d83cf0c0259fdc701899235dc4` and regression test commit `832cb522cca9e8490207296e7800540b7c42a3be`.
+- GitHub Actions run `47277218824` completed successfully: **411/411 tests passed, 0 failed, 0 skipped**; Vite production build succeeded. This confirms automated regression and build only.
+- Cloudflare Preview smoke step was SKIPPED. Interactive Preview/browser/device acceptance remains NOT VERIFIED. Keep WS-ED-017 IN PROGRESS.
+- PR #13 remains OPEN/DRAFT/UNMERGED; Production `main` and Production services unchanged.
