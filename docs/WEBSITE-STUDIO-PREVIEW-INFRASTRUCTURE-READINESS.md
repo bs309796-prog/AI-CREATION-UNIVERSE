@@ -136,3 +136,13 @@ Do not paste the API token into chat or commit it to the repository. Add it unde
 - The new regression confirms the collector rejects inconsistent `total_pages` values across pages.
 - Preview D1 workflow `47227889078` succeeded: 27 migrations, webhook claim-token schema and Preview `DB` binding verified; Production D1 remains distinct and unchanged.
 - Pull-request validation skipped deployed Preview smoke. App shell, JS bundle and API runtime remain unverified until owner-only Access and service-token setup are completed. Keep `PREVIEW_DB_ISOLATED` unset/false until then.
+
+
+## 2026-12-04 — WS-SEC-027 reject ambiguous Preview Access applications (CI pending)
+
+- Security review found the provisioning script selected the first Cloudflare Access application matching the Pages Preview hostname. If duplicate matching applications existed, it could modify one arbitrarily while leaving the other in place.
+- Added `findUniquePreviewAccessApp`: provisioning now requires exactly one matching application with an ID; missing and duplicate matches fail closed before any policy mutation.
+- Added regression coverage for one exact match, no match, and duplicate matches.
+- Source commit: `9e897d00e5d847721060ed3ff9e30d723d0aacc5`; test commit: `b58f9f9e0d624c39acb13dc82c5fcf22eb9954ff`.
+- Exact-head CI/build has not yet returned; do not count the change as validated until the latest branch-head workflow succeeds.
+- Preview Access runtime still requires owner-configured `PREVIEW_ACCESS_EMAIL`, `CF_ACCESS_CLIENT_ID`, and `CF_ACCESS_CLIENT_SECRET`, followed by the manual Access setup and app/API smoke checks. Production `main`, Production D1, live credentials and Razorpay transactions remain unchanged. PR #15 remains Draft/unmerged.
