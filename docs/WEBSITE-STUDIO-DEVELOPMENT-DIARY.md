@@ -881,3 +881,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Exact-head Build Check `47270595712` at `8d329433eab11b1a098d8c2123ed97339bc2b325`: **377/377 tests passed, 0 failed, 0 skipped; Vite build passed**. Main entry is 55.39 kB; Supabase vendor is a separate 232.04 kB async dependency.
 - Feature Validation `47270595710`: Preview homepage still HTTP 403 even with the configured Access service-token headers. The Access policy API read also returned HTTP 403 for the current Cloudflare API token, so the actual Service Auth policy inventory remains unknown.
 - Production remains untouched; no Access policy or D1/R2 resource was changed.
+
+## 2026-12-04 — WS-SEC-035 Preview HTTP 403 diagnostics
+
+- Improved `scripts/preview-smoke.mjs` to inspect only safe response metadata on a Preview homepage HTTP 403: status, Cloudflare server marker, `cf-mitigated`, `cf-ray`, response title, and a bounded diagnosis. The raw HTML body and all credentials are never logged.
+- Added regression coverage for Access-branded denial, Cloudflare challenge, and unidentified 403 responses.
+- Exact-head Build Check `47271359877` at `985d035541eb86872a489ea1be484a31829019f7`: **368/368 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Exact-head Feature Validation `47271359893`: tests/build passed, but Preview smoke confirmed the response title `Error ・ Cloudflare Access`, HTTP 403, and Cloudflare server response. This establishes an Access denial (not merely a generic Cloudflare/WAF 403). App shell, JS bundle and Preview API/D1 runtime remain unverified.
+- Read-only Access policy audit still receives HTTP 403 from the policy-list API using the configured Cloudflare API token. This does not prove a Service Auth policy is absent; policy inventory is still unavailable.
+- No Access policy, Pages setting, hostname, secret, environment variable, D1/R2 resource or Production configuration was changed. PR #16 remains Draft/unmerged.
