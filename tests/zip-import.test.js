@@ -458,3 +458,42 @@ test("ZIP HTML image sanitizer rejects SVG, HTTP and protocol-relative sources",
   assert.ok(result.warnings.some(warning => warning.includes("External HTTPS images")));
   assert.ok(result.warnings.some(warning => warning.includes("missing, unsafe or unsupported image")));
 });
+
+
+test("ZIP importer resolves real JSZip linked CSS and embeds HTML and CSS assets", async () => {
+  const link = new FakeImportElement("link", { rel: "stylesheet", href: "css/site.css" });
+  link.remove = () => { link.removed = true; };
+  const image = new FakeImportElement("img", { src: "images/content.png", alt: "Content" });
+  const fakeDocument = new FakeImportDocument();
+  fakeDocument.querySelectorAll = selector => {
+    if (selector === "style") return [];
+    if (selector === 'link[rel~="stylesheet"]') return [link];
+    return [];
+  };
+  fakeDocument.body.querySelectorAll = selector => selector === "*" ? [image] : [];
+  Object.defineProperty(fakeDocument.body, "innerHTML", {
+    configurable: true,
+    get: () => '<main><img src="' + image.getAttribute("src") + '" alt="Content"></main>'
+  });
+  class Parser { parseFromString() { return fakeDocument; } }
+
+  const zip = new JSZip();
+  zip.file("index.html", '<html><head><title>Real CSS Asset Import</title><link rel="stylesheet" href="css/site.css"></head><body><img src="images/content.png"></body></html>');
+  zip.file("css/site.css", '.hero{background:url("../images/background.webp")}');
+  zip.file("images/content.png", new Uint8Array([1, 2, 3, 4]));
+  zip.file("images/background.webp", new Uint8Array([5, 6, 7, 8]));
+  const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE" });
+
+  const result = await prepareWebsiteZipImport(blob, {
+    JSZip,
+    DOMParserCtor: Parser,
+    safeLinkTarget: value => value,
+    safeImageSource: value => value
+  });
+
+  assert.equal(link.removed, true);
+  assert.match(image.getAttribute("src"), /^data:image\/png;base64,/);
+  assert.match(result.css, /data:image\/webp;base64,/);
+  assert.equal(result.importedAssetCount, 2);
+  assert.equal(result.warnings.some(warning => warning.includes("missing") || warning.includes("unsupported")), false);
+});
