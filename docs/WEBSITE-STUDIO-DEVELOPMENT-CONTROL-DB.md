@@ -228,3 +228,10 @@ Append one record per independently completed substep with: permanent WS task ID
 - Regression suite: **450/450 passed, 0 failed, 0 skipped**; Vite production build PASS. Main JS 605.91 kB warning remains non-fatal.
 - Preview smoke again failed HTTP 403 Cloudflare Access (homepage); no browser/runtime acceptance. This run validates the diary update head but does not resolve the Preview blocker.
 - WS-ED-015 remains IN PROGRESS; PR #13 open/draft/unmerged; Production main/D1 unchanged; no Access/secrets edits, paid resources or deployment.
+
+
+## 2026-12-04 — Preview Access token diagnosis — run 47395464994
+- Exact tested head: `ff6a184f03b6fa369b9640de70ced8d1732ca092`; job `145259727195`.
+- Regression suite: **450/450 PASS, 0 failed, 0 skipped**; Vite production build PASS.
+- Preview smoke reached Cloudflare Access and failed HTTP 403. Script's exact failure path is the configured-service-token rejection branch (not the no-token skip branch). This indicates GitHub Actions supplied both service-token values, but Cloudflare Access did not accept the presented credentials for this hostname/policy. Do not expose or print secret values. Do not edit secrets or Access policies without owner authorization.
+- No app shell, bundle, API, or browser acceptance occurred. WS-ED-015 remains IN PROGRESS. PR #13 open/draft/unmerged; Production main/D1 unchanged; no policy/secrets changes, paid services or deployment.
