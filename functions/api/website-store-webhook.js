@@ -194,6 +194,11 @@ export async function onRequestPost({ request, env }) {
       if (refundIdOwner && refundIdOwner.id !== attempt.refund_record_id) {
         return finish("failed", { reason: "refund_identity_conflict" }).then(() => response({ success: false, error: "Razorpay refund ID is already linked to a different refund ledger entry." }, 409));
       }
+      const legacyRefundIdOwner = await claimedDB.prepare("SELECT id FROM website_store_order_payments WHERE project_id=? AND gateway_refund_id=? LIMIT 1")
+        .bind(attempt.project_id, gatewayRefundId).first();
+      if (legacyRefundIdOwner) {
+        return finish("failed", { reason: "refund_identity_conflict" }).then(() => response({ success: false, error: "Razorpay refund ID is already linked to a legacy refund entry." }, 409));
+      }
       if (attempt.ledger_refund_currency !== attempt.currency ||
           entity.amount !== attempt.ledger_refund_amount_minor) {
         return finish("failed", { reason: "refund_amount_or_currency_mismatch" }).then(() => response({ success: false, error: "Webhook refund does not match the stored refund request." }, 409));
