@@ -788,3 +788,10 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Updated the validation workflow label to state that this job is read-only.
 - CI run `47263427575`, commit `49fb0ba62fd81ddf32ae4f0ab368fe8f7faafd6a`: regression tests **363/363 passed**, `npm run build` passed. Preview runtime smoke reached the Access gate but received HTTP 403 despite the configured service-token headers; authenticated app-shell, bundle, and API checks therefore remain unverified.
 - No production merge or deployment. PR #16 remains Draft. Next gate: determine why the Pages Preview Access policy rejects the configured service token, without changing the existing Production or Preview policy automatically.
+
+### WS-SEC-034 follow-up — Cloudflare API limitation and service-token blocker
+
+- Follow-up Actions run `47263713983` confirmed the read-only Access check completes successfully without making changes. The Cloudflare Access Apps API listing did not return an app matching the root hostname, so the workflow records this as **manual verification required** rather than falsely claiming that the Pages Preview destination was API-verified.
+- The Pages Preview-tab configuration supplied by the owner remains the authoritative manual evidence; the workflow no longer tries to infer or mutate that managed configuration.
+- Preview smoke still returned HTTP 403 when sending the configured service-token headers. Cloudflare's current documentation states that with Strict Service Token Authentication enabled, only **Service Auth** policies authorize service tokens; ordinary **Allow** policies are ignored. The currently reported Pages Preview policy is `Allow Members - Cloudflare Pages`, so this is a plausible explanation for the 403. No policy has been changed; verify service-token policy support/assignment for Preview before changing anything.
+- Official references: Cloudflare Service Tokens docs (strict service-token behavior) and Access policy docs (Service Auth action).
