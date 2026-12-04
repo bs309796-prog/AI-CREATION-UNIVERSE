@@ -979,3 +979,14 @@ At the end of every session append:
 - GitHub Actions run `47277218824` completed successfully: **411/411 tests passed, 0 failed, 0 skipped**; Vite production build succeeded. This confirms automated regression and build only.
 - Cloudflare Preview smoke step was SKIPPED. Interactive Preview/browser/device acceptance remains NOT VERIFIED. Keep WS-ED-017 IN PROGRESS.
 - PR #13 remains OPEN/DRAFT/UNMERGED; Production `main` and Production services unchanged.
+
+
+## 2026-12-04 — Step 1 Preview smoke-test targeting and Access failure handling
+
+- Audit found `scripts/preview-smoke.mjs` was hard-coded to the unrelated `website-studio-generation-qu` Preview hostname. It also exited successfully when Cloudflare Access rejected configured service-token credentials, which could hide a blocked smoke test as green.
+- Updated the smoke script to use `PREVIEW_BASE_URL`, defaulting to the documented Step 1 branch alias `https://website-studio-step1-editor.ai-creation-universe.pages.dev`; validate HTTPS and the project's Pages hostname; reject partially configured service-token credentials; and fail the job if configured credentials are rejected by Access. A skip remains allowed only when no Access token credentials are configured.
+- Updated `.github/workflows/website-studio-validation.yml` so pushes to `website-studio-step1-editor-accessibility` run the authenticated Preview smoke step after build, with the Step 1 Preview URL and existing Access secrets. Other branches do not run this Step 1-specific smoke check.
+- Added `tests/preview-smoke-config.test.js` to cover the target URL, URL validation, Access failure semantics and workflow wiring.
+- Source commits: `60503fa74c4c4d41bb941600aba602184b3e84f0`, `297de65bf91a1d2d460d3cf80ec496f769066835`; workflow commit: `7509d0d3e660e8ef29fa6330d30aa9488bd335b7`; regression test commit: `de9a57651b25fc3febda8dd12c90777c8293a4c2`.
+- CI and live Preview smoke result for this new change set: PENDING. This is test-pipeline hardening; it does not establish that the Preview app or its editor interactions passed. Keep Step 1 ACTIVE; PR #13 OPEN/DRAFT/UNMERGED; no Production merge/deployment or Production D1 changes.
+- Next: verify exact-head Actions including the now-automatic Step 1 Preview smoke step. If Access or Preview readiness fails, diagnose the actual hostname/token/policy response from logs; do not ask the owner to recreate secrets already configured.
