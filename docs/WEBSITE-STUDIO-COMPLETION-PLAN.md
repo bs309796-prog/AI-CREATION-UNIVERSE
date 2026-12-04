@@ -2158,3 +2158,10 @@ The Preview Access provisioner now retrieves every page of Cloudflare Access app
 - [x] Add regression coverage for lazy routes and vendor chunk boundaries.
 - [x] Build Check `47270398193`: **377/377 tests passed, 0 failed, 0 skipped; Vite build passed**; main entry reduced from 512.15 kB to 55.93 kB and no >500 kB warning.
 - [ ] Preview runtime remains blocked by HTTP 403; app shell, JS bundle and API isolation are not verified.
+
+### WS-PERF-002 — Defer Supabase session client
+- [x] Remove static app-entry import of the Supabase session client.
+- [x] Load the session client on demand from the My Projects library loader.
+- [x] Add regression coverage for the deferred import.
+- [x] Build Check `47270595712`: **377/377 tests passed, 0 failed, 0 skipped; Vite build passed**; main entry 55.39 kB and Supabase remains a separate async vendor chunk.
+- [ ] Preview runtime remains blocked by HTTP 403; app shell, JS bundle and API isolation are not verified.
