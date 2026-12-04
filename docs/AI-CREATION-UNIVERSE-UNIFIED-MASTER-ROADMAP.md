@@ -976,3 +976,10 @@ Added an owner-authenticated, project-scoped ACU Store ledger for Razorpay payme
 - Legacy full-refund processing now validates provider payment/amount/currency, checks the payment-ledger write and read-back, and confirms order refund state before success. The order transition is guarded by the matching refunded payment attempt and gateway refund ID.
 - Added three regressions for zero-row payment write, missing order transition and thrown D1 batch.
 - Exact-head Build Check 47261941053: 372/372 tests passed, 0 failed, 0 skipped; Vite build passed. Preview Access remains gated; Production and live merchant activity unchanged.
+
+
+## 2026-12-04 — WS-PAY-028 customer payment verification integrity
+
+- The verify_online_payment endpoint now requires a matching tenant-scoped captured payment attempt before transitioning the order to paid. The database predicate checks project, local order, gateway order, payment ID, amount and currency.
+- Added a regression guard. Exact-head Build Check 47262228559 passed **373/373 tests**, 0 failures/skips, and Vite build.
+- Preview runtime remains blocked by Pages Preview Access configuration; Production and live Razorpay unchanged.
