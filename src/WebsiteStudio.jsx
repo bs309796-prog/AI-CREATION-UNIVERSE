@@ -4562,12 +4562,12 @@ export default function WebsiteStudio({ onBack }) {
                 <button type="button" style={buttonStyle} onClick={() => setCollapsedLayerPageIds(website.pages.map(page => page.id))}>Collapse all</button>
               </div>
             </div>
-            <p style={{ margin: "6px 0", fontSize: 12, color: "#475569" }}>Navigate the page hierarchy and select any section from one place.</p>
-            <ul role="tree" aria-label="Website pages and sections" style={{ listStyle: "none", padding: 0, margin: 0 }}>
+            <p style={{ margin: "6px 0", fontSize: 12, color: "#475569" }}>Browse the nested page and section lists. Use Tab to reach controls; Ctrl/Cmd-click section names to select multiple sections on the active page.</p>
+            <ul aria-label="Website pages and sections" style={{ listStyle: "none", padding: 0, margin: 0 }}>
               {website.pages.map((page, pageIndex) => {
                 const expanded = !collapsedLayerPageIds.includes(page.id);
                 return (
-                  <li role="treeitem" aria-expanded={expanded} key={page.id} style={{ margin: "4px 0" }}>
+                  <li key={page.id} style={{ margin: "4px 0" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                       <button type="button" style={{ ...buttonStyle, minWidth: 30 }} aria-label={expanded ? `Collapse page ${page.title}` : `Expand page ${page.title}`} aria-expanded={expanded}
                         onClick={() => setCollapsedLayerPageIds(current => expanded ? [...current, page.id] : current.filter(id => id !== page.id))}>{expanded ? "▾" : "▸"}</button>
@@ -4577,13 +4577,26 @@ export default function WebsiteStudio({ onBack }) {
                       <button type="button" style={buttonStyle} title="Move page down" aria-label={`Move page ${page.title} down`} disabled={pageIndex === website.pages.length - 1} onClick={() => movePage(pageIndex, 1)}>↓</button>
                     </div>
                     {expanded && (
-                      <ul role="group" style={{ listStyle: "none", paddingLeft: 30, margin: "4px 0" }}>
+                      <ul style={{ listStyle: "none", paddingLeft: 30, margin: "4px 0" }}>
                         {page.sections.map((section, sectionIndex) => (
-                          <li role="treeitem" aria-level={2} key={section.id} style={{ margin: "3px 0" }}>
+                          <li key={section.id} style={{ margin: "3px 0" }}>
                             <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
-                              <button type="button" style={{ ...buttonStyle, flex: 1, textAlign: "left", background: activePage?.id === page.id && activeSectionId === section.id ? "#dbeafe" : "#fff" }}
-                                aria-current={activePage?.id === page.id && activeSectionId === section.id ? "true" : undefined}
-                                onClick={() => { setActivePageId(page.id); setActiveSectionId(section.id); setSelectedSectionIds([section.id]); }}>
+                              <button type="button" style={{ ...buttonStyle, flex: 1, textAlign: "left", background: selectedSectionIds.includes(section.id) ? "#dbeafe" : "#fff", outline: activePage?.id === page.id && activeSectionId === section.id ? "2px solid #2563eb" : "none" }}
+                                aria-label={`Select ${section.type} section ${section.title || "Untitled"} on ${page.title}`}
+                                aria-pressed={activePage?.id === page.id && selectedSectionIds.includes(section.id)}
+                                onClick={event => {
+                                  const multiSelect = event.ctrlKey || event.metaKey;
+                                  const samePage = activePage?.id === page.id;
+                                  setActivePageId(page.id);
+                                  setActiveSectionId(section.id);
+                                  if (multiSelect && samePage) {
+                                    setSelectedSectionIds(current => current.includes(section.id)
+                                      ? current.filter(id => id !== section.id)
+                                      : [...current, section.id]);
+                                  } else {
+                                    setSelectedSectionIds([section.id]);
+                                  }
+                                }}>
                                 {sectionIndex + 1}. {section.type.toUpperCase()} — {section.title || "Untitled"}
                               </button>
                               <button type="button" style={buttonStyle} title="Move section up in active page" aria-label={`Move ${section.title || section.type} up in layers`} disabled={activePage?.id !== page.id || sectionIndex === 0} onClick={() => moveSection(sectionIndex, -1)}>↑</button>
