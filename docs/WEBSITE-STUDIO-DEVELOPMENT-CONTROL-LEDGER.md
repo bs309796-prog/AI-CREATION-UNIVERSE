@@ -1088,3 +1088,18 @@ At the end of every session append:
 - CSS commit: `6acaeda8d85d7dd3e443bb64c4bf1acbcf2a8cd7`; regression test commit: `26681b1c4b913cd96952b3abf00b59822ebc7c14`.
 - Exact-head Actions run `47285942590`: **437/437 tests passed, 0 failed, 0 skipped**; Vite production build succeeded. Preview smoke returned HTTP 403 / Cloudflare Access (`Error ・ Cloudflare Access`, cf-ray `a648f1e6f9ad2506-SEA`). This is automated source/build evidence only; actual Android/tablet touch testing remains outstanding.
 - WS-ED-008 remains IN PROGRESS pending browser/device acceptance. PR #13 remains OPEN/DRAFT/UNMERGED; Production unchanged.
+
+
+## 2026-12-04 — Restore owner checkpoint: 422 → 437 tests; rebuild control database
+
+- Recovered the exact owner-recalled 420–422 sequence from this branch's existing ledger:
+  - Run `47283073518`: **420/420** passed on `36175aeda0c32205874ce2c243657ab50f3bb163`.
+  - Run `47283595579`: **421/421** passed on `c7736d84c3fb75ee3560ce50902d53037fca9e0e`.
+  - Run `47283974910`: **422/422** passed on `ee4aeb86f52d284d072002e53be41b9249143dec`.
+- The work continued after 422: selection fix run `47284564267` passed **426/426**; Undo/Redo hardening run `47285728807` passed **437/437**; mobile 44px touch-target run `47285942590` also passed **437/437**.
+- Latest branch head `1646a9b5a0cd475e612ebe0147ae3117093133f9`, run `47286048243`: regression-test step SUCCESS and production-asset build SUCCESS; Preview smoke alone FAILED with Cloudflare Access HTTP 403. Do not report the entire workflow as green or browser/device acceptance as complete.
+- Rebuilt the recovery index at `docs/WEBSITE-STUDIO-DEVELOPMENT-CONTROL-DB.md`, commit `f0d2c4ec8364e16bb40eb12a41879d3aee3f1926`. It records the exact 420/421/422/426/437 milestones, current task states, Preview blocker, zero-budget and Production safety boundaries, and mandatory per-step recording workflow.
+- Current active branch is `website-studio-step1-editor-accessibility`; PR #13 is OPEN/DRAFT/UNMERGED against `website-studio-completion`. Step 1 Editor & Visual Building remains ACTIVE; Step 2 Media & Blog CMS has NOT STARTED.
+- `WS-ED-009` remains IN PROGRESS pending actual Undo/Redo, project switching, import/load reset, reload and keyboard acceptance. `WS-ED-008` remains IN PROGRESS pending real Android/tablet/browser touch acceptance. WS-ED-015/016/017 and other Step 1 interactive gates remain open as recorded.
+- Production `main`, Production D1, DNS, secrets, billing, customer data and paid resources remain unchanged. No paid plan, R2 resource, live payment or merchant transaction was enabled.
+- Next: continue the first incomplete Step 1 development requirement from the Granular Master Task Register; update this ledger, the new Control DB and task register immediately for every completed substep, then fetch and verify each saved record before proceeding.
