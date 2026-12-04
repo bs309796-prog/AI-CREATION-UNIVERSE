@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   build:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/website-studio-completion'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/website-studio-completion' || github.ref == 'refs/heads/website-store-financial-ledger'))
     name: Install dependencies and build app
     runs-on: ubuntu-latest
     steps:
