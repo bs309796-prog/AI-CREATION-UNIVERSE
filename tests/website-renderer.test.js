@@ -58,6 +58,14 @@ test("website renderer suppresses referrer leakage for external hero images", ()
   assert.match(html, /<img class="hero-image"[^>]*decoding="async"/);
 });
 
+test("website renderer rejects malformed raster data URL base64 padding", () => {
+  for (const payload of ["A===", "AA=A", "AAAA====", "abcde", "AA==AAAA"]) {
+    const html = renderWithImage(`data:image/png;base64,${payload}`);
+    assert.doesNotMatch(html, /class="hero-image"/, payload);
+  }
+  assert.match(renderWithImage("data:image/png;base64,aGVsbG8="), /class="hero-image"/);
+});
+
 test("website renderer rejects insecure and unsafe image URLs", () => {
   for (const image of [
     "http://cdn.example.com/hero.webp",
