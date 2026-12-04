@@ -1729,7 +1729,7 @@ footer {color:#6e83b7!important;}
   }
   .website-studio-workspace .studio-page-row > button,
   .website-studio-workspace .studio-section-row > button {
-    min-height: 42px !important;
+    min-height: 44px !important;
     touch-action: manipulation;
   }
   .website-studio-workspace .studio-page-row > button:first-child,
