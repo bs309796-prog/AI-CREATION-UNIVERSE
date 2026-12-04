@@ -131,3 +131,10 @@ Append one record per independently completed substep with: permanent WS task ID
 - New exact-head workflow run `47321025133` is queued; its tests/build/Preview result is pending. Do not carry forward the 442/442 result as validation of this newer test commit.
 - WS-ED-015 remains IN PROGRESS pending exact-head CI and interactive Preview/browser checks of ZIP/folder import, nested CSS/images/fonts, export round-trip and failure-without-project-mutation. Multi-page import remains outside current v1 scope and must be documented separately.
 - PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, DNS, secrets and customer data unchanged; no paid resources or production deployment.
+
+## 2026-12-04 — WS-ED-015 real ZIP worker-stream integration regression
+
+- Added a real JSZip-generated compressed archive regression test that imports a linked stylesheet plus an HTML image and a CSS-relative WebP background. It verifies JSZip worker-stream decompression/CRC path, stylesheet removal after inlining, portable data-URL conversion, exact imported asset count and absence of missing/unsupported asset warnings.
+- Test commit: `2d041f1983ea7fe3a147edf755c4083ac241de75`.
+- The preceding HTML image-source sanitizer test commit `a4a0409d08eea4db1c0fee01286a197c6e4b43a1` has not yet received an exact-head CI result; its queued workflow was superseded by subsequent commits. This newer commit requires its own exact-head validation.
+- WS-ED-015 remains IN PROGRESS. Browser/device acceptance remains blocked by Cloudflare Access HTTP 403; no production merge/deploy, Access policy change, secrets change or paid resource.
