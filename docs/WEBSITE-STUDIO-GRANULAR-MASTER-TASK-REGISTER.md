@@ -1017,3 +1017,12 @@ For every task update, record:
 - Preview smoke remains Cloudflare Access HTTP 403 (cf-ray `a64ce1c11e062527-LAX`). WS-ED-016 remains IN PROGRESS pending real browser acceptance for linked edits/unlink/import/export.
 - Resume order: finish WS-ED-016 runtime/source audit, then WS-ED-017. Manual acceptance still pending for WS-ED-007, WS-ED-008, WS-ED-009 and WS-ED-015.
 - PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no paid actions or security policy/secrets modifications.
+
+
+## 2026-12-04 — WS-ED-017 precision controls and Layers selection checkpoint
+- Added shared bounded integer draft normalizer and refactored precision controls to use it. Added behavior tests for min/max clamping, rounding, invalid/empty drafts, and layer selection toggling/recovery.
+- Run `47398686806` initially had 460/461 pass due to one stale source assertion for the former inline clamp. Updated assertion in `b44387f09fdd3d71dcfd97991d3e9beeb044d3b9`.
+- Exact-head run `47398813027`: **461/461 PASS, 0 failed, 0 skipped**; production build PASS (2.06 s). Preview smoke HTTP 403 Cloudflare Access (cf-ray `a64ce54809d64ca0-MSP`).
+- WS-ED-017 remains IN PROGRESS pending browser keyboard/runtime acceptance of numeric controls and Layers. WS-ED-016 automated cross-project package round-trip passed, but linked editing/unlink/export runtime checks remain pending.
+- Resume queue: WS-ED-017 runtime acceptance → WS-ED-016 runtime acceptance. Also pending manual gates: WS-ED-007 screen-reader, WS-ED-008 mobile touch, WS-ED-009 history reset after import, WS-ED-015 ZIP/folder import and export runtime.
+- PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no paid resources, secrets or Access policies modified.

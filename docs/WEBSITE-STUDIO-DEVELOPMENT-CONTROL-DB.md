@@ -293,3 +293,12 @@ Append one record per independently completed substep with: permanent WS task ID
 - Preview smoke remains blocked by Cloudflare Access HTTP 403; cf-ray `a64ce1c11e062527-LAX`. No browser-based Preview/export acceptance. WS-ED-016 remains IN PROGRESS pending runtime checks of linked edits, unlink/detach, cross-project import and exported output.
 - Resume: continue WS-ED-016 runtime/source coverage audit, then WS-ED-017 precision controls/Layers. WS-ED-007 screen-reader, WS-ED-008 mobile touch, WS-ED-009 import history runtime, WS-ED-015 ZIP/folder import runtime acceptance remain pending.
 - PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no Access policy/secrets change, paid resources or deployment.
+
+
+## 2026-12-04 — WS-ED-017 precision input + Layers selection validation
+- Added `src/studio/bounded-number.js` and refactored `BoundedNumberInput` to use `normalizeBoundedIntegerDraft`, centralizing empty/non-finite/invalid-bound rejection, integer rounding and inclusive min/max clamping. Added behavior tests for boundary values and malformed drafts; added behavior tests for layer multi-selection toggling and active-item recovery.
+- First validation attempt `47398686806` exposed one outdated source assertion expecting the previous inline clamp expression (460/461 passed); this was a test expectation mismatch. Updated the assertion in `b44387f09fdd3d71dcfd97991d3e9beeb044d3b9` to expect the shared helper.
+- Exact-head validation run `47398813027`, job `145271377107`: **461/461 tests PASS; 0 failed; 0 skipped**; production build PASS (2.06 s).
+- Preview smoke remains blocked by Cloudflare Access HTTP 403; cf-ray `a64ce54809d64ca0-MSP`. No real browser/keyboard/device acceptance. WS-ED-017 remains IN PROGRESS pending UI runtime checks for precision controls and Layers interactions.
+- Resume point: Step 1 Editor → WS-ED-017 runtime acceptance and broader Layers interaction audit. WS-ED-016 package round-trip automated test passed (456/456 in run `47398358638`) but runtime linked-edit/unlink/export acceptance pending. WS-ED-007, WS-ED-008, WS-ED-009, WS-ED-015 manual acceptance gates remain pending.
+- PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no Access policy/secrets change, paid resource or deployment.

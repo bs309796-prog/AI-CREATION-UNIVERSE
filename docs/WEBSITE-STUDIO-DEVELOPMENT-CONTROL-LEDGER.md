@@ -1307,3 +1307,11 @@ At the end of every session append:
 - WS-ED-016 remains IN PROGRESS pending browser/runtime verification of linked updates, detach/unlink, cross-project import and generated output. No claims of production/runtime completion.
 - Exact resume point: WS-ED-016 runtime/source audit; next WS-ED-017. Outstanding manual gates: WS-ED-007 screen-reader, WS-ED-008 mobile touch, WS-ED-009 import undo/redo, WS-ED-015 protected Preview import/export.
 - PR #13 remains OPEN/DRAFT/UNMERGED; no Production merge/deployment or live D1 write; no security changes or paid action.
+
+
+## 2026-12-04 — Diary checkpoint: WS-ED-017 tests and build passed
+- Added shared bounded-number normalization helper and used it in editor precision controls; added behavior tests for clamping/rounding/invalid drafts and Layers multi-selection state. Commits: `64be2e191fe5203d9c9630c77a0aa4e2bb7fc79d`, `1ca27da59a804f9d419ea1514937cf77a0282a4d`, `aa5b6ff5b7e40578304ca09138b7ab36c221aad3`, `4114a9b8a1cbeeb2faffd21357bdcdabc2b414d0`, assertion alignment `b44387f09fdd3d71dcfd97991d3e9beeb044d3b9`.
+- First run `47398686806`: 460/461 passed; the sole failure was a stale test expecting inline clamp code. Corrected that test. Exact-head run `47398813027`, job `145271377107`: **461/461 PASS; 0 failed; 0 skipped**; production build PASS (2.06 s).
+- Cloudflare Preview smoke HTTP 403 Access (cf-ray `a64ce54809d64ca0-MSP`); no browser/device runtime acceptance.
+- Exact resume: WS-ED-017 UI runtime acceptance and Layers audit. WS-ED-016 automated cross-project package round-trip and generated HTML test passed in run `47398358638` (456/456 + build), but runtime linked edit/unlink/export checks still pending. WS-ED-007/008/009/015 manual gates remain open.
+- PR #13 OPEN/DRAFT/UNMERGED; no Production merge/deployment or live D1 write; no Access policy/secrets change or paid action.
