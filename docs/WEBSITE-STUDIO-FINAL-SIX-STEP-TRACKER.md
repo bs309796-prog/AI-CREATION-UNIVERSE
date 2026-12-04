@@ -997,5 +997,6 @@ Production main and Production D1 remain unchanged.
 - [x] Validate canonical Base64 padding and unused pad bits in Website Studio image-source validation.
 - [x] Apply the same canonical validation to generated HTML image rendering.
 - [x] Add regression coverage for malformed padding and non-canonical pad bits.
-- [ ] Exact-head CI result pending; deployed Preview remains blocked by Cloudflare Access HTTP 403.
+- [x] Exact-head Build Check `47273615828`: 372/372 tests passed, 0 failed, 0 skipped; Vite production build passed.
+- [ ] Deployed Preview remains blocked by Cloudflare Access HTTP 403.
 - Feature branch only; Production unchanged.
