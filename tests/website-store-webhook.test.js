@@ -120,7 +120,9 @@ function database() {
             }
             if (query.startsWith("UPDATE website_store_orders SET payment_status='refunded'")) {
               const guarded = query.includes("AND EXISTS (SELECT 1 FROM website_store_order_payments p");
-              const eligible = !guarded || (attempt.project_id === values[3] && attempt.order_id === values[4] && attempt.gateway_payment_id === values[5] && attempt.gateway_refund_id === values[6] && attempt.refund_status === "processed" && attempt.status === "refunded");
+              const legacyRefundMatch = attempt.gateway_refund_id === values[6] && attempt.refund_status === "processed";
+              const partialRefundMatch = refunds.some(row => row.project_id === attempt.project_id && row.payment_attempt_id === attempt.id && row.gateway_refund_id === values[6] && row.status === "processed") && refunds.filter(row => row.project_id === attempt.project_id && row.payment_attempt_id === attempt.id && row.status === "processed").reduce((sum, row) => sum + row.amount_minor, 0) >= attempt.amount_minor;
+              const eligible = !guarded || (attempt.project_id === values[3] && attempt.order_id === values[4] && attempt.gateway_payment_id === values[5] && attempt.status === "refunded" && (legacyRefundMatch || partialRefundMatch));
               if (eligible) order.payment_status = "refunded";
               return { meta: { changes: eligible ? 1 : 0 } };
             }
@@ -490,6 +492,25 @@ test("legacy full-refund webhook cannot mark the order refunded when the payment
   assert.equal(result.status, 409);
   assert.equal(db.attempt.status, "captured");
   assert.equal(db.attempt.refund_status, "pending");
+  assert.equal(db.order.payment_status, "paid");
+  assert.equal(db.events[0].processing_status, "failed");
+});
+
+
+test("cumulative partial-refund webhook cannot mark the order refunded when payment finalization affects zero rows", async () => {
+  const db = await configuredDb();
+  Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured" });
+  Object.assign(db.order, { payment_status: "paid" });
+  db.refunds.push(
+    { id: "refund-old-final-zero", project_id: PROJECT, order_id: db.attempt.order_id, payment_attempt_id: "attempt-1", gateway_payment_id: "pay_gateway123", gateway_refund_id: "rfnd_oldfinal123", amount_minor: 15500, currency: "INR", status: "processed" },
+    { id: "refund-current-final-zero", project_id: PROJECT, order_id: db.attempt.order_id, payment_attempt_id: "attempt-1", gateway_payment_id: "pay_gateway123", gateway_refund_id: null, amount_minor: 5000, currency: "INR", status: "pending" }
+  );
+  db.zeroNextBatchIndex = 0;
+  const event = { event: "refund.processed", payload: { refund: { entity: { id: "rfnd_currentfinalzero123", payment_id: "pay_gateway123", amount: 5000, currency: "INR", status: "processed", notes: { refund_record_id: "refund-current-final-zero" } } } } };
+  const result = await invoke(db, event, "evt_partial_final_zero_payment_123");
+  assert.equal(result.status, 409);
+  assert.equal(db.attempt.status, "captured");
+  assert.equal(db.refunds[1].status, "processed");
   assert.equal(db.order.payment_status, "paid");
   assert.equal(db.events[0].processing_status, "failed");
 });
