@@ -897,3 +897,11 @@ Production main and Production D1 remain unchanged.
 - WS-PAY-030 IMPLEMENTED IN SOURCE: Idempotent replay of a provider-declared failed partial or full refund no longer returns API success. Stored refund reference and failure state remain visible; response is HTTP 502 / `success:false`.
 - Two regression tests added; exact-head CI pending.
 - PR #16 remains Draft/unmerged; Production `main`, Production D1 and live Razorpay untouched.
+
+
+## 2026-12-04 — WS-PAY-031 legacy full-refund webhook integrity
+
+- WS-PAY-031 IMPLEMENTED IN SOURCE: The webhook order-refunded transition now requires the matching payment attempt to already contain the exact gateway refund ID and be marked refunded/processed. This closes the batch partial-write gap where the order update could otherwise execute after a zero-row payment update.
+- Added a regression test forcing the payment-ledger statement to affect zero rows; expected result is order remains paid and event remains failed/retryable.
+- Source `85475335333c9e94469b9a2cd927ae6848142a38`; test `3304ca80c917dd45fd0128d205459c63ba4ff7c8`. Exact-head CI pending.
+- PR #16 remains Draft/unmerged. Preview HTTP 403 is still a separate runtime gate; Production untouched.
