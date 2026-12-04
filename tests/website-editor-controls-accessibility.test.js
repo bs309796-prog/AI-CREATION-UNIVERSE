@@ -96,12 +96,12 @@ test("keyboard and drag section reordering announce completion to assistive tech
   const moveSection = source.match(/const moveSection = \(index, direction\) => \{[\s\S]*?\n  \};/);
   assert.ok(moveSection, "section move handler must exist");
   assert.match(moveSection[0], /updatePage\(activePage\.id, \{ sections \}\)/);
-  assert.match(moveSection[0], /setMessage\(`\\$\{movedSection\.title \\|\\| movedSection\.type\} moved to position \\$/);
+  assert.ok(moveSection[0].includes("setMessage(`${movedSection.title || movedSection.type} moved to position"));
 
   const dropSection = source.match(/const onSectionDrop = \(event, targetIndex\) => \{[\s\S]*?\n  \};/);
   assert.ok(dropSection, "section drop handler must exist");
   assert.match(dropSection[0], /updatePage\(activePage\.id, \{ sections \}\)/);
-  assert.match(dropSection[0], /setMessage\(`\\$\{moved\.title \\|\\| moved\.type\} moved to position \\$/);
+  assert.ok(dropSection[0].includes("setMessage(`${moved.title || moved.type} moved to position"));
   assert.match(source, /message && <div role=\{messageSeverity === "error" \? "alert" : "status"\} aria-live=/);
 });
 
