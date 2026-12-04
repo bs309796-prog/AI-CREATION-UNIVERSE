@@ -269,13 +269,18 @@ export async function onRequestPost({request,env}){
   }
   const nextProcessed=processed+(refundStatus==="processed"?refund.amount:0);
   const fullyRefunded=refundStatus==="processed"&&nextProcessed>=attempt.amount_minor;
-  const writes=await env.DB.batch([
-   env.DB.prepare("UPDATE website_store_payment_refunds SET gateway_refund_id=?,status=?,failure_description=?,updated_at=? WHERE id=? AND project_id=? AND status='requested'").bind(refund.id,refundStatus,refundStatus==="failed"?"Razorpay reported refund failure.":"",now,refundRowId,p),
-   ...(fullyRefunded?[
-    env.DB.prepare("UPDATE website_store_order_payments SET status='refunded',updated_at=? WHERE id=? AND project_id=? AND status='captured'").bind(now,attempt.id,p),
-    env.DB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid'").bind(now,id,p)
-   ]:[])
-  ]);
+  let writes;
+  try{
+   writes=await env.DB.batch([
+    env.DB.prepare("UPDATE website_store_payment_refunds SET gateway_refund_id=?,status=?,failure_description=?,updated_at=? WHERE id=? AND project_id=? AND status='requested'").bind(refund.id,refundStatus,refundStatus==="failed"?"Razorpay reported refund failure.":"",now,refundRowId,p),
+    ...(fullyRefunded?[
+     env.DB.prepare("UPDATE website_store_order_payments SET status='refunded',updated_at=? WHERE id=? AND project_id=? AND status='captured'").bind(now,attempt.id,p),
+     env.DB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid'").bind(now,id,p)
+    ]:[])
+   ]);
+  }catch{
+   return send({success:false,error:"Razorpay returned a refund, but the Website Studio ledger write could not be confirmed. Do not retry this refund; reconcile it in the merchant dashboard."},503);
+  }
   if(Number(writes?.[0]?.meta?.changes||0)!==1){
    const currentRefund=await env.DB.prepare("SELECT status,gateway_refund_id FROM website_store_payment_refunds WHERE id=? AND project_id=? LIMIT 1").bind(refundRowId,p).first();
    if(currentRefund?.status!==refundStatus||currentRefund?.gateway_refund_id!==refund.id){
