@@ -21,3 +21,28 @@ test("ZIP and folder imports open the imported custom-code page in Rendered Webs
   assert.match(handlers, /applyImportedWebsite\(imported, "Website ZIP"\)/);
   assert.match(handlers, /applyImportedWebsite\(imported, "Website folder"\)/);
 });
+
+
+test("failed ZIP import leaves the current project untouched", () => {
+  const start = source.indexOf("const importExistingWebsiteZip = async");
+  const end = source.indexOf("const importExistingWebsiteFolder", start);
+  assert.ok(start >= 0 && end > start, "ZIP import handler boundaries must exist");
+  const handler = source.slice(start, end);
+  assert.match(handler, /const imported = await prepareWebsiteZipImport/);
+  assert.match(handler, /applyImportedWebsite\(imported, "Website ZIP"\)/);
+  assert.ok(handler.indexOf("applyImportedWebsite(imported, \"Website ZIP\")") < handler.indexOf("} catch (error) {"));
+  const catchBlock = handler.slice(handler.indexOf("} catch (error) {"), handler.indexOf("} finally {"));
+  assert.doesNotMatch(catchBlock, /setWebsite\(|applyImportedWebsite\(/);
+});
+
+test("failed folder import leaves the current project untouched", () => {
+  const start = source.indexOf("const importExistingWebsiteFolder = async");
+  const end = source.indexOf("const exportWebsite", start);
+  assert.ok(start >= 0 && end > start, "folder import handler boundaries must exist");
+  const handler = source.slice(start, end);
+  assert.match(handler, /const imported = await prepareWebsiteFolderImport/);
+  assert.match(handler, /applyImportedWebsite\(imported, "Website folder"\)/);
+  assert.ok(handler.indexOf("applyImportedWebsite(imported, \"Website folder\")") < handler.indexOf("} catch (error) {"));
+  const catchBlock = handler.slice(handler.indexOf("} catch (error) {"), handler.indexOf("} finally {"));
+  assert.doesNotMatch(catchBlock, /setWebsite\(|applyImportedWebsite\(/);
+});
