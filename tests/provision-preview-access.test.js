@@ -19,6 +19,19 @@ test("fails closed when the Pages Preview Access application is missing or dupli
   ]), /Multiple Cloudflare Access applications/);
 });
 
+test("fails closed when the matching Pages Preview Access application has no usable ID", () => {
+  assert.throws(() => findUniquePreviewAccessApp([
+    { domain: PREVIEW_DOMAIN }
+  ]), /has no valid ID/);
+  assert.throws(() => findUniquePreviewAccessApp([
+    { id: "preview-app-1", domain: PREVIEW_DOMAIN },
+    { domain: PREVIEW_DOMAIN }
+  ]), /Multiple Cloudflare Access applications/);
+  assert.throws(() => findUniquePreviewAccessApp([
+    { id: "   ", domain: PREVIEW_DOMAIN }
+  ]), /has no valid ID/);
+});
+
 test("plans a new owner-only policy when no Allow policy exists", () => {
   const plan = planOwnerOnlyAccessPolicy([{ id: "deny-1", decision: "deny", name: "Deny unknown" }], OWNER);
   assert.equal(plan.existingPolicyId, null);
