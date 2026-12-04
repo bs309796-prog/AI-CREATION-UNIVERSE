@@ -2150,3 +2150,11 @@ The Preview Access provisioner now retrieves every page of Cloudflare Access app
 - [x] Add regression coverage for the reverse collision direction and ensure no financial state is mutated.
 - [x] Build Check `47269830922`: **373/373 tests passed, 0 failed, 0 skipped; Vite production build passed**.
 - [ ] Preview runtime remains blocked by HTTP 403; app shell, JS bundle and API isolation are not verified.
+
+### WS-PERF-001 — Route-level and vendor code splitting
+- [x] Lazy-load DashboardHome, WorkspacePages, AdminDashboard, PlayerAuth, PlatformAccount and PremiumPlans; preserve Website Studio's existing lazy boundary.
+- [x] Add accessible app-level loading fallback.
+- [x] Split React and Supabase into dedicated production vendor chunks.
+- [x] Add regression coverage for lazy routes and vendor chunk boundaries.
+- [x] Build Check `47270398193`: **377/377 tests passed, 0 failed, 0 skipped; Vite build passed**; main entry reduced from 512.15 kB to 55.93 kB and no >500 kB warning.
+- [ ] Preview runtime remains blocked by HTTP 403; app shell, JS bundle and API isolation are not verified.
