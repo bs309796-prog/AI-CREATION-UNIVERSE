@@ -444,10 +444,15 @@ export async function prepareWebsiteFolderImport(files, options = {}) {
   if (!selected.length) throw new TypeError("Choose a website folder that contains an HTML file.");
   let totalBytes = 0;
   const archiveFiles = Object.create(null);
-  if (selected.length > WEBSITE_ZIP_IMPORT_LIMITS.entries) throw new TypeError("The selected folder contains more than 100 files.");
+  let entryCount = 0;
   for (const file of selected) {
     const path = String(file.webkitRelativePath || file.name || "");
     const normalizedPath = normalizeWebsiteZipPath(path);
+    // Match ZIP import behavior: ignore operating-system metadata instead of
+    // reading it, charging it against limits, or treating it as site content.
+    if (isMacMetadata(normalizedPath)) continue;
+    entryCount += 1;
+    if (entryCount > WEBSITE_ZIP_IMPORT_LIMITS.entries) throw new TypeError("The selected folder contains more than 100 files.");
     if (Object.hasOwn(archiveFiles, normalizedPath)) throw new TypeError("The selected folder contains duplicate file paths.");
     const size = Number(file.size);
     if (!Number.isSafeInteger(size) || size < 0) {
