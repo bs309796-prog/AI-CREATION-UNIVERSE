@@ -874,3 +874,10 @@ For every task update, record:
 - Newer exact-head run `47321291376`, tested head `75c78cd82a57cce236df9d6aaf6c787d95e3e8a8`, includes the real JSZip linked-CSS/image-asset integration test: **444/444 tests passed, 0 failed, 0 skipped**; Vite build passed (2.04 s). Preview smoke again failed HTTP 403 from Cloudflare Access (cf-ray `a64a5013cf5736e7-LAX`); app shell/bundle/API runtime and browser import remain NOT VERIFIED.
 - This confirms automated regression coverage only. WS-ED-015 stays IN PROGRESS pending actual Preview/browser interaction: ZIP + folder import, nested CSS/image/font rendering, export round-trip, and failed import preserving the existing project. Multi-page HTML remains outside v1.
 - PR #13 remains OPEN/DRAFT/UNMERGED; Production `main` and D1 unchanged. No Access policy/secrets changes, paid resources or production deployment.
+
+## 2026-12-04 — WS-ED-015 encoded local-reference traversal regression
+
+- Added a focused test for `resolveWebsiteZipReference` covering percent-encoded dot-segment traversal (mixed case), encoded forward/back separators, malformed percent escapes, encoded NUL, and a valid relative asset path with query/fragment stripping.
+- Test commit: `d4b5acb177b6efbbfdd1c66932acc879ced4df56`.
+- The previously latest exact-head CI run `47321486180` for head `9f9d2aa2c36b1ddb8dc7b24272cdd87cb96ced42` confirmed **444/444 tests passed, 0 failed, 0 skipped**, Vite build passed (2.37 s), Preview smoke failed Cloudflare Access HTTP 403 (cf-ray `a64a52349a9bca33-SEA`). That result predates this new test; exact-head validation for `d4b5acb` is pending.
+- WS-ED-015 remains IN PROGRESS. Browser/device import acceptance remains blocked pending Preview Access resolution. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no paid resources or Access-policy/secrets changes.
