@@ -1532,6 +1532,10 @@ export default function WebsiteStudio({ onBack }) {
   const [sharedDomainCapability, setSharedDomainCapability] = useState(null);
   const [undoStack, setUndoStack] = useState([]);
   const [redoStack, setRedoStack] = useState([]);
+  const undoStackRef = useRef(undoStack);
+  const redoStackRef = useRef(redoStack);
+  undoStackRef.current = undoStack;
+  redoStackRef.current = redoStack;
   const historyReadyRef = useRef(false);
   const historyProjectIdRef = useRef(website.projectId);
   const previousWebsiteRef = useRef(null);
@@ -1679,6 +1683,8 @@ export default function WebsiteStudio({ onBack }) {
       historyProjectIdRef.current = website.projectId;
       previousWebsiteRef.current = website;
       skipHistoryRef.current = false;
+      undoStackRef.current = [];
+      redoStackRef.current = [];
       setUndoStack([]);
       setRedoStack([]);
       setActivePageId(website.pages[0]?.id || null);
@@ -1690,17 +1696,21 @@ export default function WebsiteStudio({ onBack }) {
       previousWebsiteRef.current = website;
       return;
     }
-    const history = recordWebsiteHistoryChange(undoStack, redoStack, previousWebsiteRef.current);
+    const history = recordWebsiteHistoryChange(undoStackRef.current, redoStackRef.current, previousWebsiteRef.current);
+    undoStackRef.current = history.undoStack;
+    redoStackRef.current = history.redoStack;
     setUndoStack(history.undoStack);
     setRedoStack(history.redoStack);
     previousWebsiteRef.current = website;
   }, [website]);
 
   const undoWebsiteChange = () => {
-    const history = undoWebsiteHistory(undoStack, redoStack, website);
+    const history = undoWebsiteHistory(undoStackRef.current, redoStackRef.current, website);
     if (!history.changed) return;
     skipHistoryRef.current = true;
     previousWebsiteRef.current = history.website;
+    undoStackRef.current = history.undoStack;
+    redoStackRef.current = history.redoStack;
     setRedoStack(history.redoStack);
     setUndoStack(history.undoStack);
     setWebsite(history.website);
@@ -1708,10 +1718,12 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const redoWebsiteChange = () => {
-    const history = redoWebsiteHistory(undoStack, redoStack, website);
+    const history = redoWebsiteHistory(undoStackRef.current, redoStackRef.current, website);
     if (!history.changed) return;
     skipHistoryRef.current = true;
     previousWebsiteRef.current = history.website;
+    undoStackRef.current = history.undoStack;
+    redoStackRef.current = history.redoStack;
     setUndoStack(history.undoStack);
     setRedoStack(history.redoStack);
     setWebsite(history.website);
