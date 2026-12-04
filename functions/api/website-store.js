@@ -264,15 +264,34 @@ export async function onRequestPost({request,env}){
    return send({success:false,error:"Razorpay could not process the partial refund request. Review the merchant dashboard before trying again."},502);
   }
   const refundStatus=refund.status==="processed"?"processed":refund.status==="failed"?"failed":"pending";
+  if(refund.paymentId!==attempt.gateway_payment_id||refund.amount!==amountMinor||refund.currency!==attempt.currency){
+   return send({success:false,error:"Razorpay returned refund details that do not match the requested payment, amount and currency. Reconcile this refund in the merchant dashboard."},503);
+  }
   const nextProcessed=processed+(refundStatus==="processed"?refund.amount:0);
-  await env.DB.batch([
+  const fullyRefunded=refundStatus==="processed"&&nextProcessed>=attempt.amount_minor;
+  const writes=await env.DB.batch([
    env.DB.prepare("UPDATE website_store_payment_refunds SET gateway_refund_id=?,status=?,failure_description=?,updated_at=? WHERE id=? AND project_id=? AND status='requested'").bind(refund.id,refundStatus,refundStatus==="failed"?"Razorpay reported refund failure.":"",now,refundRowId,p),
-   ...(refundStatus==="processed"&&nextProcessed>=attempt.amount_minor?[
+   ...(fullyRefunded?[
     env.DB.prepare("UPDATE website_store_order_payments SET status='refunded',updated_at=? WHERE id=? AND project_id=? AND status='captured'").bind(now,attempt.id,p),
     env.DB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid'").bind(now,id,p)
    ]:[])
   ]);
-  return send({success:true,refund:{id:refund.id,amount:refund.amount,currency:refund.currency,status:refundStatus},processedRefundMinor:nextProcessed,remainingRefundableMinor:Math.max(0,attempt.amount_minor-nextProcessed),paymentStatus:nextProcessed>=attempt.amount_minor?"refunded":"paid"},refundStatus==="failed"?502:200);
+  if(Number(writes?.[0]?.meta?.changes||0)!==1){
+   const currentRefund=await env.DB.prepare("SELECT status,gateway_refund_id FROM website_store_payment_refunds WHERE id=? AND project_id=? LIMIT 1").bind(refundRowId,p).first();
+   if(currentRefund?.status!==refundStatus||currentRefund?.gateway_refund_id!==refund.id){
+    return send({success:false,error:"Razorpay returned a refund, but the Website Studio refund ledger could not confirm it. Do not retry this refund; reconcile it in the merchant dashboard."},503);
+   }
+  }
+  if(fullyRefunded){
+   const [currentPayment,currentOrder]=await Promise.all([
+    env.DB.prepare("SELECT status FROM website_store_order_payments WHERE id=? AND project_id=? LIMIT 1").bind(attempt.id,p).first(),
+    env.DB.prepare("SELECT payment_status FROM website_store_orders WHERE id=? AND project_id=? LIMIT 1").bind(id,p).first()
+   ]);
+   if(currentPayment?.status!=="refunded"||currentOrder?.payment_status!=="refunded"){
+    return send({success:false,error:"The refund was accepted, but final payment/order reconciliation is incomplete. Do not retry; reconcile this order in the merchant dashboard."},503);
+   }
+  }
+  return send({success:true,refund:{id:refund.id,amount:refund.amount,currency:refund.currency,status:refundStatus},processedRefundMinor:nextProcessed,remainingRefundableMinor:Math.max(0,attempt.amount_minor-nextProcessed),paymentStatus:fullyRefunded?"refunded":"paid"},refundStatus==="failed"?502:200);
  }
  if(a==="refund_online_order"){
   const id=clean(b.id,80),idempotencyKey=clean(b.idempotencyKey,80);
