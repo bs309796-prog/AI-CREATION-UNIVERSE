@@ -1006,3 +1006,12 @@ At the end of every session append:
 - Updated the smoke script fallback, workflow `PREVIEW_BASE_URL`, and config regression test to use the exact branch-derived hostname. This corrects the prior shortened alias assumption; it does not yet prove that the alias is deployed or that Access authorizes the service token.
 - Cloudflare's branch-alias documentation: https://developers.cloudflare.com/pages/configuration/preview-deployments/ . A Service Auth policy must explicitly authorize the service token for machine-to-machine Access requests; an ordinary Allow policy is not equivalent.
 - Exact-head CI and smoke result for this correction: PENDING. Keep Step 1 active and PR #13 draft/unmerged; Production unchanged.
+
+
+### Step 1 Preview smoke — exact branch alias result
+
+- Exact branch-derived Preview alias was tested: `https://website-studio-step1-editor-accessibility.ai-creation-universe.pages.dev`.
+- Actions run `47277918920` on `fce6ef3446240fa4ab8c48fe679839dd22782569`: **415/415 tests passed, 0 failed, 0 skipped**; Vite production build succeeded. The authenticated smoke step failed with HTTP 403 and the response title `Error ・ Cloudflare Access` at the correct branch hostname. The configured Client ID/Secret environment variables were present in the job (masked by GitHub); no credential values were exposed.
+- The result proves the smoke test is now checking the intended branch hostname and reporting Access denial instead of silently passing. It does not distinguish an expired/incorrect token from a token that is not authorized by the application's policy.
+- Cloudflare documents that service-token requests require both token headers and a matching **Service Auth** policy that includes the token; with strict service-token authentication enabled, an ordinary Allow policy cannot authorize the request. Inspect the Access authentication logs and the policy attached to the Preview application before changing/recreating credentials.
+- Current blocker: Access authorization for the exact Step 1 Preview hostname. No app/editor runtime check has yet run. Do not mark Preview acceptance complete.
