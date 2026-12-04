@@ -43,6 +43,23 @@ test("Website Studio generation and section controls have programmatic labels", 
   }
 });
 
+test("exact numeric controls keep an editable draft and clamp only on commit", () => {
+  assert.match(source, /function BoundedNumberInput\\(\\{ id, value, min, max, onCommit/);
+  assert.match(source, /useEffect\\(\\(\\) => setDraft\\(String\\(value\\)\\), \\[value\\]\\)/);
+  assert.match(source, /onChange=\\{event => setDraft\\(event\\.target\\.value\\)\\}/);
+  assert.match(source, /onBlur=\\{commitDraft\\}/);
+  assert.match(source, /Math\\.min\\(max, Math\\.max\\(min, Math\\.round\\(parsed\\)\\)\\)/);
+  for (const id of [
+    "ws-section-padding-y-exact",
+    "ws-section-corner-radius-exact",
+    "ws-hero-overlay-opacity-exact",
+    "ws-theme-body-font-size-exact",
+    "ws-theme-section-spacing-exact"
+  ]) {
+    assert.match(source, new RegExp('BoundedNumberInput id="' + id + '"'));
+  }
+});
+
 test("dynamic section item fields have unique, descriptive accessible names", () => {
   assert.match(source, /aria-label=\{\x60Item \$\{index \+ 1\} content\x60\}/);
   assert.match(source, /aria-label=\{\x60\$\{key\} theme color\x60\}/);
