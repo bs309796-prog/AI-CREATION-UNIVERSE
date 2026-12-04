@@ -6,6 +6,27 @@ const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 const PRODUCTION_DOMAIN = "ai-creation-universe.pages.dev";
 const PREVIEW_DOMAIN = "*.ai-creation-universe.pages.dev";
+const KNOWN_ACCESS_APP_ID = "2bbd8d13-14e6-4143-85dd-e88007747a50";
+
+export function summarizeServiceAuthPolicies(policies) {
+  const rows = (Array.isArray(policies) ? policies : []).map(policy => {
+    const include = Array.isArray(policy?.include) ? policy.include : [];
+    const hasServiceToken = include.some(rule => Boolean(rule?.service_token || rule?.service_token_tag));
+    return {
+      name: typeof policy?.name === "string" ? policy.name : "Unnamed policy",
+      decision: typeof policy?.decision === "string" ? policy.decision : "unknown",
+      hasServiceToken
+    };
+  });
+  const serviceAuthPolicies = rows.filter(row => row.decision === "non_identity");
+  const serviceTokenPolicies = serviceAuthPolicies.filter(row => row.hasServiceToken);
+  return {
+    totalPolicies: rows.length,
+    serviceAuthPolicyCount: serviceAuthPolicies.length,
+    serviceTokenPolicyCount: serviceTokenPolicies.length,
+    serviceTokenPolicyNames: serviceTokenPolicies.map(row => row.name)
+  };
+}
 
 export function findUniquePreviewAccessApp(apps, productionDomain = PRODUCTION_DOMAIN) {
   const matches = (Array.isArray(apps) ? apps : []).filter(item => item?.domain === productionDomain);
@@ -82,6 +103,14 @@ async function main() {
     if (!String(error?.message || "").includes("was not found")) throw error;
     apiLookupNote = "The Access Apps API did not return an app with the exact project root hostname. Pages Preview protection was previously confirmed in the Cloudflare dashboard, but this API listing cannot independently verify that managed Preview configuration.";
   }
+  let policySummary = null;
+  let policyLookupNote = "";
+  try {
+    const policies = await cloudflareList("/accounts/" + ACCOUNT_ID + "/access/apps/" + KNOWN_ACCESS_APP_ID + "/policies?per_page=100", "policies");
+    policySummary = summarizeServiceAuthPolicies(policies);
+  } catch (error) {
+    policyLookupNote = "Application policy details could not be read through the current API token (" + String(error?.message || "unknown error").slice(0, 180) + "). No configuration was changed.";
+  }
   const summary = [
     "## Website Studio Preview Access application check",
     "",
@@ -90,6 +119,10 @@ async function main() {
     "- Expected Pages Preview destination: " + PREVIEW_DOMAIN,
     "- " + (apiLookupNote || "The Access Apps API does not expose the Pages Settings > Preview tab's destination/policy configuration in a way this workflow can independently verify."),
     "- Required manual gate: confirm the Preview tab still shows the expected wildcard destination and intended members policy in Cloudflare Pages settings",
+    ...(policySummary ? [
+      "- Read-only policy inventory: " + policySummary.totalPolicies + " policies; " + policySummary.serviceAuthPolicyCount + " Service Auth policies; " + policySummary.serviceTokenPolicyCount + " explicitly include a service token or service-token tag",
+      ...(policySummary.serviceTokenPolicyNames.length ? ["- Service-token policy names: " + policySummary.serviceTokenPolicyNames.join(", ")] : ["- No Service Auth policy explicitly including a service token/tag was found on the known Access application"]),
+    ] : ["- " + (policyLookupNote || "Application policy inventory was unavailable")]),
     "- Verification mode: read-only; no Access policies, hostnames, Pages settings, environment variables, or databases were changed",
     "- Production configuration: untouched",
     "- Result: manual verification required; this job does not claim Preview policy verification"
