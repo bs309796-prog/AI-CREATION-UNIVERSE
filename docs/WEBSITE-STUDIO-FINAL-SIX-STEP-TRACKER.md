@@ -947,3 +947,11 @@ Production main and Production D1 remain unchanged.
 - Feature Validation `47270398178`: Preview homepage still HTTP 403. Access policy API returned 403 with current API token, so policy contents are not verified.
 - Commits: `31697c37f8057e48b0fed8e737ec526f7ae7abbf`, `c31fa114c0068e8958016087d75eb5ebb1996381`, `37e8f04c5dc3aed7064f02f4d77c5c1f86c149a6`, `debc2c514d5c66db0fc0fe43713cd868788fb5de`.
 - Production untouched; Preview runtime remains unverified.
+
+## 2026-12-04 — WS-PERF-002 deferred Supabase client
+
+- Moved the Supabase session client import into the My Projects loader so it is fetched only when the project library is opened.
+- Exact-head Build Check `47270595712`: **377/377 tests passed, 0 failed, 0 skipped; Vite build passed**. Main entry 55.39 kB; Supabase vendor remains a separate async chunk.
+- Feature Validation `47270595710`: Preview homepage HTTP 403; current Cloudflare API token also cannot read Access policies (HTTP 403), so Service Auth policy presence remains unverified.
+- Commits: source `502f0bf43dd52ab45e148307561e6a80cfc5f030`; test `8d329433eab11b1a098d8c2123ed97339bc2b325`.
+- Production and Cloudflare Access configuration unchanged.
