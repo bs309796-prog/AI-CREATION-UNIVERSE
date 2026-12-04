@@ -47,7 +47,7 @@ function safeImage(value) {
   const image = String(value || "").trim();
   if (!image || image.length > 1000000 || /[\u0000-\u0020\\\\]/.test(image)) return "";
 
-  const safeRasterDataImage = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=]+$/i.test(image);
+  const safeRasterDataImage = /^data:image\/(png|jpeg|jpg|webp|gif);base64,(?:[a-z0-9+/]{4})*(?:[a-z0-9+/]{2}={1,2}|[a-z0-9+/]{3}=?|[a-z0-9+/]{4})$/i.test(image);
   if (safeRasterDataImage) return image;
 
   if (/^https:\/\//i.test(image)) {
