@@ -29,3 +29,10 @@ test("Step 1 push validation runs the authenticated Preview smoke check", () => 
   assert.ok(workflow.includes("CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}"));
   assert.ok(workflow.includes("CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}"));
 });
+
+test("Preview smoke includes safe response diagnostics for HTTP 403 failures", () => {
+  assert.ok(smoke.includes('page.headers.get("cf-ray")'));
+  assert.ok(smoke.includes('page.headers.get("server")'));
+  assert.ok(smoke.includes('new URL(page.url).host'));
+  assert.ok(smoke.includes('body.slice(0, 350)'));
+});
