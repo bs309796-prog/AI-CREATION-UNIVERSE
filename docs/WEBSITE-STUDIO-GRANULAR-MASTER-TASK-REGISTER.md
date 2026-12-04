@@ -852,3 +852,11 @@ For every task update, record:
 - Latest exact-head workflow run `47320517818` is queued/in progress; test/build/Preview result pending. No test pass claim yet for this added test.
 - Browser/device ZIP import round-trip acceptance remains open. Existing Preview smoke remains blocked by Cloudflare Access HTTP 403; no policy or secret changes made.
 - WS-ED-015 remains IN PROGRESS; PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no paid resources or production deployment.
+
+## 2026-12-04 — WS-ED-015 nested CSS regression CI result and HTML image-source hardening coverage
+
+- Corrected the prior pending CI note: exact-head run `47320593856`, tested head `7cde4262635918bee38a99895c48c0683ad39d8a`, completed with **442/442 tests passed, 0 failed, 0 skipped**; Vite production build passed (3.46 s). Preview smoke alone failed with Cloudflare Access HTTP 403 (cf-ray `a64a4999ecff78c9-SEA`); no Preview app/bundle/API runtime check or browser acceptance occurred.
+- Added an additional ZIP HTML image sanitizer regression test covering rejection of SVG data URLs, HTTP image URLs and protocol-relative image URLs, while allowing a safe HTTPS image and checking the warning. Test commit: `a4a0409d08eea4db1c0fee01286a197c6e4b43a1`.
+- New exact-head workflow run `47321025133` is queued; its tests/build/Preview result is pending. Do not carry forward the 442/442 result as validation of this newer test commit.
+- WS-ED-015 remains IN PROGRESS pending exact-head CI and interactive Preview/browser checks of ZIP/folder import, nested CSS/images/fonts, export round-trip and failure-without-project-mutation. Multi-page import remains outside current v1 scope and must be documented separately.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, DNS, secrets and customer data unchanged; no paid resources or production deployment.
