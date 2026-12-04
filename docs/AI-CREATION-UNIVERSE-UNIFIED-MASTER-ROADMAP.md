@@ -969,3 +969,10 @@ Added an owner-authenticated, project-scoped ACU Store ledger for Razorpay payme
 - Exact-head Build Check 47261217381 on 135fe9747d4b69ac55c8d1680d02ab77b7f0d818: **369/369 tests passed, 0 failed, 0 skipped; Vite production build passed**.
 - Preview runtime remains unverified: feature smoke returned HTTP 403; guarded Access provisioning reports that Cloudflare Pages Preview Access is not enabled. Enable Access policy for Preview deployments in Pages Settings → General, then rerun the owner-only setup and smoke checks.
 - No Production main/D1 change, no live Razorpay transaction, no R2 activation, and no billable shared-hosting resource creation. PR #15 remains Draft/unmerged; follow-up PR #16 is Draft against the Website Store development branch.
+
+
+## 2026-12-04 — WS-PAY-027 legacy full-refund safety
+
+- Legacy full-refund processing now validates provider payment/amount/currency, checks the payment-ledger write and read-back, and confirms order refund state before success. The order transition is guarded by the matching refunded payment attempt and gateway refund ID.
+- Added three regressions for zero-row payment write, missing order transition and thrown D1 batch.
+- Exact-head Build Check 47261941053: 372/372 tests passed, 0 failed, 0 skipped; Vite build passed. Preview Access remains gated; Production and live merchant activity unchanged.
