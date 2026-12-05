@@ -88,6 +88,7 @@ test("manual workflow dispatch isolates Preview Access from all other provisioni
   assert.match(workflow, /inputs\.operation == 'validate'/);
   assert.match(d1Job, /if: github\.event_name == 'push' && github\.ref == 'refs\/heads\/website-studio-completion'/);
   assert.doesNotMatch(d1Job, /workflow_dispatch/);
-  assert.match(sharedHostingJob, /inputs\.operation == 'shared-hosting'/);
+  assert.match(sharedHostingJob, /if: false/);
+  assert.doesNotMatch(workflow, /inputs\.operation == 'shared-hosting'/);
   assert.match(accessJob, /inputs\.operation == 'preview-access'/);
 });
