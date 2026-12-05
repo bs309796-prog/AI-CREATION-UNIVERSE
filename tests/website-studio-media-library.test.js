@@ -334,5 +334,8 @@ test("Website Studio exposes safe section video and audio URL controls with prev
   assert.match(websiteStudioSource, /<audio controls preload="none"/);
   assert.match(websiteStudioSource, /ws-section-video-caption/);
   assert.match(websiteStudioSource, /ws-section-audio-caption/);
+  assert.match(websiteStudioSource, /ws-section-video-captions-url/);
+  assert.match(websiteStudioSource, /safeVideoCaptionsUrl\(event\.target\.value\)/);
+  assert.match(websiteStudioSource, /<track kind="captions"/);
   assert.match(websiteStudioSource, /renderWebsiteMediaMarkup\(section\)/);
 });
