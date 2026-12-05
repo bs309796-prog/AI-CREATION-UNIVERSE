@@ -46,3 +46,20 @@ test("failed folder import leaves the current project untouched", () => {
   const catchBlock = handler.slice(handler.indexOf("} catch (error) {"), handler.indexOf("} finally {"));
   assert.doesNotMatch(catchBlock, /setWebsite\(|applyImportedWebsite\(/);
 });
+
+
+test("all project replacement routes reset undo and redo history before switching documents", () => {
+  const replacementPatterns = [
+    /const applyTemplate = \(\) => \{[\s\S]*?replaceWebsiteAndResetHistory\(nextWebsite\);/,
+    /const loaded = normalizeWebsite\(data\.project\);\s*replaceWebsiteAndResetHistory\(loaded\);/,
+    /const generated = normalizeWebsite\([\s\S]*?replaceWebsiteAndResetHistory\(generated\);/,
+    /const revised = normalizeWebsite\([\s\S]*?replaceWebsiteAndResetHistory\(revised\);/,
+    /const duplicate = normalizeWebsite\([\s\S]*?replaceWebsiteAndResetHistory\(duplicate\);/,
+    /const openSavedProject = \(name\) => \{[\s\S]*?replaceWebsiteAndResetHistory\(loaded\);/,
+    /const restoreHistoryVersion = \(entry\) => \{[\s\S]*?replaceWebsiteAndResetHistory\(restored\);/,
+    /const restoreCloudVersion = async \(version\) => \{[\s\S]*?replaceWebsiteAndResetHistory\(restored\);/
+  ];
+  for (const pattern of replacementPatterns) {
+    assert.match(source, pattern, "project replacement route must clear prior undo/redo history");
+  }
+});
