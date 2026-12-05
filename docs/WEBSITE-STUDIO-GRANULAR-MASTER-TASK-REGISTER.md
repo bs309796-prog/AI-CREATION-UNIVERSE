@@ -1170,3 +1170,6 @@ For every task update, record:
 
 ## 2026-12-05 — WS-ED-017 selection deletion state invariant
 - New behavior and three unit cases are committed and recorded in the Development Control Ledger/DB. Exact-head CI pending; task remains IN PROGRESS.
+
+## 2026-12-05 — WS-ED-017 deletion-fix assertion alignment
+- Run 47466250942 reported 492 pass / 1 fail; the only failure was a stale assertion in tests/website-studio-reorder-accessibility.test.js expecting the previous null active target. Updated assertion commit 12b0c607feea38c5744e6300f1080a0114d33586. Fresh exact-head CI pending; WS-ED-017 remains IN PROGRESS.
