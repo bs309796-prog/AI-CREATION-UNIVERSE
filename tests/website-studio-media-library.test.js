@@ -388,3 +388,10 @@ test("Website Studio loads rights and attribution metadata when selecting existi
   assert.match(websiteStudioSource, /setMediaLicenseUrlDraft\(existing\.licenseUrl \|\| ""\)/);
   assert.match(websiteStudioSource, /setMediaRightsDraft\(asset\.rightsStatus \|\| "unknown"\)/);
 });
+
+test("Pre-publish quality audit warns about unverified media rights and enforces media quota", () => {
+  assert.match(websiteStudioSource, /const unverifiedRights = mediaAssets\.filter/);
+  assert.match(websiteStudioSource, /Media Rights/);
+  assert.match(websiteStudioSource, /Creative Commons BY asset\(s\) are missing required creator attribution/);
+  assert.match(websiteStudioSource, /Embedded image data exceeds the 900 KB project media quota/);
+});

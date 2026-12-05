@@ -742,7 +742,25 @@ function auditWebsite(website, { inboxActivated = false } = {}) {
   if (customJS.trim() || customReact.trim()) add("info", "Review custom JavaScript/React source and test it on a controlled published staging site before public launch; custom JavaScript is disabled in the sandboxed preview.", "Custom Code");
   if (website.pages.length > 1) add("info", `Sitemap includes ${website.pages.length} pages.`, "SEO");
 
-  if (!findings.length) add("success", "No common SEO or accessibility issues were detected.", "Website");
+  const mediaAssets = collectWebsiteMediaAssets(website);
+  const unverifiedRights = mediaAssets.filter(asset => ["unknown", "permission-pending", "client-provided"].includes(asset.rightsStatus));
+  if (unverifiedRights.length) {
+    add("warning", `${unverifiedRights.length} media asset(s) have unverified or pending usage rights. Confirm ownership/permission and record required attribution before publishing.`, "Media Rights");
+  }
+  const missingAttribution = mediaAssets.filter(asset => ["cc-by", "cc-by-sa"].includes(asset.rightsStatus) && !asset.attribution);
+  if (missingAttribution.length) {
+    add("error", `${missingAttribution.length} Creative Commons BY asset(s) are missing required creator attribution.`, "Media Rights");
+  }
+  const missingLicenseTerms = mediaAssets.filter(asset => asset.rightsStatus === "licensed" && !asset.licenseUrl);
+  if (missingLicenseTerms.length) {
+    add("warning", `${missingLicenseTerms.length} licensed asset(s) have no license terms URL recorded.`, "Media Rights");
+  }
+  const embeddedMediaChars = getEmbeddedImagePayloadSize(website);
+  if (embeddedMediaChars > 900000) {
+    add("error", "Embedded image data exceeds the 900 KB project media quota. Remove or optimize images before saving or publishing.", "Media Storage");
+  }
+
+  if (!findings.length) add("success", "No common SEO, accessibility or media-rights issues were detected.", "Website");
   return findings;
 }
 
