@@ -5,6 +5,7 @@ import { onRequest } from "../functions/_middleware.js";
 test("Preview middleware blocks GET and mutation API routes before any handler runs", async () => {
   for (const [method, path] of [
     ["GET", "/api/tournaments"],
+    ["GET", "/api/preview-health"],
     ["GET", "/api/leaderboard"],
     ["POST", "/api/register"],
     ["PATCH", "/api/admin/matches"],
