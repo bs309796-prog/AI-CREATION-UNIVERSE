@@ -1134,3 +1134,11 @@ For every task update, record:
 - Provisioner syntax PASS; **488/488 tests PASS, 0 failed, 0 skipped**; Vite production build PASS (2.76 s). Build chunks: initial entry 361.28 kB (gzip 104.16 kB), WebsiteStudio 383.46 kB (gzip 111.97 kB), auth client 232.80 kB (gzip 60.83 kB); no chunk-size warning.
 - Overall workflow still fails only at Preview smoke: initial request HTTP 403 Cloudflare Access, cf-ray `a64f72b98efe4fc6-IAD`. This is not an app-runtime pass; no browser/device interaction was reached.
 - WS-ED-016 remains IN PROGRESS for interactive linked-edit/unlink/delete, package import/export, token propagation and rendered-output acceptance. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; no Access policy/secrets or paid resources changed.
+
+
+## 2026-12-05 — WS-ED-017 keyboard multi-selection support (validation pending)
+- Editor source commit `6b4f4ad69803b0909ea174a8cdc65a8f8c0bacea`; regression test commit `fde417c27fa6c1ff1cddfc1da0c625e21e0dad1c`.
+- Source audit found that section multi-selection was documented as Ctrl/Cmd-click only. Keyboard users could reach the section buttons, but had no documented keyboard equivalent to add/remove sections from the multi-selection.
+- Added `Control+Space` / `Meta+Space` handling to both Layers & Structure and Section Manager section buttons, with `aria-keyshortcuts`, default Space prevention, and a shared page-aware selection handler. Updated on-screen instructions and added regression coverage for both keyboard entry points.
+- **Exact-head CI is PENDING** for this source/test change; prior run `47464682708` passed 488/488 tests/build but predates this keyboard feature. Do not count the keyboard change as validated until a workflow checks out this exact head.
+- WS-ED-017 remains IN PROGRESS pending exact-head CI and browser keyboard acceptance (including screen-reader/keyboard focus behavior). Preview runtime remains blocked by Cloudflare Access HTTP 403. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; no paid resources or Access policy/secrets changed.
