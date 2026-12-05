@@ -1491,3 +1491,12 @@ At the end of every session append:
 - Source audit reconfirmed generic editor buttons min-height 44px, inputs min-height 46px, Layers reorder buttons min-width 44px, `touch-action: manipulation` and single-column layout at <=900px. This is source inspection only; Android/mobile tap acceptance is NOT VERIFIED.
 - Preview smoke remains blocked by Cloudflare Access HTTP 403; browser/keyboard/screen-reader, Android touch, ZIP/folder import/export, linked component/token rendering and related interactive acceptance remain open. PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, D1 and live deployment unchanged. No Access policies/secrets changed and no paid resource purchased or enabled.
 - Rule for subsequent work: before starting a new engineering task, append the completed milestone and evidence to this ledger and DB, then synchronize the granular task register and implementation traceability. Never label an item complete without exact-head CI and its required interactive acceptance.
+
+
+## 2026-12-05 — WS-ED-017 corrected regression suite: 490/490 PASS; build PASS; Preview blocked
+- Re-ran cancelled validation job for run `47465260492` using new attempt job `145502795880` on code/test commit `dd278153aa4c8600a8f4ae10eaedd184e86b1f53`.
+- Dependency installation and Preview provisioner syntax checks PASS. Corrected regression suite: **490/490 tests PASS, 0 failed**. This confirms the four stale source-pattern assertions were corrected and the keyboard/cross-page regression checks pass in the automated suite.
+- Vite production build PASS in **2.58s**. Bundles: initial entry 361.28 kB (gzip 104.16 kB); PlatformAccount 12.01 kB; auth client 232.80 kB (gzip 60.83 kB); WebsiteStudio 383.86 kB (gzip 112.10 kB). No chunk-size warning reported.
+- Cloudflare Preview smoke failed at first request with HTTP **403 Cloudflare Access**, cf-ray `a64f8546ee6894e6-MSP`. This is an Access gate, not an application assertion. Therefore workflow conclusion is FAILURE at Preview smoke despite tests and build passing; no browser/device runtime acceptance is claimed.
+- WS-ED-017 remains IN PROGRESS pending interactive keyboard/focus/screen-reader, cross-page selection and multi-select acceptance in an accessible Preview. WS-ED-016 remains IN PROGRESS pending linked-component/token interactive acceptance. WS-ED-014/015 and mobile acceptance gates remain open.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, D1 and live deployment unchanged. No Access policies/secrets modified; no paid resources purchased/enabled.
