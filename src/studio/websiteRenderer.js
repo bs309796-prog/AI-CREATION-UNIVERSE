@@ -162,6 +162,7 @@ function renderSection(section, registrationUrl, contactUrl) {
               </article>
             `).join("")}
           </div>
+          ${media}
         </div>
       </section>
     `;
