@@ -428,3 +428,12 @@ Append one record per independently completed substep with: permanent WS task ID
 - Preview smoke still fails before app-shell load with Cloudflare Access HTTP 403 (title `Error ・ Cloudflare Access`, cf-ray `a64f68738fa0b506-IAD`). This is the existing external Access gate; no Preview browser/runtime acceptance is claimed.
 - This is a code-splitting improvement only; no account provider, auth settings, database, production configuration, or payment settings changed. PR #13 remains OPEN/DRAFT/UNMERGED; Production `main`, Production D1 and live deployment unchanged; no paid spend.
 - Next: continue Step 1 editor source audit, while keeping Preview runtime acceptance blocked until owner-authorized Access is corrected under the zero-budget rule.
+
+
+## 2026-12-05 — WS-ED-016 malformed reusable-component state hardening (validation pending)
+- Source commits: `d4d17bc83b302f0048329ca906be5d3e5dcd623b` and `f043be8b10089a053ac1822ecd95218fbade9654`; regression test commit: `fc1ffd5a78d5e21cc33d17fd133f13b5f3aac98a`.
+- Source audit found that reusable-component link helpers assumed every imported/persisted page, section collection and library entry was already an array/object of the expected shape. A malformed but truthy `reusableComponents` object, null library entry, or non-array section collection could throw during linked edit or symbol deletion.
+- Hardened linked edit/delete helpers to validate page/section arrays, tolerate malformed library collections/entries, preserve malformed unrelated section collections rather than throwing, and safely detach valid linked instances. Added regression cases for malformed library objects, null entries/sections, and malformed page section collections.
+- **Exact-head automated validation is PENDING** for `fc1ffd5a78d5e21cc33d17fd133f13b5f3aac98a`; do not count this source/test change as passed until a run checks out this exact head. Earlier 486/486 run `47463986711` predates this patch and does not validate it.
+- WS-ED-016 remains IN PROGRESS. Interactive linked-edit/unlink/delete, portable package import/export, token propagation and rendered-output acceptance remain blocked by Cloudflare Preview Access HTTP 403. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; no Access policy/secrets or paid resources changed.
+- Next: obtain exact-head automated validation, then continue Step 1 editor audit; preserve Preview runtime/browser acceptance as BLOCKED until owner-authorized no-cost Access correction.
