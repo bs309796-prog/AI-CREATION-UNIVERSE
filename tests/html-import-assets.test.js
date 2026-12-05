@@ -20,26 +20,28 @@ function element(tagName, attributes = {}) {
   };
 }
 
-test("counts relative image and media paths before sanitization", () => {
+test("counts relative and ephemeral blob image/media paths before sanitization", () => {
   const elements = [
     element("IMG", { src: "assets/hero.webp" }),
     element("VIDEO", { poster: "./media/poster.jpg" }),
     element("SOURCE", { src: "https://cdn.example.com/video.mp4" }),
     element("IMG", { src: "data:image/png;base64,AAAA" }),
+    element("IMG", { src: "blob:https://studio.example/temporary-image-id" }),
     element("AUDIO", { src: "" })
   ];
-  assert.equal(countUnbundledAssetReferences(elements), 2);
+  assert.equal(countUnbundledAssetReferences(elements), 3);
 });
 
-test("counts relative page links but ignores external, contact and fragment links", () => {
+test("counts relative and ephemeral blob page links but ignores external, contact and fragment links", () => {
   const links = [
     element("A", { href: "about.html" }),
     element("A", { href: "./services.html" }),
     element("A", { href: "https://example.com" }),
     element("A", { href: "mailto:hello@example.com" }),
-    element("A", { href: "#contact" })
+    element("A", { href: "#contact" }),
+    element("A", { href: "blob:https://studio.example/temporary-download-id" })
   ];
-  assert.equal(countUnbundledNavigationReferences(links), 2);
+  assert.equal(countUnbundledNavigationReferences(links), 3);
 });
 
 test("counts local stylesheet links but preserves external HTTPS stylesheets", () => {
@@ -51,15 +53,16 @@ test("counts local stylesheet links but preserves external HTTPS stylesheets", (
   assert.equal(countUnbundledStylesheetReferences(links), 1);
 });
 
-test("counts relative CSS url and import references, excluding portable URLs", () => {
+test("counts relative and ephemeral blob CSS references, excluding portable URLs", () => {
   const css = [
     ".hero{background:url('../images/hero.webp')}",
     "@import 'theme.css';",
     ".logo{background:url(data:image/png;base64,AAAA)}",
     ".icon{background:url(#icon)}",
-    ".remote{background:url(https://cdn.example.com/bg.jpg)}"
+    ".remote{background:url(https://cdn.example.com/bg.jpg)}",
+    ".temporary{background:url(blob:https://studio.example/temporary-image-id)}"
   ];
-  assert.equal(countUnbundledCssReferences(css), 2);
+  assert.equal(countUnbundledCssReferences(css), 3);
 });
 
 test("HTML import records missing local references before sanitizing their attributes", () => {
