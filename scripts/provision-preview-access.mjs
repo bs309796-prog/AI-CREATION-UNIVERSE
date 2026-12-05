@@ -74,13 +74,7 @@ async function main() {
   // CI uses Access Service Token headers. Keep this non_identity policy
   // separate from the interactive owner-email allow policy.
   const servicePolicyBody = buildPreviewServiceAuthPolicy(SERVICE_TOKEN_ID);
-  const namedServicePolicy = policies.find(item => item.name === servicePolicyBody.name);
-  if (namedServicePolicy) {
-    await cloudflare("/accounts/" + ACCOUNT_ID + "/access/apps/" + app.id + "/policies/" + namedServicePolicy.id, {
-      method: "PUT",
-      body: servicePolicyBody
-    });
-  } else if (!hasPreviewServiceAuthPolicy(policies, SERVICE_TOKEN_ID)) {
+  if (!hasPreviewServiceAuthPolicy(policies, SERVICE_TOKEN_ID)) {
     await cloudflare("/accounts/" + ACCOUNT_ID + "/access/apps/" + app.id + "/policies", {
       method: "POST",
       body: servicePolicyBody
