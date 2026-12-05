@@ -77,6 +77,31 @@ export function updateMediaFolderAssignment(assignments, assetId, folder) {
   return next;
 }
 
+export function normalizeMediaMetadataAssignments(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const result = {};
+  for (const [rawId, rawValue] of Object.entries(value).slice(0, 200)) {
+    const id = String(rawId || "").trim().slice(0, 100);
+    if (!/^[A-Za-z0-9_-]{1,100}$/.test(id) || !rawValue || typeof rawValue !== "object" || Array.isArray(rawValue)) continue;
+    const name = String(rawValue.name || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 120);
+    const alt = String(rawValue.alt || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 180);
+    if (name || alt) result[id] = { ...(name ? { name } : {}), ...(alt ? { alt } : {}) };
+  }
+  return result;
+}
+
+export function updateMediaMetadataAssignment(assignments, assetId, changes) {
+  const next = normalizeMediaMetadataAssignments(assignments);
+  const id = String(assetId || "").trim().slice(0, 100);
+  if (!/^[A-Za-z0-9_-]{1,100}$/.test(id)) return next;
+  const updated = normalizeMediaMetadataAssignments({
+    [id]: { ...(next[id] || {}), ...(changes || {}) }
+  })[id];
+  if (updated) next[id] = updated;
+  else delete next[id];
+  return next;
+}
+
 export function pruneMediaFolderAssignments(assignments, assets) {
   const validIds = new Set((Array.isArray(assets) ? assets : []).map(asset => asset?.id).filter(Boolean));
   return Object.fromEntries(Object.entries(normalizeMediaFolderAssignments(assignments)).filter(([id]) => validIds.has(id)));
@@ -100,6 +125,7 @@ export function stableMediaId(type, source) {
 export function collectWebsiteMediaAssets(website) {
   const assets = new Map();
   const folders = normalizeMediaFolderAssignments(website?.mediaFolders);
+  const metadata = normalizeMediaMetadataAssignments(website?.mediaMetadata);
   const add = (type, rawSource, name, alt, usage) => {
     const source = safeMediaSource(type, rawSource);
     if (!source) return;
@@ -168,6 +194,8 @@ export function collectWebsiteMediaAssets(website) {
 
   return [...assets.values()].map(asset => ({
     ...asset,
+    name: metadata[asset.id]?.name || asset.name,
+    alt: metadata[asset.id]?.alt || asset.alt,
     usageCount: asset.usages.length,
     usageLabels: asset.usages.map(item => item.label),
     sizeBytes: estimateMediaDataUrlBytes(asset.source),
@@ -217,14 +245,19 @@ export function removeMediaAssetReferences(website, assetId) {
     headingFont: removedFontNames.has(String(website.theme?.headingFont || "").replace(/^"|"(?=, sans-serif$)/g, "").replace(/, sans-serif$/, "")) ? "Arial, sans-serif" : website.theme?.headingFont
   } : website.theme;
   const mediaFolders = normalizeMediaFolderAssignments(website.mediaFolders);
-  for (const item of matchingAssets) delete mediaFolders[item.id];
+  const mediaMetadata = normalizeMediaMetadataAssignments(website.mediaMetadata);
+  for (const item of matchingAssets) {
+    delete mediaFolders[item.id];
+    delete mediaMetadata[item.id];
+  }
   return {
     ...website,
     pages,
     seo: siteUsage ? { ...website.seo, faviconUrl: "" } : website.seo,
     customFonts,
     theme,
-    mediaFolders
+    mediaFolders,
+    mediaMetadata
   };
 }
 
