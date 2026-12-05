@@ -94,7 +94,7 @@ function stableMediaAssetId(type, source) {
 }
 
 export function stableMediaId(type, source) {
-  return stableMediaAssetId(type, String(source || ""));
+  return stableMediaAssetId(type === "icon" ? "image" : type, String(source || ""));
 }
 
 export function collectWebsiteMediaAssets(website) {
@@ -103,13 +103,15 @@ export function collectWebsiteMediaAssets(website) {
   const add = (type, rawSource, name, alt, usage) => {
     const source = safeMediaSource(type, rawSource);
     if (!source) return;
-    const baseId = stableMediaAssetId(type, source);
+    const idType = type === "icon" ? "image" : type;
+    const baseId = stableMediaAssetId(idType, source);
     let id = baseId;
     let suffix = 2;
     while (assets.has(id) && assets.get(id).source !== source) id = baseId + "-" + suffix++;
     const existing = assets.get(id);
     if (existing) {
       if (!existing.usages.some(item => item.label === usage.label)) existing.usages.push(usage);
+      if (type === "image") existing.type = "image";
       return;
     }
     assets.set(id, {
