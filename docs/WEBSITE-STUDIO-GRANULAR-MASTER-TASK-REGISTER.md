@@ -95,7 +95,7 @@ Then: consolidated Testing, Bug Fixing, Accessibility, Performance, Security Aud
 | WS-MED-009 | Blog safe Markdown, images and SEO metadata | IMPLEMENTED — UNVERIFIED | CMS source recorded; security/runtime tests |
 | WS-MED-010 | Blog archive/category/detail templates and navigation | IMPLEMENTED — UNVERIFIED | Category API, filter, detail links and archive navigation; 531/531 CI pass; browser acceptance pending |
 | WS-MED-011 | Content revisions, preview, scheduling and rollback | IMPLEMENTED — UNVERIFIED | Scheduling metadata recorded; scheduler verification |
-| WS-MED-012 | Media licensing/ownership, orphan cleanup and storage quotas | IN PROGRESS | Rights metadata, attribution checks, orphan pruning, visible 50-item/900 KB quota indicators, pre-publish audit and ZIP MEDIA-RIGHTS.txt manifest implemented; stable IDs added; manifest import currently accepted but not reapplied; backup lifecycle and runtime acceptance pending |
+| WS-MED-012 | Media licensing/ownership, orphan cleanup and storage quotas | IN PROGRESS | Rights metadata, attribution checks, orphan pruning, visible 50-item/900 KB quota indicators, pre-publish audit and ZIP MEDIA-RIGHTS.txt manifest implemented; stable IDs added; ZIP importer reads bounded manifest and warns that records are not auto-applied; backup lifecycle and runtime acceptance pending |
 
 ### 03 — Store and e-commerce
 | ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
@@ -1464,3 +1464,10 @@ For every task update, record:
 - Important remaining limitation: the importer currently accepts and ignores the manifest as metadata; it does not automatically reapply the rights records to imported assets yet. This is explicitly still open under WS-MED-012 / WS-ED-014/015; do not claim rights metadata import round-trip is complete.
 - Exact-head workflow `47484205485`, job `145562143960`, checked out `40cfc2dd462cbff63977b6371bf731bfd7a2deaf`: **540/540 regression tests PASS, 0 fail, 0 skipped**; Vite production build PASS in 2.99s. Preview smoke remains blocked before app runtime by Cloudflare Access HTTP 403; cf-ray `a650a9e59ed811f1-LAX`.
 - WS-MED-012 and WS-ED-014/015 remain IN PROGRESS pending rights-manifest import restoration, backup/ZIP/folder round-trip edge cases and interactive browser/device acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; zero-budget rule preserved.
+
+
+## 2026-12-05 — WS-ED-014/015 imported rights-manifest visibility
+- ZIP import now reads the root-level `MEDIA-RIGHTS.txt` through the same bounded decompression, CRC and aggregate-size checks as other archive entries; manifest size is capped at 100 KB. It is still excluded from HTML/CSS/asset content processing.
+- The import result carries the manifest text to the import confirmation message. Users are explicitly told that the rights records are not automatically matched/applied to imported media and should retain/review the original attribution record. This prevents silent loss from being mistaken for a completed rights round-trip.
+- Exact-head workflow `47484514543`, job `145562939788`, checked out `26507d91096dd13c4a21438152360df707d0deb0`: **540/540 regression tests PASS, 0 fail, 0 skipped**; Vite production build PASS in 2.25s. Preview smoke remains blocked before app runtime by Cloudflare Access HTTP 403; cf-ray `a650af16fae3c095-IAD`.
+- Rights metadata auto-mapping/restoration remains OPEN; the importer only exposes the raw manifest notice. WS-ED-014/015 and WS-MED-012 remain IN PROGRESS pending full backup/ZIP/folder round-trip and interactive acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; zero-budget rule preserved.
