@@ -609,3 +609,14 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Added a CSS-specific portability check: allow only valid credential-free HTTPS URLs, fragment references, and base64 PNG/JPEG/GIF/WebP or WOFF/WOFF2/TTF/OTF data URLs. Blob URLs, local paths, credential-bearing URLs, SVG/arbitrary data URLs and non-asset schemes are counted as unportable/unsupported.
 - Source commit `d24a32000bfdc7d4ae881fc615ec741fedb2d8de`; regression tests `89734e8dcd0fb65492d4fb4fe3b6f259cf23e99b` in `tests/html-import-assets.test.js`. Exact-head workflow is queued/running; no test/build result is claimed yet. The immediately preceding credentialed stylesheet check commit `ae440621b18130b1ae9f7e68845193bb86f282f3` was superseded by the combined latest change before its run completed.
 - WS-ED-014/015 remains IN PROGRESS pending further source audit and manual import/export acceptance. WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
+
+
+## 2026-12-05 — WS-ED-014/015 CSS portability exact-head validation
+- Exact-head workflow `47477940065`, job `145541758292`, checked out `9ecd4618494536da5812630fa097a1306e5dc850`: provisioner syntax PASS; **501/501 tests PASS, 0 fail**; Vite production build PASS in 2.83s.
+- Preview smoke alone failed at Cloudflare Access HTTP 403 before the app shell/runtime; cf-ray `a6503fd4dfba68e8-MSP`. No browser/runtime acceptance claimed. This validates the CSS reference allow-list and warning test at that exact code head.
+
+## 2026-12-05 — WS-ED-014/015 credential-bearing HTTPS navigation hardening (validation pending)
+- Further source review found `safeLinkTarget` accepted HTTPS URLs containing username/password userinfo, and the standalone HTML import warning treated any HTTPS navigation href as portable. This could leave credentials embedded in generated public links and omit the warning.
+- Updated `src/studio/website-links.js` to reject HTTPS destinations containing URL credentials, added unit coverage, and aligned HTML import navigation diagnostics to the same safe-HTTPS/contact/fragment rules. Credentialed HTTPS links are now counted as unsupported.
+- Code commits: `8ff6802c1240e66798b99a2cb9cd8979f58f8bf0` and `5a2193e80fdb98789ede6aed7ce2e9213d43ad0f`; test commits: `dcc32f1ec780f878e060c5f766bbeab49b70ae5b` and `885010a14827c9c739a7a63eaafdfdaa25ead9e2`. Latest exact-head CI is pending; do not claim these final link changes validated until the run checks out the latest head.
+- WS-ED-014/015 remains IN PROGRESS pending continued development and manual import/export acceptance. WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
