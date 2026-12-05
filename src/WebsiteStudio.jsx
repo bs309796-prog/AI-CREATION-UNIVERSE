@@ -18,7 +18,7 @@ import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
 import { safeImageSource } from "./studio/website-images.js";
 import { renderWebsiteMediaMarkup } from "./studio/website-media-markup.js";
-import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, stableMediaId, safeVideoUrl, safeAudioUrl, safeVideoCaptionsUrl, canReuseEmbeddedImage, getEmbeddedImagePayloadSize, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite } from "./studio/media-library.js";
+import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, stableMediaId, safeVideoUrl, safeAudioUrl, safeVideoCaptionsUrl, canReuseEmbeddedImage, getEmbeddedImagePayloadSize, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite, pruneMediaFolderAssignments, pruneMediaMetadataAssignments } from "./studio/media-library.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify } from "./studio/website-normalization.js";
@@ -434,6 +434,15 @@ function normalizeWebsite(input, identityFallback = null) {
   const reusableComponents = normalizeReusableComponents(input.reusableComponents, {
     nextId: makeId, slugify, safeLinkTarget, safeImageSource, safeVideoUrl, safeAudioUrl, safeVideoCaptionsUrl, normalizeSectionDesign
   });
+  const mediaLibraryAssets = normalizeMediaLibraryAssets(input.mediaLibraryAssets);
+  const mediaCatalog = collectWebsiteMediaAssets({
+    pages: safePages,
+    customFonts,
+    mediaLibraryAssets,
+    seo: { faviconUrl: safeImageSource(input.seo?.faviconUrl || "") },
+    mediaFolders: input.mediaFolders,
+    mediaMetadata: input.mediaMetadata
+  });
 
   return {
     projectId: validProjectId(input.projectId) ? input.projectId : (validProjectId(identityFallback?.projectId) ? identityFallback.projectId : ""),
@@ -470,9 +479,9 @@ function normalizeWebsite(input, identityFallback = null) {
       designTokens
     },
     customFonts,
-    mediaLibraryAssets: normalizeMediaLibraryAssets(input.mediaLibraryAssets),
-    mediaFolders: normalizeMediaFolders(input.mediaFolders),
-    mediaMetadata: normalizeMediaMetadataAssignments(input.mediaMetadata),
+    mediaLibraryAssets,
+    mediaFolders: pruneMediaFolderAssignments(normalizeMediaFolders(input.mediaFolders), mediaCatalog),
+    mediaMetadata: pruneMediaMetadataAssignments(normalizeMediaMetadataAssignments(input.mediaMetadata), mediaCatalog),
     reusableComponents,
     seo: {
       title: String(input.seo?.title || base.seo.title).slice(0, 150),
@@ -1462,6 +1471,10 @@ export default function WebsiteStudio({ onBack }) {
   const [mediaFolderDraft, setMediaFolderDraft] = useState("");
   const [mediaNameDraft, setMediaNameDraft] = useState("");
   const [mediaAltDraft, setMediaAltDraft] = useState("");
+  const [mediaRightsDraft, setMediaRightsDraft] = useState("unknown");
+  const [mediaAttributionDraft, setMediaAttributionDraft] = useState("");
+  const [mediaLicenseUrlDraft, setMediaLicenseUrlDraft] = useState("");
+  const [mediaSourceUrlDraft, setMediaSourceUrlDraft] = useState("");
   const [mediaUrlDraft, setMediaUrlDraft] = useState("");
   const [mediaUrlType, setMediaUrlType] = useState("image");
   const [selectedMediaId, setSelectedMediaId] = useState("");
@@ -1923,6 +1936,10 @@ export default function WebsiteStudio({ onBack }) {
     setSelectedMediaId(stableMediaId(type, source));
     setMediaNameDraft(name);
     setMediaAltDraft("");
+    setMediaRightsDraft("unknown");
+    setMediaAttributionDraft("");
+    setMediaLicenseUrlDraft("");
+    setMediaSourceUrlDraft("");
     setMediaFolderDraft("");
     setMediaUrlDraft("");
     setMessage("Secure media URL added to the Project Media Library. It is ready to reuse.", "success");
@@ -1932,9 +1949,13 @@ export default function WebsiteStudio({ onBack }) {
     if (!selectedMediaAsset) return;
     setWebsite(current => updateMediaAssetMetadataInWebsite(current, selectedMediaAsset.id, {
       name: mediaNameDraft,
-      alt: mediaAltDraft
+      alt: mediaAltDraft,
+      rightsStatus: mediaRightsDraft,
+      attribution: mediaAttributionDraft,
+      licenseUrl: mediaLicenseUrlDraft,
+      sourceUrl: mediaSourceUrlDraft
     }));
-    setMessage("Media name and accessibility text saved to this project.", "success");
+    setMessage("Media ownership, license and attribution details saved to this project.", "success");
   };
 
   const deleteSelectedMediaAsset = () => {
@@ -4426,6 +4447,13 @@ export default function WebsiteStudio({ onBack }) {
             {selectedMediaAsset.type === "font" && <><button type="button" style={buttonStyle} onClick={() => useSelectedMediaAsset("body")}>Use for body text</button><button type="button" style={buttonStyle} onClick={() => useSelectedMediaAsset("heading")}>Use for headings</button></>}
             <input aria-label="Media display name" style={{ ...inputStyle, flex: "1 1 180px", margin: 0 }} maxLength={120} value={mediaNameDraft} onChange={event => setMediaNameDraft(event.target.value)} placeholder="Media name" />
             <input aria-label="Media alt text" style={{ ...inputStyle, flex: "1 1 220px", margin: 0 }} maxLength={180} value={mediaAltDraft} onChange={event => setMediaAltDraft(event.target.value)} placeholder="Accessibility alt text" />
+            <select aria-label="Media rights status" style={{ ...inputStyle, flex: "1 1 190px", margin: 0 }} value={mediaRightsDraft} onChange={event => setMediaRightsDraft(event.target.value)}>
+              <option value="unknown">Rights not recorded</option><option value="original">Original / created by me</option><option value="owned">Owned / purchased rights</option><option value="public-domain">Public domain</option><option value="cc0">CC0</option><option value="cc-by">CC BY — attribution required</option><option value="cc-by-sa">CC BY-SA — share alike</option><option value="licensed">Licensed — check terms</option><option value="client-provided">Client-provided — confirm permission</option><option value="permission-pending">Permission pending</option>
+            </select>
+            <input aria-label="Media attribution" style={{ ...inputStyle, flex: "1 1 220px", margin: 0 }} maxLength={240} value={mediaAttributionDraft} onChange={event => setMediaAttributionDraft(event.target.value)} placeholder="Creator / required attribution" />
+            <input aria-label="Media license URL" style={{ ...inputStyle, flex: "1 1 220px", margin: 0 }} maxLength={2048} value={mediaLicenseUrlDraft} onChange={event => setMediaLicenseUrlDraft(event.target.value)} placeholder="https://... license terms" />
+            <input aria-label="Original media source URL" style={{ ...inputStyle, flex: "1 1 220px", margin: 0 }} maxLength={2048} value={mediaSourceUrlDraft} onChange={event => setMediaSourceUrlDraft(event.target.value)} placeholder="https://... original source" />
+            <small style={{ flex: "1 1 100%", opacity: .8 }}>Record only rights you have verified. This is project documentation, not a legal license check; externally linked media may still have separate usage terms.</small>
             <button type="button" style={buttonStyle} onClick={saveSelectedMediaMetadata}>Save details</button>
             <input aria-label="Selected media folder name" style={{ ...inputStyle, flex: "1 1 180px", margin: 0 }} maxLength={32} value={mediaFolderDraft} onChange={event => setMediaFolderDraft(event.target.value)} placeholder="Folder name" />
             <button type="button" style={buttonStyle} onClick={moveSelectedMediaToFolder}>Move to folder</button>

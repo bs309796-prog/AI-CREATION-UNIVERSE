@@ -340,3 +340,37 @@ test("Website Studio exposes safe section video and audio URL controls with prev
   assert.match(websiteStudioSource, /<track kind="captions"/);
   assert.match(websiteStudioSource, /renderWebsiteMediaMarkup\(section\)/);
 });
+
+
+test("media rights metadata is bounded, URL-safe and removed when its asset becomes orphaned", () => {
+  const source = "https://cdn.example.test/licensed.webp";
+  const website = {
+    mediaMetadata: {},
+    mediaFolders: {},
+    pages: [{ id: "home", title: "Home", sections: [{ id: "hero", image: source, imageAlt: "Hero" }] }],
+    seo: {}, customFonts: [], theme: {}
+  };
+  const asset = collectWebsiteMediaAssets(website)[0];
+  const assignments = updateMediaMetadataAssignment({}, asset.id, {
+    rightsStatus: "cc-by",
+    attribution: "Photographer Example",
+    licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+    sourceUrl: "https://source.example.test/photo"
+  });
+  const updated = updateMediaAssetMetadataInWebsite({ ...website, mediaMetadata: assignments }, asset.id, {});
+  const collected = collectWebsiteMediaAssets(updated)[0];
+  assert.equal(collected.rightsStatus, "cc-by");
+  assert.equal(collected.attribution, "Photographer Example");
+  assert.equal(collected.licenseUrl, "https://creativecommons.org/licenses/by/4.0/");
+  assert.equal(collected.sourceUrl, "https://source.example.test/photo");
+  assert.equal(updateMediaMetadataAssignment({}, asset.id, { rightsStatus: "unknown", licenseUrl: "javascript:alert(1)" })[asset.id], undefined);
+  assert.deepEqual(pruneMediaMetadataAssignments(assignments, []), {});
+  assert.deepEqual(pruneMediaMetadataAssignments(assignments, [asset]).[asset.id], undefined);
+});
+test("Website Studio exposes media ownership and licensing metadata controls", () => {
+  assert.match(websiteStudioSource, /Media rights status/);
+  assert.match(websiteStudioSource, /Media attribution/);
+  assert.match(websiteStudioSource, /Media license URL/);
+  assert.match(websiteStudioSource, /Original media source URL/);
+  assert.match(websiteStudioSource, /pruneMediaMetadataAssignments\(normalizeMediaMetadataAssignments\(input\.mediaMetadata\), mediaCatalog\)/);
+});

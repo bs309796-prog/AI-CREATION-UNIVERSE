@@ -158,7 +158,21 @@ export function normalizeMediaMetadataAssignments(value) {
     if (!/^[A-Za-z0-9_-]{1,100}$/.test(id) || !rawValue || typeof rawValue !== "object" || Array.isArray(rawValue)) continue;
     const name = String(rawValue.name || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 120);
     const alt = String(rawValue.alt || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 180);
-    if (name || alt) result[id] = { ...(name ? { name } : {}), ...(alt ? { alt } : {}) };
+    const rightsStatus = new Set(["unknown", "original", "owned", "public-domain", "cc0", "cc-by", "cc-by-sa", "licensed", "client-provided", "permission-pending"]).has(rawValue.rightsStatus)
+      ? rawValue.rightsStatus : "unknown";
+    const attribution = String(rawValue.attribution || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 240);
+    const licenseUrl = safeHttpsSource(rawValue.licenseUrl);
+    const sourceUrl = safeHttpsSource(rawValue.sourceUrl);
+    if (name || alt || rightsStatus !== "unknown" || attribution || licenseUrl || sourceUrl) {
+      result[id] = {
+        ...(name ? { name } : {}),
+        ...(alt ? { alt } : {}),
+        ...(rightsStatus !== "unknown" ? { rightsStatus } : {}),
+        ...(attribution ? { attribution } : {}),
+        ...(licenseUrl ? { licenseUrl } : {}),
+        ...(sourceUrl ? { sourceUrl } : {})
+      };
+    }
   }
   return result;
 }
@@ -198,6 +212,11 @@ export function updateMediaAssetMetadataInWebsite(website, assetId, changes) {
 export function pruneMediaFolderAssignments(assignments, assets) {
   const validIds = new Set((Array.isArray(assets) ? assets : []).map(asset => asset?.id).filter(Boolean));
   return Object.fromEntries(Object.entries(normalizeMediaFolderAssignments(assignments)).filter(([id]) => validIds.has(id)));
+}
+
+export function pruneMediaMetadataAssignments(assignments, assets) {
+  const validIds = new Set((Array.isArray(assets) ? assets : []).map(asset => asset?.id).filter(Boolean));
+  return Object.fromEntries(Object.entries(normalizeMediaMetadataAssignments(assignments)).filter(([id]) => validIds.has(id)));
 }
 
 function stableMediaAssetId(type, source) {
@@ -312,6 +331,10 @@ export function collectWebsiteMediaAssets(website) {
     ...asset,
     name: metadata[asset.id]?.name || asset.name,
     alt: metadata[asset.id]?.alt || asset.alt,
+    rightsStatus: metadata[asset.id]?.rightsStatus || "unknown",
+    attribution: metadata[asset.id]?.attribution || "",
+    licenseUrl: metadata[asset.id]?.licenseUrl || "",
+    sourceUrl: metadata[asset.id]?.sourceUrl || "",
     usageCount: asset.usages.length,
     usageLabels: asset.usages.map(item => item.label),
     sizeBytes: estimateMediaDataUrlBytes(asset.source),
