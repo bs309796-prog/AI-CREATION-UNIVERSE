@@ -480,3 +480,14 @@ Append one record per independently completed substep with: permanent WS task ID
 | Preview runtime | No successful browser acceptance | Smoke previously HTTP 403 Cloudflare Access; no policy/secret changes | BLOCKED; do not purchase plan or weaken security |
 
 Safety / release state: PR #13 OPEN/DRAFT/UNMERGED. Production main, D1 and live deployment unchanged. No paid resources, Access policy changes or secret changes. This DB entry records work and evidence, not a claim that WS-ED-016 or WS-ED-017 is complete.
+
+
+## 2026-12-05 — CI evidence update: corrected WS-ED-017 exact code/test head
+| Validation | Result | Evidence / limitation |
+|---|---|---|
+| Preview provisioner syntax | PASS | Run 47465260492, rerun job 145502795880 |
+| Regression tests | **490/490 PASS; 0 failed** | Code/test commit dd278153aa4c8600a8f4ae10eaedd184e86b1f53; includes keyboard multi-select and cross-page selection regression coverage |
+| Vite production build | **PASS, 2.58s** | Initial entry 361.28 kB (gzip 104.16 kB); WebsiteStudio 383.86 kB (gzip 112.10 kB); PlatformAccount 12.01 kB; auth client 232.80 kB (gzip 60.83 kB); no chunk-size warning |
+| Cloudflare Preview smoke | **FAIL — HTTP 403 Cloudflare Access** | cf-ray a64f8546ee6894e6-MSP; homepage blocked before app runtime |
+
+Interpretation: automated tests and production build passed for the corrected code/test commit. Overall workflow remains failed solely at Preview smoke; do not call the workflow green or claim browser acceptance. WS-ED-017 remains IN PROGRESS until interactive keyboard/focus/screen-reader/cross-page checks pass. Production and D1 unchanged; PR #13 remains draft/unmerged; no Access or paid-resource changes.
