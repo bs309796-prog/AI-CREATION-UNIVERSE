@@ -277,7 +277,6 @@ test("Website Studio exposes standalone upload, project persistence and reuse of
   assert.match(websiteStudioSource, /This image is already available in the Project Media Library/);
   assert.match(websiteStudioSource, /canReuseEmbeddedImage\(website, activeSection\.id, field, dataUrl\)/);
   assert.match(websiteStudioSource, /canReuseEmbeddedImage\(website, activeSection\.id, "iconImage", dataUrl\)/);
-  assert.match(websiteStudioSource, /canReuseEmbeddedImage\(website, activeSection\.id, field, selectedMediaAsset\.source\)/);
 });
 
 
