@@ -2235,6 +2235,9 @@ export default function WebsiteStudio({ onBack }) {
       : target === "hero" ? "heroBackgroundImage"
       : target === "icon" || selectedMediaAsset.type === "icon" ? "iconImage" : "image";
     updateSection(activeSection.id, { [field]: selectedMediaAsset.source });
+    if (selectedMediaAsset.libraryAssetId) {
+      updateWebsite({ mediaLibraryAssets: (website.mediaLibraryAssets || []).filter(asset => asset.id !== selectedMediaAsset.libraryAssetId) });
+    }
     setMessage(`Applied ${selectedMediaAsset.name} to the selected section.`, "success");
   };
 
