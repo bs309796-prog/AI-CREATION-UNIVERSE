@@ -2214,7 +2214,10 @@ export default function WebsiteStudio({ onBack }) {
       setMessage("Select a section first, then choose where to use this media asset.", "warning");
       return;
     }
-    const field = target === "hero" ? "heroBackgroundImage" : target === "icon" ? "iconImage" : "image";
+    const field = selectedMediaAsset.type === "video" ? "videoUrl"
+      : selectedMediaAsset.type === "audio" ? "audioUrl"
+      : target === "hero" ? "heroBackgroundImage"
+      : target === "icon" || selectedMediaAsset.type === "icon" ? "iconImage" : "image";
     updateSection(activeSection.id, { [field]: selectedMediaAsset.source });
     setMessage(`Applied ${selectedMediaAsset.name} to the selected section.`, "success");
   };
@@ -4260,6 +4263,7 @@ export default function WebsiteStudio({ onBack }) {
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
             {selectedMediaAsset.type === "image" && <><button type="button" style={buttonStyle} onClick={() => useSelectedMediaAsset("image")} disabled={!activeSection}>Use as section image</button><button type="button" style={buttonStyle} onClick={() => useSelectedMediaAsset("hero")} disabled={!activeSection}>Use as hero background</button></>}
             {selectedMediaAsset.type === "icon" && <button type="button" style={buttonStyle} onClick={() => useSelectedMediaAsset("icon")} disabled={!activeSection}>Use as section icon</button>}
+            {(selectedMediaAsset.type === "video" || selectedMediaAsset.type === "audio") && <button type="button" style={buttonStyle} onClick={() => useSelectedMediaAsset(selectedMediaAsset.type)} disabled={!activeSection}>Use in selected section</button>}
             {selectedMediaAsset.type === "font" && <><button type="button" style={buttonStyle} onClick={() => useSelectedMediaAsset("body")}>Use for body text</button><button type="button" style={buttonStyle} onClick={() => useSelectedMediaAsset("heading")}>Use for headings</button></>}
             <input aria-label="Selected media folder name" style={{ ...inputStyle, flex: "1 1 180px", margin: 0 }} maxLength={32} value={mediaFolderDraft} onChange={event => setMediaFolderDraft(event.target.value)} placeholder="Folder name" />
             <button type="button" style={buttonStyle} onClick={moveSelectedMediaToFolder}>Move to folder</button>
