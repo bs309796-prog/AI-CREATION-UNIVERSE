@@ -839,3 +839,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - No source code was changed in this checkpoint; no test was newly executed locally. The workflow evidence above is GitHub CI evidence. No browser/device runtime acceptance is claimed.
 - Next execution order: (1) implement and test safe rights-manifest parsing/restoration with stable asset-ID matching and bounded metadata; (2) add ZIP/folder/private-JSON round-trip and malformed-manifest regression tests; (3) continue WS-ED-014/015 adversarial path/asset cases; (4) finish WS-MED-012 lifecycle/quota edge tests; (5) WS-ED-017 keyboard/focus and WS-ED-016 reusable-component behavior; (6) full integration/browser/device/release acceptance when Preview access is available.
 - PR #13 OPEN/DRAFT/UNMERGED; Production `main`/D1/live unchanged; Cloudflare Access policy/secrets unchanged; zero-budget rule preserved.
+
+
+## 2026-12-06 — Continuation checkpoint CI verification
+- Diary checkpoint commit `b1e0b8a537f2c05db87fc79c0ca4ff97df87b3f9` is present at the development branch head; all three control documents were read back and confirmed to contain the same audit entry.
+- Exact-head workflow `47554175750` (run #1979), job `145780500431`: regression-test step PASS; production-build step PASS; Cloudflare Preview smoke step FAIL. The workflow overall remains failed at the Preview access gate. Do not mark end-to-end/browser/device acceptance complete.
+- PR #13 remains OPEN / DRAFT / UNMERGED and mergeability is not currently confirmed. No merge, Production deployment, Cloudflare Access change or D1 write was performed.
+- The next code task remains rights-manifest import semantics: current importer surfaces manifest text but does not turn a website's arbitrary embedded HTML/CSS assets into stable Media Library assets, so applying attribution metadata by display-name guessing would be unsafe. Implementation must first establish deterministic asset extraction/identity or explicitly preserve the manifest as a separate retained rights record. Do not silently attach rights to the wrong file.
