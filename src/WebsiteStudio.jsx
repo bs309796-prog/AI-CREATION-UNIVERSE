@@ -17,7 +17,7 @@ import { countUnbundledAssetReferences, countUnbundledNavigationReferences, coun
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
 import { safeImageSource } from "./studio/website-images.js";
-import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite } from "./studio/media-library.js";
+import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, stableMediaId, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite } from "./studio/media-library.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify } from "./studio/website-normalization.js";
@@ -1582,6 +1582,7 @@ export default function WebsiteStudio({ onBack }) {
   const imageRef = useRef(null);
   const iconRef = useRef(null);
   const customFontRef = useRef(null);
+  const mediaLibraryUploadRef = useRef(null);
 
   const applyTemplate = () => {
     const template = WEBSITE_TEMPLATES.find(item => item.id === selectedTemplate);
@@ -3884,6 +3885,53 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
+  const uploadMediaToLibrary = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type)) {
+        throw new Error("Choose a PNG, JPG, WebP or GIF image for the media library.");
+      }
+      if (file.size > 300 * 1024) throw new Error("Standalone library images must be smaller than 300 KB. Optimize the image and try again.");
+      const reader = new FileReader();
+      const dataUrl = await new Promise((resolve, reject) => {
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Media upload failed. Please try again."));
+        reader.readAsDataURL(file);
+      });
+      if (typeof dataUrl !== "string" || !safeImageSource(dataUrl)) throw new Error("This image format is not supported.");
+      const existing = mediaAssets.find(asset => (asset.type === "image" || asset.type === "icon") && asset.source === dataUrl);
+      if (existing) {
+        setSelectedMediaId(existing.id);
+        setMediaNameDraft(existing.name);
+        setMediaAltDraft(existing.alt || "");
+        setMessage("This image is already in the project media library.");
+        return;
+      }
+      const embeddedChars = mediaAssets.reduce((total, asset) =>
+        total + (String(asset.source || "").startsWith("data:") ? String(asset.source).length : 0), 0);
+      if (embeddedChars + dataUrl.length > 900000) {
+        throw new Error("Keep all embedded project media under 900 KB for reliable Cloud Save. Use an HTTPS image URL for additional assets.");
+      }
+      const result = addMediaAsset(website.mediaLibraryAssets, {
+        id: makeId(), name: file.name || "Uploaded image", type: "image",
+        source: dataUrl, folder: "Unsorted", alt: ""
+      });
+      if (!result.added) throw new Error("The media library is full or this image could not be saved.");
+      updateWebsite({ mediaLibraryAssets: result.assets });
+      const assetId = stableMediaId("image", dataUrl);
+      setSelectedMediaId(assetId);
+      setMediaNameDraft(file.name || "Uploaded image");
+      setMediaAltDraft("");
+      setMediaFolderDraft("");
+      setMessage("Image uploaded directly to the project media library. It is ready to reuse.");
+    } catch (error) {
+      setMessage(error.message || "Could not upload this image to the media library.");
+    } finally {
+      event.target.value = "";
+    }
+  };
+
   const uploadImage = async (event) => {
     const file = event.target.files?.[0];
     if (!file || !activeSection) return;
@@ -4255,6 +4303,7 @@ export default function WebsiteStudio({ onBack }) {
         <input ref={existingHtmlImportRef} type="file" accept=".html,.htm,text/html" hidden onChange={importExistingHTML} />
         <input ref={existingZipImportRef} type="file" accept=".zip,application/zip" hidden onChange={importExistingWebsiteZip} />
         <input ref={existingFolderImportRef} type="file" accept=".html,.htm,.css,.png,.jpg,.jpeg,.gif,.webp,.woff,.woff2,.ttf,.otf" webkitdirectory="" directory="" multiple hidden onChange={importExistingWebsiteFolder} />
+        <input ref={mediaLibraryUploadRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={uploadMediaToLibrary} />
       </div>
 
       {showMediaLibrary && <section className="studio-panel" aria-labelledby="ws-media-library-heading" style={{ marginBottom: 14 }}>
@@ -4266,6 +4315,7 @@ export default function WebsiteStudio({ onBack }) {
           <input aria-label="Search media library" style={inputStyle} value={mediaSearch} onChange={event => setMediaSearch(event.target.value)} placeholder="Search name, alt text or folder" />
           <select aria-label="Filter media type" style={inputStyle} value={mediaTypeFilter} onChange={event => setMediaTypeFilter(event.target.value)}><option value="all">All media types</option><option value="image">Images</option><option value="icon">Icons</option><option value="font">Fonts</option><option value="video">Videos</option><option value="audio">Audio</option></select>
           <select aria-label="Filter media folder" style={inputStyle} value={mediaFolderFilter} onChange={event => setMediaFolderFilter(event.target.value)}><option value="all">All folders</option>{mediaFolders.map(folder => <option key={folder} value={folder}>{folder}</option>)}</select>
+          <button type="button" style={buttonStyle} onClick={() => mediaLibraryUploadRef.current?.click()}>Upload directly to library</button>
           <button type="button" style={buttonStyle} onClick={() => imageRef.current?.click()} disabled={!activeSection}>Upload image to selected section</button>
           <button type="button" style={buttonStyle} onClick={() => iconRef.current?.click()} disabled={!activeSection}>Upload icon to selected section</button>
           <button type="button" style={buttonStyle} onClick={() => customFontRef.current?.click()}>Upload custom font</button>
