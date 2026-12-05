@@ -1484,6 +1484,14 @@ export default function WebsiteStudio({ onBack }) {
     query: mediaSearch, type: mediaTypeFilter, folder: mediaFolderFilter
   }), [mediaAssets, mediaSearch, mediaTypeFilter, mediaFolderFilter]);
   const selectedMediaAsset = mediaAssets.find(asset => asset.id === selectedMediaId) || null;
+  useEffect(() => {
+    const folders = pruneMediaFolderAssignments(website.mediaFolders, mediaAssets);
+    const metadata = pruneMediaMetadataAssignments(website.mediaMetadata, mediaAssets);
+    if (JSON.stringify(folders) !== JSON.stringify(website.mediaFolders || {}) ||
+        JSON.stringify(metadata) !== JSON.stringify(website.mediaMetadata || {})) {
+      setWebsite(current => ({ ...current, mediaFolders: folders, mediaMetadata: metadata }));
+    }
+  }, [website, mediaAssets]);
   const [activePageId, setActivePageId] = useState(null);
   const [activeSectionId, setActiveSectionId] = useState(null);
   const [selectedSectionIds, setSelectedSectionIds] = useState([]);
@@ -1947,6 +1955,14 @@ export default function WebsiteStudio({ onBack }) {
 
   const saveSelectedMediaMetadata = () => {
     if (!selectedMediaAsset) return;
+    if (["cc-by", "cc-by-sa"].includes(mediaRightsDraft) && !mediaAttributionDraft.trim()) {
+      setMessage("Add the creator attribution required by this Creative Commons license before saving.", "warning");
+      return;
+    }
+    if (mediaRightsDraft === "licensed" && !mediaLicenseUrlDraft.trim()) {
+      setMessage("Add the license terms URL so this licensed asset can be reviewed.", "warning");
+      return;
+    }
     setWebsite(current => updateMediaAssetMetadataInWebsite(current, selectedMediaAsset.id, {
       name: mediaNameDraft,
       alt: mediaAltDraft,
@@ -4440,6 +4456,7 @@ export default function WebsiteStudio({ onBack }) {
           <button type="button" style={buttonStyle} onClick={() => customFontRef.current?.click()}>Upload custom font</button>
         </div>
         {selectedMediaAsset && <div style={{ marginTop: 12, padding: 12, border: "1px solid #64748b", borderRadius: 10 }}>
+          {(selectedMediaAsset.rightsStatus === "unknown" || selectedMediaAsset.rightsStatus === "permission-pending" || selectedMediaAsset.rightsStatus === "client-provided") && <p role="note" style={{ width: "100%", margin: "0 0 8px", color: "#fbbf24", fontSize: 12 }}>Usage rights need review before publishing. Confirm ownership or permission and record any required attribution.</p>}
           <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
             {selectedMediaAsset.type === "font" ? <strong style={{ fontSize: 28 }}>Aa</strong> : selectedMediaAsset.type === "video" ? <strong aria-label="Video asset">▶ VIDEO</strong> : selectedMediaAsset.type === "audio" ? <strong aria-label="Audio asset">♫ AUDIO</strong> : <img src={selectedMediaAsset.source} alt={selectedMediaAsset.alt || selectedMediaAsset.name} style={{ width: 76, height: 58, objectFit: "cover", borderRadius: 7 }} />}
             <div style={{ minWidth: 0, flex: 1 }}><strong>{selectedMediaAsset.name}</strong><p style={{ margin: "3px 0", fontSize: 12 }}>{selectedMediaAsset.type.toUpperCase()} · {selectedMediaAsset.folder} · {selectedMediaAsset.usageCount} use(s){selectedMediaAsset.sizeBytes ? ` · ${(selectedMediaAsset.sizeBytes / 1024).toFixed(1)} KB` : " · external URL"}</p><small>{selectedMediaAsset.usageLabels?.join(" · ")}</small></div>

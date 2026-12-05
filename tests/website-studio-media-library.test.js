@@ -374,3 +374,9 @@ test("Website Studio exposes media ownership and licensing metadata controls", (
   assert.match(websiteStudioSource, /Original media source URL/);
   assert.match(websiteStudioSource, /pruneMediaMetadataAssignments\(normalizeMediaMetadataAssignments\(input\.mediaMetadata\), mediaCatalog\)/);
 });
+test("Website Studio prunes orphaned media metadata after project edits and requires attribution for CC licenses", () => {
+  assert.match(websiteStudioSource, /pruneMediaMetadataAssignments\(website\.mediaMetadata, mediaAssets\)/);
+  assert.match(websiteStudioSource, /\["cc-by", "cc-by-sa"\]\.includes\(mediaRightsDraft\)/);
+  assert.match(websiteStudioSource, /Add the creator attribution required by this Creative Commons license/);
+  assert.match(websiteStudioSource, /mediaRightsDraft === "licensed" && !mediaLicenseUrlDraft\.trim\(\)/);
+});
