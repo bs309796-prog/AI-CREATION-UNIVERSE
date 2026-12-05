@@ -37,10 +37,21 @@ export function addMediaAsset(assets, asset) {
   const normalized = normalizeMediaAsset(asset);
   if (!normalized) return { assets: Array.isArray(assets) ? assets : [], added: false };
   const current = Array.isArray(assets) ? assets : [];
-  if (current.some(item => item?.id === normalized.id)) {
+  const totalSourceChars = current.reduce((sum, item) => sum + (String(item?.source || "").startsWith("data:") ? String(item.source).length : 0), 0);
+  if (current.length >= 50 || current.some(item => item?.id === normalized.id || (item?.type === normalized.type && item?.source === normalized.source)) ||
+      (normalized.source.startsWith("data:") && totalSourceChars + normalized.source.length > 900000)) {
     return { assets: current, added: false };
   }
   return { assets: [...current, normalized], added: true };
+}
+
+export function normalizeMediaLibraryAssets(value) {
+  const result = [];
+  for (const asset of (Array.isArray(value) ? value : []).slice(0, 50)) {
+    const added = addMediaAsset(result, asset);
+    if (added.added) result.push(added.assets[added.assets.length - 1]);
+  }
+  return result;
 }
 
 export function updateMediaAsset(assets, assetId, changes) {
@@ -212,6 +223,29 @@ export function collectWebsiteMediaAssets(website) {
     });
   }
 
+  for (const stored of normalizeMediaLibraryAssets(website?.mediaLibraryAssets)) {
+    const source = safeMediaSource(stored.type, stored.source);
+    if (!source) continue;
+    const idType = stored.type === "icon" ? "image" : stored.type;
+    const id = stableMediaAssetId(idType, source);
+    const existing = assets.get(id);
+    if (existing) {
+      existing.libraryAssetId = stored.id;
+      if (stored.type === "image") existing.type = "image";
+    } else {
+      assets.set(id, {
+        id,
+        name: stored.name,
+        type: stored.type,
+        source,
+        folder: folders[id] || stored.folder || "Unsorted",
+        alt: stored.alt,
+        usages: [],
+        libraryAssetId: stored.id
+      });
+    }
+  }
+
   return [...assets.values()].map(asset => ({
     ...asset,
     name: metadata[asset.id]?.name || asset.name,
@@ -266,6 +300,13 @@ export function removeMediaAssetReferences(website, assetId) {
   } : website.theme;
   const mediaFolders = normalizeMediaFolderAssignments(website.mediaFolders);
   const mediaMetadata = normalizeMediaMetadataAssignments(website.mediaMetadata);
+  const libraryAssetIds = new Set(matchingAssets.map(item => item.libraryAssetId).filter(Boolean));
+  const mediaLibraryAssets = normalizeMediaLibraryAssets(website.mediaLibraryAssets).filter(item =>
+    !libraryAssetIds.has(item.id) && !matchingAssets.some(match =>
+      match.source === item.source && (match.type === item.type ||
+        ((match.type === "image" || match.type === "icon") && (item.type === "image" || item.type === "icon")))
+    )
+  );
   for (const item of matchingAssets) {
     delete mediaFolders[item.id];
     delete mediaMetadata[item.id];
@@ -275,6 +316,7 @@ export function removeMediaAssetReferences(website, assetId) {
     pages,
     seo: siteUsage ? { ...website.seo, faviconUrl: "" } : website.seo,
     customFonts,
+    mediaLibraryAssets,
     theme,
     mediaFolders,
     mediaMetadata
