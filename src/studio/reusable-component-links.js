@@ -67,11 +67,13 @@ export function attachReusableComponentLink(section, componentId) {
 export function updateWebsiteLinkedComponent(website, pageId, sectionId, changes) {
   if (!website || typeof website !== "object" || !Array.isArray(website.pages) ||
       !changes || typeof changes !== "object" || Array.isArray(changes)) return website;
-  const sourcePage = website.pages.find(page => page.id === pageId);
-  const sourceSection = sourcePage?.sections?.find(section => section.id === sectionId);
+  const sourcePage = website.pages.find(page => page?.id === pageId);
+  if (!sourcePage || !Array.isArray(sourcePage.sections)) return website;
+  const sourceSection = sourcePage.sections.find(section => section?.id === sectionId);
   if (!sourceSection) return website;
   const linkedId = sourceSection.linkedComponentId || "";
-  const hasLibrarySource = Boolean(linkedId && (website.reusableComponents || []).some(component => component.id === linkedId));
+  const library = Array.isArray(website.reusableComponents) ? website.reusableComponents : [];
+  const hasLibrarySource = Boolean(linkedId && library.some(component => component?.id === linkedId));
   // A stale/dangling link must not fan edits out to unrelated orphan instances.
   const activeLinkedId = hasLibrarySource ? linkedId : "";
   // Section edits must never mutate the section identity or its link relationship.
@@ -80,15 +82,15 @@ export function updateWebsiteLinkedComponent(website, pageId, sectionId, changes
   delete safeChanges.linkedComponentId;
   const pages = website.pages.map(page => ({
     ...page,
-    sections: (page.sections || []).map(section => {
+    sections: Array.isArray(page?.sections) ? page.sections.map(section => {
       const isSourceInstance = page.id === pageId && section.id === sectionId;
       const isLinkedInstance = Boolean(activeLinkedId && section.linkedComponentId === activeLinkedId);
       const shouldUpdate = isSourceInstance || isLinkedInstance;
       return shouldUpdate ? { ...section, ...safeChanges, id: section.id } : section;
-    })
+    }) : page?.sections
   }));
   if (!hasLibrarySource) return { ...website, pages };
-  const reusableComponents = (website.reusableComponents || []).map(component =>
+  const reusableComponents = library.map(component =>
     component.id === linkedId
       ? { ...component, section: { ...component.section, ...safeChanges, id: component.section.id, linkedComponentId: undefined } }
       : component
@@ -100,10 +102,10 @@ export function removeReusableComponentAndDetach(website, componentId) {
   if (!website || typeof website !== "object") return website;
   return {
     ...website,
-    reusableComponents: (website.reusableComponents || []).filter(component => component.id !== componentId),
-    pages: (website.pages || []).map(page => ({
+    reusableComponents: (Array.isArray(website.reusableComponents) ? website.reusableComponents : []).filter(component => component?.id !== componentId),
+    pages: (Array.isArray(website.pages) ? website.pages : []).map(page => ({
       ...page,
-      sections: (page.sections || []).map(section =>
+      sections: (Array.isArray(page?.sections) ? page.sections : []).map(section =>
         section.linkedComponentId === componentId
           ? { ...section, linkedComponentId: "" }
           : section
