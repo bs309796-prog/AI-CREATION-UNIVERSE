@@ -408,6 +408,13 @@ test("media rights manifest exports attribution without exposing embedded data U
     licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
     sourceUrl: "https://source.example.test/photo",
     usageLabels: ["Home · Hero image"]
+  }, {
+    id: "embedded-2",
+    name: "Embedded image",
+    type: "image",
+    source: "data:image/png;base64,OTHER_IMAGE_BYTES",
+    rightsStatus: "original",
+    usageLabels: []
   }]);
   assert.match(manifest, /Campaign hero/);
   assert.match(manifest, /Photographer Example/);
