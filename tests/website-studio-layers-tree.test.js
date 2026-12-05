@@ -19,8 +19,11 @@ test("layers navigation can select pages and multi-select sections", () => {
   assert.ok(editor.includes('setActivePageId(page.id); setActiveSectionId(null); setSelectedSectionIds([]);'));
   assert.ok(editor.includes('setActivePageId(page.id);'));
   assert.ok(editor.includes('setActiveSectionId(section.id);'));
-  assert.ok(editor.includes('const multiSelect = event.ctrlKey || event.metaKey;'));
+  assert.ok(editor.includes('const selectSectionInPage = (pageId, sectionId, multiSelect = false) => {'));
+  assert.ok(editor.includes('const samePage = activePageId === pageId;'));
   assert.ok(editor.includes('if (multiSelect && samePage)'));
+  assert.ok(editor.includes('selectSectionInPage(page.id, section.id, event.ctrlKey || event.metaKey)'));
+  assert.ok(editor.includes('event.code === "Space"'));
   assert.ok(editor.includes('aria-pressed={activePage?.id === page.id && selectedSectionIds.includes(section.id)}'));
   assert.ok(editor.includes('aria-label={`Select ${section.type} section ${section.title || "Untitled"} on ${page.title}`}'));
 });
