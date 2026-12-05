@@ -1862,3 +1862,11 @@ At the end of every session append:
 - Workflow #1992 (`47554696303`) was pending when recorded, exact test head `84bfa583bdd70e78211816f248ae46881181742c`; workflow #1991 for preceding code commit was still in progress. No test/build result is claimed yet.
 - WS-ED-014/015 remain in progress; multi-page ZIP import scope is still unresolved and unchanged. Rights manifest is retained as a descriptor, not restored onto assets.
 - PR #13 remains OPEN / DRAFT / UNMERGED. No merge, production deployment, D1 mutation, Cloudflare Access policy/secrets change, or paid resource use.
+
+
+## 2026-12-06 — WS-ED-014/015 folder manifest regression assertion correction
+- Workflow #1997 (run 47554986668) completed with regression tests 541 PASS / 1 FAIL out of 542. The only failure was the newly added folder-import manifest test: it expected a descriptor object, but the established `prepareWebsiteZipImport` API deliberately returns the manifest's decoded text string as `result.mediaRightsManifest`. The code did read and preserve the manifest; the test assertion shape was incorrect. This supersedes the prior entry's claim that the importer returns a descriptor.
+- Test correction commit `52ef8fd558e6d0040b99848bed65d8be68df83ce`: assert exact manifest text and stable Asset ID / rights-status content. No production import behavior was changed.
+- Re-run validation is pending; no pass/build result is claimed until the new workflow completes. Folder import path normalization and safe bounded read remain under review.
+- WS-ED-014/015 remain IN PROGRESS; multi-page ZIP import scope remains unresolved. Manifest text is retained separately; it is not automatically matched to assets or applied as rights metadata.
+- PR #13 remains OPEN / DRAFT / UNMERGED. No merge, Production deployment, D1 mutation, Cloudflare Access policy/secrets change, or paid resource use.
