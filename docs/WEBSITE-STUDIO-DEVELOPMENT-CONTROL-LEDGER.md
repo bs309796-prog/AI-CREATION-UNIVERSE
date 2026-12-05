@@ -1520,3 +1520,10 @@ At the end of every session append:
 - Vite production build PASS in **3.27s**. Initial entry 361.28 kB (gzip 104.16 kB); WebsiteStudio 384.06 kB (gzip 112.12 kB); PlatformAccount 12.01 kB; auth client 232.80 kB (gzip 60.83 kB). No chunk-size warning reported.
 - Preview smoke failed before app runtime with HTTP **403 Cloudflare Access**, cf-ray `a64f8dea7ff2f85e-ORD`. Overall workflow is therefore failed at the Preview gate even though syntax/tests/build passed. No browser/device acceptance is claimed.
 - WS-ED-017 remains IN PROGRESS pending interactive keyboard/focus/screen-reader, cross-page selection, deletion fallback and multi-select acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policies/secrets changed and no paid resources purchased/enabled.
+
+## 2026-12-05 — WS-ED-017 active-selection synchronization across editor actions (validation pending)
+- Continued setActiveSectionId call-site audit found that adding a section, inserting a reusable component, duplicating a section and clicking a rendered preview section could change the active editor section without synchronizing selectedSectionIds. Applying a template also did not explicitly clear stale selection.
+- Updated src/WebsiteStudio.jsx so add/insert/duplicate/preview-click set the new section as the sole selected section; applying a template clears selection together with active section state.
+- Added regression assertions in tests/website-studio-multi-selection.test.js for add/insert/duplicate synchronization, preview click selection and template selection reset.
+- Commits: source 426abde7bcd74bab15037fabb9724c77175b7af3; tests 3677afa9bdc78bab44c6d80c3fbe8b240ebea0a5.
+- Exact-head CI is PENDING; previous 493/493 result predates this change and does not validate it. WS-ED-017 remains IN PROGRESS. Preview Access HTTP 403; PR #13 draft/unmerged; Production unchanged; no paid resources or Access policy/secrets changed.
