@@ -114,9 +114,14 @@ export function validateWebsiteZipEntries(entries, options = {}) {
     if (totalBytes > limits.totalUncompressedBytes) {
       throw new TypeError("The uncompressed ZIP contents exceed the 10 MB safety limit.");
     }
-    // Count metadata toward archive limits without treating it as page content.
-    if (isMediaRightsManifest) mediaRightsManifest = { path: "MEDIA-RIGHTS.txt", size, extension };
-    else files.push({ path, size, extension });
+    // A folder may contain a root-level or one selected-root nested manifest,
+    // but never more than one. Silently choosing one would discard rights records.
+    if (isMediaRightsManifest) {
+      if (mediaRightsManifest) throw new TypeError("The import contains more than one media-rights manifest.");
+      mediaRightsManifest = { path: "MEDIA-RIGHTS.txt", size, extension };
+    } else {
+      files.push({ path, size, extension });
+    }
   }
   const htmlFiles = files.filter(file => file.extension === ".html" || file.extension === ".htm");
   if (htmlFiles.length !== 1) {
