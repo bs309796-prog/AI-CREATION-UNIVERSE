@@ -13,11 +13,12 @@ function isSafeExternalHttpsReference(value) {
   }
 }
 
-function isBundledOrPortableReference(value) {
-  // Blob URLs are scoped to the creating browser context and cannot survive a
-  // reload or be relied on by an exported/imported project. Flag them just like
-  // other local, non-portable references instead of treating them as durable.
-  return /^(?:https:\/\/|data:|#|mailto:|tel:)/i.test(String(value || "").trim());
+function isPortableCssReference(value) {
+  const reference = String(value || "").trim();
+  if (reference.startsWith("#") || isSafeExternalHttpsReference(reference)) return true;
+  // Keep the CSS data-URL allow-list aligned with the ZIP importer. SVG and
+  // arbitrary data URLs are not treated as safe, portable imported assets.
+  return /^data:(?:image\/(?:png|jpeg|gif|webp)|font\/(?:woff2?|ttf|otf));base64,[a-z0-9+/=]+$/i.test(reference);
 }
 
 export function countUnbundledAssetReferences(elements) {
@@ -57,7 +58,7 @@ export function countUnbundledCssReferences(stylesheets) {
   ];
   return references.filter(match => {
     const value = (match[1] ?? match[2] ?? match[3] ?? "").trim();
-    return Boolean(value) && !isBundledOrPortableReference(value);
+    return Boolean(value) && !isPortableCssReference(value);
   }).length;
 }
 
