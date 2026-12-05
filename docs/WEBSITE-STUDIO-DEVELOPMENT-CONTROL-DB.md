@@ -507,3 +507,13 @@ Commits: d5e782176f5bde5aea6c567eda278afdfbf43f98 (helper), ae93f8794727d3c6df44
 | Correction | Commit 12b0c607feea38c5744e6300f1080a0114d33586 | Assertion now verifies the shared helper and conditional active-target fallback |
 
 Fresh exact-head CI is pending. The failed run is not a passing validation. WS-ED-017 remains IN PROGRESS; Preview Access HTTP 403; Production/D1 unchanged; PR #13 draft/unmerged; no paid or Access changes.
+
+## 2026-12-05 — WS-ED-017 selection deletion fix: exact-head automated validation
+| Validation | Result | Evidence |
+|---|---|---|
+| Preview provisioner syntax | PASS | Run 47466484710, job 145504787998 |
+| Regression suite | **493/493 PASS; 0 failed** | Code/test commit 12b0c607feea38c5744e6300f1080a0114d33586; includes 3 new selection deletion helper tests |
+| Vite production build | **PASS, 3.27s** | Initial entry 361.28 kB (gzip 104.16 kB); WebsiteStudio 384.06 kB (gzip 112.12 kB); PlatformAccount 12.01 kB; auth client 232.80 kB (gzip 60.83 kB) |
+| Cloudflare Preview smoke | **FAIL — HTTP 403 Cloudflare Access** | cf-ray a64f8dea7ff2f85e-ORD; request blocked before app runtime |
+
+Interpretation: source, regression tests and production build passed; overall workflow is not green because Preview Access blocks the smoke test. WS-ED-017 remains IN PROGRESS pending interactive browser/device acceptance. PR #13 draft/unmerged; Production/D1 unchanged; no paid or Access-policy/secrets changes.
