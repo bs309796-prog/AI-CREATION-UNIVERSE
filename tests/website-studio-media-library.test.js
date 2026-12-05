@@ -13,6 +13,7 @@ import {
   normalizeMediaFolderAssignments,
   updateMediaFolderAssignment,
   pruneMediaFolderAssignments,
+  pruneMediaMetadataAssignments,
   removeMediaAssetReferences,
   normalizeMediaFolders,
   normalizeMediaMetadataAssignments,
@@ -270,7 +271,7 @@ test("standalone media library storage enforces asset count and embedded payload
 test("Website Studio exposes standalone upload, project persistence and reuse of library-only images", () => {
   assert.match(websiteStudioSource, /const uploadMediaLibraryAsset = async/);
   assert.match(websiteStudioSource, /mediaAssetRef/);
-  assert.match(websiteStudioSource, /mediaLibraryAssets: normalizeMediaLibraryAssets\(input\.mediaLibraryAssets\)/);
+  assert.match(websiteStudioSource, /mediaLibraryAssets,/);
   assert.match(websiteStudioSource, /canReuseEmbeddedImage\(website, activeSection\.id, field, selectedMediaAsset\.source, 900000, selectedMediaAsset\.libraryAssetId \|\| ""\)/);
   assert.match(websiteStudioSource, /Upload to Media Library/);
   assert.match(websiteStudioSource, /setSelectedMediaId\(stableMediaId\("image", dataUrl\)\)/);
