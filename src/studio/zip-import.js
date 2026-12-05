@@ -1,3 +1,5 @@
+import { disableImportedFormSubmission } from "./html-import.js";
+
 export const WEBSITE_ZIP_IMPORT_LIMITS = Object.freeze({
   archiveBytes: 10 * 1024 * 1024,
   entries: 100,
@@ -413,21 +415,7 @@ export async function prepareWebsiteZipImport(file, {
     }
   }
 
-  // Removing a form's action alone is not enough: native HTML forms default to
-  // submitting to the current document. Keep imported form layout visible, but
-  // disable every interactive control so untrusted forms cannot submit data.
-  const forms = Array.from(document.querySelectorAll("form"));
-  for (const form of forms) {
-    form.removeAttribute("action");
-    form.removeAttribute("method");
-    form.removeAttribute("target");
-    form.setAttribute("novalidate", "");
-    form.setAttribute("data-acu-import-disabled", "true");
-    for (const control of Array.from(form.querySelectorAll("button, input, select, textarea"))) {
-      control.setAttribute("disabled", "");
-    }
-  }
-  if (forms.length) {
+  if (disableImportedFormSubmission(document)) {
     warnings.add("Imported form controls are disabled. Reconnect forms to a trusted endpoint before publishing.");
   }
 
