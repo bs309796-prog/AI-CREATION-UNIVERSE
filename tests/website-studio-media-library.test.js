@@ -296,3 +296,20 @@ test("embedded image budget includes standalone library assets and guards sectio
   assert.equal(canReuseEmbeddedImage(website, "hero", "image", incoming, 600, "library-1"), true);
   assert.equal(canReuseEmbeddedImage(website, "hero", "image", "https://cdn.example.test/hero.webp", 1), true);
 });
+
+
+test("embedded image quota includes page social previews and site favicon", () => {
+  const social = "data:image/png;base64," + "S".repeat(80);
+  const section = "data:image/png;base64," + "C".repeat(120);
+  const favicon = "data:image/png;base64," + "F".repeat(40);
+  const library = "data:image/png;base64," + "L".repeat(60);
+  const incoming = "data:image/png;base64," + "N".repeat(160);
+  const website = {
+    pages: [{ socialImageUrl: social, sections: [{ id: "hero", image: section }] }],
+    seo: { faviconUrl: favicon },
+    mediaLibraryAssets: [{ id: "library", name: "Library", type: "image", source: library, folder: "Unsorted" }]
+  };
+  const total = social.length + section.length + favicon.length + library.length;
+  assert.equal(getEmbeddedImagePayloadSize(website), total);
+  assert.equal(canReuseEmbeddedImage(website, "hero", "image", incoming, total - section.length + incoming.length - 1), false);
+});
