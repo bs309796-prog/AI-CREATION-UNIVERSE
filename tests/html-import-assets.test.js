@@ -49,9 +49,10 @@ test("counts local stylesheet links but preserves external HTTPS stylesheets", (
   const links = [
     element("LINK", { rel: "stylesheet", href: "css/site.css" }),
     element("LINK", { rel: "preload", href: "fonts/site.woff2" }),
-    element("LINK", { rel: "stylesheet", href: "https://cdn.example.com/site.css" })
+    element("LINK", { rel: "stylesheet", href: "https://cdn.example.com/site.css" }),
+    element("LINK", { rel: "stylesheet", href: "https://user:password@cdn.example.com/private.css" })
   ];
-  assert.equal(countUnbundledStylesheetReferences(links), 1);
+  assert.equal(countUnbundledStylesheetReferences(links), 2);
 });
 
 test("counts relative and ephemeral blob CSS references, excluding portable URLs", () => {

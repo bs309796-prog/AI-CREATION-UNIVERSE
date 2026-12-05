@@ -4,6 +4,15 @@ function getAttribute(element, name) {
   return typeof element?.getAttribute === "function" ? String(element.getAttribute(name) || "").trim() : "";
 }
 
+function isSafeExternalHttpsReference(value) {
+  try {
+    const url = new URL(String(value || "").trim());
+    return url.protocol === "https:" && Boolean(url.hostname) && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
 function isBundledOrPortableReference(value) {
   // Blob URLs are scoped to the creating browser context and cannot survive a
   // reload or be relied on by an exported/imported project. Flag them just like
@@ -36,7 +45,7 @@ export function countUnbundledStylesheetReferences(elements) {
   return Array.from(elements || []).filter(element => {
     const rel = getAttribute(element, "rel").toLowerCase().split(/\s+/);
     const href = getAttribute(element, "href");
-    return rel.includes("stylesheet") && Boolean(href) && !/^https:\/\//i.test(href);
+    return rel.includes("stylesheet") && Boolean(href) && !isSafeExternalHttpsReference(href);
   }).length;
 }
 
