@@ -48,6 +48,7 @@ test("deleting a section removes it from the Layers multi-selection", () => {
   const end = editor.indexOf("const duplicateSection", start);
   assert.ok(start >= 0 && end > start, "remove section handler must exist");
   const handler = editor.slice(start, end);
-  assert.match(handler, /setSelectedSectionIds\(current => current\.filter\(id => id !== sectionId\)\)/);
-  assert.match(handler, /if \(activeSectionId === sectionId\) setActiveSectionId\(null\)/);
+  assert.match(handler, /removeWebsiteStudioSectionFromSelection\(selectedSectionIds, sectionId, activeSectionId\)/);
+  assert.match(handler, /setSelectedSectionIds\(selection\.selectedSectionIds\)/);
+  assert.match(handler, /if \(activeSectionId === sectionId\) setActiveSectionId\(selection\.activeSectionId\)/);
 });
