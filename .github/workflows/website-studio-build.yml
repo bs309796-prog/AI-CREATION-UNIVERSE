@@ -113,7 +113,9 @@ jobs:
         run: node scripts/provision-preview-shared-hosting.mjs
 
   provision-preview-shared-hosting:
-    if: github.event_name == 'workflow_dispatch' && inputs.operation == 'shared-hosting'
+    # Disabled under the zero-budget rule until the owner explicitly authorizes
+    # R2/Worker provisioning and any associated account-level spending.
+    if: false
     name: Provision isolated Shared Hosting Preview
     runs-on: ubuntu-latest
     timeout-minutes: 30
