@@ -90,11 +90,17 @@ export function updateWebsiteLinkedComponent(website, pageId, sectionId, changes
     }) : page?.sections
   }));
   if (!hasLibrarySource) return { ...website, pages };
-  const reusableComponents = library.map(component =>
-    component?.id === linkedId && component.section && typeof component.section === "object" && !Array.isArray(component.section)
-      ? { ...component, section: { ...component.section, ...safeChanges, id: component.section.id, linkedComponentId: undefined } }
-      : component
-  );
+  const reusableComponents = library.map(component => {
+    if (component?.id !== linkedId || !component.section || typeof component.section !== "object" || Array.isArray(component.section)) {
+      return component;
+    }
+    const section = { ...component.section, ...safeChanges, id: component.section.id };
+    // The library definition is the detached source template, not a page instance.
+    // Remove the relationship property entirely rather than retaining an own key
+    // whose value is undefined (which can leak into object inspection/serialization).
+    delete section.linkedComponentId;
+    return { ...component, section };
+  });
   return { ...website, pages, reusableComponents };
 }
 
