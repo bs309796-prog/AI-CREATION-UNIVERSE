@@ -1376,3 +1376,10 @@ For every task update, record:
 - Exact-head workflow \`47481046991\`, job \`145551813008\`, checked out \`c4bdada692ac7a5843a2ee1cd9e3d5e3d5eb1e22\`: Preview provisioner syntax PASS; **520/520 regression tests PASS, 0 fail, 0 skipped**; Vite production build PASS in 3.34s.
 - Preview smoke alone remains blocked by Cloudflare Access HTTP 403 before app shell/runtime; cf-ray \`a65073fa9a074783-ORD\`. No browser/device acceptance claimed.
 - WS-MED-005 remains IN PROGRESS pending manual accessibility/responsive/runtime acceptance and save/reopen/cloud/JSON/ZIP round-trip checks. This is development progress, not final Website Studio completion. WS-ED-014/015, WS-ED-016/017 and other registered open gates remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
+
+
+## 2026-12-05 — WS-MED-005 standalone media library exact-head validation
+- Exact-head workflow `47481046991`, job `145551813008`, checked out `c4bdada692ac7a5843a2ee1cd9e3d5e3d5eb1e22`: provisioner syntax PASS; **520/520 regression tests PASS, 0 fail**; Vite production build PASS in 3.34s.
+- Validated project-scoped Media Library development: standalone optimized image uploads; safe HTTPS image/video/audio URL records; search/type/folder filtering; persistent folder/name/alt metadata; reuse into sections; safe removal across linked uses; and embedded image payload quota checks. Media assets remain in private project data; no paid storage/R2 used.
+- Preview smoke alone failed because Cloudflare Access returned HTTP 403 before the app shell/runtime; cf-ray `a65073fa9a074783-ORD`. Therefore no browser/device acceptance is claimed and WS-MED-005 remains IN PROGRESS until the remaining scope and manual acceptance are completed.
+- WS-ED-014/015 also remains IN PROGRESS pending import/export manual acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; zero-budget rule preserved.
