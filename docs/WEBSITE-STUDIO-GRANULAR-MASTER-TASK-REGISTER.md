@@ -1233,3 +1233,9 @@ For every task update, record:
 - Combined recent import/export work also includes CSS-escaped remote `@import` removal (497/497 exact-head pass at run `47476869257`) and custom-font metadata inclusion in the public export security scan (498/498 at run `47477099566`).
 - WS-ED-014/015 remain IN PROGRESS; broader HTML/ZIP/folder import-export portability, real downloaded ZIP extraction, page links, Android and desktop acceptance are not yet complete. WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no paid resources or Access policy/secrets changes.
 - Next development continues with source-level public export completeness and import warning accuracy; do not start the final comprehensive test phase until the Website Studio development register is fully implemented.
+
+
+## 2026-12-05 — WS-ED-014/015 Blob URL fix: exact-head CI result
+- Exact code-head workflow `47477269979`, job `145539619194`, checked out `9b33063ffdbe9981b3ad793434096450f24b61a2`: provisioner syntax PASS; **498/498 regression tests PASS, 0 fail**; Vite production build PASS in 2.57s.
+- The overall workflow remains failed only at the Preview smoke step because Cloudflare Access returned HTTP 403 before the app shell/runtime loaded; cf-ray `a65035356a05a600-MSP`, title `Error ・ Cloudflare Access`. This is not a product runtime or browser acceptance result.
+- Supersedes the earlier pending status for run `47477269979`. WS-ED-014/015 remains IN PROGRESS pending remaining source audit and manual import/export acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
