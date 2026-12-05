@@ -17,6 +17,8 @@ test("safe CTA links reject script and traversal destinations", () => {
   assert.equal(safeLinkTarget("//evil.example/path"), "#contact");
   assert.equal(safeLinkTarget("../private.html"), "#contact");
   assert.equal(safeLinkTarget("https://example.com/unsafe path"), "#contact");
+  assert.equal(safeLinkTarget("https://user:password@example.com/private"), "#contact");
+  assert.equal(safeLinkTarget("https://user@example.com/private"), "#contact");
 });
 
 test("safe CTA links use the requested fallback for empty or invalid values", () => {
