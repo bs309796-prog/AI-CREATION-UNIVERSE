@@ -1,0 +1,27 @@
+import { safeMediaUrl } from "./media-library.js";
+import { safeImageSource } from "./website-images.js";
+
+function escapeHTML(value = "") {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+export function renderWebsiteMediaMarkup(section = {}) {
+  const videoSource = safeMediaUrl(section.videoUrl);
+  const audioSource = safeMediaUrl(section.audioUrl);
+  const poster = safeImageSource(section.image || section.heroBackgroundImage);
+  const videoCaption = escapeHTML(section.videoCaption || "");
+  const audioCaption = escapeHTML(section.audioCaption || "");
+  const video = videoSource
+    ? \`<figure class="section-media" style="margin:16px 0;max-width:100%"><video controls playsinline preload="none" aria-label="\${escapeHTML(section.videoCaption || section.title || "Video")}" style="display:block;width:100%;max-height:480px;border-radius:12px;object-fit:contain"\${poster ? \` poster="\${escapeHTML(poster)}"\` : ""}><source src="\${escapeHTML(videoSource)}"></video>\${videoCaption ? \`<figcaption>\${videoCaption}</figcaption>\` : ""}</figure>\`
+    : "";
+  const audio = audioSource
+    ? \`<figure class="section-media" style="margin:16px 0;max-width:100%"><audio controls preload="none" aria-label="\${escapeHTML(section.audioCaption || section.title || "Audio")}" style="display:block;width:100%"><source src="\${escapeHTML(audioSource)}"></audio>\${audioCaption ? \`<figcaption>\${audioCaption}</figcaption>\` : ""}</figure>\`
+    : "";
+  return video + audio;
+}
