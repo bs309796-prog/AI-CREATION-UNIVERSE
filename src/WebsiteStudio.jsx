@@ -17,7 +17,7 @@ import { countUnbundledAssetReferences, countUnbundledNavigationReferences, coun
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
 import { safeImageSource } from "./studio/website-images.js";
-import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, stableMediaId, canReuseEmbeddedImage, getEmbeddedImagePayloadSize, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite } from "./studio/media-library.js";
+import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, stableMediaId, safeMediaUrl, canReuseEmbeddedImage, getEmbeddedImagePayloadSize, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite } from "./studio/media-library.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify } from "./studio/website-normalization.js";
@@ -424,11 +424,12 @@ function normalizeWebsite(input, identityFallback = null) {
     slugify,
     safeLinkTarget,
     safeImageSource,
+    safeMediaUrl,
     normalizeSectionDesign
   });
   const safePages = pages.length ? pages : base.pages;
   const reusableComponents = normalizeReusableComponents(input.reusableComponents, {
-    nextId: makeId, slugify, safeLinkTarget, safeImageSource, normalizeSectionDesign
+    nextId: makeId, slugify, safeLinkTarget, safeImageSource, safeMediaUrl, normalizeSectionDesign
   });
 
   return {
