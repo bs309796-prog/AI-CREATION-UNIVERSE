@@ -1619,3 +1619,10 @@ At the end of every session append:
 - Updated `src/studio/website-links.js` to reject HTTPS destinations containing URL credentials, added unit coverage, and aligned HTML import navigation diagnostics to the same safe-HTTPS/contact/fragment rules. Credentialed HTTPS links are now counted as unsupported.
 - Code commits: `8ff6802c1240e66798b99a2cb9cd8979f58f8bf0` and `5a2193e80fdb98789ede6aed7ce2e9213d43ad0f`; test commits: `dcc32f1ec780f878e060c5f766bbeab49b70ae5b` and `885010a14827c9c739a7a63eaafdfdaa25ead9e2`. Latest exact-head CI is pending; do not claim these final link changes validated until the run checks out the latest head.
 - WS-ED-014/015 remains IN PROGRESS pending continued development and manual import/export acceptance. WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
+
+
+## 2026-12-05 — WS-ED-014/015 credentialed-link hardening: exact-head CI result
+- Exact-head workflow `47478104128`, job `145542276831`, checked out `aae98ebb3f9325ae53a8d046f4d47e636c73684c`: Preview provisioner syntax PASS; **501/501 regression tests PASS, 0 fail**; Vite production build PASS in 3.48s.
+- This exact-head run includes the credential-bearing HTTPS link rejection in `safeLinkTarget`, its unit tests, and matching standalone HTML import warning coverage. It also includes the CSS portability allow-list from the preceding source audit.
+- Overall workflow fails only at Preview smoke because Cloudflare Access returned HTTP 403 before the app shell/runtime loaded; cf-ray `a65042789b67beb1-IAD`, title `Error ・ Cloudflare Access`. No browser/runtime acceptance claimed.
+- WS-ED-014/015 remains IN PROGRESS pending further development and manual import/export acceptance. WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
