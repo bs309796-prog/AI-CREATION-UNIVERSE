@@ -143,6 +143,8 @@ export async function onRequestGet({ request, env }) {
   const slug = text(url.searchParams.get("slug") || "", 110);
   const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit") || 12)));
   const search = text(url.searchParams.get("q") || "", 100);
+  const categoryId = text(url.searchParams.get("categoryId") || "", 80);
+  if (categoryId && !ID_RE.test(categoryId)) return send({ success: false, error: "Invalid blog category filter." }, 400);
   const cursorRaw = text(url.searchParams.get("cursor") || "", 220);
   let cursor = null;
   if (cursorRaw) {
@@ -164,6 +166,10 @@ export async function onRequestGet({ request, env }) {
     }
     let sql = "SELECT p.*, c.name AS category_name FROM website_blog_posts p LEFT JOIN website_blog_categories c ON c.id = p.category_id AND c.project_id = p.project_id WHERE p.project_id = ? AND p.status = 'published'";
     const values = [projectId];
+    if (categoryId) {
+      sql += " AND p.category_id = ?";
+      values.push(categoryId);
+    }
     if (search) {
       sql += " AND (instr(lower(p.title), lower(?)) > 0 OR instr(lower(p.excerpt), lower(?)) > 0 OR instr(lower(p.tags_json), lower(?)) > 0)";
       values.push(search, search, search);
@@ -180,7 +186,13 @@ export async function onRequestGet({ request, env }) {
     const pageRows = rows.slice(0, limit);
     const last = pageRows[pageRows.length - 1];
     const nextCursor = hasMore && last?.published_at ? last.published_at + "~" + last.id : null;
-    return send({ success: true, posts: pageRows.map(mapPost), hasMore, nextCursor });
+    const categoryResult = await env.DB.prepare(
+      "SELECT id, name, slug FROM website_blog_categories WHERE project_id = ? ORDER BY name COLLATE NOCASE ASC"
+    ).bind(projectId).all();
+    const categories = (categoryResult.results || []).map(category => ({
+      id: category.id, name: category.name, slug: category.slug
+    }));
+    return send({ success: true, posts: pageRows.map(mapPost), categories, hasMore, nextCursor });
   } catch {
     return send({ success: false, error: "Blog CMS migration is not applied in this environment." }, 503);
   }
