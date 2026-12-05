@@ -302,3 +302,13 @@ Append one record per independently completed substep with: permanent WS task ID
 - Preview smoke remains blocked by Cloudflare Access HTTP 403; cf-ray `a64ce54809d64ca0-MSP`. No real browser/keyboard/device acceptance. WS-ED-017 remains IN PROGRESS pending UI runtime checks for precision controls and Layers interactions.
 - Resume point: Step 1 Editor → WS-ED-017 runtime acceptance and broader Layers interaction audit. WS-ED-016 package round-trip automated test passed (456/456 in run `47398358638`) but runtime linked-edit/unlink/export acceptance pending. WS-ED-007, WS-ED-008, WS-ED-009, WS-ED-015 manual acceptance gates remain pending.
 - PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no Access policy/secrets change, paid resource or deployment.
+
+
+## 2026-12-05 — WS-ED-009 expanded project-replacement history isolation audit
+- Continued beyond the prior WS-ED-017 checkpoint and audited every direct Website Studio project replacement. Found seven additional replacement routes bypassing the existing history boundary: template application, account cloud project load, AI full generation, AI revision, cloud project duplication, local saved-project open and local history restore. Updated all seven to call `replaceWebsiteAndResetHistory`; existing HTML, ZIP/folder imports and Cloud version restore already used the helper.
+- Helper call-site count is now 14. Remaining direct `setWebsite` calls are history undo/redo or normal in-place edits, not project replacement routes.
+- Added route-specific regression coverage and updated the history call-count assertion. An initial CI attempt exposed stale test expectations (old helper count and one incorrect cloud-duplicate source pattern); both test assertions were corrected.
+- Exact-head run `47456440785`, job `145470969498`: **462/462 tests PASS; 0 failed; 0 skipped**; production build PASS (3.26 s). Preview smoke still blocked by Cloudflare Access HTTP 403; cf-ray `a64f04e84efa394f-IAD`.
+- WS-ED-009 source/call-site audit + automated CI now validated; keep task IN PROGRESS until real browser/runtime confirms that each replacement route clears Undo/Redo and that Undo cannot restore prior-project content.
+- Resume point: continue WS-ED-017 UI runtime/Layers/precision audit, then WS-ED-016 linked component edit/unlink/import/export runtime acceptance. WS-ED-007 screen-reader, WS-ED-008 physical mobile touch, WS-ED-015 ZIP/folder import runtime gates remain open. Preview Access 403 blocks browser acceptance.
+- PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no Access policy/secrets change, paid resources or Production deployment.

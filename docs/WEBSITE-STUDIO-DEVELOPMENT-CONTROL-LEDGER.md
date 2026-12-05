@@ -1315,3 +1315,12 @@ At the end of every session append:
 - Cloudflare Preview smoke HTTP 403 Access (cf-ray `a64ce54809d64ca0-MSP`); no browser/device runtime acceptance.
 - Exact resume: WS-ED-017 UI runtime acceptance and Layers audit. WS-ED-016 automated cross-project package round-trip and generated HTML test passed in run `47398358638` (456/456 + build), but runtime linked edit/unlink/export checks still pending. WS-ED-007/008/009/015 manual gates remain open.
 - PR #13 OPEN/DRAFT/UNMERGED; no Production merge/deployment or live D1 write; no Access policy/secrets change or paid action.
+
+
+## 2026-12-05 — Diary checkpoint: expanded WS-ED-009 replacement-route coverage
+- Audited project replacement paths after WS-ED-017 checkpoint. Fixed seven missed history-boundary paths: apply template, load account cloud project, AI generate, AI revise, duplicate cloud project, open local saved project, restore local history. All now use `replaceWebsiteAndResetHistory`. HTML import, ZIP/folder import and Cloud version restore were already protected.
+- Current helper call-site count: 14. Remaining direct `setWebsite` statements are undo/redo or in-place editing, not project replacement routes.
+- Added tests for all replacement routes; corrected one cloud duplicate test selector and the expected call-site count. Exact-head CI run `47456440785`, job `145470969498`: **462/462 PASS, 0 failed, 0 skipped**; production build PASS (3.26 s).
+- Preview smoke HTTP 403 Cloudflare Access; cf-ray `a64f04e84efa394f-IAD`. No browser runtime acceptance possible.
+- WS-ED-009 remains IN PROGRESS pending browser/runtime confirmation across replacement paths. Exact next resume: WS-ED-017 runtime/Layers/precision audit, then WS-ED-016 linked edit/unlink/import/export runtime checks. WS-ED-007, WS-ED-008 and WS-ED-015 manual gates also remain open.
+- PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no paid action, Access policy or secrets changes.

@@ -1026,3 +1026,12 @@ For every task update, record:
 - WS-ED-017 remains IN PROGRESS pending browser keyboard/runtime acceptance of numeric controls and Layers. WS-ED-016 automated cross-project package round-trip passed, but linked editing/unlink/export runtime checks remain pending.
 - Resume queue: WS-ED-017 runtime acceptance → WS-ED-016 runtime acceptance. Also pending manual gates: WS-ED-007 screen-reader, WS-ED-008 mobile touch, WS-ED-009 history reset after import, WS-ED-015 ZIP/folder import and export runtime.
 - PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no paid resources, secrets or Access policies modified.
+
+
+## 2026-12-05 — WS-ED-009 expanded replacement-path audit checkpoint
+- Found and fixed seven further project replacement paths that bypassed history reset: template apply, account cloud load, AI generate/revise, cloud duplicate, local saved-project open and local history restore. All now call `replaceWebsiteAndResetHistory`. Existing HTML/ZIP/folder import and Cloud version restore were already covered.
+- Added source regression tests for these routes; total helper invocations now 14. Remaining direct setWebsite calls are history undo/redo and in-place mutations.
+- Exact-head CI run `47456440785`: **462/462 PASS; 0 failed; 0 skipped**; production build PASS (3.26 s). Preview HTTP 403 Cloudflare Access (cf-ray `a64f04e84efa394f-IAD`).
+- WS-ED-009 code/call-site audit + CI validated, but runtime/browser acceptance remains open. Do not mark fully complete until project-switch Undo/Redo isolation is confirmed in UI.
+- Resume order: WS-ED-017 runtime audit (Layers + precision controls), then WS-ED-016 linked component edit/unlink/cross-project import/export runtime. Manual acceptance also open: WS-ED-007 screen-reader, WS-ED-008 mobile touch, WS-ED-015 ZIP/folder import/export.
+- PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no paid resources, secrets or Access policies modified.
