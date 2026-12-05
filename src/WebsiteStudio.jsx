@@ -1317,7 +1317,7 @@ function parseImportedExistingHTML(source, fileName) {
   const unbundledStylesheetCount = countUnbundledStylesheetReferences(document.querySelectorAll('link[rel~="stylesheet"]'));
   const unbundledCssReferenceCount = countUnbundledCssReferences(inlineStyles);
   const removedSrcsetCount = countRemovedSrcsetReferences(document.querySelectorAll("[srcset]"));
-  const removedFormCount = document.querySelectorAll("form").length;
+  let removedFormCount = 0;
   const linkedStyles = Array.from(document.querySelectorAll('link[rel~="stylesheet"]'))
     .map(node => node.getAttribute("href") || "")
     .map(href => {
@@ -1357,9 +1357,7 @@ function parseImportedExistingHTML(source, fileName) {
     }
   });
 
-  if (disableImportedFormSubmission(document)) {
-    // The single-file importer cannot safely preserve a working form endpoint.
-  }
+  removedFormCount = disableImportedFormSubmission(document);
 
   const bodyHTML = document.body.innerHTML.trim();
   const css = [
