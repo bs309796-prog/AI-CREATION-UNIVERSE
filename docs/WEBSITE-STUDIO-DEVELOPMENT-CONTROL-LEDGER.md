@@ -1649,3 +1649,13 @@ At the end of every session append:
 - Exact-head workflow `47478710768`, job `145544235198`, checked out `2fec1cacc0407c7d7056565fdd76c8c2dda885f9`: provisioner syntax PASS; **506/506 tests PASS, 0 fail**; Vite production build PASS in 2.29s.
 - Preview smoke alone remains blocked by Cloudflare Access HTTP 403 before the app shell/runtime; cf-ray `a6504ca02fe9efc2-PDX`. No browser/device acceptance claimed.
 - WS-ED-014/015 remains IN PROGRESS pending further development and manual ZIP extraction/import/export acceptance. WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
+
+
+## 2026-12-05 — WS-ED-014/015 CSS token normalization + cross-platform export filenames
+- Continued the import/export portability audit. Added shared `normalizeCssReferenceTokens` so CSS-escaped `@import` and `url(...)` tokens are canonicalized before both single-HTML reference diagnostics and ZIP CSS rewriting. This allows local assets referenced through escaped `url` function names to be found and embedded, and escaped local imports to be reported/processed consistently. Regression coverage includes escaped CSS URL/import diagnostics and a ZIP asset embedding case.
+- Added Windows-safe page filename generation: normalized slugs avoid reserved device stems (`CON`, `PRN`, `AUX`, `NUL`, `COM1–9`, `LPT1–9`) and are capped at 64 characters before collision resolution, preventing invalid/overlong page export filenames on Windows extraction.
+- Latest exact code/test head `2fec1cacc0407c7d7056565fdd76c8c2dda885f9`; workflow `47478710768`, job `145544235198`: **506/506 tests PASS, 0 fail, 0 skipped; Vite production build PASS in 2.29s**.
+- Preview smoke still fails before app runtime with Cloudflare Access HTTP 403; cf-ray `a6504ca02fe9efc2-PDX`. No browser/device acceptance claimed.
+- Recent same-scope hardening also rejects credential-bearing HTTPS navigation URLs and warns on them in HTML import diagnostics. The preceding Windows export validation was 503/503; current 506/506 includes subsequent CSS token-normalization coverage.
+- WS-ED-014/015 remains IN PROGRESS pending broader import/export development and real downloaded ZIP extraction, page-link, Android/desktop acceptance. WS-ED-016/017 and WS-ED-007/008/009/018 remain open for their stated runtime acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no paid resources or Access policy/secrets changed.
+- Continue Website Studio development before the planned comprehensive test/acceptance phase. Next source-level audit: exported artifact completeness and ZIP import/export round-trip edge cases.
