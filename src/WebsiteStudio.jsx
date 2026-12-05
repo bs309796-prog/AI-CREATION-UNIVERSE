@@ -4049,6 +4049,10 @@ export default function WebsiteStudio({ onBack }) {
       setSelectedMediaId(stableMediaId("image", dataUrl));
       setMediaNameDraft(String(file.name || "Uploaded image").replace(/\.[^.]+$/, "").slice(0, 120));
       setMediaAltDraft("");
+      setMediaRightsDraft("unknown");
+      setMediaAttributionDraft("");
+      setMediaLicenseUrlDraft("");
+      setMediaSourceUrlDraft("");
       setMediaFolderDraft("");
       setMessage("Image optimized and added to the Project Media Library. It is ready to reuse in any section.", "success");
     } catch (error) {
@@ -4461,7 +4465,7 @@ export default function WebsiteStudio({ onBack }) {
           </div>
         </div>}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(210px,1fr))", gap: 8, marginTop: 12 }}>
-          {filteredMediaAssets.map(asset => <button key={asset.id} type="button" onClick={() => { setSelectedMediaId(asset.id); setMediaFolderDraft(asset.folder === "Unsorted" ? "" : asset.folder); setMediaNameDraft(asset.name); setMediaAltDraft(asset.alt || ""); }} aria-pressed={selectedMediaId === asset.id} style={{ textAlign: "left", padding: 10, borderRadius: 9, border: selectedMediaId === asset.id ? "2px solid #a78bfa" : "1px solid #64748b", background: selectedMediaId === asset.id ? "rgba(109,40,217,.25)" : "rgba(15,23,42,.65)", color: "#f8fafc", minWidth: 0 }}>
+          {filteredMediaAssets.map(asset => <button key={asset.id} type="button" onClick={() => { setSelectedMediaId(asset.id); setMediaFolderDraft(asset.folder === "Unsorted" ? "" : asset.folder); setMediaNameDraft(asset.name); setMediaAltDraft(asset.alt || ""); setMediaRightsDraft(asset.rightsStatus || "unknown"); setMediaAttributionDraft(asset.attribution || ""); setMediaLicenseUrlDraft(asset.licenseUrl || ""); setMediaSourceUrlDraft(asset.sourceUrl || ""); }} aria-pressed={selectedMediaId === asset.id} style={{ textAlign: "left", padding: 10, borderRadius: 9, border: selectedMediaId === asset.id ? "2px solid #a78bfa" : "1px solid #64748b", background: selectedMediaId === asset.id ? "rgba(109,40,217,.25)" : "rgba(15,23,42,.65)", color: "#f8fafc", minWidth: 0 }}>
             <div style={{ display: "flex", gap: 9, alignItems: "center" }}>
               {asset.type === "font" ? <strong style={{ width: 54, textAlign: "center", fontSize: 23 }}>Aa</strong> : asset.type === "video" ? <strong style={{ width: 54, textAlign: "center" }}>▶</strong> : asset.type === "audio" ? <strong style={{ width: 54, textAlign: "center" }}>♫</strong> : <img src={asset.source} alt="" aria-hidden="true" style={{ width: 54, height: 44, objectFit: "cover", borderRadius: 6 }} />}
               <span style={{ minWidth: 0 }}><strong style={{ display: "block", overflowWrap: "anywhere" }}>{asset.name}</strong><small>{asset.type} · {asset.folder}</small></span>
