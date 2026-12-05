@@ -329,7 +329,8 @@ test("standalone library storage deduplicates the same embedded image across ima
 test("Website Studio exposes safe section video and audio URL controls with previews and captions", () => {
   assert.match(websiteStudioSource, /ws-section-video-url/);
   assert.match(websiteStudioSource, /ws-section-audio-url/);
-  assert.match(websiteStudioSource, /safeMediaUrl\(event\.target\.value\)/);
+  assert.match(websiteStudioSource, /safeVideoUrl\(event\.target\.value\)/);
+  assert.match(websiteStudioSource, /safeAudioUrl\(event\.target\.value\)/);
   assert.match(websiteStudioSource, /<video controls playsInline preload="none"/);
   assert.match(websiteStudioSource, /<audio controls preload="none"/);
   assert.match(websiteStudioSource, /ws-section-video-caption/);
