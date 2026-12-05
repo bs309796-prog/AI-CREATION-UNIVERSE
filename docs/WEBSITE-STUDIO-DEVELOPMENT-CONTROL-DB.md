@@ -391,3 +391,11 @@ Append one record per independently completed substep with: permanent WS task ID
 - WS-ED-014 and WS-ED-015 remain IN PROGRESS. Do not mark complete until latest-head CI and manual import/runtime acceptance pass.
 - PR #13 remains OPEN/DRAFT/UNMERGED; Production main, Production D1, Access policies/secrets and live deployment unchanged. No paid plan/resources or spending.
 - Next: obtain exact-latest-head regression/build validation, then continue source audit; keep Preview/browser/device acceptance blocked by Cloudflare Access and zero-budget constraints.
+
+
+## 2026-12-05 — WS-ED-014/015 shared form-safety latest-head validation
+- Exact latest validation head at run time: 80999453b30aa04fde037c6178f5f247a8a28c05. GitHub Actions run 47462781110, job 145492135075: provisioner syntax PASS; **485/485 tests PASS, 0 failed, 0 skipped**; Vite production build PASS (2.41 s).
+- This exact-head run includes the shared disableImportedFormSubmission helper, its ZIP/folder and standalone HTML integrations, and tests/imported-form-safety.test.js. The ZIP integration regression remains in tests/zip-import.test.js.
+- Preview smoke failed at the initial homepage request with HTTP 403 from Cloudflare Access (cf-ray a64f57703cb8a1dd-MSP). This is an external access gate; no Preview app shell/API/browser/device behavior was verified.
+- WS-ED-014 and WS-ED-015 remain IN PROGRESS: automated source/test/build evidence is now green, but import UI, rendered images/CSS, ZIP/folder round-trip and Android/desktop acceptance remain outstanding. Do not mark DONE based on CI alone.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Production main, Production D1, Access policies/secrets and live deployment unchanged. No paid plan/resources or spending.
