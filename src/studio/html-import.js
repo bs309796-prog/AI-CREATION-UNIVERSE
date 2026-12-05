@@ -24,7 +24,9 @@ export function countUnbundledAssetReferences(elements) {
 export function countUnbundledNavigationReferences(elements) {
   return Array.from(elements || []).filter(element => {
     const href = getAttribute(element, "href");
-    return Boolean(href) && !isBundledOrPortableReference(href);
+    // Navigation accepts only the same durable schemes as safeLinkTarget;
+    // data: URLs are portable bytes for assets, but unsupported for page links.
+    return Boolean(href) && !/^(?:https:\/\/|#|mailto:|tel:)/i.test(href);
   }).length;
 }
 
