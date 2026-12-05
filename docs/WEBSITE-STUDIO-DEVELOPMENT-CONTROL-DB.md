@@ -563,3 +563,12 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Preview smoke still blocked by Cloudflare Access HTTP 403, cf-ray `a650327049eee818-ORD`; no runtime acceptance claimed.
 - Development remains IN PROGRESS. WS-ED-014/015 import/export and WS-ED-016/017 editor/reusable-component gates remain open until development scope and subsequent acceptance are complete. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no paid services or Access policy/secrets changed.
 - Next source-level development: continue export security/portability audit, especially generated multi-page navigation and public artifact completeness.
+
+
+## 2026-12-05 — WS-ED-014/015 non-portable Blob URL diagnostics
+- Continued the single-HTML import portability audit. Found that `isBundledOrPortableReference` treated `blob:` URLs as durable/portable. Browser Blob URLs are scoped to the creating browser context and cannot be relied on after reload or in an exported/imported project; this caused image/media, navigation and CSS references to be omitted from the missing/non-portable reference warnings.
+- Updated `src/studio/html-import.js` so Blob URLs are counted as non-portable while HTTPS, data, fragment, mailto and tel references retain their existing handling.
+- Added regression coverage in `tests/html-import-assets.test.js` for Blob URLs in image/media, navigation and CSS references.
+- Source correction commit: `9b33063ffdbe9981b3ad793434096450f24b61a2`; regression-test commit: `3f61457ce719db5d8866d244c25f0a050a79b991`. Exact code-head workflow run `47477269979` is IN PROGRESS; test/build and Preview results are not yet known. Earlier intermediate run `47477236512` was cancelled before test execution after the source correction superseded it.
+- No browser/runtime acceptance claimed. WS-ED-014/015 remains IN PROGRESS; WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; no Access policies/secrets changed and no paid resources enabled.
+- Next: obtain exact-head automated results, continue the import/export portability and security audit, and complete remaining Website Studio development scope before the planned comprehensive acceptance phase.
