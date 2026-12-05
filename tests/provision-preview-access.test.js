@@ -1,225 +1,115 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { findUniquePreviewAccessApp, planOwnerOnlyAccessPolicy } from "../scripts/provision-preview-access.mjs";
+import { findUniquePreviewAccessApp, collectCloudflarePages, summarizeServiceAuthPolicies } from "../scripts/provision-preview-access.mjs";
+import { classifyPreviewHttpFailure } from "../scripts/preview-smoke.mjs";
 
-const OWNER = "owner@example.com";
-const TARGET = "Allow Website Studio owner Preview access";
-const PREVIEW_DOMAIN = "*.ai-creation-universe.pages.dev";
+const PRODUCTION_DOMAIN = "ai-creation-universe.pages.dev";
+const app = { id: "pages-access-app", domain: PRODUCTION_DOMAIN };
 
-test("selects the sole exact-hostname Pages Preview Access application", () => {
-  const app = { id: "preview-app-1", domain: PREVIEW_DOMAIN };
+test("finds the unique Pages Access app by its primary project hostname", () => {
   assert.equal(findUniquePreviewAccessApp([app, { id: "other", domain: "other.example.com" }]), app);
 });
 
-test("fails closed when the Pages Preview Access application is missing or duplicated", () => {
+test("does not require Preview-tab metadata that the Access Apps API does not expose", () => {
+  assert.equal(findUniquePreviewAccessApp([{ ...app, destinations: undefined }]).id, app.id);
+});
+
+test("fails closed when the project Access app is missing or duplicated", () => {
   assert.throws(() => findUniquePreviewAccessApp([]), /application was not found/);
-  assert.throws(() => findUniquePreviewAccessApp([
-    { id: "preview-app-1", domain: PREVIEW_DOMAIN },
-    { id: "preview-app-2", domain: PREVIEW_DOMAIN }
-  ]), /Multiple Cloudflare Access applications/);
+  assert.throws(() => findUniquePreviewAccessApp([app, { ...app, id: "second-app" }]), /Multiple Cloudflare Access applications/);
 });
 
-test("fails closed when the matching Pages Preview Access application has no usable ID", () => {
-  assert.throws(() => findUniquePreviewAccessApp([
-    { domain: PREVIEW_DOMAIN }
-  ]), /has no valid ID/);
-  assert.throws(() => findUniquePreviewAccessApp([
-    { id: "preview-app-1", domain: PREVIEW_DOMAIN },
-    { domain: PREVIEW_DOMAIN }
-  ]), /Multiple Cloudflare Access applications/);
-  assert.throws(() => findUniquePreviewAccessApp([
-    { id: "   ", domain: PREVIEW_DOMAIN }
-  ]), /has no valid ID/);
+test("fails closed when the matching application has no usable ID", () => {
+  assert.throws(() => findUniquePreviewAccessApp([{ domain: PRODUCTION_DOMAIN }]), /no valid ID/);
+  assert.throws(() => findUniquePreviewAccessApp([{ ...app, id: " " }]), /no valid ID/);
 });
 
-test("plans a new owner-only policy when no Allow policy exists", () => {
-  const plan = planOwnerOnlyAccessPolicy([{ id: "deny-1", decision: "deny", name: "Deny unknown" }], OWNER);
-  assert.equal(plan.existingPolicyId, null);
-  assert.deepEqual(plan.policyBody, {
-    name: TARGET,
-    decision: "allow",
-    include: [{ email: { email: OWNER } }],
-    exclude: [],
-    require: []
-  });
-});
-
-test("updates only the existing dedicated Website Studio owner policy", () => {
-  const plan = planOwnerOnlyAccessPolicy([{ id: "owner-policy-1", decision: "allow", name: TARGET }], OWNER);
-  assert.equal(plan.existingPolicyId, "owner-policy-1");
-  assert.equal(plan.policyBody.include[0].email.email, OWNER);
-});
-
-test("refuses to rewrite an unrelated existing Allow policy", () => {
-  assert.throws(
-    () => planOwnerOnlyAccessPolicy([{ id: "team-policy", decision: "allow", name: "Engineering team" }], OWNER),
-    /Unrecognized Cloudflare Access Allow policies/
-  );
-});
-
-test("refuses non-identity and unknown Access policy decisions before changing configuration", () => {
-  for (const decision of ["non_identity", "unexpected"]) {
-    assert.throws(
-      () => planOwnerOnlyAccessPolicy([{ id: "policy-1", decision, name: "Unexpected policy" }], OWNER),
-      /unsupported or non-identity/
-    );
-  }
-});
-
-test("refuses any Bypass policy before changing Access configuration", () => {
-  assert.throws(
-    () => planOwnerOnlyAccessPolicy([{ id: "bypass-1", decision: "bypass", name: "Emergency bypass" }], OWNER),
-    /Bypass policy exists/
-  );
-});
-
-test("refuses duplicate dedicated owner policies rather than guessing", () => {
-  assert.throws(
-    () => planOwnerOnlyAccessPolicy([
-      { id: "owner-1", decision: "allow", name: TARGET },
-      { id: "owner-2", decision: "allow", name: TARGET }
-    ], OWNER),
-    /Multiple Website Studio owner Preview Access policies/
-  );
-});
-
-
-test("rejects a read-back policy that also includes an extra identity selector", async () => {
-  const { isVerifiedOwnerOnlyAccessPolicy } = await import("../scripts/provision-preview-access.mjs");
-  assert.equal(isVerifiedOwnerOnlyAccessPolicy({
-    name: TARGET, decision: "allow",
-    include: [{ email: { email: OWNER } }, { everyone: {} }], exclude: [], require: []
-  }, OWNER), false);
-});
-
-test("rejects read-back policies with exclusions or requirements", async () => {
-  const { isVerifiedOwnerOnlyAccessPolicy } = await import("../scripts/provision-preview-access.mjs");
-  assert.equal(isVerifiedOwnerOnlyAccessPolicy({
-    name: TARGET, decision: "allow", include: [{ email: { email: OWNER } }],
-    exclude: [{ email: { email: "other@example.com" } }], require: []
-  }, OWNER), false);
-  assert.equal(isVerifiedOwnerOnlyAccessPolicy({
-    name: TARGET, decision: "allow", include: [{ email: { email: OWNER } }],
-    exclude: [], require: [{ email: { email: OWNER } }]
-  }, OWNER), false);
-});
-
-test("accepts only the exact single-owner policy on read-back", async () => {
-  const { isVerifiedOwnerOnlyAccessPolicy } = await import("../scripts/provision-preview-access.mjs");
-  assert.equal(isVerifiedOwnerOnlyAccessPolicy({
-    name: TARGET, decision: "allow", include: [{ email: { email: OWNER } }],
-    exclude: [], require: []
-  }, OWNER), true);
-});
-
-test("fails closed on malformed owner email selectors without throwing", async () => {
-  const { isVerifiedOwnerOnlyAccessPolicy } = await import("../scripts/provision-preview-access.mjs");
-  for (const malformedEmail of [null, 7, {}, []]) {
-    assert.equal(isVerifiedOwnerOnlyAccessPolicy({
-      name: TARGET, decision: "allow", include: [{ email: { email: malformedEmail } }],
-      exclude: [], require: []
-    }, OWNER), false);
-  }
-  assert.equal(isVerifiedOwnerOnlyAccessPolicy({
-    name: TARGET, decision: "allow", include: [{ email: { email: OWNER } }],
-    exclude: [], require: []
-  }, "  "), false);
-});
-
-test("rejects extra fields in the owner email selector shape", async () => {
-  const { isVerifiedOwnerOnlyAccessPolicy } = await import("../scripts/provision-preview-access.mjs");
-  assert.equal(isVerifiedOwnerOnlyAccessPolicy({
-    name: TARGET, decision: "allow",
-    include: [{ email: { email: OWNER, domain: "example.com" } }],
-    exclude: [], require: []
-  }, OWNER), false);
-  assert.equal(isVerifiedOwnerOnlyAccessPolicy({
-    name: TARGET, decision: "allow",
-    include: [{ email: { email: OWNER }, everyone: {} }],
-    exclude: [], require: []
-  }, OWNER), false);
-});
-
-
-test("requires existing deployment environment variables to survive Preview isolation update", async () => {
-  const { hasPreservedEnvironmentVariables } = await import("../scripts/provision-preview-access.mjs");
-  const before = {
-    PUBLIC_API_URL: { type: "plain_text", value: "https://api.example.test" },
-    SECRET_TOKEN: { type: "secret_text", value: "unchanged-secret" }
-  };
-  assert.equal(hasPreservedEnvironmentVariables(before, {
-    ...before, PREVIEW_DB_ISOLATED: { type: "plain_text", value: "true" }
-  }), true);
-  assert.equal(hasPreservedEnvironmentVariables(before, {
-    PUBLIC_API_URL: before.PUBLIC_API_URL,
-    SECRET_TOKEN: { type: "secret_text", value: "changed-secret" }
-  }), false);
-  assert.equal(hasPreservedEnvironmentVariables(before, {
-    PUBLIC_API_URL: before.PUBLIC_API_URL
-  }), false);
-  assert.equal(hasPreservedEnvironmentVariables(before, null), false);
-});
-
-test("collects every Cloudflare page before security policy evaluation", async () => {
-  const { collectCloudflarePages } = await import("../scripts/provision-preview-access.mjs");
+test("collects every Cloudflare page before returning results", async () => {
   const requested = [];
   const records = await collectCloudflarePages(async page => {
     requested.push(page);
-    return {
-      success: true,
-      result: [{ id: "policy-" + page, decision: page === 2 ? "bypass" : "deny" }],
-      result_info: { page, total_pages: 2 }
-    };
-  }, "policies");
+    return { result: [{ id: "record-" + page }], result_info: { page, total_pages: 2 } };
+  }, "apps");
   assert.deepEqual(requested, [1, 2]);
-  assert.deepEqual(records.map(item => item.id), ["policy-1", "policy-2"]);
-  assert.equal(records.some(item => item.decision === "bypass"), true);
-  assert.throws(() => planOwnerOnlyAccessPolicy(records, OWNER), /Bypass policy exists/);
+  assert.deepEqual(records.map(item => item.id), ["record-1", "record-2"]);
 });
 
 test("supports Cloudflare list responses wrapped in a named result array", async () => {
-  const { collectCloudflarePages } = await import("../scripts/provision-preview-access.mjs");
   const records = await collectCloudflarePages(async page => ({
-    result: { policies: [{ id: "wrapped-" + page }] },
-    result_info: { page, total_pages: 1 }
-  }), "policies");
+    result: { apps: [{ id: "wrapped-" + page }] }, result_info: { page, total_pages: 1 }
+  }), "apps");
   assert.deepEqual(records, [{ id: "wrapped-1" }]);
 });
 
-test("fails closed on invalid or incomplete Cloudflare pagination metadata", async () => {
-  const { collectCloudflarePages } = await import("../scripts/provision-preview-access.mjs");
-  await assert.rejects(
-    () => collectCloudflarePages(async () => ({
-      result: [], result_info: { total_pages: 0 }
-    }), "policies"),
-    /invalid or excessive page count/
-  );
-  await assert.rejects(
-    () => collectCloudflarePages(async () => ({ result: [] }), "policies"),
-    /omitted pagination metadata/
-  );
-  await assert.rejects(
-    () => collectCloudflarePages(async page => ({
-      result: page === 1 ? [{ id: "first" }] : [],
-      result_info: { total_pages: 2 }
-    }), "policies"),
-    /ended before all reported pages/
-  );
+test("accepts only an empty first page with zero reported pages", async () => {
+  assert.deepEqual(await collectCloudflarePages(async () => ({ result: [], result_info: { total_pages: 0 } }), "apps"), []);
 });
 
+test("fails closed on invalid or incomplete Cloudflare pagination metadata", async () => {
+  await assert.rejects(() => collectCloudflarePages(async () => ({ result: [], result_info: { total_pages: 101 } }), "apps"), /invalid or excessive page count/);
+  await assert.rejects(() => collectCloudflarePages(async () => ({ result: [] }), "apps"), /omitted pagination metadata/);
+  await assert.rejects(() => collectCloudflarePages(async page => ({
+    result: page === 1 ? [{ id: "first" }] : [], result_info: { total_pages: 2 }
+  }), "apps"), /ended before all reported pages/);
+});
 
 test("fails closed when Cloudflare changes total_pages between list responses", async () => {
-  const { collectCloudflarePages } = await import("../scripts/provision-preview-access.mjs");
   const requested = [];
-  await assert.rejects(
-    () => collectCloudflarePages(async page => {
-      requested.push(page);
-      return {
-        result: [{ id: "policy-" + page }],
-        result_info: { page, total_pages: page === 1 ? 3 : 1 }
-      };
-    }, "policies"),
-    /pagination metadata changed between pages/
-  );
+  await assert.rejects(() => collectCloudflarePages(async page => {
+    requested.push(page);
+    return { result: [{ id: "record-" + page }], result_info: { page, total_pages: page === 1 ? 3 : 1 } };
+  }, "apps"), /pagination metadata changed between pages/);
   assert.deepEqual(requested, [1, 2]);
+});
+
+test("summarizes service-token policies without exposing token identifiers", () => {
+  const summary = summarizeServiceAuthPolicies([
+    { name: "Members Allow", decision: "allow", include: [{ email: { email: "owner@example.com" } }] },
+    { name: "CI Preview Service Token", decision: "non_identity", include: [{ service_token: { token_id: "secret-token-id" } }] },
+    { name: "mTLS Automation", decision: "non_identity", include: [{ certificate: {} }] },
+    { name: "Tagged Service Tokens", decision: "non_identity", include: [{ service_token_tag: { key: "env", value: "ci" } }] }
+  ]);
+  assert.deepEqual(summary, {
+    totalPolicies: 4,
+    serviceAuthPolicyCount: 3,
+    serviceTokenPolicyCount: 2,
+    serviceTokenPolicyNames: ["CI Preview Service Token", "Tagged Service Tokens"]
+  });
+  assert.equal(JSON.stringify(summary).includes("secret-token-id"), false);
+});
+
+test("reports an empty policy inventory as no Service Auth authorization", () => {
+  assert.deepEqual(summarizeServiceAuthPolicies([]), {
+    totalPolicies: 0,
+    serviceAuthPolicyCount: 0,
+    serviceTokenPolicyCount: 0,
+    serviceTokenPolicyNames: []
+  });
+});
+
+test("classifies an Access-branded 403 without logging the response body", () => {
+  const result = classifyPreviewHttpFailure(403, {
+    server: "cloudflare",
+    "cf-ray": "abc123"
+  }, "<html><title>Cloudflare Access</title><p>private content</p></html>");
+  assert.equal(result.status, 403);
+  assert.equal(result.server, "cloudflare");
+  assert.equal(result.cfRay, "abc123");
+  assert.match(result.diagnosis, /Cloudflare Access denial/);
+  assert.equal(JSON.stringify(result).includes("private content"), false);
+});
+
+test("distinguishes Cloudflare challenge responses from Access denials", () => {
+  const result = classifyPreviewHttpFailure(403, {
+    "cf-mitigated": "challenge",
+    "cf-ray": "ray456"
+  }, "<html><title>Just a moment...</title></html>");
+  assert.match(result.diagnosis, /security challenge/);
+  assert.equal(result.cfMitigated, "challenge");
+});
+
+test("keeps unidentified 403 responses actionable without assuming Access is the cause", () => {
+  const result = classifyPreviewHttpFailure(403, {}, "<html><title>Forbidden</title></html>");
+  assert.match(result.diagnosis, /not identified as a Cloudflare Access denial/);
+  assert.equal(result.server, "not reported");
 });

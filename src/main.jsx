@@ -11,13 +11,12 @@ import {
   LayoutTemplate, Store, BarChart3
 } from "lucide-react";
 const WebsiteStudio = React.lazy(() => import("./WebsiteStudio"));
-import DashboardHome from "./DashboardHome";
-import WorkspacePages from "./WorkspacePages";
-import AdminDashboard from "./AdminDashboard";
-import PlayerAuth from "./PlayerAuth";
-import PlatformAccount from "./PlatformAccount";
-import { getPlatformSession } from "./platform-auth-client.js";
-import PremiumPlans from "./PremiumPlans";
+const DashboardHome = React.lazy(() => import("./DashboardHome"));
+const WorkspacePages = React.lazy(() => import("./WorkspacePages"));
+const AdminDashboard = React.lazy(() => import("./AdminDashboard"));
+const PlayerAuth = React.lazy(() => import("./PlayerAuth"));
+const PlatformAccount = React.lazy(() => import("./PlatformAccount"));
+const PremiumPlans = React.lazy(() => import("./PremiumPlans"));
 import "./style.css";
 
 const menu = [
@@ -143,6 +142,7 @@ function ProjectsPage({onNavigate}) {
       const local=Object.entries(saved).map(([name,data])=>({name,type:"Website",updated:"Saved on this device",data,source:"local"}));
       let cloud=[];
       try{
+        const { getPlatformSession } = await import("./platform-auth-client.js");
         const session=await getPlatformSession();
         if(session?.access_token){
           const response=await fetch("/api/account/projects",{headers:{Authorization:"Bearer "+session.access_token},cache:"no-store"});
@@ -266,7 +266,7 @@ function App() {
  return <div className="acu-app">
   <aside className={"acu-sidebar "+(mobileNav?"mobile-open":"")}><div className="acu-brand"><div className="brand-symbol"><Sparkles/></div><div><strong>AI CREATION</strong><span>UNIVERSE</span></div><button className="mobile-close" onClick={()=>setMobileNav(false)}><X/></button></div><div className="sidebar-workspace"><span className="workspace-avatar">A</span><div><strong>Creator Workspace</strong><small>Personal account</small></div><ChevronRight size={15}/></div><nav className="acu-nav">{["WORKSPACE","CREATE","MANAGE","ACCOUNT"].map(group=><div className="nav-group" key={group}><span className="nav-group-label">{group}</span>{menu.filter(x=>x.group===group).map(item=>{const Icon=item.icon;return <button key={item.name} className={active===item.name?"acu-nav-item active":"acu-nav-item"} onClick={()=>{setActive(item.name);setMobileNav(false);}}><Icon size={18}/><span>{item.name}</span>{active===item.name&&<i/>}</button>})}</div>)}</nav><div className="sidebar-bottom-new"><div className="upgrade-mini"><Crown size={19}/><strong>Unlock more possibilities</strong><p>Explore advanced creation capabilities.</p><button onClick={()=>setActive("AI Studio")}>Explore AI Studio <ArrowRight size={14}/></button></div><div className="sidebar-user"><div className="user-initial">AU</div><div><strong>Creator</strong><small>Free Workspace</small></div><Settings size={16} onClick={()=>setActive("Settings")}/></div></div></aside>
   {mobileNav&&<button className="nav-backdrop" onClick={()=>setMobileNav(false)} aria-label="Close navigation"/>}
-  <main className="acu-main"><header className="acu-topbar"><div className="topbar-left"><button className="mobile-menu-button" onClick={()=>setMobileNav(true)}><Menu/></button><span className="top-crumb">Workspace</span><ChevronRight size={14}/><strong>{active}</strong></div><div className="topbar-right"><span className="system-status"><i/> Systems ready</span><button className="top-icon-button" aria-label="Notifications"><Bell size={17}/></button><div className="top-user">AU</div></div></header><div className="acu-content">{renderPage()}<footer className="acu-footer">© 2026 AI Creation Universe <span>•</span> Imagine without limits.</footer></div></main>
+  <main className="acu-main"><header className="acu-topbar"><div className="topbar-left"><button className="mobile-menu-button" onClick={()=>setMobileNav(true)}><Menu/></button><span className="top-crumb">Workspace</span><ChevronRight size={14}/><strong>{active}</strong></div><div className="topbar-right"><span className="system-status"><i/> Systems ready</span><button className="top-icon-button" aria-label="Notifications"><Bell size={17}/></button><div className="top-user">AU</div></div></header><div className="acu-content"><React.Suspense fallback={<div role="status" aria-live="polite" style={{padding:"24px"}}>Loading workspace…</div>}>{renderPage()}</React.Suspense><footer className="acu-footer">© 2026 AI Creation Universe <span>•</span> Imagine without limits.</footer></div></main>
  </div>;
 }
 createRoot(document.getElementById("root")).render(<App/>);

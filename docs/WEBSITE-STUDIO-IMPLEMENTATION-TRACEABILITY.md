@@ -1128,3 +1128,105 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 
 
 | WS-SEC-032 | Preview Access policy decision validation | `scripts/provision-preview-access.mjs`; `tests/provision-preview-access.test.js` | Reject `non_identity` and unknown decisions before write and in read-back; retain `allow`/`deny` support | `c92b9f9471d3d425b3ab88d108461c95211eedbe`; tests `f7373c583af37092c2a00081ed4ad2ed6403f4c3` | CI `47257556678`: 366/366 pass; build pass | Preview runtime not verified; Access secrets required |
+
+
+| WS-PAY-026 | Verify partial-refund provider/ledger reconciliation before success; fail safely on zero-row or thrown D1 batch writes | functions/api/website-store.js; tests/website-store-partial-refunds.test.js | Match provider payment/amount/currency; verify refund ledger write and full-refund payment/order read-back; return 503 with no-auto-retry guidance when uncertain | source f1ef2e5d93bae1560b9108835f33984f0fa311ee, follow-up ad8c2a379b3a8f32a328d403aa6a0cc197b94129; tests ae2fc1cb29a8b2e479f6413c35698a411217486e, 5b14473fa3a76c7c94f4fb77695d0c7a7c92b681 | Build Check 47261217381: 369/369 pass; Vite build pass | Preview runtime smoke HTTP 403; Pages Preview Access not enabled |
+| WS-SEC-033 | Accept valid empty Cloudflare Access inventory (zero pages) and surface actionable Preview Access setup guidance | scripts/provision-preview-access.mjs; tests/provision-preview-access.test.js | Empty first page + total_pages=0 returns []; all malformed/incomplete pagination still fails closed | source c04fe02d4326dbe471dd1a1fd50437a0de336252; test 135fe9747d4b69ac55c8d1680d02ab77b7f0d818 | Build Check 47261217381: 369/369 pass; Vite build pass | Pages Preview Access must be enabled manually; provisioning safely stopped before writes |
+
+2026-12-04 exact-head status: branch website-store-refund-write-ack-hardening, head 135fe9747d4b69ac55c8d1680d02ab77b7f0d818. Build Check run 47261217381 passed the test/build job (369/369, 0 failures/skips; Vite build passed). The same workflow's Access provisioning job correctly stopped with the actionable message that Pages Preview Access is not enabled. Feature validation run 47261217385 passed tests/build but its app-shell smoke returned HTTP 403. Preview runtime is not accepted. PR #15 remains Draft/unmerged; Production unchanged.
+
+
+| WS-PAY-027 | Harden legacy full-refund acknowledgement and prevent order-refunded transition without confirmed payment-ledger state | functions/api/website-store.js; tests/website-store-refunds.test.js | Validate provider response; check payment ledger affected rows/read-back; gate order update on matching refunded payment attempt; verify order read-back; safe 503 on uncertain batch | source 3d9f512b62858794b1b643d7df4974e0b6aa4d61; tests 37aa142181129d78b41617825c481cc0013be178, 6b2f16f629162dcd74553e7780a801c5dc140077 | Build Check 47261941053: 372/372 pass; Vite build pass | Preview Access not enabled; runtime smoke remains blocked |
+
+2026-12-04 latest Store payment code validation: Build Check run 47261941053 on test head 6b2f16f629162dcd74553e7780a801c5dc140077 passed **372/372 tests, 0 failed, 0 skipped**, and Vite production build. This includes WS-PAY-026 partial-refund and WS-PAY-027 legacy full-refund acknowledgement protections. Access provisioning still fails safely before writes because Pages Preview Access is not enabled; no Preview app/API runtime is accepted. Production unchanged.
+
+
+| WS-PAY-028 | Prevent verify_online_payment from marking an order paid unless the matching tenant-scoped payment attempt is captured | functions/api/website-store.js; tests/website-store.test.js | Guard order-paid UPDATE with EXISTS on same project/order/gateway order/payment ID/amount/currency and status=captured | source a26470bfa8d61eb4a87d96d7f83656462e4b7189; regression ab7db6cb91b1c5d4713ee5cab2e8afae9947f85c | Build Check 47262228559: 373/373 pass; Vite build pass | Preview smoke HTTP 403; Access setup pending |
+
+2026-12-04 latest payment integrity checkpoint: WS-PAY-026, WS-PAY-027 and WS-PAY-028 are implemented in source. Exact-head Build Check 47262228559 passed 373/373 tests and Vite build. Feature validation 47262228542 passed tests/build but Preview app-shell smoke returned HTTP 403. No Preview runtime pass is claimed; Production unchanged.
+
+### WS-SEC-034 — Cloudflare Pages Preview Access app discovery made read-only
+
+**Status:** Code implemented; regression/build verified; authenticated Preview runtime blocked.
+
+**Implementation:** `scripts/provision-preview-access.mjs` now identifies the Access application by its root project hostname plus the separate Preview destination (`preview_worker` / `all_preview_workers` with the exact Preview wildcard). It only reads the Access application list. It does not create/update/delete Access policies and does not patch Pages deployment settings or D1 bindings.
+
+**Regression coverage:** `tests/provision-preview-access.test.js` covers root-domain plus Preview-destination discovery, root-only app rejection, wrong destination type/hostname, ambiguous apps, invalid IDs, and pagination integrity.
+
+**Evidence:** Commit `49fb0ba62fd81ddf32ae4f0ab368fe8f7faafd6a`; Actions run `47263427575`; 363 tests passed; production build passed. `scripts/preview-smoke.mjs` received HTTP 403 from the protected Preview hostname while sending `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET`. This is not a successful runtime smoke test; app shell, JS bundle and isolated Preview API remain unverified.
+
+**Safety:** Existing `Legacy` policy, Pages Preview policy, production hostname, Preview/Production D1 bindings and environment variables were not changed. PR #16 remains Draft and unmerged.
+
+**Next:** Inspect Cloudflare Pages Preview-tab service-token support/policy requirements and validate token-to-policy association. Do not alter the normal Access Policies tab or Production configuration as a workaround.
+
+### WS-SEC-034 clarification — Pages-managed Access policy is not API-verifiable
+
+The Access Apps API did not return a root-hostname match for this Pages-managed configuration. The verifier therefore treats that case as a successful read-only/manual-review result, not as proof that the Preview destination exists. The owner-provided Cloudflare Pages Preview-tab settings remain manual evidence; no Access policy is changed.
+
+**Runtime blocker:** Preview smoke received HTTP 403 while sending the configured service-token headers. Cloudflare documents that Strict Service Token Authentication authorizes only Service Auth policies and ignores Allow policies. The Preview tab was reported as using `Allow Members - Cloudflare Pages`; a Service Auth policy association may be required for CI service-token access. This has not been changed or assumed. Authenticated app-shell, JS bundle and Preview API/D1 isolation remain unverified.
+
+**Latest code commit:** `78508f42346fbd5361b9e2d44642fff0ad074625`. Follow-up Actions run `47263713983` is validating this read-only/manual-gate behavior.
+
+### WS-SEC-034 final evidence update — 4 Dec 2026
+
+**Code/build gate:** Actions run `47263800507` on `c286ad4f0fc788412b08290cb88debfc758f8df1` completed successfully. Preview verifier syntax passed; 363/363 regression tests passed; Vite production build passed. The Access job is a read-only/manual gate: because the Access Apps API did not return an exact root-hostname match, it records manual verification required. It does not prove the Pages Preview destination/policy via API.
+
+**Runtime gate:** Validation run `47263800371` passed tests and build but failed the authenticated Preview smoke with HTTP 403. The CI service token was sent but not authorized. Cloudflare's current strict service-token behavior requires a Service Auth policy and ignores Allow policies; the owner-reported Pages Preview policy is an Allow policy. Treat this as a likely root cause, not a verified diagnosis. Access logs and the Preview-only policy assignment must be checked. App shell, JS bundle, and Preview API/D1 isolation remain unverified.
+
+**Safety:** No policy or Pages/D1 configuration was modified. PR #16 remains Draft and unmerged; Production `main` is unchanged.
+
+
+| WS-PAY-029 | Ensure explicit provider-declared failed refunds are never returned as API success | `functions/api/website-store.js`; `tests/website-store-partial-refunds.test.js`; `tests/website-store-refunds.test.js` | Both partial and legacy full-refund routes return `success:false` and HTTP 502 when Razorpay returns failed; retain refund ID/status and keep order/payment unrefunded | source commit `23dc3811262f92affeace00bb2685ec43fa76116`; tests `1c514b237bded1b8e50fb04c93af61f48daf1c16`, `b61dd4e38ead011a5f3ee47c5f95665d77b59bd9` | Aggregate exact-head Build Check `47275432641`: 379/379 passed, 0 failed/skipped; Vite build passed; regression present in current suite | Preview runtime still blocked by Cloudflare Access HTTP 403; no live Razorpay test |
+
+
+| WS-PAY-030 | Preserve provider-declared failed status on idempotent refund replay | `functions/api/website-store.js`; both refund test files | Stored failed refund replay returns `success:false` / HTTP 502, not success, for partial and legacy full refund | source `1e8a9b6c638b519efae90864cef51f429e182ebc`; tests `3081f7cc7ffb2e656fc630996ee27381c8ec9e3d`, `b7510a143e06ed7f3878dbad54bfcb869f92f91a` | Aggregate exact-head Build Check `47275432641`: 379/379 passed, 0 failed/skipped; Vite build passed; partial + legacy replay regression tests included | Preview runtime still blocked by Cloudflare Access HTTP 403; no live Razorpay test |
+
+| WS-PAY-031 | Prevent legacy full-refund webhook from marking an order refunded unless the matching payment attempt update succeeded | `functions/api/website-store-webhook.js`; `tests/website-store-webhook.test.js` | Gate the order transition on matching project/order/payment/refund IDs and already-refunded payment-attempt state; regression forces zero-row payment update | source `85475335333c9e94469b9a2cd927ae6848142a38`; test `3304ca80c917dd45fd0128d205459c63ba4ff7c8` | Build Check `47267442690`: **368/368 pass, 0 fail/skip; build passed** | Feature validation `47267442617`: Preview smoke HTTP 403; Production unchanged |
+
+| WS-PAY-032 | Prevent cumulative partial-refund webhook from refunding the order unless the payment attempt and cumulative processed-refund ledger prove full refund | `functions/api/website-store-webhook.js`; `tests/website-store-webhook.test.js` | Order transition requires matching payment attempt status refunded, matching processed refund ID and cumulative processed amount >= captured amount; regression forces zero-row payment finalization | source `9aff95725ded488f764fa12f626e295e5186f3a5`; test `ca743b138f466bddd1cf623250aa5f2307596cce` | Exact-head CI pending | Feature branch only; Preview 403 remains separate; Production unchanged |
+
+
+| WS-PAY-034 | Reject a Razorpay refund ID already assigned to a different partial-refund ledger row | `functions/api/website-store-webhook.js`; `tests/website-store-webhook.test.js` | Before processing a partial-refund event, check the project-scoped gateway refund ID owner; reject collisions with HTTP 409 and keep both ledger rows/order unchanged | source `92e8edb5739ab40757924d6a80ff25ab637b6f82`; test `5707da77efaba0ce3852e8a3c2cc15f7635ad12b` | Build Check `47268585861`: **371/371 pass, 0 fail/skip; build passed**; Feature Validation `47268585881`: Preview HTTP 403 | Feature branch only; Production unchanged |
+
+| WS-PAY-035 | Reject Razorpay refund IDs already owned across partial-refund and legacy full-refund ledgers in either webhook direction | `functions/api/website-store-webhook.js`; `tests/website-store-webhook.test.js` | Partial webhook rejects legacy-owned IDs; legacy webhook rejects partial-ledger-owned IDs; a different legacy payment owner is rejected; regression proves no financial state mutation | source `15752cf613cf2ab9ab0db9bd59daed270b53a484`, `4dccc0f9a99e7591b16024805daddc4204f0e2fa`; tests `1a0a807d64772770b7688986d7b3066ab20b91b7`, `e5b1fb6c80161a6531a79832ae68c4b20896b7f0` | Build Check `47269830922`: **373/373 pass, 0 fail/skip; build passed**; Feature Validation `47269830945`: Preview HTTP 403 | Feature branch only; Production unchanged |
+
+| WS-PERF-001 | Split secondary workspace routes and vendor dependencies to reduce initial app payload | `src/main.jsx`; `vite.config.js`; `tests/app-route-code-splitting.test.js` | Lazy routes behind accessible Suspense; React and Supabase manual chunks; main entry 55.93 kB (was 512.15 kB); no >500 kB warning | source `31697c37f8057e48b0fed8e737ec526f7ae7abbf`, `c31fa114c0068e8958016087d75eb5ebb1996381`; tests `37e8f04c5dc3aed7064f02f4d77c5c1f86c149a6`, `debc2c514d5c66db0fc0fe43713cd868788fb5de` | Build Check `47270398193`: **377/377 pass, 0 fail/skip; build pass**; Feature Validation `47270398178`: Preview HTTP 403 | Feature branch only; Production unchanged |
+
+| WS-PERF-002 | Defer Supabase session client until My Projects opens | `src/main.jsx`; `tests/app-route-code-splitting.test.js` | Removed static entry import; dynamic import occurs only inside project library load; Supabase vendor chunk is not a static app-entry dependency | source `502f0bf43dd52ab45e148307561e6a80cfc5f030`; test `8d329433eab11b1a098d8c2123ed97339bc2b325` | Build Check `47270595712`: **377/377 pass, 0 fail/skip; build pass**; Feature Validation `47270595710`: Preview HTTP 403 | Feature branch only; Production unchanged |
+
+| WS-SEC-035 | Diagnose Cloudflare Preview HTTP 403 without exposing response bodies or credentials | `scripts/preview-smoke.mjs`; `tests/provision-preview-access.test.js` | Safe metadata classifier distinguishes Access-branded denial, challenge response, and unidentified 403; regression tests ensure no raw body is emitted | source `009a6058f719390337acedc0b0aa75c413bcf201`, `985d035541eb86872a489ea1be484a31829019f7`; tests `6e09b58a9371d7d8999a86213aa0b938c25b4563` | Build Check `47271359877`: **368/368 pass, 0 fail/skip; build passed** | Feature Validation `47271359893`: HTTP 403 title `Error ・ Cloudflare Access`; confirmed Access denial; Access policy API still 403; Preview runtime not verified; Production unchanged |
+
+| WS-SEC-036 | Reject credentialed/malformed external HTTPS CTA links | `src/studio/website-links.js`; `tests/website-links.test.js` | Parse HTTPS URLs and require hostname with no username/password; reject backslash/malformed forms; preserve supported link types | source `51f0edd10bba05924f0e0ffa80209d7961c6d9a7`; tests `25eb41ac8f0cbb3e74ced85da6607314665f1b8b` | Build Check `47272061103`: **369/369 pass, 0 fail/skip; build passed** | Feature Validation `47272061106`: tests/build passed; Preview smoke HTTP 403 Access denial; Production unchanged |
+
+
+### WS-SEC-037 — Generated hero-image referrer privacy
+- [x] Render generated external hero images with `referrerpolicy="no-referrer"` so third-party image hosts do not receive the visitor's originating website URL through the Referer header.
+- [x] Resolve the validated hero image once per section and add asynchronous image decoding without changing the accepted image URL policy.
+- [x] Add a renderer regression test for the no-referrer and async-decoding attributes.
+- [x] Exact-head Build Check `47272671270` at `fbb2515374dc76d997895ca36ab85d5b04bd1c98`: **370/370 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- [ ] Feature Validation `47272671335`: regression tests/build passed, but deployed Preview smoke still returns HTTP 403 titled `Error ・ Cloudflare Access`; Preview app shell, JS bundle and API/D1 runtime remain unverified.
+- Feature branch only. Production `main`, Pages/Access configuration, Production D1/R2 and live payments unchanged; PR #16 remains Draft/unmerged.
+
+
+### WS-SEC-038 — Strict raster data-URL Base64 validation
+- [x] Tightened Website Studio raster data-URL validation in both image import validation and generated HTML rendering. Base64 payloads must now have structurally valid 4-character groups and legal final padding; malformed/interior/excess padding is rejected.
+- [x] Retained supported PNG/JPEG/JPG/WebP/GIF data URLs and HTTPS image URLs; no new protocols or SVG data URLs are allowed.
+- [x] Added regression cases for malformed payloads (`A===`, `AA=A`, excess padding, invalid lengths, and data after padding) plus valid padded and unpadded 4-character payloads.
+- [x] Exact-head Build Check `47273064939` at `3f1e7b60096a9f43a8795061b85b0b2de721177b`: **372/372 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- [ ] Feature Validation `47273064851`: regression tests/build passed, but Preview smoke remains blocked by HTTP 403 titled `Error ・ Cloudflare Access`; deployed Preview app/API runtime is not verified.
+- Feature branch only. Production `main`, Pages/Access configuration, Production D1/R2 and live payments unchanged; PR #16 remains Draft/unmerged.
+
+
+| WS-SEC-039 | Enforce canonical Base64 padding and pad bits for raster data URLs in editor validation and exported HTML rendering | `src/studio/website-images.js`; `src/studio/websiteRenderer.js`; `tests/website-images.test.js`; `tests/website-renderer.test.js` | Reject invalid padding and non-zero unused pad bits; preserve canonical Base64 image payloads | source `956de8a9f16e5b2b0b140f8b3fb64f162a97ef26`, `e2b669293cdccd1cc2764d473c2d82ff41256eff`; tests `3a8b4e2aece3834bd02aac697a779537ad1d6f9a`, `58990f5e0f3e4bd89347644aa2357f6ba2188629` | Exact-head Build Check `47273615828`: 372/372 passed, 0 failed, 0 skipped; Vite build passed. Preview runtime remains blocked by Cloudflare Access HTTP 403 | Feature branch only; Production unchanged |
+
+
+| WS-SEC-040 | Fail closed when ZIP import entries have missing or malformed uncompressed-size metadata | `src/studio/website-import.js`; `tests/website-import.test.js` | Invalid sizes resolve to Infinity so aggregate, HTML, and image limits reject the archive; test missing/string/negative/unsafe-integer metadata | source `97b2b8682849ea230e793a458b1b1819f48bfbad`; tests `e96595ddfaa574551077f90d86193092b50c011a` | Exact-head Build Check `47274476075`: 372/372 passed, 0 failed, 0 skipped; Vite build passed. Feature Validation `47274476175`: Preview blocked by Cloudflare Access HTTP 403 | Feature branch only; Production unchanged |
+
+
+| WS-SEC-041 | Validate ZIP HTML entry base path before resolving relative assets | `src/studio/website-import.js`; `tests/website-import.test.js` | Reject absolute, drive-qualified, backslash, control-character, and dot/traversal base segments; add regression cases | commits `5a03095afa3a42c96ea8d402830cebb7c794f261`, `de46410bb730678dc97cc911a5efe74d04051ca8`, correction `432a370141ad0d33b7d0f76586ea45f018f7010c` | Exact-head Build Check `47274831212`: 373/373 passed, 0 failed, 0 skipped; Vite build passed. Feature Validation `47274831255`: Preview blocked by Cloudflare Access HTTP 403 | Feature branch only |
+
+
+| WS-REC-001 | Surface local autosave failures and protect the previous snapshot | `src/WebsiteStudio.jsx`; `src/studio/website-project-storage.js`; `tests/website-project-storage.test.js` | Testable persistence helper; quota/unavailable failures surfaced to user on debounce and pagehide flush; preserve previous snapshot on quota failure | source `f593beda15d421bd698b626565106d67d79f9ab3`, helper `aa424e8b9a5c0a1698a0d2975db47ad7031069ad`, tests `a18895f8d22e8c6047038a231887d5ebcd08b659` | Exact-head Build Check `47275174558`: 376/376 passed, 0 failed, 0 skipped; Vite build passed. Feature Validation `47275174543`: Preview smoke blocked by Cloudflare Access HTTP 403 | Feature branch only; Production unchanged |
+
+
+| WS-REC-002 | Defensively parse local history and guard damaged project restores | `src/WebsiteStudio.jsx`; `src/studio/website-project-storage.js`; `tests/website-project-storage.test.js` | Invalid history snapshots skipped; malformed history fails closed; damaged restore/open leaves current editor unchanged; newest five valid snapshots retained | source `152057e93ae0751b39b013c3638839103f7d3925`, helper `08ad21517ef57b658abcd018486d50af8b7445e7`, tests `082e8e432cf0675b0521e6b5dc7d19c1a2c0ca26` | Exact-head Build Check `47275432641`: 379/379 passed, 0 failed, 0 skipped; Vite build passed. Feature Validation `47275432616`: Preview smoke blocked by Cloudflare Access HTTP 403 | Feature branch only; Production unchanged |

@@ -43,12 +43,23 @@ function safeSlug(value, fallback = "#") {
   return escapeHTML(slug);
 }
 
+function isCanonicalBase64(value) {
+  if (typeof value !== "string" || !value) return false;
+  const match = /^(?:[a-z0-9+/]{4})*(?:([a-z0-9+/]{2})==|([a-z0-9+/]{3})=)?$/i.exec(value);
+  if (!match) return false;
+
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  if (match[1] && alphabet.indexOf(match[1][1]) % 16 !== 0) return false;
+  if (match[2] && alphabet.indexOf(match[2][2]) % 4 !== 0) return false;
+  return true;
+}
+
 function safeImage(value) {
   const image = String(value || "").trim();
   if (!image || image.length > 1000000 || /[\u0000-\u0020\\\\]/.test(image)) return "";
 
-  const safeRasterDataImage = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=]+$/i.test(image);
-  if (safeRasterDataImage) return image;
+  const dataImage = /^data:image\/(png|jpeg|jpg|webp|gif);base64,(.*)$/i.exec(image);
+  if (dataImage) return isCanonicalBase64(dataImage[2]) ? image : "";
 
   if (/^https:\/\//i.test(image)) {
     try {
@@ -106,6 +117,7 @@ function renderSection(section, registrationUrl, contactUrl) {
 
   if (section.type === "hero") {
     const buttonUrl = registrationUrl || contactUrl;
+    const heroImage = safeImage(section.image);
 
     return `
       <section class="hero">
@@ -121,8 +133,8 @@ function renderSection(section, registrationUrl, contactUrl) {
         </div>
 
         ${
-          safeImage(section.image)
-            ? `<img class="hero-image" src="${safeImage(section.image)}" alt="${title}">`
+          heroImage
+            ? `<img class="hero-image" src="${heroImage}" alt="${title}" referrerpolicy="no-referrer" decoding="async">`
             : ""
         }
       </section>

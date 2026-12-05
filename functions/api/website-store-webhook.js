@@ -189,6 +189,16 @@ export async function onRequestPost({ request, env }) {
     }
 
     if (selected.kind === "refund" && attempt.refund_record_id) {
+      const refundIdOwner = await claimedDB.prepare("SELECT id FROM website_store_payment_refunds WHERE project_id=? AND gateway_refund_id=? LIMIT 1")
+        .bind(attempt.project_id, gatewayRefundId).first();
+      if (refundIdOwner && refundIdOwner.id !== attempt.refund_record_id) {
+        return finish("failed", { reason: "refund_identity_conflict" }).then(() => response({ success: false, error: "Razorpay refund ID is already linked to a different refund ledger entry." }, 409));
+      }
+      const legacyRefundIdOwner = await claimedDB.prepare("SELECT id FROM website_store_order_payments WHERE project_id=? AND gateway_refund_id=? LIMIT 1")
+        .bind(attempt.project_id, gatewayRefundId).first();
+      if (legacyRefundIdOwner) {
+        return finish("failed", { reason: "refund_identity_conflict" }).then(() => response({ success: false, error: "Razorpay refund ID is already linked to a legacy refund entry." }, 409));
+      }
       if (attempt.ledger_refund_currency !== attempt.currency ||
           entity.amount !== attempt.ledger_refund_amount_minor) {
         return finish("failed", { reason: "refund_amount_or_currency_mismatch" }).then(() => response({ success: false, error: "Webhook refund does not match the stored refund request." }, 409));
@@ -230,7 +240,7 @@ export async function onRequestPost({ request, env }) {
       if (fullyRefunded) {
         const finalization = await runFinancialBatch([
           claimedDB.prepare("UPDATE website_store_order_payments SET status='refunded',updated_at=? WHERE project_id=? AND order_id=? AND gateway_payment_id=? AND status='captured'").bind(now, attempt.project_id, attempt.order_id, gatewayPaymentId),
-          claimedDB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid'").bind(now, attempt.order_id, attempt.project_id)
+          claimedDB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid' AND EXISTS (SELECT 1 FROM website_store_order_payments p WHERE p.project_id=? AND p.order_id=? AND p.gateway_payment_id=? AND p.status='refunded' AND EXISTS (SELECT 1 FROM website_store_payment_refunds r WHERE r.project_id=p.project_id AND r.payment_attempt_id=p.id AND r.gateway_refund_id=? AND r.status='processed') AND (SELECT COALESCE(SUM(r2.amount_minor),0) FROM website_store_payment_refunds r2 WHERE r2.project_id=p.project_id AND r2.payment_attempt_id=p.id AND r2.status='processed') >= p.amount_minor)").bind(now, attempt.order_id, attempt.project_id, attempt.project_id, attempt.order_id, gatewayPaymentId, gatewayRefundId)
         ], ["partial refund payment finalization", "partial refund order finalization"], [0, 1]);
         if (Number(finalization?.[0]?.meta?.changes || 0) !== 1 || Number(finalization?.[1]?.meta?.changes || 0) !== 1) {
           const currentPayment = await claimedDB.prepare("SELECT status FROM website_store_order_payments WHERE project_id=? AND order_id=? AND gateway_payment_id=? LIMIT 1")
@@ -247,6 +257,16 @@ export async function onRequestPost({ request, env }) {
       return response({ success: true, event: body.event, status: "processed", fullyRefunded });
     }
 
+    const partialRefundIdOwner = await claimedDB.prepare("SELECT id FROM website_store_payment_refunds WHERE project_id=? AND gateway_refund_id=? LIMIT 1")
+      .bind(attempt.project_id, gatewayRefundId).first();
+    if (partialRefundIdOwner) {
+      return finish("failed", { reason: "refund_identity_conflict" }).then(() => response({ success: false, error: "Razorpay refund ID is already linked to a partial refund ledger entry." }, 409));
+    }
+    const legacyRefundIdOwner = await claimedDB.prepare("SELECT gateway_payment_id FROM website_store_order_payments WHERE project_id=? AND gateway_refund_id=? LIMIT 1")
+      .bind(attempt.project_id, gatewayRefundId).first();
+    if (legacyRefundIdOwner && legacyRefundIdOwner.gateway_payment_id !== gatewayPaymentId) {
+      return finish("failed", { reason: "refund_identity_conflict" }).then(() => response({ success: false, error: "Razorpay refund ID is already linked to a different legacy payment entry." }, 409));
+    }
     if (body.event === "refund.failed") {
       if (entity.status !== "failed" || !["requested", "pending"].includes(attempt.refund_status)) {
         return finish("ignored", { reason: "refund_failure_not_current" });
@@ -270,8 +290,8 @@ export async function onRequestPost({ request, env }) {
         await completeEvent("failed");
         return response({ success: false, error: "Refunded payment requires order reconciliation. Razorpay may retry this webhook." }, 409);
       }
-      const orderUpdate = await claimedDB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid'")
-        .bind(now, attempt.order_id, attempt.project_id).run();
+      const orderUpdate = await claimedDB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid' AND EXISTS (SELECT 1 FROM website_store_order_payments p WHERE p.project_id=? AND p.order_id=? AND p.gateway_payment_id=? AND p.gateway_refund_id=? AND p.refund_status='processed' AND p.status='refunded')")
+        .bind(now, attempt.order_id, attempt.project_id, attempt.project_id, attempt.order_id, gatewayPaymentId, gatewayRefundId).run();
       if (Number(orderUpdate?.meta?.changes || 0) !== 1) {
         const verifiedOrder = await claimedDB.prepare("SELECT payment_status FROM website_store_orders WHERE id=? AND project_id=? LIMIT 1")
           .bind(attempt.order_id, attempt.project_id).first();
@@ -287,8 +307,8 @@ export async function onRequestPost({ request, env }) {
     await runFinancialBatch([
       claimedDB.prepare("UPDATE website_store_order_payments SET status='refunded',refund_status='processed',gateway_refund_id=?,refund_amount_minor=?,refund_failure_description='',updated_at=? WHERE project_id=? AND order_id=? AND status='captured' AND gateway_payment_id=?")
         .bind(entity.id, entity.amount, now, attempt.project_id, attempt.order_id, gatewayPaymentId),
-      claimedDB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid'")
-        .bind(now, attempt.order_id, attempt.project_id)
+      claimedDB.prepare("UPDATE website_store_orders SET payment_status='refunded',updated_at=? WHERE id=? AND project_id=? AND payment_status='paid' AND EXISTS (SELECT 1 FROM website_store_order_payments p WHERE p.project_id=? AND p.order_id=? AND p.gateway_payment_id=? AND p.gateway_refund_id=? AND p.refund_status='processed' AND p.status='refunded')")
+        .bind(now, attempt.order_id, attempt.project_id, attempt.project_id, attempt.order_id, gatewayPaymentId, gatewayRefundId)
     ], ["legacy full refund payment update", "legacy full refund order update"]);
     await completeEvent("processed");
     return response({ success: true, event: body.event, status: "processed" });

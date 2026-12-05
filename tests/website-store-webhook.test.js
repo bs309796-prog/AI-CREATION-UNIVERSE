@@ -11,12 +11,13 @@ async function sign(secret, value) {
   return [...new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value)))].map(byte => byte.toString(16).padStart(2, "0")).join("");
 }
 function database() {
-  const attempt = { project_id: PROJECT, order_id: "local-order-123", gateway_order_id: "order_gateway123", gateway_payment_id: null, amount_minor: 20500, currency: "INR", status: "created", refund_status: null, gateway_refund_id: null, total_minor: 20500, order_currency: "INR", payment_status: "unpaid", order_status: "placed" };
+  const attempt = { id: "attempt-1", project_id: PROJECT, order_id: "local-order-123", gateway_order_id: "order_gateway123", gateway_payment_id: null, amount_minor: 20500, currency: "INR", status: "created", refund_status: null, gateway_refund_id: null, total_minor: 20500, order_currency: "INR", payment_status: "unpaid", order_status: "placed" };
   const order = { id: attempt.order_id, project_id: PROJECT, payment_status: "unpaid" };
   const events = [];
   const refunds = [];
+  const legacyRefundOwners = [];
   const db = {
-    attempt, order, events, refunds,
+    attempt, order, events, refunds, legacyRefundOwners,
     prepare(sql) {
       const query = sql.replace(/\\s+/g, " ").trim();
       return { bind(...values) {
@@ -25,13 +26,20 @@ function database() {
             if (query.includes("LEFT JOIN website_store_payment_refunds r")) {
               const [refundId, refundRowId, paymentId] = values;
               if (attempt.gateway_payment_id !== paymentId) return null;
-              const refund = refunds.find(row => row.gateway_refund_id === refundId || row.id === refundRowId) || null;
+              const refund = refunds.find(row => row.payment_attempt_id === attempt.id && (row.gateway_refund_id === refundId || row.id === refundRowId)) || null;
               return { ...attempt, refund_record_id: refund?.id || null, refund_payment_attempt_id: refund?.payment_attempt_id || null, ledger_refund_amount_minor: refund?.amount_minor ?? null, ledger_refund_currency: refund?.currency || null, ledger_refund_status: refund?.status || null, ledger_gateway_refund_id: refund?.gateway_refund_id || null };
             }
             if (query.includes("FROM website_store_order_payments p JOIN website_store_orders")) {
               return query.includes("gateway_order_id=?")
                 ? (attempt.gateway_order_id === values[0] ? attempt : null)
                 : (attempt.gateway_payment_id === values[0] ? attempt : null);
+            }
+            if (query.includes("SELECT id FROM website_store_payment_refunds WHERE project_id=? AND gateway_refund_id=?")) {
+              return refunds.find(row => row.project_id === values[0] && row.gateway_refund_id === values[1]) || null;
+            }
+            if (query.includes("FROM website_store_order_payments WHERE project_id=? AND gateway_refund_id=?")) {
+              const owner = legacyRefundOwners.find(row => row.project_id === values[0] && row.gateway_refund_id === values[1]);
+              return owner ? { ...owner, gateway_payment_id: owner.gateway_payment_id || null } : null;
             }
             if (query.includes("SELECT status,gateway_refund_id FROM website_store_payment_refunds")) {
               return refunds.find(row => row.id === values[0] && row.project_id === values[1]) || null;
@@ -119,7 +127,16 @@ function database() {
               const [refundId, amount] = values; Object.assign(attempt, { status: "refunded", refund_status: "processed", gateway_refund_id: refundId, refund_amount_minor: amount }); return { meta: { changes: 1 } };
             }
             if (query.startsWith("UPDATE website_store_orders SET payment_status='refunded'")) {
-              order.payment_status = "refunded"; return { meta: { changes: 1 } };
+              const guarded = query.includes("AND EXISTS (SELECT 1 FROM website_store_order_payments p");
+              if (db.invalidateLegacyAttemptBeforeOrderReconcile && guarded) {
+                db.invalidateLegacyAttemptBeforeOrderReconcile = false;
+                attempt.status = "captured";
+              }
+              const legacyRefundMatch = attempt.gateway_refund_id === values[6] && attempt.refund_status === "processed";
+              const partialRefundMatch = refunds.some(row => row.project_id === attempt.project_id && row.payment_attempt_id === attempt.id && row.gateway_refund_id === values[6] && row.status === "processed") && refunds.filter(row => row.project_id === attempt.project_id && row.payment_attempt_id === attempt.id && row.status === "processed").reduce((sum, row) => sum + row.amount_minor, 0) >= attempt.amount_minor;
+              const eligible = !guarded || (attempt.project_id === values[3] && attempt.order_id === values[4] && attempt.gateway_payment_id === values[5] && attempt.status === "refunded" && (legacyRefundMatch || partialRefundMatch));
+              if (eligible) order.payment_status = "refunded";
+              return { meta: { changes: eligible ? 1 : 0 } };
             }
             if (query.startsWith("UPDATE website_store_order_payments SET refund_status='failed'")) {
               const [description] = values; Object.assign(attempt, { refund_status: "failed", refund_failure_description: description }); return { meta: { changes: 1 } };
@@ -301,6 +318,34 @@ test("Razorpay partial refund webhook reconciles one ledger entry without markin
 });
 
 
+test("partial refund webhook rejects a provider refund ID already linked to a different ledger entry", async () => {
+  const db = await configuredDb();
+  Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured" });
+  Object.assign(db.order, { payment_status: "paid" });
+  db.refunds.push(
+    { id: "refund-row-target", project_id: PROJECT, order_id: db.attempt.order_id, payment_attempt_id: "attempt-1", gateway_payment_id: "pay_gateway123", gateway_refund_id: null, amount_minor: 5000, currency: "INR", status: "pending" },
+    { id: "refund-row-owner", project_id: PROJECT, order_id: db.attempt.order_id, payment_attempt_id: "attempt-1", gateway_payment_id: "pay_gateway123", gateway_refund_id: "rfnd_alreadybound123", amount_minor: 3000, currency: "INR", status: "processed" }
+  );
+  const event = { event: "refund.processed", payload: { refund: { entity: {
+    id: "rfnd_alreadybound123",
+    payment_id: "pay_gateway123",
+    amount: 5000,
+    currency: "INR",
+    status: "processed",
+    notes: { refund_record_id: "refund-row-target" }
+  } } } };
+  const response = await invoke(db, event, "evt_refund_id_collision_123");
+  const data = await response.json();
+  assert.equal(response.status, 409);
+  assert.equal(data.success, false);
+  assert.match(data.error, /already linked to a different refund ledger entry/);
+  assert.equal(db.refunds[0].status, "pending");
+  assert.equal(db.refunds[0].gateway_refund_id, null);
+  assert.equal(db.refunds[1].status, "processed");
+  assert.equal(db.order.payment_status, "paid");
+  assert.equal(db.events[0].processing_status, "failed");
+});
+
 test("Razorpay partial refund.failed webhook records failure without changing paid order state", async () => {
   const db = await configuredDb();
   Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured" });
@@ -474,4 +519,99 @@ test("legacy full-refund retry reconciles the order after a partial batch write"
   assert.equal(db.attempt.status, "refunded");
   assert.equal(db.order.payment_status, "refunded");
   assert.equal(db.events[0].processing_status, "processed");
+});
+
+
+test("legacy full-refund retry rechecks the refunded payment attempt before reconciling the order", async () => {
+  const db = await configuredDb();
+  Object.assign(db.attempt, {
+    gateway_payment_id: "pay_gateway123",
+    gateway_refund_id: "rfnd_legacyretryguard123",
+    status: "refunded",
+    refund_status: "processed"
+  });
+  Object.assign(db.order, { payment_status: "paid" });
+  db.invalidateLegacyAttemptBeforeOrderReconcile = true;
+  const event = { event: "refund.processed", payload: { refund: { entity: {
+    id: "rfnd_legacyretryguard123",
+    payment_id: "pay_gateway123",
+    amount: 20500,
+    currency: "INR",
+    status: "processed"
+  } } } };
+  const result = await invoke(db, event, "evt_legacy_retry_guard_123");
+  assert.equal(result.status, 409);
+  assert.equal(db.attempt.status, "captured");
+  assert.equal(db.order.payment_status, "paid");
+  assert.equal(db.events[0].processing_status, "failed");
+});
+
+test("legacy full-refund webhook cannot mark the order refunded when the payment-ledger write affects zero rows", async () => {
+  const db = await configuredDb();
+  Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured", refund_status: "pending" });
+  Object.assign(db.order, { payment_status: "paid" });
+  db.zeroNextBatchIndex = 0;
+  const event = { event: "refund.processed", payload: { refund: { entity: { id: "rfnd_legacyzeropay123", payment_id: "pay_gateway123", amount: 20500, currency: "INR", status: "processed" } } } };
+  const result = await invoke(db, event, "evt_legacy_zero_payment_123");
+  assert.equal(result.status, 409);
+  assert.equal(db.attempt.status, "captured");
+  assert.equal(db.attempt.refund_status, "pending");
+  assert.equal(db.order.payment_status, "paid");
+  assert.equal(db.events[0].processing_status, "failed");
+});
+
+
+test("cumulative partial-refund webhook cannot mark the order refunded when payment finalization affects zero rows", async () => {
+  const db = await configuredDb();
+  Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured" });
+  Object.assign(db.order, { payment_status: "paid" });
+  db.refunds.push(
+    { id: "refund-old-final-zero", project_id: PROJECT, order_id: db.attempt.order_id, payment_attempt_id: "attempt-1", gateway_payment_id: "pay_gateway123", gateway_refund_id: "rfnd_oldfinal123", amount_minor: 15500, currency: "INR", status: "processed" },
+    { id: "refund-current-final-zero", project_id: PROJECT, order_id: db.attempt.order_id, payment_attempt_id: "attempt-1", gateway_payment_id: "pay_gateway123", gateway_refund_id: null, amount_minor: 5000, currency: "INR", status: "pending" }
+  );
+  db.zeroNextBatchIndex = 0;
+  const event = { event: "refund.processed", payload: { refund: { entity: { id: "rfnd_currentfinalzero123", payment_id: "pay_gateway123", amount: 5000, currency: "INR", status: "processed", notes: { refund_record_id: "refund-current-final-zero" } } } } };
+  const result = await invoke(db, event, "evt_partial_final_zero_payment_123");
+  assert.equal(result.status, 409);
+  assert.equal(db.attempt.status, "captured");
+  assert.equal(db.refunds[1].status, "processed");
+  assert.equal(db.order.payment_status, "paid");
+  assert.equal(db.events[0].processing_status, "failed");
+});
+
+test("partial refund webhook rejects a provider refund ID already owned by a legacy full-refund entry", async () => {
+  const db = await configuredDb();
+  Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured" });
+  Object.assign(db.order, { payment_status: "paid" });
+  db.refunds.push({ id: "refund-row-target", project_id: PROJECT, order_id: db.attempt.order_id, payment_attempt_id: "attempt-1", gateway_payment_id: "pay_gateway123", gateway_refund_id: null, amount_minor: 5000, currency: "INR", status: "pending" });
+  db.legacyRefundOwners.push({ id: "another-payment-attempt", project_id: PROJECT, gateway_refund_id: "rfnd_crosstable123" });
+  const event = { event: "refund.processed", payload: { refund: { entity: { id: "rfnd_crosstable123", payment_id: "pay_gateway123", amount: 5000, currency: "INR", status: "processed", notes: { refund_record_id: "refund-row-target" } } } } };
+  const response = await invoke(db, event, "evt_cross_table_refund_123");
+  const data = await response.json();
+  assert.equal(response.status, 409);
+  assert.equal(data.success, false);
+  assert.match(data.error, /legacy refund entry/);
+  assert.equal(db.refunds[0].status, "pending");
+  assert.equal(db.refunds[0].gateway_refund_id, null);
+  assert.equal(db.attempt.status, "captured");
+  assert.equal(db.order.payment_status, "paid");
+  assert.equal(db.events[0].processing_status, "failed");
+});
+
+test("legacy full refund webhook rejects a provider refund ID already owned by a partial-refund ledger entry", async () => {
+  const db = await configuredDb();
+  Object.assign(db.attempt, { gateway_payment_id: "pay_gateway123", status: "captured" });
+  Object.assign(db.order, { payment_status: "paid" });
+  db.refunds.push({ id: "refund-row-other", project_id: PROJECT, payment_attempt_id: "another-attempt", gateway_refund_id: "rfnd_partialowner123", amount_minor: 5000, currency: "INR", status: "processed" });
+  const event = { event: "refund.processed", payload: { refund: { entity: { id: "rfnd_partialowner123", payment_id: "pay_gateway123", amount: 20500, currency: "INR", status: "processed" } } } };
+  const response = await invoke(db, event, "evt_legacy_cross_table_123");
+  const data = await response.json();
+  assert.equal(response.status, 409);
+  assert.equal(data.success, false);
+  assert.match(data.error, /partial refund ledger entry/);
+  assert.equal(db.refunds[0].gateway_refund_id, "rfnd_partialowner123");
+  assert.equal(db.attempt.status, "captured");
+  assert.equal(db.attempt.gateway_refund_id, null);
+  assert.equal(db.order.payment_status, "paid");
+  assert.equal(db.events[0].processing_status, "failed");
 });

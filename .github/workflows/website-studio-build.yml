@@ -6,6 +6,7 @@ on:
       - main
       - website-studio-completion
       - website-store-financial-ledger
+      - website-store-refund-write-ack-hardening
     paths-ignore:
       - 'docs/**'
   workflow_dispatch:
@@ -15,7 +16,7 @@ permissions:
 
 jobs:
   build:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/website-studio-completion' || github.ref == 'refs/heads/website-store-financial-ledger'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/website-studio-completion' || github.ref == 'refs/heads/website-store-financial-ledger' || github.ref == 'refs/heads/website-store-refund-write-ack-hardening'))
     name: Install dependencies and build app
     runs-on: ubuntu-latest
     steps:
@@ -138,8 +139,8 @@ jobs:
         run: node scripts/provision-preview-shared-hosting.mjs
 
   provision-preview-access:
-    if: github.event_name == 'workflow_dispatch'
-    name: Protect Website Studio Preview with Cloudflare Access
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/website-store-refund-write-ack-hardening')
+    name: Read-only check of Website Studio Preview Access application
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -154,18 +155,16 @@ jobs:
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          PREVIEW_ACCESS_EMAIL: ${{ secrets.PREVIEW_ACCESS_EMAIL }}
         run: |
-          if [ -n "$CF_API_TOKEN" ] && [ -n "$CF_ACCOUNT_ID" ] && [ -n "$PREVIEW_ACCESS_EMAIL" ]; then
+          if [ -n "$CF_API_TOKEN" ] && [ -n "$CF_ACCOUNT_ID" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Add PREVIEW_ACCESS_EMAIL as a GitHub Actions secret before configuring owner-only Preview Access."
+            echo "::warning::Cloudflare credentials are missing; read-only Access application verification was skipped."
           fi
-      - name: Create and verify owner-only Cloudflare Access policy
+      - name: Read-only verify project Access app; Pages Preview policy is manual
         if: steps.credentials.outputs.ready == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          PREVIEW_ACCESS_EMAIL: ${{ secrets.PREVIEW_ACCESS_EMAIL }}
         run: node scripts/provision-preview-access.mjs

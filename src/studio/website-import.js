@@ -13,7 +13,15 @@ export function resolveArchivePath(baseFilePath, reference) {
   let decoded;
   try { decoded = decodeURIComponent(raw.split(/[?#]/, 1)[0]); } catch { return ""; }
   if (!decoded || decoded.startsWith("/") || decoded.includes("\\")) return "";
-  const base = String(baseFilePath || "").split("/").slice(0, -1).filter(Boolean);
+  const baseRaw = typeof baseFilePath === "string" ? baseFilePath : "";
+  // The archive entry used as the resolution base is untrusted too. Reject
+  // absolute, drive-qualified, backslash, control-character and traversal paths
+  // before resolving a relative asset against its directory.
+  if (!baseRaw || baseRaw.startsWith("/") || baseRaw.startsWith("//") ||
+      baseRaw.includes("\\") || /[\u0000-\u001f\u007f]/.test(baseRaw)) return "";
+  const baseSegments = baseRaw.split("/");
+  if (baseSegments.some(segment => segment === "." || segment === ".." || segment.includes(":"))) return "";
+  const base = baseSegments.slice(0, -1).filter(Boolean);
   for (const segment of decoded.split("/")) {
     if (!segment || segment === ".") continue;
     if (segment === "..") {
@@ -33,6 +41,10 @@ export function archiveImageMimeType(path) {
 }
 
 export function archiveEntrySize(entry) {
-  const size = Number(entry?._data?.uncompressedSize ?? 0);
-  return Number.isSafeInteger(size) && size >= 0 ? size : 0;
+  const size = entry?._data?.uncompressedSize;
+  // Missing or malformed ZIP size metadata must fail closed. Returning Infinity
+  // makes aggregate and per-entry import limits reject the archive.
+  return typeof size === "number" && Number.isSafeInteger(size) && size >= 0
+    ? size
+    : Infinity;
 }

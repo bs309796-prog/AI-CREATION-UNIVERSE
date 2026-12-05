@@ -204,3 +204,58 @@ Do not paste the API token into chat or commit it to the repository. Add it unde
 - Provisioning rejects all policy decisions other than `allow` and `deny`; `non_identity` and unknown decisions fail closed. Read-back applies the same decision allowlist. Regression tests cover both unsupported cases.
 - Commits: `c92b9f9471d3d425b3ab88d108461c95211eedbe`, `f7373c583af37092c2a00081ed4ad2ed6403f4c3`.
 - CI `47257556678`: 366/366 tests pass and Vite build passes. Preview smoke skipped because `CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET` are not configured. Do not mark Preview runtime verified or enable `PREVIEW_DB_ISOLATED` until owner-only Access policy and read-back are completed.
+
+
+## 2026-12-04 — Preview Access provisioning diagnosis
+
+- The latest guarded setup run confirms GitHub Actions secrets CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, and PREVIEW_ACCESS_EMAIL are present (values remain masked). The Preview smoke workflow also received non-empty CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET; never expose or paste these values.
+- First setup attempt exposed a valid Cloudflare empty Access app inventory (total_pages=0) that the collector previously rejected. WS-SEC-033 now accepts this exact empty first-page case while continuing to fail closed on incomplete/invalid pagination.
+- After the fix, the provisioner reports the actionable prerequisite: Pages Preview Access is not enabled. Enable Access policy for Preview deployments in Cloudflare Pages, ai-creation-universe, Settings, General. The setup script stops before policy or Pages environment writes when the app is absent.
+- Once enabled, rerun the guarded Access setup workflow. It will only configure the unique Pages Preview app, enforce the owner-only policy, verify the isolated Preview D1 binding, preserve existing Preview/Production variables and confirm Production D1 is unchanged before enabling PREVIEW_DB_ISOLATED.
+- Latest Build Check 47261217381: 369/369 tests pass, Vite build passes. Feature Preview smoke returned HTTP 403, so app shell/JS/API runtime remains unverified.
+- Production Pages, Production D1, Production routes and live Razorpay transactions remain untouched. R2 activation and any billable shared-hosting resources remain off pending explicit approval.
+
+### 4 Dec 2026 — WS-SEC-034 Preview Access verification result
+
+- The Cloudflare Access app is associated with primary hostname `ai-creation-universe.pages.dev`; the Preview wildcard is a separate destination, not the app's `domain` field.
+- The repository verifier now uses read-only destination-aware matching and does not mutate Access policies or Pages configuration.
+- Automated evidence: 363/363 regression tests passed and Vite production build passed in Actions run `47263427575` (commit `49fb0ba62fd81ddf32ae4f0ab368fe8f7faafd6a`).
+- **Blocked:** authenticated Preview smoke returned HTTP 403 even though the two service-token headers were sent. Do not mark Preview runtime readiness complete. The app shell, JS bundle and Preview API/D1 isolation have not been authenticated and verified in this run.
+- No change was made to Production/Preview Access policies, hostnames, D1 bindings or deployment environment variables. PR #16 remains Draft; no merge/deployment to `main`.
+
+### WS-SEC-034 follow-up — current Preview readiness
+
+- The repository's Access verifier is now read-only. If the Access Apps API does not return a unique exact root-hostname match, it reports manual verification required and exits without changing configuration. This is not an automated verification of the Pages Preview tab.
+- The owner-provided Preview-tab settings are retained as manual evidence. The existing `Legacy` policy and `Allow Members - Cloudflare Pages` Preview policy remain untouched.
+- CI's service-token request received HTTP 403. Cloudflare documents that Strict Service Token Authentication accepts only Service Auth policies and ignores Allow policies. The reported Preview policy is an Allow policy, which may explain the denial. Confirm whether a Service Auth policy can be attached to the Pages Preview-only scope before making any policy change.
+- Preview runtime status remains **blocked / not verified**: app shell, JS bundle and isolated Preview API/D1 checks did not complete successfully.
+
+### WS-SEC-034 final status — 4 Dec 2026
+
+- Read-only/manual Access verification and build workflow: **success** in run `47263800507` (commit `c286ad4f0fc788412b08290cb88debfc758f8df1`); 363/363 tests and production build passed.
+- Access Apps API does not expose a matching Pages-managed app in the returned list; job records manual verification required. The owner's Pages Preview-tab screenshot remains manual evidence only.
+- Authenticated Preview runtime: **blocked**. Run `47263800371` received HTTP 403 with service-token headers. Cloudflare strict service-token authentication requires a Service Auth policy; an Allow policy is not sufficient under strict mode. The reported `Allow Members - Cloudflare Pages` policy may be the reason, but verify using Access logs and the Preview-only policy UI before making changes.
+- App shell, JS bundle and Preview API/D1 isolation are not yet verified. No Access policy, Pages configuration, hostname or database binding was changed. PR #16 remains Draft; Production remains untouched.
+
+## 2026-12-04 — Preview Access audit clarification
+
+- Latest Build Check `47270398193` passed **377/377 tests, 0 failed, 0 skipped**, and Vite build passed.
+- The read-only Access application audit job succeeded, but it could not enumerate policies: Cloudflare policy-list endpoint returned HTTP 403 for the configured API token. The API Apps listing also did not independently return the Pages-managed Access application. Therefore the current CI audit cannot determine whether a Service Auth policy is configured.
+- Feature Validation `47270398178` confirms the Preview homepage still returns HTTP 403 even with configured service-token headers.
+- Required next diagnostic: grant the Cloudflare API token read-only Access application/policy read permission (or inspect the policy in dashboard) and verify the Service Auth policy includes the already-created service token. Do not change or delete policies until this evidence is available.
+- No Cloudflare policy, Pages setting, hostname, environment variable, D1/R2 resource or Production configuration was changed.
+
+## 2026-12-04 — latest Preview validation
+
+- Latest Build Check `47270595712`: **377/377 tests passed, 0 failed, 0 skipped; Vite build passed**. App entry is 55.39 kB; Supabase session client is dynamically loaded only when My Projects is opened.
+- Latest Feature Validation `47270595710`: Preview homepage HTTP 403 even with service-token headers. Access policy inventory remains unavailable because Cloudflare policy-list API returned HTTP 403 for the current API token.
+- Do not infer the missing policy from the HTTP 403 alone. Next required diagnostic is read-only Access policy visibility via a token with Access application/policy read permission, or user inspection of the existing Preview Service Auth policy in dashboard.
+- No policy, Pages setting, hostname, environment variable, D1/R2 resource or Production configuration changed.
+
+## 2026-12-04 — WS-SEC-035 Preview 403 source diagnosis
+
+- Exact-head Build Check `47271359877` at `985d035541eb86872a489ea1be484a31829019f7`: **368/368 tests passed, 0 failed, 0 skipped; Vite build passed**.
+- Feature Validation `47271359893` reports HTTP 403 with response title `Error ・ Cloudflare Access`, server `cloudflare`, and a Cloudflare Ray ID. The safe diagnostic now confirms this is a Cloudflare Access denial, not an unidentified HTTP 403.
+- The read-only policy-list API continues to return HTTP 403 with the current `CLOUDFLARE_API_TOKEN`; therefore the actual policy inventory cannot yet be inspected. This is not evidence that a Service Auth policy is absent.
+- Required owner action: update the existing Cloudflare API token used by GitHub Actions to include Account-level **Access: Apps and Policies — Read**, then rerun the read-only audit. Do not create extra tokens or alter Access policies yet. Verify that the existing Service Auth policy includes the already-created service token and covers the Pages Preview hostname.
+- Preview app shell, JS bundle and isolated API/D1 remain unverified until the Access denial is resolved. No Access policy, Pages setting, hostname, secret, environment variable, D1/R2 resource or Production configuration was changed.

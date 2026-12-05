@@ -745,3 +745,269 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Exact-head feature validation workflow `47257556678` succeeded: **366/366 tests passed, 0 failed, 0 skipped**; Vite production build passed (1,651 modules transformed). Preview smoke was skipped because Access service-token secrets are unavailable; Preview app/API runtime remains unverified.
 - Owner action remains: configure `PREVIEW_ACCESS_EMAIL`, `CF_ACCESS_CLIENT_ID`, and `CF_ACCESS_CLIENT_SECRET`, enable Pages Preview Access if not already enabled, run the manual Preview Access Setup workflow, and rerun runtime smoke.
 - Production `main`, Production D1, live credentials and live Razorpay transactions remain unchanged; PR #15 remains Draft/unmerged.
+
+
+## 2026-12-04 — WS-PAY-026 partial-refund write acknowledgement hardening
+
+- Review found that the partial-refund action returned success after the Razorpay refund API call without validating D1 affected-row results for the refund ledger update or final payment/order transitions. A failed/zero-row database write could therefore leave the provider refund accepted while the API response implied local reconciliation had succeeded.
+- The action now validates the provider response against the requested payment ID, amount and currency; checks the refund ledger update affected-row count and reads the row back when the write reports zero; and confirms both payment and order are fully-refunded before returning a full-refund success.
+- A thrown D1 batch after provider acceptance now returns an explicit HTTP 503 reconciliation warning instructing the owner not to retry automatically. This avoids false success and duplicate refund attempts.
+- Added three regression tests for zero-row ledger writes, incomplete full-refund reconciliation, and a thrown ledger batch. Exact-head Build Check 47261217381 on 135fe9747d4b69ac55c8d1680d02ab77b7f0d818: **369/369 tests passed, 0 failed, 0 skipped; Vite production build passed**. Feature validation 47261217385 also passed tests/build but its deployed Preview smoke returned HTTP 403.
+- Production main, Production D1 and live Razorpay transactions remain unchanged. Work is on website-store-refund-write-ack-hardening; PR #15 remains Draft/unmerged.
+
+## 2026-12-04 — WS-SEC-033 Cloudflare empty Access inventory handling
+
+- The first owner-only Access provisioning attempt showed Cloudflare can return an empty Access app inventory with result_info.total_pages=0. The pagination collector incorrectly rejected this valid empty response as malformed, masking the actionable state that Pages Preview Access had not been enabled.
+- Updated collectCloudflarePages to accept only the well-formed first-page empty/zero-pages case as an empty inventory while continuing to fail closed on missing metadata, invalid/excessive counts, inconsistent counts and prematurely empty later pages.
+- Added regression coverage for the empty inventory and retained invalid/incomplete pagination tests. Exact-head Build Check 47261217381 passed 369/369 tests and Vite build.
+- The Access setup now reaches the expected actionable message: enable Access policy for Preview deployments in Cloudflare Pages, ai-creation-universe, Settings, General, then rerun. The API token, account ID and owner email secrets are present; no policy or Pages setting was changed by the failed attempt.
+- Preview smoke remains blocked with HTTP 403 until the Pages Preview Access app/policy exists. Production remains unchanged; no R2 activation or billable resource creation occurred.
+
+
+## 2026-12-04 — WS-PAY-027 legacy full-refund reconciliation hardening
+
+- The follow-up audit found the legacy full-refund action had the same acknowledgement gap as the partial-refund action: it did not check the payment-ledger batch result or verify that the order reached refunded state before returning success.
+- The legacy route now validates Razorpay payment ID/amount/currency, checks the payment-ledger affected-row result and reads back the attempt when needed, verifies the order refund state, and returns HTTP 503 with do-not-retry/reconcile guidance when a database batch is uncertain or throws.
+- The order transition is now guarded by an EXISTS condition requiring the matching payment attempt to already be marked refunded with the same gateway refund ID. This prevents the order from being marked refunded if the payment-ledger update did not succeed.
+- Added three regressions: zero-row payment-ledger write, unconfirmed order transition, and thrown D1 batch. Exact-head Build Check 47261941053 on 6b2f16f629162dcd74553e7780a801c5dc140077: **372/372 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Preview Access provisioning remains blocked until Pages Preview Access is enabled; no Production changes or live refund attempts.
+
+
+## 2026-12-04 — WS-PAY-028 verified-payment order transition guard
+
+- Audit found the customer-facing verify_online_payment endpoint updated the payment attempt and order in one D1 batch but the order update did not require the matching payment attempt to have become captured. If the payment compare-and-set affected zero rows, the order update could still mark the order paid.
+- Added a tenant/order/gateway/payment/amount/currency-scoped EXISTS condition to the order-paid update. The order can transition to paid only after the same payment attempt is captured with the matching gateway payment ID and amount/currency.
+- Added a regression guard to ensure the captured-attempt dependency remains present. Exact-head Build Check 47262228559 on test commit ab7db6cb91b1c5d4713ee5cab2e8afae9947f85c: **373/373 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Feature validation 47262228542 also passed tests/build, but deployed Preview smoke returned HTTP 403. Cloudflare Access provisioning reports Preview Access is not enabled. Production and live Razorpay remain untouched.
+
+### 4 Dec 2026 — WS-SEC-034: Read-only Cloudflare Pages Preview Access verification
+
+- Corrected the Pages Access app lookup: the Access application's primary `domain` is `ai-creation-universe.pages.dev`; the Pages Preview wildcard is represented separately in the application's `destinations` array.
+- Added strict matching for the project's `preview_worker` / `all_preview_workers` destination `*.ai-creation-universe.pages.dev`; missing, wrong-type, wrong-host, duplicate, or ID-less matches fail closed.
+- Removed Access policy creation/update and all Pages deployment configuration writes from this verifier. The existing `Legacy` policy, Pages Preview-tab policy, Preview/Production hostnames, D1 bindings, and environment variables are not modified.
+- Updated the validation workflow label to state that this job is read-only.
+- CI run `47263427575`, commit `49fb0ba62fd81ddf32ae4f0ab368fe8f7faafd6a`: regression tests **363/363 passed**, `npm run build` passed. Preview runtime smoke reached the Access gate but received HTTP 403 despite the configured service-token headers; authenticated app-shell, bundle, and API checks therefore remain unverified.
+- No production merge or deployment. PR #16 remains Draft. Next gate: determine why the Pages Preview Access policy rejects the configured service token, without changing the existing Production or Preview policy automatically.
+
+### WS-SEC-034 follow-up — Cloudflare API limitation and service-token blocker
+
+- Follow-up Actions run `47263713983` confirmed the read-only Access check completes successfully without making changes. The Cloudflare Access Apps API listing did not return an app matching the root hostname, so the workflow records this as **manual verification required** rather than falsely claiming that the Pages Preview destination was API-verified.
+- The Pages Preview-tab configuration supplied by the owner remains the authoritative manual evidence; the workflow no longer tries to infer or mutate that managed configuration.
+- Preview smoke still returned HTTP 403 when sending the configured service-token headers. Cloudflare's current documentation states that with Strict Service Token Authentication enabled, only **Service Auth** policies authorize service tokens; ordinary **Allow** policies are ignored. The currently reported Pages Preview policy is `Allow Members - Cloudflare Pages`, so this is a plausible explanation for the 403. No policy has been changed; verify service-token policy support/assignment for Preview before changing anything.
+- Official references: Cloudflare Service Tokens docs (strict service-token behavior) and Access policy docs (Service Auth action).
+
+### WS-SEC-034 final verification correction — 4 Dec 2026
+
+- The Access Apps API did not return an exact root-hostname match for the Pages-managed app. The verifier therefore reports **manual verification required** and exits safely; it does not claim to have verified the Preview destination or policy.
+- Final code commit `c286ad4f0fc788412b08290cb88debfc758f8df1`; Actions run `47263800507` completed **success**: script syntax passed, **363/363 tests passed**, Vite production build passed, and the read-only/manual-gate Access job passed.
+- Separate Preview runtime smoke in validation run `47263800371` remains **failed with HTTP 403** while service-token headers were sent. No authenticated app-shell/bundle/API check is complete.
+- Cloudflare documents that Strict Service Token Authentication requires a Service Auth policy and ignores ordinary Allow policies. The reported Preview policy is `Allow Members - Cloudflare Pages`; this likely explains the token denial, but it must be verified in Access logs/policy configuration. No policy was changed.
+- PR #16 remains Draft and unmerged. Production `main`, Production D1, Preview D1, Pages bindings, and Access policies remain untouched.
+
+
+## 2026-12-04 — WS-PAY-029 provider-declared refund failure response semantics
+
+- Code review found both partial-refund and legacy full-refund routes returned `success: true` with HTTP 502 when Razorpay explicitly reported `status='failed'`. This could mislead clients even though the refund record was correctly marked failed.
+- Both routes now return `success: false` with an explicit provider-declared failure message while preserving the refund ID/status and HTTP 502. The order/payment remains unpaid-to-refund (still paid/captured) and is not marked refunded.
+- Added one regression test for each route. Exact-head CI validation is pending; do not count these tests as passed until the workflow completes.
+- Change is on `website-store-refund-write-ack-hardening` / PR #16. No production merge, deployment, D1 mutation, or live Razorpay transaction.
+
+
+## 2026-12-04 — WS-PAY-030 failed-refund idempotent replay semantics
+
+- Follow-up audit found the idempotent replay branches could return `success:true` for a provider refund already stored with `status='failed'`, despite the first response now correctly returning failure.
+- Both partial-refund ledger replay and legacy full-refund replay now preserve the failed state as `success:false` / HTTP 502, while returning the stored refund reference/status and advising merchant-dashboard reconciliation.
+- Added focused regression coverage for both replay paths. Exact-head CI validation pending.
+- Feature branch only; no Production merge, deployment, D1 mutation, or live Razorpay transaction.
+## 2026-12-04 — WS-PAY-031 legacy full-refund webhook transition guard
+
+- Audit found the legacy `refund.processed` webhook batch could execute the order `payment_status='refunded'` update even when the preceding payment-attempt update affected zero rows, because D1 batches execute all statements before results are checked.
+- Added an `EXISTS` guard to the order transition requiring the same project/order/payment/refund IDs and a payment attempt already in `status='refunded'`, `refund_status='processed'`.
+- Added a regression case forcing the payment-ledger batch statement to affect zero rows and asserting the order remains paid and the event remains retryable/failed.
+- Source commit `85475335333c9e94469b9a2cd927ae6848142a38`; test commit `3304ca80c917dd45fd0128d205459c63ba4ff7c8`.
+- Exact test/build commit `3304ca80c917dd45fd0128d205459c63ba4ff7c8`: Build Check run `47267442690` passed **368/368 tests, 0 failed, 0 skipped; Vite production build passed**.
+- Feature validation run `47267442617` still failed only at the deployed Preview smoke: HTTP 403. The read-only Access check passed; authenticated app shell/bundle/API runtime remains unverified.
+- Feature branch only. No Production merge/deployment, D1 mutation, Access policy change or live Razorpay transaction.
+
+
+## 2026-12-04 — WS-PAY-032 cumulative partial-refund webhook finalization guard
+
+- A second batch-integrity audit found the cumulative partial-refund webhook had the same order-transition gap: D1 executes both batch statements before the handler inspects the first statement's affected-row count.
+- Added an order transition guard requiring the matching payment attempt to be refunded and the matching processed partial-refund ledger entry plus cumulative processed amount to cover the captured amount.
+- Added a regression forcing the payment-finalization statement to affect zero rows; the order must remain paid even though the provider refund ledger entry is processed.
+- Source commit `9aff95725ded488f764fa12f626e295e5186f3a5`; test commit `acf9637b4087b6684db680894933636dfbfe000c`. Build Check `47267747019` passed **369/369 tests, 0 failed, 0 skipped; Vite production build passed**. Feature Validation `47267746999` passed tests/build but Preview smoke remains failed with HTTP 403.
+- Feature branch only; no Production changes or live Razorpay activity.
+
+
+## 2026-12-04 — WS-PAY-033 legacy refund retry reconciliation race guard
+
+- Follow-up review found the legacy full-refund duplicate/retry recovery branch could mark the order refunded using only the earlier payment-attempt read, without rechecking that the same attempt still remained refunded with the same gateway refund ID at the moment of the order update.
+- Added an `EXISTS` predicate to the retry-path order transition requiring matching project, order, gateway payment/refund IDs, `refund_status='processed'`, and payment `status='refunded'`.
+- Added a race regression that invalidates the payment attempt between the initial read and order update; the order must remain paid and the webhook event must remain failed/retryable.
+- Source commit `9afcdce934164c42c95d790365c29e94bed18f1d`; test commit `9accff849d08ecac854cffbe1a72acc6a27da506`. Build Check `47268185816` passed **370/370 tests, 0 failed, 0 skipped; Vite production build passed**. Feature Validation `47268185822` passed tests/build but Preview smoke remains failed with HTTP 403.
+- Feature branch only. No Production merge/deployment, D1 mutation, Access policy change or live Razorpay transaction.
+
+
+## 2026-12-04 — WS-PAY-034 reject refund ID collisions across partial-refund ledger entries
+
+- Review found the partial-refund webhook trusted the selected refund row's notes/reference and did not explicitly check whether the same Razorpay refund ID was already bound to a different ledger entry in the same project. The database unique index is a final guard, but relying on a constraint exception would produce a generic retry response.
+- Added a tenant-scoped lookup before processing a partial-refund event. If the provider refund ID belongs to a different ledger row, the event is marked failed and the webhook returns HTTP 409 without changing either refund row or order/payment state.
+- Added regression coverage for a notes-selected target row colliding with another row that already owns the gateway refund ID.
+- Source commit `92e8edb5739ab40757924d6a80ff25ab637b6f82`; test commit `5707da77efaba0ce3852e8a3c2cc15f7635ad12b`. Build Check `47268585861` passed **371/371 tests, 0 failed, 0 skipped; Vite production build passed**. Feature Validation `47268585881` passed tests/build but the deployed Preview smoke still fails with HTTP 403; app shell/bundle/API runtime remain unverified.
+- Feature branch only. No Production merge/deployment, D1 mutation, Access policy change or live Razorpay transaction.
+
+## 2026-12-04 — WS-PAY-035 bidirectional partial/legacy refund ID collision guard
+
+- Follow-up review found the first collision guard protected partial-refund webhook events from IDs already owned by legacy full-refund rows, but the reverse legacy-webhook path also needed to reject IDs already assigned to a partial-refund ledger row.
+- Added the reciprocal project-scoped lookup to the legacy full-refund webhook path. It rejects a provider refund ID owned by a partial-refund ledger entry, and rejects an existing legacy mapping only when it belongs to a different gateway payment ID.
+- Tightened the webhook test mock's LEFT JOIN behavior to respect payment-attempt ownership and added a reverse-direction regression proving the conflicting partial ledger row, payment attempt, and order remain unchanged.
+- Source commits: `15752cf613cf2ab9ab0db9bd59daed270b53a484` (partial-to-legacy guard) and `4dccc0f9a99e7591b16024805daddc4204f0e2fa` (legacy-to-partial guard). Test commits: `1a0a807d64772770b7688986d7b3066ab20b91b7` and `e5b1fb6c80161a6531a79832ae68c4b20896b7f0`.
+- Exact-head Build Check `47269830922` passed **373/373 tests, 0 failed, 0 skipped; Vite production build passed**. Feature Validation `47269830945` passed regression tests/build but the deployed Preview homepage still returned HTTP 403; app shell, JS bundle and API/D1 runtime remain unverified.
+- Feature branch only. No Production merge/deployment, D1 mutation, Access policy change or live Razorpay transaction.
+
+## 2026-12-04 — WS-PERF-001 route-level and vendor code splitting
+
+- Lazy-loaded DashboardHome, WorkspacePages, AdminDashboard, PlayerAuth, PlatformAccount and PremiumPlans behind an app-level accessible React Suspense fallback. Website Studio was already lazy-loaded.
+- Added production manual chunks for React/React DOM/Scheduler and Supabase. This reduced the main app entry chunk from 512.15 kB to 55.93 kB; React vendor is 223.34 kB and Supabase vendor 232.04 kB. Website Studio remains a separate 364.78 kB chunk. The previous >500 kB chunk warning is no longer present.
+- Added static regression coverage for route lazy-loading and vendor chunk boundaries.
+- Exact-head Build Check `47270398193` at `debc2c514d5c66db0fc0fe43713cd868788fb5de`: **377/377 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Feature Validation `47270398178` still fails only at Preview smoke: homepage HTTP 403. The read-only Cloudflare Access policy endpoint also returned HTTP 403 for the configured API token; this does not prove whether the service-token policy itself is missing.
+- No Production merge/deployment, Access policy change, database mutation or live payment operation.
+
+## 2026-12-04 — WS-PERF-002 defer Supabase session client
+
+- Removed the static app-entry import of `platform-auth-client.js`; the My Projects loader now imports the session client only when the user opens the project library. This allows the Supabase vendor chunk to stay out of the initial app route until required.
+- Added a regression test proving the session client is dynamically imported from the project-library loader.
+- Exact-head Build Check `47270595712` at `8d329433eab11b1a098d8c2123ed97339bc2b325`: **377/377 tests passed, 0 failed, 0 skipped; Vite build passed**. Main entry is 55.39 kB; Supabase vendor is a separate 232.04 kB async dependency.
+- Feature Validation `47270595710`: Preview homepage still HTTP 403 even with the configured Access service-token headers. The Access policy API read also returned HTTP 403 for the current Cloudflare API token, so the actual Service Auth policy inventory remains unknown.
+- Production remains untouched; no Access policy or D1/R2 resource was changed.
+
+## 2026-12-04 — WS-SEC-035 Preview HTTP 403 diagnostics
+
+- Improved `scripts/preview-smoke.mjs` to inspect only safe response metadata on a Preview homepage HTTP 403: status, Cloudflare server marker, `cf-mitigated`, `cf-ray`, response title, and a bounded diagnosis. The raw HTML body and all credentials are never logged.
+- Added regression coverage for Access-branded denial, Cloudflare challenge, and unidentified 403 responses.
+- Exact-head Build Check `47271359877` at `985d035541eb86872a489ea1be484a31829019f7`: **368/368 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Exact-head Feature Validation `47271359893`: tests/build passed, but Preview smoke confirmed the response title `Error ・ Cloudflare Access`, HTTP 403, and Cloudflare server response. This establishes an Access denial (not merely a generic Cloudflare/WAF 403). App shell, JS bundle and Preview API/D1 runtime remain unverified.
+- Read-only Access policy audit still receives HTTP 403 from the policy-list API using the configured Cloudflare API token. This does not prove a Service Auth policy is absent; policy inventory is still unavailable.
+- No Access policy, Pages setting, hostname, secret, environment variable, D1/R2 resource or Production configuration was changed. PR #16 remains Draft/unmerged.
+
+## 2026-12-04 — WS-SEC-036 Reject credentialed external HTTPS links
+
+- Hardened `safeLinkTarget` so CTA links are accepted as HTTPS only after URL parsing confirms a hostname and no embedded username/password; malformed/backslash-containing HTTPS strings are rejected to the configured fallback.
+- Existing HTTPS, mailto, tel, fragment and supported internal relative links retain their behavior.
+- Added regression coverage for username-only, username/password, malformed authority and backslash URL forms.
+- Exact-head Build Check `47272061103` at `25eb41ac8f0cbb3e74ced85da6607314665f1b8b`: **369/369 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Feature Validation `47272061106`: regression tests/build passed; Preview smoke still returns HTTP 403 with title `Error ・ Cloudflare Access`. Preview app shell, JS bundle and API/D1 runtime remain unverified.
+- Production `main`, Access policies, Pages configuration, Production D1 and live payments unchanged; PR #16 remains Draft/unmerged.
+
+
+### WS-SEC-037 — Generated hero-image referrer privacy
+- [x] Render generated external hero images with `referrerpolicy="no-referrer"` so third-party image hosts do not receive the visitor's originating website URL through the Referer header.
+- [x] Resolve the validated hero image once per section and add asynchronous image decoding without changing the accepted image URL policy.
+- [x] Add a renderer regression test for the no-referrer and async-decoding attributes.
+- [x] Exact-head Build Check `47272671270` at `fbb2515374dc76d997895ca36ab85d5b04bd1c98`: **370/370 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- [ ] Feature Validation `47272671335`: regression tests/build passed, but deployed Preview smoke still returns HTTP 403 titled `Error ・ Cloudflare Access`; Preview app shell, JS bundle and API/D1 runtime remain unverified.
+- Feature branch only. Production `main`, Pages/Access configuration, Production D1/R2 and live payments unchanged; PR #16 remains Draft/unmerged.
+
+
+### WS-SEC-038 — Strict raster data-URL Base64 validation
+- [x] Tightened Website Studio raster data-URL validation in both image import validation and generated HTML rendering. Base64 payloads must now have structurally valid 4-character groups and legal final padding; malformed/interior/excess padding is rejected.
+- [x] Retained supported PNG/JPEG/JPG/WebP/GIF data URLs and HTTPS image URLs; no new protocols or SVG data URLs are allowed.
+- [x] Added regression cases for malformed payloads (`A===`, `AA=A`, excess padding, invalid lengths, and data after padding) plus valid padded and unpadded 4-character payloads.
+- [x] Exact-head Build Check `47273064939` at `3f1e7b60096a9f43a8795061b85b0b2de721177b`: **372/372 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- [ ] Feature Validation `47273064851`: regression tests/build passed, but Preview smoke remains blocked by HTTP 403 titled `Error ・ Cloudflare Access`; deployed Preview app/API runtime is not verified.
+- Feature branch only. Production `main`, Pages/Access configuration, Production D1/R2 and live payments unchanged; PR #16 remains Draft/unmerged.
+
+
+## 2026-12-04 — WS-SEC-039 Canonical Base64 image payload validation
+
+- Added canonical Base64 validation for raster image data URLs in both Website Studio image-source validation and generated HTML rendering.
+- Rejects malformed padding forms and non-zero unused pad bits (for example `AB==` and `AAB=`) while retaining canonical padded payloads and complete four-character groups.
+- Added regression cases in `tests/website-images.test.js` and `tests/website-renderer.test.js`.
+- Source commits: `956de8a9f16e5b2b0b140f8b3fb64f162a97ef26`, `e2b669293cdccd1cc2764d473c2d82ff41256eff`; test commits: `3a8b4e2aece3834bd02aac697a779537ad1d6f9a`, `58990f5e0f3e4bd89347644aa2357f6ba2188629`.
+- Initial CI attempt exposed a duplicate helper declaration in the renderer; removed the duplicate in commit `7dcb744c04e946d1b2d336c0b81fe7777c718050`.
+- Exact-head Build Check `47273615828` at `7dcb744c04e946d1b2d336c0b81fe7777c718050`: **372/372 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Feature Validation / Preview homepage remains blocked by Cloudflare Access HTTP 403; deployed Preview app/API runtime is not verified.
+- Feature branch only. Production `main`, Pages/Access configuration, Production D1/R2 and live payments remain unchanged; PR #16 remains Draft/unmerged.
+
+
+## 2026-12-04 — WS-SEC-040 ZIP import size metadata fail-closed validation
+
+- Hardened `archiveEntrySize` so missing, string-coerced, negative, or unsafe-integer uncompressed-size metadata returns `Infinity` rather than zero. Existing aggregate (15 MB), selected HTML (5 MB), and per-image (200 KB / 750 KB aggregate) checks now reject malformed metadata instead of treating it as a zero-byte entry.
+- Added regression coverage for missing, string, negative and unsafe-integer size metadata.
+- Source commit: `97b2b8682849ea230e793a458b1b1819f48bfbad`; test commit: `e96595ddfaa574551077f90d86193092b50c011a`.
+- Exact-head Build Check `47274476075` at `e96595ddfaa574551077f90d86193092b50c011a`: **372/372 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Feature Validation `47274476175`: tests/build passed; Preview smoke still fails with Cloudflare Access HTTP 403, so deployed Preview runtime remains unverified.
+- Preview remains blocked by Cloudflare Access HTTP 403. Feature branch only; Production unchanged.
+
+
+## 2026-12-04 — WS-SEC-041 ZIP import base-path validation
+
+- Hardened relative asset resolution to validate the imported HTML entry path as untrusted input too. Absolute paths, drive-qualified segments, backslashes, control characters, and `.` / `..` segments in the base entry are rejected before resolving image/CSS assets.
+- Added regression tests for traversal, absolute, drive-qualified, and backslash base paths.
+- Source/test commits: `5a03095afa3a42c96ea8d402830cebb7c794f261`, `de46410bb730678dc97cc911a5efe74d04051ca8`; follow-up correction `432a370141ad0d33b7d0f76586ea45f018f7010c` ensures the single-backslash and control-character guard is exact.
+- Exact-head Build Check `47274831212` at `432a370141ad0d33b7d0f76586ea45f018f7010c`: **373/373 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Feature Validation `47274831255`: tests/build passed; deployed Preview smoke remains blocked by Cloudflare Access HTTP 403.
+
+
+## 2026-12-04 — WS-REC-001 Visible local autosave failure handling
+
+- Added a testable current-project persistence helper. It distinguishes storage quota exhaustion from unavailable storage and does not overwrite the prior snapshot when `setItem` fails.
+- Debounced autosave and pagehide/navigation flush now surface an actionable message asking the user to export a Private JSON backup if local persistence fails; failures are no longer console-only.
+- Regression tests cover successful serialization, quota failure preserving the previous snapshot, unavailable storage, and serialization errors.
+- Source commits: `f593beda15d421bd698b626565106d67d79f9ab3`, `aa424e8b9a5c0a1698a0d2975db47ad7031069ad`; test commit `a18895f8d22e8c6047038a231887d5ebcd08b659`.
+- Exact-head Build Check `47275174558` at `a18895f8d22e8c6047038a231887d5ebcd08b659`: **376/376 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Feature Validation `47275174543`: tests/build passed; Preview smoke failed on Cloudflare Access HTTP 403. Deployed Preview runtime remains unverified.
+
+
+## 2026-12-04 — WS-REC-002 Damaged local history and project recovery
+
+- Added `parseWebsiteHistory` to parse local restore points defensively: malformed JSON/non-array history fails closed; invalid entries are skipped; only entries with a positive safe-integer version, valid timestamp and object project snapshot are exposed; newest five valid entries are retained.
+- Local History now reports damaged storage without touching the saved project and explains when invalid entries were skipped.
+- Restore History and opening a saved project now catch malformed/unrestorable snapshots and leave the current editor content unchanged.
+- Regression tests cover mixed valid/damaged entries, malformed JSON, non-array history, empty history, and five-entry retention.
+- Source commits: `152057e93ae0751b39b013c3638839103f7d3925`, `08ad21517ef57b658abcd018486d50af8b7445e7`; test commit `082e8e432cf0675b0521e6b5dc7d19c1a2c0ca26`.
+- Exact-head Build Check `47275432641` at `082e8e432cf0675b0521e6b5dc7d19c1a2c0ca26`: **379/379 tests passed, 0 failed, 0 skipped; Vite production build passed**.
+- Feature Validation `47275432616`: test/build step passed; Preview smoke failed because homepage returned Cloudflare Access HTTP 403. Deployed Preview runtime remains unverified.
+
+
+## 2026-12-04 — WS-PAY-029 / WS-PAY-030 validation reconciliation
+
+- Reconciled the two earlier traceability rows against the current feature-branch test files and the later exact-head aggregate Build Check.
+- WS-PAY-029 coverage is present in both partial and legacy full-refund routes: explicit Razorpay-declared `failed` results return `success:false` / HTTP 502, preserve provider refund reference/status, and do not mark the order/payment refunded.
+- WS-PAY-030 coverage is present in both idempotent replay paths: a stored failed refund remains `success:false` / HTTP 502 and is not converted into success on replay.
+- Current tests include `partial refund idempotent replay preserves provider failure` and `legacy full refund idempotent replay preserves provider failure`; test files are `tests/website-store-partial-refunds.test.js` and `tests/website-store-refunds.test.js`.
+- Aggregate exact-head Build Check `47275432641` at `082e8e432cf0675b0521e6b5dc7d19c1a2c0ca26` passed **379/379 tests, 0 failed, 0 skipped; Vite production build passed**. This later full-suite run includes the current payment regression tests; it is not a live Razorpay transaction.
+- Status: source + regression tests + aggregate CI verified. Live/Preview end-to-end payment/refund acceptance remains OPEN because the deployed Preview smoke is blocked by Cloudflare Access HTTP 403. No Production merge/deployment, D1 mutation, credential activation, or live Razorpay transaction.
+- Next payment release gate: resolve Preview-only Cloudflare Access authorization safely, then verify authenticated Preview app/API/D1 runtime before any merchant test. Production remains unchanged.
+
+
+## 2026-12-04 — Development control database restored and rebuilt
+
+- Restored the active resume state from the existing Development Diary, Implementation Traceability, Completion Plan, Master Plan, Preview Readiness record and open PR #16.
+- Created the new canonical recovery/index file `docs/WEBSITE-STUDIO-DEVELOPMENT-CONTROL-DB.md` (commit `19a902bb13f6b19194e032013ad93078e644ef30`). It preserves the existing WS task IDs and records the exact verified checkpoint, source/test commits, CI run, Preview blocker, Production safety state, media/R2 and Razorpay status, and the per-step recording template.
+- The owner-reported historic 420–422 counter is explicitly preserved as **not yet reconciled**. The recovered exact-head Build Check currently visible in the diary is `47275432641` with **379/379 tests passed**. This evidence mismatch does not disprove the owner's recollection; no numeric step was invented and work is not restarted from step 1.
+- Restored resume pointer: after `WS-REC-002`, on `website-store-refund-write-ack-hardening`; PR #16 is Draft/open/unmerged, head `03597ec5ba5039725955e4cce7bd25502ebd4acf`, base `website-store-financial-ledger`.
+- Current Preview runtime blocker remains Cloudflare Access HTTP 403. Production `main`, Production D1, Access policies and live Razorpay activity remain unchanged. No paid Cloudflare resource or plan was enabled.
+- **Recording rule reaffirmed:** every next small/large completed substep must be appended to the control DB and this diary in the same work session, with exact commits and CI/runtime evidence; read both files back from GitHub before reporting it saved.
+
+
+## 2026-12-05 — Resume checkpoint reconciliation (GitHub evidence)
+
+- Re-read repository metadata, active branch, PR #16, current PR head, tracking documents and Actions history before continuing. Active branch / PR #16 head: `3b22a81f88ce48eecbe93e415a90dfc4939c4821`; PR #16 remains Draft/open/unmerged, based on `website-store-financial-ledger` at `f66335c9eafd4f4a94b5df922010603f64a1cd72`.
+- The latest PR #16 Cloudflare Pages deployment comment reports a successful deployment for `3b22a81` at `https://7263ef40.ai-creation-universe.pages.dev`. This is deployment evidence only, not Preview app/API/D1 acceptance.
+- The latest exact-head successful Website Studio Build Check found in the recovered branch history remains run `47275432641` at `082e8e432cf0675b0521e6b5dc7d19c1a2c0ca26`: **379/379 passed, 0 failed, 0 skipped; Vite production build passed**. No matching Build Check or Feature Validation run for current PR #16 head `3b22a81` was found in the inspected branch Actions history. Do not present 379 as validation of the current head.
+- PR #16's current body additionally records WS-PAY-026–035, WS-PERF-001/002, WS-SEC-035–041 and WS-REC-001/002. The diary/control resume pointer had remained at `03597ec...`; this entry corrects that stale pointer and directs the next session to reconcile the later task increments against the Master Roadmap and Traceability.
+- Historic owner-reported **420–422** count remains **NOT RECONCILED**. The initial recovery pass across the current branch Actions history, selected Website Studio branches, and exact-text code search did not return a matching 420/420 or 422/422 record. This limited search does not disprove the owner's recollection; continue searching accessible relevant branches and run history, and do not invent or reset the count.
+- Preview runtime remains blocked/unverified by Cloudflare Access HTTP 403 / Pages Preview Access setup. No Access policy was changed, no paid plan/resource or R2 was enabled, no live Razorpay transaction occurred, and Production `main` / Production D1 remain unchanged. PR #16 was not merged.
+- **Next:** reconcile all remaining Unified Master Roadmap Phase 1A–1F requirements against current source and Traceability, continue recovery of the 420–422 evidence, then assign the next genuine incomplete development task a stable WS ID. Final QA and Game Studio remain deferred.
+- The matching resume-index update was committed to `docs/WEBSITE-STUDIO-DEVELOPMENT-CONTROL-DB.md` in commit `832e9fafc264b2247d8e6bbe1a8ff9291c1ff7ce`.
+
+
+## 2026-12-05 — Correction: Production main has a new commit
+
+- A complete GitHub branch-head read corrected the earlier assumption that Production `main` was unchanged. Current `main` head is `363ebafc52a1ab17ac70d00ec972be2f53f47c65`, parent `b5f5ad1eef6e51defbd337790f5d88a78a8acb1a`.
+- Commit `363ebaf` (2026-12-04 06:59 UTC) adds `src/studio/website-history.js` with bounded undo/redo history helper functions (38 lines). GitHub Actions Build Check `47285656948` on `main` completed successfully; both regression-test and production-build steps succeeded.
+- The commit-status API returned no deployment status entries. This audit does not establish whether Cloudflare Pages Production deployed this commit; Production deployment status is **NOT VERIFIED**. No further write, merge or deployment to `main` was performed during this session.
+- This correction supersedes any statement above that `main` is unchanged. The active development PR #16 remains Draft/open/unmerged on its separate branch.
+- Matching correction was recorded in `docs/WEBSITE-STUDIO-DEVELOPMENT-CONTROL-DB.md` (commit `f080f2110c315365738db9728d7ba9898224a14d`).

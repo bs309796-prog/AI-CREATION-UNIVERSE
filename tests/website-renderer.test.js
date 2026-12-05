@@ -52,6 +52,20 @@ test("website renderer permits HTTPS and safe local image paths", () => {
   assert.ok(renderWithImage("data:image/png;base64,aGVsbG8=").includes('src="data:image/png;base64,aGVsbG8="'));
 });
 
+test("website renderer suppresses referrer leakage for external hero images", () => {
+  const html = renderWithImage("https://cdn.example.com/hero.webp");
+  assert.match(html, /<img class="hero-image"[^>]*referrerpolicy="no-referrer"/);
+  assert.match(html, /<img class="hero-image"[^>]*decoding="async"/);
+});
+
+test("website renderer rejects malformed raster data URL base64 padding", () => {
+  for (const payload of ["A===", "AA=A", "AAAA====", "abcde", "AA==AAAA", "AB==", "AAB="]) {
+    const html = renderWithImage(`data:image/png;base64,${payload}`);
+    assert.doesNotMatch(html, /class="hero-image"/, payload);
+  }
+  assert.match(renderWithImage("data:image/png;base64,aGVsbG8="), /class="hero-image"/);
+});
+
 test("website renderer rejects insecure and unsafe image URLs", () => {
   for (const image of [
     "http://cdn.example.com/hero.webp",
