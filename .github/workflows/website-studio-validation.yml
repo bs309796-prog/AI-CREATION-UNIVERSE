@@ -35,6 +35,11 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Check Preview Access provisioner syntax
+        run: |
+          node --check scripts/preview-access-policy.mjs
+          node --check scripts/provision-preview-access.mjs
+
       - name: Run regression tests
         run: npm test
 
