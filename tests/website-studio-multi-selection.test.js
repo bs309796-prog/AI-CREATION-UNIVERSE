@@ -22,7 +22,8 @@ test("multi-section alignment is disabled until at least two sections are select
 });
 
 test("changing active page clears prior multi-selection", () => {
-  assert.match(editor, /useEffect\(\(\) => \{\s*setSelectedSectionIds\(\[\]\);\s*\}, \[activePageId\]\)/);
+  assert.match(editor, /useEffect\(\(\) => \{\s*if \(preserveSectionSelectionPageRef\.current === activePageId\)[\s\S]*?setSelectedSectionIds\(\[\]\);\s*\}, \[activePageId\]\)/);
+  assert.match(editor, /setActivePageId\(page\.id\); setActiveSectionId\(null\); setSelectedSectionIds\(\[\]\);/);
 });
 
 
