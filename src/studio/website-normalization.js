@@ -23,6 +23,7 @@ export function normalizeWebsitePages(inputPages, {
   safeLinkTarget,
   safeImageSource,
   safeMediaUrl,
+  safeVideoCaptionsUrl,
   normalizeSectionDesign
 }) {
   if (typeof nextId !== "function" || typeof slugify !== "function") {
@@ -79,6 +80,9 @@ export function normalizeWebsitePages(inputPages, {
         iconImage: typeof safeImageSource === "function" ? safeImageSource(section.iconImage) : "",
         videoUrl: typeof safeMediaUrl === "function" ? safeMediaUrl(section.videoUrl) : "",
         audioUrl: typeof safeMediaUrl === "function" ? safeMediaUrl(section.audioUrl) : "",
+        videoCaptionsUrl: typeof safeVideoCaptionsUrl === "function" ? safeVideoCaptionsUrl(section.videoCaptionsUrl) : "",
+        videoCaptionsLanguage: /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$/.test(String(section.videoCaptionsLanguage || "en").trim().slice(0, 12))
+          ? String(section.videoCaptionsLanguage || "en").trim().slice(0, 12) : "en",
         videoCaption: String(section.videoCaption || "").slice(0, 300),
         audioCaption: String(section.audioCaption || "").slice(0, 300),
         ...(typeof normalizeSectionDesign === "function" ? normalizeSectionDesign(section) : {}),
