@@ -1,23 +1,11 @@
 import { safeImageSource } from "./website-images.js";
 
 const MEDIA_ASSET_TYPES = new Set(["image", "icon", "font", "video", "audio"]);
-const MEDIA_FOLDER_LIMIT = 100;
-const MEDIA_FOLDER_NAME_LIMIT = 32;
-const MEDIA_FOLDER_KEY = /^media-[a-f0-9]{16}$/i;
-
-function safeFolderName(value) {
-  return String(value || "")
-    .replace(/[\u0000-\u001f\u007f]/g, "")
-    .replace(/[\\/]/g, "-")
-    .trim()
-    .slice(0, MEDIA_FOLDER_NAME_LIMIT);
-}
+const FONT_DATA_URL = /^data:font\/(woff2?|ttf|otf);base64,[A-Za-z0-9+/]+={0,2}$/i;
 
 function safeHttpsSource(value) {
-  const source = String(value || "").trim();
-  if (source.length > 2048 || !/^https:\/\//i.test(source)) return "";
   try {
-    const url = new URL(source);
+    const url = new URL(String(value || "").trim());
     return url.protocol === "https:" && url.hostname && !url.username && !url.password ? url.href : "";
   } catch {
     return "";
@@ -26,70 +14,20 @@ function safeHttpsSource(value) {
 
 function safeMediaSource(type, source) {
   if (type === "image" || type === "icon") return safeImageSource(source);
-  if (type === "font") {
-    return /^data:font\/(?:woff2?|ttf|otf);base64,[a-z0-9+/=]+$/i.test(source) ? source : "";
-  }
+  if (type === "font") return FONT_DATA_URL.test(source) ? source : safeHttpsSource(source);
   if (type === "video" || type === "audio") return safeHttpsSource(source);
   return "";
-}
-
-function estimateDataUrlBytes(value) {
-  const match = String(value || "").match(/;base64,([a-z0-9+/=]+)$/i);
-  if (!match) return 0;
-  const base64 = match[1];
-  const padding = base64.endsWith("==") ? 2 : base64.endsWith("=") ? 1 : 0;
-  return Math.max(0, Math.floor(base64.length * 3 / 4) - padding);
-}
-
-function stableHash(value) {
-  const input = String(value || "");
-  let first = 0x811c9dc5;
-  let second = 0x9e3779b9;
-  for (let index = 0; index < input.length; index += 1) {
-    const code = input.charCodeAt(index);
-    first = Math.imul(first ^ code, 0x01000193);
-    second = Math.imul(second ^ code, 0x85ebca6b);
-  }
-  return (first >>> 0).toString(16).padStart(8, "0") +
-    (second >>> 0).toString(16).padStart(8, "0");
-}
-
-function displayName(source, fallback) {
-  if (!String(source || "").startsWith("https://")) return String(fallback || "Uploaded asset").trim().slice(0, 80);
-  try {
-    const part = new URL(source).pathname.split("/").filter(Boolean).pop();
-    return decodeURIComponent(part || "").slice(0, 80) || String(fallback || "Remote asset").slice(0, 80);
-  } catch {
-    return String(fallback || "Remote asset").slice(0, 80);
-  }
-}
-
-export function stableMediaId(type, source) {
-  return "media-" + stableHash(String(type || "asset") + "\u0000" + String(source || ""));
-}
-
-export function normalizeMediaFolders(value) {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
-  const folders = {};
-  for (const [id, rawName] of Object.entries(value).slice(0, MEDIA_FOLDER_LIMIT)) {
-    if (!MEDIA_FOLDER_KEY.test(id)) continue;
-    const name = safeFolderName(rawName);
-    if (name && name.toLowerCase() !== "unsorted") folders[id] = name;
-  }
-  return folders;
 }
 
 export function normalizeMediaAsset(asset) {
   if (!asset || typeof asset !== "object") return null;
   const id = String(asset.id || "").trim().slice(0, 100);
-  const name = String(asset.name || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 120);
+  const name = String(asset.name || "").trim().slice(0, 120);
   const type = MEDIA_ASSET_TYPES.has(asset.type) ? asset.type : "";
-  const rawSource = typeof asset.source === "string" ? asset.source.trim() : "";
-  if (!/^[A-Za-z0-9_-]{1,100}$/.test(id) || !name || !type || !rawSource || rawSource.length > 1_000_000) return null;
-  const source = safeMediaSource(type, rawSource);
-  if (!source) return null;
-  const folder = safeFolderName(asset.folder || "Unsorted") || "Unsorted";
-  const alt = String(asset.alt || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 180);
+  const source = typeof asset.source === "string" ? safeMediaSource(type, asset.source) : "";
+  if (!id || !name || !type || !source || source.length > 1_000_000) return null;
+  const folder = String(asset.folder || "Unsorted").trim().slice(0, 80) || "Unsorted";
+  const alt = String(asset.alt || "").trim().slice(0, 180);
   return { id, name, type, source, folder, alt };
 }
 
@@ -97,7 +35,7 @@ export function addMediaAsset(assets, asset) {
   const normalized = normalizeMediaAsset(asset);
   if (!normalized) return { assets: Array.isArray(assets) ? assets : [], added: false };
   const current = Array.isArray(assets) ? assets : [];
-  if (current.length >= 100 || current.some(item => item?.id === normalized.id)) {
+  if (current.some(item => item?.id === normalized.id)) {
     return { assets: current, added: false };
   }
   return { assets: [...current, normalized], added: true };
@@ -116,6 +54,154 @@ export function removeMediaAsset(assets, assetId) {
   return (Array.isArray(assets) ? assets : []).filter(item => item?.id !== assetId);
 }
 
+export function normalizeMediaFolderAssignments(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const result = {};
+  for (const [rawId, rawFolder] of Object.entries(value).slice(0, 200)) {
+    const id = String(rawId || "").trim().slice(0, 100);
+    const folder = String(rawFolder || "").trim().replace(/\s+/g, " ").slice(0, 80);
+    if (id && folder && folder.toLowerCase() !== "unsorted") result[id] = folder;
+  }
+  return result;
+}
+
+export function updateMediaFolderAssignment(assignments, assetId, folder) {
+  const next = normalizeMediaFolderAssignments(assignments);
+  const id = String(assetId || "").trim().slice(0, 100);
+  const normalizedFolder = String(folder || "").trim().replace(/\s+/g, " ").slice(0, 80);
+  if (!id) return next;
+  if (!normalizedFolder || normalizedFolder.toLowerCase() === "unsorted") delete next[id];
+  else next[id] = normalizedFolder;
+  return next;
+}
+
+export function pruneMediaFolderAssignments(assignments, assets) {
+  const validIds = new Set((Array.isArray(assets) ? assets : []).map(asset => asset?.id).filter(Boolean));
+  return Object.fromEntries(Object.entries(normalizeMediaFolderAssignments(assignments)).filter(([id]) => validIds.has(id)));
+}
+
+function stableMediaAssetId(type, source) {
+  let first = 2166136261;
+  let second = 2246822519;
+  for (let index = 0; index < source.length; index += 1) {
+    const code = source.charCodeAt(index);
+    first = Math.imul(first ^ code, 16777619) >>> 0;
+    second = Math.imul(second ^ code, 3266489917) >>> 0;
+  }
+  return type + "-" + first.toString(36) + "-" + second.toString(36) + "-" + source.length.toString(36);
+}
+
+export function collectWebsiteMediaAssets(website) {
+  const assets = new Map();
+  const folders = normalizeMediaFolderAssignments(website?.mediaFolders);
+  const add = (type, rawSource, name, alt, usage) => {
+    const source = safeMediaSource(type, rawSource);
+    if (!source) return;
+    const baseId = stableMediaAssetId(type, source);
+    let id = baseId;
+    let suffix = 2;
+    while (assets.has(id) && assets.get(id).source !== source) id = baseId + "-" + suffix++;
+    const existing = assets.get(id);
+    if (existing) {
+      if (!existing.usages.some(item => item.label === usage.label)) existing.usages.push(usage);
+      return;
+    }
+    assets.set(id, {
+      id,
+      name: String(name || type).trim().slice(0, 120) || type,
+      type,
+      source,
+      folder: folders[id] || "Unsorted",
+      alt: String(alt || "").trim().slice(0, 180),
+      usages: [usage]
+    });
+  };
+
+  if (Array.isArray(website?.pages)) {
+    for (const page of website.pages) {
+      if (page?.socialImageUrl) {
+        add("image", page.socialImageUrl, (page.title || "Page") + " social image", page.title || "", {
+          kind: "page", pageId: page.id, field: "socialImageUrl", label: (page.title || "Page") + " · Social image"
+        });
+      }
+      for (const section of Array.isArray(page?.sections) ? page.sections : []) {
+        const label = (page.title || "Page") + " · " + (section.title || section.type || "Section");
+        if (section?.image) add("image", section.image, (section.title || page.title || "Section") + " image", section.imageAlt || section.title || "", {
+          kind: "section", pageId: page.id, sectionId: section.id, field: "image", label: label + " · Image"
+        });
+        if (section?.heroBackgroundImage) add("image", section.heroBackgroundImage, (section.title || page.title || "Section") + " background", section.imageAlt || section.title || "", {
+          kind: "section", pageId: page.id, sectionId: section.id, field: "heroBackgroundImage", label: label + " · Hero background"
+        });
+        if (section?.iconImage) add("icon", section.iconImage, (section.title || page.title || "Section") + " icon", "", {
+          kind: "section", pageId: page.id, sectionId: section.id, field: "iconImage", label: label + " · Icon"
+        });
+        if (section?.videoUrl) add("video", section.videoUrl, (section.title || page.title || "Section") + " video", "", {
+          kind: "section", pageId: page.id, sectionId: section.id, field: "videoUrl", label: label + " · Video"
+        });
+        if (section?.audioUrl) add("audio", section.audioUrl, (section.title || page.title || "Section") + " audio", "", {
+          kind: "section", pageId: page.id, sectionId: section.id, field: "audioUrl", label: label + " · Audio"
+        });
+      }
+    }
+  }
+
+  if (website?.seo?.faviconUrl) {
+    add("image", website.seo.faviconUrl, (website.name || "Website") + " favicon", "Website favicon", {
+      kind: "site", field: "faviconUrl", label: "Website · Favicon"
+    });
+  }
+
+  for (const font of Array.isArray(website?.customFonts) ? website.customFonts : []) {
+    if (!font?.dataUrl) continue;
+    add("font", font.dataUrl, font.name || "Custom font", "", {
+      kind: "font", fontId: font.id, fontName: font.name, label: "Theme · " + (font.name || "Custom font")
+    });
+  }
+
+  return [...assets.values()];
+}
+
+export function removeMediaAssetReferences(website, assetId) {
+  const asset = collectWebsiteMediaAssets(website).find(item => item.id === assetId);
+  if (!asset) return website;
+  const pages = (Array.isArray(website.pages) ? website.pages : []).map(page => {
+    let nextPage = page;
+    for (const usage of asset.usages) {
+      if (usage.kind === "page" && usage.pageId === page.id) {
+        nextPage = { ...nextPage, [usage.field]: "" };
+      }
+      if (usage.kind === "section" && usage.pageId === page.id) {
+        const sections = (Array.isArray(nextPage.sections) ? nextPage.sections : []).map(section =>
+          section.id === usage.sectionId ? { ...section, [usage.field]: "" } : section
+        );
+        nextPage = { ...nextPage, sections };
+      }
+    }
+    return nextPage;
+  });
+  const siteUsage = asset.usages.some(usage => usage.kind === "site" && usage.field === "faviconUrl");
+  const fontUsages = asset.usages.filter(usage => usage.kind === "font");
+  const customFonts = fontUsages.length
+    ? (Array.isArray(website.customFonts) ? website.customFonts : []).filter(font => !fontUsages.some(usage => usage.fontId === font.id))
+    : website.customFonts;
+  const removedFontNames = new Set(fontUsages.map(usage => usage.fontName));
+  const theme = removedFontNames.size ? {
+    ...website.theme,
+    font: removedFontNames.has(String(website.theme?.font || "").replace(/^"|"(?=, sans-serif$)/g, "").replace(/, sans-serif$/, "")) ? "Arial, sans-serif" : website.theme?.font,
+    headingFont: removedFontNames.has(String(website.theme?.headingFont || "").replace(/^"|"(?=, sans-serif$)/g, "").replace(/, sans-serif$/, "")) ? "Arial, sans-serif" : website.theme?.headingFont
+  } : website.theme;
+  const mediaFolders = normalizeMediaFolderAssignments(website.mediaFolders);
+  delete mediaFolders[assetId];
+  return {
+    ...website,
+    pages,
+    seo: siteUsage ? { ...website.seo, faviconUrl: "" } : website.seo,
+    customFonts,
+    theme,
+    mediaFolders
+  };
+}
+
 export function searchMediaAssets(assets, { query = "", type = "all", folder = "all" } = {}) {
   const normalized = String(query).trim().toLocaleLowerCase();
   return (Array.isArray(assets) ? assets : []).filter(asset => {
@@ -123,111 +209,14 @@ export function searchMediaAssets(assets, { query = "", type = "all", folder = "
     if (type !== "all" && asset.type !== type) return false;
     if (folder !== "all" && asset.folder !== folder) return false;
     if (!normalized) return true;
-    return [asset.name, asset.alt, asset.folder, asset.type]
+    return [asset.name, asset.alt, asset.folder, asset.type, ...(asset.usages || []).map(item => item.label)]
       .some(value => String(value || "").toLocaleLowerCase().includes(normalized));
   });
 }
 
 export function listMediaFolders(assets) {
-  return [...new Set([
-    "Unsorted",
-    ...(Array.isArray(assets) ? assets : [])
-      .filter(asset => asset && MEDIA_ASSET_TYPES.has(asset.type))
-      .map(asset => safeFolderName(asset.folder) || "Unsorted")
-  ])].sort((a, b) => a === "Unsorted" ? -1 : b === "Unsorted" ? 1 : a.localeCompare(b));
-}
-
-export function collectWebsiteMediaAssets(website) {
-  const folders = normalizeMediaFolders(website?.mediaFolders);
-  const assets = new Map();
-  const add = (type, rawSource, fallbackName, alt, usage) => {
-    const source = safeMediaSource(type, String(rawSource || "").trim());
-    if (!source) return;
-    const id = stableMediaId(type, source);
-    const existing = assets.get(id);
-    if (existing) {
-      existing.usageCount += 1;
-      if (existing.usageLabels.length < 8 && usage) existing.usageLabels.push(usage);
-      return;
-    }
-    assets.set(id, {
-      id,
-      name: displayName(source, fallbackName),
-      type,
-      source,
-      folder: folders[id] || "Unsorted",
-      alt: String(alt || "").slice(0, 180),
-      sizeBytes: estimateDataUrlBytes(source),
-      usageCount: 1,
-      usageLabels: usage ? [usage] : []
-    });
-  };
-
-  for (const page of Array.isArray(website?.pages) ? website.pages : []) {
-    const pageName = String(page?.title || "Page").slice(0, 80);
-    add("image", page?.socialImageUrl, pageName + " social image", pageName + " social preview", pageName + " / Social preview");
-    for (const section of Array.isArray(page?.sections) ? page.sections : []) {
-      const sectionName = String(section?.title || section?.type || "Section").slice(0, 80);
-      add("image", section?.image, section?.imageAlt || sectionName, section?.imageAlt || sectionName, pageName + " / " + sectionName + " / Image");
-      add("image", section?.heroBackgroundImage, sectionName + " background", section?.imageAlt || sectionName, pageName + " / " + sectionName + " / Hero background");
-      add("icon", section?.iconImage, sectionName + " icon", section?.imageAlt || sectionName, pageName + " / " + sectionName + " / Icon");
-    }
-  }
-  add("icon", website?.seo?.faviconUrl, "Website favicon", "Website favicon", "Website / Favicon");
-
-  for (const font of Array.isArray(website?.customFonts) ? website.customFonts : []) {
-    if (!font || typeof font.dataUrl !== "string") continue;
-    const id = stableMediaId("font", String(font.id || "") + "\u0000" + font.dataUrl);
-    const family = '"' + String(font.name || "Custom Font") + '", sans-serif';
-    const usageLabels = [];
-    if (website?.theme?.font === family) usageLabels.push("Website / Body typography");
-    if (website?.theme?.headingFont === family) usageLabels.push("Website / Heading typography");
-    const normalized = normalizeMediaAsset({
-      id, name: font.name || "Custom Font", type: "font", source: font.dataUrl, folder: folders[id] || "Unsorted", alt: "Custom font"
-    });
-    if (normalized) assets.set(id, {
-      ...normalized, fontId: String(font.id || ""), family,
-      sizeBytes: estimateDataUrlBytes(font.dataUrl),
-      usageCount: usageLabels.length, usageLabels
-    });
-  }
-  return Array.from(assets.values()).sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name));
-}
-
-export function removeMediaAssetFromWebsite(website, asset) {
-  if (!website || !asset) return website;
-  const mediaFolders = { ...normalizeMediaFolders(website.mediaFolders) };
-  delete mediaFolders[asset.id];
-  if (asset.type === "font") {
-    const fallback = "Arial, sans-serif";
-    return {
-      ...website,
-      mediaFolders,
-      customFonts: (website.customFonts || []).filter(font => font.id !== asset.fontId),
-      theme: {
-        ...website.theme,
-        font: website.theme?.font === asset.family ? fallback : website.theme?.font,
-        headingFont: website.theme?.headingFont === asset.family ? fallback : website.theme?.headingFont
-      }
-    };
-  }
-  const imageFields = asset.type === "icon" ? ["iconImage"] : ["image", "heroBackgroundImage"];
-  const pages = (website.pages || []).map(page => ({
-    ...page,
-    socialImageUrl: asset.type === "image" && page.socialImageUrl === asset.source ? "" : page.socialImageUrl,
-    sections: (page.sections || []).map(section => {
-      const next = { ...section };
-      for (const field of imageFields) if (next[field] === asset.source) next[field] = "";
-      return next;
-    })
-  }));
-  return {
-    ...website,
-    mediaFolders,
-    pages,
-    seo: {
-      ...website.seo,
-      faviconUrl: asset.type === "icon" && website.seo?.faviconUrl === asset.source ? "" : website.seo?.faviconUrl
-    }
-  };
+  return [...new Set((Array.isArray(assets) ? assets : [])
+    .filter(asset => asset && MEDIA_ASSET_TYPES.has(asset.type))
+    .map(asset => String(asset.folder || "Unsorted").trim() || "Unsorted"))]
+    .sort((a, b) => a.localeCompare(b));
 }
