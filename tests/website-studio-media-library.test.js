@@ -313,3 +313,14 @@ test("embedded image quota includes page social previews and site favicon", () =
   assert.equal(getEmbeddedImagePayloadSize(website), total);
   assert.equal(canReuseEmbeddedImage(website, "hero", "image", incoming, total - section.length + incoming.length - 1), false);
 });
+
+
+test("standalone library storage deduplicates the same embedded image across image and icon types", () => {
+  const source = "data:image/png;base64,AA==";
+  const assets = normalizeMediaLibraryAssets([
+    { id: "image-copy", name: "Hero image", type: "image", source, folder: "Brand" },
+    { id: "icon-copy", name: "Same icon", type: "icon", source, folder: "Icons" }
+  ]);
+  assert.equal(assets.length, 1);
+  assert.equal(assets[0].source, source);
+});
