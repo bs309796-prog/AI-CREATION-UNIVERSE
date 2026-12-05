@@ -12,3 +12,13 @@ export function toggleWebsiteStudioSectionSelection(currentSelection, sectionId,
 
   return { selectedSectionIds, activeSectionId: nextActiveSectionId };
 }
+
+export function removeWebsiteStudioSectionFromSelection(currentSelection, sectionId, activeSectionId) {
+  const selection = Array.isArray(currentSelection) ? currentSelection : [];
+  const selectedSectionIds = selection.filter(id => id !== sectionId);
+  const nextActiveSectionId = activeSectionId !== sectionId && selectedSectionIds.includes(activeSectionId)
+    ? activeSectionId
+    : selectedSectionIds[selectedSectionIds.length - 1] || null;
+
+  return { selectedSectionIds, activeSectionId: nextActiveSectionId };
+}
