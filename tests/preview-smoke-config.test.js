@@ -36,3 +36,10 @@ test("Preview smoke includes safe response diagnostics for HTTP 403 failures", (
   assert.ok(smoke.includes('new URL(page.url).host'));
   assert.ok(smoke.includes('body.slice(0, 350)'));
 });
+
+test("Preview smoke verifies the enabled isolated D1 health endpoint without legacy tournament tables", () => {
+  assert.ok(smoke.includes('new URL("/api/preview-health", baseUrl)'));
+  assert.ok(smoke.includes("apiData.previewDatabaseIsolated !== true"));
+  assert.ok(smoke.includes("apiData.databaseAvailable !== true"));
+  assert.ok(!smoke.includes('new URL("/api/tournaments", baseUrl)'));
+});
