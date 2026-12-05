@@ -3,7 +3,10 @@ function getAttribute(element, name) {
 }
 
 function isBundledOrPortableReference(value) {
-  return /^(?:https:\/\/|data:|blob:|#|mailto:|tel:)/i.test(String(value || "").trim());
+  // Blob URLs are scoped to the creating browser context and cannot survive a
+  // reload or be relied on by an exported/imported project. Flag them just like
+  // other local, non-portable references instead of treating them as durable.
+  return /^(?:https:\/\/|data:|#|mailto:|tel:)/i.test(String(value || "").trim());
 }
 
 export function countUnbundledAssetReferences(elements) {
@@ -24,17 +27,17 @@ export function countUnbundledNavigationReferences(elements) {
 
 export function countUnbundledStylesheetReferences(elements) {
   return Array.from(elements || []).filter(element => {
-    const rel = getAttribute(element, "rel").toLowerCase().split(/\s+/);
+    const rel = getAttribute(element, "rel").toLowerCase().split(/\\s+/);
     const href = getAttribute(element, "href");
     return rel.includes("stylesheet") && Boolean(href) && !/^https:\/\//i.test(href);
   }).length;
 }
 
 export function countUnbundledCssReferences(stylesheets) {
-  const source = Array.isArray(stylesheets) ? stylesheets.join("\n") : String(stylesheets || "");
+  const source = Array.isArray(stylesheets) ? stylesheets.join("\\n") : String(stylesheets || "");
   const references = [
-    ...source.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))\s*\)/gi),
-    ...source.matchAll(/@import\s+(?:"([^"]+)"|'([^']+)')/gi)
+    ...source.matchAll(/url\\(\\s*(?:"([^"]*)"|'([^']*)'|([^)]*))\\s*\\)/gi),
+    ...source.matchAll(/@import\\s+(?:"([^"]+)"|'([^']+)')/gi)
   ];
   return references.filter(match => {
     const value = (match[1] ?? match[2] ?? match[3] ?? "").trim();
