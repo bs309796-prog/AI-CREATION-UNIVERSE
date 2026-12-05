@@ -116,3 +116,12 @@ test("counts media sources rejected by the HTML import image-source sanitizer", 
   ];
   assert.equal(countUnbundledAssetReferences(references), 3);
 });
+
+
+test("counts CSS-escaped url() and @import references after token normalization", () => {
+  const css = [
+    ".hero{background:u\\72l('../images/hero.webp')}",
+    "@\\69mport 'theme.css';"
+  ];
+  assert.equal(countUnbundledCssReferences(css), 2);
+});
