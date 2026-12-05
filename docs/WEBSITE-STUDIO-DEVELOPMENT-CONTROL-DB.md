@@ -399,3 +399,11 @@ Append one record per independently completed substep with: permanent WS task ID
 - Preview smoke failed at the initial homepage request with HTTP 403 from Cloudflare Access (cf-ray a64f57703cb8a1dd-MSP). This is an external access gate; no Preview app shell/API/browser/device behavior was verified.
 - WS-ED-014 and WS-ED-015 remain IN PROGRESS: automated source/test/build evidence is now green, but import UI, rendered images/CSS, ZIP/folder round-trip and Android/desktop acceptance remain outstanding. Do not mark DONE based on CI alone.
 - PR #13 remains OPEN/DRAFT/UNMERGED. Production main, Production D1, Access policies/secrets and live deployment unchanged. No paid plan/resources or spending.
+
+
+## 2026-12-05 — Imported form safety: external form-associated controls
+- Additional adversarial review found that HTML controls can be associated with a form from outside its DOM subtree using the form attribute. Disabling only descendants would leave those controls interactive.
+- Hardened disableImportedFormSubmission to disable the union of form.elements (including externally associated controls) and descendant button/input/select/textarea elements. Added a regression assertion for an externally associated control.
+- Source commit 4c5a55dd40179c7aa0b0984ef2be7fc048a56c8c; test commit c62fadefdb8a9abad7387e83aa2ea9e1ad6b1d6e.
+- Latest exact-head CI for this follow-up is PENDING. Previous shared-helper integration head 80999453b30aa04fde037c6178f5f247a8a28c05 passed 485/485 tests and Vite build; Preview smoke remained blocked by Cloudflare Access HTTP 403 (cf-ray a64f57703cb8a1dd-MSP).
+- WS-ED-014/015 remain IN PROGRESS; do not mark DONE until latest-head CI and browser/device import acceptance pass. Production main/D1/deployment unchanged; no paid spend.
