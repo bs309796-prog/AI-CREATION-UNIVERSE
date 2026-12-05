@@ -4037,15 +4037,7 @@ export default function WebsiteStudio({ onBack }) {
         throw new Error("Optimized image format is not supported.");
       }
       const field = activeSection.type === "hero" ? "heroBackgroundImage" : "image";
-      const embeddedImageBytes = website.pages.reduce((total, page) =>
-        total + (page.sections || []).reduce((pageTotal, section) =>
-          pageTotal + ["image", "heroBackgroundImage", "iconImage"].reduce((sectionTotal, imageField) => {
-            const source = section[imageField];
-            return sectionTotal + (typeof source === "string" && source.startsWith("data:image/") ? source.length : 0);
-          }, 0), 0), 0);
-      const previousImage = typeof activeSection[field] === "string" && activeSection[field].startsWith("data:image/")
-        ? activeSection[field].length : 0;
-      if (embeddedImageBytes - previousImage + dataUrl.length > 900000) {
+      if (!canReuseEmbeddedImage(website, activeSection.id, field, dataUrl)) {
         throw new Error("Keep all uploaded images in this project under 900 KB total for reliable Cloud Save. Use image URLs for additional images.");
       }
       updateSection(activeSection.id, { [field]: dataUrl });
@@ -4072,13 +4064,7 @@ export default function WebsiteStudio({ onBack }) {
         reader.readAsDataURL(file);
       });
       if (typeof dataUrl !== "string" || !safeImageSource(dataUrl)) throw new Error("This icon format is not supported.");
-      const embeddedBytes = website.pages.reduce((total, page) =>
-        total + (page.sections || []).reduce((pageTotal, section) =>
-          pageTotal + ["image", "heroBackgroundImage", "iconImage"].reduce((sectionTotal, field) =>
-            sectionTotal + (typeof section[field] === "string" && section[field].startsWith("data:image/") ? section[field].length : 0), 0), 0), 0);
-      const previous = typeof activeSection.iconImage === "string" && activeSection.iconImage.startsWith("data:image/")
-        ? activeSection.iconImage.length : 0;
-      if (embeddedBytes - previous + dataUrl.length > 900000) {
+      if (!canReuseEmbeddedImage(website, activeSection.id, "iconImage", dataUrl)) {
         throw new Error("Keep all uploaded images and icons under 900 KB total. Use HTTPS URLs for additional assets.");
       }
       updateSection(activeSection.id, { iconImage: dataUrl });
