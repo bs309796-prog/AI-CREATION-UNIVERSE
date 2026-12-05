@@ -353,14 +353,14 @@ test("media rights metadata is bounded, URL-safe and removed when its asset beco
   };
   const asset = collectWebsiteMediaAssets(website)[0];
   const assignments = updateMediaMetadataAssignment({}, asset.id, {
-    rightsStatus: "cc-by",
+    rightsStatus: "cc-by-nc-sa",
     attribution: "Photographer Example",
     licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
     sourceUrl: "https://source.example.test/photo"
   });
   const updated = updateMediaAssetMetadataInWebsite({ ...website, mediaMetadata: assignments }, asset.id, {});
   const collected = collectWebsiteMediaAssets(updated)[0];
-  assert.equal(collected.rightsStatus, "cc-by");
+  assert.equal(collected.rightsStatus, "cc-by-nc-sa");
   assert.equal(collected.attribution, "Photographer Example");
   assert.equal(collected.licenseUrl, "https://creativecommons.org/licenses/by/4.0/");
   assert.equal(collected.sourceUrl, "https://source.example.test/photo");
@@ -377,7 +377,7 @@ test("Website Studio exposes media ownership and licensing metadata controls", (
 });
 test("Website Studio prunes orphaned media metadata after project edits and requires attribution for CC licenses", () => {
   assert.match(websiteStudioSource, /pruneMediaMetadataAssignments\(website\.mediaMetadata, mediaAssets\)/);
-  assert.match(websiteStudioSource, /\["cc-by", "cc-by-sa"\]\.includes\(mediaRightsDraft\)/);
+  assert.match(websiteStudioSource, /mediaRightsDraft\.startsWith\("cc-by"\)/);
   assert.match(websiteStudioSource, /Add the creator attribution required by this Creative Commons license/);
   assert.match(websiteStudioSource, /mediaRightsDraft === "licensed" && !mediaLicenseUrlDraft\.trim\(\)/);
 });

@@ -747,7 +747,7 @@ function auditWebsite(website, { inboxActivated = false } = {}) {
   if (unverifiedRights.length) {
     add("warning", `${unverifiedRights.length} media asset(s) have unverified or pending usage rights. Confirm ownership/permission and record required attribution before publishing.`, "Media Rights");
   }
-  const missingAttribution = mediaAssets.filter(asset => ["cc-by", "cc-by-sa"].includes(asset.rightsStatus) && !asset.attribution);
+  const missingAttribution = mediaAssets.filter(asset => asset.rightsStatus.startsWith("cc-by") && !asset.attribution);
   if (missingAttribution.length) {
     add("error", `${missingAttribution.length} Creative Commons BY asset(s) are missing required creator attribution.`, "Media Rights");
   }
@@ -1977,7 +1977,7 @@ export default function WebsiteStudio({ onBack }) {
 
   const saveSelectedMediaMetadata = () => {
     if (!selectedMediaAsset) return;
-    if (["cc-by", "cc-by-sa"].includes(mediaRightsDraft) && !mediaAttributionDraft.trim()) {
+    if (mediaRightsDraft.startsWith("cc-by") && !mediaAttributionDraft.trim()) {
       setMessage("Add the creator attribution required by this Creative Commons license before saving.", "warning");
       return;
     }
@@ -4491,7 +4491,7 @@ export default function WebsiteStudio({ onBack }) {
             <input aria-label="Media display name" style={{ ...inputStyle, flex: "1 1 180px", margin: 0 }} maxLength={120} value={mediaNameDraft} onChange={event => setMediaNameDraft(event.target.value)} placeholder="Media name" />
             <input aria-label="Media alt text" style={{ ...inputStyle, flex: "1 1 220px", margin: 0 }} maxLength={180} value={mediaAltDraft} onChange={event => setMediaAltDraft(event.target.value)} placeholder="Accessibility alt text" />
             <select aria-label="Media rights status" style={{ ...inputStyle, flex: "1 1 190px", margin: 0 }} value={mediaRightsDraft} onChange={event => setMediaRightsDraft(event.target.value)}>
-              <option value="unknown">Rights not recorded</option><option value="original">Original / created by me</option><option value="owned">Owned / purchased rights</option><option value="public-domain">Public domain</option><option value="cc0">CC0</option><option value="cc-by">CC BY — attribution required</option><option value="cc-by-sa">CC BY-SA — share alike</option><option value="licensed">Licensed — check terms</option><option value="client-provided">Client-provided — confirm permission</option><option value="permission-pending">Permission pending</option>
+              <option value="unknown">Rights not recorded</option><option value="original">Original / created by me</option><option value="owned">Owned / purchased rights</option><option value="public-domain">Public domain</option><option value="cc0">CC0</option><option value="cc-by">CC BY — attribution</option><option value="cc-by-sa">CC BY-SA — share alike</option><option value="cc-by-nc">CC BY-NC — non-commercial</option><option value="cc-by-nd">CC BY-ND — no derivatives</option><option value="cc-by-nc-sa">CC BY-NC-SA — non-commercial / share alike</option><option value="cc-by-nc-nd">CC BY-NC-ND — non-commercial / no derivatives</option><option value="licensed">Licensed — check terms</option><option value="client-provided">Client-provided — confirm permission</option><option value="permission-pending">Permission pending</option>
             </select>
             <input aria-label="Media attribution" style={{ ...inputStyle, flex: "1 1 220px", margin: 0 }} maxLength={240} value={mediaAttributionDraft} onChange={event => setMediaAttributionDraft(event.target.value)} placeholder="Creator / required attribution" />
             <input aria-label="Media license URL" style={{ ...inputStyle, flex: "1 1 220px", margin: 0 }} maxLength={2048} value={mediaLicenseUrlDraft} onChange={event => setMediaLicenseUrlDraft(event.target.value)} placeholder="https://... license terms" />

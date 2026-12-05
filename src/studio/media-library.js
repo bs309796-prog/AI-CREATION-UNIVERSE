@@ -158,7 +158,7 @@ export function normalizeMediaMetadataAssignments(value) {
     if (!/^[A-Za-z0-9_-]{1,100}$/.test(id) || !rawValue || typeof rawValue !== "object" || Array.isArray(rawValue)) continue;
     const name = String(rawValue.name || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 120);
     const alt = String(rawValue.alt || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 180);
-    const rightsStatus = new Set(["unknown", "original", "owned", "public-domain", "cc0", "cc-by", "cc-by-sa", "licensed", "client-provided", "permission-pending"]).has(rawValue.rightsStatus)
+    const rightsStatus = new Set(["unknown", "original", "owned", "public-domain", "cc0", "cc-by", "cc-by-sa", "cc-by-nc", "cc-by-nd", "cc-by-nc-sa", "cc-by-nc-nd", "licensed", "client-provided", "permission-pending"]).has(rawValue.rightsStatus)
       ? rawValue.rightsStatus : "unknown";
     const attribution = String(rawValue.attribution || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 240);
     const licenseUrl = safeHttpsSource(rawValue.licenseUrl);
