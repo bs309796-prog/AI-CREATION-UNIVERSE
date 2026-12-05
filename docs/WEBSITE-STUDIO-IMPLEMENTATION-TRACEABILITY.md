@@ -891,3 +891,10 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - **Exact-head automated validation is PENDING** for `fc1ffd5a78d5e21cc33d17fd133f13b5f3aac98a`; do not count this source/test change as passed until a run checks out this exact head. Earlier 486/486 run `47463986711` predates this patch and does not validate it.
 - WS-ED-016 remains IN PROGRESS. Interactive linked-edit/unlink/delete, portable package import/export, token propagation and rendered-output acceptance remain blocked by Cloudflare Preview Access HTTP 403. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; no Access policy/secrets or paid resources changed.
 - Next: obtain exact-head automated validation, then continue Step 1 editor audit; preserve Preview runtime/browser acceptance as BLOCKED until owner-authorized no-cost Access correction.
+
+
+## 2026-12-05 — WS-ED-016 malformed-record hardening: exact-head CI result
+- Exact-head push run `47464682708`, job `145498439767`, checked the branch update containing source commits `d4d17bc83b302f0048329ca906be5d3e5dcd623b` / `f043be8b10089a053ac1822ecd95218fbade9654` and regression tests `fc1ffd5a78d5e21cc33d17fd133f13b5f3aac98a`.
+- Provisioner syntax PASS; **488/488 tests PASS, 0 failed, 0 skipped**; Vite production build PASS (2.76 s). Build chunks: initial entry 361.28 kB (gzip 104.16 kB), WebsiteStudio 383.46 kB (gzip 111.97 kB), auth client 232.80 kB (gzip 60.83 kB); no chunk-size warning.
+- Overall workflow still fails only at Preview smoke: initial request HTTP 403 Cloudflare Access, cf-ray `a64f72b98efe4fc6-IAD`. This is not an app-runtime pass; no browser/device interaction was reached.
+- WS-ED-016 remains IN PROGRESS for interactive linked-edit/unlink/delete, package import/export, token propagation and rendered-output acceptance. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; no Access policy/secrets or paid resources changed.
