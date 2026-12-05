@@ -111,9 +111,12 @@ test("Layers and Structure uses native keyboard navigation and supports multi-se
   assert.doesNotMatch(source, /role="treeitem"|role="tree"/);
   assert.match(source, /aria-label=\{\x60Select \$\{section\.type\} section \$\{section\.title \|\| "Untitled"\} on \$\{page\.title\}\x60\}/);
   assert.match(source, /aria-pressed=\{activePage\?\.id === page\.id && selectedSectionIds\.includes\(section\.id\)\}/);
-  assert.match(source, /const multiSelect = event\.ctrlKey \|\| event\.metaKey/);
+  assert.match(source, /const selectSectionInPage = \(pageId, sectionId, multiSelect = false\) =>/);
+  assert.match(source, /const samePage = activePageId === pageId/);
   assert.match(source, /if \(multiSelect && samePage\)/);
-  assert.match(source, /Ctrl\/Cmd-click section names to select multiple sections on the active page/);
+  assert.match(source, /event\.ctrlKey \|\| event\.metaKey/);
+  assert.match(source, /event\.code === "Space"/);
+  assert.match(source, /Ctrl\/Cmd-click or press Ctrl\/Cmd\+Space/);
 });
 
 test("Website Studio keeps visible keyboard focus and usable mobile reorder targets", () => {
