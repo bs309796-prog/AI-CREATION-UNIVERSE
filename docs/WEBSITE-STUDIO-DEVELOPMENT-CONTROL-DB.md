@@ -641,3 +641,12 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - This validates `slugifyPortablePath`, Website Studio integration, and regression coverage for Windows-reserved page filename stems. ZIP page paths now avoid `CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, and `LPT1`–`LPT9` while ordinary slugs remain unchanged.
 - Overall workflow fails only at Preview smoke because Cloudflare Access returned HTTP 403 before the app shell/runtime; cf-ray `a65046a14cce4fd0-SJC`. No browser/device extraction or runtime acceptance claimed.
 - WS-ED-014/015 remains IN PROGRESS pending broader development and manual ZIP extraction/import/export acceptance. WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
+
+
+## 2026-12-05 — WS-ED-014/015 portable filenames + escaped CSS references: exact-head CI
+- Extended the Windows portability correction with a 64-character slug cap, preventing oversized page filename components while keeping generated duplicate suffixes safely below common filesystem component limits. Utility `slugifyPortablePath` is used by Website Studio for page and export path generation.
+- Centralized CSS token normalization for escaped `@import` and `url()` spellings and applied it to both standalone HTML import diagnostics and ZIP CSS rewriting. This lets the ZIP importer correctly remove escaped remote imports and embed local assets referenced through escaped `url()` syntax. Added tests for both diagnostic counts and actual ZIP asset embedding.
+- Corrected the ZIP importer to import the shared CSS normalizer; an intermediate exact-head run exposed the missing import, and a separate test-count assertion was corrected after normalization began detecting both escaped references.
+- Exact-head workflow `47478710768`, job `145544235198`, checked out `2fec1cacc0407c7d7056565fdd76c8c2dda885f9`: provisioner syntax PASS; **506/506 tests PASS, 0 fail**; Vite production build PASS in 2.29s.
+- Preview smoke alone remains blocked by Cloudflare Access HTTP 403 before the app shell/runtime; cf-ray `a6504ca02fe9efc2-PDX`. No browser/device acceptance claimed.
+- WS-ED-014/015 remains IN PROGRESS pending further development and manual ZIP extraction/import/export acceptance. WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
