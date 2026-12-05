@@ -1,4 +1,5 @@
 import { safeImageSource } from "./website-images.js";
+import { normalizeCssReferenceTokens } from "./css-reference-normalization.js";
 
 function getAttribute(element, name) {
   return typeof element?.getAttribute === "function" ? String(element.getAttribute(name) || "").trim() : "";
@@ -55,7 +56,7 @@ export function countUnbundledStylesheetReferences(elements) {
 }
 
 export function countUnbundledCssReferences(stylesheets) {
-  const source = Array.isArray(stylesheets) ? stylesheets.join("\n") : String(stylesheets || "");
+  const source = normalizeCssReferenceTokens(Array.isArray(stylesheets) ? stylesheets.join("\n") : String(stylesheets || ""));
   const references = [
     ...source.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))\s*\)/gi),
     ...source.matchAll(/@import\s+(?:"([^"]+)"|'([^']+)')/gi)
