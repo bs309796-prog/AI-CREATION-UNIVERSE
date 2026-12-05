@@ -1,3 +1,5 @@
+import { safeImageSource } from "./website-images.js";
+
 function getAttribute(element, name) {
   return typeof element?.getAttribute === "function" ? String(element.getAttribute(name) || "").trim() : "";
 }
@@ -16,7 +18,7 @@ export function countUnbundledAssetReferences(elements) {
     const attributes = tag === "VIDEO" ? ["src", "poster"] : ["src"];
     return count + attributes.filter(name => {
       const value = getAttribute(element, name);
-      return Boolean(value) && !isBundledOrPortableReference(value);
+      return Boolean(value) && !safeImageSource(value);
     }).length;
   }, 0);
 }

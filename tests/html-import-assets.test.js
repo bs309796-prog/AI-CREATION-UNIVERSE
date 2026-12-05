@@ -98,3 +98,14 @@ test("counts video source and poster references independently", () => {
   });
   assert.equal(countUnbundledAssetReferences([video]), 1);
 });
+
+
+test("counts media sources rejected by the HTML import image-source sanitizer", () => {
+  const references = [
+    element("VIDEO", { src: "data:video/mp4;base64,AAAA" }),
+    element("IMG", { src: "data:image/svg+xml;base64,PHN2Zz4=" }),
+    element("IMG", { src: "https://user:password@cdn.example.com/hero.webp" }),
+    element("IMG", { src: "https://cdn.example.com/safe.webp" })
+  ];
+  assert.equal(countUnbundledAssetReferences(references), 3);
+});
