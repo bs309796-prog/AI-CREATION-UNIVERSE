@@ -1124,6 +1124,15 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
     const image = imageSource ? `<img class="section-image" src="${escapeHTML(imageSource)}" alt="${escapeHTML(section.imageAlt || section.title || "")}">` : "";
     const iconSource = safeImageSource(section.iconImage);
     const icon = iconSource ? `<img class="section-icon" src="${escapeHTML(iconSource)}" alt="" aria-hidden="true">` : "";
+    const videoSource = safeMediaUrl(section.videoUrl);
+    const audioSource = safeMediaUrl(section.audioUrl);
+    const videoPoster = safeImageSource(section.videoPoster || section.image || section.heroBackgroundImage);
+    const videoCaption = escapeHTML(section.videoCaption || "");
+    const audioCaption = escapeHTML(section.audioCaption || "");
+    const media = [
+      videoSource ? \`<figure class="section-media" style="margin:16px 0;max-width:100%"><video controls playsinline preload="none" aria-label="\${escapeHTML(section.videoCaption || section.title || "Video")}" style="display:block;width:100%;max-height:480px;border-radius:12px;object-fit:contain"\${videoPoster ? \` poster="\${escapeHTML(videoPoster)}"\` : ""}><source src="\${escapeHTML(videoSource)}"></video>\${videoCaption ? \`<figcaption>\${videoCaption}</figcaption>\` : ""}</figure>\` : "",
+      audioSource ? \`<figure class="section-media" style="margin:16px 0;max-width:100%"><audio controls preload="none" aria-label="\${escapeHTML(section.audioCaption || section.title || "Audio")}" style="display:block;width:100%"><source src="\${escapeHTML(audioSource)}"></audio>\${audioCaption ? \`<figcaption>\${audioCaption}</figcaption>\` : ""}</figure>\` : ""
+    ].join("");
     const items = Array.isArray(section.items) && section.items.length
       ? `<div class="items">${section.items.map(item => `<article>${escapeHTML(item)}</article>`).join("")}</div>` : "";
     const button = section.buttonText
@@ -1156,6 +1165,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
           <h1>${escapeHTML(section.title)}</h1>
           <p>${escapeHTML(section.subtitle)}</p>
           ${button}
+          ${media}
         </div>
       </section>`;
     }
@@ -1177,19 +1187,19 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
           : "";
         return `<article class="${cardClass}">${productImageHTML}<span class="catalog-label">${cardLabel} ${index + 1}</span><h3>${escapeHTML(heading)}</h3>${section.type === "products" && fields[1] ? `<strong class="catalog-price">${escapeHTML(fields[1])}</strong>` : ""}${comparePrice ? `<del class="catalog-compare-price">${escapeHTML(comparePrice)}</del>` : ""}${detail ? `<p>${escapeHTML(detail)}</p>` : fields[1] && section.type === "blog" ? `<p>${escapeHTML(fields[1])}</p>` : ""}${productAction}</article>`;
       }).join("")}</div>`;
-      return `<section class="${section.type}-section"${designStyle}>${title}${content}${image}${catalog}${button}</section>`;
+      return `<section class="${section.type}-section"${designStyle}>${title}${content}${image}${media}${catalog}${button}</section>`;
     }
     if (section.type === "features" || section.type === "services" ||
         section.type === "gallery" || section.type === "team" ||
         section.type === "testimonials" || section.type === "pricing" ||
         section.type === "faq" || section.type === "stats") {
-      return `<section${designStyle}>${icon}${title}${content}${image}${items}${button}</section>`;
+      return `<section${designStyle}>${icon}${title}${content}${image}${media}${items}${button}</section>`;
     }
     if (section.type === "login" || section.type === "register") {
       const action = section.type;
       const configured = supabaseAuthConfigured;
       const label = action === "register" ? "Create Account" : "Sign In";
-      return `<section class="auth-section"${designStyle}>${icon}${title}${content}
+      return `<section class="auth-section"${designStyle}>${icon}${title}${content}${media}
         <form class="auth-form" data-acu-auth-form="${action}">
           <label>Email address<input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"></label>
           <label>Password<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="${action === "register" ? "new-password" : "current-password"}" placeholder="At least 8 characters"></label>
@@ -1201,7 +1211,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
       </section>`;
     }
     if (section.type === "contact" || section.type === "form") {
-      return `<section id="contact"${designStyle}>${icon}${title}${content}<form class="contact-form" data-contact-form method="POST" action="${escapeHTML(contactApiUrl)}" enctype="application/x-www-form-urlencoded">
+      return `<section id="contact"${designStyle}>${icon}${title}${content}${media}<form class="contact-form" data-contact-form method="POST" action="${escapeHTML(contactApiUrl)}" enctype="application/x-www-form-urlencoded">
         <input type="hidden" name="projectId" value="${escapeHTML(website.projectId)}">
         <label>Your name<input name="name" required maxlength="100" autocomplete="name" placeholder="Your name"></label>
         <label>Email address<input name="email" required type="email" maxlength="254" autocomplete="email" placeholder="Email address"></label>
@@ -1211,9 +1221,9 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
         <button type="submit" ${isPreviewDocument ? "disabled" : ""}>${escapeHTML(section.buttonText || "Send Message")}</button><p class="contact-privacy-note">Your contact details are sent to this website owner so they can respond. Please do not submit sensitive information.</p><p class="contact-status" role="status" aria-live="polite"></p>
       </form></section>`;
     }
-    if (section.type === "cta") return `<section class="cta"${designStyle}>${icon}${title}${content}${button}</section>`;
-    if (section.type === "image") return `<section${designStyle}>${icon}${title}${image}${content}${button}</section>`;
-    if (section.type === "footer") return `<footer${designStyle}>${icon}${content || escapeHTML(website.name)}</footer>`;
+    if (section.type === "cta") return `<section class="cta"${designStyle}>${icon}${title}${content}${media}${button}</section>`;
+    if (section.type === "image") return `<section${designStyle}>${icon}${title}${image}${content}${media}${button}</section>`;
+    if (section.type === "footer") return `<footer${designStyle}>${icon}${content || escapeHTML(website.name)}${media}</footer>`;
     return `<section${designStyle}>${icon}${title}${content}${image}${items}${button}</section>`;
   }).join("\n");
 
