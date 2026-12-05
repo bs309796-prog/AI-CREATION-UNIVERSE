@@ -1221,12 +1221,12 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
 ${isPreviewDocument ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https: data:; img-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'">` : ""}
 <title>${escapeHTML(pageSeoTitle)}</title>
 <meta name="description" content="${escapeHTML(pageSeoDescription)}">
-${page.noIndex === true ? `<meta name="robots" content="noindex, nofollow">` : ""}
+
 ${faviconUrl ? `<link rel="icon" href="${escapeHTML(faviconUrl)}">` : ""}
 ${structuredData ? `<script type="application/ld+json">${structuredData}</script>` : ""}
 <link rel="canonical" href="${escapeHTML(canonicalUrl)}">
 <meta property="og:url" content="${escapeHTML(canonicalUrl)}">
-<meta name="robots" content="index,follow">
+<meta name="robots" content="${page.noIndex === true ? "noindex, nofollow" : "index,follow"}">
 <meta name="theme-color" content="${escapeHTML(theme.accent || "#2563eb")}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="${escapeHTML(pageSeoTitle)}">
