@@ -11,12 +11,11 @@ import {
   LayoutTemplate, Store, BarChart3
 } from "lucide-react";
 const WebsiteStudio = React.lazy(() => import("./WebsiteStudio"));
+const PlatformAccount = React.lazy(() => import("./PlatformAccount"));
 import DashboardHome from "./DashboardHome";
 import WorkspacePages from "./WorkspacePages";
 import AdminDashboard from "./AdminDashboard";
 import PlayerAuth from "./PlayerAuth";
-import PlatformAccount from "./PlatformAccount";
-import { getPlatformSession } from "./platform-auth-client.js";
 import PremiumPlans from "./PremiumPlans";
 import "./style.css";
 
@@ -143,6 +142,7 @@ function ProjectsPage({onNavigate}) {
       const local=Object.entries(saved).map(([name,data])=>({name,type:"Website",updated:"Saved on this device",data,source:"local"}));
       let cloud=[];
       try{
+        const { getPlatformSession } = await import("./platform-auth-client.js");
         const session=await getPlatformSession();
         if(session?.access_token){
           const response=await fetch("/api/account/projects",{headers:{Authorization:"Bearer "+session.access_token},cache:"no-store"});
@@ -249,7 +249,7 @@ function App() {
   if(active==="Overview")return <DashboardHome onNavigate={setActive} prompt={prompt} setPrompt={setPrompt}/>;
   if(active==="Website Studio")return <React.Suspense fallback={<div role="status" aria-live="polite" style={{padding:"24px"}}>Loading Website Studio…</div>}><WebsiteStudio onBack={()=>setActive("Overview")}/></React.Suspense>;
   if(active==="Admin Dashboard")return <AdminDashboard onBack={()=>setActive("Overview")}/>;
-  if(active==="My Account")return <PlatformAccount/>;
+  if(active==="My Account")return <React.Suspense fallback={<div role="status" aria-live="polite" style={{padding:"24px"}}>Loading account…</div>}><PlatformAccount/></React.Suspense>;
   if(active==="Player Account")return <PlayerAuth onBack={()=>setActive("Overview")}/>;
   if(active==="Game Studio")return <GameStudio/>;
   if(active==="App Studio")return <AppStudio/>;
