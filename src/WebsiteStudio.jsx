@@ -2313,6 +2313,7 @@ export default function WebsiteStudio({ onBack }) {
     updatePage(activePage.id, {
       sections: activePage.sections.filter(s => s.id !== sectionId)
     });
+    setSelectedSectionIds(current => current.filter(id => id !== sectionId));
     if (activeSectionId === sectionId) setActiveSectionId(null);
   };
 

@@ -39,3 +39,12 @@ test("layers tree exposes accessible page and section reorder controls", () => {
   assert.ok(editor.includes('onClick={() => moveSection(sectionIndex, -1)}'));
   assert.ok(editor.includes('disabled={activePage?.id !== page.id || sectionIndex === 0}'));
 });
+
+test("deleting a section removes it from the Layers multi-selection", () => {
+  const start = editor.indexOf("const removeSection =");
+  const end = editor.indexOf("const duplicateSection", start);
+  assert.ok(start >= 0 && end > start, "remove section handler must exist");
+  const handler = editor.slice(start, end);
+  assert.match(handler, /setSelectedSectionIds\(current => current\.filter\(id => id !== sectionId\)\)/);
+  assert.match(handler, /if \(activeSectionId === sectionId\) setActiveSectionId\(null\)/);
+});
