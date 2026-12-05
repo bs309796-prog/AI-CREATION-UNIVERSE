@@ -17,7 +17,7 @@ import { countUnbundledAssetReferences, countUnbundledNavigationReferences, coun
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
 import { safeImageSource } from "./studio/website-images.js";
-import { normalizeMediaFolders, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, removeMediaAssetFromWebsite } from "./studio/media-library.js";
+import { normalizeMediaFolders, normalizeMediaMetadataAssignments, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite } from "./studio/media-library.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify } from "./studio/website-normalization.js";
@@ -227,6 +227,7 @@ const starterWebsite = (createIdentity = true) => ({
   customCode: { html: "", css: "", js: "", react: "" },
   customFonts: [],
   mediaFolders: {},
+  mediaMetadata: {},
   reusableComponents: [],
   publishedUrl: "",
   hostingProvider: "pages",
@@ -465,6 +466,7 @@ function normalizeWebsite(input, identityFallback = null) {
     },
     customFonts,
     mediaFolders: normalizeMediaFolders(input.mediaFolders),
+    mediaMetadata: normalizeMediaMetadataAssignments(input.mediaMetadata),
     reusableComponents,
     seo: {
       title: String(input.seo?.title || base.seo.title).slice(0, 150),
@@ -1434,6 +1436,8 @@ export default function WebsiteStudio({ onBack }) {
   const [mediaTypeFilter, setMediaTypeFilter] = useState("all");
   const [mediaFolderFilter, setMediaFolderFilter] = useState("all");
   const [mediaFolderDraft, setMediaFolderDraft] = useState("");
+  const [mediaNameDraft, setMediaNameDraft] = useState("");
+  const [mediaAltDraft, setMediaAltDraft] = useState("");
   const [selectedMediaId, setSelectedMediaId] = useState("");
   const mediaAssets = useMemo(() => collectWebsiteMediaAssets(website), [website]);
   const mediaFolders = useMemo(() => listMediaFolders(mediaAssets), [mediaAssets]);
@@ -1857,6 +1861,15 @@ export default function WebsiteStudio({ onBack }) {
     const folder = nextFolders[selectedMediaAsset.id] || "Unsorted";
     setMediaFolderDraft(folder === "Unsorted" ? "" : folder);
     setMessage(folder === "Unsorted" ? "Moved to Unsorted." : `Moved to ${folder}.`, "success");
+  };
+
+  const saveSelectedMediaMetadata = () => {
+    if (!selectedMediaAsset) return;
+    setWebsite(current => updateMediaAssetMetadataInWebsite(current, selectedMediaAsset.id, {
+      name: mediaNameDraft,
+      alt: mediaAltDraft
+    }));
+    setMessage("Media name and accessibility text saved to this project.", "success");
   };
 
   const deleteSelectedMediaAsset = () => {
@@ -4265,13 +4278,16 @@ export default function WebsiteStudio({ onBack }) {
             {selectedMediaAsset.type === "icon" && <button type="button" style={buttonStyle} onClick={() => useSelectedMediaAsset("icon")} disabled={!activeSection}>Use as section icon</button>}
             {(selectedMediaAsset.type === "video" || selectedMediaAsset.type === "audio") && <button type="button" style={buttonStyle} onClick={() => useSelectedMediaAsset(selectedMediaAsset.type)} disabled={!activeSection}>Use in selected section</button>}
             {selectedMediaAsset.type === "font" && <><button type="button" style={buttonStyle} onClick={() => useSelectedMediaAsset("body")}>Use for body text</button><button type="button" style={buttonStyle} onClick={() => useSelectedMediaAsset("heading")}>Use for headings</button></>}
+            <input aria-label="Media display name" style={{ ...inputStyle, flex: "1 1 180px", margin: 0 }} maxLength={120} value={mediaNameDraft} onChange={event => setMediaNameDraft(event.target.value)} placeholder="Media name" />
+            <input aria-label="Media alt text" style={{ ...inputStyle, flex: "1 1 220px", margin: 0 }} maxLength={180} value={mediaAltDraft} onChange={event => setMediaAltDraft(event.target.value)} placeholder="Accessibility alt text" />
+            <button type="button" style={buttonStyle} onClick={saveSelectedMediaMetadata}>Save details</button>
             <input aria-label="Selected media folder name" style={{ ...inputStyle, flex: "1 1 180px", margin: 0 }} maxLength={32} value={mediaFolderDraft} onChange={event => setMediaFolderDraft(event.target.value)} placeholder="Folder name" />
             <button type="button" style={buttonStyle} onClick={moveSelectedMediaToFolder}>Move to folder</button>
             <button type="button" style={{ ...buttonStyle, color: "#fecaca", borderColor: "#b91c1c" }} onClick={deleteSelectedMediaAsset}>Delete from project</button>
           </div>
         </div>}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(210px,1fr))", gap: 8, marginTop: 12 }}>
-          {filteredMediaAssets.map(asset => <button key={asset.id} type="button" onClick={() => { setSelectedMediaId(asset.id); setMediaFolderDraft(asset.folder === "Unsorted" ? "" : asset.folder); }} aria-pressed={selectedMediaId === asset.id} style={{ textAlign: "left", padding: 10, borderRadius: 9, border: selectedMediaId === asset.id ? "2px solid #a78bfa" : "1px solid #64748b", background: selectedMediaId === asset.id ? "rgba(109,40,217,.25)" : "rgba(15,23,42,.65)", color: "#f8fafc", minWidth: 0 }}>
+          {filteredMediaAssets.map(asset => <button key={asset.id} type="button" onClick={() => { setSelectedMediaId(asset.id); setMediaFolderDraft(asset.folder === "Unsorted" ? "" : asset.folder); setMediaNameDraft(asset.name); setMediaAltDraft(asset.alt || ""); }} aria-pressed={selectedMediaId === asset.id} style={{ textAlign: "left", padding: 10, borderRadius: 9, border: selectedMediaId === asset.id ? "2px solid #a78bfa" : "1px solid #64748b", background: selectedMediaId === asset.id ? "rgba(109,40,217,.25)" : "rgba(15,23,42,.65)", color: "#f8fafc", minWidth: 0 }}>
             <div style={{ display: "flex", gap: 9, alignItems: "center" }}>
               {asset.type === "font" ? <strong style={{ width: 54, textAlign: "center", fontSize: 23 }}>Aa</strong> : asset.type === "video" ? <strong style={{ width: 54, textAlign: "center" }}>▶</strong> : asset.type === "audio" ? <strong style={{ width: 54, textAlign: "center" }}>♫</strong> : <img src={asset.source} alt="" aria-hidden="true" style={{ width: 54, height: 44, objectFit: "cover", borderRadius: 6 }} />}
               <span style={{ minWidth: 0 }}><strong style={{ display: "block", overflowWrap: "anywhere" }}>{asset.name}</strong><small>{asset.type} · {asset.folder}</small></span>
