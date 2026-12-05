@@ -955,3 +955,10 @@ Commits: d5e782176f5bde5aea6c567eda278afdfbf43f98; ae93f8794727d3c6df44263769c4f
 | Active selection remains valid after deleting a selected section | removeWebsiteStudioSectionFromSelection helper; three direct helper tests; Layers integration assertion | Run 47466250942: 492 pass / 1 fail from stale assertion in tests/website-studio-reorder-accessibility.test.js; fixed in commit 12b0c607feea38c5744e6300f1080a0114d33586 | Fresh exact-head CI pending; IN PROGRESS |
 
 Do not classify 492/493 as pass. The only reported failure was a stale source assertion; build did not run because the test step failed.
+
+## 2026-12-05 — WS-ED-017 selection deletion fix validated
+| Requirement | Code/test commit | Automated validation | Runtime acceptance | State |
+|---|---|---|---|---|
+| Keep active editor target consistent after section deletion | 12b0c607feea38c5744e6300f1080a0114d33586 | Run 47466484710 / job 145504787998: 493/493 tests PASS; Vite build PASS in 3.27s | Preview smoke HTTP 403 Cloudflare Access; cf-ray a64f8dea7ff2f85e-ORD | IN PROGRESS |
+
+Automated tests include active selected deletion fallback, non-active deletion preservation and clearing the final selection. The workflow overall is blocked only at Preview smoke in this run; do not claim browser/device acceptance.
