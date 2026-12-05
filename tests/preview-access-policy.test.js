@@ -82,6 +82,7 @@ test("manual workflow dispatch isolates Preview Access from all other provisioni
   const workflow = await readFile(new URL("../.github/workflows/website-studio-build.yml", import.meta.url), "utf8");
   const d1Job = workflow.slice(workflow.indexOf("  provision-preview-d1:"), workflow.indexOf("  provision-preview-shared-hosting-d1:"));
   const sharedHostingJob = workflow.slice(workflow.indexOf("  provision-preview-shared-hosting:"), workflow.indexOf("  provision-preview-access:"));
+  const accessJob = workflow.slice(workflow.indexOf("  provision-preview-access:"));
   assert.match(workflow, /workflow_dispatch:\s+inputs:\s+operation:/);
   assert.match(workflow, /options:\s+\n\s+- validate\s+\n\s+- preview-access/);
   assert.match(workflow, /inputs\.operation == 'validate'/);
