@@ -117,6 +117,18 @@ test("Linked reusable component edits synchronize every instance and the library
  assert.equal(updated.reusableComponents[0].section.id, "source");
 });
 
+test("Linked component edits remove the undefined link key from the reusable library source", () => {
+ const website = {
+  pages: [{ id: "page", sections: [{ id: "instance", title: "Before", linkedComponentId: "symbol" }] }],
+  reusableComponents: [{ id: "symbol", name: "Shared", section: { id: "source", title: "Before", linkedComponentId: "symbol" } }]
+ };
+ const updated = updateWebsiteLinkedComponent(website, "page", "instance", { title: "After" });
+ assert.equal(updated.reusableComponents[0].section.title, "After");
+ assert.equal(Object.hasOwn(updated.reusableComponents[0].section, "linkedComponentId"), false);
+ assert.equal(updated.pages[0].sections[0].linkedComponentId, "symbol");
+ assert.equal(website.reusableComponents[0].section.title, "Before");
+});
+
 test("Deleting a reusable symbol detaches linked instances but preserves their content", () => {
  const website = { pages: [{ id: "page", sections: [{ id: "instance", title: "Keep me", linkedComponentId: "symbol-1" }] }], reusableComponents: [{ id: "symbol-1", name: "Shared", section: { id: "source" } }] };
  const updated = removeReusableComponentAndDetach(website, "symbol-1");
