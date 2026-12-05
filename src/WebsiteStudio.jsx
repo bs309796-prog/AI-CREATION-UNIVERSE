@@ -17,7 +17,7 @@ import { countUnbundledAssetReferences, countUnbundledNavigationReferences, coun
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
 import { safeImageSource } from "./studio/website-images.js";
-import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, stableMediaId, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite } from "./studio/media-library.js";
+import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite } from "./studio/media-library.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify } from "./studio/website-normalization.js";
@@ -1582,7 +1582,7 @@ export default function WebsiteStudio({ onBack }) {
   const imageRef = useRef(null);
   const iconRef = useRef(null);
   const customFontRef = useRef(null);
-  const mediaLibraryUploadRef = useRef(null);
+  const mediaAssetRef = useRef(null);
 
   const applyTemplate = () => {
     const template = WEBSITE_TEMPLATES.find(item => item.id === selectedTemplate);
@@ -2235,9 +2235,6 @@ export default function WebsiteStudio({ onBack }) {
       : target === "hero" ? "heroBackgroundImage"
       : target === "icon" || selectedMediaAsset.type === "icon" ? "iconImage" : "image";
     updateSection(activeSection.id, { [field]: selectedMediaAsset.source });
-    if (selectedMediaAsset.libraryAssetId) {
-      updateWebsite({ mediaLibraryAssets: (website.mediaLibraryAssets || []).filter(asset => asset.id !== selectedMediaAsset.libraryAssetId) });
-    }
     setMessage(`Applied ${selectedMediaAsset.name} to the selected section.`, "success");
   };
 
@@ -3888,48 +3885,72 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
-  const uploadMediaToLibrary = async (event) => {
+  const uploadMediaLibraryAsset = async (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
     try {
-      if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type)) {
-        throw new Error("Choose a PNG, JPG, WebP or GIF image for the media library.");
+      if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+        throw new Error("Choose a PNG, JPG or WebP image for the Media Library.");
       }
-      if (file.size > 300 * 1024) throw new Error("Standalone library images must be smaller than 300 KB. Optimize the image and try again.");
+      if (file.size <= 0 || file.size > 5 * 1024 * 1024) {
+        throw new Error("Media Library images must be smaller than 5 MB before optimization.");
+      }
+      const objectUrl = URL.createObjectURL(file);
+      let outputBlob;
+      try {
+        const image = new Image();
+        const loaded = new Promise((resolve, reject) => {
+          image.onload = resolve;
+          image.onerror = () => reject(new Error("Image could not be decoded."));
+        });
+        image.src = objectUrl;
+        await loaded;
+        const scale = Math.min(1, 1400 / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Image optimization is unavailable in this browser.");
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        outputBlob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.78));
+        if (!outputBlob) outputBlob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.76));
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+      if (!outputBlob || outputBlob.size > 300 * 1024) {
+        throw new Error("Optimized image must be under 300 KB. Choose a smaller image.");
+      }
       const reader = new FileReader();
       const dataUrl = await new Promise((resolve, reject) => {
         reader.onload = () => resolve(reader.result);
         reader.onerror = () => reject(new Error("Media upload failed. Please try again."));
-        reader.readAsDataURL(file);
+        reader.readAsDataURL(outputBlob);
       });
-      if (typeof dataUrl !== "string" || !safeImageSource(dataUrl)) throw new Error("This image format is not supported.");
-      const existing = mediaAssets.find(asset => (asset.type === "image" || asset.type === "icon") && asset.source === dataUrl);
-      if (existing) {
-        setSelectedMediaId(existing.id);
-        setMediaNameDraft(existing.name);
-        setMediaAltDraft(existing.alt || "");
-        setMessage("This image is already in the project media library.");
-        return;
+      if (typeof dataUrl !== "string" || !safeImageSource(dataUrl)) {
+        throw new Error("Optimized image format is not supported.");
       }
-      const embeddedChars = mediaAssets.reduce((total, asset) =>
-        total + (String(asset.source || "").startsWith("data:") ? String(asset.source).length : 0), 0);
-      if (embeddedChars + dataUrl.length > 900000) {
-        throw new Error("Keep all embedded project media under 900 KB for reliable Cloud Save. Use an HTTPS image URL for additional assets.");
+      const pageImageChars = website.pages.reduce((total, page) =>
+        total + (page.sections || []).reduce((sum, section) =>
+          sum + ["image", "heroBackgroundImage", "iconImage"].reduce((count, field) =>
+            count + (typeof section[field] === "string" && section[field].startsWith("data:image/") ? section[field].length : 0), 0), 0), 0);
+      const libraryImageChars = (website.mediaLibraryAssets || []).reduce((sum, asset) =>
+        sum + (asset?.source?.startsWith("data:image/") ? asset.source.length : 0), 0);
+      if (pageImageChars + libraryImageChars + dataUrl.length > 900000) {
+        throw new Error("Keep all embedded project images and Media Library assets under 900 KB for reliable Cloud Save.");
       }
       const result = addMediaAsset(website.mediaLibraryAssets, {
-        id: makeId(), name: file.name || "Uploaded image", type: "image",
-        source: dataUrl, folder: "Unsorted", alt: ""
+        id: makeId(),
+        name: String(file.name || "Uploaded image").replace(/\\.[^.]+$/, "").slice(0, 120),
+        type: "image",
+        source: dataUrl,
+        folder: "Unsorted",
+        alt: ""
       });
-      if (!result.added) throw new Error("The media library is full or this image could not be saved.");
+      if (!result.added) throw new Error("This asset is already in the library or the project asset limit has been reached.");
       updateWebsite({ mediaLibraryAssets: result.assets });
-      const assetId = stableMediaId("image", dataUrl);
-      setSelectedMediaId(assetId);
-      setMediaNameDraft(file.name || "Uploaded image");
-      setMediaAltDraft("");
-      setMediaFolderDraft("");
-      setMessage("Image uploaded directly to the project media library. It is ready to reuse.");
+      setMessage("Image optimized and added to the Project Media Library. It is ready to reuse in any section.", "success");
     } catch (error) {
-      setMessage(error.message || "Could not upload this image to the media library.");
+      setMessage(error.message || "Media Library upload failed.");
     } finally {
       event.target.value = "";
     }
@@ -4306,19 +4327,19 @@ export default function WebsiteStudio({ onBack }) {
         <input ref={existingHtmlImportRef} type="file" accept=".html,.htm,text/html" hidden onChange={importExistingHTML} />
         <input ref={existingZipImportRef} type="file" accept=".zip,application/zip" hidden onChange={importExistingWebsiteZip} />
         <input ref={existingFolderImportRef} type="file" accept=".html,.htm,.css,.png,.jpg,.jpeg,.gif,.webp,.woff,.woff2,.ttf,.otf" webkitdirectory="" directory="" multiple hidden onChange={importExistingWebsiteFolder} />
-        <input ref={mediaLibraryUploadRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={uploadMediaToLibrary} />
+        <input ref={mediaAssetRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={uploadMediaLibraryAsset} />
       </div>
 
       {showMediaLibrary && <section className="studio-panel" aria-labelledby="ws-media-library-heading" style={{ marginBottom: 14 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
-          <div><h3 id="ws-media-library-heading" style={{ margin: 0 }}>Project Media Library</h3><p style={{ margin: "4px 0 0", fontSize: 12, opacity: 0.8 }}>Organize images, icons and custom fonts already used in this project. Media bytes stay in their existing project fields; folders store only small metadata.</p></div>
+          <div><h3 id="ws-media-library-heading" style={{ margin: 0 }}>Project Media Library</h3><p style={{ margin: "4px 0 0", fontSize: 12, opacity: 0.8 }}>Organize project images, icons, fonts and linked media. Upload optimized standalone images here, then reuse them in any section. Folder and accessibility metadata are saved with the project.</p></div>
           <button type="button" style={buttonStyle} onClick={() => setShowMediaLibrary(false)}>Close</button>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 8, marginTop: 12 }}>
           <input aria-label="Search media library" style={inputStyle} value={mediaSearch} onChange={event => setMediaSearch(event.target.value)} placeholder="Search name, alt text or folder" />
           <select aria-label="Filter media type" style={inputStyle} value={mediaTypeFilter} onChange={event => setMediaTypeFilter(event.target.value)}><option value="all">All media types</option><option value="image">Images</option><option value="icon">Icons</option><option value="font">Fonts</option><option value="video">Videos</option><option value="audio">Audio</option></select>
           <select aria-label="Filter media folder" style={inputStyle} value={mediaFolderFilter} onChange={event => setMediaFolderFilter(event.target.value)}><option value="all">All folders</option>{mediaFolders.map(folder => <option key={folder} value={folder}>{folder}</option>)}</select>
-          <button type="button" style={buttonStyle} onClick={() => mediaLibraryUploadRef.current?.click()}>Upload directly to library</button>
+          <button type="button" style={buttonStyle} onClick={() => mediaAssetRef.current?.click()}>Upload to Media Library</button>
           <button type="button" style={buttonStyle} onClick={() => imageRef.current?.click()} disabled={!activeSection}>Upload image to selected section</button>
           <button type="button" style={buttonStyle} onClick={() => iconRef.current?.click()} disabled={!activeSection}>Upload icon to selected section</button>
           <button type="button" style={buttonStyle} onClick={() => customFontRef.current?.click()}>Upload custom font</button>
