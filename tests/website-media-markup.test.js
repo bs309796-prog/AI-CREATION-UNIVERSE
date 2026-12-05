@@ -9,6 +9,8 @@ test("video and audio markup uses validated HTTPS sources and user-controlled pl
     audioUrl: "https://cdn.example.test/guide.mp3",
     image: "https://cdn.example.test/poster.webp",
     videoCaption: "Watch the product demo",
+    videoCaptionsUrl: "https://cdn.example.test/demo-en.vtt",
+    videoCaptionsLanguage: "en-US",
     audioCaption: "Listen to the audio guide"
   });
   assert.match(html, /<video controls playsinline preload="none"/);
@@ -16,6 +18,7 @@ test("video and audio markup uses validated HTTPS sources and user-controlled pl
   assert.match(html, /src="https:\/\/cdn\.example\.test\/demo\.mp4"/);
   assert.match(html, /src="https:\/\/cdn\.example\.test\/guide\.mp3"/);
   assert.match(html, /poster="https:\/\/cdn\.example\.test\/poster\.webp"/);
+  assert.match(html, /<track kind="captions" src="https:\/\/cdn\.example\.test\/demo-en\.vtt" srclang="en-US"/);
   assert.match(html, /<figcaption>Watch the product demo<\/figcaption>/);
   assert.match(html, /<figcaption>Listen to the audio guide<\/figcaption>/);
   assert.doesNotMatch(html, /\bautoplay\b/i);
@@ -36,6 +39,20 @@ test("video and audio markup escapes captions and rejects unsafe sources", () =>
   });
   assert.doesNotMatch(safe, /<script>/);
   assert.match(safe, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+});
+
+test("video captions accept only secure WebVTT file URLs", () => {
+  const valid = renderWebsiteMediaMarkup({
+    videoUrl: "https://cdn.example.test/demo.mp4",
+    videoCaptionsUrl: "https://cdn.example.test/captions.vtt"
+  });
+  assert.match(valid, /<track kind="captions"/);
+  for (const url of ["http://cdn.example.test/captions.vtt", "https://cdn.example.test/captions.srt", "javascript:alert(1)"]) {
+    assert.doesNotMatch(renderWebsiteMediaMarkup({
+      videoUrl: "https://cdn.example.test/demo.mp4",
+      videoCaptionsUrl: url
+    }), /<track kind="captions"/);
+  }
 });
 
 test("video and audio markup rejects HTTP, protocol-relative and malformed URLs", () => {
