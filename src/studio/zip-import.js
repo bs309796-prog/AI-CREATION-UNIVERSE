@@ -115,7 +115,7 @@ export function validateWebsiteZipEntries(entries, options = {}) {
       throw new TypeError("The uncompressed ZIP contents exceed the 10 MB safety limit.");
     }
     // Count metadata toward archive limits without treating it as page content.
-    if (isMediaRightsManifest) mediaRightsManifest = { path, size, extension };
+    if (isMediaRightsManifest) mediaRightsManifest = { path: "MEDIA-RIGHTS.txt", size, extension };
     else files.push({ path, size, extension });
   }
   const htmlFiles = files.filter(file => file.extension === ".html" || file.extension === ".htm");
