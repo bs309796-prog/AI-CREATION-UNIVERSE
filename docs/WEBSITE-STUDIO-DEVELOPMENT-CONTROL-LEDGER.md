@@ -1586,3 +1586,10 @@ At the end of every session append:
 - Exact code-head workflow `47477269979`, job `145539619194`, checked out `9b33063ffdbe9981b3ad793434096450f24b61a2`: provisioner syntax PASS; **498/498 regression tests PASS, 0 fail**; Vite production build PASS in 2.57s.
 - The overall workflow remains failed only at the Preview smoke step because Cloudflare Access returned HTTP 403 before the app shell/runtime loaded; cf-ray `a65035356a05a600-MSP`, title `Error ・ Cloudflare Access`. This is not a product runtime or browser acceptance result.
 - Supersedes the earlier pending status for run `47477269979`. WS-ED-014/015 remains IN PROGRESS pending remaining source audit and manual import/export acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
+
+
+## 2026-12-05 — WS-ED-014/015 noindex metadata correction
+- Continued the public export/SEO audit. Found that generated page HTML emitted a conditional `noindex, nofollow` robots meta tag for pages marked private, then unconditionally emitted a second `index,follow` robots meta tag. This created conflicting indexing directives even though `buildSeoFiles` correctly excluded noindex pages from the sitemap.
+- Updated the shared page HTML template used by export and publish so it emits exactly one robots directive: `noindex, nofollow` for `page.noIndex === true`, otherwise `index,follow`. Sitemap exclusion remains unchanged.
+- Code commit `694ed9a7dceee5fa1b30976d56e4277d7aaeeeb3`; regression test commit `f9132a95819bb9d562bcdbbbb47a0976c7f40916` in `tests/website-studio-seo-export.test.js`. Exact-head workflow run `47477550099` is IN PROGRESS; no test/build result is claimed yet.
+- WS-ED-014/015 remains IN PROGRESS pending broader export/import coverage and interactive acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
