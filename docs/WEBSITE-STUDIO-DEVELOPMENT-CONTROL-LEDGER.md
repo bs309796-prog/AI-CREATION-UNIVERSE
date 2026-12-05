@@ -1730,3 +1730,10 @@ At the end of every session append:
 - Validated project-scoped Media Library development: standalone optimized image uploads; safe HTTPS image/video/audio URL records; search/type/folder filtering; persistent folder/name/alt metadata; reuse into sections; safe removal across linked uses; and embedded image payload quota checks. Media assets remain in private project data; no paid storage/R2 used.
 - Preview smoke alone failed because Cloudflare Access returned HTTP 403 before the app shell/runtime; cf-ray `a65073fa9a074783-ORD`. Therefore no browser/device acceptance is claimed and WS-MED-005 remains IN PROGRESS until the remaining scope and manual acceptance are completed.
 - WS-ED-014/015 also remains IN PROGRESS pending import/export manual acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; zero-budget rule preserved.
+
+
+## 2026-12-05 — WS-MED-005 embedded media quota completeness: exact-head CI
+- Expanded the shared embedded-image budget to include page social-preview images, the site favicon, section images/backgrounds/icons and standalone Media Library images. The standalone upload now uses this same shared quota calculation; section image/icon reuse already uses it. Also corrected uploaded filename extension stripping.
+- Exact-head workflow `47481200457`, job `145552353052`, checked out `a8be8acc6f6a0f5fb6633a2518ad7669ca6d0cd9`: provisioner syntax PASS; **521/521 regression tests PASS, 0 fail**; Vite production build PASS in 2.88s.
+- Preview smoke alone remains blocked by Cloudflare Access HTTP 403 before the app shell/runtime; cf-ray `a65076e74c69a627-IAD`. No browser/device acceptance claimed.
+- WS-MED-005 and WS-ED-014/015 remain IN PROGRESS pending remaining development and manual acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; zero-budget rule preserved.
