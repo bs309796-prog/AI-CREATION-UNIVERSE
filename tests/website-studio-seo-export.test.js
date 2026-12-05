@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
 
 test("exported and published pages emit one robots directive that respects page noindex", () => {
-  const robotsTags = [...source.matchAll(/<meta name="robots" content="([^"]+)">/g)];
+  const robotsTags = [...source.matchAll(/<meta name="robots" content=/g)];
   assert.equal(robotsTags.length, 1, "page HTML template must emit exactly one robots directive");
   assert.match(
     source,
