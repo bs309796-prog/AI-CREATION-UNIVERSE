@@ -1883,3 +1883,8 @@ At the end of every session append:
 - Corrected Website Studio's retained media-rights notice: it previously said “The ZIP included” even when the source was a selected folder. It now accurately says “The imported package included”.
 - Added a regression assertion that the wording is source-neutral and retains the manual-review warning; this is a copy/UX correctness fix, not rights metadata restoration.
 - Commit includes source, test and all three control documents. CI verification pending; no claim of passing tests. PR #13 remains draft/unmerged; production/main unchanged.
+
+
+## 2026-12-06 — CI #2008 test assertion correction
+- CI #2008 ran 544 regression tests: 543 passed, 1 failed. The only failure was the newly added source-neutral notice test: its RegExp escaped the literal dot twice, so it searched for a backslash rather than the actual dot. This was a test assertion defect; the source wording change itself was not implicated.
+- Corrected the assertion to use direct string inclusion/exclusion checks. Awaiting a fresh CI run; do not claim pass until verified. No Preview smoke test or Production deployment claimed.
