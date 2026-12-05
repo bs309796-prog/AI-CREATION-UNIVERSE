@@ -95,7 +95,7 @@ Then: consolidated Testing, Bug Fixing, Accessibility, Performance, Security Aud
 | WS-MED-009 | Blog safe Markdown, images and SEO metadata | IMPLEMENTED — UNVERIFIED | CMS source recorded; security/runtime tests |
 | WS-MED-010 | Blog archive/category/detail templates and navigation | IMPLEMENTED — UNVERIFIED | Category API, filter, detail links and archive navigation; 531/531 CI pass; browser acceptance pending |
 | WS-MED-011 | Content revisions, preview, scheduling and rollback | IMPLEMENTED — UNVERIFIED | Scheduling metadata recorded; scheduler verification |
-| WS-MED-012 | Media licensing/ownership, orphan cleanup and storage quotas | IN PROGRESS | Rights metadata, attribution checks, orphan pruning, visible 50-item/900 KB quota indicators, pre-publish audit and ZIP MEDIA-RIGHTS.txt manifest implemented; backup lifecycle and runtime acceptance pending |
+| WS-MED-012 | Media licensing/ownership, orphan cleanup and storage quotas | IN PROGRESS | Rights metadata, attribution checks, orphan pruning, visible 50-item/900 KB quota indicators, pre-publish audit and ZIP MEDIA-RIGHTS.txt manifest implemented; stable IDs added; manifest import currently accepted but not reapplied; backup lifecycle and runtime acceptance pending |
 
 ### 03 — Store and e-commerce
 | ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
@@ -1456,3 +1456,11 @@ For every task update, record:
 - Private JSON backup includes the project Owner Key and is explicitly labeled private; import validates project UUID/Owner Key, caps file size at 10 MB, normalizes project data, and does not trust hosting/domain state from the file without authenticated cloud lookup. No confirmed additional source defect found in this pass; no speculative code change made.
 - Exact-head workflow `47484116020`, job `145561688357`, HEAD `e9eb72f945949c5ea6efb8a336f53fc06147f321`: **540/540 regression tests PASS, 0 fail, 0 skipped**; Vite build PASS; Preview smoke alone fails with Cloudflare Access HTTP 403 before app runtime. This audit is source review, not runtime/browser/device acceptance.
 - Continue WS-MED-012 backup/import/export lifecycle review and broader WS-ED-014/015 import/export audit. These tasks remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production `main`/D1/live unchanged; no Cloudflare Access policies/secrets changed; zero-budget rule preserved.
+
+
+## 2026-12-05 — WS-MED-012 stable asset identity in rights manifest; ZIP import audit
+- Added a stable media asset ID to every `MEDIA-RIGHTS.txt` manifest entry so a future import workflow can match attribution records to assets without relying on display names.
+- Audited the new ZIP import compatibility change: the importer accepts only the exact root-level `MEDIA-RIGHTS.txt`, counts it toward archive/per-file/aggregate limits, and excludes it from HTML/CSS/asset content. Arbitrary text files and nested manifests remain rejected.
+- Important remaining limitation: the importer currently accepts and ignores the manifest as metadata; it does not automatically reapply the rights records to imported assets yet. This is explicitly still open under WS-MED-012 / WS-ED-014/015; do not claim rights metadata import round-trip is complete.
+- Exact-head workflow `47484205485`, job `145562143960`, checked out `40cfc2dd462cbff63977b6371bf731bfd7a2deaf`: **540/540 regression tests PASS, 0 fail, 0 skipped**; Vite production build PASS in 2.99s. Preview smoke remains blocked before app runtime by Cloudflare Access HTTP 403; cf-ray `a650a9e59ed811f1-LAX`.
+- WS-MED-012 and WS-ED-014/015 remain IN PROGRESS pending rights-manifest import restoration, backup/ZIP/folder round-trip edge cases and interactive browser/device acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; zero-budget rule preserved.
