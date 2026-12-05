@@ -84,7 +84,7 @@ test("manual workflow dispatch isolates Preview Access from all other provisioni
   const sharedHostingJob = workflow.slice(workflow.indexOf("  provision-preview-shared-hosting:"), workflow.indexOf("  provision-preview-access:"));
   const accessJob = workflow.slice(workflow.indexOf("  provision-preview-access:"));
   assert.match(workflow, /workflow_dispatch:\s+inputs:\s+operation:/);
-  assert.match(workflow, /options:\s+\n\s+- validate\s+\n\s+- preview-access/);
+  assert.ok(workflow.includes("          - validate\n          - preview-access"));
   assert.match(workflow, /inputs\.operation == 'validate'/);
   assert.match(d1Job, /if: github\.event_name == 'push' && github\.ref == 'refs\/heads\/website-studio-completion'/);
   assert.doesNotMatch(d1Job, /workflow_dispatch/);
