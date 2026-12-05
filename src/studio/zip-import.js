@@ -480,7 +480,8 @@ export async function prepareWebsiteFolderImport(files, options = {}) {
   const validated = validateWebsiteZipEntries(manifest);
   const archiveFiles = Object.create(null);
 
-  for (const item of validated.files) {
+  const selectedEntries = [...validated.files, ...(validated.mediaRightsManifest ? [validated.mediaRightsManifest] : [])];
+  for (const item of selectedEntries) {
     const file = fileByPath.get(item.path);
     if (!file || typeof file.arrayBuffer !== "function") {
       throw new TypeError("This browser cannot read one of the selected folder files.");
