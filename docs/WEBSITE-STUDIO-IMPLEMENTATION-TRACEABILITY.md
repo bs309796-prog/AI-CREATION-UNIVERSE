@@ -941,3 +941,10 @@ Latest validation correction: run `47465260492` job `145500350950` ended **CANCE
 | Overall workflow | Same as above | Tests/build successful; Preview smoke failed before app runtime | Access gate prevents verification | Workflow not green |
 
 The later documentation-only commits record this evidence and do not change the source/test code validated at the stated commit. Do not mark WS-ED-017 complete until the manual keyboard, focus, screen-reader and cross-page checks are performed in an accessible Preview.
+
+## 2026-12-05 — WS-ED-017 deletion-selection invariant follow-up
+| Requirement | Source | Automated tests | Validation | State |
+|---|---|---|---|---|
+| Keep active editor target consistent with remaining multi-selection after section deletion | src/studio/section-selection.js removeWebsiteStudioSectionFromSelection; src/WebsiteStudio.jsx removeSection integration | tests/website-studio-section-selection.test.js: active selected deletion fallback, non-active deletion preservation, last selected deletion clears; tests/website-studio-layers-tree.test.js integration assertion | New exact-head CI pending; previous 490/490 pass does not include this change | IN PROGRESS |
+
+Commits: d5e782176f5bde5aea6c567eda278afdfbf43f98; ae93f8794727d3c6df44263769c4fb1e0bad9b81; faa48c78549de18ed38fc2d3f33630a4219aec0a; 70681da623a43e665166d4ef7f7e395a1f50ffb6. Preview runtime remains blocked by Cloudflare Access HTTP 403. No production deployment or paid/Access changes.
