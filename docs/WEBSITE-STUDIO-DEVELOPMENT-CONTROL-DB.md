@@ -321,3 +321,12 @@ Append one record per independently completed substep with: permanent WS task ID
 - WS-ED-017 remains IN PROGRESS pending real keyboard/precision/Layers browser acceptance. WS-ED-016 remains IN PROGRESS pending linked edit/unlink/package import/export runtime acceptance. WS-ED-009 source/call-site coverage remains automated-pass but runtime acceptance is still open.
 - Exact next action: continue source-level Step 1 editor audit without repeating the completed 462-test work; obtain owner-authorized Cloudflare Access Preview correction before interactive browser/device acceptance. Do not weaken smoke test or change Access policy/secrets without approval.
 - PR #13 OPEN/DRAFT/UNMERGED; Production `main`, live D1 and deployment unchanged; no paid services or spending.
+
+
+## 2026-12-05 — WS-ED-017 stale Layers selection cleanup — run 47457429697
+- Code/test commit: `071553b800ea91e8e743520b1fab2a96e4f84b22`. Deleting a section now removes its ID from `selectedSectionIds` as well as clearing active selection when needed. This prevents deleted Layers entries from remaining in the multi-selection count or subsequent alignment action.
+- Added regression coverage in `tests/website-studio-layers-tree.test.js` for deletion clearing multi-selection.
+- Exact-head workflow run `47457429697`, job `145474325748`: **463/463 tests PASS; 0 failed; 0 skipped**; production build PASS. Overall workflow stops only at Preview smoke because Cloudflare Access returns HTTP 403; cf-ray `a64f113e5831303f-SJC`. No browser/device runtime acceptance is claimed.
+- WS-ED-017 remains IN PROGRESS pending keyboard/precision/Layers interactive acceptance. WS-ED-016 remains IN PROGRESS pending linked-edit, unlink, import/export and rendered-output runtime acceptance. WS-ED-009 remains automated-source coverage complete but runtime acceptance open. WS-ED-007/008/015 retain manual acceptance gates.
+- Exact next action: continue Step 1 source/test audit and preserve browser acceptance as blocked until owner-authorized Cloudflare Preview Access is corrected. Do not weaken smoke tests or change Access policies/secrets without approval.
+- PR #13 OPEN/DRAFT/UNMERGED; Production `main`, live D1 and deployment unchanged; no paid services or spending.
