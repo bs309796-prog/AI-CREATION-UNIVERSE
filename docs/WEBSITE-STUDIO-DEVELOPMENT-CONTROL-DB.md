@@ -554,3 +554,12 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Preview smoke remains blocked before app runtime by Cloudflare Access HTTP 403; cf-ray `a6502e988f966cc0-SEA`. No browser acceptance claimed.
 - WS-ED-014/015 remain IN PROGRESS pending continued import/export development and runtime acceptance. WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; no Access policy/secrets changes and no paid services/resources enabled.
 - Next development work: continue the import/export safety and portability source audit, then finish remaining Website Studio development scope before the planned comprehensive test/acceptance phase.
+
+
+## 2026-12-05 — WS-ED-014/015 exported-font security audit coverage
+- Continued ZIP/export security review found the pre-publish security audit scanned theme, integrations, pages and custom code but omitted `website.customFonts`. Uploaded font names are emitted into generated `@font-face` CSS and React export CSS; the allowed font-name characters and 48-character limit can still hold a 43-character base64url Website Owner Key, so the omission could let that exact private key pass the export security gate if entered as a font name.
+- Added `customFonts: website.customFonts` to the public-export security scan and regression coverage in `tests/website-studio-workflow-feedback.test.js`.
+- Code commit `288fb47eedc32a1998e6c5c0796187515dbeba04`; exact-head run `47477099566`, job `145539050387`: **498/498 tests PASS, 0 fail, 0 skipped; Vite production build PASS in 3.44s**.
+- Preview smoke still blocked by Cloudflare Access HTTP 403, cf-ray `a650327049eee818-ORD`; no runtime acceptance claimed.
+- Development remains IN PROGRESS. WS-ED-014/015 import/export and WS-ED-016/017 editor/reusable-component gates remain open until development scope and subsequent acceptance are complete. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no paid services or Access policy/secrets changed.
+- Next source-level development: continue export security/portability audit, especially generated multi-page navigation and public artifact completeness.
