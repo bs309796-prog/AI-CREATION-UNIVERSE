@@ -1,5 +1,5 @@
 import { getPlatformAuthHeaders } from "./platform-auth-client.js";
-import { toggleWebsiteStudioSectionSelection } from "./studio/section-selection.js";
+import { toggleWebsiteStudioSectionSelection, removeWebsiteStudioSectionFromSelection } from "./studio/section-selection.js";
 import { normalizeBoundedIntegerDraft } from "./studio/bounded-number.js";
 import { recordWebsiteHistoryChange, undoWebsiteHistory, redoWebsiteHistory, getWebsiteHistoryShortcut } from "./studio/website-history.js";
 
@@ -2324,8 +2324,9 @@ export default function WebsiteStudio({ onBack }) {
     updatePage(activePage.id, {
       sections: activePage.sections.filter(s => s.id !== sectionId)
     });
-    setSelectedSectionIds(current => current.filter(id => id !== sectionId));
-    if (activeSectionId === sectionId) setActiveSectionId(null);
+    const selection = removeWebsiteStudioSectionFromSelection(selectedSectionIds, sectionId, activeSectionId);
+    setSelectedSectionIds(selection.selectedSectionIds);
+    if (activeSectionId === sectionId) setActiveSectionId(selection.activeSectionId);
   };
 
   const duplicateSection = (sectionId) => {
