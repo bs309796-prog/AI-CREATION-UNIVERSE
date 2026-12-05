@@ -416,6 +416,7 @@ test("media rights manifest exports attribution without exposing embedded data U
     rightsStatus: "original",
     usageLabels: []
   }]);
+  assert.match(manifest, /Asset ID: hero-1/);
   assert.match(manifest, /Campaign hero/);
   assert.match(manifest, /Photographer Example/);
   assert.ok(manifest.includes("https://creativecommons.org/licenses/by/4.0/"));

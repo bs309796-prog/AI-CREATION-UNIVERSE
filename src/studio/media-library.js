@@ -453,6 +453,7 @@ export function buildMediaRightsManifest(assets) {
   ];
   for (const asset of rows) {
     lines.push(
+      "Asset ID: " + clean(asset.id),
       "Asset: " + clean(asset.name || asset.id),
       "Type: " + clean(asset.type),
       "Rights status: " + clean(asset.rightsStatus || "unknown"),
