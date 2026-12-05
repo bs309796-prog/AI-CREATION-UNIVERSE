@@ -635,3 +635,21 @@ test("ZIP importer rewrites CSS-escaped url() functions and embeds local assets"
   assert.ok(result.css.includes("data:image/webp;base64,"));
   assert.equal(result.css.includes("u\\72l"), false);
 });
+
+
+test("ZIP importer removes CSS comment-obfuscated remote @import and normalizes comment-obfuscated url()", async () => {
+  const fakeDocument = new FakeImportDocument("@/**/import url(https://attacker.example/remote.css); .hero{background:u/**/rl(images/hero.webp)}");
+  class Parser { parseFromString() { return fakeDocument; } }
+  const result = await prepareWebsiteZipImport(new Blob(["fake zip"]), {
+    JSZip: makeFakeZip({
+      "index.html": "<html><body><h1>Safe</h1></body></html>",
+      "images/hero.webp": new Uint8Array([1, 2, 3])
+    }),
+    DOMParserCtor: Parser,
+    safeLinkTarget: value => value,
+    safeImageSource: value => value
+  });
+  assert.equal(result.css.includes("attacker.example"), false);
+  assert.match(result.css, /data:image\\/webp;base64,/);
+  assert.ok(result.warnings.some(warning => warning.includes("Remote CSS @import references were removed")));
+});
