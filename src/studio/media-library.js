@@ -93,6 +93,10 @@ function stableMediaAssetId(type, source) {
   return type + "-" + first.toString(36) + "-" + second.toString(36) + "-" + source.length.toString(36);
 }
 
+export function stableMediaId(type, source) {
+  return stableMediaAssetId(type, String(source || ""));
+}
+
 export function collectWebsiteMediaAssets(website) {
   const assets = new Map();
   const folders = normalizeMediaFolderAssignments(website?.mediaFolders);
@@ -148,7 +152,7 @@ export function collectWebsiteMediaAssets(website) {
   }
 
   if (website?.seo?.faviconUrl) {
-    add("image", website.seo.faviconUrl, (website.name || "Website") + " favicon", "Website favicon", {
+    add("icon", website.seo.faviconUrl, (website.name || "Website") + " favicon", "Website favicon", {
       kind: "site", field: "faviconUrl", label: "Website · Favicon"
     });
   }
@@ -165,7 +169,10 @@ export function collectWebsiteMediaAssets(website) {
     usageCount: asset.usages.length,
     usageLabels: asset.usages.map(item => item.label),
     sizeBytes: estimateMediaDataUrlBytes(asset.source),
-    ...(asset.type === "font" ? { family: '"' + String(asset.usages[0]?.fontName || asset.name) + '", sans-serif' } : {})
+    ...(asset.type === "font" ? {
+      fontId: asset.usages[0]?.fontId || "",
+      family: '"' + String(asset.usages[0]?.fontName || asset.name) + '", sans-serif'
+    } : {})
   }));
 }
 
@@ -217,7 +224,7 @@ export function searchMediaAssets(assets, { query = "", type = "all", folder = "
     if (type !== "all" && asset.type !== type) return false;
     if (folder !== "all" && asset.folder !== folder) return false;
     if (!normalized) return true;
-    return [asset.name, asset.alt, asset.folder, asset.type, ...(asset.usages || []).map(item => item.label)]
+    return [asset.name, asset.alt, asset.folder, asset.type, asset.source, ...(asset.usages || []).map(item => item.label)]
       .some(value => String(value || "").toLocaleLowerCase().includes(normalized));
   });
 }
