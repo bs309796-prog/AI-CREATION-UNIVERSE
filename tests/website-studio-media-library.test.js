@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import {
   normalizeMediaAsset,
   normalizeMediaLibraryAssets,
@@ -19,6 +20,8 @@ import {
   updateMediaAssetMetadataInWebsite,
   removeMediaAssetFromWebsite
 } from "../src/studio/media-library.js";
+
+const websiteStudioSource = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
 
 const image = (id, name, folder = "Unsorted", extra = {}) => ({
   id, name, type: "image", source: "https://cdn.example.test/" + id + ".webp", folder, alt: name, ...extra
@@ -237,4 +240,13 @@ test("standalone media library storage enforces asset count and embedded payload
   assert.equal(normalizeMediaLibraryAssets(tooMany).length, 50);
   const oversized = [{ id: "large", name: "Large", type: "image", source: "data:image/png;base64," + "A".repeat(900100) }];
   assert.equal(normalizeMediaLibraryAssets(oversized).length, 0);
+});
+
+
+test("Website Studio exposes standalone upload, project persistence and reuse of library-only images", () => {
+  assert.match(websiteStudioSource, /const uploadMediaToLibrary = async/);
+  assert.match(websiteStudioSource, /mediaLibraryUploadRef/);
+  assert.match(websiteStudioSource, /mediaLibraryAssets: normalizeMediaLibraryAssets\(input\.mediaLibraryAssets\)/);
+  assert.match(websiteStudioSource, /if \(selectedMediaAsset\.libraryAssetId\)/);
+  assert.match(websiteStudioSource, /Upload directly to library/);
 });
