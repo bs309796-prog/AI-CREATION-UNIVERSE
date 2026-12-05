@@ -244,9 +244,9 @@ test("standalone media library storage enforces asset count and embedded payload
 
 
 test("Website Studio exposes standalone upload, project persistence and reuse of library-only images", () => {
-  assert.match(websiteStudioSource, /const uploadMediaToLibrary = async/);
-  assert.match(websiteStudioSource, /mediaLibraryUploadRef/);
+  assert.match(websiteStudioSource, /const uploadMediaLibraryAsset = async/);
+  assert.match(websiteStudioSource, /mediaAssetRef/);
   assert.match(websiteStudioSource, /mediaLibraryAssets: normalizeMediaLibraryAssets\(input\.mediaLibraryAssets\)/);
   assert.match(websiteStudioSource, /if \(selectedMediaAsset\.libraryAssetId\)/);
-  assert.match(websiteStudioSource, /Upload directly to library/);
+  assert.match(websiteStudioSource, /Upload to Media Library/);
 });
