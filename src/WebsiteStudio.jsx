@@ -1586,6 +1586,19 @@ export default function WebsiteStudio({ onBack }) {
   const activePage = website.pages.find(p => p.id === activePageId) || website.pages[0];
   const activeSection = activePage?.sections.find(s => s.id === activeSectionId);
 
+  const selectSectionInPage = (pageId, sectionId, multiSelect = false) => {
+    const samePage = activePage?.id === pageId;
+    setActivePageId(pageId);
+    if (multiSelect && samePage) {
+      const selection = toggleWebsiteStudioSectionSelection(selectedSectionIds, sectionId, activeSectionId);
+      setSelectedSectionIds(selection.selectedSectionIds);
+      setActiveSectionId(selection.activeSectionId);
+    } else {
+      setActiveSectionId(sectionId);
+      setSelectedSectionIds([sectionId]);
+    }
+  };
+
   useEffect(() => {
     setSelectedSectionIds([]);
   }, [activePageId]);
@@ -4599,7 +4612,7 @@ export default function WebsiteStudio({ onBack }) {
                 <button type="button" style={buttonStyle} onClick={() => setCollapsedLayerPageIds(website.pages.map(page => page.id))}>Collapse all</button>
               </div>
             </div>
-            <p style={{ margin: "6px 0", fontSize: 12, color: "#475569" }}>Browse the nested page and section lists. Use Tab to reach controls; Ctrl/Cmd-click section names to select multiple sections on the active page.</p>
+            <p style={{ margin: "6px 0", fontSize: 12, color: "#475569" }}>Browse the nested page and section lists. Use Tab to reach controls; Ctrl/Cmd-click or press Ctrl/Cmd+Space on section names to select multiple sections on the active page.</p>
             <ul aria-label="Website pages and sections" style={{ listStyle: "none", padding: 0, margin: 0 }}>
               {website.pages.map((page, pageIndex) => {
                 const expanded = !collapsedLayerPageIds.includes(page.id);
@@ -4621,25 +4634,12 @@ export default function WebsiteStudio({ onBack }) {
                               <button type="button" style={{ ...buttonStyle, flex: 1, textAlign: "left", background: selectedSectionIds.includes(section.id) ? "#dbeafe" : "#fff", outline: activePage?.id === page.id && activeSectionId === section.id ? "2px solid #2563eb" : "none" }}
                                 aria-label={`Select ${section.type} section ${section.title || "Untitled"} on ${page.title}`}
                                 aria-pressed={activePage?.id === page.id && selectedSectionIds.includes(section.id)}
-                                onClick={event => {
-                                  const multiSelect = event.ctrlKey || event.metaKey;
-                                  const samePage = activePage?.id === page.id;
-                                  setActivePageId(page.id);
-
-                                  if (multiSelect && samePage) {
-
-                                    const selection = toggleWebsiteStudioSectionSelection(selectedSectionIds, section.id, activeSectionId);
-
-                                    setSelectedSectionIds(selection.selectedSectionIds);
-
-                                    setActiveSectionId(selection.activeSectionId);
-
-                                  } else {
-
-                                    setActiveSectionId(section.id);
-
-                                    setSelectedSectionIds([section.id]);
-
+                                aria-keyshortcuts="Control+Space Meta+Space"
+                                onClick={event => selectSectionInPage(page.id, section.id, event.ctrlKey || event.metaKey)}
+                                onKeyDown={event => {
+                                  if ((event.ctrlKey || event.metaKey) && event.code === "Space") {
+                                    event.preventDefault();
+                                    selectSectionInPage(page.id, section.id, true);
                                   }
                                 }}>
                                 {sectionIndex + 1}. {section.type.toUpperCase()} — {section.title || "Untitled"}
@@ -4666,7 +4666,7 @@ export default function WebsiteStudio({ onBack }) {
           </select>
           {activePage?.sections.length > 0 && (
             <div className="studio-multi-select-toolbar" role="group" aria-label="Multi-section alignment tools" style={{ display: "grid", gap: 6, padding: 8, border: "1px solid #cbd5e1", borderRadius: 8, marginBottom: 8 }}>
-              <small aria-live="polite">{selectedSectionIds.length} sections selected. Ctrl/Cmd-click section names to select multiple.</small>
+              <small aria-live="polite">{selectedSectionIds.length} sections selected. Ctrl/Cmd-click or Ctrl/Cmd+Space section names to select multiple.</small>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                 <button type="button" style={buttonStyle} disabled={selectedSectionIds.length < 2} onClick={() => alignSelectedSections("left")}>Align left</button>
                 <button type="button" style={buttonStyle} disabled={selectedSectionIds.length < 2} onClick={() => alignSelectedSections("center")}>Align center</button>
@@ -4682,16 +4682,14 @@ export default function WebsiteStudio({ onBack }) {
               onDrop={e => onSectionDrop(e, index)}
               style={{}}>
               <button className="studio-section-name" type="button" aria-label={`Select ${section.type} section ${section.title || "Untitled"}`} aria-pressed={selectedSectionIds.includes(section.id)} style={{ ...buttonStyle, background: selectedSectionIds.includes(section.id) ? "#dbeafe" : activeSectionId === section.id ? "#ede9fe" : "#fff", outline: selectedSectionIds.includes(section.id) ? "2px solid #2563eb" : "none" }}
-                onClick={event => {
-                  if (event.ctrlKey || event.metaKey) {
-                    const selection = toggleWebsiteStudioSectionSelection(selectedSectionIds, section.id, activeSectionId);
-                    setSelectedSectionIds(selection.selectedSectionIds);
-                    setActiveSectionId(selection.activeSectionId);
-                  } else {
-                    setActiveSectionId(section.id);
-                    setSelectedSectionIds([section.id]);
-                  }
-                }}>
+                aria-keyshortcuts="Control+Space Meta+Space"
+               onClick={event => selectSectionInPage(activePage.id, section.id, event.ctrlKey || event.metaKey)}
+               onKeyDown={event => {
+                 if ((event.ctrlKey || event.metaKey) && event.code === "Space") {
+                   event.preventDefault();
+                   selectSectionInPage(activePage.id, section.id, true);
+                 }
+               }}>
                 ⠿ {section.type}: {section.title || "Untitled"}
               </button>
               <button type="button" style={buttonStyle} title="Move section up" aria-label={`Move ${section.type} section up`} aria-describedby="ws-section-reorder-help" disabled={index === 0} onClick={() => moveSection(index, -1)}>↑</button>
