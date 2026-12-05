@@ -46,14 +46,20 @@ export function addMediaAsset(assets, asset) {
 }
 
 export function getEmbeddedImagePayloadSize(website, excludeLibraryAssetId = "") {
-  const pageChars = (Array.isArray(website?.pages) ? website.pages : []).reduce((total, page) =>
-    total + (Array.isArray(page?.sections) ? page.sections : []).reduce((pageTotal, section) =>
+  const pageChars = (Array.isArray(website?.pages) ? website.pages : []).reduce((total, page) => {
+    const socialImageChars = typeof page?.socialImageUrl === "string" && page.socialImageUrl.startsWith("data:image/")
+      ? page.socialImageUrl.length : 0;
+    const sectionChars = (Array.isArray(page?.sections) ? page.sections : []).reduce((pageTotal, section) =>
       pageTotal + ["image", "heroBackgroundImage", "iconImage"].reduce((sum, field) =>
-        sum + (typeof section?.[field] === "string" && section[field].startsWith("data:image/") ? section[field].length : 0), 0), 0), 0);
+        sum + (typeof section?.[field] === "string" && section[field].startsWith("data:image/") ? section[field].length : 0), 0), 0);
+    return total + socialImageChars + sectionChars;
+  }, 0);
+  const faviconChars = typeof website?.seo?.faviconUrl === "string" && website.seo.faviconUrl.startsWith("data:image/")
+    ? website.seo.faviconUrl.length : 0;
   const libraryChars = normalizeMediaLibraryAssets(website?.mediaLibraryAssets)
     .filter(asset => asset.id !== excludeLibraryAssetId)
     .reduce((total, asset) => total + (asset.source.startsWith("data:image/") ? asset.source.length : 0), 0);
-  return pageChars + libraryChars;
+  return pageChars + faviconChars + libraryChars;
 }
 
 export function canReuseEmbeddedImage(website, sectionId, field, source, maxChars = 900000, excludeLibraryAssetId = "") {
