@@ -21,6 +21,7 @@ import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-la
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES } from "./studio/website-normalization.js";
 import { classifyWebsiteStudioFeedback, getWebsiteStudioRecoveryGuidance } from "./studio/feedback.js";
+import { restoreCurrentWebsite, persistCurrentWebsite, attachCurrentWebsiteFlush } from "./studio/website-autosave.js";
 import { filterBlogPosts } from "./studio/blog-admin.js";
 import { prepareWebsiteZipImport, prepareWebsiteFolderImport } from "./studio/zip-import.js";
 import { prepareBlogPostPayload } from "./studio/blog-post-validation.js";
@@ -1418,15 +1419,12 @@ function BoundedNumberInput({ id, value, min, max, onCommit, ariaLabel, style })
 }
 
 export default function WebsiteStudio({ onBack }) {
-  const [website, setWebsite] = useState(() => {
-    try {
-      const current = localStorage.getItem("acu-website-current-project");
-      if (current) return normalizeWebsite(JSON.parse(current));
-    } catch (error) {
-      console.warn("Could not restore the current Website Studio project:", error?.message || error);
-    }
-    return starterWebsite();
-  });
+  const [website, setWebsite] = useState(() => restoreCurrentWebsite(
+    () => window.localStorage,
+    normalizeWebsite,
+    starterWebsite,
+    error => console.warn("Could not restore the current Website Studio project:", error?.message || error)
+  ));
   const currentWebsiteRef = useRef(website);
   currentWebsiteRef.current = website;
   const [activePageId, setActivePageId] = useState(null);
@@ -1776,30 +1774,21 @@ export default function WebsiteStudio({ onBack }) {
     // Debounce device autosave so rapid typing does not synchronously serialize
     // the full project (including compressed images) on every keystroke.
     const timeoutId = window.setTimeout(() => {
-      try {
-        localStorage.setItem("acu-website-current-project", JSON.stringify(website));
-      } catch (error) {
-        console.warn("Could not persist the current Website Studio project:", error?.message || error);
-      }
+      persistCurrentWebsite(
+        () => window.localStorage,
+        website,
+        error => console.warn("Could not persist the current Website Studio project:", error?.message || error)
+      );
     }, 250);
     return () => window.clearTimeout(timeoutId);
   }, [website]);
 
-  useEffect(() => {
-    const flushCurrentProject = () => {
-      try {
-        localStorage.setItem("acu-website-current-project", JSON.stringify(currentWebsiteRef.current));
-      } catch (error) {
-        console.warn("Could not flush the current Website Studio project:", error?.message || error);
-      }
-    };
-    window.addEventListener("pagehide", flushCurrentProject);
-    return () => {
-      window.removeEventListener("pagehide", flushCurrentProject);
-      // Also flush on in-app navigation away from Website Studio.
-      flushCurrentProject();
-    };
-  }, []);
+  useEffect(() => attachCurrentWebsiteFlush(
+    window,
+    () => currentWebsiteRef.current,
+    () => window.localStorage,
+    error => console.warn("Could not flush the current Website Studio project:", error?.message || error)
+  ), []);
 
   useEffect(() => {
     const source = activeSection?.type === "hero"
