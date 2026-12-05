@@ -1853,3 +1853,12 @@ At the end of every session append:
 - The regression test for the reusable-component source-link cleanup passed as part of the repository regression suite. No numeric test total is recorded here because the workflow step summary did not expose one.
 - WS-ED-016 remains IN PROGRESS pending broader component interaction, package round-trip, and runtime/browser verification. WS-ED-014/015, WS-MED-012, and WS-ED-017 also remain open.
 - No merge, Production deployment, D1 mutation, Cloudflare Access policy/secrets change, or paid resource use. PR #13 remains OPEN / DRAFT / UNMERGED.
+
+
+## 2026-12-06 — WS-ED-014/015 folder-import rights manifest fix
+- Confirmed defect: `validateWebsiteZipEntries` recognizes the root `MEDIA-RIGHTS.txt` as retained metadata, and ZIP import returns its manifest descriptor; however, folder import previously iterated only `validated.files`, silently omitting the separately classified `validated.mediaRightsManifest`. Folder imports therefore lost the rights-manifest file even though the selected folder passed validation.
+- Code commit `e2deaa3621559afa3490aee6b922d5c7e998fee4`: folder import now reads the validated rights-manifest entry through the same bounded file path and forwards it to the ZIP processing pipeline. It does not parse or attach rights metadata to guessed assets.
+- Regression test commit `84bfa583bdd70e78211816f248ae46881181742c`: folder import with a root manifest returns the expected path, exact byte size, and extension.
+- Workflow #1992 (`47554696303`) was pending when recorded, exact test head `84bfa583bdd70e78211816f248ae46881181742c`; workflow #1991 for preceding code commit was still in progress. No test/build result is claimed yet.
+- WS-ED-014/015 remain in progress; multi-page ZIP import scope is still unresolved and unchanged. Rights manifest is retained as a descriptor, not restored onto assets.
+- PR #13 remains OPEN / DRAFT / UNMERGED. No merge, production deployment, D1 mutation, Cloudflare Access policy/secrets change, or paid resource use.
