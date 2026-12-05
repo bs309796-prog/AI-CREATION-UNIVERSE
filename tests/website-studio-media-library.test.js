@@ -434,3 +434,9 @@ test("Media Library shows standalone asset and embedded-image storage quotas", (
   assert.match(websiteStudioSource, /getEmbeddedImagePayloadSize\(website\) \/ 1024/);
   assert.match(websiteStudioSource, /900 KB/);
 });
+
+test("imported rights-manifest notice is source-neutral for ZIP and folder imports", () => {
+  assert.match(websiteStudioSource, /The imported package included MEDIA-RIGHTS\\.txt/);
+  assert.match(websiteStudioSource, /rights records are not automatically matched to imported media/);
+  assert.doesNotMatch(websiteStudioSource, /The ZIP included MEDIA-RIGHTS\\.txt/);
+});

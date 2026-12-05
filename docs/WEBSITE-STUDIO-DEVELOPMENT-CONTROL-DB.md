@@ -885,3 +885,9 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Fix commit `7af939e95d8cd48fbdab237add4a51bdf3e6e50a`: validation now rejects a second accepted media-rights manifest before reading file bytes.
 - Regression test commit `0be26c2e535be6784794f1b61b2522bceafc6096`: mixed root/selected-root duplicate manifest candidates reject before any file reads. CI verification pending; do not claim test pass yet.
 - Manifest remains retained as text metadata only; no guessed Asset ID/source matching or rights restoration. WS-ED-014/015 remain IN PROGRESS. PR #13 remains draft/unmerged; production/main unchanged.
+
+
+## 2026-12-06 — WS-ED-014/015 import notice accuracy
+- Corrected Website Studio's retained media-rights notice: it previously said “The ZIP included” even when the source was a selected folder. It now accurately says “The imported package included”.
+- Added a regression assertion that the wording is source-neutral and retains the manual-review warning; this is a copy/UX correctness fix, not rights metadata restoration.
+- Commit includes source, test and all three control documents. CI verification pending; no claim of passing tests. PR #13 remains draft/unmerged; production/main unchanged.

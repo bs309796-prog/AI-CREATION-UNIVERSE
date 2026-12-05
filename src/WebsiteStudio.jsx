@@ -3898,7 +3898,7 @@ export default function WebsiteStudio({ onBack }) {
     setCustomDomainResult(null);
     setCustomDomainInput("");
     const rightsManifestNotice = imported.mediaRightsManifest
-      ? " The ZIP included MEDIA-RIGHTS.txt. Its rights records are not automatically matched to imported media; keep the original manifest and review/apply attribution manually."
+      ? " The imported package included MEDIA-RIGHTS.txt. Its rights records are not automatically matched to imported media; keep the original manifest and review/apply attribution manually."
       : "";
     setMessage(`${sourceLabel} imported as a new project. ${imported.importedAssetCount} local asset(s) were embedded.${rightsManifestNotice} ${imported.warnings.join(" ")}`);
   };
