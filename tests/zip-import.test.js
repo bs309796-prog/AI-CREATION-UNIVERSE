@@ -236,11 +236,9 @@ test("Folder import preserves the root media-rights manifest as retained metadat
     safeLinkTarget: value => value,
     safeImageSource: value => value
   });
-  assert.deepEqual(result.mediaRightsManifest, {
-    path: "MEDIA-RIGHTS.txt",
-    size: new TextEncoder().encode(manifestText).byteLength,
-    extension: ".txt"
-  });
+  assert.equal(result.mediaRightsManifest, manifestText);
+  assert.match(result.mediaRightsManifest, /Asset ID: image-stable-1/);
+  assert.match(result.mediaRightsManifest, /Rights status: owned/);
 });
 
 test("Folder import reads relative assets and uses the same safe ZIP pipeline", async () => {
