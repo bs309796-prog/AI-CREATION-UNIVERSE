@@ -98,3 +98,11 @@ After each write: fetch the updated file from GitHub, verify the appended sectio
 - Historic owner-reported 420–422 count remains **NOT RECONCILED**. A first search of the active branch's latest Actions history plus selected Website Studio branches and exact-text GitHub code search did not surface a matching 420/420 or 422/422 record. This is not proof the earlier evidence does not exist; continue the recovery search without overwriting the owner's report.
 - Preview runtime remains blocked/unverified by Cloudflare Access HTTP 403 / Pages Preview Access setup. No Access policy change, paid Cloudflare plan/resource, R2 activation, live Razorpay transaction, Production D1 mutation, merge, or Production deployment was performed.
 - **Next action:** reconcile all remaining Phase 1A–1F requirements in the Unified Master Roadmap against current source and Traceability, and recover the 420–422 evidence across all accessible relevant branches/runs before creating a new stable WS task ID. Do not begin final QA or Game Studio.
+
+
+## 9. Production-branch status correction — 2026-12-05
+
+- A fresh read of GitHub `main` shows it is **not unchanged**: current head is `363ebafc52a1ab17ac70d00ec972be2f53f47c65`, parent `b5f5ad1eef6e51defbd337790f5d88a78a8acb1a`.
+- Commit `363ebaf` (2026-12-04 06:59 UTC) adds `src/studio/website-history.js` (38 lines) with bounded undo/redo history helpers. Its GitHub Actions Build Check run `47285656948` completed successfully, including regression-test and production-build steps.
+- This commit is on `main`; do not describe main as unchanged. The GitHub commit-status endpoint has no deployment status entries, and this audit did not establish whether Cloudflare Pages Production completed a deployment for this commit. **Production deployment state: NOT VERIFIED.** No additional main write, merge, or deployment was initiated in this session.
+- This correction supersedes earlier statements in this checkpoint that Production `main` was unchanged. The current development PR #16 remains separate and Draft/unmerged.
