@@ -2238,7 +2238,15 @@ export default function WebsiteStudio({ onBack }) {
       setMessage("This reuse would exceed the 900 KB embedded-image budget for reliable Cloud Save. Remove another embedded image or use a secure HTTPS image URL.", "warning");
       return;
     }
-    updateSection(activeSection.id, { [field]: selectedMediaAsset.source });
+    const pageId = activePage.id;
+    const sectionId = activeSection.id;
+    const libraryAssetId = selectedMediaAsset.libraryAssetId;
+    setWebsite(current => {
+      const updated = updateWebsiteLinkedComponent(current, pageId, sectionId, { [field]: selectedMediaAsset.source });
+      return libraryAssetId
+        ? { ...updated, mediaLibraryAssets: (updated.mediaLibraryAssets || []).filter(asset => asset.id !== libraryAssetId) }
+        : updated;
+    });
     setMessage(`Applied ${selectedMediaAsset.name} to the selected section.`, "success");
   };
 
