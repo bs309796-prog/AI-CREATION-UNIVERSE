@@ -4,6 +4,18 @@ export const WEBSITE_SECTION_TYPES = [
   "products", "blog", "contact", "form", "login", "register", "cta", "image", "footer"
 ];
 
+const WINDOWS_RESERVED_FILE_STEMS = new Set([
+  "con", "prn", "aux", "nul",
+  "com1", "com2", "com3", "com4", "com5", "com6", "com7", "com8", "com9",
+  "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9"
+]);
+
+export function slugifyPortablePath(value) {
+  const slug = String(value || "page").toLowerCase().trim()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "page";
+  return WINDOWS_RESERVED_FILE_STEMS.has(slug) ? slug + "-page" : slug;
+}
+
 export function normalizeWebsitePages(inputPages, {
   nextId,
   slugify,
