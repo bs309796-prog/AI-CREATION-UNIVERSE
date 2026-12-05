@@ -427,3 +427,9 @@ test("Website ZIP export includes the private media rights and attribution manif
   assert.match(websiteStudioSource, /zip\.file\("MEDIA-RIGHTS\.txt", mediaRightsManifest\)/);
   assert.match(websiteStudioSource, /buildMediaRightsManifest\(collectWebsiteMediaAssets\(website\)\)/);
 });
+
+test("Media Library shows standalone asset and embedded-image storage quotas", () => {
+  assert.match(websiteStudioSource, /Standalone assets: \{website\.mediaLibraryAssets\?\.length \|\| 0\}\/50/);
+  assert.match(websiteStudioSource, /getEmbeddedImagePayloadSize\(website\) \/ 1024/);
+  assert.match(websiteStudioSource, /900 KB/);
+});

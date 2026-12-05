@@ -4464,7 +4464,7 @@ export default function WebsiteStudio({ onBack }) {
 
       {showMediaLibrary && <section className="studio-panel" aria-labelledby="ws-media-library-heading" style={{ marginBottom: 14 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
-          <div><h3 id="ws-media-library-heading" style={{ margin: 0 }}>Project Media Library</h3><p style={{ margin: "4px 0 0", fontSize: 12, opacity: 0.8 }}>Organize project images, icons, fonts and linked media. Upload optimized standalone images here, then reuse them in any section. Folder and accessibility metadata are saved with the project.</p></div>
+          <div><h3 id="ws-media-library-heading" style={{ margin: 0 }}>Project Media Library</h3><p style={{ margin: "4px 0 0", fontSize: 12, opacity: 0.8 }}>Organize project images, icons, fonts and linked media. Upload optimized standalone images here, then reuse them in any section. Folder, accessibility and rights metadata are saved with the project.</p><p aria-live="polite" style={{ margin: "4px 0 0", fontSize: 12, opacity: 0.8 }}>Standalone assets: {website.mediaLibraryAssets?.length || 0}/50 · Embedded image payload: {(getEmbeddedImagePayloadSize(website) / 1024).toFixed(1)} KB / 900 KB</p></div>
           <button type="button" style={buttonStyle} onClick={() => setShowMediaLibrary(false)}>Close</button>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 8, marginTop: 12 }}>
