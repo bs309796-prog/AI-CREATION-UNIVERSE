@@ -18,6 +18,26 @@ export function safeMediaUrl(value) {
   return safeHttpsSource(value);
 }
 
+export function safeVideoUrl(value) {
+  const safe = safeMediaUrl(value);
+  if (!safe) return "";
+  try {
+    return /\.(mp4|webm|ogv|mov|m4v)$/i.test(new URL(safe).pathname) ? safe : "";
+  } catch {
+    return "";
+  }
+}
+
+export function safeAudioUrl(value) {
+  const safe = safeMediaUrl(value);
+  if (!safe) return "";
+  try {
+    return /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i.test(new URL(safe).pathname) ? safe : "";
+  } catch {
+    return "";
+  }
+}
+
 export function safeVideoCaptionsUrl(value) {
   const safe = safeMediaUrl(value);
   if (!safe) return "";
@@ -31,7 +51,8 @@ export function safeVideoCaptionsUrl(value) {
 function safeMediaSource(type, source) {
   if (type === "image" || type === "icon") return safeImageSource(source);
   if (type === "font") return FONT_DATA_URL.test(source) ? source : safeHttpsSource(source);
-  if (type === "video" || type === "audio") return safeMediaUrl(source);
+  if (type === "video") return safeVideoUrl(source);
+  if (type === "audio") return safeAudioUrl(source);
   return "";
 }
 
