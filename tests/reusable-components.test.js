@@ -406,3 +406,45 @@ test("Reusable component package import creates a detached library template, not
  assert.equal(imported.section.linkedComponentId, "");
  assert.equal(imported.section.id, "source-section");
 });
+
+
+test("Linked component operations safely handle malformed library and page records", () => {
+ const noLibrary = {
+  pages: [{ id: "page-a", sections: [{ id: "section-a", title: "Before", linkedComponentId: "missing-symbol" }] }],
+  reusableComponents: { unexpected: true }
+ };
+ const edited = updateWebsiteLinkedComponent(noLibrary, "page-a", "section-a", { title: "After" });
+ assert.equal(edited.pages[0].sections[0].title, "After");
+ assert.deepEqual(edited.reusableComponents, { unexpected: true });
+
+ const malformedLibrary = {
+  pages: [{ id: "page-a", sections: [{ id: "section-a", title: "Before", linkedComponentId: "symbol-a" }] }],
+  reusableComponents: [null, { id: "symbol-a", section: null }]
+ };
+ const safelyEdited = updateWebsiteLinkedComponent(malformedLibrary, "page-a", "section-a", { title: "After" });
+ assert.equal(safelyEdited.pages[0].sections[0].title, "After");
+ assert.equal(safelyEdited.reusableComponents[0], null);
+ assert.equal(safelyEdited.reusableComponents[1].section, null);
+
+ const removed = removeReusableComponentAndDetach({
+  pages: [{ id: "page-a", sections: [{ id: "section-a", linkedComponentId: "symbol-a" }, null] }],
+  reusableComponents: { unexpected: true }
+ }, "symbol-a");
+ assert.deepEqual(removed.reusableComponents, []);
+ assert.equal(removed.pages[0].sections[0].linkedComponentId, "");
+ assert.equal(removed.pages[0].sections[1], null);
+});
+
+test("Linked component updates leave malformed section collections unchanged", () => {
+ const website = {
+  pages: [
+   { id: "page-a", sections: [{ id: "section-a", title: "Before" }] },
+   { id: "page-b", sections: { invalid: true } }
+  ],
+  reusableComponents: []
+ };
+ const updated = updateWebsiteLinkedComponent(website, "page-a", "section-a", { title: "After" });
+ assert.equal(updated.pages[0].sections[0].title, "After");
+ assert.deepEqual(updated.pages[1].sections, { invalid: true });
+ assert.deepEqual(website.pages[0].sections[0], { id: "section-a", title: "Before" });
+});
