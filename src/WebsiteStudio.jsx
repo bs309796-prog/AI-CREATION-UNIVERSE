@@ -13,7 +13,7 @@ import { normalizeWebsiteDesignTokens } from "./studio/design-tokens.js";
 import { createReusableComponentPackage, parseReusableComponentPackage } from "./studio/reusable-component-package.js";
 import { attachReusableComponentLink, updateWebsiteLinkedComponent, removeReusableComponentAndDetach, detachReusableComponentInstance, createUniqueReusableComponentId, createUniqueSectionId, createUniquePageId } from "./studio/reusable-component-links.js";
 import { auditCustomHtmlAccessibility } from "./studio/accessibility-audit.js";
-import { countUnbundledAssetReferences, countUnbundledNavigationReferences, countUnbundledStylesheetReferences, countUnbundledCssReferences, countRemovedSrcsetReferences } from "./studio/html-import.js";
+import { countUnbundledAssetReferences, countUnbundledNavigationReferences, countUnbundledStylesheetReferences, countUnbundledCssReferences, countRemovedSrcsetReferences, disableImportedFormSubmission } from "./studio/html-import.js";
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
 import { safeImageSource } from "./studio/website-images.js";
@@ -1356,6 +1356,10 @@ function parseImportedExistingHTML(source, fileName) {
       element.setAttribute("rel", "noopener noreferrer");
     }
   });
+
+  if (disableImportedFormSubmission(document)) {
+    // The single-file importer cannot safely preserve a working form endpoint.
+  }
 
   const bodyHTML = document.body.innerHTML.trim();
   const css = [
