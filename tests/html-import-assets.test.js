@@ -62,9 +62,12 @@ test("counts relative and ephemeral blob CSS references, excluding portable URLs
     ".logo{background:url(data:image/png;base64,AAAA)}",
     ".icon{background:url(#icon)}",
     ".remote{background:url(https://cdn.example.com/bg.jpg)}",
-    ".temporary{background:url(blob:https://studio.example/temporary-image-id)}"
+    ".temporary{background:url(blob:https://studio.example/temporary-image-id)}",
+    ".credentialed{background:url(https://user:password@cdn.example.com/private.jpg)}",
+    ".svg{background:url(data:image/svg+xml;base64,PHN2Zz4=)}",
+    ".invalid{background:url(mailto:private@example.com)}"
   ];
-  assert.equal(countUnbundledCssReferences(css), 3);
+  assert.equal(countUnbundledCssReferences(css), 6);
 });
 
 test("HTML import records missing local references before sanitizing their attributes", () => {
