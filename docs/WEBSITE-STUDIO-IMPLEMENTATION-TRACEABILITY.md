@@ -948,3 +948,10 @@ The later documentation-only commits record this evidence and do not change the 
 | Keep active editor target consistent with remaining multi-selection after section deletion | src/studio/section-selection.js removeWebsiteStudioSectionFromSelection; src/WebsiteStudio.jsx removeSection integration | tests/website-studio-section-selection.test.js: active selected deletion fallback, non-active deletion preservation, last selected deletion clears; tests/website-studio-layers-tree.test.js integration assertion | New exact-head CI pending; previous 490/490 pass does not include this change | IN PROGRESS |
 
 Commits: d5e782176f5bde5aea6c567eda278afdfbf43f98; ae93f8794727d3c6df44263769c4fb1e0bad9b81; faa48c78549de18ed38fc2d3f33630a4219aec0a; 70681da623a43e665166d4ef7f7e395a1f50ffb6. Preview runtime remains blocked by Cloudflare Access HTTP 403. No production deployment or paid/Access changes.
+
+## 2026-12-05 — WS-ED-017 deletion-fix assertion correction
+| Requirement | Source/test evidence | Validation | State |
+|---|---|---|---|
+| Active selection remains valid after deleting a selected section | removeWebsiteStudioSectionFromSelection helper; three direct helper tests; Layers integration assertion | Run 47466250942: 492 pass / 1 fail from stale assertion in tests/website-studio-reorder-accessibility.test.js; fixed in commit 12b0c607feea38c5744e6300f1080a0114d33586 | Fresh exact-head CI pending; IN PROGRESS |
+
+Do not classify 492/493 as pass. The only reported failure was a stale source assertion; build did not run because the test step failed.
