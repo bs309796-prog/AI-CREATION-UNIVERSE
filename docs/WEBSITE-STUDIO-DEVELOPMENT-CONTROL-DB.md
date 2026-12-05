@@ -87,3 +87,14 @@ After each write: fetch the updated file from GitHub, verify the appended sectio
 **Current blocking runtime issue:** Cloudflare Access HTTP 403.  
 **Historic 420–422 counter:** owner-reported, recovery search still required.  
 **Production:** unchanged.
+
+
+## 8. Resume audit — 2026-12-05 (GitHub read-back)
+
+- Re-read the active branch and open PR directly from GitHub; active branch head and PR #16 head are now `3b22a81f88ce48eecbe93e415a90dfc4939c4821` (not the older `03597ec...` recorded above). PR #16 remains Draft/open/unmerged; base branch is `website-store-financial-ledger` at `f66335c9eafd4f4a94b5df922010603f64a1cd72`.
+- PR #16 latest Cloudflare Pages deployment comment reports **Deploy successful** for commit `3b22a81` and Preview URL `https://7263ef40.ai-creation-universe.pages.dev`. This confirms the Pages deployment job only; it does not prove the Website Studio Preview app/API/D1 runtime is usable.
+- Latest exact-head successful Website Studio Build Check still evidenced in the diary is run `47275432641`, commit `082e8e432cf0675b0521e6b5dc7d19c1a2c0ca26`, **379/379 passed, 0 failed, 0 skipped; Vite build passed**. The current PR #16 head `3b22a81` has no matching Build Check or Feature Validation run visible in the branch's Actions history. Therefore 379/379 is the latest verified suite in the recovered record, not a claim that the current PR head has been validated.
+- Current PR #16 body records additional WS-PAY-026–035, WS-PERF-001/002, WS-SEC-035–041 and WS-REC-001/002 increments. The source branch has progressed beyond the earlier recovery pointer, but its diary/control index was not advanced to the current head; reconcile this drift before assigning the next implementation task.
+- Historic owner-reported 420–422 count remains **NOT RECONCILED**. A first search of the active branch's latest Actions history plus selected Website Studio branches and exact-text GitHub code search did not surface a matching 420/420 or 422/422 record. This is not proof the earlier evidence does not exist; continue the recovery search without overwriting the owner's report.
+- Preview runtime remains blocked/unverified by Cloudflare Access HTTP 403 / Pages Preview Access setup. No Access policy change, paid Cloudflare plan/resource, R2 activation, live Razorpay transaction, Production D1 mutation, merge, or Production deployment was performed.
+- **Next action:** reconcile all remaining Phase 1A–1F requirements in the Unified Master Roadmap against current source and Traceability, and recover the 420–422 evidence across all accessible relevant branches/runs before creating a new stable WS task ID. Do not begin final QA or Game Studio.
