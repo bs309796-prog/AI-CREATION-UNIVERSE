@@ -97,8 +97,10 @@ export function validateWebsiteZipEntries(entries, options = {}) {
     if (seen.has(key)) throw new TypeError("The ZIP contains duplicate file names that differ only by letter case.");
     seen.add(key);
     const extension = extensionOf(path);
-    if (!ALLOWED_EXTENSIONS.has(extension)) {
-      throw new TypeError(`Unsupported file type in ZIP: ${extension || "unknown"}. Only HTML, CSS, raster images and web fonts are accepted.`);
+    // Accept only the exact root-level Website Studio attribution manifest as metadata.
+    const isMediaRightsManifest = path === "MEDIA-RIGHTS.txt";
+    if (!ALLOWED_EXTENSIONS.has(extension) && !isMediaRightsManifest) {
+      throw new TypeError(`Unsupported file type in ZIP: ${extension || "unknown"}. Only HTML, CSS, raster images, web fonts and the Website Studio media-rights manifest are accepted.`);
     }
     const size = Number(entry.uncompressedSize ?? entry._data?.uncompressedSize);
     if (!Number.isSafeInteger(size) || size < 0) {
@@ -109,7 +111,8 @@ export function validateWebsiteZipEntries(entries, options = {}) {
     if (totalBytes > limits.totalUncompressedBytes) {
       throw new TypeError("The uncompressed ZIP contents exceed the 10 MB safety limit.");
     }
-    files.push({ path, size, extension });
+    // Count metadata toward archive limits without treating it as page content.
+    if (!isMediaRightsManifest) files.push({ path, size, extension });
   }
   const htmlFiles = files.filter(file => file.extension === ".html" || file.extension === ".htm");
   if (htmlFiles.length !== 1) {

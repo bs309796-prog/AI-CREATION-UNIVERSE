@@ -40,6 +40,15 @@ test("ZIP validation accepts one HTML entry with CSS and raster assets", () => {
   assert.equal(result.totalUncompressedBytes, 600);
 });
 
+test("ZIP validation accepts only the root Website Studio media-rights manifest as metadata", () => {
+  const result = validateWebsiteZipEntries([entry("index.html", 100), entry("MEDIA-RIGHTS.txt", 80)]);
+  assert.equal(result.htmlPath, "index.html");
+  assert.deepEqual(result.files.map(file => file.path), ["index.html"]);
+  assert.equal(result.totalUncompressedBytes, 180);
+  assert.throws(() => validateWebsiteZipEntries([entry("index.html", 100), entry("notes.txt", 20)]), /Unsupported file type/i);
+  assert.throws(() => validateWebsiteZipEntries([entry("index.html", 100), entry("docs/MEDIA-RIGHTS.txt", 20)]), /Unsupported file type/i);
+});
+
 test("ZIP validation rejects missing or multiple HTML entry files", () => {
   assert.throws(() => validateWebsiteZipEntries([entry("site.css")]), /one HTML entry/i);
   assert.throws(() => validateWebsiteZipEntries([entry("index.html"), entry("about.html")]), /one entry HTML/i);
