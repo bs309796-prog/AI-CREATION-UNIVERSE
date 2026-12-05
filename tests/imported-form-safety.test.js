@@ -21,7 +21,9 @@ class FakeNode {
 
 test("imported forms retain structure but cannot use native same-document submission", () => {
   const controls = ["button", "input", "select", "textarea"].map(() => new FakeNode());
+  const externallyAssociated = new FakeNode();
   const form = new FakeNode({ action: "https://collector.example/submit", method: "post", target: "_blank" });
+  form.elements = [...controls, externallyAssociated];
   form.querySelectorAll = selector => {
     assert.equal(selector, "button, input, select, textarea");
     return controls;
@@ -37,7 +39,7 @@ test("imported forms retain structure but cannot use native same-document submis
   assert.equal(form.getAttribute("target"), null);
   assert.equal(form.getAttribute("novalidate"), "");
   assert.equal(form.getAttribute("data-acu-import-disabled"), "true");
-  for (const control of controls) assert.equal(control.getAttribute("disabled"), "");
+  for (const control of [...controls, externallyAssociated]) assert.equal(control.getAttribute("disabled"), "");
 });
 
 test("imported form disabling safely handles documents without forms", () => {
