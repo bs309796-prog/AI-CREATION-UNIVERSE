@@ -23,3 +23,12 @@ test("multi-section alignment is disabled until at least two sections are select
 test("changing active page clears prior multi-selection", () => {
   assert.match(editor, /useEffect\(\(\) => \{\s*setSelectedSectionIds\(\[\]\);\s*\}, \[activePageId\]\)/);
 });
+
+
+test("multi-section selection is keyboard accessible with Control or Meta plus Space", () => {
+  assert.match(editor, /const selectSectionInPage = \(pageId, sectionId, multiSelect = false\) =>/);
+  assert.equal((editor.match(/aria-keyshortcuts="Control\+Space Meta\+Space"/g) || []).length, 2);
+  assert.equal((editor.match(/event\.code === "Space"/g) || []).length, 2);
+  assert.equal((editor.match(/event\.preventDefault\(\);\s*selectSectionInPage\([^;]+, true\);/g) || []).length, 2);
+  assert.match(editor, /Ctrl\/Cmd-click or press Ctrl\/Cmd\+Space/);
+});
