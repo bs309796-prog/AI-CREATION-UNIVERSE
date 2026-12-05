@@ -226,6 +226,23 @@ function fakeFolderFile(path, content) {
   };
 }
 
+test("Folder import preserves the root media-rights manifest as retained metadata", async () => {
+  const html = fakeFolderFile("site/index.html", "<html><body><h1>Rights</h1></body></html>");
+  const manifestText = "MEDIA RIGHTS & ATTRIBUTION RECORD\nAsset ID: image-stable-1\nRights status: owned";
+  const manifest = fakeFolderFile("site/MEDIA-RIGHTS.txt", manifestText);
+  class Parser { parseFromString() { return new FakeImportDocument(); } }
+  const result = await prepareWebsiteFolderImport([html, manifest], {
+    DOMParserCtor: Parser,
+    safeLinkTarget: value => value,
+    safeImageSource: value => value
+  });
+  assert.deepEqual(result.mediaRightsManifest, {
+    path: "MEDIA-RIGHTS.txt",
+    size: new TextEncoder().encode(manifestText).byteLength,
+    extension: ".txt"
+  });
+});
+
 test("Folder import reads relative assets and uses the same safe ZIP pipeline", async () => {
   const fakeDocument = new FakeImportDocument(".hero{background:url(images/hero.webp)}");
   class Parser { parseFromString() { return fakeDocument; } }
