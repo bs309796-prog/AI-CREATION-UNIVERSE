@@ -921,3 +921,14 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Updated those four stale assertions to verify the new shared handler, Control/Meta+Space keyboard entry points, and selection-preserving page-change effect. Test-only commits: `389b81af89ad39e61aa9e66de7b66a8fe9226f27`, `c49301ecfd53e09084d04efb647d8a08c80c4fee`, `691bdd652ef27492872de59b35716c5782dc5a07`, `7493ee3e8b222598035834259a5672ce0701146b`.
 - New exact-head validation is PENDING; do not report the keyboard change as passing until CI confirms. Previous 486/490 run is a failed validation, not a production build pass.
 - PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; Cloudflare Access HTTP 403 remains a Preview runtime blocker; no paid resources or Access policy/secrets changed.
+
+
+## 2026-12-05 — traceability reconciliation for daily work
+| Requirement / task | Source implementation | Automated evidence | Runtime / acceptance evidence | State |
+|---|---|---|---|---|
+| WS-PERF-003 initial-load code splitting | `src/main.jsx` lazy account screen + on-demand auth import | Run `47463986711`: 486/486 tests, build PASS | Preview Access HTTP 403 | Automated pass; runtime pending |
+| WS-ED-016 imported malformed reusable-component safety | `src/studio/reusable-component-links.js` defensive page/section/library handling | Run `47464682708`: 488/488 tests, build PASS | Interactive linked-edit/unlink/delete/package/token/render checks blocked | IN PROGRESS |
+| WS-ED-017 keyboard and cross-page selection | `src/WebsiteStudio.jsx` shared `selectSectionInPage`, Control/Meta+Space handlers and selection-preserving page transition; regression tests in editor accessibility/layers/multi-selection suites | Initial assertion mismatch run 47465079679: 486/490; four stale assertions updated. Corrected run 47465260492 CANCELLED | Browser keyboard/focus/screen-reader acceptance blocked by Preview Access 403 | IN PROGRESS; exact-head CI pending |
+| Mobile editor targets | `src/WebsiteStudio.jsx` 44px button/reorder targets, 46px inputs, touch-action manipulation and responsive layout | Source audit only in this session | Physical Android/tablet tap acceptance not performed | IN PROGRESS |
+
+Latest validation correction: run `47465260492` job `145500350950` ended **CANCELLED**. Do not describe it as running or passing. The source-pattern assertion fixes are committed, but no subsequent exact-head test/build pass has yet been captured. Preview smoke remains HTTP 403 Cloudflare Access; no Access policy/secrets, Production `main`, D1, live deployment or paid resources were changed.
