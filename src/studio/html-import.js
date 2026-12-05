@@ -45,3 +45,21 @@ export function countUnbundledCssReferences(stylesheets) {
 export function countRemovedSrcsetReferences(elements) {
   return Array.from(elements || []).filter(element => Boolean(getAttribute(element, "srcset"))).length;
 }
+
+
+// Imported forms must remain visible for layout review but must not use the
+// browser's default same-document submission behavior before being reconnected.
+export function disableImportedFormSubmission(document) {
+  const forms = Array.from(document?.querySelectorAll?.("form") || []);
+  for (const form of forms) {
+    form.removeAttribute("action");
+    form.removeAttribute("method");
+    form.removeAttribute("target");
+    form.setAttribute("novalidate", "");
+    form.setAttribute("data-acu-import-disabled", "true");
+    for (const control of Array.from(form.querySelectorAll("button, input, select, textarea"))) {
+      control.setAttribute("disabled", "");
+    }
+  }
+  return forms.length;
+}
