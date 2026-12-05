@@ -39,3 +39,13 @@ test("published Blog Markdown renderer keeps template regex escapes and uses saf
   assert.match(source, /Article cover\"/, "live article preview should include the selected cover image");
   assert.match(source, /By \{blogDraft\.authorName\.trim\(\)\}/, "live article preview should show the author byline");
 });
+
+
+test("public Blog category archives expose filtering and preserve article navigation", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  assert.match(source, /Filter articles by category/);
+  assert.match(source, /query\.set\("categoryId",categoryId\)/);
+  assert.match(source, /categorySelect\.addEventListener\("change",\(\)=>fetchPage\(true\)\)/);
+  assert.match(source, /categoryUrl\.searchParams\.set\("categoryId",post\.categoryId\)/);
+  assert.match(source, /initialCategoryId/);
+});
