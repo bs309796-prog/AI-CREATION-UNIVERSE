@@ -962,3 +962,12 @@ Do not classify 492/493 as pass. The only reported failure was a stale source as
 | Keep active editor target consistent after section deletion | 12b0c607feea38c5744e6300f1080a0114d33586 | Run 47466484710 / job 145504787998: 493/493 tests PASS; Vite build PASS in 3.27s | Preview smoke HTTP 403 Cloudflare Access; cf-ray a64f8dea7ff2f85e-ORD | IN PROGRESS |
 
 Automated tests include active selected deletion fallback, non-active deletion preservation and clearing the final selection. The workflow overall is blocked only at Preview smoke in this run; do not claim browser/device acceptance.
+
+## 2026-12-05 — WS-ED-017 selection synchronization coverage
+| Interaction | Source behavior | Regression test | Validation |
+|---|---|---|---|
+| Add / reusable insert / duplicate section | Active section and selectedSectionIds now identify the same new section | tests/website-studio-multi-selection.test.js | Pending exact-head CI |
+| Preview rendered-section click | Clicked section becomes sole active selection | tests/website-studio-multi-selection.test.js | Pending exact-head CI |
+| Apply template | Clears selected section IDs and active section | tests/website-studio-multi-selection.test.js | Pending exact-head CI |
+
+Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc78bab44c6d80c3fbe8b240ebea0a5. This change postdates the 493/493 result; no validation claim until exact-head CI finishes.
