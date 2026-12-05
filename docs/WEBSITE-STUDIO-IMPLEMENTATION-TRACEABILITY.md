@@ -830,3 +830,14 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Source commits: `b0108198ce0597f3400cb366a77331f2b343f0b9`, `fb412a8b3e3633dc670272ad54b18b5191480494`; regression test commit: `bfebb5ff8da0d87ea8b7d049ea23f9a376a85f87`.
 - Exact-head run `47319003317`: **440/440 tests passed, 0 failed, 0 skipped**; Vite build passed. Preview smoke failed HTTP 403 due Cloudflare Access, so browser/device behavior remains unverified.
 - Status: WS-ED-009 IN PROGRESS; do not mark DONE until interactive keyboard, undo/redo, project-switch and reload acceptance passes.
+
+
+## 2026-12-05 — WS-ED-015 imported form submission disabled
+- Source audit found that removing an imported form's `action` alone does not disable native HTML submission: browsers default to submitting to the current document. This could cause an imported, unconfigured form to send entered values to the current page URL.
+- Updated `src/studio/zip-import.js`: imported forms now lose action/method/target, receive `novalidate` and a clear disabled marker, and all descendant button/input/select/textarea controls are disabled. A warning tells the owner to reconnect forms to a trusted endpoint before publishing. Form layout remains visible; no live form endpoint is invented.
+- Added regression test in `tests/zip-import.test.js` verifying form action/method/target removal, disabled controls, and warning.
+- Source commit: `8a7a67c28a7456ab5e103b52e60b92f549acbce9`; test commit: `a79632a5867bf941de45c261fe864915005f0b63`.
+- Exact-head Actions run `47462381004`, job `145490824316`: provisioner syntax PASS; **483/483 tests PASS, 0 failed, 0 skipped**; Vite production build PASS. Preview smoke then failed at Cloudflare Access HTTP 403 (`Error ・ Cloudflare Access`, cf-ray `a64f52018c4cffe3-IAD`). Therefore no deployed Preview, browser/device, or imported-form runtime acceptance is claimed.
+- WS-ED-015 remains IN PROGRESS. This source/security defect is fixed and automated; manual ZIP/folder import, image/CSS rendering, export round-trip and device acceptance remain open. WS-ED-016/017/018 status unchanged.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, Access policies/secrets and live deployment unchanged. No paid plan/resources or spending.
+- Next: continue source-level Step 1 audit; retain Cloudflare Access runtime acceptance as BLOCKED under the zero-budget rule.
