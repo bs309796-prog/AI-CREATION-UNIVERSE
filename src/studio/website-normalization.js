@@ -22,7 +22,8 @@ export function normalizeWebsitePages(inputPages, {
   slugify,
   safeLinkTarget,
   safeImageSource,
-  safeMediaUrl,
+  safeVideoUrl,
+  safeAudioUrl,
   safeVideoCaptionsUrl,
   normalizeSectionDesign
 }) {
@@ -78,8 +79,8 @@ export function normalizeWebsitePages(inputPages, {
         image: typeof safeImageSource === "function" ? safeImageSource(section.image) : "",
         imageAlt: String(section.imageAlt || "").slice(0, 300),
         iconImage: typeof safeImageSource === "function" ? safeImageSource(section.iconImage) : "",
-        videoUrl: typeof safeMediaUrl === "function" ? safeMediaUrl(section.videoUrl) : "",
-        audioUrl: typeof safeMediaUrl === "function" ? safeMediaUrl(section.audioUrl) : "",
+        videoUrl: typeof safeVideoUrl === "function" ? safeVideoUrl(section.videoUrl) : "",
+        audioUrl: typeof safeAudioUrl === "function" ? safeAudioUrl(section.audioUrl) : "",
         videoCaptionsUrl: typeof safeVideoCaptionsUrl === "function" ? safeVideoCaptionsUrl(section.videoCaptionsUrl) : "",
         videoCaptionsLanguage: /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$/.test(String(section.videoCaptionsLanguage || "en").trim().slice(0, 12))
           ? String(section.videoCaptionsLanguage || "en").trim().slice(0, 12) : "en",
