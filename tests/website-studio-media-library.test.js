@@ -179,3 +179,23 @@ test("media library name and alt edits persist and update all matching section i
   assert.equal(updated.pages[0].sections[0].imageAlt, "A family enjoying the new product outdoors");
   assert.equal(updated.pages[0].sections[1].imageAlt, "A family enjoying the new product outdoors");
 });
+
+
+test("removing a media item also clears its persisted name, alt and folder metadata", () => {
+  const source = "https://cdn.example.test/metadata-cleanup.webp";
+  const website = {
+    mediaFolders: {},
+    mediaMetadata: {},
+    pages: [{ id: "home", title: "Home", sections: [{ id: "hero", image: source, imageAlt: "Campaign image" }] }],
+    seo: {}, customFonts: [], theme: {}
+  };
+  const asset = collectWebsiteMediaAssets(website).find(item => item.source === source);
+  const assigned = updateMediaFolderAssignment(website.mediaFolders, asset.id, "Campaigns");
+  const withMetadata = updateMediaAssetMetadataInWebsite({ ...website, mediaFolders: assigned }, asset.id, {
+    name: "Campaign hero",
+    alt: "Outdoor campaign"
+  });
+  const removed = removeMediaAssetFromWebsite(withMetadata, asset);
+  assert.deepEqual(removed.mediaFolders, {});
+  assert.deepEqual(removed.mediaMetadata, {});
+});
