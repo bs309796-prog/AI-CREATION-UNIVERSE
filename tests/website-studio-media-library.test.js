@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   normalizeMediaAsset,
+  normalizeMediaLibraryAssets,
   addMediaAsset,
   updateMediaAsset,
   removeMediaAsset,
@@ -201,4 +202,39 @@ test("removing a media item also clears its persisted name, alt and folder metad
   const removed = removeMediaAssetFromWebsite(withMetadata, asset);
   assert.deepEqual(removed.mediaFolders, {});
   assert.deepEqual(removed.mediaMetadata, {});
+});
+
+
+test("normalizes and catalogs standalone uploaded media without counting it as a section use", () => {
+  const stored = normalizeMediaLibraryAssets([
+    { id: "standalone-1", name: "Campaign Hero", type: "image", source: "data:image/png;base64,AA==", folder: "Campaigns", alt: "Campaign hero" },
+    { id: "unsafe-1", name: "Unsafe", type: "image", source: "javascript:alert(1)", folder: "Campaigns" },
+    { id: "duplicate-1", name: "Duplicate", type: "image", source: "data:image/png;base64,AA==", folder: "Other" }
+  ]);
+  assert.equal(stored.length, 1);
+  const website = {
+    mediaLibraryAssets: stored,
+    mediaFolders: {},
+    mediaMetadata: {},
+    pages: [],
+    seo: {},
+    customFonts: [],
+    theme: {}
+  };
+  const asset = collectWebsiteMediaAssets(website)[0];
+  assert.equal(asset.name, "Campaign Hero");
+  assert.equal(asset.usageCount, 0);
+  assert.equal(asset.libraryAssetId, "standalone-1");
+  const deleted = removeMediaAssetReferences(website, asset.id);
+  assert.deepEqual(deleted.mediaLibraryAssets, []);
+});
+
+test("standalone media library storage enforces asset count and embedded payload limits", () => {
+  const tooMany = Array.from({ length: 55 }, (_, index) => ({
+    id: "image-" + index, name: "Image " + index, type: "image",
+    source: "https://cdn.example.test/" + index + ".webp", folder: "Unsorted"
+  }));
+  assert.equal(normalizeMediaLibraryAssets(tooMany).length, 50);
+  const oversized = [{ id: "large", name: "Large", type: "image", source: "data:image/png;base64," + "A".repeat(900100) }];
+  assert.equal(normalizeMediaLibraryAssets(oversized).length, 0);
 });
