@@ -22,6 +22,7 @@ export function normalizeWebsitePages(inputPages, {
   slugify,
   safeLinkTarget,
   safeImageSource,
+  safeMediaUrl,
   normalizeSectionDesign
 }) {
   if (typeof nextId !== "function" || typeof slugify !== "function") {
@@ -76,6 +77,10 @@ export function normalizeWebsitePages(inputPages, {
         image: typeof safeImageSource === "function" ? safeImageSource(section.image) : "",
         imageAlt: String(section.imageAlt || "").slice(0, 300),
         iconImage: typeof safeImageSource === "function" ? safeImageSource(section.iconImage) : "",
+        videoUrl: typeof safeMediaUrl === "function" ? safeMediaUrl(section.videoUrl) : "",
+        audioUrl: typeof safeMediaUrl === "function" ? safeMediaUrl(section.audioUrl) : "",
+        videoCaption: String(section.videoCaption || "").slice(0, 300),
+        audioCaption: String(section.audioCaption || "").slice(0, 300),
         ...(typeof normalizeSectionDesign === "function" ? normalizeSectionDesign(section) : {}),
         backgroundToken: ["background", "surface", "text", "accent"].includes(section.backgroundToken) ? section.backgroundToken : "",
         textToken: ["background", "surface", "text", "accent"].includes(section.textToken) ? section.textToken : "",
