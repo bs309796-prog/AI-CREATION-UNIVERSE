@@ -17,6 +17,7 @@ import { countUnbundledAssetReferences, countUnbundledNavigationReferences, coun
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
 import { safeImageSource } from "./studio/website-images.js";
+import { renderWebsiteMediaMarkup } from "./studio/website-media-markup.js";
 import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, stableMediaId, safeMediaUrl, canReuseEmbeddedImage, getEmbeddedImagePayloadSize, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite } from "./studio/media-library.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
@@ -1124,15 +1125,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
     const image = imageSource ? `<img class="section-image" src="${escapeHTML(imageSource)}" alt="${escapeHTML(section.imageAlt || section.title || "")}">` : "";
     const iconSource = safeImageSource(section.iconImage);
     const icon = iconSource ? `<img class="section-icon" src="${escapeHTML(iconSource)}" alt="" aria-hidden="true">` : "";
-    const videoSource = safeMediaUrl(section.videoUrl);
-    const audioSource = safeMediaUrl(section.audioUrl);
-    const videoPoster = safeImageSource(section.image || section.heroBackgroundImage);
-    const videoCaption = escapeHTML(section.videoCaption || "");
-    const audioCaption = escapeHTML(section.audioCaption || "");
-    const media = [
-      videoSource ? \`<figure class="section-media" style="margin:16px 0;max-width:100%"><video controls playsinline preload="none" aria-label="\${escapeHTML(section.videoCaption || section.title || "Video")}" style="display:block;width:100%;max-height:480px;border-radius:12px;object-fit:contain"\${videoPoster ? \` poster="\${escapeHTML(videoPoster)}"\` : ""}><source src="\${escapeHTML(videoSource)}"></video>\${videoCaption ? \`<figcaption>\${videoCaption}</figcaption>\` : ""}</figure>\` : "",
-      audioSource ? \`<figure class="section-media" style="margin:16px 0;max-width:100%"><audio controls preload="none" aria-label="\${escapeHTML(section.audioCaption || section.title || "Audio")}" style="display:block;width:100%"><source src="\${escapeHTML(audioSource)}"></audio>\${audioCaption ? \`<figcaption>\${audioCaption}</figcaption>\` : ""}</figure>\` : ""
-    ].join("");
+    const media = renderWebsiteMediaMarkup(section);
     const items = Array.isArray(section.items) && section.items.length
       ? `<div class="items">${section.items.map(item => `<article>${escapeHTML(item)}</article>`).join("")}</div>` : "";
     const button = section.buttonText
