@@ -1548,6 +1548,10 @@ export default function WebsiteStudio({ onBack }) {
     redoStackRef.current = [];
     setUndoStack([]);
     setRedoStack([]);
+    // A project replacement also invalidates editor selection, even when the
+    // replacement reuses the same page/section IDs (for example cloud copies).
+    setActiveSectionId(null);
+    setSelectedSectionIds([]);
     setWebsite(nextWebsite);
   };
 
