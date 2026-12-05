@@ -11,8 +11,9 @@ const WINDOWS_RESERVED_FILE_STEMS = new Set([
 ]);
 
 export function slugifyPortablePath(value) {
-  const slug = String(value || "page").toLowerCase().trim()
+  const normalized = String(value || "page").toLowerCase().trim()
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "page";
+  const slug = normalized.slice(0, 64).replace(/-+$/g, "") || "page";
   return WINDOWS_RESERVED_FILE_STEMS.has(slug) ? slug + "-page" : slug;
 }
 
