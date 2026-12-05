@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeWebsitePages, WEBSITE_SECTION_TYPES, slugifyPortablePath } from "../src/studio/website-normalization.js";
-import { safeMediaUrl } from "../src/studio/media-library.js";
+import { safeMediaUrl, safeVideoCaptionsUrl } from "../src/studio/media-library.js";
 
 let idCounter = 0;
 const helpers = {
@@ -11,6 +11,7 @@ const helpers = {
   safeLinkTarget: (value, fallback = "") => /^https:\/\//i.test(String(value || "")) ? value : fallback,
   safeImageSource: value => /^https:\/\//i.test(String(value || "")) ? value : "",
   safeMediaUrl,
+  safeVideoCaptionsUrl,
   normalizeSectionDesign: section => ({
     backgroundColor: /^#[0-9a-f]{6}$/i.test(section.backgroundColor || "") ? section.backgroundColor : undefined
   })
@@ -165,6 +166,8 @@ test("section normalization accepts safe HTTPS video/audio URLs and bounds capti
       type: "about",
       videoUrl: "https://cdn.example.test/demo.mp4",
       audioUrl: "https://cdn.example.test/guide.mp3",
+      videoCaptionsUrl: "https://cdn.example.test/captions-en.vtt",
+      videoCaptionsLanguage: "en-US",
       videoCaption: "V".repeat(400),
       audioCaption: "Listen"
     }, {
@@ -175,6 +178,8 @@ test("section normalization accepts safe HTTPS video/audio URLs and bounds capti
   }], helpers);
   assert.equal(page.sections[0].videoUrl, "https://cdn.example.test/demo.mp4");
   assert.equal(page.sections[0].audioUrl, "https://cdn.example.test/guide.mp3");
+  assert.equal(page.sections[0].videoCaptionsUrl, "https://cdn.example.test/captions-en.vtt");
+  assert.equal(page.sections[0].videoCaptionsLanguage, "en-US");
   assert.equal(page.sections[0].videoCaption.length, 300);
   assert.equal(page.sections[0].audioCaption, "Listen");
   assert.equal(page.sections[1].videoUrl, "");
