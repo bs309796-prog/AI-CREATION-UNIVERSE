@@ -17,7 +17,7 @@ import { countUnbundledAssetReferences, countUnbundledNavigationReferences, coun
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
 import { safeImageSource } from "./studio/website-images.js";
-import { normalizeMediaFolders, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, removeMediaAssetFromWebsite } from "./studio/media-library.js";
+import { normalizeMediaFolders, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, removeMediaAssetFromWebsite } from "./studio/media-library.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify } from "./studio/website-normalization.js";
@@ -1852,12 +1852,9 @@ export default function WebsiteStudio({ onBack }) {
 
   const moveSelectedMediaToFolder = () => {
     if (!selectedMediaAsset) return;
-    const folder = String(mediaFolderDraft || "").replace(/[\\/]/g, "-").replace(/[\\u0000-\\u001f\\u007f]/g, "").trim().slice(0, 32);
-    const nextFolders = { ...website.mediaFolders };
-    if (!folder || folder.toLowerCase() === "unsorted") delete nextFolders[selectedMediaAsset.id];
-    else nextFolders[selectedMediaAsset.id] = folder;
+    const nextFolders = updateMediaFolderAssignment(website.mediaFolders, selectedMediaAsset.id, mediaFolderDraft);
     updateWebsite({ mediaFolders: nextFolders });
-    setMediaFolderDraft(folder);
+    setMediaFolderDraft(nextFolders[selectedMediaAsset.id] || "");
     setMessage(folder ? `Moved to ${folder}.` : "Moved to Unsorted.");
   };
 
