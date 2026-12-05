@@ -99,7 +99,8 @@ export function validateWebsiteZipEntries(entries, options = {}) {
     seen.add(key);
     const extension = extensionOf(path);
     // Accept only the exact root-level Website Studio attribution manifest as metadata.
-    const isMediaRightsManifest = path === "MEDIA-RIGHTS.txt";
+    const isMediaRightsManifest = path === "MEDIA-RIGHTS.txt" ||
+      (options.allowNestedMediaRightsManifest === true && path.split("/").length === 2 && path.split("/")[1] === "MEDIA-RIGHTS.txt");
     if (!ALLOWED_EXTENSIONS.has(extension) && !isMediaRightsManifest) {
       throw new TypeError(`Unsupported file type in ZIP: ${extension || "unknown"}. Only HTML, CSS, raster images, web fonts and the Website Studio media-rights manifest are accepted.`);
     }
@@ -477,12 +478,15 @@ export async function prepareWebsiteFolderImport(files, options = {}) {
       uncompressedSize: Number(file.size)
     };
   });
-  const validated = validateWebsiteZipEntries(manifest);
+  const validated = validateWebsiteZipEntries(manifest, { allowNestedMediaRightsManifest: true });
   const archiveFiles = Object.create(null);
 
   const selectedEntries = [...validated.files, ...(validated.mediaRightsManifest ? [validated.mediaRightsManifest] : [])];
   for (const item of selectedEntries) {
-    const file = fileByPath.get(item.path);
+    const sourcePath = validated.mediaRightsManifest === item && item.path === "MEDIA-RIGHTS.txt"
+      ? manifest.find(entry => entry.name.split("/").length === 2 && entry.name.split("/")[1] === "MEDIA-RIGHTS.txt")?.name
+      : item.path;
+    const file = fileByPath.get(sourcePath || item.path);
     if (!file || typeof file.arrayBuffer !== "function") {
       throw new TypeError("This browser cannot read one of the selected folder files.");
     }
