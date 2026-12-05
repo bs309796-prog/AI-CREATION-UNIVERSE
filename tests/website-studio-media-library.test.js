@@ -272,5 +272,6 @@ test("embedded image budget includes standalone library assets and guards sectio
   assert.equal(getEmbeddedImagePayloadSize(website), existing.length + sectionImage.length);
   assert.equal(canReuseEmbeddedImage(website, "hero", "image", incoming, 900), true);
   assert.equal(canReuseEmbeddedImage(website, "hero", "image", incoming, 600), false);
+  assert.equal(canReuseEmbeddedImage(website, "hero", "image", incoming, 600, "library-1"), true);
   assert.equal(canReuseEmbeddedImage(website, "hero", "image", "https://cdn.example.test/hero.webp", 1), true);
 });
