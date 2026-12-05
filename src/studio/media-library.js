@@ -14,10 +14,14 @@ function safeHttpsSource(value) {
   }
 }
 
+export function safeMediaUrl(value) {
+  return safeHttpsSource(value);
+}
+
 function safeMediaSource(type, source) {
   if (type === "image" || type === "icon") return safeImageSource(source);
   if (type === "font") return FONT_DATA_URL.test(source) ? source : safeHttpsSource(source);
-  if (type === "video" || type === "audio") return safeHttpsSource(source);
+  if (type === "video" || type === "audio") return safeMediaUrl(source);
   return "";
 }
 
