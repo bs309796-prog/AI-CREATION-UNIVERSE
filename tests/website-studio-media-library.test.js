@@ -18,6 +18,8 @@ import {
   normalizeMediaMetadataAssignments,
   updateMediaMetadataAssignment,
   updateMediaAssetMetadataInWebsite,
+  getEmbeddedImagePayloadSize,
+  canReuseEmbeddedImage,
   removeMediaAssetFromWebsite
 } from "../src/studio/media-library.js";
 
@@ -249,4 +251,21 @@ test("Website Studio exposes standalone upload, project persistence and reuse of
   assert.match(websiteStudioSource, /mediaLibraryAssets: normalizeMediaLibraryAssets\(input\.mediaLibraryAssets\)/);
   assert.match(websiteStudioSource, /if \(selectedMediaAsset\.libraryAssetId\)/);
   assert.match(websiteStudioSource, /Upload to Media Library/);
+});
+
+
+test("embedded image budget includes standalone library assets and guards section reuse", () => {
+  const existing = "data:image/png;base64," + "A".repeat(100);
+  const incoming = "data:image/png;base64," + "B".repeat(500);
+  const sectionImage = "data:image/png;base64," + "C".repeat(200);
+  const website = {
+    mediaLibraryAssets: [
+      { id: "library-1", name: "Standalone", type: "image", source: existing, folder: "Unsorted" }
+    ],
+    pages: [{ id: "home", sections: [{ id: "hero", image: sectionImage }] }]
+  };
+  assert.equal(getEmbeddedImagePayloadSize(website), existing.length + sectionImage.length);
+  assert.equal(canReuseEmbeddedImage(website, "hero", "image", incoming, 900), true);
+  assert.equal(canReuseEmbeddedImage(website, "hero", "image", incoming, 800), false);
+  assert.equal(canReuseEmbeddedImage(website, "hero", "image", "https://cdn.example.test/hero.webp", 1), true);
 });
