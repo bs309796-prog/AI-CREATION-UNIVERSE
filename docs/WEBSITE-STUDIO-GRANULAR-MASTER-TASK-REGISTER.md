@@ -93,9 +93,9 @@ Then: consolidated Testing, Bug Fixing, Accessibility, Performance, Security Aud
 | WS-MED-007 | Blog articles, drafts, publish/schedule and editing | IMPLEMENTED — UNVERIFIED | CMS source recorded; current runtime acceptance |
 | WS-MED-008 | Blog categories, tags, slugs, search, pagination and details | IMPLEMENTED — UNVERIFIED | CMS source recorded; test edge cases |
 | WS-MED-009 | Blog safe Markdown, images and SEO metadata | IMPLEMENTED — UNVERIFIED | CMS source recorded; security/runtime tests |
-| WS-MED-010 | Blog archive/category/detail templates and navigation | PENDING | Confirm end-to-end generated-site output |
+| WS-MED-010 | Blog archive/category/detail templates and navigation | IMPLEMENTED — UNVERIFIED | Category API, filter, detail links and archive navigation; 531/531 CI pass; browser acceptance pending |
 | WS-MED-011 | Content revisions, preview, scheduling and rollback | IMPLEMENTED — UNVERIFIED | Scheduling metadata recorded; scheduler verification |
-| WS-MED-012 | Media licensing/ownership, orphan cleanup and storage quotas | PENDING | Define policy and implement lifecycle |
+| WS-MED-012 | Media licensing/ownership, orphan cleanup and storage quotas | IN PROGRESS | Rights metadata, attribution checks, orphan pruning and pre-publish quota audit implemented; export/backup lifecycle and runtime acceptance pending |
 
 ### 03 — Store and e-commerce
 | ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
@@ -1410,3 +1410,12 @@ For every task update, record:
 - Exact-head workflow \`47482467050\`, job \`145556372003\`, checked out \`3540c97e52ae184c403c865581ea390e9db93a17\`: Preview provisioner syntax PASS; **531/531 regression tests PASS, 0 fail, 0 skipped**; Vite production build PASS in 3.25s.
 - Preview smoke remains blocked by Cloudflare Access HTTP 403 before app shell/runtime; cf-ray \`a6508c619a924633-LAX\`. No live Blog API/DB, browser navigation or cross-device acceptance claimed.
 - WS-MED-010 remains IN PROGRESS pending full browser/runtime navigation and category-filter acceptance. WS-MED-005/006 remain IN PROGRESS pending their later runtime acceptance. Next development task by register order: WS-MED-012 media licensing/ownership metadata, orphan cleanup and storage quotas (audit existing source before coding). PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
+
+
+## 2026-12-05 — WS-MED-012 media rights metadata, orphan cleanup and pre-publish checks
+- Added project-persisted media rights metadata for original/owned, public-domain, CC0, the Creative Commons BY family (BY, BY-SA, BY-NC, BY-ND, BY-NC-SA, BY-NC-ND), licensed, client-provided and permission-pending assets. Metadata includes creator attribution, HTTPS license terms URL and original source URL; unsafe/non-HTTPS URLs are discarded during normalization.
+- Media Library UI now lets the owner record rights status and attribution details. Saving CC BY-family entries requires creator attribution; saving a licensed asset requires its license terms URL. The interface explicitly states that this is owner-maintained documentation, not a legal rights verification.
+- The pre-publish Quality Check now warns about unknown, pending or client-provided media rights, reports missing attribution for CC BY-family assets, reports licensed assets without a license URL, and errors if embedded image payload exceeds the 900 KB project media quota.
+- Added orphan cleanup for folder and rights metadata on project normalization and after project edits, so deleted/replaced media no longer leaves stale metadata assignments. Rights details are hydrated when selecting existing or duplicate library assets.
+- Exact-head workflow `47483353091`, job `145559189010`, checked out `4324e8deaa3495669d640f9b3b76a237a357ab8e`: **536/536 regression tests PASS, 0 fail, 0 skipped**; Vite production build PASS in 3.09s. Preview smoke still fails before the app shell with Cloudflare Access HTTP 403; cf-ray `a6509b18a9b06cba-ORD`.
+- This is source and automated-regression progress, not manual acceptance or final Website Studio completion. Rights declarations are user-provided and are not independently verified. WS-MED-012 remains IN PROGRESS pending further audit of export/backup retention, media lifecycle/quota edge cases and interactive acceptance. WS-MED-005/006 and WS-MED-010 remain IN PROGRESS/UNVERIFIED pending runtime, persistence round-trip and accessibility acceptance. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Cloudflare Access policy/secrets changed; zero-budget rule preserved.
