@@ -276,9 +276,9 @@ test("Folder import reads each selected file only once for CRC and asset process
 
 test("Folder import rejects multiple root or nested media-rights manifests before reading bytes", async () => {
   let reads = 0;
-  const html = fakeFolderFile("site/index.html", "<html><body>safe</body></html>");
-  const rootManifest = fakeFolderFile("site/MEDIA-RIGHTS.txt", "root rights");
-  const nestedManifest = fakeFolderFile("site/assets/MEDIA-RIGHTS.txt", "nested rights");
+  const html = fakeFolderFile("index.html", "<html><body>safe</body></html>");
+  const rootManifest = fakeFolderFile("MEDIA-RIGHTS.txt", "root rights");
+  const nestedManifest = fakeFolderFile("site/MEDIA-RIGHTS.txt", "nested rights");
   for (const file of [html, rootManifest, nestedManifest]) {
     file.arrayBuffer = async () => {
       reads += 1;
