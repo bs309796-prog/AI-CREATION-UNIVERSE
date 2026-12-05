@@ -17,6 +17,7 @@ import { countUnbundledAssetReferences, countUnbundledNavigationReferences, coun
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
 import { safeImageSource } from "./studio/website-images.js";
+import { normalizeMediaFolders } from "./studio/media-library.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify } from "./studio/website-normalization.js";
@@ -225,6 +226,7 @@ const starterWebsite = (createIdentity = true) => ({
   },
   customCode: { html: "", css: "", js: "", react: "" },
   customFonts: [],
+  mediaFolders: {},
   reusableComponents: [],
   publishedUrl: "",
   hostingProvider: "pages",
@@ -462,6 +464,7 @@ function normalizeWebsite(input, identityFallback = null) {
       designTokens
     },
     customFonts,
+    mediaFolders: normalizeMediaFolders(input.mediaFolders),
     reusableComponents,
     seo: {
       title: String(input.seo?.title || base.seo.title).slice(0, 150),
