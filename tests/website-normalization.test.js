@@ -147,3 +147,10 @@ test("normalized page slugs stay extractable on Windows", () => {
   ], { ...helpers, slugify: slugifyPortablePath });
   assert.deepEqual(pages.map(page => page.slug), ["index", "con-page", "lpt1-page"]);
 });
+
+
+test("portable website page paths stay within bounded filename length", () => {
+  const slug = slugifyPortablePath("very-long-page-name-".repeat(30));
+  assert.equal(slug.length, 64);
+  assert.match(slug, /^[a-z0-9-]+$/);
+});
