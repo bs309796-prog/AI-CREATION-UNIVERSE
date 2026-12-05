@@ -1572,7 +1572,7 @@ export default function WebsiteStudio({ onBack }) {
       customCode: { html: "", css: "", js: "", react: "" },
       pages: [{ title: "Home", slug: "index", sections: template.sections }]
     }, website);
-    setWebsite(nextWebsite);
+    replaceWebsiteAndResetHistory(nextWebsite);
     setProjectName(`${template.name} Project`.slice(0, 80));
     setActivePageId(nextWebsite.pages[0]?.id || null);
     setActiveSectionId(null);
@@ -1618,7 +1618,7 @@ export default function WebsiteStudio({ onBack }) {
         if (!response.ok || !data.success) throw new Error(data.error || "Account cloud project could not be opened.");
         if (cancelled) return;
         const loaded = normalizeWebsite(data.project);
-        setWebsite(loaded);
+        replaceWebsiteAndResetHistory(loaded);
         setActivePageId(loaded.pages[0]?.id || null);
         setActiveSectionId(null);
         setMessage("Account cloud project opened: " + (data.projectName || loaded.name));
@@ -2438,7 +2438,7 @@ export default function WebsiteStudio({ onBack }) {
         // Uploaded project fonts are user-owned assets; a fresh AI design must not discard them.
         customFonts: website.customFonts || []
       }, website);
-      setWebsite(generated);
+      replaceWebsiteAndResetHistory(generated);
       setActivePageId(generated.pages[0].id);
       setActiveSectionId(null);
       setGenerationError("");
@@ -2574,7 +2574,7 @@ export default function WebsiteStudio({ onBack }) {
         header: current.header,
         footer: current.footer
       }, current);
-      setWebsite(revised);
+      replaceWebsiteAndResetHistory(revised);
       setActivePageId(revised.pages[0]?.id || null);
       setActiveSectionId(null);
       setGenerationError("");
@@ -3276,7 +3276,7 @@ export default function WebsiteStudio({ onBack }) {
         projectName: duplicateName,
         project: duplicate
       }, duplicate);
-      setWebsite(duplicate);
+      replaceWebsiteAndResetHistory(duplicate);
       setInboxActivated(true);
       setProjectName(duplicateName);
       setShowCloudHistory(false);
@@ -3318,7 +3318,7 @@ export default function WebsiteStudio({ onBack }) {
     const entry = savedProjects.find(item => item.name === name);
     if (!entry) return;
     const loaded = normalizeWebsite(entry.project, website);
-    setWebsite(loaded);
+    replaceWebsiteAndResetHistory(loaded);
     setProjectName(name);
     setActivePageId(loaded.pages[0]?.id || null);
     setActiveSectionId(null);
@@ -3409,7 +3409,7 @@ export default function WebsiteStudio({ onBack }) {
   const restoreHistoryVersion = (entry) => {
     if (!entry?.project || !window.confirm(`Restore version ${entry.version}? The current editor content will be replaced. Save a backup first if needed.`)) return;
     const restored = normalizeWebsite(entry.project, website);
-    setWebsite(restored);
+    replaceWebsiteAndResetHistory(restored);
     setActivePageId(restored.pages[0]?.id || null);
     setActiveSectionId(null);
     setShowHistory(false);
