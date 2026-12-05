@@ -18,7 +18,7 @@ import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
 import { safeImageSource } from "./studio/website-images.js";
 import { renderWebsiteMediaMarkup } from "./studio/website-media-markup.js";
-import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, stableMediaId, safeMediaUrl, safeVideoCaptionsUrl, canReuseEmbeddedImage, getEmbeddedImagePayloadSize, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite } from "./studio/media-library.js";
+import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, stableMediaId, safeVideoUrl, safeAudioUrl, safeVideoCaptionsUrl, canReuseEmbeddedImage, getEmbeddedImagePayloadSize, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite } from "./studio/media-library.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify } from "./studio/website-normalization.js";
@@ -425,13 +425,14 @@ function normalizeWebsite(input, identityFallback = null) {
     slugify,
     safeLinkTarget,
     safeImageSource,
-    safeMediaUrl,
+    safeVideoUrl,
+    safeAudioUrl,
     safeVideoCaptionsUrl,
     normalizeSectionDesign
   });
   const safePages = pages.length ? pages : base.pages;
   const reusableComponents = normalizeReusableComponents(input.reusableComponents, {
-    nextId: makeId, slugify, safeLinkTarget, safeImageSource, safeMediaUrl, safeVideoCaptionsUrl, normalizeSectionDesign
+    nextId: makeId, slugify, safeLinkTarget, safeImageSource, safeVideoUrl, safeAudioUrl, safeVideoCaptionsUrl, normalizeSectionDesign
   });
 
   return {
@@ -5203,7 +5204,7 @@ export default function WebsiteStudio({ onBack }) {
               <input id="ws-section-video-url" type="url" style={inputStyle} key={activeSection.id + "-video-url-" + (activeSection.videoUrl || "")}
                 defaultValue={activeSection.videoUrl || ""} placeholder="https://example.com/video.mp4"
                 onBlur={event => {
-                  const safeUrl = safeMediaUrl(event.target.value);
+                  const safeUrl = safeVideoUrl(event.target.value);
                   updateSection(activeSection.id, { videoUrl: safeUrl });
                   if (event.target.value && !safeUrl) setMessage("Use a valid HTTPS video URL without credentials.", "warning");
                 }} />
@@ -5236,7 +5237,7 @@ export default function WebsiteStudio({ onBack }) {
               <input id="ws-section-audio-url" type="url" style={inputStyle} key={activeSection.id + "-audio-url-" + (activeSection.audioUrl || "")}
                 defaultValue={activeSection.audioUrl || ""} placeholder="https://example.com/audio.mp3"
                 onBlur={event => {
-                  const safeUrl = safeMediaUrl(event.target.value);
+                  const safeUrl = safeAudioUrl(event.target.value);
                   updateSection(activeSection.id, { audioUrl: safeUrl });
                   if (event.target.value && !safeUrl) setMessage("Use a valid HTTPS audio URL without credentials.", "warning");
                 }} />
