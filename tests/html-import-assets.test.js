@@ -88,3 +88,12 @@ test("counts responsive srcset attributes that single-file import removes", () =
   ];
   assert.equal(countRemovedSrcsetReferences(images), 2);
 });
+
+
+test("counts video source and poster references independently", () => {
+  const video = element("VIDEO", {
+    src: "https://cdn.example.com/video.mp4",
+    poster: "assets/poster.webp"
+  });
+  assert.equal(countUnbundledAssetReferences([video]), 1);
+});

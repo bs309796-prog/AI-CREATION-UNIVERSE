@@ -10,12 +10,15 @@ function isBundledOrPortableReference(value) {
 }
 
 export function countUnbundledAssetReferences(elements) {
-  return Array.from(elements || []).filter(element => {
+  return Array.from(elements || []).reduce((count, element) => {
     const tag = String(element?.tagName || "").toUpperCase();
-    if (!["IMG", "VIDEO", "AUDIO", "SOURCE"].includes(tag)) return false;
-    const value = getAttribute(element, "src") || getAttribute(element, "poster");
-    return Boolean(value) && !isBundledOrPortableReference(value);
-  }).length;
+    if (!["IMG", "VIDEO", "AUDIO", "SOURCE"].includes(tag)) return count;
+    const attributes = tag === "VIDEO" ? ["src", "poster"] : ["src"];
+    return count + attributes.filter(name => {
+      const value = getAttribute(element, name);
+      return Boolean(value) && !isBundledOrPortableReference(value);
+    }).length;
+  }, 0);
 }
 
 export function countUnbundledNavigationReferences(elements) {
