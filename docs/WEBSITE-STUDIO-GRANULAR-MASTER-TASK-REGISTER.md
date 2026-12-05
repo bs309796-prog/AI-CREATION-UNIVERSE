@@ -1035,3 +1035,12 @@ For every task update, record:
 - WS-ED-009 code/call-site audit + CI validated, but runtime/browser acceptance remains open. Do not mark fully complete until project-switch Undo/Redo isolation is confirmed in UI.
 - Resume order: WS-ED-017 runtime audit (Layers + precision controls), then WS-ED-016 linked component edit/unlink/cross-project import/export runtime. Manual acceptance also open: WS-ED-007 screen-reader, WS-ED-008 mobile touch, WS-ED-015 ZIP/folder import/export.
 - PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no paid resources, secrets or Access policies modified.
+
+
+## 2026-12-05 — WS-ED-017 project-switch selection isolation — run 47457008066
+- Source/test commit: `28e79da98572beb7da8c95c7c6b790824cf408b4`. The project replacement helper now clears the active section and multi-selection as well as Undo/Redo. This prevents stale Layer/Section Manager selections surviving a project replacement that happens to reuse page/section IDs (including cloud duplication).
+- Added regression assertion to `tests/website-studio-undo-redo.test.js` for selection reset at the same history boundary.
+- Exact-head GitHub Actions run `47457008066`, job `145472885796`: **462/462 PASS; 0 failed; 0 skipped**; production build PASS. Workflow overall failed only at Preview smoke: Cloudflare Access HTTP 403, cf-ray `a64f0bff4f27238f-SJC`; no browser/runtime acceptance.
+- WS-ED-017 remains IN PROGRESS pending real keyboard/precision/Layers browser acceptance. WS-ED-016 remains IN PROGRESS pending linked edit/unlink/package import/export runtime acceptance. WS-ED-009 source/call-site coverage remains automated-pass but runtime acceptance is still open.
+- Exact next action: continue source-level Step 1 editor audit without repeating the completed 462-test work; obtain owner-authorized Cloudflare Access Preview correction before interactive browser/device acceptance. Do not weaken smoke test or change Access policy/secrets without approval.
+- PR #13 OPEN/DRAFT/UNMERGED; Production `main`, live D1 and deployment unchanged; no paid services or spending.
