@@ -498,3 +498,12 @@ Interpretation: automated tests and production build passed for the corrected co
 | Active target after deleting a selected section | Added removeWebsiteStudioSectionFromSelection helper; removeSection now preserves the current active selected section or falls back to the last remaining selection; clears target only when selection is empty | Three tests: delete active selected item; delete non-active selected item; delete final selected item. Layers tree assertion updated | IMPLEMENTED — CI PENDING |
 
 Commits: d5e782176f5bde5aea6c567eda278afdfbf43f98 (helper), ae93f8794727d3c6df44263769c4fb1e0bad9b81 (editor), faa48c78549de18ed38fc2d3f33630a4219aec0a (unit tests), 70681da623a43e665166d4ef7f7e395a1f50ffb6 (Layers assertion). The earlier 490/490 run does not cover this later change. Keep WS-ED-017 IN PROGRESS until exact-head CI and interactive acceptance. Preview HTTP 403 Access; Production and D1 unchanged; no paid or Access changes.
+
+## 2026-12-05 — WS-ED-017 deletion-fix test correction
+| Validation | Result | Interpretation |
+|---|---|---|
+| Run 47466250942 / job 145504077824 | 492 pass / 1 fail; build and Preview skipped | Sole failure was a stale source assertion in tests/website-studio-reorder-accessibility.test.js expecting the old null-active behavior |
+| Direct deletion-helper tests | 3 new unit tests passed | Active-selection fallback, non-active preservation, empty-selection clearing are covered |
+| Correction | Commit 12b0c607feea38c5744e6300f1080a0114d33586 | Assertion now verifies the shared helper and conditional active-target fallback |
+
+Fresh exact-head CI is pending. The failed run is not a passing validation. WS-ED-017 remains IN PROGRESS; Preview Access HTTP 403; Production/D1 unchanged; PR #13 draft/unmerged; no paid or Access changes.
