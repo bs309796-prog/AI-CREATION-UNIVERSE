@@ -846,3 +846,11 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Exact-head workflow `47554175750` (run #1979), job `145780500431`: regression-test step PASS; production-build step PASS; Cloudflare Preview smoke step FAIL. The workflow overall remains failed at the Preview access gate. Do not mark end-to-end/browser/device acceptance complete.
 - PR #13 remains OPEN / DRAFT / UNMERGED and mergeability is not currently confirmed. No merge, Production deployment, Cloudflare Access change or D1 write was performed.
 - The next code task remains rights-manifest import semantics: current importer surfaces manifest text but does not turn a website's arbitrary embedded HTML/CSS assets into stable Media Library assets, so applying attribution metadata by display-name guessing would be unsafe. Implementation must first establish deterministic asset extraction/identity or explicitly preserve the manifest as a separate retained rights record. Do not silently attach rights to the wrong file.
+
+
+## 2026-12-06 — WS-ED-016 reusable-component source-link cleanup
+- Code commit `2b26f7ed0af870d16d62f5e4fe73da32c0829e80`: when editing a linked reusable component, the canonical reusable-library source section now has its `linkedComponentId` relationship property deleted entirely. Previously it was retained as an own property with value `undefined`; that is semantically detached in JSON but can remain visible to runtime object inspection and non-JSON consumers.
+- Regression test commit `c17093b480911325cd40acf72056dfa42b07200f`: asserts the library source receives edits, has no own `linkedComponentId` key, linked page instances remain linked, and the original input object remains unchanged.
+- This is a focused WS-ED-016 correctness fix, not completion of the full reusable-component task. Package import/export and runtime/browser acceptance remain separately tracked.
+- GitHub Actions workflow #1984 (`47554462317`) is queued for exact code+test head `c17093b480911325cd40acf72056dfa42b07200f`; results pending at diary update time. No local test execution or browser/device acceptance is claimed.
+- PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, live site, D1, Cloudflare Access policy and secrets unchanged. No merge or deployment performed.
