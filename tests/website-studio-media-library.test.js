@@ -11,7 +11,9 @@ import {
   normalizeMediaFolderAssignments,
   updateMediaFolderAssignment,
   pruneMediaFolderAssignments,
-  removeMediaAssetReferences
+  removeMediaAssetReferences,
+  normalizeMediaFolders,
+  removeMediaAssetFromWebsite
 } from "../src/studio/media-library.js";
 
 const image = (id, name, folder = "Unsorted", extra = {}) => ({
@@ -117,4 +119,20 @@ test("removing a media item clears every section/page/site reference without del
   assert.equal(removed.pages[0].sections[0].heroBackgroundImage, "");
   assert.equal(removed.pages[0].sections[1].iconImage, "https://cdn.example.test/icon.webp");
   assert.equal(collectWebsiteMediaAssets(removed).some(item => item.source === shared), false);
+});
+
+
+test("Website Studio media compatibility helpers persist folder metadata and remove selected references", () => {
+  const source = "https://cdn.example.test/compat.webp";
+  const website = {
+    mediaFolders: normalizeMediaFolders({}),
+    pages: [{ id: "home", title: "Home", sections: [{ id: "hero", image: source }] }],
+    seo: {}, customFonts: [], theme: {}
+  };
+  const asset = collectWebsiteMediaAssets(website).find(item => item.source === source);
+  const assigned = updateMediaFolderAssignment(website.mediaFolders, asset.id, "Campaigns");
+  assert.equal(normalizeMediaFolders(assigned)[asset.id], "Campaigns");
+  const removed = removeMediaAssetFromWebsite({ ...website, mediaFolders: assigned }, asset);
+  assert.equal(removed.pages[0].sections[0].image, "");
+  assert.deepEqual(removed.mediaFolders, {});
 });
