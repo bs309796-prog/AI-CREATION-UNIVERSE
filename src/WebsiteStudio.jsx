@@ -1854,8 +1854,9 @@ export default function WebsiteStudio({ onBack }) {
     if (!selectedMediaAsset) return;
     const nextFolders = updateMediaFolderAssignment(website.mediaFolders, selectedMediaAsset.id, mediaFolderDraft);
     updateWebsite({ mediaFolders: nextFolders });
-    setMediaFolderDraft(nextFolders[selectedMediaAsset.id] || "");
-    setMessage(folder ? `Moved to ${folder}.` : "Moved to Unsorted.");
+    const folder = nextFolders[selectedMediaAsset.id] || "Unsorted";
+    setMediaFolderDraft(folder === "Unsorted" ? "" : folder);
+    setMessage(folder === "Unsorted" ? "Moved to Unsorted." : `Moved to ${folder}.`, "success");
   };
 
   const deleteSelectedMediaAsset = () => {
@@ -4245,7 +4246,7 @@ export default function WebsiteStudio({ onBack }) {
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 8, marginTop: 12 }}>
           <input aria-label="Search media library" style={inputStyle} value={mediaSearch} onChange={event => setMediaSearch(event.target.value)} placeholder="Search name, alt text or folder" />
-          <select aria-label="Filter media type" style={inputStyle} value={mediaTypeFilter} onChange={event => setMediaTypeFilter(event.target.value)}><option value="all">All media types</option><option value="image">Images</option><option value="icon">Icons</option><option value="font">Fonts</option></select>
+          <select aria-label="Filter media type" style={inputStyle} value={mediaTypeFilter} onChange={event => setMediaTypeFilter(event.target.value)}><option value="all">All media types</option><option value="image">Images</option><option value="icon">Icons</option><option value="font">Fonts</option><option value="video">Videos</option><option value="audio">Audio</option></select>
           <select aria-label="Filter media folder" style={inputStyle} value={mediaFolderFilter} onChange={event => setMediaFolderFilter(event.target.value)}><option value="all">All folders</option>{mediaFolders.map(folder => <option key={folder} value={folder}>{folder}</option>)}</select>
           <button type="button" style={buttonStyle} onClick={() => imageRef.current?.click()} disabled={!activeSection}>Upload image to selected section</button>
           <button type="button" style={buttonStyle} onClick={() => iconRef.current?.click()} disabled={!activeSection}>Upload icon to selected section</button>
@@ -4253,7 +4254,7 @@ export default function WebsiteStudio({ onBack }) {
         </div>
         {selectedMediaAsset && <div style={{ marginTop: 12, padding: 12, border: "1px solid #64748b", borderRadius: 10 }}>
           <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
-            {selectedMediaAsset.type === "font" ? <strong style={{ fontSize: 28 }}>Aa</strong> : <img src={selectedMediaAsset.source} alt={selectedMediaAsset.alt || selectedMediaAsset.name} style={{ width: 76, height: 58, objectFit: "cover", borderRadius: 7 }} />}
+            {selectedMediaAsset.type === "font" ? <strong style={{ fontSize: 28 }}>Aa</strong> : selectedMediaAsset.type === "video" ? <strong aria-label="Video asset">▶ VIDEO</strong> : selectedMediaAsset.type === "audio" ? <strong aria-label="Audio asset">♫ AUDIO</strong> : <img src={selectedMediaAsset.source} alt={selectedMediaAsset.alt || selectedMediaAsset.name} style={{ width: 76, height: 58, objectFit: "cover", borderRadius: 7 }} />}
             <div style={{ minWidth: 0, flex: 1 }}><strong>{selectedMediaAsset.name}</strong><p style={{ margin: "3px 0", fontSize: 12 }}>{selectedMediaAsset.type.toUpperCase()} · {selectedMediaAsset.folder} · {selectedMediaAsset.usageCount} use(s){selectedMediaAsset.sizeBytes ? ` · ${(selectedMediaAsset.sizeBytes / 1024).toFixed(1)} KB` : " · external URL"}</p><small>{selectedMediaAsset.usageLabels?.join(" · ")}</small></div>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
@@ -4268,7 +4269,7 @@ export default function WebsiteStudio({ onBack }) {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(210px,1fr))", gap: 8, marginTop: 12 }}>
           {filteredMediaAssets.map(asset => <button key={asset.id} type="button" onClick={() => { setSelectedMediaId(asset.id); setMediaFolderDraft(asset.folder === "Unsorted" ? "" : asset.folder); }} aria-pressed={selectedMediaId === asset.id} style={{ textAlign: "left", padding: 10, borderRadius: 9, border: selectedMediaId === asset.id ? "2px solid #a78bfa" : "1px solid #64748b", background: selectedMediaId === asset.id ? "rgba(109,40,217,.25)" : "rgba(15,23,42,.65)", color: "#f8fafc", minWidth: 0 }}>
             <div style={{ display: "flex", gap: 9, alignItems: "center" }}>
-              {asset.type === "font" ? <strong style={{ width: 54, textAlign: "center", fontSize: 23 }}>Aa</strong> : <img src={asset.source} alt="" aria-hidden="true" style={{ width: 54, height: 44, objectFit: "cover", borderRadius: 6 }} />}
+              {asset.type === "font" ? <strong style={{ width: 54, textAlign: "center", fontSize: 23 }}>Aa</strong> : asset.type === "video" ? <strong style={{ width: 54, textAlign: "center" }}>▶</strong> : asset.type === "audio" ? <strong style={{ width: 54, textAlign: "center" }}>♫</strong> : <img src={asset.source} alt="" aria-hidden="true" style={{ width: 54, height: 44, objectFit: "cover", borderRadius: 6 }} />}
               <span style={{ minWidth: 0 }}><strong style={{ display: "block", overflowWrap: "anywhere" }}>{asset.name}</strong><small>{asset.type} · {asset.folder}</small></span>
             </div>
           </button>)}
