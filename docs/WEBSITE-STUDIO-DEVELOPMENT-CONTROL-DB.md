@@ -491,3 +491,10 @@ Safety / release state: PR #13 OPEN/DRAFT/UNMERGED. Production main, D1 and live
 | Cloudflare Preview smoke | **FAIL — HTTP 403 Cloudflare Access** | cf-ray a64f8546ee6894e6-MSP; homepage blocked before app runtime |
 
 Interpretation: automated tests and production build passed for the corrected code/test commit. Overall workflow remains failed solely at Preview smoke; do not call the workflow green or claim browser acceptance. WS-ED-017 remains IN PROGRESS until interactive keyboard/focus/screen-reader/cross-page checks pass. Production and D1 unchanged; PR #13 remains draft/unmerged; no Access or paid-resource changes.
+
+## 2026-12-05 — WS-ED-017 selection deletion integrity fix (validation pending)
+| Item | Implementation | Regression coverage | State |
+|---|---|---|---|
+| Active target after deleting a selected section | Added removeWebsiteStudioSectionFromSelection helper; removeSection now preserves the current active selected section or falls back to the last remaining selection; clears target only when selection is empty | Three tests: delete active selected item; delete non-active selected item; delete final selected item. Layers tree assertion updated | IMPLEMENTED — CI PENDING |
+
+Commits: d5e782176f5bde5aea6c567eda278afdfbf43f98 (helper), ae93f8794727d3c6df44263769c4fb1e0bad9b81 (editor), faa48c78549de18ed38fc2d3f33630a4219aec0a (unit tests), 70681da623a43e665166d4ef7f7e395a1f50ffb6 (Layers assertion). The earlier 490/490 run does not cover this later change. Keep WS-ED-017 IN PROGRESS until exact-head CI and interactive acceptance. Preview HTTP 403 Access; Production and D1 unchanged; no paid or Access changes.
