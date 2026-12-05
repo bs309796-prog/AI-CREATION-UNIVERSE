@@ -54,7 +54,7 @@ test("all project replacement routes reset undo and redo history before switchin
     /const loaded = normalizeWebsite\(data\.project\);\s*replaceWebsiteAndResetHistory\(loaded\);/,
     /const generated = normalizeWebsite\([\s\S]*?replaceWebsiteAndResetHistory\(generated\);/,
     /const revised = normalizeWebsite\([\s\S]*?replaceWebsiteAndResetHistory\(revised\);/,
-    /const duplicate = normalizeWebsite\([\s\S]*?replaceWebsiteAndResetHistory\(duplicate\);/,
+    /const duplicateCloudProject = async \(\) => \{[\s\S]*?replaceWebsiteAndResetHistory\(duplicate\);/,
     /const openSavedProject = \(name\) => \{[\s\S]*?replaceWebsiteAndResetHistory\(loaded\);/,
     /const restoreHistoryVersion = \(entry\) => \{[\s\S]*?replaceWebsiteAndResetHistory\(restored\);/,
     /const restoreCloudVersion = async \(version\) => \{[\s\S]*?replaceWebsiteAndResetHistory\(restored\);/
