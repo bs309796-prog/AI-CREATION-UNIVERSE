@@ -45,7 +45,7 @@ test("selecting a layer on another page preserves that section as selected", () 
 });
 
 test("adding, inserting and duplicating a section synchronize the active editor target with selection", () => {
-  assert.match(editor, /updatePage\(activePage\.id, \{ sections: \[\.\.\.activePage\.sections, section \] \}\);\s*setActiveSectionId\(section\.id\);\s*setSelectedSectionIds\(\[section\.id\]\);/);
+  assert.match(editor, /updatePage\(activePage\.id, \{ sections: \[\.\.\.activePage\.sections, section\]\s*\}\);\s*setActiveSectionId\(section\.id\);\s*setSelectedSectionIds\(\[section\.id\]\);/);
   assert.match(editor, /setActiveSectionId\(section\.id\);\s*setSelectedSectionIds\(\[section\.id\]\);\s*setMessage\(\"Reusable component inserted into the selected page\.\"/);
   assert.match(editor, /setActiveSectionId\(duplicate\.id\);\s*setSelectedSectionIds\(\[duplicate\.id\]\);/);
 });
