@@ -445,7 +445,7 @@ export function removeMediaAssetFromWebsite(website, asset) {
 export function buildMediaRightsManifest(assets) {
   const rows = (Array.isArray(assets) ? assets : []).filter(asset => asset && MEDIA_ASSET_TYPES.has(asset.type));
   if (!rows.length) return "";
-  const clean = value => String(value || "").replace(/[\\u0000-\\u001f\\u007f]/g, " ").replace(/\\s+/g, " ").trim().slice(0, 500);
+  const clean = value => String(value || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 500);
   const lines = [
     "MEDIA RIGHTS & ATTRIBUTION RECORD",
     "This owner-maintained record is not independent legal verification. Confirm all rights and terms before public use.",
@@ -463,5 +463,5 @@ export function buildMediaRightsManifest(assets) {
       ""
     );
   }
-  return lines.join("\\n");
+  return lines.join("\n");
 }

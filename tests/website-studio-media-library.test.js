@@ -411,7 +411,7 @@ test("media rights manifest exports attribution without exposing embedded data U
   }]);
   assert.match(manifest, /Campaign hero/);
   assert.match(manifest, /Photographer Example/);
-  assert.match(manifest, /https:\\/\\/creativecommons\\.org\\/licenses\\/by\\/4\\.0\\//);
+  assert.ok(manifest.includes("https://creativecommons.org/licenses/by/4.0/"));
   assert.match(manifest, /Embedded in exported website/);
   assert.doesNotMatch(manifest, /SECRET_IMAGE_BYTES|data:image/);
   assert.equal(buildMediaRightsManifest([]), "");
