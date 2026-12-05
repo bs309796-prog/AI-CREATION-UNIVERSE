@@ -1507,3 +1507,9 @@ At the end of every session append:
 - Added three unit tests covering deletion of the active selected section, deletion of a non-active selected section and deletion of the final selected section. Updated the Layers tree source assertion to verify the new helper integration.
 - Commits: helper d5e782176f5bde5aea6c567eda278afdfbf43f98; editor integration ae93f8794727d3c6df44263769c4fb1e0bad9b81; helper tests faa48c78549de18ed38fc2d3f33630a4219aec0a; Layers regression assertion 70681da623a43e665166d4ef7f7e395a1f50ffb6.
 - Validation for this new change is PENDING; previous 490/490 result applies to the earlier code/test commit and does not validate this deletion fix. WS-ED-017 remains IN PROGRESS. Preview remains blocked by Cloudflare Access HTTP 403; PR #13 draft/unmerged; Production unchanged; no paid services or Access policy/secrets changed.
+
+## 2026-12-05 — WS-ED-017 deletion-fix CI feedback and stale assertion correction
+- Exact-head workflow run 47466250942, job 145504077824 reached regression tests and reported **492 pass / 1 fail**; build and Preview smoke were skipped. The single failure was a stale source-pattern assertion in tests/website-studio-reorder-accessibility.test.js, which still expected the old `setActiveSectionId(null)` behavior after deleting the active section.
+- Log evidence identified the exact test and assertion. Updated the test to verify removeWebsiteStudioSectionFromSelection(...) and the new active-selection fallback. Test correction commit: 12b0c607feea38c5744e6300f1080a0114d33586.
+- This was a test assertion mismatch, not evidence of an application runtime defect. The new helper's three direct unit tests passed in the same run. Fresh exact-head validation is required after this correction; do not reuse 492/493 as a passing result.
+- WS-ED-017 remains IN PROGRESS. Preview HTTP 403 Access; PR #13 OPEN/DRAFT/UNMERGED; Production unchanged; no paid resources or Access policies/secrets changed.
