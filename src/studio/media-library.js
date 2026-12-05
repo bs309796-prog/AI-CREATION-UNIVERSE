@@ -102,6 +102,26 @@ export function updateMediaMetadataAssignment(assignments, assetId, changes) {
   return next;
 }
 
+export function updateMediaAssetMetadataInWebsite(website, assetId, changes) {
+  if (!website || !assetId) return website;
+  const asset = collectWebsiteMediaAssets(website).find(item => item.id === assetId);
+  if (!asset) return website;
+  const mediaMetadata = updateMediaMetadataAssignment(website.mediaMetadata, assetId, changes);
+  const next = { ...website, mediaMetadata };
+  if (Object.prototype.hasOwnProperty.call(changes || {}, "alt") && (asset.type === "image" || asset.type === "icon")) {
+    const alt = String(changes.alt || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 180);
+    next.pages = (website.pages || []).map(page => ({
+      ...page,
+      sections: (page.sections || []).map(section =>
+        section.image === asset.source || section.heroBackgroundImage === asset.source || section.iconImage === asset.source
+          ? { ...section, imageAlt: alt }
+          : section
+      )
+    }));
+  }
+  return next;
+}
+
 export function pruneMediaFolderAssignments(assignments, assets) {
   const validIds = new Set((Array.isArray(assets) ? assets : []).map(asset => asset?.id).filter(Boolean));
   return Object.fromEntries(Object.entries(normalizeMediaFolderAssignments(assignments)).filter(([id]) => validIds.has(id)));
