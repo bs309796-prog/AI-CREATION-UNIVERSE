@@ -42,7 +42,7 @@ export function addMediaAsset(assets, asset) {
   if (!normalized) return { assets: Array.isArray(assets) ? assets : [], added: false };
   const current = Array.isArray(assets) ? assets : [];
   const totalSourceChars = current.reduce((sum, item) => sum + (String(item?.source || "").startsWith("data:") ? String(item.source).length : 0), 0);
-  if (current.length >= 50 || current.some(item => item?.id === normalized.id || (item?.type === normalized.type && item?.source === normalized.source)) ||
+  if (current.length >= 50 || current.some(item => item?.id === normalized.id || (item?.source === normalized.source && (item?.type === normalized.type || ((item?.type === "image" || item?.type === "icon") && (normalized.type === "image" || normalized.type === "icon"))))) ||
       (normalized.source.startsWith("data:") && totalSourceChars + normalized.source.length > 900000)) {
     return { assets: current, added: false };
   }
