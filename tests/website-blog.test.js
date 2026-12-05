@@ -30,6 +30,10 @@ function fakeDb(ownerHash) {
             if (query.includes("website_blog_posts")) {
               let rows = posts.filter(x => x.project_id === values[0] && (query.includes("status = 'published'") ? x.status === "published" : true));
               let index = 1;
+              if (query.includes("p.category_id = ?")) {
+                const categoryId = values[index++];
+                rows = rows.filter(x => x.category_id === categoryId);
+              }
               if (query.includes("instr(lower(p.title)")) {
                 const term = String(values[index++] || "").toLowerCase(); index += 2;
                 rows = rows.filter(x => [x.title, x.excerpt, x.tags_json].some(value => String(value || "").toLowerCase().includes(term)));
@@ -187,4 +191,35 @@ test("Blog CMS category rename and deletion remain tenant-scoped", async () => {
   const deleted = await onRequestPost({ request: postRequest({ projectId: PROJECT, ownerKey: OWNER, action: "delete_category", id: category.id }), env: { DB: db } });
   assert.equal(deleted.status, 200);
   assert.equal(db.categories.length, 0);
+});
+
+
+test("public Blog API returns categories and filters archive pages by tenant-owned category", async () => {
+  const db = fakeDb(await hash(OWNER));
+  const guideCategoryResponse = await onRequestPost({ request: postRequest({
+    projectId: PROJECT, ownerKey: OWNER, action: "create_category", name: "Guides"
+  }), env: { DB: db } });
+  const newsCategoryResponse = await onRequestPost({ request: postRequest({
+    projectId: PROJECT, ownerKey: OWNER, action: "create_category", name: "News"
+  }), env: { DB: db } });
+  const guides = (await guideCategoryResponse.json()).category;
+  const news = (await newsCategoryResponse.json()).category;
+  for (const [title, categoryId] of [["Guide One", guides.id], ["News One", news.id], ["Guide Two", guides.id]]) {
+    const response = await onRequestPost({ request: postRequest({
+      projectId: PROJECT, ownerKey: OWNER, action: "create_post",
+      title, categoryId, contentMarkdown: "Body", status: "published"
+    }), env: { DB: db } });
+    assert.equal(response.status, 201);
+  }
+  const response = await onRequestGet({ request: new Request(
+    "https://site.test/api/website-blog?projectId=" + PROJECT + "&categoryId=" + encodeURIComponent(guides.id)
+  ), env: { DB: db } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.deepEqual(data.posts.map(post => post.title).sort(), ["Guide One", "Guide Two"]);
+  assert.deepEqual(data.categories.map(category => category.name), ["Guides", "News"]);
+  const invalid = await onRequestGet({ request: new Request(
+    "https://site.test/api/website-blog?projectId=" + PROJECT + "&categoryId=bad"
+  ), env: { DB: db } });
+  assert.equal(invalid.status, 400);
 });
