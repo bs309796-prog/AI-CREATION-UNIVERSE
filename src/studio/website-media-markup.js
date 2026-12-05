@@ -1,4 +1,4 @@
-import { safeMediaUrl } from "./media-library.js";
+import { safeMediaUrl, safeVideoCaptionsUrl } from "./media-library.js";
 import { safeImageSource } from "./website-images.js";
 
 function escapeHTML(value = "") {
@@ -15,6 +15,9 @@ export function renderWebsiteMediaMarkup(section = {}) {
   const videoSource = safeMediaUrl(section.videoUrl);
   const audioSource = safeMediaUrl(section.audioUrl);
   const poster = safeImageSource(section.image || section.heroBackgroundImage);
+  const captionsSource = safeVideoCaptionsUrl(section.videoCaptionsUrl);
+  const captionsLanguageCandidate = String(section.videoCaptionsLanguage || "en").trim().slice(0, 12);
+  const captionsLanguage = /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$/.test(captionsLanguageCandidate) ? captionsLanguageCandidate : "en";
   const videoCaption = escapeHTML(section.videoCaption || "");
   const audioCaption = escapeHTML(section.audioCaption || "");
   const videoLabel = escapeHTML(section.videoCaption || section.title || "Video");
@@ -23,7 +26,9 @@ export function renderWebsiteMediaMarkup(section = {}) {
     ? '<figure class="section-media" style="margin:16px 0;max-width:100%"><video controls playsinline preload="none" aria-label="' +
       videoLabel + '" style="display:block;width:100%;max-height:480px;border-radius:12px;object-fit:contain"' +
       (poster ? ' poster="' + escapeHTML(poster) + '"' : "") +
-      '><source src="' + escapeHTML(videoSource) + '"></video>' +
+      '><source src="' + escapeHTML(videoSource) + '">' +
+      (captionsSource ? '<track kind="captions" src="' + escapeHTML(captionsSource) + '" srclang="' + escapeHTML(captionsLanguage) + '" label="Captions" default>' : "") +
+      '</video>' +
       (videoCaption ? "<figcaption>" + videoCaption + "</figcaption>" : "") + "</figure>"
     : "";
   const audio = audioSource
