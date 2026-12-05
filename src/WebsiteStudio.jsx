@@ -951,7 +951,9 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
      root.replaceChildren();const article=node("article","","blog-article-detail");
      const back=node("a","← All articles");const backUrl=new URL(window.location.href);backUrl.searchParams.delete("article");back.href=backUrl.pathname+backUrl.search+backUrl.hash;article.append(back);
      if(post.coverImageUrl){const img=node("img");img.src=post.coverImageUrl;img.alt=post.title;img.className="product-image";article.append(img);}
-     article.append(node("span",post.categoryName||"ARTICLE","catalog-label"),node("h1",post.title),node("p",post.excerpt));
+     const categoryLink=node("a",post.categoryName||"ARTICLE","catalog-label");
+     if(post.categoryId){const categoryUrl=new URL(window.location.href);categoryUrl.searchParams.delete("article");categoryUrl.searchParams.set("categoryId",post.categoryId);categoryLink.href=categoryUrl.pathname+categoryUrl.search+categoryUrl.hash;}
+     article.append(categoryLink,node("h1",post.title),node("p",post.excerpt));
      article.append(node("small",[post.authorName,post.publishedAt?new Date(post.publishedAt).toLocaleDateString():""].filter(Boolean).join(" · ")));
      if(post.tags?.length)article.append(node("p",post.tags.join(" · "),"blog-tags"));
      const body=document.createElement("div");body.className="blog-article-content";renderMarkdown(body,post.contentMarkdown);article.append(body);root.append(article);
@@ -963,6 +965,8 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
     const toolbar=node("div","","blog-listing-toolbar");
     const searchInput=document.createElement("input");searchInput.type="search";searchInput.placeholder="Search articles, summaries or tags";searchInput.setAttribute("aria-label","Search articles");
     const categorySelect=document.createElement("select");categorySelect.setAttribute("aria-label","Filter articles by category");
+    const initialCategoryId=new URLSearchParams(window.location.search).get("categoryId")||"";
+    let categoryInitialized=false;
     const allCategories=node("option","All categories");allCategories.value="";categorySelect.append(allCategories);
     const searchButton=node("button","Search");searchButton.type="button";
     toolbar.append(searchInput,categorySelect,searchButton);root.append(toolbar);
@@ -974,14 +978,15 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
      if(busy)return;busy=true;searchButton.disabled=true;more.disabled=true;status.textContent="Loading articles…";
      if(reset){cursor=null;listing.replaceChildren();more.hidden=true;}
      try{
-      const query=new URLSearchParams({projectId,limit:"12"});const term=searchInput.value.trim();if(term)query.set("q",term);const categoryId=categorySelect.value;if(categoryId)query.set("categoryId",categoryId);if(cursor)query.set("cursor",cursor);
+      const query=new URLSearchParams({projectId,limit:"12"});const term=searchInput.value.trim();if(term)query.set("q",term);const categoryId=categorySelect.value||(!categoryInitialized?initialCategoryId:"");if(categoryId)query.set("categoryId",categoryId);if(cursor)query.set("cursor",cursor);
       const response=await fetch(apiURL("/api/website-blog?"+query.toString()),{mode:"cors",credentials:"omit"});
       const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||"Blog unavailable.");
       if(reset&&Array.isArray(data.categories)){
-       const selectedCategory=categorySelect.value;
+       const selectedCategory=categorySelect.value||initialCategoryId;
        categorySelect.replaceChildren();const allOption=node("option","All categories");allOption.value="";categorySelect.append(allOption);
        for(const category of data.categories){const option=node("option",category.name);option.value=category.id;categorySelect.append(option);}
        categorySelect.value=selectedCategory;
+       categoryInitialized=true;
       }
       if(reset&&!data.posts.length){status.textContent=term?"No articles match your search.":"No published articles yet.";}
       else status.textContent="";
