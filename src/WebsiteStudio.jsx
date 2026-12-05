@@ -4294,7 +4294,7 @@ export default function WebsiteStudio({ onBack }) {
             </div>
           </button>)}
         </div>
-        {!filteredMediaAssets.length && <p role="status" style={{ marginTop: 12, fontSize: 13 }}>{mediaAssets.length ? "No media matches these filters." : "No images, icons or custom fonts are currently used in this project. Upload one through a section or Theme settings to add it here."}</p>}
+        {!filteredMediaAssets.length && <p role="status" style={{ marginTop: 12, fontSize: 13 }}>{mediaAssets.length ? "No media matches these filters." : "No media assets are currently used in this project. Add an image, icon or font through the section and Theme controls, or add video/audio URLs in section settings to list them here."}</p>}
       </section>}
 
       {cloudLoading && <p role="status" aria-live="polite" aria-atomic="true" style={{ fontSize: 12, margin: "0 0 10px", color: "#475569" }}>Website Studio operation in progress. Please wait…</p>}
