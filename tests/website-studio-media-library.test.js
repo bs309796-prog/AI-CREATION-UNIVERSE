@@ -18,6 +18,7 @@ import {
   normalizeMediaFolders,
   normalizeMediaMetadataAssignments,
   updateMediaMetadataAssignment,
+  buildMediaRightsManifest,
   updateMediaAssetMetadataInWebsite,
   getEmbeddedImagePayloadSize,
   canReuseEmbeddedImage,
@@ -394,4 +395,28 @@ test("Pre-publish quality audit warns about unverified media rights and enforces
   assert.match(websiteStudioSource, /Media Rights/);
   assert.match(websiteStudioSource, /Creative Commons BY asset\(s\) are missing required creator attribution/);
   assert.match(websiteStudioSource, /Embedded image data exceeds the 900 KB project media quota/);
+});
+
+test("media rights manifest exports attribution without exposing embedded data URLs", () => {
+  const manifest = buildMediaRightsManifest([{
+    id: "hero-1",
+    name: "Campaign hero",
+    type: "image",
+    source: "data:image/webp;base64,SECRET_IMAGE_BYTES",
+    rightsStatus: "cc-by",
+    attribution: "Photographer Example",
+    licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+    sourceUrl: "https://source.example.test/photo",
+    usageLabels: ["Home · Hero image"]
+  }]);
+  assert.match(manifest, /Campaign hero/);
+  assert.match(manifest, /Photographer Example/);
+  assert.match(manifest, /https:\\/\\/creativecommons\\.org\\/licenses\\/by\\/4\\.0\\//);
+  assert.match(manifest, /Embedded in exported website/);
+  assert.doesNotMatch(manifest, /SECRET_IMAGE_BYTES|data:image/);
+  assert.equal(buildMediaRightsManifest([]), "");
+});
+test("Website ZIP export includes the private media rights and attribution manifest", () => {
+  assert.match(websiteStudioSource, /zip\.file\("MEDIA-RIGHTS\.txt", mediaRightsManifest\)/);
+  assert.match(websiteStudioSource, /buildMediaRightsManifest\(collectWebsiteMediaAssets\(website\)\)/);
 });

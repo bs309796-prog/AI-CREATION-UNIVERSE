@@ -440,3 +440,28 @@ export const normalizeMediaFolders = normalizeMediaFolderAssignments;
 export function removeMediaAssetFromWebsite(website, asset) {
   return removeMediaAssetReferences(website, asset?.id);
 }
+
+
+export function buildMediaRightsManifest(assets) {
+  const rows = (Array.isArray(assets) ? assets : []).filter(asset => asset && MEDIA_ASSET_TYPES.has(asset.type));
+  if (!rows.length) return "";
+  const clean = value => String(value || "").replace(/[\\u0000-\\u001f\\u007f]/g, " ").replace(/\\s+/g, " ").trim().slice(0, 500);
+  const lines = [
+    "MEDIA RIGHTS & ATTRIBUTION RECORD",
+    "This owner-maintained record is not independent legal verification. Confirm all rights and terms before public use.",
+    ""
+  ];
+  for (const asset of rows) {
+    lines.push(
+      "Asset: " + clean(asset.name || asset.id),
+      "Type: " + clean(asset.type),
+      "Rights status: " + clean(asset.rightsStatus || "unknown"),
+      "Attribution: " + clean(asset.attribution || "Not recorded"),
+      "License terms: " + clean(asset.licenseUrl || "Not recorded"),
+      "Original source: " + clean(asset.sourceUrl || (String(asset.source || "").startsWith("data:") ? "Embedded in exported website" : asset.source || "Not recorded")),
+      "Used in: " + clean((asset.usageLabels || []).join("; ") || "Media Library only"),
+      ""
+    );
+  }
+  return lines.join("\\n");
+}
