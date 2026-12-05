@@ -1513,3 +1513,10 @@ At the end of every session append:
 - Log evidence identified the exact test and assertion. Updated the test to verify removeWebsiteStudioSectionFromSelection(...) and the new active-selection fallback. Test correction commit: 12b0c607feea38c5744e6300f1080a0114d33586.
 - This was a test assertion mismatch, not evidence of an application runtime defect. The new helper's three direct unit tests passed in the same run. Fresh exact-head validation is required after this correction; do not reuse 492/493 as a passing result.
 - WS-ED-017 remains IN PROGRESS. Preview HTTP 403 Access; PR #13 OPEN/DRAFT/UNMERGED; Production unchanged; no paid resources or Access policies/secrets changed.
+
+## 2026-12-05 — WS-ED-017 section-deletion selection fix: 493/493 PASS; build PASS; Preview blocked
+- Fresh exact code/test commit 12b0c607feea38c5744e6300f1080a0114d33586 validated by rerun of run 47466484710, job 145504787998.
+- Preview provisioner syntax PASS; regression suite **493/493 tests PASS, 0 failed**. This includes three new tests for active-section deletion fallback, non-active deletion preservation and clearing the final selection, plus updated Layers and reorder-accessibility assertions.
+- Vite production build PASS in **3.27s**. Initial entry 361.28 kB (gzip 104.16 kB); WebsiteStudio 384.06 kB (gzip 112.12 kB); PlatformAccount 12.01 kB; auth client 232.80 kB (gzip 60.83 kB). No chunk-size warning reported.
+- Preview smoke failed before app runtime with HTTP **403 Cloudflare Access**, cf-ray `a64f8dea7ff2f85e-ORD`. Overall workflow is therefore failed at the Preview gate even though syntax/tests/build passed. No browser/device acceptance is claimed.
+- WS-ED-017 remains IN PROGRESS pending interactive keyboard/focus/screen-reader, cross-page selection, deletion fallback and multi-select acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policies/secrets changed and no paid resources purchased/enabled.
