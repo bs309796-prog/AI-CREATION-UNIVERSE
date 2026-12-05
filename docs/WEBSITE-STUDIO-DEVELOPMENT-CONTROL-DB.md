@@ -338,3 +338,13 @@ Append one record per independently completed substep with: permanent WS task ID
 - Latest code/test evidence remains commit `071553b800ea91e8e743520b1fab2a96e4f84b22`, Actions run `47457429697`: **463/463 PASS, 0 failed, 0 skipped; production build PASS**. Preview smoke is blocked by Cloudflare Access HTTP 403 (cf-ray `a64f113e5831303f-SJC`); no browser/device runtime pass is claimed.
 - Compared PR #13 head with its base `website-studio-completion`: branches are diverged (head 710 commits ahead, 472 behind at this comparison). Do not merge PR #13 or promote Production until divergence/conflict review and required Preview acceptance are completed.
 - Exact next action: continue the Step 1 source-level audit; keep interactive/browser/device acceptance blocked until the owner-authorized Cloudflare Preview Access issue is corrected. Do not weaken smoke tests, change Access policies/secrets, touch Production/live D1, or incur paid spend.
+
+
+## 2026-12-05 — WS-ED-018 local autosave/recovery regression coverage
+- Added `src/studio/website-autosave.js` to isolate local project restore, persistence, and page-exit flushing; refactored the active `src/WebsiteStudio.jsx` to use it while preserving the 250 ms debounce, project normalization, stable project identity, and latest-project flush on browser `pagehide` and in-app unmount.
+- Added `tests/website-studio-autosave.test.js` covering normalized recovery, corrupt JSON fallback, unavailable storage/normalizer failures, full-project persistence, quota/serialization failures, latest-ref pagehide/unmount flushing, and active-editor wiring.
+- Commits: helper `8f4f42ee0772c65e5f1ecd8a5a755f7e0da8802c`; editor integration `d0ebbd97334230991d6cbe5c7545f205096efa45`; tests `5eb4bdaffc15a2a1767d7a36519068b4f72e2aee`.
+- Exact-head Actions run `47459437597`, job `145481051192`: **469/469 tests PASS; 0 failed; 0 skipped**; Vite production build PASS (3.09 s). Overall workflow fails only at Preview smoke: Cloudflare Access HTTP 403, cf-ray `a64f2a9fc86a840d-IAD`; no app-shell or browser/device runtime acceptance is claimed.
+- WS-ED-018 status: **IMPLEMENTED — AUTOMATED PASS / RUNTIME PENDING**. Still required: actual Preview/browser reload recovery, pagehide, in-app navigation, and storage-failure UX acceptance after Access is corrected.
+- PR #13 remains OPEN/DRAFT/UNMERGED; its head/base divergence remains unresolved. Production `main`, live D1, secrets/Access policies and deployment unchanged; no paid services or spending.
+- Exact next action: continue the Step 1 source-level audit and keep browser/device acceptance blocked until owner-authorized Preview Access correction. Do not weaken smoke tests or change Access policies/secrets without approval.
