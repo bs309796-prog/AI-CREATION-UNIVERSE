@@ -932,3 +932,12 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 | Mobile editor targets | `src/WebsiteStudio.jsx` 44px button/reorder targets, 46px inputs, touch-action manipulation and responsive layout | Source audit only in this session | Physical Android/tablet tap acceptance not performed | IN PROGRESS |
 
 Latest validation correction: run `47465260492` job `145500350950` ended **CANCELLED**. Do not describe it as running or passing. The source-pattern assertion fixes are committed, but no subsequent exact-head test/build pass has yet been captured. Preview smoke remains HTTP 403 Cloudflare Access; no Access policy/secrets, Production `main`, D1, live deployment or paid resources were changed.
+
+
+## 2026-12-05 — WS-ED-017 exact automated validation result
+| Requirement | Implementation / tested commit | CI evidence | Runtime evidence | State |
+|---|---|---|---|---|
+| Keyboard multi-select and cross-page layer selection | `src/WebsiteStudio.jsx` shared selection handler, Ctrl/Meta+Space handlers, one-transition cross-page preservation; test updates included through `dd278153aa4c8600a8f4ae10eaedd184e86b1f53` | Run `47465260492` rerun job `145502795880`: **490/490 PASS**, 0 failed; Vite build PASS (2.58s). WebsiteStudio bundle 383.86 kB (gzip 112.10 kB) | Preview smoke HTTP 403 Cloudflare Access; cf-ray `a64f8546ee6894e6-MSP`; no interactive browser acceptance | IN PROGRESS |
+| Overall workflow | Same as above | Tests/build successful; Preview smoke failed before app runtime | Access gate prevents verification | Workflow not green |
+
+The later documentation-only commits record this evidence and do not change the source/test code validated at the stated commit. Do not mark WS-ED-017 complete until the manual keyboard, focus, screen-reader and cross-page checks are performed in an accessible Preview.
