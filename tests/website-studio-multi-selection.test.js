@@ -7,7 +7,8 @@ const editor = readFileSync(new URL("../src/WebsiteStudio.jsx", import.meta.url)
 test("Website Studio supports modifier-based multi-selection of sections", () => {
   assert.match(editor, /const \[selectedSectionIds, setSelectedSectionIds\] = useState\(\[\]\)/);
   assert.match(editor, /event\.ctrlKey \|\| event\.metaKey/);
-  assert.match(editor, /toggleWebsiteStudioSectionSelection\(selectedSectionIds, section\.id, activeSectionId\)/);
+  assert.match(editor, /toggleWebsiteStudioSectionSelection\(selectedSectionIds, sectionId, activeSectionId\)/);
+  assert.match(editor, /selectSectionInPage\(page\.id, section\.id, event\.ctrlKey \|\| event\.metaKey\)/);
   assert.match(editor, /selectedSectionIds\.includes\(section\.id\)/);
 });
 
