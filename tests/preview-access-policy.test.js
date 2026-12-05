@@ -5,7 +5,8 @@ import {
   buildPreviewServiceAuthPolicy,
   hasOwnerPreviewAllowPolicy,
   hasPreviewServiceAuthPolicy,
-  hasPreviewBypassPolicy
+  hasPreviewBypassPolicy,
+  hasUnapprovedPreviewServiceAuthPolicy
 } from "../scripts/preview-access-policy.mjs";
 
 test("owner Preview policy is a normalized email allow-list", () => {
@@ -47,4 +48,16 @@ test("owner email policy alone does not falsely verify CI Service Auth", () => {
 test("a bypass policy is detected and must block Preview provisioning", () => {
   assert.equal(hasPreviewBypassPolicy([{ decision: "bypass" }]), true);
   assert.equal(hasPreviewBypassPolicy([{ decision: "allow" }]), false);
+});
+
+test("broad or unrelated Service Auth policies fail closed", () => {
+  assert.equal(hasUnapprovedPreviewServiceAuthPolicy([
+    buildPreviewServiceAuthPolicy("ci-token-id")
+  ], "ci-token-id"), false);
+  assert.equal(hasUnapprovedPreviewServiceAuthPolicy([
+    buildPreviewServiceAuthPolicy("other-token-id")
+  ], "ci-token-id"), true);
+  assert.equal(hasUnapprovedPreviewServiceAuthPolicy([
+    { decision: "non_identity", include: [{ any_valid_service_token: {} }] }
+  ], "ci-token-id"), true);
 });
