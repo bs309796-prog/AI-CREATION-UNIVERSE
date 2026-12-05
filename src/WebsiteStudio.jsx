@@ -3933,6 +3933,15 @@ export default function WebsiteStudio({ onBack }) {
       if (typeof dataUrl !== "string" || !safeImageSource(dataUrl)) {
         throw new Error("Optimized image format is not supported.");
       }
+      const existingAsset = mediaAssets.find(asset => (asset.type === "image" || asset.type === "icon") && asset.source === dataUrl);
+      if (existingAsset) {
+        setSelectedMediaId(existingAsset.id);
+        setMediaNameDraft(existingAsset.name);
+        setMediaAltDraft(existingAsset.alt || "");
+        setMediaFolderDraft(existingAsset.folder === "Unsorted" ? "" : existingAsset.folder);
+        setMessage("This image is already available in the Project Media Library.", "success");
+        return;
+      }
       const pageImageChars = website.pages.reduce((total, page) =>
         total + (page.sections || []).reduce((sum, section) =>
           sum + ["image", "heroBackgroundImage", "iconImage"].reduce((count, field) =>
@@ -3952,6 +3961,10 @@ export default function WebsiteStudio({ onBack }) {
       });
       if (!result.added) throw new Error("This asset is already in the library or the project asset limit has been reached.");
       updateWebsite({ mediaLibraryAssets: result.assets });
+      setSelectedMediaId(stableMediaId("image", dataUrl));
+      setMediaNameDraft(String(file.name || "Uploaded image").replace(/\\.[^.]+$/, "").slice(0, 120));
+      setMediaAltDraft("");
+      setMediaFolderDraft("");
       setMessage("Image optimized and added to the Project Media Library. It is ready to reuse in any section.", "success");
     } catch (error) {
       setMessage(error.message || "Media Library upload failed.");
