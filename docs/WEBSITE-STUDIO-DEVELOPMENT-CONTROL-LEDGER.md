@@ -1429,3 +1429,14 @@ At the end of every session append:
 - WS-ED-014/015 remain IN PROGRESS: automated tests/build now pass for the external-control hardening, but manual standalone HTML/ZIP/folder import, image/CSS rendering, export round-trip and Android/desktop acceptance remain open.
 - PR #13 remains OPEN/DRAFT/UNMERGED; Production `main`, Production D1, Access policies/secrets and live deployment unchanged. No paid services or spending.
 - Next source audit: investigate the new 605.91 kB entry chunk and identify safe code-splitting opportunities without regressing Studio startup or existing lazy Website Studio loading. Preserve Preview runtime as BLOCKED until Access is owner-authorized under the zero-budget rule.
+
+
+## 2026-12-05 — WS-PERF-003 defer platform auth and account bundle
+- Source commit `bfedc5e0a27b3efdd2af5346340cdf0b51ca3ee1`; regression test commit `81c151fcf21c3556f9a3a4b6b75d3577c99a82e6`.
+- Removed the static `platform-auth-client.js` import from the app entry. My Projects now loads `getPlatformSession` dynamically only when that screen is opened; My Account is a React.lazy route with an accessible Suspense fallback. This prevents Supabase auth from being eagerly pulled into the initial app-entry bundle while preserving the account screen's existing auth flow.
+- Added `tests/app-entry-code-splitting.test.js` to guard against reintroducing static auth/account imports.
+- Exact-head GitHub Actions run `47463986711`, job `145496135983`, checked commit `81c151fcf21c3556f9a3a4b6b75d3577c99a82e6`: provisioner syntax PASS; **486/486 tests PASS, 0 failed, 0 skipped**; Vite production build PASS (3.18 s).
+- Build output confirms the account/auth split: `PlatformAccount` 12.01 kB (gzip 4.07 kB), `platform-auth-client` 232.80 kB (gzip 60.83 kB), and initial `index` entry 361.28 kB (gzip 104.16 kB). The previous 605.91 kB main-entry warning is gone; no chunk exceeds Vite's 500 kB warning threshold.
+- Preview smoke still fails before app-shell load with Cloudflare Access HTTP 403 (title `Error ・ Cloudflare Access`, cf-ray `a64f68738fa0b506-IAD`). This is the existing external Access gate; no Preview browser/runtime acceptance is claimed.
+- This is a code-splitting improvement only; no account provider, auth settings, database, production configuration, or payment settings changed. PR #13 remains OPEN/DRAFT/UNMERGED; Production `main`, Production D1 and live deployment unchanged; no paid spend.
+- Next: continue Step 1 editor source audit, while keeping Preview runtime acceptance blocked until owner-authorized Access is corrected under the zero-budget rule.
