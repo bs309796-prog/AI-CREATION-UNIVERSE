@@ -136,3 +136,46 @@ test("Website Studio media compatibility helpers persist folder metadata and rem
   assert.equal(removed.pages[0].sections[0].image, "");
   assert.deepEqual(removed.mediaFolders, {});
 });
+
+
+test("media metadata is normalized, bounded and rejects malformed assignment keys", () => {
+  const normalized = normalizeMediaMetadataAssignments({
+    "image-123": { name: "  Hero image  ", alt: "  Main campaign banner  " },
+    "bad key": { name: "Ignore" },
+    "font-1": { name: "Font" },
+    "empty": { name: "  ", alt: "" }
+  });
+  assert.deepEqual(normalized, {
+    "image-123": { name: "Hero image", alt: "Main campaign banner" },
+    "font-1": { name: "Font" }
+  });
+  assert.equal(normalizeMediaMetadataAssignments({
+    "image-123": { name: "N".repeat(160), alt: "A".repeat(240) }
+  })["image-123"].name.length, 120);
+  assert.deepEqual(updateMediaMetadataAssignment(normalized, "image-123", { alt: "New alt" }), {
+    "image-123": { name: "Hero image", alt: "New alt" },
+    "font-1": { name: "Font" }
+  });
+});
+
+test("media library name and alt edits persist and update all matching section image descriptions", () => {
+  const source = "https://cdn.example.test/brand-hero.webp";
+  const website = {
+    mediaMetadata: {},
+    pages: [{ id: "home", title: "Home", sections: [
+      { id: "hero", image: source, imageAlt: "Old hero" },
+      { id: "banner", heroBackgroundImage: source, imageAlt: "Old background" }
+    ] }],
+    seo: {}, customFonts: [], theme: {}
+  };
+  const asset = collectWebsiteMediaAssets(website).find(item => item.source === source);
+  const updated = updateMediaAssetMetadataInWebsite(website, asset.id, {
+    name: "Brand campaign hero",
+    alt: "A family enjoying the new product outdoors"
+  });
+  const renamed = collectWebsiteMediaAssets(updated).find(item => item.id === asset.id);
+  assert.equal(renamed.name, "Brand campaign hero");
+  assert.equal(renamed.alt, "A family enjoying the new product outdoors");
+  assert.equal(updated.pages[0].sections[0].imageAlt, "A family enjoying the new product outdoors");
+  assert.equal(updated.pages[0].sections[1].imageAlt, "A family enjoying the new product outdoors");
+});
