@@ -5,7 +5,9 @@ const FONT_DATA_URL = /^data:font\/(woff2?|ttf|otf);base64,[A-Za-z0-9+/]+={0,2}$
 
 function safeHttpsSource(value) {
   try {
-    const url = new URL(String(value || "").trim());
+    const source = String(value || "").trim();
+    if (source.length > 2048) return "";
+    const url = new URL(source);
     return url.protocol === "https:" && url.hostname && !url.username && !url.password ? url.href : "";
   } catch {
     return "";
@@ -22,12 +24,12 @@ function safeMediaSource(type, source) {
 export function normalizeMediaAsset(asset) {
   if (!asset || typeof asset !== "object") return null;
   const id = String(asset.id || "").trim().slice(0, 100);
-  const name = String(asset.name || "").trim().slice(0, 120);
+  const name = String(asset.name || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 120);
   const type = MEDIA_ASSET_TYPES.has(asset.type) ? asset.type : "";
   const source = typeof asset.source === "string" ? safeMediaSource(type, asset.source) : "";
-  if (!id || !name || !type || !source || source.length > 1_000_000) return null;
-  const folder = String(asset.folder || "Unsorted").trim().slice(0, 80) || "Unsorted";
-  const alt = String(asset.alt || "").trim().slice(0, 180);
+  if (!/^[A-Za-z0-9_-]{1,100}$/.test(id) || !name || !type || !source || source.length > 1_000_000) return null;
+  const folder = String(asset.folder || "Unsorted").replace(/[\u0000-\u001f\u007f]/g, "").replace(/[\\/]/g, "-").trim().slice(0, 32) || "Unsorted";
+  const alt = String(asset.alt || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 180);
   return { id, name, type, source, folder, alt };
 }
 
@@ -59,7 +61,7 @@ export function normalizeMediaFolderAssignments(value) {
   const result = {};
   for (const [rawId, rawFolder] of Object.entries(value).slice(0, 200)) {
     const id = String(rawId || "").trim().slice(0, 100);
-    const folder = String(rawFolder || "").trim().replace(/\s+/g, " ").slice(0, 80);
+    const folder = String(rawFolder || "").replace(/[\u0000-\u001f\u007f]/g, "").replace(/[\\/]/g, "-").trim().replace(/\s+/g, " ").slice(0, 32);
     if (id && folder && folder.toLowerCase() !== "unsorted") result[id] = folder;
   }
   return result;
@@ -68,7 +70,7 @@ export function normalizeMediaFolderAssignments(value) {
 export function updateMediaFolderAssignment(assignments, assetId, folder) {
   const next = normalizeMediaFolderAssignments(assignments);
   const id = String(assetId || "").trim().slice(0, 100);
-  const normalizedFolder = String(folder || "").trim().replace(/\s+/g, " ").slice(0, 80);
+  const normalizedFolder = String(folder || "").replace(/[\u0000-\u001f\u007f]/g, "").replace(/[\\/]/g, "-").trim().replace(/\s+/g, " ").slice(0, 32);
   if (!id) return next;
   if (!normalizedFolder || normalizedFolder.toLowerCase() === "unsorted") delete next[id];
   else next[id] = normalizedFolder;
@@ -158,7 +160,13 @@ export function collectWebsiteMediaAssets(website) {
     });
   }
 
-  return [...assets.values()];
+  return [...assets.values()].map(asset => ({
+    ...asset,
+    usageCount: asset.usages.length,
+    usageLabels: asset.usages.map(item => item.label),
+    sizeBytes: estimateMediaDataUrlBytes(asset.source),
+    ...(asset.type === "font" ? { family: '"' + String(asset.usages[0]?.fontName || asset.name) + '", sans-serif' } : {})
+  }));
 }
 
 export function removeMediaAssetReferences(website, assetId) {
@@ -219,4 +227,18 @@ export function listMediaFolders(assets) {
     .filter(asset => asset && MEDIA_ASSET_TYPES.has(asset.type))
     .map(asset => String(asset.folder || "Unsorted").trim() || "Unsorted"))]
     .sort((a, b) => a.localeCompare(b));
+}
+
+
+function estimateMediaDataUrlBytes(value) {
+  const match = String(value || "").match(/;base64,([a-z0-9+/=]+)$/i);
+  if (!match) return 0;
+  const data = match[1];
+  const padding = data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0;
+  return Math.max(0, Math.floor(data.length * 3 / 4) - padding);
+}
+
+export const normalizeMediaFolders = normalizeMediaFolderAssignments;
+export function removeMediaAssetFromWebsite(website, asset) {
+  return removeMediaAssetReferences(website, asset?.id);
 }
