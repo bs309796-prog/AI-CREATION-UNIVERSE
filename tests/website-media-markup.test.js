@@ -56,7 +56,7 @@ test("video captions accept only secure WebVTT file URLs", () => {
 });
 
 test("video and audio markup rejects HTTP, protocol-relative and malformed URLs", () => {
-  for (const source of ["http://cdn.example.test/file.mp4", "//cdn.example.test/file.mp4", "javascript:alert(1)", "https://"]) {
+  for (const source of ["http://cdn.example.test/file.mp4", "//cdn.example.test/file.mp4", "javascript:alert(1)", "https://", "https://cdn.example.test/not-a-video.html"]) {
     assert.equal(renderWebsiteMediaMarkup({ videoUrl: source }), "");
     assert.equal(renderWebsiteMediaMarkup({ audioUrl: source }), "");
   }
