@@ -347,3 +347,11 @@ test("cloud shortcut removal stays successful when clarifying the cloud project 
 test("reusable component capacity guidance is announced as a warning", () => {
   assert.equal(classifyWebsiteStudioFeedback("Maximum 30 reusable components reached. Delete one before saving another."), "warning");
 });
+
+
+test("pre-publish security audit scans custom font metadata used in exported CSS", () => {
+  const start = source.indexOf("const publicWebsiteSource = JSON.stringify({");
+  const end = source.indexOf("\n  });", start);
+  assert.ok(start >= 0 && end > start, "public export security payload must exist");
+  assert.match(source.slice(start, end), /customFonts:\s*website\.customFonts/);
+});

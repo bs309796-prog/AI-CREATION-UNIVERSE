@@ -681,6 +681,7 @@ function auditWebsite(website, { inboxActivated = false } = {}) {
     footer: website.footer,
     theme: website.theme,
     integrations: website.integrations,
+    customFonts: website.customFonts,
     pages: website.pages,
     customCode: website.customCode
   });
