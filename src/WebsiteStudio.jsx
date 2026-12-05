@@ -17,7 +17,7 @@ import { countUnbundledAssetReferences, countUnbundledNavigationReferences, coun
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
 import { safeImageSource } from "./studio/website-images.js";
-import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, stableMediaId, canReuseEmbeddedImage, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite } from "./studio/media-library.js";
+import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, stableMediaId, canReuseEmbeddedImage, getEmbeddedImagePayloadSize, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite } from "./studio/media-library.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify } from "./studio/website-normalization.js";
@@ -3990,18 +3990,12 @@ export default function WebsiteStudio({ onBack }) {
         setMessage("This image is already available in the Project Media Library.", "success");
         return;
       }
-      const pageImageChars = website.pages.reduce((total, page) =>
-        total + (page.sections || []).reduce((sum, section) =>
-          sum + ["image", "heroBackgroundImage", "iconImage"].reduce((count, field) =>
-            count + (typeof section[field] === "string" && section[field].startsWith("data:image/") ? section[field].length : 0), 0), 0), 0);
-      const libraryImageChars = (website.mediaLibraryAssets || []).reduce((sum, asset) =>
-        sum + (asset?.source?.startsWith("data:image/") ? asset.source.length : 0), 0);
-      if (pageImageChars + libraryImageChars + dataUrl.length > 900000) {
+      if (getEmbeddedImagePayloadSize(website) + dataUrl.length > 900000) {
         throw new Error("Keep all embedded project images and Media Library assets under 900 KB for reliable Cloud Save.");
       }
       const result = addMediaAsset(website.mediaLibraryAssets, {
         id: makeId(),
-        name: String(file.name || "Uploaded image").replace(/\\.[^.]+$/, "").slice(0, 120),
+        name: String(file.name || "Uploaded image").replace(/\.[^.]+$/, "").slice(0, 120),
         type: "image",
         source: dataUrl,
         folder: "Unsorted",
@@ -4010,7 +4004,7 @@ export default function WebsiteStudio({ onBack }) {
       if (!result.added) throw new Error("This asset is already in the library or the project asset limit has been reached.");
       updateWebsite({ mediaLibraryAssets: result.assets });
       setSelectedMediaId(stableMediaId("image", dataUrl));
-      setMediaNameDraft(String(file.name || "Uploaded image").replace(/\\.[^.]+$/, "").slice(0, 120));
+      setMediaNameDraft(String(file.name || "Uploaded image").replace(/\.[^.]+$/, "").slice(0, 120));
       setMediaAltDraft("");
       setMediaFolderDraft("");
       setMessage("Image optimized and added to the Project Media Library. It is ready to reuse in any section.", "success");
