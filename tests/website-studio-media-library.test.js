@@ -13,6 +13,9 @@ import {
   pruneMediaFolderAssignments,
   removeMediaAssetReferences,
   normalizeMediaFolders,
+  normalizeMediaMetadataAssignments,
+  updateMediaMetadataAssignment,
+  updateMediaAssetMetadataInWebsite,
   removeMediaAssetFromWebsite
 } from "../src/studio/media-library.js";
 
