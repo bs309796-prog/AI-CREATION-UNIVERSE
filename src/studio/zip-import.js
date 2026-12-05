@@ -295,6 +295,15 @@ export async function prepareWebsiteZipImport(file, {
   const rewriteCss = async (source, cssPath, depth = 0) => {
     if (depth > 5) throw new TypeError("CSS imports are nested too deeply. Simplify the stylesheet and try again.");
     let css = String(source || "");
+    // CSS permits hexadecimal and escaped-character spellings inside at-keywords.
+    // Canonicalize escaped spellings of @import before applying the import filter,
+    // otherwise a remote stylesheet can bypass the literal @import matcher.
+    const cssLetter = (letter, hex) => String.raw`(?:${letter}|\\0*${hex}\\s?|\\${letter})`;
+    const escapedImportKeyword = new RegExp(
+      String.raw`@${cssLetter("i", "69")}${cssLetter("m", "6d")}${cssLetter("p", "70")}${cssLetter("o", "6f")}${cssLetter("r", "72")}${cssLetter("t", "74")}`,
+      "gi"
+    );
+    css = css.replace(escapedImportKeyword, "@import");
     const importPattern = /@import\s+(?:url\(\s*)?(?:"([^"]+)"|'([^']+)'|([^)\s;]+))\s*\)?\s*([^;]*);/gi;
     const importMatches = Array.from(css.matchAll(importPattern));
     for (const match of importMatches) {

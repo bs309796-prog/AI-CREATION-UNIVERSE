@@ -606,3 +606,18 @@ test("ZIP and folder imports keep form layout but disable native submission cont
   assert.equal(email.getAttribute("disabled"), "");
   assert.ok(result.warnings.some(warning => warning.includes("form controls are disabled")));
 });
+
+
+test("ZIP importer removes CSS-escaped remote @import rules", async () => {
+  const fakeDocument = new FakeImportDocument(String.raw\`@\\69mport url(https://attacker.example/remote.css); .hero{color:red}\`);
+  class Parser { parseFromString() { return fakeDocument; } }
+  const result = await prepareWebsiteZipImport(new Blob(["fake zip"]), {
+    JSZip: makeFakeZip({ "index.html": "<html><body><h1>Safe</h1></body></html>" }),
+    DOMParserCtor: Parser,
+    safeLinkTarget: value => value,
+    safeImageSource: value => value
+  });
+  assert.doesNotMatch(result.css, /attacker\\.example|\\\\69mport/i);
+  assert.match(result.css, /\\.hero\\s*\\{/);
+  assert.ok(result.warnings.some(warning => warning.includes("Remote CSS @import references were removed")));
+});
