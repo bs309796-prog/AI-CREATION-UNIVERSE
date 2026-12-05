@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { buildOwnerPreviewPolicy, buildPreviewServiceAuthPolicy, hasOwnerPreviewAllowPolicy, hasPreviewServiceAuthPolicy, hasPreviewBypassPolicy } from "./preview-access-policy.mjs";
+import { buildOwnerPreviewPolicy, buildPreviewServiceAuthPolicy, hasOwnerPreviewAllowPolicy, hasPreviewServiceAuthPolicy, hasPreviewBypassPolicy, hasUnapprovedPreviewServiceAuthPolicy } from "./preview-access-policy.mjs";
 
 const API = "https://api.cloudflare.com/client/v4";
 const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
@@ -51,6 +51,9 @@ async function main() {
   if (hasPreviewBypassPolicy(policies)) {
     throw new Error("A Bypass policy exists on the Pages Preview Access application. Remove/review it manually; refusing to enable Preview writes.");
   }
+  if (hasUnapprovedPreviewServiceAuthPolicy(policies, SERVICE_TOKEN_ID)) {
+    throw new Error("An additional or broad Service Auth policy exists on the Pages Preview Access application. Review it manually before provisioning.");
+  }
 
   const ownerPolicyBody = buildOwnerPreviewPolicy(OWNER_EMAIL);
   const allowPolicies = policies.filter(item => item.decision === "allow");
@@ -94,6 +97,9 @@ async function main() {
   }
   if (hasPreviewBypassPolicy(verifiedPolicies)) {
     throw new Error("A Bypass policy remains on the Pages Preview Access application.");
+  }
+  if (hasUnapprovedPreviewServiceAuthPolicy(verifiedPolicies, SERVICE_TOKEN_ID)) {
+    throw new Error("An additional or broad Service Auth policy remains on the Pages Preview Access application.");
   }
 
   // Only open Preview write access after Access and the isolated D1 binding
