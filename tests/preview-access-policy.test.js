@@ -61,6 +61,9 @@ test("broad or unrelated Service Auth policies fail closed", () => {
   assert.equal(hasUnapprovedPreviewServiceAuthPolicy([
     { decision: "non_identity", include: [{ any_valid_service_token: {} }] }
   ], "ci-token-id"), true);
+  assert.equal(hasUnapprovedPreviewServiceAuthPolicy([
+    { decision: "non_identity", include: [] }
+  ], "ci-token-id"), true);
 });
 
 test("manual Access provisioner wires the owner and CI token without running on normal pushes", async () => {
