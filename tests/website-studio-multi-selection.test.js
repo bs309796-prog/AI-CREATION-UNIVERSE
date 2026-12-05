@@ -32,3 +32,12 @@ test("multi-section selection is keyboard accessible with Control or Meta plus S
   assert.equal((editor.match(/event\.preventDefault\(\);\s*selectSectionInPage\([^;]+, true\);/g) || []).length, 2);
   assert.match(editor, /Ctrl\/Cmd-click or press Ctrl\/Cmd\+Space/);
 });
+
+
+test("selecting a layer on another page preserves that section as selected", () => {
+  assert.match(editor, /const preserveSectionSelectionPageRef = useRef\(null\)/);
+  assert.match(editor, /const samePage = activePageId === pageId/);
+  assert.match(editor, /if \(!samePage\) preserveSectionSelectionPageRef\.current = pageId/);
+  assert.match(editor, /if \(preserveSectionSelectionPageRef\.current === activePageId\) \{\s*preserveSectionSelectionPageRef\.current = null;\s*return;/);
+  assert.match(editor, /setSelectedSectionIds\(\[sectionId\]\)/);
+});
