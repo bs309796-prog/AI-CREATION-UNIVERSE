@@ -609,7 +609,7 @@ test("ZIP and folder imports keep form layout but disable native submission cont
 
 
 test("ZIP importer removes CSS-escaped remote @import rules", async () => {
-  const fakeDocument = new FakeImportDocument(String.raw\`@\\69mport url(https://attacker.example/remote.css); .hero{color:red}\`);
+  const fakeDocument = new FakeImportDocument("@\\69mport url(https://attacker.example/remote.css); .hero{color:red}");
   class Parser { parseFromString() { return fakeDocument; } }
   const result = await prepareWebsiteZipImport(new Blob(["fake zip"]), {
     JSZip: makeFakeZip({ "index.html": "<html><body><h1>Safe</h1></body></html>" }),
