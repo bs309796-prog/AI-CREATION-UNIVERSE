@@ -634,3 +634,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Added `slugifyPortablePath` in `src/studio/website-normalization.js`, mapped Website Studio's shared slug helper to it, and added unit coverage for reserved stems and normalized multi-page slugs. Reserved stems receive a safe `-page` suffix; ordinary slugs remain unchanged.
 - Utility commit `d10108273ab11a0df2c0fe8fe88b846ea7d2d022`; Website Studio integration commit `f8cf1b11c7b1826511f2148239201321341bfb1d`; regression-test commit `3a001edc1e30e54e1ab02fddc117ccf9735e774e`. Latest exact-head workflow is pending; no test/build result is claimed yet.
 - WS-ED-014/015 remains IN PROGRESS pending further development and manual ZIP extraction/import/export acceptance. WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
+
+
+## 2026-12-05 — WS-ED-014/015 Windows-safe export filename fix: exact-head CI
+- Exact-head workflow `47478364139`, job `145543109837`, checked out `e82b2b5fd713d42190767ac3e3d26459c12bf7d0`: provisioner syntax PASS; **503/503 tests PASS, 0 fail**; Vite production build PASS in 2.84s.
+- This validates `slugifyPortablePath`, Website Studio integration, and regression coverage for Windows-reserved page filename stems. ZIP page paths now avoid `CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, and `LPT1`–`LPT9` while ordinary slugs remain unchanged.
+- Overall workflow fails only at Preview smoke because Cloudflare Access returned HTTP 403 before the app shell/runtime; cf-ray `a65046a14cce4fd0-SJC`. No browser/device extraction or runtime acceptance claimed.
+- WS-ED-014/015 remains IN PROGRESS pending broader development and manual ZIP extraction/import/export acceptance. WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
