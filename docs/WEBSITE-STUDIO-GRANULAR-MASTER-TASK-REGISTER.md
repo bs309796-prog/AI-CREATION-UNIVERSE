@@ -1177,3 +1177,6 @@ For every task update, record:
 
 ## 2026-12-05 — WS-ED-017 deletion fallback exact-head validation
 - Updated automated evidence to 493/493 tests PASS and Vite build PASS. Preview smoke remains blocked by Cloudflare Access HTTP 403; keep task IN PROGRESS until manual acceptance.
+
+## 2026-12-05 — WS-ED-017 selection synchronization follow-up
+- Added explicit selection synchronization for add-section, reusable-component insertion, duplicate-section and rendered-preview click actions; template application now clears stale selection. Source 426abde7bcd74bab15037fabb9724c77175b7af3; tests 3677afa9bdc78bab44c6d80c3fbe8b240ebea0a5. Exact-head CI pending; keep WS-ED-017 IN PROGRESS.
