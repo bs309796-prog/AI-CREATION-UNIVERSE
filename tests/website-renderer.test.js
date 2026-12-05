@@ -72,3 +72,23 @@ test("website renderer rejects insecure and unsafe image URLs", () => {
     assert.doesNotMatch(html, /onload=alert/);
   }
 });
+
+
+test("legacy website renderer includes safe video and audio controls in section output", () => {
+  const website = createWebsiteSchema("Media Site");
+  website.pages[0].sections = [{
+    id: "media",
+    type: "features",
+    title: "Media",
+    videoUrl: "https://cdn.example.test/demo.mp4",
+    audioUrl: "https://cdn.example.test/guide.mp3",
+    videoCaption: "Product demonstration",
+    audioCaption: "Audio guide"
+  }];
+  const html = renderWebsiteHTML(website, website.pages[0].id);
+  assert.match(html, /<video controls playsinline preload="none"/);
+  assert.match(html, /<audio controls preload="none"/);
+  assert.match(html, /Product demonstration/);
+  assert.match(html, /Audio guide/);
+  assert.doesNotMatch(html, /\bautoplay\b/i);
+});
