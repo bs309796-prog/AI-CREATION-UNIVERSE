@@ -1224,3 +1224,12 @@ For every task update, record:
 - Source correction commit: `9b33063ffdbe9981b3ad793434096450f24b61a2`; regression-test commit: `3f61457ce719db5d8866d244c25f0a050a79b991`. Exact code-head workflow run `47477269979` is IN PROGRESS; test/build and Preview results are not yet known. Earlier intermediate run `47477236512` was cancelled before test execution after the source correction superseded it.
 - No browser/runtime acceptance claimed. WS-ED-014/015 remains IN PROGRESS; WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; no Access policies/secrets changed and no paid resources enabled.
 - Next: obtain exact-head automated results, continue the import/export portability and security audit, and complete remaining Website Studio development scope before the planned comprehensive acceptance phase.
+
+
+## 2026-12-05 — WS-ED-014 HTML import portability: Blob URL diagnostics
+- Recovered the branch's newer work beyond the prior diary checkpoint: commits `a3be61663681756a0d1d2a4257a02a5dfa4c5d5e` and `3f61457ce719db5d8866d244c25f0a050a79b991` flag ephemeral `blob:` URLs in imported image/media, navigation, stylesheet and CSS references. These URLs are tied to the source browser context and are not reliable after export/reload.
+- Follow-up commit `9b33063ffdbe9981b3ad793434096450f24b61a2` corrected over-escaped regex/string literals from the first implementation, preserving normal whitespace splitting, CSS newline joining and `url(...)` / `@import` detection.
+- Exact-head run `47477269979`, job `145539619194`: **498/498 tests PASS, 0 fail, 0 skipped; Vite build PASS in 2.57s**. Preview smoke still fails at Cloudflare Access HTTP 403, cf-ray `a65035356a05a600-MSP`; no browser/runtime acceptance.
+- Combined recent import/export work also includes CSS-escaped remote `@import` removal (497/497 exact-head pass at run `47476869257`) and custom-font metadata inclusion in the public export security scan (498/498 at run `47477099566`).
+- WS-ED-014/015 remain IN PROGRESS; broader HTML/ZIP/folder import-export portability, real downloaded ZIP extraction, page links, Android and desktop acceptance are not yet complete. WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no paid resources or Access policy/secrets changes.
+- Next development continues with source-level public export completeness and import warning accuracy; do not start the final comprehensive test phase until the Website Studio development register is fully implemented.
