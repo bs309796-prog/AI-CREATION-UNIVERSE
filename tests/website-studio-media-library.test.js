@@ -249,7 +249,7 @@ test("Website Studio exposes standalone upload, project persistence and reuse of
   assert.match(websiteStudioSource, /const uploadMediaLibraryAsset = async/);
   assert.match(websiteStudioSource, /mediaAssetRef/);
   assert.match(websiteStudioSource, /mediaLibraryAssets: normalizeMediaLibraryAssets\(input\.mediaLibraryAssets\)/);
-  assert.match(websiteStudioSource, /if \(selectedMediaAsset\.libraryAssetId\)/);
+  assert.match(websiteStudioSource, /canReuseEmbeddedImage\(website, activeSection\.id, field, selectedMediaAsset\.source\)/);
   assert.match(websiteStudioSource, /Upload to Media Library/);
   assert.match(websiteStudioSource, /setSelectedMediaId\(stableMediaId\("image", dataUrl\)\)/);
   assert.match(websiteStudioSource, /This image is already available in the Project Media Library/);
