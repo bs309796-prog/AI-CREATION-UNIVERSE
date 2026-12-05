@@ -25,6 +25,21 @@ export async function onRequestPost({ request, env }) {
       return contactJson({ success: false, error: "Owner authentication failed." }, 401);
     }
 
+    if (body.action === "delete") {
+      const messageId = Number(body.messageId);
+      if (!Number.isSafeInteger(messageId) || messageId < 1) {
+        return contactJson({ success: false, error: "Invalid message ID." }, 400);
+      }
+      const result = await env.DB.prepare(`
+        DELETE FROM website_contact_messages
+        WHERE id = ? AND project_id = ?
+      `).bind(messageId, projectId).run();
+      if (result?.meta?.changes === 0) {
+        return contactJson({ success: false, error: "Message not found." }, 404);
+      }
+      return contactJson({ success: true, deletedMessageId: messageId });
+    }
+
     const rows = await env.DB.prepare(`
       SELECT id, sender_name, sender_email, message, is_read, created_at
       FROM website_contact_messages

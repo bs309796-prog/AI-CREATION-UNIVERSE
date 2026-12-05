@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import JSZip from "jszip";
 import { safeLinkTarget } from "./studio/website-links.js";
+import { csvCell } from "./studio/csv.js";
 
 const SECTION_TYPES = [
   "hero", "about", "features", "services", "gallery",
@@ -913,6 +914,45 @@ export default function WebsiteStudio({ onBack }) {
     } finally {
       setInboxLoading(false);
     }
+  };
+
+  const deleteOwnerInboxMessage = async (messageId) => {
+    if (!window.confirm("Delete this contact message permanently?")) return;
+    setInboxLoading(true);
+    try {
+      const response = await fetch("/api/contact-inbox/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${website.ownerKey}` },
+        body: JSON.stringify({ projectId: website.projectId, action: "delete", messageId })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) throw new Error(data.error || "Message could not be deleted.");
+      setInboxMessages(current => current.filter(item => item.id !== messageId));
+      setMessage("Contact message deleted.");
+    } catch (error) {
+      setMessage(error.message || "Message could not be deleted.");
+    } finally {
+      setInboxLoading(false);
+    }
+  };
+
+  const exportOwnerInboxCSV = () => {
+    if (!inboxMessages.length) return setMessage("There are no loaded inbox messages to export.");
+    const rows = [
+      ["Name", "Email", "Message", "Received At"],
+      ...inboxMessages.map(item => [item.name, item.email, item.message, item.createdAt])
+    ];
+    const csv = "\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${slugify(website.name || "website")}-contact-inbox.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setMessage(`Exported ${inboxMessages.length} loaded contact message(s) to CSV.`);
   };
 
   const copyOwnerKey = async () => {
@@ -1846,6 +1886,7 @@ export default function WebsiteStudio({ onBack }) {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {!inboxActivated && <button style={buttonStyle} onClick={activateOwnerInbox}>Activate Owner Inbox</button>}
           <button style={buttonStyle} onClick={loadOwnerInbox} disabled={inboxLoading}>{inboxLoading ? "Loading..." : "Refresh Inbox"}</button>
+          <button style={buttonStyle} onClick={exportOwnerInboxCSV} disabled={!inboxMessages.length}>Export Inbox CSV</button>
           <button style={buttonStyle} onClick={downloadPrivateBackup}>Download Private Backup</button>
           <button style={buttonStyle} onClick={copyOwnerKey}>Copy Owner Key</button>
           <button style={buttonStyle} onClick={() => setOwnerKeyVisible(v => !v)}>{ownerKeyVisible ? "Hide Key" : "Show Key"}</button>
@@ -1857,6 +1898,10 @@ export default function WebsiteStudio({ onBack }) {
             <strong>{item.name}</strong> · <a href={`mailto:${encodeURIComponent(item.email)}`}>{item.email}</a>
             <p style={{ whiteSpace: "pre-wrap" }}>{item.message}</p>
             <small>{item.createdAt ? new Date(item.createdAt).toLocaleString() : ""}</small>
+            <div style={{ marginTop: 8 }}>
+              <button type="button" style={{ ...buttonStyle, background: "#991b1b", color: "#fff" }}
+                disabled={inboxLoading} onClick={() => deleteOwnerInboxMessage(item.id)}>Delete Message</button>
+            </div>
           </div>
         )) : <p style={{ fontSize: 13 }}>अभी inbox में कोई message दिखाई नहीं दे रहा।</p>}
       </div>
