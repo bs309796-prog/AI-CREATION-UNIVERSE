@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeWebsitePages, WEBSITE_SECTION_TYPES } from "../src/studio/website-normalization.js";
+import { normalizeWebsitePages, WEBSITE_SECTION_TYPES, slugifyPortablePath } from "../src/studio/website-normalization.js";
 
 let idCounter = 0;
 const helpers = {
@@ -129,4 +129,21 @@ test("unsafe generated page or section IDs are rejected", () => {
   assert.throws(() => normalizeWebsitePages([{
     title: "Home", sections: []
   }], { ...helpers, nextId: () => "../unsafe" }), /safe ID/);
+});
+
+
+test("portable website paths avoid Windows-reserved file stems", () => {
+  for (const reserved of ["CON", "PRN", "AUX", "NUL", "COM1", "COM9", "LPT1", "LPT9"]) {
+    assert.equal(slugifyPortablePath(reserved), reserved.toLowerCase() + "-page");
+  }
+  assert.equal(slugifyPortablePath("About Us"), "about-us");
+});
+
+test("normalized page slugs stay extractable on Windows", () => {
+  const pages = normalizeWebsitePages([
+    { title: "Home", slug: "index", sections: [] },
+    { title: "System", slug: "CON", sections: [] },
+    { title: "Printer", slug: "LPT1", sections: [] }
+  ], { ...helpers, slugify: slugifyPortablePath });
+  assert.deepEqual(pages.map(page => page.slug), ["index", "con-page", "lpt1-page"]);
 });
