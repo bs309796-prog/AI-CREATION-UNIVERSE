@@ -35,7 +35,8 @@ test("deleting a non-selected section preserves the active section selection", (
   const end = source.indexOf("const duplicateSection", start);
   assert.ok(start >= 0 && end > start, "section removal handler must exist");
   const handler = source.slice(start, end);
-  assert.match(handler, /if \(activeSectionId === sectionId\) setActiveSectionId\(null\)/);
+  assert.match(handler, /removeWebsiteStudioSectionFromSelection\(selectedSectionIds, sectionId, activeSectionId\)/);
+  assert.match(handler, /if \(activeSectionId === sectionId\) setActiveSectionId\(selection\.activeSectionId\)/);
 });
 
 test("Section Manager exposes multi-selection state to assistive technology", () => {
