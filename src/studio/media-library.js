@@ -179,11 +179,20 @@ export function collectWebsiteMediaAssets(website) {
 }
 
 export function removeMediaAssetReferences(website, assetId) {
-  const asset = collectWebsiteMediaAssets(website).find(item => item.id === assetId);
+  const catalog = collectWebsiteMediaAssets(website);
+  const asset = catalog.find(item => item.id === assetId);
   if (!asset) return website;
+  // Image and icon entries can point to the same underlying URL. Removing that
+  // file must clear every reference, not leave a hidden duplicate in the catalog.
+  const matchingAssets = catalog.filter(item =>
+    item.id === asset.id ||
+    ((asset.type === "image" || asset.type === "icon") &&
+      (item.type === "image" || item.type === "icon") && item.source === asset.source)
+  );
+  const usages = matchingAssets.flatMap(item => item.usages);
   const pages = (Array.isArray(website.pages) ? website.pages : []).map(page => {
     let nextPage = page;
-    for (const usage of asset.usages) {
+    for (const usage of usages) {
       if (usage.kind === "page" && usage.pageId === page.id) {
         nextPage = { ...nextPage, [usage.field]: "" };
       }
@@ -196,8 +205,8 @@ export function removeMediaAssetReferences(website, assetId) {
     }
     return nextPage;
   });
-  const siteUsage = asset.usages.some(usage => usage.kind === "site" && usage.field === "faviconUrl");
-  const fontUsages = asset.usages.filter(usage => usage.kind === "font");
+  const siteUsage = usages.some(usage => usage.kind === "site" && usage.field === "faviconUrl");
+  const fontUsages = usages.filter(usage => usage.kind === "font");
   const customFonts = fontUsages.length
     ? (Array.isArray(website.customFonts) ? website.customFonts : []).filter(font => !fontUsages.some(usage => usage.fontId === font.id))
     : website.customFonts;
@@ -208,7 +217,7 @@ export function removeMediaAssetReferences(website, assetId) {
     headingFont: removedFontNames.has(String(website.theme?.headingFont || "").replace(/^"|"(?=, sans-serif$)/g, "").replace(/, sans-serif$/, "")) ? "Arial, sans-serif" : website.theme?.headingFont
   } : website.theme;
   const mediaFolders = normalizeMediaFolderAssignments(website.mediaFolders);
-  delete mediaFolders[assetId];
+  for (const item of matchingAssets) delete mediaFolders[item.id];
   return {
     ...website,
     pages,
