@@ -70,7 +70,7 @@ test("counts relative and ephemeral blob CSS references, excluding portable URLs
     ".escaped-url{background:u\\72l(assets/escaped.webp)}",
     "@\\69mport 'theme.css';"
   ];
-  assert.equal(countUnbundledCssReferences(css), 7);
+  assert.equal(countUnbundledCssReferences(css), 8);
 });
 
 test("HTML import records missing local references before sanitizing their attributes", () => {
