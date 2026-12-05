@@ -27,17 +27,17 @@ export function countUnbundledNavigationReferences(elements) {
 
 export function countUnbundledStylesheetReferences(elements) {
   return Array.from(elements || []).filter(element => {
-    const rel = getAttribute(element, "rel").toLowerCase().split(/\\s+/);
+    const rel = getAttribute(element, "rel").toLowerCase().split(/\s+/);
     const href = getAttribute(element, "href");
     return rel.includes("stylesheet") && Boolean(href) && !/^https:\/\//i.test(href);
   }).length;
 }
 
 export function countUnbundledCssReferences(stylesheets) {
-  const source = Array.isArray(stylesheets) ? stylesheets.join("\\n") : String(stylesheets || "");
+  const source = Array.isArray(stylesheets) ? stylesheets.join("\n") : String(stylesheets || "");
   const references = [
-    ...source.matchAll(/url\\(\\s*(?:"([^"]*)"|'([^']*)'|([^)]*))\\s*\\)/gi),
-    ...source.matchAll(/@import\\s+(?:"([^"]+)"|'([^']+)')/gi)
+    ...source.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))\s*\)/gi),
+    ...source.matchAll(/@import\s+(?:"([^"]+)"|'([^']+)')/gi)
   ];
   return references.filter(match => {
     const value = (match[1] ?? match[2] ?? match[3] ?? "").trim();
