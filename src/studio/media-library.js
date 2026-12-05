@@ -18,6 +18,16 @@ export function safeMediaUrl(value) {
   return safeHttpsSource(value);
 }
 
+export function safeVideoCaptionsUrl(value) {
+  const safe = safeMediaUrl(value);
+  if (!safe) return "";
+  try {
+    return /\.vtt$/i.test(new URL(safe).pathname) ? safe : "";
+  } catch {
+    return "";
+  }
+}
+
 function safeMediaSource(type, source) {
   if (type === "image" || type === "icon") return safeImageSource(source);
   if (type === "font") return FONT_DATA_URL.test(source) ? source : safeHttpsSource(source);
