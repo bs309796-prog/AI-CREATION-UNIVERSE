@@ -854,3 +854,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - This is a focused WS-ED-016 correctness fix, not completion of the full reusable-component task. Package import/export and runtime/browser acceptance remain separately tracked.
 - GitHub Actions workflow #1984 (`47554462317`) is queued for exact code+test head `c17093b480911325cd40acf72056dfa42b07200f`; results pending at diary update time. No local test execution or browser/device acceptance is claimed.
 - PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, live site, D1, Cloudflare Access policy and secrets unchanged. No merge or deployment performed.
+
+
+## 2026-12-06 — WS-ED-016 targeted regression result
+- Exact code+test head `c17093b480911325cd40acf72056dfa42b07200f` workflow #1987 (`47554509354`), job `145781555684`: dependency install PASS; Preview provisioner syntax PASS; full regression-test command step PASS; production asset build PASS; Cloudflare Preview smoke step FAIL. This is a Preview Access gate failure, not a regression-test or build failure.
+- The regression test for the reusable-component source-link cleanup passed as part of the repository regression suite. No numeric test total is recorded here because the workflow step summary did not expose one.
+- WS-ED-016 remains IN PROGRESS pending broader component interaction, package round-trip, and runtime/browser verification. WS-ED-014/015, WS-MED-012, and WS-ED-017 also remain open.
+- No merge, Production deployment, D1 mutation, Cloudflare Access policy/secrets change, or paid resource use. PR #13 remains OPEN / DRAFT / UNMERGED.
