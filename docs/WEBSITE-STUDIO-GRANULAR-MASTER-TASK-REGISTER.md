@@ -1523,3 +1523,10 @@ For every task update, record:
 - Re-run validation is pending; no pass/build result is claimed until the new workflow completes. Folder import path normalization and safe bounded read remain under review.
 - WS-ED-014/015 remain IN PROGRESS; multi-page ZIP import scope remains unresolved. Manifest text is retained separately; it is not automatically matched to assets or applied as rights metadata.
 - PR #13 remains OPEN / DRAFT / UNMERGED. No merge, Production deployment, D1 mutation, Cloudflare Access policy/secrets change, or paid resource use.
+
+
+## 2026-12-06 — WS-ED-014/015 reject ambiguous multiple rights manifests
+- Audit found a data-loss ambiguity: folder import permits a selected-root manifest path and the normalized root manifest path, but the importer retained only one descriptor. With more than one accepted candidate, the selected record could be silently chosen and the other discarded.
+- Fix commit `7af939e95d8cd48fbdab237add4a51bdf3e6e50a`: validation now rejects a second accepted media-rights manifest before reading file bytes.
+- Regression test commit `0be26c2e535be6784794f1b61b2522bceafc6096`: mixed root/selected-root duplicate manifest candidates reject before any file reads. CI verification pending; do not claim test pass yet.
+- Manifest remains retained as text metadata only; no guessed Asset ID/source matching or rights restoration. WS-ED-014/015 remain IN PROGRESS. PR #13 remains draft/unmerged; production/main unchanged.
