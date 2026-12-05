@@ -617,7 +617,7 @@ test("ZIP importer removes CSS-escaped remote @import rules", async () => {
     safeLinkTarget: value => value,
     safeImageSource: value => value
   });
-  assert.doesNotMatch(result.css, /attacker\\.example|\\\\69mport/i);
-  assert.match(result.css, /\\.hero\\s*\\{/);
+  assert.equal(result.css.includes("attacker.example"), false);
+  assert.match(result.css, /\.hero\s*\{/);
   assert.ok(result.warnings.some(warning => warning.includes("Remote CSS @import references were removed")));
 });
