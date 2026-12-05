@@ -45,24 +45,25 @@ export function addMediaAsset(assets, asset) {
   return { assets: [...current, normalized], added: true };
 }
 
-export function getEmbeddedImagePayloadSize(website) {
+export function getEmbeddedImagePayloadSize(website, excludeLibraryAssetId = "") {
   const pageChars = (Array.isArray(website?.pages) ? website.pages : []).reduce((total, page) =>
     total + (Array.isArray(page?.sections) ? page.sections : []).reduce((pageTotal, section) =>
       pageTotal + ["image", "heroBackgroundImage", "iconImage"].reduce((sum, field) =>
         sum + (typeof section?.[field] === "string" && section[field].startsWith("data:image/") ? section[field].length : 0), 0), 0), 0);
-  const libraryChars = normalizeMediaLibraryAssets(website?.mediaLibraryAssets).reduce((total, asset) =>
-    total + (asset.source.startsWith("data:image/") ? asset.source.length : 0), 0);
+  const libraryChars = normalizeMediaLibraryAssets(website?.mediaLibraryAssets)
+    .filter(asset => asset.id !== excludeLibraryAssetId)
+    .reduce((total, asset) => total + (asset.source.startsWith("data:image/") ? asset.source.length : 0), 0);
   return pageChars + libraryChars;
 }
 
-export function canReuseEmbeddedImage(website, sectionId, field, source, maxChars = 900000) {
+export function canReuseEmbeddedImage(website, sectionId, field, source, maxChars = 900000, excludeLibraryAssetId = "") {
   if (typeof source !== "string" || !source.startsWith("data:image/")) return true;
   const section = (Array.isArray(website?.pages) ? website.pages : [])
     .flatMap(page => Array.isArray(page?.sections) ? page.sections : [])
     .find(item => item?.id === sectionId);
   const previous = typeof section?.[field] === "string" && section[field].startsWith("data:image/")
     ? section[field].length : 0;
-  return getEmbeddedImagePayloadSize(website) - previous + source.length <= maxChars;
+  return getEmbeddedImagePayloadSize(website, excludeLibraryAssetId) - previous + source.length <= maxChars;
 }
 
 export function normalizeMediaLibraryAssets(value) {
