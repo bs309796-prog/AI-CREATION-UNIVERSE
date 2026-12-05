@@ -1002,3 +1002,12 @@ This rule is permanent for the AI CREATION UNIVERSE project and applies to every
 - Preview runtime remains blocked/unverified by Cloudflare Access HTTP 403 / Pages Preview Access setup. No Access policy was changed, no paid plan/resource or R2 was enabled, no live Razorpay transaction occurred, and Production `main` / Production D1 remain unchanged. PR #16 was not merged.
 - **Next:** reconcile all remaining Unified Master Roadmap Phase 1A–1F requirements against current source and Traceability, continue recovery of the 420–422 evidence, then assign the next genuine incomplete development task a stable WS ID. Final QA and Game Studio remain deferred.
 - The matching resume-index update was committed to `docs/WEBSITE-STUDIO-DEVELOPMENT-CONTROL-DB.md` in commit `832e9fafc264b2247d8e6bbe1a8ff9291c1ff7ce`.
+
+
+## 2026-12-05 — Correction: Production main has a new commit
+
+- A complete GitHub branch-head read corrected the earlier assumption that Production `main` was unchanged. Current `main` head is `363ebafc52a1ab17ac70d00ec972be2f53f47c65`, parent `b5f5ad1eef6e51defbd337790f5d88a78a8acb1a`.
+- Commit `363ebaf` (2026-12-04 06:59 UTC) adds `src/studio/website-history.js` with bounded undo/redo history helper functions (38 lines). GitHub Actions Build Check `47285656948` on `main` completed successfully; both regression-test and production-build steps succeeded.
+- The commit-status API returned no deployment status entries. This audit does not establish whether Cloudflare Pages Production deployed this commit; Production deployment status is **NOT VERIFIED**. No further write, merge or deployment to `main` was performed during this session.
+- This correction supersedes any statement above that `main` is unchanged. The active development PR #16 remains Draft/open/unmerged on its separate branch.
+- Matching correction was recorded in `docs/WEBSITE-STUDIO-DEVELOPMENT-CONTROL-DB.md` (commit `f080f2110c315365738db9728d7ba9898224a14d`).
