@@ -1581,6 +1581,7 @@ export default function WebsiteStudio({ onBack }) {
     setProjectName(`${template.name} Project`.slice(0, 80));
     setActivePageId(nextWebsite.pages[0]?.id || null);
     setActiveSectionId(null);
+    setSelectedSectionIds([]);
     setMessage(`${template.label} template applied. Edit the content, then save or publish your website.`);
   };
 
@@ -2245,6 +2246,7 @@ export default function WebsiteStudio({ onBack }) {
     if (Array.isArray(section.items)) section.items = [...section.items];
     updatePage(activePage.id, { sections: [...activePage.sections, section] });
     setActiveSectionId(section.id);
+    setSelectedSectionIds([section.id]);
     setMessage("Reusable component inserted into the selected page.");
   };
 
@@ -2317,6 +2319,7 @@ export default function WebsiteStudio({ onBack }) {
     };
     updatePage(activePage.id, { sections: [...activePage.sections, section] });
     setActiveSectionId(section.id);
+    setSelectedSectionIds([section.id]);
   };
 
   const removeSection = (sectionId) => {
@@ -2348,6 +2351,7 @@ export default function WebsiteStudio({ onBack }) {
     sections.splice(sourceIndex + 1, 0, duplicate);
     updatePage(activePage.id, { sections });
     setActiveSectionId(duplicate.id);
+    setSelectedSectionIds([duplicate.id]);
     setMessage("Section duplicated successfully.");
   };
 
@@ -4003,7 +4007,7 @@ export default function WebsiteStudio({ onBack }) {
         </nav>
         <main id="studio-preview-main">
         {page.sections.map(section => (
-          <section key={section.id} onClick={() => setActiveSectionId(section.id)}
+          <section key={section.id} onClick={() => { setActiveSectionId(section.id); setSelectedSectionIds([section.id]); }}
             style={{
               position: "relative", overflow: "hidden",
               padding: section.type === "hero" ? "clamp(72px, 11vw, 140px) 24px" : (theme.sectionSpacing || 65) + "px 7%",
