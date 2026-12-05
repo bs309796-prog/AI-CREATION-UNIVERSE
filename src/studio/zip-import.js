@@ -1,4 +1,5 @@
 import { disableImportedFormSubmission } from "./html-import.js";
+import { normalizeCssReferenceTokens } from "./css-reference-normalization.js";
 
 export const WEBSITE_ZIP_IMPORT_LIMITS = Object.freeze({
   archiveBytes: 10 * 1024 * 1024,
