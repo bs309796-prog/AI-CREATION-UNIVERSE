@@ -17,7 +17,7 @@ import { countUnbundledAssetReferences, countUnbundledNavigationReferences, coun
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
 import { safeImageSource } from "./studio/website-images.js";
-import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, canReuseEmbeddedImage, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite } from "./studio/media-library.js";
+import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, stableMediaId, canReuseEmbeddedImage, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite } from "./studio/media-library.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify } from "./studio/website-normalization.js";
@@ -1440,6 +1440,8 @@ export default function WebsiteStudio({ onBack }) {
   const [mediaFolderDraft, setMediaFolderDraft] = useState("");
   const [mediaNameDraft, setMediaNameDraft] = useState("");
   const [mediaAltDraft, setMediaAltDraft] = useState("");
+  const [mediaUrlDraft, setMediaUrlDraft] = useState("");
+  const [mediaUrlType, setMediaUrlType] = useState("image");
   const [selectedMediaId, setSelectedMediaId] = useState("");
   const mediaAssets = useMemo(() => collectWebsiteMediaAssets(website), [website]);
   const mediaFolders = useMemo(() => listMediaFolders(mediaAssets), [mediaAssets]);
@@ -1864,6 +1866,44 @@ export default function WebsiteStudio({ onBack }) {
     const folder = nextFolders[selectedMediaAsset.id] || "Unsorted";
     setMediaFolderDraft(folder === "Unsorted" ? "" : folder);
     setMessage(folder === "Unsorted" ? "Moved to Unsorted." : `Moved to ${folder}.`, "success");
+  };
+
+  const addMediaUrlToLibrary = () => {
+    const source = String(mediaUrlDraft || "").trim();
+    const type = mediaUrlType;
+    const existing = mediaAssets.find(asset => asset.source === source &&
+      (asset.type === type || ((type === "image" || type === "icon") && (asset.type === "image" || asset.type === "icon"))));
+    if (existing) {
+      setSelectedMediaId(existing.id);
+      setMediaNameDraft(existing.name);
+      setMediaAltDraft(existing.alt || "");
+      setMediaFolderDraft(existing.folder === "Unsorted" ? "" : existing.folder);
+      setMessage("This URL is already available in the Project Media Library.", "success");
+      return;
+    }
+    let name = "Linked " + type;
+    try {
+      const url = new URL(source);
+      const lastPart = url.pathname.split("/").filter(Boolean).pop();
+      if (lastPart) name = decodeURIComponent(lastPart).slice(0, 120) || name;
+    } catch {
+      setMessage("Enter a valid HTTPS media URL without username or password credentials.", "warning");
+      return;
+    }
+    const result = addMediaAsset(website.mediaLibraryAssets, {
+      id: makeId(), name, type, source, folder: "Unsorted", alt: ""
+    });
+    if (!result.added) {
+      setMessage("This media URL is invalid, duplicated, or the project media library has reached its 50-item limit.", "warning");
+      return;
+    }
+    updateWebsite({ mediaLibraryAssets: result.assets });
+    setSelectedMediaId(stableMediaId(type, source));
+    setMediaNameDraft(name);
+    setMediaAltDraft("");
+    setMediaFolderDraft("");
+    setMediaUrlDraft("");
+    setMessage("Secure media URL added to the Project Media Library. It is ready to reuse.", "success");
   };
 
   const saveSelectedMediaMetadata = () => {
@@ -4351,6 +4391,9 @@ export default function WebsiteStudio({ onBack }) {
           <select aria-label="Filter media type" style={inputStyle} value={mediaTypeFilter} onChange={event => setMediaTypeFilter(event.target.value)}><option value="all">All media types</option><option value="image">Images</option><option value="icon">Icons</option><option value="font">Fonts</option><option value="video">Videos</option><option value="audio">Audio</option></select>
           <select aria-label="Filter media folder" style={inputStyle} value={mediaFolderFilter} onChange={event => setMediaFolderFilter(event.target.value)}><option value="all">All folders</option>{mediaFolders.map(folder => <option key={folder} value={folder}>{folder}</option>)}</select>
           <button type="button" style={buttonStyle} onClick={() => mediaAssetRef.current?.click()}>Upload to Media Library</button>
+          <select aria-label="Media URL type" style={inputStyle} value={mediaUrlType} onChange={event => setMediaUrlType(event.target.value)}><option value="image">Image URL</option><option value="video">Video URL</option><option value="audio">Audio URL</option></select>
+          <input aria-label="Secure media URL" style={inputStyle} value={mediaUrlDraft} onChange={event => setMediaUrlDraft(event.target.value)} placeholder="https://example.com/media-file" />
+          <button type="button" style={buttonStyle} onClick={addMediaUrlToLibrary}>Add HTTPS URL</button>
           <button type="button" style={buttonStyle} onClick={() => imageRef.current?.click()} disabled={!activeSection}>Upload image to selected section</button>
           <button type="button" style={buttonStyle} onClick={() => iconRef.current?.click()} disabled={!activeSection}>Upload icon to selected section</button>
           <button type="button" style={buttonStyle} onClick={() => customFontRef.current?.click()}>Upload custom font</button>
