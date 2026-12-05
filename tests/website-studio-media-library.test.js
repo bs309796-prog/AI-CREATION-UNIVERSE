@@ -234,6 +234,28 @@ test("normalizes and catalogs standalone uploaded media without counting it as a
   assert.deepEqual(deleted.mediaLibraryAssets, []);
 });
 
+test("media library accepts secure video and audio URLs but rejects credentialed or unsafe URLs", () => {
+  assert.equal(normalizeMediaAsset({
+    id: "video-1", name: "Video", type: "video", source: "https://cdn.example.test/clip.mp4"
+  }).type, "video");
+  assert.equal(normalizeMediaAsset({
+    id: "audio-1", name: "Audio", type: "audio", source: "https://cdn.example.test/song.mp3"
+  }).type, "audio");
+  assert.equal(normalizeMediaAsset({
+    id: "video-bad", name: "Bad", type: "video", source: "https://user:pass@cdn.example.test/clip.mp4"
+  }), null);
+  assert.equal(normalizeMediaAsset({
+    id: "audio-bad", name: "Bad", type: "audio", source: "javascript:alert(1)"
+  }), null);
+});
+
+test("Website Studio provides secure HTTPS media URL import controls", () => {
+  assert.match(websiteStudioSource, /const addMediaUrlToLibrary = \(\) =>/);
+  assert.match(websiteStudioSource, /new URL\(source\)/);
+  assert.match(websiteStudioSource, /Add HTTPS URL/);
+  assert.match(websiteStudioSource, /stableMediaId\(type, source\)/);
+});
+
 test("standalone media library storage enforces asset count and embedded payload limits", () => {
   const tooMany = Array.from({ length: 55 }, (_, index) => ({
     id: "image-" + index, name: "Image " + index, type: "image",
