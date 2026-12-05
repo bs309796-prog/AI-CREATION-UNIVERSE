@@ -381,3 +381,10 @@ test("Website Studio prunes orphaned media metadata after project edits and requ
   assert.match(websiteStudioSource, /Add the creator attribution required by this Creative Commons license/);
   assert.match(websiteStudioSource, /mediaRightsDraft === "licensed" && !mediaLicenseUrlDraft\.trim\(\)/);
 });
+
+test("Website Studio loads rights and attribution metadata when selecting existing media assets", () => {
+  assert.match(websiteStudioSource, /setMediaRightsDraft\(existing\.rightsStatus \|\| "unknown"\)/);
+  assert.match(websiteStudioSource, /setMediaAttributionDraft\(existing\.attribution \|\| ""\)/);
+  assert.match(websiteStudioSource, /setMediaLicenseUrlDraft\(existing\.licenseUrl \|\| ""\)/);
+  assert.match(websiteStudioSource, /setMediaRightsDraft\(asset\.rightsStatus \|\| "unknown"\)/);
+});

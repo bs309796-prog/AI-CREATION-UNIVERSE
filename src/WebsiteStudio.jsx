@@ -1920,6 +1920,10 @@ export default function WebsiteStudio({ onBack }) {
       setSelectedMediaId(existing.id);
       setMediaNameDraft(existing.name);
       setMediaAltDraft(existing.alt || "");
+      setMediaRightsDraft(existing.rightsStatus || "unknown");
+      setMediaAttributionDraft(existing.attribution || "");
+      setMediaLicenseUrlDraft(existing.licenseUrl || "");
+      setMediaSourceUrlDraft(existing.sourceUrl || "");
       setMediaFolderDraft(existing.folder === "Unsorted" ? "" : existing.folder);
       setMessage("This URL is already available in the Project Media Library.", "success");
       return;
