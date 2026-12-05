@@ -2234,7 +2234,7 @@ export default function WebsiteStudio({ onBack }) {
       : selectedMediaAsset.type === "audio" ? "audioUrl"
       : target === "hero" ? "heroBackgroundImage"
       : target === "icon" || selectedMediaAsset.type === "icon" ? "iconImage" : "image";
-    if (!canReuseEmbeddedImage(website, activeSection.id, field, selectedMediaAsset.source)) {
+    if (!canReuseEmbeddedImage(website, activeSection.id, field, selectedMediaAsset.source, 900000, selectedMediaAsset.libraryAssetId || "")) {
       setMessage("This reuse would exceed the 900 KB embedded-image budget for reliable Cloud Save. Remove another embedded image or use a secure HTTPS image URL.", "warning");
       return;
     }
