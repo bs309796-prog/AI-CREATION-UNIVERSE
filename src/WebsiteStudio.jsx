@@ -19,7 +19,7 @@ import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-c
 import { safeImageSource } from "./studio/website-images.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
-import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES } from "./studio/website-normalization.js";
+import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify } from "./studio/website-normalization.js";
 import { classifyWebsiteStudioFeedback, getWebsiteStudioRecoveryGuidance } from "./studio/feedback.js";
 import { restoreCurrentWebsite, persistCurrentWebsite, attachCurrentWebsiteFlush } from "./studio/website-autosave.js";
 import { filterBlogPosts } from "./studio/blog-admin.js";
@@ -131,10 +131,6 @@ export function renderBlogMarkdownPreview(markdown) {
   if (inCode && code.length) blocks.push(React.createElement("pre", { key: "code-" + blocks.length }, React.createElement("code", null, code.join("\n"))));
   return blocks.length ? blocks : [React.createElement("p", { key: "empty", style: { opacity: .65 } }, "Your article preview will appear here as you write.")];
 }
-
-const slugify = (value) =>
-  String(value || "page").toLowerCase().trim()
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "page";
 
 const uniquePageSlug = (value, pages, excludeId = null) => {
   let base = slugify(value);
