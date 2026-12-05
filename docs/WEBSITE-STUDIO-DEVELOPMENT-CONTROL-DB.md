@@ -467,3 +467,16 @@ Append one record per independently completed substep with: permanent WS task ID
 - Updated those four stale assertions to verify the new shared handler, Control/Meta+Space keyboard entry points, and selection-preserving page-change effect. Test-only commits: `389b81af89ad39e61aa9e66de7b66a8fe9226f27`, `c49301ecfd53e09084d04efb647d8a08c80c4fee`, `691bdd652ef27492872de59b35716c5782dc5a07`, `7493ee3e8b222598035834259a5672ce0701146b`.
 - New exact-head validation is PENDING; do not report the keyboard change as passing until CI confirms. Previous 486/490 run is a failed validation, not a production build pass.
 - PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; Cloudflare Access HTTP 403 remains a Preview runtime blocker; no paid resources or Access policy/secrets changed.
+
+
+## 2026-12-05 — DB checkpoint: consolidated work and evidence
+| Work item | Implemented / verified today | Evidence | Current status / remaining gate |
+|---|---|---|---|
+| WS-PERF-003 | Lazy account screen and on-demand auth/session import | Run 47463986711, commit 81c151fcf21c3556f9a3a4b6b75d3577c99a82e6; 486/486 tests and Vite build PASS; entry 361.28 kB gzip 104.16 kB | Automated pass; Preview runtime blocked by Access 403 |
+| WS-ED-016 | Malformed reusable-component/page/section data hardening and regression tests | Run 47464682708; 488/488 tests and Vite build PASS | IN PROGRESS; linked edit/unlink/delete, package round-trip, token propagation and rendered output require interactive acceptance |
+| WS-ED-017 | Ctrl/Cmd+Space multi-select in both editor selection surfaces; cross-page layer selection preserved for intended transition | Source commits 6b4f4ad69803b0909ea174a8cdc65a8f8c0bacea, 86035a2b47d3950efeff93b888f99301abd2fa74; new regression tests | IN PROGRESS; corrected test suite still requires fresh exact-head CI and browser/keyboard acceptance |
+| WS-ED-017 test corrections | Four stale source-pattern assertions updated after initial 486/490 (4 failures) | Test commits 389b81af89ad39e61aa9e66de7b66a8fe9226f27, c49301ecfd53e09084d04efb647d8a08c80c4fee, 691bdd652ef27492872de59b35716c5782dc5a07, 7493ee3e8b222598035834259a5672ce0701146b | Run 47465260492 / job 145500350950 CANCELLED; fresh exact-head CI required |
+| Mobile/touch source audit | Confirmed 44px buttons/reorder targets, 46px inputs, touch-action manipulation, responsive single-column breakpoint | Source inspection in WebsiteStudio.jsx | NOT runtime accepted; Android/device taps pending |
+| Preview runtime | No successful browser acceptance | Smoke previously HTTP 403 Cloudflare Access; no policy/secret changes | BLOCKED; do not purchase plan or weaken security |
+
+Safety / release state: PR #13 OPEN/DRAFT/UNMERGED. Production main, D1 and live deployment unchanged. No paid resources, Access policy changes or secret changes. This DB entry records work and evidence, not a claim that WS-ED-016 or WS-ED-017 is complete.
