@@ -1196,3 +1196,13 @@ For every task update, record:
 - Reviewed both keyboard multi-select entry points: Layers & Structure and Section Manager expose `aria-keyshortcuts="Control+Space Meta+Space"`, handle Control/Meta+Space, call `preventDefault()`, and share the page-aware selection function. This is source review only; actual keyboard focus, assistive-technology and browser behavior remain unaccepted because Preview returns Cloudflare Access HTTP 403.
 - Next source-level audit: WS-ED-014/015 HTML/ZIP/folder import and export safety/round-trip paths. Existing form-submission hardening and current automated coverage reviewed; manual import/export and Android/desktop acceptance remain pending.
 - Do not mark WS-ED-016/017/014/015 complete until their interactive acceptance gates pass. PR #13 stays Draft/unmerged; Production `main`, D1 and live deployment unchanged; zero-budget and no Access-policy/secret-change rules remain in force.
+
+
+## 2026-12-05 — WS-ED-014/015 ZIP CSS import hardening
+- Source audit found CSS-escaped spellings of the `@import` at-keyword (for example `@\\69mport`) bypassed the ZIP importer's literal `@import` matcher. That could retain a remote stylesheet import even though literal remote CSS imports are explicitly removed.
+- Updated `src/studio/zip-import.js` to canonicalize escaped spellings of each character in the `@import` keyword before applying the existing remote-import filter. This applies to CSS text, inline style attributes and linked CSS because they share `rewriteCss`.
+- Added regression coverage in `tests/zip-import.test.js` for an escaped remote stylesheet import while preserving adjacent safe CSS.
+- Final code/test commit: `def56f98a8b29966bfab7547e72f5ce8fa6b46e2`. Exact-head run `47476869257`, job `145538297207`: **497/497 tests PASS, 0 fail, 0 skipped; Vite production build PASS in 2.68s**.
+- Preview smoke remains blocked before app runtime by Cloudflare Access HTTP 403; cf-ray `a6502e988f966cc0-SEA`. No browser acceptance claimed.
+- WS-ED-014/015 remain IN PROGRESS pending continued import/export development and runtime acceptance. WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; no Access policy/secrets changes and no paid services/resources enabled.
+- Next development work: continue the import/export safety and portability source audit, then finish remaining Website Studio development scope before the planned comprehensive test/acceptance phase.
