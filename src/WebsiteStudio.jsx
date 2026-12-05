@@ -1126,7 +1126,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
     const icon = iconSource ? `<img class="section-icon" src="${escapeHTML(iconSource)}" alt="" aria-hidden="true">` : "";
     const videoSource = safeMediaUrl(section.videoUrl);
     const audioSource = safeMediaUrl(section.audioUrl);
-    const videoPoster = safeImageSource(section.videoPoster || section.image || section.heroBackgroundImage);
+    const videoPoster = safeImageSource(section.image || section.heroBackgroundImage);
     const videoCaption = escapeHTML(section.videoCaption || "");
     const audioCaption = escapeHTML(section.audioCaption || "");
     const media = [
@@ -1224,7 +1224,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
     if (section.type === "cta") return `<section class="cta"${designStyle}>${icon}${title}${content}${media}${button}</section>`;
     if (section.type === "image") return `<section${designStyle}>${icon}${title}${image}${content}${media}${button}</section>`;
     if (section.type === "footer") return `<footer${designStyle}>${icon}${content || escapeHTML(website.name)}${media}</footer>`;
-    return `<section${designStyle}>${icon}${title}${content}${image}${items}${button}</section>`;
+    return `<section${designStyle}>${icon}${title}${content}${image}${media}${items}${button}</section>`;
   }).join("\n");
 
   return `<!DOCTYPE html>
@@ -5202,6 +5202,48 @@ export default function WebsiteStudio({ onBack }) {
                 <button type="button" style={buttonStyle} onClick={() => updateSection(activeSection.id, { iconImage: "" })}>Remove Icon</button>
               </>}
               <small>Icon uploads are limited to 120 KB and share the project's 900 KB embedded-image budget.</small>
+            </div>
+            <div style={{ margin: "14px 0", padding: 14, border: "1px solid #64748b", borderRadius: 12, background: "rgba(15,23,42,.55)" }}>
+              <h4>Video & Audio Media</h4>
+              <label htmlFor="ws-section-video-url">Video URL (HTTPS)</label>
+              <input id="ws-section-video-url" type="url" style={inputStyle} key={activeSection.id + "-video-url-" + (activeSection.videoUrl || "")}
+                defaultValue={activeSection.videoUrl || ""} placeholder="https://example.com/video.mp4"
+                onBlur={event => {
+                  const safeUrl = safeMediaUrl(event.target.value);
+                  updateSection(activeSection.id, { videoUrl: safeUrl });
+                  if (event.target.value && !safeUrl) setMessage("Use a valid HTTPS video URL without credentials.", "warning");
+                }} />
+              {activeSection.videoUrl && <>
+                <video controls playsInline preload="none" poster={safeImageSource(activeSection.image || activeSection.heroBackgroundImage) || undefined}
+                  aria-label={activeSection.videoCaption || activeSection.title || "Section video"}
+                  style={{ display: "block", width: "100%", maxHeight: 240, margin: "8px 0", borderRadius: 8 }}>
+                  <source src={activeSection.videoUrl} />
+                  Your browser does not support HTML video.
+                </video>
+                <label htmlFor="ws-section-video-caption">Video caption / description</label>
+                <input id="ws-section-video-caption" style={inputStyle} maxLength={300} value={activeSection.videoCaption || ""}
+                  onChange={event => updateSection(activeSection.id, { videoCaption: event.target.value.slice(0, 300) })} />
+                <button type="button" style={buttonStyle} onClick={() => updateSection(activeSection.id, { videoUrl: "", videoCaption: "" })}>Remove Video</button>
+              </>}
+              <label htmlFor="ws-section-audio-url">Audio URL (HTTPS)</label>
+              <input id="ws-section-audio-url" type="url" style={inputStyle} key={activeSection.id + "-audio-url-" + (activeSection.audioUrl || "")}
+                defaultValue={activeSection.audioUrl || ""} placeholder="https://example.com/audio.mp3"
+                onBlur={event => {
+                  const safeUrl = safeMediaUrl(event.target.value);
+                  updateSection(activeSection.id, { audioUrl: safeUrl });
+                  if (event.target.value && !safeUrl) setMessage("Use a valid HTTPS audio URL without credentials.", "warning");
+                }} />
+              {activeSection.audioUrl && <>
+                <audio controls preload="none" src={activeSection.audioUrl} aria-label={activeSection.audioCaption || activeSection.title || "Section audio"}
+                  style={{ display: "block", width: "100%", margin: "8px 0" }}>
+                  Your browser does not support HTML audio.
+                </audio>
+                <label htmlFor="ws-section-audio-caption">Audio caption / description</label>
+                <input id="ws-section-audio-caption" style={inputStyle} maxLength={300} value={activeSection.audioCaption || ""}
+                  onChange={event => updateSection(activeSection.id, { audioCaption: event.target.value.slice(0, 300) })} />
+                <button type="button" style={buttonStyle} onClick={() => updateSection(activeSection.id, { audioUrl: "", audioCaption: "" })}>Remove Audio</button>
+              </>}
+              <small>HTTPS media only. Playback is user-controlled; the generated website uses controls and does not autoplay media.</small>
             </div>
             <h4>{activeSection.type === "products" ? "Products (Name | Price | Description | Compare-at Price | CTA URL | CTA Label | Image URL)" : activeSection.type === "blog" ? "Articles (Title | Summary | Optional details)" : "Items / Cards"}</h4>
             {["products", "blog"].includes(activeSection.type) && <small style={{ display: "block", marginBottom: 10, color: "#64748b" }}>{activeSection.type === "products" ? "Example: Classic T-Shirt | ₹799 | Soft cotton, available in multiple sizes | ₹999 | https://example.com/product | Buy Now | https://example.com/product.jpg — use an HTTPS image URL." : "Example: How to Start a Blog | A beginner-friendly guide to publishing your first article."}</small>}
