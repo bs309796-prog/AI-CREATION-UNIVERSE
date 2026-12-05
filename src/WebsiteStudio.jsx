@@ -18,7 +18,7 @@ import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
 import { safeImageSource } from "./studio/website-images.js";
 import { renderWebsiteMediaMarkup } from "./studio/website-media-markup.js";
-import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, stableMediaId, safeMediaUrl, canReuseEmbeddedImage, getEmbeddedImagePayloadSize, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite } from "./studio/media-library.js";
+import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, stableMediaId, safeMediaUrl, safeVideoCaptionsUrl, canReuseEmbeddedImage, getEmbeddedImagePayloadSize, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite } from "./studio/media-library.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify } from "./studio/website-normalization.js";
@@ -426,11 +426,12 @@ function normalizeWebsite(input, identityFallback = null) {
     safeLinkTarget,
     safeImageSource,
     safeMediaUrl,
+    safeVideoCaptionsUrl,
     normalizeSectionDesign
   });
   const safePages = pages.length ? pages : base.pages;
   const reusableComponents = normalizeReusableComponents(input.reusableComponents, {
-    nextId: makeId, slugify, safeLinkTarget, safeImageSource, safeMediaUrl, normalizeSectionDesign
+    nextId: makeId, slugify, safeLinkTarget, safeImageSource, safeMediaUrl, safeVideoCaptionsUrl, normalizeSectionDesign
   });
 
   return {
@@ -5211,12 +5212,25 @@ export default function WebsiteStudio({ onBack }) {
                   aria-label={activeSection.videoCaption || activeSection.title || "Section video"}
                   style={{ display: "block", width: "100%", maxHeight: 240, margin: "8px 0", borderRadius: 8 }}>
                   <source src={activeSection.videoUrl} />
+                  {activeSection.videoCaptionsUrl && <track kind="captions" src={activeSection.videoCaptionsUrl} srcLang={activeSection.videoCaptionsLanguage || "en"} label="Captions" default />}
                   Your browser does not support HTML video.
                 </video>
                 <label htmlFor="ws-section-video-caption">Video caption / description</label>
                 <input id="ws-section-video-caption" style={inputStyle} maxLength={300} value={activeSection.videoCaption || ""}
                   onChange={event => updateSection(activeSection.id, { videoCaption: event.target.value.slice(0, 300) })} />
-                <button type="button" style={buttonStyle} onClick={() => updateSection(activeSection.id, { videoUrl: "", videoCaption: "" })}>Remove Video</button>
+                <label htmlFor="ws-section-video-captions-url">Captions file URL (WebVTT .vtt, HTTPS)</label>
+                <input id="ws-section-video-captions-url" type="url" style={inputStyle} key={activeSection.id + "-video-captions-" + (activeSection.videoCaptionsUrl || "")}
+                  defaultValue={activeSection.videoCaptionsUrl || ""} placeholder="https://example.com/captions-en.vtt"
+                  onBlur={event => {
+                    const safeUrl = safeVideoCaptionsUrl(event.target.value);
+                    updateSection(activeSection.id, { videoCaptionsUrl: safeUrl });
+                    if (event.target.value && !safeUrl) setMessage("Use a valid HTTPS WebVTT (.vtt) captions URL.", "warning");
+                  }} />
+                <label htmlFor="ws-section-video-captions-language">Captions language (BCP 47)</label>
+                <input id="ws-section-video-captions-language" style={inputStyle} maxLength={12}
+                  value={activeSection.videoCaptionsLanguage || "en"}
+                  onChange={event => updateSection(activeSection.id, { videoCaptionsLanguage: event.target.value.slice(0, 12) })} />
+                <button type="button" style={buttonStyle} onClick={() => updateSection(activeSection.id, { videoUrl: "", videoCaption: "", videoCaptionsUrl: "", videoCaptionsLanguage: "en" })}>Remove Video</button>
               </>}
               <label htmlFor="ws-section-audio-url">Audio URL (HTTPS)</label>
               <input id="ws-section-audio-url" type="url" style={inputStyle} key={activeSection.id + "-audio-url-" + (activeSection.audioUrl || "")}
