@@ -1180,3 +1180,12 @@ For every task update, record:
 
 ## 2026-12-05 — WS-ED-017 selection synchronization follow-up
 - Added explicit selection synchronization for add-section, reusable-component insertion, duplicate-section and rendered-preview click actions; template application now clears stale selection. Source 426abde7bcd74bab15037fabb9724c77175b7af3; tests 3677afa9bdc78bab44c6d80c3fbe8b240ebea0a5. Exact-head CI pending; keep WS-ED-017 IN PROGRESS.
+
+
+## 2026-12-05 — WS-ED-017 active-selection synchronization: exact-head regression correction
+- Recovered the latest saved checkpoint before resuming: branch head `6516dc2b8ab0d2bc5119fa853ec8513c814442df`; the preceding code/test validation `47466822633` reported **495/496 pass, 1 fail**. Log inspection isolated the sole failure to a stale whitespace-sensitive regex in `tests/website-studio-multi-selection.test.js`, not to an application behavior failure.
+- Corrected the assertion to match the actual `addSection` source formatting; test-only commit: `308e17cb8865cbff4cba3233a032bb7d0d229444`.
+- Exact-head validation run `47476093196`, job `145535792711`, checked out that commit: provisioner syntax PASS; **496/496 tests PASS, 0 failed, 0 skipped**; Vite production build PASS in 2.67s.
+- Preview smoke still FAILS at the Cloudflare Access gate: HTTP 403, title `Error ・ Cloudflare Access`, cf-ray `a6502215dc57227a-SEA`. This is not an application runtime/browser acceptance pass.
+- WS-ED-017 remains IN PROGRESS pending real keyboard/focus/screen-reader/cross-page/multi-selection acceptance. WS-ED-016 remains IN PROGRESS pending linked-component, package round-trip, token propagation and rendered-output acceptance. WS-ED-014/015 import/export and Android/desktop acceptance also remain open.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1 and live deployment unchanged; no Access policy/secrets changed and no paid services/resources enabled. Next source-level work resumes at WS-ED-017 selection/action synchronization audit; Preview runtime remains BLOCKED until owner-authorized no-cost Access correction.
