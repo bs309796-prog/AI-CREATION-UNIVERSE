@@ -1675,3 +1675,12 @@ At the end of every session append:
 - Exact-head workflow \`47480054687\`, job \`145548606356\`, checked out \`70e8ba2e50f332ef516f154bf26d5f057e6d17d6\`: Preview provisioner syntax PASS; **510/510 regression tests PASS, 0 fail, 0 skipped**; Vite production build PASS in 3.63s.
 - Preview smoke alone remains blocked by Cloudflare Access HTTP 403 before the app shell/runtime; cf-ray \`a65062d9ebc9d9cd-SEA\`. No browser/device runtime acceptance claimed.
 - WS-MED-005 remains IN PROGRESS: this is a first integrated library, not final 100% completion. Dedicated standalone uploads/asset metadata, richer asset editing, accessibility/responsive acceptance, and end-to-end save/reopen/export/import behavior still require development/verification. WS-ED-014/015, WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
+
+
+## 2026-12-05 — WS-ED-014/015 CSS comment-obfuscation hardening
+- Source audit identified a concrete CSS parser mismatch: CSS comments are removed by browser tokenization, so an attacker-controlled imported stylesheet could spell a remote rule as `@/**/import`; the previous regex sanitizer did not canonicalize that spelling before filtering. A similarly comment-split `u/**/rl(...)` token could evade local asset rewriting.
+- Updated `src/studio/css-reference-normalization.js` to remove CSS comments only outside quoted strings before canonicalizing escaped `@import` and `url(...)` tokens. Quoted content and escaped quote handling are preserved.
+- Added a focused ZIP-import regression test asserting that the remote comment-obfuscated stylesheet reference is removed and the comment-obfuscated local image URL is embedded as a data URL.
+- Code commit: `57bdcac1430b32a9d43918c35cbbcc045365bc86`. Exact-head CI has been triggered; test/build outcome is pending and must be recorded separately. This is a source-level security fix, not browser acceptance.
+- Earlier run `47476408851` at its then-head passed regression tests and Vite build but failed Preview smoke with Cloudflare Access HTTP 403 (cf-ray `a650273448a60ba9-PDX`). No Access policy or secrets were changed.
+- WS-ED-014/015 remains IN PROGRESS pending exact-head CI, broader import/export audit, and real browser/device/downloaded ZIP acceptance. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; zero-budget rule preserved.
