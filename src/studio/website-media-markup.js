@@ -1,4 +1,4 @@
-import { safeMediaUrl, safeVideoCaptionsUrl } from "./media-library.js";
+import { safeVideoUrl, safeAudioUrl, safeVideoCaptionsUrl } from "./media-library.js";
 import { safeImageSource } from "./website-images.js";
 
 function escapeHTML(value = "") {
@@ -12,8 +12,8 @@ function escapeHTML(value = "") {
 }
 
 export function renderWebsiteMediaMarkup(section = {}) {
-  const videoSource = safeMediaUrl(section.videoUrl);
-  const audioSource = safeMediaUrl(section.audioUrl);
+  const videoSource = safeVideoUrl(section.videoUrl);
+  const audioSource = safeAudioUrl(section.audioUrl);
   const poster = safeImageSource(section.image || section.heroBackgroundImage);
   const captionsSource = safeVideoCaptionsUrl(section.videoCaptionsUrl);
   const captionsLanguageCandidate = String(section.videoCaptionsLanguage || "en").trim().slice(0, 12);
