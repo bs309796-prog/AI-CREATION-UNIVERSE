@@ -35,3 +35,12 @@ export function hasPreviewServiceAuthPolicy(policies, tokenId) {
 export function hasPreviewBypassPolicy(policies) {
   return (Array.isArray(policies) ? policies : []).some(policy => policy?.decision === "bypass");
 }
+
+export function hasUnapprovedPreviewServiceAuthPolicy(policies, tokenId) {
+  const normalizedTokenId = String(tokenId || "").trim();
+  return (Array.isArray(policies) ? policies : []).some(policy =>
+    policy?.decision === "non_identity" && (policy.include || []).some(rule =>
+      rule?.service_token?.token_id !== normalizedTokenId
+    )
+  );
+}
