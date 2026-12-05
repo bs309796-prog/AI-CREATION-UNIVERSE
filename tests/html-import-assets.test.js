@@ -40,9 +40,10 @@ test("counts relative and ephemeral blob page links but ignores external, contac
     element("A", { href: "mailto:hello@example.com" }),
     element("A", { href: "#contact" }),
     element("A", { href: "blob:https://studio.example/temporary-download-id" }),
-    element("A", { href: "data:text/html,not-a-portable-page" })
+    element("A", { href: "data:text/html,not-a-portable-page" }),
+    element("A", { href: "https://user:password@example.com/private" })
   ];
-  assert.equal(countUnbundledNavigationReferences(links), 4);
+  assert.equal(countUnbundledNavigationReferences(links), 5);
 });
 
 test("counts local stylesheet links but preserves external HTTPS stylesheets", () => {
