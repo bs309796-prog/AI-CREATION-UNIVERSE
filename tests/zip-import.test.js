@@ -650,6 +650,6 @@ test("ZIP importer removes CSS comment-obfuscated remote @import and normalizes 
     safeImageSource: value => value
   });
   assert.equal(result.css.includes("attacker.example"), false);
-  assert.match(result.css, /data:image\\/webp;base64,/);
+  assert.ok(result.css.includes("data:image/webp;base64,"));
   assert.ok(result.warnings.some(warning => warning.includes("Remote CSS @import references were removed")));
 });
