@@ -962,8 +962,10 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
     root.replaceChildren();
     const toolbar=node("div","","blog-listing-toolbar");
     const searchInput=document.createElement("input");searchInput.type="search";searchInput.placeholder="Search articles, summaries or tags";searchInput.setAttribute("aria-label","Search articles");
+    const categorySelect=document.createElement("select");categorySelect.setAttribute("aria-label","Filter articles by category");
+    const allCategories=node("option","All categories");allCategories.value="";categorySelect.append(allCategories);
     const searchButton=node("button","Search");searchButton.type="button";
-    toolbar.append(searchInput,searchButton);root.append(toolbar);
+    toolbar.append(searchInput,categorySelect,searchButton);root.append(toolbar);
     const listing=node("div","","blog-article-list");root.append(listing);
     const status=node("p","","blog-listing-status");status.setAttribute("aria-live","polite");root.append(status);
     const more=node("button","Load more articles");more.type="button";more.hidden=true;root.append(more);
@@ -972,15 +974,23 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
      if(busy)return;busy=true;searchButton.disabled=true;more.disabled=true;status.textContent="Loading articles…";
      if(reset){cursor=null;listing.replaceChildren();more.hidden=true;}
      try{
-      const query=new URLSearchParams({projectId,limit:"12"});const term=searchInput.value.trim();if(term)query.set("q",term);if(cursor)query.set("cursor",cursor);
+      const query=new URLSearchParams({projectId,limit:"12"});const term=searchInput.value.trim();if(term)query.set("q",term);const categoryId=categorySelect.value;if(categoryId)query.set("categoryId",categoryId);if(cursor)query.set("cursor",cursor);
       const response=await fetch(apiURL("/api/website-blog?"+query.toString()),{mode:"cors",credentials:"omit"});
       const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||"Blog unavailable.");
+      if(reset&&Array.isArray(data.categories)){
+       const selectedCategory=categorySelect.value;
+       categorySelect.replaceChildren();const allOption=node("option","All categories");allOption.value="";categorySelect.append(allOption);
+       for(const category of data.categories){const option=node("option",category.name);option.value=category.id;categorySelect.append(option);}
+       categorySelect.value=selectedCategory;
+      }
       if(reset&&!data.posts.length){status.textContent=term?"No articles match your search.":"No published articles yet.";}
       else status.textContent="";
       for(const post of data.posts){
        const card=node("article","","article-card");
        if(post.coverImageUrl){const img=node("img");img.src=post.coverImageUrl;img.alt=post.title;img.loading="lazy";img.className="product-image";card.append(img);}
-       card.append(node("span",post.categoryName||"ARTICLE","catalog-label"),node("h3",post.title),node("p",post.excerpt));
+       const categoryLink=node("a",post.categoryName||"ARTICLE","catalog-label");
+       if(post.categoryId){const categoryUrl=new URL(window.location.href);categoryUrl.searchParams.delete("article");categoryUrl.searchParams.set("categoryId",post.categoryId);categoryLink.href=categoryUrl.pathname+categoryUrl.search+categoryUrl.hash;}
+       card.append(categoryLink,node("h3",post.title),node("p",post.excerpt));
        card.append(node("small",[post.authorName,post.publishedAt?new Date(post.publishedAt).toLocaleDateString():""].filter(Boolean).join(" · ")));
        const open=node("a","Read full article");const articleUrl=new URL(window.location.href);articleUrl.searchParams.set("article",post.slug);open.href=articleUrl.pathname+articleUrl.search+articleUrl.hash;card.append(open);
        listing.append(card);
@@ -991,6 +1001,7 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
     };
     searchButton.addEventListener("click",()=>fetchPage(true));
     searchInput.addEventListener("keydown",event=>{if(event.key==="Enter")fetchPage(true);});
+    categorySelect.addEventListener("change",()=>fetchPage(true));
     more.addEventListener("click",()=>fetchPage(false));
     await fetchPage(true);
    }
