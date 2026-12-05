@@ -1432,6 +1432,7 @@ export default function WebsiteStudio({ onBack }) {
   const [activePageId, setActivePageId] = useState(null);
   const [activeSectionId, setActiveSectionId] = useState(null);
   const [selectedSectionIds, setSelectedSectionIds] = useState([]);
+  const preserveSectionSelectionPageRef = useRef(null);
   const [collapsedLayerPageIds, setCollapsedLayerPageIds] = useState([]);
   const [reusableComponentName, setReusableComponentName] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -1587,7 +1588,8 @@ export default function WebsiteStudio({ onBack }) {
   const activeSection = activePage?.sections.find(s => s.id === activeSectionId);
 
   const selectSectionInPage = (pageId, sectionId, multiSelect = false) => {
-    const samePage = activePage?.id === pageId;
+    const samePage = activePageId === pageId;
+    if (!samePage) preserveSectionSelectionPageRef.current = pageId;
     setActivePageId(pageId);
     if (multiSelect && samePage) {
       const selection = toggleWebsiteStudioSectionSelection(selectedSectionIds, sectionId, activeSectionId);
@@ -1600,6 +1602,11 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   useEffect(() => {
+    if (preserveSectionSelectionPageRef.current === activePageId) {
+      preserveSectionSelectionPageRef.current = null;
+      return;
+    }
+    preserveSectionSelectionPageRef.current = null;
     setSelectedSectionIds([]);
   }, [activePageId]);
 
