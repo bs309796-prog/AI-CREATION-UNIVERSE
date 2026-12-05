@@ -1,9 +1,11 @@
 import fs from "node:fs";
+import { buildOwnerPreviewPolicy, buildPreviewServiceAuthPolicy, hasOwnerPreviewAllowPolicy, hasPreviewServiceAuthPolicy, hasPreviewBypassPolicy } from "./preview-access-policy.mjs";
 
 const API = "https://api.cloudflare.com/client/v4";
 const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 const OWNER_EMAIL = String(process.env.PREVIEW_ACCESS_EMAIL || "").trim().toLowerCase();
+const SERVICE_TOKEN_ID = String(process.env.CF_ACCESS_CLIENT_ID || "").trim();
 const PROJECT_NAME = "ai-creation-universe";
 const PREVIEW_DOMAIN = "*.ai-creation-universe.pages.dev";
 
@@ -31,6 +33,9 @@ async function main() {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(OWNER_EMAIL)) {
     throw new Error("Set PREVIEW_ACCESS_EMAIL to the owner's sign-in email as a protected GitHub Actions secret.");
   }
+  if (!SERVICE_TOKEN_ID) {
+    throw new Error("Set CF_ACCESS_CLIENT_ID to the GitHub Actions Preview Service Token ID as a protected secret.");
+  }
 
   const listed = await cloudflare("/accounts/" + ACCOUNT_ID + "/access/apps?per_page=100");
   const apps = Array.isArray(listed) ? listed : (listed.apps || []);
@@ -43,42 +48,51 @@ async function main() {
 
   const policyResult = await cloudflare("/accounts/" + ACCOUNT_ID + "/access/apps/" + app.id + "/policies?per_page=100");
   const policies = Array.isArray(policyResult) ? policyResult : (policyResult.policies || []);
-  if (policies.some(item => item.decision === "bypass")) {
+  if (hasPreviewBypassPolicy(policies)) {
     throw new Error("A Bypass policy exists on the Pages Preview Access application. Remove/review it manually; refusing to enable Preview writes.");
   }
 
+  const ownerPolicyBody = buildOwnerPreviewPolicy(OWNER_EMAIL);
   const allowPolicies = policies.filter(item => item.decision === "allow");
-  const policyBody = {
-    name: "Allow Website Studio owner Preview access",
-    decision: "allow",
-    include: [{ email: { email: OWNER_EMAIL } }],
-    exclude: [],
-    require: []
-  };
-
   if (allowPolicies.length) {
     for (const policy of allowPolicies) {
       await cloudflare("/accounts/" + ACCOUNT_ID + "/access/apps/" + app.id + "/policies/" + policy.id, {
         method: "PUT",
-        body: { ...policyBody, name: policyBody.name }
+        body: ownerPolicyBody
       });
     }
   } else {
     await cloudflare("/accounts/" + ACCOUNT_ID + "/access/apps/" + app.id + "/policies", {
       method: "POST",
-      body: policyBody
+      body: ownerPolicyBody
+    });
+  }
+
+  // CI uses Access Service Token headers. Keep this non_identity policy
+  // separate from the interactive owner-email allow policy.
+  const servicePolicyBody = buildPreviewServiceAuthPolicy(SERVICE_TOKEN_ID);
+  const namedServicePolicy = policies.find(item => item.name === servicePolicyBody.name);
+  if (namedServicePolicy) {
+    await cloudflare("/accounts/" + ACCOUNT_ID + "/access/apps/" + app.id + "/policies/" + namedServicePolicy.id, {
+      method: "PUT",
+      body: servicePolicyBody
+    });
+  } else if (!hasPreviewServiceAuthPolicy(policies, SERVICE_TOKEN_ID)) {
+    await cloudflare("/accounts/" + ACCOUNT_ID + "/access/apps/" + app.id + "/policies", {
+      method: "POST",
+      body: servicePolicyBody
     });
   }
 
   const verifiedResult = await cloudflare("/accounts/" + ACCOUNT_ID + "/access/apps/" + app.id + "/policies?per_page=100");
   const verifiedPolicies = Array.isArray(verifiedResult) ? verifiedResult : (verifiedResult.policies || []);
-  const verifiedAllowPolicies = verifiedPolicies.filter(item => item.decision === "allow");
-  if (!verifiedAllowPolicies.length || verifiedAllowPolicies.some(item =>
-    !(item.include || []).some(rule => rule.email?.email?.toLowerCase() === OWNER_EMAIL)
-  )) {
-    throw new Error("Cloudflare Access did not return the owner-only allow policy after configuration.");
+  if (!hasOwnerPreviewAllowPolicy(verifiedPolicies, OWNER_EMAIL)) {
+    throw new Error("Cloudflare Access did not return the owner email allow policy after configuration.");
   }
-  if (verifiedPolicies.some(item => item.decision === "bypass")) {
+  if (!hasPreviewServiceAuthPolicy(verifiedPolicies, SERVICE_TOKEN_ID)) {
+    throw new Error("Cloudflare Access did not return the GitHub Actions Service Auth policy after configuration.");
+  }
+  if (hasPreviewBypassPolicy(verifiedPolicies)) {
     throw new Error("A Bypass policy remains on the Pages Preview Access application.");
   }
 
