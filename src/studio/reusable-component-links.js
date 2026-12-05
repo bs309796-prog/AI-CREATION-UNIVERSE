@@ -83,15 +83,15 @@ export function updateWebsiteLinkedComponent(website, pageId, sectionId, changes
   const pages = website.pages.map(page => ({
     ...page,
     sections: Array.isArray(page?.sections) ? page.sections.map(section => {
-      const isSourceInstance = page.id === pageId && section.id === sectionId;
-      const isLinkedInstance = Boolean(activeLinkedId && section.linkedComponentId === activeLinkedId);
+      const isSourceInstance = page?.id === pageId && section?.id === sectionId;
+      const isLinkedInstance = Boolean(activeLinkedId && section?.linkedComponentId === activeLinkedId);
       const shouldUpdate = isSourceInstance || isLinkedInstance;
       return shouldUpdate ? { ...section, ...safeChanges, id: section.id } : section;
     }) : page?.sections
   }));
   if (!hasLibrarySource) return { ...website, pages };
   const reusableComponents = library.map(component =>
-    component.id === linkedId
+    component?.id === linkedId && component.section && typeof component.section === "object" && !Array.isArray(component.section)
       ? { ...component, section: { ...component.section, ...safeChanges, id: component.section.id, linkedComponentId: undefined } }
       : component
   );
@@ -106,7 +106,7 @@ export function removeReusableComponentAndDetach(website, componentId) {
     pages: (Array.isArray(website.pages) ? website.pages : []).map(page => ({
       ...page,
       sections: (Array.isArray(page?.sections) ? page.sections : []).map(section =>
-        section.linkedComponentId === componentId
+        section?.linkedComponentId === componentId
           ? { ...section, linkedComponentId: "" }
           : section
       )
