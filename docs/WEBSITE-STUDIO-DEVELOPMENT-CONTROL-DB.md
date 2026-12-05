@@ -517,3 +517,14 @@ Fresh exact-head CI is pending. The failed run is not a passing validation. WS-E
 | Cloudflare Preview smoke | **FAIL — HTTP 403 Cloudflare Access** | cf-ray a64f8dea7ff2f85e-ORD; request blocked before app runtime |
 
 Interpretation: source, regression tests and production build passed; overall workflow is not green because Preview Access blocks the smoke test. WS-ED-017 remains IN PROGRESS pending interactive browser/device acceptance. PR #13 draft/unmerged; Production/D1 unchanged; no paid or Access-policy/secrets changes.
+
+## 2026-12-05 — WS-ED-017 active selection synchronization (CI pending)
+| Action | State synchronization added | Regression coverage |
+|---|---|---|
+| Add section | New section becomes active and sole selected section | Source assertion in website-studio-multi-selection.test.js |
+| Insert reusable component | Inserted section becomes active and sole selected section | Source assertion in website-studio-multi-selection.test.js |
+| Duplicate section | Duplicate becomes active and sole selected section | Source assertion in website-studio-multi-selection.test.js |
+| Click rendered preview section | Clicked section becomes active and sole selected section | Source assertion in website-studio-multi-selection.test.js |
+| Apply template | Clears stale selected section IDs with active section state | Source assertion in website-studio-multi-selection.test.js |
+
+Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc78bab44c6d80c3fbe8b240ebea0a5. Exact-head CI pending. Earlier 493/493 result predates this change. WS-ED-017 IN PROGRESS; Preview Access HTTP 403; Production/D1 unchanged; PR #13 draft/unmerged; no paid or Access changes.
