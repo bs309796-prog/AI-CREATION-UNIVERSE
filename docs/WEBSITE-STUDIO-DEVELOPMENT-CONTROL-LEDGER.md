@@ -1626,3 +1626,10 @@ At the end of every session append:
 - This exact-head run includes the credential-bearing HTTPS link rejection in `safeLinkTarget`, its unit tests, and matching standalone HTML import warning coverage. It also includes the CSS portability allow-list from the preceding source audit.
 - Overall workflow fails only at Preview smoke because Cloudflare Access returned HTTP 403 before the app shell/runtime loaded; cf-ray `a65042789b67beb1-IAD`, title `Error ・ Cloudflare Access`. No browser/runtime acceptance claimed.
 - WS-ED-014/015 remains IN PROGRESS pending further development and manual import/export acceptance. WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
+
+
+## 2026-12-05 — WS-ED-014/015 cross-platform ZIP filename portability (validation pending)
+- Continued desktop/export portability audit. Found that the shared `slugify` helper could emit Windows-reserved filename stems (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`) for exported page files, making otherwise valid ZIP contents difficult or impossible to extract on Windows.
+- Added `slugifyPortablePath` in `src/studio/website-normalization.js`, mapped Website Studio's shared slug helper to it, and added unit coverage for reserved stems and normalized multi-page slugs. Reserved stems receive a safe `-page` suffix; ordinary slugs remain unchanged.
+- Utility commit `d10108273ab11a0df2c0fe8fe88b846ea7d2d022`; Website Studio integration commit `f8cf1b11c7b1826511f2148239201321341bfb1d`; regression-test commit `3a001edc1e30e54e1ab02fddc117ccf9735e774e`. Latest exact-head workflow is pending; no test/build result is claimed yet.
+- WS-ED-014/015 remains IN PROGRESS pending further development and manual ZIP extraction/import/export acceptance. WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
