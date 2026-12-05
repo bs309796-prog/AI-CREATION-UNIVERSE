@@ -57,9 +57,11 @@ export function disableImportedFormSubmission(document) {
     form.removeAttribute("target");
     form.setAttribute("novalidate", "");
     form.setAttribute("data-acu-import-disabled", "true");
-    for (const control of Array.from(form.querySelectorAll("button, input, select, textarea"))) {
-      control.setAttribute("disabled", "");
-    }
+    const controls = new Set([
+      ...Array.from(form.elements || []),
+      ...Array.from(form.querySelectorAll("button, input, select, textarea"))
+    ]);
+    for (const control of controls) control.setAttribute("disabled", "");
   }
   return forms.length;
 }
