@@ -379,3 +379,15 @@ Append one record per independently completed substep with: permanent WS task ID
 - WS-ED-015 remains IN PROGRESS. This source/security defect is fixed and automated; manual ZIP/folder import, image/CSS rendering, export round-trip and device acceptance remain open. WS-ED-016/017/018 status unchanged.
 - PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, Access policies/secrets and live deployment unchanged. No paid plan/resources or spending.
 - Next: continue source-level Step 1 audit; retain Cloudflare Access runtime acceptance as BLOCKED under the zero-budget rule.
+
+
+## 2026-12-05 — WS-ED-014/015 shared imported-form safety follow-up (validation pending)
+- Follow-up source audit found the same native default-submit risk in the single-file HTML importer (parseImportedExistingHTML): stripping form actions alone does not prevent same-document submission.
+- Added shared helper disableImportedFormSubmission in src/studio/html-import.js; it removes form action/method/target, sets novalidate and an import-disabled marker, and disables descendant button/input/select/textarea controls while preserving visible form layout.
+- Wired the shared helper into both ZIP/folder import and the standalone HTML import path. The ZIP importer retains its explicit warning; standalone HTML import's existing warning reports that form actions/scripts were removed and asks the owner to configure a trusted endpoint.
+- Added tests/imported-form-safety.test.js for forms/no-forms and retained the ZIP integration regression in tests/zip-import.test.js.
+- Commits: helper 8557a171f00f99ba1faf6339323456c7bdcb04fc; ZIP integration 4a793186c12a2b277b4707eb62f9448346cb31b4; standalone HTML integration 0261b072a300efef7eddeab6875752995c16a6f6, follow-up count wiring a2b18a975974d507bf073c112844177a2f1f2caf; shared-helper tests 8446da6b10c68b27ad292826977336122cac990b.
+- Validation status: PENDING for the shared-helper refactor and standalone HTML integration; no test/build result is claimed for these latest commits yet. The preceding ZIP-only implementation passed 483/483 tests and Vite build in Actions run 47462381004; Preview smoke failed HTTP 403 at Cloudflare Access (cf-ray a64f52018c4cffe3-IAD).
+- WS-ED-014 and WS-ED-015 remain IN PROGRESS. Do not mark complete until latest-head CI and manual import/runtime acceptance pass.
+- PR #13 remains OPEN/DRAFT/UNMERGED; Production main, Production D1, Access policies/secrets and live deployment unchanged. No paid plan/resources or spending.
+- Next: obtain exact-latest-head regression/build validation, then continue source audit; keep Preview/browser/device acceptance blocked by Cloudflare Access and zero-budget constraints.
