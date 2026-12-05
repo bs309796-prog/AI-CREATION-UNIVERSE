@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import {
   buildOwnerPreviewPolicy,
   buildPreviewServiceAuthPolicy,
@@ -60,4 +61,16 @@ test("broad or unrelated Service Auth policies fail closed", () => {
   assert.equal(hasUnapprovedPreviewServiceAuthPolicy([
     { decision: "non_identity", include: [{ any_valid_service_token: {} }] }
   ], "ci-token-id"), true);
+});
+
+test("manual Access provisioner wires the owner and CI token without running on normal pushes", async () => {
+  const script = await readFile(new URL("../scripts/provision-preview-access.mjs", import.meta.url), "utf8");
+  const workflow = await readFile(new URL("../.github/workflows/website-studio-build.yml", import.meta.url), "utf8");
+  const accessJob = workflow.slice(workflow.indexOf("  provision-preview-access:"));
+  assert.match(script, /buildOwnerPreviewPolicy\(OWNER_EMAIL\)/);
+  assert.match(script, /buildPreviewServiceAuthPolicy\(SERVICE_TOKEN_ID\)/);
+  assert.match(script, /hasPreviewServiceAuthPolicy\(verifiedPolicies, SERVICE_TOKEN_ID\)/);
+  assert.match(accessJob, /if: github\.event_name == 'workflow_dispatch'/);
+  assert.match(accessJob, /CF_ACCESS_CLIENT_ID: \$\{\{ secrets\.CF_ACCESS_CLIENT_ID \}\}/);
+  assert.match(accessJob, /CF_ACCESS_CLIENT_SECRET: \$\{\{ secrets\.CF_ACCESS_CLIENT_SECRET \}\}/);
 });
