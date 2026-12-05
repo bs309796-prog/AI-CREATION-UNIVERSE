@@ -796,3 +796,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Added regression coverage in `tests/zip-import.test.js` for accepted root manifest, correct byte accounting, rejection of arbitrary text files, and rejection of nested manifest paths.
 - Fix commit: `cf24090367fc9a5670febfc9f069d62a81c0c649`. Previous exact-head baseline `df09a192e2857b2d22c030aabf9ef87e1c7ae143`: **538/538 tests PASS, 0 fail, 0 skipped**; Vite build PASS in 3.19s. New fix-head CI result is pending at time of this record; do not carry forward the old test count as validation of the fix.
 - Preview smoke remains blocked by Cloudflare Access HTTP 403 before app runtime. No manual/browser/device acceptance claimed. WS-ED-014/015 and WS-MED-012 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; zero-budget rule preserved.
+
+
+## 2026-12-05 — WS-ED-014/015 ZIP manifest fix CI readback
+- Latest branch-head workflow `47484021777`, job `145561416684`, checked out docs checkpoint `2b5590b13df8e3a350e9d582e4dce68ce6d93f6b` (includes source fix commit `cf24090367fc9a5670febfc9f069d62a81c0c649`): **540/540 regression tests PASS, 0 fail, 0 skipped**; Vite production build PASS in 2.94s.
+- Workflow overall remains failed only at deployed Preview smoke: HTTP 403 from Cloudflare Access before app shell; cf-ray `a650a6dd4cc9c97e-IAD`. No bypass or Access policy/secret change attempted.
+- ZIP regression now passes in CI: root `MEDIA-RIGHTS.txt` accepted as bounded metadata, excluded from website content processing; arbitrary and nested text manifest paths remain rejected. This is automated/source validation, not browser/device round-trip acceptance.
+- WS-ED-014/015 and WS-MED-012 remain IN PROGRESS pending continued import/export, backup/lifecycle/quota review and interactive acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production `main`/D1/live unchanged; zero-budget rule preserved.
