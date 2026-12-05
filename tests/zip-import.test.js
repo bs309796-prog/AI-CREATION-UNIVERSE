@@ -45,6 +45,8 @@ test("ZIP validation accepts only the root Website Studio media-rights manifest 
   assert.equal(result.htmlPath, "index.html");
   assert.deepEqual(result.files.map(file => file.path), ["index.html"]);
   assert.equal(result.totalUncompressedBytes, 180);
+  assert.deepEqual(result.mediaRightsManifest, { path: "MEDIA-RIGHTS.txt", size: 80, extension: ".txt" });
+  assert.throws(() => validateWebsiteZipEntries([entry("index.html", 100), entry("MEDIA-RIGHTS.txt", 100001)]), /100 KB metadata limit/i);
   assert.throws(() => validateWebsiteZipEntries([entry("index.html", 100), entry("notes.txt", 20)]), /Unsupported file type/i);
   assert.throws(() => validateWebsiteZipEntries([entry("index.html", 100), entry("docs/MEDIA-RIGHTS.txt", 20)]), /Unsupported file type/i);
 });
@@ -551,6 +553,7 @@ test("ZIP importer resolves real JSZip linked CSS and embeds HTML and CSS assets
   zip.file("css/site.css", '.hero{background:url("../images/background.webp")}');
   zip.file("images/content.png", new Uint8Array([1, 2, 3, 4]));
   zip.file("images/background.webp", new Uint8Array([5, 6, 7, 8]));
+  zip.file("MEDIA-RIGHTS.txt", "MEDIA RIGHTS & ATTRIBUTION RECORD\\nAsset ID: image-demo\\nRights status: cc-by\\n");
   const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE" });
 
   const result = await prepareWebsiteZipImport(blob, {
@@ -564,6 +567,7 @@ test("ZIP importer resolves real JSZip linked CSS and embeds HTML and CSS assets
   assert.match(image.getAttribute("src"), /^data:image\/png;base64,/);
   assert.match(result.css, /data:image\/webp;base64,/);
   assert.equal(result.importedAssetCount, 2);
+  assert.match(result.mediaRightsManifest, /Asset ID: image-demo/);
   assert.equal(result.warnings.some(warning => warning.includes("missing") || warning.includes("unsupported")), false);
 });
 

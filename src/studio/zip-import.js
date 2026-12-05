@@ -74,6 +74,7 @@ export function validateWebsiteZipEntries(entries, options = {}) {
   const limits = { ...WEBSITE_ZIP_IMPORT_LIMITS, ...options };
   if (!Array.isArray(entries)) throw new TypeError("The ZIP archive file list is invalid.");
   const files = [];
+  let mediaRightsManifest = null;
   const seen = new Set();
   let totalBytes = 0;
   let entryCount = 0;
@@ -107,12 +108,14 @@ export function validateWebsiteZipEntries(entries, options = {}) {
       throw new TypeError("The ZIP contains an entry with missing or invalid size metadata.");
     }
     if (size > limits.fileBytes) throw new TypeError(`ZIP file exceeds the per-file limit: ${path}`);
+    if (isMediaRightsManifest && size > 100000) throw new TypeError("The media-rights manifest exceeds the 100 KB metadata limit.");
     totalBytes += size;
     if (totalBytes > limits.totalUncompressedBytes) {
       throw new TypeError("The uncompressed ZIP contents exceed the 10 MB safety limit.");
     }
     // Count metadata toward archive limits without treating it as page content.
-    if (!isMediaRightsManifest) files.push({ path, size, extension });
+    if (isMediaRightsManifest) mediaRightsManifest = { path, size, extension };
+    else files.push({ path, size, extension });
   }
   const htmlFiles = files.filter(file => file.extension === ".html" || file.extension === ".htm");
   if (htmlFiles.length !== 1) {
@@ -122,6 +125,7 @@ export function validateWebsiteZipEntries(entries, options = {}) {
   }
   return {
     files,
+    mediaRightsManifest,
     htmlPath: htmlFiles[0].path,
     totalUncompressedBytes: totalBytes
   };
@@ -195,7 +199,8 @@ export async function prepareWebsiteZipImport(file, {
     unixPermissions: entry.unixPermissions,
     uncompressedSize: entry._data?.uncompressedSize
   })));
-  const entryMap = new Map(validated.files.map(item => [item.path, archive.files[item.path]]));
+  const validatedEntries = [...validated.files, ...(validated.mediaRightsManifest ? [validated.mediaRightsManifest] : [])];
+  const entryMap = new Map(validatedEntries.map(item => [item.path, archive.files[item.path]]));
   const decoder = new TextDecoder("utf-8", { fatal: false });
   const verifiedBytes = new Map();
   let actualTotalBytes = 0;
@@ -261,7 +266,7 @@ export async function prepareWebsiteZipImport(file, {
     if (verifiedBytes.has(path)) return verifiedBytes.get(path);
     const entry = entryMap.get(path);
     if (!entry || entry.dir || (typeof entry.async !== "function" && typeof entry.internalStream !== "function")) return null;
-    const expectedSize = validated.files.find(item => item.path === path)?.size;
+    const expectedSize = validatedEntries.find(item => item.path === path)?.size;
     const bytes = await readEntryBounded(entry, expectedSize, path);
     const expectedCrc = entry._data?.crc32;
     if (!Number.isInteger(expectedCrc) || calculateCrc32(bytes) !== (expectedCrc >>> 0)) {
@@ -272,7 +277,7 @@ export async function prepareWebsiteZipImport(file, {
   };
   // Validate metadata and limits before decompressing. Stream each entry and
   // enforce per-file and aggregate limits against actual output, not ZIP claims.
-  for (const item of validated.files) await readBytes(item.path);
+  for (const item of validatedEntries) await readBytes(item.path);
   const readText = async path => {
     const bytes = await readBytes(path);
     return bytes ? decoder.decode(bytes).replace(/^\uFEFF/, "") : "";
@@ -346,6 +351,9 @@ export async function prepareWebsiteZipImport(file, {
   };
 
   const htmlPath = validated.htmlPath;
+  const mediaRightsManifest = validated.mediaRightsManifest
+    ? await readText(validated.mediaRightsManifest.path)
+    : "";
   const htmlSource = await readText(htmlPath);
   if (!htmlSource) throw new TypeError("The ZIP entry HTML file is empty.");
   const document = new DOMParserCtor().parseFromString(htmlSource, "text/html");
@@ -444,7 +452,8 @@ export async function prepareWebsiteZipImport(file, {
     warnings: Array.from(warnings),
     htmlPath,
     importedAssetCount: assetCache.size,
-    embeddedAssetDataUrlChars
+    embeddedAssetDataUrlChars,
+    mediaRightsManifest
   };
 }
 
