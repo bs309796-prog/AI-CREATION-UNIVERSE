@@ -43,3 +43,17 @@ test("selecting a layer on another page preserves that section as selected", () 
   assert.match(editor, /if \(preserveSectionSelectionPageRef\.current === activePageId\) \{\s*preserveSectionSelectionPageRef\.current = null;\s*return;/);
   assert.match(editor, /setSelectedSectionIds\(\[sectionId\]\)/);
 });
+
+test("adding, inserting and duplicating a section synchronize the active editor target with selection", () => {
+  assert.match(editor, /updatePage\(activePage\.id, \{ sections: \[\.\.\.activePage\.sections, section \] \}\);\s*setActiveSectionId\(section\.id\);\s*setSelectedSectionIds\(\[section\.id\]\);/);
+  assert.match(editor, /setActiveSectionId\(section\.id\);\s*setSelectedSectionIds\(\[section\.id\]\);\s*setMessage\(\"Reusable component inserted into the selected page\.\"/);
+  assert.match(editor, /setActiveSectionId\(duplicate\.id\);\s*setSelectedSectionIds\(\[duplicate\.id\]\);/);
+});
+
+test("clicking a rendered preview section makes it the sole active selection", () => {
+  assert.match(editor, /<section key=\{section\.id\} onClick=\{\(\) => \{ setActiveSectionId\(section\.id\); setSelectedSectionIds\(\[section\.id\]\); \}\}/);
+});
+
+test("applying a template clears stale section selection", () => {
+  assert.match(editor, /setActiveSectionId\(null\);\s*setSelectedSectionIds\(\[\]\);\s*setMessage\(/);
+});
