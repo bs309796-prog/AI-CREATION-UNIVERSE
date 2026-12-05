@@ -274,6 +274,24 @@ test("Folder import reads each selected file only once for CRC and asset process
   assert.equal(imageReads, 1);
 });
 
+test("Folder import rejects multiple root or nested media-rights manifests before reading bytes", async () => {
+  let reads = 0;
+  const html = fakeFolderFile("site/index.html", "<html><body>safe</body></html>");
+  const rootManifest = fakeFolderFile("site/MEDIA-RIGHTS.txt", "root rights");
+  const nestedManifest = fakeFolderFile("site/assets/MEDIA-RIGHTS.txt", "nested rights");
+  for (const file of [html, rootManifest, nestedManifest]) {
+    file.arrayBuffer = async () => {
+      reads += 1;
+      return new TextEncoder().encode(file.name.endsWith(".html") ? "<html><body>safe</body></html>" : "rights").buffer;
+    };
+  }
+  await assert.rejects(
+    () => prepareWebsiteFolderImport([html, rootManifest, nestedManifest], { DOMParserCtor: class {} }),
+    /more than one media-rights manifest/i
+  );
+  assert.equal(reads, 0);
+});
+
 test("Folder import rejects duplicate and traversal paths before reading file bytes", async () => {
   const file = fakeFolderFile("site/index.html", "<html></html>");
   const duplicate = { ...file };
