@@ -38,9 +38,9 @@ export function hasPreviewBypassPolicy(policies) {
 
 export function hasUnapprovedPreviewServiceAuthPolicy(policies, tokenId) {
   const normalizedTokenId = String(tokenId || "").trim();
-  return (Array.isArray(policies) ? policies : []).some(policy =>
-    policy?.decision === "non_identity" && (policy.include || []).some(rule =>
-      rule?.service_token?.token_id !== normalizedTokenId
-    )
-  );
+  return (Array.isArray(policies) ? policies : []).some(policy => {
+    if (policy?.decision !== "non_identity") return false;
+    const includes = Array.isArray(policy.include) ? policy.include : [];
+    return includes.length === 0 || includes.some(rule => rule?.service_token?.token_id !== normalizedTokenId);
+  });
 }
