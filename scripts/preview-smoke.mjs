@@ -81,19 +81,20 @@ for (let attempt = 1; attempt <= 18; attempt += 1) {
       throw permanentError("Preview JavaScript bundle has an unexpected content type.");
     }
 
-    const api = await fetchWithTimeout(new URL("/api/tournaments", baseUrl));
-    console.log(`Preview API isolation returned HTTP ${api.status}`);
-    if (api.status !== 503) {
-      const error = new Error(`Preview API isolation expected HTTP 503, received ${api.status}`);
-      error.permanent = true;
+    const api = await fetchWithTimeout(new URL("/api/preview-health", baseUrl));
+    console.log(`Preview API health returned HTTP ${api.status}`);
+    if (!api.ok) {
+      const error = new Error(`Preview API health returned HTTP ${api.status}`);
+      if (![502, 503, 504].includes(api.status)) error.permanent = true;
       throw error;
     }
     const apiData = await api.json();
-    if (!/isolated Preview D1/i.test(String(apiData.error || ""))) {
-      throw permanentError("Preview API did not return the expected D1 isolation response.");
+    if (apiData.success !== true || apiData.preview !== true ||
+        apiData.databaseAvailable !== true || apiData.previewDatabaseIsolated !== true) {
+      throw permanentError("Preview API health did not confirm the isolated Preview D1 binding.");
     }
 
-    console.log("Preview smoke test passed: app shell, built bundle, and API isolation are live.");
+    console.log("Preview smoke test passed: app shell, built bundle, and isolated Preview D1 health are live.");
     process.exit(0);
   } catch (error) {
     lastError = error;
