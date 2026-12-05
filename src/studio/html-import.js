@@ -36,9 +36,13 @@ export function countUnbundledAssetReferences(elements) {
 export function countUnbundledNavigationReferences(elements) {
   return Array.from(elements || []).filter(element => {
     const href = getAttribute(element, "href");
-    // Navigation accepts only the same durable schemes as safeLinkTarget;
-    // data: URLs are portable bytes for assets, but unsupported for page links.
-    return Boolean(href) && !/^(?:https:\/\/|#|mailto:|tel:)/i.test(href);
+    const safeHttps = /^https:\/\/[^\s"'<>]+$/i.test(href) && isSafeExternalHttpsReference(href);
+    const portableContact = /^mailto:[^@\s]+@[^@\s]+\.[^@\s]+$/i.test(href) ||
+      /^tel:\+?[0-9(). -]{3,30}$/i.test(href);
+    const fragment = /^#[A-Za-z][A-Za-z0-9_-]{0,80}$/.test(href);
+    // data: and blob: URLs are not navigation targets; credentialed HTTPS
+    // URLs are rejected by the same policy as CTA links.
+    return Boolean(href) && !(safeHttps || portableContact || fragment);
   }).length;
 }
 
