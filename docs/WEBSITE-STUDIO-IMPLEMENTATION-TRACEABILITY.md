@@ -861,3 +861,13 @@ Automated evidence: GitHub Actions run 46891241106 completed successfully: regre
 - Preview smoke failed at the initial homepage request with HTTP 403 from Cloudflare Access (cf-ray a64f57703cb8a1dd-MSP). This is an external access gate; no Preview app shell/API/browser/device behavior was verified.
 - WS-ED-014 and WS-ED-015 remain IN PROGRESS: automated source/test/build evidence is now green, but import UI, rendered images/CSS, ZIP/folder round-trip and Android/desktop acceptance remain outstanding. Do not mark DONE based on CI alone.
 - PR #13 remains OPEN/DRAFT/UNMERGED. Production main, Production D1, Access policies/secrets and live deployment unchanged. No paid plan/resources or spending.
+
+
+## 2026-12-05 — WS-ED-014/015 external form-associated control validation
+- Confirmed latest feature-branch push run `47463017962` checked out exact commit `cea0199e9457b97427644b8809cd1e430af0cf81` (which includes source `4c5a55d` and regression test `c62fade`). The new regression asserts that controls associated through the HTML `form` attribute outside the form subtree are disabled via `form.elements`.
+- Exact run job `145492892634`: provisioner syntax PASS; **485/485 tests PASS, 0 failed, 0 skipped**; Vite production build PASS (1,660 modules transformed, 2.22 s).
+- Build emitted a non-failing chunk-size warning: `index-CZ8XUcff.js` 605.91 kB (gzip 168.13 kB), above Vite's 500 kB warning threshold. Keep this as a separate performance follow-up; do not hide it by merely raising the threshold.
+- Preview smoke failed at the first app-shell request with HTTP 403, title `Error ・ Cloudflare Access`, cf-ray `a64f5a9ad97d147f-PDX`. This is the known Access gate; no deployed Preview app/API/browser/device runtime is verified.
+- WS-ED-014/015 remain IN PROGRESS: automated tests/build now pass for the external-control hardening, but manual standalone HTML/ZIP/folder import, image/CSS rendering, export round-trip and Android/desktop acceptance remain open.
+- PR #13 remains OPEN/DRAFT/UNMERGED; Production `main`, Production D1, Access policies/secrets and live deployment unchanged. No paid services or spending.
+- Next source audit: investigate the new 605.91 kB entry chunk and identify safe code-splitting opportunities without regressing Studio startup or existing lazy Website Studio loading. Preserve Preview runtime as BLOCKED until Access is owner-authorized under the zero-budget rule.
