@@ -365,7 +365,7 @@ test("media rights metadata is bounded, URL-safe and removed when its asset beco
   assert.equal(collected.sourceUrl, "https://source.example.test/photo");
   assert.equal(updateMediaMetadataAssignment({}, asset.id, { rightsStatus: "unknown", licenseUrl: "javascript:alert(1)" })[asset.id], undefined);
   assert.deepEqual(pruneMediaMetadataAssignments(assignments, []), {});
-  assert.deepEqual(pruneMediaMetadataAssignments(assignments, [asset]).[asset.id], undefined);
+  assert.deepEqual(pruneMediaMetadataAssignments(assignments, [asset]), assignments);
 });
 test("Website Studio exposes media ownership and licensing metadata controls", () => {
   assert.match(websiteStudioSource, /Media rights status/);
