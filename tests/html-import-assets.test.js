@@ -68,7 +68,7 @@ test("counts relative and ephemeral blob CSS references, excluding portable URLs
     ".svg{background:url(data:image/svg+xml;base64,PHN2Zz4=)}",
     ".invalid{background:url(mailto:private@example.com)}",
     ".escaped-url{background:u\\72l(assets/escaped.webp)}",
-    "@\\69mport theme.css;"
+    "@\\69mport 'theme.css';"
   ];
   assert.equal(countUnbundledCssReferences(css), 8);
 });
