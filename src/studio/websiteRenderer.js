@@ -1,5 +1,6 @@
 
 import { normalizeWebsiteSchema } from "./websiteSchema.js"; // Explicit extension for Node's ESM test runner.
+import { renderWebsiteMediaMarkup } from "./website-media-markup.js";
 
 function escapeHTML(value = "") {
   return String(value).replace(/[&<>"']/g, char => ({
@@ -103,6 +104,7 @@ function renderSection(section, registrationUrl, contactUrl) {
   const buttonText = escapeHTML(
     section.buttonText || "Get Started"
   );
+  const media = renderWebsiteMediaMarkup(section);
 
   if (section.type === "hero") {
     const buttonUrl = registrationUrl || contactUrl;
@@ -113,6 +115,7 @@ function renderSection(section, registrationUrl, contactUrl) {
           <span class="eyebrow">WELCOME</span>
           <h1>${title}</h1>
           <p>${subtitle}</p>
+        ${media}
           ${
             buttonUrl
               ? `<a class="button" href="${buttonUrl}">${buttonText}</a>`
@@ -135,6 +138,7 @@ function renderSection(section, registrationUrl, contactUrl) {
         <div class="section-inner">
           <h2>${title}</h2>
           <p>${content}</p>
+          ${media}
         </div>
       </section>
     `;
@@ -169,6 +173,7 @@ function renderSection(section, registrationUrl, contactUrl) {
         <div class="section-inner">
           <h2>${title}</h2>
           <p>${content}</p>
+          ${media}
 
           ${
             registrationUrl
@@ -185,6 +190,7 @@ function renderSection(section, registrationUrl, contactUrl) {
       <div class="section-inner">
         <h2>${title || "New Section"}</h2>
         <p>${content}</p>
+        ${media}
       </div>
     </section>
   `;
