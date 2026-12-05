@@ -17,7 +17,7 @@ import { countUnbundledAssetReferences, countUnbundledNavigationReferences, coun
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
 import { safeImageSource } from "./studio/website-images.js";
-import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite } from "./studio/media-library.js";
+import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, canReuseEmbeddedImage, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite } from "./studio/media-library.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify } from "./studio/website-normalization.js";
@@ -2234,6 +2234,10 @@ export default function WebsiteStudio({ onBack }) {
       : selectedMediaAsset.type === "audio" ? "audioUrl"
       : target === "hero" ? "heroBackgroundImage"
       : target === "icon" || selectedMediaAsset.type === "icon" ? "iconImage" : "image";
+    if (!canReuseEmbeddedImage(website, activeSection.id, field, selectedMediaAsset.source)) {
+      setMessage("This reuse would exceed the 900 KB embedded-image budget for reliable Cloud Save. Remove another embedded image or use a secure HTTPS image URL.", "warning");
+      return;
+    }
     updateSection(activeSection.id, { [field]: selectedMediaAsset.source });
     setMessage(`Applied ${selectedMediaAsset.name} to the selected section.`, "success");
   };
