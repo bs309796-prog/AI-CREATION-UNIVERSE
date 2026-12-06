@@ -1940,3 +1940,7 @@ At the end of every session append:
 ## 2026-12-06 — WS-MED-006 automated validation result
 - Exact-head workflow 47665993962 at 3d4ec8748c41613d5c6ca7117cb53f333909b455: 549/549 tests PASS; Vite build PASS (3.32s).
 - Preview smoke remains blocked by Cloudflare Access HTTP 403. Media Library playback enhancement is source + automated-test validated; browser/device playback acceptance remains open. WS-MED-006 stays IN PROGRESS.
+
+## 2026-12-06 — WS-007 Quick Start onboarding
+- Source commit e3b0991; regression test commit 5daadf9; register commit 9a6e179.
+- Beginner guide is now present in the editor UI with safe-backup warning and staged publish guidance. Exact-head tests/build pending. WS-007 remains IN PROGRESS.
