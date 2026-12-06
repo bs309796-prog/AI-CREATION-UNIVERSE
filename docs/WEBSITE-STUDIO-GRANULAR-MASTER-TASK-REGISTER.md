@@ -1566,3 +1566,10 @@ For every task update, record:
 - Preview smoke still fails before app runtime with Cloudflare Access HTTP 403 (cf-ray `a657e475aab2c572-IAD`). No browser/device acceptance or Preview D1 runtime is claimed. The retained manifest is preserved as source text only; metadata is deliberately not attached to assets by filename/display-name guesswork.
 - Status: source implemented + automated regression PASS; interactive Preview/browser acceptance BLOCKED by Access. WS-ED-014/015 remain IN PROGRESS, not DONE. One-entry HTML import limitation remains separately open for scope reconciliation.
 - PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, live deployment, Access policies/secrets and billing unchanged. No paid resources or spending.
+
+
+## 2026-12-06 — 20-hour accelerated completion directive
+- Owner has set a maximum target of **20 focused work hours within three days** for Website Studio completion.
+- This directive changes prioritization and pace only; it does not downgrade the master scope, erase open tasks, or permit unsupported DONE statuses. Reuse verified work and avoid duplicate implementation.
+- Prioritize functional completion and data integrity; batch regression tests and documentation with each change. Keep Preview/browser/device acceptance and Cloudflare Access blockers explicit. No paid plan, security bypass, Production merge/deployment, or D1 mutation is authorized by this schedule request.
+- Next open technical priority carried forward: safe deterministic media-rights import/round-trip behavior, then remaining Media Library lifecycle/quota and editor interaction acceptance requirements.
