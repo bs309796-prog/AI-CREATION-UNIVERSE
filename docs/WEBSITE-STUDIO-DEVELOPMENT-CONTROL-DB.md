@@ -921,3 +921,11 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Preview smoke still fails before app runtime with Cloudflare Access HTTP 403 (cf-ray `a657e475aab2c572-IAD`). No browser/device acceptance or Preview D1 runtime is claimed. The retained manifest is preserved as source text only; metadata is deliberately not attached to assets by filename/display-name guesswork.
 - Status: source implemented + automated regression PASS; interactive Preview/browser acceptance BLOCKED by Access. WS-ED-014/015 remain IN PROGRESS, not DONE. One-entry HTML import limitation remains separately open for scope reconciliation.
 - PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, live deployment, Access policies/secrets and billing unchanged. No paid resources or spending.
+
+
+## 2026-12-06 — Owner-directed 20-hour accelerated completion target
+- Owner instruction: target completion of Website Studio within **20 total focused work hours**, with a maximum calendar window of three days. This is an execution target, not permission to misreport completion or bypass release gates.
+- Execution policy: preserve all verified existing work; do not rebuild accepted features. Prioritize remaining master-scope requirements by dependency and user value; combine tightly related implementation/test/documentation changes; avoid cosmetic expansion that does not close a master-plan requirement.
+- Maintain the existing evidence rules: no task is DONE from source changes alone; exact-head tests/build must pass; Preview/browser/device acceptance remains separately recorded. Cloudflare Access HTTP 403 is a known external blocker; do not bypass it, weaken security, buy a plan, or alter Production to force a green result.
+- Every completed subtask must be recorded in this DB, the control ledger and granular task register. Keep the owner-facing sequence and zero-budget/Production safety constraints intact.
+- Resume pointer remains the first incomplete Website Studio requirement in the granular register; next technical priority is safe, deterministic handling of imported media-rights records and related ZIP/folder/private-JSON round-trip coverage, followed by remaining media lifecycle and editor interaction requirements. No completion percentage is inferred by this timebox directive.
