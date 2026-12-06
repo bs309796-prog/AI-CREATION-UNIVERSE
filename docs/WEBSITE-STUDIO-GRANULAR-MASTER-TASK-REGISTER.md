@@ -89,7 +89,7 @@ Then: consolidated Testing, Bug Fixing, Accessibility, Performance, Security Aud
 | WS-MED-003 | Icon upload/URL and rendering | IMPLEMENTED — UNVERIFIED | Source recorded; current regression |
 | WS-MED-004 | Custom font upload/embed with safe file limits | IMPLEMENTED — UNVERIFIED | WOFF2/WOFF/TTF/OTF recorded; security test |
 | WS-MED-005 | Central media library, folders, search, reuse and deletion | PENDING | Verify current implementation; complete gaps |
-| WS-MED-006 | Video/audio media handling, embed validation and previews | PENDING | Define formats, limits, privacy and playback behavior |
+| WS-MED-006 | Video/audio media handling, embed validation and previews | IN PROGRESS | HTTPS media URL validation and section-level video/audio previews already exist. Added selected-asset Media Library previews using native controls, preload=none, and no-referrer; exact-head automated validation pending. Confirm supported formats, captions, privacy and browser/device playback before DONE. |
 | WS-MED-007 | Blog articles, drafts, publish/schedule and editing | IMPLEMENTED — UNVERIFIED | CMS source recorded; current runtime acceptance |
 | WS-MED-008 | Blog categories, tags, slugs, search, pagination and details | IMPLEMENTED — UNVERIFIED | CMS source recorded; test edge cases |
 | WS-MED-009 | Blog safe Markdown, images and SEO metadata | IMPLEMENTED — UNVERIFIED | CMS source recorded; security/runtime tests |
