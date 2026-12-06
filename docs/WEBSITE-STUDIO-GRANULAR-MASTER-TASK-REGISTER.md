@@ -1550,3 +1550,10 @@ For every task update, record:
 - Zero-budget safety remains in force. No Access policy, service token, GitHub secret, Production setting, D1 configuration, paid plan, R2 resource, merge or Production deployment was changed. Do not bypass or weaken Preview Access.
 - Continue safe source-level Step 1 tasks while Preview browser/device acceptance remains BLOCKED. Current import limitation: `MEDIA-RIGHTS.txt` is retained as text and shown to the user, but is not automatically attached to imported media; do not infer asset identity from filenames or display names. Multi-page ZIP import remains explicitly limited to one entry HTML page and needs scope reconciliation.
 - Next: continue the WS-ED-014/015 import safety/round-trip work and the outstanding WS-MED-012 media lifecycle/quota audit; preserve manual Preview/runtime acceptance as blocked until a supported no-cost Access path exists. No Website Studio completion percentage or 100% claim is made from this CI result.
+
+
+## 2026-12-06 — Documentation-head validation after synchronized diary update
+- Synchronized diary update head `b22a4681917328e08d9f736522597fd79a7dac4c` triggered workflow #2012 (`47598707791`), job `145921712778`; exact checked-out head matches this commit.
+- Provisioner syntax PASS; full regression suite **544/544 PASS, 0 failed, 0 cancelled, 0 skipped**; Vite production build PASS in 2.33 s.
+- Preview smoke still fails on the initial Cloudflare Pages Preview request with HTTP 403 Cloudflare Access (cf-ray `a657e13b2d6101e1-IAD`). The app shell, bundle and Preview health/D1 runtime remain unverified; no browser/device acceptance is inferred.
+- This documentation-only commit changes no application code. PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, Access policy/secrets, DNS and live deployment unchanged; no spending or paid resources.
