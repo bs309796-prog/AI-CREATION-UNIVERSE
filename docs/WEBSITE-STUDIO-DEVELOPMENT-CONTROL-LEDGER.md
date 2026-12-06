@@ -1927,3 +1927,9 @@ At the end of every session append:
 - Exact-head workflow 47665142636: 548/548 tests PASS; Vite build PASS.
 - Preview smoke failed at Cloudflare Access HTTP 403 (Error - Cloudflare Access; cf-ray a65c366e58aca130-IAD). Preview app runtime remains NOT VERIFIED; no Access policy bypass or change was made.
 - Export now preserves original imported rights records and appends the current generated rights manifest without recursive duplication. Automatic ID-based restoration/application to imported media remains OPEN. WS-MED-012 and WS-ED-014/015 remain IN PROGRESS.
+
+
+## 2026-12-06 — WS-MED-006 selected-asset previews
+- Source commit 8b16c7f; regression test commit 53a1d9e.
+- Added user-controlled native video/audio preview in Media Library, with preload=none and no-referrer.
+- Exact-head test/build validation pending. WS-MED-006 remains IN PROGRESS; no runtime/device acceptance is claimed.
