@@ -1944,3 +1944,9 @@ At the end of every session append:
 ## 2026-12-06 — WS-007 Quick Start onboarding
 - Source commit e3b0991; regression test commit 5daadf9; register commit 9a6e179.
 - Beginner guide is now present in the editor UI with safe-backup warning and staged publish guidance. Exact-head tests/build pending. WS-007 remains IN PROGRESS.
+
+
+## 2026-12-06 — WS-007 exact-head validation result
+- Exact source/test head `1375695cd6aacb8e2bacd8c84ae2a89ce54c946d`, workflow #2042 (`47666216072`): Preview provisioner syntax PASS; **550/550 regression tests PASS, 0 failed/cancelled/skipped**; Vite production build PASS (1663 modules, 2.30s).
+- Preview smoke failed at the first homepage request with HTTP 403 / Cloudflare Access (`cf-ray a65c4b543e711331-IAD`). App shell, JS bundle and Preview health/D1 runtime were not reached. Browser/device acceptance remains BLOCKED.
+- WS-007 is source + automated-test/build validated, but remains IN PROGRESS pending interactive/browser acceptance and remaining onboarding/destructive-action review. PR #13 remains draft/unmerged; Production unchanged.
