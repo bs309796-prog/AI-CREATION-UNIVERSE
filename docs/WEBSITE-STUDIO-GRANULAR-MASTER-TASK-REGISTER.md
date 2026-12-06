@@ -1541,3 +1541,12 @@ For every task update, record:
 ## 2026-12-06 — CI #2008 test assertion correction
 - CI #2008 ran 544 regression tests: 543 passed, 1 failed. The only failure was the newly added source-neutral notice test: its RegExp escaped the literal dot twice, so it searched for a backslash rather than the actual dot. This was a test assertion defect; the source wording change itself was not implicated.
 - Corrected the assertion to use direct string inclusion/exclusion checks. Awaiting a fresh CI run; do not claim pass until verified. No Preview smoke test or Production deployment claimed.
+
+
+## 2026-12-06 — Latest exact-head validation: 544 tests and Preview Access blocker
+- Development branch HEAD at validation: `d9761499e2768b52275f9e32d9792f45775c62f7`; PR #13 remains OPEN / DRAFT / UNMERGED, base `website-studio-completion`. Production `main` remains separate and unchanged.
+- GitHub Actions run #2009 (`47555941603`), job `145786064677`, checked out the exact branch HEAD. Preview-provisioner syntax check PASS; regression suite **544/544 PASS, 0 failed, 0 cancelled, 0 skipped**; `npm run build` PASS (Vite 6.4.6, 1663 modules).
+- The only failed step was `Smoke test deployed Cloudflare Preview`: the first request to `https://website-studio-step1-editor-accessibility.ai-creation-universe.pages.dev` returned HTTP 403 with Cloudflare Access error page (cf-ray `a6553b2c6bc3b5f2-SJC`). The application shell, JS bundle, Preview health API and Preview D1 runtime were not reached or verified. This is an Access gate failure, not an app regression-test or build failure.
+- Zero-budget safety remains in force. No Access policy, service token, GitHub secret, Production setting, D1 configuration, paid plan, R2 resource, merge or Production deployment was changed. Do not bypass or weaken Preview Access.
+- Continue safe source-level Step 1 tasks while Preview browser/device acceptance remains BLOCKED. Current import limitation: `MEDIA-RIGHTS.txt` is retained as text and shown to the user, but is not automatically attached to imported media; do not infer asset identity from filenames or display names. Multi-page ZIP import remains explicitly limited to one entry HTML page and needs scope reconciliation.
+- Next: continue the WS-ED-014/015 import safety/round-trip work and the outstanding WS-MED-012 media lifecycle/quota audit; preserve manual Preview/runtime acceptance as blocked until a supported no-cost Access path exists. No Website Studio completion percentage or 100% claim is made from this CI result.
