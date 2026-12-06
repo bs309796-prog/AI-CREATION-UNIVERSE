@@ -4437,6 +4437,17 @@ export default function WebsiteStudio({ onBack }) {
         </div>
         <div className="ws-studio-intro-art" aria-hidden="true"><div className="ws-studio-orbit"></div><div className="ws-studio-window"><div></div><i></i><i></i><i></i><b></b></div><span>LIVE BUILDER</span></div>
       </section>
+      <details className="studio-panel" style={{ margin: "0 0 14px", padding: "12px 16px" }}>
+        <summary style={{ cursor: "pointer", fontWeight: 800, minHeight: 44, display: "flex", alignItems: "center" }}>New here? Quick start guide</summary>
+        <ol style={{ margin: "10px 0 8px", paddingLeft: 22, lineHeight: 1.7 }}>
+          <li><strong>Describe your website:</strong> enter the goal, business or topic, audience and preferred style in the AI Generator, then generate a starting draft.</li>
+          <li><strong>Build your pages:</strong> use Pages Manager to add or rename pages, then add, edit and reorder sections. Select a section to change its content and design.</li>
+          <li><strong>Check every screen:</strong> switch between desktop, tablet and mobile preview. Review links, images, forms, accessibility and the Pre-publish Quality Check.</li>
+          <li><strong>Save a backup:</strong> use Save Local or Save to Cloud, and export a Private JSON backup before major changes. The private backup contains sensitive owner credentials; never share it publicly.</li>
+          <li><strong>Publish when ready:</strong> export a Website ZIP for independent hosting, or use Publish / Update Website after reviewing the domain, contact inbox and publishing settings.</li>
+        </ol>
+        <p style={{ margin: 0, fontSize: 12, opacity: 0.85 }}>Tip: work page by page. Save after important milestones. The automated quality check is helpful, but it does not replace testing the published website on real devices.</p>
+      </details>
       <div className="ws-studio-toolbar" style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 18 }}>
         <button style={buttonStyle} onClick={onBack}>← Back</button>
         <h2 style={{ margin: 0, flex: 1 }}>Website Studio</h2>
