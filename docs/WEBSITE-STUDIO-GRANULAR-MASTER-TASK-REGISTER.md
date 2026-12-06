@@ -1573,3 +1573,10 @@ For every task update, record:
 - This directive changes prioritization and pace only; it does not downgrade the master scope, erase open tasks, or permit unsupported DONE statuses. Reuse verified work and avoid duplicate implementation.
 - Prioritize functional completion and data integrity; batch regression tests and documentation with each change. Keep Preview/browser/device acceptance and Cloudflare Access blockers explicit. No paid plan, security bypass, Production merge/deployment, or D1 mutation is authorized by this schedule request.
 - Next open technical priority carried forward: safe deterministic media-rights import/round-trip behavior, then remaining Media Library lifecycle/quota and editor interaction acceptance requirements.
+
+
+## 2026-12-06 — WS-MED-012 imported rights-manifest export retention
+- Added bounded preservation of the imported MEDIA-RIGHTS.txt record during Website ZIP export. Current project media rights are regenerated and combined with the preserved original record; repeated export does not duplicate either section.
+- Exact-head validation 47665142636 at 36c61ba7d29a5fcce0d424e3c0d4cc4ea45d0798: 548/548 tests PASS, 0 failed/skipped; Vite production build PASS.
+- Cloudflare Preview smoke remains blocked by Access HTTP 403; no runtime/browser/device acceptance is claimed.
+- Status remains IN PROGRESS: safe ID-based rights metadata restoration/application to imported assets and real Preview acceptance remain open. Preserve the user-facing notice that retained records are not automatically matched or legally verified.
