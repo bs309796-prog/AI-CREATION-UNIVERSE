@@ -471,3 +471,21 @@ export function buildMediaRightsManifest(assets) {
   }
   return lines.join("\n");
 }
+
+
+const PRESERVED_IMPORTED_MEDIA_RIGHTS_MARKER = "\n\n[ACU_PRESERVED_IMPORTED_MEDIA_RIGHTS_V1]\n";
+
+export function buildExportedMediaRightsManifest(assets, importedValue) {
+  const generated = buildMediaRightsManifest(assets);
+  const imported = normalizeImportedMediaRightsManifest(importedValue).trim();
+  const markerIndex = imported.indexOf(PRESERVED_IMPORTED_MEDIA_RIGHTS_MARKER);
+  // Keep the original imported record as a stable source section. Rebuild the
+  // generated section on every export so repeated import/export cycles do not
+  // recursively duplicate the previous generated manifest.
+  const preservedOriginal = markerIndex >= 0
+    ? imported.slice(markerIndex + PRESERVED_IMPORTED_MEDIA_RIGHTS_MARKER.length).trim()
+    : imported;
+  if (!generated) return preservedOriginal;
+  if (!preservedOriginal) return generated;
+  return generated + PRESERVED_IMPORTED_MEDIA_RIGHTS_MARKER + preservedOriginal;
+}
