@@ -1933,3 +1933,6 @@ At the end of every session append:
 - Source commit 8b16c7f; regression test commit 53a1d9e.
 - Added user-controlled native video/audio preview in Media Library, with preload=none and no-referrer.
 - Exact-head test/build validation pending. WS-MED-006 remains IN PROGRESS; no runtime/device acceptance is claimed.
+
+## 2026-12-06 — WS-MED-005 source audit
+- Verified source and focused regression coverage for media upload/URL intake, folders, search/filter, reuse, deduplication, safe deletion/reference cleanup and quota enforcement. Register updated to IN PROGRESS pending exact-head validation and real browser/device acceptance.
