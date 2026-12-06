@@ -19,6 +19,7 @@ import {
   normalizeMediaMetadataAssignments,
   updateMediaMetadataAssignment,
   buildMediaRightsManifest,
+  buildExportedMediaRightsManifest,
   normalizeImportedMediaRightsManifest,
   updateMediaAssetMetadataInWebsite,
   getEmbeddedImagePayloadSize,
@@ -428,6 +429,27 @@ test("media rights manifest exports attribution without exposing embedded data U
 test("Website ZIP export includes the private media rights and attribution manifest", () => {
   assert.match(websiteStudioSource, /zip\.file\("MEDIA-RIGHTS\.txt", mediaRightsManifest\)/);
   assert.match(websiteStudioSource, /buildMediaRightsManifest\(collectWebsiteMediaAssets\(website\)\)/);
+});
+
+
+test("ZIP export preserves an imported rights record when no current media assets exist", () => {
+  const imported = "MEDIA RIGHTS & ATTRIBUTION RECORD\\nAsset ID: imported-1\\nRights status: owned";
+  assert.equal(buildExportedMediaRightsManifest([], imported), imported);
+});
+
+test("ZIP export combines current rights with retained imported records without recursive duplication", () => {
+  const assets = [{
+    id: "current-1", name: "Current image", type: "image",
+    source: "https://cdn.example.test/current.webp", rightsStatus: "original"
+  }];
+  const imported = "MEDIA RIGHTS & ATTRIBUTION RECORD\\nAsset ID: imported-1\\nRights status: owned";
+  const first = buildExportedMediaRightsManifest(assets, imported);
+  assert.ok(first.includes("Asset ID: current-1"));
+  assert.ok(first.includes("Asset ID: imported-1"));
+  const second = buildExportedMediaRightsManifest(assets, first);
+  assert.equal(second, first);
+  assert.equal((second.match(/Asset ID: current-1/g) || []).length, 1);
+  assert.equal((second.match(/Asset ID: imported-1/g) || []).length, 1);
 });
 
 test("Media Library shows standalone asset and embedded-image storage quotas", () => {
