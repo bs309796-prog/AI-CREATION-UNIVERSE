@@ -355,3 +355,16 @@ test("pre-publish security audit scans custom font metadata used in exported CSS
   assert.ok(start >= 0 && end > start, "public export security payload must exist");
   assert.match(source.slice(start, end), /customFonts:\s*website\.customFonts/);
 });
+
+
+test("Website Studio provides a beginner quick-start guide with safe backup and publish guidance", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  assert.match(source, /New here\? Quick start guide/);
+  assert.match(source, /Describe your website/);
+  assert.match(source, /Build your pages/);
+  assert.match(source, /Check every screen/);
+  assert.match(source, /Save a backup/);
+  assert.match(source, /never share it publicly/);
+  assert.match(source, /Publish when ready/);
+});
