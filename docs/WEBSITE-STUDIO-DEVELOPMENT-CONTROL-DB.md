@@ -957,3 +957,11 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 ## 2026-12-06 — WS-007 beginner onboarding guide
 - Added a collapsible Quick Start guide at the top of Website Studio. It explains AI generation, page/section editing, responsive checks, backup practices (including a warning not to share Private JSON because it contains sensitive owner credentials), and publishing preparation.
 - Added a source regression test. Exact-head automated validation is pending; contextual help, destructive-action confirmations and real-user acceptance remain open.
+
+
+## 2026-12-06 — WS-007 exact-head automated validation
+- Development branch exact HEAD: `1375695cd6aacb8e2bacd8c84ae2a89ce54c946d`; GitHub Actions feature-branch workflow #2042 (`47666216072`) checked out this head.
+- Preview provisioner syntax check PASS; regression suite **550/550 PASS, 0 failed, 0 cancelled, 0 skipped**; `npm run build` PASS (Vite 6.4.6, 1663 modules; build completed in 2.30s).
+- The final deployed Preview smoke step FAILED before reaching the application: HTTP 403, Cloudflare Access error page, cf-ray `a65c4b543e711331-IAD`. App shell, JS bundle, Preview health API and D1 runtime were not verified. This is an Access gate, not a test/build regression.
+- WS-007 Quick Start onboarding implementation and its source regression are automated-test/build validated. Keep task IN PROGRESS pending contextual interaction, destructive-action confirmation review and real Preview/browser/device acceptance. Do not infer end-to-end acceptance from source tests.
+- PR #13 remains OPEN / DRAFT / UNMERGED; Production `main`, live site, D1, Access policy/secrets and billing unchanged. No merge, deployment, paid resource or security bypass.
