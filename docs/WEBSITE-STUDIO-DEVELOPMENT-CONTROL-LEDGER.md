@@ -1904,3 +1904,12 @@ At the end of every session append:
 - Provisioner syntax PASS; full regression suite **544/544 PASS, 0 failed, 0 cancelled, 0 skipped**; Vite production build PASS in 2.33 s.
 - Preview smoke still fails on the initial Cloudflare Pages Preview request with HTTP 403 Cloudflare Access (cf-ray `a657e13b2d6101e1-IAD`). The app shell, bundle and Preview health/D1 runtime remain unverified; no browser/device acceptance is inferred.
 - This documentation-only commit changes no application code. PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, Access policy/secrets, DNS and live deployment unchanged; no spending or paid resources.
+
+
+## 2026-12-06 — WS-ED-014/015 imported rights-record retention implemented and validated
+- Added bounded normalization for imported `MEDIA-RIGHTS.txt` text (100 KB maximum; strips BOM and NUL bytes). ZIP/folder import now carries this record into the new Website Studio project model; project normalization retains it across project save/load and private JSON backup. The Media Library shows the retained original record in a read-only, selectable text area with an explicit warning that it is not auto-matched to imported files and is not legal verification.
+- Implementation commit: `9cc520529f1552e5518ddb8ccb30351a4c3f8d50`. Initial test run #2014 (`47598870455`) found one source-pattern assertion mismatch (545/546); corrected the test to direct string checks in commit `fc81546f4d2c81edf7d43fdc70ee061fbe06d9b5`.
+- Exact code+test head workflow #2015 (`47598912649`), job `145922351331`: provisioner syntax PASS; **546/546 tests PASS, 0 failed, 0 cancelled, 0 skipped**; Vite production build PASS in 2.58 s.
+- Preview smoke still fails before app runtime with Cloudflare Access HTTP 403 (cf-ray `a657e475aab2c572-IAD`). No browser/device acceptance or Preview D1 runtime is claimed. The retained manifest is preserved as source text only; metadata is deliberately not attached to assets by filename/display-name guesswork.
+- Status: source implemented + automated regression PASS; interactive Preview/browser acceptance BLOCKED by Access. WS-ED-014/015 remain IN PROGRESS, not DONE. One-entry HTML import limitation remains separately open for scope reconciliation.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, live deployment, Access policies/secrets and billing unchanged. No paid resources or spending.
