@@ -1936,3 +1936,7 @@ At the end of every session append:
 
 ## 2026-12-06 — WS-MED-005 source audit
 - Verified source and focused regression coverage for media upload/URL intake, folders, search/filter, reuse, deduplication, safe deletion/reference cleanup and quota enforcement. Register updated to IN PROGRESS pending exact-head validation and real browser/device acceptance.
+
+## 2026-12-06 — WS-MED-006 automated validation result
+- Exact-head workflow 47665993962 at 3d4ec8748c41613d5c6ca7117cb53f333909b455: 549/549 tests PASS; Vite build PASS (3.32s).
+- Preview smoke remains blocked by Cloudflare Access HTTP 403. Media Library playback enhancement is source + automated-test validated; browser/device playback acceptance remains open. WS-MED-006 stays IN PROGRESS.
