@@ -949,3 +949,7 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 ## 2026-12-06 — WS-MED-005 central media library source audit
 - Confirmed source/UI coverage for project media upload and secure HTTPS URL intake, name/alt/rights editing, folder assignment and filtering, search by name/alt/folder, media type filtering, section reuse, deduplication, reference-safe deletion, and storage quotas.
 - Existing focused tests cover these behaviors in tests/website-studio-media-library.test.js. WS-MED-005 moved from PENDING to IN PROGRESS, not DONE, because real browser/device acceptance remains unavailable behind Preview Access HTTP 403.
+
+## 2026-12-06 — WS-MED-006 exact-head validation
+- Exact source/test head 3d4ec8748c41613d5c6ca7117cb53f333909b455, workflow 47665993962: 549/549 tests passed, 0 failed/skipped; Vite production build passed in 3.32s.
+- New regression test verifies the selected Media Library video/audio previews are user-controlled, lazy (preload=none) and use no-referrer. Preview smoke still failed with Cloudflare Access HTTP 403; no app runtime/device acceptance is claimed.
