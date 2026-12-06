@@ -444,7 +444,7 @@ export function removeMediaAssetFromWebsite(website, asset) {
 
 export function normalizeImportedMediaRightsManifest(value) {
   if (typeof value !== "string") return "";
-  return value.replace(/^\\uFEFF/, "").replace(/\\u0000/g, "").slice(0, 100000);
+  return value.replace(/^\uFEFF/, "").replace(/\u0000/g, "").slice(0, 100000);
 }
 
 export function buildMediaRightsManifest(assets) {

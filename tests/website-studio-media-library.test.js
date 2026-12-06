@@ -444,7 +444,7 @@ test("imported rights-manifest notice is source-neutral for ZIP and folder impor
 
 
 test("normalizes and bounds imported media-rights records for durable project retention", () => {
-  const raw = "\\uFEFFMEDIA RIGHTS & ATTRIBUTION RECORD\\nAsset ID: image-1\\nRights status: owned\\u0000";
+  const raw = String.fromCharCode(0xfeff) + "MEDIA RIGHTS & ATTRIBUTION RECORD\\nAsset ID: image-1\\nRights status: owned" + String.fromCharCode(0);
   assert.equal(normalizeImportedMediaRightsManifest(raw), "MEDIA RIGHTS & ATTRIBUTION RECORD\\nAsset ID: image-1\\nRights status: owned");
   assert.equal(normalizeImportedMediaRightsManifest(null), "");
   assert.equal(normalizeImportedMediaRightsManifest(""), "");
@@ -452,8 +452,8 @@ test("normalizes and bounds imported media-rights records for durable project re
 });
 
 test("Website Studio persists and visibly exposes retained imported rights records", () => {
-  assert.match(websiteStudioSource, /importedMediaRightsManifest: normalizeImportedMediaRightsManifest\\(input\\.importedMediaRightsManifest\\)/);
-  assert.match(websiteStudioSource, /importedMediaRightsManifest: normalizeImportedMediaRightsManifest\\(imported\\.mediaRightsManifest\\)/);
-  assert.match(websiteStudioSource, /Retained imported media-rights record/);
-  assert.match(websiteStudioSource, /aria-label="Retained imported media-rights manifest" readOnly/);
+  assert.ok(websiteStudioSource.includes("importedMediaRightsManifest: normalizeImportedMediaRightsManifest(input.importedMediaRightsManifest)"));
+  assert.ok(websiteStudioSource.includes("importedMediaRightsManifest: normalizeImportedMediaRightsManifest(imported.mediaRightsManifest)"));
+  assert.ok(websiteStudioSource.includes("Retained imported media-rights record"));
+  assert.ok(websiteStudioSource.includes('aria-label="Retained imported media-rights manifest" readOnly'));
 });
