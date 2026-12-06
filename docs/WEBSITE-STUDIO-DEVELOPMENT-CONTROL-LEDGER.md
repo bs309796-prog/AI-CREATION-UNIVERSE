@@ -1920,3 +1920,10 @@ At the end of every session append:
 - Preserve existing verified functionality; work only on genuinely open requirements. Prioritize blocking functional requirements, round-trip/data integrity, security, then interaction polish. Batch related source/tests/docs to reduce overhead.
 - Do not bypass Cloudflare Access, weaken authentication, change Production, activate paid resources, or claim browser/device acceptance from CI alone. The known Access HTTP 403 remains explicitly BLOCKED until a supported zero-cost route exists.
 - Synchronize this ledger, the DB and granular register after each completed subtask; verify each saved document. Resume from the first open task in the granular register.
+
+
+## 2026-12-06 — WS-MED-012 / ZIP rights-manifest export retention
+- Source: 055c394; Website Studio export integration: 6e852d8; regression tests: 24b6ef7; corrected assertion: 36c61ba.
+- Exact-head workflow 47665142636: 548/548 tests PASS; Vite build PASS.
+- Preview smoke failed at Cloudflare Access HTTP 403 (Error - Cloudflare Access; cf-ray a65c366e58aca130-IAD). Preview app runtime remains NOT VERIFIED; no Access policy bypass or change was made.
+- Export now preserves original imported rights records and appends the current generated rights manifest without recursive duplication. Automatic ID-based restoration/application to imported media remains OPEN. WS-MED-012 and WS-ED-014/015 remain IN PROGRESS.
