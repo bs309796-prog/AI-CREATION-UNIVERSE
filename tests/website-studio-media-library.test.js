@@ -330,6 +330,13 @@ test("standalone library storage deduplicates the same embedded image across ima
 });
 
 
+test("Media Library provides lazy, user-controlled video and audio previews", () => {
+  assert.match(websiteStudioSource, /selectedMediaAsset\.type === "video" && <video aria-label=\{\s*"Preview video:/);
+  assert.match(websiteStudioSource, /selectedMediaAsset\.type === "audio" && <audio aria-label=\{\s*"Preview audio:/);
+  assert.match(websiteStudioSource, /controls preload="none" playsInline referrerPolicy="no-referrer"/);
+  assert.match(websiteStudioSource, /controls preload="none" referrerPolicy="no-referrer"/);
+});
+
 test("Website Studio exposes safe section video and audio URL controls with previews and captions", () => {
   assert.match(websiteStudioSource, /ws-section-video-url/);
   assert.match(websiteStudioSource, /ws-section-audio-url/);
