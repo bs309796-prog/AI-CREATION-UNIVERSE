@@ -1913,3 +1913,10 @@ At the end of every session append:
 - Preview smoke still fails before app runtime with Cloudflare Access HTTP 403 (cf-ray `a657e475aab2c572-IAD`). No browser/device acceptance or Preview D1 runtime is claimed. The retained manifest is preserved as source text only; metadata is deliberately not attached to assets by filename/display-name guesswork.
 - Status: source implemented + automated regression PASS; interactive Preview/browser acceptance BLOCKED by Access. WS-ED-014/015 remain IN PROGRESS, not DONE. One-entry HTML import limitation remains separately open for scope reconciliation.
 - PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, live deployment, Access policies/secrets and billing unchanged. No paid resources or spending.
+
+
+## 2026-12-06 — Accelerated execution target (owner instruction)
+- Target: finish Website Studio within **20 focused work hours / no more than three calendar days**. This is a schedule target, not a waiver of correctness, security, automated validation, Preview/runtime evidence, or owner approval gates.
+- Preserve existing verified functionality; work only on genuinely open requirements. Prioritize blocking functional requirements, round-trip/data integrity, security, then interaction polish. Batch related source/tests/docs to reduce overhead.
+- Do not bypass Cloudflare Access, weaken authentication, change Production, activate paid resources, or claim browser/device acceptance from CI alone. The known Access HTTP 403 remains explicitly BLOCKED until a supported zero-cost route exists.
+- Synchronize this ledger, the DB and granular register after each completed subtask; verify each saved document. Resume from the first open task in the granular register.
