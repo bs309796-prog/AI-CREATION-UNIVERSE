@@ -953,3 +953,7 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 ## 2026-12-06 — WS-MED-006 exact-head validation
 - Exact source/test head 3d4ec8748c41613d5c6ca7117cb53f333909b455, workflow 47665993962: 549/549 tests passed, 0 failed/skipped; Vite production build passed in 3.32s.
 - New regression test verifies the selected Media Library video/audio previews are user-controlled, lazy (preload=none) and use no-referrer. Preview smoke still failed with Cloudflare Access HTTP 403; no app runtime/device acceptance is claimed.
+
+## 2026-12-06 — WS-007 beginner onboarding guide
+- Added a collapsible Quick Start guide at the top of Website Studio. It explains AI generation, page/section editing, responsive checks, backup practices (including a warning not to share Private JSON because it contains sensitive owner credentials), and publishing preparation.
+- Added a source regression test. Exact-head automated validation is pending; contextual help, destructive-action confirmations and real-user acceptance remain open.
