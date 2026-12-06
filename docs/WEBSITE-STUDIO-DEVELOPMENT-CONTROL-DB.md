@@ -938,3 +938,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Preview smoke remains blocked by Cloudflare Access HTTP 403 (title: Error - Cloudflare Access, cf-ray a65c366e58aca130-IAD). This is not app-shell/runtime acceptance. Do not bypass or weaken Access; browser/device acceptance remains blocked.
 - The preceding exact-head run 47665049457 exposed one stale source assertion; it was corrected in the subsequent test commit. The 548/548 result above is the corrected exact-head evidence.
 - Current limitation remains: manifest records are retained and re-exported, but are not automatically matched/applied to imported media assets. Do not mark WS-MED-012 or WS-ED-014/015 complete.
+
+
+## 2026-12-06 — WS-MED-006 Media Library playback enhancement
+- Audited existing media catalog UI: HTTPS video/audio URL validation, section playback controls/captions, Media Library selection and reuse were already present.
+- Added inline selected-asset previews in the Media Library for video and audio using native controls, preload=none (no automatic media fetch/playback), and referrerPolicy=no-referrer.
+- Added a source regression test for lazy/user-controlled previews. Exact-head CI is pending; no completion status is claimed.
+- No Production changes, paid resources, external media uploads or Access policy changes.
