@@ -428,7 +428,7 @@ test("media rights manifest exports attribution without exposing embedded data U
 });
 test("Website ZIP export includes the private media rights and attribution manifest", () => {
   assert.match(websiteStudioSource, /zip\.file\("MEDIA-RIGHTS\.txt", mediaRightsManifest\)/);
-  assert.match(websiteStudioSource, /buildMediaRightsManifest\(collectWebsiteMediaAssets\(website\)\)/);
+  assert.ok(websiteStudioSource.includes("buildExportedMediaRightsManifest(collectWebsiteMediaAssets(website), website.importedMediaRightsManifest)"));
 });
 
 
