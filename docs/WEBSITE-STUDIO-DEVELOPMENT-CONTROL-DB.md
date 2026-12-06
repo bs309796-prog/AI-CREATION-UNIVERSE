@@ -929,3 +929,12 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Maintain the existing evidence rules: no task is DONE from source changes alone; exact-head tests/build must pass; Preview/browser/device acceptance remains separately recorded. Cloudflare Access HTTP 403 is a known external blocker; do not bypass it, weaken security, buy a plan, or alter Production to force a green result.
 - Every completed subtask must be recorded in this DB, the control ledger and granular task register. Keep the owner-facing sequence and zero-budget/Production safety constraints intact.
 - Resume pointer remains the first incomplete Website Studio requirement in the granular register; next technical priority is safe, deterministic handling of imported media-rights records and related ZIP/folder/private-JSON round-trip coverage, followed by remaining media lifecycle and editor interaction requirements. No completion percentage is inferred by this timebox directive.
+
+
+## 2026-12-06 — Imported media-rights ZIP export retention validation
+- Implemented buildExportedMediaRightsManifest() so ZIP export retains the imported source manifest alongside freshly generated current-project rights data; repeated export replaces the generated section rather than recursively duplicating it.
+- Added regression tests for preservation when the current media catalog is empty, combined current/imported records, and idempotent repeated export.
+- Exact branch head 36c61ba7d29a5fcce0d424e3c0d4cc4ea45d0798, workflow 47665142636: 548/548 tests passed, 0 failed, 0 skipped; Vite production build passed.
+- Preview smoke remains blocked by Cloudflare Access HTTP 403 (title: Error - Cloudflare Access, cf-ray a65c366e58aca130-IAD). This is not app-shell/runtime acceptance. Do not bypass or weaken Access; browser/device acceptance remains blocked.
+- The preceding exact-head run 47665049457 exposed one stale source assertion; it was corrected in the subsequent test commit. The 548/548 result above is the corrected exact-head evidence.
+- Current limitation remains: manifest records are retained and re-exported, but are not automatically matched/applied to imported media assets. Do not mark WS-MED-012 or WS-ED-014/015 complete.
