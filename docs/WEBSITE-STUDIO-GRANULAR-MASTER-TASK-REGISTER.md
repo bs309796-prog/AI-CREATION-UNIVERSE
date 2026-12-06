@@ -1580,3 +1580,9 @@ For every task update, record:
 - Exact-head validation 47665142636 at 36c61ba7d29a5fcce0d424e3c0d4cc4ea45d0798: 548/548 tests PASS, 0 failed/skipped; Vite production build PASS.
 - Cloudflare Preview smoke remains blocked by Access HTTP 403; no runtime/browser/device acceptance is claimed.
 - Status remains IN PROGRESS: safe ID-based rights metadata restoration/application to imported assets and real Preview acceptance remain open. Preserve the user-facing notice that retained records are not automatically matched or legally verified.
+
+
+## 2026-12-06 — WS-007 exact-head validation
+- Exact head `1375695cd6aacb8e2bacd8c84ae2a89ce54c946d`, workflow #2042 (`47666216072`): **550/550 tests passed**, zero failures/cancellations/skips; production Vite build passed (1663 modules, 2.30s).
+- Cloudflare Preview smoke returned HTTP 403 Access denial before app shell/runtime; no browser/device acceptance is recorded. WS-007 remains IN PROGRESS until contextual interaction and Preview/browser acceptance are completed.
+- PR #13 remains OPEN/DRAFT/UNMERGED; Production `main` and D1 unchanged. No Access bypass or paid resource used.
