@@ -18,7 +18,7 @@ import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
 import { safeImageSource } from "./studio/website-images.js";
 import { renderWebsiteMediaMarkup } from "./studio/website-media-markup.js";
-import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, stableMediaId, safeVideoUrl, safeAudioUrl, safeVideoCaptionsUrl, canReuseEmbeddedImage, getEmbeddedImagePayloadSize, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite, pruneMediaFolderAssignments, pruneMediaMetadataAssignments, buildMediaRightsManifest } from "./studio/media-library.js";
+import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, stableMediaId, safeVideoUrl, safeAudioUrl, safeVideoCaptionsUrl, canReuseEmbeddedImage, getEmbeddedImagePayloadSize, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite, pruneMediaFolderAssignments, pruneMediaMetadataAssignments, buildMediaRightsManifest, normalizeImportedMediaRightsManifest } from "./studio/media-library.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify } from "./studio/website-normalization.js";
@@ -482,6 +482,7 @@ function normalizeWebsite(input, identityFallback = null) {
     mediaLibraryAssets,
     mediaFolders: pruneMediaFolderAssignments(normalizeMediaFolders(input.mediaFolders), mediaCatalog),
     mediaMetadata: pruneMediaMetadataAssignments(normalizeMediaMetadataAssignments(input.mediaMetadata), mediaCatalog),
+    importedMediaRightsManifest: normalizeImportedMediaRightsManifest(input.importedMediaRightsManifest),
     reusableComponents,
     seo: {
       title: String(input.seo?.title || base.seo.title).slice(0, 150),
@@ -3875,6 +3876,7 @@ export default function WebsiteStudio({ onBack }) {
         js: "",
         react: ""
       },
+      importedMediaRightsManifest: normalizeImportedMediaRightsManifest(imported.mediaRightsManifest),
       pages: [{
         id: makeId(),
         title: "Home",
@@ -4482,6 +4484,11 @@ export default function WebsiteStudio({ onBack }) {
           <button type="button" style={buttonStyle} onClick={() => iconRef.current?.click()} disabled={!activeSection}>Upload icon to selected section</button>
           <button type="button" style={buttonStyle} onClick={() => customFontRef.current?.click()}>Upload custom font</button>
         </div>
+        {website.importedMediaRightsManifest && <div role="note" style={{ marginTop: 12, padding: 12, border: "1px solid #64748b", borderRadius: 10 }}>
+          <strong>Retained imported media-rights record</strong>
+          <p style={{ margin: "4px 0 8px", fontSize: 12, opacity: 0.85 }}>This original record is saved with the project and private backup. It is not automatically matched to imported files or applied as verified rights metadata. Review the Asset IDs and attribution before publishing.</p>
+          <textarea aria-label="Retained imported media-rights manifest" readOnly rows={6} value={website.importedMediaRightsManifest} style={{ ...inputStyle, fontFamily: "monospace", fontSize: 12 }} />
+        </div>}
         {selectedMediaAsset && <div style={{ marginTop: 12, padding: 12, border: "1px solid #64748b", borderRadius: 10 }}>
           {(selectedMediaAsset.rightsStatus === "unknown" || selectedMediaAsset.rightsStatus === "permission-pending" || selectedMediaAsset.rightsStatus === "client-provided") && <p role="note" style={{ width: "100%", margin: "0 0 8px", color: "#fbbf24", fontSize: 12 }}>Usage rights need review before publishing. Confirm ownership or permission and record any required attribution.</p>}
           <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>

@@ -442,6 +442,11 @@ export function removeMediaAssetFromWebsite(website, asset) {
 }
 
 
+export function normalizeImportedMediaRightsManifest(value) {
+  if (typeof value !== "string") return "";
+  return value.replace(/^\\uFEFF/, "").replace(/\\u0000/g, "").slice(0, 100000);
+}
+
 export function buildMediaRightsManifest(assets) {
   const rows = (Array.isArray(assets) ? assets : []).filter(asset => asset && MEDIA_ASSET_TYPES.has(asset.type));
   if (!rows.length) return "";
