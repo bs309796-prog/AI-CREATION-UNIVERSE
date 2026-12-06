@@ -945,3 +945,7 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Added inline selected-asset previews in the Media Library for video and audio using native controls, preload=none (no automatic media fetch/playback), and referrerPolicy=no-referrer.
 - Added a source regression test for lazy/user-controlled previews. Exact-head CI is pending; no completion status is claimed.
 - No Production changes, paid resources, external media uploads or Access policy changes.
+
+## 2026-12-06 — WS-MED-005 central media library source audit
+- Confirmed source/UI coverage for project media upload and secure HTTPS URL intake, name/alt/rights editing, folder assignment and filtering, search by name/alt/folder, media type filtering, section reuse, deduplication, reference-safe deletion, and storage quotas.
+- Existing focused tests cover these behaviors in tests/website-studio-media-library.test.js. WS-MED-005 moved from PENDING to IN PROGRESS, not DONE, because real browser/device acceptance remains unavailable behind Preview Access HTTP 403.
