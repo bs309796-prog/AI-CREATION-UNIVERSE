@@ -54,3 +54,10 @@ test("Nexus config points only to independent D1 and KV targets", () => {
   assert.match(config, /bebf2c53e635407fa946add0aae60fa1/);
   assert.doesNotMatch(config, /acu-main-db|7748e174-b1ff-4d00-ae99-33155bd2dafb/);
 });
+
+test("player media API uses the isolated KV binding rather than R2", () => {
+  const media = readFileSync(file("functions/api/player/media.js"), "utf8");
+  assert.match(media, /PROFILE_MEDIA\.put/);
+  assert.match(media, /PROFILE_MEDIA\.getWithMetadata/);
+  assert.doesNotMatch(media, /writeHttpMetadata/);
+});
