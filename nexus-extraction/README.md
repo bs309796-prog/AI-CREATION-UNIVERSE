@@ -28,3 +28,8 @@ Build from this directory with `npm install`, `npm test` and `npm run build`. Cl
 
 
 KV namespace: `nexus-profile-media` (`bebf2c53e635407fa946add0aae60fa1`), bound to preview and production configs. Player media uses KV `put` and `getWithMetadata`; the latest deployment must be rebuilt before this binding and implementation are active in the preview.
+
+
+## Public tournament website
+
+The standalone entrypoint now includes a responsive Nexus public landing page with the esports hero, tournament cards loaded from `/api/tournaments`, Player Login, how-to-compete steps, and the legacy quick-registration form posting to `/api/register`. The Player Account and Admin Dashboard remain separate screens inside the standalone Nexus app. Because the original exported Website Studio HTML was not present in Git or available from the phone, the public landing page is reconstructed from the tracked API/UI source and the historical design brief; it is not claimed to be a byte-for-byte copy of the missing export.
