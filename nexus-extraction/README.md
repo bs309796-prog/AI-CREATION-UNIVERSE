@@ -9,7 +9,7 @@ A separate Cloudflare D1 database `nexus-esports-db` (`4f49f12c-27b9-4ba5-9798-5
 ## Remaining before deployment
 
 - The app has not been deployed and is not ready for public cutover.
-- The player media API requires the `PROFILE_MEDIA` R2 binding. Cloudflare currently reports that R2 must first be enabled in the dashboard; do not enable or purchase anything without checking free-plan and billing implications. Media upload remains pending until a free-compatible bucket/binding is verified.
+- Player profile media now uses a dedicated Workers KV namespace (`nexus-profile-media`) bound as `PROFILE_MEDIA`, avoiding R2 activation and paid storage. This uses the free KV allowance; monitor usage and never upgrade or purchase automatically.
 - `ADMIN_PASSWORD` must be configured as a separate Nexus secret; do not blindly reuse the ACU secret.
 - Player session hashes were copied, but cookies are host-only. Players should expect to sign in again after Nexus moves to its own hostname.
 - Reconcile live writes at cutover, re-run all row-count and relationship checks, test player/admin flows, and only then consider removing Nexus routes from ACU.
@@ -25,3 +25,6 @@ Build from this directory with `npm install`, `npm test` and `npm run build`. Cl
 - Cloudflare Pages build and deploy stages: success.
 - Production deployments are disabled. The project only accepts the `separate-nexus-from-acu` preview branch.
 - This Pages project is currently connected to the ACU GitHub repository with root directory `/nexus-extraction`; source code is isolated by directory and project, but a separate GitHub repository has not yet been created.
+
+
+KV namespace: `nexus-profile-media` (`bebf2c53e635407fa946add0aae60fa1`), bound to preview and production configs. Player media uses KV `put` and `getWithMetadata`; the latest deployment must be rebuilt before this binding and implementation are active in the preview.
