@@ -15,3 +15,13 @@ A separate Cloudflare D1 database `nexus-esports-db` (`4f49f12c-27b9-4ba5-9798-5
 - Reconcile live writes at cutover, re-run all row-count and relationship checks, test player/admin flows, and only then consider removing Nexus routes from ACU.
 
 Build from this directory with `npm install`, `npm test` and `npm run build`. Cloudflare Pages can later use this directory as its root once the independent repository/project configuration is finalized.
+
+
+## Isolated Cloudflare Pages preview
+
+- Project: `nexus-esports` (ID `e758f01d-4f4c-4ad2-997b-5bea8c3c0617`)
+- Preview deployment: https://0165c9ab.nexus-esports-bs7.pages.dev
+- Deployment ID: `0165c9ab-8350-4b71-9ed9-ffa2831d5e3f`
+- Cloudflare Pages build and deploy stages: success.
+- Production deployments are disabled. The project only accepts the `separate-nexus-from-acu` preview branch.
+- This Pages project is currently connected to the ACU GitHub repository with root directory `/nexus-extraction`; source code is isolated by directory and project, but a separate GitHub repository has not yet been created.
