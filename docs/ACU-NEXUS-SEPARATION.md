@@ -37,6 +37,9 @@ The current codebase also names AI Image Studio, AI Video Studio and AI Voice St
 
 ## Nexus boundary
 
+Historical project evidence: Nexus was created/exported from ACU Website Studio as an HTML website artifact; the exported HTML was downloaded to the owner's phone. Earlier implementation notes state that the registration API expected the site to be hosted on the same Cloudflare project, and that the exported HTML called `/api/register` while authenticated tournament joining used `/api/tournament-join`. This explains the current coupling: the website artifact is conceptually a separate customer-created site, but its backend endpoints were hosted inside ACU. No independent Nexus GitHub repository or dedicated Nexus D1 database has been verified in the connected account. Therefore the migration must extract the exported site and its tournament backend/data into an independent Nexus deployment, not assume an already separate repo exists.
+
+
 Nexus Esports Tournament is a separate website/project that may be created and managed using ACU Website Studio. It is not an ACU built-in platform module. Nexus owns its separate public site/runtime, player accounts, tournament administration, registrations, teams, matches, results, leaderboard, APIs, database and resources. ACU Website Studio remains a general-purpose website builder and can manage Nexus as an independent project artifact.
 
 ## Confirmed Nexus-specific source coupling in ACU baseline
