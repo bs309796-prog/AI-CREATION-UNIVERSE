@@ -973,3 +973,11 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Cloudflare Access provisioning was NOT dispatched; no Access policy, secrets, Preview D1, Production D1, DNS, billing, or production deployment was changed. No secret values were requested or exposed.
 - PR #13 remains OPEN / DRAFT / UNMERGED. Website Studio Step 1 remains IN PROGRESS; source changes are not accepted until exact-head CI, Preview runtime, and browser/device interaction are verified.
 - Next: inspect run `48478064497`; fix any test/build failure on this branch; then address the missing `CF_ACCESS_SERVICE_TOKEN_ID` GitHub Actions secret through GitHub's protected Secrets UI (never paste its value in chat). Only after a successful read-only review and explicit owner authorization should the protected `preview-access` workflow be considered. Re-run Preview smoke and manual editor acceptance afterward.
+
+
+## 2026-12-10 — Exact-head automated result and remaining Preview blocker
+- Feature-branch validation run #2052 (`48478172051`) checked out the latest documentation-updated branch head `95d48187d0a093853d72df4b1c6138a1990f4b59`.
+- Result: **551/551 regression tests PASS; 0 failed; 0 skipped.** Preview provisioner syntax check PASS. Vite production build PASS (1663 modules, 3.33s).
+- The overall workflow remains FAILED at the separate deployed Preview smoke step: HTTP 403 Cloudflare Access denial (`cf-ray a679c66c5bb764aa-IAD`). This means the app shell/runtime and D1 were not reached; no browser/device acceptance is claimed.
+- Exact code head `322d178064a53989988e267ef2c5ba398dc2a95f` also passed the same 551 tests and build in run #2051 (`48478064497`), with the same Preview HTTP 403. The correction separates the Service Token resource ID from the Client ID/Secret, but Cloudflare policy has not been provisioned or changed.
+- Next action: keep Step 1 IN PROGRESS. Add the Service Token resource ID as protected GitHub Actions secret `CF_ACCESS_SERVICE_TOKEN_ID` (never share its value in chat); then inspect the protected workflow configuration and obtain explicit approval before any Access policy write. Re-run Preview smoke after the authorized Access correction. No production merge/deployment, paid resource, Access bypass or database change.
