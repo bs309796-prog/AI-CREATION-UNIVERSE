@@ -1,43 +1,34 @@
-# Live D1 Read-Only Preservation Baseline
+# Live D1 preservation baseline
 
-Captured: 10 December 2026 (read-only Cloudflare D1 query)
-Database: `acu-main-db`
-Database UUID: `7748e174-b1ff-4d00-ae99-33155bd2dafb`
-ACU Wrangler binding: `DB`
+Captured 10 December 2026 by read-only Cloudflare D1 queries.
 
-## Live schema discovery
+ACU source database: `acu-main-db` (`7748e174-b1ff-4d00-ae99-33155bd2dafb`), bound as `DB` in ACU `wrangler.jsonc`.
 
-The live D1 database currently contains these 15 user/application tables:
-`acu_media_usage`, `admin_audit_logs`, `match_results`, `matches`, `notifications`, `player_sessions`, `players`, `team_members`, `teams`, `test_check`, `tournament_players`, `tournament_registrations`, `tournaments`, `website_contact_messages`, `website_contact_owners`.
+Live ACU D1 tables (15): `acu_media_usage`, `admin_audit_logs`, `match_results`, `matches`, `notifications`, `player_sessions`, `players`, `team_members`, `teams`, `test_check`, `tournament_players`, `tournament_registrations`, `tournaments`, `website_contact_messages`, `website_contact_owners`.
 
-The live database did not list `website_cloud_projects` or `website_cloud_project_versions`, despite the checked-in migration `0002_website_cloud_projects.sql`. This discrepancy must be investigated separately; do not assume that migration was applied.
+Observed Nexus-related row counts: players 5; player_sessions 2; tournaments 2; tournament_players 5; legacy tournament_registrations 1; teams 1; team_members 2; matches 2; match_results 3.
 
-## Read-only row counts captured
+The checked-in migration `0002_website_cloud_projects.sql` defines `website_cloud_projects` and `website_cloud_project_versions`, but neither table appears in the live D1 table list. Investigate separately; do not assume migration application.
 
-| Table / group | Rows |
-|---|---:|
-| players | 5 |
-| player_sessions | 2 |
-| tournaments | 2 |
-| tournament_players | 5 |
-| tournament_registrations (legacy form) | 1 |
-| teams | 1 |
-| team_members | 2 |
-| matches | 2 |
-| match_results | 3 |
+## Independent target provisioned
 
-These are current observed counts at capture time, not historical estimates. Player records and session data are sensitive; do not expose row contents in public documentation or copy session tokens as plaintext. The app stores only hashed player session tokens in the database.
+A new empty Cloudflare D1 database was created for the extracted Nexus app:
+- Name: `nexus-esports-db`
+- UUID: `4f49f12c-27b9-4ba5-9798-5b2c74046894`
+- Primary region: APAC
+- Read replication: disabled
+- Current state at creation: 0 tables, 0 data rows.
 
-## Critical boundary
+This is an empty destination only. It is not yet bound to any Worker/Pages project and contains no copied records. No source rows were moved, changed or deleted. The source `acu-main-db` remains bound to ACU.
 
-The above D1 is the ACU-bound database and currently contains Nexus tournament/player data. This proves the Nexus runtime data is not yet isolated. Do not detach `DB`, rename the binding, change API routing, delete rows, or drop tables until an independent Nexus database has been provisioned and verified.
+## Safety notes
 
-The discovery queries were SELECT-only. D1 metadata reported `changed_db=false` and `rows_written=0`; no database records were changed by this audit.
+The discovery queries were SELECT-only; D1 metadata reported `changed_db=false` and `rows_written=0`. The D1 export API warns that an in-progress export may make the source database unavailable while running. Because ACU must remain available, no potentially blocking export was started. Before cutover, use a controlled backup/export window or another verified non-disruptive copy procedure, then verify all row counts and relationships. Player records and session hashes are sensitive; never publish row contents or plaintext session tokens.
 
-## Next safe technical steps
+## Next steps
 
-1. Recover all D1 schema definitions, indexes, triggers and foreign keys for the 13 Nexus-related tables (including legacy registrations, sessions, audit logs and notifications); also inspect `test_check` and `acu_media_usage` before deciding ownership.
-2. Take a verified D1 export/backup using the supported Cloudflare D1 export mechanism before any migration.
-3. Create a standalone Nexus app and independent D1 database only on free resources and only if account limits allow.
-4. Import the schema and data into the new database, compare every table count, validate foreign-key relationships, and test login, tournaments, registrations, teams, matches, results and admin flows.
-5. Leave original ACU D1 intact as rollback until independent Nexus acceptance and a separately approved cutover.
+1. Recover full schema, indexes, triggers and foreign keys for all Nexus-owned tables; inspect `test_check` and `acu_media_usage` before assigning ownership.
+2. Capture a verified source backup without interrupting ACU, then import schema and records into `nexus-esports-db`.
+3. Compare every source/target table count and validate foreign-key relationships.
+4. Build and test an independent Nexus deployment using the new DB binding and separately configured secrets.
+5. Only after end-to-end acceptance, remove Nexus-only imports/routes/API from ACU in the separation branch. Preserve the original ACU D1 unchanged as rollback until approved cutover.
