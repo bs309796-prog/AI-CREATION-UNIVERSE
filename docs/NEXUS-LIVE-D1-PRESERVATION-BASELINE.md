@@ -48,3 +48,10 @@ The source database was read only during copying; no source rows were deleted or
 ## Safety status
 
 No ACU source code, production bindings, secrets, deployments or source D1 records have been changed. All extraction code changes remain on `separate-nexus-from-acu`; the live ACU deployment remains protected.
+
+
+## Isolated preview deployment
+
+Cloudflare Pages project `nexus-esports` (ID `e758f01d-4f4c-4ad2-997b-5bea8c3c0617`) was created with root directory `/nexus-extraction`, D1 binding `DB` pointing only to the new Nexus database, and production deployments disabled. Preview deployment `0165c9ab-8350-4b71-9ed9-ffa2831d5e3f` completed successfully at https://0165c9ab.nexus-esports-bs7.pages.dev. It is built from branch `separate-nexus-from-acu`; ACU Pages configuration was not changed.
+
+The deployment build log confirms Vite built the app and Cloudflare compiled the Pages Functions bundle. End-to-end browser/API testing remains pending; successful deployment is not full functional acceptance.
