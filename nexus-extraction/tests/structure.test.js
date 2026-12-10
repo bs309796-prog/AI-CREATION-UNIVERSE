@@ -1,0 +1,63 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+
+const requiredFiles = [
+  "src/main.jsx",
+  "src/PlayerAuth.jsx",
+  "src/AdminDashboard.jsx",
+  "src/AdminMatchManager.jsx",
+  "src/AdminResultsManager.jsx",
+  "src/style.css",
+  "functions/api/register.js",
+  "functions/api/tournaments.js",
+  "functions/api/tournament-join.js",
+  "functions/api/leaderboard.js",
+  "functions/api/teams.js",
+  "functions/api/team-join.js",
+  "functions/api/player/_auth.js",
+  "functions/api/player/login.js",
+  "functions/api/player/logout.js",
+  "functions/api/player/me.js",
+  "functions/api/player/matches.js",
+  "functions/api/player/media.js",
+  "functions/api/player/profile.js",
+  "functions/api/player/signup.js",
+  "functions/api/player/tournaments.js",
+  "functions/api/admin/login.js",
+  "functions/api/admin/logout.js",
+  "functions/api/admin/matches.js",
+  "functions/api/admin/registrations.js",
+  "functions/api/admin/results.js",
+  "functions/api/admin/tournaments.js",
+  "functions/api/admin/verify.js",
+  "migrations/0001_nexus_schema.sql",
+  "wrangler.jsonc"
+];
+
+test("Nexus standalone extraction contains every identified UI/API source", () => {
+  for (const file of requiredFiles) assert.equal(existsSync(file), true, `Missing ${file}`);
+});
+
+test("standalone entrypoint does not import ACU platform modules", () => {
+  const entry = readFileSync("src/main.jsx", "utf8");
+  assert.match(entry, /from ["']\.\/PlayerAuth["']/);
+  assert.match(entry, /from ["']\.\/AdminDashboard["']/);
+  assert.doesNotMatch(entry, /WebsiteStudio|DashboardHome|WorkspacePages/);
+});
+
+test("Nexus migration includes all 11 extracted data tables", () => {
+  const migration = readFileSync("migrations/0001_nexus_schema.sql", "utf8");
+  for (const table of [
+    "players", "player_sessions", "tournaments", "tournament_players",
+    "tournament_registrations", "teams", "team_members", "matches",
+    "match_results", "notifications", "admin_audit_logs"
+  ]) assert.match(migration, new RegExp(`CREATE TABLE IF NOT EXISTS ${table}\\b`));
+});
+
+test("Nexus config points only to the independent D1 target", () => {
+  const config = readFileSync("wrangler.jsonc", "utf8");
+  assert.match(config, /nexus-esports-db/);
+  assert.match(config, /4f49f12c-27b9-4ba5-9798-5b2c74046894/);
+  assert.doesNotMatch(config, /acu-main-db|7748e174-b1ff-4d00-ae99-33155bd2dafb/);
+});
