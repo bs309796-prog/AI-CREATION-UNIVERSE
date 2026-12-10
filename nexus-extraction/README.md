@@ -20,8 +20,8 @@ Build from this directory with `npm install`, `npm test` and `npm run build`. Cl
 ## Isolated Cloudflare Pages preview
 
 - Project: `nexus-esports` (ID `e758f01d-4f4c-4ad2-997b-5bea8c3c0617`)
-- Preview deployment: https://0165c9ab.nexus-esports-bs7.pages.dev
-- Deployment ID: `0165c9ab-8350-4b71-9ed9-ffa2831d5e3f`
+- Preview deployment: https://ee56d8c5.nexus-esports-bs7.pages.dev
+- Deployment ID: `ee56d8c5-949c-4eac-a0f5-a27bcb6d178c`
 - Cloudflare Pages build and deploy stages: success.
 - Production deployments are disabled. The project only accepts the `separate-nexus-from-acu` preview branch.
 - This Pages project is currently connected to the ACU GitHub repository with root directory `/nexus-extraction`; source code is isolated by directory and project, but a separate GitHub repository has not yet been created.
@@ -33,3 +33,6 @@ KV namespace: `nexus-profile-media` (`bebf2c53e635407fa946add0aae60fa1`), bound 
 ## Public tournament website
 
 The standalone entrypoint now includes a responsive Nexus public landing page with the esports hero, tournament cards loaded from `/api/tournaments`, Player Login, how-to-compete steps, and the legacy quick-registration form posting to `/api/register`. The Player Account and Admin Dashboard remain separate screens inside the standalone Nexus app. Because the original exported Website Studio HTML was not present in Git or available from the phone, the public landing page is reconstructed from the tracked API/UI source and the historical design brief; it is not claimed to be a byte-for-byte copy of the missing export.
+
+
+Latest preview build (10 Dec 2026): `ee56d8c5-949c-4eac-a0f5-a27bcb6d178c` — build and deploy succeeded after adding the public tournament landing page and KV-backed player media. Production deployments remain disabled.
