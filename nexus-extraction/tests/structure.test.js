@@ -61,3 +61,12 @@ test("player media API uses the isolated KV binding rather than R2", () => {
   assert.match(media, /PROFILE_MEDIA\.getWithMetadata/);
   assert.doesNotMatch(media, /writeHttpMetadata/);
 });
+
+test("public landing page loads tournaments and preserves legacy registration", () => {
+  const entry = readFileSync(file("src/main.jsx"), "utf8");
+  assert.match(entry, /fetch\(["']\/api\/tournaments["']/);
+  assert.match(entry, /fetch\(["']\/api\/register["']/);
+  assert.match(entry, /Featured/);
+  assert.match(entry, /Join now/);
+  assert.match(entry, /Player Login/);
+});
