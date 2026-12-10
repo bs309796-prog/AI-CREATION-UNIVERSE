@@ -1,9 +1,17 @@
 # Nexus Esports — extraction workspace
 
-This folder is a non-production extraction workspace on the protected `separate-nexus-from-acu` branch. It contains an exact source snapshot of the Nexus-specific Player Account, Admin Dashboard, Match Manager, Results Manager and their Pages Functions APIs, plus an independent app shell.
+This is a non-production standalone app workspace on the protected `separate-nexus-from-acu` branch. It contains source snapshots of the Nexus Player Account, Admin Dashboard, Match Manager, Results Manager and their Pages Functions APIs, with an independent React/Vite app shell and Pages configuration.
 
-The target Cloudflare D1 database `nexus-esports-db` is newly provisioned and empty. The ACU production `main` branch and `acu-main-db` remain untouched.
+## Data migration status
 
-**Not deployed and not ready for cutover.** The live D1 schema/data still needs a verified non-disruptive backup and import. The player media API also requires its original `PROFILE_MEDIA` R2 binding to be identified and configured for the standalone app. `ADMIN_PASSWORD` must be set as a separate Nexus secret; never reuse the ACU secret blindly. Validate all endpoint paths, session cookies, security headers, assets and flows before production.
+A separate Cloudflare D1 database `nexus-esports-db` (`4f49f12c-27b9-4ba5-9798-5b2c74046894`, APAC) has been created. Its Nexus schema and indexes were applied from `migrations/0001_nexus_schema.sql`. Current records were copied from ACU `acu-main-db` without changing the source. All 11 table row counts match the source and `PRAGMA foreign_key_check` returned no violations. The original ACU database still contains all original records and remains bound to ACU.
 
-Build from this directory with `npm install` and `npm run build`. Cloudflare Pages can later use this directory as its root directory once the independent repository/project configuration is finalized.
+## Remaining before deployment
+
+- The app has not been deployed and is not ready for public cutover.
+- The player media API requires the `PROFILE_MEDIA` R2 binding. Cloudflare currently reports that R2 must first be enabled in the dashboard; do not enable or purchase anything without checking free-plan and billing implications. Media upload remains pending until a free-compatible bucket/binding is verified.
+- `ADMIN_PASSWORD` must be configured as a separate Nexus secret; do not blindly reuse the ACU secret.
+- Player session hashes were copied, but cookies are host-only. Players should expect to sign in again after Nexus moves to its own hostname.
+- Reconcile live writes at cutover, re-run all row-count and relationship checks, test player/admin flows, and only then consider removing Nexus routes from ACU.
+
+Build from this directory with `npm install`, `npm test` and `npm run build`. Cloudflare Pages can later use this directory as its root once the independent repository/project configuration is finalized.
