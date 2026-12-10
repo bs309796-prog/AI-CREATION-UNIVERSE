@@ -92,3 +92,14 @@ test("manual workflow dispatch isolates Preview Access from all other provisioni
   assert.doesNotMatch(workflow, /inputs\.operation == 'shared-hosting'/);
   assert.match(accessJob, /inputs\.operation == 'preview-access'/);
 });
+
+
+test("Access provisioning uses a distinct Service Token resource ID secret", async () => {
+  const script = await readFile(new URL("../scripts/provision-preview-access.mjs", import.meta.url), "utf8");
+  const workflow = await readFile(new URL("../.github/workflows/website-studio-build.yml", import.meta.url), "utf8");
+  assert.match(script, /process\.env\.CF_ACCESS_SERVICE_TOKEN_ID/);
+  assert.doesNotMatch(script, /process\.env\.CF_ACCESS_CLIENT_ID/);
+  assert.match(workflow, /CF_ACCESS_SERVICE_TOKEN_ID: \$\{\{ secrets\.CF_ACCESS_SERVICE_TOKEN_ID \}\}/);
+  assert.match(workflow, /CF_ACCESS_CLIENT_ID: \$\{\{ secrets\.CF_ACCESS_CLIENT_ID \}\}/);
+  assert.match(workflow, /CF_ACCESS_CLIENT_SECRET: \$\{\{ secrets\.CF_ACCESS_CLIENT_SECRET \}\}/);
+});
