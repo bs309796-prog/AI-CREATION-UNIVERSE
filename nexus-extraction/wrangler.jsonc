@@ -1,0 +1,14 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "nexus-esports",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-11-29",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nexus-esports-db",
+      "database_id": "4f49f12c-27b9-4ba5-9798-5b2c74046894",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
