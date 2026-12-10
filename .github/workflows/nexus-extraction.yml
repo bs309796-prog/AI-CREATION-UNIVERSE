@@ -28,4 +28,5 @@ jobs:
           cache: npm
           cache-dependency-path: nexus-extraction/package.json
       - run: npm install --no-audit --no-fund
+      - run: npm test
       - run: npm run build
