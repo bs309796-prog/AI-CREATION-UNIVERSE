@@ -46,9 +46,11 @@ test("Nexus migration includes all 11 extracted data tables", () => {
   ]) assert.match(migration, new RegExp(`CREATE TABLE IF NOT EXISTS ${table}\\b`));
 });
 
-test("Nexus config points only to the independent D1 target", () => {
+test("Nexus config points only to independent D1 and KV targets", () => {
   const config = readFileSync(file("wrangler.jsonc"), "utf8");
   assert.match(config, /nexus-esports-db/);
   assert.match(config, /4f49f12c-27b9-4ba5-9798-5b2c74046894/);
+  assert.match(config, /PROFILE_MEDIA/);
+  assert.match(config, /bebf2c53e635407fa946add0aae60fa1/);
   assert.doesNotMatch(config, /acu-main-db|7748e174-b1ff-4d00-ae99-33155bd2dafb/);
 });
