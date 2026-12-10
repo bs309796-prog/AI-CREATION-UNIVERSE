@@ -163,14 +163,15 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PREVIEW_ACCESS_EMAIL: ${{ secrets.PREVIEW_ACCESS_EMAIL }}
+          CF_ACCESS_SERVICE_TOKEN_ID: ${{ secrets.CF_ACCESS_SERVICE_TOKEN_ID }}
           CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
           CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: |
-          if [ -n "$CF_API_TOKEN" ] && [ -n "$CF_ACCOUNT_ID" ] && [ -n "$PREVIEW_ACCESS_EMAIL" ] && [ -n "$CF_ACCESS_CLIENT_ID" ] && [ -n "$CF_ACCESS_CLIENT_SECRET" ]; then
+          if [ -n "$CF_API_TOKEN" ] && [ -n "$CF_ACCOUNT_ID" ] && [ -n "$PREVIEW_ACCESS_EMAIL" ] && [ -n "$CF_ACCESS_SERVICE_TOKEN_ID" ] && [ -n "$CF_ACCESS_CLIENT_ID" ] && [ -n "$CF_ACCESS_CLIENT_SECRET" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Add PREVIEW_ACCESS_EMAIL and CF_ACCESS_CLIENT_ID/CF_ACCESS_CLIENT_SECRET as GitHub Actions secrets before configuring owner and CI Preview Access."
+            echo "::warning::Add PREVIEW_ACCESS_EMAIL, CF_ACCESS_SERVICE_TOKEN_ID, CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET as GitHub Actions secrets before configuring owner and CI Preview Access."
           fi
       - name: Create and verify owner and CI Service Auth policies
         if: steps.credentials.outputs.ready == 'true'
@@ -178,5 +179,5 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PREVIEW_ACCESS_EMAIL: ${{ secrets.PREVIEW_ACCESS_EMAIL }}
-          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_SERVICE_TOKEN_ID: ${{ secrets.CF_ACCESS_SERVICE_TOKEN_ID }}
         run: node scripts/provision-preview-access.mjs
