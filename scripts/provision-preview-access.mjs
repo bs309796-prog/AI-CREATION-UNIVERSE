@@ -5,7 +5,7 @@ const API = "https://api.cloudflare.com/client/v4";
 const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 const OWNER_EMAIL = String(process.env.PREVIEW_ACCESS_EMAIL || "").trim().toLowerCase();
-const SERVICE_TOKEN_ID = String(process.env.CF_ACCESS_CLIENT_ID || "").trim();
+const SERVICE_TOKEN_ID = String(process.env.CF_ACCESS_SERVICE_TOKEN_ID || "").trim();
 const PROJECT_NAME = "ai-creation-universe";
 const PREVIEW_DOMAIN = "*.ai-creation-universe.pages.dev";
 
@@ -34,7 +34,7 @@ async function main() {
     throw new Error("Set PREVIEW_ACCESS_EMAIL to the owner's sign-in email as a protected GitHub Actions secret.");
   }
   if (!SERVICE_TOKEN_ID) {
-    throw new Error("Set CF_ACCESS_CLIENT_ID to the GitHub Actions Preview Service Token ID as a protected secret.");
+    throw new Error("Set CF_ACCESS_SERVICE_TOKEN_ID to the Cloudflare Access Service Token resource ID as a protected GitHub Actions secret.");
   }
 
   const listed = await cloudflare("/accounts/" + ACCOUNT_ID + "/access/apps?per_page=100");
