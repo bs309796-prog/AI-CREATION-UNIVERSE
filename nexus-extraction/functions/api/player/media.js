@@ -54,13 +54,10 @@ export async function onRequestPost({ request, env }) {
       : `players/${player.id}/cover`;
 
     await env.PROFILE_MEDIA.put(key, bytes, {
-      httpMetadata: {
-        contentType: file.type,
-        cacheControl: "private, max-age=300"
-      },
-      customMetadata: {
+      metadata: {
         playerId: String(player.id),
-        asset
+        asset,
+        contentType: file.type
       }
     });
 
@@ -102,14 +99,14 @@ export async function onRequestGet({ request, env }) {
 
     if (!key) return new Response("Not found", { status: 404 });
 
-    const object = await env.PROFILE_MEDIA.get(key);
-    if (!object) return new Response("Not found", { status: 404 });
+    const object = await env.PROFILE_MEDIA.getWithMetadata(key, { type: "arrayBuffer" });
+    if (!object?.value) return new Response("Not found", { status: 404 });
 
     const headers = new Headers();
-    object.writeHttpMetadata(headers);
+    headers.set("Content-Type", object.metadata?.contentType || "application/octet-stream");
     headers.set("Cache-Control", "private, max-age=300");
     headers.set("X-Content-Type-Options", "nosniff");
-    return new Response(object.body, { headers });
+    return new Response(object.value, { headers });
   } catch {
     return new Response("Could not load image.", { status: 500 });
   }
