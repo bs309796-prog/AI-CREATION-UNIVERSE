@@ -1586,3 +1586,11 @@ For every task update, record:
 - Exact head `1375695cd6aacb8e2bacd8c84ae2a89ce54c946d`, workflow #2042 (`47666216072`): **550/550 tests passed**, zero failures/cancellations/skips; production Vite build passed (1663 modules, 2.30s).
 - Cloudflare Preview smoke returned HTTP 403 Access denial before app shell/runtime; no browser/device acceptance is recorded. WS-007 remains IN PROGRESS until contextual interaction and Preview/browser acceptance are completed.
 - PR #13 remains OPEN/DRAFT/UNMERGED; Production `main` and D1 unchanged. No Access bypass or paid resource used.
+
+
+## 2026-12-10 — Preview Access token-ID correction and section-delete safeguard
+- Development branch source commits: `9edd39f73f821ee22df1d1e63692eef2105400cd` (provisioner now reads `CF_ACCESS_SERVICE_TOKEN_ID`), `b8e09416189f8ce4f32faf463ba83eae650b68c4` (manual workflow validates/passes the separate resource-ID secret while retaining Client ID/Secret for HTTP auth), `e5dadb9ff243f446671b0c9943d6bdf40e9dd761` (regression asserts the separation), and `322d178064a53989988e267ef2c5ba398dc2a95f` (section deletion now asks for confirmation).
+- Exact code head `322d178064a53989988e267ef2c5ba398dc2a95f`; feature-branch Actions push run `48478064497` was observed IN PROGRESS at handover. Do not claim test/build success until its completed job results are inspected.
+- Cloudflare Access provisioning was NOT dispatched; no Access policy, secrets, Preview D1, Production D1, DNS, billing, or production deployment was changed. No secret values were requested or exposed.
+- PR #13 remains OPEN / DRAFT / UNMERGED. Website Studio Step 1 remains IN PROGRESS; source changes are not accepted until exact-head CI, Preview runtime, and browser/device interaction are verified.
+- Next: inspect run `48478064497`; fix any test/build failure on this branch; then address the missing `CF_ACCESS_SERVICE_TOKEN_ID` GitHub Actions secret through GitHub's protected Secrets UI (never paste its value in chat). Only after a successful read-only review and explicit owner authorization should the protected `preview-access` workflow be considered. Re-run Preview smoke and manual editor acceptance afterward.
