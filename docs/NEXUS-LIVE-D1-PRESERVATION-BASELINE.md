@@ -55,3 +55,8 @@ No ACU source code, production bindings, secrets, deployments or source D1 recor
 Cloudflare Pages project `nexus-esports` (ID `e758f01d-4f4c-4ad2-997b-5bea8c3c0617`) was created with root directory `/nexus-extraction`, D1 binding `DB` pointing only to the new Nexus database, and production deployments disabled. Preview deployment `0165c9ab-8350-4b71-9ed9-ffa2831d5e3f` completed successfully at https://0165c9ab.nexus-esports-bs7.pages.dev. It is built from branch `separate-nexus-from-acu`; ACU Pages configuration was not changed.
 
 The deployment build log confirms Vite built the app and Cloudflare compiled the Pages Functions bundle. End-to-end browser/API testing remains pending; successful deployment is not full functional acceptance.
+
+
+## Player profile media storage
+
+Cloudflare R2 is not enabled for this account, so no R2 bucket was created. To preserve avatar/cover upload without paid services, a separate Workers KV namespace `nexus-profile-media` (`bebf2c53e635407fa946add0aae60fa1`) was created and bound as `PROFILE_MEDIA` in the Nexus Pages preview and production configs. The extracted player media API was adapted to use KV `put` / `getWithMetadata`; the original ACU media source was not modified. The latest source change still needs its own preview deployment and functional upload/read test. This stays within the free KV allowance; do not upgrade or purchase if limits are approached.
