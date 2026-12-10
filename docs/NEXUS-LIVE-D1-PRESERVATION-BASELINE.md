@@ -1,34 +1,50 @@
-# Live D1 preservation baseline
+# Live D1 preservation and migration baseline
 
-Captured 10 December 2026 by read-only Cloudflare D1 queries.
+Captured 10 December 2026 by read-only Cloudflare D1 queries and a one-way source-to-target data copy.
 
-ACU source database: `acu-main-db` (`7748e174-b1ff-4d00-ae99-33155bd2dafb`), bound as `DB` in ACU `wrangler.jsonc`.
+## Databases
 
-Live ACU D1 tables (15): `acu_media_usage`, `admin_audit_logs`, `match_results`, `matches`, `notifications`, `player_sessions`, `players`, `team_members`, `teams`, `test_check`, `tournament_players`, `tournament_registrations`, `tournaments`, `website_contact_messages`, `website_contact_owners`.
+- ACU source: `acu-main-db` (`7748e174-b1ff-4d00-ae99-33155bd2dafb`), bound as `DB` in ACU `wrangler.jsonc`.
+- Nexus target: `nexus-esports-db` (`4f49f12c-27b9-4ba5-9798-5b2c74046894`), APAC primary, read replication disabled. Bound in the extraction workspace config only; no live Pages project is deployed yet.
 
-Observed Nexus-related row counts: players 5; player_sessions 2; tournaments 2; tournament_players 5; legacy tournament_registrations 1; teams 1; team_members 2; matches 2; match_results 3.
+## Source schema discovery
 
-The checked-in migration `0002_website_cloud_projects.sql` defines `website_cloud_projects` and `website_cloud_project_versions`, but neither table appears in the live D1 table list. Investigate separately; do not assume migration application.
+The live ACU D1 contained 15 user/application tables: `acu_media_usage`, `admin_audit_logs`, `match_results`, `matches`, `notifications`, `player_sessions`, `players`, `team_members`, `teams`, `test_check`, `tournament_players`, `tournament_registrations`, `tournaments`, `website_contact_messages`, `website_contact_owners`.
 
-## Independent target provisioned
+The live database did not list `website_cloud_projects` or `website_cloud_project_versions`, despite checked-in migration `0002_website_cloud_projects.sql`. This remains an ACU-side discrepancy to investigate separately.
 
-A new empty Cloudflare D1 database was created for the extracted Nexus app:
-- Name: `nexus-esports-db`
-- UUID: `4f49f12c-27b9-4ba5-9798-5b2c74046894`
-- Primary region: APAC
-- Read replication: disabled
-- Current state at creation: 0 tables, 0 data rows.
+## Nexus data copied and verified
 
-This is an empty destination only. It is not yet bound to any Worker/Pages project and contains no copied records. No source rows were moved, changed or deleted. The source `acu-main-db` remains bound to ACU.
+The standalone target contains the 11 Nexus-owned tables: `players`, `player_sessions`, `tournaments`, `tournament_players`, `tournament_registrations`, `teams`, `team_members`, `matches`, `match_results`, `notifications`, `admin_audit_logs`.
 
-## Safety notes
+| Table | Source rows | Target rows |
+|---|---:|---:|
+| players | 5 | 5 |
+| player_sessions | 2 | 2 |
+| tournaments | 2 | 2 |
+| tournament_players | 5 | 5 |
+| tournament_registrations | 1 | 1 |
+| teams | 1 | 1 |
+| team_members | 2 | 2 |
+| matches | 2 | 2 |
+| match_results | 3 | 3 |
+| notifications | 0 | 0 |
+| admin_audit_logs | 8 | 8 |
 
-The discovery queries were SELECT-only; D1 metadata reported `changed_db=false` and `rows_written=0`. The D1 export API warns that an in-progress export may make the source database unavailable while running. Because ACU must remain available, no potentially blocking export was started. Before cutover, use a controlled backup/export window or another verified non-disruptive copy procedure, then verify all row counts and relationships. Player records and session hashes are sensitive; never publish row contents or plaintext session tokens.
+All 11 source/target row counts matched. Target `PRAGMA foreign_key_check` returned no violations. Total copied records across these tables: 31. This copy includes password hashes/salts and hashed player-session tokens, but no plaintext passwords or session tokens were exposed in the audit output.
 
-## Next steps
+## What remains in ACU
 
-1. Recover full schema, indexes, triggers and foreign keys for all Nexus-owned tables; inspect `test_check` and `acu_media_usage` before assigning ownership.
-2. Capture a verified source backup without interrupting ACU, then import schema and records into `nexus-esports-db`.
-3. Compare every source/target table count and validate foreign-key relationships.
-4. Build and test an independent Nexus deployment using the new DB binding and separately configured secrets.
-5. Only after end-to-end acceptance, remove Nexus-only imports/routes/API from ACU in the separation branch. Preserve the original ACU D1 unchanged as rollback until approved cutover.
+The source database was read only during copying; no source rows were deleted or updated. The original `acu-main-db` remains unchanged and bound to ACU. ACU-only tables `acu_media_usage`, `test_check`, `website_contact_messages` and `website_contact_owners` were not copied into Nexus.
+
+## Important migration caveats
+
+- Player session hashes were copied, but the cookie is host-only; players should sign in again after the Nexus hostname changes.
+- The player media API uses `env.PROFILE_MEDIA`. Cloudflare R2 bucket listing currently returns a response that R2 must first be enabled in the dashboard. Do not enable R2 or incur any cost; identify a free-compatible storage binding or explicitly defer this feature.
+- Admin auth uses `ADMIN_PASSWORD`; configure a distinct Nexus secret before deployment.
+- This is a data/schema copy, not cutover. The new Pages app is not deployed. Continue to preserve the source ACU database and reconcile any registrations or admin changes made after this snapshot before final cutover.
+- The Cloudflare D1 export endpoint warns that a running export can temporarily make the source database unavailable. No export was started, to avoid interrupting ACU. Source data was copied with SELECTs into the new target, with no source writes.
+
+## Safety status
+
+No ACU source code, production bindings, secrets, deployments or source D1 records have been changed. All extraction code changes remain on `separate-nexus-from-acu`; the live ACU deployment remains protected.
