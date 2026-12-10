@@ -2532,6 +2532,7 @@ export default function WebsiteStudio({ onBack }) {
 
   const removeSection = (sectionId) => {
     if (!activePage) return;
+    if (typeof window !== "undefined" && !window.confirm("Delete this section? This action cannot be undone.")) return;
     updatePage(activePage.id, {
       sections: activePage.sections.filter(s => s.id !== sectionId)
     });
