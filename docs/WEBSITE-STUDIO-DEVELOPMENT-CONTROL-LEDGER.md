@@ -1950,3 +1950,11 @@ At the end of every session append:
 - Exact source/test head `1375695cd6aacb8e2bacd8c84ae2a89ce54c946d`, workflow #2042 (`47666216072`): Preview provisioner syntax PASS; **550/550 regression tests PASS, 0 failed/cancelled/skipped**; Vite production build PASS (1663 modules, 2.30s).
 - Preview smoke failed at the first homepage request with HTTP 403 / Cloudflare Access (`cf-ray a65c4b543e711331-IAD`). App shell, JS bundle and Preview health/D1 runtime were not reached. Browser/device acceptance remains BLOCKED.
 - WS-007 is source + automated-test/build validated, but remains IN PROGRESS pending interactive/browser acceptance and remaining onboarding/destructive-action review. PR #13 remains draft/unmerged; Production unchanged.
+
+
+## 2026-12-10 — Preview Access token-ID correction and section-delete safeguard
+- Development branch source commits: `9edd39f73f821ee22df1d1e63692eef2105400cd` (provisioner now reads `CF_ACCESS_SERVICE_TOKEN_ID`), `b8e09416189f8ce4f32faf463ba83eae650b68c4` (manual workflow validates/passes the separate resource-ID secret while retaining Client ID/Secret for HTTP auth), `e5dadb9ff243f446671b0c9943d6bdf40e9dd761` (regression asserts the separation), and `322d178064a53989988e267ef2c5ba398dc2a95f` (section deletion now asks for confirmation).
+- Exact code head `322d178064a53989988e267ef2c5ba398dc2a95f`; feature-branch Actions push run `48478064497` was observed IN PROGRESS at handover. Do not claim test/build success until its completed job results are inspected.
+- Cloudflare Access provisioning was NOT dispatched; no Access policy, secrets, Preview D1, Production D1, DNS, billing, or production deployment was changed. No secret values were requested or exposed.
+- PR #13 remains OPEN / DRAFT / UNMERGED. Website Studio Step 1 remains IN PROGRESS; source changes are not accepted until exact-head CI, Preview runtime, and browser/device interaction are verified.
+- Next: inspect run `48478064497`; fix any test/build failure on this branch; then address the missing `CF_ACCESS_SERVICE_TOKEN_ID` GitHub Actions secret through GitHub's protected Secrets UI (never paste its value in chat). Only after a successful read-only review and explicit owner authorization should the protected `preview-access` workflow be considered. Re-run Preview smoke and manual editor acceptance afterward.
