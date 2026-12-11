@@ -181,27 +181,39 @@ export async function onRequestPost({ request, env }) {
 
     const inviteCode = makeInviteCode();
 
-    const created = await env.DB.prepare(`
-      INSERT INTO teams (
-        tournament_id,
-        team_name,
-        captain_player_id,
-        invite_code
-      )
-      VALUES (?, ?, ?, ?)
-    `).bind(
-      tournamentId,
-      teamName,
-      player.id,
-      inviteCode
-    ).run();
+    // Create the team and its captain membership in one D1 batch.
+    // D1 executes batch statements transactionally, so a failed captain
+    // membership insert also rolls back the team insert.
+    const created = await env.DB.batch([
+      env.DB.prepare(`
+        INSERT INTO teams (
+          tournament_id,
+          team_name,
+          captain_player_id,
+          invite_code
+        )
+        VALUES (?, ?, ?, ?)
+      `).bind(
+        tournamentId,
+        teamName,
+        player.id,
+        inviteCode
+      ),
+      env.DB.prepare(`
+        INSERT INTO team_members (team_id, player_id, member_role)
+        SELECT id, ?, 'captain'
+        FROM teams
+        WHERE tournament_id = ?
+          AND captain_player_id = ?
+          AND invite_code = ?
+      `).bind(player.id, tournamentId, player.id, inviteCode)
+    ]);
 
-    const teamId = created.meta.last_row_id;
+    const teamId = created[0]?.meta?.last_row_id;
 
-    await env.DB.prepare(`
-      INSERT INTO team_members (team_id, player_id, member_role)
-      VALUES (?, ?, 'captain')
-    `).bind(teamId, player.id).run();
+    if (!teamId || created[1]?.meta?.changes !== 1) {
+      throw new Error("Team and captain membership were not created atomically.");
+    }
 
     return json({
       success: true,
