@@ -4449,7 +4449,25 @@ export default function WebsiteStudio({ onBack }) {
         </ol>
         <p style={{ margin: 0, fontSize: 12, opacity: 0.85 }}>Tip: work page by page. Save after important milestones. The automated quality check is helpful, but it does not replace testing the published website on real devices.</p>
       </details>
-      <div className="ws-studio-toolbar" style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 18 }}>
+      <details className="studio-panel" style={{ margin: "0 0 14px", padding: "12px 16px" }}>
+        <summary style={{ cursor: "pointer", fontWeight: 800, minHeight: 44, display: "flex", alignItems: "center" }}>Tool guide: what each Website Studio control does</summary>
+        <div id="ws-toolbar-help" style={{ marginTop: 10 }}>
+          <dl style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: "8px 18px", margin: 0 }}>
+            <div><dt><strong>Undo / Redo</strong></dt><dd style={{ margin: "3px 0 0", fontSize: 13 }}>Reverse your latest editor change or restore a change you just reversed.</dd></div>
+            <div><dt><strong>Save Local / Load Local</strong></dt><dd style={{ margin: "3px 0 0", fontSize: 13 }}>Save a project in this browser or reopen a local project on this device.</dd></div>
+            <div><dt><strong>My Projects / My Cloud Projects</strong></dt><dd style={{ margin: "3px 0 0", fontSize: 13 }}>Browse saved projects. Cloud projects use a private Owner Key and are not automatically an account-wide workspace.</dd></div>
+            <div><dt><strong>Media Library</strong></dt><dd style={{ margin: "3px 0 0", fontSize: 13 }}>Organize images, icons, fonts, video and audio, including alt text, attribution and usage-rights notes.</dd></div>
+            <div><dt><strong>Cloud Versions / Local History</strong></dt><dd style={{ margin: "3px 0 0", fontSize: 13 }}>Review saved snapshots and restore an earlier version. Restoring creates a new current version.</dd></div>
+            <div><dt><strong>Import JSON / HTML / ZIP / Folder</strong></dt><dd style={{ margin: "3px 0 0", fontSize: 13 }}>Bring an existing project or website into the editor. Review imported links, forms, scripts and media before publishing.</dd></div>
+            <div><dt><strong>Export Private JSON</strong></dt><dd style={{ margin: "3px 0 0", fontSize: 13 }}>Create a private project backup. It includes the Owner Key; keep it secure and never share it publicly.</dd></div>
+            <div><dt><strong>Export Website ZIP</strong></dt><dd style={{ margin: "3px 0 0", fontSize: 13 }}>Download the website source files for independent hosting. Test the extracted ZIP on your target devices before launch.</dd></div>
+            <div><dt><strong>Pre-publish Quality Check</strong></dt><dd style={{ margin: "3px 0 0", fontSize: 13 }}>Review common SEO, content and accessibility issues. Automated checks do not replace manual testing.</dd></div>
+            <div><dt><strong>Publish / Update Website</strong></dt><dd style={{ margin: "3px 0 0", fontSize: 13 }}>Publish the current version or update an existing site after checking content, forms, links, domains and permissions.</dd></div>
+          </dl>
+          <p role="note" style={{ margin: "12px 0 0", fontSize: 12, opacity: 0.85 }}>Safety tip: save a backup before large edits. Never publish private Owner Keys, API secrets or customer data. Preview-only authentication and payment placeholders are not production integrations.</p>
+        </div>
+      </details>
+      <div className="ws-studio-toolbar" aria-describedby="ws-toolbar-help" style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 18 }}>
         <button style={buttonStyle} onClick={onBack}>← Back</button>
         <h2 style={{ margin: 0, flex: 1 }}>Website Studio</h2>
         <button style={buttonStyle} onClick={undoWebsiteChange} disabled={!undoStack.length} title="Undo last website change">↶ Undo</button>
