@@ -144,5 +144,8 @@ test("Nexus exposes a safe Website Studio managed-project manifest", () => {
   assert.equal(manifest.resources.kv.binding, "PROFILE_MEDIA");
   assert.equal(manifest.safeguards.usesAcuProductionDatabase, false);
   assert.equal(manifest.safeguards.sharesAcuRuntime, false);
-  assert.doesNotMatch(JSON.stringify(manifest), /ADMIN_PASSWORD|ownerKey|secret/i);
+  assert.deepEqual(manifest.requiredSecrets, ["ADMIN_PASSWORD"]);
+  assert.equal(manifest.secretStatus.preview, "not-configured");
+  assert.equal(manifest.secretStatus.production, "not-configured");
+  assert.doesNotMatch(JSON.stringify(manifest), /ownerKey|secretValue|passwordValue/i);
 });
