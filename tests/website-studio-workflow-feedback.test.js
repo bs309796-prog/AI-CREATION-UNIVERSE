@@ -368,3 +368,36 @@ test("Website Studio provides a beginner quick-start guide with safe backup and 
   assert.match(source, /never share it publicly/);
   assert.match(source, /Publish when ready/);
 });
+
+
+test("every asynchronous Blog, Store, Owner Inbox, Cloud and shared-release loading action clears its busy state after success or failure", () => {
+  const operations = [
+    ["loadBlogCMS", "BlogLoading"], ["saveBlogDraft", "BlogLoading"],
+    ["createBlogCategory", "BlogLoading"], ["saveBlogCategory", "BlogLoading"],
+    ["deleteBlogCategory", "BlogLoading"], ["deleteBlogPost", "BlogLoading"],
+    ["loadStoreWorkspace", "StoreLoading"], ["saveStoreSettings", "StoreLoading"],
+    ["saveStoreCategory", "StoreLoading"], ["deleteStoreCategory", "StoreLoading"],
+    ["saveStoreProduct", "StoreLoading"], ["archiveStoreProduct", "StoreLoading"],
+    ["updateStoreOrderStatus", "StoreLoading"], ["markStoreOrderPaid", "StoreLoading"],
+    ["loadOwnerInbox", "InboxLoading"], ["saveOwnerInboxRetention", "InboxLoading"],
+    ["markOwnerInboxMessageRead", "InboxLoading"], ["deleteOwnerInboxMessage", "InboxLoading"],
+    ["exportOwnerInboxCSV", "InboxLoading"], ["openCloudProjectEntry", "CloudLoading"],
+    ["loadSharedReleases", "SharedReleaseLoading"], ["restoreSharedRelease", "CloudLoading"],
+    ["publishWebsite", "CloudLoading"], ["manageSharedDomain", "CloudLoading"],
+    ["addCustomDomain", "CloudLoading"], ["refreshCustomDomain", "CloudLoading"],
+    ["saveCloudProject", "CloudLoading"], ["loadCloudProject", "CloudLoading"],
+    ["loadCloudHistory", "CloudLoading"], ["restoreCloudVersion", "CloudLoading"],
+    ["renameCloudProject", "CloudLoading"], ["deleteCloudProject", "CloudLoading"],
+    ["duplicateCloudProject", "CloudLoading"]
+  ];
+
+  for (const [name, state] of operations) {
+    const start = source.indexOf(`const ${name} =`);
+    assert.ok(start >= 0, `missing loading operation: ${name}`);
+    const next = source.indexOf("\\n  const ", start + 1);
+    const handler = source.slice(start, next < 0 ? source.length : next);
+    assert.match(handler, new RegExp(`set${state}\\(true\\)`), `${name} must enter its busy state`);
+    assert.match(handler, /catch\\s*\\(/, `${name} must handle operation errors`);
+    assert.match(handler, /finally\\s*\\{[\\s\\S]*?set(?:Blog|Store|Inbox|Cloud|SharedRelease)Loading\\(false\\)/, `${name} must always clear its busy state`);
+  }
+});
