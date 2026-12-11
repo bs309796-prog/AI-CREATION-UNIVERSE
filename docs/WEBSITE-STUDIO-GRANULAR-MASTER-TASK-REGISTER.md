@@ -1656,3 +1656,13 @@ For every task update, record:
 - This is first verified real Preview smoke after resolving the HTTP 403 and 404 blockers and correcting the Wrangler source-of-truth configuration. It proves app shell, JS bundle and isolated D1 health endpoint availability; it does **not** yet prove full interactive editor, live Gemini generation, publish, form submission, custom domain, or real-device acceptance.
 - WS-007 remains IN PROGRESS pending final keyboard/screen-reader/touch/browser/device acceptance and any issues found there. Contextual help guide and static destructive-action coverage are now in source and included in the 559-test passing suite.
 - The next exact feature-branch head after this run includes additional documentation-only reconciliation commits and is being revalidated separately. PR #13 remains OPEN / DRAFT / UNMERGED; no Production/main merge or deployment was performed.
+
+
+## 2026-12-11 — Expanded WS-007 confirmation matrix and latest CI
+
+- Page deletion confirmation now explicitly states that all sections are deleted, the action cannot be undone, and a project backup should be saved first.
+- Expanded the destructive-action acceptance matrix to include template replacement, permanent Owner Inbox message deletion, shared custom-domain removal, shared primary-domain promotion, Pages custom-domain removal, and Cash on Delivery payment marking, in addition to page/section/cloud/local/media/blog/store actions.
+- Exact-head GitHub Actions run #2082 (`48726339919`) checked commit `30b9539c2d781f8afe5ce1a09d47c8e468ed99ef`: **564/564 automated tests PASS, 0 FAIL; Preview provisioner syntax PASS; Vite production build PASS; authenticated Preview smoke PASS.**
+- Smoke result: actual app shell title `AI Creation Universe`, root element present, JS bundle fetched, `/api/preview-health` returned HTTP 200, and the endpoint confirmed isolated Preview D1. No Access 403 or branch-alias 404.
+- Cloudflare deployment for exact commit `30b9539c2d781f8afe5ce1a09d47c8e468ed99ef` is in progress at the time of this record; its deployment snapshot already reports dedicated Preview D1 `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`, `PREVIEW_DB_ISOLATED=true`, and AI binding `AI`. Await final deploy-stage read-back.
+- WS-007 remains IN PROGRESS: static test coverage and tool guidance are advanced, but interactive keyboard, screen-reader, touch, cross-browser and real-device acceptance remains open. The 564 automated tests do not replace those acceptance checks.
