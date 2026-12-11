@@ -3084,6 +3084,7 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const openCloudProjectEntry = async (entry) => {
+    const startedAt = globalThis.performance?.now?.() ?? Date.now();
     setCloudLoading(true);
     try {
       const data = await cloudProjectAction("load", {}, {
@@ -3447,6 +3448,7 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const loadCloudProject = async () => {
+    const startedAt = globalThis.performance?.now?.() ?? Date.now();
     setCloudLoading(true);
     try {
       const data = await cloudProjectAction("load");
@@ -3457,8 +3459,10 @@ export default function WebsiteStudio({ onBack }) {
       setActivePageId(loaded.pages[0]?.id || null);
       setActiveSectionId(null);
       setProjectName(data.projectName || projectName);
+      diagnosticsRef.current?.record("project_load", { area: "projects", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage(`Cloud project loaded — version ${data.version}.`);
     } catch (error) {
+      diagnosticsRef.current?.record("project_load", { area: "projects", outcome: "error", reasonCode: "network", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage(error.message || "Cloud load failed. Import the private backup first if this is a new device.");
     } finally {
       setCloudLoading(false);
@@ -3480,6 +3484,7 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const restoreCloudVersion = async (version) => {
+    const startedAt = globalThis.performance?.now?.() ?? Date.now();
     if (!window.confirm(`Restore cloud version ${version}? This creates a new current version.`)) return;
     setCloudLoading(true);
     try {
@@ -3491,8 +3496,10 @@ export default function WebsiteStudio({ onBack }) {
       setActivePageId(restored.pages[0]?.id || null);
       setActiveSectionId(null);
       setShowCloudHistory(false);
+      diagnosticsRef.current?.record("project_load", { area: "projects", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage(data.message || `Cloud version ${version} restored.`);
     } catch (error) {
+      diagnosticsRef.current?.record("project_load", { area: "projects", outcome: "error", reasonCode: "network", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage(error.message || "Cloud version restore failed.");
     } finally {
       setCloudLoading(false);
