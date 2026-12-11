@@ -2154,3 +2154,10 @@ At the end of every session append:
 
 - Commit `f9b1ad2e5ba22d61dd726ad20f3432a454353c1d` adds in-memory allowlisted duration/outcome records for local Save/Load and private JSON export. Only fixed event names, coarse areas, outcome enums, bounded durations and fixed reason codes are retained; sensitive project data is excluded.
 - No remote telemetry or persistent diagnostics storage. HTML/ZIP/folder/JSON imports and Website ZIP export remain to be instrumented. No tests run, per the owner's deferred-testing instruction.
+
+
+## 2026-12-11 — WS-008 import/export diagnostics coverage
+
+- Added allowlisted in-memory timing/outcome records for private JSON import, HTML import, ZIP import, folder import and Website ZIP export (`c49aad2b15d2f62fdff6108f76cdbf2dcfc393b5`). Editor-ready duration is now also included in the report, and the Tool Guide describes the optional local-only diagnostics panel (`91e4df485962ed8c9b5a64133e08d6f27f67bfef`, `8cc66ea56e8dd999859862006a9255fc18e18022`).
+- Measurement accuracy correction: interaction metric is named `worstInteractionMs`, explicitly a local Event Timing proxy and not official INP (`be9f0598e3e4bc8b6fa24057eed48add2a608f82`, spec clarification `68740ae9c61db4a6d5eab69e868af4e060e983b4`).
+- WS-008 remains in progress. Remaining work includes feedback and bundle-size measurement, integration review, then final tests only after development reaches 100%. No tests run in this increment.
