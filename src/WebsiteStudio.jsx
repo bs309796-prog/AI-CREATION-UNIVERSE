@@ -3104,8 +3104,10 @@ export default function WebsiteStudio({ onBack }) {
       rememberCloudProject(loaded, data.projectName || entry.projectName);
       setShowCloudProjects(false);
       setShowCloudHistory(false);
+      diagnosticsRef.current?.record("project_load", { area: "projects", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage(`Cloud project opened — version ${data.version}.`);
     } catch (error) {
+      diagnosticsRef.current?.record("project_load", { area: "projects", outcome: "error", reasonCode: "network", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage(error.message || "Could not open this cloud project. Restore its private backup and Owner Key if needed.");
     } finally {
       setCloudLoading(false);
