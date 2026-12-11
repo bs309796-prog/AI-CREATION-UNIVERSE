@@ -1776,3 +1776,10 @@ For every task update, record:
 - Added an editor-ready timing event and made the first-mount duration visible in the report (commit `91e4df485962ed8c9b5a64133e08d6f27f67bfef`, follow-up accuracy correction `8cc66ea56e8dd999859862006a9255fc18e18022`). Tool Guide now explains the optional local-only diagnostics panel.
 - Corrected interaction metric naming to `worstInteractionMs` and documented it as a local Event Timing proxy, not official INP (module commit `be9f0598e3e4bc8b6fa24057eed48add2a608f82`; specification clarification commit `68740ae9c61db4a6d5eab69e868af4e060e983b4`).
 - WS-008 remains IN PROGRESS. Save/Quality Check feedback budgets, JS bundle-size budgets, final diagnostics review and final acceptance remain outstanding. No tests run; consolidated testing remains deferred until all Website Studio development is complete.
+
+
+## 2026-12-11 — WS-008 cloud operation coverage
+
+- Added local-only diagnostics records for Cloud Load, opening a saved cloud project and restoring a cloud version in `src/WebsiteStudio.jsx` (commits `2c1399fa386183866746de1835b2664dc5ecc069` and `882145166b25a1c89cb3eb49d1f26b6580410933`).
+- Cloud project identity and Owner Key are used only for the existing authenticated operation; diagnostics record only the fixed `project_load` event, coarse area/outcome, bounded duration and fixed reason code. They are not copied into the diagnostics report.
+- WS-008 remains IN PROGRESS. No tests were run; final testing remains deferred until all Website Studio development is complete.
