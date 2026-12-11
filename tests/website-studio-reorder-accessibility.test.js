@@ -20,8 +20,8 @@ test("Section Manager exposes native keyboard-operable section reorder controls"
 });
 
 test("Page and section reorder controls use semantic native button elements", () => {
-  const pageStart = source.indexOf("<h3>Pages Manager</h3>");
-  const sectionStart = source.indexOf("<h3>Section Manager</h3>");
+  const pageStart = source.indexOf('id="ws-pages-manager-heading"');
+  const sectionStart = source.indexOf('id="ws-section-manager-heading"');
   const reusableStart = source.indexOf("<h4>Reusable Component Library</h4>", sectionStart);
   assert.ok(pageStart >= 0 && sectionStart > pageStart && reusableStart > sectionStart, "manager boundaries must exist in source");
   const pageControls = source.slice(pageStart, sectionStart);
