@@ -5,7 +5,8 @@ import { readFile } from "node:fs/promises";
 test("Website Studio exposes a dedicated accessible toolbar help guide", async () => {
   const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
   assert.match(source, /id="ws-toolbar-help"/);
-  assert.match(source, /aria-describedby="ws-toolbar-help"/);
+  assert.match(source, /className="ws-studio-toolbar" role="group" aria-label="Website Studio editing toolbar"/);
+  assert.doesNotMatch(source, /className="ws-studio-toolbar" aria-describedby="ws-toolbar-help"/);
   assert.match(source, /Tool guide: what each Website Studio control does/);
 });
 
