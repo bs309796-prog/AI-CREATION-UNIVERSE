@@ -101,3 +101,12 @@ test("player signup never exposes internal server error details", () => {
   assert.doesNotMatch(signup, /Signup failed at \$\{step\}/);
   assert.match(signup, /console\.error\("PLAYER_SIGNUP_ERROR:"/);
 });
+
+test("team joins enforce capacity and one-team-per-player atomically", () => {
+  const join = readFileSync(file("functions/api/team-join.js"), "utf8");
+  assert.match(join, /INSERT INTO team_members[\s\S]*?SELECT \?, \?, 'member'/);
+  assert.match(join, /SELECT COUNT\(\*\)[\s\S]*?FROM team_members[\s\S]*?team_id = \?/);
+  assert.match(join, /WHEN 'duo' THEN 2[\s\S]*?WHEN 'squad' THEN 4/);
+  assert.match(join, /NOT EXISTS \([\s\S]*?tm\.player_id = \?/);
+  assert.match(join, /ON CONFLICT\(team_id, player_id\) DO NOTHING/);
+});
