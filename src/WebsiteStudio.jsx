@@ -2568,6 +2568,7 @@ export default function WebsiteStudio({ onBack }) {
     const target = index + direction;
     if (target < 0 || target >= website.pages.length) return;
     const pages = [...website.pages];
+    const movedPage = pages[index];
     [pages[index], pages[target]] = [pages[target], pages[index]];
     pages[0] = { ...pages[0], slug: "index" };
     for (let pageIndex = 1; pageIndex < pages.length; pageIndex += 1) {
@@ -2579,7 +2580,7 @@ export default function WebsiteStudio({ onBack }) {
       }
     }
     setWebsite(old => ({ ...old, pages }));
-    setMessage("Page order updated.");
+    setMessage(`${movedPage.title} moved to position ${target + 1} of ${pages.length}.`);
   };
 
   const onPageDrop = (event, targetIndex) => {
@@ -2603,7 +2604,7 @@ export default function WebsiteStudio({ onBack }) {
       }
     }
     setWebsite(old => ({ ...old, pages }));
-    setMessage("Page order updated.");
+    setMessage(`${moved.title} moved to position ${targetIndex + 1} of ${pages.length}.`);
   };
 
   const moveSection = (index, direction) => {
