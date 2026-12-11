@@ -1047,3 +1047,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Smoke result: actual app shell title `AI Creation Universe`, root element present, JS bundle fetched, `/api/preview-health` returned HTTP 200, and the endpoint confirmed isolated Preview D1. No Access 403 or branch-alias 404.
 - Cloudflare deployment for exact commit `30b9539c2d781f8afe5ce1a09d47c8e468ed99ef` is in progress at the time of this record; its deployment snapshot already reports dedicated Preview D1 `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`, `PREVIEW_DB_ISOLATED=true`, and AI binding `AI`. Await final deploy-stage read-back.
 - WS-007 remains IN PROGRESS: static test coverage and tool guidance are advanced, but interactive keyboard, screen-reader, touch, cross-browser and real-device acceptance remains open. The 564 automated tests do not replace those acceptance checks.
+
+
+## 2026-12-11 — Latest WS-007 source and exact-head revalidation
+
+- Page deletion confirmation now includes the full impact (page and all sections removed), irreversibility, and a backup-first recommendation.
+- GitHub Actions run #2085 (`48726452009`) checked exact commit `8c8b245d7722a94e13adeeadbac00e785a75ef73`: **564/564 tests PASS, 0 FAIL; Vite production build PASS; authenticated Preview smoke PASS.** Preview API health returned HTTP 200 and confirmed the isolated D1.
+- The task register now reflects current WS-006/WS-007 and editor keyboard/touch/history evidence. WS-007 remains IN PROGRESS because actual keyboard/screen-reader/touch/browser/device acceptance is not yet recorded. Do not mark it complete based solely on source-level assertions.
