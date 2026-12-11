@@ -47,3 +47,10 @@ A copied report must identify itself as local/not sent and include only aggregat
 - The current browser observer reports the maximum observed Event Timing entry duration as `worstInteractionMs`. This is a conservative local proxy, not the official INP percentile metric. Do not describe it as measured INP or use it as a substitute for a field-data Web Vitals assessment.
 - `editorReadyMs` is measured from the Website Studio component mount to its first effect, a local readiness proxy. It is not a full navigation-to-interactive measurement.
 - Save/Quality Check duration records are operation timings. The 1s/2s budgets remain targets until measured during the final consolidated acceptance phase.
+
+
+## Build-time bundle budget reporting
+
+- `scripts/website-studio-performance-budget.js` adds an advisory Vite production-build plugin. It gzip-compresses emitted JavaScript chunks and reports the initial static-import graph against 250 KiB and the chunk containing `src/WebsiteStudio.jsx` against 350 KiB.
+- The plugin is advisory and does not fail builds. It emits only size totals/status in build logs; it does not upload reports or include source contents/project/user data.
+- A final build is still required to establish actual sizes. If Website Studio is not emitted as its own chunk, the plugin reports that the Studio-specific budget could not be measured rather than inventing a value.
