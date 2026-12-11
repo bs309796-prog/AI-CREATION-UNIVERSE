@@ -1797,6 +1797,18 @@ export default function WebsiteStudio({ onBack }) {
           <button style={buttonStyle} onClick={() => setShowProjects(false)}>Close</button>
         </div>
         <p style={{ fontSize: 13 }}>These are saved on this device. Each project can also be saved to Cloud using its private Owner Key.</p>
+        <div style={{ padding: 14, marginTop: 12, border: "1px solid #38bdf8", borderRadius: 10, background: "rgba(14,116,144,.14)" }}>
+          <div style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
+            <strong>Nexus Esports Tournaments</strong>
+            <span style={{ fontSize: 12, padding: "4px 8px", borderRadius: 999, background: "#164e63", color: "#e0f2fe" }}>Managed application</span>
+          </div>
+          <p style={{ margin: "7px 0", fontSize: 13 }}>AI Creation Universe → Website Studio child project. Independent Nexus runtime and database; this is not a static HTML project.</p>
+          <p style={{ margin: "4px 0 10px", fontSize: 13 }}>Deployment: Preview validation · Production publishing disabled. Live deployment status is not yet connected.</p>
+          <a href="https://ee56d8c5.nexus-esports-bs7.pages.dev" target="_blank" rel="noopener noreferrer"
+            style={{ display: "inline-flex", alignItems: "center", minHeight: 42, padding: "9px 13px", borderRadius: 9, background: "#0e7490", color: "#fff", fontWeight: 700, textDecoration: "none" }}>
+            Open Nexus Preview ↗
+          </a>
+        </div>
         {savedProjects.length ? savedProjects.map(entry => (
           <div key={entry.name} style={{ padding: 10, marginTop: 8, border: "1px solid #64748b", borderRadius: 9 }}>
             <strong>{entry.name}</strong>
