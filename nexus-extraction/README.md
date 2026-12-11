@@ -8,7 +8,7 @@ A separate Cloudflare D1 database `nexus-esports-db` (`4f49f12c-27b9-4ba5-9798-5
 
 ## Remaining before deployment
 
-- The app has not been deployed and is not ready for public cutover.
+- A separate preview deployment exists, but it is not current with the latest Website Studio integration changes and is not ready for public cutover.
 - Player profile media now uses a dedicated Workers KV namespace (`nexus-profile-media`) bound as `PROFILE_MEDIA`, avoiding R2 activation and paid storage. This uses the free KV allowance; monitor usage and never upgrade or purchase automatically.
 - `ADMIN_PASSWORD` must be configured as a separate Nexus secret; do not blindly reuse the ACU secret.
 - Player session hashes were copied, but cookies are host-only. Players should expect to sign in again after Nexus moves to its own hostname.
@@ -35,4 +35,4 @@ KV namespace: `nexus-profile-media` (`bebf2c53e635407fa946add0aae60fa1`), bound 
 The standalone entrypoint now includes a responsive Nexus public landing page with the esports hero, tournament cards loaded from `/api/tournaments`, Player Login, how-to-compete steps, and the legacy quick-registration form posting to `/api/register`. The Player Account and Admin Dashboard remain separate screens inside the standalone Nexus app. Because the original exported Website Studio HTML was not present in Git or available from the phone, the public landing page is reconstructed from the tracked API/UI source and the historical design brief; it is not claimed to be a byte-for-byte copy of the missing export.
 
 
-Latest preview build (10 Dec 2026): `ee56d8c5-949c-4eac-a0f5-a27bcb6d178c` — build and deploy succeeded after adding the public tournament landing page and KV-backed player media. Production deployments remain disabled.
+Latest verified preview deployment (10 Dec 2026): `ee56d8c5-949c-4eac-a0f5-a27bcb6d178c`, built from commit `fb596ee28e53f2b68b3d609e8a087c54dbeb1a58`. Cloudflare confirms its build and deploy stages succeeded. It is older than the current PR head, so it must not be treated as containing the latest Website Studio card/integration changes. Trigger a fresh preview build before end-to-end acceptance. Production deployments remain disabled.
