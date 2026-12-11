@@ -10,7 +10,7 @@ import {
   Video, Image as ImageIcon, AudioLines, CreditCard, Wand2,
   LayoutTemplate, Store, BarChart3
 } from "lucide-react";
-const WebsiteStudio = React.lazy(() => import("./WebsiteStudio"));
+import WebsiteStudio from "./WebsiteStudio";
 const PlatformAccount = React.lazy(() => import("./PlatformAccount"));
 import DashboardHome from "./DashboardHome";
 import WorkspacePages from "./WorkspacePages";
@@ -243,7 +243,7 @@ function App() {
  const PageIcon=activeIcon;
  const renderPage=()=>{
   if(active==="Overview")return <DashboardHome onNavigate={setActive} prompt={prompt} setPrompt={setPrompt}/>;
-  if(active==="Website Studio")return <React.Suspense fallback={<div role="status" aria-live="polite" style={{padding:"24px"}}>Loading Website Studio…</div>}><WebsiteStudio onBack={()=>setActive("Overview")}/></React.Suspense>;
+  if(active==="Website Studio")return <WebsiteStudio onBack={()=>setActive("Overview")}/>;
   if(active==="My Account")return <React.Suspense fallback={<div role="status" aria-live="polite" style={{padding:"24px"}}>Loading account…</div>}><PlatformAccount/></React.Suspense>;
   if(active==="Game Studio")return <GameStudio/>;
   if(active==="App Studio")return <AppStudio/>;
