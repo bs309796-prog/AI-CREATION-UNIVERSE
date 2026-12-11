@@ -110,3 +110,17 @@ test("team joins enforce capacity and one-team-per-player atomically", () => {
   assert.match(join, /NOT EXISTS \([\s\S]*?tm\.player_id = \?/);
   assert.match(join, /ON CONFLICT\(team_id, player_id\) DO NOTHING/);
 });
+
+test("team creation atomically inserts the team and captain membership", () => {
+  const teams = readFileSync(file("functions/api/teams.js"), "utf8");
+  assert.match(teams, /env\.DB\.batch\(\[/);
+  assert.match(teams, /INSERT INTO teams/);
+  assert.match(teams, /INSERT INTO team_members \(team_id, player_id, member_role\)[\s\S]*?SELECT id, \?, 'captain'/);
+  assert.match(teams, /created\[1\]\?\.meta\?\.changes !== 1/);
+});
+
+test("team join response reports the database member count without double counting", () => {
+  const join = readFileSync(file("functions/api/team-join.js"), "utf8");
+  assert.match(join, /memberCount: currentMembers,/);
+  assert.doesNotMatch(join, /memberCount: currentMembers \+ 1/);
+});
