@@ -124,3 +124,25 @@ test("team join response reports the database member count without double counti
   assert.match(join, /memberCount: currentMembers,/);
   assert.doesNotMatch(join, /memberCount: currentMembers \+ 1/);
 });
+
+
+test("Nexus exposes a safe Website Studio managed-project manifest", () => {
+  const manifest = JSON.parse(readFileSync(file("acu-project.json"), "utf8"));
+  assert.equal(manifest.projectId, "nexus-esports");
+  assert.equal(manifest.parentPlatform, "AI Creation Universe");
+  assert.equal(manifest.parentModule, "Website Studio");
+  assert.equal(manifest.projectType, "managed-application");
+  assert.equal(manifest.lifecycle, "preview-validation");
+  assert.equal(manifest.deployment.projectName, "nexus-esports");
+  assert.match(manifest.deployment.previewUrl, /^https:\/\//);
+  assert.equal(manifest.deployment.productionUrl, null);
+  assert.equal(manifest.deployment.productionEnabled, false);
+  assert.equal(manifest.capabilities.openPreview, true);
+  assert.equal(manifest.capabilities.publishUpdate, false);
+  assert.equal(manifest.capabilities.editAsStaticWebsite, false);
+  assert.equal(manifest.resources.d1.databaseName, "nexus-esports-db");
+  assert.equal(manifest.resources.kv.binding, "PROFILE_MEDIA");
+  assert.equal(manifest.safeguards.usesAcuProductionDatabase, false);
+  assert.equal(manifest.safeguards.sharesAcuRuntime, false);
+  assert.doesNotMatch(JSON.stringify(manifest), /ADMIN_PASSWORD|ownerKey|secret/i);
+});
