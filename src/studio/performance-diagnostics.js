@@ -90,7 +90,7 @@ export function observeWebsiteStudioPerformance(onMetric) {
   }
 
   const observers = [];
-  const latest = { lcpMs: null, inpMs: null, cls: 0, longTaskCount: 0, longTaskTotalMs: 0 };
+  const latest = { lcpMs: null, worstInteractionMs: null, cls: 0, longTaskCount: 0, longTaskTotalMs: 0 };
   const publish = (name, value) => onMetric({ name, value: safeMetric(value, 3) });
 
   const observe = (type, callback) => {
@@ -120,9 +120,9 @@ export function observeWebsiteStudioPerformance(onMetric) {
   observe("event", entries => {
     for (const entry of entries) {
       if (!entry.interactionId) continue;
-      latest.inpMs = Math.max(latest.inpMs || 0, entry.duration || 0);
+      latest.worstInteractionMs = Math.max(latest.worstInteractionMs || 0, entry.duration || 0);
     }
-    if (latest.inpMs !== null) publish("inpMs", latest.inpMs);
+    if (latest.worstInteractionMs !== null) publish("worstInteractionMs", latest.worstInteractionMs);
   });
 
   observe("longtask", entries => {
@@ -146,7 +146,7 @@ export function observeWebsiteStudioPerformance(onMetric) {
 export function getWebsiteStudioPerformanceBudgetStatus(metrics = {}) {
   const checks = [
     ["editorReadyMs", WEBSITE_STUDIO_PERFORMANCE_BUDGETS.editorReadyMs],
-    ["inpMs", WEBSITE_STUDIO_PERFORMANCE_BUDGETS.interactionMs],
+    ["worstInteractionMs", WEBSITE_STUDIO_PERFORMANCE_BUDGETS.interactionMs],
     ["cls", WEBSITE_STUDIO_PERFORMANCE_BUDGETS.layoutShiftScore]
   ];
   return checks.map(([name, budget]) => {
@@ -166,7 +166,7 @@ export function getWebsiteStudioPerformanceBudgetStatus(metrics = {}) {
  */
 export function buildWebsiteStudioDiagnosticReport({ metrics = {}, events = [] } = {}) {
   const safeMetrics = {};
-  for (const name of ["domContentLoadedMs", "loadEventMs", "lcpMs", "inpMs", "cls", "longTaskCount", "longTaskTotalMs"]) {
+  for (const name of ["domContentLoadedMs", "loadEventMs", "lcpMs", "worstInteractionMs", "cls", "longTaskCount", "longTaskTotalMs", "editorReadyMs"]) {
     safeMetrics[name] = safeMetric(metrics[name], 3);
   }
   const safeEvents = events.slice(-100).filter(event => EVENT_NAMES.has(event?.name)).map(event => ({
