@@ -31,8 +31,8 @@ export async function onRequestPost({request,env}){
  const b=await bodyOf(request);if(!b)return reply({success:false,error:"A valid JSON request under 64 KB is required."},400);
  const p=clean(b.projectId,80),a=clean(b.action,40),now=new Date().toISOString();
  const access=await verifyWebsitePublicOrigin(request,env,p);
- if(!access.allowed)return send({success:false,error:"This origin is not verified for this website."},403);
  const send=(data,status=200)=>withWebsiteCors(reply(data,status),access.origin);
+ if(!access.allowed)return send({success:false,error:"This origin is not verified for this website."},403);
  try{
  if(a==="place_order"){
   if(!PROJECT_RE.test(p))return send({success:false,error:"A valid projectId is required."},400);
