@@ -2067,3 +2067,12 @@ At the end of every session append:
 - Updated WS-007 task register to remove the inaccurate claim that the toolbar itself uses the help disclosure as its description and to record the regression/fix.
 - Exact-head run #2096 (`48729434266`) for test-fix commit `b970a3298d1cacbf0f969e9bcb50cf2ce10fdaad` completed SUCCESS: **565/565 regression tests PASS, 0 FAIL; Preview provisioner syntax PASS; Vite production build PASS; authenticated Preview smoke PASS**. Smoke log confirms app shell and bundle loaded and isolated Preview D1 health returned HTTP 200. Docs-updated head `ae39809c313444a7722fc641dd2d1f0ff864d196` is being revalidated separately in run #2098 (`48729511798`).
 - WS-007 remains IN PROGRESS. Actual keyboard, screen-reader, touch, cross-browser and device acceptance remain outstanding. No Production merge/deployment, Production D1 change, paid resource or secret change.
+
+
+## 2026-12-11 — WS-007 precise page-reorder announcements
+
+- Accessibility audit confirmed that Pages Manager and Section Manager already provide semantic native up/down buttons as keyboard/touch alternatives to drag-and-drop, with boundary disabling and instructional descriptions. This supports touch devices without relying on native drag gestures; real-device acceptance remains pending.
+- Improved both page reorder paths (up/down buttons and drag/drop): the live feedback now names the moved page and announces its exact new position, e.g. “Home moved to position 2 of 5”, matching the existing section-reorder announcement. This gives screen-reader users useful position context rather than a generic “Page order updated” message.
+- Added regression assertions for both page-reorder announcement paths. Source commit `fc59bcc3205ad9f9ef659cf7aa05c5701cb5ab4b`; test commit and exact CI head `69ad3076643f9e35f1a8c4b7eb7ee8e3303fb0d5`.
+- Exact-head Actions run #2102 (`48730001064`) completed SUCCESS: **565/565 tests PASS, 0 FAIL; Preview Access provisioner syntax PASS; Vite production build PASS; authenticated Cloudflare Preview smoke PASS**. Smoke log confirms Preview API health HTTP 200 and isolated Preview D1 health.
+- WS-007 remains IN PROGRESS. Automated source/regression checks do not replace manual keyboard, screen-reader, touch, cross-browser and real-device acceptance. PR #13 remains OPEN/DRAFT/UNMERGED; Production `main`, Production D1 and production deployment remain untouched. No paid resource or secret change.
