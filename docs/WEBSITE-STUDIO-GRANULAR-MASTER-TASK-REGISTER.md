@@ -1621,3 +1621,15 @@ For every task update, record:
 - GitHub Actions run #2058 (`48724437505`) checked out that exact head. Preview-provisioner syntax check PASS; regression suite **551/551 PASS, 0 failed, 0 cancelled, 0 skipped**; Vite production build PASS.
 - Overall workflow FAILED only at the final Preview smoke: HTTP 403, title `Error ・ Cloudflare Access`, cf-ray `a6823fc2bff9bd44-ATL`. The application shell and Preview runtime were not reached. This is not an application test/build failure.
 - PR #13 remains OPEN / DRAFT / UNMERGED. No Access policy, secret, binding, D1, paid resource, merge or Production deployment was changed by this validation.
+
+
+## 2026-12-11 — Owner-approved Preview isolation and Access policy changes
+
+- Owner explicitly instructed to continue Website Studio completion with no 20-hour / three-day deadline, preserving all master-plan requirements and doing a broad final audit after implementation. Safety/security/testing gates remain continuous, not deferred.
+- **Pages Preview D1 binding changed and independently read back:** Preview `DB` now points to dedicated `acu-website-studio-preview-db` (`d353b7b8-01b4-4cd4-a779-7a5eefdc2729`). Production `DB` remains `acu-main-db` (`7748e174-b1ff-4d00-ae99-33155bd2dafb`). Read-back confirmed the IDs differ.
+- **Preview isolation flag enabled:** `PREVIEW_DB_ISOLATED=true` added only to Pages Preview environment after verifying the dedicated Preview D1 binding. Production environment variables and binding were not changed.
+- **D1 migration read-back:** dedicated Preview database records migrations 0001–0027 as applied (27 migration records); the read-only query returned 27 rows.
+- **Cloudflare Access policy added:** exact CI Service Auth policy `CI Service Auth - Website Studio Preview`, decision `non_identity`, include rule references only the named `AI-CREATION-UNIVERSE-PREVIEW` service-token resource ID, precedence 2. Existing owner-only email Allow policy for `bs309796@gmail.com` remains present and verified at precedence 1. No Bypass policy was detected. No token secret was read, rotated, or exposed.
+- This is an app-scoped exact-token policy for the single Pages Preview app; it is intentionally not a broad reusable policy. Do not expand it to other applications without an explicit need and policy review.
+- **Still not yet verified:** GitHub Actions Preview smoke with the configured Client ID/Secret headers; latest deployment after the Pages binding/env change; app shell/API health; actual D1 runtime writes; browser/device acceptance. Cloudflare project config changes require a fresh Preview deployment before runtime acceptance.
+- **No Production changes:** Production D1 binding, Production env vars, main branch, paid resources, merge and Production deployment were not modified.
