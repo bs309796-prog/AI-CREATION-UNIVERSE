@@ -1613,3 +1613,11 @@ For every task update, record:
 - Latest feature-branch exact-head evidence remains commit `95d48187d0a093853d72df4b1c6138a1990f4b59`, run #2052: 551/551 tests and build PASS; Preview smoke 403. Latest feature-branch Pages Preview deployment returned is `aa78aa07` from commit `91eef6e0799056e65419ed0f33c6db2a5bfbb95d` (6 Dec), so no deployed Preview acceptance exists for the later CI head.
 - **Next task after WS-007:** WS-008 — define measurable performance budgets, privacy-safe telemetry policy and user-safe diagnostics. It remains PENDING until WS-007 is accepted; do not skip ahead.
 - Observed Production Pages deployment: `78370b62`, main commit `c32960650dac9eae2e090fe61e84fbf76b81aa57`, successful 2026-12-11 05:30 UTC; separate from PR #13. PR #13 remains OPEN / DRAFT / UNMERGED. No Production action was performed in this session.
+
+
+## 2026-12-11 — Exact-head validation of the reconciled audit checkpoint
+
+- Documentation checkpoint commit before this result: `a72bdcf828a819c5c028a5fbd11d93e610ad7588`.
+- GitHub Actions run #2058 (`48724437505`) checked out that exact head. Preview-provisioner syntax check PASS; regression suite **551/551 PASS, 0 failed, 0 cancelled, 0 skipped**; Vite production build PASS.
+- Overall workflow FAILED only at the final Preview smoke: HTTP 403, title `Error ・ Cloudflare Access`, cf-ray `a6823fc2bff9bd44-ATL`. The application shell and Preview runtime were not reached. This is not an application test/build failure.
+- PR #13 remains OPEN / DRAFT / UNMERGED. No Access policy, secret, binding, D1, paid resource, merge or Production deployment was changed by this validation.
