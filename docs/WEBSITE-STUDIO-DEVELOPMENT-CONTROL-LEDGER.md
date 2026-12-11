@@ -2181,3 +2181,10 @@ At the end of every session append:
 - Updated the granular task register in commit `f4935c065076732aa90ef132c18a302ca8b2ef48`. WS-008 remains IN PROGRESS; this is source-level development only.
 - No tests, build, Preview or manual acceptance were run, following the owner's instruction to defer consolidated verification until all Website Studio development is complete. PR #13 remains open/draft/unmerged; Production and Nexus resources remain unchanged.
 - Next: continue with the next outstanding Website Studio development requirement, not final acceptance/testing.
+
+
+## 2026-12-11 — WS-008 save preflight and cancellation coverage
+
+- Extended `src/WebsiteStudio.jsx` in commit `8945f2884fd64c8b9322c6a8eb348a6391462bf4`: local Save now records empty-name validation failures and overwrite cancellations; Cloud Save records project-size validation and size-estimation failures. The records contain only the fixed operation name, coarse area, enum outcome/reason and bounded duration—never project names, project contents or credentials.
+- Updated the granular task register in commit `82a55765b80c6ab8d7af8921d938ed1b0783d59f`. WS-008 remains IN PROGRESS; no tests/build/Preview run, per the deferred verification phase.
+- PR #13 remains open/draft/unmerged. Production, Nexus and paid resources remain unchanged.
