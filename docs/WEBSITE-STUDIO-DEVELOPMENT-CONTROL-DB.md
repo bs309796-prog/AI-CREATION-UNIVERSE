@@ -1094,3 +1094,13 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Confirmed the exact-head workflow's single `test-and-build` job completed successfully, including regression tests, Vite build and authenticated Preview smoke.
 - No new source defect was established by this static review; therefore no speculative code change was made. This audit does not prove actual browser focus behavior or screen-reader announcement quality. WS-ED-007 / WS-007 remain IN PROGRESS pending manual Preview/device acceptance.
 - Next work: continue the dependency-ready Step 1 audit, starting with WS-006 loading/error/recovery states; keep WS-008 pending until WS-007 acceptance is closed.
+
+
+## 2026-12-11 — WS-006 asynchronous loading lifecycle regression guard
+
+- Audited the active Website Studio source and existing workflow-feedback tests. Confirmed 33 asynchronous Blog CMS, Store Manager, Owner Inbox, Cloud Project, and shared-release operations enter a loading state, handle failures, and reset their corresponding busy state in `finally`. Existing accessible live loading announcements and first-use/filtered-empty distinctions are also covered by the focused test file.
+- Added a regression test enumerating all 33 operations and asserting each has a busy-state start, error handling, and a `finally` reset. Test commit: `4732c7e47042a6519498e6bc535c11cb66e513bc` initially exposed an escaping/syntax defect in the new assertion (run #2116 failed before the suite could load); corrected the test in commit `e947fe2f002b9562b70a54a8601e9d82eb4986b5`.
+- Exact-head GitHub Actions run #2117 (`48743072684`) on `e947fe2f002b9562b70a54a8601e9d82eb4986b5` completed SUCCESS: **568/568 tests PASS, 0 FAIL; Preview provisioner syntax PASS; Vite production build PASS; authenticated Cloudflare Preview smoke PASS.**
+- This is source/regression evidence only. WS-006 remains IN PROGRESS pending manual keyboard/screen-reader/mobile operation checks and real failure/recovery acceptance in Preview. WS-007 / WS-ED-007 also remain IN PROGRESS pending manual accessibility acceptance. Do not mark either DONE from static tests alone.
+- PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1 and production deployment remain untouched. Nexus remains separate. No paid services, secrets, Access bypass or billable resources were changed.
+- Next: continue the ordered Step 1 audit; keep WS-008 pending until WS-007 acceptance is closed.
