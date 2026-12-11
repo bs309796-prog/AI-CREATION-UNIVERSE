@@ -1697,3 +1697,11 @@ For every task update, record:
 - WS-007 and WS-ED-007 remain IN PROGRESS. Automated tests do not replace real keyboard traversal, TalkBack/screen-reader announcements, touch, cross-browser, tablet/desktop and destructive-action recovery acceptance. Do not mark DONE until those manual checks are recorded.
 - PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1 and production deployment remain untouched. Nexus remains separate. No paid service, new secret, Access bypass, DNS change or billable resource was used.
 - Next action: synchronize this checkpoint across the DB, Ledger and Task Register (this entry), then continue WS-007 manual acceptance in the protected Preview. WS-008 stays PENDING until WS-007 is accepted.
+
+
+## 2026-12-11 — WS-ED-007 post-fix source-path audit
+
+- Re-read the active-branch editor source and the focused deletion/accessibility regression tests after the #2109 checkpoint. Confirmed that both delete handlers set their intended manager-heading focus target before applying the state update; the shared effect clears the pending target and calls `focus()` after the relevant page/section state changes. The Pages Manager and Section Manager headings are programmatically focusable.
+- Confirmed the exact-head workflow's single `test-and-build` job completed successfully, including regression tests, Vite build and authenticated Preview smoke.
+- No new source defect was established by this static review; therefore no speculative code change was made. This audit does not prove actual browser focus behavior or screen-reader announcement quality. WS-ED-007 / WS-007 remain IN PROGRESS pending manual Preview/device acceptance.
+- Next work: continue the dependency-ready Step 1 audit, starting with WS-006 loading/error/recovery states; keep WS-008 pending until WS-007 acceptance is closed.
