@@ -17,7 +17,7 @@ test("high-impact Website Studio deletion actions require explicit confirmation"
   const cases = [
     ["const deletePage =", "const saveActiveSectionAsReusable"],
     ["const removeSection =", "const duplicateSection"],
-    ["const deleteCloudProject =", "const saveCloudProject"],
+    ["const deleteCloudProject =", "const duplicateCloudProject"],
     ["const deleteSavedProject =", "const loadVersionHistory"],
     ["const deleteSelectedMediaAsset =", "const blogCMSRequest"],
     ["const deleteBlogCategory =", "const storeRequest"],
@@ -34,7 +34,7 @@ test("high-impact Website Studio deletion actions require explicit confirmation"
 
 test("cloud project deletion explains what happens to published sites and local backups", async () => {
   const source = await sourcePromise;
-  const handler = block(source, "const deleteCloudProject =", "const saveCloudProject");
+  const handler = block(source, "const deleteCloudProject =", "const duplicateCloudProject");
   assert.match(handler, /saved versions/);
   assert.match(handler, /Owner Inbox messages/);
   assert.match(handler, /Local copies and private backups will remain/);
