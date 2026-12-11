@@ -1123,3 +1123,12 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Exact-head GitHub Actions run #2126 (`48743579163`) on `49e745feb93f85caf35b99b90f3a5fb30e24e1b5` completed SUCCESS: **573/573 tests PASS, 0 FAIL; Preview provisioner syntax PASS; Vite production build PASS; authenticated Cloudflare Preview smoke PASS.**
 - WS-ED-008 remains IN PROGRESS pending actual Android/tablet touch testing, orientation/responsive layout checks and confirmation that the larger toolbar remains usable on small screens. Automated CSS assertions do not replace physical-device acceptance.
 - PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1 and production deployment remain untouched. No paid services, secrets, Access bypass or billable resources changed.
+
+
+## 2026-12-11 — WS-ED-014 failed HTML import preservation guard
+
+- Audited the standalone HTML import handler. It parses and normalizes the candidate before calling `replaceWebsiteAndResetHistory`; on parse/read/size failure the catch path only reports the error, leaving the current Website Studio project and history untouched.
+- Added a regression test to lock that failure boundary: parse must succeed before project replacement, and the catch block must not replace the project, set a new website, rename the project or change the active page. Test commit: `bef904f2a13ecdf93f6ec81794b66fb39a8e48f6`; corrected the handler-boundary test string in `3c46cb7bf205caf8bc1612ad07c5f6c92a83d1d6`.
+- Exact-head GitHub Actions run #2131 (`48743920537`) on `3c46cb7bf205caf8bc1612ad07c5f6c92a83d1d6` completed SUCCESS: **574/574 tests PASS, 0 FAIL; Preview provisioner syntax PASS; Vite production build PASS; authenticated Cloudflare Preview smoke PASS.**
+- WS-ED-014 remains IN PROGRESS pending manual standalone HTML import, missing-asset warning, rendered preview, export and failure-preservation checks in a real browser/device. This test covers the source-level failure guard only.
+- PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1 and production deployment remain untouched. No paid services, secrets, Access bypass or billable resources changed.
