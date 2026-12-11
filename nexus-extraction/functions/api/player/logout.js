@@ -8,7 +8,7 @@ export async function onRequestPost({ request, env }) {
   try {
     if (env.DB) {
       const cookie = request.headers.get("Cookie") || "";
-      const match = cookie.match(/(?:^|;\s*)acu_player_session=([^;]+)/);
+      const match = cookie.match(/(?:^|;\s*)nexus_player_session=([^;]+)/);
 
       if (match) {
         const tokenHash = await hashToken(match[1]);
