@@ -3429,10 +3429,12 @@ export default function WebsiteStudio({ onBack }) {
     try {
       const projectBytes = new TextEncoder().encode(JSON.stringify(website)).length;
       if (projectBytes > 1500 * 1024) {
+        diagnosticsRef.current?.record("project_save", { area: "projects", outcome: "error", reasonCode: "validation", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
         setMessage("Cloud Save limit is 1.5 MB. Reduce embedded images, icons, custom fonts or custom code, then try again.");
         return;
       }
     } catch {
+      diagnosticsRef.current?.record("project_save", { area: "projects", outcome: "error", reasonCode: "validation", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       return setMessage("Project size could not be estimated. Export a private JSON backup before trying Cloud Save.");
     }
     setCloudLoading(true);
@@ -3709,7 +3711,10 @@ export default function WebsiteStudio({ onBack }) {
   const saveProject = () => {
     const startedAt = globalThis.performance?.now?.() ?? Date.now();
     const name = projectName.trim().slice(0, 80);
-    if (!name) return setMessage("Please enter a project name before saving.");
+    if (!name) {
+      diagnosticsRef.current?.record("project_save", { area: "projects", outcome: "error", reasonCode: "validation", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+      return setMessage("Please enter a project name before saving.");
+    }
 
     try {
       const key = "acu-website-projects";
@@ -3720,6 +3725,7 @@ export default function WebsiteStudio({ onBack }) {
       }
       const alreadyExists = Object.prototype.hasOwnProperty.call(saved, name);
       if (alreadyExists && !window.confirm(`A project named "${name}" already exists. Overwrite its saved version?`)) {
+        diagnosticsRef.current?.record("project_save", { area: "projects", outcome: "cancelled", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
         return setMessage("Save cancelled. The existing saved project was kept unchanged.");
       }
       const previousVersion = alreadyExists ? saved[name] : website;
