@@ -67,7 +67,7 @@ test("all project replacement routes reset undo and redo history before switchin
 
 test("failed standalone HTML import preserves the current project and its history", () => {
   const start = source.indexOf("const importExistingHTML = async");
-  const end = source.indexOf("\\n  const ", start + 1);
+  const end = source.indexOf("\n  const ", start + 1);
   assert.ok(start >= 0 && end > start, "standalone HTML import handler must exist");
   const handler = source.slice(start, end);
   const parse = handler.indexOf("parseImportedExistingHTML(await file.text(), file.name)");
