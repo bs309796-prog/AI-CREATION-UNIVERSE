@@ -212,6 +212,16 @@ test("public Store API rejects an unverified cross-origin request without throwi
   assert.equal((await response.json()).success, false);
 });
 
+test("Store POST rejects an unverified cross-origin request without throwing", async () => {
+  const db = mock(await hash(OWNER));
+  const response = await onRequestPost({
+    request: req({ projectId: PROJECT, ownerKey: OWNER, action: "list_products" }, { Origin: "https://unverified.example" }),
+    env: { DB: db, PREVIEW_DB_ISOLATED: "true" }
+  });
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).success, false);
+});
+
 test("public Store product detail responses include verified-origin CORS headers", async () => {
   const db = mock(null);
   db.products.push({ id: "product-0001", project_id: PROJECT, sku: "SKU-1", slug: "gaming-mouse", name: "Gaming Mouse", description: "Wireless mouse", image_url: "https://images.example/mouse.png", price_minor: 129900, compare_at_minor: null, currency: "INR", inventory_quantity: 12, is_active: 1 });
