@@ -38,3 +38,9 @@ test("toolbar help warns about private owner keys and demo-only integrations", a
   assert.match(guide, /never share it publicly/);
   assert.match(guide, /Preview-only authentication and payment placeholders are not production integrations/);
 });
+
+test("toolbar has an accessible name without referencing help content hidden in a collapsed disclosure", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  assert.match(source, /className="ws-studio-toolbar" role="group" aria-label="Website Studio editing toolbar"/);
+  assert.doesNotMatch(source, /className="ws-studio-toolbar" aria-describedby="ws-toolbar-help"/);
+});
