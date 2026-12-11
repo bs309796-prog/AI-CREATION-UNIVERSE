@@ -31,6 +31,17 @@ test("Blog and Store admin lists distinguish first-use empty from filtered-empty
 });
 
 
+
+test("Blog and Store empty/filtered-empty result messages are announced politely", () => {
+  const emptyStates = [
+    /<p role="status" aria-live="polite" aria-atomic="true"[^>]*>\{blogPosts\.length \?/,
+    /<p role="status" aria-live="polite" aria-atomic="true"[^>]*>\{storeCategories\.length \?/,
+    /<p role="status" aria-live="polite" aria-atomic="true"[^>]*>\{storeProducts\.length \?/,
+    /<p role="status" aria-live="polite" aria-atomic="true"[^>]*>\{storeOrders\.length \?/
+  ];
+  for (const pattern of emptyStates) assert.match(source, pattern);
+});
+
 test("feedback severity classification distinguishes success, warning, error and info", () => {
   assert.equal(classifyWebsiteStudioFeedback("Website published successfully."), "success");
   assert.equal(classifyWebsiteStudioFeedback("Publishing blocked: fix errors first."), "error");
