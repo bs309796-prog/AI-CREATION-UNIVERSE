@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import JSZip from "jszip";
 import { safeLinkTarget } from "./studio/website-links.js";
-import nexusManagedProject from "../nexus-extraction/acu-project.json";
+import nexusManagedProject from "./managed-projects/nexus-esports.json";
 
 const SECTION_TYPES = [
   "hero", "about", "features", "services", "gallery",
