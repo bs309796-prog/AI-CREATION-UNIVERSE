@@ -55,3 +55,18 @@ After independent Nexus repository, preview, login flows, API routes, and D1/KV 
 ## Safety finding
 
 This is an inventory only. No main-branch files were changed or deleted. The Nexus-specific paths remain in ACU main today, so complete separation has not yet happened. The existing PR remains draft and unmerged.
+
+
+## Standalone extraction checkpoint — 11 Dec 2026
+
+The independent private repository now exists: `bs309796-prog/nexus-esports` (repo ID `1492163566`). Its `nexus-preview` branch contains the standalone React/Vite application, Pages Functions API routes, CI workflow, D1 migration and managed-project manifest.
+
+Cloudflare Pages project `nexus-esports` is connected to that repository. Preview deployment `b647d50b-dec9-4201-98c9-1a126940dd41` completed queued, initialize, clone, build and deploy stages successfully. Preview alias: https://nexus-preview.nexus-esports-bs7.pages.dev. Deployment reports both D1 binding `DB` and KV binding `PROFILE_MEDIA`, and `uses_functions=true`. Production deployments remain disabled.
+
+GitHub Actions run `48714297550` for the `nexus-preview` branch completed successfully. A second branch run `48714250050` also succeeded.
+
+The separate Nexus D1 currently contains the 11 expected core tables. The recorded row counts for those tables matched the ACU source snapshot at the time of comparison, and eight orphan-reference checks returned zero. This is a snapshot/count integrity check, not proof of ongoing bidirectional synchronization or full row-by-row equivalence after later registrations.
+
+Acceptance is still incomplete: direct browser/API HTTP smoke testing could not be performed from the current tool network, player signup/login/join flows have not been exercised against the live Preview, and Admin E2E remains blocked until a unique `ADMIN_PASSWORD` is configured as a Cloudflare Preview secret. Do not claim functional acceptance until these are verified.
+
+The Nexus project manifest in the standalone repository now identifies the separate repo and Preview deployment while preserving the ACU Website Studio managed-project relationship. Keep the ACU runtime cleanup and production cutover gated on acceptance and explicit owner approval. This PR remains Draft and unmerged.
