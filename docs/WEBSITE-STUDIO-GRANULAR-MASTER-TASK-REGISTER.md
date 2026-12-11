@@ -1678,3 +1678,12 @@ For every task update, record:
 - WS-007 remains IN PROGRESS. Its accessible toolbar guide and expanded destructive-action confirmation test matrix are implemented and included in the 564-test passing suite. Real interactive keyboard, screen-reader, touch, cross-browser and device acceptance remain open; do not mark WS-007 DONE from static tests alone.
 - Next granular task after WS-007 is WS-008 (performance budgets, telemetry policy and user-safe diagnostics), currently PENDING. Do not start it as complete until WS-007 acceptance is closed and the register is updated.
 - No Production merge/deployment, paid service, Access bypass, or Production DB change was made.
+
+
+## 2026-12-11 — WS-007 precise page-reorder announcements
+
+- Accessibility audit confirmed that Pages Manager and Section Manager already provide semantic native up/down buttons as keyboard/touch alternatives to drag-and-drop, with boundary disabling and instructional descriptions. This supports touch devices without relying on native drag gestures; real-device acceptance remains pending.
+- Improved both page reorder paths (up/down buttons and drag/drop): the live feedback now names the moved page and announces its exact new position, e.g. “Home moved to position 2 of 5”, matching the existing section-reorder announcement. This gives screen-reader users useful position context rather than a generic “Page order updated” message.
+- Added regression assertions for both page-reorder announcement paths. Source commit `fc59bcc3205ad9f9ef659cf7aa05c5701cb5ab4b`; test commit and exact CI head `69ad3076643f9e35f1a8c4b7eb7ee8e3303fb0d5`.
+- Exact-head Actions run #2102 (`48730001064`) completed SUCCESS: **565/565 tests PASS, 0 FAIL; Preview Access provisioner syntax PASS; Vite production build PASS; authenticated Cloudflare Preview smoke PASS**. Smoke log confirms Preview API health HTTP 200 and isolated Preview D1 health.
+- WS-007 remains IN PROGRESS. Automated source/regression checks do not replace manual keyboard, screen-reader, touch, cross-browser and real-device acceptance. PR #13 remains OPEN/DRAFT/UNMERGED; Production `main`, Production D1 and production deployment remain untouched. No paid resource or secret change.
