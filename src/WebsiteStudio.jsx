@@ -1479,7 +1479,11 @@ export default function WebsiteStudio({ onBack }) {
   const [performanceMetrics, setPerformanceMetrics] = useState({});
   const [diagnosticsNotice, setDiagnosticsNotice] = useState("");
   const diagnosticsRef = useRef(null);
+  const editorMountedAtRef = useRef(globalThis.performance?.now?.() ?? Date.now());
   if (!diagnosticsRef.current) diagnosticsRef.current = createWebsiteStudioDiagnostics();
+  useEffect(() => {
+    diagnosticsRef.current?.record("editor_ready", { area: "editor", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - editorMountedAtRef.current });
+  }, []);
   useEffect(() => observeWebsiteStudioPerformance(metric => {
     setPerformanceMetrics(current => ({ ...current, [metric.name]: metric.value }));
   }), []);
@@ -4531,6 +4535,7 @@ export default function WebsiteStudio({ onBack }) {
             <div><dt><strong>Export Website ZIP</strong></dt><dd style={{ margin: "3px 0 0", fontSize: 13 }}>Download the website source files for independent hosting. Test the extracted ZIP on your target devices before launch.</dd></div>
             <div><dt><strong>Pre-publish Quality Check</strong></dt><dd style={{ margin: "3px 0 0", fontSize: 13 }}>Review common SEO, content and accessibility issues. Automated checks do not replace manual testing.</dd></div>
             <div><dt><strong>Publish / Update Website</strong></dt><dd style={{ margin: "3px 0 0", fontSize: 13 }}>Publish the current version or update an existing site after checking content, forms, links, domains and permissions.</dd></div>
+            <div><dt><strong>Performance and privacy-safe diagnostics</strong></dt><dd style={{ margin: "3px 0 0", fontSize: 13 }}>View local aggregate performance measurements and engineering targets. Copying a report is optional and manual; diagnostics are not uploaded or stored, and sensitive project/account content is excluded.</dd></div>
           </dl>
           <p role="note" style={{ margin: "12px 0 0", fontSize: 12, opacity: 0.85 }}>Safety tip: save a backup before large edits. Never publish private Owner Keys, API secrets or customer data. Preview-only authentication and payment placeholders are not production integrations.</p>
         </div>
