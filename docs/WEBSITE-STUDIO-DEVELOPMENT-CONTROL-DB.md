@@ -994,3 +994,11 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Production observation: Pages currently reports successful production deployment `78370b62` from main commit `c32960650dac9eae2e090fe61e84fbf76b81aa57` on 2026-12-11 05:30 UTC. This is separate from PR #13; record it as an observed existing deployment, not as work performed in this session. Production D1 remains `acu-main-db`.
 - WS-007 remains IN PROGRESS: Quick Start source and automated validation exist; section-delete confirmation and many other destructive confirmations are present. Contextual help, a complete destructive-action acceptance matrix, and actual Preview/browser/device acceptance remain open. Next after WS-007 is WS-008 (performance budgets, telemetry policy and user-safe diagnostics), but do not advance until WS-007 is accepted.
 - This session performed read-only GitHub, Cloudflare and D1 inspection only. No secrets, bindings, policies, databases, paid services, merge, or Production deployment were changed.
+
+
+## 2026-12-11 — Exact-head validation of the reconciled audit checkpoint
+
+- Documentation checkpoint commit before this result: `a72bdcf828a819c5c028a5fbd11d93e610ad7588`.
+- GitHub Actions run #2058 (`48724437505`) checked out that exact head. Preview-provisioner syntax check PASS; regression suite **551/551 PASS, 0 failed, 0 cancelled, 0 skipped**; Vite production build PASS.
+- Overall workflow FAILED only at the final Preview smoke: HTTP 403, title `Error ・ Cloudflare Access`, cf-ray `a6823fc2bff9bd44-ATL`. The application shell and Preview runtime were not reached. This is not an application test/build failure.
+- PR #13 remains OPEN / DRAFT / UNMERGED. No Access policy, secret, binding, D1, paid resource, merge or Production deployment was changed by this validation.
