@@ -18,7 +18,7 @@ test("Website Studio does not expose unsupported Nexus editing or publishing act
   assert.equal(manifest.capabilities.openPreview, true);
   assert.equal(manifest.capabilities.publishUpdate, false);
   assert.equal(manifest.capabilities.editAsStaticWebsite, false);
-  assert.match(studio, /Live deployment status is not yet connected/);
+  assert.match(studio, /Standalone Preview is available; production publishing remains disabled\./);
   assert.doesNotMatch(studio, /nexusManagedProject\.capabilities\.publishUpdate\s*\?\s*<button/);
 });
 
