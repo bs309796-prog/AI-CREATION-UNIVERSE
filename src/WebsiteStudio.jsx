@@ -1515,6 +1515,7 @@ export default function WebsiteStudio({ onBack }) {
   const [activeSectionId, setActiveSectionId] = useState(null);
   const [selectedSectionIds, setSelectedSectionIds] = useState([]);
   const preserveSectionSelectionPageRef = useRef(null);
+  const pendingManagerFocusRef = useRef(null);
   const [collapsedLayerPageIds, setCollapsedLayerPageIds] = useState([]);
   const [reusableComponentName, setReusableComponentName] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -1672,6 +1673,13 @@ export default function WebsiteStudio({ onBack }) {
 
   const activePage = website.pages.find(p => p.id === activePageId) || website.pages[0];
   const activeSection = activePage?.sections.find(s => s.id === activeSectionId);
+
+  useEffect(() => {
+    const targetId = pendingManagerFocusRef.current;
+    if (!targetId) return;
+    pendingManagerFocusRef.current = null;
+    document.getElementById(targetId)?.focus();
+  }, [website.pages, activePage?.id, activePage?.sections]);
 
   const selectSectionInPage = (pageId, sectionId, multiSelect = false) => {
     const samePage = activePageId === pageId;
@@ -2413,6 +2421,7 @@ export default function WebsiteStudio({ onBack }) {
     if (!window.confirm("Delete this page and all of its sections? This action cannot be undone. Save a project backup first if needed.")) return;
     const pages = website.pages.filter(p => p.id !== pageId);
     if (pages.length === website.pages.length) return;
+    pendingManagerFocusRef.current = "ws-pages-manager-heading";
     updateWebsite({ pages });
     if (activePageId === pageId) {
       setActivePageId(pages[0].id);
@@ -2533,6 +2542,7 @@ export default function WebsiteStudio({ onBack }) {
   const removeSection = (sectionId) => {
     if (!activePage) return;
     if (typeof window !== "undefined" && !window.confirm("Delete this section? This action cannot be undone.")) return;
+    pendingManagerFocusRef.current = "ws-section-manager-heading";
     updatePage(activePage.id, {
       sections: activePage.sections.filter(s => s.id !== sectionId)
     });
@@ -4970,7 +4980,7 @@ export default function WebsiteStudio({ onBack }) {
           </div>}
 
           <hr />
-          <h3>Pages Manager</h3>
+          <h3 id="ws-pages-manager-heading" tabIndex={-1}>Pages Manager</h3>
           {website.pages.map((page, index) => (
             <div key={page.id} className="studio-page-row" draggable
               onDragStart={e => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("application/x-acu-page-id", page.id); e.dataTransfer.setData("text/plain", page.id); }}
@@ -5046,7 +5056,7 @@ export default function WebsiteStudio({ onBack }) {
             </ul>
           </section>
           <hr />
-          <h3>Section Manager</h3>
+          <h3 id="ws-section-manager-heading" tabIndex={-1}>Section Manager</h3>
           <label htmlFor="ws-add-section-type">Add a section</label>
           <select id="ws-add-section-type" style={inputStyle} defaultValue="" onChange={e => { if (e.target.value) addSection(e.target.value); e.target.value = ""; }}>
             <option value="" disabled>+ Add a section</option>
