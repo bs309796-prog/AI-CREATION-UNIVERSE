@@ -1,0 +1,42 @@
+# Website Studio WS-008 — Performance budgets, privacy-safe telemetry and diagnostics
+
+Status: **IN PROGRESS — implementation foundation added; UI integration and product-wide instrumentation remain open.**  
+Branch: `website-studio-step1-editor-accessibility`  
+Budget: ₹0. No external telemetry vendor, paid monitoring, network transmission, or persistent diagnostics storage.
+
+## Product performance budgets
+
+These are engineering targets, not claims that the current build already meets them.
+
+| Area | Target |
+|---|---:|
+| Editor usable / ready | ≤ 2.5 s |
+| Interaction latency (INP) | ≤ 200 ms |
+| Cumulative layout shift | ≤ 0.10 |
+| Save feedback | ≤ 1.0 s |
+| Quality Check for an ordinary project | ≤ 2.0 s |
+| Initial JavaScript gzip | ≤ 250 KiB |
+| Website Studio lazy chunk gzip | ≤ 350 KiB |
+
+Measure on a representative mid-range Android device and desktop browser in the final consolidated test phase. Keep cold-load and warm-load measurements distinct. Large projects and slow networks must be reported separately rather than hidden by averages.
+
+## Privacy rules
+
+- No telemetry is transmitted to a server or third-party provider by this foundation.
+- Diagnostics are in-memory only until the user explicitly chooses to copy a report.
+- Allowed operation names: editor ready, project save/load, quality check, import, export and publish.
+- Allowed attributes: coarse area, success/error/cancelled outcome, bounded duration and fixed reason code.
+- Never collect project/site content, prompts, source code, project names/IDs, Owner Keys, email, account identifiers, cookies, tokens, IP addresses, URLs, form contents, or raw error messages.
+- No automatic analytics beacon, fingerprinting, session replay, or hidden diagnostic upload.
+- Any future remote telemetry requires a separate explicit product/privacy decision, disclosure, retention policy and opt-in design.
+
+## User-safe diagnostics
+
+A copied report must identify itself as local/not sent and include only aggregate browser performance timings, budget status and allowlisted operation metadata. The UI must explain exactly what is included/excluded before the user copies it. A clear action must discard the in-memory buffer.
+
+## Implementation foundation
+
+- `src/studio/performance-diagnostics.js` defines measurable budgets, bounded allowlisted events, aggregate Web Vitals observation and a privacy-filtered report builder.
+- This is a foundation only. It is not yet wired into Website Studio controls, and no UI integration or runtime acceptance is claimed.
+- Remaining development: connect editor lifecycle and major operations; add a compact local diagnostics view and explicit copy/clear actions; document thresholds in the Tool Guide; ensure no network/persistent side effects; then reconcile task register and traceability.
+- Do not mark WS-008 complete until the integration is implemented. Consolidated testing and bug fixing remain deferred until the Website Studio development scope is complete, as directed by the owner.
