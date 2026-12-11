@@ -2196,3 +2196,16 @@ At the end of every session append:
 - Exact-head GitHub Actions validation run `48831821045` (run #2143): SUCCESS — **582/582 regression tests passed, 0 failed; provisioner syntax check passed; Vite production build passed**. The dedicated Website Studio Build Check `48831821131` (run #1303) also passed regression tests and production build. Preview smoke was skipped; gated Access/D1/R2/Worker provisioning jobs were skipped, and no infrastructure was provisioned.
 - Manual Store Manager product creation, category/product/order CRUD, settings save, checkout and real Preview API checks remain OPEN. Owner has confirmed only that the Store Manager screen opens on Android; no real product or order was created.
 - Production main, Production D1, live deployment, PR merge state, NEXUS repository/project and billable resources remain unchanged.
+
+
+## 2026-12-11 — Store Manager POST origin-guard follow-up
+
+- Continued the Store Manager API audit and found the same helper-order defect in the POST handler: its unverified-origin branch called `send` before the helper was initialized.
+- Moved the CORS-aware response helper before the guard, matching the corrected GET handler.
+- Added a POST regression case and updated the test request helper to actually pass the supplied `Origin` header (the test now exercises a real unverified cross-origin request).
+- POST source commit: `abe8560a0b77b8b94f2a95b923e0d640213a153b`.
+- POST test commit: `123e5c47600a2ecd336a2558451344df0d5d0138`.
+- Test helper correction commit: `6a3a519138f5e61d9aadbbe42e44b6cc2c8f92ef`.
+- CI for the latest exact head: not yet returned by GitHub at the time of this entry; keep the new POST regression pending until verified.
+- Both GET and POST origin rejection now use a defined response helper before returning 403. No live Preview API or database write was executed.
+- Production, Production D1, PR merge state, NEXUS repository/project and billable resources remain unchanged.
