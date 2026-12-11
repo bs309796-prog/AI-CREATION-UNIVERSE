@@ -92,3 +92,11 @@ test("manual Cash on Delivery payment marking requires confirmation", async () =
   assert.match(handler, /payment has actually been collected/);
   assert.ok(handler.indexOf("window.confirm(") < handler.indexOf('storeRequest("mark_order_paid"'));
 });
+
+test("page deletion confirmation explains irreversible section loss and backup recovery", async () => {
+  const source = await sourcePromise;
+  const handler = block(source, "const deletePage =", "const saveActiveSectionAsReusable");
+  assert.match(handler, /all of its sections/);
+  assert.match(handler, /cannot be undone/);
+  assert.match(handler, /Save a project backup first/);
+});
