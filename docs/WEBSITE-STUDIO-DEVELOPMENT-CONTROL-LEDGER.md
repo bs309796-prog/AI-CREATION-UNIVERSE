@@ -2193,6 +2193,6 @@ At the end of every session append:
 - Added regression test in `tests/website-store.test.js` proving an unverified cross-origin GET returns HTTP 403 with a JSON rejection rather than throwing.
 - Source commit: `57f95d2d263131da1f6e4605233104fba1d0c921`.
 - Test commit: `dbb45d1f1ceecdbba121919c15dd3451efcf6ac5`.
-- CI/build for the new exact head: PENDING at this checkpoint; do not count the new regression test as passed until the run is verified.
+- Exact-head GitHub Actions validation run `48831821045` (run #2143): SUCCESS — **582/582 regression tests passed, 0 failed; provisioner syntax check passed; Vite production build passed**. The dedicated Website Studio Build Check `48831821131` (run #1303) also passed regression tests and production build. Preview smoke was skipped; gated Access/D1/R2/Worker provisioning jobs were skipped, and no infrastructure was provisioned.
 - Manual Store Manager product creation, category/product/order CRUD, settings save, checkout and real Preview API checks remain OPEN. Owner has confirmed only that the Store Manager screen opens on Android; no real product or order was created.
 - Production main, Production D1, live deployment, PR merge state, NEXUS repository/project and billable resources remain unchanged.
