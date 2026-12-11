@@ -2167,3 +2167,9 @@ At the end of every session append:
 
 - Added in-memory allowlisted timing/outcome records for Cloud Load, opening a cloud project and restoring cloud versions (`2c1399fa386183866746de1835b2664dc5ecc069`, `882145166b25a1c89cb3eb49d1f26b6580410933`). No project IDs, Owner Keys or account information are recorded.
 - WS-008 still in progress. No test run performed, in line with deferred consolidated testing.
+
+
+## 2026-12-11 — WS-008 build-time bundle budgets
+
+- Added advisory Vite build reporting for gzip size of the initial static JavaScript import graph and Website Studio's emitted chunk (`3c479ae2c48b1689bd47b090c2cb8d2e6b30adfa`, `edfb8583d5f2b2f23dd0c5d961b4425e5a4ece2c`). Targets: 250 KiB initial static JS and 350 KiB Studio chunk. Build is not failed on over-budget results.
+- No build/test run performed; actual sizes not yet measured. Specification updated in `9dfb3fa0b2dacab4b9ef3acbc42f0f2732470ac4`.
