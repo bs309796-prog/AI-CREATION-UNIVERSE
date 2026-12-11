@@ -1142,3 +1142,13 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Owner-reported Store Manager evidence: the screen opens on Android Preview. Product/category CRUD, settings persistence, storefront/cart/checkout, order management and real Preview API behavior remain unverified; no sample product or order was created.
 - Next acceptance sequence: finish Step 1 WS-007 onboarding/confirmation and WS-ED-007 keyboard/focus/TalkBack checks; then the smallest safe editor Save/Load/Undo/Redo and mobile-layout checks. WS-008 remains pending until WS-007 is accepted. Store Manager runtime checks remain open.
 - PR #13 remains OPEN/DRAFT/UNMERGED and its head branch differs from this safe-reconcile branch. Production `main`, Production D1, live deployment, DNS, Access policies, secrets, Nexus and billable resources remain unchanged.
+
+
+## 2026-12-11 — Read-only Cloudflare Access policy and CI service-token verification
+
+- Read-only Cloudflare API inspection confirmed the wildcard Pages Preview Access application `ai-creation-universe - Cloudflare Pages` covers `*.ai-creation-universe.pages.dev`.
+- Existing owner-email Allow policy remains enabled at precedence 1. Existing `CI Service Auth - Website Studio Preview` policy is `non_identity`, precedence 2, and its Include rule references only the named `AI-CREATION-UNIVERSE-PREVIEW` service-token ID. No policy was created, changed, deleted, or bypassed.
+- The referenced Cloudflare Service Token is present and enabled; its `last_seen_at` is 2026-12-11 08:26:27 UTC. No client secret was read, copied, rotated, or exposed.
+- Latest safe-reconcile head validation run #2149 (`48832572885`) and Website Studio Build Check #1309 (`48832573018`) succeeded. The Preview smoke step was SKIPPED because this was a push-event run; therefore it does not prove end-to-end Access authentication or Preview app runtime. External web fetch of the branch alias was unavailable in this audit. Owner previously confirmed Preview, Website Studio and Blog CMS open on Android; Store Manager opens, but its CRUD/checkout/order flows remain unverified.
+- WS-007 remains IN PROGRESS: contextual guide and source-level destructive-action coverage are present, but keyboard, TalkBack/screen-reader, touch, cross-browser and real-device acceptance remain outstanding. WS-008 remains PENDING. No further code change was justified by this read-only audit.
+- PR #13 remains OPEN/DRAFT/UNMERGED and targets `website-studio-step1-editor-accessibility`, not this safe-reconcile branch. Do not conflate their heads or merge/retarget automatically. Production `main`, Production D1, live deployment, Nexus, DNS, billing, Access policies, secrets and billable resources remain unchanged.
