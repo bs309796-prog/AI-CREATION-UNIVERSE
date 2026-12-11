@@ -1104,3 +1104,12 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - This is source/regression evidence only. WS-006 remains IN PROGRESS pending manual keyboard/screen-reader/mobile operation checks and real failure/recovery acceptance in Preview. WS-007 / WS-ED-007 also remain IN PROGRESS pending manual accessibility acceptance. Do not mark either DONE from static tests alone.
 - PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1 and production deployment remain untouched. Nexus remains separate. No paid services, secrets, Access bypass or billable resources were changed.
 - Next: continue the ordered Step 1 audit; keep WS-008 pending until WS-007 acceptance is closed.
+
+
+## 2026-12-11 — WS-ED-009 Undo/Redo toolbar and shortcut regression guards
+
+- Audited the existing `src/studio/website-history.js` transitions and the Website Studio React integration. The implementation retains a 50-snapshot cap, safe empty-stack no-ops, redo-branch clearing after a new edit, ref-backed stack reads, and resets history when a project/backup/version is replaced (including same-ID replacement). Native text-field/contenteditable undo is intentionally not intercepted.
+- Added two focused regression tests: (1) Undo/Redo toolbar controls retain clear visible names and disable at empty history boundaries; (2) keyboard history shortcuts are scoped to the Website Studio workspace, call `preventDefault` only for a recognized action, and remove the listener on cleanup. Test commit: `5b0661fc65b63b60ceab76b17d4b11bee4df793d`.
+- Exact-head GitHub Actions run #2121 (`48743278393`) on `5b0661fc65b63b60ceab76b17d4b11bee4df793d` completed SUCCESS: **570/570 tests PASS, 0 FAIL; Preview provisioner syntax PASS; Vite production build PASS; authenticated Cloudflare Preview smoke PASS.**
+- WS-ED-009 remains IN PROGRESS because real interactive edit→undo→redo sequences, native text editing preservation, project switching, import/load reset, reload persistence and keyboard acceptance still require browser/Preview checks. Do not mark DONE based on source-level tests alone.
+- PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1 and production deployment remain untouched. No paid service, secret, Access bypass or billable resource changed.
