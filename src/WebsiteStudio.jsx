@@ -2410,7 +2410,7 @@ export default function WebsiteStudio({ onBack }) {
 
   const deletePage = (pageId) => {
     if (website.pages.length <= 1) return setMessage("At least one page is required.");
-    if (!window.confirm("Delete this page?")) return;
+    if (!window.confirm("Delete this page and all of its sections? This action cannot be undone. Save a project backup first if needed.")) return;
     const pages = website.pages.filter(p => p.id !== pageId);
     if (pages.length === website.pages.length) return;
     updateWebsite({ pages });
