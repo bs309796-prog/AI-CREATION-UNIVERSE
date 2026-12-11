@@ -8,15 +8,15 @@
   "relationship": "website-studio-child-project",
   "lifecycle": "preview-validation",
   "source": {
-    "repository": "bs309796-prog/AI-CREATION-UNIVERSE",
-    "ref": "separate-nexus-from-acu",
-    "root": "nexus-extraction"
+    "repository": "bs309796-prog/nexus-esports",
+    "ref": "nexus-preview",
+    "root": "/"
   },
   "deployment": {
     "provider": "cloudflare-pages",
     "projectName": "nexus-esports",
     "projectId": "e758f01d-4f4c-4ad2-997b-5bea8c3c0617",
-    "previewUrl": "https://ee56d8c5.nexus-esports-bs7.pages.dev",
+    "previewUrl": "https://nexus-preview.nexus-esports-bs7.pages.dev",
     "productionUrl": null,
     "productionEnabled": false
   },
