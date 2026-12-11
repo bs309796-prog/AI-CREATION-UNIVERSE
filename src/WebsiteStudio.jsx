@@ -1482,7 +1482,9 @@ export default function WebsiteStudio({ onBack }) {
   const editorMountedAtRef = useRef(globalThis.performance?.now?.() ?? Date.now());
   if (!diagnosticsRef.current) diagnosticsRef.current = createWebsiteStudioDiagnostics();
   useEffect(() => {
-    diagnosticsRef.current?.record("editor_ready", { area: "editor", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - editorMountedAtRef.current });
+    const editorReadyMs = (globalThis.performance?.now?.() ?? Date.now()) - editorMountedAtRef.current;
+    diagnosticsRef.current?.record("editor_ready", { area: "editor", outcome: "success", durationMs: editorReadyMs });
+    setPerformanceMetrics(current => ({ ...current, editorReadyMs }));
   }, []);
   useEffect(() => observeWebsiteStudioPerformance(metric => {
     setPerformanceMetrics(current => ({ ...current, [metric.name]: metric.value }));
@@ -4545,7 +4547,7 @@ export default function WebsiteStudio({ onBack }) {
         <div style={{ marginTop: 10 }}>
           <p style={{ margin: "0 0 8px", fontSize: 13 }}>Diagnostics stay in this page's memory. Nothing is uploaded or saved. A copied report contains aggregate timings and allowlisted operation outcomes only; it excludes website content, prompts, project names or IDs, Owner Keys, account details, cookies, tokens, IP addresses, URLs and form contents.</p>
           <ul style={{ margin: "8px 0", paddingLeft: 20, fontSize: 13 }}>
-            {getWebsiteStudioPerformanceBudgetStatus(performanceMetrics).map(item => <li key={item.name}>{item.name}: {item.value === null ? "Not measured" : item.value} (target: {item.budget}) — {item.status}</li>)}
+            {getWebsiteStudioPerformanceBudgetStatus(performanceMetrics).map(item => <li key={item.name}>{item.name === "worstInteractionMs" ? "Worst observed interaction (proxy, not official INP)" : item.name}: {item.value === null ? "Not measured" : item.value} (target: {item.budget}) — {item.status}</li>)}
             <li>Save feedback target: {WEBSITE_STUDIO_PERFORMANCE_BUDGETS.saveFeedbackMs} ms</li>
             <li>Quality Check target: {WEBSITE_STUDIO_PERFORMANCE_BUDGETS.qualityCheckMs} ms</li>
             <li>Initial JavaScript target: {Math.round(WEBSITE_STUDIO_PERFORMANCE_BUDGETS.initialJavaScriptGzipBytes / 1024)} KiB gzip</li>
