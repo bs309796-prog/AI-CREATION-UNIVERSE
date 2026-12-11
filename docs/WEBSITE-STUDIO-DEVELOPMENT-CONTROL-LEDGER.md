@@ -2133,3 +2133,11 @@ At the end of every session append:
 - Exact-head GitHub Actions run #2131 (`48743920537`) on `3c46cb7bf205caf8bc1612ad07c5f6c92a83d1d6` completed SUCCESS: **574/574 tests PASS, 0 FAIL; Preview provisioner syntax PASS; Vite production build PASS; authenticated Cloudflare Preview smoke PASS.**
 - WS-ED-014 remains IN PROGRESS pending manual standalone HTML import, missing-asset warning, rendered preview, export and failure-preservation checks in a real browser/device. This test covers the source-level failure guard only.
 - PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1 and production deployment remain untouched. No paid services, secrets, Access bypass or billable resources changed.
+
+
+## 2026-12-11 — WS-008 development started
+
+- Added the privacy-first diagnostics foundation at `src/studio/performance-diagnostics.js` (commit `0d086c84db8ff9abe0114f0a922832f8bc8eb317`) and its engineering/privacy specification at `docs/WEBSITE-STUDIO-WS-008-PERFORMANCE-TELEMETRY.md` (commit `c026795e9ec2e9304153faffa51f5537a38a9dad`).
+- Budgets defined: editor ready 2.5s, INP 200ms, CLS 0.10, save feedback 1s, quality check 2s, initial JS gzip 250 KiB, Studio chunk gzip 350 KiB. These are targets, not measured results.
+- The foundation records only fixed operation names, coarse area/outcome, bounded duration and fixed reason codes in memory. It does not send telemetry or persist diagnostics and excludes project/account content and identifiers.
+- Status: WS-008 IN PROGRESS; UI integration, operation instrumentation and explicit user-copy/clear controls remain. No tests run in this increment; consolidated testing remains deferred until Website Studio development is complete.
