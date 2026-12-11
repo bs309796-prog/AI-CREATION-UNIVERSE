@@ -73,13 +73,13 @@ export async function createSession(db, playerId) {
 
   return {
     "Set-Cookie":
-      `acu_player_session=${token}; HttpOnly; Secure; SameSite=Lax; Path=/api; Max-Age=${SESSION_DAYS * 86400}`
+      `nexus_player_session=${token}; HttpOnly; Secure; SameSite=Lax; Path=/api; Max-Age=${SESSION_DAYS * 86400}`
   };
 }
 
 export async function getPlayer(request, db) {
   const cookie = request.headers.get("Cookie") || "";
-  const match = cookie.match(/(?:^|;\s*)acu_player_session=([^;]+)/);
+  const match = cookie.match(/(?:^|;\s*)nexus_player_session=([^;]+)/);
 
   if (!match) return null;
 
@@ -110,7 +110,7 @@ export async function getPlayer(request, db) {
 export function clearSessionCookie() {
   return {
     "Set-Cookie":
-      "acu_player_session=; HttpOnly; Secure; SameSite=Lax; Path=/api; Max-Age=0"
+      "nexus_player_session=; HttpOnly; Secure; SameSite=Lax; Path=/api; Max-Age=0"
   };
 }
 
