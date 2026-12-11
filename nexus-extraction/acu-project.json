@@ -42,5 +42,12 @@
     "usesAcuProductionDatabase": false,
     "sharesAcuRuntime": false,
     "paidResourcesAuthorized": false
+  },
+  "requiredSecrets": [
+    "ADMIN_PASSWORD"
+  ],
+  "secretStatus": {
+    "preview": "not-configured",
+    "production": "not-configured"
   }
 }
