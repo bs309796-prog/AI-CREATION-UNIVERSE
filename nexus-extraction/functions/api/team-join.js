@@ -157,7 +157,7 @@ export async function onRequestPost({ request, env }) {
         tournamentId: team.tournament_id,
         tournamentTitle: team.tournament_title,
         teamName: team.team_name,
-        memberCount: currentMembers + 1,
+        memberCount: currentMembers,
         maximumMembers
       }
     });
