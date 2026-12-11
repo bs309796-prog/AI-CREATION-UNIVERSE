@@ -1075,3 +1075,14 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Added regression assertions for both page-reorder announcement paths. Source commit `fc59bcc3205ad9f9ef659cf7aa05c5701cb5ab4b`; test commit and exact CI head `69ad3076643f9e35f1a8c4b7eb7ee8e3303fb0d5`.
 - Exact-head Actions run #2102 (`48730001064`) completed SUCCESS: **565/565 tests PASS, 0 FAIL; Preview Access provisioner syntax PASS; Vite production build PASS; authenticated Cloudflare Preview smoke PASS**. Smoke log confirms Preview API health HTTP 200 and isolated Preview D1 health.
 - WS-007 remains IN PROGRESS. Automated source/regression checks do not replace manual keyboard, screen-reader, touch, cross-browser and real-device acceptance. PR #13 remains OPEN/DRAFT/UNMERGED; Production `main`, Production D1 and production deployment remain untouched. No paid resource or secret change.
+
+
+## 2026-12-11 — WS-007 deletion focus restoration and exact-head CI #2109
+
+- Added post-deletion focus restoration for Pages Manager and Section Manager headings. Before deleting a page or section, the editor records the corresponding manager heading as the focus target; after the state update, the heading receives focus. Both headings expose stable IDs and programmatic focusability. Source commit: `d02846c47d49ca1400d5cf4b9e1a6317d20fb364`.
+- Added regression coverage for both cases (page deletion returns focus to Pages Manager; section deletion returns focus to Section Manager). Test commit: `cb50cada82995b79155317ab0b6ee8aa8cbb96b2`.
+- Corrected two stale regression selectors that still expected the old “Pages Manager” / “Section Manager” heading structure: `tests/website-studio-page-selection.test.js` commit `258e1165`; `tests/website-studio-reorder-accessibility.test.js` commit `d6ffb697`.
+- Exact active branch HEAD: `d6ffb697e27f1135ed7f8a59c9caa277911657ce`. GitHub Actions run #2109 (`48732718977`) checked this exact HEAD and completed SUCCESS: **567/567 automated tests PASS, 0 FAIL; Vite production build PASS; Preview provisioner syntax PASS; authenticated Cloudflare Preview smoke PASS; Preview API health HTTP 200; dedicated Preview D1 isolation/health confirmed.**
+- WS-007 and WS-ED-007 remain IN PROGRESS. Automated tests do not replace real keyboard traversal, TalkBack/screen-reader announcements, touch, cross-browser, tablet/desktop and destructive-action recovery acceptance. Do not mark DONE until those manual checks are recorded.
+- PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1 and production deployment remain untouched. Nexus remains separate. No paid service, new secret, Access bypass, DNS change or billable resource was used.
+- Next action: synchronize this checkpoint across the DB, Ledger and Task Register (this entry), then continue WS-007 manual acceptance in the protected Preview. WS-008 stays PENDING until WS-007 is accepted.
