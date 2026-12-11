@@ -1979,3 +1979,11 @@ At the end of every session append:
 - Current observed Production deployment is `78370b62`, main commit `c32960650dac9eae2e090fe61e84fbf76b81aa57`, successful at 2026-12-11 05:30 UTC. It is separate from PR #13 and was not performed in this session.
 - WS-007 stays IN PROGRESS. Quick Start source and automated test exist; section deletion and several other destructive operations have confirmations. Contextual help, full destructive-action acceptance matrix, and actual Preview/browser/device acceptance remain open. WS-008 is the next register task only after WS-007 is accepted.
 - Session activity: read-only GitHub, Cloudflare API and D1 inspection; no secrets, bindings, policies, databases, paid resources, merges or Production deployments changed.
+
+
+## 2026-12-11 — Exact-head validation of the reconciled audit checkpoint
+
+- Documentation checkpoint commit before this result: `a72bdcf828a819c5c028a5fbd11d93e610ad7588`.
+- GitHub Actions run #2058 (`48724437505`) checked out that exact head. Preview-provisioner syntax check PASS; regression suite **551/551 PASS, 0 failed, 0 cancelled, 0 skipped**; Vite production build PASS.
+- Overall workflow FAILED only at the final Preview smoke: HTTP 403, title `Error ・ Cloudflare Access`, cf-ray `a6823fc2bff9bd44-ATL`. The application shell and Preview runtime were not reached. This is not an application test/build failure.
+- PR #13 remains OPEN / DRAFT / UNMERGED. No Access policy, secret, binding, D1, paid resource, merge or Production deployment was changed by this validation.
