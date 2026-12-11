@@ -2148,3 +2148,9 @@ At the end of every session append:
 - WS-008 diagnostics are now wired into the Website Studio UI by commit `265262198498c6f6142fc08cd91c01c51e5b3a2e`: aggregate browser timings, visible engineering targets, local-only privacy disclosure, explicit copy and clear controls, and allowlisted operation duration records for Quality Check, Cloud Save and Publish. This is development progress only; targets have not been measured and no test run was performed.
 - Nexus PR #17 is merged. Read-only Cloudflare inspection confirms the independent `nexus-esports` Pages project, D1 `nexus-esports-db`, and KV `nexus-profile-media`. The private GitHub repository is not readable through the currently connected GitHub integration (404). Cloudflare currently reports production deployments enabled and a successful production-environment deployment from `main`, which conflicts with the PR's earlier no-production-cutover note. Recorded in `docs/NEXUS-SEPARATION-CONTINUATION-2026-12-11.md` (commit `79ce6c5bbd50c3e7c82d19b54e8f17e99dcfb9d1`). No setting/deployment was changed.
 - Next: continue Website Studio development and instrumentation without starting the final test/bug-fix phase. Continue Nexus source/data reconciliation when private repository read access is available; no production cutover without explicit approval.
+
+
+## 2026-12-11 — WS-008 local project-operation instrumentation
+
+- Commit `f9b1ad2e5ba22d61dd726ad20f3432a454353c1d` adds in-memory allowlisted duration/outcome records for local Save/Load and private JSON export. Only fixed event names, coarse areas, outcome enums, bounded durations and fixed reason codes are retained; sensitive project data is excluded.
+- No remote telemetry or persistent diagnostics storage. HTML/ZIP/folder/JSON imports and Website ZIP export remain to be instrumented. No tests run, per the owner's deferred-testing instruction.
