@@ -2141,3 +2141,10 @@ At the end of every session append:
 - Budgets defined: editor ready 2.5s, INP 200ms, CLS 0.10, save feedback 1s, quality check 2s, initial JS gzip 250 KiB, Studio chunk gzip 350 KiB. These are targets, not measured results.
 - The foundation records only fixed operation names, coarse area/outcome, bounded duration and fixed reason codes in memory. It does not send telemetry or persist diagnostics and excludes project/account content and identifiers.
 - Status: WS-008 IN PROGRESS; UI integration, operation instrumentation and explicit user-copy/clear controls remain. No tests run in this increment; consolidated testing remains deferred until Website Studio development is complete.
+
+
+## 2026-12-11 — WS-008 UI integration and Nexus separation read-back
+
+- WS-008 diagnostics are now wired into the Website Studio UI by commit `265262198498c6f6142fc08cd91c01c51e5b3a2e`: aggregate browser timings, visible engineering targets, local-only privacy disclosure, explicit copy and clear controls, and allowlisted operation duration records for Quality Check, Cloud Save and Publish. This is development progress only; targets have not been measured and no test run was performed.
+- Nexus PR #17 is merged. Read-only Cloudflare inspection confirms the independent `nexus-esports` Pages project, D1 `nexus-esports-db`, and KV `nexus-profile-media`. The private GitHub repository is not readable through the currently connected GitHub integration (404). Cloudflare currently reports production deployments enabled and a successful production-environment deployment from `main`, which conflicts with the PR's earlier no-production-cutover note. Recorded in `docs/NEXUS-SEPARATION-CONTINUATION-2026-12-11.md` (commit `79ce6c5bbd50c3e7c82d19b54e8f17e99dcfb9d1`). No setting/deployment was changed.
+- Next: continue Website Studio development and instrumentation without starting the final test/bug-fix phase. Continue Nexus source/data reconciliation when private repository read access is available; no production cutover without explicit approval.
