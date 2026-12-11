@@ -1113,3 +1113,13 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Exact-head GitHub Actions run #2121 (`48743278393`) on `5b0661fc65b63b60ceab76b17d4b11bee4df793d` completed SUCCESS: **570/570 tests PASS, 0 FAIL; Preview provisioner syntax PASS; Vite production build PASS; authenticated Cloudflare Preview smoke PASS.**
 - WS-ED-009 remains IN PROGRESS because real interactive edit→undo→redo sequences, native text editing preservation, project switching, import/load reset, reload persistence and keyboard acceptance still require browser/Preview checks. Do not mark DONE based on source-level tests alone.
 - PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1 and production deployment remain untouched. No paid service, secret, Access bypass or billable resource changed.
+
+
+## 2026-12-11 — WS-ED-008 mobile toolbar touch-target improvement
+
+- Mobile CSS audit found a mismatch: Layers & Structure page/section controls already had 44px minimum touch targets at the <=700px breakpoint, but the Website Studio toolbar retained a 36px minimum.
+- Updated the <=700px mobile rule so Website Studio toolbar buttons also have `min-height: 44px` and `touch-action: manipulation`; desktop toolbar sizing remains unchanged. Source commit: `34c155579f740bb3790e751701a86d0cd5bf4cca`.
+- Added `tests/website-studio-touch-targets.test.js` to guard the mobile toolbar and page/section 44px rules and the desktop 36px baseline. Test commit: `49e745feb93f85caf35b99b90f3a5fb30e24e1b5`.
+- Exact-head GitHub Actions run #2126 (`48743579163`) on `49e745feb93f85caf35b99b90f3a5fb30e24e1b5` completed SUCCESS: **573/573 tests PASS, 0 FAIL; Preview provisioner syntax PASS; Vite production build PASS; authenticated Cloudflare Preview smoke PASS.**
+- WS-ED-008 remains IN PROGRESS pending actual Android/tablet touch testing, orientation/responsive layout checks and confirmation that the larger toolbar remains usable on small screens. Automated CSS assertions do not replace physical-device acceptance.
+- PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1 and production deployment remain untouched. No paid services, secrets, Access bypass or billable resources changed.
