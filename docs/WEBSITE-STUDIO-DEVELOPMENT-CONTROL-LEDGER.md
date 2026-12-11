@@ -2173,3 +2173,11 @@ At the end of every session append:
 
 - Added advisory Vite build reporting for gzip size of the initial static JavaScript import graph and Website Studio's emitted chunk (`3c479ae2c48b1689bd47b090c2cb8d2e6b30adfa`, `edfb8583d5f2b2f23dd0c5d961b4425e5a4ece2c`). Targets: 250 KiB initial static JS and 350 KiB Studio chunk. Build is not failed on over-budget results.
 - No build/test run performed; actual sizes not yet measured. Specification updated in `9dfb3fa0b2dacab4b9ef3acbc42f0f2732470ac4`.
+
+
+## 2026-12-11 — WS-008 diagnostic metric integrity guard
+
+- Corrected `src/studio/performance-diagnostics.js` in commit `450a3ce9a9d42dd281a3cbf95827b09d5eecb5ff`: null, undefined and empty metric values now remain unavailable instead of being coerced by JavaScript numeric conversion to zero. This prevents an unmeasured performance metric from being displayed as 0 ms or incorrectly marked within budget. The same guard applies to bounded operation durations.
+- Updated the granular task register in commit `f4935c065076732aa90ef132c18a302ca8b2ef48`. WS-008 remains IN PROGRESS; this is source-level development only.
+- No tests, build, Preview or manual acceptance were run, following the owner's instruction to defer consolidated verification until all Website Studio development is complete. PR #13 remains open/draft/unmerged; Production and Nexus resources remain unchanged.
+- Next: continue with the next outstanding Website Studio development requirement, not final acceptance/testing.
