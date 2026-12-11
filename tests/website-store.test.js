@@ -8,10 +8,10 @@ async function hash(value) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
 }
-function req(body) {
+function req(body, extraHeaders = {}) {
   return new Request("https://preview.example/api/website-store", {
     method: "POST",
-    headers: { "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.10" },
+    headers: { "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.10", ...extraHeaders },
     body: JSON.stringify(body)
   });
 }
