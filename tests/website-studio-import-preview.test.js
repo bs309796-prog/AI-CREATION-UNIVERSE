@@ -63,3 +63,20 @@ test("all project replacement routes reset undo and redo history before switchin
     assert.match(source, pattern, "project replacement route must clear prior undo/redo history");
   }
 });
+
+
+test("failed standalone HTML import preserves the current project and its history", () => {
+  const start = source.indexOf("const importExistingHTML = async");
+  const end = source.indexOf("\\n  const ", start + 1);
+  assert.ok(start >= 0 && end > start, "standalone HTML import handler must exist");
+  const handler = source.slice(start, end);
+  const parse = handler.indexOf("parseImportedExistingHTML(await file.text(), file.name)");
+  const replace = handler.indexOf("replaceWebsiteAndResetHistory(next)");
+  assert.ok(parse >= 0 && replace > parse, "replace the active project only after HTML parsing succeeds");
+  const catchStart = handler.indexOf("} catch (error) {");
+  const catchEnd = handler.indexOf("event.target.value = \"\";", catchStart);
+  assert.ok(catchStart >= 0 && catchEnd > catchStart, "HTML import failure handler must exist");
+  const catchBlock = handler.slice(catchStart, catchEnd);
+  assert.match(catchBlock, /setMessage\(error\.message \|\| \"Could not import this HTML file\.\"\)/);
+  assert.doesNotMatch(catchBlock, /replaceWebsiteAndResetHistory\(|setWebsite\(|setProjectName\(|setActivePageId\(/);
+});
