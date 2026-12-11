@@ -36,12 +36,16 @@ const REASON_CODES = new Set([
   "unknown"
 ]);
 
+const hasMetricValue = value => value !== null && value !== undefined && value !== "";
+
 const finiteDuration = value => {
+  if (!hasMetricValue(value)) return null;
   const number = Number(value);
   return Number.isFinite(number) ? Math.max(0, Math.min(number, 600000)) : null;
 };
 
 function safeMetric(value, digits = 2) {
+  if (!hasMetricValue(value)) return null;
   const number = Number(value);
   if (!Number.isFinite(number) || number < 0) return null;
   const factor = 10 ** digits;
