@@ -167,3 +167,30 @@ Current checkpoint (11 December 2026):
 - Read-only D1 comparison on 11 December 2026 checked all 11 core Nexus tables in both the original ACU D1 and the independent Nexus D1. Every source ACU row ID was present in Nexus (zero source IDs missing). Nexus currently has preview-only additions: +1 player, +1 tournament-player row, +1 registration and +1 tournament, matching the known Preview QA activity. No source ACU rows were written or changed by this check (Cloudflare query metadata reported zero rows written and changed_db=false). Preserve these preview additions; do not copy them back into ACU.
 - This ID-presence check verifies the original rows were carried forward, but it is not a full column-by-column checksum. Any later source-side changes must be reconciled before production cutover.
 - User has asked to proceed with separation. This authorizes preparation, validation and safe work on the feature branch; production merge/cutover remains gated on preview access, acceptance and data reconciliation. Do not mark the websites fully separated for production until those gates are complete.
+
+
+## Verification addendum — 11 December 2026
+
+This addendum supersedes earlier statements above that the ACU Preview owner review and managed-project link verification were still pending.
+
+- Owner manually confirmed the ACU Preview Overview and Website Studio open correctly.
+- Owner confirmed the Website Studio Nexus managed-project link opens the independent Nexus Preview.
+- Latest ACU feature branch HEAD at this checkpoint: `cfa232a87cbf1e49744584a37697258e6edf820e`.
+- GitHub Actions workflow run `48720727346` completed successfully on that exact HEAD. Dependency installation, Website Studio regression tests and production build all passed.
+- Cloudflare Pages Preview deployment for that exact HEAD (`36bf5098-741f-43a0-81f0-e60cd59ecde8`) completed successfully. The protected alias remains behind the existing Cloudflare Access policy.
+- Feature branch is 121 commits ahead and zero commits behind ACU `main`; PR #17 remains OPEN, DRAFT and UNMERGED.
+
+### Read-only D1 schema review
+
+- Compared SQLite table definitions in the ACU D1 and independent Nexus D1 using read-only `sqlite_master` queries.
+- All 11 core Nexus tables are present in both databases and their column/constraint structures align; formatting/whitespace differs between the SQL definitions.
+- ACU retains four additional non-Nexus tables: `acu_media_usage`, `test_check`, `website_contact_messages`, and `website_contact_owners`. These remain ACU-side and were not copied into Nexus.
+- Cloudflare query metadata for both schema reads reported `changed_db=false` and `rows_written=0`.
+- This is a schema comparison plus the previously recorded source-ID presence check. It is still not a full column-by-column row-content checksum or proof of continuous synchronization.
+
+### Remaining release gates
+
+1. Recheck ACU source-side changes and repeat row-level reconciliation immediately before cutover.
+2. Complete any final direct HTTP/API smoke checks that do not require player/admin E2E testing.
+3. Keep both databases and the Nexus Preview QA additions intact.
+4. Keep PR #17 Draft/unmerged until the final data/source review is complete. Production merge and cutover require explicit owner approval; ACU Live and Nexus Production remain untouched.
