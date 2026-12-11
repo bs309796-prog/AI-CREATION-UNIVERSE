@@ -1761,3 +1761,10 @@ For every task update, record:
 - Added a read-only Nexus continuation checkpoint at `docs/NEXUS-SEPARATION-CONTINUATION-2026-12-11.md` (commit `79ce6c5bbd50c3e7c82d19b54e8f17e99dcfb9d1`). PR #17 is merged; Cloudflare read-back confirms separate Pages project, D1 and KV. The private standalone repo currently returns 404 through the connected GitHub integration, blocking source-level continuation. Cloudflare also reports production deployments enabled and a successful deployment on branch `main`, contrary to PR #17's recorded "production deployments disabled" statement. No Cloudflare setting or deployment was changed.
 - No tests were run in this development increment, per the owner's instruction to defer consolidated testing until Website Studio development is 100% complete.
 - Next Website Studio development: instrument local save/load, import/export and other major operations; add a diagnostics empty-state and clear behavior that remains accessible; then proceed through remaining development workstreams. Keep final acceptance/testing deferred.
+
+
+## 2026-12-11 — WS-008 local project-operation instrumentation
+
+- Extended `src/WebsiteStudio.jsx` in commit `f9b1ad2e5ba22d61dd726ad20f3432a454353c1d`: local Save/Load and private JSON export now record only allowlisted operation outcome, coarse area, bounded duration and fixed reason code in the in-memory diagnostics buffer. Existing Cloud Save, Publish and Quality Check instrumentation remains.
+- No project name, project ID, Owner Key, file name, URL, raw error message or project content is added to telemetry. No network send or persistent storage is introduced.
+- WS-008 remains IN PROGRESS; HTML/ZIP/folder/JSON import and Website ZIP export instrumentation plus final integration review remain. No tests were run in this development increment; consolidated testing remains deferred.
