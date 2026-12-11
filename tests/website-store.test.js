@@ -202,6 +202,16 @@ test("Store checkout refuses to proceed without trusted Cloudflare client IP", a
 });
 
 
+test("public Store API rejects an unverified cross-origin request without throwing", async () => {
+  const db = mock(null);
+  const request = new Request("https://preview.example/api/website-store?projectId=" + PROJECT, {
+    headers: { Origin: "https://unverified.example" }
+  });
+  const response = await onRequestGet({ request, env: { DB: db } });
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).success, false);
+});
+
 test("public Store product detail responses include verified-origin CORS headers", async () => {
   const db = mock(null);
   db.products.push({ id: "product-0001", project_id: PROJECT, sku: "SKU-1", slug: "gaming-mouse", name: "Gaming Mouse", description: "Wireless mouse", image_url: "https://images.example/mouse.png", price_minor: 129900, compare_at_minor: null, currency: "INR", inventory_quantity: 12, is_active: 1 });
