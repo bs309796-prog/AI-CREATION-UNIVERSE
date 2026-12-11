@@ -2161,3 +2161,9 @@ At the end of every session append:
 - Added allowlisted in-memory timing/outcome records for private JSON import, HTML import, ZIP import, folder import and Website ZIP export (`c49aad2b15d2f62fdff6108f76cdbf2dcfc393b5`). Editor-ready duration is now also included in the report, and the Tool Guide describes the optional local-only diagnostics panel (`91e4df485962ed8c9b5a64133e08d6f27f67bfef`, `8cc66ea56e8dd999859862006a9255fc18e18022`).
 - Measurement accuracy correction: interaction metric is named `worstInteractionMs`, explicitly a local Event Timing proxy and not official INP (`be9f0598e3e4bc8b6fa24057eed48add2a608f82`, spec clarification `68740ae9c61db4a6d5eab69e868af4e060e983b4`).
 - WS-008 remains in progress. Remaining work includes feedback and bundle-size measurement, integration review, then final tests only after development reaches 100%. No tests run in this increment.
+
+
+## 2026-12-11 — WS-008 cloud operation coverage
+
+- Added in-memory allowlisted timing/outcome records for Cloud Load, opening a cloud project and restoring cloud versions (`2c1399fa386183866746de1835b2664dc5ecc069`, `882145166b25a1c89cb3eb49d1f26b6580410933`). No project IDs, Owner Keys or account information are recorded.
+- WS-008 still in progress. No test run performed, in line with deferred consolidated testing.
