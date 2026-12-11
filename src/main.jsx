@@ -13,8 +13,6 @@ import {
 import WebsiteStudio from "./WebsiteStudio";
 import DashboardHome from "./DashboardHome";
 import WorkspacePages from "./WorkspacePages";
-import AdminDashboard from "./AdminDashboard";
-import PlayerAuth from "./PlayerAuth";
 import "./style.css";
 
 const menu = [
@@ -33,8 +31,6 @@ const menu = [
   { name: "Marketplace", icon: Store, group: "MANAGE" },
   { name: "Analytics", icon: BarChart3, group: "MANAGE" },
   { name: "AI Assistant", icon: Bot, group: "MANAGE" },
-  { name: "Player Account", icon: UserCircle, group: "ACCOUNT" },
-  { name: "Admin Dashboard", icon: ShieldCheck, group: "ACCOUNT" },
   { name: "Settings", icon: Settings, group: "ACCOUNT" },
   { name: "Help & Support", icon: LifeBuoy, group: "ACCOUNT" }
 ];
@@ -220,8 +216,6 @@ function App() {
  const renderPage=()=>{
   if(active==="Overview")return <DashboardHome onNavigate={setActive} prompt={prompt} setPrompt={setPrompt}/>;
   if(active==="Website Studio")return <WebsiteStudio onBack={()=>setActive("Overview")}/>;
-  if(active==="Admin Dashboard")return <AdminDashboard onBack={()=>setActive("Overview")}/>;
-  if(active==="Player Account")return <PlayerAuth onBack={()=>setActive("Overview")}/>;
   if(active==="Game Studio")return <GameStudio/>;
   if(active==="App Studio")return <AppStudio/>;
   if(active==="AI Studio")return <AIStudio/>;
