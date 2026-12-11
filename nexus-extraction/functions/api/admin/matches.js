@@ -9,7 +9,7 @@ async function verifyAdmin(request, secret) {
   if (!secret) return false;
 
   const cookie = request.headers.get("Cookie") || "";
-  const match = cookie.match(/(?:^|;\s*)acu_admin_session=([^;]+)/);
+  const match = cookie.match(/(?:^|;\s*)nexus_admin_session=([^;]+)/);
 
   if (!match) return false;
 
