@@ -2183,3 +2183,16 @@ At the end of every session append:
 - No source-code defect established by this audit; no speculative source change made. Manual Save/Load, Undo/Redo, mobile interaction and Store Manager runtime checks remain OPEN. Store Manager mobile opening has not yet been confirmed by owner.
 - Production main/D1/live deployment unchanged; PR #13 remains OPEN/DRAFT/UNMERGED; NEXUS unchanged; no paid resources or billable actions.
 - **Next:** owner-assisted Store Manager open check, followed by small isolated editor create/edit/save/undo/redo checks. Keep all manual acceptance tasks open until evidence is recorded.
+
+
+## 2026-12-11 — Store Manager public-origin rejection regression
+
+- Continued the ordered Website Studio audit after owner confirmed that Store Manager opens on the Android Preview.
+- Found a GET-handler ordering defect in `functions/api/website-store.js`: the unverified-origin rejection path referenced the local `send` helper before its declaration, which could throw instead of returning the intended 403 response.
+- Moved the response helper declaration before the origin guard; response policy and accepted-origin behavior are unchanged.
+- Added regression test in `tests/website-store.test.js` proving an unverified cross-origin GET returns HTTP 403 with a JSON rejection rather than throwing.
+- Source commit: `57f95d2d263131da1f6e4605233104fba1d0c921`.
+- Test commit: `dbb45d1f1ceecdbba121919c15dd3451efcf6ac5`.
+- CI/build for the new exact head: PENDING at this checkpoint; do not count the new regression test as passed until the run is verified.
+- Manual Store Manager product creation, category/product/order CRUD, settings save, checkout and real Preview API checks remain OPEN. Owner has confirmed only that the Store Manager screen opens on Android; no real product or order was created.
+- Production main, Production D1, live deployment, PR merge state, NEXUS repository/project and billable resources remain unchanged.
