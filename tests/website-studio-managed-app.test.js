@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const studio = readFileSync(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
-const manifest = JSON.parse(readFileSync(new URL("../nexus-extraction/acu-project.json", import.meta.url), "utf8"));
+const manifest = JSON.parse(readFileSync(new URL("../src/managed-projects/nexus-esports.json", import.meta.url), "utf8"));
 
 test("Website Studio renders Nexus from the managed-application manifest", () => {
-  assert.match(studio, /import nexusManagedProject from ["']\.\.\/nexus-extraction\/acu-project\.json["']/);
+  assert.match(studio, /import nexusManagedProject from ["']\.\.\/src\/managed-projects\/nexus-esports\.json["']/);
   assert.match(studio, /<strong>\{nexusManagedProject\.name\}<\/strong>/);
   assert.match(studio, /href=\{nexusManagedProject\.deployment\.previewUrl\}/);
   assert.match(studio, /nexusManagedProject\.parentPlatform/);
