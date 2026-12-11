@@ -1202,7 +1202,7 @@ export default function PlayerAuth({ onBack }) {
         textAlign: "center",
         margin: "25px 0"
       }}>
-        AI Creation Universe · Nexus Esports Player Area
+        Nexus Esports · Player Area
       </p>
     </section>
   );
