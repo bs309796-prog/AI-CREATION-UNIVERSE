@@ -51,7 +51,9 @@ Status: target architecture and acceptance contract. This document does not auth
 - Team creation uses a transactional D1 batch for team + captain membership.
 - Team join enforces eligibility, one-team-per-tournament, and capacity in a single conditional insert.
 - The latest extraction CI run passed dependency installation, tests, and production build.
-- The separate GitHub repository, actual Website Studio project-catalog UI integration, Nexus Admin secret, current-preview end-to-end testing, and owner acceptance are still pending.
+- A basic Nexus managed-application card and preview link have been added to the Website Studio saved-projects view on this PR branch; the project-catalog UI does not yet read the manifest dynamically or expose live deployment status.
+- The latest verified Nexus Pages preview is still an older ad-hoc deployment from commit `fb596ee`; it does not include the current PR head `d824faa`. A fresh preview deployment of the latest branch is required before UI acceptance.
+- The separate GitHub repository, unique Nexus Admin secret, current-preview end-to-end testing, and owner acceptance are still pending.
 
 ## Acceptance definition
 Nexus is correctly separated and integrated only when it appears as a managed child project in Website Studio, can be opened and previewed from that project entry, operates on its own Cloudflare resources, and passes full Player/Admin end-to-end tests without changing ACU production data or behavior.
