@@ -2149,3 +2149,15 @@ At the end of every session append:
 - Production verification: latest Pages Production deployment remains branch `main`, commit `c32960650dac9eae2e090fe61e84fbf76b81aa57` (deployment `78370b62-a0c6-4e43-9b00-e7f267c3a87b`). Production branch and Production D1 were not changed. No PR was merged, no NEXUS repository/project was changed, and no paid/billable resource was activated.
 - Previous checkpoint text above is historical and contains stale branch/PR details; this section is the latest verified reconciliation checkpoint.
 - **Next action:** perform owner-accessible Preview browser checks on desktop and Android, then continue the ordered Step 1 acceptance queue. Keep WS-006, WS-ED-007, WS-ED-008, WS-ED-009 and WS-ED-014 OPEN until their required manual acceptance evidence is recorded. Review the migration set and Preview D1 applied-migration state before any Preview-only migration; never touch Production D1.
+
+## 2026-12-11 — Blog/Store dynamic empty-state announcement follow-up
+
+- Source review found that Blog CMS and Store Manager already distinguished first-use empty states from filtered-empty states, but those dynamically changing empty-state paragraphs were not live regions. Screen-reader users could miss the result when filtering produced no matches.
+- Updated the four Blog/Store empty-state messages (articles, categories, products, orders) with polite, atomic `role="status"` announcements. Existing copy and filter behavior are unchanged.
+- Added a focused regression assertion in `tests/website-studio-workflow-feedback.test.js`.
+- Source/test commit: `e31b1bb9b0fad4312b0359d75f562e2422151524`.
+- GitHub Actions exact-head run `48828872401`: SUCCESS; **581/581 tests passed, 0 failed; Vite production build passed**.
+- Website Studio Build Check run `48828872477`: SUCCESS; regression suite and production build passed. Preview Access, R2/Worker and database provisioning jobs were skipped by their explicit gates.
+- Cloudflare Pages Preview deployment `0564bfb8-caf8-422f-bb96-10db25333e1d`: deploy stage SUCCESS for this commit; Preview D1 remains `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`, `PREVIEW_DB_ISOLATED=true`.
+- Automated Preview smoke test was skipped; browser, keyboard, touch and screen-reader acceptance remain NOT VERIFIED. WS-006 remains OPEN pending interactive acceptance and recovery-path review.
+- Production remains branch `main`, commit `c32960650dac9eae2e090fe61e84fbf76b81aa57`; no Production deployment/database change, PR merge, NEXUS change, paid activation or billable resource.

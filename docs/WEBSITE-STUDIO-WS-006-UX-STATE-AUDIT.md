@@ -101,3 +101,14 @@ Implement the accessible shared feedback-state model and first-use/filtered-empt
 - Prior exact-head CI for `5c12d10b1c5150ab2ed1a925235fad5f9396be20`: 282 tests passed, 0 failed; Vite build succeeded. Workflow job later completed successfully; Preview smoke step was skipped because the run was not a manual dispatch.
 - Current head including the new loading announcements requires fresh CI/build and Cloudflare Preview verification. Screen-reader, keyboard, touch and browser acceptance remain NOT VERIFIED. WS-006 remains OPEN.
 - Production `main`, Production D1, live deployment, DNS, secrets and billable infrastructure remain unchanged.
+
+
+## 2026-12-11 — Filtered empty-state announcement validation
+
+- Added polite, atomic live-region semantics to the dynamic no-results / first-use messages for Blog articles, Store categories, Store products and Store orders.
+- The filter logic, visible wording, records and API behavior are unchanged; the change only announces the existing state when it appears.
+- Regression test: `tests/website-studio-workflow-feedback.test.js` now asserts all four live regions.
+- Exact source/test commit `e31b1bb9b0fad4312b0359d75f562e2422151524`: **581/581 tests passed, 0 failed; Vite build passed** (GitHub Actions run `48828872401`).
+- Preview Build Check run `48828872477`: SUCCESS. Cloudflare Preview deployment `0564bfb8-caf8-422f-bb96-10db25333e1d` deployed successfully with isolated Preview D1.
+- Manual browser, keyboard, touch and screen-reader acceptance remains NOT VERIFIED; this task remains OPEN. Preview Access gate / smoke-test availability must be resolved or owner-assisted browser checks recorded before acceptance.
+- Production and NEXUS remain untouched; no paid resource or merge/deploy to Production.
