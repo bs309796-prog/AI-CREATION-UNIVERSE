@@ -1783,3 +1783,10 @@ For every task update, record:
 - Added local-only diagnostics records for Cloud Load, opening a saved cloud project and restoring a cloud version in `src/WebsiteStudio.jsx` (commits `2c1399fa386183866746de1835b2664dc5ecc069` and `882145166b25a1c89cb3eb49d1f26b6580410933`).
 - Cloud project identity and Owner Key are used only for the existing authenticated operation; diagnostics record only the fixed `project_load` event, coarse area/outcome, bounded duration and fixed reason code. They are not copied into the diagnostics report.
 - WS-008 remains IN PROGRESS. No tests were run; final testing remains deferred until all Website Studio development is complete.
+
+
+## 2026-12-11 — WS-008 build-time gzip budget reporting
+
+- Added `scripts/website-studio-performance-budget.js` and enabled it in `vite.config.js` (commits `3c479ae2c48b1689bd47b090c2cb8d2e6b30adfa`, `edfb8583d5f2b2f23dd0c5d961b4425e5a4ece2c`). Production builds now report gzip sizes for the static entry dependency graph (250 KiB target) and the chunk containing WebsiteStudio.jsx (350 KiB target).
+- Reporting is advisory and does not fail builds. No build was run in this development increment; actual sizes remain unmeasured. Documentation updated in `9dfb3fa0b2dacab4b9ef3acbc42f0f2732470ac4`.
+- WS-008 remains IN PROGRESS pending integrated baseline measurement, final review and remaining operation feedback timings. Final testing remains deferred until development completion.
