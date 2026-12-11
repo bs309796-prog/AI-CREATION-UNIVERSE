@@ -94,3 +94,10 @@ test("Nexus authentication uses Nexus-specific player and admin cookies", () => 
   assert.doesNotMatch(playerAuth, /acu_player_session/);
   assert.doesNotMatch(playerLogout, /acu_player_session/);
 });
+
+test("player signup never exposes internal server error details", () => {
+  const signup = readFileSync(file("functions/api/player/signup.js"), "utf8");
+  assert.match(signup, /Signup could not be completed\. Please try again\./);
+  assert.doesNotMatch(signup, /Signup failed at \$\{step\}/);
+  assert.match(signup, /console\.error\("PLAYER_SIGNUP_ERROR:"/);
+});
