@@ -3791,6 +3791,7 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const importProject = async (event) => {
+    const startedAt = globalThis.performance?.now?.() ?? Date.now();
     const file = event.target.files?.[0];
     if (!file) return;
     try {
@@ -3848,10 +3849,12 @@ export default function WebsiteStudio({ onBack }) {
       setActivePageId(imported.pages[0].id);
       setActiveSectionId(null);
       setShowQualityReport(false);
+      diagnosticsRef.current?.record("website_import", { area: "import", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage(trustedCloudProject
         ? "Backup imported. Verified cloud hosting settings were restored from your authenticated project."
         : "Backup imported locally. Saved hosting/domain status was not trusted; re-publish and re-verify before using the old URL.");
     } catch (error) {
+      diagnosticsRef.current?.record("website_import", { area: "import", outcome: "error", reasonCode: error?.message?.includes("larger than") ? "validation" : "unknown", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage(error.message === "Project file is larger than 10 MB."
         ? error.message
         : "Invalid project JSON file.");
@@ -3861,6 +3864,7 @@ export default function WebsiteStudio({ onBack }) {
 
 
   const importExistingHTML = async (event) => {
+    const startedAt = globalThis.performance?.now?.() ?? Date.now();
     const file = event.target.files?.[0];
     if (!file) return;
     try {
@@ -3906,14 +3910,17 @@ export default function WebsiteStudio({ onBack }) {
       setPublishedUrl("");
       setCustomDomainResult(null);
       setCustomDomainInput("");
+      diagnosticsRef.current?.record("website_import", { area: "import", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage(`Existing HTML imported into a new project. Open Advanced Code Editor to edit its HTML/CSS. ${imported.warnings.join(" ")}`);
     } catch (error) {
+      diagnosticsRef.current?.record("website_import", { area: "import", outcome: "error", reasonCode: "validation", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage(error.message || "Could not import this HTML file.");
     }
     event.target.value = "";
   };
 
   const applyImportedWebsite = (imported, sourceLabel) => {
+    const startedAt = globalThis.performance?.now?.() ?? Date.now();
     const fresh = starterWebsite();
     const next = normalizeWebsite({
       ...fresh,
@@ -3956,10 +3963,12 @@ export default function WebsiteStudio({ onBack }) {
     const rightsManifestNotice = imported.mediaRightsManifest
       ? " The imported package included MEDIA-RIGHTS.txt. Its rights records are not automatically matched to imported media; keep the original manifest and review/apply attribution manually."
       : "";
+    diagnosticsRef.current?.record("website_import", { area: "import", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
     setMessage(`${sourceLabel} imported as a new project. ${imported.importedAssetCount} local asset(s) were embedded.${rightsManifestNotice} ${imported.warnings.join(" ")}`);
   };
 
   const importExistingWebsiteZip = async event => {
+    const startedAt = globalThis.performance?.now?.() ?? Date.now();
     const file = event.target.files?.[0];
     if (!file) return;
     try {
@@ -3968,6 +3977,7 @@ export default function WebsiteStudio({ onBack }) {
       });
       applyImportedWebsite(imported, "Website ZIP");
     } catch (error) {
+      diagnosticsRef.current?.record("website_import", { area: "import", outcome: "error", reasonCode: "validation", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage(error.message || "Could not import this website ZIP.");
     } finally {
       event.target.value = "";
@@ -3975,6 +3985,7 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const importExistingWebsiteFolder = async event => {
+    const startedAt = globalThis.performance?.now?.() ?? Date.now();
     const files = event.target.files;
     if (!files?.length) return;
     try {
@@ -3983,6 +3994,7 @@ export default function WebsiteStudio({ onBack }) {
       });
       applyImportedWebsite(imported, "Website folder");
     } catch (error) {
+      diagnosticsRef.current?.record("website_import", { area: "import", outcome: "error", reasonCode: "validation", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage(error.message || "Could not import this website folder.");
     } finally {
       event.target.value = "";
@@ -3990,6 +4002,7 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const exportWebsite = async () => {
+    const startedAt = globalThis.performance?.now?.() ?? Date.now();
     try {
       const report = auditWebsite(website, { inboxActivated });
       setQualityReport(report);
@@ -4073,8 +4086,10 @@ export default function WebsiteStudio({ onBack }) {
         schedule: window.setTimeout.bind(window),
         revokeDelayMs: 60000
       });
+      diagnosticsRef.current?.record("website_export", { area: "export", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage("Website ZIP exported successfully.");
     } catch (error) {
+      diagnosticsRef.current?.record("website_export", { area: "export", outcome: "error", reasonCode: "unknown", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage("ZIP export failed: " + error.message);
     }
   };
