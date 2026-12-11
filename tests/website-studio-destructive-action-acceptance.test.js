@@ -1,0 +1,62 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const sourcePromise = readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+
+function block(source, start, end) {
+  const from = source.indexOf(start);
+  const to = source.indexOf(end, from + start.length);
+  assert.ok(from >= 0, `missing handler: ${start}`);
+  assert.ok(to > from, `missing handler boundary after: ${start}`);
+  return source.slice(from, to);
+}
+
+test("high-impact Website Studio deletion actions require explicit confirmation", async () => {
+  const source = await sourcePromise;
+  const cases = [
+    ["const deletePage =", "const saveActiveSectionAsReusable"],
+    ["const removeSection =", "const duplicateSection"],
+    ["const deleteCloudProject =", "const saveCloudProject"],
+    ["const deleteSavedProject =", "const loadVersionHistory"],
+    ["const deleteSelectedMediaAsset =", "const blogCMSRequest"],
+    ["const deleteBlogCategory =", "const storeRequest"],
+    ["const deleteBlogPost =", "const updatePage"],
+    ["const deleteStoreCategory =", "const saveStoreProduct"],
+    ["const archiveStoreProduct =", "const downloadStoreOrdersCsv"]
+  ];
+  for (const [start, end] of cases) {
+    const handler = block(source, start, end);
+    assert.match(handler, /window\.confirm\(/, `${start} must ask for confirmation`);
+    assert.match(handler, /\) return;/, `${start} must stop when the action is cancelled`);
+  }
+});
+
+test("cloud project deletion explains what happens to published sites and local backups", async () => {
+  const source = await sourcePromise;
+  const handler = block(source, "const deleteCloudProject =", "const saveCloudProject");
+  assert.match(handler, /saved versions/);
+  assert.match(handler, /Owner Inbox messages/);
+  assert.match(handler, /Local copies and private backups will remain/);
+  assert.match(handler, /shared-hosted public website/);
+  assert.match(handler, /contact inbox will be removed/);
+  assert.ok(handler.indexOf("window.confirm(") < handler.indexOf('cloudProjectAction("delete")'));
+});
+
+test("media and category deletion explain linked content impact", async () => {
+  const source = await sourcePromise;
+  const media = block(source, "const deleteSelectedMediaAsset =", "const blogCMSRequest");
+  const blog = block(source, "const deleteBlogCategory =", "const storeRequest");
+  const store = block(source, "const deleteStoreCategory =", "const saveStoreProduct");
+  assert.match(media, /all managed page references/);
+  assert.match(blog, /Articles will remain published but become uncategorized/);
+  assert.match(store, /Products in it will remain in the store but become uncategorized/);
+});
+
+test("store product removal is a reversible archive, not destructive order-history deletion", async () => {
+  const source = await sourcePromise;
+  const handler = block(source, "const archiveStoreProduct =", "const downloadStoreOrdersCsv");
+  assert.match(handler, /Archive this product/);
+  assert.match(handler, /remain in existing order records/);
+  assert.match(handler, /storeRequest\("archive_product"/);
+});
