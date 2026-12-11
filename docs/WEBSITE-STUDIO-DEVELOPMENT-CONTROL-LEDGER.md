@@ -2161,3 +2161,14 @@ At the end of every session append:
 - Cloudflare Pages Preview deployment `0564bfb8-caf8-422f-bb96-10db25333e1d`: deploy stage SUCCESS for this commit; Preview D1 remains `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`, `PREVIEW_DB_ISOLATED=true`.
 - Automated Preview smoke test was skipped; browser, keyboard, touch and screen-reader acceptance remain NOT VERIFIED. WS-006 remains OPEN pending interactive acceptance and recovery-path review.
 - Production remains branch `main`, commit `c32960650dac9eae2e090fe61e84fbf76b81aa57`; no Production deployment/database change, PR merge, NEXUS change, paid activation or billable resource.
+
+
+## 2026-12-11 — Owner mobile Preview confirmation and WS-006 continuation
+
+- Owner opened the protected Cloudflare Pages Preview URL on Android; the AI Creation Universe site loaded and Website Studio opened successfully. Owner then confirmed that Blog CMS also opens correctly. This is owner-reported mobile navigation evidence only; it does not establish that Blog CRUD, filtering, saving, screen-reader announcements or Store Manager operations work end-to-end.
+- Store Manager mobile opening and interaction remain pending owner verification. Do not mark WS-006 or the editor accessibility tasks DONE from the Blog CMS navigation check.
+- Continued source review of `src/WebsiteStudio.jsx`, `src/studio/feedback.js` and `tests/website-studio-workflow-feedback.test.js`: confirmed accessible global feedback severity, polite Blog/Store loading and empty-result announcements, contextual recovery guidance, and 33 async Blog/Store/Owner Inbox/Cloud/shared-release operations with busy-state cleanup in `finally`.
+- Exact-head GitHub Actions run #2131 (`48743920537`) for commit `3c46cb7bf205caf8bc1612ad07c5f6c92a83d1d6`: SUCCESS — **574/574 tests passed, 0 failed; Preview provisioner syntax checks and Vite production build passed; authenticated Preview smoke passed**. This automated smoke is separate from owner device interaction.
+- No new source defect was established in this audit; no speculative code change was made. WS-006, WS-ED-007, WS-ED-008, WS-ED-009 and WS-ED-014 remain OPEN pending their full manual acceptance criteria.
+- PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1 and live deployment remain unchanged. NEXUS remains separate. No paid resource, secret, Access bypass, DNS or billable resource was changed.
+- **Next action:** continue the ordered Step 1 audit and obtain owner mobile confirmation of Store Manager opening, then perform the smallest safe interactive editor checks (create/edit/save/undo/redo and mobile layout) before closing any manual acceptance task.
