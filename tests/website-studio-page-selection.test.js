@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 const editor = readFileSync(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
 
 test("Pages Manager clears stale section selection when switching pages", () => {
-  const pagesManagerStart = editor.indexOf("<h3>Pages Manager</h3>");
+  const pagesManagerStart = editor.indexOf('id="ws-pages-manager-heading"');
   const pagesManagerEnd = editor.indexOf('id="ws-page-reorder-help"', pagesManagerStart);
   assert.notEqual(pagesManagerStart, -1, "Pages Manager should exist");
   assert.notEqual(pagesManagerEnd, -1, "Pages Manager reorder help should exist");
