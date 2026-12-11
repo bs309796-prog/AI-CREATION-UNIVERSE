@@ -1804,7 +1804,7 @@ export default function WebsiteStudio({ onBack }) {
             <span style={{ fontSize: 12, padding: "4px 8px", borderRadius: 999, background: "#164e63", color: "#e0f2fe" }}>Managed application</span>
           </div>
           <p style={{ margin: "7px 0", fontSize: 13 }}>{nexusManagedProject.parentPlatform} → {nexusManagedProject.parentModule} child project. Independent application runtime and database; this is not a static HTML project.</p>
-          <p style={{ margin: "4px 0 10px", fontSize: 13 }}>Deployment: {nexusManagedProject.lifecycle} · Production publishing {nexusManagedProject.capabilities.publishUpdate ? "enabled" : "disabled"}. Live deployment status is not yet connected.</p>
+          <p style={{ margin: "4px 0 10px", fontSize: 13 }}>Deployment: {nexusManagedProject.lifecycle} · Production publishing {nexusManagedProject.capabilities.publishUpdate ? "enabled" : "disabled"}. Standalone Preview is available; production publishing remains disabled.</p>
           <a href={nexusManagedProject.deployment.previewUrl} target="_blank" rel="noopener noreferrer"
             style={{ display: "inline-flex", alignItems: "center", minHeight: 42, padding: "9px 13px", borderRadius: 9, background: "#0e7490", color: "#fff", fontWeight: 700, textDecoration: "none" }}>
             Open Nexus Preview ↗
