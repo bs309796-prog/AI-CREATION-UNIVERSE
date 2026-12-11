@@ -47,10 +47,11 @@ Status: target architecture and acceptance contract. This document does not auth
 ## Current verified status
 - A separate Nexus Pages project, D1 database, and KV namespace have been provisioned.
 - The extraction branch contains the standalone Nexus application and APIs.
+- `acu-project.json` now provides a stable, credential-free managed-project manifest for Website Studio discovery, including the parent/module relationship, preview URL, independent Cloudflare resource IDs, and explicitly disabled production/static-editor capabilities.
 - Team creation uses a transactional D1 batch for team + captain membership.
 - Team join enforces eligibility, one-team-per-tournament, and capacity in a single conditional insert.
 - The latest extraction CI run passed dependency installation, tests, and production build.
-- The separate GitHub repository, Website Studio project-catalog integration, Nexus Admin secret, current-preview end-to-end testing, and owner acceptance are still pending.
+- The separate GitHub repository, actual Website Studio project-catalog UI integration, Nexus Admin secret, current-preview end-to-end testing, and owner acceptance are still pending.
 
 ## Acceptance definition
 Nexus is correctly separated and integrated only when it appears as a managed child project in Website Studio, can be opened and previewed from that project entry, operates on its own Cloudflare resources, and passes full Player/Admin end-to-end tests without changing ACU production data or behavior.
