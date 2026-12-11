@@ -100,3 +100,20 @@ test("page deletion confirmation explains irreversible section loss and backup r
   assert.match(handler, /cannot be undone/);
   assert.match(handler, /Save a project backup first/);
 });
+
+
+test("deleting a page restores keyboard focus to the Pages Manager heading", async () => {
+  const source = await sourcePromise;
+  const handler = block(source, "const deletePage =", "const saveActiveSectionAsReusable");
+  assert.ok(handler.indexOf('pendingManagerFocusRef.current = "ws-pages-manager-heading"') < handler.indexOf("updateWebsite({ pages })"));
+  assert.match(source, /<h3 id="ws-pages-manager-heading" tabIndex=\{-1\}>Pages Manager<\/h3>/);
+  assert.match(source, /document\.getElementById\(targetId\)\?\.focus\(\)/);
+});
+
+test("deleting a section restores keyboard focus to the Section Manager heading", async () => {
+  const source = await sourcePromise;
+  const handler = block(source, "const removeSection =", "const duplicateSection");
+  assert.ok(handler.indexOf('pendingManagerFocusRef.current = "ws-section-manager-heading"') < handler.indexOf("updatePage(activePage.id"));
+  assert.match(source, /<h3 id="ws-section-manager-heading" tabIndex=\{-1\}>Section Manager<\/h3>/);
+  assert.match(source, /useEffect\(\(\) => \{\s*const targetId = pendingManagerFocusRef\.current;/);
+});
