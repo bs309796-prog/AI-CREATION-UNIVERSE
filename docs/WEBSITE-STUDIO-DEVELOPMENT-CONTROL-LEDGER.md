@@ -2051,3 +2051,10 @@ At the end of every session append:
 - WS-007 remains IN PROGRESS. Its accessible toolbar guide and expanded destructive-action confirmation test matrix are implemented and included in the 564-test passing suite. Real interactive keyboard, screen-reader, touch, cross-browser and device acceptance remain open; do not mark WS-007 DONE from static tests alone.
 - Next granular task after WS-007 is WS-008 (performance budgets, telemetry policy and user-safe diagnostics), currently PENDING. Do not start it as complete until WS-007 acceptance is closed and the register is updated.
 - No Production merge/deployment, paid service, Access bypass, or Production DB change was made.
+
+## 2026-12-11 — WS-007 accessibility refinement
+
+- Source commit `78f51249f80aeb731123daba5410087fe43ef7a7`: the Website Studio toolbar is now explicitly exposed as a named group (`role="group"`, accessible name `Website Studio editing toolbar`). Removed its `aria-describedby` reference to the help guide because that guide is inside a collapsed `details` disclosure and therefore is not reliably available as a description while closed.
+- Test commit `f3871264e5bc3e1ba1d20d0dbac45b75a5998c41`: added a regression assertion for the named toolbar and absence of the hidden-description reference.
+- Register updated in commit `555bc94e8a3450efe0f3eb9ce23e6dbbc19edec5`. This is a focused source-level accessibility improvement, not completion of WS-007.
+- Exact-head GitHub CI is pending. Manual keyboard, screen-reader, touch and real-device acceptance remain open. No Production or paid-resource changes.
