@@ -724,7 +724,7 @@ export default function AdminDashboard({ onBack }) {
       )}
 
       <p style={{ ...muted, textAlign: "center", margin: "25px 0" }}>
-        AI Creation Universe · Nexus Esports Admin
+        Nexus Esports · Admin Control Panel
       </p>
     </section>
   );
