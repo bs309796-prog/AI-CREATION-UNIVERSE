@@ -2058,3 +2058,12 @@ At the end of every session append:
 - Test commit `f3871264e5bc3e1ba1d20d0dbac45b75a5998c41`: added a regression assertion for the named toolbar and absence of the hidden-description reference.
 - Register updated in commit `555bc94e8a3450efe0f3eb9ce23e6dbbc19edec5`. This is a focused source-level accessibility improvement, not completion of WS-007.
 - Exact-head GitHub CI is pending. Manual keyboard, screen-reader, touch and real-device acceptance remain open. No Production or paid-resource changes.
+
+
+## 2026-12-11 — WS-007 stale accessibility regression test corrected
+
+- Rechecked exact-head CI run #2095 (`48727180478`) for commit `f3ba373d4021d5fcaf38e7c8832830d6c23daa6f`: regression suite reported **564/565 PASS, 1 FAIL**. The failing test was `Website Studio exposes a dedicated accessible toolbar help guide`; it still required `aria-describedby="ws-toolbar-help"` even though the toolbar had correctly stopped referencing help content inside a collapsed disclosure.
+- Updated `tests/website-studio-contextual-help.test.js` to assert the toolbar's named `role="group"` and assert the stale hidden-help description reference is absent. Test commit: `b970a3298d1cacbf0f969e9bcb50cf2ce10fdaad`.
+- Updated WS-007 task register to remove the inaccurate claim that the toolbar itself uses the help disclosure as its description and to record the regression/fix.
+- Exact-head run #2096 (`48729434266`) for the test-fix commit is **IN PROGRESS** at this checkpoint; no passing result is claimed yet.
+- WS-007 remains IN PROGRESS. Actual keyboard, screen-reader, touch, cross-browser and device acceptance remain outstanding. No Production merge/deployment, Production D1 change, paid resource or secret change.
