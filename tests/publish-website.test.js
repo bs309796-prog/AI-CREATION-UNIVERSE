@@ -49,6 +49,32 @@ const validBody = {
   }]
 };
 
+test("Pages publishing is blocked from Preview until D1 isolation is enabled", async () => {
+  const request = new Request("https://website-studio-generation-qu.ai-creation-universe.pages.dev/api/publish-website", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(validBody)
+  });
+  const response = await onRequestPost({ request, env: {} });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(data.success, false);
+  assert.match(data.error, /isolated Preview D1/);
+});
+
+test("Pages publish API rejects null, arrays and primitive JSON before database access", async () => {
+  const env = {
+    DB: await makeDb(),
+    CLOUDFLARE_ACCOUNT_ID: "a".repeat(32),
+    CLOUDFLARE_API_TOKEN: "mock-token"
+  };
+  for (const payload of [null, [], "invalid", 42]) {
+    const response = await onRequestPost({ request: makeRequest(payload), env });
+    assert.equal(response.status, 400);
+    assert.match((await response.json()).error, /JSON object/);
+  }
+});
+
 test("publish API creates a Pages project, uploads assets and deploys the site", async () => {
   const originalFetch = globalThis.fetch;
   const calls = [];
@@ -95,7 +121,7 @@ test("publish API creates a Pages project, uploads assets and deploys the site",
       return cfResponse({
         id: "deployment-123",
         url: "https://deployment-abc.acu-site-123e4567.pages.dev",
-        aliases: ["https://acu-site-123e4567.pages.dev"],
+        aliases: ["https://deployment-abc.acu-site-123e4567.pages.dev"],
         latest_stage: { status: "success" }
       });
     }
@@ -217,4 +243,102 @@ test("publish API stops before project creation when the Pages account limit is 
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+
+test("publish API does not report success when Cloudflare skips a deployment", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options = {}) => {
+    const target = String(url);
+    if (target.endsWith("/pages/projects/acu-site-123e4567")) {
+      return cfResponse({ name: "acu-site-123e4567" });
+    }
+    if (target.endsWith("/upload-token")) return cfResponse({ jwt: "mock-upload-token" });
+    if (target.endsWith("/pages/assets/check-missing")) return cfResponse([]);
+    if (target.endsWith("/pages/assets/upsert-hashes")) return cfResponse({});
+    if (target.endsWith("/deployments")) {
+      return cfResponse({
+        id: "deployment-skipped",
+        is_skipped: true,
+        skip_reason: "production_deployments_disabled",
+        latest_stage: { name: "deploy", status: "skipped" }
+      });
+    }
+    throw new Error("Unexpected Cloudflare API request: " + target);
+  };
+
+  try {
+    const response = await onRequestPost({
+      request: makeRequest(validBody),
+      env: {
+        DB: await makeDb(),
+        CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
+        CLOUDFLARE_API_TOKEN: "test-pages-write-token"
+      }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 502);
+    assert.equal(data.success, false);
+    assert.match(data.error, /skipped the deployment.*production deployments disabled/i);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("publish API fails closed for an unrecognized Cloudflare deployment status", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const target = String(url);
+    if (target.endsWith("/pages/projects/acu-site-123e4567")) return cfResponse({ name: "acu-site-123e4567" });
+    if (target.endsWith("/upload-token")) return cfResponse({ jwt: "mock-upload-token" });
+    if (target.endsWith("/pages/assets/check-missing")) return cfResponse([]);
+    if (target.endsWith("/pages/assets/upsert-hashes")) return cfResponse({});
+    if (target.endsWith("/deployments")) return cfResponse({
+      id: "deployment-unexpected",
+      latest_stage: { name: "deploy", status: "mystery" }
+    });
+    throw new Error("Unexpected Cloudflare API request: " + target);
+  };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest(validBody),
+      env: {
+        DB: await makeDb(),
+        CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
+        CLOUDFLARE_API_TOKEN: "test-pages-write-token"
+      }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 502);
+    assert.equal(data.success, false);
+    assert.match(data.error, /unrecognized deployment status: mystery/i);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("publish API enforces the body limit while streaming without Content-Length", async () => {
+  const chunk = new Uint8Array(1024 * 1024);
+  const request = new Request("https://example.test/api/publish-website", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: new ReadableStream({
+      start(controller) {
+        for (let i = 0; i < 21; i++) controller.enqueue(chunk);
+        controller.close();
+      }
+    }),
+    duplex: "half"
+  });
+  const response = await onRequestPost({
+    request,
+    env: {
+      DB: await makeDb(),
+      CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
+      CLOUDFLARE_API_TOKEN: "test-pages-write-token"
+    }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 413);
+  assert.match(data.error, /20 MB publishing limit/);
 });

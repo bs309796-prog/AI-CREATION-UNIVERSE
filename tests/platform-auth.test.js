@@ -1,0 +1,18 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { getPlatformUser, verifySupabaseAccessToken, publicPlatformAuthConfig } from "../functions/api/_platform-auth.js";
+const URL="https://example.supabase.co",SECRET="unit-test-secret-with-enough-entropy";
+function b64(value){return btoa(String.fromCharCode(...new Uint8Array(value))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");}
+async function token(claims){
+ const head=b64(new TextEncoder().encode(JSON.stringify({alg:"HS256",typ:"JWT"})));
+ const body=b64(new TextEncoder().encode(JSON.stringify(claims)));
+ const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+ const sig=await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(head+"."+body));
+ return head+"."+body+"."+b64(sig);
+}
+const claims={iss:URL+"/auth/v1",aud:"authenticated",role:"authenticated",sub:"123e4567-e89b-42d3-a456-426614174000",email:"user@example.com",email_confirmed_at:"2026-12-01T00:00:00Z",exp:Math.floor(Date.now()/1000)+3600};
+test("No Authorization header is treated as an anonymous session",async()=>{assert.equal(await getPlatformUser(new Request("https://site.test"),{}),null);});
+test("Malformed or invalid bearer sessions are rejected",async()=>{await assert.rejects(()=>getPlatformUser(new Request("https://site.test",{headers:{Authorization:"Bearer bad"}}),{SUPABASE_URL:URL}),/Invalid platform session token/);});
+test("Supabase HS256 access token signature and claims are verified",async()=>{const jwt=await token(claims);const user=await verifySupabaseAccessToken(jwt,{SUPABASE_URL:URL,SUPABASE_JWT_SECRET:SECRET});assert.equal(user.id,claims.sub);assert.equal(user.email,"user@example.com");assert.equal(user.emailVerified,true);});
+test("Expired Supabase access tokens are rejected",async()=>{const jwt=await token({...claims,exp:Math.floor(Date.now()/1000)-10});await assert.rejects(()=>verifySupabaseAccessToken(jwt,{SUPABASE_URL:URL,SUPABASE_JWT_SECRET:SECRET}),/expired/);});
+test("Public auth config never reports ready without both public settings",()=>{assert.equal(publicPlatformAuthConfig({SUPABASE_URL:URL}).configured,false);assert.equal(publicPlatformAuthConfig({SUPABASE_URL:URL,SUPABASE_ANON_KEY:"public-key"}).configured,true);});

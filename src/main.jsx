@@ -10,9 +10,11 @@ import {
   Video, Image as ImageIcon, AudioLines, CreditCard, Wand2,
   LayoutTemplate, Store, BarChart3
 } from "lucide-react";
-import WebsiteStudio from "./WebsiteStudio";
+const WebsiteStudio = React.lazy(() => import("./WebsiteStudio"));
+const PlatformAccount = React.lazy(() => import("./PlatformAccount"));
 import DashboardHome from "./DashboardHome";
 import WorkspacePages from "./WorkspacePages";
+import PremiumPlans from "./PremiumPlans";
 import "./style.css";
 
 const menu = [
@@ -31,6 +33,7 @@ const menu = [
   { name: "Marketplace", icon: Store, group: "MANAGE" },
   { name: "Analytics", icon: BarChart3, group: "MANAGE" },
   { name: "AI Assistant", icon: Bot, group: "MANAGE" },
+  { name: "My Account", icon: UserCircle, group: "ACCOUNT" },
   { name: "Settings", icon: Settings, group: "ACCOUNT" },
   { name: "Help & Support", icon: LifeBuoy, group: "ACCOUNT" }
 ];
@@ -123,19 +126,44 @@ function AIStudio() {
  </StudioShell>;
 }
 
-function ProjectsPage() {
- const [projects,setProjects]=React.useState([]);
- const [filter,setFilter]=React.useState("All");
- const [notice,setNotice]=React.useState("");
- const load=()=>{try{const saved=JSON.parse(localStorage.getItem("acu-website-projects")||"{}");setProjects(Object.entries(saved).map(([name,data])=>({name,type:"Website",updated:"Saved on this device",data})));setNotice("");}catch{setNotice("Could not read locally saved projects.");}};
- React.useEffect(()=>{load();},[]);
- const shown=filter==="All"?projects:projects.filter(p=>p.type===filter);
- return <StudioShell kind="My Projects" icon={FolderOpen} subtitle="Your saved creative work, organized in one project library." accent="projects-module">
-  <div className="project-toolbar"><div className="project-search"><Search size={17}/><span>Search your saved projects</span></div><button className="secondary-action" onClick={load}><RefreshCw size={15}/> Refresh library</button></div>
-  <div className="project-filters">{["All","Website","App","Game"].map(x=><button key={x} className={filter===x?"selected":""} onClick={()=>setFilter(x)}>{x}</button>)}</div>
-  {notice&&<p className="module-notice">{notice}</p>}
-  {shown.length?<div className="project-grid">{shown.map(p=><article className="project-card" key={p.name}><div className="project-thumb"><Globe size={32}/></div><div className="project-card-body"><span className="card-eyebrow">{p.type} PROJECT</span><h3>{p.name}</h3><p>{p.updated}</p><button onClick={()=>window.alert("Open this saved project from Website Studio using its Load Project action.")}>Project details <ArrowRight size={14}/></button></div></article>)}</div>:<div className="library-empty"><FolderOpen size={42}/><h3>No saved {filter==="All"?"projects":filter.toLowerCase()+" projects"} yet</h3><p>Save a project from a studio and it will appear in this library.</p><button className="primary-action" onClick={()=>window.dispatchEvent(new CustomEvent("acu-open-studio",{detail:"Website Studio"}))}>Explore Website Studio <ArrowRight size={15}/></button></div>}
- </StudioShell>;
+function ProjectsPage({onNavigate}) {
+  const [projects,setProjects]=React.useState([]);
+  const [filter,setFilter]=React.useState("All");
+  const [notice,setNotice]=React.useState("");
+  const [loading,setLoading]=React.useState(false);
+  const load=async()=>{
+    setLoading(true);
+    try{
+      const saved=JSON.parse(localStorage.getItem("acu-website-projects")||"{}");
+      const local=Object.entries(saved).map(([name,data])=>({name,type:"Website",updated:"Saved on this device",data,source:"local"}));
+      let cloud=[];
+      try{
+        const { getPlatformSession } = await import("./platform-auth-client.js");
+        const session=await getPlatformSession();
+        if(session?.access_token){
+          const response=await fetch("/api/account/projects",{headers:{Authorization:"Bearer "+session.access_token},cache:"no-store"});
+          const data=await response.json().catch(()=>({}));
+          if(response.ok&&data.success)cloud=(data.projects||[]).map(project=>({...project,type:"Website",updated:"Cloud · "+new Date(project.updatedAt).toLocaleString(),source:"cloud"}));
+          else if(response.status!==401)setNotice(data.error||"Account cloud projects could not be loaded.");
+        }else setNotice("Sign in under My Account to access your account-wide cloud projects. Device-local projects are still shown.");
+      }catch(error){setNotice(error.message||"Account project sync is not available in this environment.");}
+      setProjects([...cloud,...local]);
+      if(!cloud.length&&local.length)setNotice(old=>old||"Showing device-local projects. Sign in to sync projects across devices.");
+    }catch{setNotice("Could not read locally saved projects.");}
+    finally{setLoading(false);}
+  };
+  React.useEffect(()=>{load();},[]);
+  const shown=filter==="All"?projects:projects.filter(p=>p.type===filter);
+  const openCloudProject=projectId=>{
+    localStorage.setItem("acu-open-account-project-id",projectId);
+    onNavigate?.("Website Studio");
+  };
+  return <StudioShell kind="My Projects" icon={FolderOpen} subtitle="Your account-wide cloud projects and device-local creative work." accent="projects-module">
+   <div className="project-toolbar"><div className="project-search"><Search size={17}/><span>Search your saved projects</span></div><button className="secondary-action" onClick={load} disabled={loading}><RefreshCw size={15}/> {loading?"Refreshing…":"Refresh library"}</button></div>
+   <div className="project-filters">{["All","Website","App","Game"].map(x=><button key={x} className={filter===x?"selected":""} onClick={()=>setFilter(x)}>{x}</button>)}</div>
+   {notice&&<p className="module-notice">{notice} <button className="text-action" onClick={()=>onNavigate?.("My Account")}>Open My Account</button></p>}
+   {shown.length?<div className="project-grid">{shown.map((p,i)=><article className="project-card" key={(p.projectId||p.name)+"-"+i}><div className="project-thumb"><Globe size={32}/></div><div className="project-card-body"><span className="card-eyebrow">{p.type} · {p.source==="cloud"?"ACCOUNT CLOUD":"DEVICE LOCAL"}</span><h3>{p.name}</h3><p>{p.updated}</p>{p.source==="cloud"?<button onClick={()=>openCloudProject(p.projectId)}>Open in Website Studio <ArrowRight size={14}/></button>:<button onClick={()=>window.alert("This project is saved on this device. Open Website Studio and use Load Local.")}>Project details <ArrowRight size={14}/></button>}</div></article>)}</div>:<div className="library-empty"><FolderOpen size={42}/><h3>No saved {filter==="All"?"projects":filter.toLowerCase()+" projects"} yet</h3><p>Save a project from a studio and it will appear in this library.</p><button className="primary-action" onClick={()=>onNavigate?.("Website Studio")}>Explore Website Studio <ArrowRight size={15}/></button></div>}
+  </StudioShell>;
 }
 
 function EarningsPage() {
@@ -215,13 +243,14 @@ function App() {
  const PageIcon=activeIcon;
  const renderPage=()=>{
   if(active==="Overview")return <DashboardHome onNavigate={setActive} prompt={prompt} setPrompt={setPrompt}/>;
-  if(active==="Website Studio")return <WebsiteStudio onBack={()=>setActive("Overview")}/>;
+  if(active==="Website Studio")return <React.Suspense fallback={<div role="status" aria-live="polite" style={{padding:"24px"}}>Loading Website Studio…</div>}><WebsiteStudio onBack={()=>setActive("Overview")}/></React.Suspense>;
+  if(active==="My Account")return <React.Suspense fallback={<div role="status" aria-live="polite" style={{padding:"24px"}}>Loading account…</div>}><PlatformAccount/></React.Suspense>;
   if(active==="Game Studio")return <GameStudio/>;
   if(active==="App Studio")return <AppStudio/>;
   if(active==="AI Studio")return <AIStudio/>;
   if(active==="AI Video Studio"||active==="AI Image Studio"||active==="AI Voice Studio")return <MediaStudio kind={active}/>;
-  if(active==="Premium Plans")return <PremiumPage/>;
-  if(active==="My Projects")return <ProjectsPage/>;
+  if(active==="Premium Plans")return <PremiumPlans/>;
+  if(active==="My Projects")return <ProjectsPage onNavigate={setActive}/>;
   if(active==="Earnings Dashboard")return <EarningsPage/>;
   if(active==="AI Assistant")return <AssistantPage/>;
   if(active==="Settings")return <SettingsPage/>;

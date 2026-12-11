@@ -289,3 +289,109 @@ Working rules:
 When this document is shared in a future conversation, treat it as the project's consolidated product vision, appended requirements, status dashboard and handover record. Also consult the original user-approved “ZERO TO FINAL MASTER DEVELOPMENT ROADMAP” and the latest GitHub files/PRs/CI. Do not infer that a listed requirement is complete unless current source, deployment and test evidence support it.
 
 **Owner's core goal:** Build a professional AI Creation Universe that people can use to create websites, games and apps from prompts, edit and publish their work, while the owner operates a sustainable SaaS business with secure payments, subscriptions, credits, marketplace revenue and complete Super Admin control.
+
+
+## Status update — 2026-12-02 (Website Studio six-step development sequence)
+
+- Active development branch: `website-studio-completion`. Production `main` remains untouched; no Production deployment or D1 mutation was performed by this work.
+- Step 1 — GitHub Development Integration: complete on the consolidated development branch. PR #8 and Builder stabilization PR #12 are merged into the development branch.
+- Step 2 — Pages Preview D1: complete. Dedicated database `acu-website-studio-preview-db` (`d353b7b8-01b4-4cd4-a779-7a5eefdc2729`); migrations 0001–0010 applied and verified; Pages Preview `DB` binding read back; Production D1 ID `7748e174-b1ff-4d00-ae99-33155bd2dafb` retained unchanged.
+- Step 3 — Shared Hosting Preview: provisioner added. Its first run passed the separate Worker Preview D1 identity check, then Cloudflare returned HTTP 403 at R2 inventory because account-level R2 activation is required. Worker D1 migrations, private R2 bucket and Worker deployment are not yet complete; no Worker route or customer DNS was created.
+- Step 4 — Preview Access and environment: owner-only Access automation added. First enable the Pages project Preview access policy in Workers & Pages → `ai-creation-universe` → Settings → General. Then the script updates the Pages-generated Access policy to the owner email and requires Cloudflare Access: Apps and Policies Write plus GitHub Actions secret `PREVIEW_ACCESS_EMAIL`. It enables `PREVIEW_DB_ISOLATED=true` only after verifying the owner-only policy and dedicated Preview D1 binding. It has not yet been run against Cloudflare.
+- Step 5 — Custom domain/hosting lifecycle: source implementations exist. No registered custom domain or Cloudflare zone was identified in the setup record; only `ai-creation-universe.pages.dev` is confirmed. Cloudflare for SaaS fallback origin and DNS/TLS therefore remain external prerequisites.
+- Step 6 — Documentation/traceability: being reconciled against the current branch, workflow runs and Cloudflare resource evidence. It is not marked complete yet.
+- Latest successful CI evidence before the most recent documentation-only updates: run `46815550497`; 183 regression tests passed, zero failed, Vite production build passed, and Preview provisioning scripts passed syntax checks. This is development CI, not the deferred final browser/device/runtime acceptance phase.
+- Supabase: Website Studio source supports a public publishable/anon-key client and REST integration. The connected tools do not expose the user's Supabase dashboard/project settings, so actual project auth settings and RLS policies are not claimed as verified.
+- Current user action needed to unblock Step 3: enable R2 for the Cloudflare account in the Cloudflare Dashboard, then report that activation is complete so the manual Preview provisioning job can be rerun.
+
+This update does not reduce or replace any Phase B requirement. Do not mark Website Studio 100% or start final acceptance/bug-fixing until the six agreed development steps and required Preview infrastructure are complete.
+
+## Website Studio continuation — Blog CMS foundation — 2026-12-02
+
+The Website Studio source now includes a first real Blog CMS foundation; this is additive Phase B implementation and does not remove any original roadmap requirement.
+
+- Added migration `0012_website_blog_cms.sql` with project-scoped blog categories and article records, unique per-site slugs, draft/published/archived states, Markdown content, author, cover image, tags, and SEO fields.
+- Added `functions/api/website-blog.js`: Owner-Key-authenticated article/category management; public read endpoints expose published posts only; category ownership is checked against the same Website ID; cover images require HTTPS; request bodies are streamed and bounded.
+- Integrated a Blog CMS workspace into the active `src/WebsiteStudio.jsx` editor for category creation and article create/edit/delete, draft/publish/archive state, author, tags, cover image, and SEO fields.
+- Added `tests/website-blog.test.js` for Owner Key rejection, tenant-scoped category/article creation, publishing, public listing, and draft privacy.
+- GitHub Actions run `46839102880` completed successfully: **211 regression tests passed, 0 failed; Vite production build passed**. The Pages Preview D1 provisioning job applied/verified **12 migrations** and read back the dedicated Preview `DB` binding; shared-hosting D1 preparation succeeded without requesting R2. Access and R2/Worker deployment remain gated.
+- This is a CMS data/API and editor foundation, not yet the complete public blog publishing experience. Article-detail rendering in generated websites, public listing integration, rich-text/Markdown rendering and sanitization, media uploads, SEO/canonical output, and full runtime acceptance remain outstanding.
+- Production `main`, Production D1 and the live website were not changed.
+
+## Website Studio continuation — Store foundation — 2026-12-02
+
+- Added migration `0013_website_storefront.sql`: tenant-scoped product categories/catalog, price and currency fields, optional inventory, store settings, COD orders and immutable order-item snapshots. SQLite triggers atomically validate/reserve stock during D1 batch checkout and restore stock when an order is cancelled.
+- Added `functions/api/website-store.js`: Owner-Key-authenticated product/category/order management; public active-product catalog; server-side order total calculation; address/contact validation; Cash-on-Delivery order creation; order status transitions; delivery marks COD as paid; cancellation restocks.
+- Added migration `0014_website_store_order_rate_limits.sql` and hashed-IP checkout attempt limiting (5 attempts per 15-minute window). Raw IP is not stored.
+- Integrated a Store Manager panel into active `src/WebsiteStudio.jsx` for product/category CRUD, price, SKU, image URL, stock, active/archive status, and order lifecycle management.
+- Online card/UPI/net-banking payment is deliberately not enabled. COD is the only implemented checkout method until a payment gateway is approved, configured and verified. Customer-facing cart/checkout UI and published-site API origin allowlisting/rendering remain outstanding.
+- GitHub Actions run `46840794401`: **216 regression tests passed, 0 failed; Vite production build passed**. Pages Preview D1 provisioning applied/verified **14 migrations**, confirmed the isolated Preview `DB` binding, and explicitly left the Production binding unchanged. Shared Hosting Preview D1 migration preparation succeeded; R2/Worker and Access remained gated.
+- This is the Store catalog/order backend and owner management foundation, not a claim that the full public e-commerce journey or online payment processing is complete. No Production `main`, Production D1, R2 activation or paid service was changed.
+
+## Website Studio continuation — Public Store/Blog integration — 2026-12-02
+
+- Added migration `0015_website_published_origins.sql` and `functions/api/_website-public-origin.js`. Cross-origin public API access is restricted to the exact same origin, a successfully published Pages hostname recorded in D1, or a shared-hosting hostname with verified ownership, active TLS and published site status. OPTIONS preflight is supported; no wildcard CORS or credentialed cross-origin access is enabled.
+- Updated the Pages publisher to record a Pages hostname only after Cloudflare reports a successful deployment. If an older environment has not applied migration 0015, publishing remains successful but cross-origin API access stays closed until the registry is present.
+- Added public Store and Blog catalog hydration to exported/published HTML. Published pages load active Store products and published Blog articles from the platform APIs; product cards support Add to Cart, cart quantity/removal, server-priced COD checkout, shipping totals and order confirmation. Blog articles can be opened in-page; Markdown source is displayed as text, not executed HTML.
+- Added Store Settings management for store name, supported currency, COD availability and shipping fee. Checkout preflight now includes the Website ID so the origin guard can authorize it.
+- GitHub Actions run `46843082194`: **225 regression tests passed, 0 failed; Vite production build passed**. Pages Preview D1 applied/verified 15 migrations and read back the dedicated Preview `DB` binding; Production binding was left unchanged. Shared-hosting D1 migration preparation succeeded without R2.
+- This is the first source-level public Store/Blog integration. Actual browser-based cross-origin checkout, real published Pages runtime, order cancellation/restock, Blog rendering/SEO and customer acceptance still belong to the consolidated final acceptance phase. Online payment gateways, payment webhooks, refunds and invoices are not implemented.
+- Production `main`, Production D1, Live Website, R2 activation and paid services remain untouched.
+
+## Website Studio continuation — Reusable Component Library — 2026-12-02
+
+- Added a project-scoped reusable component library to the active Builder. Owners can save a selected designed section, name it, insert independent copies on other pages, and remove saved components. The library is stored in the website project data and follows local/cloud save and JSON import/export.
+- Reusable component normalization reuses the existing page/section sanitization path, preserves supported visual design fields, drops malformed entries, enforces a 30-component project limit, and keeps unique IDs. Added dedicated regression tests.
+- GitHub Actions run `46844388406`: **227 regression tests passed, 0 failed; Vite production build passed**. The Pages Preview D1 and Shared Hosting Preview D1 preparation jobs also completed successfully; Production was not changed.
+- This provides project-level reusable sections. Cross-project, account-wide shared component marketplace/library remains a later account/marketplace dependency.
+
+## Platform account, account-wide projects and user-based quota foundation — 2026-12-02
+
+- Added Supabase JWT verification in `functions/api/_platform-auth.js` for ES256/RS256 JWKS signing keys and legacy HS256 when the secret is supplied as a Cloudflare secret. Tokens are checked for signature, issuer, audience, authenticated role, expiry and user UUID. No token or secret is stored in source.
+- Added public account config endpoint and Creator Account UI (`src/PlatformAccount.jsx`) for Supabase sign-up/sign-in/sign-out, email verification state, account plan/credits/usage display, account-wide cloud projects, and one-time claim of existing Owner-Key projects.
+- Added migrations 0016 for `owner_user_id`, user profile records and per-user daily generation usage. Cloud saves made with a verified account are linked to that user; account project listing and account-only cloud loading work across devices. Existing projects can be linked after email verification using Website ID + private Owner Key.
+- Website Studio generation, cloud-project actions, Blog CMS and Store Manager now send the signed-in Bearer token when available. Server-side APIs validate it; anonymous generation remains supported through the existing IP quota.
+- Generation quotas are now account-scoped for authenticated users and read active subscription entitlements (`dailyGenerations` / `unlimitedGenerations`) server-side; users without an active subscription use the Free daily limit of 10. Account dashboard reports plan entitlement and daily usage. Credit balance is read from the ledger, but credit purchase/debit and payment activation remain disabled until billing is approved.
+- GitHub Actions run `46847718793`: **238 regression tests passed, 0 failed; Vite production build passed**. Pages Preview D1 applied/verified 16 migrations and read back the isolated Preview `DB` binding. Shared Hosting Preview D1 migration preparation succeeded. Production binding remained unchanged.
+- External setup still required before account login can operate: configure a Supabase Auth project and the Cloudflare Pages Preview environment variables `SUPABASE_URL` and `SUPABASE_ANON_KEY`; enable email confirmation and a trusted email sender. No credentials were requested or added to the repository. This external identity setup is not yet runtime-verified.
+
+## Blog publishing detail experience — 2026-12-02
+
+- Published Blog catalog now supports query-based article detail views (`?article=<slug>`), category labels, author/published date, tags, cover image, SEO title/description, canonical and Open Graph metadata.
+- Added a safe text-node Markdown display for headings, lists, blockquotes and fenced code. Raw HTML is never inserted or executed. The article API joins the tenant category table to return category names.
+- Fixed the Blog API's unverified-origin early-return path so it returns the CORS-safe JSON response without referencing the owner response helper before initialization.
+- GitHub Actions run `46848635130`: **238 tests passed, 0 failed; Vite build passed**. Preview D1 and Shared Hosting Preview D1 preparation succeeded; Access and R2 jobs remained safely skipped. Production unchanged.
+
+
+## Website Studio additive progress — public Blog search/pagination — 2026-12-02
+
+The Website Studio Phase B scope remains additive; no original roadmap requirement has been removed or reduced.
+
+- Published Blog article listings now support bounded search across article title, excerpt and tags, plus cursor-based Load more pagination.
+- Public Blog API enforces published-only tenant-scoped results, a maximum page size of 50, a default page size of 12, parameterized search, and validation of pagination cursors.
+- GitHub Actions run `46881625651` verified **242 regression tests passed, 0 failed; Vite production build passed**. Isolated Pages Preview D1 and Shared Hosting Preview D1-only preparation succeeded. Cloudflare Access and R2/Worker deployment remain gated; no Production branch/database or paid resource was changed.
+- Remaining Blog/CMS work includes real Preview/browser acceptance, media upload workflow, and any further content authoring requirements identified by source/roadmap reconciliation.
+- Website Studio is **not** declared 100% complete. Final browser/device, provider, publishing, custom-domain, security and exported-site acceptance remains a separate phase after development scope is closed.
+
+
+## Website Studio additive development — configurable storefront tax — 2026-12-02
+
+- Added store-owner configurable tax label/rate and optional tax on shipping, persisted by migration 0017.
+- Public cart shows subtotal, shipping, tax and total; the server independently calculates checkout tax and stores an immutable tax snapshot on each order.
+- This is manual tax configuration, not a jurisdiction-aware tax engine. Online gateway, signed payment webhooks, refunds, invoices and payment activation remain pending; no live payment service was enabled.
+- GitHub Actions run 46884304833: 243 regression tests passed, 0 failed; Vite production build passed. Pages Preview D1 reported 17 migrations and verified its isolated binding. Production main, Production D1 and Live Website were not changed. R2 and paid services were not activated.
+
+
+## Website Studio additive development — Store discovery and Blog rendering — 2026-12-02
+
+- Published Store catalog now supports accessible client-side product search and category filtering, using the real tenant-scoped API results.
+- Public Blog article rendering supports bold/italic formatting, safe links, ordered/unordered lists, headings, blockquotes, fenced code and horizontal rules. Raw HTML remains inert and external links use `noopener noreferrer`.
+- Added a regression guard for the exported-page Markdown parser. GitHub Actions run 46885783110: **244 regression tests passed, 0 failed; Vite production build passed**. Preview D1 and Shared Hosting Preview D1-only jobs succeeded; Access/R2/Worker remain gated. Production main and Production D1 unchanged.
+
+
+## Website Studio additive development — account credit usage — 2026-12-02
+
+- Authenticated generation now falls back to one credit-ledger debit when the user's daily plan allowance is exhausted and the ledger balance is positive. The debit is conditional on the current balance and has a unique idempotency key.
+- API responses and Website Studio notices show credit use and remaining balance. Failed AI provider or unusable-output attempts receive an idempotent ledger refund.
+- Credit pack purchase, paid subscription activation and payment gateway/webhook/refund/invoice integration remain pending; no live payment service or paid tier was activated.
+- GitHub Actions run 46886922653: **246 regression tests passed, 0 failed; Vite production build passed**. Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded; Access/R2/Worker remain gated. Production main and Production D1 unchanged.

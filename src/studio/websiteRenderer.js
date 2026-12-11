@@ -1,5 +1,6 @@
 
-import { normalizeWebsiteSchema } from "./websiteSchema";
+import { normalizeWebsiteSchema } from "./websiteSchema.js"; // Explicit extension for Node's ESM test runner.
+import { renderWebsiteMediaMarkup } from "./website-media-markup.js";
 
 function escapeHTML(value = "") {
   return String(value).replace(/[&<>"']/g, char => ({
@@ -20,25 +21,60 @@ function safeColor(value, fallback) {
 
 function safeSlug(value, fallback = "#") {
   const slug = String(value || "").trim();
-
   if (
     !slug ||
     slug.startsWith("//") ||
-    /^[a-z][a-z0-9+.-]*:/i.test(slug)
+    /^[a-z][a-z0-9+.-]*:/i.test(slug) ||
+    /[\u0000-\u0020\\\\]/.test(slug)
   ) {
     return fallback;
   }
+
+  const rawPath = slug.split(/[?#]/, 1)[0];
+  let segments;
+  try {
+    segments = rawPath.split("/").map(segment => decodeURIComponent(segment));
+  } catch {
+    return fallback;
+  }
+  if (segments.some(segment =>
+    segment === "." || segment === ".." || segment.includes("/") || segment.includes(String.fromCharCode(92))
+  )) return fallback;
 
   return escapeHTML(slug);
 }
 
 function safeImage(value) {
   const image = String(value || "").trim();
+  if (!image || image.length > 1000000 || /[\u0000-\u0020\\\\]/.test(image)) return "";
 
-  if (
-    /^https?:\/\//i.test(image) ||
-    /^\/(?!\/)/.test(image)
-  ) {
+  const safeRasterDataImage = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=]+$/i.test(image);
+  if (safeRasterDataImage) return image;
+
+  if (/^https:\/\//i.test(image)) {
+    try {
+      const parsed = new URL(image);
+      if (parsed.protocol !== "https:" || !parsed.hostname || parsed.username || parsed.password) return "";
+      return escapeHTML(parsed.href);
+    } catch {
+      return "";
+    }
+  }
+
+  // Same-origin asset paths are allowed; reject protocol-relative URLs,
+  // encoded separators, and traversal segments before browser normalization.
+  if (image.length <= 2048 && image.startsWith("/") && !image.startsWith("//")) {
+    const rawPath = image.split(/[?#]/, 1)[0];
+    let segments;
+    try {
+      segments = rawPath.split("/").map(segment => decodeURIComponent(segment));
+    } catch {
+      return "";
+    }
+    if (segments.some(segment =>
+      segment === "." || segment === ".." || segment.includes("/") || segment.includes(String.fromCharCode(92))
+    )) return "";
+    if (/[<>"'\s]/.test(image)) return "";
     return escapeHTML(image);
   }
 
@@ -68,6 +104,7 @@ function renderSection(section, registrationUrl, contactUrl) {
   const buttonText = escapeHTML(
     section.buttonText || "Get Started"
   );
+  const media = renderWebsiteMediaMarkup(section);
 
   if (section.type === "hero") {
     const buttonUrl = registrationUrl || contactUrl;
@@ -78,6 +115,7 @@ function renderSection(section, registrationUrl, contactUrl) {
           <span class="eyebrow">WELCOME</span>
           <h1>${title}</h1>
           <p>${subtitle}</p>
+        ${media}
           ${
             buttonUrl
               ? `<a class="button" href="${buttonUrl}">${buttonText}</a>`
@@ -100,6 +138,7 @@ function renderSection(section, registrationUrl, contactUrl) {
         <div class="section-inner">
           <h2>${title}</h2>
           <p>${content}</p>
+          ${media}
         </div>
       </section>
     `;
@@ -123,6 +162,7 @@ function renderSection(section, registrationUrl, contactUrl) {
               </article>
             `).join("")}
           </div>
+          ${media}
         </div>
       </section>
     `;
@@ -134,6 +174,7 @@ function renderSection(section, registrationUrl, contactUrl) {
         <div class="section-inner">
           <h2>${title}</h2>
           <p>${content}</p>
+          ${media}
 
           ${
             registrationUrl
@@ -150,6 +191,7 @@ function renderSection(section, registrationUrl, contactUrl) {
       <div class="section-inner">
         <h2>${title || "New Section"}</h2>
         <p>${content}</p>
+        ${media}
       </div>
     </section>
   `;

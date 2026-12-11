@@ -1,0 +1,488 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import {
+  normalizeMediaAsset,
+  normalizeMediaLibraryAssets,
+  addMediaAsset,
+  updateMediaAsset,
+  removeMediaAsset,
+  searchMediaAssets,
+  listMediaFolders,
+  collectWebsiteMediaAssets,
+  normalizeMediaFolderAssignments,
+  updateMediaFolderAssignment,
+  pruneMediaFolderAssignments,
+  pruneMediaMetadataAssignments,
+  removeMediaAssetReferences,
+  normalizeMediaFolders,
+  normalizeMediaMetadataAssignments,
+  updateMediaMetadataAssignment,
+  buildMediaRightsManifest,
+  buildExportedMediaRightsManifest,
+  normalizeImportedMediaRightsManifest,
+  updateMediaAssetMetadataInWebsite,
+  getEmbeddedImagePayloadSize,
+  canReuseEmbeddedImage,
+  removeMediaAssetFromWebsite
+} from "../src/studio/media-library.js";
+
+const websiteStudioSource = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+
+const image = (id, name, folder = "Unsorted", extra = {}) => ({
+  id, name, type: "image", source: "https://cdn.example.test/" + id + ".webp", folder, alt: name, ...extra
+});
+
+test("normalizes media metadata and rejects unsafe or incomplete records", () => {
+  assert.deepEqual(normalizeMediaAsset(image("hero", " Hero ", " Brand ")), {
+    id: "hero", name: "Hero", type: "image", source: "https://cdn.example.test/hero.webp",
+    folder: "Brand", alt: "Hero"
+  });
+  assert.equal(normalizeMediaAsset({ ...image("bad", "Bad"), source: "x".repeat(1_000_001) }), null);
+  assert.equal(normalizeMediaAsset({ ...image("", "No ID") }), null);
+  assert.equal(normalizeMediaAsset({ ...image("bad-type", "Bad"), type: "script" }), null);
+  assert.equal(normalizeMediaAsset({ ...image("script", "Script"), source: "javascript:alert(1)" }), null);
+  assert.equal(normalizeMediaAsset({ ...image("credentialed", "Credentialed"), source: "https://user:pass@example.test/image.webp" }), null);
+  assert.equal(normalizeMediaAsset({ ...image("bad-data", "Bad data"), source: "data:text/html,hello" }), null);
+});
+
+test("adds assets once and preserves existing library on invalid or duplicate input", () => {
+  const first = addMediaAsset([], image("one", "One"));
+  assert.equal(first.added, true);
+  assert.equal(first.assets.length, 1);
+  assert.equal(addMediaAsset(first.assets, image("one", "Duplicate")).added, false);
+  assert.equal(addMediaAsset(first.assets, { id: "bad" }).assets, first.assets);
+});
+
+test("renames, moves and edits alt text without changing stable identity", () => {
+  const assets = [image("one", "One")];
+  const updated = updateMediaAsset(assets, "one", { name: "New name", folder: "Campaigns", alt: "Campaign hero" });
+  assert.equal(updated[0].id, "one");
+  assert.equal(updated[0].name, "New name");
+  assert.equal(updated[0].folder, "Campaigns");
+  assert.equal(updated[0].alt, "Campaign hero");
+  assert.equal(updateMediaAsset(assets, "missing", { name: "Nope" }), assets);
+});
+
+test("search filters by text, type and folder and lists stable folder names", () => {
+  const assets = [image("one", "Hero Banner", "Brand"), image("two", "Product", "Shop"),
+    { id: "font1", name: "Inter", type: "font", source: "data:font/woff2;base64,AA==", folder: "Brand" }];
+  assert.deepEqual(searchMediaAssets(assets, { query: "hero" }).map(item => item.id), ["one"]);
+  assert.deepEqual(searchMediaAssets(assets, { type: "font" }).map(item => item.id), ["font1"]);
+  assert.deepEqual(searchMediaAssets(assets, { folder: "Brand" }).map(item => item.id), ["one", "font1"]);
+  assert.deepEqual(listMediaFolders(assets), ["Brand", "Shop"]);
+});
+
+test("deletes only the requested media asset", () => {
+  const assets = [image("one", "One"), image("two", "Two")];
+  assert.deepEqual(removeMediaAsset(assets, "one"), [assets[1]]);
+  assert.deepEqual(removeMediaAsset(assets, "missing"), assets);
+});
+
+test("collects and deduplicates media already used by sections, pages, favicon and custom fonts", () => {
+  const sharedImage = "https://cdn.example.test/shared.webp";
+  const website = {
+    name: "Brand",
+    mediaFolders: {},
+    seo: { faviconUrl: "https://cdn.example.test/favicon.webp" },
+    customFonts: [{ id: "font-1", name: "Inter", dataUrl: "data:font/woff2;base64,AA==" }],
+    pages: [
+      { id: "home", title: "Home", socialImageUrl: sharedImage, sections: [
+        { id: "hero", type: "hero", title: "Hero", image: sharedImage, heroBackgroundImage: sharedImage },
+        { id: "features", type: "features", title: "Features", iconImage: "https://cdn.example.test/icon.webp" }
+      ] }
+    ]
+  };
+  const assets = collectWebsiteMediaAssets(website);
+  const shared = assets.find(item => item.source === sharedImage);
+  assert.equal(assets.length, 4);
+  assert.equal(shared.usages.length, 3);
+  assert.equal(assets.find(item => item.type === "font").name, "Inter");
+  assert.equal(assets.find(item => item.name === "Brand favicon").usages[0].field, "faviconUrl");
+});
+
+test("folder assignments are compact, normalized and pruned to live assets", () => {
+  const normalized = normalizeMediaFolderAssignments({ one: " Brand   Photos ", two: "Unsorted", bad: "" });
+  assert.deepEqual(normalized, { one: "Brand Photos" });
+  const moved = updateMediaFolderAssignment(normalized, "two", "Campaigns");
+  assert.deepEqual(moved, { one: "Brand Photos", two: "Campaigns" });
+  assert.deepEqual(pruneMediaFolderAssignments(moved, [{ id: "one" }]), { one: "Brand Photos" });
+});
+
+test("removing a media item clears every section/page/site reference without deleting other assets", () => {
+  const shared = "https://cdn.example.test/shared.webp";
+  const website = {
+    name: "Brand",
+    mediaFolders: {},
+    seo: { faviconUrl: shared },
+    customFonts: [],
+    theme: {},
+    pages: [
+      { id: "home", title: "Home", socialImageUrl: shared, sections: [
+        { id: "hero", type: "hero", image: shared, heroBackgroundImage: shared },
+        { id: "features", type: "features", iconImage: "https://cdn.example.test/icon.webp" }
+      ] }
+    ]
+  };
+  const asset = collectWebsiteMediaAssets(website).find(item => item.source === shared);
+  const removed = removeMediaAssetReferences(website, asset.id);
+  assert.equal(removed.seo.faviconUrl, "");
+  assert.equal(removed.pages[0].socialImageUrl, "");
+  assert.equal(removed.pages[0].sections[0].image, "");
+  assert.equal(removed.pages[0].sections[0].heroBackgroundImage, "");
+  assert.equal(removed.pages[0].sections[1].iconImage, "https://cdn.example.test/icon.webp");
+  assert.equal(collectWebsiteMediaAssets(removed).some(item => item.source === shared), false);
+});
+
+
+test("Website Studio media compatibility helpers persist folder metadata and remove selected references", () => {
+  const source = "https://cdn.example.test/compat.webp";
+  const website = {
+    mediaFolders: normalizeMediaFolders({}),
+    pages: [{ id: "home", title: "Home", sections: [{ id: "hero", image: source }] }],
+    seo: {}, customFonts: [], theme: {}
+  };
+  const asset = collectWebsiteMediaAssets(website).find(item => item.source === source);
+  const assigned = updateMediaFolderAssignment(website.mediaFolders, asset.id, "Campaigns");
+  assert.equal(normalizeMediaFolders(assigned)[asset.id], "Campaigns");
+  const removed = removeMediaAssetFromWebsite({ ...website, mediaFolders: assigned }, asset);
+  assert.equal(removed.pages[0].sections[0].image, "");
+  assert.deepEqual(removed.mediaFolders, {});
+});
+
+
+test("media metadata is normalized, bounded and rejects malformed assignment keys", () => {
+  const normalized = normalizeMediaMetadataAssignments({
+    "image-123": { name: "  Hero image  ", alt: "  Main campaign banner  " },
+    "bad key": { name: "Ignore" },
+    "font-1": { name: "Font" },
+    "empty": { name: "  ", alt: "" }
+  });
+  assert.deepEqual(normalized, {
+    "image-123": { name: "Hero image", alt: "Main campaign banner" },
+    "font-1": { name: "Font" }
+  });
+  assert.equal(normalizeMediaMetadataAssignments({
+    "image-123": { name: "N".repeat(160), alt: "A".repeat(240) }
+  })["image-123"].name.length, 120);
+  assert.deepEqual(updateMediaMetadataAssignment(normalized, "image-123", { alt: "New alt" }), {
+    "image-123": { name: "Hero image", alt: "New alt" },
+    "font-1": { name: "Font" }
+  });
+});
+
+test("media library name and alt edits persist and update all matching section image descriptions", () => {
+  const source = "https://cdn.example.test/brand-hero.webp";
+  const website = {
+    mediaMetadata: {},
+    pages: [{ id: "home", title: "Home", sections: [
+      { id: "hero", image: source, imageAlt: "Old hero" },
+      { id: "banner", heroBackgroundImage: source, imageAlt: "Old background" }
+    ] }],
+    seo: {}, customFonts: [], theme: {}
+  };
+  const asset = collectWebsiteMediaAssets(website).find(item => item.source === source);
+  const updated = updateMediaAssetMetadataInWebsite(website, asset.id, {
+    name: "Brand campaign hero",
+    alt: "A family enjoying the new product outdoors"
+  });
+  const renamed = collectWebsiteMediaAssets(updated).find(item => item.id === asset.id);
+  assert.equal(renamed.name, "Brand campaign hero");
+  assert.equal(renamed.alt, "A family enjoying the new product outdoors");
+  assert.equal(updated.pages[0].sections[0].imageAlt, "A family enjoying the new product outdoors");
+  assert.equal(updated.pages[0].sections[1].imageAlt, "A family enjoying the new product outdoors");
+});
+
+
+test("removing a media item also clears its persisted name, alt and folder metadata", () => {
+  const source = "https://cdn.example.test/metadata-cleanup.webp";
+  const website = {
+    mediaFolders: {},
+    mediaMetadata: {},
+    pages: [{ id: "home", title: "Home", sections: [{ id: "hero", image: source, imageAlt: "Campaign image" }] }],
+    seo: {}, customFonts: [], theme: {}
+  };
+  const asset = collectWebsiteMediaAssets(website).find(item => item.source === source);
+  const assigned = updateMediaFolderAssignment(website.mediaFolders, asset.id, "Campaigns");
+  const withMetadata = updateMediaAssetMetadataInWebsite({ ...website, mediaFolders: assigned }, asset.id, {
+    name: "Campaign hero",
+    alt: "Outdoor campaign"
+  });
+  const removed = removeMediaAssetFromWebsite(withMetadata, asset);
+  assert.deepEqual(removed.mediaFolders, {});
+  assert.deepEqual(removed.mediaMetadata, {});
+});
+
+
+test("normalizes and catalogs standalone uploaded media without counting it as a section use", () => {
+  const stored = normalizeMediaLibraryAssets([
+    { id: "standalone-1", name: "Campaign Hero", type: "image", source: "data:image/png;base64,AA==", folder: "Campaigns", alt: "Campaign hero" },
+    { id: "unsafe-1", name: "Unsafe", type: "image", source: "javascript:alert(1)", folder: "Campaigns" },
+    { id: "duplicate-1", name: "Duplicate", type: "image", source: "data:image/png;base64,AA==", folder: "Other" }
+  ]);
+  assert.equal(stored.length, 1);
+  const website = {
+    mediaLibraryAssets: stored,
+    mediaFolders: {},
+    mediaMetadata: {},
+    pages: [],
+    seo: {},
+    customFonts: [],
+    theme: {}
+  };
+  const asset = collectWebsiteMediaAssets(website)[0];
+  assert.equal(asset.name, "Campaign Hero");
+  assert.equal(asset.usageCount, 0);
+  assert.equal(asset.libraryAssetId, "standalone-1");
+  const deleted = removeMediaAssetReferences(website, asset.id);
+  assert.deepEqual(deleted.mediaLibraryAssets, []);
+});
+
+test("media library accepts secure video and audio URLs but rejects credentialed or unsafe URLs", () => {
+  assert.equal(normalizeMediaAsset({
+    id: "video-1", name: "Video", type: "video", source: "https://cdn.example.test/clip.mp4"
+  }).type, "video");
+  assert.equal(normalizeMediaAsset({
+    id: "audio-1", name: "Audio", type: "audio", source: "https://cdn.example.test/song.mp3"
+  }).type, "audio");
+  assert.equal(normalizeMediaAsset({
+    id: "video-bad", name: "Bad", type: "video", source: "https://user:pass@cdn.example.test/clip.mp4"
+  }), null);
+  assert.equal(normalizeMediaAsset({
+    id: "audio-bad", name: "Bad", type: "audio", source: "javascript:alert(1)"
+  }), null);
+});
+
+test("Website Studio provides secure HTTPS media URL import controls", () => {
+  assert.match(websiteStudioSource, /const addMediaUrlToLibrary = \(\) =>/);
+  assert.match(websiteStudioSource, /new URL\(source\)/);
+  assert.match(websiteStudioSource, /Add HTTPS URL/);
+  assert.match(websiteStudioSource, /stableMediaId\(type, source\)/);
+});
+
+test("standalone media library storage enforces asset count and embedded payload limits", () => {
+  const tooMany = Array.from({ length: 55 }, (_, index) => ({
+    id: "image-" + index, name: "Image " + index, type: "image",
+    source: "https://cdn.example.test/" + index + ".webp", folder: "Unsorted"
+  }));
+  assert.equal(normalizeMediaLibraryAssets(tooMany).length, 50);
+  const oversized = [{ id: "large", name: "Large", type: "image", source: "data:image/png;base64," + "A".repeat(900100) }];
+  assert.equal(normalizeMediaLibraryAssets(oversized).length, 0);
+});
+
+
+test("Website Studio exposes standalone upload, project persistence and reuse of library-only images", () => {
+  assert.match(websiteStudioSource, /const uploadMediaLibraryAsset = async/);
+  assert.match(websiteStudioSource, /mediaAssetRef/);
+  assert.match(websiteStudioSource, /mediaLibraryAssets,/);
+  assert.match(websiteStudioSource, /canReuseEmbeddedImage\(website, activeSection\.id, field, selectedMediaAsset\.source, 900000, selectedMediaAsset\.libraryAssetId \|\| ""\)/);
+  assert.match(websiteStudioSource, /Upload to Media Library/);
+  assert.match(websiteStudioSource, /setSelectedMediaId\(stableMediaId\("image", dataUrl\)\)/);
+  assert.match(websiteStudioSource, /This image is already available in the Project Media Library/);
+  assert.match(websiteStudioSource, /canReuseEmbeddedImage\(website, activeSection\.id, field, dataUrl\)/);
+  assert.match(websiteStudioSource, /canReuseEmbeddedImage\(website, activeSection\.id, "iconImage", dataUrl\)/);
+});
+
+
+test("embedded image budget includes standalone library assets and guards section reuse", () => {
+  const existing = "data:image/png;base64," + "A".repeat(100);
+  const incoming = "data:image/png;base64," + "B".repeat(500);
+  const sectionImage = "data:image/png;base64," + "C".repeat(200);
+  const website = {
+    mediaLibraryAssets: [
+      { id: "library-1", name: "Standalone", type: "image", source: existing, folder: "Unsorted" }
+    ],
+    pages: [{ id: "home", sections: [{ id: "hero", image: sectionImage }] }]
+  };
+  assert.equal(getEmbeddedImagePayloadSize(website), existing.length + sectionImage.length);
+  assert.equal(canReuseEmbeddedImage(website, "hero", "image", incoming, 900), true);
+  assert.equal(canReuseEmbeddedImage(website, "hero", "image", incoming, 600), false);
+  assert.equal(canReuseEmbeddedImage(website, "hero", "image", incoming, 600, "library-1"), true);
+  assert.equal(canReuseEmbeddedImage(website, "hero", "image", "https://cdn.example.test/hero.webp", 1), true);
+});
+
+
+test("embedded image quota includes page social previews and site favicon", () => {
+  const social = "data:image/png;base64," + "S".repeat(80);
+  const section = "data:image/png;base64," + "C".repeat(120);
+  const favicon = "data:image/png;base64," + "F".repeat(40);
+  const library = "data:image/png;base64," + "L".repeat(60);
+  const incoming = "data:image/png;base64," + "N".repeat(160);
+  const website = {
+    pages: [{ socialImageUrl: social, sections: [{ id: "hero", image: section }] }],
+    seo: { faviconUrl: favicon },
+    mediaLibraryAssets: [{ id: "library", name: "Library", type: "image", source: library, folder: "Unsorted" }]
+  };
+  const total = social.length + section.length + favicon.length + library.length;
+  assert.equal(getEmbeddedImagePayloadSize(website), total);
+  assert.equal(canReuseEmbeddedImage(website, "hero", "image", incoming, total - section.length + incoming.length - 1), false);
+});
+
+
+test("standalone library storage deduplicates the same embedded image across image and icon types", () => {
+  const source = "data:image/png;base64,AA==";
+  const assets = normalizeMediaLibraryAssets([
+    { id: "image-copy", name: "Hero image", type: "image", source, folder: "Brand" },
+    { id: "icon-copy", name: "Same icon", type: "icon", source, folder: "Icons" }
+  ]);
+  assert.equal(assets.length, 1);
+  assert.equal(assets[0].source, source);
+});
+
+
+test("Media Library provides lazy, user-controlled video and audio previews", () => {
+  assert.match(websiteStudioSource, /selectedMediaAsset\.type === "video" && <video aria-label=\{\s*"Preview video:/);
+  assert.match(websiteStudioSource, /selectedMediaAsset\.type === "audio" && <audio aria-label=\{\s*"Preview audio:/);
+  assert.match(websiteStudioSource, /controls preload="none" playsInline referrerPolicy="no-referrer"/);
+  assert.match(websiteStudioSource, /controls preload="none" referrerPolicy="no-referrer"/);
+});
+
+test("Website Studio exposes safe section video and audio URL controls with previews and captions", () => {
+  assert.match(websiteStudioSource, /ws-section-video-url/);
+  assert.match(websiteStudioSource, /ws-section-audio-url/);
+  assert.match(websiteStudioSource, /safeVideoUrl\(event\.target\.value\)/);
+  assert.match(websiteStudioSource, /safeAudioUrl\(event\.target\.value\)/);
+  assert.match(websiteStudioSource, /<video controls playsInline preload="none"/);
+  assert.match(websiteStudioSource, /<audio controls preload="none"/);
+  assert.match(websiteStudioSource, /ws-section-video-caption/);
+  assert.match(websiteStudioSource, /ws-section-audio-caption/);
+  assert.match(websiteStudioSource, /ws-section-video-captions-url/);
+  assert.match(websiteStudioSource, /safeVideoCaptionsUrl\(event\.target\.value\)/);
+  assert.match(websiteStudioSource, /<track kind="captions"/);
+  assert.match(websiteStudioSource, /renderWebsiteMediaMarkup\(section\)/);
+});
+
+
+test("media rights metadata is bounded, URL-safe and removed when its asset becomes orphaned", () => {
+  const source = "https://cdn.example.test/licensed.webp";
+  const website = {
+    mediaMetadata: {},
+    mediaFolders: {},
+    pages: [{ id: "home", title: "Home", sections: [{ id: "hero", image: source, imageAlt: "Hero" }] }],
+    seo: {}, customFonts: [], theme: {}
+  };
+  const asset = collectWebsiteMediaAssets(website)[0];
+  const assignments = updateMediaMetadataAssignment({}, asset.id, {
+    rightsStatus: "cc-by-nc-sa",
+    attribution: "Photographer Example",
+    licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+    sourceUrl: "https://source.example.test/photo"
+  });
+  const updated = updateMediaAssetMetadataInWebsite({ ...website, mediaMetadata: assignments }, asset.id, {});
+  const collected = collectWebsiteMediaAssets(updated)[0];
+  assert.equal(collected.rightsStatus, "cc-by-nc-sa");
+  assert.equal(collected.attribution, "Photographer Example");
+  assert.equal(collected.licenseUrl, "https://creativecommons.org/licenses/by/4.0/");
+  assert.equal(collected.sourceUrl, "https://source.example.test/photo");
+  assert.equal(updateMediaMetadataAssignment({}, asset.id, { rightsStatus: "unknown", licenseUrl: "javascript:alert(1)" })[asset.id], undefined);
+  assert.deepEqual(pruneMediaMetadataAssignments(assignments, []), {});
+  assert.deepEqual(pruneMediaMetadataAssignments(assignments, [asset]), assignments);
+});
+test("Website Studio exposes media ownership and licensing metadata controls", () => {
+  assert.match(websiteStudioSource, /Media rights status/);
+  assert.match(websiteStudioSource, /Media attribution/);
+  assert.match(websiteStudioSource, /Media license URL/);
+  assert.match(websiteStudioSource, /Original media source URL/);
+  assert.match(websiteStudioSource, /pruneMediaMetadataAssignments\(normalizeMediaMetadataAssignments\(input\.mediaMetadata\), mediaCatalog\)/);
+});
+test("Website Studio prunes orphaned media metadata after project edits and requires attribution for CC licenses", () => {
+  assert.match(websiteStudioSource, /pruneMediaMetadataAssignments\(website\.mediaMetadata, mediaAssets\)/);
+  assert.match(websiteStudioSource, /mediaRightsDraft\.startsWith\("cc-by"\)/);
+  assert.match(websiteStudioSource, /Add the creator attribution required by this Creative Commons license/);
+  assert.match(websiteStudioSource, /mediaRightsDraft === "licensed" && !mediaLicenseUrlDraft\.trim\(\)/);
+});
+
+test("Website Studio loads rights and attribution metadata when selecting existing media assets", () => {
+  assert.match(websiteStudioSource, /setMediaRightsDraft\(existing\.rightsStatus \|\| "unknown"\)/);
+  assert.match(websiteStudioSource, /setMediaAttributionDraft\(existing\.attribution \|\| ""\)/);
+  assert.match(websiteStudioSource, /setMediaLicenseUrlDraft\(existing\.licenseUrl \|\| ""\)/);
+  assert.match(websiteStudioSource, /setMediaRightsDraft\(asset\.rightsStatus \|\| "unknown"\)/);
+});
+
+test("Pre-publish quality audit warns about unverified media rights and enforces media quota", () => {
+  assert.match(websiteStudioSource, /const unverifiedRights = mediaAssets\.filter/);
+  assert.match(websiteStudioSource, /Media Rights/);
+  assert.match(websiteStudioSource, /Creative Commons BY asset\(s\) are missing required creator attribution/);
+  assert.match(websiteStudioSource, /Embedded image data exceeds the 900 KB project media quota/);
+});
+
+test("media rights manifest exports attribution without exposing embedded data URLs", () => {
+  const manifest = buildMediaRightsManifest([{
+    id: "hero-1",
+    name: "Campaign hero",
+    type: "image",
+    source: "data:image/webp;base64,SECRET_IMAGE_BYTES",
+    rightsStatus: "cc-by",
+    attribution: "Photographer Example",
+    licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+    sourceUrl: "https://source.example.test/photo",
+    usageLabels: ["Home · Hero image"]
+  }, {
+    id: "embedded-2",
+    name: "Embedded image",
+    type: "image",
+    source: "data:image/png;base64,OTHER_IMAGE_BYTES",
+    rightsStatus: "original",
+    usageLabels: []
+  }]);
+  assert.match(manifest, /Asset ID: hero-1/);
+  assert.match(manifest, /Campaign hero/);
+  assert.match(manifest, /Photographer Example/);
+  assert.ok(manifest.includes("https://creativecommons.org/licenses/by/4.0/"));
+  assert.match(manifest, /Embedded in exported website/);
+  assert.doesNotMatch(manifest, /SECRET_IMAGE_BYTES|data:image/);
+  assert.equal(buildMediaRightsManifest([]), "");
+});
+test("Website ZIP export includes the private media rights and attribution manifest", () => {
+  assert.match(websiteStudioSource, /zip\.file\("MEDIA-RIGHTS\.txt", mediaRightsManifest\)/);
+  assert.ok(websiteStudioSource.includes("buildExportedMediaRightsManifest(collectWebsiteMediaAssets(website), website.importedMediaRightsManifest)"));
+});
+
+
+test("ZIP export preserves an imported rights record when no current media assets exist", () => {
+  const imported = "MEDIA RIGHTS & ATTRIBUTION RECORD\\nAsset ID: imported-1\\nRights status: owned";
+  assert.equal(buildExportedMediaRightsManifest([], imported), imported);
+});
+
+test("ZIP export combines current rights with retained imported records without recursive duplication", () => {
+  const assets = [{
+    id: "current-1", name: "Current image", type: "image",
+    source: "https://cdn.example.test/current.webp", rightsStatus: "original"
+  }];
+  const imported = "MEDIA RIGHTS & ATTRIBUTION RECORD\\nAsset ID: imported-1\\nRights status: owned";
+  const first = buildExportedMediaRightsManifest(assets, imported);
+  assert.ok(first.includes("Asset ID: current-1"));
+  assert.ok(first.includes("Asset ID: imported-1"));
+  const second = buildExportedMediaRightsManifest(assets, first);
+  assert.equal(second, first);
+  assert.equal((second.match(/Asset ID: current-1/g) || []).length, 1);
+  assert.equal((second.match(/Asset ID: imported-1/g) || []).length, 1);
+});
+
+test("Media Library shows standalone asset and embedded-image storage quotas", () => {
+  assert.match(websiteStudioSource, /Standalone assets: \{website\.mediaLibraryAssets\?\.length \|\| 0\}\/50/);
+  assert.match(websiteStudioSource, /getEmbeddedImagePayloadSize\(website\) \/ 1024/);
+  assert.match(websiteStudioSource, /900 KB/);
+});
+
+test("imported rights-manifest notice is source-neutral for ZIP and folder imports", () => {
+  assert.ok(websiteStudioSource.includes("The imported package included MEDIA-RIGHTS.txt"));
+  assert.ok(websiteStudioSource.includes("rights records are not automatically matched to imported media"));
+  assert.ok(!websiteStudioSource.includes("The ZIP included MEDIA-RIGHTS.txt"));
+});
+
+
+test("normalizes and bounds imported media-rights records for durable project retention", () => {
+  const raw = String.fromCharCode(0xfeff) + "MEDIA RIGHTS & ATTRIBUTION RECORD\\nAsset ID: image-1\\nRights status: owned" + String.fromCharCode(0);
+  assert.equal(normalizeImportedMediaRightsManifest(raw), "MEDIA RIGHTS & ATTRIBUTION RECORD\\nAsset ID: image-1\\nRights status: owned");
+  assert.equal(normalizeImportedMediaRightsManifest(null), "");
+  assert.equal(normalizeImportedMediaRightsManifest(""), "");
+  assert.equal(normalizeImportedMediaRightsManifest("x".repeat(100001)).length, 100000);
+});
+
+test("Website Studio persists and visibly exposes retained imported rights records", () => {
+  assert.ok(websiteStudioSource.includes("importedMediaRightsManifest: normalizeImportedMediaRightsManifest(input.importedMediaRightsManifest)"));
+  assert.ok(websiteStudioSource.includes("importedMediaRightsManifest: normalizeImportedMediaRightsManifest(imported.mediaRightsManifest)"));
+  assert.ok(websiteStudioSource.includes("Retained imported media-rights record"));
+  assert.ok(websiteStudioSource.includes('aria-label="Retained imported media-rights manifest" readOnly'));
+});

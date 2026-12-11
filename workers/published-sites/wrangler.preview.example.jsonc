@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  // Preview-only template for the shared published-sites Worker.
+  // Copy this file to wrangler.jsonc only after creating isolated Preview resources.
+  "name": "acu-published-sites-preview",
+  "main": "index.js",
+  "compatibility_date": "2026-11-29",
+  "workers_dev": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "REPLACE_WITH_PREVIEW_D1_DATABASE_NAME",
+      "database_id": "REPLACE_WITH_PREVIEW_D1_DATABASE_ID",
+      "migrations_dir": "../../migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "SITE_ASSETS",
+      "bucket_name": "REPLACE_WITH_PREVIEW_R2_BUCKET_NAME"
+    }
+  ],
+  "triggers": {
+    // Daily cleanup of expired Owner Inbox messages and inactive shared releases (UTC).
+    "crons": ["17 3 * * *"]
+  },
+  "vars": {
+    "SHARED_HOSTING_ENABLED": "false",
+    "SHARED_HOSTING_DOMAIN": "preview.example.invalid"
+  }
+}

@@ -25,8 +25,14 @@ function makeDatabase() {
   const versions = new Map();
   const contactOwners = new Map();
   const inboxRows = new Map();
+  const siteSettings = new Map();
+  const sessions = [];
 
   const db = {
+    withSession(consistency) {
+      sessions.push(consistency);
+      return this;
+    },
     prepare(sql) {
       const query = sql.replace(/\s+/g, " ").trim();
       return {
@@ -46,6 +52,7 @@ function makeDatabase() {
                 }
                 return { ...row };
               }
+              if (query.includes("FROM website_site_settings")) return siteSettings.get(values[0]) || null;
               if (query.includes("FROM website_cloud_project_versions")) {
                 return (versions.get(values[0]) || []).find(item => item.version === values[1]) || null;
               }
@@ -61,9 +68,55 @@ function makeDatabase() {
               return { results: [] };
             },
             async run() {
+              if (query.startsWith("UPDATE website_cloud_projects SET project_name = ?, project_json = ?") &&
+                  query.includes("current_version = current_version + 1")) {
+                const [project_name, project_json, owner_user_id, updated_at, projectId] = values;
+                const row = projects.get(projectId);
+                if (row) Object.assign(row, {
+                  project_name, project_json, owner_user_id: owner_user_id || row.owner_user_id || null, current_version: row.current_version + 1, updated_at
+                });
+                return { success: true };
+              }
+              if (query.startsWith("INSERT INTO website_contact_owners") && query.includes("SELECT project_id")) {
+                const [site_name, owner_key_hash, created_at, projectId] = values;
+                if (projects.has(projectId)) {
+                  contactOwners.set(projectId, { project_id: projectId, site_name, owner_key_hash, created_at });
+                }
+                return { success: true };
+              }
+              if (query.startsWith("INSERT INTO website_cloud_project_versions") &&
+                  query.includes("SELECT project_id, current_version")) {
+                const [created_at, projectId] = values;
+                const row = projects.get(projectId);
+                if (row) {
+                  const list = versions.get(projectId) || [];
+                  list.push({ version: row.current_version, project_json: row.project_json, created_at });
+                  versions.set(projectId, list);
+                }
+                return { success: true };
+              }
+              if (query.startsWith("DELETE FROM website_cloud_project_versions") &&
+                  query.includes("SELECT current_version - ?")) {
+                const [projectId, maxVersions] = values;
+                const currentVersion = projects.get(projectId)?.current_version ?? 0;
+                const cutoff = currentVersion - maxVersions;
+                versions.set(projectId, (versions.get(projectId) || []).filter(item => item.version > cutoff));
+                return { success: true };
+              }
+              if (query.startsWith("UPDATE website_site_settings SET site_status")) {
+                const [updated_at, projectId] = values;
+                const row = siteSettings.get(projectId);
+                if (row) Object.assign(row, { site_status: "suspended", updated_at });
+                return { success: true };
+              }
               if (query.startsWith("INSERT INTO website_contact_owners")) {
                 const [projectId, site_name, owner_key_hash, created_at] = values;
                 contactOwners.set(projectId, { project_id: projectId, site_name, owner_key_hash, created_at });
+                return { success: true };
+              }
+              if (query.startsWith("INSERT INTO website_cloud_projects") && query.includes("owner_user_id")) {
+                const [projectId, owner_key_hash, owner_user_id, project_name, project_json, created_at, updated_at] = values;
+                projects.set(projectId, { project_id: projectId, owner_key_hash, owner_user_id, project_name, project_json, current_version: 1, created_at, updated_at });
                 return { success: true };
               }
               if (query.startsWith("INSERT INTO website_cloud_projects")) {
@@ -81,6 +134,12 @@ function makeDatabase() {
                 const [project_name, project_json, current_version, updated_at, projectId] = values;
                 const row = projects.get(projectId);
                 Object.assign(row, { project_name, project_json, current_version, updated_at });
+                return { success: true };
+              }
+              if (query.startsWith("UPDATE website_cloud_projects SET project_json = ?, current_version = current_version + 1")) {
+                const [project_json, updated_at, projectId] = values;
+                const row = projects.get(projectId);
+                if (row) Object.assign(row, { project_json, current_version: row.current_version + 1, updated_at });
                 return { success: true };
               }
               if (query.startsWith("UPDATE website_cloud_projects SET project_json")) {
@@ -122,13 +181,30 @@ function makeDatabase() {
           };
         }
       };
+    },
+    async batch(statements) {
+      for (const statement of statements) await statement.run();
+      return [];
     }
   };
-  return { db, projects, versions, contactOwners, inboxRows };
+  return { db, projects, versions, contactOwners, inboxRows, siteSettings, sessions };
 }
 
+test("cloud project writes are blocked on Preview until D1 isolation is enabled", async () => {
+  const request = new Request("https://website-studio-generation-qu.ai-creation-universe.pages.dev/api/cloud-project", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT })
+  });
+  const response = await onRequestPost({ request, env: {} });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(data.success, false);
+  assert.match(data.error, /isolated Preview D1/);
+});
+
 test("cloud save creates a private project and first version", async () => {
-  const { db, projects, versions, contactOwners } = makeDatabase();
+  const { db, projects, versions, contactOwners, sessions } = makeDatabase();
   const response = await onRequestPost({
     request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, projectName: "Demo Project", project: PROJECT }),
     env: { DB: db }
@@ -141,6 +217,30 @@ test("cloud save creates a private project and first version", async () => {
   assert.equal(versions.get(PROJECT_ID).length, 1);
   assert.equal(contactOwners.get(PROJECT_ID).site_name, "Demo Site");
   assert.ok(contactOwners.get(PROJECT_ID).owner_key_hash);
+  assert.ok(sessions.includes("first-primary"));
+});
+
+test("cloud saves advance versions atomically and retain only the newest 20 snapshots", async () => {
+  const { db, projects, versions } = makeDatabase();
+  for (let index = 1; index <= 22; index++) {
+    const project = { ...PROJECT, name: `Version ${index}` };
+    const response = await onRequestPost({
+      request: makeRequest({
+        action: "save",
+        projectId: PROJECT_ID,
+        ownerKey: OWNER_KEY,
+        projectName: project.name,
+        project
+      }),
+      env: { DB: db }
+    });
+    assert.ok(response.status === 200 || response.status === 201);
+  }
+  assert.equal(projects.get(PROJECT_ID).current_version, 22);
+  const savedVersions = versions.get(PROJECT_ID).map(item => item.version);
+  assert.equal(savedVersions.length, 20);
+  assert.equal(Math.min(...savedVersions), 3);
+  assert.equal(Math.max(...savedVersions), 22);
 });
 
 test("cloud load restores project data without exposing the private Owner Key", async () => {
@@ -231,6 +331,79 @@ test("cloud project health check reports missing D1 binding", async () => {
   assert.equal(response.status, 503);
 });
 
+test("cloud delete suspends and removes all shared-hosting R2 assets before deleting the project", async () => {
+  const { db, projects, siteSettings } = makeDatabase();
+  await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  siteSettings.set(PROJECT_ID, { site_status: "published" });
+  const deletedKeys = [];
+  const listedPrefixes = [];
+  const SITE_ASSETS = {
+    async list(options) {
+      listedPrefixes.push(options.prefix);
+      return {
+        objects: [
+          { key: `sites/${PROJECT_ID}/releases/release-1/index.html` },
+          { key: `sites/${PROJECT_ID}/releases/release-2/index.html` }
+        ],
+        truncated: false
+      };
+    },
+    async delete(keys) { deletedKeys.push(...keys); }
+  };
+  const response = await onRequestPost({
+    request: makeRequest({ action: "delete", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db, SITE_ASSETS }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.success, true);
+  assert.equal(projects.has(PROJECT_ID), false);
+  assert.equal(siteSettings.get(PROJECT_ID).site_status, "suspended");
+  assert.deepEqual(listedPrefixes, [`sites/${PROJECT_ID}/`]);
+  assert.equal(deletedKeys.length, 2);
+});
+
+test("cloud delete keeps the project suspended and retryable when R2 cleanup fails", async () => {
+  const { db, projects, siteSettings } = makeDatabase();
+  await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  siteSettings.set(PROJECT_ID, { site_status: "published" });
+  const SITE_ASSETS = {
+    async list() {
+      return { objects: [{ key: `sites/${PROJECT_ID}/releases/release-1/index.html` }], truncated: false };
+    },
+    async delete() { throw new Error("R2 unavailable"); }
+  };
+  const response = await onRequestPost({
+    request: makeRequest({ action: "delete", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db, SITE_ASSETS }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(data.success, false);
+  assert.equal(projects.has(PROJECT_ID), true);
+  assert.equal(siteSettings.get(PROJECT_ID).site_status, "suspended");
+});
+
+test("cloud delete refuses shared-hosting cleanup when its R2 binding is missing", async () => {
+  const { db, projects } = makeDatabase();
+  await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  const response = await onRequestPost({
+    request: makeRequest({ action: "delete", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db, SHARED_HOSTING_ENABLED: "true" }
+  });
+  assert.equal(response.status, 503);
+  assert.equal(projects.has(PROJECT_ID), true);
+});
+
 test("cloud delete clears linked inbox records", async () => {
   const { db, projects, versions, contactOwners, inboxRows } = makeDatabase();
   await onRequestPost({ request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }), env: { DB: db } });
@@ -243,4 +416,86 @@ test("cloud delete clears linked inbox records", async () => {
   assert.equal(versions.has(PROJECT_ID), false);
   assert.equal(contactOwners.has(PROJECT_ID), false);
   assert.equal(inboxRows.has(PROJECT_ID), false);
+});
+
+
+test("cloud delete keeps a shared-hosted project when R2 binding is missing even if feature flag is off", async () => {
+  const { db, projects, siteSettings } = makeDatabase();
+  await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  siteSettings.set(PROJECT_ID, { site_status: "published" });
+  const response = await onRequestPost({
+    request: makeRequest({ action: "delete", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db, SHARED_HOSTING_ENABLED: "false" }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(data.success, false);
+  assert.equal(projects.has(PROJECT_ID), true);
+  assert.equal(siteSettings.get(PROJECT_ID).site_status, "published");
+});
+
+
+test("cloud delete remains compatible with databases that do not have shared-hosting migrations", async () => {
+  const { db, projects } = makeDatabase();
+  await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  const originalPrepare = db.prepare.bind(db);
+  db.prepare = (sql) => {
+    if (sql.includes("FROM website_site_settings")) {
+      return { bind() { return { async first() { throw new Error("no such table: website_site_settings"); } }; } };
+    }
+    return originalPrepare(sql);
+  };
+  const response = await onRequestPost({
+    request: makeRequest({ action: "delete", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db, SHARED_HOSTING_ENABLED: "false" }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.success, true);
+  assert.equal(projects.has(PROJECT_ID), false);
+});
+
+
+test("cloud project rejects oversized streamed bodies without Content-Length before buffering", async () => {
+  const { db, projects } = makeDatabase();
+  let cancelled = false;
+  const chunk = new Uint8Array(1024 * 1024);
+  const request = new Request("https://example.test/api/cloud-project", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: new ReadableStream({
+      start(controller) {
+        controller.enqueue(chunk);
+        controller.enqueue(chunk);
+        controller.close();
+      },
+      cancel() { cancelled = true; }
+    }),
+    duplex: "half"
+  });
+  const response = await onRequestPost({ request, env: { DB: db } });
+  const data = await response.json();
+  assert.equal(response.status, 413);
+  assert.equal(data.success, false);
+  assert.equal(projects.size, 0);
+});
+
+test("cloud project rejects malformed UTF-8 before processing the request", async () => {
+  const { db, projects } = makeDatabase();
+  const request = new Request("https://example.test/api/cloud-project", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: new Uint8Array([0xc3, 0x28])
+  });
+  const response = await onRequestPost({ request, env: { DB: db } });
+  const data = await response.json();
+  assert.equal(response.status, 400);
+  assert.equal(data.success, false);
+  assert.equal(projects.size, 0);
 });

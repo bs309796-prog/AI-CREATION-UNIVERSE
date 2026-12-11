@@ -2,16 +2,22 @@ import {
   contactJson,
   readContactBody,
   validProjectId,
-  sha256Hex
+  sha256Hex,
+  previewDatabaseIsolated,
+  previewDatabaseIsolationError
 } from "../_contact.js";
 
 export async function onRequestPost({ request, env }) {
+  if (!previewDatabaseIsolated(request, env)) return contactJson(previewDatabaseIsolationError(), 503);
   try {
     if (!env.DB) {
       return contactJson({ success: false, error: "Database unavailable." }, 503);
     }
 
     const body = await readContactBody(request, 8 * 1024);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return contactJson({ success: false, error: "Request body must be a JSON object." }, 400);
+    }
     const projectId = String(body.projectId || "");
     const ownerKey = String(body.ownerKey || "");
     const siteName = String(body.siteName || "Website").trim().slice(0, 100) || "Website";

@@ -1,0 +1,84 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import {
+  CURRENT_WEBSITE_STORAGE_KEY,
+  restoreCurrentWebsite,
+  persistCurrentWebsite,
+  attachCurrentWebsiteFlush
+} from "../src/studio/website-autosave.js";
+
+function createStorage(initial = {}) {
+  const values = new Map(Object.entries(initial));
+  return {
+    values,
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(key, String(value)); }
+  };
+}
+
+test("device recovery restores and normalizes the last autosaved website", () => {
+  const website = { id: "stable-project", title: "Recovered" };
+  const storage = createStorage({ [CURRENT_WEBSITE_STORAGE_KEY]: JSON.stringify(website) });
+  const fallback = () => ({ id: "new-project" });
+  const restored = restoreCurrentWebsite(storage, value => ({ ...value, normalized: true }), fallback);
+  assert.deepEqual(restored, { ...website, normalized: true });
+});
+
+test("device recovery uses a fresh starter project and reports corrupt saved JSON", () => {
+  const storage = createStorage({ [CURRENT_WEBSITE_STORAGE_KEY]: "{broken-json" });
+  const errors = [];
+  const fallback = { id: "starter-project" };
+  const restored = restoreCurrentWebsite(storage, value => value, () => fallback, error => errors.push(error));
+  assert.equal(restored, fallback);
+  assert.equal(errors.length, 1);
+  assert.ok(errors[0] instanceof SyntaxError);
+});
+
+test("device recovery survives unavailable storage and a failing normalizer", () => {
+  const fallback = { id: "safe-fallback" };
+  assert.equal(restoreCurrentWebsite(() => { throw new Error("storage denied"); }, value => value, () => fallback), fallback);
+  assert.equal(restoreCurrentWebsite(createStorage({ [CURRENT_WEBSITE_STORAGE_KEY]: "{}" }), () => { throw new Error("invalid project"); }, () => fallback), fallback);
+});
+
+test("autosave writes the complete project and reports quota or serialization failures", () => {
+  const storage = createStorage();
+  const website = { id: "stable-project", ownerKey: "private-local-key", pages: [{ title: "Home" }] };
+  assert.equal(persistCurrentWebsite(storage, website), true);
+  assert.deepEqual(JSON.parse(storage.getItem(CURRENT_WEBSITE_STORAGE_KEY)), website);
+
+  const errors = [];
+  const blockedStorage = { setItem() { throw new Error("quota exceeded"); } };
+  assert.equal(persistCurrentWebsite(blockedStorage, website, error => errors.push(error)), false);
+  assert.equal(persistCurrentWebsite(storage, { invalid: 1n }, error => errors.push(error)), false);
+  assert.equal(errors.length, 2);
+});
+
+test("pagehide and in-app unmount cleanup flush the latest project reference", () => {
+  const storage = createStorage();
+  const listeners = new Map();
+  const target = {
+    addEventListener(name, callback) { listeners.set(name, callback); },
+    removeEventListener(name, callback) { if (listeners.get(name) === callback) listeners.delete(name); }
+  };
+  let currentWebsite = { id: "project", revision: 1 };
+  const cleanup = attachCurrentWebsiteFlush(target, () => currentWebsite, storage);
+  assert.equal(typeof listeners.get("pagehide"), "function");
+
+  currentWebsite = { id: "project", revision: 2 };
+  listeners.get("pagehide")();
+  assert.deepEqual(JSON.parse(storage.getItem(CURRENT_WEBSITE_STORAGE_KEY)), currentWebsite);
+
+  currentWebsite = { id: "project", revision: 3 };
+  assert.equal(cleanup(), true);
+  assert.equal(listeners.has("pagehide"), false);
+  assert.deepEqual(JSON.parse(storage.getItem(CURRENT_WEBSITE_STORAGE_KEY)), currentWebsite);
+});
+
+test("autosave recovery and exit-flush helpers are wired into the active editor", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  assert.match(source, /restoreCurrentWebsite\(\s*\(\) => window\.localStorage/);
+  assert.match(source, /persistCurrentWebsite\(\s*\(\) => window\.localStorage,\s*website/);
+  assert.match(source, /attachCurrentWebsiteFlush\(\s*window,\s*\(\) => currentWebsiteRef\.current/);
+  assert.match(source, /}, 250\)/);
+});

@@ -117,16 +117,7 @@ The revision request sends only the editable website structure and excludes priv
 
 This AI editing capability uses the same configured Website Studio provider, daily quota, request-size protection, and Preview write-isolation guard as initial generation. It does not imply that a real provider key or Preview database has been configured or runtime-verified.
 
-## Website login and registration sections
 
-Website Studio supports dedicated Login and Registration sections. Add either section from the Section Manager or ask AI to include them. The exported/published form uses the configured Supabase JavaScript client:
+## Preview behavior
 
-- Login calls Supabase Auth `signInWithPassword`.
-- Registration calls Supabase Auth `signUp` and includes password confirmation in the browser form.
-- Passwords are sent directly to the configured Supabase project over its SDK; they are not stored in the Website Studio project, Owner Inbox, or platform D1 database.
-- Configure the Supabase Project URL and public publishable/legacy anon key in Database & API Integrations, and enable/configure Email/Password authentication in the Supabase project.
-- If the Supabase integration is missing, the exported auth form remains disabled and displays a setup message. The pre-publish quality check reports this as a configuration error.
-- Configure the Supabase Auth Site URL and allowed redirect URLs for the final published domain. Enable appropriate email confirmation and account-security settings in Supabase.
-- Protect application data with Supabase Row Level Security. A public anon/publishable key is not a substitute for authorization; never use a service-role key in Website Studio.
-
-Website Studio does not create a private customer database or operate a generic identity provider for each generated website. Each site owner connects and controls their own Supabase Auth project.
+The sandboxed Rendered Website preview disables form submissions, custom JavaScript, and live Supabase/REST integrations. Custom HTML is sanitized to remove scripts and embedded frames/objects, strip inline event handlers and script-bearing URL attributes, and neutralize form actions while keeping form layouts visible with submit controls disabled. The iframe does not grant same-origin or form permissions. External images, fonts, and CSS resources may still load, so this preview should not be described as blocking every network request. Verify live integrations only on a controlled test deployment.

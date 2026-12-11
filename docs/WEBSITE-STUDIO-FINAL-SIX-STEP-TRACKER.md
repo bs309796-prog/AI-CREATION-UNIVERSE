@@ -1,0 +1,284 @@
+# Website Studio — Final Six Development Steps
+
+Scope: finish the six agreed development/infrastructure steps before starting the separate final testing and bug-fixing phase.
+
+Production safety: keep all work on `website-studio-completion`. Do not merge to `main` or change the live Production deployment as part of this checklist.
+
+## Step 1 — GitHub Development Integration
+
+Status: COMPLETE
+
+- Reconciled the diverged Website Studio implementation branch with the completion branch.
+- Merged PR #8 into `website-studio-completion`.
+- Merge commit: `880dd4a24fdf9b81f2721c02cc4a3ec7935197e7`.
+- Merged Builder stabilization PR #12 from `website-studio-generation-quotas` into the development branch; merge commit: `8ea88e192a366b881af8e9d95089c544c97c387d`.
+- Product/Blog section generation and editor changes were reconciled with the newer auth, custom-font, header/footer, generation-quota, Owner Inbox, and shared-hosting implementation.
+- Regression tests and Vite production build passed on the integrated branch before merge.
+- The `main` branch was not changed.
+
+## Step 2 — Preview D1 Database and Migrations
+
+Status: COMPLETE — verified in Cloudflare on 2026-12-02
+
+- Dedicated APAC Preview database: `acu-website-studio-preview-db`.
+- Preview D1 ID: `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`.
+- Production D1 ID retained: `7748e174-b1ff-4d00-ae99-33155bd2dafb`.
+- Migrations 0001–0010 were applied remotely and verified in `d1_migrations`.
+- Cloudflare Pages Preview `DB` binding was configured and read back successfully.
+- Cloudflare Pages Production `DB` binding was read back and left unchanged.
+- GitHub Actions run `46810790249`, attempt 2, completed successfully for both jobs (Preview D1 provisioning and build/regression pipeline).
+- `PREVIEW_DB_ISOLATED` intentionally remains unset/false until Preview Access protection is configured in Step 4.
+
+The GitHub Actions secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are configured. Never put their values in this repository or chat.
+
+## Step 3 — R2 Storage and Shared Hosting Preview
+
+Status: BLOCKED — Cloudflare account-level R2 activation required
+
+- Added `scripts/provision-preview-shared-hosting.mjs` to create a dedicated Worker Preview D1 database, private R2 bucket, apply migrations, and deploy the Preview Worker with `SHARED_HOSTING_ENABLED=false`, no workers.dev endpoint, and no routes.
+- Added a GitHub Actions job and Node syntax check for this provisioner.
+- Workflow run `46815072666`: build and Pages Preview D1 jobs succeeded; Shared Hosting provisioning stopped safely at the R2 inventory request with HTTP 403: “Please enable R2 through the Cloudflare Dashboard.”
+- The script passed the dedicated Worker Preview D1 lookup/create and Production-ID separation guard, then stopped at the R2 inventory request. Worker D1 migrations and Worker deployment did not run; no R2 bucket or Worker was created. Production resources were not changed.
+- Resume by enabling R2 in the Cloudflare Dashboard, then rerun the failed Shared Hosting provisioning job.
+- The owner has directed that no upfront spending or billing activation occur. Do not enable R2, add payment details, or create billable resources without explicit informed approval.
+
+
+- Create a private Preview R2 bucket.
+- Bind it only to the Pages Preview environment and the Preview shared-sites Worker.
+- Deploy the Preview Worker with `SHARED_HOSTING_ENABLED=false`.
+- Keep all Production routes and customer hostnames untouched.
+- Verify Worker D1/R2 bindings and isolated resource identifiers before enabling runtime checks.
+
+## Step 4 — Cloudflare API and Environment Configuration
+
+Status: PREPARED BUT NOT STARTED — gated until Step 3 is complete and the owner has been notified
+
+- Added `scripts/provision-preview-access.mjs` and a manual GitHub Actions job. It finds the Pages-generated Preview Access app, restricts its allow policy to the owner email, verifies no Bypass policy remains, checks the isolated Preview D1 binding, and only then sets `PREVIEW_DB_ISOLATED=true`.
+- The Pages production apex hostname `ai-creation-universe.pages.dev` is not included in the wildcard Access application.
+- First enable Preview deployments Access in Cloudflare Pages: Workers & Pages → `ai-creation-universe` → Settings → General → Enable access policy. Then the GitHub Actions token must include **Access: Apps and Policies Write**, and repository secret `PREVIEW_ACCESS_EMAIL` must contain the owner's sign-in email.
+- Existing token permissions previously confirmed include D1 Write, Pages Write, R2 Storage Write and Workers Scripts Write; Access permissions have not been confirmed.
+- The Access provisioner now verifies the owner-only policy and the Pages Preview D1 identity before setting `PREVIEW_DB_ISOLATED=true`; it reads the Preview value and Production D1 binding back before reporting success.
+
+
+- Configure only the required Preview API secrets and environment variables.
+- Configure Cloudflare Access protection and service credentials for the Preview hostname.
+- Keep API tokens in encrypted Cloudflare/GitHub secrets, never in source files.
+- Enable `PREVIEW_DB_ISOLATED=true` only after the dedicated D1 binding and Access protection have been verified.
+
+## Step 5 — Custom Domain and Hosting Lifecycle
+
+Status: PENDING — source exists; Cloudflare for SaaS zone/fallback-origin setup is not confirmed
+
+- Pages custom-domain API source and shared Cloudflare for SaaS custom-hostname lifecycle source already exist; do not rebuild them.
+- No registered custom domain or connected Cloudflare zone was identified in the prior setup records; only `ai-creation-universe.pages.dev` is confirmed.
+- Complete the Preview lifecycle only after the owner identifies/provisions a real Cloudflare-managed zone and the fallback-origin hostname can be configured.
+- Cloudflare for SaaS requires a Cloudflare-managed zone, an enabled SaaS zone, and a proxied fallback-origin DNS record; the fallback origin must be read back with status `active`.
+- A Worker fallback-origin route can affect all hostnames in its zone. Do not add a wildcard route until a dedicated SaaS zone and its intended traffic scope are confirmed.
+- The Cloudflare token will also need the relevant zone DNS and SSL/Certificates permissions for fallback-origin and custom-hostname lifecycle operations.
+
+
+- Complete Preview-only shared custom-hostname prerequisites.
+- Verify ownership/SSL state transitions, fallback origin, domain removal, and safe Pages-to-shared-hosting compatibility.
+- Do not create customer DNS records or enable public custom-domain onboarding before the Preview lifecycle is verified.
+- Keep shared hosting feature-flagged off until its isolated Preview path is ready.
+
+## Step 6 — Documentation and Master Plan Traceability
+
+Status: PENDING
+
+- Reconcile the master plan, completion plan, implementation traceability, and actual repository state.
+- Record exact resource identifiers, migrations applied, bindings, and deployment references after Cloudflare provisioning.
+- Mark all six development steps complete only when the source and required Preview infrastructure are genuinely in place.
+
+---
+
+Final testing, browser/device acceptance, extracted ZIP verification, bug fixing, and Production rollout remain a separate phase after these six development steps are complete.
+
+## Consolidated source validation and isolated Preview D1 — 2026-12-02
+
+- GitHub Actions run `46823328275` completed successfully for the Website Studio feature snapshot: **203 Node regression tests passed, 0 failed; Vite production build passed**.
+- The same run confirmed the dedicated `acu-website-studio-preview-db` identity, applied **11 migrations**, and read back the Pages Preview `DB` binding successfully. Pages Production binding was explicitly left unchanged.
+- Cloudflare Access protection and shared-hosting/R2 provisioning were skipped by their guarded workflow conditions; they are not claimed complete. No Production deployment or `main` merge occurred.
+
+## Accessibility update validation — 2026-12-02
+
+- GitHub Actions run `46823668283` completed successfully: **204 regression tests passed, 0 failed; Vite production build passed**.
+- Dedicated Preview D1 provisioning also completed successfully and confirmed the isolated Preview binding. Cloudflare Access and shared-hosting/R2 jobs remained safely skipped; no Production binding/deployment was changed.
+
+## No-cost shared-hosting Preview preparation — 2026-12-02
+
+- Updated `scripts/provision-preview-shared-hosting.mjs` so the isolated `acu-shared-hosting-preview-db` is identity-checked and its D1 migrations are applied before the script requests R2 bucket inventory/activation.
+- This separates the no-cost D1 schema preparation from the R2 billing gate. If R2 is not enabled, the script still stops before bucket creation and Worker deployment; no public route or Production resource is changed.
+- The Shared Hosting Preview remains blocked for R2 bucket/Worker deployment until account-level R2 activation is explicitly approved. This change does not activate R2 or incur an R2 charge.
+
+- Added a guarded push-triggered GitHub Actions job that runs the shared-hosting provisioner in `D1_ONLY=true` mode. It can create/verify the dedicated Worker Preview D1 and apply schema migrations without requesting R2 inventory, creating a bucket, deploying a Worker, or adding routes. Full R2/Worker provisioning remains manual-dispatch-only and blocked until the owner explicitly enables R2.
+
+## Store category export refinement — 2026-12-02
+
+- Category search now exports only the currently filtered categories; an explicit empty-state message appears when there are no matches or no categories.
+- Corrected the category CSV timestamp field against the actual Store API: `list_categories` now returns `created_at`, and the CSV formatter supports the API's snake_case field (with camelCase compatibility).
+- Regression test now asserts that the creation timestamp is present in exported CSV. The UI, API and test changes are awaiting the associated GitHub Actions verification.
+
+
+## Store category management increment — 2026-12-02
+
+- Added category search across category name, slug and ID in Store Manager.
+- Added category CSV export with UTF-8 BOM at download, shared CSV quoting and formula-injection neutralization. Export includes category name, ID, slug and creation timestamp where available.
+- Regression coverage verifies search, case-insensitive IDs, empty/malformed inputs, quoted commas, formula-leading names and CRLF row boundaries. GitHub Actions verification is pending for this increment.
+
+
+## Store catalog search/filter and CSV verification — 2026-12-02
+
+- Added catalog search by product name, slug, SKU, description and category ID; added All/Active/Archived filters.
+- Product catalog CSV export is available separately from customer-order CSV export. It uses UTF-8 BOM and shared formula-injection-safe CSV formatting.
+- GitHub Actions run `46914800094`: **263 tests passed, 0 failed; Vite build passed**. Pages Preview D1 and no-R2 Shared Hosting Preview D1 preparation succeeded. Access and R2/Worker deployment remain gated/skipped; Production was untouched.
+
+
+## Store product catalog export increment — 2026-12-02
+
+- Added a Store Manager product-catalog CSV export, separate from the existing filtered customer-order export. The catalog file includes product identifiers, price/stock/category state and image URL; customer data is not included.
+- CSV cells reuse formula-injection neutralization and quote escaping, downloads use UTF-8 BOM and the shared blob-download helper.
+- Regression coverage verifies formula-leading names, quoted descriptions, multiple CRLF rows and empty input. The workflow triggered by this increment is being verified; this is development regression coverage, not final acceptance testing.
+
+
+## Shared Hosting Preview D1 successfully prepared — 2026-12-02
+
+- GitHub Actions run `46824290883` completed successfully, including the new no-R2 D1 preparation job.
+- Dedicated Worker Preview D1: `acu-shared-hosting-preview-db`, ID `3508ed1e-2a55-4209-b2bb-e5d7516bb113`.
+- All **11 migrations** were applied to this isolated Worker Preview D1. The run also reconfirmed the separate Pages Preview D1 and its Production isolation.
+- R2 inventory/activation was not requested in D1-only mode. No R2 bucket, Worker deployment, public route, DNS change, or Production resource was created/changed. Step 3 remains partially blocked on R2; the no-cost D1 portion is complete.
+
+## International language and AI-revision validation — 2026-12-02
+
+- GitHub Actions run `46824584466` completed successfully: **207 regression tests passed, 0 failed; Vite production build passed**.
+- The isolated Pages Preview D1 job and the no-R2 Shared Hosting Preview D1-only preparation job both succeeded. Shared-hosting migrations were applied to the dedicated Worker Preview D1; R2/Worker deployment and Cloudflare Access remained skipped/gated. Production `main` and Production D1 were not changed.
+
+## Website Studio Blog CMS development increment — 2026-12-02
+
+- Added project-scoped Blog CMS schema (migration 0012), Owner-Key-authenticated article/category CRUD API, published-only public read API, and active Builder management panel.
+- Added four regression tests; GitHub Actions run `46839102880` passed **211 tests, 0 failures**, and Vite build.
+- Pages Preview D1 job verified 12 migrations and the isolated Pages Preview binding. Shared Hosting Preview D1 preparation succeeded; R2/Worker and Access jobs remain safely skipped/gated.
+- This closes only the CMS data/API/editor foundation. Public generated-site blog pages, safe Markdown rendering, media integration and runtime acceptance are still pending. Step 6 remains IN PROGRESS.
+- Production `main`, Production D1 and Live Website remain untouched.
+
+## Website Studio Store development increment — 2026-12-02
+
+- Added tenant-scoped Store schema, product/category API, COD checkout and order lifecycle, stock reservation/restock triggers, and hashed-IP checkout rate limits (migrations 0013–0014).
+- Added Store Manager UI to the active Website Studio for products, categories, inventory, and order status.
+- GitHub Actions run `46840794401`: **216 tests passed, 0 failed; Vite build passed**. Pages Preview D1 applied/verified 14 migrations and read back the isolated binding; Production binding unchanged.
+- Online payment gateway, public cart/checkout rendering, published-site origin allowlisting, shipping/tax configuration and final runtime acceptance remain pending. COD is implemented; online payment is not claimed.
+- No R2 activation, paid upgrade, Production merge or Production resource change.
+
+## Public Store/Blog integration increment — 2026-12-02
+
+- Added verified published-origin registry and exact-origin CORS/preflight for public Store/Blog APIs (migration 0015).
+- Successful Pages publishes register their hostname in the Preview/Production environment D1 only after Cloudflare reports success; missing registry migrations fail closed for cross-origin API access.
+- Published HTML now hydrates products/articles from the APIs. Product catalog includes cart and COD checkout; order totals are server-calculated and stock is reserved/restocked by D1 triggers. Blog articles open in-page as inert Markdown text.
+- Store Settings now include store name, currency, COD toggle and shipping fee.
+- GitHub Actions run `46843082194`: **225 tests passed, 0 failures; Vite build passed**. Pages Preview D1 migration 0015 and isolated binding verified; Production binding unchanged.
+- Still pending: actual browser/device acceptance, Pages custom-domain origin registration, rich Markdown/SEO routes, online payment gateway and webhook/refund/invoice integration, and remaining launch dependencies. Step 6 remains IN PROGRESS.
+
+## Reusable component library increment — 2026-12-02
+
+- Added project-level reusable section components with save, insert across pages, remove, safe normalization, unique IDs and a 30-item cap.
+- Added dedicated regression tests; GitHub Actions run `46844388406`: **227 tests passed, 0 failures; Vite build passed**.
+- Cross-project/account-wide component sharing remains pending with account/marketplace development. Step 6 remains IN PROGRESS.
+
+## Platform account and user quota development increment — 2026-12-02
+
+- Added Supabase JWT verification and Creator Account UI with sign-up/sign-in, email verification status, account usage/credits, account-wide cloud project listing and existing-project claim flow.
+- Added migration 0016 for account ownership and per-user generation usage. Cloud save links verified users; account-only load/save and cross-device My Projects flow are implemented.
+- Generation requests now carry signed-in account tokens; server-side user quota reads active plan entitlements with Free fallback 10/day. Anonymous IP quota remains.
+- GitHub Actions run `46847718793`: **238 tests passed, 0 failed; Vite build passed**. Preview D1 applied/verified 16 migrations; Production binding unchanged.
+- External Supabase Auth environment configuration and email sender are still required; no credentials were added. Account runtime verification remains pending. Step 6 remains IN PROGRESS.
+
+## Blog article detail and safe rendering increment — 2026-12-02
+
+- Added slug-based article detail views, category labels, author/date, tags, cover image, SEO/canonical/Open Graph metadata and safe text-only Markdown block formatting.
+- Fixed Blog CORS rejection response ordering.
+- Run `46848635130`: **238 tests passed, 0 failures; Vite build passed**. Preview D1 and Shared Hosting Preview D1-only jobs succeeded; Access/R2 jobs skipped safely. Production unchanged.
+
+
+## Public Blog search and pagination development update — 2026-12-02
+
+- Added published-article search across title, excerpt and tags, plus bounded keyset pagination.
+- Published-site Blog listings now expose Search and Load more controls; public API rejects malformed cursors and returns only published tenant-owned articles.
+- GitHub Actions run `46881625651`: **242 tests passed, 0 failed; Vite build passed**. Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Access and R2/Worker deployment remain gated/skipped.
+- Step 6 remains IN PROGRESS because traceability and final runtime integrations/acceptance are not complete. Production `main` and Production D1 remain unchanged.
+
+
+## Storefront tax settings development update — 2026-12-02
+
+- Added migration 0017: configurable tax label, rate in basis points, taxable-shipping toggle, and order-level tax snapshots.
+- Store Manager exposes the settings; public cart displays tax; checkout computes the tax and total server-side from the database configuration.
+- Manual owner-configured tax only; this does not provide jurisdictional tax determination or replace professional compliance review. Online payments/webhooks/refunds/invoices remain pending.
+- GitHub Actions run 46884304833: 243 tests passed, 0 failed; Vite build passed. Preview D1 job reported 17 migrations and confirmed the isolated binding. Production unchanged. Step 6 remains IN PROGRESS.
+
+
+## Public Store and Blog UX development update — 2026-12-02
+
+- Published Store now has product search and category filters based on the live tenant catalog API.
+- Public Blog Markdown display supports basic rich formatting and safe links while keeping raw HTML inert; added a regression guard for escaped parser expressions and DOM text rendering.
+- GitHub Actions run 46885783110: **244 tests passed, 0 failed; Vite build passed**. Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Access and R2/Worker remain gated. Step 6 remains IN PROGRESS.
+
+
+## Account credit usage development update — 2026-12-02
+
+- Authenticated users can now spend a ledger credit after their daily plan allowance is used; the debit is atomic and the remaining balance is reported to Website Studio.
+- Failed provider/output attempts receive an idempotent credit refund. No credit purchase or payment gateway has been activated; billing provider setup remains gated by owner approval.
+- GitHub Actions run 46886922653: **246 tests passed, 0 failed; Vite build passed**. Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Access and R2/Worker remain gated. Step 6 remains IN PROGRESS.
+
+
+## Blog CMS live preview development increment — 2026-12-02
+
+- Added an accessible Live Article Preview directly below the Markdown editor. It updates while typing and previews headings, paragraphs, lists, blockquotes, code blocks, horizontal rules, emphasis, safe links and HTTPS inline images.
+- Preview renders through React elements and inert text; raw HTML is never interpreted. Image URL validation and privacy/loading attributes match the published Blog safety rules.
+- GitHub Actions run 46891241106: regression tests and Vite production build passed; isolated Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Cloudflare Access and R2/Worker jobs remain gated/skipped.
+- Step 6 remains IN PROGRESS; direct media upload/asset management, runtime integration and final acceptance remain outstanding. Production main and Production D1 remain unchanged.
+
+
+## Blog media authoring increment — 2026-12-02
+
+- Blog CMS now accepts a validated HTTPS image URL plus alt text, with controls to insert it into article Markdown or set it as the cover; cover preview is visible while editing.
+- This is not binary upload/media-library completion. Direct asset upload, persistent media management and R2 delivery remain pending and require explicit cost approval before R2 activation.
+- Run 46892105513 succeeded: tests/build and both isolated Preview D1 jobs passed. Cloudflare Access and R2/Worker jobs remain gated/skipped. Production branch and database unchanged.
+
+
+## Shared Hosting Preview D1 re-verification — 2026-12-02
+
+- GitHub Actions run `46908176360` completed successfully on `website-studio-completion`.
+- The jobs `Prepare isolated Shared Hosting Preview D1 without R2` and `Provision isolated Preview D1 only` both succeeded; the normal install/build job also succeeded.
+- The dedicated Worker Preview D1 remains `acu-shared-hosting-preview-db` (`3508ed1e-2a55-4209-b2bb-e5d7516bb113`); the Pages Preview D1 remains separate. The D1-only job does not request R2 inventory or create a bucket/Worker/route.
+- Cloudflare Access and full R2/Worker provisioning were skipped by their explicit workflow gates. Therefore Step 3 remains PARTIAL/BLOCKED: private R2 bucket creation, Worker R2/D1 binding deployment, and binding verification are not yet complete.
+- No Production branch, D1, deployment, DNS, route, or customer hostname was changed.
+
+## Store order CSV export correction — 2026-12-02
+
+- Corrected the Store Manager CSV download to prepend the actual UTF-8 BOM character rather than the literal escaped text sequence.
+- Strengthened regression coverage to verify actual CRLF row separation for empty and multi-order CSV exports, while retaining spreadsheet-formula neutralization and quoted-cell checks.
+- GitHub Actions run `46913546303` completed successfully: **260 regression tests passed, 0 failed; Vite production build passed**. The build still reports the existing main JavaScript chunk-size advisory (>500 KB); this is a performance optimization item, not a failed build.
+- The isolated Pages Preview D1 and Shared Hosting Preview D1-only jobs succeeded. Cloudflare Access and full R2/Worker provisioning were skipped by their gates. Step 3 remains partially blocked on R2; no Production resource or `main` branch was changed.
+
+
+## Store COD payment-state accuracy — 2026-12-02
+
+- Corrected the order lifecycle so moving a Cash-on-Delivery order to Delivered does not automatically mark its payment as collected. Delivery status and payment collection are separate facts.
+- Added an owner-authenticated, compare-and-set `mark_order_paid` action. It accepts only Delivered orders and requires explicit confirmation in Store Manager before changing payment status.
+- Store Manager now shows a payment-confirmation action only for delivered, unpaid orders. Online payment processing and gateway webhooks remain out of scope for this COD-only flow.
+- Regression tests cover delivery without false payment settlement, rejection of early payment confirmation, and successful owner confirmation after delivery.
+- GitHub Actions run `46916803610` succeeded: **266 tests passed, 0 failed; Vite production build passed**. Pages Preview D1 and no-R2 Shared Hosting Preview D1 preparation passed. Cloudflare Access and R2/Worker deployment remain gated/skipped; Production was untouched.
+
+
+## COD payment and order-detail verification — 2026-12-02
+
+- Store Manager no longer treats a Delivered COD order as automatically paid. Owner confirmation is required after delivery, with a guarded server-side payment-state update.
+- Order cards now show purchased line items (product name, SKU, quantity and line total) from the project-scoped order snapshot.
+- GitHub Actions run `46917109147` succeeded: **267 tests passed, 0 failed; Vite production build passed**. Both isolated Preview D1 preparation jobs succeeded; Cloudflare Access and R2/Worker deployment remain gated/skipped.
+- Step 3 remains the active blocked infrastructure step. Step 4's automation is prepared but will not be started until Step 3 is complete and the owner is notified. No Production resources were changed.
+
+
+## Store exports reflect filtered data — 2026-12-02
+
+- Store order CSV now includes purchased line-item snapshots: item count, product/SKU/quantity summary, and per-line totals in minor currency units.
+- Product CSV export now follows the active product search/status filter, matching the already-filtered order and category export behavior. UI messaging and disabled state use the filtered result count.
+- Regression coverage verifies order CSV line items and spreadsheet-formula neutralization. GitHub Actions verification for these changes is pending.

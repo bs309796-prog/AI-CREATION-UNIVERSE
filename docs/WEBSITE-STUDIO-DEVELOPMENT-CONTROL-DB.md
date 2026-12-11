@@ -1,0 +1,1134 @@
+# Website Studio Development Control Database
+
+**Restored and rebuilt:** 2026-12-04  
+**Active source of truth:** this database + `docs/WEBSITE-STUDIO-DEVELOPMENT-CONTROL-LEDGER.md` + `docs/WEBSITE-STUDIO-GRANULAR-MASTER-TASK-REGISTER.md`  
+**Scope authority:** `docs/AI-CREATION-UNIVERSE-UNIFIED-MASTER-ROADMAP.md` and original owner-approved ZERO TO FINAL roadmap  
+**Active branch:** `website-studio-step1-editor-accessibility`  
+**PR:** #13 — OPEN / DRAFT / UNMERGED, base `website-studio-completion`  
+**Production:** `main` unchanged; no Production merge/deployment authorized.
+
+## 1. Recovery: owner’s 420–422 checkpoint FOUND
+
+The user's remembered 420–422 progress is confirmed in the existing Development Control Ledger. It was not the last checkpoint: work continued through 437 tests.
+
+| Historical milestone | Exact Actions run | Tested head | Result |
+|---|---:|---|---|
+| Step/test 420 | `47283073518` | `36175aeda0c32205874ce2c243657ab50f3bb163` | 420/420 passed, 0 failed, 0 skipped; Vite build passed |
+| Step/test 421 | `47283595579` | `c7736d84c3fb75ee3560ce50902d53037fca9e0e` | 421/421 passed, 0 failed, 0 skipped; Vite build passed |
+| Step/test 422 | `47283974910` | `ee4aeb86f52d284d072002e53be41b9249143dec` | 422/422 passed, 0 failed, 0 skipped; Vite build passed |
+| Later selection fix | `47284564267` | `9fc71a263aae442daef97a3c3ee1a284c08ceba8` | 426/426 passed, 0 failed, 0 skipped; Vite build passed |
+| Undo/Redo hardening | `47285728807` | `5c8e2bdd58e70b5b4c81e226a69b940456ab74c1` | 437/437 passed, 0 failed, 0 skipped; Vite build passed |
+| Mobile touch target refinement | `47285942590` | `26681b1c4b913cd96952b3abf00b59822ebc7c14` | 437/437 passed, 0 failed, 0 skipped; Vite build passed |
+| Latest head smoke | `47286048243` | `1646a9b5a0cd475e612ebe0147ae3117093133f9` | Regression test step SUCCESS; production asset build SUCCESS; Preview smoke FAILED with Cloudflare Access HTTP 403. Do not label whole workflow green. |
+
+**Important:** 422/422 was a genuine recorded milestone, and the later 437/437 result supersedes it as the latest recorded full-suite total. The latest branch head still has a separate Preview Access failure. No browser/device acceptance is implied by automated tests.
+
+## 2. Exact current task checkpoint
+
+- Owner-facing stage: **Step 1 — Editor & Visual Building ACTIVE**.
+- Step 2 — Media & Blog CMS: **NOT STARTED**. Do not move to Step 2 until Step 1 is complete and accepted.
+- `WS-ED-009` Undo/Redo history hardening: implementation and 437-test automated validation recorded; remains IN PROGRESS pending actual editor undo/redo sequences, project switching, import/load reset, reload behavior and keyboard acceptance.
+- `WS-ED-008` mobile touch target refinement: page/section controls increased from 42px to 44px minimum height; 437-test automated validation recorded; remains IN PROGRESS pending real Android/tablet/browser acceptance.
+- `WS-ED-007` section reorder screen-reader announcements: implementation and 421-test validation recorded; remains IN PROGRESS pending manual accessibility/browser acceptance.
+- `WS-ED-017` precision controls and Layers & Structure interactions: source/test milestones through 426+ recorded; remains IN PROGRESS pending interactive acceptance.
+- `WS-ED-015` safe ZIP/folder import and nested CSS/image rendering: source and automated milestones recorded; real Preview/browser round-trip acceptance remains open.
+- `WS-ED-016` reusable components/design tokens: source and automated milestones recorded; linked edits, unlink/detach, cross-project round-trip and exported HTML acceptance remain open.
+
+## 3. Preview / infrastructure / safety state
+
+- Exact Step 1 Preview alias: `https://website-studio-step1-editor-accessibility.ai-creation-universe.pages.dev`.
+- Preview smoke returns HTTP 403 with Cloudflare Access denial. Latest run `47286048243`: tests and Vite build succeeded; only deployed Preview smoke failed.
+- Cloudflare Pages Preview deployment success, where recorded for a source commit, is not proof that the protected app shell/editor can be accessed.
+- Do not ask the owner to buy a Cloudflare plan, create a new service token, or repeat secret setup without evidence. Resolve the existing no-cost Access configuration with read-only diagnostics first.
+- Production `main`, Production D1, DNS, secrets, customer data, billing and paid resources remain unchanged.
+- Do not enable billable R2/Worker resources, paid plans, subscriptions or storage upgrades. Preserve the strict zero-budget rule.
+- No live payment, merchant refund, or customer transaction is claimed.
+
+## 4. Resume sequence
+
+1. Read this database, the Development Control Ledger, Granular Master Task Register, Unified Master Roadmap, Completion Plan, Final Six-Step Tracker and relevant source/tests before every continuation.
+2. Continue the first incomplete Step 1 requirement; do not redo tasks already marked DONE. Current ledger says after WS-ED-008, continue mobile/touch and Media Library implementation audits while preserving the WS-ED-015/016/017 interactive acceptance gates.
+3. Reconcile all later commits and exact-head workflow evidence before coding. Latest branch commit is `1646a9b5a0cd475e612ebe0147ae3117093133f9`; latest PR #13 is Draft/open/unmerged.
+4. For every small or large completed substep, immediately update this database, Development Control Ledger and Granular Master Task Register in the same branch/work session; update diary/traceability/completion plan when relevant.
+5. Verify each saved document by fetching it again from GitHub. Only then report it saved/completed.
+6. Do not start consolidated final QA until Website Studio development reaches 100%. Do not start Game Studio. Follow the owner's sequence for later projects.
+
+## 5. Per-step evidence record
+
+Append one record per independently completed substep with: permanent WS task ID; date; Master Plan requirement; branch; source and test commit SHAs; exact Actions run/head; pass/fail/skip totals; build result; Preview/runtime/browser/device evidence; security/production/financial safety state; status; next task ID.
+
+**Status vocabulary:** DONE; IMPLEMENTED — UNVERIFIED; IN PROGRESS; BLOCKED; PENDING; REOPENED; NOT APPLICABLE (with reason). Source code or unit tests alone never mean full end-to-end DONE.
+
+## 6. Current resume pointer
+
+**Resume from:** `website-studio-step1-editor-accessibility`, after the `WS-ED-008` 44px mobile touch-target automated validation milestone. Keep Step 1 ACTIVE.  
+**Latest full-suite evidence:** 437/437 passed at run `47285942590`; latest-head run `47286048243` confirms tests/build steps succeeded but Preview smoke failed HTTP 403.  
+**Next:** continue Step 1 source/interaction audit and Media Library implementation audit, with every completed substep recorded immediately in all control records.  
+**Never restart from 0 or mislabel 379/379 as the latest progress.**
+
+
+## 7. Reconciliation record — 2026-12-04
+
+- Recovered the exact user-recalled milestone: **422/422**, run `47283974910`, head `ee4aeb86f52d284d072002e53be41b9249143dec`.
+- Confirmed later full-suite progression: **426/426** at run `47284564267`, then **437/437** at run `47285728807`; the mobile touch-target test head `26681b1c4b913cd96952b3abf00b59822ebc7c14` also passed **437/437** in run `47285942590`.
+- Added the task-specific WS-ED-008/009 and counter recovery details to the Granular Master Task Register; commit `59c81d73c198bea61678d937924c1216930a809c`.
+- Added the recovered checkpoint and recording rule to the Development Control Ledger; commit `12c1752200ee860194dd87635677e6c0b8ec730f`.
+- This database was created in the active Step 1 branch by commit `f0d2c4ec8364e16bb40eb12a41879d3aee3f1926`. Its current content is updated with this reconciliation.
+- Latest code head evidence remains `1646a9b5a0cd475e612ebe0147ae3117093133f9`; latest run `47286048243` confirms tests/build steps succeeded but Preview smoke failed HTTP 403.
+- Resume after `WS-ED-008` automated validation; keep `WS-ED-008`, `WS-ED-009`, `WS-ED-015`, `WS-ED-016`, `WS-ED-017` and other incomplete Step 1 requirements open as defined above.
+
+
+## 2026-12-04 — WS-ED-009 keyboard shortcut implementation and CI evidence
+
+- Added safe editor-level Undo/Redo keyboard shortcuts: Ctrl/Cmd+Z = Undo; Ctrl/Cmd+Shift+Z and Ctrl+Y = Redo.
+- Shortcuts activate only when the event originates inside `.website-studio-workspace`; input, textarea, select, contenteditable and textbox targets are excluded so native text editing is preserved. Alt combinations and unrelated keys are ignored.
+- Source commits: helper `b0108198ce0597f3400cb366a77331f2b343f0b9`; tests `bfebb5ff8da0d87ea8b7d049ea23f9a376a85f87`; editor integration `fb412a8b3e3633dc670272ad54b18b5191480494`.
+- Exact-head Actions run `47319003317`, head `fb412a8b3e3633dc670272ad54b18b5191480494`: **440/440 tests passed, 0 failed, 0 skipped**; Vite production build passed (1,658 modules, 2.70 s).
+- The overall workflow is **FAILED only at Preview smoke**: branch Preview returned Cloudflare Access HTTP 403 (`Error ・ Cloudflare Access`, cf-ray `a64a3a6fcc2845a9-IAD`). This does not invalidate the passing test/build steps, but editor/browser keyboard behavior is not yet runtime-verified.
+- WS-ED-009 remains IN PROGRESS pending interactive undo/redo, project switch/import/load reset, reload and keyboard acceptance. PR #13 remains OPEN/DRAFT/UNMERGED; Production main and D1 unchanged; no paid resources or live financial actions.
+
+## 2026-12-04 — WS-ED-009 same-ID project replacement history boundary
+
+- **Implementation status:** IMPLEMENTED — CI pending; not marked DONE.
+- Audit found a real history-isolation gap: the history effect reset stacks only when `website.projectId` changed. Re-importing a private JSON backup or loading/restoring another snapshot with the same project ID could therefore retain undo snapshots from the previous document.
+- Added `replaceWebsiteAndResetHistory(nextWebsite)` in `src/WebsiteStudio.jsx`. It synchronously updates the history project identity and previous snapshot, sets the one-render history skip, clears undo/redo refs and state, then replaces the active website.
+- Applied to five replacement paths: local project load, private JSON import, cloud project shortcut open, cloud project load, and cloud version restore.
+- Source commit: `eb0c5ce37244ed938f50c2f964e9a29c08e0c21a`; regression test commit: `c6d35236c1efd76f46efdc737f1deed8265aead1`.
+- Added a regression guard confirming the reset helper clears both refs and state and is wired to all five replacement paths.
+- Exact-head workflow `47319659574` is running on `c6d35236c1efd76f46efdc737f1deed8265aead1`; dependency install is in progress. Test/build/Preview results are pending.
+- **Acceptance remains open:** CI result pending; Preview currently has known Cloudflare Access HTTP 403; browser confirmation of same-ID import/load and undo/redo isolation has not occurred. WS-ED-009 remains IN PROGRESS.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Production `main` and D1 unchanged. No paid resource or live financial action.
+
+## 2026-12-04 — WS-ED-009 same-ID project replacement history boundary
+
+- **Implementation status:** IMPLEMENTED — CI pending; not marked DONE.
+- Audit found a real history-isolation gap: the history effect reset stacks only when `website.projectId` changed. Re-importing a private JSON backup or loading/restoring another snapshot with the same project ID could therefore retain undo snapshots from the previous document.
+- Added `replaceWebsiteAndResetHistory(nextWebsite)` in `src/WebsiteStudio.jsx`. It synchronously updates history project identity and previous snapshot, sets the one-render history skip, clears undo/redo refs and state, then replaces the active website.
+- Applied to five replacement paths: local project load, private JSON import, cloud project shortcut open, cloud project load, and cloud version restore.
+- Source commit: `eb0c5ce37244ed938f50c2f964e9a29c08e0c21a`; regression test commit: `c6d35236c1efd76f46efdc737f1deed8265aead1`.
+- Added a regression guard confirming the reset helper clears both refs and state and is wired to all five replacement paths.
+- Exact-head workflow `47319659574` is running on `c6d35236c1efd76f46efdc737f1deed8265aead1`; dependency install was in progress at the last check. Test/build/Preview results are pending.
+- **Acceptance remains open:** CI result pending; Preview currently has known Cloudflare Access HTTP 403; browser confirmation of same-ID import/load and undo/redo isolation has not occurred. WS-ED-009 remains IN PROGRESS.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Production `main` and D1 unchanged. No paid resource or live financial action.
+
+- CI correction record: first exact-head run `47319659574` exposed a test assertion counting the five replacement call sites incorrectly (expected 6, actual 5); implementation paths themselves were not reported failing. Corrected the assertion to 5 in commit `35def1c839d38f6d47131d47fc19613c7fb6d217`. New exact-head run `47319922668` is queued; final test/build/Preview status pending.
+
+- **Final exact-head CI result:** run `47319974210`, tested head `353de7f340ea6fb6199444423ac7a286bc404197`: **441/441 tests passed, 0 failed, 0 skipped**; Vite production build passed (built in 2.81 s). The only failed workflow step was Cloudflare Preview smoke: HTTP 403 from Cloudflare Access (cf-ray `a64a43893c7ab4be-ATL`). Thus code/test/build are green, but Preview/browser acceptance remains blocked and is not claimed complete.
+
+## 2026-12-04 — WS-ED-015 nested stylesheet asset regression coverage
+
+- Audited ZIP import pipeline and confirmed existing implementation recursively resolves CSS `@import` files relative to the importing stylesheet and embeds relative image/font assets.
+- Added a focused regression test using a linked nested stylesheet, a second-level CSS import, and relative WebP/PNG/WOFF2 assets. It asserts each asset becomes a portable data URL, all three are counted, and no missing/unsupported-asset warning is emitted.
+- Test commit: `3949da126fd90bf5477dec990368ee89cccb3d29`.
+- Latest exact-head workflow run `47320517818` is queued/in progress; test/build/Preview result pending. No test pass claim yet for this added test.
+- Browser/device ZIP import round-trip acceptance remains open. Existing Preview smoke remains blocked by Cloudflare Access HTTP 403; no policy or secret changes made.
+- WS-ED-015 remains IN PROGRESS; PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no paid resources or production deployment.
+
+## 2026-12-04 — WS-ED-015 nested CSS regression CI result and HTML image-source hardening coverage
+
+- Corrected the prior pending CI note: exact-head run `47320593856`, tested head `7cde4262635918bee38a99895c48c0683ad39d8a`, completed with **442/442 tests passed, 0 failed, 0 skipped**; Vite production build passed (3.46 s). Preview smoke alone failed with Cloudflare Access HTTP 403 (cf-ray `a64a4999ecff78c9-SEA`); no Preview app/bundle/API runtime check or browser acceptance occurred.
+- Added an additional ZIP HTML image sanitizer regression test covering rejection of SVG data URLs, HTTP image URLs and protocol-relative image URLs, while allowing a safe HTTPS image and checking the warning. Test commit: `a4a0409d08eea4db1c0fee01286a197c6e4b43a1`.
+- New exact-head workflow run `47321025133` is queued; its tests/build/Preview result is pending. Do not carry forward the 442/442 result as validation of this newer test commit.
+- WS-ED-015 remains IN PROGRESS pending exact-head CI and interactive Preview/browser checks of ZIP/folder import, nested CSS/images/fonts, export round-trip and failure-without-project-mutation. Multi-page import remains outside current v1 scope and must be documented separately.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, DNS, secrets and customer data unchanged; no paid resources or production deployment.
+
+## 2026-12-04 — WS-ED-015 real ZIP worker-stream integration regression
+
+- Added a real JSZip-generated compressed archive regression test that imports a linked stylesheet plus an HTML image and a CSS-relative WebP background. It verifies JSZip worker-stream decompression/CRC path, stylesheet removal after inlining, portable data-URL conversion, exact imported asset count and absence of missing/unsupported asset warnings.
+- Test commit: `2d041f1983ea7fe3a147edf755c4083ac241de75`.
+- The preceding HTML image-source sanitizer test commit `a4a0409d08eea4db1c0fee01286a197c6e4b43a1` has not yet received an exact-head CI result; its queued workflow was superseded by subsequent commits. This newer commit requires its own exact-head validation.
+- WS-ED-015 remains IN PROGRESS. Browser/device acceptance remains blocked by Cloudflare Access HTTP 403; no production merge/deploy, Access policy change, secrets change or paid resource.
+
+## 2026-12-04 — WS-ED-015 image sanitizer and real JSZip integration CI results
+
+- Exact-head run `47321085348`, tested head `a90fe8f66daad1ec08f8facec84a354e556540b4`: **443/443 tests passed, 0 failed, 0 skipped**; Vite build passed (2.87 s). Preview smoke failed only because Cloudflare Access returned HTTP 403 (cf-ray `a64a4e709c4d3a10-SEA`).
+- Newer exact-head run `47321291376`, tested head `75c78cd82a57cce236df9d6aaf6c787d95e3e8a8`, includes the real JSZip linked-CSS/image-asset integration test: **444/444 tests passed, 0 failed, 0 skipped**; Vite build passed (2.04 s). Preview smoke again failed HTTP 403 from Cloudflare Access (cf-ray `a64a5013cf5736e7-LAX`); app shell/bundle/API runtime and browser import remain NOT VERIFIED.
+- This confirms automated regression coverage only. WS-ED-015 stays IN PROGRESS pending actual Preview/browser interaction: ZIP + folder import, nested CSS/image/font rendering, export round-trip, and failed import preserving the existing project. Multi-page HTML remains outside v1.
+- PR #13 remains OPEN/DRAFT/UNMERGED; Production `main` and D1 unchanged. No Access policy/secrets changes, paid resources or production deployment.
+
+## 2026-12-04 — WS-ED-015 encoded local-reference traversal regression
+
+- Added a focused test for `resolveWebsiteZipReference` covering percent-encoded dot-segment traversal (mixed case), encoded forward/back separators, malformed percent escapes, encoded NUL, and a valid relative asset path with query/fragment stripping.
+- Test commit: `d4b5acb177b6efbbfdd1c66932acc879ced4df56`.
+- The previously latest exact-head CI run `47321486180` for head `9f9d2aa2c36b1ddb8dc7b24272cdd87cb96ced42` confirmed **444/444 tests passed, 0 failed, 0 skipped**, Vite build passed (2.37 s), Preview smoke failed Cloudflare Access HTTP 403 (cf-ray `a64a52349a9bca33-SEA`). That result predates this new test; exact-head validation for `d4b5acb` is pending.
+- WS-ED-015 remains IN PROGRESS. Browser/device import acceptance remains blocked pending Preview Access resolution. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no paid resources or Access-policy/secrets changes.
+
+## 2026-12-04 — WS-ED-015 encoded traversal fixture correction
+
+- Exact-head run `47321806194`, head `12713dbb76c017e5552ae90261e9e381370d46a1`, ran 445 tests: 444 passed, 1 failed. The new test incorrectly treated `../secret.webp` from `pages/index.html` as escaping the archive root; that reference correctly resolves to the archive-root `secret.webp`. This was a fixture expectation error, not a confirmed importer vulnerability.
+- Corrected the test to evaluate encoded traversal from root-level `index.html`, where `%2e%2e` and encoded separators truly escape the archive root. Correction commit: `b871431427da46f587d0d677e0621845305e8eb5`.
+- New exact-head validation is pending. No source-code change was made for this fixture correction. WS-ED-015 remains IN PROGRESS; Preview/browser acceptance still blocked by Cloudflare Access HTTP 403; PR #13 draft/unmerged; Production main/D1 unchanged; no paid resources or policy/secrets changes.
+
+
+## WS-ED-015 — encoded ZIP path separator hardening validation
+- Date: 2026-12-04
+- Source commit: 2d90495e889c69fc6228634fb7f338607b93fab8
+- Validation run: 47322445793 (head exact match)
+- Automated regression tests: 445 passed / 445 total; 0 failed; 0 skipped. Includes regression test rejecting encoded traversal, malformed escapes, encoded slash/backslash separators.
+- Production build: PASS (Vite 6.4.6; 1658 modules transformed; built in 3.78s). Existing large-chunk advisory remains.
+- Cloudflare Preview smoke: BLOCKED; HTTP 403 Cloudflare Access, cf-ray a64a5b08a8903744-IAD. This is not counted as Preview acceptance.
+- Status: source hardening + automated tests/build PASS; WS-ED-015 remains IN PROGRESS pending interactive Preview/browser acceptance and remaining import/export round-trip checks.
+- Production main/deployment: unchanged; PR #13 remains open and unmerged.
+
+
+## 2026-12-04 — WS-ED-015 failed-import project preservation: exact-head CI
+- Exact tested branch head: 3d69f42362e186dc19b2f0d7748b90d0fbd694b2; workflow run: 47322773345.
+- Automated tests: **447/447 passed, 0 failed, 0 skipped**. This includes ZIP and Folder import failure-preservation regression tests, encoded ZIP reference traversal/separator rejection, real JSZip stream/CRC integration, nested CSS and asset handling.
+- Production build: PASS (Vite 6.4.6; 1658 modules transformed; built in 2.64s). Existing advisory: main JS chunk exceeds 500 KB.
+- Cloudflare Preview smoke: BLOCKED by Cloudflare Access HTTP 403; cf-ray a64a5df528824a7e-SEA. This is not browser/Preview acceptance.
+- WS-ED-015 remains IN PROGRESS pending actual Preview/browser import, folder import, rendering, export round-trip and failure-preservation acceptance. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no Access policy/secrets change, paid resource or production deployment.
+
+
+## 2026-12-04 — WS-ED-015 exact-head CI follow-up
+- Workflow run 47323017490; tested head 2de7c7bc47f8508db2082c52d1d6820c64de8da4.
+- Regression tests: **447/447 PASS; 0 fail; 0 skipped** (tests 1..447).
+- Production build: PASS; Vite 6.4.6, 1658 modules transformed, built in 2.82s. Advisory remains: app JS chunk 605.91 kB exceeds 500 kB warning threshold.
+- Preview smoke: FAIL/BLOCKED at first homepage request, HTTP 403 Cloudflare Access; cf-ray a64a605489701ee8-MSP; no app-shell/browser acceptance obtained.
+- Therefore overall workflow conclusion is failure solely at Preview smoke; automated tests and build passed. WS-ED-015 remains IN PROGRESS pending authorized Access resolution and real browser import/render/export round-trip acceptance. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no Access policy/secrets edits, paid resources or production deployment.
+
+
+## 2026-12-04 — WS-ED-015 folder-import single-read optimization
+- Prior exact-head workflow run 47323319714, tested head 58358707af94903acd619a45a722d18e36699ecb: **447/447 tests passed, 0 failed, 0 skipped**; production build PASS (Vite built in 3.17s). Preview smoke failed HTTP 403 Cloudflare Access; cf-ray a64a630afb178970-IAD. Workflow conclusion failed only at Preview smoke; no browser acceptance.
+- Source change commit: 8fdd716cde7c4ef05892ecf949037b53d6e72a89. Folder import now reads each selected file once, reuses the same bounded byte buffer for CRC and import pipeline, and rejects a file whose actual byte length differs from its selected metadata size.
+- Regression test commit: 9961b0ee284a0e2c406c3b08f948c9088fc6dcaf; asserts HTML and asset File.arrayBuffer() are each called exactly once.
+- Exact-head CI for this new test is pending; do not count 448/448 as passed until workflow finishes. WS-ED-015 remains IN PROGRESS pending interactive Preview/browser acceptance, import/render/export round-trip and failure-preservation checks. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no Access policy/secrets changes, paid resources or production deployment.
+
+
+## 2026-12-04 — WS-ED-015 folder import metadata filtering
+- Exact-head workflow run 47323611178, tested head b397a2408d67010d69509384c12430f42b4492a0: **448/448 tests passed, 0 failed, 0 skipped**; Vite production build PASS (2.32 s). Preview smoke blocked by Cloudflare Access HTTP 403, cf-ray a64a65f22f33d600-IAD; no browser acceptance.
+- Source commit 0e089ddf18cff6eb532557aecfe9811741dccc29: folder import now ignores macOS metadata paths (such as __MACOSX and .DS_Store) before reading bytes or counting files/bytes, matching ZIP import behavior.
+- Regression test commit 549b526af8853984a1f9a4d1f3bd1c179e14b6a8: verifies metadata files are skipped and their arrayBuffer is never read.
+- Exact-head CI for the new metadata test is pending. WS-ED-015 remains IN PROGRESS pending browser/device acceptance and ZIP/folder render/export round-trip. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no Access policy/secrets changes, paid resources or production deployment.
+
+
+## 2026-12-04 — WS-ED-015 folder manifest preflight
+- Exact-head workflow run 47323891615, tested head 6d0ab19dd8e1683b3cbc6eb19177831bb699bfb3: **449/449 tests passed, 0 failed, 0 skipped**; production build PASS (Vite built in 3.30s). Preview smoke blocked by Cloudflare Access HTTP 403, cf-ray a64a686fdacdd864-LAX. No browser acceptance.
+- Source commit 823775c0daca9214431815568410ea3402b23fe5: folder import now validates the full manifest using the same ZIP entry validator before reading file bytes. It rejects unsupported files, case-insensitive duplicate paths, oversized folders and multiple HTML entry pages before file I/O; accepted files are then read once and checked against declared sizes.
+- Regression test commit 4cf3e9c1b2e6f5b7bca69060d1e091d89100e298: asserts case-only duplicate paths and multiple HTML pages are rejected with zero file reads.
+- Exact-head CI for this preflight change is pending. WS-ED-015 remains IN PROGRESS pending real browser/device acceptance and import/render/export round-trip. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no Access policy/secrets changes, paid resources or production deployment.
+
+
+## 2026-12-04 — WS-ED-015 folder preflight regression correction
+- Workflow run 47324233702 at docs head b4cce50a2bd157ef67198578c46870b19c7e4de3: 450 tests, 449 passed, 1 failed, 0 skipped. The single failure was a stale test regex expecting wording from the former folder-specific duplicate validator; the shared ZIP manifest validator correctly returned its established duplicate-file-name message. No product-code failure was observed in that test.
+- Test-only correction commit d4bac998d1ecf1c4804cdf0b47b76f42b39f6731 updates the assertion to match the shared validator's existing message. Exact-head CI is pending; do not count this as passed until the final run confirms.
+- WS-ED-015 remains IN PROGRESS pending successful exact-head CI and actual browser/device acceptance. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no Access policy/secrets changes, paid resources or production deployment.
+
+
+## 2026-12-04 — WS-ED-015 final exact-head CI result (run 47324450445)
+- Exact tested branch head: `647f6dd18d5ec3987d78d20c834bf5e36d986937`; GitHub Actions run `47324450445`, job `145011922461`, event `push`.
+- Final regression suite: **450/450 passed, 0 failed, 0 skipped**. This resolves the prior handover's pending status; the test-only message-regex correction is validated.
+- Vite production asset build: **PASS** (Vite 6.4.6; 1,658 modules; built in 2.63 s). Non-fatal advisory remains: main JS chunk 605.91 kB exceeds 500 kB warning threshold (gzip 168.13 kB).
+- Cloudflare Preview smoke: **FAIL/BLOCKED** at homepage request, HTTP 403, Cloudflare Access; cf-ray `a64a6dbf3f014c9d-MSP`. Tests and build passed; overall workflow conclusion is failure only at Preview smoke. No app-shell/browser acceptance is established.
+- WS-ED-015 remains **IN PROGRESS** pending Preview/browser acceptance of ZIP/folder import, nested CSS/image/font rendering, export→re-import round-trip, and failed-import preservation of the active project.
+- Current branch head confirmed `647f6dd...`; PR #13 remains OPEN/DRAFT/UNMERGED, base `website-studio-completion`, mergeable=false/dirty. Production `main`, live D1, DNS and secrets unchanged; no Access policy edits, paid resources or production deployment.
+
+
+## 2026-12-04 — Documentation-head validation — run 47395264329
+- Exact tested head: `400bfa659bc619df75fd70bece3265dced280c3c`; job `145259065496`.
+- Regression suite: **450/450 passed, 0 failed, 0 skipped**; Vite production build PASS. Main JS 605.91 kB warning remains non-fatal.
+- Preview smoke again failed HTTP 403 Cloudflare Access (homepage); no browser/runtime acceptance. This run validates the diary update head but does not resolve the Preview blocker.
+- WS-ED-015 remains IN PROGRESS; PR #13 open/draft/unmerged; Production main/D1 unchanged; no Access/secrets edits, paid resources or deployment.
+
+
+## 2026-12-04 — Preview Access token diagnosis — run 47395464994
+- Exact tested head: `ff6a184f03b6fa369b9640de70ced8d1732ca092`; job `145259727195`.
+- Regression suite: **450/450 PASS, 0 failed, 0 skipped**; Vite production build PASS.
+- Preview smoke reached Cloudflare Access and failed HTTP 403. Script's exact failure path is the configured-service-token rejection branch (not the no-token skip branch). This indicates GitHub Actions supplied both service-token values, but Cloudflare Access did not accept the presented credentials for this hostname/policy. Do not expose or print secret values. Do not edit secrets or Access policies without owner authorization.
+- No app shell, bundle, API, or browser acceptance occurred. WS-ED-015 remains IN PROGRESS. PR #13 open/draft/unmerged; Production main/D1 unchanged; no policy/secrets changes, paid services or deployment.
+
+
+## 2026-12-04 — Exact-head CI and Preview Access follow-up — run 47396328786
+- Tested head: `bbef7f2fb9e713ef8b365c544115baf67b225a13`; job `145262704206`.
+- Regression suite: **450/450 PASS; 0 failed; 0 skipped**. Production build: **PASS** (Vite 6.4.6; 1,658 modules; main JS 605.91 kB, non-fatal >500 kB advisory).
+- Preview smoke: **BLOCKED/FAIL**, homepage HTTP 403 from Cloudflare Access; cf-ray `a64cd1586ad50c31-PDX`. Workflow has both service-token environment fields configured, but Access rejects the credentials for this Preview hostname/policy. No secrets were exposed or changed; no Access policy changed.
+- This is not an importer/test failure and provides no app-shell/browser acceptance. WS-ED-015 remains IN PROGRESS pending authorized Preview access and real ZIP/folder import, nested asset rendering, export→re-import and failed-import preservation checks.
+- PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1, DNS and secrets unchanged; no paid resources or Production deployment.
+
+
+## 2026-12-04 — WS-ED-007 reorder announcement regression coverage — run 47396877174
+- Test-only commit: `86933c46c736d4f4ac36b2fdbfdf2d4b7a37bee4`; workflow run `47396877174`; job `145264643969`.
+- Added two regression checks confirming page/section reorder actions publish the updated position through the editor's live feedback region and that the region is atomic for assistive technology.
+- Exact-head automated suite: **452/452 PASS; 0 failed; 0 skipped**. Production build: **PASS** (Vite 6.4.6; built in 3.49 s).
+- Preview smoke remains BLOCKED: HTTP 403 Cloudflare Access, cf-ray `a64cd57c9fb46183-ORD`; no app/browser or screen-reader acceptance. WS-ED-007 remains IN PROGRESS pending manual keyboard/screen-reader acceptance; WS-ED-015 remains blocked for protected Preview import acceptance.
+- PR #13 OPEN/DRAFT/UNMERGED; Production main/D1 unchanged; no Access policy/secrets changes, paid resources or deployment.
+
+
+## 2026-12-04 — Documentation checkpoint / CI confirmation — run 47397029004
+- Documentation head `f0bf069e659abae5501e68f9774fb0881624742e`; workflow run `47397029004`, job `145265213068`.
+- Exact-head CI confirms **452/452 tests PASS; 0 failed; 0 skipped** and production build PASS (Vite build 2.78 s).
+- Preview smoke remains blocked by Cloudflare Access HTTP 403; cf-ray `a64cd6d9eaf2acd5-MSP`. This is an external protected-Preview access blocker, not a regression-suite failure. No browser/device acceptance.
+- Resume checkpoint: Step 1 Editor work; WS-ED-007 test coverage added but still awaits keyboard/screen-reader acceptance; WS-ED-015 awaits authorized Preview and import/render/export acceptance. Continue auditing remaining Step 1 tasks (WS-ED-008/009/016/017) from source and tests; do not infer completion from unit tests alone.
+- PR #13 remains OPEN/DRAFT/UNMERGED; Production main and live D1 unchanged; no secrets/Access policies changed, no paid resources or deployment.
+
+
+## 2026-12-04 — WS-ED-008 mobile touch-target test evidence — run 47397442833
+- Test commit `55578b6c8630254b6a2331dc7ad1dd480064605d`; exact-head workflow `47397442833`, job `145266679994`.
+- Added regression assertions locking Website Studio's 44px minimum editor button height, 44px mobile page/section reorder target height, full-width first row controls on small screens, and touch-action behavior.
+- CI: **453/453 tests PASS; 0 failed; 0 skipped**; production build PASS (3.31 s). Preview smoke remains blocked by Cloudflare Access HTTP 403; cf-ray `a64cda466d34920c-IAD`.
+- WS-ED-008 remains IN PROGRESS until actual mobile device/browser tap-target acceptance. Source audit also confirms WS-ED-009 has a project replacement history reset helper and existing regression tests; still requires coverage review across each real replacement path/runtime.
+- Resume point: continue Step 1 Editor; audit WS-ED-009 call-site coverage next, then WS-ED-016 and WS-ED-017. WS-ED-007 and WS-ED-015 manual Preview acceptance remain outstanding.
+- PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no paid actions, Access-policy or secret changes.
+
+
+## 2026-12-04 — WS-ED-009 active fix in validation
+- Source audit found two project-replacement paths bypassing the history reset helper: Existing HTML import and shared Existing Website ZIP/Folder import used direct `setWebsite(next)`. That could leave undo/redo snapshots from the previous project available after importing a new project.
+- Fix commit `0a32a976a52698ed4a6ea2b1dfe39d905c188c14`: both paths now call `replaceWebsiteAndResetHistory(next)`.
+- Regression test commit `34cb82fceaa255314f3906969fb6b1d3e2f8b3e7`: adds coverage that HTML, ZIP and Folder import route through the reset helper; updates expected replacement-helper call count to 7.
+- Validation run `47397697239` is IN PROGRESS at dependency installation as of this diary entry. Do not mark WS-ED-009 complete until exact-head tests/build pass and remaining project replacement routes are audited. No browser/Preview acceptance yet.
+- Resume after CI: inspect run `47397697239`; if tests/build pass, record exact totals, then continue remaining direct replacement paths and interactive acceptance. PR #13 remains unmerged; Production main/live D1 unchanged.
+
+
+## 2026-12-04 — WS-ED-009 import history isolation fix — validated
+- Source fix: `0a32a976a52698ed4a6ea2b1dfe39d905c188c14`. Existing HTML and shared ZIP/Folder import handlers now call `replaceWebsiteAndResetHistory(next)`, clearing both undo and redo stacks when replacing the active project.
+- Regression coverage: `34cb82fceaa255314f3906969fb6b1d3e2f8b3e7`; the first CI attempt found two legacy preview tests still asserting the old direct `setWebsite(next)` implementation. Those assertions were updated to expect the new helper in `2114b525a7ee33ec9636541d10d5a5e03549bd3d`; this was a test expectation mismatch, not a product-code failure.
+- Exact-head CI run `47397913532`, job `145268301278`: **454/454 tests PASS; 0 failed; 0 skipped**; production build PASS (2.22 s). Preview smoke remains blocked by Cloudflare Access HTTP 403; cf-ray `a64cde48492be22a-PDX`.
+- WS-ED-009 code paths for HTML, ZIP and Folder now covered and CI-validated. Keep final acceptance IN PROGRESS until browser runtime confirms import and undo/redo isolation; continue auditing any other direct project-replacement routes.
+- Resume point: Website Studio Step 1 Editor; next audit WS-ED-016 reusable components/design tokens, then WS-ED-017 precision controls/Layers. WS-ED-007 keyboard/screen-reader and WS-ED-008 mobile device acceptance, plus WS-ED-015 protected Preview import/render/export, remain manual gates.
+- PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no Access policy/secrets changes, paid resources or Production deployment.
+
+
+## 2026-12-04 — WS-ED-016 cross-project reusable component validation
+- Test commit `45efa43c80e5ce4f76d61b9ab8b02bc76629bed7` adds end-to-end unit coverage for reusable component package JSON export/import across separate project contexts, safe removal of source project IDs/owner credentials, preservation of supported section content/design fields, fresh target-library identity, and rendering of the imported section in exported HTML.
+- Exact-head workflow run `47398358638`, job `145269821859`: **456/456 tests PASS; 0 failed; 0 skipped**; production build PASS (Vite build 2.68 s).
+- Preview smoke remains blocked by Cloudflare Access HTTP 403; cf-ray `a64ce1c11e062527-LAX`. No browser-based Preview/export acceptance. WS-ED-016 remains IN PROGRESS pending runtime checks of linked edits, unlink/detach, cross-project import and exported output.
+- Resume: continue WS-ED-016 runtime/source coverage audit, then WS-ED-017 precision controls/Layers. WS-ED-007 screen-reader, WS-ED-008 mobile touch, WS-ED-009 import history runtime, WS-ED-015 ZIP/folder import runtime acceptance remain pending.
+- PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no Access policy/secrets change, paid resources or deployment.
+
+
+## 2026-12-04 — WS-ED-017 precision input + Layers selection validation
+- Added `src/studio/bounded-number.js` and refactored `BoundedNumberInput` to use `normalizeBoundedIntegerDraft`, centralizing empty/non-finite/invalid-bound rejection, integer rounding and inclusive min/max clamping. Added behavior tests for boundary values and malformed drafts; added behavior tests for layer multi-selection toggling and active-item recovery.
+- First validation attempt `47398686806` exposed one outdated source assertion expecting the previous inline clamp expression (460/461 passed); this was a test expectation mismatch. Updated the assertion in `b44387f09fdd3d71dcfd97991d3e9beeb044d3b9` to expect the shared helper.
+- Exact-head validation run `47398813027`, job `145271377107`: **461/461 tests PASS; 0 failed; 0 skipped**; production build PASS (2.06 s).
+- Preview smoke remains blocked by Cloudflare Access HTTP 403; cf-ray `a64ce54809d64ca0-MSP`. No real browser/keyboard/device acceptance. WS-ED-017 remains IN PROGRESS pending UI runtime checks for precision controls and Layers interactions.
+- Resume point: Step 1 Editor → WS-ED-017 runtime acceptance and broader Layers interaction audit. WS-ED-016 package round-trip automated test passed (456/456 in run `47398358638`) but runtime linked-edit/unlink/export acceptance pending. WS-ED-007, WS-ED-008, WS-ED-009, WS-ED-015 manual acceptance gates remain pending.
+- PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no Access policy/secrets change, paid resource or deployment.
+
+
+## 2026-12-05 — WS-ED-009 expanded project-replacement history isolation audit
+- Continued beyond the prior WS-ED-017 checkpoint and audited every direct Website Studio project replacement. Found seven additional replacement routes bypassing the existing history boundary: template application, account cloud project load, AI full generation, AI revision, cloud project duplication, local saved-project open and local history restore. Updated all seven to call `replaceWebsiteAndResetHistory`; existing HTML, ZIP/folder imports and Cloud version restore already used the helper.
+- Helper call-site count is now 14. Remaining direct `setWebsite` calls are history undo/redo or normal in-place edits, not project replacement routes.
+- Added route-specific regression coverage and updated the history call-count assertion. An initial CI attempt exposed stale test expectations (old helper count and one incorrect cloud-duplicate source pattern); both test assertions were corrected.
+- Exact-head run `47456440785`, job `145470969498`: **462/462 tests PASS; 0 failed; 0 skipped**; production build PASS (3.26 s). Preview smoke still blocked by Cloudflare Access HTTP 403; cf-ray `a64f04e84efa394f-IAD`.
+- WS-ED-009 source/call-site audit + automated CI now validated; keep task IN PROGRESS until real browser/runtime confirms that each replacement route clears Undo/Redo and that Undo cannot restore prior-project content.
+- Resume point: continue WS-ED-017 UI runtime/Layers/precision audit, then WS-ED-016 linked component edit/unlink/import/export runtime acceptance. WS-ED-007 screen-reader, WS-ED-008 physical mobile touch, WS-ED-015 ZIP/folder import runtime gates remain open. Preview Access 403 blocks browser acceptance.
+- PR #13 OPEN/DRAFT/UNMERGED; Production main/live D1 unchanged; no Access policy/secrets change, paid resources or Production deployment.
+
+
+## 2026-12-05 — WS-ED-017 project-switch selection isolation — run 47457008066
+- Source/test commit: `28e79da98572beb7da8c95c7c6b790824cf408b4`. The project replacement helper now clears the active section and multi-selection as well as Undo/Redo. This prevents stale Layer/Section Manager selections surviving a project replacement that happens to reuse page/section IDs (including cloud duplication).
+- Added regression assertion to `tests/website-studio-undo-redo.test.js` for selection reset at the same history boundary.
+- Exact-head GitHub Actions run `47457008066`, job `145472885796`: **462/462 PASS; 0 failed; 0 skipped**; production build PASS. Workflow overall failed only at Preview smoke: Cloudflare Access HTTP 403, cf-ray `a64f0bff4f27238f-SJC`; no browser/runtime acceptance.
+- WS-ED-017 remains IN PROGRESS pending real keyboard/precision/Layers browser acceptance. WS-ED-016 remains IN PROGRESS pending linked edit/unlink/package import/export runtime acceptance. WS-ED-009 source/call-site coverage remains automated-pass but runtime acceptance is still open.
+- Exact next action: continue source-level Step 1 editor audit without repeating the completed 462-test work; obtain owner-authorized Cloudflare Access Preview correction before interactive browser/device acceptance. Do not weaken smoke test or change Access policy/secrets without approval.
+- PR #13 OPEN/DRAFT/UNMERGED; Production `main`, live D1 and deployment unchanged; no paid services or spending.
+
+
+## 2026-12-05 — WS-ED-017 stale Layers selection cleanup — run 47457429697
+- Code/test commit: `071553b800ea91e8e743520b1fab2a96e4f84b22`. Deleting a section now removes its ID from `selectedSectionIds` as well as clearing active selection when needed. This prevents deleted Layers entries from remaining in the multi-selection count or subsequent alignment action.
+- Added regression coverage in `tests/website-studio-layers-tree.test.js` for deletion clearing multi-selection.
+- Exact-head workflow run `47457429697`, job `145474325748`: **463/463 tests PASS; 0 failed; 0 skipped**; production build PASS. Overall workflow stops only at Preview smoke because Cloudflare Access returns HTTP 403; cf-ray `a64f113e5831303f-SJC`. No browser/device runtime acceptance is claimed.
+- WS-ED-017 remains IN PROGRESS pending keyboard/precision/Layers interactive acceptance. WS-ED-016 remains IN PROGRESS pending linked-edit, unlink, import/export and rendered-output runtime acceptance. WS-ED-009 remains automated-source coverage complete but runtime acceptance open. WS-ED-007/008/015 retain manual acceptance gates.
+- Exact next action: continue Step 1 source/test audit and preserve browser acceptance as blocked until owner-authorized Cloudflare Preview Access is corrected. Do not weaken smoke tests or change Access policies/secrets without approval.
+- PR #13 OPEN/DRAFT/UNMERGED; Production `main`, live D1 and deployment unchanged; no paid services or spending.
+
+
+## 2026-12-05 — Resume checkpoint and WS-ED-016 source audit
+- Resumed from exact feature-branch head `09cdd5819ec02618b5918dd07f9bc33fb442008a`; verified `website-studio-step1-editor-accessibility` points to this exact commit. PR #13 remains OPEN/DRAFT/UNMERGED.
+- Source audit of WS-ED-016 covered `src/studio/design-tokens.js`, `section-design.js`, `reusable-component-links.js`, `reusable-component-package.js`, `website-normalization.js`, active `src/WebsiteStudio.jsx`, and `tests/reusable-components.test.js`. Verified Save Section, copy/linked insertion, linked edit propagation, one-instance unlink, delete-symbol detach-with-content-preservation, portable JSON import/export, project-local ID/credential exclusion, unique-ID collision handling, 30-item cap, legacy token migration/clamping, and token use in live/exported section styling. Existing automated coverage is present; WS-ED-016 is NOT marked complete because interactive linked-edit/unlink/import/export/rendered-output acceptance remains unverified.
+- Latest code/test evidence remains commit `071553b800ea91e8e743520b1fab2a96e4f84b22`, Actions run `47457429697`: **463/463 PASS, 0 failed, 0 skipped; production build PASS**. Preview smoke is blocked by Cloudflare Access HTTP 403 (cf-ray `a64f113e5831303f-SJC`); no browser/device runtime pass is claimed.
+- Compared PR #13 head with its base `website-studio-completion`: branches are diverged (head 710 commits ahead, 472 behind at this comparison). Do not merge PR #13 or promote Production until divergence/conflict review and required Preview acceptance are completed.
+- Exact next action: continue the Step 1 source-level audit; keep interactive/browser/device acceptance blocked until the owner-authorized Cloudflare Preview Access issue is corrected. Do not weaken smoke tests, change Access policies/secrets, touch Production/live D1, or incur paid spend.
+
+
+## 2026-12-05 — WS-ED-018 local autosave/recovery regression coverage
+- Added `src/studio/website-autosave.js` to isolate local project restore, persistence, and page-exit flushing; refactored the active `src/WebsiteStudio.jsx` to use it while preserving the 250 ms debounce, project normalization, stable project identity, and latest-project flush on browser `pagehide` and in-app unmount.
+- Added `tests/website-studio-autosave.test.js` covering normalized recovery, corrupt JSON fallback, unavailable storage/normalizer failures, full-project persistence, quota/serialization failures, latest-ref pagehide/unmount flushing, and active-editor wiring.
+- Commits: helper `8f4f42ee0772c65e5f1ecd8a5a755f7e0da8802c`; editor integration `d0ebbd97334230991d6cbe5c7545f205096efa45`; tests `5eb4bdaffc15a2a1767d7a36519068b4f72e2aee`.
+- Exact-head Actions run `47459437597`, job `145481051192`: **469/469 tests PASS; 0 failed; 0 skipped**; Vite production build PASS (3.09 s). Overall workflow fails only at Preview smoke: Cloudflare Access HTTP 403, cf-ray `a64f2a9fc86a840d-IAD`; no app-shell or browser/device runtime acceptance is claimed.
+- WS-ED-018 status: **IMPLEMENTED — AUTOMATED PASS / RUNTIME PENDING**. Still required: actual Preview/browser reload recovery, pagehide, in-app navigation, and storage-failure UX acceptance after Access is corrected.
+- PR #13 remains OPEN/DRAFT/UNMERGED; its head/base divergence remains unresolved. Production `main`, live D1, secrets/Access policies and deployment unchanged; no paid services or spending.
+- Exact next action: continue the Step 1 source-level audit and keep browser/device acceptance blocked until owner-authorized Preview Access correction. Do not weaken smoke tests or change Access policies/secrets without approval.
+
+
+## 2026-12-05 — Preview Access Service Auth policy gap fixed in code
+- Root-cause review found a configuration mismatch: Preview smoke sends `CF-Access-Client-Id` / `CF-Access-Client-Secret`, while the manual Access provisioner previously configured only the interactive owner-email allow policy. Cloudflare's documented machine-to-machine policy requires `decision: "non_identity"` with an Include `service_token.token_id` rule (official reference: https://developers.cloudflare.com/cloudflare-one/access-controls/policies/common-policies/).
+- Added `scripts/preview-access-policy.mjs` to build and verify the owner-email allow policy and a separate exact-token CI Service Auth policy. Provisioner now requires `CF_ACCESS_CLIENT_ID`, verifies the Service Auth policy on read-back, and fails closed for Bypass or additional/broad/empty Service Auth rules. Workflow `provision-preview-access` remains **manual workflow_dispatch only** and now requires `PREVIEW_ACCESS_EMAIL`, `CF_ACCESS_CLIENT_ID`, and `CF_ACCESS_CLIENT_SECRET`; no Cloudflare Access policy was changed or provisioner job executed in this session.
+- Added `tests/preview-access-policy.test.js` for policy shape, exact-token verification, Bypass/broad-policy rejection, and manual-only workflow wiring. Feature validation now syntax-checks both Access provisioning modules.
+- Exact feature-branch head `4431e54276cf2ea5e9990c852880ab69bad711ce`; Actions run `47459886609`, job `145482563228`: syntax check PASS; **476/476 tests PASS, 0 failed, 0 skipped**; Vite production build PASS (2.16 s). Preview smoke still returns HTTP 403 from Cloudflare Access (cf-ray `a64f3088dedc208e-IAD`) because the new manual provisioning job has not been authorized/run; this is not an app-runtime failure result.
+- WS-ED-018 remains IMPLEMENTED — AUTOMATED PASS / RUNTIME PENDING. WS-ED-016 and WS-ED-017 still need interactive editor acceptance. No browser/device runtime pass is claimed.
+- PR #13 remains OPEN/DRAFT/UNMERGED; head/base divergence remains unresolved. Production `main`, live D1, Access policies/secrets, and deployment unchanged; no paid services or spending.
+- Exact next action: after the owner verifies the required protected GitHub secrets and Cloudflare API token permission `Access: Apps and Policies Write`, obtain explicit approval before manually dispatching `website-studio-build.yml` → `provision-preview-access`. Then rerun Preview smoke and perform browser/device acceptance. Never run that mutating job without approval.
+
+
+## 2026-12-05 — Preview health, manual-job isolation, and zero-budget lockout
+- Added read-only `GET /api/preview-health` to report only Preview hostname status, DB-binding availability, and the verified `PREVIEW_DB_ISOLATED` flag; no DB identifiers or secrets are exposed. Updated `scripts/preview-smoke.mjs` to validate this endpoint after Access and Preview D1 setup instead of querying legacy `/api/tournaments` (which would fail once Preview D1 is correctly enabled because the smoke expectation was contradictory).
+- Added endpoint tests for isolated Preview readiness, missing DB binding, disabled isolation, Production labeling, and middleware gating. Smoke config tests now assert the isolated health endpoint.
+- Manual workflow now has explicit `validate` and `preview-access` choices; Preview D1 provisioning is push-only; the Shared Hosting/R2/Worker provisioning job is hard-disabled (`if: false`) under the zero-budget rule. Only the explicitly selected Preview Access operation can run from that workflow; no provisioning job was executed.
+- Latest code head `42957aa47360a29c3c4d81fc22a7b228262f6088`; Actions run `47460373957`, job `145484222116`: Preview provisioner syntax PASS; **482/482 tests PASS, 0 failed, 0 skipped**; Vite production build PASS (3.27 s). Preview smoke remains blocked at the first request by Cloudflare Access HTTP 403 (cf-ray `a64f372ef8b5fc48-DFW`); the new health endpoint has not yet been reached in the deployed Preview.
+- GitHub default branch `main` does not contain `.github/workflows/website-studio-build.yml` (verified 404). GitHub requires a `workflow_dispatch` workflow file to exist on the default branch before it can be manually triggered; do not merge the whole draft PR merely to run provisioning. Reference: https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Current comparison against `website-studio-completion`: feature head is **746 commits ahead / 472 behind**; do not merge until a deliberate divergence/conflict review. Production `main`, live D1, Cloudflare Access policies/secrets and deployment remain unchanged.
+- Exact next action: owner must add the specific GitHub CI Service Token to the Cloudflare Access application as a **Service Auth** policy (decision `non_identity`, Include → Service Token matching the `CF_ACCESS_CLIENT_ID` secret), retain the owner-email allow policy, and ensure no Bypass/broad Service Auth policy exists. Only after verifying the dedicated Preview D1 binding should `PREVIEW_DB_ISOLATED=true` be enabled. No paid resources, R2 upgrades, or Shared Hosting provisioning.
+
+
+## 2026-12-05 — WS-ED-015 imported form submission disabled
+- Source audit found that removing an imported form's `action` alone does not disable native HTML submission: browsers default to submitting to the current document. This could cause an imported, unconfigured form to send entered values to the current page URL.
+- Updated `src/studio/zip-import.js`: imported forms now lose action/method/target, receive `novalidate` and a clear disabled marker, and all descendant button/input/select/textarea controls are disabled. A warning tells the owner to reconnect forms to a trusted endpoint before publishing. Form layout remains visible; no live form endpoint is invented.
+- Added regression test in `tests/zip-import.test.js` verifying form action/method/target removal, disabled controls, and warning.
+- Source commit: `8a7a67c28a7456ab5e103b52e60b92f549acbce9`; test commit: `a79632a5867bf941de45c261fe864915005f0b63`.
+- Exact-head Actions run `47462381004`, job `145490824316`: provisioner syntax PASS; **483/483 tests PASS, 0 failed, 0 skipped**; Vite production build PASS. Preview smoke then failed at Cloudflare Access HTTP 403 (`Error ・ Cloudflare Access`, cf-ray `a64f52018c4cffe3-IAD`). Therefore no deployed Preview, browser/device, or imported-form runtime acceptance is claimed.
+- WS-ED-015 remains IN PROGRESS. This source/security defect is fixed and automated; manual ZIP/folder import, image/CSS rendering, export round-trip and device acceptance remain open. WS-ED-016/017/018 status unchanged.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, Access policies/secrets and live deployment unchanged. No paid plan/resources or spending.
+- Next: continue source-level Step 1 audit; retain Cloudflare Access runtime acceptance as BLOCKED under the zero-budget rule.
+
+
+## 2026-12-05 — WS-ED-014/015 shared imported-form safety follow-up (validation pending)
+- Follow-up source audit found the same native default-submit risk in the single-file HTML importer (parseImportedExistingHTML): stripping form actions alone does not prevent same-document submission.
+- Added shared helper disableImportedFormSubmission in src/studio/html-import.js; it removes form action/method/target, sets novalidate and an import-disabled marker, and disables descendant button/input/select/textarea controls while preserving visible form layout.
+- Wired the shared helper into both ZIP/folder import and the standalone HTML import path. The ZIP importer retains its explicit warning; standalone HTML import's existing warning reports that form actions/scripts were removed and asks the owner to configure a trusted endpoint.
+- Added tests/imported-form-safety.test.js for forms/no-forms and retained the ZIP integration regression in tests/zip-import.test.js.
+- Commits: helper 8557a171f00f99ba1faf6339323456c7bdcb04fc; ZIP integration 4a793186c12a2b277b4707eb62f9448346cb31b4; standalone HTML integration 0261b072a300efef7eddeab6875752995c16a6f6, follow-up count wiring a2b18a975974d507bf073c112844177a2f1f2caf; shared-helper tests 8446da6b10c68b27ad292826977336122cac990b.
+- Validation status: PENDING for the shared-helper refactor and standalone HTML integration; no test/build result is claimed for these latest commits yet. The preceding ZIP-only implementation passed 483/483 tests and Vite build in Actions run 47462381004; Preview smoke failed HTTP 403 at Cloudflare Access (cf-ray a64f52018c4cffe3-IAD).
+- WS-ED-014 and WS-ED-015 remain IN PROGRESS. Do not mark complete until latest-head CI and manual import/runtime acceptance pass.
+- PR #13 remains OPEN/DRAFT/UNMERGED; Production main, Production D1, Access policies/secrets and live deployment unchanged. No paid plan/resources or spending.
+- Next: obtain exact-latest-head regression/build validation, then continue source audit; keep Preview/browser/device acceptance blocked by Cloudflare Access and zero-budget constraints.
+
+
+## 2026-12-05 — WS-ED-014/015 shared form-safety latest-head validation
+- Exact latest validation head at run time: 80999453b30aa04fde037c6178f5f247a8a28c05. GitHub Actions run 47462781110, job 145492135075: provisioner syntax PASS; **485/485 tests PASS, 0 failed, 0 skipped**; Vite production build PASS (2.41 s).
+- This exact-head run includes the shared disableImportedFormSubmission helper, its ZIP/folder and standalone HTML integrations, and tests/imported-form-safety.test.js. The ZIP integration regression remains in tests/zip-import.test.js.
+- Preview smoke failed at the initial homepage request with HTTP 403 from Cloudflare Access (cf-ray a64f57703cb8a1dd-MSP). This is an external access gate; no Preview app shell/API/browser/device behavior was verified.
+- WS-ED-014 and WS-ED-015 remain IN PROGRESS: automated source/test/build evidence is now green, but import UI, rendered images/CSS, ZIP/folder round-trip and Android/desktop acceptance remain outstanding. Do not mark DONE based on CI alone.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Production main, Production D1, Access policies/secrets and live deployment unchanged. No paid plan/resources or spending.
+
+
+## 2026-12-05 — Imported form safety: external form-associated controls
+- Additional adversarial review found that HTML controls can be associated with a form from outside its DOM subtree using the form attribute. Disabling only descendants would leave those controls interactive.
+- Hardened disableImportedFormSubmission to disable the union of form.elements (including externally associated controls) and descendant button/input/select/textarea elements. Added a regression assertion for an externally associated control.
+- Source commit 4c5a55dd40179c7aa0b0984ef2be7fc048a56c8c; test commit c62fadefdb8a9abad7387e83aa2ea9e1ad6b1d6e.
+- Latest exact-head CI for this follow-up is PENDING. Previous shared-helper integration head 80999453b30aa04fde037c6178f5f247a8a28c05 passed 485/485 tests and Vite build; Preview smoke remained blocked by Cloudflare Access HTTP 403 (cf-ray a64f57703cb8a1dd-MSP).
+- WS-ED-014/015 remain IN PROGRESS; do not mark DONE until latest-head CI and browser/device import acceptance pass. Production main/D1/deployment unchanged; no paid spend.
+
+
+## 2026-12-05 — WS-ED-014/015 external form-associated control validation
+- Confirmed latest feature-branch push run `47463017962` checked out exact commit `cea0199e9457b97427644b8809cd1e430af0cf81` (which includes source `4c5a55d` and regression test `c62fade`). The new regression asserts that controls associated through the HTML `form` attribute outside the form subtree are disabled via `form.elements`.
+- Exact run job `145492892634`: provisioner syntax PASS; **485/485 tests PASS, 0 failed, 0 skipped**; Vite production build PASS (1,660 modules transformed, 2.22 s).
+- Build emitted a non-failing chunk-size warning: `index-CZ8XUcff.js` 605.91 kB (gzip 168.13 kB), above Vite's 500 kB warning threshold. Keep this as a separate performance follow-up; do not hide it by merely raising the threshold.
+- Preview smoke failed at the first app-shell request with HTTP 403, title `Error ・ Cloudflare Access`, cf-ray `a64f5a9ad97d147f-PDX`. This is the known Access gate; no deployed Preview app/API/browser/device runtime is verified.
+- WS-ED-014/015 remain IN PROGRESS: automated tests/build now pass for the external-control hardening, but manual standalone HTML/ZIP/folder import, image/CSS rendering, export round-trip and Android/desktop acceptance remain open.
+- PR #13 remains OPEN/DRAFT/UNMERGED; Production `main`, Production D1, Access policies/secrets and live deployment unchanged. No paid services or spending.
+- Next source audit: investigate the new 605.91 kB entry chunk and identify safe code-splitting opportunities without regressing Studio startup or existing lazy Website Studio loading. Preserve Preview runtime as BLOCKED until Access is owner-authorized under the zero-budget rule.
+
+
+## 2026-12-05 — WS-PERF-003 defer platform auth and account bundle
+- Source commit `bfedc5e0a27b3efdd2af5346340cdf0b51ca3ee1`; regression test commit `81c151fcf21c3556f9a3a4b6b75d3577c99a82e6`.
+- Removed the static `platform-auth-client.js` import from the app entry. My Projects now loads `getPlatformSession` dynamically only when that screen is opened; My Account is a React.lazy route with an accessible Suspense fallback. This prevents Supabase auth from being eagerly pulled into the initial app-entry bundle while preserving the account screen's existing auth flow.
+- Added `tests/app-entry-code-splitting.test.js` to guard against reintroducing static auth/account imports.
+- Exact-head GitHub Actions run `47463986711`, job `145496135983`, checked commit `81c151fcf21c3556f9a3a4b6b75d3577c99a82e6`: provisioner syntax PASS; **486/486 tests PASS, 0 failed, 0 skipped**; Vite production build PASS (3.18 s).
+- Build output confirms the account/auth split: `PlatformAccount` 12.01 kB (gzip 4.07 kB), `platform-auth-client` 232.80 kB (gzip 60.83 kB), and initial `index` entry 361.28 kB (gzip 104.16 kB). The previous 605.91 kB main-entry warning is gone; no chunk exceeds Vite's 500 kB warning threshold.
+- Preview smoke still fails before app-shell load with Cloudflare Access HTTP 403 (title `Error ・ Cloudflare Access`, cf-ray `a64f68738fa0b506-IAD`). This is the existing external Access gate; no Preview browser/runtime acceptance is claimed.
+- This is a code-splitting improvement only; no account provider, auth settings, database, production configuration, or payment settings changed. PR #13 remains OPEN/DRAFT/UNMERGED; Production `main`, Production D1 and live deployment unchanged; no paid spend.
+- Next: continue Step 1 editor source audit, while keeping Preview runtime acceptance blocked until owner-authorized Access is corrected under the zero-budget rule.
+
+
+## 2026-12-05 — WS-ED-016 malformed reusable-component state hardening (validation pending)
+- Source commits: `d4d17bc83b302f0048329ca906be5d3e5dcd623b` and `f043be8b10089a053ac1822ecd95218fbade9654`; regression test commit: `fc1ffd5a78d5e21cc33d17fd133f13b5f3aac98a`.
+- Source audit found that reusable-component link helpers assumed every imported/persisted page, section collection and library entry was already an array/object of the expected shape. A malformed but truthy `reusableComponents` object, null library entry, or non-array section collection could throw during linked edit or symbol deletion.
+- Hardened linked edit/delete helpers to validate page/section arrays, tolerate malformed library collections/entries, preserve malformed unrelated section collections rather than throwing, and safely detach valid linked instances. Added regression cases for malformed library objects, null entries/sections, and malformed page section collections.
+- **Exact-head automated validation is PENDING** for `fc1ffd5a78d5e21cc33d17fd133f13b5f3aac98a`; do not count this source/test change as passed until a run checks out this exact head. Earlier 486/486 run `47463986711` predates this patch and does not validate it.
+- WS-ED-016 remains IN PROGRESS. Interactive linked-edit/unlink/delete, portable package import/export, token propagation and rendered-output acceptance remain blocked by Cloudflare Preview Access HTTP 403. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; no Access policy/secrets or paid resources changed.
+- Next: obtain exact-head automated validation, then continue Step 1 editor audit; preserve Preview runtime/browser acceptance as BLOCKED until owner-authorized no-cost Access correction.
+
+
+## 2026-12-05 — WS-ED-016 malformed-record hardening: exact-head CI result
+- Exact-head push run `47464682708`, job `145498439767`, checked the branch update containing source commits `d4d17bc83b302f0048329ca906be5d3e5dcd623b` / `f043be8b10089a053ac1822ecd95218fbade9654` and regression tests `fc1ffd5a78d5e21cc33d17fd133f13b5f3aac98a`.
+- Provisioner syntax PASS; **488/488 tests PASS, 0 failed, 0 skipped**; Vite production build PASS (2.76 s). Build chunks: initial entry 361.28 kB (gzip 104.16 kB), WebsiteStudio 383.46 kB (gzip 111.97 kB), auth client 232.80 kB (gzip 60.83 kB); no chunk-size warning.
+- Overall workflow still fails only at Preview smoke: initial request HTTP 403 Cloudflare Access, cf-ray `a64f72b98efe4fc6-IAD`. This is not an app-runtime pass; no browser/device interaction was reached.
+- WS-ED-016 remains IN PROGRESS for interactive linked-edit/unlink/delete, package import/export, token propagation and rendered-output acceptance. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; no Access policy/secrets or paid resources changed.
+
+
+## 2026-12-05 — WS-ED-017 keyboard multi-selection support (validation pending)
+- Editor source commit `6b4f4ad69803b0909ea174a8cdc65a8f8c0bacea`; regression test commit `fde417c27fa6c1ff1cddfc1da0c625e21e0dad1c`.
+- Source audit found that section multi-selection was documented as Ctrl/Cmd-click only. Keyboard users could reach the section buttons, but had no documented keyboard equivalent to add/remove sections from the multi-selection.
+- Added `Control+Space` / `Meta+Space` handling to both Layers & Structure and Section Manager section buttons, with `aria-keyshortcuts`, default Space prevention, and a shared page-aware selection handler. Updated on-screen instructions and added regression coverage for both keyboard entry points.
+- **Exact-head CI is PENDING** for this source/test change; prior run `47464682708` passed 488/488 tests/build but predates this keyboard feature. Do not count the keyboard change as validated until a workflow checks out this exact head.
+- WS-ED-017 remains IN PROGRESS pending exact-head CI and browser keyboard acceptance (including screen-reader/keyboard focus behavior). Preview runtime remains blocked by Cloudflare Access HTTP 403. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; no paid resources or Access policy/secrets changed.
+
+
+## 2026-12-05 — WS-ED-017 cross-page layer-selection correction (validation pending)
+- Editor source commits: keyboard multi-select `6b4f4ad69803b0909ea174a8cdc65a8f8c0bacea`; cross-page selection preservation `86035a2b47d3950efeff93b888f99301abd2fa74`. Regression tests: `fde417c27fa6c1ff1cddfc1da0c625e21e0dad1c` and `abd93d4a1a020bab4ec8ce34a7cb3cc88ceeed5f`.
+- Follow-up state audit found that the active-page effect cleared selected IDs immediately after choosing a section from a different page in Layers. The helper also treated the fallback first page as active even when `activePageId` was still null. It now compares the explicit activePageId and preserves the newly selected section for that one page transition, while ordinary page changes still clear stale selection.
+- Added source regression coverage for cross-page selection preservation. Exact-head CI is PENDING for this follow-up; earlier run `47464682708` (488/488 tests/build) predates the keyboard and cross-page changes.
+- WS-ED-017 remains IN PROGRESS pending exact-head CI and interactive keyboard/device acceptance. Cloudflare Preview still blocks browser verification with HTTP 403. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; no Access policy/secrets or paid services changed.
+
+
+## 2026-12-05 — WS-ED-017 regression assertion alignment after keyboard refactor
+- First post-change exact-head run `47465079679` tested the keyboard/cross-page implementation but reported **486/490 pass, 4 fail**; build and Preview smoke were skipped because the test step failed.
+- Log analysis isolated all four failures to stale source-pattern assertions in `tests/website-editor-controls-accessibility.test.js`, `tests/website-studio-layers-tree.test.js`, and `tests/website-studio-multi-selection.test.js`. The assertions still required the former inline `const multiSelect` and old page-change effect, which were intentionally replaced by shared `selectSectionInPage` and one-transition selection preservation. The two new tests for keyboard shortcut and cross-page selection themselves passed; malformed reusable-component tests passed.
+- Updated those four stale assertions to verify the new shared handler, Control/Meta+Space keyboard entry points, and selection-preserving page-change effect. Test-only commits: `389b81af89ad39e61aa9e66de7b66a8fe9226f27`, `c49301ecfd53e09084d04efb647d8a08c80c4fee`, `691bdd652ef27492872de59b35716c5782dc5a07`, `7493ee3e8b222598035834259a5672ce0701146b`.
+- New exact-head validation is PENDING; do not report the keyboard change as passing until CI confirms. Previous 486/490 run is a failed validation, not a production build pass.
+- PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; Cloudflare Access HTTP 403 remains a Preview runtime blocker; no paid resources or Access policy/secrets changed.
+
+
+## 2026-12-05 — DB checkpoint: consolidated work and evidence
+| Work item | Implemented / verified today | Evidence | Current status / remaining gate |
+|---|---|---|---|
+| WS-PERF-003 | Lazy account screen and on-demand auth/session import | Run 47463986711, commit 81c151fcf21c3556f9a3a4b6b75d3577c99a82e6; 486/486 tests and Vite build PASS; entry 361.28 kB gzip 104.16 kB | Automated pass; Preview runtime blocked by Access 403 |
+| WS-ED-016 | Malformed reusable-component/page/section data hardening and regression tests | Run 47464682708; 488/488 tests and Vite build PASS | IN PROGRESS; linked edit/unlink/delete, package round-trip, token propagation and rendered output require interactive acceptance |
+| WS-ED-017 | Ctrl/Cmd+Space multi-select in both editor selection surfaces; cross-page layer selection preserved for intended transition | Source commits 6b4f4ad69803b0909ea174a8cdc65a8f8c0bacea, 86035a2b47d3950efeff93b888f99301abd2fa74; new regression tests | IN PROGRESS; corrected test suite still requires fresh exact-head CI and browser/keyboard acceptance |
+| WS-ED-017 test corrections | Four stale source-pattern assertions updated after initial 486/490 (4 failures) | Test commits 389b81af89ad39e61aa9e66de7b66a8fe9226f27, c49301ecfd53e09084d04efb647d8a08c80c4fee, 691bdd652ef27492872de59b35716c5782dc5a07, 7493ee3e8b222598035834259a5672ce0701146b | Run 47465260492 / job 145500350950 CANCELLED; fresh exact-head CI required |
+| Mobile/touch source audit | Confirmed 44px buttons/reorder targets, 46px inputs, touch-action manipulation, responsive single-column breakpoint | Source inspection in WebsiteStudio.jsx | NOT runtime accepted; Android/device taps pending |
+| Preview runtime | No successful browser acceptance | Smoke previously HTTP 403 Cloudflare Access; no policy/secret changes | BLOCKED; do not purchase plan or weaken security |
+
+Safety / release state: PR #13 OPEN/DRAFT/UNMERGED. Production main, D1 and live deployment unchanged. No paid resources, Access policy changes or secret changes. This DB entry records work and evidence, not a claim that WS-ED-016 or WS-ED-017 is complete.
+
+
+## 2026-12-05 — CI evidence update: corrected WS-ED-017 exact code/test head
+| Validation | Result | Evidence / limitation |
+|---|---|---|
+| Preview provisioner syntax | PASS | Run 47465260492, rerun job 145502795880 |
+| Regression tests | **490/490 PASS; 0 failed** | Code/test commit dd278153aa4c8600a8f4ae10eaedd184e86b1f53; includes keyboard multi-select and cross-page selection regression coverage |
+| Vite production build | **PASS, 2.58s** | Initial entry 361.28 kB (gzip 104.16 kB); WebsiteStudio 383.86 kB (gzip 112.10 kB); PlatformAccount 12.01 kB; auth client 232.80 kB (gzip 60.83 kB); no chunk-size warning |
+| Cloudflare Preview smoke | **FAIL — HTTP 403 Cloudflare Access** | cf-ray a64f8546ee6894e6-MSP; homepage blocked before app runtime |
+
+Interpretation: automated tests and production build passed for the corrected code/test commit. Overall workflow remains failed solely at Preview smoke; do not call the workflow green or claim browser acceptance. WS-ED-017 remains IN PROGRESS until interactive keyboard/focus/screen-reader/cross-page checks pass. Production and D1 unchanged; PR #13 remains draft/unmerged; no Access or paid-resource changes.
+
+## 2026-12-05 — WS-ED-017 selection deletion integrity fix (validation pending)
+| Item | Implementation | Regression coverage | State |
+|---|---|---|---|
+| Active target after deleting a selected section | Added removeWebsiteStudioSectionFromSelection helper; removeSection now preserves the current active selected section or falls back to the last remaining selection; clears target only when selection is empty | Three tests: delete active selected item; delete non-active selected item; delete final selected item. Layers tree assertion updated | IMPLEMENTED — CI PENDING |
+
+Commits: d5e782176f5bde5aea6c567eda278afdfbf43f98 (helper), ae93f8794727d3c6df44263769c4fb1e0bad9b81 (editor), faa48c78549de18ed38fc2d3f33630a4219aec0a (unit tests), 70681da623a43e665166d4ef7f7e395a1f50ffb6 (Layers assertion). The earlier 490/490 run does not cover this later change. Keep WS-ED-017 IN PROGRESS until exact-head CI and interactive acceptance. Preview HTTP 403 Access; Production and D1 unchanged; no paid or Access changes.
+
+## 2026-12-05 — WS-ED-017 deletion-fix test correction
+| Validation | Result | Interpretation |
+|---|---|---|
+| Run 47466250942 / job 145504077824 | 492 pass / 1 fail; build and Preview skipped | Sole failure was a stale source assertion in tests/website-studio-reorder-accessibility.test.js expecting the old null-active behavior |
+| Direct deletion-helper tests | 3 new unit tests passed | Active-selection fallback, non-active preservation, empty-selection clearing are covered |
+| Correction | Commit 12b0c607feea38c5744e6300f1080a0114d33586 | Assertion now verifies the shared helper and conditional active-target fallback |
+
+Fresh exact-head CI is pending. The failed run is not a passing validation. WS-ED-017 remains IN PROGRESS; Preview Access HTTP 403; Production/D1 unchanged; PR #13 draft/unmerged; no paid or Access changes.
+
+## 2026-12-05 — WS-ED-017 selection deletion fix: exact-head automated validation
+| Validation | Result | Evidence |
+|---|---|---|
+| Preview provisioner syntax | PASS | Run 47466484710, job 145504787998 |
+| Regression suite | **493/493 PASS; 0 failed** | Code/test commit 12b0c607feea38c5744e6300f1080a0114d33586; includes 3 new selection deletion helper tests |
+| Vite production build | **PASS, 3.27s** | Initial entry 361.28 kB (gzip 104.16 kB); WebsiteStudio 384.06 kB (gzip 112.12 kB); PlatformAccount 12.01 kB; auth client 232.80 kB (gzip 60.83 kB) |
+| Cloudflare Preview smoke | **FAIL — HTTP 403 Cloudflare Access** | cf-ray a64f8dea7ff2f85e-ORD; request blocked before app runtime |
+
+Interpretation: source, regression tests and production build passed; overall workflow is not green because Preview Access blocks the smoke test. WS-ED-017 remains IN PROGRESS pending interactive browser/device acceptance. PR #13 draft/unmerged; Production/D1 unchanged; no paid or Access-policy/secrets changes.
+
+## 2026-12-05 — WS-ED-017 active selection synchronization (CI pending)
+| Action | State synchronization added | Regression coverage |
+|---|---|---|
+| Add section | New section becomes active and sole selected section | Source assertion in website-studio-multi-selection.test.js |
+| Insert reusable component | Inserted section becomes active and sole selected section | Source assertion in website-studio-multi-selection.test.js |
+| Duplicate section | Duplicate becomes active and sole selected section | Source assertion in website-studio-multi-selection.test.js |
+| Click rendered preview section | Clicked section becomes active and sole selected section | Source assertion in website-studio-multi-selection.test.js |
+| Apply template | Clears stale selected section IDs with active section state | Source assertion in website-studio-multi-selection.test.js |
+
+Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc78bab44c6d80c3fbe8b240ebea0a5. Exact-head CI pending. Earlier 493/493 result predates this change. WS-ED-017 IN PROGRESS; Preview Access HTTP 403; Production/D1 unchanged; PR #13 draft/unmerged; no paid or Access changes.
+
+
+## 2026-12-05 — WS-ED-017 active-selection synchronization: exact-head regression correction
+- Recovered the latest saved checkpoint before resuming: branch head `6516dc2b8ab0d2bc5119fa853ec8513c814442df`; the preceding code/test validation `47466822633` reported **495/496 pass, 1 fail**. Log inspection isolated the sole failure to a stale whitespace-sensitive regex in `tests/website-studio-multi-selection.test.js`, not to an application behavior failure.
+- Corrected the assertion to match the actual `addSection` source formatting; test-only commit: `308e17cb8865cbff4cba3233a032bb7d0d229444`.
+- Exact-head validation run `47476093196`, job `145535792711`, checked out that commit: provisioner syntax PASS; **496/496 tests PASS, 0 failed, 0 skipped**; Vite production build PASS in 2.67s.
+- Preview smoke still FAILS at the Cloudflare Access gate: HTTP 403, title `Error ・ Cloudflare Access`, cf-ray `a6502215dc57227a-SEA`. This is not an application runtime/browser acceptance pass.
+- WS-ED-017 remains IN PROGRESS pending real keyboard/focus/screen-reader/cross-page/multi-selection acceptance. WS-ED-016 remains IN PROGRESS pending linked-component, package round-trip, token propagation and rendered-output acceptance. WS-ED-014/015 import/export and Android/desktop acceptance also remain open.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1 and live deployment unchanged; no Access policy/secrets changed and no paid services/resources enabled. Next source-level work resumes at WS-ED-017 selection/action synchronization audit; Preview runtime remains BLOCKED until owner-authorized no-cost Access correction.
+
+
+## 2026-12-05 — WS-ED-017 selection/action call-site audit
+- After the exact-head 496/496 automated pass, re-audited all `setActiveSectionId` and `setSelectedSectionIds` call sites in `src/WebsiteStudio.jsx`. Confirmed project replacement, template application, page changes/navigation, section add/insert/duplicate/delete and rendered-preview selection paths either reset, preserve or synchronize the editor selection as intended; no additional unsynchronized action was found in this pass.
+- Reviewed both keyboard multi-select entry points: Layers & Structure and Section Manager expose `aria-keyshortcuts="Control+Space Meta+Space"`, handle Control/Meta+Space, call `preventDefault()`, and share the page-aware selection function. This is source review only; actual keyboard focus, assistive-technology and browser behavior remain unaccepted because Preview returns Cloudflare Access HTTP 403.
+- Next source-level audit: WS-ED-014/015 HTML/ZIP/folder import and export safety/round-trip paths. Existing form-submission hardening and current automated coverage reviewed; manual import/export and Android/desktop acceptance remain pending.
+- Do not mark WS-ED-016/017/014/015 complete until their interactive acceptance gates pass. PR #13 stays Draft/unmerged; Production `main`, D1 and live deployment unchanged; zero-budget and no Access-policy/secret-change rules remain in force.
+
+
+## 2026-12-05 — WS-ED-014/015 ZIP CSS import hardening
+- Source audit found CSS-escaped spellings of the `@import` at-keyword (for example `@\\69mport`) bypassed the ZIP importer's literal `@import` matcher. That could retain a remote stylesheet import even though literal remote CSS imports are explicitly removed.
+- Updated `src/studio/zip-import.js` to canonicalize escaped spellings of each character in the `@import` keyword before applying the existing remote-import filter. This applies to CSS text, inline style attributes and linked CSS because they share `rewriteCss`.
+- Added regression coverage in `tests/zip-import.test.js` for an escaped remote stylesheet import while preserving adjacent safe CSS.
+- Final code/test commit: `def56f98a8b29966bfab7547e72f5ce8fa6b46e2`. Exact-head run `47476869257`, job `145538297207`: **497/497 tests PASS, 0 fail, 0 skipped; Vite production build PASS in 2.68s**.
+- Preview smoke remains blocked before app runtime by Cloudflare Access HTTP 403; cf-ray `a6502e988f966cc0-SEA`. No browser acceptance claimed.
+- WS-ED-014/015 remain IN PROGRESS pending continued import/export development and runtime acceptance. WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; no Access policy/secrets changes and no paid services/resources enabled.
+- Next development work: continue the import/export safety and portability source audit, then finish remaining Website Studio development scope before the planned comprehensive test/acceptance phase.
+
+
+## 2026-12-05 — WS-ED-014/015 exported-font security audit coverage
+- Continued ZIP/export security review found the pre-publish security audit scanned theme, integrations, pages and custom code but omitted `website.customFonts`. Uploaded font names are emitted into generated `@font-face` CSS and React export CSS; the allowed font-name characters and 48-character limit can still hold a 43-character base64url Website Owner Key, so the omission could let that exact private key pass the export security gate if entered as a font name.
+- Added `customFonts: website.customFonts` to the public-export security scan and regression coverage in `tests/website-studio-workflow-feedback.test.js`.
+- Code commit `288fb47eedc32a1998e6c5c0796187515dbeba04`; exact-head run `47477099566`, job `145539050387`: **498/498 tests PASS, 0 fail, 0 skipped; Vite production build PASS in 3.44s**.
+- Preview smoke still blocked by Cloudflare Access HTTP 403, cf-ray `a650327049eee818-ORD`; no runtime acceptance claimed.
+- Development remains IN PROGRESS. WS-ED-014/015 import/export and WS-ED-016/017 editor/reusable-component gates remain open until development scope and subsequent acceptance are complete. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no paid services or Access policy/secrets changed.
+- Next source-level development: continue export security/portability audit, especially generated multi-page navigation and public artifact completeness.
+
+
+## 2026-12-05 — WS-ED-014/015 non-portable Blob URL diagnostics
+- Continued the single-HTML import portability audit. Found that `isBundledOrPortableReference` treated `blob:` URLs as durable/portable. Browser Blob URLs are scoped to the creating browser context and cannot be relied on after reload or in an exported/imported project; this caused image/media, navigation and CSS references to be omitted from the missing/non-portable reference warnings.
+- Updated `src/studio/html-import.js` so Blob URLs are counted as non-portable while HTTPS, data, fragment, mailto and tel references retain their existing handling.
+- Added regression coverage in `tests/html-import-assets.test.js` for Blob URLs in image/media, navigation and CSS references.
+- Source correction commit: `9b33063ffdbe9981b3ad793434096450f24b61a2`; regression-test commit: `3f61457ce719db5d8866d244c25f0a050a79b991`. Exact code-head workflow run `47477269979` is IN PROGRESS; test/build and Preview results are not yet known. Earlier intermediate run `47477236512` was cancelled before test execution after the source correction superseded it.
+- No browser/runtime acceptance claimed. WS-ED-014/015 remains IN PROGRESS; WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; no Access policies/secrets changed and no paid resources enabled.
+- Next: obtain exact-head automated results, continue the import/export portability and security audit, and complete remaining Website Studio development scope before the planned comprehensive acceptance phase.
+
+
+## 2026-12-05 — WS-ED-014 HTML import portability: Blob URL diagnostics
+- Recovered the branch's newer work beyond the prior diary checkpoint: commits `a3be61663681756a0d1d2a4257a02a5dfa4c5d5e` and `3f61457ce719db5d8866d244c25f0a050a79b991` flag ephemeral `blob:` URLs in imported image/media, navigation, stylesheet and CSS references. These URLs are tied to the source browser context and are not reliable after export/reload.
+- Follow-up commit `9b33063ffdbe9981b3ad793434096450f24b61a2` corrected over-escaped regex/string literals from the first implementation, preserving normal whitespace splitting, CSS newline joining and `url(...)` / `@import` detection.
+- Exact-head run `47477269979`, job `145539619194`: **498/498 tests PASS, 0 fail, 0 skipped; Vite build PASS in 2.57s**. Preview smoke still fails at Cloudflare Access HTTP 403, cf-ray `a65035356a05a600-MSP`; no browser/runtime acceptance.
+- Combined recent import/export work also includes CSS-escaped remote `@import` removal (497/497 exact-head pass at run `47476869257`) and custom-font metadata inclusion in the public export security scan (498/498 at run `47477099566`).
+- WS-ED-014/015 remain IN PROGRESS; broader HTML/ZIP/folder import-export portability, real downloaded ZIP extraction, page links, Android and desktop acceptance are not yet complete. WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no paid resources or Access policy/secrets changes.
+- Next development continues with source-level public export completeness and import warning accuracy; do not start the final comprehensive test phase until the Website Studio development register is fully implemented.
+
+
+## 2026-12-05 — WS-ED-014/015 Blob URL fix: exact-head CI result
+- Exact code-head workflow `47477269979`, job `145539619194`, checked out `9b33063ffdbe9981b3ad793434096450f24b61a2`: provisioner syntax PASS; **498/498 regression tests PASS, 0 fail**; Vite production build PASS in 2.57s.
+- The overall workflow remains failed only at the Preview smoke step because Cloudflare Access returned HTTP 403 before the app shell/runtime loaded; cf-ray `a65035356a05a600-MSP`, title `Error ・ Cloudflare Access`. This is not a product runtime or browser acceptance result.
+- Supersedes the earlier pending status for run `47477269979`. WS-ED-014/015 remains IN PROGRESS pending remaining source audit and manual import/export acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
+
+
+## 2026-12-05 — WS-ED-014/015 noindex metadata correction
+- Continued the public export/SEO audit. Found that generated page HTML emitted a conditional `noindex, nofollow` robots meta tag for pages marked private, then unconditionally emitted a second `index,follow` robots meta tag. This created conflicting indexing directives even though `buildSeoFiles` correctly excluded noindex pages from the sitemap.
+- Updated the shared page HTML template used by export and publish so it emits exactly one robots directive: `noindex, nofollow` for `page.noIndex === true`, otherwise `index,follow`. Sitemap exclusion remains unchanged.
+- Code commit `694ed9a7dceee5fa1b30976d56e4277d7aaeeeb3`; regression test commit `f9132a95819bb9d562bcdbbbb47a0976c7f40916` in `tests/website-studio-seo-export.test.js`. Exact-head workflow run `47477550099` is IN PROGRESS; no test/build result is claimed yet.
+- WS-ED-014/015 remains IN PROGRESS pending broader export/import coverage and interactive acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
+
+
+## 2026-12-05 — WS-ED-014/015 import portability + SEO export corrections: exact-head CI
+- Follow-up import audit added three focused corrections: (1) Blob URLs are non-portable; (2) video `src` and `poster` references are counted independently, and media warnings now align with the same `safeImageSource` rules used by the importer; (3) `data:` navigation links are reported as unsupported even though data URLs remain valid for some image assets. Relevant commits: `9b33063ffdbe9981b3ad793434096450f24b61a2`, `95924a0e11c65137af6aa2fc69f372a4ca648bc3`, `5bd62f65a711f60fb64884af33ed8c52ae7e1bd9`, `68e2123835274c0a6adf34863e536f3ac4e0956a`.
+- Public export audit found conflicting duplicate robots metadata for pages marked noindex. The shared HTML template now emits exactly one directive based on `page.noIndex`; sitemap exclusion remains intact. Code commit `694ed9a7dceee5fa1b30976d56e4277d7aaeeeb3`; regression coverage in `tests/website-studio-seo-export.test.js` (assertion correction commit `6560e4878811080c678e80c6b7780662a96a47b5`).
+- Exact-head workflow `47477671800`, job `145540908689` (run log verified), checked out `68e2123835274c0a6adf34863e536f3ac4e0956a`: provisioner syntax PASS; **501/501 tests PASS, 0 fail**; Vite production build PASS in 2.06s.
+- Overall workflow fails only at Preview smoke: Cloudflare Access HTTP 403 before app shell/runtime, cf-ray `a6503ba6595ea1c9-MSP`. No browser/runtime acceptance claimed. An earlier test-only assertion mismatch in run `47477589210` was corrected; latest exact-head run supersedes it.
+- WS-ED-014/015 remains IN PROGRESS pending further development and manual import/export acceptance. WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
+
+
+## 2026-12-05 — WS-ED-014/015 CSS reference portability diagnostics
+- Continued import warning accuracy review. The CSS diagnostic previously treated any `https:`, any `data:`, and even `mailto:` / `tel:` references as portable. That could hide credential-bearing HTTPS URLs and unsupported/arbitrary data URLs from the single-HTML import warning. ZIP import already applies a narrower asset allow-list.
+- Added a CSS-specific portability check: allow only valid credential-free HTTPS URLs, fragment references, and base64 PNG/JPEG/GIF/WebP or WOFF/WOFF2/TTF/OTF data URLs. Blob URLs, local paths, credential-bearing URLs, SVG/arbitrary data URLs and non-asset schemes are counted as unportable/unsupported.
+- Source commit `d24a32000bfdc7d4ae881fc615ec741fedb2d8de`; regression tests `89734e8dcd0fb65492d4fb4fe3b6f259cf23e99b` in `tests/html-import-assets.test.js`. Exact-head workflow is queued/running; no test/build result is claimed yet. The immediately preceding credentialed stylesheet check commit `ae440621b18130b1ae9f7e68845193bb86f282f3` was superseded by the combined latest change before its run completed.
+- WS-ED-014/015 remains IN PROGRESS pending further source audit and manual import/export acceptance. WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
+
+
+## 2026-12-05 — WS-ED-014/015 CSS portability exact-head validation
+- Exact-head workflow `47477940065`, job `145541758292`, checked out `9ecd4618494536da5812630fa097a1306e5dc850`: provisioner syntax PASS; **501/501 tests PASS, 0 fail**; Vite production build PASS in 2.83s.
+- Preview smoke alone failed at Cloudflare Access HTTP 403 before the app shell/runtime; cf-ray `a6503fd4dfba68e8-MSP`. No browser/runtime acceptance claimed. This validates the CSS reference allow-list and warning test at that exact code head.
+
+## 2026-12-05 — WS-ED-014/015 credential-bearing HTTPS navigation hardening (validation pending)
+- Further source review found `safeLinkTarget` accepted HTTPS URLs containing username/password userinfo, and the standalone HTML import warning treated any HTTPS navigation href as portable. This could leave credentials embedded in generated public links and omit the warning.
+- Updated `src/studio/website-links.js` to reject HTTPS destinations containing URL credentials, added unit coverage, and aligned HTML import navigation diagnostics to the same safe-HTTPS/contact/fragment rules. Credentialed HTTPS links are now counted as unsupported.
+- Code commits: `8ff6802c1240e66798b99a2cb9cd8979f58f8bf0` and `5a2193e80fdb98789ede6aed7ce2e9213d43ad0f`; test commits: `dcc32f1ec780f878e060c5f766bbeab49b70ae5b` and `885010a14827c9c739a7a63eaafdfdaa25ead9e2`. Latest exact-head CI is pending; do not claim these final link changes validated until the run checks out the latest head.
+- WS-ED-014/015 remains IN PROGRESS pending continued development and manual import/export acceptance. WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
+
+
+## 2026-12-05 — WS-ED-014/015 credentialed-link hardening: exact-head CI result
+- Exact-head workflow `47478104128`, job `145542276831`, checked out `aae98ebb3f9325ae53a8d046f4d47e636c73684c`: Preview provisioner syntax PASS; **501/501 regression tests PASS, 0 fail**; Vite production build PASS in 3.48s.
+- This exact-head run includes the credential-bearing HTTPS link rejection in `safeLinkTarget`, its unit tests, and matching standalone HTML import warning coverage. It also includes the CSS portability allow-list from the preceding source audit.
+- Overall workflow fails only at Preview smoke because Cloudflare Access returned HTTP 403 before the app shell/runtime loaded; cf-ray `a65042789b67beb1-IAD`, title `Error ・ Cloudflare Access`. No browser/runtime acceptance claimed.
+- WS-ED-014/015 remains IN PROGRESS pending further development and manual import/export acceptance. WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
+
+
+## 2026-12-05 — WS-ED-014/015 cross-platform ZIP filename portability (validation pending)
+- Continued desktop/export portability audit. Found that the shared `slugify` helper could emit Windows-reserved filename stems (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`) for exported page files, making otherwise valid ZIP contents difficult or impossible to extract on Windows.
+- Added `slugifyPortablePath` in `src/studio/website-normalization.js`, mapped Website Studio's shared slug helper to it, and added unit coverage for reserved stems and normalized multi-page slugs. Reserved stems receive a safe `-page` suffix; ordinary slugs remain unchanged.
+- Utility commit `d10108273ab11a0df2c0fe8fe88b846ea7d2d022`; Website Studio integration commit `f8cf1b11c7b1826511f2148239201321341bfb1d`; regression-test commit `3a001edc1e30e54e1ab02fddc117ccf9735e774e`. Latest exact-head workflow is pending; no test/build result is claimed yet.
+- WS-ED-014/015 remains IN PROGRESS pending further development and manual ZIP extraction/import/export acceptance. WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
+
+
+## 2026-12-05 — WS-ED-014/015 Windows-safe export filename fix: exact-head CI
+- Exact-head workflow `47478364139`, job `145543109837`, checked out `e82b2b5fd713d42190767ac3e3d26459c12bf7d0`: provisioner syntax PASS; **503/503 tests PASS, 0 fail**; Vite production build PASS in 2.84s.
+- This validates `slugifyPortablePath`, Website Studio integration, and regression coverage for Windows-reserved page filename stems. ZIP page paths now avoid `CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, and `LPT1`–`LPT9` while ordinary slugs remain unchanged.
+- Overall workflow fails only at Preview smoke because Cloudflare Access returned HTTP 403 before the app shell/runtime; cf-ray `a65046a14cce4fd0-SJC`. No browser/device extraction or runtime acceptance claimed.
+- WS-ED-014/015 remains IN PROGRESS pending broader development and manual ZIP extraction/import/export acceptance. WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
+
+
+## 2026-12-05 — WS-ED-014/015 portable filenames + escaped CSS references: exact-head CI
+- Extended the Windows portability correction with a 64-character slug cap, preventing oversized page filename components while keeping generated duplicate suffixes safely below common filesystem component limits. Utility `slugifyPortablePath` is used by Website Studio for page and export path generation.
+- Centralized CSS token normalization for escaped `@import` and `url()` spellings and applied it to both standalone HTML import diagnostics and ZIP CSS rewriting. This lets the ZIP importer correctly remove escaped remote imports and embed local assets referenced through escaped `url()` syntax. Added tests for both diagnostic counts and actual ZIP asset embedding.
+- Corrected the ZIP importer to import the shared CSS normalizer; an intermediate exact-head run exposed the missing import, and a separate test-count assertion was corrected after normalization began detecting both escaped references.
+- Exact-head workflow `47478710768`, job `145544235198`, checked out `2fec1cacc0407c7d7056565fdd76c8c2dda885f9`: provisioner syntax PASS; **506/506 tests PASS, 0 fail**; Vite production build PASS in 2.29s.
+- Preview smoke alone remains blocked by Cloudflare Access HTTP 403 before the app shell/runtime; cf-ray `a6504ca02fe9efc2-PDX`. No browser/device acceptance claimed.
+- WS-ED-014/015 remains IN PROGRESS pending further development and manual ZIP extraction/import/export acceptance. WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
+
+
+## 2026-12-05 — WS-ED-014/015 CSS token normalization + cross-platform export filenames
+- Continued the import/export portability audit. Added shared `normalizeCssReferenceTokens` so CSS-escaped `@import` and `url(...)` tokens are canonicalized before both single-HTML reference diagnostics and ZIP CSS rewriting. This allows local assets referenced through escaped `url` function names to be found and embedded, and escaped local imports to be reported/processed consistently. Regression coverage includes escaped CSS URL/import diagnostics and a ZIP asset embedding case.
+- Added Windows-safe page filename generation: normalized slugs avoid reserved device stems (`CON`, `PRN`, `AUX`, `NUL`, `COM1–9`, `LPT1–9`) and are capped at 64 characters before collision resolution, preventing invalid/overlong page export filenames on Windows extraction.
+- Latest exact code/test head `2fec1cacc0407c7d7056565fdd76c8c2dda885f9`; workflow `47478710768`, job `145544235198`: **506/506 tests PASS, 0 fail, 0 skipped; Vite production build PASS in 2.29s**.
+- Preview smoke still fails before app runtime with Cloudflare Access HTTP 403; cf-ray `a6504ca02fe9efc2-PDX`. No browser/device acceptance claimed.
+- Recent same-scope hardening also rejects credential-bearing HTTPS navigation URLs and warns on them in HTML import diagnostics. The preceding Windows export validation was 503/503; current 506/506 includes subsequent CSS token-normalization coverage.
+- WS-ED-014/015 remains IN PROGRESS pending broader import/export development and real downloaded ZIP extraction, page-link, Android/desktop acceptance. WS-ED-016/017 and WS-ED-007/008/009/018 remain open for their stated runtime acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no paid resources or Access policy/secrets changed.
+- Continue Website Studio development before the planned comprehensive test/acceptance phase. Next source-level audit: exported artifact completeness and ZIP import/export round-trip edge cases.
+
+
+## 2026-12-05 — WS-MED-005 current-source audit and implementation start
+- Reconciled the granular register after the WS-ED-014/015 import/export fixes. Current `src/WebsiteStudio.jsx` has per-section image upload and project custom fonts, but no central Media Library UI/state, no persistent media-folder metadata, and no centralized search/reuse/delete workflow. WS-MED-005 is therefore genuinely PENDING, not already complete.
+- Implementation approach: add a project-scoped media catalog derived from current page images, hero backgrounds, icons, page social images, favicon and custom fonts; persist only compact folder metadata in the project (no duplicate image bytes and no paid storage/R2); provide search, folder assignment, reuse into the selected section/theme and safe remove-all-references actions. Existing section image storage and custom font data remain authoritative.
+- Zero-budget preserved. This is development work, not the final acceptance phase. WS-MED-005 remains IN PROGRESS until code, regression tests and full UX scope are complete; Preview/browser acceptance remains separately blocked by Cloudflare Access HTTP 403.
+
+
+## 2026-12-05 — WS-MED-005 media library integration and exact-head CI
+- Implemented the first integrated Project Media Library in \`src/WebsiteStudio.jsx\` with a project-derived catalog for page/social images, section images, hero backgrounds, section icons, favicon, custom fonts, and existing section video/audio URLs. It includes live search, type/folder filters, selected-asset details, folder assignment, reuse into the active section/theme, and confirmed deletion of all managed references.
+- Added shared catalog and metadata helpers in \`src/studio/media-library.js\`: normalized project folder assignments, stable media IDs, de-duplication of a shared image/icon URL into one catalog asset, search/filter, collection of usage locations, and removal of every page/section/site reference. Reusing image assets as section icons and video/audio assets in matching section fields is supported.
+- Persisted only compact folder assignments in the website project model; actual media bytes remain in the existing image/font fields. No duplicate media payload storage, R2, paid service or plan was introduced.
+- Found and corrected two integration defects during CI: the folder-move handler referenced an undefined local variable; and deleting a shared image did not clear its favicon/icon use because image and icon were initially catalogued separately. The catalog now de-duplicates those shared URLs and deletion clears all associated references. Added compatibility-helper regression coverage.
+- Exact-head workflow \`47480054687\`, job \`145548606356\`, checked out \`70e8ba2e50f332ef516f154bf26d5f057e6d17d6\`: Preview provisioner syntax PASS; **510/510 regression tests PASS, 0 fail, 0 skipped**; Vite production build PASS in 3.63s.
+- Preview smoke alone remains blocked by Cloudflare Access HTTP 403 before the app shell/runtime; cf-ray \`a65062d9ebc9d9cd-SEA\`. No browser/device runtime acceptance claimed.
+- WS-MED-005 remains IN PROGRESS: this is a first integrated library, not final 100% completion. Dedicated standalone uploads/asset metadata, richer asset editing, accessibility/responsive acceptance, and end-to-end save/reopen/export/import behavior still require development/verification. WS-ED-014/015, WS-ED-016/017 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
+
+
+## 2026-12-05 — WS-ED-014/015 CSS comment-obfuscation hardening
+- Source audit identified a concrete CSS parser mismatch: CSS comments are removed by browser tokenization, so an attacker-controlled imported stylesheet could spell a remote rule as `@/**/import`; the previous regex sanitizer did not canonicalize that spelling before filtering. A similarly comment-split `u/**/rl(...)` token could evade local asset rewriting.
+- Updated `src/studio/css-reference-normalization.js` to remove CSS comments only outside quoted strings before canonicalizing escaped `@import` and `url(...)` tokens. Quoted content and escaped quote handling are preserved.
+- Added a focused ZIP-import regression test asserting that the remote comment-obfuscated stylesheet reference is removed and the comment-obfuscated local image URL is embedded as a data URL.
+- Code commit: `57bdcac1430b32a9d43918c35cbbcc045365bc86`. Exact-head CI has been triggered; test/build outcome is pending and must be recorded separately. This is a source-level security fix, not browser acceptance.
+- Earlier run `47476408851` at its then-head passed regression tests and Vite build but failed Preview smoke with Cloudflare Access HTTP 403 (cf-ray `a650273448a60ba9-PDX`). No Access policy or secrets were changed.
+- WS-ED-014/015 remains IN PROGRESS pending exact-head CI, broader import/export audit, and real browser/device/downloaded ZIP acceptance. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; zero-budget rule preserved.
+
+
+## 2026-12-05 — WS-MED-005 editable metadata + CSS sanitizer regression correction
+- Recovered the branch history beyond the prior 7dd4ccb diary checkpoint. The development branch had advanced through 360f171 (bounded/normalized per-asset metadata assignments), 888b9e5 (apply metadata edits to project image alt text), 37364fb (Media Library display-name and accessibility-alt editing UI), and 5541a0c (metadata regression tests). These changes extend the first Media Library with project-persisted editable display names and alt text; they do not yet complete standalone asset upload/management or end-to-end runtime acceptance.
+- Exact-head run 47480282973 checked out 5541a0c0775d354c1e68b94f54423566a185c62e. Preview provisioner syntax passed; regression step failed before build because the newly added CSS comment-obfuscation test contained an invalid regex literal at tests/zip-import.test.js:653 (Invalid regular expression flags). Test output: 481 total, 478 pass, 3 fail; production build and Preview smoke were skipped.
+- Corrected the regression assertion to a simple data-URL includes() check in commit 4d04962819f16a95319bfe997ef117c6ba7e04b5. This is a test-harness syntax correction, not a change to application behavior. A fresh exact-head workflow is required; no passing result is claimed yet.
+- Current development branch head at this diary update: 4d04962819f16a95319bfe997ef117c6ba7e04b5. PR #13 remains OPEN/DRAFT/UNMERGED. Production main, Production D1 and live deployment unchanged. Preview runtime remains blocked by Cloudflare Access 403; no Access policy/secrets changed. Zero-budget rule preserved.
+- WS-MED-005 remains IN PROGRESS. WS-ED-014/015 remains IN PROGRESS. Continue source-level import/export and media-library development; do not begin final consolidated testing until the Website Studio development scope is complete.
+
+
+## 2026-12-05 — WS-MED-005 standalone Media Library upload implementation
+- Recovered and reconciled commits after the previous diary checkpoint. Editable project-scoped media display names and alt text were added in commits 360f171, 888b9e5 and 37364fb, with regression coverage in 5541a0c.
+- Exact-head run 47480282973 failed the regression step before build: 478 passed / 3 failed in 481 total, caused by an invalid regex literal in the newly added CSS comment-obfuscation test (tests/zip-import.test.js:653). The test assertion was corrected to a plain data-URL includes check in commit 4d04962819f16a95319bfe997ef117c6ba7e04b5. Intermediate runs were cancelled as newer commits superseded them; no pass is claimed for those cancelled runs.
+- Implemented standalone project Media Library image uploads with input validation, bounded source size, browser image decoding/optimization, data-URL validation, project embedded-media quota checks, duplicate/capacity handling, persistent mediaLibraryAssets storage and direct library reuse. Reuse removes the standalone duplicate after the asset is applied into an active section. Regression coverage verifies standalone asset normalization, deduplication, quotas, deletion and UI wiring. Code/test commits include 241011d, 613128e, 37cc05e, ead8b60, ddb4057 and 59fcfea.
+- The upload flow is source-implemented; exact-head automated validation is still pending. Current workflow run is to be read against the newest code/test head after diary updates. Do not claim runtime acceptance.
+- WS-MED-005 remains IN PROGRESS: standalone image upload is now present, but richer asset editing/metadata, folder organization, media type coverage, persistence/export/import round-trip and responsive/accessibility runtime acceptance remain in scope. WS-ED-014/015 remains IN PROGRESS for broader import/export and real downloaded ZIP/device acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; Preview browser runtime still Access-blocked; no Access policies/secrets changed; no paid services or spending.
+
+
+## 2026-12-05 — WS-MED-005 upload flow refinement and exact-head validation queue
+- Refined standalone Media Library image upload to detect an image already present in the project catalog, select the existing asset instead of duplicating it, and automatically select a newly uploaded asset with its display-name draft populated. Stable media identity is shared with the project-derived catalog. Code commit efc16694714e44885444f7f2857044ada138038d; regression assertions commit 8a41033a40a91a7d6508402ac602afbb26f7b5e9.
+- Current exact development head at time of writing: 8a41033a40a91a7d6508402ac602afbb26f7b5e9. Workflow run 47480731279 is pending; no test/build result is claimed. Previous runs were cancelled because newer commits superseded them.
+- Source now supports standalone optimized image upload to the project Media Library, project-level persistence, safe image validation and quota limits, duplicate detection, auto-selection, metadata editing, folders, reuse in sections, and deletion. Remaining WS-MED-005 development includes expanding supported media types/metadata and ensuring all project save/reopen/export/import paths preserve standalone assets. Browser/device and accessibility acceptance remains a later gate.
+- WS-ED-014/015 remains IN PROGRESS for ZIP/HTML/folder import/export development and real downloaded archive/device acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; Cloudflare Preview runtime Access 403 remains unresolved; no Access policy/secrets changed; zero-budget rule preserved. Continue Website Studio development, not final comprehensive testing.
+
+
+## 2026-12-05 — WS-MED-005 upload flow refinement and exact-head validation queue
+- Refined standalone Media Library image upload to detect an image already present in the project catalog, select the existing asset instead of duplicating it, and automatically select a newly uploaded asset with its display-name draft populated. Stable media identity is shared with the project-derived catalog. Code commit efc16694714e44885444f7f2857044ada138038d; regression assertions commit 8a41033a40a91a7d6508402ac602afbb26f7b5e9.
+- Current exact development head at time of writing: 8a41033a40a91a7d6508402ac602afbb26f7b5e9. Workflow run 47480731279 is pending; no test/build result is claimed. Previous runs were cancelled because newer commits superseded them.
+- Source now supports standalone optimized image upload to the project Media Library, project-level persistence, safe image validation and quota limits, duplicate detection, auto-selection, metadata editing, folders, reuse in sections, and deletion. Remaining WS-MED-005 development includes expanding supported media types/metadata and ensuring all project save/reopen/export/import paths preserve standalone assets. Browser/device and accessibility acceptance remains a later gate.
+- WS-ED-014/015 remains IN PROGRESS for ZIP/HTML/folder import/export development and real downloaded archive/device acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; Cloudflare Preview runtime Access 403 remains unresolved; no Access policy/secrets changed; zero-budget rule preserved. Continue Website Studio development, not final comprehensive testing.
+
+
+## 2026-12-05 — WS-MED-005 atomic reuse integrity correction
+- Source review after standalone upload implementation found that applying a library-only asset could require two state updates (section edit plus library removal), risking stale-state overwrite. Updated reuse to perform the linked-component section edit and removal of the standalone library record in one functional state update. This also prevents a duplicate unused library entry after the asset is placed in the page. Code commit 0f571b086a507c897fa26c2c0bcee6bd2aebf307; regression source assertion commit 85970075004d1cf227999cff617e26bca835731c.
+- This is a source-level state-integrity correction. Exact-head tests/build remain pending; previous runs 47480574965 and 47480783518 were cancelled/superseded. Current head must be checked after this diary update before reporting validation.
+- WS-MED-005 and WS-ED-014/015 remain IN PROGRESS. No browser/device acceptance claimed. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; Cloudflare Preview Access 403 unresolved; no Access policy/secrets changed; zero-budget rule preserved.
+
+
+## 2026-12-05 — WS-MED-005 standalone library uploads, URL assets and quota-safe reuse: exact-head CI
+- Expanded the Project Media Library from a derived asset index into a persistent project-scoped library. \`mediaLibraryAssets\` is normalized and saved with the website project; the library now supports standalone optimized PNG/JPG/WebP image uploads, secure HTTPS image/video/audio URL additions, duplicate detection, up to 50 records, and a bounded embedded-image payload budget. Existing section uploads and custom fonts remain available.
+- The catalog merges standalone assets with images/icons/video/audio already referenced by pages and sections. Assets can be searched and filtered, assigned to folders, renamed, given accessibility alt text, reused in page sections/theme, and deleted with all matching project references and metadata cleaned up.
+- Reuse transfers a standalone library asset into the selected page/section field atomically (the standalone record is removed after successful placement), avoiding duplicate embedded image payload. Added a shared embedded-image budget guard for standalone uploads, regular section image/icon uploads, and reuse; the reuse calculation excludes the standalone payload being transferred.
+- Added regression coverage for safe URL schemes and credential rejection, standalone asset normalization/deduplication/limits, metadata editing and cleanup, secure URL controls, section reuse and payload quota boundaries.
+- Exact-head workflow \`47481046991\`, job \`145551813008\`, checked out \`c4bdada692ac7a5843a2ee1cd9e3d5e3d5eb1e22\`: Preview provisioner syntax PASS; **520/520 regression tests PASS, 0 fail, 0 skipped**; Vite production build PASS in 3.34s.
+- Preview smoke alone remains blocked by Cloudflare Access HTTP 403 before app shell/runtime; cf-ray \`a65073fa9a074783-ORD\`. No browser/device acceptance claimed.
+- WS-MED-005 remains IN PROGRESS pending manual accessibility/responsive/runtime acceptance and save/reopen/cloud/JSON/ZIP round-trip checks. This is development progress, not final Website Studio completion. WS-ED-014/015, WS-ED-016/017 and other registered open gates remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
+
+
+## 2026-12-05 — WS-MED-005 standalone media library exact-head validation
+- Exact-head workflow `47481046991`, job `145551813008`, checked out `c4bdada692ac7a5843a2ee1cd9e3d5e3d5eb1e22`: provisioner syntax PASS; **520/520 regression tests PASS, 0 fail**; Vite production build PASS in 3.34s.
+- Validated project-scoped Media Library development: standalone optimized image uploads; safe HTTPS image/video/audio URL records; search/type/folder filtering; persistent folder/name/alt metadata; reuse into sections; safe removal across linked uses; and embedded image payload quota checks. Media assets remain in private project data; no paid storage/R2 used.
+- Preview smoke alone failed because Cloudflare Access returned HTTP 403 before the app shell/runtime; cf-ray `a65073fa9a074783-ORD`. Therefore no browser/device acceptance is claimed and WS-MED-005 remains IN PROGRESS until the remaining scope and manual acceptance are completed.
+- WS-ED-014/015 also remains IN PROGRESS pending import/export manual acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; zero-budget rule preserved.
+
+
+## 2026-12-05 — WS-MED-005 embedded media quota completeness: exact-head CI
+- Expanded the shared embedded-image budget to include page social-preview images, the site favicon, section images/backgrounds/icons and standalone Media Library images. The standalone upload now uses this same shared quota calculation; section image/icon reuse already uses it. Also corrected uploaded filename extension stripping.
+- Exact-head workflow `47481200457`, job `145552353052`, checked out `a8be8acc6f6a0f5fb6633a2518ad7669ca6d0cd9`: provisioner syntax PASS; **521/521 regression tests PASS, 0 fail**; Vite production build PASS in 2.88s.
+- Preview smoke alone remains blocked by Cloudflare Access HTTP 403 before the app shell/runtime; cf-ray `a65076e74c69a627-IAD`. No browser/device acceptance claimed.
+- WS-MED-005 and WS-ED-014/015 remain IN PROGRESS pending remaining development and manual acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; zero-budget rule preserved.
+
+
+## 2026-12-05 — WS-MED-006 video/audio editor, safe rendering and captions: exact-head CI
+- Advanced WS-MED-005 with persistent standalone image assets, HTTPS image/video/audio URL imports, folder/search/type filters, editable names/alt text, safe deletion, reuse, and shared embedded-image quota checks. Reuse transfers a standalone asset into a section atomically instead of duplicating its embedded image payload.
+- Started WS-MED-006. Added strict HTTPS URL validators by media type: supported direct video extensions (.mp4/.webm/.ogv/.mov/.m4v), audio extensions (.mp3/.m4a/.aac/.wav/.ogg/.oga/.opus/.flac), and WebVTT-only HTTPS captions (.vtt); rejects HTTP, protocol-relative, credentialed, unsafe-scheme and non-media file URLs.
+- Added normalized section fields for video/audio URLs and captions; editor controls provide video/audio preview with native controls, captions/description, optional WebVTT caption URL and BCP-47 language. Generated website output and shared renderer include responsive native controls, no autoplay, and preload=none; video uses optional poster and captions track.
+- Added regression coverage for media URL validation, normalization, safe output escaping, no-autoplay behavior, WebVTT track validation, editor integration and media library quota behavior.
+- Exact-head workflow \`47482087495\`, job \`145555146685\`, checked out \`ef82ef7ff93d4a27fc96c08464086cf2e6eedbd3\`: Preview provisioner syntax PASS; **529/529 regression tests PASS, 0 fail, 0 skipped**; Vite production build PASS in 2.61s.
+- Preview smoke remains blocked by Cloudflare Access HTTP 403 before app shell/runtime; cf-ray \`a65085dec97eacfc-MSP\`. No real browser playback, CORS, device or screen-reader acceptance claimed.
+- WS-MED-005 and WS-MED-006 remain IN PROGRESS pending full development review and later manual acceptance. Next development task by register order: WS-MED-010 blog archive/category/detail templates and navigation (first audit existing source before coding). WS-MED-012 licensing/orphan cleanup and all later store/account/AI/publishing/security/acceptance tasks remain open. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
+
+
+## 2026-12-05 — WS-MED-010 blog category archives and navigation: exact-head CI
+- Audited the current public Blog CMS path before coding. Existing public listing already supported published-only articles, safe Markdown rendering, search, cursor pagination and article detail by slug query parameter, but it did not expose public category data or category-filtered archive navigation.
+- Extended \`GET /api/website-blog\` with a validated \`categoryId\` filter using a tenant-scoped prepared SQL condition; public listing responses now include only the current project's category IDs/names/slugs. Invalid category IDs return HTTP 400. Drafts remain excluded by the existing published-only predicate.
+- Added category filtering to the public Blog archive, category links on article cards and detail pages, and preserved the selected category when navigating into an article and back. Search and cursor pagination continue to combine with the category filter.
+- Added API regression coverage for public category listing, tenant-owned category filtering and invalid category rejection; added rendering-source checks for category selector, query propagation, category links and archive navigation.
+- Exact-head workflow \`47482467050\`, job \`145556372003\`, checked out \`3540c97e52ae184c403c865581ea390e9db93a17\`: Preview provisioner syntax PASS; **531/531 regression tests PASS, 0 fail, 0 skipped**; Vite production build PASS in 3.25s.
+- Preview smoke remains blocked by Cloudflare Access HTTP 403 before app shell/runtime; cf-ray \`a6508c619a924633-LAX\`. No live Blog API/DB, browser navigation or cross-device acceptance claimed.
+- WS-MED-010 remains IN PROGRESS pending full browser/runtime navigation and category-filter acceptance. WS-MED-005/006 remain IN PROGRESS pending their later runtime acceptance. Next development task by register order: WS-MED-012 media licensing/ownership metadata, orphan cleanup and storage quotas (audit existing source before coding). PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
+
+
+## 2026-12-05 — WS-MED-012 media rights metadata, orphan cleanup and pre-publish checks
+- Added project-persisted media rights metadata for original/owned, public-domain, CC0, the Creative Commons BY family (BY, BY-SA, BY-NC, BY-ND, BY-NC-SA, BY-NC-ND), licensed, client-provided and permission-pending assets. Metadata includes creator attribution, HTTPS license terms URL and original source URL; unsafe/non-HTTPS URLs are discarded during normalization.
+- Media Library UI now lets the owner record rights status and attribution details. Saving CC BY-family entries requires creator attribution; saving a licensed asset requires its license terms URL. The interface explicitly states that this is owner-maintained documentation, not a legal rights verification.
+- The pre-publish Quality Check now warns about unknown, pending or client-provided media rights, reports missing attribution for CC BY-family assets, reports licensed assets without a license URL, and errors if embedded image payload exceeds the 900 KB project media quota.
+- Added orphan cleanup for folder and rights metadata on project normalization and after project edits, so deleted/replaced media no longer leaves stale metadata assignments. Rights details are hydrated when selecting existing or duplicate library assets.
+- Exact-head workflow `47483353091`, job `145559189010`, checked out `4324e8deaa3495669d640f9b3b76a237a357ab8e`: **536/536 regression tests PASS, 0 fail, 0 skipped**; Vite production build PASS in 3.09s. Preview smoke still fails before the app shell with Cloudflare Access HTTP 403; cf-ray `a6509b18a9b06cba-ORD`.
+- This is source and automated-regression progress, not manual acceptance or final Website Studio completion. Rights declarations are user-provided and are not independently verified. WS-MED-012 remains IN PROGRESS pending further audit of export/backup retention, media lifecycle/quota edge cases and interactive acceptance. WS-MED-005/006 and WS-MED-010 remain IN PROGRESS/UNVERIFIED pending runtime, persistence round-trip and accessibility acceptance. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Cloudflare Access policy/secrets changed; zero-budget rule preserved.
+
+
+## 2026-12-05 — WS-MED-012 rights manifest in exported website ZIP
+- Added a private `MEDIA-RIGHTS.txt` file to Website ZIP exports when the project contains media. It records each asset's name/type, declared rights status, attribution, license terms URL, original source URL or embedded-in-export note, and usage locations.
+- Manifest generation sanitizes control characters/newlines and never writes embedded image/font data URLs or raw media bytes into the text file. The manifest includes a clear note that rights declarations are owner-maintained and not independently verified.
+- Exact-head workflow `47483738087`, job `145560435143`, checked out `df09a192e2857b2d22c030aabf9ef87e1c7ae143`: **538/538 regression tests PASS, 0 fail, 0 skipped**; Vite production build PASS in 3.19s. Preview smoke remains blocked before app runtime by Cloudflare Access HTTP 403; cf-ray `a650a1a48da84950-DFW`.
+- WS-MED-012 remains IN PROGRESS pending broader backup/import/export lifecycle checks, full media quota review and interactive acceptance. The ZIP manifest is a documentation record, not legal verification. WS-MED-005/006/010 remain IN PROGRESS/UNVERIFIED pending their runtime and persistence acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; zero-budget rule preserved.
+
+
+## 2026-12-05 — WS-MED-012 visible storage quota and exact-head validation
+- Added a Media Library status line showing standalone asset usage against the 50-item cap and embedded-image payload usage against the 900 KB cap.
+- Exact-head workflow `47483924373`, job `145561046865`, checked out `f01530a13c4c6d90819175e2bb32c94159e25bbb`: **539/539 regression tests PASS, 0 fail, 0 skipped**; Vite production build PASS in 2.70s. Preview smoke remains blocked before app runtime by Cloudflare Access HTTP 403; cf-ray `a650a4c3b8a9fe3b-IAD`.
+- WS-MED-012 remains IN PROGRESS: source-level rights metadata, attribution/license checks, orphan cleanup, visible quota indicators, pre-publish quota audit and ZIP rights manifest are implemented. Remaining development includes auditing every project backup/import path and quota edge cases; browser/device acceptance remains a later gate. No legal rights verification is claimed.
+- All three Development Control diary files are updated together and read back for SHA/content verification. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; no paid services/resources enabled.
+
+
+## 2026-12-05 — WS-ED-014/015 ZIP export/import manifest compatibility fix
+- Source audit found a concrete round-trip defect: Website Studio ZIP export adds the root-level `MEDIA-RIGHTS.txt` attribution manifest, while ZIP import rejected every `.txt` entry as unsupported. Thus a ZIP produced by the platform could be rejected by its own importer.
+- Fixed `src/studio/zip-import.js` to accept only the exact root-level `MEDIA-RIGHTS.txt` as metadata. It remains included in archive entry/per-file/aggregate size checks but is excluded from page/asset content processing. Arbitrary `.txt` files and nested files named `MEDIA-RIGHTS.txt` remain rejected.
+- Added regression coverage in `tests/zip-import.test.js` for accepted root manifest, correct byte accounting, rejection of arbitrary text files, and rejection of nested manifest paths.
+- Fix commit: `cf24090367fc9a5670febfc9f069d62a81c0c649`. Previous exact-head baseline `df09a192e2857b2d22c030aabf9ef87e1c7ae143`: **538/538 tests PASS, 0 fail, 0 skipped**; Vite build PASS in 3.19s. New fix-head CI result is pending at time of this record; do not carry forward the old test count as validation of the fix.
+- Preview smoke remains blocked by Cloudflare Access HTTP 403 before app runtime. No manual/browser/device acceptance claimed. WS-ED-014/015 and WS-MED-012 remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; zero-budget rule preserved.
+
+
+## 2026-12-05 — WS-ED-014/015 ZIP manifest fix CI readback
+- Latest branch-head workflow `47484021777`, job `145561416684`, checked out docs checkpoint `2b5590b13df8e3a350e9d582e4dce68ce6d93f6b` (includes source fix commit `cf24090367fc9a5670febfc9f069d62a81c0c649`): **540/540 regression tests PASS, 0 fail, 0 skipped**; Vite production build PASS in 2.94s.
+- Workflow overall remains failed only at deployed Preview smoke: HTTP 403 from Cloudflare Access before app shell; cf-ray `a650a6dd4cc9c97e-IAD`. No bypass or Access policy/secret change attempted.
+- ZIP regression now passes in CI: root `MEDIA-RIGHTS.txt` accepted as bounded metadata, excluded from website content processing; arbitrary and nested text manifest paths remain rejected. This is automated/source validation, not browser/device round-trip acceptance.
+- WS-ED-014/015 and WS-MED-012 remain IN PROGRESS pending continued import/export, backup/lifecycle/quota review and interactive acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production `main`/D1/live unchanged; zero-budget rule preserved.
+
+
+## 2026-12-05 — WS-MED-012 media lifecycle and private backup source audit
+- Rechecked `src/studio/media-library.js` and Website Studio project normalization/backup import/export paths in `src/WebsiteStudio.jsx`.
+- Confirmed source-level safeguards: media types are allowlisted; external media URLs require HTTPS without embedded credentials and type-appropriate file extensions; data URLs are bounded; library count is capped at 50; embedded image payload is capped at 900 KB across section images, page social images, favicon and standalone library images; duplicate media is deduplicated; orphan folder/rights metadata is pruned; asset removal clears all collected usages; rights manifest sanitizes control characters and omits raw embedded data URLs.
+- Private JSON backup includes the project Owner Key and is explicitly labeled private; import validates project UUID/Owner Key, caps file size at 10 MB, normalizes project data, and does not trust hosting/domain state from the file without authenticated cloud lookup. No confirmed additional source defect found in this pass; no speculative code change made.
+- Exact-head workflow `47484116020`, job `145561688357`, HEAD `e9eb72f945949c5ea6efb8a336f53fc06147f321`: **540/540 regression tests PASS, 0 fail, 0 skipped**; Vite build PASS; Preview smoke alone fails with Cloudflare Access HTTP 403 before app runtime. This audit is source review, not runtime/browser/device acceptance.
+- Continue WS-MED-012 backup/import/export lifecycle review and broader WS-ED-014/015 import/export audit. These tasks remain IN PROGRESS. PR #13 OPEN/DRAFT/UNMERGED; Production `main`/D1/live unchanged; no Cloudflare Access policies/secrets changed; zero-budget rule preserved.
+
+
+## 2026-12-05 — WS-MED-012 stable asset identity in rights manifest; ZIP import audit
+- Added a stable media asset ID to every `MEDIA-RIGHTS.txt` manifest entry so a future import workflow can match attribution records to assets without relying on display names.
+- Audited the new ZIP import compatibility change: the importer accepts only the exact root-level `MEDIA-RIGHTS.txt`, counts it toward archive/per-file/aggregate limits, and excludes it from HTML/CSS/asset content. Arbitrary text files and nested manifests remain rejected.
+- Important remaining limitation: the importer currently accepts and ignores the manifest as metadata; it does not automatically reapply the rights records to imported assets yet. This is explicitly still open under WS-MED-012 / WS-ED-014/015; do not claim rights metadata import round-trip is complete.
+- Exact-head workflow `47484205485`, job `145562143960`, checked out `40cfc2dd462cbff63977b6371bf731bfd7a2deaf`: **540/540 regression tests PASS, 0 fail, 0 skipped**; Vite production build PASS in 2.99s. Preview smoke remains blocked before app runtime by Cloudflare Access HTTP 403; cf-ray `a650a9e59ed811f1-LAX`.
+- WS-MED-012 and WS-ED-014/015 remain IN PROGRESS pending rights-manifest import restoration, backup/ZIP/folder round-trip edge cases and interactive browser/device acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; zero-budget rule preserved.
+
+
+## 2026-12-05 — WS-ED-014/015 imported rights-manifest visibility
+- ZIP import now reads the root-level `MEDIA-RIGHTS.txt` through the same bounded decompression, CRC and aggregate-size checks as other archive entries; manifest size is capped at 100 KB. It is still excluded from HTML/CSS/asset content processing.
+- The import result carries the manifest text to the import confirmation message. Users are explicitly told that the rights records are not automatically matched/applied to imported media and should retain/review the original attribution record. This prevents silent loss from being mistaken for a completed rights round-trip.
+- Exact-head workflow `47484514543`, job `145562939788`, checked out `26507d91096dd13c4a21438152360df707d0deb0`: **540/540 regression tests PASS, 0 fail, 0 skipped**; Vite production build PASS in 2.25s. Preview smoke remains blocked before app runtime by Cloudflare Access HTTP 403; cf-ray `a650af16fae3c095-IAD`.
+- Rights metadata auto-mapping/restoration remains OPEN; the importer only exposes the raw manifest notice. WS-ED-014/015 and WS-MED-012 remain IN PROGRESS pending full backup/ZIP/folder round-trip and interactive acceptance. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live unchanged; no Access policy/secrets changed; zero-budget rule preserved.
+
+
+## 2026-12-06 — Exact-head continuation audit and accelerated completion checkpoint
+- Resumed from development branch `website-studio-step1-editor-accessibility`; exact HEAD at audit start: `856fca81aeab24f852ebf82c2f1b9e13c9914cd0`. Production `main` remains `363ebafc52a1ab17ac70d00ec972be2f53f47c65`; development work is not deployed to Production.
+- PR #13 remains OPEN / DRAFT / UNMERGED. Its current base is `website-studio-completion`, not `main`; no merge, re-target, or deployment performed.
+- Latest exact-head workflow `47484610250` (run #1976), job `145563233794`: regression-test step PASS; production-build step PASS; deployed Preview smoke step FAIL because Cloudflare Access returned HTTP 403 before app runtime. Workflow overall conclusion is failure due to this Preview gate. Do not describe this as an application regression failure or as successful browser/device acceptance.
+- Re-audited `src/studio/zip-import.js`, `src/studio/media-library.js`, `tests/zip-import.test.js`, and the Website Studio project import/backup implementation in `src/WebsiteStudio.jsx`.
+- Confirmed outstanding ZIP rights-data limitation: importer reads and displays the bounded root `MEDIA-RIGHTS.txt` manifest, but does not parse/match the stable Asset IDs back into `mediaMetadata`; rights declarations therefore do not round-trip automatically through ZIP import. The UI notice prevents silent loss. Keep WS-ED-014/015 and WS-MED-012 IN PROGRESS until restoration behavior and regression tests are implemented and verified.
+- Confirmed ZIP import currently intentionally creates a single custom-code page; additional HTML pages/local page navigation are not imported. This is a documented product limitation in current importer warnings, not silently accepted as full multi-page import. Reconcile against the approved Website Studio scope before deciding whether to extend or explicitly classify as limitation.
+- Folder import shares ZIP validation/import pipeline after validating the selected file manifest; file bytes are read once, then passed through the same importer.
+- No source code was changed in this checkpoint; no test was newly executed locally. The workflow evidence above is GitHub CI evidence. No browser/device runtime acceptance is claimed.
+- Next execution order: (1) implement and test safe rights-manifest parsing/restoration with stable asset-ID matching and bounded metadata; (2) add ZIP/folder/private-JSON round-trip and malformed-manifest regression tests; (3) continue WS-ED-014/015 adversarial path/asset cases; (4) finish WS-MED-012 lifecycle/quota edge tests; (5) WS-ED-017 keyboard/focus and WS-ED-016 reusable-component behavior; (6) full integration/browser/device/release acceptance when Preview access is available.
+- PR #13 OPEN/DRAFT/UNMERGED; Production `main`/D1/live unchanged; Cloudflare Access policy/secrets unchanged; zero-budget rule preserved.
+
+
+## 2026-12-06 — Continuation checkpoint CI verification
+- Diary checkpoint commit `b1e0b8a537f2c05db87fc79c0ca4ff97df87b3f9` is present at the development branch head; all three control documents were read back and confirmed to contain the same audit entry.
+- Exact-head workflow `47554175750` (run #1979), job `145780500431`: regression-test step PASS; production-build step PASS; Cloudflare Preview smoke step FAIL. The workflow overall remains failed at the Preview access gate. Do not mark end-to-end/browser/device acceptance complete.
+- PR #13 remains OPEN / DRAFT / UNMERGED and mergeability is not currently confirmed. No merge, Production deployment, Cloudflare Access change or D1 write was performed.
+- The next code task remains rights-manifest import semantics: current importer surfaces manifest text but does not turn a website's arbitrary embedded HTML/CSS assets into stable Media Library assets, so applying attribution metadata by display-name guessing would be unsafe. Implementation must first establish deterministic asset extraction/identity or explicitly preserve the manifest as a separate retained rights record. Do not silently attach rights to the wrong file.
+
+
+## 2026-12-06 — WS-ED-016 reusable-component source-link cleanup
+- Code commit `2b26f7ed0af870d16d62f5e4fe73da32c0829e80`: when editing a linked reusable component, the canonical reusable-library source section now has its `linkedComponentId` relationship property deleted entirely. Previously it was retained as an own property with value `undefined`; that is semantically detached in JSON but can remain visible to runtime object inspection and non-JSON consumers.
+- Regression test commit `c17093b480911325cd40acf72056dfa42b07200f`: asserts the library source receives edits, has no own `linkedComponentId` key, linked page instances remain linked, and the original input object remains unchanged.
+- This is a focused WS-ED-016 correctness fix, not completion of the full reusable-component task. Package import/export and runtime/browser acceptance remain separately tracked.
+- GitHub Actions workflow #1984 (`47554462317`) is queued for exact code+test head `c17093b480911325cd40acf72056dfa42b07200f`; results pending at diary update time. No local test execution or browser/device acceptance is claimed.
+- PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, live site, D1, Cloudflare Access policy and secrets unchanged. No merge or deployment performed.
+
+
+## 2026-12-06 — WS-ED-016 targeted regression result
+- Exact code+test head `c17093b480911325cd40acf72056dfa42b07200f` workflow #1987 (`47554509354`), job `145781555684`: dependency install PASS; Preview provisioner syntax PASS; full regression-test command step PASS; production asset build PASS; Cloudflare Preview smoke step FAIL. This is a Preview Access gate failure, not a regression-test or build failure.
+- The regression test for the reusable-component source-link cleanup passed as part of the repository regression suite. No numeric test total is recorded here because the workflow step summary did not expose one.
+- WS-ED-016 remains IN PROGRESS pending broader component interaction, package round-trip, and runtime/browser verification. WS-ED-014/015, WS-MED-012, and WS-ED-017 also remain open.
+- No merge, Production deployment, D1 mutation, Cloudflare Access policy/secrets change, or paid resource use. PR #13 remains OPEN / DRAFT / UNMERGED.
+
+
+## 2026-12-06 — WS-ED-014/015 folder-import rights manifest fix
+- Confirmed defect: `validateWebsiteZipEntries` recognizes the root `MEDIA-RIGHTS.txt` as retained metadata, and ZIP import returns its manifest descriptor; however, folder import previously iterated only `validated.files`, silently omitting the separately classified `validated.mediaRightsManifest`. Folder imports therefore lost the rights-manifest file even though the selected folder passed validation.
+- Code commit `e2deaa3621559afa3490aee6b922d5c7e998fee4`: folder import now reads the validated rights-manifest entry through the same bounded file path and forwards it to the ZIP processing pipeline. It does not parse or attach rights metadata to guessed assets.
+- Regression test commit `84bfa583bdd70e78211816f248ae46881181742c`: folder import with a root manifest returns the expected path, exact byte size, and extension.
+- Workflow #1992 (`47554696303`) was pending when recorded, exact test head `84bfa583bdd70e78211816f248ae46881181742c`; workflow #1991 for preceding code commit was still in progress. No test/build result is claimed yet.
+- WS-ED-014/015 remain in progress; multi-page ZIP import scope is still unresolved and unchanged. Rights manifest is retained as a descriptor, not restored onto assets.
+- PR #13 remains OPEN / DRAFT / UNMERGED. No merge, production deployment, D1 mutation, Cloudflare Access policy/secrets change, or paid resource use.
+
+
+## 2026-12-06 — WS-ED-014/015 folder manifest regression assertion correction
+- Workflow #1997 (run 47554986668) completed with regression tests 541 PASS / 1 FAIL out of 542. The only failure was the newly added folder-import manifest test: it expected a descriptor object, but the established `prepareWebsiteZipImport` API deliberately returns the manifest's decoded text string as `result.mediaRightsManifest`. The code did read and preserve the manifest; the test assertion shape was incorrect. This supersedes the prior entry's claim that the importer returns a descriptor.
+- Test correction commit `52ef8fd558e6d0040b99848bed65d8be68df83ce`: assert exact manifest text and stable Asset ID / rights-status content. No production import behavior was changed.
+- Re-run validation is pending; no pass/build result is claimed until the new workflow completes. Folder import path normalization and safe bounded read remain under review.
+- WS-ED-014/015 remain IN PROGRESS; multi-page ZIP import scope remains unresolved. Manifest text is retained separately; it is not automatically matched to assets or applied as rights metadata.
+- PR #13 remains OPEN / DRAFT / UNMERGED. No merge, Production deployment, D1 mutation, Cloudflare Access policy/secrets change, or paid resource use.
+
+
+## 2026-12-06 — WS-ED-014/015 reject ambiguous multiple rights manifests
+- Audit found a data-loss ambiguity: folder import permits a selected-root manifest path and the normalized root manifest path, but the importer retained only one descriptor. With more than one accepted candidate, the selected record could be silently chosen and the other discarded.
+- Fix commit `7af939e95d8cd48fbdab237add4a51bdf3e6e50a`: validation now rejects a second accepted media-rights manifest before reading file bytes.
+- Regression test commit `0be26c2e535be6784794f1b61b2522bceafc6096`: mixed root/selected-root duplicate manifest candidates reject before any file reads. CI verification pending; do not claim test pass yet.
+- Manifest remains retained as text metadata only; no guessed Asset ID/source matching or rights restoration. WS-ED-014/015 remain IN PROGRESS. PR #13 remains draft/unmerged; production/main unchanged.
+
+
+## 2026-12-06 — WS-ED-014/015 import notice accuracy
+- Corrected Website Studio's retained media-rights notice: it previously said “The ZIP included” even when the source was a selected folder. It now accurately says “The imported package included”.
+- Added a regression assertion that the wording is source-neutral and retains the manual-review warning; this is a copy/UX correctness fix, not rights metadata restoration.
+- Commit includes source, test and all three control documents. CI verification pending; no claim of passing tests. PR #13 remains draft/unmerged; production/main unchanged.
+
+
+## 2026-12-06 — CI #2008 test assertion correction
+- CI #2008 ran 544 regression tests: 543 passed, 1 failed. The only failure was the newly added source-neutral notice test: its RegExp escaped the literal dot twice, so it searched for a backslash rather than the actual dot. This was a test assertion defect; the source wording change itself was not implicated.
+- Corrected the assertion to use direct string inclusion/exclusion checks. Awaiting a fresh CI run; do not claim pass until verified. No Preview smoke test or Production deployment claimed.
+
+
+## 2026-12-06 — Latest exact-head validation: 544 tests and Preview Access blocker
+- Development branch HEAD at validation: `d9761499e2768b52275f9e32d9792f45775c62f7`; PR #13 remains OPEN / DRAFT / UNMERGED, base `website-studio-completion`. Production `main` remains separate and unchanged.
+- GitHub Actions run #2009 (`47555941603`), job `145786064677`, checked out the exact branch HEAD. Preview-provisioner syntax check PASS; regression suite **544/544 PASS, 0 failed, 0 cancelled, 0 skipped**; `npm run build` PASS (Vite 6.4.6, 1663 modules).
+- The only failed step was `Smoke test deployed Cloudflare Preview`: the first request to `https://website-studio-step1-editor-accessibility.ai-creation-universe.pages.dev` returned HTTP 403 with Cloudflare Access error page (cf-ray `a6553b2c6bc3b5f2-SJC`). The application shell, JS bundle, Preview health API and Preview D1 runtime were not reached or verified. This is an Access gate failure, not an app regression-test or build failure.
+- Zero-budget safety remains in force. No Access policy, service token, GitHub secret, Production setting, D1 configuration, paid plan, R2 resource, merge or Production deployment was changed. Do not bypass or weaken Preview Access.
+- Continue safe source-level Step 1 tasks while Preview browser/device acceptance remains BLOCKED. Current import limitation: `MEDIA-RIGHTS.txt` is retained as text and shown to the user, but is not automatically attached to imported media; do not infer asset identity from filenames or display names. Multi-page ZIP import remains explicitly limited to one entry HTML page and needs scope reconciliation.
+- Next: continue the WS-ED-014/015 import safety/round-trip work and the outstanding WS-MED-012 media lifecycle/quota audit; preserve manual Preview/runtime acceptance as blocked until a supported no-cost Access path exists. No Website Studio completion percentage or 100% claim is made from this CI result.
+
+
+## 2026-12-06 — Documentation-head validation after synchronized diary update
+- Synchronized diary update head `b22a4681917328e08d9f736522597fd79a7dac4c` triggered workflow #2012 (`47598707791`), job `145921712778`; exact checked-out head matches this commit.
+- Provisioner syntax PASS; full regression suite **544/544 PASS, 0 failed, 0 cancelled, 0 skipped**; Vite production build PASS in 2.33 s.
+- Preview smoke still fails on the initial Cloudflare Pages Preview request with HTTP 403 Cloudflare Access (cf-ray `a657e13b2d6101e1-IAD`). The app shell, bundle and Preview health/D1 runtime remain unverified; no browser/device acceptance is inferred.
+- This documentation-only commit changes no application code. PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, Access policy/secrets, DNS and live deployment unchanged; no spending or paid resources.
+
+
+## 2026-12-06 — WS-ED-014/015 imported rights-record retention implemented and validated
+- Added bounded normalization for imported `MEDIA-RIGHTS.txt` text (100 KB maximum; strips BOM and NUL bytes). ZIP/folder import now carries this record into the new Website Studio project model; project normalization retains it across project save/load and private JSON backup. The Media Library shows the retained original record in a read-only, selectable text area with an explicit warning that it is not auto-matched to imported files and is not legal verification.
+- Implementation commit: `9cc520529f1552e5518ddb8ccb30351a4c3f8d50`. Initial test run #2014 (`47598870455`) found one source-pattern assertion mismatch (545/546); corrected the test to direct string checks in commit `fc81546f4d2c81edf7d43fdc70ee061fbe06d9b5`.
+- Exact code+test head workflow #2015 (`47598912649`), job `145922351331`: provisioner syntax PASS; **546/546 tests PASS, 0 failed, 0 cancelled, 0 skipped**; Vite production build PASS in 2.58 s.
+- Preview smoke still fails before app runtime with Cloudflare Access HTTP 403 (cf-ray `a657e475aab2c572-IAD`). No browser/device acceptance or Preview D1 runtime is claimed. The retained manifest is preserved as source text only; metadata is deliberately not attached to assets by filename/display-name guesswork.
+- Status: source implemented + automated regression PASS; interactive Preview/browser acceptance BLOCKED by Access. WS-ED-014/015 remain IN PROGRESS, not DONE. One-entry HTML import limitation remains separately open for scope reconciliation.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, live deployment, Access policies/secrets and billing unchanged. No paid resources or spending.
+
+
+## 2026-12-06 — Owner-directed 20-hour accelerated completion target
+- Owner instruction: target completion of Website Studio within **20 total focused work hours**, with a maximum calendar window of three days. This is an execution target, not permission to misreport completion or bypass release gates.
+- Execution policy: preserve all verified existing work; do not rebuild accepted features. Prioritize remaining master-scope requirements by dependency and user value; combine tightly related implementation/test/documentation changes; avoid cosmetic expansion that does not close a master-plan requirement.
+- Maintain the existing evidence rules: no task is DONE from source changes alone; exact-head tests/build must pass; Preview/browser/device acceptance remains separately recorded. Cloudflare Access HTTP 403 is a known external blocker; do not bypass it, weaken security, buy a plan, or alter Production to force a green result.
+- Every completed subtask must be recorded in this DB, the control ledger and granular task register. Keep the owner-facing sequence and zero-budget/Production safety constraints intact.
+- Resume pointer remains the first incomplete Website Studio requirement in the granular register; next technical priority is safe, deterministic handling of imported media-rights records and related ZIP/folder/private-JSON round-trip coverage, followed by remaining media lifecycle and editor interaction requirements. No completion percentage is inferred by this timebox directive.
+
+
+## 2026-12-06 — Imported media-rights ZIP export retention validation
+- Implemented buildExportedMediaRightsManifest() so ZIP export retains the imported source manifest alongside freshly generated current-project rights data; repeated export replaces the generated section rather than recursively duplicating it.
+- Added regression tests for preservation when the current media catalog is empty, combined current/imported records, and idempotent repeated export.
+- Exact branch head 36c61ba7d29a5fcce0d424e3c0d4cc4ea45d0798, workflow 47665142636: 548/548 tests passed, 0 failed, 0 skipped; Vite production build passed.
+- Preview smoke remains blocked by Cloudflare Access HTTP 403 (title: Error - Cloudflare Access, cf-ray a65c366e58aca130-IAD). This is not app-shell/runtime acceptance. Do not bypass or weaken Access; browser/device acceptance remains blocked.
+- The preceding exact-head run 47665049457 exposed one stale source assertion; it was corrected in the subsequent test commit. The 548/548 result above is the corrected exact-head evidence.
+- Current limitation remains: manifest records are retained and re-exported, but are not automatically matched/applied to imported media assets. Do not mark WS-MED-012 or WS-ED-014/015 complete.
+
+
+## 2026-12-06 — WS-MED-006 Media Library playback enhancement
+- Audited existing media catalog UI: HTTPS video/audio URL validation, section playback controls/captions, Media Library selection and reuse were already present.
+- Added inline selected-asset previews in the Media Library for video and audio using native controls, preload=none (no automatic media fetch/playback), and referrerPolicy=no-referrer.
+- Added a source regression test for lazy/user-controlled previews. Exact-head CI is pending; no completion status is claimed.
+- No Production changes, paid resources, external media uploads or Access policy changes.
+
+## 2026-12-06 — WS-MED-005 central media library source audit
+- Confirmed source/UI coverage for project media upload and secure HTTPS URL intake, name/alt/rights editing, folder assignment and filtering, search by name/alt/folder, media type filtering, section reuse, deduplication, reference-safe deletion, and storage quotas.
+- Existing focused tests cover these behaviors in tests/website-studio-media-library.test.js. WS-MED-005 moved from PENDING to IN PROGRESS, not DONE, because real browser/device acceptance remains unavailable behind Preview Access HTTP 403.
+
+## 2026-12-06 — WS-MED-006 exact-head validation
+- Exact source/test head 3d4ec8748c41613d5c6ca7117cb53f333909b455, workflow 47665993962: 549/549 tests passed, 0 failed/skipped; Vite production build passed in 3.32s.
+- New regression test verifies the selected Media Library video/audio previews are user-controlled, lazy (preload=none) and use no-referrer. Preview smoke still failed with Cloudflare Access HTTP 403; no app runtime/device acceptance is claimed.
+
+## 2026-12-06 — WS-007 beginner onboarding guide
+- Added a collapsible Quick Start guide at the top of Website Studio. It explains AI generation, page/section editing, responsive checks, backup practices (including a warning not to share Private JSON because it contains sensitive owner credentials), and publishing preparation.
+- Added a source regression test. Exact-head automated validation is pending; contextual help, destructive-action confirmations and real-user acceptance remain open.
+
+
+## 2026-12-06 — WS-007 exact-head automated validation
+- Development branch exact HEAD: `1375695cd6aacb8e2bacd8c84ae2a89ce54c946d`; GitHub Actions feature-branch workflow #2042 (`47666216072`) checked out this head.
+- Preview provisioner syntax check PASS; regression suite **550/550 PASS, 0 failed, 0 cancelled, 0 skipped**; `npm run build` PASS (Vite 6.4.6, 1663 modules; build completed in 2.30s).
+- The final deployed Preview smoke step FAILED before reaching the application: HTTP 403, Cloudflare Access error page, cf-ray `a65c4b543e711331-IAD`. App shell, JS bundle, Preview health API and D1 runtime were not verified. This is an Access gate, not a test/build regression.
+- WS-007 Quick Start onboarding implementation and its source regression are automated-test/build validated. Keep task IN PROGRESS pending contextual interaction, destructive-action confirmation review and real Preview/browser/device acceptance. Do not infer end-to-end acceptance from source tests.
+- PR #13 remains OPEN / DRAFT / UNMERGED; Production `main`, live site, D1, Access policy/secrets and billing unchanged. No merge, deployment, paid resource or security bypass.
+
+
+## 2026-12-10 — Preview Access token-ID correction and section-delete safeguard
+- Development branch source commits: `9edd39f73f821ee22df1d1e63692eef2105400cd` (provisioner now reads `CF_ACCESS_SERVICE_TOKEN_ID`), `b8e09416189f8ce4f32faf463ba83eae650b68c4` (manual workflow validates/passes the separate resource-ID secret while retaining Client ID/Secret for HTTP auth), `e5dadb9ff243f446671b0c9943d6bdf40e9dd761` (regression asserts the separation), and `322d178064a53989988e267ef2c5ba398dc2a95f` (section deletion now asks for confirmation).
+- Exact code head `322d178064a53989988e267ef2c5ba398dc2a95f`; feature-branch Actions push run `48478064497` was observed IN PROGRESS at handover. Do not claim test/build success until its completed job results are inspected.
+- Cloudflare Access provisioning was NOT dispatched; no Access policy, secrets, Preview D1, Production D1, DNS, billing, or production deployment was changed. No secret values were requested or exposed.
+- PR #13 remains OPEN / DRAFT / UNMERGED. Website Studio Step 1 remains IN PROGRESS; source changes are not accepted until exact-head CI, Preview runtime, and browser/device interaction are verified.
+- Next: inspect run `48478064497`; fix any test/build failure on this branch; then address the missing `CF_ACCESS_SERVICE_TOKEN_ID` GitHub Actions secret through GitHub's protected Secrets UI (never paste its value in chat). Only after a successful read-only review and explicit owner authorization should the protected `preview-access` workflow be considered. Re-run Preview smoke and manual editor acceptance afterward.
+
+
+## 2026-12-10 — Exact-head automated result and remaining Preview blocker
+- Feature-branch validation run #2052 (`48478172051`) checked out the latest documentation-updated branch head `95d48187d0a093853d72df4b1c6138a1990f4b59`.
+- Result: **551/551 regression tests PASS; 0 failed; 0 skipped.** Preview provisioner syntax check PASS. Vite production build PASS (1663 modules, 3.33s).
+- The overall workflow remains FAILED at the separate deployed Preview smoke step: HTTP 403 Cloudflare Access denial (`cf-ray a679c66c5bb764aa-IAD`). This means the app shell/runtime and D1 were not reached; no browser/device acceptance is claimed.
+- Exact code head `322d178064a53989988e267ef2c5ba398dc2a95f` also passed the same 551 tests and build in run #2051 (`48478064497`), with the same Preview HTTP 403. The correction separates the Service Token resource ID from the Client ID/Secret, but Cloudflare policy has not been provisioned or changed.
+- Next action: keep Step 1 IN PROGRESS. Add the Service Token resource ID as protected GitHub Actions secret `CF_ACCESS_SERVICE_TOKEN_ID` (never share its value in chat); then inspect the protected workflow configuration and obtain explicit approval before any Access policy write. Re-run Preview smoke after the authorized Access correction. No production merge/deployment, paid resource, Access bypass or database change.
+
+
+## 2026-12-11 — Owner cancels timebox; live Cloudflare and CI reconciliation
+
+- Owner explicitly cancelled the 20-focused-hour / three-calendar-day target. There is no replacement deadline. Preserve the complete master scope and all evidence gates; quality, security, accessibility, runtime acceptance and maintainability take priority over speed.
+- PR #13 was read from GitHub: OPEN / DRAFT / UNMERGED, targeting `website-studio-completion`. Its head branch still exists. The latest exact PR-branch CI checkpoint recorded in the control documents is `95d48187d0a093853d72df4b1c6138a1990f4b59`, run #2052 (`48478172051`): provisioner syntax PASS, 551/551 regression tests PASS, Vite production build PASS; overall workflow FAILED only at Preview smoke HTTP 403 Cloudflare Access. The connected branch-search response does not expose a branch-head SHA, so do not present that last validated SHA as an independently re-read live ref SHA.
+- Cloudflare Pages history shows the latest Preview deployment for `website-studio-step1-editor-accessibility` is deployment `aa78aa07`, created 2026-12-06, source commit `91eef6e0799056e65419ed0f33c6db2a5bfbb95d`. No newer deployment for the 95d CI head was returned. The protected Preview is still not accepted as runtime evidence.
+- Read-only Cloudflare Access inventory: the Pages Preview wildcard Access app exists and currently has only the owner-email Allow policy; that policy is app-scoped (`reusable=false`). No CI Service Auth policy is present. The named Preview Service Token exists and is enabled. No Access policy or token was changed.
+- Read-only Pages configuration shows Preview `DB` and Production `DB` both currently point to `acu-main-db`; the dedicated `acu-website-studio-preview-db` exists but is not yet bound to Pages Preview. Its D1 catalog contains 34 tables and `d1_migrations` records migrations 0001–0027 as applied. Do not enable Preview writes or run the Access provisioning workflow until Preview `DB` is rebound to the dedicated database and read back independently from Production.
+- The current `provision-preview-access.mjs` workflow is not ready to dispatch unchanged: it creates/updates app-scoped legacy policies and also changes the Pages Preview isolation variable. Refactor and test the Access policy path to use reusable policies in accordance with current Cloudflare guidance, preserve owner-only browser access plus one exact CI service-token rule, fail closed on broad/Bypass policies, and independently verify the Preview D1 binding before any write workflow is authorized.
+- Production observation: Pages currently reports successful production deployment `78370b62` from main commit `c32960650dac9eae2e090fe61e84fbf76b81aa57` on 2026-12-11 05:30 UTC. This is separate from PR #13; record it as an observed existing deployment, not as work performed in this session. Production D1 remains `acu-main-db`.
+- WS-007 remains IN PROGRESS: Quick Start source and automated validation exist; section-delete confirmation and many other destructive confirmations are present. Contextual help, a complete destructive-action acceptance matrix, and actual Preview/browser/device acceptance remain open. Next after WS-007 is WS-008 (performance budgets, telemetry policy and user-safe diagnostics), but do not advance until WS-007 is accepted.
+- This session performed read-only GitHub, Cloudflare and D1 inspection only. No secrets, bindings, policies, databases, paid services, merge, or Production deployment were changed.
+
+
+## 2026-12-11 — Exact-head validation of the reconciled audit checkpoint
+
+- Documentation checkpoint commit before this result: `a72bdcf828a819c5c028a5fbd11d93e610ad7588`.
+- GitHub Actions run #2058 (`48724437505`) checked out that exact head. Preview-provisioner syntax check PASS; regression suite **551/551 PASS, 0 failed, 0 cancelled, 0 skipped**; Vite production build PASS.
+- Overall workflow FAILED only at the final Preview smoke: HTTP 403, title `Error ・ Cloudflare Access`, cf-ray `a6823fc2bff9bd44-ATL`. The application shell and Preview runtime were not reached. This is not an application test/build failure.
+- PR #13 remains OPEN / DRAFT / UNMERGED. No Access policy, secret, binding, D1, paid resource, merge or Production deployment was changed by this validation.
+
+
+## 2026-12-11 — Owner-approved Preview isolation and Access policy changes
+
+- Owner explicitly instructed to continue Website Studio completion with no 20-hour / three-day deadline, preserving all master-plan requirements and doing a broad final audit after implementation. Safety/security/testing gates remain continuous, not deferred.
+- **Pages Preview D1 binding changed and independently read back:** Preview `DB` now points to dedicated `acu-website-studio-preview-db` (`d353b7b8-01b4-4cd4-a779-7a5eefdc2729`). Production `DB` remains `acu-main-db` (`7748e174-b1ff-4d00-ae99-33155bd2dafb`). Read-back confirmed the IDs differ.
+- **Preview isolation flag enabled:** `PREVIEW_DB_ISOLATED=true` added only to Pages Preview environment after verifying the dedicated Preview D1 binding. Production environment variables and binding were not changed.
+- **D1 migration read-back:** dedicated Preview database records migrations 0001–0027 as applied (27 migration records); the read-only query returned 27 rows.
+- **Cloudflare Access policy added:** exact CI Service Auth policy `CI Service Auth - Website Studio Preview`, decision `non_identity`, include rule references only the named `AI-CREATION-UNIVERSE-PREVIEW` service-token resource ID, precedence 2. Existing owner-only email Allow policy for `bs309796@gmail.com` remains present and verified at precedence 1. No Bypass policy was detected. No token secret was read, rotated, or exposed.
+- This is an app-scoped exact-token policy for the single Pages Preview app; it is intentionally not a broad reusable policy. Do not expand it to other applications without an explicit need and policy review.
+- **Still not yet verified:** GitHub Actions Preview smoke with the configured Client ID/Secret headers; latest deployment after the Pages binding/env change; app shell/API health; actual D1 runtime writes; browser/device acceptance. Cloudflare project config changes require a fresh Preview deployment before runtime acceptance.
+- **No Production changes:** Production D1 binding, Production env vars, main branch, paid resources, merge and Production deployment were not modified.
+
+
+## 2026-12-11 — Wrangler source-of-truth correction and WS-007 progress
+
+- Cloudflare Pages deployment inspection identified why the earlier dashboard-only D1 change did not persist across later Preview deployments: this repository has a `wrangler.jsonc`, and Cloudflare documents that when present it is the source of truth for Pages project configuration. The prior source file bound top-level `DB` to `acu-main-db`, so later deployments returned to the Production database despite the temporary dashboard override. See Cloudflare Pages Wrangler configuration guidance: https://developers.cloudflare.com/pages/functions/wrangler-configuration/.
+- Updated `wrangler.jsonc` on the feature branch: top-level (Production) `DB` remains `acu-main-db`; `env.preview.d1_databases.DB` now points to `acu-website-studio-preview-db`; Preview explicitly re-declares the Workers AI `AI` binding and sets `PREVIEW_DB_ISOLATED=true`. This is the durable source-controlled isolation fix. No main-branch or Production configuration was changed.
+- Added a regression assertion in `tests/preview-db-guard.test.js` that parses the Wrangler JSONC and verifies distinct Production/Preview D1 IDs, Preview isolation flag, and Preview AI binding.
+- Added an accessible Website Studio toolbar tool guide linked by `aria-describedby=ws-toolbar-help`. It explains Undo/Redo, local/cloud projects, media library, version history, import formats, private JSON backup, ZIP export, quality check and publishing, with explicit Owner Key and demo-only integration warnings. Added three contextual-help tests.
+- Added a destructive-action acceptance matrix test covering page/section deletion, cloud/local project deletion, media removal, blog category/article deletion, store category deletion and reversible product archiving. The first run exposed two incorrect test extraction boundaries; those test boundaries were corrected before the next run. These are static source assertions, not a substitute for real interaction acceptance.
+- The correct Cloudflare Pages branch alias returned by the successful deployment is `https://website-studio-step1-editor.ai-creation-universe.pages.dev` (Cloudflare truncates the long branch name). The smoke script and workflow were corrected from the nonexistent full branch-name hostname.
+- Exact-head run #2071 (`48725810018`, head `f8ed36327371befc3f02ad59c43211b08d0105fc`) reports **558 tests PASS, 0 FAIL** and build PASS. Its smoke reached the app shell but Preview API health returned HTTP 503 because that commit predates the durable Wrangler environment override; this run is not acceptance evidence for the corrected config.
+- The durable Wrangler override, corrected smoke hostname, and matching tests are in subsequent commits. Await their exact-head CI and Preview deployment read-back before claiming isolation is live.
+- WS-007 remains IN PROGRESS. Contextual help and source-level destructive-action coverage have advanced; keyboard/screen-reader/touch/browser acceptance remains outstanding.
+
+
+## 2026-12-11 — Exact-head Preview acceptance milestone
+
+- GitHub Actions run #2074 (`48726005822`) checked exact commit `fb33689f16c2c7fd89ca2f1f6e3c46769c3981b4`: **559/559 automated tests PASS, 0 FAIL; Preview Access provisioner syntax PASS; Vite production build PASS; authenticated Preview smoke PASS.**
+- The authenticated smoke reached the real branch alias `https://website-studio-step1-editor.ai-creation-universe.pages.dev`, verified the `AI Creation Universe` app shell and root element, loaded the built JavaScript bundle, and called `/api/preview-health`. The API returned HTTP 503 for the first three attempts while deployment/binding propagation completed, then HTTP 200 on attempt 4; the smoke explicitly confirmed `success=true`, `preview=true`, `databaseAvailable=true`, and `previewDatabaseIsolated=true`.
+- Cloudflare deployment `fbcdc7ee-4d3f-4312-a71f-8b12409681c4` (short ID `fbcdc7ee`) is SUCCESS for commit `fb33689f16c2c7fd89ca2f1f6e3c46769c3981b4`. Its deployment snapshot independently reports Preview D1 ID `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`, `PREVIEW_DB_ISOLATED=true`, and AI binding `AI`. The branch alias is the truncated hostname above.
+- This is first verified real Preview smoke after resolving the HTTP 403 and 404 blockers and correcting the Wrangler source-of-truth configuration. It proves app shell, JS bundle and isolated D1 health endpoint availability; it does **not** yet prove full interactive editor, live Gemini generation, publish, form submission, custom domain, or real-device acceptance.
+- WS-007 remains IN PROGRESS pending final keyboard/screen-reader/touch/browser/device acceptance and any issues found there. Contextual help guide and static destructive-action coverage are now in source and included in the 559-test passing suite.
+- The next exact feature-branch head after this run includes additional documentation-only reconciliation commits and is being revalidated separately. PR #13 remains OPEN / DRAFT / UNMERGED; no Production/main merge or deployment was performed.
+
+
+## 2026-12-11 — Expanded WS-007 confirmation matrix and latest CI
+
+- Page deletion confirmation now explicitly states that all sections are deleted, the action cannot be undone, and a project backup should be saved first.
+- Expanded the destructive-action acceptance matrix to include template replacement, permanent Owner Inbox message deletion, shared custom-domain removal, shared primary-domain promotion, Pages custom-domain removal, and Cash on Delivery payment marking, in addition to page/section/cloud/local/media/blog/store actions.
+- Exact-head GitHub Actions run #2082 (`48726339919`) checked commit `30b9539c2d781f8afe5ce1a09d47c8e468ed99ef`: **564/564 automated tests PASS, 0 FAIL; Preview provisioner syntax PASS; Vite production build PASS; authenticated Preview smoke PASS.**
+- Smoke result: actual app shell title `AI Creation Universe`, root element present, JS bundle fetched, `/api/preview-health` returned HTTP 200, and the endpoint confirmed isolated Preview D1. No Access 403 or branch-alias 404.
+- Cloudflare deployment for exact commit `30b9539c2d781f8afe5ce1a09d47c8e468ed99ef` is in progress at the time of this record; its deployment snapshot already reports dedicated Preview D1 `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`, `PREVIEW_DB_ISOLATED=true`, and AI binding `AI`. Await final deploy-stage read-back.
+- WS-007 remains IN PROGRESS: static test coverage and tool guidance are advanced, but interactive keyboard, screen-reader, touch, cross-browser and real-device acceptance remains open. The 564 automated tests do not replace those acceptance checks.
+
+
+## 2026-12-11 — Latest WS-007 source and exact-head revalidation
+
+- Page deletion confirmation now includes the full impact (page and all sections removed), irreversibility, and a backup-first recommendation.
+- GitHub Actions run #2085 (`48726452009`) checked exact commit `8c8b245d7722a94e13adeeadbac00e785a75ef73`: **564/564 tests PASS, 0 FAIL; Vite production build PASS; authenticated Preview smoke PASS.** Preview API health returned HTTP 200 and confirmed the isolated D1.
+- The task register now reflects current WS-006/WS-007 and editor keyboard/touch/history evidence. WS-007 remains IN PROGRESS because actual keyboard/screen-reader/touch/browser/device acceptance is not yet recorded. Do not mark it complete based solely on source-level assertions.
+
+
+## 2026-12-11 — Exact-head CI and authenticated Preview smoke follow-up
+
+- Current branch HEAD verified as `8c8b245d7722a94e13adeeadbac00e785a75ef73`; PR #13 remains OPEN / DRAFT / UNMERGED. Production `main` remains unchanged.
+- Exact-head GitHub Actions run #2085 (`48726452009`) checked out this HEAD and completed SUCCESS: **564/564 regression tests PASS, 0 FAIL; Preview Access provisioner syntax PASS; Vite production build PASS; authenticated Cloudflare Preview smoke PASS.**
+- Smoke log confirms app-shell fetch succeeded, built JavaScript bundle loaded, `/api/preview-health` returned HTTP 200, and the isolated Preview D1 health check passed. The previous 403 Access denial and 404 branch-alias error did not recur.
+- Cloudflare Pages deployment record for this exact HEAD (`2c29d6b9-646e-49d6-87fc-dcc287b48a02`, URL `https://2c29d6b9.ai-creation-universe.pages.dev`) was still reported as active/build at the latest read-back. Therefore the GitHub smoke is green, but final Cloudflare deployment-stage SUCCESS for this exact deployment must still be independently rechecked before claiming deployment completion.
+- Preview D1 remains the dedicated database `acu-website-studio-preview-db` (`d353b7b8-01b4-4cd4-a779-7a5eefdc2729`); Production D1 remains `acu-main-db` (`7748e174-b1ff-4d00-ae99-33155bd2dafb`). Preview migrations 0001–0027 were previously read back as applied.
+- WS-007 remains IN PROGRESS. Its accessible toolbar guide and expanded destructive-action confirmation test matrix are implemented and included in the 564-test passing suite. Real interactive keyboard, screen-reader, touch, cross-browser and device acceptance remain open; do not mark WS-007 DONE from static tests alone.
+- Next granular task after WS-007 is WS-008 (performance budgets, telemetry policy and user-safe diagnostics), currently PENDING. Do not start it as complete until WS-007 acceptance is closed and the register is updated.
+- No Production merge/deployment, paid service, Access bypass, or Production DB change was made.
+
+
+## 2026-12-11 — WS-007 precise page-reorder announcements
+
+- Accessibility audit confirmed that Pages Manager and Section Manager already provide semantic native up/down buttons as keyboard/touch alternatives to drag-and-drop, with boundary disabling and instructional descriptions. This supports touch devices without relying on native drag gestures; real-device acceptance remains pending.
+- Improved both page reorder paths (up/down buttons and drag/drop): the live feedback now names the moved page and announces its exact new position, e.g. “Home moved to position 2 of 5”, matching the existing section-reorder announcement. This gives screen-reader users useful position context rather than a generic “Page order updated” message.
+- Added regression assertions for both page-reorder announcement paths. Source commit `fc59bcc3205ad9f9ef659cf7aa05c5701cb5ab4b`; test commit and exact CI head `69ad3076643f9e35f1a8c4b7eb7ee8e3303fb0d5`.
+- Exact-head Actions run #2102 (`48730001064`) completed SUCCESS: **565/565 tests PASS, 0 FAIL; Preview Access provisioner syntax PASS; Vite production build PASS; authenticated Cloudflare Preview smoke PASS**. Smoke log confirms Preview API health HTTP 200 and isolated Preview D1 health.
+- WS-007 remains IN PROGRESS. Automated source/regression checks do not replace manual keyboard, screen-reader, touch, cross-browser and real-device acceptance. PR #13 remains OPEN/DRAFT/UNMERGED; Production `main`, Production D1 and production deployment remain untouched. No paid resource or secret change.
+
+
+## 2026-12-11 — WS-007 deletion focus restoration and exact-head CI #2109
+
+- Added post-deletion focus restoration for Pages Manager and Section Manager headings. Before deleting a page or section, the editor records the corresponding manager heading as the focus target; after the state update, the heading receives focus. Both headings expose stable IDs and programmatic focusability. Source commit: `d02846c47d49ca1400d5cf4b9e1a6317d20fb364`.
+- Added regression coverage for both cases (page deletion returns focus to Pages Manager; section deletion returns focus to Section Manager). Test commit: `cb50cada82995b79155317ab0b6ee8aa8cbb96b2`.
+- Corrected two stale regression selectors that still expected the old “Pages Manager” / “Section Manager” heading structure: `tests/website-studio-page-selection.test.js` commit `258e1165`; `tests/website-studio-reorder-accessibility.test.js` commit `d6ffb697`.
+- Exact active branch HEAD: `d6ffb697e27f1135ed7f8a59c9caa277911657ce`. GitHub Actions run #2109 (`48732718977`) checked this exact HEAD and completed SUCCESS: **567/567 automated tests PASS, 0 FAIL; Vite production build PASS; Preview provisioner syntax PASS; authenticated Cloudflare Preview smoke PASS; Preview API health HTTP 200; dedicated Preview D1 isolation/health confirmed.**
+- WS-007 and WS-ED-007 remain IN PROGRESS. Automated tests do not replace real keyboard traversal, TalkBack/screen-reader announcements, touch, cross-browser, tablet/desktop and destructive-action recovery acceptance. Do not mark DONE until those manual checks are recorded.
+- PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1 and production deployment remain untouched. Nexus remains separate. No paid service, new secret, Access bypass, DNS change or billable resource was used.
+- Next action: synchronize this checkpoint across the DB, Ledger and Task Register (this entry), then continue WS-007 manual acceptance in the protected Preview. WS-008 stays PENDING until WS-007 is accepted.
+
+
+## 2026-12-11 — WS-ED-007 post-fix source-path audit
+
+- Re-read the active-branch editor source and the focused deletion/accessibility regression tests after the #2109 checkpoint. Confirmed that both delete handlers set their intended manager-heading focus target before applying the state update; the shared effect clears the pending target and calls `focus()` after the relevant page/section state changes. The Pages Manager and Section Manager headings are programmatically focusable.
+- Confirmed the exact-head workflow's single `test-and-build` job completed successfully, including regression tests, Vite build and authenticated Preview smoke.
+- No new source defect was established by this static review; therefore no speculative code change was made. This audit does not prove actual browser focus behavior or screen-reader announcement quality. WS-ED-007 / WS-007 remain IN PROGRESS pending manual Preview/device acceptance.
+- Next work: continue the dependency-ready Step 1 audit, starting with WS-006 loading/error/recovery states; keep WS-008 pending until WS-007 acceptance is closed.
+
+
+## 2026-12-11 — WS-006 asynchronous loading lifecycle regression guard
+
+- Audited the active Website Studio source and existing workflow-feedback tests. Confirmed 33 asynchronous Blog CMS, Store Manager, Owner Inbox, Cloud Project, and shared-release operations enter a loading state, handle failures, and reset their corresponding busy state in `finally`. Existing accessible live loading announcements and first-use/filtered-empty distinctions are also covered by the focused test file.
+- Added a regression test enumerating all 33 operations and asserting each has a busy-state start, error handling, and a `finally` reset. Test commit: `4732c7e47042a6519498e6bc535c11cb66e513bc` initially exposed an escaping/syntax defect in the new assertion (run #2116 failed before the suite could load); corrected the test in commit `e947fe2f002b9562b70a54a8601e9d82eb4986b5`.
+- Exact-head GitHub Actions run #2117 (`48743072684`) on `e947fe2f002b9562b70a54a8601e9d82eb4986b5` completed SUCCESS: **568/568 tests PASS, 0 FAIL; Preview provisioner syntax PASS; Vite production build PASS; authenticated Cloudflare Preview smoke PASS.**
+- This is source/regression evidence only. WS-006 remains IN PROGRESS pending manual keyboard/screen-reader/mobile operation checks and real failure/recovery acceptance in Preview. WS-007 / WS-ED-007 also remain IN PROGRESS pending manual accessibility acceptance. Do not mark either DONE from static tests alone.
+- PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1 and production deployment remain untouched. Nexus remains separate. No paid services, secrets, Access bypass or billable resources were changed.
+- Next: continue the ordered Step 1 audit; keep WS-008 pending until WS-007 acceptance is closed.
+
+
+## 2026-12-11 — WS-ED-009 Undo/Redo toolbar and shortcut regression guards
+
+- Audited the existing `src/studio/website-history.js` transitions and the Website Studio React integration. The implementation retains a 50-snapshot cap, safe empty-stack no-ops, redo-branch clearing after a new edit, ref-backed stack reads, and resets history when a project/backup/version is replaced (including same-ID replacement). Native text-field/contenteditable undo is intentionally not intercepted.
+- Added two focused regression tests: (1) Undo/Redo toolbar controls retain clear visible names and disable at empty history boundaries; (2) keyboard history shortcuts are scoped to the Website Studio workspace, call `preventDefault` only for a recognized action, and remove the listener on cleanup. Test commit: `5b0661fc65b63b60ceab76b17d4b11bee4df793d`.
+- Exact-head GitHub Actions run #2121 (`48743278393`) on `5b0661fc65b63b60ceab76b17d4b11bee4df793d` completed SUCCESS: **570/570 tests PASS, 0 FAIL; Preview provisioner syntax PASS; Vite production build PASS; authenticated Cloudflare Preview smoke PASS.**
+- WS-ED-009 remains IN PROGRESS because real interactive edit→undo→redo sequences, native text editing preservation, project switching, import/load reset, reload persistence and keyboard acceptance still require browser/Preview checks. Do not mark DONE based on source-level tests alone.
+- PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1 and production deployment remain untouched. No paid service, secret, Access bypass or billable resource changed.
+
+
+## 2026-12-11 — WS-ED-008 mobile toolbar touch-target improvement
+
+- Mobile CSS audit found a mismatch: Layers & Structure page/section controls already had 44px minimum touch targets at the <=700px breakpoint, but the Website Studio toolbar retained a 36px minimum.
+- Updated the <=700px mobile rule so Website Studio toolbar buttons also have `min-height: 44px` and `touch-action: manipulation`; desktop toolbar sizing remains unchanged. Source commit: `34c155579f740bb3790e751701a86d0cd5bf4cca`.
+- Added `tests/website-studio-touch-targets.test.js` to guard the mobile toolbar and page/section 44px rules and the desktop 36px baseline. Test commit: `49e745feb93f85caf35b99b90f3a5fb30e24e1b5`.
+- Exact-head GitHub Actions run #2126 (`48743579163`) on `49e745feb93f85caf35b99b90f3a5fb30e24e1b5` completed SUCCESS: **573/573 tests PASS, 0 FAIL; Preview provisioner syntax PASS; Vite production build PASS; authenticated Cloudflare Preview smoke PASS.**
+- WS-ED-008 remains IN PROGRESS pending actual Android/tablet touch testing, orientation/responsive layout checks and confirmation that the larger toolbar remains usable on small screens. Automated CSS assertions do not replace physical-device acceptance.
+- PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1 and production deployment remain untouched. No paid services, secrets, Access bypass or billable resources changed.
+
+
+## 2026-12-11 — WS-ED-014 failed HTML import preservation guard
+
+- Audited the standalone HTML import handler. It parses and normalizes the candidate before calling `replaceWebsiteAndResetHistory`; on parse/read/size failure the catch path only reports the error, leaving the current Website Studio project and history untouched.
+- Added a regression test to lock that failure boundary: parse must succeed before project replacement, and the catch block must not replace the project, set a new website, rename the project or change the active page. Test commit: `bef904f2a13ecdf93f6ec81794b66fb39a8e48f6`; corrected the handler-boundary test string in `3c46cb7bf205caf8bc1612ad07c5f6c92a83d1d6`.
+- Exact-head GitHub Actions run #2131 (`48743920537`) on `3c46cb7bf205caf8bc1612ad07c5f6c92a83d1d6` completed SUCCESS: **574/574 tests PASS, 0 FAIL; Preview provisioner syntax PASS; Vite production build PASS; authenticated Cloudflare Preview smoke PASS.**
+- WS-ED-014 remains IN PROGRESS pending manual standalone HTML import, missing-asset warning, rendered preview, export and failure-preservation checks in a real browser/device. This test covers the source-level failure guard only.
+- PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1 and production deployment remain untouched. No paid services, secrets, Access bypass or billable resources changed.

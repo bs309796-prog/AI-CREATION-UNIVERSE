@@ -1,0 +1,286 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { onRequestGet, onRequestPost } from "../functions/api/website-store.js";
+
+const PROJECT = "123e4567-e89b-42d3-a456-426614174000";
+const OWNER = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijk";
+async function hash(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+function req(body) {
+  return new Request("https://preview.example/api/website-store", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.10" },
+    body: JSON.stringify(body)
+  });
+}
+function mock(ownerHash) {
+  const products = [], categories = [], orders = [], orderItems = [];
+  let settings = { store_name: "Demo Store", currency: "INR", cod_enabled: 1, shipping_fee_minor: 500, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 };
+  const db = {
+    products, categories, orders, orderItems,
+    get settings() { return settings; },
+    set settings(value) { settings = value; },
+    prepare(sql) {
+      const query = sql.replace(/\s+/g, " ").trim();
+      return {
+        bind(...values) {
+          return {
+            async first() {
+              if (query.includes("SELECT owner_key_hash")) return { owner_key_hash: ownerHash };
+              if (query.includes("SELECT * FROM website_store_products WHERE project_id=? AND slug=?")) return products.find(item => item.project_id === values[0] && item.slug === values[1] && item.is_active === 1) || null;
+              if (query.includes("SELECT currency,cod_enabled")) return settings;
+              if (query.includes("SELECT store_name,currency")) return settings;
+              if (query.includes("INSERT INTO website_store_order_rate_limits")) return { attempt_count: 1 };
+              if (query.includes("SELECT id,project_id,sku,name,price_minor")) return products.find(item => item.id === values[0] && item.project_id === values[1] && item.is_active === 1) || null;
+              if (query.includes("SELECT id FROM website_store_categories")) return categories.find(item => item.id === values[0] && item.project_id === values[1]) || null;
+              if (query.includes("SELECT status,payment_status FROM website_store_orders")) return orders.find(item => item.id === values[0] && item.project_id === values[1]) || null;
+              if (query.includes("SELECT status FROM website_store_orders")) return orders.find(item => item.id === values[0] && item.project_id === values[1]) || null;
+              if (query.includes("SELECT * FROM website_store_products WHERE id")) return products.find(item => item.id === values[0] && item.project_id === values[1]) || null;
+              return null;
+            },
+            async all() {
+              if (query.includes("website_store_products")) return { results: products.filter(item => item.project_id === values[0] && (!query.includes("is_active=1") || item.is_active === 1)) };
+              if (query.includes("website_store_categories")) return { results: categories.filter(item => item.project_id === values[0]) };
+              if (query.includes("website_store_orders")) return { results: orders.filter(item => item.project_id === values[0]) };
+              if (query.includes("website_store_order_items")) return { results: orderItems.filter(item => item.order_id === values[0]) };
+              return { results: [] };
+            },
+            async run() {
+              if (query.startsWith("UPDATE website_store_orders SET status=")) {
+                const [status, updated_at, id, project_id, expected_status] = values;
+                const order = orders.find(item => item.id === id && item.project_id === project_id && item.status === expected_status);
+                if (!order) return { meta: { changes: 0 } };
+                Object.assign(order, { status, updated_at });
+                return { meta: { changes: 1 } };
+              }
+              if (query.startsWith("UPDATE website_store_orders SET payment_status=")) {
+                const [payment_status, updated_at, id, project_id, expected_status, expected_payment_status] = values;
+                const order = orders.find(item => item.id === id && item.project_id === project_id && item.status === expected_status && item.payment_status === expected_payment_status);
+                if (!order) return { meta: { changes: 0 } };
+                Object.assign(order, { payment_status, updated_at });
+                return { meta: { changes: 1 } };
+              }
+              if (query.startsWith("INSERT INTO website_store_categories")) {
+                const [id, project_id, name, slug, created_at, updated_at] = values;
+                categories.push({ id, project_id, name, slug, created_at, updated_at });
+                return { meta: { changes: 1 } };
+              }
+              if (query.startsWith("UPDATE website_store_categories")) {
+                const [name, slug, updated_at, id, project_id] = values;
+                const category = categories.find(item => item.id === id && item.project_id === project_id);
+                if (!category) return { meta: { changes: 0 } };
+                Object.assign(category, { name, slug, updated_at });
+                return { meta: { changes: 1 } };
+              }
+              if (query.startsWith("DELETE FROM website_store_categories")) {
+                const [id, project_id] = values;
+                const index = categories.findIndex(item => item.id === id && item.project_id === project_id);
+                if (index < 0) return { meta: { changes: 0 } };
+                categories.splice(index, 1);
+                products.forEach(product => { if (product.category_id === id) product.category_id = null; });
+                return { meta: { changes: 1 } };
+              }
+              if (query.startsWith("INSERT INTO website_store_products")) {
+                const [id, project_id, category_id, sku, slug, name, description, image_url, price_minor, compare_at_minor, currency, inventory_quantity, is_active, created_at, updated_at] = values;
+                products.push({ id, project_id, category_id, sku, slug, name, description, image_url, price_minor, compare_at_minor, currency, inventory_quantity, is_active, created_at, updated_at });
+                return { meta: { changes: 1 } };
+              }
+              if (query.startsWith("INSERT INTO website_store_settings")) {
+                const [project_id, store_name, currency, cod_enabled, shipping_fee_minor, tax_rate_bps, tax_label, tax_shipping_enabled] = values;
+                settings = { project_id, store_name, currency, cod_enabled, shipping_fee_minor, tax_rate_bps, tax_label, tax_shipping_enabled };
+                return { meta: { changes: 1 } };
+              }
+              if (query.startsWith("INSERT INTO website_store_orders")) {
+                const [id, project_id, order_number, customer_name, customer_email, customer_phone, shipping_address_json, currency, subtotal_minor, shipping_minor, tax_minor, tax_rate_bps, tax_label, total_minor, customer_note, created_at, updated_at] = values;
+                orders.push({ id, project_id, order_number, customer_name, customer_email, customer_phone, shipping_address_json, currency, subtotal_minor, shipping_minor, tax_minor, tax_rate_bps, tax_label, total_minor, payment_method: "cash_on_delivery", payment_status: "unpaid", status: "placed", customer_note, created_at, updated_at });
+                return { meta: { changes: 1 } };
+              }
+              if (query.startsWith("INSERT INTO website_store_order_items")) {
+                const [id, project_id, order_id, product_id, product_name_snapshot, sku_snapshot, unit_price_minor, quantity, line_total_minor] = values;
+                const product = products.find(item => item.id === product_id && item.project_id === project_id);
+                if (!product || !product.is_active || (product.inventory_quantity != null && product.inventory_quantity < quantity)) throw new Error("PRODUCT_UNAVAILABLE_OR_OUT_OF_STOCK");
+                if (product.inventory_quantity != null) product.inventory_quantity -= quantity;
+                orderItems.push({ id, project_id, order_id, product_id, product_name_snapshot, sku_snapshot, unit_price_minor, quantity, line_total_minor });
+                return { meta: { changes: 1 } };
+              }
+              return { meta: { changes: 0 } };
+            }
+          };
+        }
+      };
+    },
+    async batch(statements) {
+      for (const statement of statements) await statement.run();
+      return [];
+    }
+  };
+  return db;
+}
+
+test("public Store API requires a valid Website ID", async () => {
+  const response = await onRequestGet({ request: new Request("https://site.test/api/website-store"), env: { DB: {} } });
+  assert.equal(response.status, 400);
+});
+test("Store owner actions reject an incorrect Owner Key", async () => {
+  const db = mock(await hash("incorrect-but-long-owner-key-1234567890"));
+  const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "list_products" }), env: { DB: db } });
+  assert.equal(response.status, 401);
+});
+test("Store owner can create categories and validated products", async () => {
+  const db = mock(await hash(OWNER));
+  const categoryResponse = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "create_category", name: "Accessories" }), env: { DB: db } });
+  assert.equal(categoryResponse.status, 201);
+  const category = (await categoryResponse.json()).category;
+  const productResponse = await onRequestPost({ request: req({
+    projectId: PROJECT, ownerKey: OWNER, action: "create_product", name: "Gaming Mouse",
+    priceMinor: 129900, currency: "INR", inventoryQuantity: 12, isActive: true,
+    categoryId: category.id, imageUrl: "https://images.example/mouse.png"
+  }), env: { DB: db } });
+  assert.equal(productResponse.status, 201);
+  assert.equal(db.products[0].price_minor, 129900);
+  assert.equal(db.products[0].is_active, 1);
+});
+test("Store rejects unsafe image URLs and negative prices", async () => {
+  const db = mock(await hash(OWNER));
+  const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "create_product", name: "Bad", priceMinor: -1, imageUrl: "javascript:alert(1)" }), env: { DB: db } });
+  assert.equal(response.status, 400);
+});
+test("Store settings validate currency, shipping fee and tax rate", async () => {
+  const db = mock(await hash(OWNER));
+  const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "update_settings", currency: "TOOLONG", shippingFeeMinor: -1, taxRateBps: 10001 }), env: { DB: db } });
+  assert.equal(response.status, 400);
+});
+test("Cash-on-delivery checkout calculates the server-side total and reserves stock", async () => {
+  const db = mock(null);
+  db.products.push({ id: "product-0001", project_id: PROJECT, sku: "SKU-1", name: "Mouse", price_minor: 10000, currency: "INR", inventory_quantity: 8, is_active: 1 });
+  const response = await onRequestPost({ request: req({
+    projectId: PROJECT, action: "place_order", paymentMethod: "cash_on_delivery",
+    customer: { name: "Buyer", email: "buyer@example.com", phone: "+919876543210" },
+    shippingAddress: { line1: "12 Main Road", city: "Jaipur", postalCode: "302001", country: "India" },
+    items: [{ productId: "product-0001", quantity: 2 }]
+  }), env: { DB: db } });
+  const data = await response.json();
+  assert.equal(response.status, 201);
+  assert.equal(data.order.subtotalMinor, 20000);
+  assert.equal(data.order.shippingMinor, 500);
+  assert.equal(data.order.totalMinor, 20500);
+  assert.equal(data.order.paymentStatus, "unpaid");
+  assert.equal(db.products[0].inventory_quantity, 6);
+  assert.equal(db.orders.length, 1);
+});
+test("Store checkout applies configured tax server-side and snapshots the rule on the order", async () => {
+  const db = mock(await hash(OWNER));
+  db.products.push({ id: "product-0001", project_id: PROJECT, sku: "SKU-1", name: "Mouse", price_minor: 10000, currency: "INR", inventory_quantity: 8, is_active: 1 });
+  db.settings = { store_name: "Demo Store", currency: "INR", cod_enabled: 1, shipping_fee_minor: 500, tax_rate_bps: 750, tax_label: "GST", tax_shipping_enabled: 1 };
+  const response = await onRequestPost({ request: req({ projectId: PROJECT, action: "place_order", paymentMethod: "cash_on_delivery", customer: { name: "Buyer", email: "buyer@example.com", phone: "+919876543210" }, shippingAddress: { line1: "12 Main Road", city: "Jaipur", postalCode: "302001", country: "India" }, items: [{ productId: "product-0001", quantity: 2 }] }), env: { DB: db } });
+  const data = await response.json();
+  assert.equal(response.status, 201);
+  assert.equal(data.order.subtotalMinor, 20000);
+  assert.equal(data.order.shippingMinor, 500);
+  assert.equal(data.order.taxMinor, 1538);
+  assert.equal(data.order.taxLabel, "GST");
+  assert.equal(data.order.totalMinor, 22038);
+  assert.equal(db.orders[0].tax_rate_bps, 750);
+  const orderList = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "list_orders" }), env: { DB: db } });
+  const listed = await orderList.json();
+  assert.equal(orderList.status, 200);
+  assert.equal(listed.orders[0].taxMinor, 1538);
+  assert.equal(listed.orders[0].taxRateBps, 750);
+  assert.equal(listed.orders[0].taxLabel, "GST");
+});
+
+test("Store checkout refuses to proceed without trusted Cloudflare client IP", async () => {
+  const db = mock(null);
+  const request = new Request("https://preview.example/api/website-store", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ projectId: PROJECT, action: "place_order", paymentMethod: "cash_on_delivery", customer: { name: "Buyer", email: "buyer@example.com", phone: "+919876543210" }, shippingAddress: { line1: "12 Main Road", city: "Jaipur", postalCode: "302001", country: "India" }, items: [{ productId: "product-0001", quantity: 1 }] })
+  });
+  const response = await onRequestPost({ request, env: { DB: db } });
+  assert.equal(response.status, 503);
+});
+
+
+test("public Store product detail responses include verified-origin CORS headers", async () => {
+  const db = mock(null);
+  db.products.push({ id: "product-0001", project_id: PROJECT, sku: "SKU-1", slug: "gaming-mouse", name: "Gaming Mouse", description: "Wireless mouse", image_url: "https://images.example/mouse.png", price_minor: 129900, compare_at_minor: null, currency: "INR", inventory_quantity: 12, is_active: 1 });
+  const request = new Request("https://preview.example/api/website-store?projectId=" + PROJECT + "&productSlug=gaming-mouse", { headers: { Origin: "https://preview.example" } });
+  const response = await onRequestGet({ request, env: { DB: db } });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), "https://preview.example");
+  assert.equal((await response.json()).product.slug, "gaming-mouse");
+});
+
+test("missing public Store product detail responses also include verified-origin CORS headers", async () => {
+  const db = mock(null);
+  const request = new Request("https://preview.example/api/website-store?projectId=" + PROJECT + "&productSlug=missing", { headers: { Origin: "https://preview.example" } });
+  const response = await onRequestGet({ request, env: { DB: db } });
+  assert.equal(response.status, 404);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), "https://preview.example");
+});
+
+
+test("Store owner can rename and delete only categories belonging to the current website", async () => {
+  const db = mock(await hash(OWNER));
+  const created = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "create_category", name: "Old Name" }), env: { DB: db } });
+  const category = (await created.json()).category;
+  const renamed = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "update_category", id: category.id, name: "New Name" }), env: { DB: db } });
+  assert.equal(renamed.status, 200);
+  assert.equal((await renamed.json()).category.name, "New Name");
+  const foreignDelete = await onRequestPost({ request: req({ projectId: "223e4567-e89b-42d3-a456-426614174000", ownerKey: OWNER, action: "delete_category", id: category.id }), env: { DB: db } });
+  assert.equal(foreignDelete.status, 404);
+  const deleted = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "delete_category", id: category.id }), env: { DB: db } });
+  assert.equal(deleted.status, 200);
+  assert.equal(db.categories.length, 0);
+});
+
+
+test("Store owner order listing includes purchased line-item snapshots", async () => {
+  const db = mock(await hash(OWNER));
+  db.orders.push({ id: "order-0004", project_id: PROJECT, order_number: "ACU-0004", status: "placed", payment_status: "unpaid", shipping_address_json: "{}" });
+  db.orderItems.push({ order_id: "order-0004", project_id: PROJECT, product_name_snapshot: "Gaming Mouse", sku_snapshot: "MOUSE-01", unit_price_minor: 129900, quantity: 2, line_total_minor: 259800 });
+  const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "list_orders" }), env: { DB: db } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.orders[0].items.length, 1);
+  assert.equal(data.orders[0].items[0].product_name_snapshot, "Gaming Mouse");
+  assert.equal(data.orders[0].items[0].quantity, 2);
+  assert.equal(data.orders[0].items[0].line_total_minor, 259800);
+});
+
+test("Store order status updates use compare-and-set to prevent stale concurrent transitions", async () => {
+  const db = mock(await hash(OWNER));
+  db.orders.push({ id: "order-0001", project_id: PROJECT, status: "placed", payment_status: "unpaid" });
+  const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "update_order_status", id: "order-0001", status: "confirmed" }), env: { DB: db } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.status, "confirmed");
+  assert.equal(data.paymentStatus, "unpaid");
+  assert.equal(db.orders[0].status, "confirmed");
+  assert.equal(db.orders[0].payment_status, "unpaid");
+});
+test("delivering a COD order does not falsely mark its payment collected", async () => {
+  const db = mock(await hash(OWNER));
+  db.orders.push({ id: "order-0002", project_id: PROJECT, status: "shipped", payment_status: "unpaid" });
+  const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "update_order_status", id: "order-0002", status: "delivered" }), env: { DB: db } });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.status, "delivered");
+  assert.equal(data.paymentStatus, "unpaid");
+  assert.equal(db.orders[0].payment_status, "unpaid");
+});
+
+test("owner can confirm COD collection only after delivery", async () => {
+  const db = mock(await hash(OWNER));
+  db.orders.push({ id: "order-0003", project_id: PROJECT, status: "shipped", payment_status: "unpaid" });
+  const early = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "mark_order_paid", id: "order-0003" }), env: { DB: db } });
+  assert.equal(early.status, 409);
+  assert.equal(db.orders[0].payment_status, "unpaid");
+  db.orders[0].status = "delivered";
+  const paid = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "mark_order_paid", id: "order-0003" }), env: { DB: db } });
+  assert.equal(paid.status, 200);
+  assert.equal((await paid.json()).paymentStatus, "paid");
+  assert.equal(db.orders[0].payment_status, "paid");
+});
+

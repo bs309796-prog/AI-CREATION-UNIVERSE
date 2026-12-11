@@ -5,24 +5,180 @@ on:
     branches:
       - main
       - website-studio-completion
-  pull_request:
-    branches:
-      - main
+      - website-studio-safe-reconcile-2026-12-11
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: "Run validation only or the separately protected Preview Access setup"
+        required: true
+        default: validate
+        type: choice
+        options:
+          - validate
+          - preview-access
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    if: (github.event_name == 'workflow_dispatch' && inputs.operation == 'validate') || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/website-studio-completion' || github.ref == 'refs/heads/website-studio-safe-reconcile-2026-12-11'))
     name: Install dependencies and build app
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
+      - name: Check Preview provisioning script syntax
+        run: |
+          node --check scripts/provision-preview-d1.mjs
+          node --check scripts/provision-preview-shared-hosting.mjs
+          node --check scripts/provision-preview-access.mjs
       - name: Run Website Studio regression tests
         run: npm test
       - name: Build production app
         run: npm run build
+
+  provision-preview-d1:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/website-studio-completion'
+    name: Provision isolated Preview D1 only
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Check Cloudflare credentials are configured
+        id: credentials
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CF_API_TOKEN" ] && [ -n "$CF_ACCOUNT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## Preview D1 provisioning is waiting for Cloudflare credentials"
+              echo
+              echo "Add GitHub Actions secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID."
+              echo "The token requires D1 Write and Pages Write permissions."
+              echo "No Cloudflare resource was created or changed by this run."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Cloudflare credentials are not configured; Preview D1 provisioning was safely skipped."
+          fi
+      - name: Create isolated Preview D1, apply migrations, and bind Pages Preview
+        if: steps.credentials.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/provision-preview-d1.mjs
+  provision-preview-shared-hosting-d1:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/website-studio-completion'
+    name: Prepare isolated Shared Hosting Preview D1 without R2
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Check Cloudflare credentials are configured
+        id: credentials
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CF_API_TOKEN" ] && [ -n "$CF_ACCOUNT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Cloudflare credentials are missing; isolated shared-hosting D1 preparation was safely skipped."
+          fi
+      - name: Create/verify isolated D1 and apply migrations only
+        if: steps.credentials.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          D1_ONLY: "true"
+        run: node scripts/provision-preview-shared-hosting.mjs
+
+  provision-preview-shared-hosting:
+    # Disabled under the zero-budget rule until the owner explicitly authorizes
+    # R2/Worker provisioning and any associated account-level spending.
+    if: false
+    name: Provision isolated Shared Hosting Preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Check Cloudflare credentials are configured
+        id: credentials
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CF_API_TOKEN" ] && [ -n "$CF_ACCOUNT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Cloudflare credentials are missing; isolated Shared Hosting Preview provisioning was safely skipped."
+          fi
+      - name: Create isolated Preview D1/R2 and deploy disabled Worker
+        if: steps.credentials.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/provision-preview-shared-hosting.mjs
+
+  provision-preview-access:
+    if: github.event_name == 'workflow_dispatch' && inputs.operation == 'preview-access'
+    name: Protect Website Studio Preview with Cloudflare Access
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Check required Access configuration
+        id: credentials
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIEW_ACCESS_EMAIL: ${{ secrets.PREVIEW_ACCESS_EMAIL }}
+          CF_ACCESS_SERVICE_TOKEN_ID: ${{ secrets.CF_ACCESS_SERVICE_TOKEN_ID }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: |
+          if [ -n "$CF_API_TOKEN" ] && [ -n "$CF_ACCOUNT_ID" ] && [ -n "$PREVIEW_ACCESS_EMAIL" ] && [ -n "$CF_ACCESS_SERVICE_TOKEN_ID" ] && [ -n "$CF_ACCESS_CLIENT_ID" ] && [ -n "$CF_ACCESS_CLIENT_SECRET" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Add PREVIEW_ACCESS_EMAIL, CF_ACCESS_SERVICE_TOKEN_ID, CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET as GitHub Actions secrets before configuring owner and CI Preview Access."
+          fi
+      - name: Create and verify owner and CI Service Auth policies
+        if: steps.credentials.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIEW_ACCESS_EMAIL: ${{ secrets.PREVIEW_ACCESS_EMAIL }}
+          CF_ACCESS_SERVICE_TOKEN_ID: ${{ secrets.CF_ACCESS_SERVICE_TOKEN_ID }}
+        run: node scripts/provision-preview-access.mjs
