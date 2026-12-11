@@ -4,6 +4,8 @@ import { existsSync, readFileSync } from "node:fs";
 
 const root = new URL("../", import.meta.url);
 const main = readFileSync(new URL("../src/main.jsx", import.meta.url), "utf8");
+const websiteStudio = readFileSync(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+const nexusManifest = JSON.parse(readFileSync(new URL("../src/managed-projects/nexus-esports.json", import.meta.url), "utf8"));
 
 const removedNexusRuntimePaths = [
   "src/AdminDashboard.jsx",
@@ -48,4 +50,15 @@ test("ACU keeps its own Website Studio and the Nexus managed-project relationshi
   assert.match(main, /import WebsiteStudio from ["']\.\/WebsiteStudio["']/);
   assert.equal(existsSync(new URL("src/WebsiteStudio.jsx", root)), true);
   assert.equal(existsSync(new URL("src/managed-projects/nexus-esports.json", root)), true);
+});
+
+
+test("Website Studio links to the independent Nexus Preview without enabling production publishing", () => {
+  assert.match(websiteStudio, /href=\{nexusManagedProject\.deployment\.previewUrl\}/);
+  assert.match(websiteStudio, /Open Nexus Preview/);
+  assert.match(websiteStudio, /Standalone Preview is available; production publishing remains disabled\./);
+  assert.equal(nexusManifest.source.repository, "bs309796-prog/nexus-esports");
+  assert.equal(nexusManifest.deployment.productionEnabled, false);
+  assert.equal(nexusManifest.resources.d1.databaseId, "4f49f12c-27b9-4ba5-9798-5b2c74046894");
+  assert.equal(nexusManifest.safeguards.usesAcuProductionDatabase, false);
 });
