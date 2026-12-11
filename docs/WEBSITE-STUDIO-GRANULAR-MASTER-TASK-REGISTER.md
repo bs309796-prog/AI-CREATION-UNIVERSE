@@ -1768,3 +1768,11 @@ For every task update, record:
 - Extended `src/WebsiteStudio.jsx` in commit `f9b1ad2e5ba22d61dd726ad20f3432a454353c1d`: local Save/Load and private JSON export now record only allowlisted operation outcome, coarse area, bounded duration and fixed reason code in the in-memory diagnostics buffer. Existing Cloud Save, Publish and Quality Check instrumentation remains.
 - No project name, project ID, Owner Key, file name, URL, raw error message or project content is added to telemetry. No network send or persistent storage is introduced.
 - WS-008 remains IN PROGRESS; HTML/ZIP/folder/JSON import and Website ZIP export instrumentation plus final integration review remain. No tests were run in this development increment; consolidated testing remains deferred.
+
+
+## 2026-12-11 — WS-008 import/export coverage and measurement accuracy
+
+- Added allowlisted local-only diagnostics events for private JSON import, HTML import, ZIP import, folder import, and Website ZIP export in `src/WebsiteStudio.jsx` (commit `c49aad2b15d2f62fdff6108f76cdbf2dcfc393b5`). Import and export events contain no file names, project content or raw errors.
+- Added an editor-ready timing event and made the first-mount duration visible in the report (commit `91e4df485962ed8c9b5a64133e08d6f27f67bfef`, follow-up accuracy correction `8cc66ea56e8dd999859862006a9255fc18e18022`). Tool Guide now explains the optional local-only diagnostics panel.
+- Corrected interaction metric naming to `worstInteractionMs` and documented it as a local Event Timing proxy, not official INP (module commit `be9f0598e3e4bc8b6fa24057eed48add2a608f82`; specification clarification commit `68740ae9c61db4a6d5eab69e868af4e060e983b4`).
+- WS-008 remains IN PROGRESS. Save/Quality Check feedback budgets, JS bundle-size budgets, final diagnostics review and final acceptance remain outstanding. No tests run; consolidated testing remains deferred until all Website Studio development is complete.
