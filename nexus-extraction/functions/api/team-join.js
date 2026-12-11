@@ -80,6 +80,67 @@ export async function onRequestPost({ request, env }) {
       return json({ success: false, error: "You are already in a team for this tournament." }, 409);
     }
 
+    const maximumMembers = teamLimit(team.game_mode);
+
+    // Keep membership, duplicate-player and capacity checks in the same
+    // INSERT statement so simultaneous join requests cannot overfill a team.
+    const joined = await env.DB.prepare(`
+      INSERT INTO team_members (team_id, player_id, member_role)
+      SELECT ?, ?, 'member'
+      WHERE EXISTS (
+        SELECT 1
+        FROM teams t
+        JOIN tournaments tr ON tr.id = t.tournament_id
+        WHERE t.id = ?
+          AND tr.registration_status = 'open'
+          AND tr.tournament_status = 'upcoming'
+          AND tr.game_mode IN ('duo', 'squad')
+      )
+      AND EXISTS (
+        SELECT 1
+        FROM tournament_players tp
+        JOIN teams t ON t.tournament_id = tp.tournament_id
+        WHERE t.id = ?
+          AND tp.player_id = ?
+          AND tp.registration_status != 'rejected'
+      )
+      AND NOT EXISTS (
+        SELECT 1
+        FROM team_members tm
+        JOIN teams t ON t.id = tm.team_id
+        WHERE t.tournament_id = (SELECT tournament_id FROM teams WHERE id = ?)
+          AND tm.player_id = ?
+      )
+      AND (
+        SELECT COUNT(*)
+        FROM team_members
+        WHERE team_id = ?
+      ) < (
+        SELECT CASE tr.game_mode
+          WHEN 'duo' THEN 2
+          WHEN 'squad' THEN 4
+          ELSE 1
+        END
+        FROM teams t
+        JOIN tournaments tr ON tr.id = t.tournament_id
+        WHERE t.id = ?
+      )
+      ON CONFLICT(team_id, player_id) DO NOTHING
+    `).bind(
+      team.id, player.id,
+      team.id,
+      team.id, player.id,
+      team.id, player.id,
+      team.id, team.id
+    ).run();
+
+    if (!joined.meta || joined.meta.changes !== 1) {
+      return json({
+        success: false,
+        error: "Could not join team. It may be full or you may already belong to a team in this tournament."
+      }, 409);
+    }
+
     const countResult = await env.DB.prepare(`
       SELECT COUNT(*) AS total
       FROM team_members
@@ -87,16 +148,6 @@ export async function onRequestPost({ request, env }) {
     `).bind(team.id).first();
 
     const currentMembers = Number(countResult?.total || 0);
-    const maximumMembers = teamLimit(team.game_mode);
-
-    if (currentMembers >= maximumMembers) {
-      return json({ success: false, error: "This team is already full." }, 409);
-    }
-
-    await env.DB.prepare(`
-      INSERT INTO team_members (team_id, player_id, member_role)
-      VALUES (?, ?, 'member')
-    `).bind(team.id, player.id).run();
 
     return json({
       success: true,
