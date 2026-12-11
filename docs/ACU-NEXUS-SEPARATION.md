@@ -157,11 +157,11 @@ Recursive Git tree from baseline `main`: 66 tracked files. All remain recoverabl
 ## Current action boundary
 
 Current checkpoint (11 December 2026):
-- PR #17 remains OPEN, DRAFT and UNMERGED; head `726f45d01895a10be5d820f4258816d4bbdb9f88`.
+- PR #17 remains OPEN, DRAFT and UNMERGED; head `eb3491b3b7b6eb178c03f9c3c28a458f57f21b3f`.
 - The feature branch removes Nexus runtime code from ACU and retains the Website Studio managed-project link/manifest.
-- ACU separation-branch GitHub Actions build/regression workflow passed; Cloudflare Pages preview deployment for this head succeeded.
+- ACU separation-branch GitHub Actions build/regression workflow passed at the preceding code HEAD; the documentation-only checkpoint commit is currently deploying to Cloudflare Pages Preview.
 - The ACU Pages project's Preview and Production configurations still bind `DB` to the existing ACU D1 database. No ACU production database migration or mutation has been made.
 - ACU `main`, the live URL and its production D1 records remain unchanged. Nexus production deployment remains disabled.
-- The ACU Preview alias previously showed Cloudflare Access login instead of the app. Preview UI acceptance is therefore blocked; do not bypass Access or weaken security to force access.
+- Cloudflare Access protects `*.ai-creation-universe.pages.dev` with an allow policy for the configured account email. The preview is not public; use the authorized Access identity to review it. Do not bypass Access or weaken security to force access.
 - Standalone Nexus preview and its isolated D1/KV are provisioned. Historical row-count checks are recorded above; post-snapshot data reconciliation is still required before cutover.
 - User has asked to proceed with separation. This authorizes preparation, validation and safe work on the feature branch; production merge/cutover remains gated on preview access, acceptance and data reconciliation. Do not mark the websites fully separated for production until those gates are complete.
