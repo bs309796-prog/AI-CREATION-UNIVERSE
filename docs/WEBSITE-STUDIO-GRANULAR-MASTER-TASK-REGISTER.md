@@ -1743,3 +1743,12 @@ For every task update, record:
 - Exact-head GitHub Actions run #2131 (`48743920537`) on `3c46cb7bf205caf8bc1612ad07c5f6c92a83d1d6` completed SUCCESS: **574/574 tests PASS, 0 FAIL; Preview provisioner syntax PASS; Vite production build PASS; authenticated Cloudflare Preview smoke PASS.**
 - WS-ED-014 remains IN PROGRESS pending manual standalone HTML import, missing-asset warning, rendered preview, export and failure-preservation checks in a real browser/device. This test covers the source-level failure guard only.
 - PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1 and production deployment remain untouched. No paid services, secrets, Access bypass or billable resources changed.
+
+
+## 2026-12-11 — Store Manager origin-guard follow-up exact-head validation
+- Verified branch head `57a3ddce77a1f8a071f7814661c4383ef9784d6e` after the POST origin-guard source/test fixes and ledger update.
+- Feature-branch validation run #2149 (`48832572885`): SUCCESS. Job `test-and-build` completed; **583/583 regression tests passed, 0 failed, 0 skipped; Preview provisioner syntax check passed; Vite production build passed**. Website Studio Build Check #1309 (`48832573018`) also succeeded.
+- The authenticated Preview smoke step was SKIPPED on this push event. This CI result does not establish deployed Preview API behavior or manual browser/device acceptance.
+- Store Manager owner-reported evidence remains limited to the screen opening on Android. Product/category create-edit-delete, settings persistence, storefront/cart/checkout, order management and live Preview API behavior remain unverified. Keep WS-STORE-001 through WS-STORE-006 at their existing unverified status; no sample product/order was created.
+- No additional code defect was established by this CI run. Next ordered work remains the Website Studio Step 1 manual acceptance: WS-007 onboarding/confirmations and WS-ED-007 keyboard/focus, followed by safe editor Save/Load/Undo/Redo and mobile checks. WS-008 remains pending until WS-007 is accepted.
+- PR #13 remains OPEN/DRAFT/UNMERGED; its head is still `website-studio-step1-editor-accessibility`, distinct from this safe-reconcile branch. Production `main`, Production D1, live deployment, Nexus, Access policies, secrets and billable resources remain unchanged.
