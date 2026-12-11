@@ -2209,3 +2209,12 @@ At the end of every session append:
 - CI for the latest exact head: not yet returned by GitHub at the time of this entry; keep the new POST regression pending until verified.
 - Both GET and POST origin rejection now use a defined response helper before returning 403. No live Preview API or database write was executed.
 - Production, Production D1, PR merge state, NEXUS repository/project and billable resources remain unchanged.
+
+
+## 2026-12-11 — Exact-head CI confirmation for Store Manager origin-guard follow-up
+
+- Safe-reconcile branch head: `57a3ddce77a1f8a071f7814661c4383ef9784d6e` (documentation-only commit after source/test commits `abe8560a0b77b8b94f2a95b923e0d640213a153b`, `123e5c47600a2ecd336a2558451344df0d5d0138` and `6a3a519138f5e61d9aadbbe42e44b6cc2c8f92ef`).
+- GitHub Actions feature validation run #2149 (`48832572885`): SUCCESS — **583/583 tests passed, 0 failed, 0 skipped; Preview provisioner syntax check and Vite production build passed**. Website Studio Build Check #1309 (`48832573018`) also succeeded.
+- The deployed Preview smoke step was SKIPPED for this push event; this is not a Preview runtime acceptance. Owner confirmed Store Manager opens on Android, but no real product/order was created. Store Manager CRUD, settings, checkout and real Preview API acceptance remain OPEN.
+- Next: continue the Step 1 acceptance gates in order—WS-007 contextual onboarding/destructive confirmations and WS-ED-007 keyboard/focus/TalkBack acceptance; then perform the minimal safe editor Save/Load/Undo/Redo and mobile layout checks. WS-008 stays PENDING until WS-007 is accepted.
+- PR #13 remains OPEN/DRAFT/UNMERGED and targets a different head branch; no PR retargeting or merge was done. Production `main`, Production D1, live deployment, Nexus, Access policies, secrets, DNS and billable resources remain unchanged.
