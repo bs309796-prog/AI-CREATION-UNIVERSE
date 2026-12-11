@@ -36,3 +36,8 @@ The standalone entrypoint now includes a responsive Nexus public landing page wi
 
 
 Latest verified preview deployment (10 Dec 2026): `ee56d8c5-949c-4eac-a0f5-a27bcb6d178c`, built from commit `fb596ee28e53f2b68b3d609e8a087c54dbeb1a58`. Cloudflare confirms its build and deploy stages succeeded. It is older than the current PR head, so it must not be treated as containing the latest Website Studio card/integration changes. Trigger a fresh preview build before end-to-end acceptance. Production deployments remain disabled.
+
+
+## Nexus Admin secret setup (required before Admin E2E)
+
+The Admin login function reads only the Pages secret binding named `ADMIN_PASSWORD`. It is intentionally not stored in Git, the project manifest, or this chat. Configure a unique Nexus-only value in Cloudflare Pages → `nexus-esports` → Settings → Environment variables → Preview → Add variable → mark as Secret. Configure Production separately only when a production release is explicitly approved; production deployments remain disabled for now. After configuring the Preview secret, trigger a new preview deployment and test Admin login. Never reuse an ACU secret, and never paste the password into GitHub or source files.
