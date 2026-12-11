@@ -1752,3 +1752,12 @@ For every task update, record:
 - Added `docs/WEBSITE-STUDIO-WS-008-PERFORMANCE-TELEMETRY.md` (commit `c026795e9ec2e9304153faffa51f5537a38a9dad`) defining thresholds, prohibited data, no-network/no-persistence rules and remaining integration work.
 - This is an implementation foundation, not a completed UI feature. No tests were run in this increment, per the owner's instruction to defer consolidated testing until Website Studio development reaches 100%.
 - Next: integrate local-only metrics and operation instrumentation into Website Studio, add explicit copy/clear diagnostics UI and Tool Guide privacy explanation. Continue the remaining Website Studio development scope; keep Production and Nexus production cutover untouched.
+
+
+## 2026-12-11 — WS-008 local diagnostics UI integration and Nexus continuation read-back
+
+- Integrated the WS-008 foundation into `src/WebsiteStudio.jsx` (commit `265262198498c6f6142fc08cd91c01c51e5b3a2e`): in-page aggregate performance metrics, target display, local-only privacy explanation, explicit copy-report and clear controls, plus allowlisted timing records for Quality Check, Cloud Save and Publish.
+- The copied diagnostics report is explicitly marked not sent; no network telemetry or persistent diagnostics storage was introduced. Performance targets remain targets, not measured results.
+- Added a read-only Nexus continuation checkpoint at `docs/NEXUS-SEPARATION-CONTINUATION-2026-12-11.md` (commit `79ce6c5bbd50c3e7c82d19b54e8f17e99dcfb9d1`). PR #17 is merged; Cloudflare read-back confirms separate Pages project, D1 and KV. The private standalone repo currently returns 404 through the connected GitHub integration, blocking source-level continuation. Cloudflare also reports production deployments enabled and a successful deployment on branch `main`, contrary to PR #17's recorded "production deployments disabled" statement. No Cloudflare setting or deployment was changed.
+- No tests were run in this development increment, per the owner's instruction to defer consolidated testing until Website Studio development is 100% complete.
+- Next Website Studio development: instrument local save/load, import/export and other major operations; add a diagnostics empty-state and clear behavior that remains accessible; then proceed through remaining development workstreams. Keep final acceptance/testing deferred.
