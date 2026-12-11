@@ -3692,6 +3692,7 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const saveProject = () => {
+    const startedAt = globalThis.performance?.now?.() ?? Date.now();
     const name = projectName.trim().slice(0, 80);
     if (!name) return setMessage("Please enter a project name before saving.");
 
@@ -3735,10 +3736,12 @@ export default function WebsiteStudio({ onBack }) {
 
       setProjectName(name);
       setShowHistory(false);
+      diagnosticsRef.current?.record("project_save", { area: "projects", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage((alreadyExists
         ? "Existing project updated on this device. It is not cloud-synced."
         : "New project saved on this device. It is not cloud-synced.") + historyMessage);
     } catch (error) {
+      diagnosticsRef.current?.record("project_save", { area: "projects", outcome: "error", reasonCode: error?.name === "QuotaExceededError" ? "quota" : "unknown", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage(error?.name === "QuotaExceededError"
         ? "Device storage is full. Export JSON or remove large images."
         : "Save failed. Please export a JSON backup and try again.");
@@ -3746,6 +3749,7 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const loadProject = () => {
+    const startedAt = globalThis.performance?.now?.() ?? Date.now();
     try {
       const raw = localStorage.getItem("acu-website-projects");
       const saved = raw ? JSON.parse(raw) : {};
@@ -3765,13 +3769,16 @@ export default function WebsiteStudio({ onBack }) {
       setActivePageId(loaded.pages[0].id);
       setActiveSectionId(null);
       setProjectName(choice);
+      diagnosticsRef.current?.record("project_load", { area: "projects", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage("Project loaded from this device.");
     } catch {
+      diagnosticsRef.current?.record("project_load", { area: "projects", outcome: "error", reasonCode: "validation", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage("Could not load saved project. The local project data may be damaged.");
     }
   };
 
   const downloadProjectJSON = () => {
+    const startedAt = globalThis.performance?.now?.() ?? Date.now();
     const blob = new Blob([JSON.stringify(website, null, 2)], { type: "application/json" });
     triggerBlobDownload(blob, `${slugify(website.name)}-PRIVATE-project-backup.json`, {
       documentRef: document,
@@ -3779,6 +3786,7 @@ export default function WebsiteStudio({ onBack }) {
       schedule: window.setTimeout.bind(window),
       revokeDelayMs: 60000
     });
+    diagnosticsRef.current?.record("website_export", { area: "export", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
     setMessage("Private JSON backup exported. इसमें Owner Key है—इसे public website/ZIP या किसी के साथ share न करें।");
   };
 
