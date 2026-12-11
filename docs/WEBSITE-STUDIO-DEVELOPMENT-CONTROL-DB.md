@@ -1054,3 +1054,15 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Page deletion confirmation now includes the full impact (page and all sections removed), irreversibility, and a backup-first recommendation.
 - GitHub Actions run #2085 (`48726452009`) checked exact commit `8c8b245d7722a94e13adeeadbac00e785a75ef73`: **564/564 tests PASS, 0 FAIL; Vite production build PASS; authenticated Preview smoke PASS.** Preview API health returned HTTP 200 and confirmed the isolated D1.
 - The task register now reflects current WS-006/WS-007 and editor keyboard/touch/history evidence. WS-007 remains IN PROGRESS because actual keyboard/screen-reader/touch/browser/device acceptance is not yet recorded. Do not mark it complete based solely on source-level assertions.
+
+
+## 2026-12-11 — Exact-head CI and authenticated Preview smoke follow-up
+
+- Current branch HEAD verified as `8c8b245d7722a94e13adeeadbac00e785a75ef73`; PR #13 remains OPEN / DRAFT / UNMERGED. Production `main` remains unchanged.
+- Exact-head GitHub Actions run #2085 (`48726452009`) checked out this HEAD and completed SUCCESS: **564/564 regression tests PASS, 0 FAIL; Preview Access provisioner syntax PASS; Vite production build PASS; authenticated Cloudflare Preview smoke PASS.**
+- Smoke log confirms app-shell fetch succeeded, built JavaScript bundle loaded, `/api/preview-health` returned HTTP 200, and the isolated Preview D1 health check passed. The previous 403 Access denial and 404 branch-alias error did not recur.
+- Cloudflare Pages deployment record for this exact HEAD (`2c29d6b9-646e-49d6-87fc-dcc287b48a02`, URL `https://2c29d6b9.ai-creation-universe.pages.dev`) was still reported as active/build at the latest read-back. Therefore the GitHub smoke is green, but final Cloudflare deployment-stage SUCCESS for this exact deployment must still be independently rechecked before claiming deployment completion.
+- Preview D1 remains the dedicated database `acu-website-studio-preview-db` (`d353b7b8-01b4-4cd4-a779-7a5eefdc2729`); Production D1 remains `acu-main-db` (`7748e174-b1ff-4d00-ae99-33155bd2dafb`). Preview migrations 0001–0027 were previously read back as applied.
+- WS-007 remains IN PROGRESS. Its accessible toolbar guide and expanded destructive-action confirmation test matrix are implemented and included in the 564-test passing suite. Real interactive keyboard, screen-reader, touch, cross-browser and device acceptance remain open; do not mark WS-007 DONE from static tests alone.
+- Next granular task after WS-007 is WS-008 (performance budgets, telemetry policy and user-safe diagnostics), currently PENDING. Do not start it as complete until WS-007 acceptance is closed and the register is updated.
+- No Production merge/deployment, paid service, Access bypass, or Production DB change was made.
