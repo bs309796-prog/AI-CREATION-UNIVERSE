@@ -4467,7 +4467,7 @@ export default function WebsiteStudio({ onBack }) {
           <p role="note" style={{ margin: "12px 0 0", fontSize: 12, opacity: 0.85 }}>Safety tip: save a backup before large edits. Never publish private Owner Keys, API secrets or customer data. Preview-only authentication and payment placeholders are not production integrations.</p>
         </div>
       </details>
-      <div className="ws-studio-toolbar" aria-describedby="ws-toolbar-help" style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 18 }}>
+      <div className="ws-studio-toolbar" role="group" aria-label="Website Studio editing toolbar" style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 18 }}>
         <button style={buttonStyle} onClick={onBack}>← Back</button>
         <h2 style={{ margin: 0, flex: 1 }}>Website Studio</h2>
         <button style={buttonStyle} onClick={undoWebsiteChange} disabled={!undoStack.length} title="Undo last website change">↶ Undo</button>
