@@ -122,7 +122,7 @@ export async function onRequestPost({ request, env }) {
 
     return json({
       success: false,
-      error: `Signup failed at ${step}: ${String(error?.message || "Unknown error")}`
+      error: "Signup could not be completed. Please try again."
     }, 500);
   }
 }
