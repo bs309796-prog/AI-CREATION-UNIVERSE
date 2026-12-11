@@ -28,6 +28,7 @@ import { filterBlogPosts } from "./studio/blog-admin.js";
 import { prepareWebsiteZipImport, prepareWebsiteFolderImport } from "./studio/zip-import.js";
 import { prepareBlogPostPayload } from "./studio/blog-post-validation.js";
 import { filterStoreOrders, STORE_ORDER_FILTER_STATUSES, buildStoreOrdersCsv, buildStoreProductsCsv, filterStoreProducts, STORE_PRODUCT_FILTER_STATUSES, filterStoreCategories, buildStoreCategoriesCsv } from "./studio/store-admin.js";
+import { createWebsiteStudioDiagnostics, observeWebsiteStudioPerformance, buildWebsiteStudioDiagnosticReport, WEBSITE_STUDIO_PERFORMANCE_BUDGETS, getWebsiteStudioPerformanceBudgetStatus } from "./studio/performance-diagnostics.js";
 
 const SECTION_TYPES = WEBSITE_SECTION_TYPES;
 
@@ -1475,6 +1476,31 @@ function BoundedNumberInput({ id, value, min, max, onCommit, ariaLabel, style })
 }
 
 export default function WebsiteStudio({ onBack }) {
+  const [performanceMetrics, setPerformanceMetrics] = useState({});
+  const [diagnosticsNotice, setDiagnosticsNotice] = useState("");
+  const diagnosticsRef = useRef(null);
+  if (!diagnosticsRef.current) diagnosticsRef.current = createWebsiteStudioDiagnostics();
+  useEffect(() => observeWebsiteStudioPerformance(metric => {
+    setPerformanceMetrics(current => ({ ...current, [metric.name]: metric.value }));
+  }), []);
+  const copyLocalDiagnostics = async () => {
+    const report = buildWebsiteStudioDiagnosticReport({
+      metrics: performanceMetrics,
+      events: diagnosticsRef.current?.snapshot() || []
+    });
+    try {
+      if (!globalThis.navigator?.clipboard?.writeText) throw new Error("Clipboard is unavailable in this browser.");
+      await globalThis.navigator.clipboard.writeText(JSON.stringify(report, null, 2));
+      setDiagnosticsNotice("Privacy-safe report copied. It has not been sent anywhere.");
+    } catch {
+      setDiagnosticsNotice("Could not copy the report. Browser clipboard permission may be unavailable.");
+    }
+  };
+  const clearLocalDiagnostics = () => {
+    diagnosticsRef.current?.clear();
+    setPerformanceMetrics({});
+    setDiagnosticsNotice("Local diagnostics cleared.");
+  };
   const [website, setWebsite] = useState(() => restoreCurrentWebsite(
     () => window.localStorage,
     normalizeWebsite,
@@ -3023,12 +3049,14 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const runWebsiteAudit = () => {
+    const startedAt = globalThis.performance?.now?.() ?? Date.now();
     const report = auditWebsite(website, { inboxActivated });
     setQualityReport(report);
     setShowQualityReport(true);
     const errors = report.filter(item => item.level === "error").length;
     const warnings = report.filter(item => item.level === "warning").length;
     setMessage(`Pre-publish check complete: ${errors} error(s), ${warnings} warning(s).`);
+    diagnosticsRef.current?.record("quality_check", { area: "quality", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
   };
 
   const rememberCloudProject = (project, name = projectName) => {
@@ -3150,6 +3178,7 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const publishWebsite = async () => {
+    const startedAt = globalThis.performance?.now?.() ?? Date.now();
     if (!website.pages.length) return setMessage("Add at least one page before publishing.");
     // Publishing always saves to Cloud first, which activates the private Owner Inbox.
     const report = auditWebsite(website, { inboxActivated: true });
@@ -3240,7 +3269,9 @@ export default function WebsiteStudio({ onBack }) {
       updateWebsite({ publishedUrl: data.url, hostingProvider: publishedProject.hostingProvider });
       await cloudProjectAction("save", { projectName, project: publishedProject });
       setMessage(data.message || "Website published successfully.");
+      diagnosticsRef.current?.record("website_publish", { area: "publish", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
     } catch (error) {
+      diagnosticsRef.current?.record("website_publish", { area: "publish", outcome: "error", reasonCode: "unknown", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage(error.message || "Website publishing failed. Check Cloudflare Pages configuration.");
     } finally {
       setCloudLoading(false);
@@ -3385,6 +3416,7 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const saveCloudProject = async () => {
+    const startedAt = globalThis.performance?.now?.() ?? Date.now();
     try {
       const projectBytes = new TextEncoder().encode(JSON.stringify(website)).length;
       if (projectBytes > 1500 * 1024) {
@@ -3399,7 +3431,9 @@ export default function WebsiteStudio({ onBack }) {
       const data = await cloudProjectAction("save", { projectName, project: website });
       setInboxActivated(true);
       setMessage(`Cloud save successful — version ${data.version}.`);
+      diagnosticsRef.current?.record("project_save", { area: "projects", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
     } catch (error) {
+      diagnosticsRef.current?.record("project_save", { area: "projects", outcome: "error", reasonCode: "unknown", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage(error.message || "Cloud save failed. Check D1 setup and try again.");
     } finally {
       setCloudLoading(false);
@@ -4476,6 +4510,24 @@ export default function WebsiteStudio({ onBack }) {
             <div><dt><strong>Publish / Update Website</strong></dt><dd style={{ margin: "3px 0 0", fontSize: 13 }}>Publish the current version or update an existing site after checking content, forms, links, domains and permissions.</dd></div>
           </dl>
           <p role="note" style={{ margin: "12px 0 0", fontSize: 12, opacity: 0.85 }}>Safety tip: save a backup before large edits. Never publish private Owner Keys, API secrets or customer data. Preview-only authentication and payment placeholders are not production integrations.</p>
+        </div>
+      </details>
+      <details className="studio-panel" style={{ margin: "0 0 14px", padding: "12px 16px" }}>
+        <summary style={{ cursor: "pointer", fontWeight: 800, minHeight: 44, display: "flex", alignItems: "center" }}>Performance and privacy-safe diagnostics</summary>
+        <div style={{ marginTop: 10 }}>
+          <p style={{ margin: "0 0 8px", fontSize: 13 }}>Diagnostics stay in this page's memory. Nothing is uploaded or saved. A copied report contains aggregate timings and allowlisted operation outcomes only; it excludes website content, prompts, project names or IDs, Owner Keys, account details, cookies, tokens, IP addresses, URLs and form contents.</p>
+          <ul style={{ margin: "8px 0", paddingLeft: 20, fontSize: 13 }}>
+            {getWebsiteStudioPerformanceBudgetStatus(performanceMetrics).map(item => <li key={item.name}>{item.name}: {item.value === null ? "Not measured" : item.value} (target: {item.budget}) — {item.status}</li>)}
+            <li>Save feedback target: {WEBSITE_STUDIO_PERFORMANCE_BUDGETS.saveFeedbackMs} ms</li>
+            <li>Quality Check target: {WEBSITE_STUDIO_PERFORMANCE_BUDGETS.qualityCheckMs} ms</li>
+            <li>Initial JavaScript target: {Math.round(WEBSITE_STUDIO_PERFORMANCE_BUDGETS.initialJavaScriptGzipBytes / 1024)} KiB gzip</li>
+            <li>Website Studio chunk target: {Math.round(WEBSITE_STUDIO_PERFORMANCE_BUDGETS.studioChunkGzipBytes / 1024)} KiB gzip</li>
+          </ul>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button type="button" style={buttonStyle} onClick={copyLocalDiagnostics}>Copy privacy-safe diagnostics</button>
+            <button type="button" style={buttonStyle} onClick={clearLocalDiagnostics}>Clear local diagnostics</button>
+          </div>
+          <p role="status" aria-live="polite" style={{ margin: "8px 0 0", fontSize: 12 }}>{diagnosticsNotice}</p>
         </div>
       </details>
       <div className="ws-studio-toolbar" role="group" aria-label="Website Studio editing toolbar" style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 18 }}>
