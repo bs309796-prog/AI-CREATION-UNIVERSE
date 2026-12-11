@@ -9,7 +9,7 @@ export async function onRequestPost() {
       status: 200,
       headers: {
         "Content-Type": "application/json",
-        "Set-Cookie": "acu_admin_session=; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=0"
+        "Set-Cookie": "nexus_admin_session=; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=0"
       }
     }
   );
