@@ -2172,3 +2172,14 @@ At the end of every session append:
 - No new source defect was established in this audit; no speculative code change was made. WS-006, WS-ED-007, WS-ED-008, WS-ED-009 and WS-ED-014 remain OPEN pending their full manual acceptance criteria.
 - PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1 and live deployment remain unchanged. NEXUS remains separate. No paid resource, secret, Access bypass, DNS or billable resource was changed.
 - **Next action:** continue the ordered Step 1 audit and obtain owner mobile confirmation of Store Manager opening, then perform the smallest safe interactive editor checks (create/edit/save/undo/redo and mobile layout) before closing any manual acceptance task.
+
+
+## 2026-12-11 — Save/history/mobile source audit and documentation-head CI
+
+- Reviewed `src/WebsiteStudio.jsx` local Save/Load paths: project-list JSON is validated before use; overwrite is confirmed; quota failures provide backup guidance; load normalizes the selected project and resets editor history/selection; malformed local data is caught with recovery messaging.
+- Reviewed editor history boundaries: project replacement clears undo/redo snapshots and selected sections; undo/redo state is synchronized through refs; keyboard shortcuts are scoped to the Website Studio workspace so native text-field editing is not intercepted.
+- Reviewed baseline mobile target sizing: shared editor buttons are 44px minimum height, inputs 46px, touch-action manipulation is enabled, and workspace panels use responsive min-width/auto-fit layout rules. This is source inspection, not physical Android tap/zoom/scroll acceptance.
+- Documentation checkpoint commit `1f458170a4364830ecd0439a828e1e5086dc28c1` exact-head CI: feature branch validation run `48830185653` SUCCESS; Website Studio Build Check run `48830185618` SUCCESS. Build job passed. Shared-hosting Preview, D1-only preparation, Access and Preview D1 provisioning jobs were skipped by explicit gates; no infrastructure was provisioned.
+- No source-code defect established by this audit; no speculative source change made. Manual Save/Load, Undo/Redo, mobile interaction and Store Manager runtime checks remain OPEN. Store Manager mobile opening has not yet been confirmed by owner.
+- Production main/D1/live deployment unchanged; PR #13 remains OPEN/DRAFT/UNMERGED; NEXUS unchanged; no paid resources or billable actions.
+- **Next:** owner-assisted Store Manager open check, followed by small isolated editor create/edit/save/undo/redo checks. Keep all manual acceptance tasks open until evidence is recorded.
