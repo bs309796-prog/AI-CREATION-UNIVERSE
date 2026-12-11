@@ -122,3 +122,21 @@ test("existing HTML, ZIP and folder imports reset history when replacing the act
   assert.doesNotMatch(htmlImport[0], /setWebsite\(next\)/);
   assert.doesNotMatch(importedWebsite[0], /setWebsite\(next\)/);
 });
+
+
+test("Undo and Redo toolbar controls expose clear names and disable at empty history boundaries", () => {
+  const source = readFileSync(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  assert.match(source, /onClick=\{undoWebsiteChange\} disabled=\{!undoStack\.length\} title="Undo last website change">↶ Undo/);
+  assert.match(source, /onClick=\{redoWebsiteChange\} disabled=\{!redoStack\.length\} title="Redo undone website change">↷ Redo/);
+});
+
+test("keyboard history shortcuts are scoped to Website Studio and do not cancel unrelated page shortcuts", () => {
+  const source = readFileSync(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  const start = source.indexOf("const handleHistoryShortcut = event =>");
+  const end = source.indexOf("window.addEventListener(\"keydown\", handleHistoryShortcut)", start);
+  assert.ok(start >= 0 && end > start, "Website Studio shortcut handler must be registered");
+  const handler = source.slice(start, end);
+  assert.match(handler, /event\.target\?\.closest\?\.\("\.website-studio-workspace"\)/);
+  assert.ok(handler.indexOf("if (!action) return;") < handler.indexOf("event.preventDefault()"));
+  assert.match(source, /return \(\) => window\.removeEventListener\(\"keydown\", handleHistoryShortcut\)/);
+});
