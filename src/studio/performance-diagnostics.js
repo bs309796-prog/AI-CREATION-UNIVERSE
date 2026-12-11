@@ -1,0 +1,192 @@
+/**
+ * Privacy-first Website Studio performance diagnostics.
+ *
+ * This module never sends data, reads project content, inspects URLs, or persists
+ * diagnostics. Callers may explicitly copy a bounded aggregate report for support.
+ */
+
+export const WEBSITE_STUDIO_PERFORMANCE_BUDGETS = Object.freeze({
+  editorReadyMs: 2500,
+  interactionMs: 200,
+  layoutShiftScore: 0.1,
+  saveFeedbackMs: 1000,
+  qualityCheckMs: 2000,
+  initialJavaScriptGzipBytes: 250 * 1024,
+  studioChunkGzipBytes: 350 * 1024
+});
+
+const EVENT_NAMES = new Set([
+  "editor_ready",
+  "project_save",
+  "project_load",
+  "quality_check",
+  "website_import",
+  "website_export",
+  "website_publish"
+]);
+const AREAS = new Set(["editor", "projects", "quality", "import", "export", "publish"]);
+const OUTCOMES = new Set(["success", "error", "cancelled"]);
+const REASON_CODES = new Set([
+  "network",
+  "permission",
+  "validation",
+  "quota",
+  "timeout",
+  "unsupported",
+  "unknown"
+]);
+
+const finiteDuration = value => {
+  const number = Number(value);
+  return Number.isFinite(number) ? Math.max(0, Math.min(number, 600000)) : null;
+};
+
+function safeMetric(value, digits = 2) {
+  const number = Number(value);
+  if (!Number.isFinite(number) || number < 0) return null;
+  const factor = 10 ** digits;
+  return Math.round(number * factor) / factor;
+}
+
+/**
+ * Bounded in-memory event buffer. Only fixed event names and enum metadata are
+ * accepted; arbitrary payloads, text, URLs, IDs and credentials are discarded.
+ */
+export function createWebsiteStudioDiagnostics({ maxEvents = 100, clock = () => Date.now() } = {}) {
+  const limit = Math.max(1, Math.min(200, Math.floor(Number(maxEvents) || 100)));
+  const events = [];
+
+  return Object.freeze({
+    record(name, details = {}) {
+      if (!EVENT_NAMES.has(name)) return false;
+      const event = {
+        name,
+        at: safeMetric(clock(), 0),
+        area: AREAS.has(details.area) ? details.area : "editor",
+        outcome: OUTCOMES.has(details.outcome) ? details.outcome : "success",
+        durationMs: finiteDuration(details.durationMs),
+        reasonCode: REASON_CODES.has(details.reasonCode) ? details.reasonCode : null
+      };
+      events.push(event);
+      if (events.length > limit) events.splice(0, events.length - limit);
+      return true;
+    },
+    snapshot() {
+      return events.map(event => ({ ...event }));
+    },
+    clear() {
+      events.length = 0;
+    }
+  });
+}
+
+/**
+ * Observe aggregate browser vitals only. No resource URLs, DOM text, form values,
+ * project data, user-agent, IP address or storage are collected.
+ */
+export function observeWebsiteStudioPerformance(onMetric) {
+  if (typeof onMetric !== "function" || typeof globalThis.performance === "undefined") {
+    return () => {};
+  }
+
+  const observers = [];
+  const latest = { lcpMs: null, inpMs: null, cls: 0, longTaskCount: 0, longTaskTotalMs: 0 };
+  const publish = (name, value) => onMetric({ name, value: safeMetric(value, 3) });
+
+  const observe = (type, callback) => {
+    if (typeof PerformanceObserver === "undefined") return;
+    try {
+      if (!PerformanceObserver.supportedEntryTypes?.includes(type)) return;
+      const observer = new PerformanceObserver(list => callback(list.getEntries()));
+      observer.observe({ type, buffered: true, durationThreshold: 40 });
+      observers.push(observer);
+    } catch {
+      // Unsupported observer options are a non-fatal diagnostics limitation.
+    }
+  };
+
+  observe("largest-contentful-paint", entries => {
+    for (const entry of entries) latest.lcpMs = entry.startTime;
+    publish("lcpMs", latest.lcpMs);
+  });
+
+  observe("layout-shift", entries => {
+    for (const entry of entries) {
+      if (!entry.hadRecentInput) latest.cls += entry.value || 0;
+    }
+    publish("cls", latest.cls);
+  });
+
+  observe("event", entries => {
+    for (const entry of entries) {
+      if (!entry.interactionId) continue;
+      latest.inpMs = Math.max(latest.inpMs || 0, entry.duration || 0);
+    }
+    if (latest.inpMs !== null) publish("inpMs", latest.inpMs);
+  });
+
+  observe("longtask", entries => {
+    latest.longTaskCount += entries.length;
+    latest.longTaskTotalMs += entries.reduce((sum, entry) => sum + (entry.duration || 0), 0);
+    publish("longTaskCount", latest.longTaskCount);
+    publish("longTaskTotalMs", latest.longTaskTotalMs);
+  });
+
+  const navigation = globalThis.performance.getEntriesByType?.("navigation")?.[0];
+  if (navigation) {
+    publish("domContentLoadedMs", navigation.domContentLoadedEventEnd);
+    publish("loadEventMs", navigation.loadEventEnd);
+  }
+
+  return () => observers.forEach(observer => {
+    try { observer.disconnect(); } catch { /* Ignore browser teardown errors. */ }
+  });
+}
+
+export function getWebsiteStudioPerformanceBudgetStatus(metrics = {}) {
+  const checks = [
+    ["editorReadyMs", WEBSITE_STUDIO_PERFORMANCE_BUDGETS.editorReadyMs],
+    ["inpMs", WEBSITE_STUDIO_PERFORMANCE_BUDGETS.interactionMs],
+    ["cls", WEBSITE_STUDIO_PERFORMANCE_BUDGETS.layoutShiftScore]
+  ];
+  return checks.map(([name, budget]) => {
+    const value = safeMetric(metrics[name], 3);
+    return {
+      name,
+      value,
+      budget,
+      status: value === null ? "not-measured" : value <= budget ? "within-budget" : "over-budget"
+    };
+  });
+}
+
+/**
+ * A user-copyable report. It contains only coarse app metrics and bounded event
+ * metadata; callers must not append project or account data.
+ */
+export function buildWebsiteStudioDiagnosticReport({ metrics = {}, events = [] } = {}) {
+  const safeMetrics = {};
+  for (const name of ["domContentLoadedMs", "loadEventMs", "lcpMs", "inpMs", "cls", "longTaskCount", "longTaskTotalMs"]) {
+    safeMetrics[name] = safeMetric(metrics[name], 3);
+  }
+  const safeEvents = events.slice(-100).filter(event => EVENT_NAMES.has(event?.name)).map(event => ({
+    name: event.name,
+    area: AREAS.has(event.area) ? event.area : "editor",
+    outcome: OUTCOMES.has(event.outcome) ? event.outcome : "success",
+    durationMs: finiteDuration(event.durationMs),
+    reasonCode: REASON_CODES.has(event.reasonCode) ? event.reasonCode : null
+  }));
+  return {
+    schemaVersion: 1,
+    product: "AI Creation Universe Website Studio",
+    capturedAt: new Date().toISOString(),
+    transmission: "not-sent",
+    metrics: safeMetrics,
+    budgets: getWebsiteStudioPerformanceBudgetStatus(safeMetrics),
+    events: safeEvents,
+    privacy: {
+      included: ["aggregate performance timings", "allowlisted operation names and outcomes"],
+      excluded: ["website content", "prompts", "project names or IDs", "Owner Keys", "account identifiers", "email addresses", "cookies", "tokens", "IP addresses", "URLs", "form contents"]
+    }
+  };
+}
