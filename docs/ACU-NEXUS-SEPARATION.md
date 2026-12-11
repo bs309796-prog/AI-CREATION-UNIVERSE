@@ -1,6 +1,6 @@
 # ACU + Nexus Separation — Preservation and Scope Lock
 
-Updated: 10 December 2026
+Updated: 11 December 2026
 Branch: `separate-nexus-from-acu`
 Baseline branch: `main`
 Baseline commit: `363ebafc52a1ab17ac70d00ec972be2f53f47c65`
@@ -37,7 +37,7 @@ The current codebase also names AI Image Studio, AI Video Studio and AI Voice St
 
 ## Nexus boundary
 
-Historical project evidence: Nexus was created/exported from ACU Website Studio as an HTML website artifact; the exported HTML was downloaded to the owner's phone. Earlier implementation notes state that the registration API expected the site to be hosted on the same Cloudflare project, and that the exported HTML called `/api/register` while authenticated tournament joining used `/api/tournament-join`. This explains the current coupling: the website artifact is conceptually a separate customer-created site, but its backend endpoints were hosted inside ACU. No independent Nexus GitHub repository or dedicated Nexus D1 database has been verified in the connected account. Therefore the migration must extract the exported site and its tournament backend/data into an independent Nexus deployment, not assume an already separate repo exists.
+Current verified state (11 December 2026): Nexus has an independent private GitHub repository `bs309796-prog/nexus-esports`, branch `nexus-preview`; an independent Cloudflare Pages project `nexus-esports`; dedicated D1 database `nexus-esports-db`; and dedicated KV namespace `nexus-profile-media`. The standalone Preview deployment is https://nexus-preview.nexus-esports-bs7.pages.dev. Its production deployment remains disabled. ACU's separation branch removes the embedded Nexus runtime and keeps only the managed-project relationship. This is an isolated preview state, not yet a production cutover.
 
 
 Nexus Esports Tournament is a separate website/project that may be created and managed using ACU Website Studio. It is not an ACU built-in platform module. Nexus owns its separate public site/runtime, player accounts, tournament administration, registrations, teams, matches, results, leaderboard, APIs, database and resources. ACU Website Studio remains a general-purpose website builder and can manage Nexus as an independent project artifact.
@@ -71,7 +71,7 @@ The current `src/main.jsx` imports/routes `PlayerAuth` and `AdminDashboard`. Nex
 - `src/AdminResultsManager.jsx`
 - `src/PlayerAuth.jsx`
 
-These files and all their history are part of the baseline and must be preserved while moved/isolated into Nexus. Do not delete them before verifying a separate Nexus repo/site/deployment and database, copying and validating data, and passing independent Nexus tests.
+These paths identify the historical ACU coupling and remain recoverable in Git history on baseline `main`. On branch `separate-nexus-from-acu`, the Nexus-specific UI and API runtime has been removed after the standalone Nexus repository, Pages project, D1 and KV were provisioned. Do not delete or rewrite baseline history. The feature branch includes regression coverage to prevent Nexus runtime paths from returning to ACU.
 
 ## Complete baseline tracked-file inventory
 
@@ -146,14 +146,22 @@ Recursive Git tree from baseline `main`: 66 tracked files. All remain recoverabl
 ## Safe migration sequence
 
 1. Freeze and record ACU baseline commit/tree and open PRs/branches. Preserve Git history; do not rewrite it.
-2. Identify every Nexus deployment, repository, Pages/Workers project, D1 database, bindings and existing records. The connected GitHub account's accessible-repository listing returned only the ACU repository; a separate Nexus repository has not yet been verified.
-3. Identify the existing Nexus live site and authoritative source before creating or replacing any repo. Do not strand existing site or data.
-4. Copy Nexus source with full history where possible; export and verify all Nexus database records and media. Use separate bindings and credentials; never point both apps at one shared database.
-5. Deploy Nexus to an isolated preview; test player signup/login, admin login, tournaments, registration, teams, matches, results, leaderboard and persistence against copied data.
-6. Only after parity and data verification, remove Nexus-specific UI/routes/APIs from ACU on this feature branch. Keep ACU platform accounts and Founder/Super Admin controls distinct.
-7. Run full ACU regression tests (including Website Studio generation/edit/save/load/export/publish and all existing modules) and separate Nexus regression tests.
-8. Obtain explicit owner approval before merge or production deployment.
+2. Verified the independent Nexus repository, Pages project, D1 database, KV namespace and standalone Preview deployment.
+3. Copied the standalone source and provisioned independent resources; Nexus production remains disabled.
+4. Recorded a baseline row-count comparison for 11 core Nexus D1 tables and eight orphan-reference checks returning zero at comparison time. This is not row-by-row equivalence or ongoing synchronization. Changes after that snapshot still require reconciliation before any production cutover.
+5. Removed Nexus-specific UI/routes/APIs from ACU on this feature branch while retaining the Website Studio managed-project card and manifest.
+6. ACU separation-branch CI passed dependency installation, regression tests and production build. Cloudflare Pages also reports successful preview deployment for the current branch HEAD.
+7. Remaining acceptance gates: make the ACU Preview accessible for owner review (the branch alias previously returned Cloudflare Access login), verify the managed-project card opens standalone Nexus Preview, complete direct HTTP/API smoke checks, and reconcile post-snapshot data. Player/admin E2E tests are deferred until requested; no production launch is authorized by this checklist.
+8. Obtain explicit owner approval before merge or production deployment. Production remains unchanged until the gates are satisfied.
 
 ## Current action boundary
 
-This branch currently contains the separation and preservation plan only. No ACU source code or production data has been changed. The Draft PR is intentionally unmerged. Do not claim full separation until both deployments and data boundaries are independently verified.
+Current checkpoint (11 December 2026):
+- PR #17 remains OPEN, DRAFT and UNMERGED; head `726f45d01895a10be5d820f4258816d4bbdb9f88`.
+- The feature branch removes Nexus runtime code from ACU and retains the Website Studio managed-project link/manifest.
+- ACU separation-branch GitHub Actions build/regression workflow passed; Cloudflare Pages preview deployment for this head succeeded.
+- The ACU Pages project's Preview and Production configurations still bind `DB` to the existing ACU D1 database. No ACU production database migration or mutation has been made.
+- ACU `main`, the live URL and its production D1 records remain unchanged. Nexus production deployment remains disabled.
+- The ACU Preview alias previously showed Cloudflare Access login instead of the app. Preview UI acceptance is therefore blocked; do not bypass Access or weaken security to force access.
+- Standalone Nexus preview and its isolated D1/KV are provisioned. Historical row-count checks are recorded above; post-snapshot data reconciliation is still required before cutover.
+- User has asked to proceed with separation. This authorizes preparation, validation and safe work on the feature branch; production merge/cutover remains gated on preview access, acceptance and data reconciliation. Do not mark the websites fully separated for production until those gates are complete.
