@@ -49,7 +49,7 @@ jobs:
       - name: Smoke test deployed Cloudflare Preview
         if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/website-studio-step1-editor-accessibility'
         env:
-          PREVIEW_BASE_URL: https://website-studio-step1-editor-accessibility.ai-creation-universe.pages.dev
+          PREVIEW_BASE_URL: https://website-studio-step1-editor.ai-creation-universe.pages.dev
           CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
           CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: node scripts/preview-smoke.mjs
