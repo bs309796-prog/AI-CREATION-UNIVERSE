@@ -1666,3 +1666,15 @@ For every task update, record:
 - Smoke result: actual app shell title `AI Creation Universe`, root element present, JS bundle fetched, `/api/preview-health` returned HTTP 200, and the endpoint confirmed isolated Preview D1. No Access 403 or branch-alias 404.
 - Cloudflare deployment for exact commit `30b9539c2d781f8afe5ce1a09d47c8e468ed99ef` is in progress at the time of this record; its deployment snapshot already reports dedicated Preview D1 `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`, `PREVIEW_DB_ISOLATED=true`, and AI binding `AI`. Await final deploy-stage read-back.
 - WS-007 remains IN PROGRESS: static test coverage and tool guidance are advanced, but interactive keyboard, screen-reader, touch, cross-browser and real-device acceptance remains open. The 564 automated tests do not replace those acceptance checks.
+
+
+## 2026-12-11 — Exact-head CI and authenticated Preview smoke follow-up
+
+- Current branch HEAD verified as `8c8b245d7722a94e13adeeadbac00e785a75ef73`; PR #13 remains OPEN / DRAFT / UNMERGED. Production `main` remains unchanged.
+- Exact-head GitHub Actions run #2085 (`48726452009`) checked out this HEAD and completed SUCCESS: **564/564 regression tests PASS, 0 FAIL; Preview Access provisioner syntax PASS; Vite production build PASS; authenticated Cloudflare Preview smoke PASS.**
+- Smoke log confirms app-shell fetch succeeded, built JavaScript bundle loaded, `/api/preview-health` returned HTTP 200, and the isolated Preview D1 health check passed. The previous 403 Access denial and 404 branch-alias error did not recur.
+- Cloudflare Pages deployment record for this exact HEAD (`2c29d6b9-646e-49d6-87fc-dcc287b48a02`, URL `https://2c29d6b9.ai-creation-universe.pages.dev`) was still reported as active/build at the latest read-back. Therefore the GitHub smoke is green, but final Cloudflare deployment-stage SUCCESS for this exact deployment must still be independently rechecked before claiming deployment completion.
+- Preview D1 remains the dedicated database `acu-website-studio-preview-db` (`d353b7b8-01b4-4cd4-a779-7a5eefdc2729`); Production D1 remains `acu-main-db` (`7748e174-b1ff-4d00-ae99-33155bd2dafb`). Preview migrations 0001–0027 were previously read back as applied.
+- WS-007 remains IN PROGRESS. Its accessible toolbar guide and expanded destructive-action confirmation test matrix are implemented and included in the 564-test passing suite. Real interactive keyboard, screen-reader, touch, cross-browser and device acceptance remain open; do not mark WS-007 DONE from static tests alone.
+- Next granular task after WS-007 is WS-008 (performance budgets, telemetry policy and user-safe diagnostics), currently PENDING. Do not start it as complete until WS-007 acceptance is closed and the register is updated.
+- No Production merge/deployment, paid service, Access bypass, or Production DB change was made.
