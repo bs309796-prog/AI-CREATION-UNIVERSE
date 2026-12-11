@@ -70,3 +70,27 @@ test("public landing page loads tournaments and preserves legacy registration", 
   assert.match(entry, /Join now/);
   assert.match(entry, /Player Login/);
 });
+
+
+test("Nexus authentication uses Nexus-specific player and admin cookies", () => {
+  const playerAuth = readFileSync(file("functions/api/player/_auth.js"), "utf8");
+  const playerLogout = readFileSync(file("functions/api/player/logout.js"), "utf8");
+  const adminFiles = [
+    "functions/api/admin/login.js",
+    "functions/api/admin/logout.js",
+    "functions/api/admin/verify.js",
+    "functions/api/admin/matches.js",
+    "functions/api/admin/registrations.js",
+    "functions/api/admin/results.js",
+    "functions/api/admin/tournaments.js"
+  ];
+  assert.match(playerAuth, /nexus_player_session/);
+  assert.match(playerLogout, /nexus_player_session/);
+  for (const relative of adminFiles) {
+    const source = readFileSync(file(relative), "utf8");
+    assert.match(source, /nexus_admin_session/, `Missing Nexus admin cookie in ${relative}`);
+    assert.doesNotMatch(source, /acu_admin_session/, `Legacy ACU admin cookie remains in ${relative}`);
+  }
+  assert.doesNotMatch(playerAuth, /acu_player_session/);
+  assert.doesNotMatch(playerLogout, /acu_player_session/);
+});
