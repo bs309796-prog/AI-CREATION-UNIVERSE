@@ -1132,3 +1132,13 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Exact-head GitHub Actions run #2131 (`48743920537`) on `3c46cb7bf205caf8bc1612ad07c5f6c92a83d1d6` completed SUCCESS: **574/574 tests PASS, 0 FAIL; Preview provisioner syntax PASS; Vite production build PASS; authenticated Cloudflare Preview smoke PASS.**
 - WS-ED-014 remains IN PROGRESS pending manual standalone HTML import, missing-asset warning, rendered preview, export and failure-preservation checks in a real browser/device. This test covers the source-level failure guard only.
 - PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1 and production deployment remain untouched. No paid services, secrets, Access bypass or billable resources changed.
+
+
+## 2026-12-11 — Safe-reconcile branch and 583-test checkpoint reconciliation
+
+- Current safe-reconcile branch head inspected: `57a3ddce77a1f8a071f7814661c4383ef9784d6e`; parent source/test chain includes the Store Manager GET and POST unverified-origin guard fixes and the corrected request helper.
+- Exact-head feature validation run #2149 (`48832572885`): **583/583 tests passed, 0 failed, 0 skipped; provisioner syntax and Vite production build passed**. Website Studio Build Check #1309 (`48832573018`) also succeeded. The Preview smoke step was skipped on the push event; do not treat this as deployed runtime acceptance.
+- The current `wrangler.jsonc` separates Preview D1 (`acu-website-studio-preview-db`, `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`) from Production D1 (`acu-main-db`, `7748e174-b1ff-4d00-ae99-33155bd2dafb`). A read-only check confirmed the Preview database contains the Website Studio schema, including Store tables. No database writes were performed.
+- Owner-reported Store Manager evidence: the screen opens on Android Preview. Product/category CRUD, settings persistence, storefront/cart/checkout, order management and real Preview API behavior remain unverified; no sample product or order was created.
+- Next acceptance sequence: finish Step 1 WS-007 onboarding/confirmation and WS-ED-007 keyboard/focus/TalkBack checks; then the smallest safe editor Save/Load/Undo/Redo and mobile-layout checks. WS-008 remains pending until WS-007 is accepted. Store Manager runtime checks remain open.
+- PR #13 remains OPEN/DRAFT/UNMERGED and its head branch differs from this safe-reconcile branch. Production `main`, Production D1, live deployment, DNS, Access policies, secrets, Nexus and billable resources remain unchanged.
