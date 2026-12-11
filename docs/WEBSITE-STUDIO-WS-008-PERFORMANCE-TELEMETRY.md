@@ -11,7 +11,7 @@ These are engineering targets, not claims that the current build already meets t
 | Area | Target |
 |---|---:|
 | Editor usable / ready | ≤ 2.5 s |
-| Interaction latency (INP) | ≤ 200 ms |
+| Worst observed interaction duration (local proxy; not official INP) | ≤ 200 ms |
 | Cumulative layout shift | ≤ 0.10 |
 | Save feedback | ≤ 1.0 s |
 | Quality Check for an ordinary project | ≤ 2.0 s |
@@ -40,3 +40,10 @@ A copied report must identify itself as local/not sent and include only aggregat
 - This is a foundation only. It is not yet wired into Website Studio controls, and no UI integration or runtime acceptance is claimed.
 - Remaining development: connect editor lifecycle and major operations; add a compact local diagnostics view and explicit copy/clear actions; document thresholds in the Tool Guide; ensure no network/persistent side effects; then reconcile task register and traceability.
 - Do not mark WS-008 complete until the integration is implemented. Consolidated testing and bug fixing remain deferred until the Website Studio development scope is complete, as directed by the owner.
+
+
+## Measurement interpretation
+
+- The current browser observer reports the maximum observed Event Timing entry duration as `worstInteractionMs`. This is a conservative local proxy, not the official INP percentile metric. Do not describe it as measured INP or use it as a substitute for a field-data Web Vitals assessment.
+- `editorReadyMs` is measured from the Website Studio component mount to its first effect, a local readiness proxy. It is not a full navigation-to-interactive measurement.
+- Save/Quality Check duration records are operation timings. The 1s/2s budgets remain targets until measured during the final consolidated acceptance phase.
