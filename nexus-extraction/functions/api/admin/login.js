@@ -63,7 +63,7 @@ export async function onRequestPost({ request, env }) {
       { success: true, message: "Admin login successful." },
       {
         headers: {
-          "Set-Cookie": `acu_admin_session=${token}; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=3600`
+          "Set-Cookie": `nexus_admin_session=${token}; HttpOnly; Secure; SameSite=Strict; Path=/api/admin; Max-Age=3600`
         }
       }
     );
