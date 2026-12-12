@@ -2562,3 +2562,10 @@ At the end of every session append:
 - Added focused regression coverage for these resets and save-before-replacement/failure-preservation ordering. Test commit: `e189db7e3d14a2c0b4e293f2b3c72a5e7b26c9d1`. Permanent task WS-ACC-011 is registered as IMPLEMENTED — UNVERIFIED.
 - Exact-head CI and real Preview duplicate/forced-save-failure acceptance are pending. No runtime pass or DONE status claimed.
 - Next: validate exact-head CI, then continue the remaining cloud project duplication/version lifecycle audit. Production main/D1/live deployment unchanged; PR #13 remains OPEN/DRAFT/UNMERGED; strict ₹0; no paid resources or external configuration changes.
+
+## 2026-12-12 — WS-ACC-011 exact-head validation and WS-ACC-012 server isolation
+
+- WS-ACC-011 exact-head GitHub Actions Run #2341 (`48994873323`) on `ee70f04674be7b660b691ece4e9116bf51b465d1` completed SUCCESS: **622/622 tests PASS**, 0 failed/cancelled/skipped; Preview Access provisioner syntax PASS; Vite production build PASS (1660 modules); protected Preview smoke PASS (app shell and isolated Preview D1/API health HTTP 200). Gzip budgets PASS: initial JavaScript 89.24 KiB / 250 KiB; Website Studio lazy chunk 127.41 KiB / 350 KiB.
+- WS-ACC-012 source audit: `functions/api/cloud-project.js` creates/updates the cloud project, inbox-owner record and version snapshot inside one D1 batch; private Owner Key is removed from persisted project JSON. Added API regression test `tests/cloud-project.test.js` to prove separate duplicate Website ID/Owner Key hash, independent version-1 lineage, separate inbox owner and independent authorized loads. Test commit: `03a0594e3500632791e6cfa3fa27895e349957d3`.
+- WS-ACC-012 status: IMPLEMENTED — UNVERIFIED; exact-head CI and Preview D1 runtime acceptance pending. This test uses the isolated API test database and does not write Production D1.
+- Next: validate exact-head CI for WS-ACC-012, then audit cloud save failure/atomicity and duplicate-version lifecycle. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; strict ₹0; no paid resources or external configuration changes. No final consolidated QA or 100% claim.
