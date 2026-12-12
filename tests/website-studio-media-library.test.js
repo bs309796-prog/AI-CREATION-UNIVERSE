@@ -591,3 +591,49 @@ test("ZIP rights export removes restored stable-ID duplicates but retains unmatc
   assert.equal((exported.match(/Asset ID: orphan-1/g) || []).length, 1);
   assert.ok(exported.includes("Original orphan"));
 });
+
+
+test("private project JSON round-trip retains restored media rights and unmatched source manifest", () => {
+  const source = "data:image/webp;base64,AQID";
+  const id = stableMediaId("image", source);
+  const manifest = [
+    "MEDIA RIGHTS & ATTRIBUTION RECORD",
+    "",
+    "Asset ID: " + id,
+    "Asset: Backup hero",
+    "Type: image",
+    "Rights status: cc-by",
+    "Attribution: Backup creator",
+    "License terms: https://creativecommons.org/licenses/by/4.0/",
+    ""
+  ].join("\n");
+  const restored = restoreImportedMediaRights(manifest, [{ name: "hero.webp", type: "image", source }]);
+  const backup = JSON.parse(JSON.stringify({
+    mediaLibraryAssets: restored.mediaLibraryAssets,
+    mediaMetadata: restored.mediaMetadata,
+    importedMediaRightsManifest: manifest
+  }));
+  const assets = normalizeMediaLibraryAssets(backup.mediaLibraryAssets);
+  const catalog = collectWebsiteMediaAssets({
+    ...backup,
+    mediaLibraryAssets: assets,
+    mediaMetadata: normalizeMediaMetadataAssignments(backup.mediaMetadata),
+    pages: [], seo: {}, customFonts: [], theme: {}
+  });
+  const metadata = pruneMediaMetadataAssignments(backup.mediaMetadata, catalog);
+  assert.equal(catalog[0].id, id);
+  assert.equal(catalog[0].rightsStatus, "cc-by");
+  assert.equal(catalog[0].attribution, "Backup creator");
+  assert.equal(metadata[id].licenseUrl, "https://creativecommons.org/licenses/by/4.0/");
+  assert.equal(backup.importedMediaRightsManifest, manifest);
+});
+
+test("private project backup export and import normalize media rights fields", () => {
+  assert.match(websiteStudioSource, /const downloadProjectJSON = \(\) =>/);
+  assert.match(websiteStudioSource, /JSON\.stringify\(website, null, 2\)/);
+  assert.match(websiteStudioSource, /const rawProject = JSON\.parse\(await file\.text\(\)\)/);
+  assert.match(websiteStudioSource, /normalizeWebsite\(\{\s*\.\.\.rawProject/);
+  assert.match(websiteStudioSource, /mediaLibraryAssets: normalizeMediaLibraryAssets\(input\.mediaLibraryAssets\)/);
+  assert.match(websiteStudioSource, /mediaMetadata: pruneMediaMetadataAssignments\(normalizeMediaMetadataAssignments\(input\.mediaMetadata\), mediaCatalog\)/);
+  assert.match(websiteStudioSource, /importedMediaRightsManifest: normalizeImportedMediaRightsManifest\(input\.importedMediaRightsManifest\)/);
+});
