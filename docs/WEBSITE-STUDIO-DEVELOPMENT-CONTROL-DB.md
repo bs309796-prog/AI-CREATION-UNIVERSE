@@ -1132,3 +1132,14 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Exact-head GitHub Actions run #2131 (`48743920537`) on `3c46cb7bf205caf8bc1612ad07c5f6c92a83d1d6` completed SUCCESS: **574/574 tests PASS, 0 FAIL; Preview provisioner syntax PASS; Vite production build PASS; authenticated Cloudflare Preview smoke PASS.**
 - WS-ED-014 remains IN PROGRESS pending manual standalone HTML import, missing-asset warning, rendered preview, export and failure-preservation checks in a real browser/device. This test covers the source-level failure guard only.
 - PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1 and production deployment remain untouched. No paid services, secrets, Access bypass or billable resources changed.
+
+
+## 2026-12-12 — WS-008 navigation timing validation hardening (CI pending)
+
+- Continued the current WS-008 performance diagnostics source audit from the verified saved-project-open checkpoint (94e69f7008479501c938a726479ee83ca843af3a, Run #2216: 595/595 tests passed; build and protected Preview smoke passed).
+- Source review found the Navigation Timing path did not explicitly reject non-finite/negative responseStart, startTime, domContentLoadedEventEnd or loadEventEnd values before publishing TTFB/DCL/load metrics.
+- Hardened src/studio/performance-diagnostics.js to accept only finite, non-negative navigation values and to calculate TTFB only when both timestamps are valid and ordered.
+- Source commit: ac7fcd596ea7b97685e48e47f2594484e7c1021e. Added two focused regression tests (invalid/non-finite/negative entries are ignored; valid navigation timing values are reported) in test commit d734a5f729b3a7abe2b32b91918d90735648e3ad.
+- Exact-head GitHub Actions Run #2217 (48925252364) was created for the test commit and is PENDING at this checkpoint. No pass count or build/Preview success is claimed for this new head. The previous 595/595 result does not cover these two tests.
+- WS-008 remains IN PROGRESS. This increment does not complete Website Studio or authorize consolidated final QA, merge, production deployment, Access changes, or paid resources. PR #13 remains OPEN/DRAFT/UNMERGED; production main/D1, DNS, secrets and bindings unchanged; strict ₹0 preserved.
+- Next: inspect exact-head Run #2217 and fix any regression before selecting the next uncovered WS-008 diagnostics path. Continue Website Studio feature development only until 100%; record each increment in all three control documents.
