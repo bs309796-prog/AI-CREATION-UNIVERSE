@@ -47,3 +47,33 @@ export function attachCurrentWebsiteFlush(target, getWebsite, storage, onError) 
     return flush();
   };
 }
+
+
+/**
+ * Builds a bounded, recoverable local version history.
+ * Corrupt entries and duplicate version numbers are excluded before allocating
+ * the next version, so malformed tail records cannot poison future snapshots.
+ */
+export function appendLocalVersionSnapshot(history, project, savedAt = new Date().toISOString()) {
+  const source = Array.isArray(history) ? history : [];
+  const byVersion = new Map();
+  for (const entry of source) {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry) ||
+        !Number.isSafeInteger(entry.version) || entry.version < 1 ||
+        !entry.project || typeof entry.project !== "object" || Array.isArray(entry.project)) continue;
+    byVersion.set(entry.version, entry);
+  }
+  const valid = [...byVersion.values()].sort((left, right) => left.version - right.version);
+  const latestVersion = valid.reduce((maximum, entry) => Math.max(maximum, entry.version), 0);
+  if (latestVersion >= Number.MAX_SAFE_INTEGER) {
+    throw new RangeError("Local version history has reached its safe version limit.");
+  }
+  if (!project || typeof project !== "object" || Array.isArray(project)) {
+    throw new TypeError("A valid project snapshot is required.");
+  }
+  const snapshot = { version: latestVersion + 1, savedAt, project };
+  return {
+    history: [...valid.slice(-4), snapshot],
+    skippedCount: source.length - valid.length
+  };
+}
