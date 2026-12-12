@@ -1814,3 +1814,13 @@ For every task update, record:
 - Source audit found two remaining blind spots: local/cloud version-restore confirmation cancellations were not consistently recorded, and JSON backup export had no failure diagnostic path. Added privacy-safe cancelled/success outcomes for local and cloud restore and explicit JSON export success/error handling in `badd9cfbe039cd42f7adf71ec4517631728d6ada`.
 - Added focused source regression tests for restore cancellation/completion and JSON export success/failure in `d7ce4b52bb4751edd97cb60f59eb54af54c04e65`.
 - Latest follow-up requires exact-head CI. WS-008 remains IN PROGRESS pending integrated baseline measurement, final source/privacy review and Preview/device acceptance. No test result is claimed for the new commits.
+
+
+## 2026-12-12 — Cross-project boundary audit: Nexus runtime isolation
+
+- Owner direction reaffirmed: complete Website Studio development before the consolidated final testing/bug-fix phase; continue recording each source increment in this register and the Development Control Ledger.
+- Audited the active PR #13 branch tree against the merged Nexus separation work recorded in ACU PR #17. Found the PR #13 branch was based on an older Website Studio branch and still contained 22 Nexus Pages Functions routes and four Nexus player/admin UI components, even though PR #17 had already moved the standalone runtime into the separate private repository.
+- Removed only the Nexus-specific runtime entry points from this ACU development branch; retained Website Studio's generic Gaming / Esports starter template because it is a reusable website template, not Nexus application code.
+- Added a dedicated regression guard for the extracted runtime paths and for preserving the generic Website Studio template. Source and guard changes are awaiting the new exact-head workflow.
+- The private Nexus repository remains recorded as `bs309796-prog/nexus-esports`; its source cannot be modified through the currently connected GitHub access because the repository is private and returns 404. No attempt is made to recreate or overwrite that repository from ACU.
+- Status: cross-project cleanup is IMPLEMENTED — UNVERIFIED until exact-head CI and branch tree review complete. This is not a Website Studio feature-completion declaration. WS-008 remains IN PROGRESS; WS-006/WS-007/WS-ED-007 remain open.

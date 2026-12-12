@@ -14,8 +14,6 @@ const WebsiteStudio = React.lazy(() => import("./WebsiteStudio"));
 const PlatformAccount = React.lazy(() => import("./PlatformAccount"));
 import DashboardHome from "./DashboardHome";
 import WorkspacePages from "./WorkspacePages";
-import AdminDashboard from "./AdminDashboard";
-import PlayerAuth from "./PlayerAuth";
 import PremiumPlans from "./PremiumPlans";
 import "./style.css";
 
@@ -36,8 +34,6 @@ const menu = [
   { name: "Analytics", icon: BarChart3, group: "MANAGE" },
   { name: "AI Assistant", icon: Bot, group: "MANAGE" },
   { name: "My Account", icon: UserCircle, group: "ACCOUNT" },
-  { name: "Player Account", icon: UserCircle, group: "ACCOUNT" },
-  { name: "Admin Dashboard", icon: ShieldCheck, group: "ACCOUNT" },
   { name: "Settings", icon: Settings, group: "ACCOUNT" },
   { name: "Help & Support", icon: LifeBuoy, group: "ACCOUNT" }
 ];
@@ -248,9 +244,7 @@ function App() {
  const renderPage=()=>{
   if(active==="Overview")return <DashboardHome onNavigate={setActive} prompt={prompt} setPrompt={setPrompt}/>;
   if(active==="Website Studio")return <React.Suspense fallback={<div role="status" aria-live="polite" style={{padding:"24px"}}>Loading Website Studio…</div>}><WebsiteStudio onBack={()=>setActive("Overview")}/></React.Suspense>;
-  if(active==="Admin Dashboard")return <AdminDashboard onBack={()=>setActive("Overview")}/>;
   if(active==="My Account")return <React.Suspense fallback={<div role="status" aria-live="polite" style={{padding:"24px"}}>Loading account…</div>}><PlatformAccount/></React.Suspense>;
-  if(active==="Player Account")return <PlayerAuth onBack={()=>setActive("Overview")}/>;
   if(active==="Game Studio")return <GameStudio/>;
   if(active==="App Studio")return <AppStudio/>;
   if(active==="AI Studio")return <AIStudio/>;
