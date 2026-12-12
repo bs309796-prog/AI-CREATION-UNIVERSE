@@ -2359,3 +2359,13 @@ For every task update, record:
 - Test commit: `c17e97d3e5a1314e6b5102642cf0b86e116bd43f`.
 - Exact-head CI is pending; no test/build/Preview pass is claimed. WS-008 remains IN PROGRESS. After validation, reconcile the CI result in all control records.
 - PR #13 OPEN/DRAFT/UNMERGED; Production `main`, Production D1 and live deployment unchanged; strict ₹0; no merge, paid resources, DNS, secrets or Production changes.
+
+
+## 2026-12-12 — WS-008 CLS validation failure isolated and regression fixture corrected
+
+- Exact-head Run #2425 (49008113174) on 28c1ae48a5743ff2d33c2cf9d3d0e81f4fe58f0e: Cloudflare Pages Preview deployment succeeded, but GitHub regression suite failed: **639/640 passed, 1 failed**. The failing test was browser performance observer ignores non-finite entries instead of poisoning aggregate metrics (test 512, tests/website-studio-performance-diagnostics.test.js:182).
+- Root cause is a test-fixture omission, not a production-source defect: the CLS observer correctly ignores entries without a finite startTime; the test's valid 0.04 layout-shift sample omitted startTime, so the observer correctly reported 0 while the old assertion expected 0.04.
+- Corrected the fixture to supply finite timestamps (90 and 100) for the invalid and valid samples, preserving the intended assertion that NaN is ignored and the valid 0.04 shift is counted. Production source is unchanged.
+- This correction is committed together with this checkpoint in the DB Diary, Development Control Ledger, Granular Task Register and WS-008 specification. Exact-head CI must rerun; no test/build/Preview smoke pass is claimed for the correction yet.
+- WS-008 remains IN PROGRESS. PR #13 remains OPEN/DRAFT/UNMERGED; production main, D1 and live deployment untouched; strict ₹0; no merge, paid resources, DNS, secrets or production changes.
+- Next: inspect exact-head CI for this correction. If green, continue the documented WS-008 privacy/operation source review and remaining Website Studio development requirements; keep consolidated final QA deferred until development reaches 100%.

@@ -100,3 +100,9 @@ A copied report must identify itself as local/not sent and include only aggregat
 - Exact-head Run #2216 (`48923775269`) verified the My Projects saved-project Open instrumentation and malformed-data recovery guard: **595/595 tests PASS, 0 failed**; production asset build and protected Preview smoke passed.
 - Current CI build: initial static JS 89.24 KiB gzip / 250 KiB target; Website Studio lazy chunk 125.56 KiB gzip / 350 KiB target; both within target. Build time 2.94 s.
 - Manual user-device acceptance and runtime performance baselines remain open.
+
+
+## 2026-12-12 — CLS regression fixture correction after exact-head CI
+
+- Run #2425 exposed a test-only fixture omission: the non-finite-entry test's valid CLS sample lacked startTime, which the production observer correctly requires and filters. Added finite timestamps to the fixture; production source unchanged.
+- Run #2425 result before correction: **639/640 passed, 1 failed**. Corrected commit requires a fresh exact-head CI run; no pass is claimed until then.

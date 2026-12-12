@@ -174,7 +174,7 @@ test("browser performance observer ignores non-finite entries instead of poisoni
     const emit = (type, entries) => instances.find(observer => observer.type === type).callback({ getEntries: () => entries });
     emit("paint", [{ name: "first-contentful-paint", startTime: Number.NaN }, { name: "first-contentful-paint", startTime: 120 }]);
     emit("largest-contentful-paint", [{ startTime: Number.POSITIVE_INFINITY }, { startTime: 450 }]);
-    emit("layout-shift", [{ hadRecentInput: false, value: Number.NaN }, { hadRecentInput: false, value: 0.04 }]);
+    emit("layout-shift", [{ hadRecentInput: false, startTime: 90, value: Number.NaN }, { hadRecentInput: false, startTime: 100, value: 0.04 }]);
     emit("event", [{ interactionId: 1, duration: Number.NaN }, { interactionId: 2, duration: 35 }]);
     emit("longtask", [{ duration: Number.NaN }, { duration: 22 }]);
     assert.equal(metrics.firstContentfulPaintMs, 120);
