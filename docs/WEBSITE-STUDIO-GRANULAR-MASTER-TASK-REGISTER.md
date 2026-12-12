@@ -1906,3 +1906,12 @@ For every task update, record:
 - Exact-head GitHub Actions Run #2217 (48925252364) was created for the test commit and is PENDING at this checkpoint. No pass count or build/Preview success is claimed for this new head. The previous 595/595 result does not cover these two tests.
 - WS-008 remains IN PROGRESS. This increment does not complete Website Studio or authorize consolidated final QA, merge, production deployment, Access changes, or paid resources. PR #13 remains OPEN/DRAFT/UNMERGED; production main/D1, DNS, secrets and bindings unchanged; strict ₹0 preserved.
 - Next: inspect exact-head Run #2217 and fix any regression before selecting the next uncovered WS-008 diagnostics path. Continue Website Studio feature development only until 100%; record each increment in all three control documents.
+
+
+## 2026-12-12 — WS-008 import/export diagnostic coverage extension (CI pending)
+
+- Verified exact-head feature-branch validation Run #2222 (`48925293284`) completed successfully after the navigation timing hardening: dependency install, Preview Access provisioner syntax check, regression tests, production asset build and protected Cloudflare Preview smoke test all passed. This is the first validation covering the two new navigation timing tests.
+- Continued the import/export audit. Added a focused regression test ensuring HTML import records cancelled/success/error outcomes; ZIP and folder import record cancellation/error and route success through the shared instrumented import-apply path; import pickers reset after completion; Website ZIP export records success/error.
+- Test commit: `21755954d1ef04f3ac0aac7b7b1ad5b9cb332f39`. Exact-head validation Run #2223 (`48925450432`) was created and is IN PROGRESS at this checkpoint; do not claim its result until completed.
+- WS-008 remains IN PROGRESS. PR #13 remains OPEN/DRAFT/UNMERGED. No merge, production deploy, paid resources, Access-plan changes, or production binding/DNS/secrets changes. Strict ₹0 preserved.
+- Next: inspect exact-head Run #2223. If green, continue auditing remaining save/load and publish diagnostic paths and add only focused regression coverage for real gaps. Continue feature development toward Website Studio 100% before consolidated final QA.
