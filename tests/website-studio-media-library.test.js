@@ -723,7 +723,7 @@ test("cloud version history filters malformed, duplicate and unbounded records",
   const cloudApi = await readFile(new URL("../functions/api/cloud-project.js", import.meta.url), "utf8");
   assert.match(cloudApi, /const seenVersions = new Set\(\);[\s\S]*?Date\.parse\(row\.created_at\)[\s\S]*?Number\.isSafeInteger\(version\)[\s\S]*?seenVersions\.has\(version\)/);
   assert.match(cloudApi, /if \(versions\.length >= MAX_VERSIONS\) break/);
-  assert.match(websiteStudioSource, /const seenVersions = new Set\(\);[\s\S]*?Number\.isSafeInteger\(version\)[\s\S]*?Date\.parse\(entry\?\.savedAt\)[\s\S]*?safeVersions\.length >= 20/);
+  assert.match(websiteStudioSource, /const seenVersions = new Set\(\);[\s\S]*?const version = entry && Number\(entry\.version\)[\s\S]*?Date\.parse\(entry\?\.savedAt\)[\s\S]*?Number\.isSafeInteger\(version\)[\s\S]*?safeVersions\.length >= 20/);
 });
 
 test("cloud version restore validates stored JSON and project identity before any D1 mutation", async () => {
