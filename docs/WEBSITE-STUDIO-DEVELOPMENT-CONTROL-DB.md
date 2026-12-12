@@ -1423,3 +1423,13 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - WS-ACC-023 status IMPLEMENTED — UNVERIFIED pending exact-head CI. This validates pagination logic with a test double; no live R2 objects were listed or deleted.
 - WS-ACC-022 exact-head Run #2384 (`49004667477`) passed 633/633 tests, build and protected Preview smoke. Control records updated in commit `36ddd62fcbe3f0130bf877757c131ca56c85072f`; its documentation-only validation Run #2385 is pending.
 - Production main/D1/live deployment unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge or paid resources.
+
+
+## 2026-12-12 — WS-ACC-023 exact-head CI PASS and control-record reconciliation
+
+- Exact feature branch HEAD: `a53169bb8f85e3e4e3e41b95924a8445e735466f`; Run #2386 (`49004905079`) SUCCESS on exact HEAD. Job log: **634/634 tests PASS**, 0 failed, 0 cancelled, 0 skipped; production Vite build PASS (1660 modules); protected Cloudflare Preview smoke PASS (app shell, built bundle, isolated Preview D1/API health HTTP 200).
+- WS-ACC-023 is now **IMPLEMENTED — CI VALIDATED**. Pagination test simulates 1,001 objects over two pages, validates limit 1000, continuation cursor, both delete calls and final metadata deletion. This is a test-double test, not live R2 object deletion.
+- Reconciled stale task-register statuses: WS-ACC-020 is CI validated by exact-head Run #2382 (`49004195143`, 630/630); WS-ACC-021 is CI validated by exact-head Run #2383 (`49004532170`, 632/632). Their earlier UNVERIFIED rows were outdated and are corrected above.
+- WS-ACC-022 remains CI validated by Run #2384 (633/633). Documentation-only commit `36ddd62fcbe3f0130bf877757c131ca56c85072f` passed Run #2385.
+- All evidence is automated CI + protected Preview smoke. Live D1/R2/provider fault injection and manual browser/mobile acceptance remain separate outstanding checks.
+- Production main/D1/live deployment unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge, paid resources, DNS or production changes.
