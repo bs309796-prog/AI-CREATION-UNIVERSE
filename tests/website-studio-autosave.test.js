@@ -127,3 +127,15 @@ test("version history restore isolates malformed entries and preserves the activ
   assert.ok(recovery > commit, "restore failures must show a non-destructive recovery message");
   assert.match(handler, /outcome: "error", reasonCode: "validation"/);
 });
+
+
+test("local version history filters malformed entries and caps displayed history", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  const start = source.indexOf("const loadVersionHistory =");
+  const end = source.indexOf("\\n  };", start);
+  const handler = source.slice(start, end);
+  assert.match(handler, /Number\.isSafeInteger\(entry\.version\) && entry\.version > 0/);
+  assert.match(handler, /entry\.project && typeof entry\.project === "object" && !Array\.isArray\(entry\.project\)/);
+  assert.match(handler, /validHistory\.slice\(-5\)\.reverse\(\)/);
+  assert.match(handler, /Some damaged local version-history entries were skipped\. Your current project was not changed\./);
+});
