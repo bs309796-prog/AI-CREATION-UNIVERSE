@@ -2204,3 +2204,10 @@ For every task update, record:
 - Gzip: initial static JavaScript 89.24 KiB / 250 KiB; Website Studio lazy chunk 127.41 KiB / 350 KiB — within target.
 - WS-ACC-015 CI VALIDATED. Retention boundary is exercised in isolated test DB; manual Preview restore acceptance remains pending.
 - Next: inspect history ordering/duplicates and invalid version input edge cases. Production main/D1 unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge/deploy/paid resources.
+
+## 2026-12-12 — WS-ACC-016 cloud version history row validation
+
+- Added regression coverage for duplicate version numbers, non-positive version values, unsafe integers and invalid timestamps in cloud history rows.
+- Expected result: history returns only unique positive safe-integer versions with parseable timestamps; duplicate/malformed rows are omitted.
+- Test commit: `751b96854ec33d7d00c01e38638465f3552eef1d`. WS-ACC-016 IMPLEMENTED — UNVERIFIED pending exact-head CI.
+- Isolated test database only; no Production D1 changes. PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; final QA deferred.
