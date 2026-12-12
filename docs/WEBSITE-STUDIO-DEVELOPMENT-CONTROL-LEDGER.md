@@ -2739,3 +2739,12 @@ At the end of every session append:
 - WS-ACC-025 status IMPLEMENTED — UNVERIFIED pending exact-head CI. No live R2 objects or Production D1 were touched.
 - WS-ACC-024 exact-head Run #2388 (`49005233218`) SUCCESS: 635/635 tests PASS, 0 failed/cancelled/skipped; production build PASS; protected Preview smoke PASS (app shell, built bundle, isolated Preview D1/API health HTTP 200).
 - Production main/D1/live deployment unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge, paid resources, DNS or production changes.
+
+
+## 2026-12-12 — WS-ACC-024 / WS-ACC-025 exact-head CI validation
+
+- Corrected the WS-ACC-025 regression expectation: when the first truncated R2 page is deleted and the next response repeats its cursor, cleanup must stop before a second delete call. The source detects the repeated cursor before processing/deleting that repeated page. This is the intended fail-closed behavior; it is not a production code rollback.
+- Test-only correction commit: `6bed59ca9dce3671beec6160420ba450abcd6e34`.
+- GitHub Actions Run #2390 (`49006657789`) completed SUCCESS on exact HEAD `6bed59ca9dce3671beec6160420ba450abcd6e34`: **636/636 regression tests PASS**, 0 failed, 0 cancelled, 0 skipped; Preview Access provisioner syntax PASS; production asset build PASS; protected Cloudflare Preview smoke PASS (app shell, built bundle, isolated Preview D1/API health HTTP 200).
+- WS-ACC-024 and WS-ACC-025 are now **IMPLEMENTED — CI VALIDATED**. Both R2 cases are isolated test-double regressions, not live R2 object cleanup or live fault injection. The protected Preview smoke confirms the configured isolated Preview runtime health only; it is not complete manual browser/mobile acceptance.
+- Production `main`, Production D1 and live deployment unchanged. PR #13 remains OPEN/DRAFT/UNMERGED. Strict ₹0; no paid resources, DNS, secrets or Production changes.
