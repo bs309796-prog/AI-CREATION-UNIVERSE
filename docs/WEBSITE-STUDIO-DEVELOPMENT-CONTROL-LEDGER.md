@@ -2220,7 +2220,16 @@ At the end of every session append:
 - Verified the latest pre-cleanup PR #13 head `53c8e1f731e6c6d6ec86f96089829132a932562b`: GitHub Actions Run #2204 (`48921678352`) completed SUCCESS, including dependency installation, regression tests, production asset build and protected Preview smoke test. This result applies only to the pre-cleanup head.
 - Audited Nexus separation: merged ACU PR #17 records the standalone private repository `bs309796-prog/nexus-esports`, independent Pages project, D1 and KV. The active PR #13 branch was stale relative to that separation and still contained 22 Nexus API routes and four Nexus UI components.
 - Removed those Nexus runtime paths and the Player Account/Admin Dashboard navigation/routes from the PR #13 development branch; added `tests/nexus-separation.test.js` to guard the boundary. The generic Website Studio Gaming / Esports starter template is deliberately retained: it is reusable template functionality, not Nexus runtime code.
-- This source change is awaiting exact-head CI. Do not infer that it passed until a workflow for the new commit completes. The previous successful Run #2204 does not cover this change.
+- Exact-head GitHub Actions Run #2205 (48922250470) on ae89b765dbf7df5032a3d8a36bac7de58da11531 completed SUCCESS: 589/589 regression tests passed, 0 failed; dependency install, Preview Access syntax, production asset build and protected Cloudflare Preview smoke all passed. Run #2204 does not cover this change; Run #2205 does.
 - Nexus private repository source could not be read or changed through the connected GitHub access (404); its existence and prior transfer are evidenced by merged PR #17 and the separation checkpoint. No attempt was made to duplicate or overwrite Nexus source.
 - PR #13 remains OPEN/DRAFT/UNMERGED. Production main, live Pages deployment, Production D1, DNS, secrets, bindings and paid resources remain untouched. ₹0 constraint preserved.
 - Next development focus: continue the Website Studio granular register after the cross-project cleanup; do not start Game Studio/Nexus development. Consolidated final testing/bug fixing remains deferred until Website Studio feature development reaches 100%.
+
+
+## 2026-12-12 — Nexus runtime isolation verified on the active Website Studio branch
+
+- Exact-head GitHub Actions Run #2205 (48922250470) for ae89b765dbf7df5032a3d8a36bac7de58da11531 completed SUCCESS: 589/589 regression tests passed, 0 failed; Preview Access syntax, production asset build and protected Cloudflare Preview smoke passed.
+- tests/nexus-separation.test.js asserts the 26 extracted Nexus UI/API runtime paths are absent, ACU navigation has no embedded Nexus player/admin entry points, and the generic Gaming / Esports Website Studio template remains available.
+- Read-only tree review confirms those 26 Nexus runtime paths are absent from the active PR #13 branch. The standalone Nexus private repository was not accessed or modified.
+- Cross-project cleanup status: DONE on this ACU development branch. Website Studio feature development is NOT complete; WS-008 and other granular requirements remain open. Full final acceptance/testing remains deferred until the complete Website Studio development scope reaches 100%.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Production main, live site, Production D1, DNS, secrets, bindings and paid resources remain unchanged.
