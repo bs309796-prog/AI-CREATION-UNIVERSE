@@ -506,6 +506,7 @@ test("cloud delete fails closed when R2 repeats a continuation cursor", async ()
 test("cloud delete fails closed on malformed R2 object pages and out-of-prefix keys", async () => {
   const malformedPages = [
     {},
+    { objects: [] },
     { objects: [{ key: "sites/another-project/releases/foreign.html" }], truncated: false }
   ];
   for (const malformedPage of malformedPages) {
