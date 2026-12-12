@@ -2384,3 +2384,14 @@ At the end of every session append:
 - Added source-boundary regression checks for media-library/rights metadata preservation across local/cloud save, load, restore, duplicate and private JSON import, plus the cloud API's Owner Key exclusion.
 - Exact-head validation is pending. No test count or build result is claimed for this new commit until CI completes.
 - Remaining: inspect any failures from exact-head CI, continue only with confirmed media lifecycle/quota gaps, and keep final consolidated QA deferred until Website Studio development reaches 100%. PR #13 remains OPEN/DRAFT/UNMERGED; Production remains unchanged; no paid resources or plan changes; strict ₹0 preserved.
+
+
+## 2026-12-12 — WS-MED-012 custom-code embedded-image quota accounting
+
+- Continued the media lifecycle/quota audit after the private JSON backup round-trip. Found a real accounting gap: the 900 KB embedded-image budget counted page fields, favicon and Media Library assets, but ignored data-image URIs inside custom-code HTML, CSS, JavaScript and React source. Imported websites can retain such data URIs in custom code, so the pre-publish quota check could undercount actual project payload.
+- Updated `getEmbeddedImagePayloadSize` to count embedded `data:image/` URI payloads across all four custom-code source fields, including repeated references and non-base64 image data URI forms. This is accounting only; it does not rewrite user code or make remote requests.
+- Added regression coverage proving HTML, CSS, JS and React embedded image data are all included and the section image reuse guard respects the updated quota boundary.
+- Exact-head GitHub Actions Run #2267 (`48927096413`) on `860aa4cd339454d09f740296ad0ef49cc9854373` completed SUCCESS: **607/607 regression tests PASS, 0 failed, 0 skipped**; Preview Access provisioner syntax PASS; Vite production asset build PASS; protected Cloudflare Preview smoke PASS.
+- WS-MED-012 remains IN PROGRESS. The source-level quota accounting gap is fixed; full local/cloud save-load, version restore, duplicate project and device-storage quota failure/recovery edge coverage remain to be reconciled. No manual browser/device acceptance or final Website Studio completion is claimed.
+- PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1, live deployment, DNS, bindings and secrets remain unchanged. No paid resources or Access-plan changes; strict ₹0 preserved.
+- Next development action: audit Cloud Save/Load, version restore and project duplication for media-library assets, rights metadata, retained manifest and quota-safe failure preservation; add focused tests for any confirmed gap. Keep consolidated final QA deferred until Website Studio development reaches 100%.
