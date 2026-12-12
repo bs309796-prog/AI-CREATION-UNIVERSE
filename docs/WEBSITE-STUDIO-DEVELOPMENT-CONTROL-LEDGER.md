@@ -2280,3 +2280,11 @@ At the end of every session append:
 - Build output: initial static JavaScript **89.24 KiB gzip / 250 KiB target**; Website Studio lazy chunk(s) **125.41 KiB gzip / 350 KiB target**; both within target. Vite build **2.53 s**.
 - WS-008 remains IN PROGRESS until representative Android/desktop runtime measurements, final privacy/source review and Preview/device acceptance are complete. Do not treat build-size targets as proof of runtime speed.
 - Owner sequence preserved: feature development to 100% first; consolidated final testing/bug-fixing afterwards. PR #13 remains OPEN/DRAFT/UNMERGED; production and paid resources untouched; Nexus remains separate; ₹0 maintained.
+
+
+## 2026-12-12 — WS-008 browser timing aggregation hardening
+
+- Source audit identified that malformed/non-finite PerformanceObserver entry values could propagate NaN into CLS, interaction proxy or long-task aggregates.
+- Added finite, non-negative entry validation before updating FCP, LCP, CLS, Event Timing and long-task aggregates. Invalid entries are ignored; valid entries continue to be reported.
+- Added a mock-observer regression test including NaN/Infinity cases and verifies observer disconnect cleanup. Exact-head CI pending; no pass claimed yet.
+- Runtime Android/desktop measurements and final device acceptance remain separate future gates. No production/paid-resource changes.

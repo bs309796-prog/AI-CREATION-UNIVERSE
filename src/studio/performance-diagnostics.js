@@ -37,6 +37,11 @@ const REASON_CODES = new Set([
 ]);
 
 const hasMetricValue = value => value !== null && value !== undefined && value !== "";
+const finiteNonNegative = value => {
+  if (!hasMetricValue(value)) return null;
+  const number = Number(value);
+  return Number.isFinite(number) && number >= 0 ? number : null;
+};
 
 const finiteDuration = value => {
   if (!hasMetricValue(value)) return null;
@@ -111,19 +116,26 @@ export function observeWebsiteStudioPerformance(onMetric) {
 
   observe("paint", entries => {
     for (const entry of entries) {
-      if (entry.name === "first-contentful-paint") latest.firstContentfulPaintMs = entry.startTime;
+      if (entry.name === "first-contentful-paint") {
+        const startTime = finiteNonNegative(entry.startTime);
+        if (startTime !== null) latest.firstContentfulPaintMs = startTime;
+      }
     }
     if (latest.firstContentfulPaintMs !== null) publish("firstContentfulPaintMs", latest.firstContentfulPaintMs);
   });
 
   observe("largest-contentful-paint", entries => {
-    for (const entry of entries) latest.lcpMs = entry.startTime;
+    for (const entry of entries) {
+      const startTime = finiteNonNegative(entry.startTime);
+      if (startTime !== null) latest.lcpMs = startTime;
+    }
     publish("lcpMs", latest.lcpMs);
   });
 
   observe("layout-shift", entries => {
     for (const entry of entries) {
-      if (!entry.hadRecentInput) latest.cls += entry.value || 0;
+      const value = finiteNonNegative(entry.value);
+      if (!entry.hadRecentInput && value !== null) latest.cls += value;
     }
     publish("cls", latest.cls);
   });
@@ -131,14 +143,16 @@ export function observeWebsiteStudioPerformance(onMetric) {
   observe("event", entries => {
     for (const entry of entries) {
       if (!entry.interactionId) continue;
-      latest.worstInteractionMs = Math.max(latest.worstInteractionMs || 0, entry.duration || 0);
+      const duration = finiteNonNegative(entry.duration);
+      if (duration !== null) latest.worstInteractionMs = Math.max(latest.worstInteractionMs ?? 0, duration);
     }
     if (latest.worstInteractionMs !== null) publish("worstInteractionMs", latest.worstInteractionMs);
   });
 
   observe("longtask", entries => {
-    latest.longTaskCount += entries.length;
-    latest.longTaskTotalMs += entries.reduce((sum, entry) => sum + (entry.duration || 0), 0);
+    const durations = entries.map(entry => finiteNonNegative(entry.duration)).filter(value => value !== null);
+    latest.longTaskCount += durations.length;
+    latest.longTaskTotalMs += durations.reduce((sum, duration) => sum + duration, 0);
     publish("longTaskCount", latest.longTaskCount);
     publish("longTaskTotalMs", latest.longTaskTotalMs);
   });

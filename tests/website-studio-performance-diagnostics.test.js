@@ -4,7 +4,8 @@ import {
   WEBSITE_STUDIO_PERFORMANCE_BUDGETS,
   createWebsiteStudioDiagnostics,
   getWebsiteStudioPerformanceBudgetStatus,
-  buildWebsiteStudioDiagnosticReport
+  buildWebsiteStudioDiagnosticReport,
+  observeWebsiteStudioPerformance
 } from "../src/studio/performance-diagnostics.js";
 
 test("diagnostics accepts only allowlisted event names, areas, outcomes and reason codes", () => {
@@ -152,4 +153,41 @@ test("JSON backup export records both successful and failed attempts", async () 
   const handler = source.slice(start, end);
   assert.match(handler, /outcome: "success"/);
   assert.match(handler, /outcome: "error"/);
+});
+
+
+test("browser performance observer ignores non-finite entries instead of poisoning aggregate metrics", () => {
+  const originalObserver = globalThis.PerformanceObserver;
+  const originalPerformance = Object.getOwnPropertyDescriptor(globalThis, "performance");
+  const instances = [];
+  class MockPerformanceObserver {
+    static supportedEntryTypes = ["paint", "largest-contentful-paint", "layout-shift", "event", "longtask"];
+    constructor(callback) { this.callback = callback; instances.push(this); }
+    observe(options) { this.type = options.type; }
+    disconnect() { this.disconnected = true; }
+  }
+  Object.defineProperty(globalThis, "PerformanceObserver", { configurable: true, writable: true, value: MockPerformanceObserver });
+  Object.defineProperty(globalThis, "performance", { configurable: true, value: { getEntriesByType: () => [] } });
+  try {
+    const metrics = {};
+    const disconnect = observeWebsiteStudioPerformance(metric => { metrics[metric.name] = metric.value; });
+    const emit = (type, entries) => instances.find(observer => observer.type === type).callback({ getEntries: () => entries });
+    emit("paint", [{ name: "first-contentful-paint", startTime: Number.NaN }, { name: "first-contentful-paint", startTime: 120 }]);
+    emit("largest-contentful-paint", [{ startTime: Number.POSITIVE_INFINITY }, { startTime: 450 }]);
+    emit("layout-shift", [{ hadRecentInput: false, value: Number.NaN }, { hadRecentInput: false, value: 0.04 }]);
+    emit("event", [{ interactionId: 1, duration: Number.NaN }, { interactionId: 2, duration: 35 }]);
+    emit("longtask", [{ duration: Number.NaN }, { duration: 22 }]);
+    assert.equal(metrics.firstContentfulPaintMs, 120);
+    assert.equal(metrics.lcpMs, 450);
+    assert.equal(metrics.cls, 0.04);
+    assert.equal(metrics.worstInteractionMs, 35);
+    assert.equal(metrics.longTaskCount, 1);
+    assert.equal(metrics.longTaskTotalMs, 22);
+    disconnect();
+    assert.ok(instances.every(observer => observer.disconnected));
+  } finally {
+    if (originalObserver === undefined) delete globalThis.PerformanceObserver;
+    else Object.defineProperty(globalThis, "PerformanceObserver", { configurable: true, writable: true, value: originalObserver });
+    if (originalPerformance) Object.defineProperty(globalThis, "performance", originalPerformance);
+  }
 });

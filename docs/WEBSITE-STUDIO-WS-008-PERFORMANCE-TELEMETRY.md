@@ -72,3 +72,10 @@ A copied report must identify itself as local/not sent and include only aggregat
 - Exact-head Run #2209 (`48922752113`) reported initial static JavaScript at 89.24 KiB gzip / 250 KiB target and Website Studio lazy chunk(s) at 125.41 KiB gzip / 350 KiB target; both were within target. Build time: 2.87 seconds.
 - Added dedicated budget-plugin regression coverage for static dependency graph accounting, lazy Studio chunk identification, missing chunk reporting and advisory-only over-budget behavior. This new test addition requires its own exact-head CI.
 - These are build artifact measurements only. Do not claim Android/desktop runtime budgets are met until representative cold/warm device baselines and final acceptance are performed.
+
+
+## 2026-12-12 — Defensive browser timing aggregation
+
+- PerformanceObserver values are now checked for finite, non-negative numbers before entering aggregate metrics. Invalid FCP/LCP timestamps, layout-shift values, Event Timing durations and long-task durations are ignored so a malformed entry cannot poison a running aggregate with NaN or Infinity.
+- Added a mock-observer regression test for NaN/Infinity values and verifies that all observers are disconnected on cleanup.
+- Exact-head CI pending. This is source hardening, not a claim of measured device performance.
