@@ -1479,3 +1479,11 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Extended malformed-page validation to require `truncated` to be an explicit boolean as well as requiring an `objects` array. A missing truncation flag could otherwise be mistaken for a final page and permit premature D1 deletion.
 - Regression now covers three malformed responses: missing `objects`, missing `truncated`, and an object key outside the current tenant prefix. Each must return HTTP 503, retain project metadata, leave the site suspended and make zero R2 delete calls.
 - Latest source commit `c17158c1be271fd6e64bbdf86938d3dbf5fc5adc`; latest test commit `0ca7ed51cbe9896c7fdce4c111993c59c1aab7a7`. Exact-head CI pending.
+
+
+### WS-ACC-026 exact-head CI validation — 2026-12-12
+
+- Exact feature-branch HEAD `362a4dbed9e64dc3d5576bdca9a38de11b300316`; GitHub Actions Run #2403 (`49006961196`) SUCCESS on this exact HEAD.
+- Job log confirms **637/637 regression tests PASS**, 0 failed, 0 cancelled, 0 skipped; Preview Access provisioner syntax PASS; production asset build PASS; protected Cloudflare Preview smoke PASS (app shell, built bundle, isolated Preview D1/API health HTTP 200).
+- WS-ACC-026 is now **IMPLEMENTED — CI VALIDATED**. The test-double cases cover missing objects array, missing/non-boolean truncation state, and an out-of-prefix object key; they verify HTTP 503, project retention, suspended site and zero R2 deletes. No live R2 data was touched. Manual browser/mobile acceptance remains separate.
+- Production `main`, Production D1 and live deployment unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no paid resources, DNS, secrets or Production changes.
