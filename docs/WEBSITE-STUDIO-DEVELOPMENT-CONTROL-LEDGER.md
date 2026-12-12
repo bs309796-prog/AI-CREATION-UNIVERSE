@@ -2576,3 +2576,10 @@ At the end of every session append:
 - Gzip budgets: initial static JavaScript 89.24 KiB / 250 KiB; Website Studio lazy chunk 130.78 KiB / 350 KiB — within target.
 - WS-ACC-012 server-side cloud duplicate isolation is CI VALIDATED. Real Preview duplicate CRUD and manual Owner Key acceptance remain pending.
 - Next: audit cloud API save/duplicate atomicity and failure handling using the isolated test database only. Production D1 unchanged. PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge/deploy/paid resources; final consolidated QA deferred until development inventory closure.
+
+## 2026-12-12 — WS-ACC-013 cloud save transaction failure recovery
+
+- Source audit confirms cloud save groups project row, inbox-owner upsert and version snapshot/retention statements in one D1 `batch()`; Production D1 was not touched.
+- Added failure-injection coverage to `tests/cloud-project.test.js`. The test DB now models transactional rollback; after a valid initial save, an injected later-batch failure must return HTTP 500 and leave the existing project row, version history and inbox-owner record unchanged.
+- Test commit: `2b2db7172e01bcac78e044fc73bf0a6390cbfaa3`. This is a transactional test-double simulation, not a live D1 failure-injection result. WS-ACC-013 registered as IMPLEMENTED — UNVERIFIED pending exact-head CI and isolated Preview D1 acceptance.
+- Next: verify exact-head CI, then continue cloud duplicate/save concurrency and version integrity audit. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; strict ₹0; no merge/deploy/paid services.
