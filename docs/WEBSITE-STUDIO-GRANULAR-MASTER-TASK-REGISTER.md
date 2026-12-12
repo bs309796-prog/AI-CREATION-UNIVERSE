@@ -2329,3 +2329,14 @@ For every task update, record:
 - WS-ACC-026 code/test checkpoint was validated by exact-head Run #2403 (`49006961196`) on `362a4dbed9e64dc3d5576bdca9a38de11b300316`: 637/637 PASS, build and protected Preview smoke PASS. Subsequent commits `1cbb90c`, `8dd33ee`, and `eb6f7c0` only reconciled control-record evidence; their overlapping documentation runs were cancelled by newer pushes.
 - Latest test commit for WS-ACC-027: `67119682b8fde2c83291bdbed3469c13bb3966e6`; exact-head CI pending.
 - Production `main`, Production D1 and live deployment unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no paid resources, DNS, secrets or Production changes.
+
+
+## 2026-12-12 — WS-ACC-027 exact-head CI validation and diary reconciliation
+
+- Verified GitHub Actions Run #2410 (run ID `49007100777`) completed SUCCESS on exact feature-branch HEAD `3c788687ded25043968bf1d8736c1491723f80e0`.
+- Downloaded and inspected the actual job log (job ID `150737192832`): the dedicated regression **“cloud delete retries safely after R2 partially deletes a batch and then throws”** is test 61 and passed. Overall result: **638/638 tests PASS**, 0 failed, 0 cancelled, 0 skipped.
+- Production asset build PASS (1,660 modules; initial static JS gzip 89.24 KiB / 250 KiB target; Website Studio lazy chunk gzip 130.78 KiB / 350 KiB target). Protected Preview smoke PASS: app shell and bundle served; isolated Preview D1/API health returned HTTP 200.
+- WS-ACC-027 is therefore **IMPLEMENTED — CI VALIDATED**. The partial R2 batch-delete exception/retry scenario is an isolated R2 test-double regression; this is not live R2 fault injection, live object deletion, or manual browser/mobile acceptance.
+- Control-record correction: earlier UNVERIFIED status was stale after Run #2410; this entry supersedes it. Historical test milestones 637/637 (Run #2403) and 638/638 (Run #2410) are both retained as sequential evidence, not conflicting totals.
+- Current verified scope remains: WS-ACC-020 through WS-ACC-027 have exact-head CI validation recorded. Owner-facing Step 1 Editor & Visual Building remains ACTIVE; Step 2 remains NOT STARTED until Step 1 acceptance gates are met. Manual mobile/browser, keyboard, screen-reader and feature acceptance checks remain outstanding where specified in the existing register.
+- Branch `website-studio-step1-editor-accessibility`; PR #13 OPEN/DRAFT/UNMERGED. Production `main`, Production D1 and live deployment unchanged. Strict ₹0: no merge, paid resources, DNS, secrets, or Production changes.
