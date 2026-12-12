@@ -271,7 +271,7 @@ test("HTML, ZIP and folder imports plus website ZIP export expose complete diagn
   const extractHandler = name => {
     const start = source.indexOf(`const ${name} =`);
     assert.notEqual(start, -1, `missing handler ${name}`);
-    const end = source.indexOf("\\n  };", start);
+    const end = source.indexOf(String.fromCharCode(10) + "  };", start);
     assert.notEqual(end, -1, `could not find end of handler ${name}`);
     return source.slice(start, end);
   };
@@ -307,7 +307,7 @@ test("pre-publish quality audit records failures without replacing the current r
   const { readFile } = await import("node:fs/promises");
   const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
   const start = source.indexOf("const runWebsiteAudit =");
-  const end = source.indexOf("\\n  };", start);
+  const end = source.indexOf(String.fromCharCode(10) + "  };", start);
   const handler = source.slice(start, end);
   assert.ok(handler.includes("try {"));
   assert.ok(handler.includes('record("quality_check", { area: "quality", outcome: "success"'));
