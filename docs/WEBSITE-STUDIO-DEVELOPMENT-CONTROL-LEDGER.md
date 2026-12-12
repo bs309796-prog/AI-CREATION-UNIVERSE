@@ -2729,3 +2729,13 @@ At the end of every session append:
 - WS-ACC-024 status IMPLEMENTED — UNVERIFIED pending exact-head CI. This is a test-double edge-case test; no live R2 objects were touched.
 - Run #2387 validated previous documentation checkpoint `9d94bc6a4bc05ecd43a6d7580689423c28db8712`: 634/634 tests PASS, production build PASS, protected Preview smoke PASS.
 - Production main/D1/live deployment unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge, paid resources, DNS or production changes.
+
+
+## 2026-12-12 — WS-ACC-025 R2 repeated-cursor loop protection
+
+- Continued Master Roadmap cloud-project deletion audit after WS-ACC-024. A malformed R2 listing response that repeats a previously returned continuation cursor could keep the cleanup loop running indefinitely.
+- Cleanup now tracks continuation cursors and fails closed with HTTP 503 when a cursor repeats. Project metadata remains retained; already-suspended site remains suspended; the API does not continue unbounded listing.
+- Added an isolated regression proving the repeated cursor is detected on the second listing response, the operation returns 503, and project metadata remains present.
+- WS-ACC-025 status IMPLEMENTED — UNVERIFIED pending exact-head CI. No live R2 objects or Production D1 were touched.
+- WS-ACC-024 exact-head Run #2388 (`49005233218`) SUCCESS: 635/635 tests PASS, 0 failed/cancelled/skipped; production build PASS; protected Preview smoke PASS (app shell, built bundle, isolated Preview D1/API health HTTP 200).
+- Production main/D1/live deployment unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge, paid resources, DNS or production changes.

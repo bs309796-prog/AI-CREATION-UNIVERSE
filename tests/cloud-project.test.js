@@ -474,6 +474,34 @@ test("cloud delete paginates R2 cleanup beyond the 1000-object page limit", asyn
   assert.deepEqual(deletedPages[1], [secondPage[0].key]);
 });
 
+test("cloud delete fails closed when R2 repeats a continuation cursor", async () => {
+  const { db, projects, siteSettings } = makeDatabase();
+  await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  siteSettings.set(PROJECT_ID, { site_status: "published" });
+  let listCalls = 0;
+  let deleteCalls = 0;
+  const SITE_ASSETS = {
+    async list() {
+      listCalls++;
+      return { objects: [{ key: "sites/" + PROJECT_ID + "/releases/page-" + listCalls + ".html" }], truncated: true, cursor: "same-page-token" };
+    },
+    async delete() { deleteCalls++; }
+  };
+  const response = await onRequestPost({
+    request: makeRequest({ action: "delete", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db, SITE_ASSETS }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(data.success, false);
+  assert.equal(projects.has(PROJECT_ID), true);
+  assert.equal(siteSettings.get(PROJECT_ID).site_status, "suspended");
+  assert.equal(listCalls, 2);
+  assert.equal(deleteCalls, 2);
+});
 test("cloud delete fails closed when an R2 truncated page has no continuation cursor", async () => {
   const { db, projects, siteSettings } = makeDatabase();
   await onRequestPost({

@@ -56,6 +56,7 @@ async function removeSharedSiteAssets(env, projectId) {
 
     const prefix = `sites/${projectId}/`;
     let cursor;
+    const seenCursors = new Set();
     do {
       const page = await env.SITE_ASSETS.list({
         prefix,
@@ -65,6 +66,10 @@ async function removeSharedSiteAssets(env, projectId) {
       if (page.truncated && (typeof page.cursor !== "string" || !page.cursor.trim())) {
         throw new Error("R2 returned a truncated object page without a continuation cursor.");
       }
+      if (page.truncated && seenCursors.has(page.cursor)) {
+        throw new Error("R2 returned a repeated continuation cursor.");
+      }
+      if (page.truncated) seenCursors.add(page.cursor);
       const keys = (page.objects || []).map(object => object.key).filter(Boolean);
       if (keys.length) await env.SITE_ASSETS.delete(keys);
       cursor = page.truncated ? page.cursor : undefined;
