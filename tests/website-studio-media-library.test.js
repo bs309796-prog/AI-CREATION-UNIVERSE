@@ -637,3 +637,20 @@ test("private project backup export and import normalize media rights fields", (
   assert.match(websiteStudioSource, /mediaMetadata: pruneMediaMetadataAssignments\(normalizeMediaMetadataAssignments\(input\.mediaMetadata\), mediaCatalog\)/);
   assert.match(websiteStudioSource, /importedMediaRightsManifest: normalizeImportedMediaRightsManifest\(input\.importedMediaRightsManifest\)/);
 });
+
+
+test("embedded image quota counts custom-code HTML, CSS, JS and React data URIs", () => {
+  const imageData = "data:image/svg+xml,%3Csvg%3E";
+  const website = {
+    pages: [],
+    customCode: {
+      html: '<img src="' + imageData + '">',
+      css: '.hero{background:url("' + imageData + '")}',
+      js: 'const icon = "' + imageData + '";',
+      react: 'const preview = "' + imageData + '";'
+    }
+  };
+  assert.equal(getEmbeddedImagePayloadSize(website), imageData.length * 4);
+  assert.equal(canReuseEmbeddedImage(website, "missing", "image", "data:image/png;base64,AAAA", imageData.length * 4 + 10), true);
+  assert.equal(canReuseEmbeddedImage(website, "missing", "image", "data:image/png;base64,AAAA", imageData.length * 4), false);
+});
