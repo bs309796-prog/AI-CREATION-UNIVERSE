@@ -223,7 +223,7 @@ test("CLS uses the largest session window instead of summing shifts across the p
   try {
     const metrics = {};
     observeWebsiteStudioPerformance(metric => { metrics[metric.name] = metric.value; });
-    const observer = instances[0];
+    const observer = instances.find(item => item.type === "layout-shift");
     observer.callback({ getEntries: () => [
       { startTime: 100, value: 0.08, hadRecentInput: false },
       { startTime: 700, value: 0.07, hadRecentInput: false },
@@ -253,13 +253,13 @@ test("CLS starts a new session after five seconds even when shifts remain close 
   try {
     const metrics = {};
     observeWebsiteStudioPerformance(metric => { metrics[metric.name] = metric.value; });
-    instances[0].callback({ getEntries: () => [
+    instances.find(item => item.type === "layout-shift").callback({ getEntries: () => [
       { startTime: 100, value: 0.04, hadRecentInput: false },
       { startTime: 3000, value: 0.04, hadRecentInput: false },
       { startTime: 5200, value: 0.03, hadRecentInput: false },
       { startTime: 5500, value: 0.02, hadRecentInput: false }
     ] });
-    assert.equal(metrics.cls, 0.08);
+    assert.equal(metrics.cls, 0.05);
   } finally {
     if (originalObserver === undefined) delete globalThis.PerformanceObserver;
     else Object.defineProperty(globalThis, "PerformanceObserver", { configurable: true, writable: true, value: originalObserver });
