@@ -656,3 +656,45 @@ test("embedded image quota counts custom-code HTML, CSS, JS and React data URIs"
   assert.equal(canReuseEmbeddedImage(website, "missing", "image", incoming, currentSize + incoming.length), true);
   assert.equal(canReuseEmbeddedImage(website, "missing", "image", incoming, currentSize + incoming.length - 1), false);
 });
+
+
+test("embedded image quota counts complete data URLs in custom code without consuming surrounding markup", () => {
+  const dataUrl = "data:image/png;base64,QUJDRA==";
+  const website = {
+    customCode: {
+      html: '<img src="' + dataUrl + '">',
+      css: ".hero{background-image:url('" + dataUrl + "')}",
+      js: 'const image = "' + dataUrl + '";',
+      react: "const image = '" + dataUrl + "';"
+    }
+  };
+  assert.equal(getEmbeddedImagePayloadSize(website), dataUrl.length * 4);
+});
+
+test("media quota ignores whitespace and markup after an embedded image token", () => {
+  const dataUrl = "data:image/webp;base64,QUJDRA==";
+  const website = { customCode: { html: '<img src="' + dataUrl + '" alt="hero">\n<p>content</p>' } };
+  assert.equal(getEmbeddedImagePayloadSize(website), dataUrl.length);
+});
+
+test("media rights fields survive local, cloud, version-restore and duplicate project paths", () => {
+  assert.match(websiteStudioSource, /mediaLibraryAssets,\s*mediaFolders: pruneMediaFolderAssignments/);
+  assert.match(websiteStudioSource, /mediaMetadata: pruneMediaMetadataAssignments\(normalizeMediaMetadataAssignments\(input\.mediaMetadata\), mediaCatalog\)/);
+  assert.match(websiteStudioSource, /importedMediaRightsManifest: normalizeImportedMediaRightsManifest\(input\.importedMediaRightsManifest\)/);
+  assert.match(websiteStudioSource, /value: website,[\s\S]*?project: previousVersion/);
+  assert.match(websiteStudioSource, /cloudProjectAction\("save", \{ projectName, project: website \}\)/);
+  assert.match(websiteStudioSource, /normalizeWebsite\(\{ \.\.\.data\.project, ownerKey: website\.ownerKey \}, website\)/);
+  assert.match(websiteStudioSource, /normalizeWebsite\(data\.project, website\)/);
+  assert.match(websiteStudioSource, /const duplicate = normalizeWebsite\(\{[\s\S]*?\.\.\.original,[\s\S]*?projectId: makeProjectId\(\)/);
+  assert.match(websiteStudioSource, /const duplicate = \{[\s\S]*?\.\.\.website,[\s\S]*?projectId: makeProjectId\(\)/);
+  assert.match(websiteStudioSource, /normalizeWebsite\(\{\s*\.\.\.rawProject/);
+});
+
+test("cloud project API stores media fields intact while excluding the private Owner Key", async () => {
+  const cloudApi = await readFile(new URL("../functions/api/cloud-project.js", import.meta.url), "utf8");
+  assert.match(cloudApi, /const \{ ownerKey: ignoredOwnerKey, \.\.\.safeProject \} = project/);
+  assert.match(cloudApi, /const projectJson = JSON\.stringify\(safeProject\)/);
+  assert.match(cloudApi, /project_json, created_at\)[\s\S]*?SELECT project_id, current_version, project_json/);
+  assert.match(cloudApi, /const restoredProject = JSON\.parse\(snapshot\.project_json\)/);
+  assert.match(cloudApi, /project: restoredProject/);
+});
