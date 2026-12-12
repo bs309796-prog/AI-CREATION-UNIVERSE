@@ -2480,3 +2480,14 @@ At the end of every session append:
 - The history loader now filters entries to positive safe-integer version numbers with a non-array project object, displays only the latest five valid entries, and gives a clear non-destructive warning when malformed entries are skipped. The active website/editor data is not modified by this filtering.
 - Added a focused regression test for entry validation, five-entry display cap and recovery notice. Exact-head CI validation pending.
 - PR #13 remains OPEN/DRAFT/UNMERGED with recorded base divergence/dirty blocker. Production unchanged; strict ₹0; no paid resources, merge or deployment. Final consolidated QA remains deferred until all Website Studio development requirements are implemented.
+
+
+
+## 2026-12-12 — WS-STO-021 exact-head CI and Preview validation
+
+- Re-checked live PR #13 and branch state. PR remains OPEN / DRAFT / UNMERGED; current branch head at the start of this checkpoint was `4922565e0d4fb249ad80f6bd4e7030c10657971f`. Production `main` was not changed.
+- Exact-head GitHub Actions Run #2293 (`48928399016`) on `4922565e0d4fb249ad80f6bd4e7030c10657971f` completed SUCCESS: **616/616 regression tests PASS, 0 failed, 0 cancelled, 0 skipped**; Preview Access provisioner syntax check PASS; Vite production asset build PASS; protected Cloudflare Preview smoke PASS (app shell, built bundle and isolated Preview D1/API health HTTP 200).
+- Gzip budgets: initial static JavaScript 89.24 KiB / 250 KiB; Website Studio lazy chunk 126.96 KiB / 350 KiB; both within target.
+- This validates the latest branch head and the automated WS-STO-021 source regression. It does not establish manual browser/device acceptance or 100% Website Studio completion.
+- PR #13 remains OPEN / DRAFT / UNMERGED. The previously recorded base divergence/dirty merge blocker remains a separate integration issue; do not merge or retarget without a full diff reconciliation and owner approval. Production `main`, Production D1, live deployment, DNS, bindings and secrets remain unchanged. Strict ₹0 preserved; no paid resources or Access-plan changes.
+- Exact next development action: continue the Project/Version History recovery audit at the next permanent storage task, starting with cloud version-history list/restore validation (malformed records, bounded display, safe normalization-before-commit, and preservation of the active project on failure). Inspect current source and tests first; add a new permanent task ID only if this is a distinct requirement not already registered. Keep final consolidated QA deferred until all development requirements reach 100%.
