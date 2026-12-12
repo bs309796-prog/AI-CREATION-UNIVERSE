@@ -206,3 +206,60 @@ test("opening a saved local project records success and preserves editor on inva
   assert.match(handler, /current editor content was not replaced/);
   assert.doesNotMatch(handler, /record\("project_load", \{[^}]*projectName/);
 });
+
+
+test("navigation timing ignores non-finite and negative values", () => {
+  const originalObserver = globalThis.PerformanceObserver;
+  const originalPerformance = Object.getOwnPropertyDescriptor(globalThis, "performance");
+  Object.defineProperty(globalThis, "PerformanceObserver", { configurable: true, writable: true, value: undefined });
+  Object.defineProperty(globalThis, "performance", {
+    configurable: true,
+    value: {
+      getEntriesByType: () => [{
+        startTime: Number.NaN,
+        responseStart: Number.POSITIVE_INFINITY,
+        domContentLoadedEventEnd: Number.NaN,
+        loadEventEnd: -1
+      }]
+    }
+  });
+  try {
+    const metrics = {};
+    observeWebsiteStudioPerformance(metric => { metrics[metric.name] = metric.value; });
+    assert.deepEqual(metrics, {});
+  } finally {
+    if (originalObserver === undefined) delete globalThis.PerformanceObserver;
+    else Object.defineProperty(globalThis, "PerformanceObserver", { configurable: true, writable: true, value: originalObserver });
+    if (originalPerformance) Object.defineProperty(globalThis, "performance", originalPerformance);
+  }
+});
+
+test("navigation timing reports only finite non-negative values", () => {
+  const originalObserver = globalThis.PerformanceObserver;
+  const originalPerformance = Object.getOwnPropertyDescriptor(globalThis, "performance");
+  Object.defineProperty(globalThis, "PerformanceObserver", { configurable: true, writable: true, value: undefined });
+  Object.defineProperty(globalThis, "performance", {
+    configurable: true,
+    value: {
+      getEntriesByType: () => [{
+        startTime: 5,
+        responseStart: 45,
+        domContentLoadedEventEnd: 80,
+        loadEventEnd: 120
+      }]
+    }
+  });
+  try {
+    const metrics = {};
+    observeWebsiteStudioPerformance(metric => { metrics[metric.name] = metric.value; });
+    assert.deepEqual(metrics, {
+      timeToFirstByteMs: 40,
+      domContentLoadedMs: 80,
+      loadEventMs: 120
+    });
+  } finally {
+    if (originalObserver === undefined) delete globalThis.PerformanceObserver;
+    else Object.defineProperty(globalThis, "PerformanceObserver", { configurable: true, writable: true, value: originalObserver });
+    if (originalPerformance) Object.defineProperty(globalThis, "performance", originalPerformance);
+  }
+});
