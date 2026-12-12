@@ -681,7 +681,7 @@ test("media rights fields survive local, cloud, version-restore and duplicate pr
   assert.match(websiteStudioSource, /mediaLibraryAssets,\s*mediaFolders: pruneMediaFolderAssignments/);
   assert.match(websiteStudioSource, /mediaMetadata: pruneMediaMetadataAssignments\(normalizeMediaMetadataAssignments\(input\.mediaMetadata\), mediaCatalog\)/);
   assert.match(websiteStudioSource, /importedMediaRightsManifest: normalizeImportedMediaRightsManifest\(input\.importedMediaRightsManifest\)/);
-  assert.match(websiteStudioSource, /value: website,[\s\S]*?project: previousVersion/);
+  assert.match(websiteStudioSource, /const duplicateCloudProject = async \(\) => \{[\s\S]*?\.\.\.website,[\s\S]*?project: duplicate/);
   assert.match(websiteStudioSource, /cloudProjectAction\("save", \{ projectName, project: website \}\)/);
   assert.match(websiteStudioSource, /normalizeWebsite\(\{ \.\.\.data\.project, ownerKey: website\.ownerKey \}, website\)/);
   assert.match(websiteStudioSource, /normalizeWebsite\(data\.project, website\)/);
