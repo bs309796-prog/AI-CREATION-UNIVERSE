@@ -1364,3 +1364,12 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Added a dedicated injected-failure regression that throws after the project UPDATE and before the inbox-owner update. It asserts HTTP 500 and exact rollback of the active project row, version history and inbox-owner record.
 - This is a transactional test-double simulation of D1 batch rollback, not live Production/Preview D1 fault injection. Exact-head CI is pending; status remains IMPLEMENTED — UNVERIFIED until CI passes.
 - Next: verify exact-head tests/build/protected Preview smoke; then continue project lifecycle audit. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/live deployment untouched; strict ₹0; no merge/deploy/paid resources.
+
+
+## 2026-12-12 — WS-ACC-019 exact-head CI validation PASS
+
+- Exact feature-branch HEAD: 82c8390d676e2f3679abbc873aeddb14e4c92105; GitHub Actions Run #2379 (49003066067) completed SUCCESS on this exact HEAD.
+- Job log confirms **630/630 tests PASS**, 0 failed, 0 cancelled, 0 skipped. The new WS-ACC-019 restore-batch rollback regression passed. Preview Access provisioner syntax PASS; production Vite build PASS (1660 modules); protected Cloudflare Preview smoke PASS (app shell, built bundle and isolated Preview D1/API health HTTP 200).
+- WS-ACC-019 is now **IMPLEMENTED — CI VALIDATED**. Failure injection is an isolated test-double transaction rollback simulation; it is not live Production/Preview D1 fault injection or manual browser acceptance.
+- Next: continue the cloud project lifecycle audit from the saved register; keep real Preview/browser/device checks outstanding and do not mark Website Studio 100% until the full acceptance inventory closes.
+- Safety: PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; strict ₹0; no paid resources, merge or deployment.
