@@ -3744,13 +3744,18 @@ export default function WebsiteStudio({ onBack }) {
       diagnosticsRef.current?.record("project_load", { area: "projects", outcome: "cancelled", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       return;
     }
-    const restored = normalizeWebsite(entry.project, website);
-    replaceWebsiteAndResetHistory(restored);
-    setActivePageId(restored.pages[0]?.id || null);
-    setActiveSectionId(null);
-    setShowHistory(false);
-    diagnosticsRef.current?.record("project_load", { area: "projects", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
-    setMessage(`Version ${entry.version} restored in the editor. Press Save to update the saved project.`);
+    try {
+      const restored = normalizeWebsite(entry.project, website);
+      replaceWebsiteAndResetHistory(restored);
+      setActivePageId(restored.pages[0]?.id || null);
+      setActiveSectionId(null);
+      setShowHistory(false);
+      diagnosticsRef.current?.record("project_load", { area: "projects", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+      setMessage(`Version ${entry.version} restored in the editor. Press Save to update the saved project.`);
+    } catch {
+      diagnosticsRef.current?.record("project_load", { area: "projects", outcome: "error", reasonCode: "validation", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+      setMessage("Could not restore this version. Its local history entry may be damaged; the current editor content was not replaced.");
+    }
   };
 
   const saveProject = () => {
