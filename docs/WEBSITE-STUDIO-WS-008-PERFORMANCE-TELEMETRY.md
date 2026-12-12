@@ -106,3 +106,15 @@ A copied report must identify itself as local/not sent and include only aggregat
 
 - Run #2425 exposed a test-only fixture omission: the non-finite-entry test's valid CLS sample lacked startTime, which the production observer correctly requires and filters. Added finite timestamps to the fixture; production source unchanged.
 - Run #2425 result before correction: **639/640 passed, 1 failed**. Corrected commit requires a fresh exact-head CI run; no pass is claimed until then.
+
+
+## 2026-12-12 — WS-008 CLS session-window fix: exact-head CI validation
+
+- Exact feature-branch HEAD tested: `17f00f7d430baef69e0f7016ffda12bf9b8fbb17` (commit `17f00f7`). GitHub Actions Run #2426 (ID `49008351321`) completed SUCCESS on this exact HEAD.
+- Inspected the actual workflow job log (job ID `150741207419`): **640/640 regression tests PASS**, 0 failed, 0 cancelled, 0 skipped. The corrected non-finite-entry fixture and both CLS session-window regressions are included in the passing suite.
+- Production asset build PASS (1,660 modules; initial static JavaScript gzip 89.24 KiB / 250 KiB target; Website Studio lazy chunk 130.89 KiB / 350 KiB target). Protected Cloudflare Preview smoke PASS: app shell and bundle served; isolated Preview D1/API health HTTP 200.
+- Cloudflare Pages check run `150741333959` reports deployment SUCCESS for this same commit. Branch Preview: `https://website-studio-step1-editor.ai-creation-universe.pages.dev`.
+- WS-008 CLS session-window source/test increment is now **IMPLEMENTED — CI VALIDATED**. This validates automated regressions only; it does not establish real Android/desktop device baselines, field Web Vitals, or manual browser/mobile acceptance. The observer uses the 1-second gap and 5-second maximum session rules and reports the largest session rather than lifetime accumulation.
+- The earlier Run #2425 failure (639/640) was isolated to a test fixture lacking finite timestamps; the fixture was corrected without changing production source in that corrective commit. Run #2426 supersedes that failed checkpoint.
+- WS-008 overall remains IN PROGRESS pending the remaining privacy/operation audit and real-device/runtime measurement/acceptance requirements. Owner-facing Step 1 Editor & Visual Building remains ACTIVE; Step 2 remains NOT STARTED until Step 1 acceptance gates are met.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1 and live deployment unchanged. Strict ₹0: no merge, paid resources, DNS, secrets, or production changes.
