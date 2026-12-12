@@ -3652,19 +3652,26 @@ export default function WebsiteStudio({ onBack }) {
     try {
       const saved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
       if (Object.prototype.hasOwnProperty.call(saved, nextName)) return setMessage("A project with that name already exists.");
-      Object.defineProperty(saved, nextName, { value: saved[name], enumerable: true, configurable: true, writable: true });
-      delete saved[name];
-      localStorage.setItem("acu-website-projects", JSON.stringify(saved));
       const oldHistoryKey = `acu-website-history-${slugify(name)}`;
       const newHistoryKey = `acu-website-history-${slugify(nextName)}`;
       const oldHistory = localStorage.getItem(oldHistoryKey);
+      // Copy history before committing the project-list rename. If storage is
+      // full, the original project and its history remain available unchanged.
+      if (oldHistory) localStorage.setItem(newHistoryKey, oldHistory);
+      Object.defineProperty(saved, nextName, { value: saved[name], enumerable: true, configurable: true, writable: true });
+      delete saved[name];
+      localStorage.setItem("acu-website-projects", JSON.stringify(saved));
+      let historyCleanupWarning = "";
       if (oldHistory) {
-        localStorage.setItem(newHistoryKey, oldHistory);
-        localStorage.removeItem(oldHistoryKey);
+        try {
+          localStorage.removeItem(oldHistoryKey);
+        } catch {
+          historyCleanupWarning = " The old history copy could not be cleared from device storage.";
+        }
       }
       if (projectName === name) setProjectName(nextName);
       refreshSavedProjects();
-      setMessage("Local project renamed.");
+      setMessage("Local project renamed." + historyCleanupWarning);
     } catch {
       setMessage("Could not rename the local project.");
     }
