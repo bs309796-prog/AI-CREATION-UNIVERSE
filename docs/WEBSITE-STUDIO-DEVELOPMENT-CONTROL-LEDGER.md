@@ -2445,3 +2445,12 @@ At the end of every session append:
 - Reordered the operation so existing history is copied first, the project-list rename commits second, and old-history cleanup happens last. A failed history copy now leaves the original project and history untouched; a failed cleanup after successful rename is reported as a non-fatal retained old history copy.
 - Added regression assertions for the write ordering and explicit cleanup warning. Exact-head validation pending; no new pass count claimed until CI completes.
 - PR #13 remains OPEN/DRAFT/UNMERGED with its previously recorded divergent/dirty base. Production remains unchanged; strict ₹0; no paid resources, Access plan changes, merge, or deployment. Consolidated final QA remains deferred until all Website Studio development requirements reach 100%.
+
+
+## 2026-12-12 — WS-STO-018 exact-head validation
+
+- Exact-head GitHub Actions Run #2290 (`48927894028`) on `d3d2f2f94774844c79212bf8bc1b629e0dded19f` completed SUCCESS.
+- Regression suite: **613 tests, 613 passed, 0 failed, 0 cancelled, 0 skipped**. Preview Access provisioner syntax check PASS; Vite production asset build PASS; protected Cloudflare Preview smoke test PASS (app shell, built bundle, and isolated Preview D1/API health HTTP 200).
+- Gzip budgets: initial static JavaScript 89.24 KiB / 250 KiB and Website Studio lazy chunk(s) 126.82 KiB / 350 KiB, both within target.
+- This validates the WS-STO-018 local rename recovery change at the exact branch head. It does not constitute final manual/device acceptance or 100% Website Studio completion.
+- PR #13 remains OPEN/DRAFT/UNMERGED with the previously recorded base divergence/dirty blocker. Production remains unchanged; strict ₹0; no paid resources, merge, or deployment.
