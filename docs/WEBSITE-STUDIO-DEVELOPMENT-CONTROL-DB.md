@@ -1347,3 +1347,12 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - WS-ACC-016 cloud version-history row validation is now CI VALIDATED. Test covers duplicate version numbers, non-positive values, unsafe integers and invalid timestamps; malformed rows are omitted. This is automated test evidence, not manual Preview D1 corruption testing.
 - Next: continue the cloud save concurrency/version-number ordering audit. Verify D1 batch serialization assumptions and whether concurrent save responses can report a later version than the save that produced them; add a distinct regression only when behavior is proven. Then audit duplicate version lineage/restore interaction. Do not write Production D1.
 - Safety: no Production main/D1/live deployment, DNS, secrets, bindings, Access policy, Nexus repo or paid resource changed. PR #13 remains unmerged. Strict ₹0 maintained; final consolidated QA and 100% completion claim remain deferred.
+
+
+## 2026-12-12 — WS-ACC-018 concurrent cloud restore validated
+
+- Exact feature-branch HEAD validated: `03715f58d84ee69375f8a2dcca1f66199a301611`; PR #13 remains OPEN/DRAFT/UNMERGED (base `website-studio-completion`).
+- GitHub Actions Run #2377 (ID `49002692621`) completed SUCCESS on this exact HEAD. Job `test-and-build`: **629/629 regression tests PASS, 0 failed, 0 skipped**; Preview Access provisioner syntax PASS; production Vite build PASS; protected Cloudflare Preview smoke PASS.
+- WS-ACC-017 Cloud Save and WS-ACC-018 Cloud Restore now return the version produced by their own atomic D1 batch via `RETURNING current_version`, rather than performing a subsequent read that could observe a later concurrent save/restore. Dedicated concurrent save and concurrent restore regressions both PASS.
+- This is CI/test-mock plus protected Preview smoke evidence; it is not a claim of live production D1 concurrency or manual D1 fault-injection testing.
+- Next audit: duplicate version lineage, snapshot retention boundary, restore-after-retention behavior, and malformed/duplicate snapshot rows. Then review remaining manual Preview/browser/device acceptance. No Production main/D1/live deployment changes; PR remains unmerged; strict ₹0 maintained.

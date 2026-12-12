@@ -2633,3 +2633,12 @@ At the end of every session append:
 - WS-ACC-016 (cloud version-history malformed/duplicate/unbounded row filtering) status advanced from IMPLEMENTED — UNVERIFIED to **IMPLEMENTED — CI VALIDATED**.
 - Next resume: inspect cloud save concurrency and version-number response ordering; confirm assumptions before adding a task/test. Continue duplicate lineage and restore interactions afterward. Manual Preview D1 corruption/failure-injection and browser/device acceptance remain outstanding.
 - PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/deployment unchanged; strict ₹0; no paid resources or external Cloudflare configuration changes.
+
+
+## 2026-12-12 — WS-ACC-018 CI PASS; next duplicate-lineage audit
+
+- Exact HEAD `03715f58d84ee69375f8a2dcca1f66199a301611`; PR #13 OPEN/DRAFT/UNMERGED.
+- GitHub Actions Run #2377 (`49002692621`) SUCCESS: **629/629 tests PASS**, 0 fail, 0 skipped; Preview Access syntax, production build and protected Cloudflare Preview smoke all PASS.
+- WS-ACC-017 concurrent Cloud Save and WS-ACC-018 concurrent Restore use transaction-scoped `RETURNING current_version`; both dedicated concurrency regressions PASS.
+- Evidence scope: CI simulation and protected Preview smoke only; no claim of live production D1 race testing or manual failure injection.
+- Next: audit duplicate version lineage, 20-snapshot retention boundary and restore-after-retention, then manual Preview/browser/device acceptance. Production unchanged; no merge/deploy; strict ₹0.

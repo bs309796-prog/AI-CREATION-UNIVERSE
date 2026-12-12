@@ -2220,3 +2220,12 @@ For every task update, record:
 - WS-ACC-016 cloud version-history row validation is now **IMPLEMENTED — CI VALIDATED**. Covered malformed timestamps, duplicate version values, non-positive values and unsafe integers. This does not claim manual D1 corruption testing or full acceptance.
 - Next: ordered audit of cloud save concurrency/version-number ordering and duplicate version lineage. Confirm D1 batch and response-read behavior before registering any new task. Then inspect restore interaction. Manual Preview D1 failure/corruption tests and browser/device acceptance remain pending.
 - Production main/D1/live deployment unchanged; no DNS, secrets, bindings, Access policy, Nexus, paid services or deployment changes. Strict ₹0 preserved; final consolidated QA and 100% claim deferred.
+
+
+## 2026-12-12 — WS-ACC-018 concurrent restore CI validated
+
+- Exact feature branch HEAD: `03715f58d84ee69375f8a2dcca1f66199a301611`; PR #13 remains OPEN/DRAFT/UNMERGED.
+- GitHub Actions Run #2377 (`49002692621`) SUCCESS on exact HEAD. **629/629 regression tests PASS**, 0 failed, 0 skipped; Preview Access provisioner syntax PASS; Vite production build PASS; protected Cloudflare Preview smoke PASS.
+- WS-ACC-017 concurrent Cloud Save and WS-ACC-018 concurrent Cloud Restore now return transaction-scoped version values via D1 `RETURNING current_version`; both dedicated concurrency tests PASS.
+- Scope is automated CI and protected Preview smoke; live production D1 concurrency and manual failure injection are NOT claimed complete.
+- Next resume: duplicate version lineage, snapshot retention boundary (20 newest snapshots), restore-after-retention and malformed/duplicate history row behavior; then manual Preview/browser/device acceptance. Production main/D1/live deployment unchanged; PR #13 unmerged; ₹0 policy maintained.
