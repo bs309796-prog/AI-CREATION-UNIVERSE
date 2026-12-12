@@ -208,6 +208,65 @@ test("opening a saved local project records success and preserves editor on inva
 });
 
 
+test("CLS uses the largest session window instead of summing shifts across the page lifetime", () => {
+  const originalObserver = globalThis.PerformanceObserver;
+  const originalPerformance = Object.getOwnPropertyDescriptor(globalThis, "performance");
+  const instances = [];
+  class MockPerformanceObserver {
+    static supportedEntryTypes = ["layout-shift"];
+    constructor(callback) { this.callback = callback; instances.push(this); }
+    observe(options) { this.type = options.type; }
+    disconnect() {}
+  }
+  Object.defineProperty(globalThis, "PerformanceObserver", { configurable: true, writable: true, value: MockPerformanceObserver });
+  Object.defineProperty(globalThis, "performance", { configurable: true, value: { getEntriesByType: () => [] } });
+  try {
+    const metrics = {};
+    observeWebsiteStudioPerformance(metric => { metrics[metric.name] = metric.value; });
+    const observer = instances[0];
+    observer.callback({ getEntries: () => [
+      { startTime: 100, value: 0.08, hadRecentInput: false },
+      { startTime: 700, value: 0.07, hadRecentInput: false },
+      { startTime: 1900, value: 0.06, hadRecentInput: false },
+      { startTime: 2500, value: 0.03, hadRecentInput: true }
+    ] });
+    assert.equal(metrics.cls, 0.15);
+  } finally {
+    if (originalObserver === undefined) delete globalThis.PerformanceObserver;
+    else Object.defineProperty(globalThis, "PerformanceObserver", { configurable: true, writable: true, value: originalObserver });
+    if (originalPerformance) Object.defineProperty(globalThis, "performance", originalPerformance);
+  }
+});
+
+test("CLS starts a new session after five seconds even when shifts remain close together", () => {
+  const originalObserver = globalThis.PerformanceObserver;
+  const originalPerformance = Object.getOwnPropertyDescriptor(globalThis, "performance");
+  const instances = [];
+  class MockPerformanceObserver {
+    static supportedEntryTypes = ["layout-shift"];
+    constructor(callback) { this.callback = callback; instances.push(this); }
+    observe(options) { this.type = options.type; }
+    disconnect() {}
+  }
+  Object.defineProperty(globalThis, "PerformanceObserver", { configurable: true, writable: true, value: MockPerformanceObserver });
+  Object.defineProperty(globalThis, "performance", { configurable: true, value: { getEntriesByType: () => [] } });
+  try {
+    const metrics = {};
+    observeWebsiteStudioPerformance(metric => { metrics[metric.name] = metric.value; });
+    instances[0].callback({ getEntries: () => [
+      { startTime: 100, value: 0.04, hadRecentInput: false },
+      { startTime: 3000, value: 0.04, hadRecentInput: false },
+      { startTime: 5200, value: 0.03, hadRecentInput: false },
+      { startTime: 5500, value: 0.02, hadRecentInput: false }
+    ] });
+    assert.equal(metrics.cls, 0.08);
+  } finally {
+    if (originalObserver === undefined) delete globalThis.PerformanceObserver;
+    else Object.defineProperty(globalThis, "PerformanceObserver", { configurable: true, writable: true, value: originalObserver });
+    if (originalPerformance) Object.defineProperty(globalThis, "performance", originalPerformance);
+  }
+});
+
 test("navigation timing ignores non-finite and negative values", () => {
   const originalObserver = globalThis.PerformanceObserver;
   const originalPerformance = Object.getOwnPropertyDescriptor(globalThis, "performance");
