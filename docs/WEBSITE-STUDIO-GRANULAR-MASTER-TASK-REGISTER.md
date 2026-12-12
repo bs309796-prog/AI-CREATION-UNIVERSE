@@ -2261,7 +2261,7 @@ For every task update, record:
 - WS-ACC-022 remains CI validated by Run #2384 (633/633). Documentation-only commit `36ddd62fcbe3f0130bf877757c131ca56c85072f` passed Run #2385.
 - All evidence is automated CI + protected Preview smoke. Live D1/R2/provider fault injection and manual browser/mobile acceptance remain separate outstanding checks.
 - Production main/D1/live deployment unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge, paid resources, DNS or production changes.
-| WS-ACC-024 | Cloud project deletion must fail closed when an R2 page is truncated but has no valid continuation cursor | IMPLEMENTED — UNVERIFIED | Source now rejects a truncated R2 page with a missing/blank cursor; regression expects HTTP 503, project retained, site suspended, and no R2 deletion. Exact-head CI pending. |
+| WS-ACC-024 | Cloud project deletion must fail closed when an R2 page is truncated but has no valid continuation cursor | IMPLEMENTED — CI VALIDATED | Exact-head Run #2390 (`49006657789`) on `6bed59ca9dce3671beec6160420ba450abcd6e34`: 636/636 PASS, build and protected Preview smoke PASS. Test-double verifies HTTP 503, project retained, site suspended, no R2 deletion. |
 
 
 ## 2026-12-12 — WS-ACC-024 R2 truncated-page cursor integrity
@@ -2272,7 +2272,7 @@ For every task update, record:
 - WS-ACC-024 status IMPLEMENTED — UNVERIFIED pending exact-head CI. This is a test-double edge-case test; no live R2 objects were touched.
 - Run #2387 validated previous documentation checkpoint `9d94bc6a4bc05ecd43a6d7580689423c28db8712`: 634/634 tests PASS, production build PASS, protected Preview smoke PASS.
 - Production main/D1/live deployment unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge, paid resources, DNS or production changes.
-| WS-ACC-025 | Cloud project deletion must detect repeated R2 continuation cursors and stop instead of looping indefinitely | IMPLEMENTED — UNVERIFIED | Tracks seen cursors; repeated cursor fails closed with HTTP 503. Regression verifies bounded list calls, retained project and no infinite loop. Exact-head CI pending. |
+| WS-ACC-025 | Cloud project deletion must detect repeated R2 continuation cursors and stop instead of looping indefinitely | IMPLEMENTED — CI VALIDATED | Exact-head Run #2390 (`49006657789`) on `6bed59ca9dce3671beec6160420ba450abcd6e34`: 636/636 PASS, build and protected Preview smoke PASS. Test-double verifies bounded listing, only first-page deletion, retained project and HTTP 503. |
 
 
 ## 2026-12-12 — WS-ACC-025 R2 repeated-cursor loop protection
@@ -2283,3 +2283,12 @@ For every task update, record:
 - WS-ACC-025 status IMPLEMENTED — UNVERIFIED pending exact-head CI. No live R2 objects or Production D1 were touched.
 - WS-ACC-024 exact-head Run #2388 (`49005233218`) SUCCESS: 635/635 tests PASS, 0 failed/cancelled/skipped; production build PASS; protected Preview smoke PASS (app shell, built bundle, isolated Preview D1/API health HTTP 200).
 - Production main/D1/live deployment unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge, paid resources, DNS or production changes.
+
+
+## 2026-12-12 — WS-ACC-024 / WS-ACC-025 exact-head CI validation
+
+- Corrected the WS-ACC-025 regression expectation: when the first truncated R2 page is deleted and the next response repeats its cursor, cleanup must stop before a second delete call. The source detects the repeated cursor before processing/deleting that repeated page. This is the intended fail-closed behavior; it is not a production code rollback.
+- Test-only correction commit: `6bed59ca9dce3671beec6160420ba450abcd6e34`.
+- GitHub Actions Run #2390 (`49006657789`) completed SUCCESS on exact HEAD `6bed59ca9dce3671beec6160420ba450abcd6e34`: **636/636 regression tests PASS**, 0 failed, 0 cancelled, 0 skipped; Preview Access provisioner syntax PASS; production asset build PASS; protected Cloudflare Preview smoke PASS (app shell, built bundle, isolated Preview D1/API health HTTP 200).
+- WS-ACC-024 and WS-ACC-025 are now **IMPLEMENTED — CI VALIDATED**. Both R2 cases are isolated test-double regressions, not live R2 object cleanup or live fault injection. The protected Preview smoke confirms the configured isolated Preview runtime health only; it is not complete manual browser/mobile acceptance.
+- Production `main`, Production D1 and live deployment unchanged. PR #13 remains OPEN/DRAFT/UNMERGED. Strict ₹0; no paid resources, DNS, secrets or Production changes.
