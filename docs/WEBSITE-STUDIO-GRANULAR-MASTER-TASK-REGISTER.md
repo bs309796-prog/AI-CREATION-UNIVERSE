@@ -2273,6 +2273,7 @@ For every task update, record:
 - Run #2387 validated previous documentation checkpoint `9d94bc6a4bc05ecd43a6d7580689423c28db8712`: 634/634 tests PASS, production build PASS, protected Preview smoke PASS.
 - Production main/D1/live deployment unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge, paid resources, DNS or production changes.
 | WS-ACC-025 | Cloud project deletion must detect repeated R2 continuation cursors and stop instead of looping indefinitely | IMPLEMENTED — CI VALIDATED | Exact-head Run #2390 (`49006657789`) on `6bed59ca9dce3671beec6160420ba450abcd6e34`: 636/636 PASS, build and protected Preview smoke PASS. Test-double verifies bounded listing, only first-page deletion, retained project and HTTP 503. |
+| WS-ACC-026 | Cloud project deletion must reject malformed R2 listing pages and object keys outside the current tenant prefix | IMPLEMENTED — UNVERIFIED | Requires `objects` array and validates every key starts with `sites/<projectId>/`; malformed/missing array and cross-project key fail closed with HTTP 503, retain project, suspend site and make zero R2 delete calls. Exact-head CI pending. |
 
 
 ## 2026-12-12 — WS-ACC-025 R2 repeated-cursor loop protection
@@ -2292,3 +2293,13 @@ For every task update, record:
 - GitHub Actions Run #2390 (`49006657789`) completed SUCCESS on exact HEAD `6bed59ca9dce3671beec6160420ba450abcd6e34`: **636/636 regression tests PASS**, 0 failed, 0 cancelled, 0 skipped; Preview Access provisioner syntax PASS; production asset build PASS; protected Cloudflare Preview smoke PASS (app shell, built bundle, isolated Preview D1/API health HTTP 200).
 - WS-ACC-024 and WS-ACC-025 are now **IMPLEMENTED — CI VALIDATED**. Both R2 cases are isolated test-double regressions, not live R2 object cleanup or live fault injection. The protected Preview smoke confirms the configured isolated Preview runtime health only; it is not complete manual browser/mobile acceptance.
 - Production `main`, Production D1 and live deployment unchanged. PR #13 remains OPEN/DRAFT/UNMERGED. Strict ₹0; no paid resources, DNS, secrets or Production changes.
+
+
+## 2026-12-12 — WS-ACC-026 malformed R2 listing validation
+
+- Follow-up source audit found that `(page.objects || [])` silently treated a missing `objects` array as an empty successful listing. It also accepted object keys outside the requested tenant prefix. Either malformed response could permit D1 project metadata deletion while assets remain, or could direct deletion outside the current tenant prefix.
+- Source now requires a valid listing object with an `objects` array and validates every entry has a non-empty string key beginning with the exact `sites/<projectId>/` prefix. Invalid page shape or cross-project key fails closed through HTTP 503 before any object deletion; project remains retained and suspended.
+- Added isolated regression coverage for a missing objects array and an out-of-prefix key. Both assert HTTP 503, retained project, suspended site and zero R2 delete calls.
+- WS-ACC-026 is IMPLEMENTED — UNVERIFIED pending exact-head CI. Tests use an isolated R2 test double; no live R2 data was listed or deleted.
+- Prior documentation checkpoint Run #2393 (`49006744358`) passed SUCCESS on exact head `48718e0b695cc11be7802a675155135361641ad3`; current code/test commits are newer and require their own exact-head CI.
+- Production `main`, Production D1 and live deployment unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no paid resources, DNS, secrets or Production changes.
