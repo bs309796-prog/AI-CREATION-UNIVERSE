@@ -2303,3 +2303,11 @@ At the end of every session append:
 - Added operation timing/outcome telemetry for opening a saved project from the My Projects list; this chooser path was distinct from the Load Local prompt and was previously not recorded.
 - Invalid local project data is now caught before the editor replacement call; the user receives recovery guidance and the existing editor remains intact.
 - Added a focused regression assertion for success/error event records and the no-replacement failure message. Exact-head CI pending.
+
+
+## 2026-12-12 — Saved-project open recovery exact-head CI checkpoint
+
+- Commit `94e69f7008479501c938a726479ee83ca843af3a` instruments the My Projects saved-project Open path and catches malformed saved project data before editor replacement; current editor content is preserved on failure.
+- Exact-head GitHub Actions Run #2216 (`48923775269`) completed SUCCESS: **595/595 tests PASS, 0 failed**; Preview Access syntax, production build and protected Cloudflare Preview smoke passed.
+- Build output: initial static JS **89.24 KiB gzip / 250 KiB target**; Website Studio lazy chunk **125.56 KiB gzip / 350 KiB target**, both within target. Build completed in **2.94 s**.
+- This is not final acceptance. WS-008 remains IN PROGRESS pending runtime Android/desktop baseline, final privacy/source review and device acceptance. All remaining Website Studio development remains in scope; production unchanged; PR #13 unmerged; ₹0 maintained.
