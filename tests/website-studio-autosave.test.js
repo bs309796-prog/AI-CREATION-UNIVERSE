@@ -99,3 +99,16 @@ test("local project rename copies history before committing and reports cleanup 
   assert.match(handler, /historyCleanupWarning = " The old history copy could not be cleared from device storage\."/);
   assert.match(handler, /setMessage\("Local project renamed\." \+ historyCleanupWarning\)/);
 });
+
+
+test("local project delete treats history cleanup failure as a non-fatal partial cleanup", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  const start = source.indexOf("const deleteSavedProject =");
+  const end = source.indexOf("\\n  };", start);
+  const handler = source.slice(start, end);
+  const projectCommit = handler.indexOf('localStorage.setItem("acu-website-projects", JSON.stringify(saved))');
+  const historyDelete = handler.indexOf("localStorage.removeItem(`acu-website-history-${slugify(name)}`)");
+  assert.ok(projectCommit >= 0 && historyDelete > projectCommit, "saved-project deletion commits before history cleanup");
+  assert.match(handler, /historyCleanupWarning = " Its old local version history could not be cleared from device storage\."/);
+  assert.match(handler, /setMessage\("Local saved copy deleted\. Cloud copy and published website are unchanged\." \+ historyCleanupWarning\)/);
+});
