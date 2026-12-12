@@ -560,3 +560,30 @@ test("Website Studio restores exact-ID rights metadata and imports validated ass
   assert.match(websiteStudioSource, /mediaMetadata: restoredMedia\.mediaMetadata/);
   assert.match(websiteStudioSource, /restoredMedia\.restoredCount/);
 });
+
+
+test("ZIP rights export removes restored stable-ID duplicates but retains unmatched original records", () => {
+  const assets = [{
+    id: "same-1", name: "Matched", type: "image",
+    source: "https://cdn.example.test/matched.webp", rightsStatus: "owned"
+  }];
+  const imported = [
+    "MEDIA RIGHTS & ATTRIBUTION RECORD",
+    "",
+    "Asset ID: same-1",
+    "Asset: Old matched name",
+    "Type: image",
+    "Rights status: owned",
+    "",
+    "Asset ID: orphan-1",
+    "Asset: Original orphan",
+    "Type: image",
+    "Rights status: cc-by",
+    "Attribution: Creator",
+    ""
+  ].join("\n");
+  const exported = buildExportedMediaRightsManifest(assets, imported);
+  assert.equal((exported.match(/Asset ID: same-1/g) || []).length, 1);
+  assert.equal((exported.match(/Asset ID: orphan-1/g) || []).length, 1);
+  assert.ok(exported.includes("Original orphan"));
+});
