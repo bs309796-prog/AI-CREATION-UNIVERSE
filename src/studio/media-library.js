@@ -94,7 +94,12 @@ export function getEmbeddedImagePayloadSize(website, excludeLibraryAssetId = "")
   const libraryChars = normalizeMediaLibraryAssets(website?.mediaLibraryAssets)
     .filter(asset => asset.id !== excludeLibraryAssetId)
     .reduce((total, asset) => total + (asset.source.startsWith("data:image/") ? asset.source.length : 0), 0);
-  return pageChars + faviconChars + libraryChars;
+  const customCodeChars = ["html", "css", "js", "react"].reduce((total, field) => {
+    const source = String(website?.customCode?.[field] || "");
+    const embeddedImages = source.match(/data:image\/(?:png|jpeg|gif|webp);base64,[a-z0-9+/=]+/gi) || [];
+    return total + embeddedImages.reduce((sum, dataUrl) => sum + dataUrl.length, 0);
+  }, 0);
+  return pageChars + faviconChars + libraryChars + customCodeChars;
 }
 
 export function canReuseEmbeddedImage(website, sectionId, field, source, maxChars = 900000, excludeLibraryAssetId = "") {
