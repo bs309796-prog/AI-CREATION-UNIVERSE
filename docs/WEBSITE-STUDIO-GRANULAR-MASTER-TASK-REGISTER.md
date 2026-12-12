@@ -1958,3 +1958,13 @@ For every task update, record:
 - This closes only the source-level JSON rights round-trip check. It does not verify physical download/upload behavior, device storage quota failure recovery, or real browser/device acceptance. No full Website Studio acceptance is claimed.
 - WS-ED-014/015 and WS-MED-012 remain IN PROGRESS. Next development action: continue the media lifecycle/quota audit across local save, cloud save/load, version restore, duplicate project and import/export paths; add tests only for confirmed gaps. Keep the owner's consolidated final QA deferred until Website Studio feature development reaches 100%.
 - PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1, live deployment, DNS, bindings and secrets remain unchanged. No paid services/resources or Access-plan changes; strict ₹0 preserved.
+
+
+## 2026-12-12 — Media lifecycle and embedded-image quota audit
+
+- Continued the registered audit across local save/load/history, cloud save/load/version restore, local/cloud duplication, private JSON backup/import and Website ZIP import/export.
+- Source trace confirms normalizeWebsite carries mediaLibraryAssets, prunes mediaFolders and mediaMetadata against the normalized media catalog, and retains the bounded imported rights manifest. Local snapshots and duplicate copies carry the complete project object; cloud persistence removes only the private Owner Key while retaining the rest of the project JSON, and cloud restore returns that snapshot for normal client-side normalization.
+- The current image-quota parser was corrected at HEAD 1a301b2e3539a0cc4f0da55ad4de374d3ac8bc3e so whitespace in the regular expression is interpreted correctly. Added regression coverage for all four custom-code fields and to ensure surrounding markup/whitespace is not counted as part of the image data URL.
+- Added source-boundary regression checks for media-library/rights metadata preservation across local/cloud save, load, restore, duplicate and private JSON import, plus the cloud API's Owner Key exclusion.
+- Exact-head validation is pending. No test count or build result is claimed for this new commit until CI completes.
+- Remaining: inspect any failures from exact-head CI, continue only with confirmed media lifecycle/quota gaps, and keep final consolidated QA deferred until Website Studio development reaches 100%. PR #13 remains OPEN/DRAFT/UNMERGED; Production remains unchanged; no paid resources or plan changes; strict ₹0 preserved.
