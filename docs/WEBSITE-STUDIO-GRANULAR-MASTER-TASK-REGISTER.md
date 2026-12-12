@@ -2273,7 +2273,7 @@ For every task update, record:
 - Run #2387 validated previous documentation checkpoint `9d94bc6a4bc05ecd43a6d7580689423c28db8712`: 634/634 tests PASS, production build PASS, protected Preview smoke PASS.
 - Production main/D1/live deployment unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge, paid resources, DNS or production changes.
 | WS-ACC-025 | Cloud project deletion must detect repeated R2 continuation cursors and stop instead of looping indefinitely | IMPLEMENTED — CI VALIDATED | Exact-head Run #2390 (`49006657789`) on `6bed59ca9dce3671beec6160420ba450abcd6e34`: 636/636 PASS, build and protected Preview smoke PASS. Test-double verifies bounded listing, only first-page deletion, retained project and HTTP 503. |
-| WS-ACC-026 | Cloud project deletion must reject malformed R2 listing pages and object keys outside the current tenant prefix | IMPLEMENTED — UNVERIFIED | Requires `objects` array and validates every key starts with `sites/<projectId>/`; malformed/missing array and cross-project key fail closed with HTTP 503, retain project, suspend site and make zero R2 delete calls. Exact-head CI pending. |
+| WS-ACC-026 | Cloud project deletion must reject malformed R2 listing pages and object keys outside the current tenant prefix | IMPLEMENTED — UNVERIFIED | Requires an `objects` array, explicit boolean `truncated` state and validates every key starts with `sites/<projectId>/`; missing page fields and cross-project keys fail closed with HTTP 503, retain project, suspend site and make zero R2 delete calls. Exact-head CI pending. |
 
 
 ## 2026-12-12 — WS-ACC-025 R2 repeated-cursor loop protection
@@ -2303,3 +2303,10 @@ For every task update, record:
 - WS-ACC-026 is IMPLEMENTED — UNVERIFIED pending exact-head CI. Tests use an isolated R2 test double; no live R2 data was listed or deleted.
 - Prior documentation checkpoint Run #2393 (`49006744358`) passed SUCCESS on exact head `48718e0b695cc11be7802a675155135361641ad3`; current code/test commits are newer and require their own exact-head CI.
 - Production `main`, Production D1 and live deployment unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no paid resources, DNS, secrets or Production changes.
+
+
+### WS-ACC-026 validation tightened — 2026-12-12
+
+- Extended malformed-page validation to require `truncated` to be an explicit boolean as well as requiring an `objects` array. A missing truncation flag could otherwise be mistaken for a final page and permit premature D1 deletion.
+- Regression now covers three malformed responses: missing `objects`, missing `truncated`, and an object key outside the current tenant prefix. Each must return HTTP 503, retain project metadata, leave the site suspended and make zero R2 delete calls.
+- Latest source commit `c17158c1be271fd6e64bbdf86938d3dbf5fc5adc`; latest test commit `0ca7ed51cbe9896c7fdce4c111993c59c1aab7a7`. Exact-head CI pending.
