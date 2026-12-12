@@ -2265,3 +2265,9 @@ At the end of every session append:
 - Added `tests/website-studio-performance-budget.test.js` covering initial static dependency graph calculation, separate lazy Website Studio chunk measurement, missing chunk reporting and non-blocking advisory warnings when over budget.
 - Updated the performance task evidence and this ledger. New exact-head CI is pending; no pass is claimed for the newly added test file yet.
 - Runtime performance on representative Android/desktop devices, cold/warm comparisons and Preview acceptance remain open. WS-008 remains IN PROGRESS; final consolidated testing stays deferred until Website Studio feature development reaches 100%.
+
+
+## 2026-12-12 — WS-008 budget-test harness import correction
+
+- Corrected the deterministic test harness import: gzip compression is sourced from `node:zlib`, while random payload generation is sourced from `node:crypto`. The first draft incorrectly grouped `randomBytes` under `node:zlib`; caught during pre-CI source review and fixed before treating the new test suite as validated.
+- The corrected test suite is included in the next exact-head CI. WS-008 remains IN PROGRESS.

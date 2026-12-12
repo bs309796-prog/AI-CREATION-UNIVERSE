@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { gzipSync, randomBytes } from "node:zlib";
+import { gzipSync } from "node:zlib";
+import { randomBytes } from "node:crypto";
 import { websiteStudioPerformanceBudgetPlugin } from "../scripts/website-studio-performance-budget.js";
 
 function captureBuildLogs(run) {
