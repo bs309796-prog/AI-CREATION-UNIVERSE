@@ -182,9 +182,24 @@ function makeDatabase() {
         }
       };
     },
+    failBatchAt: -1,
     async batch(statements) {
-      for (const statement of statements) await statement.run();
-      return [];
+      const snapshots = [projects, versions, contactOwners, inboxRows, siteSettings].map(map =>
+        new Map([...map].map(([key, value]) => [key, structuredClone(value)]))
+      );
+      try {
+        for (let index = 0; index < statements.length; index++) {
+          if (index === this.failBatchAt) throw new Error("Injected D1 batch statement failure");
+          await statements[index].run();
+        }
+        return [];
+      } catch (error) {
+        [projects, versions, contactOwners, inboxRows, siteSettings].forEach((target, index) => {
+          target.clear();
+          for (const [key, value] of snapshots[index]) target.set(key, value);
+        });
+        throw error;
+      }
     }
   };
   return { db, projects, versions, contactOwners, inboxRows, siteSettings, sessions };
@@ -553,4 +568,30 @@ test("duplicated cloud projects keep independent IDs, Owner Keys, inbox ownershi
   assert.equal(duplicateLoad.status, 200);
   assert.equal((await originalLoad.json()).project.name, "Demo Site");
   assert.equal((await duplicateLoad.json()).project.name, "Demo Site Copy");
+});
+
+
+test("cloud save batch failure rolls back project, inbox owner and version snapshot together", async () => {
+  const { db, projects, versions, contactOwners } = makeDatabase();
+  const first = await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  assert.equal(first.status, 201);
+
+  const beforeProject = structuredClone(projects.get(PROJECT_ID));
+  const beforeVersion = structuredClone(versions.get(PROJECT_ID));
+  const beforeOwner = structuredClone(contactOwners.get(PROJECT_ID));
+
+  db.failBatchAt = 1;
+  const changedProject = { ...PROJECT, name: "Partially Updated Site" };
+  const failed = await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: changedProject }),
+    env: { DB: db }
+  });
+
+  assert.equal(failed.status, 500);
+  assert.deepEqual(projects.get(PROJECT_ID), beforeProject);
+  assert.deepEqual(versions.get(PROJECT_ID), beforeVersion);
+  assert.deepEqual(contactOwners.get(PROJECT_ID), beforeOwner);
 });
