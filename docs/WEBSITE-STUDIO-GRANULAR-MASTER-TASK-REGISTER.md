@@ -1979,3 +1979,11 @@ For every task update, record:
 - WS-MED-012 remains IN PROGRESS. The source-level quota accounting gap is fixed; full local/cloud save-load, version restore, duplicate project and device-storage quota failure/recovery edge coverage remain to be reconciled. No manual browser/device acceptance or final Website Studio completion is claimed.
 - PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1, live deployment, DNS, bindings and secrets remain unchanged. No paid resources or Access-plan changes; strict ₹0 preserved.
 - Next development action: audit Cloud Save/Load, version restore and project duplication for media-library assets, rights metadata, retained manifest and quota-safe failure preservation; add focused tests for any confirmed gap. Keep consolidated final QA deferred until Website Studio development reaches 100%.
+
+
+## 2026-12-12 — Media lifecycle audit regression validation
+
+- Exact-head GitHub Actions Run #2273 (`48927186702`) on `a2af8d1c570681fcfd236db4ee4fc3d1621bfabe` completed SUCCESS. Regression test step, Preview Access provisioner syntax, Vite production asset build, and protected Cloudflare Preview smoke test all passed.
+- The new tests cover embedded image URI quota tokenization across HTML/CSS/JS/React custom code, exclude surrounding markup/whitespace from the counted token, and assert media-rights field preservation across local/cloud save-load, version restore, duplication, private JSON import, and cloud API Owner Key exclusion.
+- The separate Cloudflare Pages PR Preview build was still reported as Building when this checkpoint was recorded; no Pages Preview deployment success is claimed from that separate check yet.
+- Website Studio remains in development, not 100% complete. PR #13 remains OPEN/DRAFT/UNMERGED; Production unchanged; no paid services/resources or Access-plan changes; strict ₹0 maintained. Consolidated final QA remains deferred until all development requirements are closed.
