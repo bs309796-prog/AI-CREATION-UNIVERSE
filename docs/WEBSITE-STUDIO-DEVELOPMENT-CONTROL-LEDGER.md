@@ -2691,3 +2691,12 @@ At the end of every session append:
 - Run #2383 (`49004532170`) verified WS-ACC-021 on exact head `764462df1f6ba9c7ca8876fea51c3b929fc7c6d5`: 632/632 tests PASS, 0 failures/cancelled/skipped; production build and protected Preview smoke passed.
 - Further lifecycle review identified a critical partial-failure boundary: deletion first suspends the published site and removes R2 release objects, then deletes D1 project/version/inbox metadata in a batch. Added a fault-injection regression for D1 batch failure after R2 cleanup: API must return 500, keep project and version metadata, leave site suspended, and permit a subsequent retry after R2 is already empty.
 - This is a test-double recovery simulation, not live D1/R2 fault injection. WS-ACC-022 status is IMPLEMENTED — UNVERIFIED pending exact-head CI. No Production data/storage was touched.
+
+
+## 2026-12-12 — WS-ACC-022 exact-head CI validation PASS
+
+- Exact feature-branch HEAD: `27f231872cfd9cc4f4dc06be092824bad8971e72`; GitHub Actions Run #2384 (`49004667477`) completed SUCCESS on this exact commit.
+- Job log confirms **633/633 regression tests PASS**, 0 failed, 0 cancelled, 0 skipped; Preview Access provisioner syntax PASS; production Vite build PASS (1660 modules); protected Cloudflare Preview smoke PASS (app shell, built bundle and isolated Preview D1/API health HTTP 200).
+- WS-ACC-022 is now **IMPLEMENTED — CI VALIDATED**. The D1 batch failure/retry scenario is an isolated test-double simulation; it is not live D1/R2 fault injection or manual browser/device acceptance.
+- Cloud Project Delete lifecycle checks now explicitly cover active custom hostname refusal (WS-ACC-020), missing custom-domain schema fail-closed behavior (WS-ACC-021), and R2-cleanup/D1-batch partial-failure retry (WS-ACC-022).
+- Production main/D1/live deployment unchanged; PR #13 remains OPEN/DRAFT/UNMERGED; strict ₹0; no merge, paid resource, DNS, secrets or production changes.
