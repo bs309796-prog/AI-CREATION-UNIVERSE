@@ -435,6 +435,48 @@ test("cloud delete suspends and removes all shared-hosting R2 assets before dele
   assert.equal(deletedKeys.length, 2);
 });
 
+test("cloud delete remains safely retryable when D1 metadata deletion fails after R2 cleanup", async () => {
+  const { db, projects, versions, siteSettings } = makeDatabase();
+  await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  siteSettings.set(PROJECT_ID, { site_status: "published" });
+  const remaining = [{ key: `sites/${PROJECT_ID}/releases/release-1/index.html` }];
+  const deleted = [];
+  const SITE_ASSETS = {
+    async list() {
+      const objects = remaining.splice(0, remaining.length);
+      return { objects, truncated: false };
+    },
+    async delete(keys) { deleted.push(...keys); }
+  };
+
+  db.failBatchAt = 0;
+  const failed = await onRequestPost({
+    request: makeRequest({ action: "delete", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db, SITE_ASSETS }
+  });
+  const failedData = await failed.json();
+  assert.equal(failed.status, 500);
+  assert.equal(failedData.success, false);
+  assert.equal(projects.has(PROJECT_ID), true);
+  assert.equal(versions.has(PROJECT_ID), true);
+  assert.equal(siteSettings.get(PROJECT_ID).site_status, "suspended");
+  assert.deepEqual(deleted, [`sites/${PROJECT_ID}/releases/release-1/index.html`]);
+
+  db.failBatchAt = -1;
+  const retried = await onRequestPost({
+    request: makeRequest({ action: "delete", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db, SITE_ASSETS }
+  });
+  const retryData = await retried.json();
+  assert.equal(retried.status, 200);
+  assert.equal(retryData.success, true);
+  assert.equal(projects.has(PROJECT_ID), false);
+  assert.equal(versions.has(PROJECT_ID), false);
+});
+
 test("cloud delete keeps the project suspended and retryable when R2 cleanup fails", async () => {
   const { db, projects, siteSettings } = makeDatabase();
   await onRequestPost({

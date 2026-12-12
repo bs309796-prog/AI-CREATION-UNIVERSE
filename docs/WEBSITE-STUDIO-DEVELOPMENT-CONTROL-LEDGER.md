@@ -2684,3 +2684,10 @@ At the end of every session append:
 - Added isolated regression injecting `no such table: website_site_domains` with the feature enabled. Expected HTTP 503, project retained, and no R2 list/delete calls. No live D1 or provider resources touched.
 - Status IMPLEMENTED — UNVERIFIED pending exact-head CI. WS-ACC-020 is CI validated by Run #2382 (`49004195143`): 630/630 tests pass, production build and protected Preview smoke pass.
 - Source/migration reviewed: `functions/api/cloud-project.js`; migration `0008_shared_custom_domains.sql` adds provider hostname and verification/SSL metadata columns.
+
+
+## 2026-12-12 — WS-ACC-022 cloud deletion partial-failure recovery
+
+- Run #2383 (`49004532170`) verified WS-ACC-021 on exact head `764462df1f6ba9c7ca8876fea51c3b929fc7c6d5`: 632/632 tests PASS, 0 failures/cancelled/skipped; production build and protected Preview smoke passed.
+- Further lifecycle review identified a critical partial-failure boundary: deletion first suspends the published site and removes R2 release objects, then deletes D1 project/version/inbox metadata in a batch. Added a fault-injection regression for D1 batch failure after R2 cleanup: API must return 500, keep project and version metadata, leave site suspended, and permit a subsequent retry after R2 is already empty.
+- This is a test-double recovery simulation, not live D1/R2 fault injection. WS-ACC-022 status is IMPLEMENTED — UNVERIFIED pending exact-head CI. No Production data/storage was touched.
