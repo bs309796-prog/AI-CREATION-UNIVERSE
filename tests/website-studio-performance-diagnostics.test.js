@@ -79,6 +79,20 @@ test("diagnostic report contains only approved metrics and bounded event metadat
   assert.ok(report.privacy.excluded.includes("Owner Keys"));
 });
 
+test("diagnostics panel exposes latest load, import, export and publish operation outcomes", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  for (const [variable, label] of [
+    ["latestProjectLoadDiagnostic", "Last Project Load / Restore"],
+    ["latestImportDiagnostic", "Last Website Import"],
+    ["latestExportDiagnostic", "Last Website Export"],
+    ["latestPublishDiagnostic", "Last Publish / Update"]
+  ]) {
+    assert.match(source, new RegExp(`const ${variable} = \\[...performanceEvents\\]\\.reverse\\(\\)\\.find\\(event => event\\.name ===`));
+    assert.ok(source.includes(label), `missing diagnostics label: ${label}`);
+  }
+});
+
 test("diagnostic report caps copied events to the most recent 100", () => {
   const events = Array.from({ length: 125 }, (_, index) => ({
     name: "project_save", area: "projects", outcome: "success", durationMs: index

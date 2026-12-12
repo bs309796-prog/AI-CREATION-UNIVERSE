@@ -2240,3 +2240,12 @@ At the end of every session append:
 - Extended the privacy-first browser observer with navigation TTFB and First Contentful Paint (FCP), preserving existing LCP, interaction proxy, CLS and long-task metrics.
 - Added both values to the allowlisted copied report and the local diagnostics panel. They are labelled context metrics with no invented pass threshold.
 - No manual device measurement or final performance acceptance is claimed; these remain deferred to the consolidated test phase after Website Studio feature development reaches 100%.
+
+
+## 2026-12-12 — WS-008 operation outcome visibility increment
+
+- Starting head `817c10402ddf7bbb82d66c00f40ecddb2305e4e7` was verified by GitHub Actions Run #2208 (`48922566415`) SUCCESS. That run applies to the prior head only.
+- Updated the diagnostics panel to expose the latest Project Load/Restore, Website Import, Website Export and Publish/Update operation duration/outcome, matching the already visible Save and Quality Check summaries.
+- Added a focused source regression assertion for the four new latest-operation selectors and labels. The new commit requires its own exact-head CI; no pass is claimed yet.
+- WS-008 remains IN PROGRESS; integrated performance baseline, privacy/source review and browser/device acceptance are still open. User-directed sequence remains Website Studio feature development to 100% before consolidated final testing and bug fixing.
+- Nexus runtime remains separated from this ACU branch. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/DNS/secrets/bindings and paid resources remain untouched; ₹0 constraint preserved.

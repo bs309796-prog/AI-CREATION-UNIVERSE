@@ -4389,6 +4389,10 @@ export default function WebsiteStudio({ onBack }) {
   const performanceEvents = diagnosticsRef.current?.snapshot() || [];
   const latestSaveDiagnostic = [...performanceEvents].reverse().find(event => event.name === "project_save");
   const latestQualityDiagnostic = [...performanceEvents].reverse().find(event => event.name === "quality_check");
+  const latestProjectLoadDiagnostic = [...performanceEvents].reverse().find(event => event.name === "project_load");
+  const latestImportDiagnostic = [...performanceEvents].reverse().find(event => event.name === "website_import");
+  const latestExportDiagnostic = [...performanceEvents].reverse().find(event => event.name === "website_export");
+  const latestPublishDiagnostic = [...performanceEvents].reverse().find(event => event.name === "website_publish");
 
   const previewPage = (page) => {
     const theme = website.theme;
@@ -4599,6 +4603,10 @@ export default function WebsiteStudio({ onBack }) {
             <li>First Contentful Paint (context metric, no target): {performanceMetrics.firstContentfulPaintMs == null ? "Not measured" : `${performanceMetrics.firstContentfulPaintMs.toFixed(1)} ms`}</li>
             <li>Time to First Byte (context metric, no target): {performanceMetrics.timeToFirstByteMs == null ? "Not measured" : `${performanceMetrics.timeToFirstByteMs.toFixed(1)} ms`}</li>
             <li>Last Save operation: {latestSaveDiagnostic?.durationMs == null ? "Not measured yet" : `${latestSaveDiagnostic.durationMs.toFixed(1)} ms (${latestSaveDiagnostic.outcome}) — ${latestSaveDiagnostic.durationMs <= WEBSITE_STUDIO_PERFORMANCE_BUDGETS.saveFeedbackMs ? "within target" : "over target"}; operation-time proxy, not UI paint timing`}</li>
+            <li>Last Project Load / Restore: {latestProjectLoadDiagnostic?.durationMs == null ? "Not measured yet" : `${latestProjectLoadDiagnostic.durationMs.toFixed(1)} ms (${latestProjectLoadDiagnostic.outcome})`}</li>
+            <li>Last Website Import: {latestImportDiagnostic?.durationMs == null ? "Not measured yet" : `${latestImportDiagnostic.durationMs.toFixed(1)} ms (${latestImportDiagnostic.outcome})`}</li>
+            <li>Last Website Export: {latestExportDiagnostic?.durationMs == null ? "Not measured yet" : `${latestExportDiagnostic.durationMs.toFixed(1)} ms (${latestExportDiagnostic.outcome})`}</li>
+            <li>Last Publish / Update: {latestPublishDiagnostic?.durationMs == null ? "Not measured yet" : `${latestPublishDiagnostic.durationMs.toFixed(1)} ms (${latestPublishDiagnostic.outcome})`}</li>
             <li>Save operation target: {WEBSITE_STUDIO_PERFORMANCE_BUDGETS.saveFeedbackMs} ms</li>
             <li>Last Quality Check: {latestQualityDiagnostic?.durationMs == null ? "Not measured yet" : `${latestQualityDiagnostic.durationMs.toFixed(1)} ms (${latestQualityDiagnostic.outcome}) — ${latestQualityDiagnostic.durationMs <= WEBSITE_STUDIO_PERFORMANCE_BUDGETS.qualityCheckMs ? "within target" : "over target"}`}</li>
             <li>Quality Check target: {WEBSITE_STUDIO_PERFORMANCE_BUDGETS.qualityCheckMs} ms</li>
