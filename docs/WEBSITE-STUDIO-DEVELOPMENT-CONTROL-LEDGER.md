@@ -2472,3 +2472,11 @@ At the end of every session append:
 - Added a focused regression guard for normalize-before-commit ordering, catch isolation, the non-destructive recovery message and bounded diagnostic outcome.
 - Exact-head CI validation pending; no new test count/build result is claimed until the workflow completes. This is a development hardening increment, not final consolidated QA.
 - PR #13 remains OPEN/DRAFT/UNMERGED with its recorded base divergence/dirty blocker. Production unchanged; strict ₹0; no paid resources, merge or deployment. Continue Website Studio development before final QA.
+
+
+## 2026-12-12 — WS-STO-021 local version-history list integrity
+
+- Continued Project/Version History development after WS-STO-020. The local history panel previously accepted any parsed array as display entries. A damaged/null/malformed entry could reach rendering and an oversized history array could create unnecessary UI work, even though normal saves retain only five versions.
+- The history loader now filters entries to positive safe-integer version numbers with a non-array project object, displays only the latest five valid entries, and gives a clear non-destructive warning when malformed entries are skipped. The active website/editor data is not modified by this filtering.
+- Added a focused regression test for entry validation, five-entry display cap and recovery notice. Exact-head CI validation pending.
+- PR #13 remains OPEN/DRAFT/UNMERGED with recorded base divergence/dirty blocker. Production unchanged; strict ₹0; no paid resources, merge or deployment. Final consolidated QA remains deferred until all Website Studio development requirements are implemented.
