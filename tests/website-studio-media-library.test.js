@@ -690,6 +690,21 @@ test("media rights fields survive local, cloud, version-restore and duplicate pr
   assert.match(websiteStudioSource, /normalizeWebsite\(\{\s*\.\.\.rawProject/);
 });
 
+test("cloud project duplication creates an isolated unpublished project and preserves the active editor on save failure", () => {
+  const duplicateStart = websiteStudioSource.indexOf("const duplicateCloudProject = async () => {");
+  const duplicateEnd = websiteStudioSource.indexOf("\n  const downloadPrivateBackup", duplicateStart);
+  const duplicate = websiteStudioSource.slice(duplicateStart, duplicateEnd);
+  assert.ok(duplicateStart >= 0 && duplicateEnd > duplicateStart);
+  assert.match(duplicate, /projectId:\s*makeProjectId\(\)/);
+  assert.match(duplicate, /ownerKey:\s*makeOwnerKey\(\)/);
+  assert.match(duplicate, /publishedUrl:\s*""/);
+  assert.match(duplicate, /hostingProvider:\s*"pages"/);
+  assert.match(duplicate, /customDomain:\s*null/);
+  assert.match(duplicate, /sharedDomain:\s*null/);
+  assert.ok(duplicate.indexOf('await cloudProjectAction("save"') < duplicate.indexOf("replaceWebsiteAndResetHistory(duplicate)"));
+  assert.match(duplicate, /catch \(error\) \{[\s\S]*?Cloud project duplication failed/);
+});
+
 test("cloud project API stores media fields intact while excluding the private Owner Key", async () => {
   const cloudApi = await readFile(new URL("../functions/api/cloud-project.js", import.meta.url), "utf8");
   assert.match(cloudApi, /const \{ ownerKey: ignoredOwnerKey, \.\.\.safeProject \} = project/);
