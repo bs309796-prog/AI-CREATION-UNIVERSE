@@ -2364,3 +2364,13 @@ At the end of every session append:
 - WS-ED-014/015 and WS-MED-012 remain IN PROGRESS. Remaining development includes backup/JSON import-export and quota/lifecycle edge reconciliation, plus later real browser/device acceptance. This checkpoint does not complete Website Studio or start the user's deferred consolidated final QA.
 - PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1, production deployment, DNS, bindings and secrets remain unchanged. No paid services/resources or Access-plan changes; strict ₹0 preserved.
 - Next development action: audit the private JSON project import/export and backup/restore paths for media-rights metadata retention, stable-ID integrity, and quota handling; add targeted regression coverage only for any confirmed gaps.
+
+
+## 2026-12-12 — WS-MED-012 private JSON backup/restore rights round-trip
+
+- Continued the next registered development audit after ZIP/folder restoration. Reviewed the private JSON backup export/import path and `normalizeWebsite`: the full project object is serialized for private backup; import validates the original project ID and Owner Key, then normalizes media-library assets, prunes media metadata against the normalized media catalog, and retains the imported rights manifest. No new source defect was established in the existing JSON field flow.
+- Added regression coverage that serializes and reparses an exact-ID-restored media library, then confirms stable asset ID, rights status, attribution, license URL and retained source manifest survive normalization/pruning. Added source-boundary assertions for the private JSON export/import handlers and their media fields.
+- Exact-head GitHub Actions Run #2259 (`48926839917`) on `9687ce0ca6c35bcac153396df1e994c885f0bbe6` completed SUCCESS: **606/606 regression tests PASS, 0 failed, 0 skipped**; Preview Access provisioner syntax PASS; Vite production asset build PASS; protected Cloudflare Preview smoke PASS.
+- This closes only the source-level JSON rights round-trip check. It does not verify physical download/upload behavior, device storage quota failure recovery, or real browser/device acceptance. No full Website Studio acceptance is claimed.
+- WS-ED-014/015 and WS-MED-012 remain IN PROGRESS. Next development action: continue the media lifecycle/quota audit across local save, cloud save/load, version restore, duplicate project and import/export paths; add tests only for confirmed gaps. Keep the owner's consolidated final QA deferred until Website Studio feature development reaches 100%.
+- PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1, live deployment, DNS, bindings and secrets remain unchanged. No paid services/resources or Access-plan changes; strict ₹0 preserved.
