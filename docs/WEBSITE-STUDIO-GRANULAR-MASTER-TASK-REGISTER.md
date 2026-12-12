@@ -2261,3 +2261,14 @@ For every task update, record:
 - WS-ACC-022 remains CI validated by Run #2384 (633/633). Documentation-only commit `36ddd62fcbe3f0130bf877757c131ca56c85072f` passed Run #2385.
 - All evidence is automated CI + protected Preview smoke. Live D1/R2/provider fault injection and manual browser/mobile acceptance remain separate outstanding checks.
 - Production main/D1/live deployment unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge, paid resources, DNS or production changes.
+| WS-ACC-024 | Cloud project deletion must fail closed when an R2 page is truncated but has no valid continuation cursor | IMPLEMENTED — UNVERIFIED | Source now rejects a truncated R2 page with a missing/blank cursor; regression expects HTTP 503, project retained, site suspended, and no R2 deletion. Exact-head CI pending. |
+
+
+## 2026-12-12 — WS-ACC-024 R2 truncated-page cursor integrity
+
+- Master-roadmap lifecycle audit found a deletion safety edge case: R2 can report `truncated: true` but if a missing/blank cursor is accepted, the cleanup loop could stop early and proceed to delete D1 project metadata while objects remain.
+- Source now rejects truncated pages without a non-empty continuation cursor; cleanup fails closed with HTTP 503 and leaves the project retained/suspended.
+- Added isolated regression asserting no R2 delete call and no D1 project deletion on malformed truncated-page metadata.
+- WS-ACC-024 status IMPLEMENTED — UNVERIFIED pending exact-head CI. This is a test-double edge-case test; no live R2 objects were touched.
+- Run #2387 validated previous documentation checkpoint `9d94bc6a4bc05ecd43a6d7580689423c28db8712`: 634/634 tests PASS, production build PASS, protected Preview smoke PASS.
+- Production main/D1/live deployment unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge, paid resources, DNS or production changes.

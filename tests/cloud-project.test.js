@@ -474,6 +474,35 @@ test("cloud delete paginates R2 cleanup beyond the 1000-object page limit", asyn
   assert.deepEqual(deletedPages[1], [secondPage[0].key]);
 });
 
+test("cloud delete fails closed when an R2 truncated page has no continuation cursor", async () => {
+  const { db, projects, siteSettings } = makeDatabase();
+  await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  siteSettings.set(PROJECT_ID, { site_status: "published" });
+  let deleteCalled = false;
+  const SITE_ASSETS = {
+    async list() {
+      return {
+        objects: [{ key: `sites/${PROJECT_ID}/releases/page-1.html` }],
+        truncated: true
+      };
+    },
+    async delete() { deleteCalled = true; }
+  };
+  const response = await onRequestPost({
+    request: makeRequest({ action: "delete", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db, SITE_ASSETS }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(data.success, false);
+  assert.equal(projects.has(PROJECT_ID), true);
+  assert.equal(siteSettings.get(PROJECT_ID).site_status, "suspended");
+  assert.equal(deleteCalled, false);
+});
+
 test("cloud delete remains safely retryable when D1 metadata deletion fails after R2 cleanup", async () => {
   const { db, projects, versions, siteSettings } = makeDatabase();
   await onRequestPost({

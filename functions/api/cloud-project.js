@@ -62,6 +62,9 @@ async function removeSharedSiteAssets(env, projectId) {
         limit: 1000,
         ...(cursor ? { cursor } : {})
       });
+      if (page.truncated && (typeof page.cursor !== "string" || !page.cursor.trim())) {
+        throw new Error("R2 returned a truncated object page without a continuation cursor.");
+      }
       const keys = (page.objects || []).map(object => object.key).filter(Boolean);
       if (keys.length) await env.SITE_ASSETS.delete(keys);
       cursor = page.truncated ? page.cursor : undefined;
