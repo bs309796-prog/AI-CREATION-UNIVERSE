@@ -2288,3 +2288,11 @@ At the end of every session append:
 - Added finite, non-negative entry validation before updating FCP, LCP, CLS, Event Timing and long-task aggregates. Invalid entries are ignored; valid entries continue to be reported.
 - Added a mock-observer regression test including NaN/Infinity cases and verifies observer disconnect cleanup. Exact-head CI pending; no pass claimed yet.
 - Runtime Android/desktop measurements and final device acceptance remain separate future gates. No production/paid-resource changes.
+
+
+## 2026-12-12 — WS-008 non-finite browser timing guard exact-head checkpoint
+
+- Source commit `6f148f35f9aaa5e0d7dd092d4f7f0852dca29aed` hardens browser timing aggregation by ignoring invalid non-finite entry values and adds a mock PerformanceObserver regression test.
+- Exact-head GitHub Actions Run #2214 (`48923632958`) completed SUCCESS: **594/594 tests PASS, 0 failed**; Preview Access syntax, production asset build and protected Cloudflare Preview smoke passed.
+- Build sizes: initial static JS **89.24 KiB gzip / 250 KiB target**; Website Studio lazy chunk **125.49 KiB gzip / 350 KiB target**; both within target. Build completed in **1.90 s**.
+- This verifies the source/test/build/Preview smoke checkpoint only. Runtime Android/desktop cold/warm performance, manual privacy review and device acceptance remain open. WS-008 stays IN PROGRESS; final consolidated acceptance remains deferred until all feature development is complete.

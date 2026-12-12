@@ -79,3 +79,10 @@ A copied report must identify itself as local/not sent and include only aggregat
 - PerformanceObserver values are now checked for finite, non-negative numbers before entering aggregate metrics. Invalid FCP/LCP timestamps, layout-shift values, Event Timing durations and long-task durations are ignored so a malformed entry cannot poison a running aggregate with NaN or Infinity.
 - Added a mock-observer regression test for NaN/Infinity values and verifies that all observers are disconnected on cleanup.
 - Exact-head CI pending. This is source hardening, not a claim of measured device performance.
+
+
+## 2026-12-12 — Non-finite timing guard verification
+
+- Exact-head Run #2214 (`48923632958`) verified the non-finite PerformanceObserver guard: **594/594 tests PASS, 0 failed**; production asset build and protected Cloudflare Preview smoke passed.
+- Current CI build reported initial static JS 89.24 KiB gzip / 250 KiB target and Website Studio lazy chunk 125.49 KiB gzip / 350 KiB target; both within target. Build time 1.90 s.
+- This does not replace representative Android/desktop runtime baselines or manual acceptance.
