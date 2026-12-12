@@ -633,7 +633,7 @@ test("private project backup export and import normalize media rights fields", (
   assert.match(websiteStudioSource, /JSON\.stringify\(website, null, 2\)/);
   assert.match(websiteStudioSource, /const rawProject = JSON\.parse\(await file\.text\(\)\)/);
   assert.match(websiteStudioSource, /normalizeWebsite\(\{\s*\.\.\.rawProject/);
-  assert.match(websiteStudioSource, /mediaLibraryAssets: normalizeMediaLibraryAssets\(input\.mediaLibraryAssets\)/);
+  assert.match(websiteStudioSource, /const mediaLibraryAssets = normalizeMediaLibraryAssets\(input\.mediaLibraryAssets\)/);
   assert.match(websiteStudioSource, /mediaMetadata: pruneMediaMetadataAssignments\(normalizeMediaMetadataAssignments\(input\.mediaMetadata\), mediaCatalog\)/);
   assert.match(websiteStudioSource, /importedMediaRightsManifest: normalizeImportedMediaRightsManifest\(input\.importedMediaRightsManifest\)/);
 });
