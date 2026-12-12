@@ -397,11 +397,12 @@ export async function onRequestPost({ request, env }) {
 
       const now = new Date().toISOString();
       const restoredSiteName = cleanName(restoredProject.name, "Website");
-      await env.DB.batch([
+      const restoreResults = await env.DB.batch([
         env.DB.prepare(`
           UPDATE website_cloud_projects
           SET project_json = ?, current_version = current_version + 1, updated_at = ?
           WHERE project_id = ?
+          RETURNING current_version
         `).bind(snapshot.project_json, now, projectId),
         env.DB.prepare(`
           UPDATE website_contact_owners SET site_name = ?
@@ -425,19 +426,11 @@ export async function onRequestPost({ request, env }) {
         `).bind(projectId, MAX_VERSIONS, projectId)
       ]);
 
-      const verificationDb = typeof env.DB.withSession === "function"
-        ? env.DB.withSession("first-primary")
-        : env.DB;
-      const restored = await verificationDb.prepare(`
-        SELECT current_version
-        FROM website_cloud_projects
-        WHERE project_id = ?
-        LIMIT 1
-      `).bind(projectId).first();
-      if (!restored) {
-        return reply({ success: false, error: "The cloud project changed during restore. Refresh the project list and try again." }, 409);
+      // Use the version returned by this restore's own atomic batch, not a later concurrent restore.
+      const nextVersion = Number(restoreResults?.[0]?.results?.[0]?.current_version);
+      if (!Number.isSafeInteger(nextVersion) || nextVersion < 1) {
+        return reply({ success: false, error: "The cloud restore completed but its new version could not be confirmed. Refresh cloud history before retrying." }, 503);
       }
-      const nextVersion = Number(restored.current_version);
 
       return reply({
         success: true,

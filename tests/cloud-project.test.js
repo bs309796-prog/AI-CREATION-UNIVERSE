@@ -140,7 +140,7 @@ function makeDatabase() {
                 const [project_json, updated_at, projectId] = values;
                 const row = projects.get(projectId);
                 if (row) Object.assign(row, { project_json, current_version: row.current_version + 1, updated_at });
-                return { success: true };
+                return { success: true, results: query.includes("RETURNING current_version") && row ? [{ current_version: row.current_version }] : [] };
               }
               if (query.startsWith("UPDATE website_cloud_projects SET project_json")) {
                 const [project_json, current_version, updated_at, projectId] = values;
@@ -333,6 +333,26 @@ test("cloud version history and restore create a new version", async () => {
   assert.equal(restored.version, 3);
   assert.equal(restored.project.name, "Demo Site");
   assert.equal(contactOwners.get(PROJECT_ID).site_name, "Demo Site");
+});
+
+test("concurrent cloud restores return the version committed by their own atomic batch", async () => {
+  const { db, projects, versions } = makeDatabase();
+  await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: { ...PROJECT, name: "Later version" } }),
+    env: { DB: db }
+  });
+  const responses = await Promise.all([
+    onRequestPost({ request: makeRequest({ action: "restore", projectId: PROJECT_ID, ownerKey: OWNER_KEY, version: 1 }), env: { DB: db } }),
+    onRequestPost({ request: makeRequest({ action: "restore", projectId: PROJECT_ID, ownerKey: OWNER_KEY, version: 1 }), env: { DB: db } })
+  ]);
+  const payloads = await Promise.all(responses.map(response => response.json()));
+  assert.deepEqual(payloads.map(item => item.version).sort((a, b) => a - b), [3, 4]);
+  assert.equal(projects.get(PROJECT_ID).current_version, 4);
+  assert.deepEqual(versions.get(PROJECT_ID).map(item => item.version).sort((a, b) => a - b), [1, 2, 3, 4]);
 });
 
 test("cloud project rejects an incorrect private Owner Key", async () => {
