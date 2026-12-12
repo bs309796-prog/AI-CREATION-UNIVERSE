@@ -2249,3 +2249,11 @@ At the end of every session append:
 - Added a focused source regression assertion for the four new latest-operation selectors and labels. The new commit requires its own exact-head CI; no pass is claimed yet.
 - WS-008 remains IN PROGRESS; integrated performance baseline, privacy/source review and browser/device acceptance are still open. User-directed sequence remains Website Studio feature development to 100% before consolidated final testing and bug fixing.
 - Nexus runtime remains separated from this ACU branch. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/DNS/secrets/bindings and paid resources remain untouched; ₹0 constraint preserved.
+
+
+## 2026-12-12 — WS-008 latest operation summaries exact-head CI checkpoint
+
+- Commit `0b792f96ac509aff965dd0fc3471d48d1d6b0316` adds latest operation outcome/duration summaries for Project Load/Restore, Website Import, Website Export and Publish/Update in the local privacy-safe diagnostics panel, plus focused regression coverage.
+- Exact-head GitHub Actions Run #2209 (`48922752113`) completed SUCCESS: **590/590 tests PASS, 0 failed**; dependency installation, Preview Access syntax, production asset build and protected Cloudflare Preview smoke all passed.
+- This is an automated source/build/Preview smoke checkpoint, not full Website Studio acceptance. WS-008 remains IN PROGRESS pending integrated baseline, final privacy/source review and browser/device acceptance.
+- Owner's sequence remains unchanged: finish all Website Studio feature development to 100% before consolidated final testing/bug fixing. Nexus remains separate; PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/DNS/secrets/bindings and paid resources unchanged; ₹0 constraint preserved.
