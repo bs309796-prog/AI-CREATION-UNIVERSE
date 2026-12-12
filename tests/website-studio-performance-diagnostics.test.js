@@ -1,0 +1,90 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  WEBSITE_STUDIO_PERFORMANCE_BUDGETS,
+  createWebsiteStudioDiagnostics,
+  getWebsiteStudioPerformanceBudgetStatus,
+  buildWebsiteStudioDiagnosticReport
+} from "../src/studio/performance-diagnostics.js";
+
+test("diagnostics accepts only allowlisted event names, areas, outcomes and reason codes", () => {
+  let now = 100;
+  const diagnostics = createWebsiteStudioDiagnostics({ clock: () => now++ });
+  assert.equal(diagnostics.record("project_save", {
+    area: "projects", outcome: "error", reasonCode: "quota", durationMs: 42
+  }), true);
+  assert.equal(diagnostics.record("unknown_event", { area: "private", outcome: "secret" }), false);
+  assert.deepEqual(diagnostics.snapshot(), [{
+    name: "project_save", at: 100, area: "projects", outcome: "error",
+    durationMs: 42, reasonCode: "quota"
+  }]);
+});
+
+test("diagnostics discards arbitrary payloads and bounds its in-memory event buffer", () => {
+  const diagnostics = createWebsiteStudioDiagnostics({ maxEvents: 2, clock: () => 1 });
+  diagnostics.record("project_save", {
+    area: "projects", outcome: "success", projectName: "private-site",
+    ownerKey: "secret", url: "https://private.example"
+  });
+  diagnostics.record("project_load", { area: "projects", outcome: "success" });
+  diagnostics.record("quality_check", { area: "quality", outcome: "success" });
+  const events = diagnostics.snapshot();
+  assert.equal(events.length, 2);
+  assert.deepEqual(events.map(event => event.name), ["project_load", "quality_check"]);
+  assert.equal(JSON.stringify(events).includes("private-site"), false);
+  assert.equal(JSON.stringify(events).includes("secret"), false);
+});
+
+test("diagnostics clamps invalid and extreme durations and supports clear", () => {
+  const diagnostics = createWebsiteStudioDiagnostics({ clock: () => 1 });
+  diagnostics.record("project_save", { durationMs: -10 });
+  diagnostics.record("project_load", { durationMs: 900000 });
+  diagnostics.record("quality_check", { durationMs: "not-a-number" });
+  assert.deepEqual(diagnostics.snapshot().map(event => event.durationMs), [0, 600000, null]);
+  diagnostics.clear();
+  assert.deepEqual(diagnostics.snapshot(), []);
+});
+
+test("performance budget status distinguishes unmeasured, within-budget and over-budget metrics", () => {
+  const result = getWebsiteStudioPerformanceBudgetStatus({
+    editorReadyMs: WEBSITE_STUDIO_PERFORMANCE_BUDGETS.editorReadyMs,
+    worstInteractionMs: WEBSITE_STUDIO_PERFORMANCE_BUDGETS.interactionMs + 1,
+    cls: null
+  });
+  assert.deepEqual(result.map(item => item.status), ["within-budget", "over-budget", "not-measured"]);
+  assert.equal(result[2].value, null);
+});
+
+test("diagnostic report contains only approved metrics and bounded event metadata", () => {
+  const report = buildWebsiteStudioDiagnosticReport({
+    metrics: {
+      editorReadyMs: 120, lcpMs: 900, privateMetric: "must-not-appear",
+      ownerKey: "private-secret"
+    },
+    events: [{
+      name: "project_save", area: "projects", outcome: "success",
+      durationMs: 55, reasonCode: null, projectName: "private-site",
+      email: "person@example.com"
+    }, {
+      name: "not-allowed", area: "private", outcome: "secret"
+    }]
+  });
+  assert.equal(report.transmission, "not-sent");
+  assert.equal(report.metrics.editorReadyMs, 120);
+  assert.equal(Object.hasOwn(report.metrics, "privateMetric"), false);
+  assert.equal(report.events.length, 1);
+  assert.equal(Object.hasOwn(report.events[0], "projectName"), false);
+  assert.equal(JSON.stringify(report).includes("private-secret"), false);
+  assert.equal(JSON.stringify(report).includes("person@example.com"), false);
+  assert.ok(report.privacy.excluded.includes("Owner Keys"));
+});
+
+test("diagnostic report caps copied events to the most recent 100", () => {
+  const events = Array.from({ length: 125 }, (_, index) => ({
+    name: "project_save", area: "projects", outcome: "success", durationMs: index
+  }));
+  const report = buildWebsiteStudioDiagnosticReport({ events });
+  assert.equal(report.events.length, 100);
+  assert.equal(report.events[0].durationMs, 25);
+  assert.equal(report.events.at(-1).durationMs, 124);
+});
