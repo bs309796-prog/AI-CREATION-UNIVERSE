@@ -2193,5 +2193,14 @@ For every task update, record:
 
 - Existing save retention test covers 22 sequential saves and retains newest 20 snapshots.
 - Added complementary restore-at-boundary regression: create 22 versions, restore oldest retained version 3, expect restored content from version 3 to become new version 23, and retention to keep exactly versions 4–23 (20 snapshots).
-- Test commit: `c2fcedfb07d32801e15aed71c8e3ed1e327d1634`. Status IMPLEMENTED — UNVERIFIED pending exact-head CI.
+- Test commit: `c2fcedfb07d32801e15aed71c8e3ed1e327d1634`. Status IMPLEMENTED — CI VALIDATED. Run #2366 (`48995916793`) exact-head workflow: 626/626 PASS, build and protected Preview smoke PASS; isolated Preview D1/API health HTTP 200.
 - Scope is isolated API test database only; no Production D1 changes. PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; final QA deferred.
+
+
+## 2026-12-12 — WS-ACC-015 exact-head CI validation
+
+- Run #2366 (`48995916793`) exact HEAD `2c1fb77f11f4601347a37a8e7d972db03d719a26` completed SUCCESS: **626/626 tests PASS**, 0 failed/cancelled/skipped.
+- Production Vite build PASS (1660 modules); protected Preview smoke PASS (app shell, built bundle, isolated Preview D1/API health HTTP 200).
+- Gzip: initial static JavaScript 89.24 KiB / 250 KiB; Website Studio lazy chunk 127.41 KiB / 350 KiB — within target.
+- WS-ACC-015 CI VALIDATED. Retention boundary is exercised in isolated test DB; manual Preview restore acceptance remains pending.
+- Next: inspect history ordering/duplicates and invalid version input edge cases. Production main/D1 unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge/deploy/paid resources.
