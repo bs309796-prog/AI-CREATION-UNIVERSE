@@ -5,7 +5,8 @@ import {
   CURRENT_WEBSITE_STORAGE_KEY,
   restoreCurrentWebsite,
   persistCurrentWebsite,
-  attachCurrentWebsiteFlush
+  attachCurrentWebsiteFlush,
+  appendLocalVersionSnapshot
 } from "../src/studio/website-autosave.js";
 
 function createStorage(initial = {}) {
@@ -138,4 +139,46 @@ test("local version history filters malformed entries and caps displayed history
   assert.match(handler, /entry\.project && typeof entry\.project === "object" && !Array\.isArray\(entry\.project\)/);
   assert.match(handler, /validHistory\.slice\(-5\)\.reverse\(\)/);
   assert.match(handler, /Some damaged local version-history entries were skipped\. Your current project was not changed\./);
+});
+
+
+test("local version snapshots recover malformed tails and allocate the next safe version", () => {
+  const first = { version: 1, savedAt: "2026-12-01T00:00:00.000Z", project: { id: "one" } };
+  const second = { version: 2, savedAt: "2026-12-02T00:00:00.000Z", project: { id: "two" } };
+  const result = appendLocalVersionSnapshot([
+    first,
+    null,
+    { version: "3", project: { id: "bad-version" } },
+    { version: 3, project: [] },
+    second,
+    { ...second, project: { id: "latest-duplicate" } }
+  ], { id: "current" }, "2026-12-12T00:00:00.000Z");
+
+  assert.deepEqual(result.history.map(entry => entry.version), [1, 2, 3]);
+  assert.deepEqual(result.history[1].project, { id: "latest-duplicate" });
+  assert.deepEqual(result.history[2], {
+    version: 3,
+    savedAt: "2026-12-12T00:00:00.000Z",
+    project: { id: "current" }
+  });
+  assert.equal(result.skippedCount, 3);
+});
+
+test("local version snapshots retain only the latest five and reject unsafe version overflow", () => {
+  const history = Array.from({ length: 7 }, (_, index) => ({
+    version: index + 1,
+    project: { id: String(index + 1) }
+  }));
+  const result = appendLocalVersionSnapshot(history, { id: "new" }, "2026-12-12T00:00:00.000Z");
+  assert.deepEqual(result.history.map(entry => entry.version), [4, 5, 6, 7, 8]);
+  assert.throws(() => appendLocalVersionSnapshot([
+    { version: Number.MAX_SAFE_INTEGER, project: { id: "last" } }
+  ], { id: "new" }), /safe version limit/);
+});
+
+test("local version snapshot append rejects an invalid project without mutating source history", () => {
+  const history = [{ version: 1, project: { id: "safe" } }];
+  assert.throws(() => appendLocalVersionSnapshot(history, []), /valid project snapshot/);
+  assert.equal(history.length, 1);
+  assert.equal(history[0].version, 1);
 });
