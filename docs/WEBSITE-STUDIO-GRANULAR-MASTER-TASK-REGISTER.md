@@ -2076,3 +2076,14 @@ For every task update, record:
 - WS-STO-022 remains IN PROGRESS pending exact-head CI. This is development regression coverage, not the owner's deferred consolidated final QA or a 100% completion claim.
 - PR #13 remains OPEN / DRAFT / UNMERGED. The previously recorded base divergence/dirty merge blocker remains separate; no merge, retarget or Production deployment. Production `main`, Production D1, live deployment, DNS, bindings and secrets remain unchanged. Strict ₹0 preserved; no paid resources or Access-plan changes.
 - Next: verify exact-head CI for WS-STO-022; if green, continue the documented cloud version-history list/restore audit (malformed records, bounded display, safe normalization-before-commit and active-project preservation).
+
+
+## 2026-12-12 — WS-STO-023 cloud version-history integrity and non-destructive restore
+
+- **Requirement:** Validate cloud version-history records before display and validate stored snapshot JSON/project identity before any cloud restore mutation. Preserve the active editor and cloud current version when a historical snapshot is malformed, belongs to another Website ID, lacks a pages array, or exceeds the project-size limit.
+- **Source implementation:** functions/api/cloud-project.js now filters malformed/duplicate/unsafe version rows, validates timestamps, and caps returned history at MAX_VERSIONS. Restore now requires a positive safe-integer version, catches invalid JSON, checks object shape, matching projectId, pages array and bounded serialized size before env.DB.batch.
+- **Editor implementation:** src/WebsiteStudio.jsx independently filters cloud-history rows (valid positive safe-integer versions, parseable timestamps, deduplication, maximum 20) and validates the returned restore project identity/shape before normalization and editor replacement.
+- **Regression coverage:** added source-boundary tests for cloud history filtering, bounded display, safe restore ordering and editor non-replacement. Exact-head CI is PENDING; no new test total, build or Preview success is claimed.
+- **WS-STO-023 status:** IMPLEMENTED — UNVERIFIED pending exact-head CI. Runtime D1 corruption/failure injection and real Preview restore acceptance remain open for the deferred final acceptance phase.
+- **Safety:** no Production main, Production D1, DNS, secrets, bindings, paid resources or customer data changed. PR #13 remains OPEN/DRAFT/UNMERGED; its previously recorded divergent/dirty base is not bypassed. Strict ₹0 maintained.
+- **Next:** verify exact-head CI for WS-STO-022 and WS-STO-023; fix any regression; then continue the remaining cloud project duplication/version lifecycle audit.
