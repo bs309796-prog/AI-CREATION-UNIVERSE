@@ -463,8 +463,8 @@ export function parseMediaRightsManifest(value) {
     if (!current) return;
     const id = String(current.id || "").trim();
     const type = String(current.type || "").trim().toLowerCase();
-    const rightsStatus = String(current.rightsStatus || "unknown").trim().toLowerCase();
-    if (/^[A-Za-z0-9_-]{1,100}$/.test(id) &&
+    const rightsStatus = String(current.rightsStatus || "").trim().toLowerCase();
+    if (/^[A-Za-z0-9_-]{1,100}$/.test(id) && String(current.name || "").trim() &&
         ["image", "icon", "font", "video", "audio"].includes(type) &&
         MEDIA_RIGHTS_STATUSES.has(rightsStatus)) {
       const licenseUrl = safeHttpsSource(current.licenseUrl);
@@ -502,11 +502,12 @@ export function parseMediaRightsManifest(value) {
   }
   finish();
   const seen = new Set();
-  return records.filter(record => {
-    if (seen.has(record.id)) return false;
+  const duplicates = new Set();
+  for (const record of records) {
+    if (seen.has(record.id)) duplicates.add(record.id);
     seen.add(record.id);
-    return true;
-  });
+  }
+  return records.filter(record => !duplicates.has(record.id));
 }
 
 export function restoreImportedMediaRights(value, importedAssets) {
