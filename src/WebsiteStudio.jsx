@@ -4357,6 +4357,10 @@ export default function WebsiteStudio({ onBack }) {
     setMessage("Item duplicated successfully.");
   };
 
+  const performanceEvents = diagnosticsRef.current?.snapshot() || [];
+  const latestSaveDiagnostic = [...performanceEvents].reverse().find(event => event.name === "project_save");
+  const latestQualityDiagnostic = [...performanceEvents].reverse().find(event => event.name === "quality_check");
+
   const previewPage = (page) => {
     const theme = website.theme;
     return (
@@ -4563,7 +4567,9 @@ export default function WebsiteStudio({ onBack }) {
           <p style={{ margin: "0 0 8px", fontSize: 13 }}>Diagnostics stay in this page's memory. Nothing is uploaded or saved. A copied report contains aggregate timings and allowlisted operation outcomes only; it excludes website content, prompts, project names or IDs, Owner Keys, account details, cookies, tokens, IP addresses, URLs and form contents.</p>
           <ul style={{ margin: "8px 0", paddingLeft: 20, fontSize: 13 }}>
             {getWebsiteStudioPerformanceBudgetStatus(performanceMetrics).map(item => <li key={item.name}>{item.name === "worstInteractionMs" ? "Worst observed interaction (proxy, not official INP)" : item.name}: {item.value === null ? "Not measured" : item.value} (target: {item.budget}) — {item.status}</li>)}
-            <li>Save feedback target: {WEBSITE_STUDIO_PERFORMANCE_BUDGETS.saveFeedbackMs} ms</li>
+            <li>Last Save operation: {latestSaveDiagnostic?.durationMs == null ? "Not measured yet" : `${latestSaveDiagnostic.durationMs.toFixed(1)} ms (${latestSaveDiagnostic.outcome}) — ${latestSaveDiagnostic.durationMs <= WEBSITE_STUDIO_PERFORMANCE_BUDGETS.saveFeedbackMs ? "within target" : "over target"}; operation-time proxy, not UI paint timing`}</li>
+            <li>Save operation target: {WEBSITE_STUDIO_PERFORMANCE_BUDGETS.saveFeedbackMs} ms</li>
+            <li>Last Quality Check: {latestQualityDiagnostic?.durationMs == null ? "Not measured yet" : `${latestQualityDiagnostic.durationMs.toFixed(1)} ms (${latestQualityDiagnostic.outcome}) — ${latestQualityDiagnostic.durationMs <= WEBSITE_STUDIO_PERFORMANCE_BUDGETS.qualityCheckMs ? "within target" : "over target"}`}</li>
             <li>Quality Check target: {WEBSITE_STUDIO_PERFORMANCE_BUDGETS.qualityCheckMs} ms</li>
             <li>Initial JavaScript target: {Math.round(WEBSITE_STUDIO_PERFORMANCE_BUDGETS.initialJavaScriptGzipBytes / 1024)} KiB gzip</li>
             <li>Website Studio chunk target: {Math.round(WEBSITE_STUDIO_PERFORMANCE_BUDGETS.studioChunkGzipBytes / 1024)} KiB gzip</li>
