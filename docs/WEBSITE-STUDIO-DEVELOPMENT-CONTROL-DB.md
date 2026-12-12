@@ -1283,3 +1283,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - WS-ACC-012 source audit: `functions/api/cloud-project.js` creates/updates the cloud project, inbox-owner record and version snapshot inside one D1 batch; private Owner Key is removed from persisted project JSON. Added API regression test `tests/cloud-project.test.js` to prove separate duplicate Website ID/Owner Key hash, independent version-1 lineage, separate inbox owner and independent authorized loads. Test commit: `03a0594e3500632791e6cfa3fa27895e349957d3`.
 - WS-ACC-012 status: IMPLEMENTED — UNVERIFIED; exact-head CI and Preview D1 runtime acceptance pending. This test uses the isolated API test database and does not write Production D1.
 - Next: validate exact-head CI for WS-ACC-012, then audit cloud save failure/atomicity and duplicate-version lifecycle. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; strict ₹0; no paid resources or external configuration changes. No final consolidated QA or 100% claim.
+
+## 2026-12-12 — WS-ACC-012 exact-head validation PASS
+
+- Exact-head GitHub Actions Run #2345 (`48995210981`) on `1e21206d58d314a28fbcb87946af68528094dd40` completed SUCCESS: **623/623 tests PASS**, 0 failed/cancelled/skipped; Preview Access provisioner syntax PASS; Vite production build PASS (1660 modules, 3.01s); protected Preview smoke PASS (app shell, built bundle and isolated Preview D1/API health HTTP 200).
+- Gzip budgets: initial static JavaScript 89.24 KiB / 250 KiB; Website Studio lazy chunk 130.78 KiB / 350 KiB — within target.
+- WS-ACC-012 server-side cloud duplicate isolation is CI VALIDATED. Real Preview duplicate CRUD and manual Owner Key acceptance remain pending.
+- Next: audit cloud API save/duplicate atomicity and failure handling using the isolated test database only. Production D1 unchanged. PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge/deploy/paid resources; final consolidated QA deferred until development inventory closure.
