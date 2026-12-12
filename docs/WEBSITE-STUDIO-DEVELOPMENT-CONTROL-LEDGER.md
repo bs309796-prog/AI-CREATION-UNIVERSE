@@ -2437,3 +2437,11 @@ At the end of every session append:
 - Updated `updateMediaAsset` to evaluate the candidate against every other asset before accepting it: duplicate IDs/source (including image/icon equivalence) and aggregate data-URL storage quota are now enforced; invalid edits return the original asset array unchanged. Non-source metadata edits continue to work.
 - Added regression tests for duplicate-source edits, quota-exceeding source edits, and permitted metadata-only edits. Exact-head CI validation is pending; no test count/build result is claimed yet.
 - PR #13 remains OPEN/DRAFT/UNMERGED. Its base divergence blocker remains unresolved and must not be bypassed by merging. Production unchanged; strict ₹0; final consolidated QA remains deferred until Website Studio development reaches 100%.
+
+
+## 2026-12-12 — WS-STO-018 local project rename recovery ordering
+
+- Continued local storage recovery review and found a partial-commit defect in saved-project rename: the project-list key was renamed before the previous version-history key was copied. If the history copy then failed due to device quota, the UI reported the entire rename as failed even though the project had already moved, leaving history stranded under the old name.
+- Reordered the operation so existing history is copied first, the project-list rename commits second, and old-history cleanup happens last. A failed history copy now leaves the original project and history untouched; a failed cleanup after successful rename is reported as a non-fatal retained old history copy.
+- Added regression assertions for the write ordering and explicit cleanup warning. Exact-head validation pending; no new pass count claimed until CI completes.
+- PR #13 remains OPEN/DRAFT/UNMERGED with its previously recorded divergent/dirty base. Production remains unchanged; strict ₹0; no paid resources, Access plan changes, merge, or deployment. Consolidated final QA remains deferred until all Website Studio development requirements reach 100%.
