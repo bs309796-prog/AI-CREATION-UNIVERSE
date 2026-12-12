@@ -3056,13 +3056,18 @@ export default function WebsiteStudio({ onBack }) {
 
   const runWebsiteAudit = () => {
     const startedAt = globalThis.performance?.now?.() ?? Date.now();
-    const report = auditWebsite(website, { inboxActivated });
-    setQualityReport(report);
-    setShowQualityReport(true);
-    const errors = report.filter(item => item.level === "error").length;
-    const warnings = report.filter(item => item.level === "warning").length;
-    setMessage(`Pre-publish check complete: ${errors} error(s), ${warnings} warning(s).`);
-    diagnosticsRef.current?.record("quality_check", { area: "quality", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+    try {
+      const report = auditWebsite(website, { inboxActivated });
+      setQualityReport(report);
+      setShowQualityReport(true);
+      const errors = report.filter(item => item.level === "error").length;
+      const warnings = report.filter(item => item.level === "warning").length;
+      setMessage(`Pre-publish check complete: ${errors} error(s), ${warnings} warning(s).`);
+      diagnosticsRef.current?.record("quality_check", { area: "quality", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+    } catch (error) {
+      diagnosticsRef.current?.record("quality_check", { area: "quality", outcome: "error", reasonCode: "unknown", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+      setMessage(error?.message || "Pre-publish check could not be completed. Your current editor content was not changed.");
+    }
   };
 
   const rememberCloudProject = (project, name = projectName) => {
