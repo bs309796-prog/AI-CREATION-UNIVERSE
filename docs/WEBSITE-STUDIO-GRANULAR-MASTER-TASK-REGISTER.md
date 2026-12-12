@@ -2350,3 +2350,12 @@ For every task update, record:
 - Source commit: `c77eca0d12653f47355be2543bc8bfaffae4897a`; test commit: `1ac1e20b813be53d29616508dfa8c745ea155f84`.
 - Exact-head validation is pending. Run #2415 for the source-only commit was cancelled by the immediate test commit; Run #2416 was created on the test commit and was PENDING at this checkpoint. Do not claim a test total, build, or Preview result until the final exact-head workflow completes.
 - WS-008 remains IN PROGRESS. This source/test increment does not establish Android/desktop runtime baselines or manual Preview/device acceptance. Owner-facing Step 1 remains ACTIVE; Step 2 NOT STARTED. PR #13 remains OPEN/DRAFT/UNMERGED; Production `main`, Production D1 and live deployment unchanged; strict ₹0; no merge, paid resources, DNS, secrets or production changes.
+
+
+## 2026-12-12 — WS-008 CLS five-second session boundary test isolation (validation pending)
+
+- Further review found the earlier five-second boundary regression did not isolate the 5-second maximum-window rule: its sample shifts also had gaps greater than 1 second, so the test could pass solely because of the 1-second gap rule.
+- Reworked the fixture to keep consecutive shifts within 1 second while spanning more than 5 seconds, then verify a fresh session begins and the maximum session score remains 0.06. Observer selection remains explicit by `layout-shift` entry type. This improves test validity; production source is unchanged in this test-only correction.
+- Test commit: `c17e97d3e5a1314e6b5102642cf0b86e116bd43f`.
+- Exact-head CI is pending; no test/build/Preview pass is claimed. WS-008 remains IN PROGRESS. After validation, reconcile the CI result in all control records.
+- PR #13 OPEN/DRAFT/UNMERGED; Production `main`, Production D1 and live deployment unchanged; strict ₹0; no merge, paid resources, DNS, secrets or Production changes.
