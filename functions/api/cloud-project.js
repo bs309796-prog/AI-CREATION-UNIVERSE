@@ -362,18 +362,24 @@ export async function onRequestPost({ request, env }) {
         ORDER BY version DESC
         LIMIT ?
       `).bind(projectId, MAX_VERSIONS).all();
-      return reply({
-        success: true,
-        versions: (rows.results || []).map(row => ({
-          version: row.version,
-          savedAt: row.created_at
-        }))
-      });
+      const seenVersions = new Set();
+      const versions = [];
+      for (const row of rows.results || []) {
+        const version = Number(row.version);
+        const timestamp = typeof row.created_at === "string" && Number.isFinite(Date.parse(row.created_at))
+          ? new Date(row.created_at).toISOString()
+          : null;
+        if (!Number.isSafeInteger(version) || version < 1 || !timestamp || seenVersions.has(version)) continue;
+        seenVersions.add(version);
+        versions.push({ version, savedAt: timestamp });
+        if (versions.length >= MAX_VERSIONS) break;
+      }
+      return reply({ success: true, versions });
     }
 
     if (action === "restore") {
       const version = Number(body.version);
-      if (!Number.isInteger(version) || version < 1) {
+      if (!Number.isSafeInteger(version) || version < 1) {
         return reply({ success: false, error: "A valid version number is required." }, 400);
       }
       const snapshot = await primaryDatabase(env.DB).prepare(`
@@ -383,9 +389,20 @@ export async function onRequestPost({ request, env }) {
       `).bind(projectId, version).first();
       if (!snapshot) return reply({ success: false, error: "That version is no longer available." }, 404);
 
+      let restoredProject;
+      try {
+        restoredProject = JSON.parse(snapshot.project_json);
+      } catch {
+        return reply({ success: false, error: "That saved version is damaged and cannot be restored. Your current cloud project was not changed." }, 409);
+      }
+      if (!restoredProject || typeof restoredProject !== "object" || Array.isArray(restoredProject) ||
+          restoredProject.projectId !== projectId || !Array.isArray(restoredProject.pages) ||
+          new TextEncoder().encode(JSON.stringify(restoredProject)).byteLength > MAX_PROJECT_BYTES) {
+        return reply({ success: false, error: "That saved version is invalid and cannot be restored. Your current cloud project was not changed." }, 409);
+      }
+
       const now = new Date().toISOString();
-      const restoredProject = JSON.parse(snapshot.project_json);
-      const restoredSiteName = cleanName(restoredProject?.name, "Website");
+      const restoredSiteName = cleanName(restoredProject.name, "Website");
       await env.DB.batch([
         env.DB.prepare(`
           UPDATE website_cloud_projects
