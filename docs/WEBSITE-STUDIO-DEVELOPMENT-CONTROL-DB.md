@@ -1528,3 +1528,12 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Cloudflare Pages check for this exact commit is IN PROGRESS (check run `150739839415`). Exact-head GitHub Actions validation is not yet confirmed; do not report tests/build/Preview as passing until logs/results are inspected.
 - Previous Run #2419 (`49007860164`) remains pending on earlier docs-only HEAD `2d2d49376d3710788e363e80ea8f5a336b897a53`; it does not validate the corrected test commit. WS-008 remains IN PROGRESS.
 - This correction is recorded in the database diary now; update the Ledger and Granular Register after exact-head validation. PR #13 remains OPEN/DRAFT/UNMERGED; Production `main`, Production D1 and live deployment unchanged; strict ₹0; no merge, paid resources, DNS, secrets or Production changes.
+
+
+## 2026-12-12 — WS-008 CLS five-second session boundary test isolation (validation pending)
+
+- Further review found the earlier five-second boundary regression did not isolate the 5-second maximum-window rule: its sample shifts also had gaps greater than 1 second, so the test could pass solely because of the 1-second gap rule.
+- Reworked the fixture to keep consecutive shifts within 1 second while spanning more than 5 seconds, then verify a fresh session begins and the maximum session score remains 0.06. Observer selection remains explicit by `layout-shift` entry type. This improves test validity; production source is unchanged in this test-only correction.
+- Test commit: `c17e97d3e5a1314e6b5102642cf0b86e116bd43f`.
+- Exact-head CI is pending; no test/build/Preview pass is claimed. WS-008 remains IN PROGRESS. After validation, reconcile the CI result in all control records.
+- PR #13 OPEN/DRAFT/UNMERGED; Production `main`, Production D1 and live deployment unchanged; strict ₹0; no merge, paid resources, DNS, secrets or Production changes.
