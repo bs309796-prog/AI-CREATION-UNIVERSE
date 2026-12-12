@@ -257,8 +257,8 @@ test("Folder import reads relative assets and uses the same safe ZIP pipeline", 
   assert.equal(result.importedAssetCount, 1);
   assert.equal(result.mediaAssets.length, 1);
   assert.equal(result.mediaAssets[0].type, "image");
-  assert.equal(result.mediaAssets[0].name, "hero.png");
-  assert.match(result.mediaAssets[0].source, /^data:image\/png;base64,/);
+  assert.equal(result.mediaAssets[0].name, "hero.webp");
+  assert.match(result.mediaAssets[0].source, /^data:image\/webp;base64,/);
 });
 
 test("Folder import reads each selected file only once for CRC and asset processing", async () => {
@@ -378,6 +378,10 @@ test("ZIP importer embeds an HTML img src as a portable data URL", async () => {
   assert.match(image.getAttribute("src"), /^data:image\/png;base64,/);
   assert.match(result.html, /src="data:image\/png;base64,/);
   assert.equal(result.importedAssetCount, 1);
+  assert.equal(result.mediaAssets.length, 1);
+  assert.equal(result.mediaAssets[0].type, "image");
+  assert.equal(result.mediaAssets[0].name, "hero.png");
+  assert.match(result.mediaAssets[0].source, /^data:image\/png;base64,/);
 });
 
 
