@@ -1,6 +1,6 @@
 # Website Studio WS-008 — Performance budgets, privacy-safe telemetry and diagnostics
 
-Status: **IN PROGRESS — implementation foundation added; UI integration and product-wide instrumentation remain open.**  
+Status: **IN PROGRESS — local diagnostics UI, core operation instrumentation, and advisory gzip reporting are implemented; source review, measured operation feedback, consolidated validation and device acceptance remain open.**  
 Branch: `website-studio-step1-editor-accessibility`  
 Budget: ₹0. No external telemetry vendor, paid monitoring, network transmission, or persistent diagnostics storage.
 
@@ -37,8 +37,10 @@ A copied report must identify itself as local/not sent and include only aggregat
 ## Implementation foundation
 
 - `src/studio/performance-diagnostics.js` defines measurable budgets, bounded allowlisted events, aggregate Web Vitals observation and a privacy-filtered report builder.
-- This is a foundation only. It is not yet wired into Website Studio controls, and no UI integration or runtime acceptance is claimed.
-- Remaining development: connect editor lifecycle and major operations; add a compact local diagnostics view and explicit copy/clear actions; document thresholds in the Tool Guide; ensure no network/persistent side effects; then reconcile task register and traceability.
+- Integrated into `src/WebsiteStudio.jsx`: editor-ready timing, aggregate browser metrics, in-memory operation events, a local diagnostics panel, explicit copy/clear actions, and Tool Guide privacy disclosure. Major local/cloud save/load, JSON/HTML/ZIP/folder import, Website ZIP export, Cloud Version Restore, Quality Check and Publish operations are instrumented.
+- The diagnostics panel now shows the latest Save operation duration/outcome and Quality Check duration/outcome against their advisory targets. Save operation duration is explicitly a proxy for feedback latency, not a measurement of UI paint or screen-reader announcement timing.
+- Build-time gzip reporting is wired through `scripts/website-studio-performance-budget.js`; it reports initial static JS and Website Studio lazy chunk totals without failing the build.
+- Remaining development: finish source review, confirm instrumentation covers cancellation/error paths consistently, review measurement semantics and the diagnostics UI, then update the task register and traceability. Consolidated testing/bug fixing and manual browser/device acceptance remain separate gates after Website Studio development is complete.
 - Do not mark WS-008 complete until the integration is implemented. Consolidated testing and bug fixing remain deferred until the Website Studio development scope is complete, as directed by the owner.
 
 
