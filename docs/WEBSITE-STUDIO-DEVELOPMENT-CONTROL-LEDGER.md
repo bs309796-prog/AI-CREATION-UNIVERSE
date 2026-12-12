@@ -2196,3 +2196,11 @@ At the end of every session append:
 - Added `tests/website-studio-performance-diagnostics.test.js` in commit `061935528ab5f3bd8ede4192cfaa42e1ba737928`. The six tests cover event allowlists, bounded memory, privacy exclusions, duration clamping, clear behavior, budget statuses and the copied report cap.
 - Updated the granular register in the immediately following documentation commit. This checkpoint records implementation/test authoring only; no test, build or Preview result is claimed. Consolidated testing remains deferred until Website Studio development is complete.
 - PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, DNS, secrets, Nexus and paid resources were not changed. Next: continue WS-008 development and source/privacy review.
+
+
+## 2026-12-12 — WS-008 cancellation-path instrumentation follow-up
+
+- Verified exact-head GitHub Actions Run #2195 for `164724dd34f69889a4000a27ea66c37a97509e7e`: SUCCESS. All workflow steps passed, including regression tests, production asset build and protected Cloudflare Preview smoke test. This does not validate later commits.
+- Source review identified missing diagnostics for a user cancelling the local Load prompt or dismissing JSON/HTML/ZIP/folder import pickers. Added allowlisted `cancelled` outcome records for these paths in `bd7bb9fafbc4b44fd4139bc63eb368bb16422012` and `e5fc1d98828e2f5e22ca485edd2ec8f6cda95c1c`; no file names, project names, contents or credentials are recorded.
+- Added regression checks for cancelled outcomes and the four Website import handlers in `48beb9ac1bd04ac493c6195f27e43e3c092b9b01`. The latest docs checkpoint is pending exact-head CI.
+- WS-008 remains IN PROGRESS. Do not claim a final performance baseline, accessibility acceptance or launch readiness. PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, DNS, secrets, Nexus and paid resources remain untouched.
