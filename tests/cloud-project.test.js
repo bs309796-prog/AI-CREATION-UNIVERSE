@@ -502,6 +502,38 @@ test("cloud delete refuses to orphan an active Cloudflare custom hostname", asyn
   assert.equal(r2CleanupCalled, false);
 });
 
+test("cloud delete fails closed when custom-domain schema is unavailable and feature is enabled", async () => {
+  const { db, projects } = makeDatabase();
+  await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  const originalPrepare = db.prepare.bind(db);
+  db.prepare = (sql) => {
+    if (sql.includes("FROM website_site_domains")) {
+      return { bind() { return { async first() { throw new Error("no such table: website_site_domains"); } }; } };
+    }
+    return originalPrepare(sql);
+  };
+  let cleanupCalled = false;
+  const SITE_ASSETS = {
+    async list() { cleanupCalled = true; return { objects: [], truncated: false }; },
+    async delete() { cleanupCalled = true; }
+  };
+
+  const response = await onRequestPost({
+    request: makeRequest({ action: "delete", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db, SITE_ASSETS, SHARED_CUSTOM_DOMAINS_ENABLED: "true" }
+  });
+  const data = await response.json();
+
+  assert.equal(response.status, 503);
+  assert.equal(data.success, false);
+  assert.match(data.error, /Apply migration 0008/);
+  assert.equal(projects.has(PROJECT_ID), true);
+  assert.equal(cleanupCalled, false);
+});
+
 test("cloud delete clears linked inbox records", async () => {
   const { db, projects, versions, contactOwners, inboxRows } = makeDatabase();
   await onRequestPost({ request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }), env: { DB: db } });

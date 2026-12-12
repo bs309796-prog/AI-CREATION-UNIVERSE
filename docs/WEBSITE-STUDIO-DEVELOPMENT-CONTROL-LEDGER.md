@@ -2676,3 +2676,11 @@ At the end of every session append:
 - Status remains IMPLEMENTED — UNVERIFIED until exact-head CI passes. No live Cloudflare hostname or R2 resource was touched.
 - Historical work note: `docs/AI-CREATION-UNIVERSE-PROJECT-HISTORY-INVENTORY.md` (audit through 2 Dec 2026) is the existing pre-register source inventory. It records previously implemented Builder, AI generation, editor, local/cloud persistence, exports, Inbox, Blog, Store, publishing and SEO capabilities plus historical user-observed Preview checks and known gaps. These must be reconciled into the current acceptance register; do not rebuild them solely because they predate formal task IDs.
 - Branch at start of this task: `6f41d2670245f234cb9ad68976a445cade0c1a55`; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; Production main/D1/live deployment unchanged; no merge/deploy/paid resources.
+
+
+## 2026-12-12 — WS-ACC-021 fail-closed custom-domain schema guard
+
+- Follow-up audit found that the delete endpoint deliberately tolerates a missing `website_site_domains` table only while shared custom domains are disabled. When `SHARED_CUSTOM_DOMAINS_ENABLED=true`, a missing migration must stop deletion before any shared-hosting/R2 cleanup; otherwise an active provider hostname could be unknown to the deletion path.
+- Added isolated regression injecting `no such table: website_site_domains` with the feature enabled. Expected HTTP 503, project retained, and no R2 list/delete calls. No live D1 or provider resources touched.
+- Status IMPLEMENTED — UNVERIFIED pending exact-head CI. WS-ACC-020 is CI validated by Run #2382 (`49004195143`): 630/630 tests pass, production build and protected Preview smoke pass.
+- Source/migration reviewed: `functions/api/cloud-project.js`; migration `0008_shared_custom_domains.sql` adds provider hostname and verification/SSL metadata columns.
