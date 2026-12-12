@@ -2429,3 +2429,11 @@ At the end of every session append:
 - GitHub compare confirms the current PR head `89c33507b60bf3bdbd284cb977796feecd0bb111` and base `website-studio-completion` are DIVERGED: head is 1,350 commits ahead and 472 commits behind. PR API reports `mergeable=false` / `mergeable_state=dirty`.
 - This is a branch integration blocker, not permission to merge or deploy. Do not merge PR #13 or change Production. Before any merge, reconcile the intended base branch and review the large cross-project diff (which includes unrelated Nexus/API removals on the PR comparison) so Website Studio completion cannot accidentally delete unrelated production functionality.
 - Continue Website Studio development on the current safe feature branch and keep strict ₹0. Separate PR/base reconciliation from the owner's deferred final QA and final acceptance.
+
+
+## 2026-12-12 — WS-MEDIA-017 enforce limits on edited media assets
+
+- Continued the media-library integrity audit and found that adding a media asset enforced duplicate-source and 900,000-character embedded-data limits, but editing an existing asset could change its source without applying either check. This allowed a rename/edit path to bypass the same protections used by upload/add.
+- Updated `updateMediaAsset` to evaluate the candidate against every other asset before accepting it: duplicate IDs/source (including image/icon equivalence) and aggregate data-URL storage quota are now enforced; invalid edits return the original asset array unchanged. Non-source metadata edits continue to work.
+- Added regression tests for duplicate-source edits, quota-exceeding source edits, and permitted metadata-only edits. Exact-head CI validation is pending; no test count/build result is claimed yet.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Its base divergence blocker remains unresolved and must not be bypassed by merging. Production unchanged; strict ₹0; final consolidated QA remains deferred until Website Studio development reaches 100%.
