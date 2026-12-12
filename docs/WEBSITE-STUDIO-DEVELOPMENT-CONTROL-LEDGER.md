@@ -2794,3 +2794,13 @@ At the end of every session append:
 - Control-record correction: earlier UNVERIFIED status was stale after Run #2410; this entry supersedes it. Historical test milestones 637/637 (Run #2403) and 638/638 (Run #2410) are both retained as sequential evidence, not conflicting totals.
 - Current verified scope remains: WS-ACC-020 through WS-ACC-027 have exact-head CI validation recorded. Owner-facing Step 1 Editor & Visual Building remains ACTIVE; Step 2 remains NOT STARTED until Step 1 acceptance gates are met. Manual mobile/browser, keyboard, screen-reader and feature acceptance checks remain outstanding where specified in the existing register.
 - Branch `website-studio-step1-editor-accessibility`; PR #13 OPEN/DRAFT/UNMERGED. Production `main`, Production D1 and live deployment unchanged. Strict ₹0: no merge, paid resources, DNS, secrets, or Production changes.
+
+
+## 2026-12-12 — WS-008 CLS session-window accuracy hardening (exact-head CI pending)
+
+- Continued the dependency-ready WS-008 diagnostics audit after reconciling WS-ACC-027. Source review found the browser observer summed every layout-shift entry for the entire page lifetime, which does not match the Core Web Vitals CLS session-window aggregation and could overstate CLS across separate interaction periods.
+- Updated `src/studio/performance-diagnostics.js` to ignore recent-input shifts and invalid timestamps/values, order valid entries by start time, group shifts into sessions using the 1-second gap / 5-second maximum-window rules, and report the largest session value rather than the lifetime sum.
+- Added two focused regressions in `tests/website-studio-performance-diagnostics.test.js`: separate session windows do not accumulate into one lifetime total; a new session begins after five seconds even when shifts are close together. Existing NaN/Infinity guards remain covered.
+- Source commit: `c77eca0d12653f47355be2543bc8bfaffae4897a`; test commit: `1ac1e20b813be53d29616508dfa8c745ea155f84`.
+- Exact-head validation is pending. Run #2415 for the source-only commit was cancelled by the immediate test commit; Run #2416 was created on the test commit and was PENDING at this checkpoint. Do not claim a test total, build, or Preview result until the final exact-head workflow completes.
+- WS-008 remains IN PROGRESS. This source/test increment does not establish Android/desktop runtime baselines or manual Preview/device acceptance. Owner-facing Step 1 remains ACTIVE; Step 2 NOT STARTED. PR #13 remains OPEN/DRAFT/UNMERGED; Production `main`, Production D1 and live deployment unchanged; strict ₹0; no merge, paid resources, DNS, secrets or production changes.
