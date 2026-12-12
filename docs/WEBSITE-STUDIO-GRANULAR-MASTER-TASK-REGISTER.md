@@ -2273,7 +2273,7 @@ For every task update, record:
 - Run #2387 validated previous documentation checkpoint `9d94bc6a4bc05ecd43a6d7580689423c28db8712`: 634/634 tests PASS, production build PASS, protected Preview smoke PASS.
 - Production main/D1/live deployment unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge, paid resources, DNS or production changes.
 | WS-ACC-025 | Cloud project deletion must detect repeated R2 continuation cursors and stop instead of looping indefinitely | IMPLEMENTED — CI VALIDATED | Exact-head Run #2390 (`49006657789`) on `6bed59ca9dce3671beec6160420ba450abcd6e34`: 636/636 PASS, build and protected Preview smoke PASS. Test-double verifies bounded listing, only first-page deletion, retained project and HTTP 503. |
-| WS-ACC-026 | Cloud project deletion must reject malformed R2 listing pages and object keys outside the current tenant prefix | IMPLEMENTED — UNVERIFIED | Requires an `objects` array, explicit boolean `truncated` state and validates every key starts with `sites/<projectId>/`; missing page fields and cross-project keys fail closed with HTTP 503, retain project, suspend site and make zero R2 delete calls. Exact-head CI pending. |
+| WS-ACC-026 | Cloud project deletion must reject malformed R2 listing pages and object keys outside the current tenant prefix | IMPLEMENTED — CI VALIDATED | Exact-head Run #2403 (`49006961196`) on `362a4dbed9e64dc3d5576bdca9a38de11b300316`: 637/637 PASS, build and protected Preview smoke PASS. Test-double verifies malformed page/keys return HTTP 503, retain project, suspend site and make zero R2 deletes. |
 
 
 ## 2026-12-12 — WS-ACC-025 R2 repeated-cursor loop protection
@@ -2310,3 +2310,11 @@ For every task update, record:
 - Extended malformed-page validation to require `truncated` to be an explicit boolean as well as requiring an `objects` array. A missing truncation flag could otherwise be mistaken for a final page and permit premature D1 deletion.
 - Regression now covers three malformed responses: missing `objects`, missing `truncated`, and an object key outside the current tenant prefix. Each must return HTTP 503, retain project metadata, leave the site suspended and make zero R2 delete calls.
 - Latest source commit `c17158c1be271fd6e64bbdf86938d3dbf5fc5adc`; latest test commit `0ca7ed51cbe9896c7fdce4c111993c59c1aab7a7`. Exact-head CI pending.
+
+
+### WS-ACC-026 exact-head CI validation — 2026-12-12
+
+- Exact feature-branch HEAD `362a4dbed9e64dc3d5576bdca9a38de11b300316`; GitHub Actions Run #2403 (`49006961196`) SUCCESS on this exact HEAD.
+- Job log confirms **637/637 regression tests PASS**, 0 failed, 0 cancelled, 0 skipped; Preview Access provisioner syntax PASS; production asset build PASS; protected Cloudflare Preview smoke PASS (app shell, built bundle, isolated Preview D1/API health HTTP 200).
+- WS-ACC-026 is now **IMPLEMENTED — CI VALIDATED**. The test-double cases cover missing objects array, missing/non-boolean truncation state, and an out-of-prefix object key; they verify HTTP 503, project retention, suspended site and zero R2 deletes. No live R2 data was touched. Manual browser/mobile acceptance remains separate.
+- Production `main`, Production D1 and live deployment unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no paid resources, DNS, secrets or Production changes.
