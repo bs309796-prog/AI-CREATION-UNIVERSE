@@ -3494,9 +3494,21 @@ export default function WebsiteStudio({ onBack }) {
     setCloudLoading(true);
     try {
       const data = await cloudProjectAction("history");
-      setCloudHistory(Array.isArray(data.versions) ? data.versions : []);
+      const seenVersions = new Set();
+      const safeVersions = [];
+      for (const entry of Array.isArray(data.versions) ? data.versions : []) {
+        const version = entry && Number(entry.version);
+        const savedAt = typeof entry?.savedAt === "string" && Number.isFinite(Date.parse(entry.savedAt))
+          ? entry.savedAt
+          : null;
+        if (!Number.isSafeInteger(version) || version < 1 || !savedAt || seenVersions.has(version)) continue;
+        seenVersions.add(version);
+        safeVersions.push({ version, savedAt });
+        if (safeVersions.length >= 20) break;
+      }
+      setCloudHistory(safeVersions);
       setShowCloudHistory(true);
-      setMessage(`Cloud version history loaded: ${(data.versions || []).length} version(s).`);
+      setMessage(`Cloud version history loaded: ${safeVersions.length} valid version(s).`);
     } catch (error) {
       setMessage(error.message || "Could not load cloud version history.");
     } finally {
@@ -3506,6 +3518,10 @@ export default function WebsiteStudio({ onBack }) {
 
   const restoreCloudVersion = async (version) => {
     const startedAt = globalThis.performance?.now?.() ?? Date.now();
+    if (!Number.isSafeInteger(version) || version < 1) {
+      setMessage("This cloud version entry is invalid. Your current editor content was not changed.");
+      return;
+    }
     if (!window.confirm(`Restore cloud version ${version}? This creates a new current version.`)) {
       diagnosticsRef.current?.record("project_load", { area: "projects", outcome: "cancelled", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       return;
@@ -3513,6 +3529,10 @@ export default function WebsiteStudio({ onBack }) {
     setCloudLoading(true);
     try {
       const data = await cloudProjectAction("restore", { version });
+      if (!data.project || typeof data.project !== "object" || Array.isArray(data.project) ||
+          data.project.projectId !== website.projectId || !Array.isArray(data.project.pages)) {
+        throw new Error("The cloud version is damaged or belongs to another website. Your current editor content was not changed.");
+      }
       const restored = normalizeWebsite(data.project, website);
       replaceWebsiteAndResetHistory(restored);
       rememberCloudProject(restored, projectName);
