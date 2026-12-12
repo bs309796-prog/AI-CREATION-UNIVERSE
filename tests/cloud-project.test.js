@@ -621,3 +621,28 @@ test("cloud restore rejects malformed or mismatched snapshots without changing t
   assert.deepEqual(versions.get(PROJECT_ID).slice(0, beforeVersions.length), beforeVersions);
   assert.equal(projects.get(PROJECT_ID).current_version, 1);
 });
+
+test("cloud restore at the retention boundary creates a new latest snapshot and keeps 20 versions", async () => {
+  const { db, projects, versions } = makeDatabase();
+  for (let index = 1; index <= 22; index++) {
+    const project = { ...PROJECT, name: `Retention version ${index}` };
+    const response = await onRequestPost({
+      request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project }),
+      env: { DB: db }
+    });
+    assert.ok(response.status === 200 || response.status === 201);
+  }
+
+  const restoreResponse = await onRequestPost({
+    request: makeRequest({ action: "restore", projectId: PROJECT_ID, ownerKey: OWNER_KEY, version: 3 }),
+    env: { DB: db }
+  });
+  const restored = await restoreResponse.json();
+  assert.equal(restoreResponse.status, 200);
+  assert.equal(restored.version, 23);
+  assert.equal(restored.project.name, "Retention version 3");
+  const retained = versions.get(PROJECT_ID).map(item => item.version).sort((a, b) => a - b);
+  assert.equal(retained.length, 20);
+  assert.deepEqual(retained, Array.from({ length: 20 }, (_, index) => index + 4));
+  assert.equal(projects.get(PROJECT_ID).current_version, 23);
+});
