@@ -63,6 +63,9 @@ async function removeSharedSiteAssets(env, projectId) {
         limit: 1000,
         ...(cursor ? { cursor } : {})
       });
+      if (!page || typeof page !== "object" || !Array.isArray(page.objects)) {
+        throw new Error("R2 returned an invalid object listing page.");
+      }
       if (page.truncated && (typeof page.cursor !== "string" || !page.cursor.trim())) {
         throw new Error("R2 returned a truncated object page without a continuation cursor.");
       }
@@ -70,7 +73,12 @@ async function removeSharedSiteAssets(env, projectId) {
         throw new Error("R2 returned a repeated continuation cursor.");
       }
       if (page.truncated) seenCursors.add(page.cursor);
-      const keys = (page.objects || []).map(object => object.key).filter(Boolean);
+      const keys = page.objects.map(object => {
+        if (!object || typeof object.key !== "string" || !object.key.startsWith(prefix)) {
+          throw new Error("R2 returned an invalid or out-of-prefix object key.");
+        }
+        return object.key;
+      });
       if (keys.length) await env.SITE_ASSETS.delete(keys);
       cursor = page.truncated ? page.cursor : undefined;
     } while (cursor);
