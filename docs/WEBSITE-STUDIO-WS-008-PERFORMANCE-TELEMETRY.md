@@ -118,3 +118,12 @@ A copied report must identify itself as local/not sent and include only aggregat
 - The earlier Run #2425 failure (639/640) was isolated to a test fixture lacking finite timestamps; the fixture was corrected without changing production source in that corrective commit. Run #2426 supersedes that failed checkpoint.
 - WS-008 overall remains IN PROGRESS pending the remaining privacy/operation audit and real-device/runtime measurement/acceptance requirements. Owner-facing Step 1 Editor & Visual Building remains ACTIVE; Step 2 remains NOT STARTED until Step 1 acceptance gates are met.
 - PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1 and live deployment unchanged. Strict ₹0: no merge, paid resources, DNS, secrets, or production changes.
+
+
+## 2026-12-12 — WS-008 exact-head documentation validation (Run #2427)
+
+- Documentation-only HEAD `ec1d1300867b050e779b5e317c594d9c687e2a0d` validated by GitHub Actions Run #2427 (ID `49008494725`): SUCCESS. Actual job log confirms **640/640 tests PASS**, 0 failed, 0 cancelled, 0 skipped.
+- Preview provisioner syntax check PASS; production asset build PASS (1,660 modules); protected Cloudflare Preview smoke PASS; app shell and built bundle served; isolated Preview D1/API health HTTP 200. Cloudflare Pages deployment for this same commit SUCCESS: `https://website-studio-step1-editor.ai-creation-universe.pages.dev`.
+- Actual gzip budget report: initial static JavaScript 89.24 KiB / 250 KiB target; Website Studio lazy chunk(s) 127.51 KiB / 350 KiB target. Both within advisory build budgets. The emitted WebsiteStudio chunk itself is 130.89 KiB gzip in the Vite artifact listing; the plugin's 127.51 KiB figure is the Studio-specific dependency-graph total. Keep these measurements distinct.
+- CLS session-window fix and the corrected fixture remain CI validated. WS-008 overall remains IN PROGRESS: final source/privacy review, any remaining operation instrumentation gaps, and real Android/desktop cold/warm runtime measurements/acceptance remain open. Event Timing duration is a local interaction proxy, not official INP; operation duration is not proof of visual feedback latency.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, production D1 and live deployment unchanged. Strict ₹0; no paid services, merge or production change.
