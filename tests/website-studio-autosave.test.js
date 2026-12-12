@@ -82,3 +82,20 @@ test("autosave recovery and exit-flush helpers are wired into the active editor"
   assert.match(source, /attachCurrentWebsiteFlush\(\s*window,\s*\(\) => currentWebsiteRef\.current/);
   assert.match(source, /}, 250\)/);
 });
+
+
+test("local project rename copies history before committing and reports cleanup failure", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  const start = source.indexOf("const renameSavedProject =");
+  const end = source.indexOf("\\n  };", start);
+  const handler = source.slice(start, end);
+  const historyRead = handler.indexOf("const oldHistory = localStorage.getItem(oldHistoryKey)");
+  const historyCopy = handler.indexOf("localStorage.setItem(newHistoryKey, oldHistory)");
+  const projectCommit = handler.indexOf('localStorage.setItem("acu-website-projects", JSON.stringify(saved))');
+  const oldHistoryDelete = handler.indexOf("localStorage.removeItem(oldHistoryKey)");
+  assert.ok(historyRead >= 0 && historyCopy > historyRead);
+  assert.ok(projectCommit > historyCopy, "project rename must commit only after history copy succeeds");
+  assert.ok(oldHistoryDelete > projectCommit, "old history is deleted only after project rename commits");
+  assert.match(handler, /historyCleanupWarning = " The old history copy could not be cleared from device storage\."/);
+  assert.match(handler, /setMessage\("Local project renamed\." \+ historyCleanupWarning\)/);
+});
