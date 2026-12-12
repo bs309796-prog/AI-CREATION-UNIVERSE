@@ -1762,3 +1762,14 @@ For every task update, record:
 - Latest safe-reconcile head validation run #2149 (`48832572885`) and Website Studio Build Check #1309 (`48832573018`) succeeded. The Preview smoke step was SKIPPED because this was a push-event run; therefore it does not prove end-to-end Access authentication or Preview app runtime. External web fetch of the branch alias was unavailable in this audit. Owner previously confirmed Preview, Website Studio and Blog CMS open on Android; Store Manager opens, but its CRUD/checkout/order flows remain unverified.
 - WS-007 remains IN PROGRESS: contextual guide and source-level destructive-action coverage are present, but keyboard, TalkBack/screen-reader, touch, cross-browser and real-device acceptance remain outstanding. WS-008 remains PENDING. No further code change was justified by this read-only audit.
 - PR #13 remains OPEN/DRAFT/UNMERGED and targets `website-studio-step1-editor-accessibility`, not this safe-reconcile branch. Do not conflate their heads or merge/retarget automatically. Production `main`, Production D1, live deployment, Nexus, DNS, billing, Access policies, secrets and billable resources remain unchanged.
+
+
+
+
+## 2026-12-12 — Repository and task-register re-entry audit (no task closed)
+
+- Audited current safe-reconcile branch HEAD `5a64fc63c7d5b7898e52720f6973e8fc57e50399`, PR #13 and merged Nexus separation PR #17 before continuing.
+- Current tracked inventory: 119 tasks — 16 IN PROGRESS, 34 PENDING, 65 IMPLEMENTED — UNVERIFIED, 2 IMPLEMENTED — AUTOMATED PASS / RUNTIME PENDING, 2 BLOCKED, 0 DONE. Do not translate these raw counts into a percentage; task weights and separate acceptance gates are not uniform.
+- Confirmed Nexus runtime is absent from the safe ACU branch; only the managed-project manifest/reference and `tests/nexus-separation.test.js` remain. Nexus website code/data stay in the separate Nexus project/repository.
+- No task status was promoted based on source inspection alone. Manual keyboard/screen-reader/touch, Save/Load/Undo/Redo, Store CRUD/checkout, HTML/ZIP import/export and recovery acceptance remain open.
+- Continue with the next dependency-ordered Website Studio development task; keep Production and Nexus untouched.
