@@ -1248,3 +1248,13 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - WS-STO-022 and WS-STO-023 remain IMPLEMENTED — VALIDATION PENDING. Do not claim CI pass until a fresh exact-head run completes all regression tests, build and protected Preview smoke.
 - PR #13 remains OPEN/DRAFT/UNMERGED; production main/D1/live deployment unchanged; strict ₹0. No merge, deploy, paid resources or Access-plan change. Consolidated final QA remains deferred until Website Studio development reaches 100%.
 - Next: verify the workflow for the latest documentation-updated head; if green, continue remaining cloud project duplication/version lifecycle development from the granular register.
+
+
+## 2026-12-12 — WS-STO-022/023 latest-head regression guard correction
+
+- Re-read the live feature-branch HEAD and the latest recorded resume pointer before changing code. Branch was at `4749253ca7be09bc9c1adcaceee1f023418a13a7`; PR #13 remains OPEN/DRAFT/UNMERGED.
+- Inspected failed Actions Run #2327 (`48931362882`), job `150494170386`. Regression suite had one failure: test 470, “cloud version history filters malformed, duplicate and unbounded records”, at `tests/website-studio-media-library.test.js:726`. The assertion expected `Date.parse(entry?.savedAt)`, while the implemented editor code correctly uses a guarded string check followed by `Date.parse(entry.savedAt)`. The failure was a stale optional-chaining source-pattern assertion, not a reproduced runtime or data-integrity failure.
+- Updated only the regression assertion to verify the actual guarded savedAt parsing sequence, subsequent positive safe-integer validation, and 20-entry cap. Test-only commit: `2dbd50017d4a1e3fba7976a79618d20ef7646b1c`.
+- WS-STO-022 and WS-STO-023 remain IMPLEMENTED — VALIDATION PENDING until exact-head CI confirms all tests, production build and protected Preview smoke. No new test total is claimed yet.
+- Next: validate exact head `2dbd50017d4a1e3fba7976a79618d20ef7646b1c`; if green, continue the remaining cloud project duplication/version lifecycle source audit and register only distinct confirmed requirements.
+- Safety: no Production main/D1, deployment, DNS, bindings, secrets, Nexus repo, paid resources or Cloudflare Access policy changed. PR #13 not merged or retargeted. Strict ₹0 preserved. Consolidated final QA remains deferred until Website Studio development requirements reach 100%.
