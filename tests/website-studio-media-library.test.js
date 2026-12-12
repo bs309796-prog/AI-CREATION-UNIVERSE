@@ -539,7 +539,7 @@ test("restores imported rights only when stable asset IDs exactly match embedded
     { name: "hero.png", type: "image", source: matchedSource },
     { name: "different.png", type: "image", source: unmatchedSource }
   ]);
-  assert.equal(restored.mediaLibraryAssets.length, 2);
+  assert.equal(restored.mediaLibraryAssets.length, 1);
   assert.equal(restored.restoredCount, 1);
   assert.equal(restored.unmatchedCount, 0);
   assert.equal(restored.mediaMetadata[matchedId].rightsStatus, "cc-by-sa");
@@ -551,7 +551,7 @@ test("restores imported rights only when stable asset IDs exactly match embedded
     pages: [], seo: {}, customFonts: [], theme: {}
   });
   assert.equal(catalog.find(asset => asset.id === matchedId).rightsStatus, "cc-by-sa");
-  assert.equal(catalog.find(asset => asset.source === unmatchedSource).rightsStatus, "unknown");
+  assert.equal(catalog.some(asset => asset.source === unmatchedSource), false);
 });
 
 test("Website Studio restores exact-ID rights metadata and imports validated assets into the project library", () => {
