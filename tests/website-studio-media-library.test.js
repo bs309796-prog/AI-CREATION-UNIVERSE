@@ -717,3 +717,25 @@ test("editing a media asset cannot bypass duplicate or embedded-data storage lim
   assert.equal(allowed[0].name, "Renamed");
   assert.equal(allowed[1].id, "second");
 });
+
+
+test("cloud version history filters malformed, duplicate and unbounded records", async () => {
+  const cloudApi = await readFile(new URL("../functions/api/cloud-project.js", import.meta.url), "utf8");
+  assert.match(cloudApi, /const seenVersions = new Set\(\);[\s\S]*?Number\.isSafeInteger\(version\)[\s\S]*?Date\.parse\(row\.created_at\)[\s\S]*?seenVersions\.has\(version\)/);
+  assert.match(cloudApi, /if \(versions\.length >= MAX_VERSIONS\) break/);
+  assert.match(websiteStudioSource, /const seenVersions = new Set\(\);[\s\S]*?Number\.isSafeInteger\(version\)[\s\S]*?Date\.parse\(entry\?\.savedAt\)[\s\S]*?safeVersions\.length >= 20/);
+});
+
+test("cloud version restore validates stored JSON and project identity before any D1 mutation", async () => {
+  const cloudApi = await readFile(new URL("../functions/api/cloud-project.js", import.meta.url), "utf8");
+  const restoreStart = cloudApi.indexOf('if (action === "restore")');
+  const restoreEnd = cloudApi.indexOf('if (action === "rename")', restoreStart);
+  const restore = cloudApi.slice(restoreStart, restoreEnd);
+  assert.ok(restoreStart >= 0 && restoreEnd > restoreStart);
+  assert.match(restore, /Number\.isSafeInteger\(version\)/);
+  assert.match(restore, /try \{\s*restoredProject = JSON\.parse\(snapshot\.project_json\);\s*\} catch/);
+  assert.match(restore, /restoredProject\.projectId !== projectId/);
+  assert.match(restore, /!Array\.isArray\(restoredProject\.pages\)/);
+  assert.ok(restore.indexOf("restoredProject = JSON.parse") < restore.indexOf("await env.DB.batch"));
+  assert.match(websiteStudioSource, /data\.project\.projectId !== website\.projectId[\s\S]*?Array\.isArray\(data\.project\.pages\)/);
+});
