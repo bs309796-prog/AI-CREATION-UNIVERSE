@@ -2038,3 +2038,12 @@ For every task update, record:
 - Gzip budgets: initial static JavaScript 89.24 KiB / 250 KiB and Website Studio lazy chunk(s) 126.82 KiB / 350 KiB, both within target.
 - This validates the WS-STO-018 local rename recovery change at the exact branch head. It does not constitute final manual/device acceptance or 100% Website Studio completion.
 - PR #13 remains OPEN/DRAFT/UNMERGED with the previously recorded base divergence/dirty blocker. Production remains unchanged; strict ₹0; no paid resources, merge, or deployment.
+
+
+## 2026-12-12 — WS-STO-019 local project delete history-cleanup recovery
+
+- Continued local project lifecycle recovery review and found a partial-success reporting defect: local saved-project deletion committed the project-list update, then attempted to remove version history inside the same outer try. If history cleanup failed, the UI reported deletion failure even though the saved project had already been removed.
+- Updated deletion to treat history cleanup as a separate non-fatal step after the project-list commit. The user now receives an accurate successful-deletion message plus a warning if stale local history could not be cleared. Cloud copies and published websites remain untouched.
+- Added a focused source regression test asserting commit-before-cleanup ordering and the explicit partial-cleanup warning.
+- Exact-head CI validation pending; no test total/build result is claimed until the workflow completes.
+- PR #13 remains OPEN/DRAFT/UNMERGED with the recorded base divergence/dirty blocker. Production unchanged; strict ₹0; no paid resources, merge, or deployment. Final consolidated QA remains deferred until Website Studio development reaches 100%.
