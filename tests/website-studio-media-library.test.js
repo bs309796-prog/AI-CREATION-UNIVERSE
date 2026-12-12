@@ -515,6 +515,8 @@ test("parses bounded media-rights records and rejects unsafe metadata URLs", () 
   assert.equal(records[0].licenseUrl, "https://creativecommons.org/licenses/by/4.0/");
   assert.equal(records[0].sourceUrl, undefined);
   assert.deepEqual(parseMediaRightsManifest("untrusted text\\nAsset ID: " + id), []);
+  const duplicate = manifest + manifest.slice(manifest.indexOf("Asset ID:"));
+  assert.deepEqual(parseMediaRightsManifest(duplicate), []);
 });
 
 test("restores imported rights only when stable asset IDs exactly match embedded media", () => {
@@ -550,4 +552,11 @@ test("restores imported rights only when stable asset IDs exactly match embedded
   });
   assert.equal(catalog.find(asset => asset.id === matchedId).rightsStatus, "cc-by-sa");
   assert.equal(catalog.find(asset => asset.source === unmatchedSource).rightsStatus, "unknown");
+});
+
+test("Website Studio restores exact-ID rights metadata and imports validated assets into the project library", () => {
+  assert.match(websiteStudioSource, /restoreImportedMediaRights\(imported\.mediaRightsManifest, imported\.mediaAssets\)/);
+  assert.match(websiteStudioSource, /mediaLibraryAssets: restoredMedia\.mediaLibraryAssets/);
+  assert.match(websiteStudioSource, /mediaMetadata: restoredMedia\.mediaMetadata/);
+  assert.match(websiteStudioSource, /restoredMedia\.restoredCount/);
 });
