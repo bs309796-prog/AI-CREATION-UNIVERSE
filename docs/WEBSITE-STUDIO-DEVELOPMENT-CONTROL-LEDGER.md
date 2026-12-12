@@ -2463,3 +2463,12 @@ At the end of every session append:
 - Added a focused source regression test asserting commit-before-cleanup ordering and the explicit partial-cleanup warning.
 - Exact-head CI validation pending; no test total/build result is claimed until the workflow completes.
 - PR #13 remains OPEN/DRAFT/UNMERGED with the recorded base divergence/dirty blocker. Production unchanged; strict ₹0; no paid resources, merge, or deployment. Final consolidated QA remains deferred until Website Studio development reaches 100%.
+
+
+## 2026-12-12 — WS-STO-020 damaged version-history restore protection
+
+- Continued Website Studio local project recovery development. Found that opening a saved project already catches malformed project data without replacing the active editor, but restoring an individual version-history entry called `normalizeWebsite` without a recovery boundary. A damaged history record could therefore throw out of the click handler and leave the user without a clear recovery message.
+- Wrapped version normalization and restore in a guarded path. A malformed entry now records a privacy-safe `project_load` validation error and shows a clear message that the active editor was not replaced. The editor replacement happens only after normalization succeeds.
+- Added a focused regression guard for normalize-before-commit ordering, catch isolation, the non-destructive recovery message and bounded diagnostic outcome.
+- Exact-head CI validation pending; no new test count/build result is claimed until the workflow completes. This is a development hardening increment, not final consolidated QA.
+- PR #13 remains OPEN/DRAFT/UNMERGED with its recorded base divergence/dirty blocker. Production unchanged; strict ₹0; no paid resources, merge or deployment. Continue Website Studio development before final QA.
