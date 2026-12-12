@@ -1806,3 +1806,11 @@ For every task update, record:
 - Source review found that local project-load prompt cancellation and empty file-picker results were not represented in the diagnostics buffer. Added privacy-safe `cancelled` outcomes for local Load and JSON/HTML/ZIP/folder import picker cancellation in commits `bd7bb9fafbc4b44fd4139bc63eb368bb16422012` and `e5fc1d98828e2f5e22ca485edd2ec8f6cda95c1c`. Media-library and font picker cancellation remain intentionally outside Website Studio import diagnostics.
 - Added regression coverage for the allowlisted cancelled outcome and source-level checks for the four import handlers in commit `48beb9ac1bd04ac493c6195f27e43e3c092b9b01`. These follow-up commits have not yet received an exact-head CI result at the time of this checkpoint.
 - WS-008 remains IN PROGRESS. No final performance baseline or device acceptance is claimed. PR #13 remains OPEN/DRAFT/UNMERGED; Production, D1, DNS, secrets, Nexus and paid resources remain untouched.
+
+
+## 2026-12-12 — WS-008 restore and JSON-export diagnostics completion
+
+- Run #2200 completed SUCCESS for exact source/test checkpoint `a62ce3c4ae09803d9589f82467d9a4befe5b8be5`; it passed the full configured feature-branch validation workflow. This result does not cover the follow-up commits below.
+- Source audit found two remaining blind spots: local/cloud version-restore confirmation cancellations were not consistently recorded, and JSON backup export had no failure diagnostic path. Added privacy-safe cancelled/success outcomes for local and cloud restore and explicit JSON export success/error handling in `badd9cfbe039cd42f7adf71ec4517631728d6ada`.
+- Added focused source regression tests for restore cancellation/completion and JSON export success/failure in `d7ce4b52bb4751edd97cb60f59eb54af54c04e65`.
+- Latest follow-up requires exact-head CI. WS-008 remains IN PROGRESS pending integrated baseline measurement, final source/privacy review and Preview/device acceptance. No test result is claimed for the new commits.
