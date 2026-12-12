@@ -129,7 +129,8 @@ Then: consolidated Testing, Bug Fixing, Accessibility, Performance, Security Aud
 | WS-ACC-009 | Project trash, restore, export/delete and retention | PENDING | Define lifecycle and data deletion semantics |
 | WS-ACC-010 | Project backups, version limits and disaster recovery | IMPLEMENTED — UNVERIFIED | Version retention source recorded; restore drills pending |
 | WS-ACC-011 | Cloud duplication isolation: fresh project identity/Owner Key, clear deployment/domain associations, and preserve active editor on failed save | IMPLEMENTED — UNVERIFIED | Editor flow guard plus server-side separate-ID/Owner-Key/version/inbox-isolation test; exact-head CI #2341 passes 623/623. Real Preview duplicate/failure acceptance pending. |
-| WS-ACC-012 | Server-side cloud duplicate isolation: independently authorize and persist a duplicated project under its own Website ID, Owner Key hash, inbox owner and version lineage without changing the original | IMPLEMENTED — CI VALIDATED | Run #2345 (`48995210981`) on exact HEAD `1e21206d58d314a28fbcb87946af68528094dd40`: 623/623 tests PASS; build and protected Preview smoke PASS. Preview duplicate CRUD/manual Owner Key acceptance remains pending. |
+| WS-ACC-012 | Server-side cloud duplicate isolation: independently authorize and persist a duplicated project under its own Website ID, Owner Key hash, inbox owner and version lineage without changing the original | IMPLEMENTED — CI VALIDATED | Run #2345 (`48995210981`): 623/623 PASS; build and protected Preview smoke PASS. Preview duplicate CRUD/manual Owner Key acceptance remains pending. |
+| WS-ACC-013 | Cloud save transaction failure recovery: project row, inbox-owner record and version snapshot remain consistent when any D1 batch statement fails | IMPLEMENTED — UNVERIFIED | Added failure-injection regression using a transactional D1 test-double rollback; verifies failed save returns 500 and leaves prior project/version/inbox-owner state unchanged. Test commit `2b2db7172e01bcac78e044fc73bf0a6390cbfaa3`; exact-head CI pending; real isolated Preview D1 failure injection pending.
 
 ### 05 — AI generation and editing
 | ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
@@ -2152,3 +2153,11 @@ For every task update, record:
 - Gzip budgets: initial static JavaScript 89.24 KiB / 250 KiB; Website Studio lazy chunk 130.78 KiB / 350 KiB — within target.
 - WS-ACC-012 server-side cloud duplication isolation is CI VALIDATED. This is automated regression evidence only; real Preview duplicate CRUD and manual Owner Key checks remain outstanding.
 - Next: audit API save/duplicate atomicity and failure handling with isolated test DB only. Production D1 must not be written. PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no deployment, merge, paid services or final consolidated QA.
+
+
+## 2026-12-12 — WS-ACC-013 cloud save transaction failure recovery
+
+- Source audit confirms cloud save submits project row update/insert, inbox-owner upsert and version snapshot/retention statements through one D1 `batch()`. Cloudflare D1 batch is the transaction boundary; Production D1 was not touched.
+- Improved the cloud API test database to model transactional rollback when an injected batch statement fails. Added a regression that first creates a valid cloud project, injects failure during a subsequent save batch, and asserts HTTP 500 plus unchanged project row, version history and inbox-owner record.
+- Test commit: `2b2db7172e01bcac78e044fc73bf0a6390cbfaa3`. This is a simulated rollback test-double, not a live D1 failure-injection result; exact-head CI and isolated Preview D1 acceptance remain pending.
+- Registered WS-ACC-013 as IMPLEMENTED — UNVERIFIED. Next: exact-head CI; if green, continue duplicate/save concurrency and version-number integrity audit. Production main/D1/deployment unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge/deploy/paid resources.
