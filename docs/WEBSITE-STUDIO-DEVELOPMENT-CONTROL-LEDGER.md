@@ -2422,3 +2422,10 @@ At the end of every session append:
 - PR #13 remains OPEN / DRAFT / UNMERGED; GitHub currently reports `mergeable=false` / `mergeable_state=dirty` against base `website-studio-completion`. This must be reconciled before any merge, and no merge/deploy is attempted. Production remains unchanged; strict ₹0 maintained.
 - WS-STO-016 closes the visible local-autosave-failure notification increment only. Website Studio is not declared 100% complete; consolidated final QA remains deferred until all development requirements are closed.
 - Next: continue the remaining storage/media lifecycle and editor requirements, while separately diagnosing the PR base/merge conflict state without merging or changing Production.
+
+
+## 2026-12-12 — PR #13 base divergence blocker recorded
+
+- GitHub compare confirms the current PR head `89c33507b60bf3bdbd284cb977796feecd0bb111` and base `website-studio-completion` are DIVERGED: head is 1,350 commits ahead and 472 commits behind. PR API reports `mergeable=false` / `mergeable_state=dirty`.
+- This is a branch integration blocker, not permission to merge or deploy. Do not merge PR #13 or change Production. Before any merge, reconcile the intended base branch and review the large cross-project diff (which includes unrelated Nexus/API removals on the PR comparison) so Website Studio completion cannot accidentally delete unrelated production functionality.
+- Continue Website Studio development on the current safe feature branch and keep strict ₹0. Separate PR/base reconciliation from the owner's deferred final QA and final acceptance.
