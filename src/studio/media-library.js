@@ -511,12 +511,13 @@ export function parseMediaRightsManifest(value) {
 }
 
 export function restoreImportedMediaRights(value, importedAssets) {
-  const records = parseMediaRightsManifest(value);
+  const normalizedManifest = normalizeImportedMediaRightsManifest(value);
+  const manifestRecordCount = (normalizedManifest.match(/^Asset ID:\\s*/gim) || []).length;
+  const records = parseMediaRightsManifest(normalizedManifest);
   const byId = new Map(records.map(record => [record.id, record]));
   const mediaLibraryAssets = [];
   const mediaMetadata = {};
   let restoredCount = 0;
-  let unmatchedCount = 0;
   for (const imported of Array.isArray(importedAssets) ? importedAssets.slice(0, 50) : []) {
     const type = ["image", "icon", "font", "video", "audio"].includes(imported?.type) ? imported.type : "";
     const source = typeof imported?.source === "string" ? imported.source : "";
@@ -545,8 +546,8 @@ export function restoreImportedMediaRights(value, importedAssets) {
     };
     restoredCount += 1;
   }
-  unmatchedCount = Math.max(0, records.length - restoredCount);
-  return { mediaLibraryAssets, mediaMetadata, restoredCount, unmatchedCount, manifestRecordCount: records.length };
+  const unmatchedCount = Math.max(0, manifestRecordCount - restoredCount);
+  return { mediaLibraryAssets, mediaMetadata, restoredCount, unmatchedCount, manifestRecordCount };
 }
 
 export function buildMediaRightsManifest(assets) {
