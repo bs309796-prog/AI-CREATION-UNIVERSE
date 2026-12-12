@@ -499,3 +499,58 @@ test("cloud project rejects malformed UTF-8 before processing the request", asyn
   assert.equal(data.success, false);
   assert.equal(projects.size, 0);
 });
+
+test("duplicated cloud projects keep independent IDs, Owner Keys, inbox ownership and version histories", async () => {
+  const { db, projects, versions, contactOwners } = makeDatabase();
+  const duplicateId = "223e4567-e89b-42d3-a456-426614174000";
+  const duplicateOwnerKey = "9876543210ZYXWVUTSRQPONMLKJIHGFEDCBAzyxwvutsr";
+  const originalSave = await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  assert.equal(originalSave.status, 201);
+
+  const duplicateProject = {
+    ...PROJECT,
+    projectId: duplicateId,
+    ownerKey: duplicateOwnerKey,
+    name: "Demo Site Copy",
+    publishedUrl: "",
+    hostingProvider: "pages",
+    customDomain: null,
+    sharedDomain: null
+  };
+  const duplicateSave = await onRequestPost({
+    request: makeRequest({
+      action: "save",
+      projectId: duplicateId,
+      ownerKey: duplicateOwnerKey,
+      projectName: "Demo Project Copy",
+      project: duplicateProject
+    }),
+    env: { DB: db }
+  });
+  assert.equal(duplicateSave.status, 201);
+  assert.equal((await duplicateSave.json()).version, 1);
+
+  assert.equal(projects.size, 2);
+  assert.equal(projects.get(PROJECT_ID).current_version, 1);
+  assert.equal(projects.get(duplicateId).current_version, 1);
+  assert.equal(versions.get(PROJECT_ID).length, 1);
+  assert.equal(versions.get(duplicateId).length, 1);
+  assert.notEqual(contactOwners.get(PROJECT_ID).owner_key_hash, contactOwners.get(duplicateId).owner_key_hash);
+  assert.equal(JSON.parse(projects.get(duplicateId).project_json).ownerKey, undefined);
+
+  const originalLoad = await onRequestPost({
+    request: makeRequest({ action: "load", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db }
+  });
+  const duplicateLoad = await onRequestPost({
+    request: makeRequest({ action: "load", projectId: duplicateId, ownerKey: duplicateOwnerKey }),
+    env: { DB: db }
+  });
+  assert.equal(originalLoad.status, 200);
+  assert.equal(duplicateLoad.status, 200);
+  assert.equal((await originalLoad.json()).project.name, "Demo Site");
+  assert.equal((await duplicateLoad.json()).project.name, "Demo Site Copy");
+});
