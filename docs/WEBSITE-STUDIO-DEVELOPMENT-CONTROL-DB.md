@@ -1318,3 +1318,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Gzip budgets: initial static JavaScript 89.24 KiB / 250 KiB; Website Studio lazy chunk 127.41 KiB / 350 KiB — within target.
 - WS-ACC-014 CI VALIDATED; live manual restore acceptance remains pending.
 - Next: inspect version retention boundaries, duplicate snapshot handling and restore behavior at retention limit. Production main/D1 unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge/deploy/paid services.
+
+## 2026-12-12 — WS-ACC-015 cloud restore retention boundary
+
+- Added regression in `tests/cloud-project.test.js`: after 22 saves, restore the oldest retained snapshot (version 3); expect restored data to become version 23 and exactly versions 4–23 to remain (20 snapshots).
+- Existing save-side test already checks retention after 22 sequential saves; this new case covers retention after restore.
+- Test commit: `c2fcedfb07d32801e15aed71c8e3ed1e327d1634`. WS-ACC-015 IMPLEMENTED — UNVERIFIED pending exact-head CI.
+- Isolated test database only; no Production D1 writes. PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge/deploy/paid resources; final QA deferred.
