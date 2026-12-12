@@ -63,7 +63,7 @@ async function removeSharedSiteAssets(env, projectId) {
         limit: 1000,
         ...(cursor ? { cursor } : {})
       });
-      if (!page || typeof page !== "object" || !Array.isArray(page.objects)) {
+      if (!page || typeof page !== "object" || !Array.isArray(page.objects) || typeof page.truncated !== "boolean") {
         throw new Error("R2 returned an invalid object listing page.");
       }
       if (page.truncated && (typeof page.cursor !== "string" || !page.cursor.trim())) {
