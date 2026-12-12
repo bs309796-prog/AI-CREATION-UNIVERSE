@@ -88,3 +88,28 @@ test("diagnostic report caps copied events to the most recent 100", () => {
   assert.equal(report.events[0].durationMs, 25);
   assert.equal(report.events.at(-1).durationMs, 124);
 });
+
+
+test("cancelled operations remain a valid allowlisted outcome without extra payload", () => {
+  const diagnostics = createWebsiteStudioDiagnostics({ clock: () => 7 });
+  assert.equal(diagnostics.record("project_load", {
+    area: "projects", outcome: "cancelled", durationMs: 12, projectName: "private"
+  }), true);
+  assert.deepEqual(diagnostics.snapshot(), [{
+    name: "project_load", at: 7, area: "projects", outcome: "cancelled",
+    durationMs: 12, reasonCode: null
+  }]);
+});
+
+test("local load and file-import picker cancellations are recorded without file details", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  assert.match(source, /if \(!choice\) \{\s*diagnosticsRef\.current\?\.record\("project_load", \{ area: "projects", outcome: "cancelled"/);
+  for (const handler of ["importProject", "importExistingHTML", "importExistingWebsiteZip", "importExistingWebsiteFolder"]) {
+    const start = source.indexOf(`const ${handler} =`);
+    assert.notEqual(start, -1, `missing handler ${handler}`);
+    const end = source.indexOf("\n  };", start);
+    const body = source.slice(start, end);
+    assert.match(body, /outcome: "cancelled"/, `${handler} should record picker cancellation`);
+  }
+});
