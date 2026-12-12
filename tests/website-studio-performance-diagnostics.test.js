@@ -254,12 +254,16 @@ test("CLS starts a new session after five seconds even when shifts remain close 
     const metrics = {};
     observeWebsiteStudioPerformance(metric => { metrics[metric.name] = metric.value; });
     instances.find(item => item.type === "layout-shift").callback({ getEntries: () => [
-      { startTime: 100, value: 0.04, hadRecentInput: false },
-      { startTime: 3000, value: 0.04, hadRecentInput: false },
-      { startTime: 5200, value: 0.03, hadRecentInput: false },
-      { startTime: 5500, value: 0.02, hadRecentInput: false }
+      { startTime: 100, value: 0.01, hadRecentInput: false },
+      { startTime: 1000, value: 0.01, hadRecentInput: false },
+      { startTime: 1900, value: 0.01, hadRecentInput: false },
+      { startTime: 2800, value: 0.01, hadRecentInput: false },
+      { startTime: 3700, value: 0.01, hadRecentInput: false },
+      { startTime: 4600, value: 0.01, hadRecentInput: false },
+      { startTime: 5500, value: 0.02, hadRecentInput: false },
+      { startTime: 5900, value: 0.03, hadRecentInput: false }
     ] });
-    assert.equal(metrics.cls, 0.05);
+    assert.equal(metrics.cls, 0.06);
   } finally {
     if (originalObserver === undefined) delete globalThis.PerformanceObserver;
     else Object.defineProperty(globalThis, "PerformanceObserver", { configurable: true, writable: true, value: originalObserver });
