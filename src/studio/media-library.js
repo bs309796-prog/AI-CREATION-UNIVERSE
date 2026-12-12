@@ -447,6 +447,105 @@ export function normalizeImportedMediaRightsManifest(value) {
   return value.replace(/^\uFEFF/, "").replace(/\u0000/g, "").slice(0, 100000);
 }
 
+const MEDIA_RIGHTS_STATUSES = new Set([
+  "unknown", "original", "owned", "public-domain", "cc0", "cc-by", "cc-by-sa",
+  "cc-by-nc", "cc-by-nd", "cc-by-nc-sa", "cc-by-nc-nd", "licensed",
+  "client-provided", "permission-pending"
+]);
+
+export function parseMediaRightsManifest(value) {
+  const source = normalizeImportedMediaRightsManifest(value);
+  if (!source.startsWith("MEDIA RIGHTS & ATTRIBUTION RECORD")) return [];
+  const lines = source.split(/\r?\n/);
+  const records = [];
+  let current = null;
+  const finish = () => {
+    if (!current) return;
+    const id = String(current.id || "").trim();
+    const type = String(current.type || "").trim().toLowerCase();
+    const rightsStatus = String(current.rightsStatus || "unknown").trim().toLowerCase();
+    if (/^[A-Za-z0-9_-]{1,100}$/.test(id) &&
+        ["image", "icon", "font", "video", "audio"].includes(type) &&
+        MEDIA_RIGHTS_STATUSES.has(rightsStatus)) {
+      const licenseUrl = safeHttpsSource(current.licenseUrl);
+      const sourceUrl = safeHttpsSource(current.sourceUrl);
+      records.push({
+        id,
+        name: String(current.name || id).replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 120),
+        type,
+        rightsStatus,
+        attribution: String(current.attribution || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 240),
+        ...(licenseUrl ? { licenseUrl } : {}),
+        ...(sourceUrl ? { sourceUrl } : {})
+      });
+    }
+    current = null;
+  };
+  for (const line of lines.slice(1)) {
+    const match = line.match(/^(Asset ID|Asset|Type|Rights status|Attribution|License terms|Original source):\s*(.*)$/i);
+    if (!match) continue;
+    const key = match[1].toLowerCase();
+    if (key === "asset id") {
+      finish();
+      current = { id: match[2] };
+    } else if (current) {
+      const field = {
+        asset: "name",
+        type: "type",
+        "rights status": "rightsStatus",
+        attribution: "attribution",
+        "license terms": "licenseUrl",
+        "original source": "sourceUrl"
+      }[key];
+      if (field && current[field] === undefined) current[field] = match[2].trim();
+    }
+  }
+  finish();
+  const seen = new Set();
+  return records.filter(record => {
+    if (seen.has(record.id)) return false;
+    seen.add(record.id);
+    return true;
+  });
+}
+
+export function restoreImportedMediaRights(value, importedAssets) {
+  const records = parseMediaRightsManifest(value);
+  const byId = new Map(records.map(record => [record.id, record]));
+  const mediaLibraryAssets = [];
+  const mediaMetadata = {};
+  let restoredCount = 0;
+  let unmatchedCount = 0;
+  for (const imported of Array.isArray(importedAssets) ? importedAssets.slice(0, 50) : []) {
+    const type = ["image", "icon", "font", "video", "audio"].includes(imported?.type) ? imported.type : "";
+    const source = typeof imported?.source === "string" ? imported.source : "";
+    const id = type && source ? stableMediaId(type, source) : "";
+    const record = id ? byId.get(id) : null;
+    const added = addMediaAsset(mediaLibraryAssets, {
+      id: id || String(imported?.id || ""),
+      name: record?.name || imported?.name || "Imported media",
+      type,
+      source,
+      folder: "Imported",
+      alt: ""
+    });
+    if (!added.added) continue;
+    mediaLibraryAssets.push(added.assets[added.assets.length - 1]);
+    if (record) {
+      mediaMetadata[id] = {
+        ...(record.name ? { name: record.name } : {}),
+        ...(record.rightsStatus !== "unknown" ? { rightsStatus: record.rightsStatus } : {}),
+        ...(record.attribution ? { attribution: record.attribution } : {}),
+        ...(record.licenseUrl ? { licenseUrl: record.licenseUrl } : {}),
+        ...(record.sourceUrl ? { sourceUrl: record.sourceUrl } : {})
+      };
+      restoredCount += 1;
+    }
+  }
+  unmatchedCount = Math.max(0, records.length - restoredCount);
+  return { mediaLibraryAssets, mediaMetadata, restoredCount, unmatchedCount, manifestRecordCount: records.length };
+}
+
 export function buildMediaRightsManifest(assets) {
   const rows = (Array.isArray(assets) ? assets : []).filter(asset => asset && MEDIA_ASSET_TYPES.has(asset.type));
   if (!rows.length) return "";
