@@ -536,16 +536,14 @@ export function restoreImportedMediaRights(value, importedAssets) {
     });
     if (!added.added) continue;
     mediaLibraryAssets.push(added.assets[added.assets.length - 1]);
-    {
-      mediaMetadata[id] = {
+    mediaMetadata[id] = {
         ...(record.name ? { name: record.name } : {}),
         ...(record.rightsStatus !== "unknown" ? { rightsStatus: record.rightsStatus } : {}),
         ...(record.attribution ? { attribution: record.attribution } : {}),
         ...(record.licenseUrl ? { licenseUrl: record.licenseUrl } : {}),
         ...(record.sourceUrl ? { sourceUrl: record.sourceUrl } : {})
-      };
-      restoredCount += 1;
-    }
+    };
+    restoredCount += 1;
   }
   unmatchedCount = Math.max(0, records.length - restoredCount);
   return { mediaLibraryAssets, mediaMetadata, restoredCount, unmatchedCount, manifestRecordCount: records.length };
