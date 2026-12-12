@@ -113,3 +113,29 @@ test("local load and file-import picker cancellations are recorded without file 
     assert.match(body, /outcome: "cancelled"/, `${handler} should record picker cancellation`);
   }
 });
+
+
+test("local and cloud version restore cancellation and completion are instrumented", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  const cloudStart = source.indexOf("const restoreCloudVersion =");
+  const cloudEnd = source.indexOf("\n  };", cloudStart);
+  const cloudRestore = source.slice(cloudStart, cloudEnd);
+  assert.match(cloudRestore, /outcome: "cancelled"/);
+  assert.match(cloudRestore, /outcome: "success"/);
+  const localStart = source.indexOf("const restoreHistoryVersion =");
+  const localEnd = source.indexOf("\n  };", localStart);
+  const localRestore = source.slice(localStart, localEnd);
+  assert.match(localRestore, /outcome: "cancelled"/);
+  assert.match(localRestore, /outcome: "success"/);
+});
+
+test("JSON backup export records both successful and failed attempts", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  const start = source.indexOf("const downloadProjectJSON =");
+  const end = source.indexOf("\n  };", start);
+  const handler = source.slice(start, end);
+  assert.match(handler, /outcome: "success"/);
+  assert.match(handler, /outcome: "error"/);
+});
