@@ -2773,3 +2773,13 @@ At the end of every session append:
 - Job log confirms **637/637 regression tests PASS**, 0 failed, 0 cancelled, 0 skipped; Preview Access provisioner syntax PASS; production asset build PASS; protected Cloudflare Preview smoke PASS (app shell, built bundle, isolated Preview D1/API health HTTP 200).
 - WS-ACC-026 is now **IMPLEMENTED — CI VALIDATED**. The test-double cases cover missing objects array, missing/non-boolean truncation state, and an out-of-prefix object key; they verify HTTP 503, project retention, suspended site and zero R2 deletes. No live R2 data was touched. Manual browser/mobile acceptance remains separate.
 - Production `main`, Production D1 and live deployment unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no paid resources, DNS, secrets or Production changes.
+
+
+## 2026-12-12 — WS-ACC-027 partial R2 batch-delete retry
+
+- Extended the R2 lifecycle audit to cover a delete request that removes part of a batch and then throws. The API must return HTTP 503, preserve D1 project metadata and keep the site suspended; a retry must list only remaining objects, complete cleanup and then remove project metadata.
+- Added an isolated R2 test-double regression that simulates partial deletion followed by an exception and verifies successful retry without losing the project record.
+- WS-ACC-027 is IMPLEMENTED — UNVERIFIED pending exact-head CI. No live R2 objects or Production D1 were touched.
+- WS-ACC-026 code/test checkpoint was validated by exact-head Run #2403 (`49006961196`) on `362a4dbed9e64dc3d5576bdca9a38de11b300316`: 637/637 PASS, build and protected Preview smoke PASS. Subsequent commits `1cbb90c`, `8dd33ee`, and `eb6f7c0` only reconciled control-record evidence; their overlapping documentation runs were cancelled by newer pushes.
+- Latest test commit for WS-ACC-027: `67119682b8fde2c83291bdbed3469c13bb3966e6`; exact-head CI pending.
+- Production `main`, Production D1 and live deployment unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no paid resources, DNS, secrets or Production changes.
