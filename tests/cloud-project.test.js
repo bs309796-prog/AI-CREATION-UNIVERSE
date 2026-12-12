@@ -500,7 +500,8 @@ test("cloud delete fails closed when R2 repeats a continuation cursor", async ()
   assert.equal(projects.has(PROJECT_ID), true);
   assert.equal(siteSettings.get(PROJECT_ID).site_status, "suspended");
   assert.equal(listCalls, 2);
-  assert.equal(deleteCalls, 2);
+  // Only the first page is deleted; the repeated cursor is rejected before another delete.
+  assert.equal(deleteCalls, 1);
 });
 test("cloud delete fails closed when an R2 truncated page has no continuation cursor", async () => {
   const { db, projects, siteSettings } = makeDatabase();
