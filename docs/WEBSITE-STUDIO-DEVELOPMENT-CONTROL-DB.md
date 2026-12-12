@@ -1162,3 +1162,13 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Exact-head validation Run #2230 (`48925599104`) completed SUCCESS: 599 tests, 599 passed, 0 failed, 0 skipped; Preview Access provisioner syntax check passed; production asset build passed; protected Cloudflare Preview smoke test passed.
 - WS-008 remains IN PROGRESS; this is not a claim that Website Studio is 100% complete. PR #13 remains OPEN/DRAFT/UNMERGED. No merge or production deployment; production bindings, DNS, secrets and D1 unchanged; no paid resources or plan changes; strict ₹0 preserved.
 - Next: continue the remaining Website Studio feature/development requirements and source audit. Keep final consolidated QA until development reaches 100%, as requested.
+
+
+## 2026-12-12 — WS-008 Navigation Timing API failure isolation (validation pending)
+
+- Continued the Website Studio performance-diagnostics source audit. The browser Navigation Timing lookup could throw in restricted/embedded browser contexts; this could interrupt diagnostics initialization even though performance reporting is intended to be optional and non-blocking.
+- Wrapped only the navigation-entry lookup in a fail-safe boundary. When the browser API is unavailable or throws, navigation context metrics are omitted and the editor continues without a diagnostics exception.
+- Source commit: `d445783286c1434d5d7dc1b9329c52381dac9caf`. Added a regression test in `tests/website-studio-performance-diagnostics.test.js` proving a throwing Navigation Timing API yields no metrics and does not throw during teardown. Test commit / current branch HEAD: `733b74917e0bd20afb0c12d190896272b5dd5f6f`.
+- Validation status at this checkpoint: GitHub Actions did not yet return a run for the exact HEAD when queried; Cloudflare Pages PR Preview comment reported build **in progress** for `733b749`. No new test total, build success or Preview runtime success is claimed for this HEAD.
+- WS-008 remains IN PROGRESS. This is a defensive diagnostics reliability increment, not completion of Website Studio or consolidated final QA. PR #13 remains OPEN / DRAFT / UNMERGED. Production `main`, Production D1, production deployment, DNS, secrets and bindings remain untouched. No paid resources or plan changes; strict ₹0 preserved.
+- Next: verify exact-HEAD GitHub Actions and Cloudflare Preview build results; if green, continue the remaining Website Studio development requirements and source audit. Keep final consolidated QA deferred until feature development reaches 100%.
