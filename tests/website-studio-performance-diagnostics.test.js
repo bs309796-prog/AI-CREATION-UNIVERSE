@@ -316,3 +316,26 @@ test("pre-publish quality audit records failures without replacing the current r
   assert.ok(handler.includes("Pre-publish check could not be completed"));
   assert.ok(!handler.includes("setQualityReport([])"));
 });
+
+
+test("navigation timing API failures do not break editor performance observation", () => {
+  const originalObserver = globalThis.PerformanceObserver;
+  const originalPerformance = Object.getOwnPropertyDescriptor(globalThis, "performance");
+  Object.defineProperty(globalThis, "PerformanceObserver", { configurable: true, writable: true, value: undefined });
+  Object.defineProperty(globalThis, "performance", {
+    configurable: true,
+    value: {
+      getEntriesByType() { throw new Error("navigation timing unavailable"); }
+    }
+  });
+  try {
+    const metrics = [];
+    const disconnect = observeWebsiteStudioPerformance(metric => metrics.push(metric));
+    assert.deepEqual(metrics, []);
+    assert.doesNotThrow(disconnect);
+  } finally {
+    if (originalObserver === undefined) delete globalThis.PerformanceObserver;
+    else Object.defineProperty(globalThis, "PerformanceObserver", { configurable: true, writable: true, value: originalObserver });
+    if (originalPerformance) Object.defineProperty(globalThis, "performance", originalPerformance);
+  }
+});
