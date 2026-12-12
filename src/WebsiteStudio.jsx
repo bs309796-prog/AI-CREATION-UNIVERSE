@@ -23,7 +23,7 @@ import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-la
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify } from "./studio/website-normalization.js";
 import { classifyWebsiteStudioFeedback, getWebsiteStudioRecoveryGuidance } from "./studio/feedback.js";
-import { restoreCurrentWebsite, persistCurrentWebsite, attachCurrentWebsiteFlush } from "./studio/website-autosave.js";
+import { restoreCurrentWebsite, persistCurrentWebsite, attachCurrentWebsiteFlush, appendLocalVersionSnapshot } from "./studio/website-autosave.js";
 import { filterBlogPosts } from "./studio/blog-admin.js";
 import { prepareWebsiteZipImport, prepareWebsiteFolderImport } from "./studio/zip-import.js";
 import { prepareBlogPostPayload } from "./studio/blog-post-validation.js";
@@ -3800,15 +3800,11 @@ export default function WebsiteStudio({ onBack }) {
         const historyKey = `acu-website-history-${slugify(name)}`;
         const rawHistory = localStorage.getItem(historyKey);
         const history = rawHistory ? JSON.parse(rawHistory) : [];
-        const safeHistory = Array.isArray(history) ? history : [];
-        const nextVersion = (safeHistory[safeHistory.length - 1]?.version || 0) + 1;
-        safeHistory.push({
-          version: nextVersion,
-          savedAt: new Date().toISOString(),
-          project: previousVersion
-        });
-        localStorage.setItem(historyKey, JSON.stringify(safeHistory.slice(-5)));
-        historyMessage = " Version history updated.";
+        const appended = appendLocalVersionSnapshot(history, previousVersion, new Date().toISOString());
+        localStorage.setItem(historyKey, JSON.stringify(appended.history));
+        historyMessage = appended.skippedCount
+          ? " Version history was recovered; damaged or duplicate entries were skipped."
+          : " Version history updated.";
       } catch {
         historyMessage = " Version history could not be stored because device storage is limited.";
       }
