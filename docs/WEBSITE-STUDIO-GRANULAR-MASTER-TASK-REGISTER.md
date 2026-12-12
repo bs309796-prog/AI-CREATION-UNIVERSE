@@ -1996,3 +1996,13 @@ For every task update, record:
 - Added source regression coverage for the visible warning, one-warning-per-failure-streak behavior, recovery reset and privacy-safe diagnostic metadata. No project content, Owner Key, URL or error text is included in diagnostics.
 - Exact-head CI validation is pending; no new test total/build result is claimed until it completes.
 - PR #13 remains OPEN/DRAFT/UNMERGED; Production unchanged; no paid resources, Access-plan changes, production deployment or binding changes; strict ₹0 maintained. Final consolidated QA remains deferred until Website Studio development reaches 100%.
+
+
+## 2026-12-12 — WS-STO-016 exact-head validation result
+
+- Exact-head GitHub Actions Run #2278 (`48927452088`) on `89c33507b60bf3bdbd284cb977796feecd0bb111` completed SUCCESS.
+- Regression suite: **611 tests, 611 passed, 0 failed, 0 skipped**. Preview Access provisioner syntax check PASS; Vite production asset build PASS; protected Cloudflare Preview smoke test PASS (app shell, built bundle and isolated Preview D1 health).
+- The separate Cloudflare Pages PR Preview status was still `in_progress` when checked; its success is not claimed here.
+- PR #13 remains OPEN / DRAFT / UNMERGED; GitHub currently reports `mergeable=false` / `mergeable_state=dirty` against base `website-studio-completion`. This must be reconciled before any merge, and no merge/deploy is attempted. Production remains unchanged; strict ₹0 maintained.
+- WS-STO-016 closes the visible local-autosave-failure notification increment only. Website Studio is not declared 100% complete; consolidated final QA remains deferred until all development requirements are closed.
+- Next: continue the remaining storage/media lifecycle and editor requirements, while separately diagnosing the PR base/merge conflict state without merging or changing Production.
