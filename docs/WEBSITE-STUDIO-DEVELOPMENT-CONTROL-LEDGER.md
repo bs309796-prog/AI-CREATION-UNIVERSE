@@ -2271,3 +2271,12 @@ At the end of every session append:
 
 - Corrected the deterministic test harness import: gzip compression is sourced from `node:zlib`, while random payload generation is sourced from `node:crypto`. The first draft incorrectly grouped `randomBytes` under `node:zlib`; caught during pre-CI source review and fixed before treating the new test suite as validated.
 - The corrected test suite is included in the next exact-head CI. WS-008 remains IN PROGRESS.
+
+
+## 2026-12-12 — WS-008 gzip budget reporter exact-head verification
+
+- Commit `a28c00a5c73531e113969f1e406c3031db18c0e7` corrected the test harness import and added regression coverage for the build budget plugin.
+- Exact-head GitHub Actions Run #2212 (`48922938967`) completed SUCCESS: **593/593 tests PASS, 0 failed**; dependency install, Preview Access syntax, Vite production build and protected Cloudflare Preview smoke all passed.
+- Build output: initial static JavaScript **89.24 KiB gzip / 250 KiB target**; Website Studio lazy chunk(s) **125.41 KiB gzip / 350 KiB target**; both within target. Vite build **2.53 s**.
+- WS-008 remains IN PROGRESS until representative Android/desktop runtime measurements, final privacy/source review and Preview/device acceptance are complete. Do not treat build-size targets as proof of runtime speed.
+- Owner sequence preserved: feature development to 100% first; consolidated final testing/bug-fixing afterwards. PR #13 remains OPEN/DRAFT/UNMERGED; production and paid resources untouched; Nexus remains separate; ₹0 maintained.
