@@ -2700,3 +2700,12 @@ At the end of every session append:
 - WS-ACC-022 is now **IMPLEMENTED — CI VALIDATED**. The D1 batch failure/retry scenario is an isolated test-double simulation; it is not live D1/R2 fault injection or manual browser/device acceptance.
 - Cloud Project Delete lifecycle checks now explicitly cover active custom hostname refusal (WS-ACC-020), missing custom-domain schema fail-closed behavior (WS-ACC-021), and R2-cleanup/D1-batch partial-failure retry (WS-ACC-022).
 - Production main/D1/live deployment unchanged; PR #13 remains OPEN/DRAFT/UNMERGED; strict ₹0; no merge, paid resource, DNS, secrets or production changes.
+
+
+## 2026-12-12 — WS-ACC-023 R2 deletion pagination
+
+- Source audit confirmed `removeSharedSiteAssets` requests R2 objects with `limit: 1000` and loops while `truncated`, forwarding the returned cursor. Existing tests covered only a single page.
+- Added isolated API regression with 1,001 objects over two pages. It checks the 1,000-object first page, exact continuation cursor, second-page deletion and successful final project deletion.
+- WS-ACC-023 status IMPLEMENTED — UNVERIFIED pending exact-head CI. This validates pagination logic with a test double; no live R2 objects were listed or deleted.
+- WS-ACC-022 exact-head Run #2384 (`49004667477`) passed 633/633 tests, build and protected Preview smoke. Control records updated in commit `36ddd62fcbe3f0130bf877757c131ca56c85072f`; its documentation-only validation Run #2385 is pending.
+- Production main/D1/live deployment unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge or paid resources.

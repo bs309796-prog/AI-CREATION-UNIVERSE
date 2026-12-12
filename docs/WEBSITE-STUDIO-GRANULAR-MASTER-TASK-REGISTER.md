@@ -2250,3 +2250,4 @@ For every task update, record:
 - WS-ACC-019 is now **IMPLEMENTED — CI VALIDATED**. Failure injection is an isolated test-double transaction rollback simulation; it is not live Production/Preview D1 fault injection or manual browser acceptance.
 - Next: continue the cloud project lifecycle audit from the saved register; keep real Preview/browser/device checks outstanding and do not mark Website Studio 100% until the full acceptance inventory closes.
 - Safety: PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; strict ₹0; no paid resources, merge or deployment.
+| WS-ACC-023 | Cloud project deletion must paginate R2 cleanup and delete every object across pages beyond the 1,000-object list limit | IMPLEMENTED — UNVERIFIED | Added isolated API regression with 1,001 objects over two R2 list pages; verifies cursor forwarding, page-wise deletion, and final project deletion. Exact-head CI pending. |
