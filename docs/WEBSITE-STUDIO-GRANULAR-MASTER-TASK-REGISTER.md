@@ -2064,3 +2064,15 @@ For every task update, record:
 - The history loader now filters entries to positive safe-integer version numbers with a non-array project object, displays only the latest five valid entries, and gives a clear non-destructive warning when malformed entries are skipped. The active website/editor data is not modified by this filtering.
 - Added a focused regression test for entry validation, five-entry display cap and recovery notice. Exact-head CI validation pending.
 - PR #13 remains OPEN/DRAFT/UNMERGED with recorded base divergence/dirty blocker. Production unchanged; strict ₹0; no paid resources, merge or deployment. Final consolidated QA remains deferred until all Website Studio development requirements are implemented.
+
+
+## 2026-12-12 — WS-STO-022 local version-history append recovery (validation pending)
+
+- Continued the ordered Project/Version History audit after the verified WS-STO-021 checkpoint. Source review found that local Save allocated the next version from the last raw array entry without validating it. A damaged tail entry such as a string version, null record, array project or unsafe integer could create an invalid/non-monotonic version number; duplicate version numbers could also persist and create unstable history-list keys.
+- Added `appendLocalVersionSnapshot` in `src/studio/website-autosave.js`. It accepts only positive safe-integer versions with non-array project objects, deduplicates by version (latest valid record wins), orders valid snapshots, allocates the next version from the maximum valid version, rejects safe-integer overflow, and retains only the latest five snapshots.
+- Wired local Save to use the helper. If malformed/duplicate entries are skipped, the UI now reports that the local version history was recovered; the saved project remains intact even if history storage itself fails.
+- Added focused tests for malformed/null/string-version/array-project entries, duplicate-version recovery, monotonic allocation, five-snapshot retention, safe-integer overflow and invalid project rejection.
+- Code commits: `a73d5d5a1a357bda9424527b45c2b550fe36cd39` (helper), `e998fa12e593f73bc37f61497293322649603af8` (Save integration). Test commits: `0ce872db662610d86853e8012a70f9d637e8025c` and correction `ee2e03fd0793a088c86ed507281a806c53dcd9a9`. Exact-head CI and Preview validation are pending; no new test total/build result is claimed yet.
+- WS-STO-022 remains IN PROGRESS pending exact-head CI. This is development regression coverage, not the owner's deferred consolidated final QA or a 100% completion claim.
+- PR #13 remains OPEN / DRAFT / UNMERGED. The previously recorded base divergence/dirty merge blocker remains separate; no merge, retarget or Production deployment. Production `main`, Production D1, live deployment, DNS, bindings and secrets remain unchanged. Strict ₹0 preserved; no paid resources or Access-plan changes.
+- Next: verify exact-head CI for WS-STO-022; if green, continue the documented cloud version-history list/restore audit (malformed records, bounded display, safe normalization-before-commit and active-project preservation).
