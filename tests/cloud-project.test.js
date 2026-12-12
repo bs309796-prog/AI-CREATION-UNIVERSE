@@ -26,6 +26,7 @@ function makeDatabase() {
   const contactOwners = new Map();
   const inboxRows = new Map();
   const siteSettings = new Map();
+  const customDomains = new Map();
   const sessions = [];
 
   const db = {
@@ -52,6 +53,7 @@ function makeDatabase() {
                 }
                 return { ...row };
               }
+              if (query.includes("FROM website_site_domains")) return customDomains.get(values[0]) || null;
               if (query.includes("FROM website_site_settings")) return siteSettings.get(values[0]) || null;
               if (query.includes("FROM website_cloud_project_versions")) {
                 return (versions.get(values[0]) || []).find(item => item.version === values[1]) || null;
@@ -209,7 +211,7 @@ function makeDatabase() {
       return pending;
     }
   };
-  return { db, projects, versions, contactOwners, inboxRows, siteSettings, sessions };
+  return { db, projects, versions, contactOwners, inboxRows, siteSettings, customDomains, sessions };
 }
 
 test("cloud project writes are blocked on Preview until D1 isolation is enabled", async () => {
@@ -469,6 +471,35 @@ test("cloud delete refuses shared-hosting cleanup when its R2 binding is missing
   });
   assert.equal(response.status, 503);
   assert.equal(projects.has(PROJECT_ID), true);
+});
+
+test("cloud delete refuses to orphan an active Cloudflare custom hostname", async () => {
+  const { db, projects, customDomains } = makeDatabase();
+  await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  customDomains.set(PROJECT_ID, {
+    hostname: "www.example.test",
+    provider_hostname_id: "cf-hostname-123"
+  });
+  let r2CleanupCalled = false;
+  const SITE_ASSETS = {
+    async list() { r2CleanupCalled = true; return { objects: [], truncated: false }; },
+    async delete() { r2CleanupCalled = true; }
+  };
+
+  const response = await onRequestPost({
+    request: makeRequest({ action: "delete", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db, SITE_ASSETS }
+  });
+  const data = await response.json();
+
+  assert.equal(response.status, 409);
+  assert.equal(data.success, false);
+  assert.match(data.error, /Remove the connected custom domain/);
+  assert.equal(projects.has(PROJECT_ID), true);
+  assert.equal(r2CleanupCalled, false);
 });
 
 test("cloud delete clears linked inbox records", async () => {

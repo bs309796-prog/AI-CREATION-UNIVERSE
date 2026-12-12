@@ -1381,3 +1381,12 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - WS-ACC-019 remains IMPLEMENTED — CI VALIDATED based on exact-head Run #2379 (`49003066067`): 630/630 tests PASS, build and protected Preview smoke PASS. Failure injection is a test-double simulation, not live D1 fault injection.
 - Historical-work reconciliation is required: implementation completed before formal Diary/Ledger/Register tracking began must be recovered from earlier commits, PR history, master roadmap, source and prior handovers, then mapped to existing requirements without duplicate implementation. The task register is not the complete project history.
 - Checkpoint before correction: HEAD `5156514ffbf62f4040481e7b4dbec45d3a1e4125`; PR #13 OPEN/DRAFT/UNMERGED; Run #2380 (`49003211953`) SUCCESS. Production unchanged; strict ₹0; no merge/deploy/paid resources.
+
+
+## 2026-12-12 — WS-ACC-020 connected custom-domain deletion guard
+
+- Source audit found cloud-project deletion already checks for an active custom hostname (`website_site_domains.provider_hostname_id`) and returns HTTP 409 before shared-hosting/R2 cleanup. Existing cloud-project tests did not explicitly cover this critical provider-resource orphaning guard.
+- Added regression coverage using an isolated test DB: a project with a connected custom hostname must remain in D1, deletion returns HTTP 409, and R2 cleanup must not be called.
+- Status remains IMPLEMENTED — UNVERIFIED until exact-head CI passes. No live Cloudflare hostname or R2 resource was touched.
+- Historical work note: `docs/AI-CREATION-UNIVERSE-PROJECT-HISTORY-INVENTORY.md` (audit through 2 Dec 2026) is the existing pre-register source inventory. It records previously implemented Builder, AI generation, editor, local/cloud persistence, exports, Inbox, Blog, Store, publishing and SEO capabilities plus historical user-observed Preview checks and known gaps. These must be reconciled into the current acceptance register; do not rebuild them solely because they predate formal task IDs.
+- Branch at start of this task: `6f41d2670245f234cb9ad68976a445cade0c1a55`; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; Production main/D1/live deployment unchanged; no merge/deploy/paid resources.
