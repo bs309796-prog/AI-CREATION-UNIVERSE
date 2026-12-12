@@ -2659,3 +2659,11 @@ At the end of every session append:
 - WS-ACC-019 is now **IMPLEMENTED — CI VALIDATED**. Failure injection is an isolated test-double transaction rollback simulation; it is not live Production/Preview D1 fault injection or manual browser acceptance.
 - Next: continue the cloud project lifecycle audit from the saved register; keep real Preview/browser/device checks outstanding and do not mark Website Studio 100% until the full acceptance inventory closes.
 - Safety: PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; strict ₹0; no paid resources, merge or deployment.
+
+
+## 2026-12-12 — Register integrity correction and historical-work reconciliation
+
+- Corrected Markdown table formatting: WS-ACC-019 had been appended after WS-ACC-013 with literal `\\n` characters. The two task IDs are now separate rows with their respective CI evidence.
+- WS-ACC-019 remains IMPLEMENTED — CI VALIDATED based on exact-head Run #2379 (`49003066067`): 630/630 tests PASS, build and protected Preview smoke PASS. Failure injection is a test-double simulation, not live D1 fault injection.
+- Historical-work reconciliation is required: implementation completed before formal Diary/Ledger/Register tracking began must be recovered from earlier commits, PR history, master roadmap, source and prior handovers, then mapped to existing requirements without duplicate implementation. The task register is not the complete project history.
+- Checkpoint before correction: HEAD `5156514ffbf62f4040481e7b4dbec45d3a1e4125`; PR #13 OPEN/DRAFT/UNMERGED; Run #2380 (`49003211953`) SUCCESS. Production unchanged; strict ₹0; no merge/deploy/paid resources.
