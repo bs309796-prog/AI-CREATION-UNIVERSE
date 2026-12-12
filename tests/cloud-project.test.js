@@ -503,6 +503,35 @@ test("cloud delete fails closed when R2 repeats a continuation cursor", async ()
   // Only the first page is deleted; the repeated cursor is rejected before another delete.
   assert.equal(deleteCalls, 1);
 });
+test("cloud delete fails closed on malformed R2 object pages and out-of-prefix keys", async () => {
+  const malformedPages = [
+    {},
+    { objects: [{ key: "sites/another-project/releases/foreign.html" }], truncated: false }
+  ];
+  for (const malformedPage of malformedPages) {
+    const { db, projects, siteSettings } = makeDatabase();
+    await onRequestPost({
+      request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+      env: { DB: db }
+    });
+    siteSettings.set(PROJECT_ID, { site_status: "published" });
+    let deleteCalls = 0;
+    const SITE_ASSETS = {
+      async list() { return malformedPage; },
+      async delete() { deleteCalls++; }
+    };
+    const response = await onRequestPost({
+      request: makeRequest({ action: "delete", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+      env: { DB: db, SITE_ASSETS }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 503);
+    assert.equal(data.success, false);
+    assert.equal(projects.has(PROJECT_ID), true);
+    assert.equal(siteSettings.get(PROJECT_ID).site_status, "suspended");
+    assert.equal(deleteCalls, 0);
+  }
+});
 test("cloud delete fails closed when an R2 truncated page has no continuation cursor", async () => {
   const { db, projects, siteSettings } = makeDatabase();
   await onRequestPost({
