@@ -2170,3 +2170,11 @@ For every task update, record:
 - Gzip: initial static JavaScript 89.24 KiB / 250 KiB; Website Studio lazy chunk 130.78 KiB / 350 KiB — within target.
 - WS-ACC-013 is CI VALIDATED. Failure injection is a transactional test-double simulation only; no live D1 failure injection was run.
 - Next: inspect cloud save concurrency/version-number ordering and duplicate lineage. Production main/D1 unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge/deploy/paid resources; no final consolidated QA until development inventory closure.
+
+
+## 2026-12-12 — WS-ACC-014 cloud version restore integrity
+
+- Audited `restore` action: it parses and validates snapshot JSON, requires matching Website ID and pages array, enforces project byte limit, then updates project/contact-owner name and appends a new version in one D1 batch.
+- Added regression coverage for a snapshot carrying a different Website ID. Expected behavior: HTTP 409, active project row unchanged, current version remains unchanged, and prior version history remains intact.
+- Test commit: `c4164f80c0d93a9938c976f0795a2d99c2d5e5b9`. WS-ACC-014 status IMPLEMENTED — UNVERIFIED pending exact-head CI and real Preview restore acceptance.
+- Next: exact-head CI, then continue version restore/retention edge-case audit. No Production D1 writes. PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge/deploy/paid resources; final consolidated QA deferred.
