@@ -100,6 +100,10 @@ export function observeWebsiteStudioPerformance(onMetric) {
 
   const observers = [];
   const latest = { firstContentfulPaintMs: null, lcpMs: null, worstInteractionMs: null, cls: 0, longTaskCount: 0, longTaskTotalMs: 0 };
+  let clsSessionStart = null;
+  let clsSessionLastTime = null;
+  let clsSessionValue = 0;
+  let clsMaxSessionValue = 0;
   const publish = (name, value) => onMetric({ name, value: safeMetric(value, 3) });
 
   const observe = (type, callback) => {
@@ -133,10 +137,28 @@ export function observeWebsiteStudioPerformance(onMetric) {
   });
 
   observe("layout-shift", entries => {
-    for (const entry of entries) {
-      const value = finiteNonNegative(entry.value);
-      if (!entry.hadRecentInput && value !== null) latest.cls += value;
+    const shifts = entries
+      .filter(entry => !entry.hadRecentInput)
+      .map(entry => ({
+        startTime: finiteNonNegative(entry.startTime),
+        value: finiteNonNegative(entry.value)
+      }))
+      .filter(entry => entry.startTime !== null && entry.value !== null)
+      .sort((a, b) => a.startTime - b.startTime);
+
+    for (const shift of shifts) {
+      const startsNewSession = clsSessionStart === null ||
+        shift.startTime - clsSessionLastTime > 1000 ||
+        shift.startTime - clsSessionStart > 5000;
+      if (startsNewSession) {
+        clsSessionStart = shift.startTime;
+        clsSessionValue = 0;
+      }
+      clsSessionValue += shift.value;
+      clsSessionLastTime = shift.startTime;
+      clsMaxSessionValue = Math.max(clsMaxSessionValue, clsSessionValue);
     }
+    latest.cls = clsMaxSessionValue;
     publish("cls", latest.cls);
   });
 
