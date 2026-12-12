@@ -1304,3 +1304,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Gzip budgets: initial static JavaScript 89.24 KiB / 250 KiB; Website Studio lazy chunk 130.78 KiB / 350 KiB.
 - WS-ACC-013 CI VALIDATED. Failure injection is simulated by a transactional test-double; no live D1 failure injection was run.
 - Next: inspect cloud save concurrency/version-number ordering and duplicate lineage. Production main/D1 unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge/deploy/paid services; final consolidated QA deferred.
+
+## 2026-12-12 — WS-ACC-014 cloud version restore integrity
+
+- Source audit of `restore`: validates JSON parse, matching Website ID, pages array and project size before writing; project row, inbox-owner site name and new version snapshot are written in one D1 batch.
+- Added test `tests/cloud-project.test.js`: a snapshot with a mismatched Website ID must return HTTP 409 while preserving the active project row, current version and prior version history.
+- Test commit: `c4164f80c0d93a9938c976f0795a2d99c2d5e5b9`. WS-ACC-014 IMPLEMENTED — UNVERIFIED pending exact-head CI and Preview restore acceptance.
+- Next: validate exact-head CI; then continue restore/retention edge-case audit. Production D1 untouched; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge/deploy/paid services.
