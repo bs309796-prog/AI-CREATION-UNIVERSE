@@ -522,9 +522,13 @@ export function restoreImportedMediaRights(value, importedAssets) {
     const source = typeof imported?.source === "string" ? imported.source : "";
     const id = type && source ? stableMediaId(type, source) : "";
     const record = id ? byId.get(id) : null;
+    // Keep only exact rights-record matches in the standalone library. The
+    // imported HTML/CSS already embeds every validated asset; duplicating all
+    // of them in project JSON would unnecessarily inflate saved projects.
+    if (!record) continue;
     const added = addMediaAsset(mediaLibraryAssets, {
-      id: id || String(imported?.id || ""),
-      name: record?.name || imported?.name || "Imported media",
+      id,
+      name: record.name || imported?.name || "Imported media",
       type,
       source,
       folder: "Imported",
@@ -532,7 +536,7 @@ export function restoreImportedMediaRights(value, importedAssets) {
     });
     if (!added.added) continue;
     mediaLibraryAssets.push(added.assets[added.assets.length - 1]);
-    if (record) {
+    {
       mediaMetadata[id] = {
         ...(record.name ? { name: record.name } : {}),
         ...(record.rightsStatus !== "unknown" ? { rightsStatus: record.rightsStatus } : {}),
