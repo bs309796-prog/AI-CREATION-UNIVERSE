@@ -1297,3 +1297,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Added failure-injection coverage to `tests/cloud-project.test.js`. The test DB now models transactional rollback; after a valid initial save, an injected later-batch failure must return HTTP 500 and leave the existing project row, version history and inbox-owner record unchanged.
 - Test commit: `2b2db7172e01bcac78e044fc73bf0a6390cbfaa3`. This is a transactional test-double simulation, not a live D1 failure-injection result. WS-ACC-013 registered as IMPLEMENTED — UNVERIFIED pending exact-head CI and isolated Preview D1 acceptance.
 - Next: verify exact-head CI, then continue cloud duplicate/save concurrency and version integrity audit. PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged; strict ₹0; no merge/deploy/paid services.
+
+## 2026-12-12 — WS-ACC-013 exact-head CI validation
+
+- Run #2352 (`48995449142`) exact-head workflow completed SUCCESS: **624/624 tests PASS**, 0 failed/cancelled/skipped; Preview Access provisioner syntax PASS; Vite production build PASS (1660 modules, 2.61s); protected Preview smoke PASS (app shell, built bundle, isolated Preview D1/API health HTTP 200).
+- Gzip budgets: initial static JavaScript 89.24 KiB / 250 KiB; Website Studio lazy chunk 130.78 KiB / 350 KiB.
+- WS-ACC-013 CI VALIDATED. Failure injection is simulated by a transactional test-double; no live D1 failure injection was run.
+- Next: inspect cloud save concurrency/version-number ordering and duplicate lineage. Production main/D1 unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge/deploy/paid services; final consolidated QA deferred.
