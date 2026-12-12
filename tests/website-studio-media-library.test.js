@@ -698,3 +698,22 @@ test("cloud project API stores media fields intact while excluding the private O
   assert.match(cloudApi, /const restoredProject = JSON\.parse\(snapshot\.project_json\)/);
   assert.match(cloudApi, /project: restoredProject/);
 });
+
+
+test("editing a media asset cannot bypass duplicate or embedded-data storage limits", () => {
+  const data = "data:image/png;base64," + "A".repeat(40);
+  const current = [
+    { id: "first", name: "First", type: "image", source: "https://cdn.example.test/first.webp", folder: "Unsorted", alt: "" },
+    { id: "second", name: "Second", type: "image", source: "https://cdn.example.test/second.webp", folder: "Unsorted", alt: "" }
+  ];
+  assert.equal(updateMediaAsset(current, "first", { source: current[1].source }), current);
+  const nearLimit = [
+    { id: "large", name: "Large", type: "image", source: "data:image/png;base64," + "B".repeat(899970), folder: "Unsorted", alt: "" },
+    { id: "small", name: "Small", type: "image", source: "https://cdn.example.test/small.webp", folder: "Unsorted", alt: "" }
+  ];
+  assert.equal(updateMediaAsset(nearLimit, "small", { source: data }), nearLimit);
+  const allowed = updateMediaAsset(current, "first", { name: "Renamed" });
+  assert.notEqual(allowed, current);
+  assert.equal(allowed[0].name, "Renamed");
+  assert.equal(allowed[1].id, "second");
+});
