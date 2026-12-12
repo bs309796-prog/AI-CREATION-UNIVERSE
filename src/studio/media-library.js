@@ -577,16 +577,41 @@ export function buildMediaRightsManifest(assets) {
 
 const PRESERVED_IMPORTED_MEDIA_RIGHTS_MARKER = "\n\n[ACU_PRESERVED_IMPORTED_MEDIA_RIGHTS_V1]\n";
 
+function removeManifestRecordsAlreadyExported(value, exportedIds) {
+  const source = normalizeImportedMediaRightsManifest(value).trim();
+  if (!source || !exportedIds.size) return source;
+  const lines = source.split(/\r?\n/);
+  const firstRecord = lines.findIndex(line => /^Asset ID:\s*/i.test(line));
+  if (firstRecord < 0) return source;
+  const preamble = lines.slice(0, firstRecord);
+  const blocks = [];
+  let block = [];
+  const flush = () => {
+    if (!block.length) return;
+    const id = block[0].match(/^Asset ID:\s*(.*)$/i)?.[1]?.trim();
+    if (!id || !exportedIds.has(id)) blocks.push(block.join("\n"));
+    block = [];
+  };
+  for (const line of lines.slice(firstRecord)) {
+    if (/^Asset ID:\s*/i.test(line) && block.length) flush();
+    block.push(line);
+  }
+  flush();
+  return [...preamble, ...blocks].join("\n").trim();
+}
+
 export function buildExportedMediaRightsManifest(assets, importedValue) {
-  const generated = buildMediaRightsManifest(assets);
+  const rows = Array.isArray(assets) ? assets : [];
+  const generated = buildMediaRightsManifest(rows);
   const imported = normalizeImportedMediaRightsManifest(importedValue).trim();
   const markerIndex = imported.indexOf(PRESERVED_IMPORTED_MEDIA_RIGHTS_MARKER);
-  // Keep the original imported record as a stable source section. Rebuild the
-  // generated section on every export so repeated import/export cycles do not
-  // recursively duplicate the previous generated manifest.
-  const preservedOriginal = markerIndex >= 0
+  // Keep unmatched original records, but do not duplicate any record now
+  // represented by a stable-ID asset in the current project library.
+  const original = markerIndex >= 0
     ? imported.slice(markerIndex + PRESERVED_IMPORTED_MEDIA_RIGHTS_MARKER.length).trim()
     : imported;
+  const exportedIds = new Set(rows.map(asset => String(asset?.id || "")).filter(Boolean));
+  const preservedOriginal = removeManifestRecordsAlreadyExported(original, exportedIds);
   if (!generated) return preservedOriginal;
   if (!preservedOriginal) return generated;
   return generated + PRESERVED_IMPORTED_MEDIA_RIGHTS_MARKER + preservedOriginal;
