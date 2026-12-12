@@ -2521,7 +2521,10 @@ export default function WebsiteStudio({ onBack }) {
 
   const importReusableComponent = async event => {
     const file = event.target.files?.[0];
-    if (!file) return;
+    if (!file) {
+      diagnosticsRef.current?.record("website_import", { area: "import", outcome: "cancelled", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+      return;
+    }
     try {
       if (file.size <= 0 || file.size > 256 * 1024) {
         throw new Error("Reusable component JSON must be between 1 byte and 256 KB.");
@@ -3780,7 +3783,10 @@ export default function WebsiteStudio({ onBack }) {
       const names = Object.keys(saved);
       if (!names.length) return setMessage("No saved projects found on this device.");
       const choice = window.prompt("Saved projects on this device:\n" + names.join("\n") + "\n\nType project name to load:", names[0]);
-      if (!choice) return;
+      if (!choice) {
+        diagnosticsRef.current?.record("project_load", { area: "projects", outcome: "cancelled", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+        return;
+      }
       if (!Object.prototype.hasOwnProperty.call(saved, choice)) {
         return setMessage("Project name not found. Please choose an exact saved name.");
       }
@@ -4008,7 +4014,10 @@ export default function WebsiteStudio({ onBack }) {
   const importExistingWebsiteFolder = async event => {
     const startedAt = globalThis.performance?.now?.() ?? Date.now();
     const files = event.target.files;
-    if (!files?.length) return;
+    if (!files?.length) {
+      diagnosticsRef.current?.record("website_import", { area: "import", outcome: "cancelled", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+      return;
+    }
     try {
       const imported = await prepareWebsiteFolderImport(files, {
         DOMParserCtor: DOMParser, safeLinkTarget, safeImageSource
