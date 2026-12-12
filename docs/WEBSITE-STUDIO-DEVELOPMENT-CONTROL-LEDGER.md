@@ -2204,3 +2204,11 @@ At the end of every session append:
 - Source review identified missing diagnostics for a user cancelling the local Load prompt or dismissing JSON/HTML/ZIP/folder import pickers. Added allowlisted `cancelled` outcome records for these paths in `bd7bb9fafbc4b44fd4139bc63eb368bb16422012` and `e5fc1d98828e2f5e22ca485edd2ec8f6cda95c1c`; no file names, project names, contents or credentials are recorded.
 - Added regression checks for cancelled outcomes and the four Website import handlers in `48beb9ac1bd04ac493c6195f27e43e3c092b9b01`. The latest docs checkpoint is pending exact-head CI.
 - WS-008 remains IN PROGRESS. Do not claim a final performance baseline, accessibility acceptance or launch readiness. PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, DNS, secrets, Nexus and paid resources remain untouched.
+
+
+## 2026-12-12 — WS-008 restore and JSON-export diagnostics completion
+
+- Verified Run #2200 for exact commit `a62ce3c4ae09803d9589f82467d9a4befe5b8be5`: SUCCESS. The configured test-and-build workflow passed. The later restore/export follow-up is not covered by this result.
+- Closed two source-audit gaps: local and cloud version restore now record confirmation cancellation and successful restore; JSON backup export now records both success and caught failure without putting project contents, file names or Owner Keys into diagnostics. Source change: `badd9cfbe039cd42f7adf71ec4517631728d6ada`.
+- Added source regression tests for those paths: `d7ce4b52bb4751edd97cb60f59eb54af54c04e65`. Updated the granular task register. Await exact-head CI for this follow-up before relying on it.
+- WS-008 remains IN PROGRESS; integrated baseline measurement, final privacy/source review and Preview/device acceptance remain outstanding. PR #13 stays OPEN/DRAFT/UNMERGED. Production `main`, D1, DNS, secrets, Nexus and paid resources remain untouched.
