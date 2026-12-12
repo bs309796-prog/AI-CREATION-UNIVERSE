@@ -459,6 +459,11 @@ export async function prepareWebsiteZipImport(file, {
     htmlPath,
     importedAssetCount: assetCache.size,
     embeddedAssetDataUrlChars,
+    mediaAssets: [...assetCache.entries()].map(([assetPath, source]) => ({
+      name: assetPath.split("/").pop().slice(0, 120),
+      type: MIME_BY_EXTENSION[extensionOf(assetPath)]?.startsWith("font/") ? "font" : "image",
+      source
+    })),
     mediaRightsManifest
   };
 }
