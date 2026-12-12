@@ -1152,3 +1152,13 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Test commit: `21755954d1ef04f3ac0aac7b7b1ad5b9cb332f39`. Exact-head validation Run #2223 (`48925450432`) was created and is IN PROGRESS at this checkpoint; do not claim its result until completed.
 - WS-008 remains IN PROGRESS. PR #13 remains OPEN/DRAFT/UNMERGED. No merge, production deploy, paid resources, Access-plan changes, or production binding/DNS/secrets changes. Strict ₹0 preserved.
 - Next: inspect exact-head Run #2223. If green, continue auditing remaining save/load and publish diagnostic paths and add only focused regression coverage for real gaps. Continue feature development toward Website Studio 100% before consolidated final QA.
+
+
+## 2026-12-12 — WS-008 quality-audit failure handling and verified diagnostics coverage
+
+- Continued the source audit and found `runWebsiteAudit` had no exception boundary: an unexpected audit exception could escape the click handler without a useful status or a recorded diagnostic. Added a guarded failure path that records `quality_check` / `error` with an allowlisted reason code and shows a user-safe message while leaving the current report/editor state untouched.
+- Added regression coverage for HTML, ZIP and folder import diagnostic outcomes, shared ZIP/folder success instrumentation, picker reset behavior, Website ZIP export success/failure, and quality-audit failure handling.
+- Source fix commit: `f097c71aee95d491f72d08b3147b2e899bfbc7d4`. Test assertion correction commits: `fdc20c8be6a7415b55232e5c34fd978ebeefa336` and `1434be2f4fab793d1eaa3aad30c3a57b7b77f96f`. The first attempt exposed malformed test-source assertions; the failure was inspected from the workflow log and corrected before accepting the result.
+- Exact-head validation Run #2230 (`48925599104`) completed SUCCESS: 599 tests, 599 passed, 0 failed, 0 skipped; Preview Access provisioner syntax check passed; production asset build passed; protected Cloudflare Preview smoke test passed.
+- WS-008 remains IN PROGRESS; this is not a claim that Website Studio is 100% complete. PR #13 remains OPEN/DRAFT/UNMERGED. No merge or production deployment; production bindings, DNS, secrets and D1 unchanged; no paid resources or plan changes; strict ₹0 preserved.
+- Next: continue the remaining Website Studio feature/development requirements and source audit. Keep final consolidated QA until development reaches 100%, as requested.
