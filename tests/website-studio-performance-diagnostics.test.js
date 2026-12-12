@@ -277,32 +277,31 @@ test("HTML, ZIP and folder imports plus website ZIP export expose complete diagn
   };
 
   const htmlImport = extractHandler("importExistingHTML");
-  assert.match(htmlImport, /outcome: "cancelled"/);
-  assert.match(htmlImport, /outcome: "success"/);
-  assert.match(htmlImport, /outcome: "error"/);
-  assert.match(htmlImport, /event\\.target\\.value = ""/);
+  for (const outcome of ['outcome: "cancelled"', 'outcome: "success"', 'outcome: "error"']) {
+    assert.ok(htmlImport.includes(outcome), `HTML import missing ${outcome}`);
+  }
+  assert.ok(htmlImport.includes('event.target.value = ""'));
 
   const sharedApply = extractHandler("applyImportedWebsite");
-  assert.match(sharedApply, /record\\("website_import", \\{ area: "import", outcome: "success"/);
+  assert.ok(sharedApply.includes('record("website_import", { area: "import", outcome: "success"'));
 
   for (const [name, label] of [
     ["importExistingWebsiteZip", "Website ZIP"],
     ["importExistingWebsiteFolder", "Website folder"]
   ]) {
     const handler = extractHandler(name);
-    assert.match(handler, /outcome: "cancelled"/, `${name} should record picker cancellation`);
-    assert.match(handler, /applyImportedWebsite\\(imported, /, `${name} should use shared success instrumentation`);
-    assert.match(handler, /outcome: "error"/, `${name} should record failed imports`);
-    assert.match(handler, /finally \\{/);
-    assert.match(handler, /event\\.target\\.value = ""/);
+    assert.ok(handler.includes('outcome: "cancelled"'), `${name} should record picker cancellation`);
+    assert.ok(handler.includes("applyImportedWebsite(imported, "), `${name} should use shared success instrumentation`);
+    assert.ok(handler.includes('outcome: "error"'), `${name} should record failed imports`);
+    assert.ok(handler.includes("finally {"));
+    assert.ok(handler.includes('event.target.value = ""'));
     assert.ok(handler.includes(label));
   }
 
   const websiteExport = extractHandler("exportWebsite");
-  assert.match(websiteExport, /record\\("website_export", \\{ area: "export", outcome: "success"/);
-  assert.match(websiteExport, /record\\("website_export", \\{ area: "export", outcome: "error"/);
+  assert.ok(websiteExport.includes('record("website_export", { area: "export", outcome: "success"'));
+  assert.ok(websiteExport.includes('record("website_export", { area: "export", outcome: "error"'));
 });
-
 
 test("pre-publish quality audit records failures without replacing the current report", async () => {
   const { readFile } = await import("node:fs/promises");
@@ -310,10 +309,10 @@ test("pre-publish quality audit records failures without replacing the current r
   const start = source.indexOf("const runWebsiteAudit =");
   const end = source.indexOf("\\n  };", start);
   const handler = source.slice(start, end);
-  assert.match(handler, /try \\{/);
-  assert.match(handler, /record\\("quality_check", \\{ area: "quality", outcome: "success"/);
-  assert.match(handler, /catch \\(error\\)/);
-  assert.match(handler, /record\\("quality_check", \\{ area: "quality", outcome: "error", reasonCode: "unknown"/);
-  assert.match(handler, /Pre-publish check could not be completed/);
-  assert.doesNotMatch(handler, /setQualityReport\\(\\[\\]\\)/);
+  assert.ok(handler.includes("try {"));
+  assert.ok(handler.includes('record("quality_check", { area: "quality", outcome: "success"'));
+  assert.ok(handler.includes("catch (error)"));
+  assert.ok(handler.includes('record("quality_check", { area: "quality", outcome: "error", reasonCode: "unknown"'));
+  assert.ok(handler.includes("Pre-publish check could not be completed"));
+  assert.ok(!handler.includes("setQualityReport([])"));
 });
