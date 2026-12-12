@@ -3489,7 +3489,10 @@ export default function WebsiteStudio({ onBack }) {
 
   const restoreCloudVersion = async (version) => {
     const startedAt = globalThis.performance?.now?.() ?? Date.now();
-    if (!window.confirm(`Restore cloud version ${version}? This creates a new current version.`)) return;
+    if (!window.confirm(`Restore cloud version ${version}? This creates a new current version.`)) {
+      diagnosticsRef.current?.record("project_load", { area: "projects", outcome: "cancelled", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+      return;
+    }
     setCloudLoading(true);
     try {
       const data = await cloudProjectAction("restore", { version });
@@ -3699,12 +3702,18 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const restoreHistoryVersion = (entry) => {
-    if (!entry?.project || !window.confirm(`Restore version ${entry.version}? The current editor content will be replaced. Save a backup first if needed.`)) return;
+    const startedAt = globalThis.performance?.now?.() ?? Date.now();
+    if (!entry?.project) return;
+    if (!window.confirm(`Restore version ${entry.version}? The current editor content will be replaced. Save a backup first if needed.`)) {
+      diagnosticsRef.current?.record("project_load", { area: "projects", outcome: "cancelled", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+      return;
+    }
     const restored = normalizeWebsite(entry.project, website);
     replaceWebsiteAndResetHistory(restored);
     setActivePageId(restored.pages[0]?.id || null);
     setActiveSectionId(null);
     setShowHistory(false);
+    diagnosticsRef.current?.record("project_load", { area: "projects", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
     setMessage(`Version ${entry.version} restored in the editor. Press Save to update the saved project.`);
   };
 
@@ -3803,15 +3812,20 @@ export default function WebsiteStudio({ onBack }) {
 
   const downloadProjectJSON = () => {
     const startedAt = globalThis.performance?.now?.() ?? Date.now();
-    const blob = new Blob([JSON.stringify(website, null, 2)], { type: "application/json" });
-    triggerBlobDownload(blob, `${slugify(website.name)}-PRIVATE-project-backup.json`, {
-      documentRef: document,
-      urlApi: URL,
-      schedule: window.setTimeout.bind(window),
-      revokeDelayMs: 60000
-    });
-    diagnosticsRef.current?.record("website_export", { area: "export", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
-    setMessage("Private JSON backup exported. इसमें Owner Key है—इसे public website/ZIP या किसी के साथ share न करें।");
+    try {
+      const blob = new Blob([JSON.stringify(website, null, 2)], { type: "application/json" });
+      triggerBlobDownload(blob, `${slugify(website.name)}-PRIVATE-project-backup.json`, {
+        documentRef: document,
+        urlApi: URL,
+        schedule: window.setTimeout.bind(window),
+        revokeDelayMs: 60000
+      });
+      diagnosticsRef.current?.record("website_export", { area: "export", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+      setMessage("Private JSON backup exported. इसमें Owner Key है—इसे public website/ZIP या किसी के साथ share न करें।");
+    } catch {
+      diagnosticsRef.current?.record("website_export", { area: "export", outcome: "error", reasonCode: "unknown", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+      setMessage("JSON backup export failed. Check available device storage and try again.");
+    }
   };
 
   const importProject = async (event) => {
