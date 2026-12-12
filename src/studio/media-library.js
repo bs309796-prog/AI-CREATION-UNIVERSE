@@ -127,6 +127,20 @@ export function updateMediaAsset(assets, assetId, changes) {
   if (index < 0) return current;
   const next = normalizeMediaAsset({ ...current[index], ...changes, id: current[index].id });
   if (!next) return current;
+
+  const others = current.filter((_, itemIndex) => itemIndex !== index);
+  const totalSourceChars = others.reduce((sum, item) => {
+    const source = String(item?.source || "");
+    return sum + (source.startsWith("data:") ? source.length : 0);
+  }, 0);
+  const duplicate = others.some(item =>
+    item?.id === next.id ||
+    (item?.source === next.source && (
+      item?.type === next.type ||
+      ((item?.type === "image" || item?.type === "icon") && (next.type === "image" || next.type === "icon"))
+    ))
+  );
+  if (duplicate || (next.source.startsWith("data:") && totalSourceChars + next.source.length > 900000)) return current;
   return current.map((item, itemIndex) => itemIndex === index ? next : item);
 }
 
