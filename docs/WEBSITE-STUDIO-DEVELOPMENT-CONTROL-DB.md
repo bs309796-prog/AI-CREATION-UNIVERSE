@@ -1311,3 +1311,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Added test `tests/cloud-project.test.js`: a snapshot with a mismatched Website ID must return HTTP 409 while preserving the active project row, current version and prior version history.
 - Test commit: `c4164f80c0d93a9938c976f0795a2d99c2d5e5b9`. WS-ACC-014 IMPLEMENTED — UNVERIFIED pending exact-head CI and Preview restore acceptance.
 - Next: validate exact-head CI; then continue restore/retention edge-case audit. Production D1 untouched; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge/deploy/paid services.
+
+## 2026-12-12 — WS-ACC-014 exact-head CI validation
+
+- Run #2359 (`48995676953`) exact HEAD `0b221085ad2565aee8f1b58e930bd6a861b825bf`: SUCCESS, **625/625 tests PASS**, 0 failed/cancelled/skipped; Preview Access syntax PASS; production build PASS; protected Preview smoke PASS with isolated Preview D1/API health HTTP 200.
+- Gzip budgets: initial static JavaScript 89.24 KiB / 250 KiB; Website Studio lazy chunk 127.41 KiB / 350 KiB — within target.
+- WS-ACC-014 CI VALIDATED; live manual restore acceptance remains pending.
+- Next: inspect version retention boundaries, duplicate snapshot handling and restore behavior at retention limit. Production main/D1 unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge/deploy/paid services.
