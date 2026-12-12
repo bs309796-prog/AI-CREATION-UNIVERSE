@@ -646,3 +646,27 @@ test("cloud restore at the retention boundary creates a new latest snapshot and 
   assert.deepEqual(retained, Array.from({ length: 20 }, (_, index) => index + 4));
   assert.equal(projects.get(PROJECT_ID).current_version, 23);
 });
+
+test("cloud version history filters duplicate, unsafe and invalid-timestamp rows", async () => {
+  const { db, versions } = makeDatabase();
+  await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  const historyRows = versions.get(PROJECT_ID);
+  historyRows.push(
+    { version: 1, project_json: JSON.stringify(PROJECT), created_at: new Date().toISOString() },
+    { version: 9, project_json: JSON.stringify(PROJECT), created_at: "not-a-date" },
+    { version: Number.MAX_SAFE_INTEGER + 1, project_json: JSON.stringify(PROJECT), created_at: new Date().toISOString() },
+    { version: 0, project_json: JSON.stringify(PROJECT), created_at: new Date().toISOString() }
+  );
+
+  const response = await onRequestPost({
+    request: makeRequest({ action: "history", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.deepEqual(data.versions.map(item => item.version), [1]);
+  assert.ok(Number.isFinite(Date.parse(data.versions[0].savedAt)));
+});
