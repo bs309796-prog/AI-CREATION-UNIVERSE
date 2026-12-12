@@ -1325,3 +1325,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Existing save-side test already checks retention after 22 sequential saves; this new case covers retention after restore.
 - Test commit: `c2fcedfb07d32801e15aed71c8e3ed1e327d1634`. WS-ACC-015 IMPLEMENTED — UNVERIFIED pending exact-head CI.
 - Isolated test database only; no Production D1 writes. PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge/deploy/paid resources; final QA deferred.
+
+## 2026-12-12 — WS-ACC-015 exact-head CI validation
+
+- Run #2366 (`48995916793`) exact HEAD `2c1fb77f11f4601347a37a8e7d972db03d719a26`: SUCCESS, **626/626 tests PASS**, 0 failed/cancelled/skipped; Vite build PASS (1660 modules); protected Preview smoke PASS with isolated Preview D1/API health HTTP 200.
+- Gzip budgets: initial static JavaScript 89.24 KiB / 250 KiB; Website Studio lazy chunk 127.41 KiB / 350 KiB.
+- WS-ACC-015 CI VALIDATED; retention boundary verified in isolated test DB; manual Preview restore acceptance remains pending.
+- Next: inspect history ordering/duplicates and invalid version input edge cases. Production main/D1 unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge/deploy/paid services.
