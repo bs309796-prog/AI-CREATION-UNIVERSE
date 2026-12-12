@@ -1338,3 +1338,12 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Added `tests/cloud-project.test.js` regression covering duplicate version numbers, non-positive values, unsafe integers and invalid timestamps in history rows. Expected response includes only unique positive safe-integer versions with parseable timestamps.
 - Test commit: `751b96854ec33d7d00c01e38638465f3552eef1d`. WS-ACC-016 IMPLEMENTED — UNVERIFIED pending exact-head CI.
 - Isolated test database only; no Production D1 writes. PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge/deploy/paid resources.
+
+
+## 2026-12-12 — WS-ACC-016 exact-head validation and next resume point
+
+- Re-read live branch/PR and all three control documents before continuing. Feature branch HEAD at audit start: `690771aad2c6aa23ec02e3a86a3326ba394bd0c3`; PR #13 OPEN/DRAFT/UNMERGED; base `website-studio-completion`.
+- GitHub Actions Run #2373 (ID `48996139505`) completed SUCCESS on this exact HEAD. Job `test-and-build`: **627/627 regression tests PASS, 0 failed, 0 skipped**; Preview Access provisioner syntax PASS; production Vite build PASS; protected Cloudflare Preview smoke PASS (app shell, built bundle, isolated Preview D1/API health HTTP 200).
+- WS-ACC-016 cloud version-history row validation is now CI VALIDATED. Test covers duplicate version numbers, non-positive values, unsafe integers and invalid timestamps; malformed rows are omitted. This is automated test evidence, not manual Preview D1 corruption testing.
+- Next: continue the cloud save concurrency/version-number ordering audit. Verify D1 batch serialization assumptions and whether concurrent save responses can report a later version than the save that produced them; add a distinct regression only when behavior is proven. Then audit duplicate version lineage/restore interaction. Do not write Production D1.
+- Safety: no Production main/D1/live deployment, DNS, secrets, bindings, Access policy, Nexus repo or paid resource changed. PR #13 remains unmerged. Strict ₹0 maintained; final consolidated QA and 100% completion claim remain deferred.

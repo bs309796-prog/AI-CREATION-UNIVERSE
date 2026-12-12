@@ -2211,3 +2211,12 @@ For every task update, record:
 - Expected result: history returns only unique positive safe-integer versions with parseable timestamps; duplicate/malformed rows are omitted.
 - Test commit: `751b96854ec33d7d00c01e38638465f3552eef1d`. WS-ACC-016 IMPLEMENTED — UNVERIFIED pending exact-head CI.
 - Isolated test database only; no Production D1 changes. PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; final QA deferred.
+
+
+## 2026-12-12 — WS-ACC-016 exact-head CI validation PASS
+
+- Exact feature-branch HEAD: `690771aad2c6aa23ec02e3a86a3326ba394bd0c3`; PR #13 remains OPEN/DRAFT/UNMERGED.
+- GitHub Actions Run #2373 (`48996139505`) completed SUCCESS on this exact HEAD. Job log confirms **627/627 regression tests PASS**, 0 failed, 0 skipped; Preview Access provisioner syntax PASS; Vite production build PASS; protected Cloudflare Preview smoke PASS with app shell, built bundle and isolated Preview D1/API health HTTP 200.
+- WS-ACC-016 cloud version-history row validation is now **IMPLEMENTED — CI VALIDATED**. Covered malformed timestamps, duplicate version values, non-positive values and unsafe integers. This does not claim manual D1 corruption testing or full acceptance.
+- Next: ordered audit of cloud save concurrency/version-number ordering and duplicate version lineage. Confirm D1 batch and response-read behavior before registering any new task. Then inspect restore interaction. Manual Preview D1 failure/corruption tests and browser/device acceptance remain pending.
+- Production main/D1/live deployment unchanged; no DNS, secrets, bindings, Access policy, Nexus, paid services or deployment changes. Strict ₹0 preserved; final consolidated QA and 100% claim deferred.

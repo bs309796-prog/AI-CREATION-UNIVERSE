@@ -2624,3 +2624,12 @@ At the end of every session append:
 - Added `tests/cloud-project.test.js` regression covering duplicate version numbers, non-positive values, unsafe integers and invalid timestamps in history rows. Expected response includes only unique positive safe-integer versions with parseable timestamps.
 - Test commit: `751b96854ec33d7d00c01e38638465f3552eef1d`. WS-ACC-016 IMPLEMENTED — UNVERIFIED pending exact-head CI.
 - Isolated test database only; no Production D1 writes. PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge/deploy/paid resources.
+
+
+## 2026-12-12 — WS-ACC-016 exact-head CI PASS; concurrency audit next
+
+- Exact branch HEAD validated: `690771aad2c6aa23ec02e3a86a3326ba394bd0c3`; GitHub Actions Run #2373 (`48996139505`) SUCCESS.
+- Evidence from job log: **627/627 tests PASS; 0 fail; 0 skipped**. Preview Access provisioner syntax, Vite production build and protected Preview smoke (app shell + built bundle + isolated Preview D1/API HTTP 200) all PASS.
+- WS-ACC-016 (cloud version-history malformed/duplicate/unbounded row filtering) status advanced from IMPLEMENTED — UNVERIFIED to **IMPLEMENTED — CI VALIDATED**.
+- Next resume: inspect cloud save concurrency and version-number response ordering; confirm assumptions before adding a task/test. Continue duplicate lineage and restore interactions afterward. Manual Preview D1 corruption/failure-injection and browser/device acceptance remain outstanding.
+- PR #13 OPEN/DRAFT/UNMERGED; Production main/D1/deployment unchanged; strict ₹0; no paid resources or external Cloudflare configuration changes.
