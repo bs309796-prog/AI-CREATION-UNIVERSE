@@ -1268,3 +1268,11 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - The corrected editor-side cloud history source guard passed. WS-STO-022 and WS-STO-023 source/test changes are now exact-head automated-CI validated. This does not replace deferred manual D1 corruption/failure-injection or browser/device acceptance, and it is not final consolidated QA or a 100% completion claim.
 - Next development action: continue the cloud project duplication/version lifecycle audit. Specifically verify duplicate identity isolation (fresh Website ID and Owner Key), clearing inherited publication/custom/shared-domain associations, and preserving the currently open editor if the new cloud save fails. Add a distinct permanent task only if this gap is not already registered.
 - Safety: PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged. No DNS, secrets, bindings, Nexus repo, paid resources or Access policy changes. Strict ₹0 preserved; final consolidated QA remains deferred until all Website Studio development requirements reach 100%.
+
+
+## 2026-12-12 — WS-ACC-011 cloud project duplication isolation (validation pending)
+
+- Source audit confirmed duplicateCloudProject creates a fresh Website ID and Owner Key, clears inherited published URL and custom/shared domain associations, resets hosting to Pages, and only replaces the active editor after cloud save resolves successfully.
+- Added focused regression coverage for these resets and save-before-replacement/failure-preservation ordering. Test commit: `e189db7e3d14a2c0b4e293f2b3c72a5e7b26c9d1`. Permanent task WS-ACC-011 is registered as IMPLEMENTED — UNVERIFIED.
+- Exact-head CI and real Preview duplicate/forced-save-failure acceptance are pending. No runtime pass or DONE status claimed.
+- Next: validate exact-head CI, then continue the remaining cloud project duplication/version lifecycle audit. Production main/D1/live deployment unchanged; PR #13 remains OPEN/DRAFT/UNMERGED; strict ₹0; no paid resources or external configuration changes.
