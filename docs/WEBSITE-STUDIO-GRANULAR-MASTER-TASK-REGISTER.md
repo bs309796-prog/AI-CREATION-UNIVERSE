@@ -129,7 +129,7 @@ Then: consolidated Testing, Bug Fixing, Accessibility, Performance, Security Aud
 | WS-ACC-009 | Project trash, restore, export/delete and retention | PENDING | Define lifecycle and data deletion semantics |
 | WS-ACC-010 | Project backups, version limits and disaster recovery | IMPLEMENTED — UNVERIFIED | Version retention source recorded; restore drills pending |
 | WS-ACC-011 | Cloud duplication isolation: fresh project identity/Owner Key, clear deployment/domain associations, and preserve active editor on failed save | IMPLEMENTED — UNVERIFIED | Editor flow guard plus server-side separate-ID/Owner-Key/version/inbox-isolation test; exact-head CI #2341 passes 623/623. Real Preview duplicate/failure acceptance pending. |
-| WS-ACC-012 | Server-side cloud duplicate isolation: independently authorize and persist a duplicated project under its own Website ID, Owner Key hash, inbox owner and version lineage without changing the original | IMPLEMENTED — UNVERIFIED | Added API regression test in `tests/cloud-project.test.js`; verifies separate project rows, independent v1 histories, distinct inbox owner hashes, Owner Key omission from stored JSON, and independent authorized loads. Exact-head CI pending; Preview D1 runtime acceptance pending. |
+| WS-ACC-012 | Server-side cloud duplicate isolation: independently authorize and persist a duplicated project under its own Website ID, Owner Key hash, inbox owner and version lineage without changing the original | IMPLEMENTED — CI VALIDATED | Run #2345 (`48995210981`) on exact HEAD `1e21206d58d314a28fbcb87946af68528094dd40`: 623/623 tests PASS; build and protected Preview smoke PASS. Preview duplicate CRUD/manual Owner Key acceptance remains pending. |
 
 ### 05 — AI generation and editing
 | ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
@@ -2144,3 +2144,11 @@ For every task update, record:
 - Continued server-side duplicate lifecycle audit. Existing API writes project row, inbox owner and initial version snapshot in one D1 batch, removes Owner Key from stored project JSON, and maintains version lineage by project ID. Added WS-ACC-012 regression coverage proving a duplicate with a fresh Website ID and Owner Key is independently saved/authorized, has its own version-1 history and inbox owner hash, and does not change the original project.
 - Test commit: `03a0594e3500632791e6cfa3fa27895e349957d3`. WS-ACC-012 is IMPLEMENTED — UNVERIFIED pending exact-head CI and Preview D1 runtime acceptance.
 - Next: validate exact-head CI for WS-ACC-012, then continue auditing cloud save failure/atomicity and duplicate-version lifecycle. No Production D1 writes. PR #13 remains OPEN/DRAFT/UNMERGED; strict ₹0; no merge/deploy/paid services; consolidated final QA deferred until development inventory closure.
+
+
+## 2026-12-12 — WS-ACC-012 exact-head validation PASS
+
+- Exact-head GitHub Actions Run #2345 (`48995210981`) on `1e21206d58d314a28fbcb87946af68528094dd40` completed SUCCESS. Regression suite: **623/623 PASS**, 0 failed/cancelled/skipped. Preview Access provisioner syntax PASS; Vite production build PASS (1660 modules, 3.01s); protected Cloudflare Preview smoke PASS (app shell, built bundle and isolated Preview D1/API health HTTP 200).
+- Gzip budgets: initial static JavaScript 89.24 KiB / 250 KiB; Website Studio lazy chunk 130.78 KiB / 350 KiB — within target.
+- WS-ACC-012 server-side cloud duplication isolation is CI VALIDATED. This is automated regression evidence only; real Preview duplicate CRUD and manual Owner Key checks remain outstanding.
+- Next: audit API save/duplicate atomicity and failure handling with isolated test DB only. Production D1 must not be written. PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no deployment, merge, paid services or final consolidated QA.
