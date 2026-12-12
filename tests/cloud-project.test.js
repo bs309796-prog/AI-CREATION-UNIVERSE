@@ -595,3 +595,29 @@ test("cloud save batch failure rolls back project, inbox owner and version snaps
   assert.deepEqual(versions.get(PROJECT_ID), beforeVersion);
   assert.deepEqual(contactOwners.get(PROJECT_ID), beforeOwner);
 });
+
+test("cloud restore rejects malformed or mismatched snapshots without changing the active project", async () => {
+  const { db, projects, versions } = makeDatabase();
+  const saved = await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  assert.equal(saved.status, 201);
+
+  const beforeProject = structuredClone(projects.get(PROJECT_ID));
+  const beforeVersions = structuredClone(versions.get(PROJECT_ID));
+  versions.get(PROJECT_ID).push({
+    version: 77,
+    project_json: JSON.stringify({ ...PROJECT, projectId: "923e4567-e89b-42d3-a456-426614174000" }),
+    created_at: new Date().toISOString()
+  });
+
+  const invalidRestore = await onRequestPost({
+    request: makeRequest({ action: "restore", projectId: PROJECT_ID, ownerKey: OWNER_KEY, version: 77 }),
+    env: { DB: db }
+  });
+  assert.equal(invalidRestore.status, 409);
+  assert.deepEqual(projects.get(PROJECT_ID), beforeProject);
+  assert.deepEqual(versions.get(PROJECT_ID).slice(0, beforeVersions.length), beforeVersions);
+  assert.equal(projects.get(PROJECT_ID).current_version, 1);
+});
