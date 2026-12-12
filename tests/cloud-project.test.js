@@ -244,6 +244,11 @@ test("cloud save creates a private project and first version", async () => {
 
 test("concurrent cloud saves return the version committed by their own atomic batch", async () => {
   const { db, projects, versions } = makeDatabase();
+  const initial = await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  assert.equal(initial.status, 201);
   const first = { ...PROJECT, name: "Concurrent save A" };
   const second = { ...PROJECT, name: "Concurrent save B" };
   const responses = await Promise.all([
@@ -257,9 +262,9 @@ test("concurrent cloud saves return the version committed by their own atomic ba
     })
   ]);
   const payloads = await Promise.all(responses.map(response => response.json()));
-  assert.deepEqual(payloads.map(item => item.version).sort((a, b) => a - b), [1, 2]);
-  assert.equal(projects.get(PROJECT_ID).current_version, 2);
-  assert.deepEqual(versions.get(PROJECT_ID).map(item => item.version).sort((a, b) => a - b), [1, 2]);
+  assert.deepEqual(payloads.map(item => item.version).sort((a, b) => a - b), [2, 3]);
+  assert.equal(projects.get(PROJECT_ID).current_version, 3);
+  assert.deepEqual(versions.get(PROJECT_ID).map(item => item.version).sort((a, b) => a - b), [1, 2, 3]);
 });
 
 test("cloud saves advance versions atomically and retain only the newest 20 snapshots", async () => {
