@@ -517,6 +517,10 @@ test("parses bounded media-rights records and rejects unsafe metadata URLs", () 
   assert.deepEqual(parseMediaRightsManifest("untrusted text\\nAsset ID: " + id), []);
   const duplicate = manifest + manifest.slice(manifest.indexOf("Asset ID:"));
   assert.deepEqual(parseMediaRightsManifest(duplicate), []);
+  const ambiguous = restoreImportedMediaRights(duplicate, [{ type: "image", source }]);
+  assert.equal(ambiguous.manifestRecordCount, 2);
+  assert.equal(ambiguous.restoredCount, 0);
+  assert.equal(ambiguous.unmatchedCount, 2);
 });
 
 test("restores imported rights only when stable asset IDs exactly match embedded media", () => {
