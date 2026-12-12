@@ -21,6 +21,9 @@ import {
   buildMediaRightsManifest,
   buildExportedMediaRightsManifest,
   normalizeImportedMediaRightsManifest,
+  parseMediaRightsManifest,
+  restoreImportedMediaRights,
+  stableMediaId,
   updateMediaAssetMetadataInWebsite,
   getEmbeddedImagePayloadSize,
   canReuseEmbeddedImage,
@@ -466,8 +469,8 @@ test("Media Library shows standalone asset and embedded-image storage quotas", (
 });
 
 test("imported rights-manifest notice is source-neutral for ZIP and folder imports", () => {
-  assert.ok(websiteStudioSource.includes("The imported package included MEDIA-RIGHTS.txt"));
-  assert.ok(websiteStudioSource.includes("rights records are not automatically matched to imported media"));
+  assert.ok(websiteStudioSource.includes("MEDIA-RIGHTS.txt: safely restored"));
+  assert.ok(websiteStudioSource.includes("No name-based or approximate matching was used."));
   assert.ok(!websiteStudioSource.includes("The ZIP included MEDIA-RIGHTS.txt"));
 });
 
@@ -485,4 +488,66 @@ test("Website Studio persists and visibly exposes retained imported rights recor
   assert.ok(websiteStudioSource.includes("importedMediaRightsManifest: normalizeImportedMediaRightsManifest(imported.mediaRightsManifest)"));
   assert.ok(websiteStudioSource.includes("Retained imported media-rights record"));
   assert.ok(websiteStudioSource.includes('aria-label="Retained imported media-rights manifest" readOnly'));
+});
+
+
+test("parses bounded media-rights records and rejects unsafe metadata URLs", () => {
+  const source = "data:image/png;base64,AA==";
+  const id = stableMediaId("image", source);
+  const manifest = [
+    "MEDIA RIGHTS & ATTRIBUTION RECORD",
+    "This owner-maintained record is not independent legal verification.",
+    "",
+    "Asset ID: " + id,
+    "Asset: Campaign hero",
+    "Type: image",
+    "Rights status: cc-by",
+    "Attribution: Photographer Example",
+    "License terms: https://creativecommons.org/licenses/by/4.0/",
+    "Original source: javascript:alert(1)",
+    ""
+  ].join("\n");
+  const records = parseMediaRightsManifest(manifest);
+  assert.equal(records.length, 1);
+  assert.equal(records[0].id, id);
+  assert.equal(records[0].rightsStatus, "cc-by");
+  assert.equal(records[0].attribution, "Photographer Example");
+  assert.equal(records[0].licenseUrl, "https://creativecommons.org/licenses/by/4.0/");
+  assert.equal(records[0].sourceUrl, undefined);
+  assert.deepEqual(parseMediaRightsManifest("untrusted text\\nAsset ID: " + id), []);
+});
+
+test("restores imported rights only when stable asset IDs exactly match embedded media", () => {
+  const matchedSource = "data:image/png;base64,AA==";
+  const unmatchedSource = "data:image/png;base64,AQ==";
+  const matchedId = stableMediaId("image", matchedSource);
+  const manifest = [
+    "MEDIA RIGHTS & ATTRIBUTION RECORD",
+    "",
+    "Asset ID: " + matchedId,
+    "Asset: Licensed hero",
+    "Type: image",
+    "Rights status: cc-by-sa",
+    "Attribution: Creator Name",
+    "License terms: https://creativecommons.org/licenses/by-sa/4.0/",
+    "Original source: https://source.example.test/hero",
+    ""
+  ].join("\n");
+  const restored = restoreImportedMediaRights(manifest, [
+    { name: "hero.png", type: "image", source: matchedSource },
+    { name: "different.png", type: "image", source: unmatchedSource }
+  ]);
+  assert.equal(restored.mediaLibraryAssets.length, 2);
+  assert.equal(restored.restoredCount, 1);
+  assert.equal(restored.unmatchedCount, 0);
+  assert.equal(restored.mediaMetadata[matchedId].rightsStatus, "cc-by-sa");
+  assert.equal(restored.mediaMetadata[matchedId].attribution, "Creator Name");
+  assert.equal(restored.mediaLibraryAssets[0].name, "Licensed hero");
+  const catalog = collectWebsiteMediaAssets({
+    mediaLibraryAssets: restored.mediaLibraryAssets,
+    mediaMetadata: restored.mediaMetadata,
+    pages: [], seo: {}, customFonts: [], theme: {}
+  });
+  assert.equal(catalog.find(asset => asset.id === matchedId).rightsStatus, "cc-by-sa");
+  assert.equal(catalog.find(asset => asset.source === unmatchedSource).rightsStatus, "unknown");
 });
