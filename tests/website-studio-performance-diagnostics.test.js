@@ -263,3 +263,42 @@ test("navigation timing reports only finite non-negative values", () => {
     if (originalPerformance) Object.defineProperty(globalThis, "performance", originalPerformance);
   }
 });
+
+
+test("HTML, ZIP and folder imports plus website ZIP export expose complete diagnostic outcomes", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  const extractHandler = name => {
+    const start = source.indexOf(`const ${name} =`);
+    assert.notEqual(start, -1, `missing handler ${name}`);
+    const end = source.indexOf("\\n  };", start);
+    assert.notEqual(end, -1, `could not find end of handler ${name}`);
+    return source.slice(start, end);
+  };
+
+  const htmlImport = extractHandler("importExistingHTML");
+  assert.match(htmlImport, /outcome: "cancelled"/);
+  assert.match(htmlImport, /outcome: "success"/);
+  assert.match(htmlImport, /outcome: "error"/);
+  assert.match(htmlImport, /event\\.target\\.value = ""/);
+
+  const sharedApply = extractHandler("applyImportedWebsite");
+  assert.match(sharedApply, /record\\("website_import", \\{ area: "import", outcome: "success"/);
+
+  for (const [name, label] of [
+    ["importExistingWebsiteZip", "Website ZIP"],
+    ["importExistingWebsiteFolder", "Website folder"]
+  ]) {
+    const handler = extractHandler(name);
+    assert.match(handler, /outcome: "cancelled"/, `${name} should record picker cancellation`);
+    assert.match(handler, /applyImportedWebsite\\(imported, /, `${name} should use shared success instrumentation`);
+    assert.match(handler, /outcome: "error"/, `${name} should record failed imports`);
+    assert.match(handler, /finally \\{/);
+    assert.match(handler, /event\\.target\\.value = ""/);
+    assert.ok(handler.includes(label));
+  }
+
+  const websiteExport = extractHandler("exportWebsite");
+  assert.match(websiteExport, /record\\("website_export", \\{ area: "export", outcome: "success"/);
+  assert.match(websiteExport, /record\\("website_export", \\{ area: "export", outcome: "error"/);
+});
