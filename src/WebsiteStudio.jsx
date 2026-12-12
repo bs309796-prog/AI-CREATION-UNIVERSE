@@ -3712,9 +3712,14 @@ export default function WebsiteStudio({ onBack }) {
       const saved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
       delete saved[name];
       localStorage.setItem("acu-website-projects", JSON.stringify(saved));
-      localStorage.removeItem(`acu-website-history-${slugify(name)}`);
+      let historyCleanupWarning = "";
+      try {
+        localStorage.removeItem(`acu-website-history-${slugify(name)}`);
+      } catch {
+        historyCleanupWarning = " Its old local version history could not be cleared from device storage.";
+      }
       refreshSavedProjects();
-      setMessage("Local saved copy deleted. Cloud copy and published website are unchanged.");
+      setMessage("Local saved copy deleted. Cloud copy and published website are unchanged." + historyCleanupWarning);
     } catch {
       setMessage("Could not delete the local saved copy.");
     }
