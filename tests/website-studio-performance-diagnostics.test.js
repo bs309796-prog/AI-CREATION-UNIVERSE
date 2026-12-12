@@ -302,3 +302,18 @@ test("HTML, ZIP and folder imports plus website ZIP export expose complete diagn
   assert.match(websiteExport, /record\\("website_export", \\{ area: "export", outcome: "success"/);
   assert.match(websiteExport, /record\\("website_export", \\{ area: "export", outcome: "error"/);
 });
+
+
+test("pre-publish quality audit records failures without replacing the current report", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  const start = source.indexOf("const runWebsiteAudit =");
+  const end = source.indexOf("\\n  };", start);
+  const handler = source.slice(start, end);
+  assert.match(handler, /try \\{/);
+  assert.match(handler, /record\\("quality_check", \\{ area: "quality", outcome: "success"/);
+  assert.match(handler, /catch \\(error\\)/);
+  assert.match(handler, /record\\("quality_check", \\{ area: "quality", outcome: "error", reasonCode: "unknown"/);
+  assert.match(handler, /Pre-publish check could not be completed/);
+  assert.doesNotMatch(handler, /setQualityReport\\(\\[\\]\\)/);
+});
