@@ -2188,3 +2188,11 @@ At the end of every session append:
 - Extended `src/WebsiteStudio.jsx` in commit `8945f2884fd64c8b9322c6a8eb348a6391462bf4`: local Save now records empty-name validation failures and overwrite cancellations; Cloud Save records project-size validation and size-estimation failures. The records contain only the fixed operation name, coarse area, enum outcome/reason and bounded duration—never project names, project contents or credentials.
 - Updated the granular task register in commit `82a55765b80c6ab8d7af8921d938ed1b0783d59f`. WS-008 remains IN PROGRESS; no tests/build/Preview run, per the deferred verification phase.
 - PR #13 remains open/draft/unmerged. Production, Nexus and paid resources remain unchanged.
+
+
+## 2026-12-12 — WS-008 focused diagnostics regression coverage added
+
+- Re-read the active branch source, diagnostics module, current diagnostics UI and existing tests. The authoritative granular register identifies WS-008 as IN PROGRESS; WS-007/WS-ED-007 manual accessibility acceptance remains open, and WS-006 manual recovery acceptance remains open.
+- Added `tests/website-studio-performance-diagnostics.test.js` in commit `061935528ab5f3bd8ede4192cfaa42e1ba737928`. The six tests cover event allowlists, bounded memory, privacy exclusions, duration clamping, clear behavior, budget statuses and the copied report cap.
+- Updated the granular register in the immediately following documentation commit. This checkpoint records implementation/test authoring only; no test, build or Preview result is claimed. Consolidated testing remains deferred until Website Studio development is complete.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Production `main`, Production D1, DNS, secrets, Nexus and paid resources were not changed. Next: continue WS-008 development and source/privacy review.
