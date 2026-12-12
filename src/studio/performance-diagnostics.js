@@ -157,7 +157,12 @@ export function observeWebsiteStudioPerformance(onMetric) {
     publish("longTaskTotalMs", latest.longTaskTotalMs);
   });
 
-  const navigation = globalThis.performance.getEntriesByType?.("navigation")?.[0];
+  let navigation = null;
+  try {
+    navigation = globalThis.performance.getEntriesByType?.("navigation")?.[0] ?? null;
+  } catch {
+    // Navigation Timing can be unavailable or blocked in embedded browser contexts.
+  }
   if (navigation) {
     const responseStart = finiteNonNegative(navigation.responseStart);
     const navigationStart = finiteNonNegative(navigation.startTime);
