@@ -2257,3 +2257,11 @@ At the end of every session append:
 - Exact-head GitHub Actions Run #2209 (`48922752113`) completed SUCCESS: **590/590 tests PASS, 0 failed**; dependency installation, Preview Access syntax, production asset build and protected Cloudflare Preview smoke all passed.
 - This is an automated source/build/Preview smoke checkpoint, not full Website Studio acceptance. WS-008 remains IN PROGRESS pending integrated baseline, final privacy/source review and browser/device acceptance.
 - Owner's sequence remains unchanged: finish all Website Studio feature development to 100% before consolidated final testing/bug fixing. Nexus remains separate; PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/DNS/secrets/bindings and paid resources unchanged; ₹0 constraint preserved.
+
+
+## 2026-12-12 — WS-008 build baseline measured; budget-plugin regression suite added
+
+- Run #2209 (`48922752113`) on source commit `0b792f96ac509aff965dd0fc3471d48d1d6b0316` logged initial static JS **89.24 KiB gzip / 250 KiB target** and Website Studio lazy chunk(s) **125.41 KiB gzip / 350 KiB target**; both within target. Vite build time was 2.87 s.
+- Added `tests/website-studio-performance-budget.test.js` covering initial static dependency graph calculation, separate lazy Website Studio chunk measurement, missing chunk reporting and non-blocking advisory warnings when over budget.
+- Updated the performance task evidence and this ledger. New exact-head CI is pending; no pass is claimed for the newly added test file yet.
+- Runtime performance on representative Android/desktop devices, cold/warm comparisons and Preview acceptance remain open. WS-008 remains IN PROGRESS; final consolidated testing stays deferred until Website Studio feature development reaches 100%.

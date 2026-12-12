@@ -38,7 +38,7 @@ A copied report must identify itself as local/not sent and include only aggregat
 
 - `src/studio/performance-diagnostics.js` defines measurable budgets, bounded allowlisted events, aggregate browser timing observation (TTFB, FCP, LCP, Event Timing interaction proxy, CLS and long tasks) and a privacy-filtered report builder. TTFB/FCP are context metrics only; no unverified pass threshold is assigned.
 - Integrated into `src/WebsiteStudio.jsx`: editor-ready timing, aggregate browser metrics, in-memory operation events, a local diagnostics panel, explicit copy/clear actions, and Tool Guide privacy disclosure. Major local/cloud save/load, JSON/HTML/ZIP/folder import, Website ZIP export, Cloud Version Restore, Quality Check and Publish operations are instrumented.
-- The diagnostics panel now shows the latest Save operation duration/outcome and Quality Check duration/outcome against their advisory targets. Save operation duration is explicitly a proxy for feedback latency, not a measurement of UI paint or screen-reader announcement timing.
+- The diagnostics panel shows the latest Save and Quality Check duration/outcome against advisory targets, plus the latest Project Load/Restore, Website Import, Website Export and Publish/Update outcome and duration. Save operation duration is explicitly a proxy for feedback latency, not a measurement of UI paint or screen-reader announcement timing.
 - Build-time gzip reporting is wired through `scripts/website-studio-performance-budget.js`; it reports initial static JS and Website Studio lazy chunk totals without failing the build.
 - Remaining development: finish source review, confirm instrumentation covers cancellation/error paths consistently, review measurement semantics and the diagnostics UI, then update the task register and traceability. Consolidated testing/bug fixing and manual browser/device acceptance remain separate gates after Website Studio development is complete.
 - Do not mark WS-008 complete until the integration is implemented. Consolidated testing and bug fixing remain deferred until the Website Studio development scope is complete, as directed by the owner.
@@ -64,3 +64,11 @@ A copied report must identify itself as local/not sent and include only aggregat
 - Added TTFB/FCP to the user-copyable allowlisted diagnostic report and displayed them in the local diagnostics panel as context metrics without assigning an unmeasured target.
 - TTFB is derived from the navigation timing responseStart minus startTime; FCP is read only from the buffered paint entry named first-contentful-paint. No URLs, resource names, DOM text or project data are collected.
 - This is source development only. No manual browser/device baseline or final performance acceptance is claimed; those measurements remain in the consolidated final test phase.
+
+
+## 2026-12-12 — Operation outcome summaries and first build baseline
+
+- The local diagnostics panel now exposes the latest Project Load/Restore, Website Import, Website Export and Publish/Update outcome/duration in addition to Save and Quality Check.
+- Exact-head Run #2209 (`48922752113`) reported initial static JavaScript at 89.24 KiB gzip / 250 KiB target and Website Studio lazy chunk(s) at 125.41 KiB gzip / 350 KiB target; both were within target. Build time: 2.87 seconds.
+- Added dedicated budget-plugin regression coverage for static dependency graph accounting, lazy Studio chunk identification, missing chunk reporting and advisory-only over-budget behavior. This new test addition requires its own exact-head CI.
+- These are build artifact measurements only. Do not claim Android/desktop runtime budgets are met until representative cold/warm device baselines and final acceptance are performed.
