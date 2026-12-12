@@ -2116,3 +2116,13 @@ For every task update, record:
 - WS-STO-022 and WS-STO-023 remain IMPLEMENTED — VALIDATION PENDING until exact-head CI confirms all tests, production build and protected Preview smoke. No new test total is claimed yet.
 - Next: validate exact head `2dbd50017d4a1e3fba7976a79618d20ef7646b1c`; if green, continue the remaining cloud project duplication/version lifecycle source audit and register only distinct confirmed requirements.
 - Safety: no Production main/D1, deployment, DNS, bindings, secrets, Nexus repo, paid resources or Cloudflare Access policy changed. PR #13 not merged or retargeted. Strict ₹0 preserved. Consolidated final QA remains deferred until Website Studio development requirements reach 100%.
+
+
+## 2026-12-12 — WS-STO-022/023 exact-head CI and protected Preview PASS
+
+- Latest documentation-updated feature-branch HEAD: `d80a69c289f0829213f4593f86a9761122c5076e`.
+- GitHub Actions Run #2334 (`48994651005`) completed SUCCESS on this exact HEAD. Regression suite: **621/621 PASS, 0 failed, 0 cancelled, 0 skipped**. Preview Access provisioner syntax PASS; Vite production build PASS (1660 modules, 2.88s); protected Cloudflare Preview smoke PASS (app shell present and isolated Preview D1/API health HTTP 200).
+- Gzip budgets: initial static JavaScript 89.24 KiB / 250 KiB; Website Studio lazy chunk 127.41 KiB / 350 KiB — both within target.
+- The corrected editor-side cloud history source guard passed. WS-STO-022 and WS-STO-023 source/test changes are now exact-head automated-CI validated. This does not replace deferred manual D1 corruption/failure-injection or browser/device acceptance, and it is not final consolidated QA or a 100% completion claim.
+- Next development action: continue the cloud project duplication/version lifecycle audit. Specifically verify duplicate identity isolation (fresh Website ID and Owner Key), clearing inherited publication/custom/shared-domain associations, and preserving the currently open editor if the new cloud save fails. Add a distinct permanent task only if this gap is not already registered.
+- Safety: PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/live deployment unchanged. No DNS, secrets, bindings, Nexus repo, paid resources or Access policy changes. Strict ₹0 preserved; final consolidated QA remains deferred until all Website Studio development requirements reach 100%.
