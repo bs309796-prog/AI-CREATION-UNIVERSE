@@ -2178,3 +2178,12 @@ For every task update, record:
 - Added regression coverage for a snapshot carrying a different Website ID. Expected behavior: HTTP 409, active project row unchanged, current version remains unchanged, and prior version history remains intact.
 - Test commit: `c4164f80c0d93a9938c976f0795a2d99c2d5e5b9`. WS-ACC-014 status IMPLEMENTED — UNVERIFIED pending exact-head CI and real Preview restore acceptance.
 - Next: exact-head CI, then continue version restore/retention edge-case audit. No Production D1 writes. PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge/deploy/paid resources; final consolidated QA deferred.
+
+
+## 2026-12-12 — WS-ACC-014 exact-head CI validation
+
+- Run #2359 (`48995676953`) exact HEAD `0b221085ad2565aee8f1b58e930bd6a861b825bf` completed SUCCESS: **625/625 tests PASS**, 0 failed/cancelled/skipped.
+- Preview Access provisioner syntax PASS; Vite production build PASS; protected Preview smoke PASS (app shell, built bundle, isolated Preview D1/API health HTTP 200).
+- Gzip: initial static JavaScript 89.24 KiB / 250 KiB; Website Studio lazy chunk 127.41 KiB / 350 KiB — within target.
+- WS-ACC-014 CI VALIDATED. The regression covers a cross-project/mismatched Website ID snapshot; live manual restore acceptance remains pending.
+- Next: inspect version retention boundaries, duplicate snapshot handling and restore behavior at retention limit. Production main/D1 unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; no merge/deploy/paid resources.
