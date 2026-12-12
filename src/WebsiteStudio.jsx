@@ -2521,10 +2521,7 @@ export default function WebsiteStudio({ onBack }) {
 
   const importReusableComponent = async event => {
     const file = event.target.files?.[0];
-    if (!file) {
-      diagnosticsRef.current?.record("website_import", { area: "import", outcome: "cancelled", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
-      return;
-    }
+    if (!file) return;
     try {
       if (file.size <= 0 || file.size > 256 * 1024) {
         throw new Error("Reusable component JSON must be between 1 byte and 256 KB.");
@@ -3820,7 +3817,10 @@ export default function WebsiteStudio({ onBack }) {
   const importProject = async (event) => {
     const startedAt = globalThis.performance?.now?.() ?? Date.now();
     const file = event.target.files?.[0];
-    if (!file) return;
+    if (!file) {
+      diagnosticsRef.current?.record("website_import", { area: "import", outcome: "cancelled", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+      return;
+    }
     try {
       if (file.size > 10 * 1024 * 1024) {
         throw new Error("Project file is larger than 10 MB.");
@@ -3893,7 +3893,10 @@ export default function WebsiteStudio({ onBack }) {
   const importExistingHTML = async (event) => {
     const startedAt = globalThis.performance?.now?.() ?? Date.now();
     const file = event.target.files?.[0];
-    if (!file) return;
+    if (!file) {
+      diagnosticsRef.current?.record("website_import", { area: "import", outcome: "cancelled", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+      return;
+    }
     try {
       if (file.size > 5 * 1024 * 1024) {
         throw new Error("HTML file is larger than 5 MB.");
@@ -3997,7 +4000,10 @@ export default function WebsiteStudio({ onBack }) {
   const importExistingWebsiteZip = async event => {
     const startedAt = globalThis.performance?.now?.() ?? Date.now();
     const file = event.target.files?.[0];
-    if (!file) return;
+    if (!file) {
+      diagnosticsRef.current?.record("website_import", { area: "import", outcome: "cancelled", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+      return;
+    }
     try {
       const imported = await prepareWebsiteZipImport(file, {
         JSZip, DOMParserCtor: DOMParser, safeLinkTarget, safeImageSource
