@@ -161,7 +161,7 @@ test("local version snapshots recover malformed tails and allocate the next safe
     savedAt: "2026-12-12T00:00:00.000Z",
     project: { id: "current" }
   });
-  assert.equal(result.skippedCount, 3);
+  assert.equal(result.skippedCount, 4);
 });
 
 test("local version snapshots retain only the latest five and reject unsafe version overflow", () => {
