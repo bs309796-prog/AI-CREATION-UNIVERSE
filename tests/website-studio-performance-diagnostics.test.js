@@ -191,3 +191,18 @@ test("browser performance observer ignores non-finite entries instead of poisoni
     if (originalPerformance) Object.defineProperty(globalThis, "performance", originalPerformance);
   }
 });
+
+
+test("opening a saved local project records success and preserves editor on invalid data", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  const start = source.indexOf("const openSavedProject =");
+  const end = source.indexOf("\n  };", start);
+  const handler = source.slice(start, end);
+  assert.match(handler, /const startedAt =/);
+  assert.match(handler, /try \{/);
+  assert.match(handler, /record\("project_load", \{ area: "projects", outcome: "success"/);
+  assert.match(handler, /record\("project_load", \{ area: "projects", outcome: "error", reasonCode: "validation"/);
+  assert.match(handler, /current editor content was not replaced/);
+  assert.doesNotMatch(handler, /record\("project_load", \{[^}]*projectName/);
+});

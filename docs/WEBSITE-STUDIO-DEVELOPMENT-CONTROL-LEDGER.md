@@ -2296,3 +2296,10 @@ At the end of every session append:
 - Exact-head GitHub Actions Run #2214 (`48923632958`) completed SUCCESS: **594/594 tests PASS, 0 failed**; Preview Access syntax, production asset build and protected Cloudflare Preview smoke passed.
 - Build sizes: initial static JS **89.24 KiB gzip / 250 KiB target**; Website Studio lazy chunk **125.49 KiB gzip / 350 KiB target**; both within target. Build completed in **1.90 s**.
 - This verifies the source/test/build/Preview smoke checkpoint only. Runtime Android/desktop cold/warm performance, manual privacy review and device acceptance remain open. WS-008 stays IN PROGRESS; final consolidated acceptance remains deferred until all feature development is complete.
+
+
+## 2026-12-12 — Saved-project chooser diagnostics and safe failure handling
+
+- Added operation timing/outcome telemetry for opening a saved project from the My Projects list; this chooser path was distinct from the Load Local prompt and was previously not recorded.
+- Invalid local project data is now caught before the editor replacement call; the user receives recovery guidance and the existing editor remains intact.
+- Added a focused regression assertion for success/error event records and the no-replacement failure message. Exact-head CI pending.

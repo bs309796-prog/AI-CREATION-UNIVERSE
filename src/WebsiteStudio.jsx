@@ -3610,16 +3610,23 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const openSavedProject = (name) => {
+    const startedAt = globalThis.performance?.now?.() ?? Date.now();
     const entry = savedProjects.find(item => item.name === name);
     if (!entry) return;
-    const loaded = normalizeWebsite(entry.project, website);
-    replaceWebsiteAndResetHistory(loaded);
-    setProjectName(name);
-    setActivePageId(loaded.pages[0]?.id || null);
-    setActiveSectionId(null);
-    setInboxActivated(false);
-    setShowProjects(false);
-    setMessage(`Opened "${name}" from this device.`);
+    try {
+      const loaded = normalizeWebsite(entry.project, website);
+      replaceWebsiteAndResetHistory(loaded);
+      setProjectName(name);
+      setActivePageId(loaded.pages[0]?.id || null);
+      setActiveSectionId(null);
+      setInboxActivated(false);
+      setShowProjects(false);
+      diagnosticsRef.current?.record("project_load", { area: "projects", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+      setMessage(`Opened "${name}" from this device.`);
+    } catch {
+      diagnosticsRef.current?.record("project_load", { area: "projects", outcome: "error", reasonCode: "validation", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+      setMessage("Could not open the saved project. Its local data may be damaged; the current editor content was not replaced.");
+    }
   };
 
   const renameSavedProject = (name) => {

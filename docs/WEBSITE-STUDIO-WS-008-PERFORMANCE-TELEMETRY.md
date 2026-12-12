@@ -86,3 +86,10 @@ A copied report must identify itself as local/not sent and include only aggregat
 - Exact-head Run #2214 (`48923632958`) verified the non-finite PerformanceObserver guard: **594/594 tests PASS, 0 failed**; production asset build and protected Cloudflare Preview smoke passed.
 - Current CI build reported initial static JS 89.24 KiB gzip / 250 KiB target and Website Studio lazy chunk 125.49 KiB gzip / 350 KiB target; both within target. Build time 1.90 s.
 - This does not replace representative Android/desktop runtime baselines or manual acceptance.
+
+
+## 2026-12-12 — Saved-project chooser operation coverage
+
+- The My Projects saved-project Open action now records success or validation failure using only the allowlisted `project_load` event, coarse area/outcome, and duration.
+- Normalization failures are caught before the editor is replaced; the current editor remains unchanged and the UI displays safe recovery guidance. Project names and content are not included in diagnostics.
+- Focused regression coverage added; exact-head CI pending.
