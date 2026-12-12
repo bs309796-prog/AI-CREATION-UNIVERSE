@@ -512,7 +512,7 @@ export function parseMediaRightsManifest(value) {
 
 export function restoreImportedMediaRights(value, importedAssets) {
   const normalizedManifest = normalizeImportedMediaRightsManifest(value);
-  const manifestRecordCount = (normalizedManifest.match(/^Asset ID:\\s*/gim) || []).length;
+  const manifestRecordCount = (normalizedManifest.match(/^Asset ID:\s*/gim) || []).length;
   const records = parseMediaRightsManifest(normalizedManifest);
   const byId = new Map(records.map(record => [record.id, record]));
   const mediaLibraryAssets = [];
