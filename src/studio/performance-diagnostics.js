@@ -94,7 +94,7 @@ export function observeWebsiteStudioPerformance(onMetric) {
   }
 
   const observers = [];
-  const latest = { lcpMs: null, worstInteractionMs: null, cls: 0, longTaskCount: 0, longTaskTotalMs: 0 };
+  const latest = { firstContentfulPaintMs: null, lcpMs: null, worstInteractionMs: null, cls: 0, longTaskCount: 0, longTaskTotalMs: 0 };
   const publish = (name, value) => onMetric({ name, value: safeMetric(value, 3) });
 
   const observe = (type, callback) => {
@@ -108,6 +108,13 @@ export function observeWebsiteStudioPerformance(onMetric) {
       // Unsupported observer options are a non-fatal diagnostics limitation.
     }
   };
+
+  observe("paint", entries => {
+    for (const entry of entries) {
+      if (entry.name === "first-contentful-paint") latest.firstContentfulPaintMs = entry.startTime;
+    }
+    if (latest.firstContentfulPaintMs !== null) publish("firstContentfulPaintMs", latest.firstContentfulPaintMs);
+  });
 
   observe("largest-contentful-paint", entries => {
     for (const entry of entries) latest.lcpMs = entry.startTime;
@@ -138,6 +145,9 @@ export function observeWebsiteStudioPerformance(onMetric) {
 
   const navigation = globalThis.performance.getEntriesByType?.("navigation")?.[0];
   if (navigation) {
+    if (navigation.responseStart > 0) {
+      publish("timeToFirstByteMs", navigation.responseStart - navigation.startTime);
+    }
     publish("domContentLoadedMs", navigation.domContentLoadedEventEnd);
     publish("loadEventMs", navigation.loadEventEnd);
   }
@@ -170,7 +180,7 @@ export function getWebsiteStudioPerformanceBudgetStatus(metrics = {}) {
  */
 export function buildWebsiteStudioDiagnosticReport({ metrics = {}, events = [] } = {}) {
   const safeMetrics = {};
-  for (const name of ["domContentLoadedMs", "loadEventMs", "lcpMs", "worstInteractionMs", "cls", "longTaskCount", "longTaskTotalMs", "editorReadyMs"]) {
+  for (const name of ["timeToFirstByteMs", "firstContentfulPaintMs", "domContentLoadedMs", "loadEventMs", "lcpMs", "worstInteractionMs", "cls", "longTaskCount", "longTaskTotalMs", "editorReadyMs"]) {
     safeMetrics[name] = safeMetric(metrics[name], 3);
   }
   const safeEvents = events.slice(-100).filter(event => EVENT_NAMES.has(event?.name)).map(event => ({

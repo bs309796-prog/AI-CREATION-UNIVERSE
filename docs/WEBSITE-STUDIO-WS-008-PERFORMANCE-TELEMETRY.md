@@ -36,7 +36,7 @@ A copied report must identify itself as local/not sent and include only aggregat
 
 ## Implementation foundation
 
-- `src/studio/performance-diagnostics.js` defines measurable budgets, bounded allowlisted events, aggregate Web Vitals observation and a privacy-filtered report builder.
+- `src/studio/performance-diagnostics.js` defines measurable budgets, bounded allowlisted events, aggregate browser timing observation (TTFB, FCP, LCP, Event Timing interaction proxy, CLS and long tasks) and a privacy-filtered report builder. TTFB/FCP are context metrics only; no unverified pass threshold is assigned.
 - Integrated into `src/WebsiteStudio.jsx`: editor-ready timing, aggregate browser metrics, in-memory operation events, a local diagnostics panel, explicit copy/clear actions, and Tool Guide privacy disclosure. Major local/cloud save/load, JSON/HTML/ZIP/folder import, Website ZIP export, Cloud Version Restore, Quality Check and Publish operations are instrumented.
 - The diagnostics panel now shows the latest Save operation duration/outcome and Quality Check duration/outcome against their advisory targets. Save operation duration is explicitly a proxy for feedback latency, not a measurement of UI paint or screen-reader announcement timing.
 - Build-time gzip reporting is wired through `scripts/website-studio-performance-budget.js`; it reports initial static JS and Website Studio lazy chunk totals without failing the build.
@@ -56,3 +56,11 @@ A copied report must identify itself as local/not sent and include only aggregat
 - `scripts/website-studio-performance-budget.js` adds an advisory Vite production-build plugin. It gzip-compresses emitted JavaScript chunks and reports the initial static-import graph against 250 KiB and the chunk containing `src/WebsiteStudio.jsx` against 350 KiB.
 - The plugin is advisory and does not fail builds. It emits only size totals/status in build logs; it does not upload reports or include source contents/project/user data.
 - A final build is still required to establish actual sizes. If Website Studio is not emitted as its own chunk, the plugin reports that the Studio-specific budget could not be measured rather than inventing a value.
+
+
+## 2026-12-12 — Navigation and first-content paint context metrics
+
+- Extended the local performance observer to capture navigation Time to First Byte (TTFB) and First Contentful Paint (FCP), in addition to the existing LCP, Event Timing interaction proxy, CLS and long-task aggregates.
+- Added TTFB/FCP to the user-copyable allowlisted diagnostic report and displayed them in the local diagnostics panel as context metrics without assigning an unmeasured target.
+- TTFB is derived from the navigation timing responseStart minus startTime; FCP is read only from the buffered paint entry named first-contentful-paint. No URLs, resource names, DOM text or project data are collected.
+- This is source development only. No manual browser/device baseline or final performance acceptance is claimed; those measurements remain in the consolidated final test phase.

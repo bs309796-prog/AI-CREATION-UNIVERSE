@@ -2233,3 +2233,10 @@ At the end of every session append:
 - Read-only tree review confirms those 26 Nexus runtime paths are absent from the active PR #13 branch. The standalone Nexus private repository was not accessed or modified.
 - Cross-project cleanup status: DONE on this ACU development branch. Website Studio feature development is NOT complete; WS-008 and other granular requirements remain open. Full final acceptance/testing remains deferred until the complete Website Studio development scope reaches 100%.
 - PR #13 remains OPEN/DRAFT/UNMERGED. Production main, live site, Production D1, DNS, secrets, bindings and paid resources remain unchanged.
+
+
+## 2026-12-12 — WS-008 TTFB and FCP context metrics
+
+- Extended the privacy-first browser observer with navigation TTFB and First Contentful Paint (FCP), preserving existing LCP, interaction proxy, CLS and long-task metrics.
+- Added both values to the allowlisted copied report and the local diagnostics panel. They are labelled context metrics with no invented pass threshold.
+- No manual device measurement or final performance acceptance is claimed; these remain deferred to the consolidated test phase after Website Studio feature development reaches 100%.
