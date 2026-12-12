@@ -695,7 +695,7 @@ test("cloud project API stores media fields intact while excluding the private O
   assert.match(cloudApi, /const \{ ownerKey: ignoredOwnerKey, \.\.\.safeProject \} = project/);
   assert.match(cloudApi, /const projectJson = JSON\.stringify\(safeProject\)/);
   assert.match(cloudApi, /project_json, created_at\)[\s\S]*?SELECT project_id, current_version, project_json/);
-  assert.match(cloudApi, /const restoredProject = JSON\.parse\(snapshot\.project_json\)/);
+  assert.match(cloudApi, /let restoredProject;[\s\S]*?restoredProject = JSON\.parse\(snapshot\.project_json\)/);
   assert.match(cloudApi, /project: restoredProject/);
 });
 
@@ -721,7 +721,7 @@ test("editing a media asset cannot bypass duplicate or embedded-data storage lim
 
 test("cloud version history filters malformed, duplicate and unbounded records", async () => {
   const cloudApi = await readFile(new URL("../functions/api/cloud-project.js", import.meta.url), "utf8");
-  assert.match(cloudApi, /const seenVersions = new Set\(\);[\s\S]*?Number\.isSafeInteger\(version\)[\s\S]*?Date\.parse\(row\.created_at\)[\s\S]*?seenVersions\.has\(version\)/);
+  assert.match(cloudApi, /const seenVersions = new Set\(\);[\s\S]*?Date\.parse\(row\.created_at\)[\s\S]*?Number\.isSafeInteger\(version\)[\s\S]*?seenVersions\.has\(version\)/);
   assert.match(cloudApi, /if \(versions\.length >= MAX_VERSIONS\) break/);
   assert.match(websiteStudioSource, /const seenVersions = new Set\(\);[\s\S]*?Number\.isSafeInteger\(version\)[\s\S]*?Date\.parse\(entry\?\.savedAt\)[\s\S]*?safeVersions\.length >= 20/);
 });
