@@ -18,7 +18,7 @@ import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
 import { safeImageSource } from "./studio/website-images.js";
 import { renderWebsiteMediaMarkup } from "./studio/website-media-markup.js";
-import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, stableMediaId, safeVideoUrl, safeAudioUrl, safeVideoCaptionsUrl, canReuseEmbeddedImage, getEmbeddedImagePayloadSize, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite, pruneMediaFolderAssignments, pruneMediaMetadataAssignments, buildMediaRightsManifest, buildExportedMediaRightsManifest, normalizeImportedMediaRightsManifest } from "./studio/media-library.js";
+import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, stableMediaId, restoreImportedMediaRights, safeVideoUrl, safeAudioUrl, safeVideoCaptionsUrl, canReuseEmbeddedImage, getEmbeddedImagePayloadSize, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite, pruneMediaFolderAssignments, pruneMediaMetadataAssignments, buildMediaRightsManifest, buildExportedMediaRightsManifest, normalizeImportedMediaRightsManifest } from "./studio/media-library.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify } from "./studio/website-normalization.js";
@@ -3978,6 +3978,7 @@ export default function WebsiteStudio({ onBack }) {
   const applyImportedWebsite = (imported, sourceLabel) => {
     const startedAt = globalThis.performance?.now?.() ?? Date.now();
     const fresh = starterWebsite();
+    const restoredMedia = restoreImportedMediaRights(imported.mediaRightsManifest, imported.mediaAssets);
     const next = normalizeWebsite({
       ...fresh,
       name: imported.name,
@@ -3993,6 +3994,8 @@ export default function WebsiteStudio({ onBack }) {
         js: "",
         react: ""
       },
+      mediaLibraryAssets: restoredMedia.mediaLibraryAssets,
+      mediaMetadata: restoredMedia.mediaMetadata,
       importedMediaRightsManifest: normalizeImportedMediaRightsManifest(imported.mediaRightsManifest),
       pages: [{
         id: makeId(),
@@ -4017,7 +4020,7 @@ export default function WebsiteStudio({ onBack }) {
     setCustomDomainResult(null);
     setCustomDomainInput("");
     const rightsManifestNotice = imported.mediaRightsManifest
-      ? " The imported package included MEDIA-RIGHTS.txt. Its rights records are not automatically matched to imported media; keep the original manifest and review/apply attribution manually."
+      ? ` MEDIA-RIGHTS.txt: safely restored ${restoredMedia.restoredCount} exact asset-ID match(es) from ${restoredMedia.manifestRecordCount} record(s); ${restoredMedia.unmatchedCount} unmatched record(s) remain retained for manual review. No name-based or approximate matching was used.`
       : "";
     diagnosticsRef.current?.record("website_import", { area: "import", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
     setMessage(`${sourceLabel} imported as a new project. ${imported.importedAssetCount} local asset(s) were embedded.${rightsManifestNotice} ${imported.warnings.join(" ")}`);
