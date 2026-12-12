@@ -1518,3 +1518,13 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Source commit: `c77eca0d12653f47355be2543bc8bfaffae4897a`; test commit: `1ac1e20b813be53d29616508dfa8c745ea155f84`.
 - Exact-head validation is pending. Run #2415 for the source-only commit was cancelled by the immediate test commit; Run #2416 was created on the test commit and was PENDING at this checkpoint. Do not claim a test total, build, or Preview result until the final exact-head workflow completes.
 - WS-008 remains IN PROGRESS. This source/test increment does not establish Android/desktop runtime baselines or manual Preview/device acceptance. Owner-facing Step 1 remains ACTIVE; Step 2 NOT STARTED. PR #13 remains OPEN/DRAFT/UNMERGED; Production `main`, Production D1 and live deployment unchanged; strict ₹0; no merge, paid resources, DNS, secrets or production changes.
+
+
+## 2026-12-12 — WS-008 CLS regression review and test correction
+
+- Continued from the CLS session-window diagnostics increment. During independent review of the newly added tests, found two test-harness defects before accepting CI: the observer callback was selected by array position rather than its observed entry type, and the five-second session-boundary test expected 0.08 even though the correct largest session for its timestamps is 0.05 (the >1-second gaps split the entries into separate sessions; the final two shifts form a 0.05 session).
+- Corrected both tests to select the observer whose type is layout-shift; corrected the expected largest session value to 0.05. Production source behavior unchanged by this test-only correction.
+- Test correction commit: `fcfb9df5042321513e7d93ea7900df351e5e6249`.
+- Cloudflare Pages check for this exact commit is IN PROGRESS (check run `150739839415`). Exact-head GitHub Actions validation is not yet confirmed; do not report tests/build/Preview as passing until logs/results are inspected.
+- Previous Run #2419 (`49007860164`) remains pending on earlier docs-only HEAD `2d2d49376d3710788e363e80ea8f5a336b897a53`; it does not validate the corrected test commit. WS-008 remains IN PROGRESS.
+- This correction is recorded in the database diary now; update the Ledger and Granular Register after exact-head validation. PR #13 remains OPEN/DRAFT/UNMERGED; Production `main`, Production D1 and live deployment unchanged; strict ₹0; no merge, paid resources, DNS, secrets or Production changes.
