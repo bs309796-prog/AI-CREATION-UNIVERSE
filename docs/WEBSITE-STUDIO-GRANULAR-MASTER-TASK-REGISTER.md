@@ -130,7 +130,7 @@ Then: consolidated Testing, Bug Fixing, Accessibility, Performance, Security Aud
 | WS-ACC-010 | Project backups, version limits and disaster recovery | IMPLEMENTED — UNVERIFIED | Version retention source recorded; restore drills pending |
 | WS-ACC-011 | Cloud duplication isolation: fresh project identity/Owner Key, clear deployment/domain associations, and preserve active editor on failed save | IMPLEMENTED — UNVERIFIED | Editor flow guard plus server-side separate-ID/Owner-Key/version/inbox-isolation test; exact-head CI #2341 passes 623/623. Real Preview duplicate/failure acceptance pending. |
 | WS-ACC-012 | Server-side cloud duplicate isolation: independently authorize and persist a duplicated project under its own Website ID, Owner Key hash, inbox owner and version lineage without changing the original | IMPLEMENTED — CI VALIDATED | Run #2345 (`48995210981`): 623/623 PASS; build and protected Preview smoke PASS. Preview duplicate CRUD/manual Owner Key acceptance remains pending. |
-| WS-ACC-013 | Cloud save transaction failure recovery: project row, inbox-owner record and version snapshot remain consistent when any D1 batch statement fails | IMPLEMENTED — CI VALIDATED | Run #2352 (`48995449142`) exact-head CI: 624/624 PASS, production build PASS, protected Preview smoke and isolated Preview D1 health HTTP 200. Test-double failure injection only; live D1 failure injection is not performed.
+| WS-ACC-013 | Cloud save transaction failure recovery: project row, inbox-owner record and version snapshot remain consistent when any D1 batch statement fails | IMPLEMENTED — CI VALIDATED | Run #2352 (`48995449142`) exact-head CI: 624/624 PASS, production build PASS, protected Preview smoke and isolated Preview D1 health HTTP 200. Test-double failure injection only; live D1 failure injection is not performed.\n| WS-ACC-019 | Cloud restore transaction failure recovery: project row, inbox-owner record and version snapshot remain consistent when a D1 batch statement fails | IMPLEMENTED — UNVERIFIED | New rollback regression injects failure after project UPDATE; exact-head CI and isolated Preview acceptance pending. Test-double only; no live D1 failure injection.
 
 ### 05 — AI generation and editing
 | ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
@@ -2229,3 +2229,11 @@ For every task update, record:
 - WS-ACC-017 concurrent Cloud Save and WS-ACC-018 concurrent Cloud Restore now return transaction-scoped version values via D1 `RETURNING current_version`; both dedicated concurrency tests PASS.
 - Scope is automated CI and protected Preview smoke; live production D1 concurrency and manual failure injection are NOT claimed complete.
 - Next resume: duplicate version lineage, snapshot retention boundary (20 newest snapshots), restore-after-retention and malformed/duplicate history row behavior; then manual Preview/browser/device acceptance. Production main/D1/live deployment unchanged; PR #13 unmerged; ₹0 policy maintained.
+
+
+## 2026-12-12 — WS-ACC-019 cloud restore transaction failure recovery
+
+- Audited the restore write path: active project update, inbox-owner site-name update, new version snapshot and 20-version retention cleanup execute in one D1 batch.
+- Added a dedicated injected-failure regression that throws after the project UPDATE and before the inbox-owner update. It asserts HTTP 500 and exact rollback of the active project row, version history and inbox-owner record.
+- This is a transactional test-double simulation of D1 batch rollback, not live Production/Preview D1 fault injection. Exact-head CI is pending; status remains IMPLEMENTED — UNVERIFIED until CI passes.
+- Next: verify exact-head tests/build/protected Preview smoke; then continue project lifecycle audit. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/live deployment untouched; strict ₹0; no merge/deploy/paid resources.

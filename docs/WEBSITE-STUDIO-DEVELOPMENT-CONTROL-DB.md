@@ -1356,3 +1356,11 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - WS-ACC-017 Cloud Save and WS-ACC-018 Cloud Restore now return the version produced by their own atomic D1 batch via `RETURNING current_version`, rather than performing a subsequent read that could observe a later concurrent save/restore. Dedicated concurrent save and concurrent restore regressions both PASS.
 - This is CI/test-mock plus protected Preview smoke evidence; it is not a claim of live production D1 concurrency or manual D1 fault-injection testing.
 - Next audit: duplicate version lineage, snapshot retention boundary, restore-after-retention behavior, and malformed/duplicate snapshot rows. Then review remaining manual Preview/browser/device acceptance. No Production main/D1/live deployment changes; PR remains unmerged; strict ₹0 maintained.
+
+
+## 2026-12-12 — WS-ACC-019 cloud restore transaction failure recovery
+
+- Audited the restore write path: active project update, inbox-owner site-name update, new version snapshot and 20-version retention cleanup execute in one D1 batch.
+- Added a dedicated injected-failure regression that throws after the project UPDATE and before the inbox-owner update. It asserts HTTP 500 and exact rollback of the active project row, version history and inbox-owner record.
+- This is a transactional test-double simulation of D1 batch rollback, not live Production/Preview D1 fault injection. Exact-head CI is pending; status remains IMPLEMENTED — UNVERIFIED until CI passes.
+- Next: verify exact-head tests/build/protected Preview smoke; then continue project lifecycle audit. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/live deployment untouched; strict ₹0; no merge/deploy/paid resources.

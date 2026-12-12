@@ -2642,3 +2642,11 @@ At the end of every session append:
 - WS-ACC-017 concurrent Cloud Save and WS-ACC-018 concurrent Restore use transaction-scoped `RETURNING current_version`; both dedicated concurrency regressions PASS.
 - Evidence scope: CI simulation and protected Preview smoke only; no claim of live production D1 race testing or manual failure injection.
 - Next: audit duplicate version lineage, 20-snapshot retention boundary and restore-after-retention, then manual Preview/browser/device acceptance. Production unchanged; no merge/deploy; strict ₹0.
+
+
+## 2026-12-12 — WS-ACC-019 cloud restore transaction failure recovery
+
+- Audited the restore write path: active project update, inbox-owner site-name update, new version snapshot and 20-version retention cleanup execute in one D1 batch.
+- Added a dedicated injected-failure regression that throws after the project UPDATE and before the inbox-owner update. It asserts HTTP 500 and exact rollback of the active project row, version history and inbox-owner record.
+- This is a transactional test-double simulation of D1 batch rollback, not live Production/Preview D1 fault injection. Exact-head CI is pending; status remains IMPLEMENTED — UNVERIFIED until CI passes.
+- Next: verify exact-head tests/build/protected Preview smoke; then continue project lifecycle audit. PR #13 remains OPEN/DRAFT/UNMERGED; Production main/D1/live deployment untouched; strict ₹0; no merge/deploy/paid resources.

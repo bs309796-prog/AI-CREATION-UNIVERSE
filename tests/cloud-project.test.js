@@ -648,6 +648,37 @@ test("cloud save batch failure rolls back project, inbox owner and version snaps
   assert.deepEqual(contactOwners.get(PROJECT_ID), beforeOwner);
 });
 
+test("cloud restore batch failure rolls back project, inbox owner and version snapshot together", async () => {
+  const { db, projects, versions, contactOwners } = makeDatabase();
+  const first = await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  assert.equal(first.status, 201);
+  const secondProject = { ...PROJECT, name: "Cloud version to restore" };
+  const second = await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: secondProject }),
+    env: { DB: db }
+  });
+  assert.equal(second.status, 200);
+
+  const beforeProject = structuredClone(projects.get(PROJECT_ID));
+  const beforeVersions = structuredClone(versions.get(PROJECT_ID));
+  const beforeOwner = structuredClone(contactOwners.get(PROJECT_ID));
+
+  // Fail after the project UPDATE but before the inbox-owner update.
+  db.failBatchAt = 1;
+  const failed = await onRequestPost({
+    request: makeRequest({ action: "restore", projectId: PROJECT_ID, ownerKey: OWNER_KEY, version: 1 }),
+    env: { DB: db }
+  });
+
+  assert.equal(failed.status, 500);
+  assert.deepEqual(projects.get(PROJECT_ID), beforeProject);
+  assert.deepEqual(versions.get(PROJECT_ID), beforeVersions);
+  assert.deepEqual(contactOwners.get(PROJECT_ID), beforeOwner);
+});
+
 test("cloud restore rejects malformed or mismatched snapshots without changing the active project", async () => {
   const { db, projects, versions } = makeDatabase();
   const saved = await onRequestPost({
