@@ -1895,3 +1895,14 @@ For every task update, record:
 - The My Projects saved-project Open action now records bounded success/error operation diagnostics. Invalid saved data is caught before replacing the active editor, and a safe recovery message confirms the current editor content remains intact.
 - Build sizes: initial static JS **89.24 KiB gzip / 250 KiB target**; Studio lazy chunk **125.56 KiB gzip / 350 KiB target**, both within target. Build time **2.94 s**.
 - WS-008 remains IN PROGRESS pending source/privacy review and representative Android/desktop runtime/device acceptance.
+
+
+## 2026-12-12 — WS-008 navigation timing validation hardening (CI pending)
+
+- Continued the current WS-008 performance diagnostics source audit from the verified saved-project-open checkpoint (94e69f7008479501c938a726479ee83ca843af3a, Run #2216: 595/595 tests passed; build and protected Preview smoke passed).
+- Source review found the Navigation Timing path did not explicitly reject non-finite/negative responseStart, startTime, domContentLoadedEventEnd or loadEventEnd values before publishing TTFB/DCL/load metrics.
+- Hardened src/studio/performance-diagnostics.js to accept only finite, non-negative navigation values and to calculate TTFB only when both timestamps are valid and ordered.
+- Source commit: ac7fcd596ea7b97685e48e47f2594484e7c1021e. Added two focused regression tests (invalid/non-finite/negative entries are ignored; valid navigation timing values are reported) in test commit d734a5f729b3a7abe2b32b91918d90735648e3ad.
+- Exact-head GitHub Actions Run #2217 (48925252364) was created for the test commit and is PENDING at this checkpoint. No pass count or build/Preview success is claimed for this new head. The previous 595/595 result does not cover these two tests.
+- WS-008 remains IN PROGRESS. This increment does not complete Website Studio or authorize consolidated final QA, merge, production deployment, Access changes, or paid resources. PR #13 remains OPEN/DRAFT/UNMERGED; production main/D1, DNS, secrets and bindings unchanged; strict ₹0 preserved.
+- Next: inspect exact-head Run #2217 and fix any regression before selecting the next uncovered WS-008 diagnostics path. Continue Website Studio feature development only until 100%; record each increment in all three control documents.
