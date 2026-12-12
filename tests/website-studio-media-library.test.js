@@ -650,7 +650,9 @@ test("embedded image quota counts custom-code HTML, CSS, JS and React data URIs"
       react: 'const preview = "' + imageData + '";'
     }
   };
-  assert.equal(getEmbeddedImagePayloadSize(website), imageData.length * 4);
-  assert.equal(canReuseEmbeddedImage(website, "missing", "image", "data:image/png;base64,AAAA", imageData.length * 4 + 10), true);
-  assert.equal(canReuseEmbeddedImage(website, "missing", "image", "data:image/png;base64,AAAA", imageData.length * 4), false);
+  const incoming = "data:image/png;base64,AAAA";
+  const currentSize = imageData.length * 4;
+  assert.equal(getEmbeddedImagePayloadSize(website), currentSize);
+  assert.equal(canReuseEmbeddedImage(website, "missing", "image", incoming, currentSize + incoming.length), true);
+  assert.equal(canReuseEmbeddedImage(website, "missing", "image", incoming, currentSize + incoming.length - 1), false);
 });
