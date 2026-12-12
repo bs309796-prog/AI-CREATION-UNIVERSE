@@ -112,3 +112,18 @@ test("local project delete treats history cleanup failure as a non-fatal partial
   assert.match(handler, /historyCleanupWarning = " Its old local version history could not be cleared from device storage\."/);
   assert.match(handler, /setMessage\("Local saved copy deleted\. Cloud copy and published website are unchanged\." \+ historyCleanupWarning\)/);
 });
+
+
+test("version history restore isolates malformed entries and preserves the active editor", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  const start = source.indexOf("const restoreHistoryVersion =");
+  const end = source.indexOf("\\n  };", start);
+  const handler = source.slice(start, end);
+  const normalize = handler.indexOf("const restored = normalizeWebsite(entry.project, website)");
+  const commit = handler.indexOf("replaceWebsiteAndResetHistory(restored)");
+  const recovery = handler.indexOf("Could not restore this version. Its local history entry may be damaged; the current editor content was not replaced.");
+  assert.ok(normalize >= 0 && commit > normalize, "history entry must normalize before editor replacement");
+  assert.ok(handler.indexOf("try {") < normalize && handler.indexOf("} catch {") > commit);
+  assert.ok(recovery > commit, "restore failures must show a non-destructive recovery message");
+  assert.match(handler, /outcome: "error", reasonCode: "validation"/);
+});
