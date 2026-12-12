@@ -3730,7 +3730,15 @@ export default function WebsiteStudio({ onBack }) {
       const historyKey = `acu-website-history-${slugify(name)}`;
       const raw = localStorage.getItem(historyKey);
       const history = raw ? JSON.parse(raw) : [];
-      setVersionHistory(Array.isArray(history) ? history.slice().reverse() : []);
+      const validHistory = Array.isArray(history)
+        ? history.filter(entry => entry && typeof entry === "object" && !Array.isArray(entry) &&
+          Number.isSafeInteger(entry.version) && entry.version > 0 &&
+          entry.project && typeof entry.project === "object" && !Array.isArray(entry.project))
+        : [];
+      setVersionHistory(validHistory.slice(-5).reverse());
+      if (!Array.isArray(history) || validHistory.length !== history.length) {
+        setMessage("Some damaged local version-history entries were skipped. Your current project was not changed.");
+      }
     } catch {
       setVersionHistory([]);
       setMessage("Could not read local version history.");
