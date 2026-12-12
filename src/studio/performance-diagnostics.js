@@ -159,11 +159,15 @@ export function observeWebsiteStudioPerformance(onMetric) {
 
   const navigation = globalThis.performance.getEntriesByType?.("navigation")?.[0];
   if (navigation) {
-    if (navigation.responseStart > 0) {
-      publish("timeToFirstByteMs", navigation.responseStart - navigation.startTime);
+    const responseStart = finiteNonNegative(navigation.responseStart);
+    const navigationStart = finiteNonNegative(navigation.startTime);
+    if (responseStart !== null && responseStart > 0 && navigationStart !== null && responseStart >= navigationStart) {
+      publish("timeToFirstByteMs", responseStart - navigationStart);
     }
-    publish("domContentLoadedMs", navigation.domContentLoadedEventEnd);
-    publish("loadEventMs", navigation.loadEventEnd);
+    const domContentLoaded = finiteNonNegative(navigation.domContentLoadedEventEnd);
+    const loadEvent = finiteNonNegative(navigation.loadEventEnd);
+    if (domContentLoaded !== null) publish("domContentLoadedMs", domContentLoaded);
+    if (loadEvent !== null) publish("loadEventMs", loadEvent);
   }
 
   return () => observers.forEach(observer => {
