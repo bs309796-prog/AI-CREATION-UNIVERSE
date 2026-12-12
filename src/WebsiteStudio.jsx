@@ -1479,6 +1479,7 @@ export default function WebsiteStudio({ onBack }) {
   const [performanceMetrics, setPerformanceMetrics] = useState({});
   const [diagnosticsNotice, setDiagnosticsNotice] = useState("");
   const diagnosticsRef = useRef(null);
+  const localAutosaveFailureNotifiedRef = useRef(false);
   const editorMountedAtRef = useRef(globalThis.performance?.now?.() ?? Date.now());
   if (!diagnosticsRef.current) diagnosticsRef.current = createWebsiteStudioDiagnostics();
   useEffect(() => {
@@ -1922,11 +1923,22 @@ export default function WebsiteStudio({ onBack }) {
     // Debounce device autosave so rapid typing does not synchronously serialize
     // the full project (including compressed images) on every keystroke.
     const timeoutId = window.setTimeout(() => {
-      persistCurrentWebsite(
+      const saved = persistCurrentWebsite(
         () => window.localStorage,
         website,
         error => console.warn("Could not persist the current Website Studio project:", error?.message || error)
       );
+      if (saved) {
+        localAutosaveFailureNotifiedRef.current = false;
+      } else if (!localAutosaveFailureNotifiedRef.current) {
+        localAutosaveFailureNotifiedRef.current = true;
+        diagnosticsRef.current?.record("project_save", {
+          area: "projects",
+          outcome: "error",
+          reasonCode: "quota"
+        });
+        setMessage("Device autosave failed because browser storage is full or unavailable. Your current editor content is still open, but the latest changes may not survive a reload. Download a private project backup before leaving, then free device storage and retry.", "warning");
+      }
     }, 250);
     return () => window.clearTimeout(timeoutId);
   }, [website]);
