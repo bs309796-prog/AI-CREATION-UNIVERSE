@@ -75,7 +75,7 @@ function makeDatabase() {
                 if (row) Object.assign(row, {
                   project_name, project_json, owner_user_id: owner_user_id || row.owner_user_id || null, current_version: row.current_version + 1, updated_at
                 });
-                return { success: true };
+                return { success: true, results: query.includes("RETURNING current_version") && row ? [{ current_version: row.current_version }] : [] };
               }
               if (query.startsWith("INSERT INTO website_contact_owners") && query.includes("SELECT project_id")) {
                 const [site_name, owner_key_hash, created_at, projectId] = values;
@@ -117,12 +117,12 @@ function makeDatabase() {
               if (query.startsWith("INSERT INTO website_cloud_projects") && query.includes("owner_user_id")) {
                 const [projectId, owner_key_hash, owner_user_id, project_name, project_json, created_at, updated_at] = values;
                 projects.set(projectId, { project_id: projectId, owner_key_hash, owner_user_id, project_name, project_json, current_version: 1, created_at, updated_at });
-                return { success: true };
+                return { success: true, results: query.includes("RETURNING current_version") ? [{ current_version: 1 }] : [] };
               }
               if (query.startsWith("INSERT INTO website_cloud_projects")) {
                 const [projectId, owner_key_hash, project_name, project_json, current_version, created_at, updated_at] = values;
                 projects.set(projectId, { project_id: projectId, owner_key_hash, project_name, project_json, current_version, created_at, updated_at });
-                return { success: true };
+                return { success: true, results: query.includes("RETURNING current_version") ? [{ current_version }] : [] };
               }
               if (query.startsWith("UPDATE website_contact_owners SET site_name")) {
                 const [site_name, projectId] = values;
@@ -183,23 +183,30 @@ function makeDatabase() {
       };
     },
     failBatchAt: -1,
+    batchQueue: Promise.resolve(),
     async batch(statements) {
-      const snapshots = [projects, versions, contactOwners, inboxRows, siteSettings].map(map =>
-        new Map([...map].map(([key, value]) => [key, structuredClone(value)]))
-      );
-      try {
-        for (let index = 0; index < statements.length; index++) {
-          if (index === this.failBatchAt) throw new Error("Injected D1 batch statement failure");
-          await statements[index].run();
+      const execute = async () => {
+        const snapshots = [projects, versions, contactOwners, inboxRows, siteSettings].map(map =>
+          new Map([...map].map(([key, value]) => [key, structuredClone(value)]))
+        );
+        try {
+          const results = [];
+          for (let index = 0; index < statements.length; index++) {
+            if (index === this.failBatchAt) throw new Error("Injected D1 batch statement failure");
+            results.push(await statements[index].run());
+          }
+          return results;
+        } catch (error) {
+          [projects, versions, contactOwners, inboxRows, siteSettings].forEach((target, index) => {
+            target.clear();
+            for (const [key, value] of snapshots[index]) target.set(key, value);
+          });
+          throw error;
         }
-        return [];
-      } catch (error) {
-        [projects, versions, contactOwners, inboxRows, siteSettings].forEach((target, index) => {
-          target.clear();
-          for (const [key, value] of snapshots[index]) target.set(key, value);
-        });
-        throw error;
-      }
+      };
+      const pending = this.batchQueue.then(execute);
+      this.batchQueue = pending.catch(() => {});
+      return pending;
     }
   };
   return { db, projects, versions, contactOwners, inboxRows, siteSettings, sessions };
@@ -233,6 +240,26 @@ test("cloud save creates a private project and first version", async () => {
   assert.equal(contactOwners.get(PROJECT_ID).site_name, "Demo Site");
   assert.ok(contactOwners.get(PROJECT_ID).owner_key_hash);
   assert.ok(sessions.includes("first-primary"));
+});
+
+test("concurrent cloud saves return the version committed by their own atomic batch", async () => {
+  const { db, projects, versions } = makeDatabase();
+  const first = { ...PROJECT, name: "Concurrent save A" };
+  const second = { ...PROJECT, name: "Concurrent save B" };
+  const responses = await Promise.all([
+    onRequestPost({
+      request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, projectName: first.name, project: first }),
+      env: { DB: db }
+    }),
+    onRequestPost({
+      request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, projectName: second.name, project: second }),
+      env: { DB: db }
+    })
+  ]);
+  const payloads = await Promise.all(responses.map(response => response.json()));
+  assert.deepEqual(payloads.map(item => item.version).sort((a, b) => a - b), [1, 2]);
+  assert.equal(projects.get(PROJECT_ID).current_version, 2);
+  assert.deepEqual(versions.get(PROJECT_ID).map(item => item.version).sort((a, b) => a - b), [1, 2]);
 });
 
 test("cloud saves advance versions atomically and retain only the newest 20 snapshots", async () => {

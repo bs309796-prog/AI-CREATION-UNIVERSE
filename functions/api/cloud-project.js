@@ -273,12 +273,14 @@ export async function onRequestPost({ request, env }) {
           SET project_name = ?, project_json = ?, owner_user_id = COALESCE(owner_user_id, ?),
               current_version = current_version + 1, updated_at = ?
           WHERE project_id = ?
+          RETURNING current_version
         `).bind(projectName, projectJson, (platformUser?.emailVerified ? platformUser.id : null), now, projectId));
       } else {
         statements.push(env.DB.prepare(`
           INSERT INTO website_cloud_projects
             (project_id, owner_key_hash, owner_user_id, project_name, project_json, current_version, created_at, updated_at)
           VALUES (?, ?, ?, ?, ?, 1, ?, ?)
+          RETURNING current_version
         `).bind(projectId, ownerKeyHash, (platformUser?.emailVerified ? platformUser.id : null), projectName, projectJson, now, now));
       }
 
@@ -313,25 +315,17 @@ export async function onRequestPost({ request, env }) {
           )
       `).bind(projectId, MAX_VERSIONS, projectId));
 
-      await env.DB.batch(statements);
-
-      const verificationDb = typeof env.DB.withSession === "function"
-        ? env.DB.withSession("first-primary")
-        : env.DB;
-      const saved = await verificationDb.prepare(`
-        SELECT current_version
-        FROM website_cloud_projects
-        WHERE project_id = ?
-        LIMIT 1
-      `).bind(projectId).first();
-      if (!saved) {
-        return reply({ success: false, error: "The cloud project changed during this save. Refresh the project list and try again." }, 409);
+      const batchResults = await env.DB.batch(statements);
+      // Read the version produced by this transaction, not a later concurrent save.
+      const savedVersion = Number(batchResults?.[0]?.results?.[0]?.current_version);
+      if (!Number.isSafeInteger(savedVersion) || savedVersion < 1) {
+        return reply({ success: false, error: "The cloud save completed but its version could not be confirmed. Refresh cloud history before retrying." }, 503);
       }
 
       return reply({
         success: true,
         action,
-        version: Number(saved.current_version),
+        version: savedVersion,
         savedAt: now,
         message: "Project saved securely to cloud storage."
       }, exists ? 200 : 201);
