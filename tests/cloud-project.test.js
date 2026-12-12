@@ -628,6 +628,53 @@ test("cloud delete keeps the project suspended and retryable when R2 cleanup fai
   assert.equal(siteSettings.get(PROJECT_ID).site_status, "suspended");
 });
 
+test("cloud delete retries safely after R2 partially deletes a batch and then throws", async () => {
+  const { db, projects, siteSettings } = makeDatabase();
+  await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  siteSettings.set(PROJECT_ID, { site_status: "published" });
+  const remaining = [
+    { key: `sites/${PROJECT_ID}/releases/first.html` },
+    { key: `sites/${PROJECT_ID}/releases/second.html` }
+  ];
+  let deleteCalls = 0;
+  const SITE_ASSETS = {
+    async list() { return { objects: [...remaining], truncated: false }; },
+    async delete(keys) {
+      deleteCalls++;
+      for (const key of keys.slice(0, 1)) {
+        const index = remaining.findIndex(object => object.key === key);
+        if (index !== -1) remaining.splice(index, 1);
+      }
+      if (deleteCalls === 1) throw new Error("R2 request failed after a partial delete");
+    }
+  };
+
+  const failed = await onRequestPost({
+    request: makeRequest({ action: "delete", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db, SITE_ASSETS }
+  });
+  const failedData = await failed.json();
+  assert.equal(failed.status, 503);
+  assert.equal(failedData.success, false);
+  assert.equal(projects.has(PROJECT_ID), true);
+  assert.equal(siteSettings.get(PROJECT_ID).site_status, "suspended");
+  assert.deepEqual(remaining.map(object => object.key), [`sites/${PROJECT_ID}/releases/second.html`]);
+
+  const retried = await onRequestPost({
+    request: makeRequest({ action: "delete", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db, SITE_ASSETS }
+  });
+  const retryData = await retried.json();
+  assert.equal(retried.status, 200);
+  assert.equal(retryData.success, true);
+  assert.equal(projects.has(PROJECT_ID), false);
+  assert.equal(remaining.length, 0);
+  assert.equal(deleteCalls, 2);
+});
+
 test("cloud delete refuses shared-hosting cleanup when its R2 binding is missing", async () => {
   const { db, projects } = makeDatabase();
   await onRequestPost({
