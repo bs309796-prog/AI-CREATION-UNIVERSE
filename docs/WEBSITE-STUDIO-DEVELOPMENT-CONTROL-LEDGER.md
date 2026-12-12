@@ -2403,3 +2403,12 @@ At the end of every session append:
 - The new tests cover embedded image URI quota tokenization across HTML/CSS/JS/React custom code, exclude surrounding markup/whitespace from the counted token, and assert media-rights field preservation across local/cloud save-load, version restore, duplication, private JSON import, and cloud API Owner Key exclusion.
 - The separate Cloudflare Pages PR Preview build was still reported as Building when this checkpoint was recorded; no Pages Preview deployment success is claimed from that separate check yet.
 - Website Studio remains in development, not 100% complete. PR #13 remains OPEN/DRAFT/UNMERGED; Production unchanged; no paid services/resources or Access-plan changes; strict ₹0 maintained. Consolidated final QA remains deferred until all development requirements are closed.
+
+
+## 2026-12-12 — WS-STO-016 visible local autosave quota recovery
+
+- Continued the registered storage/recovery audit. The autosave helper already caught localStorage quota/permission/serialization failures and retained the previous atomic localStorage value, but the active editor only wrote the failure to the browser console. A user could continue editing without realizing the latest changes would not survive reload.
+- Updated the active editor to detect the first failed autosave in a failure streak, record a bounded privacy-safe `project_save` / `projects` / `error` / `quota` diagnostic, and show a visible warning with the private-backup and device-storage recovery action. A successful autosave resets the notification latch so a later independent failure is surfaced again. Repeated failures in the same streak do not spam the user.
+- Added source regression coverage for the visible warning, one-warning-per-failure-streak behavior, recovery reset and privacy-safe diagnostic metadata. No project content, Owner Key, URL or error text is included in diagnostics.
+- Exact-head CI validation is pending; no new test total/build result is claimed until it completes.
+- PR #13 remains OPEN/DRAFT/UNMERGED; Production unchanged; no paid resources, Access-plan changes, production deployment or binding changes; strict ₹0 maintained. Final consolidated QA remains deferred until Website Studio development reaches 100%.
