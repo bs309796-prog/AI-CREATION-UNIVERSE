@@ -128,7 +128,8 @@ Then: consolidated Testing, Bug Fixing, Accessibility, Performance, Security Aud
 | WS-ACC-008 | Roles, permissions, team collaboration and sharing | PENDING | Define role model and secure sharing |
 | WS-ACC-009 | Project trash, restore, export/delete and retention | PENDING | Define lifecycle and data deletion semantics |
 | WS-ACC-010 | Project backups, version limits and disaster recovery | IMPLEMENTED — UNVERIFIED | Version retention source recorded; restore drills pending |
-| WS-ACC-011 | Cloud duplication isolation: fresh project identity/Owner Key, clear deployment/domain associations, and preserve active editor on failed save | IMPLEMENTED — UNVERIFIED | Existing duplication flow already creates fresh IDs/Owner Key and clears published/custom/shared-domain state; added focused source regression test in `e189db7e3d14a2c0b4e293f2b3c72a5e7b26c9d1`. Exact-head CI and real Preview duplicate/failure acceptance pending. |
+| WS-ACC-011 | Cloud duplication isolation: fresh project identity/Owner Key, clear deployment/domain associations, and preserve active editor on failed save | IMPLEMENTED — UNVERIFIED | Editor flow guard plus server-side separate-ID/Owner-Key/version/inbox-isolation test; exact-head CI #2341 passes 623/623. Real Preview duplicate/failure acceptance pending. |
+| WS-ACC-012 | Server-side cloud duplicate isolation: independently authorize and persist a duplicated project under its own Website ID, Owner Key hash, inbox owner and version lineage without changing the original | IMPLEMENTED — UNVERIFIED | Added API regression test in `tests/cloud-project.test.js`; verifies separate project rows, independent v1 histories, distinct inbox owner hashes, Owner Key omission from stored JSON, and independent authorized loads. Exact-head CI pending; Preview D1 runtime acceptance pending. |
 
 ### 05 — AI generation and editing
 | ID | Requirement / acceptance outcome | Initial status | Evidence / next action |
@@ -2135,3 +2136,11 @@ For every task update, record:
 - Added a focused regression test asserting those identity/deployment resets and the save-before-editor-replacement ordering, including the failure path that leaves the current editor untouched. Test commit: `e189db7e3d14a2c0b4e293f2b3c72a5e7b26c9d1`.
 - Registered permanent task WS-ACC-011 as IMPLEMENTED — UNVERIFIED. Exact-head CI, Preview duplicate acceptance, forced cloud-save failure preservation, and Owner Key/backup verification remain pending. No claim of runtime acceptance or completion.
 - Next: validate exact-head CI for WS-ACC-011; then continue the remaining cloud project duplication/version lifecycle audit. Production main/D1/deployment unchanged; PR #13 remains OPEN/DRAFT/UNMERGED; strict ₹0; no paid resources or external configuration changes.
+
+
+## 2026-12-12 — WS-ACC-011 exact-head validation and WS-ACC-012 server isolation
+
+- WS-ACC-011 exact-head GitHub Actions Run #2341 (`48994873323`) on `ee70f04674be7b660b691ece4e9116bf51b465d1` completed SUCCESS. Regression suite: **622/622 PASS**, 0 failed/cancelled/skipped; Preview Access provisioner syntax PASS; Vite production build PASS (1660 modules); protected Cloudflare Preview smoke PASS (app shell and isolated Preview D1/API health HTTP 200). Gzip: initial JavaScript 89.24 KiB / 250 KiB; Website Studio lazy chunk 127.41 KiB / 350 KiB, both within target.
+- Continued server-side duplicate lifecycle audit. Existing API writes project row, inbox owner and initial version snapshot in one D1 batch, removes Owner Key from stored project JSON, and maintains version lineage by project ID. Added WS-ACC-012 regression coverage proving a duplicate with a fresh Website ID and Owner Key is independently saved/authorized, has its own version-1 history and inbox owner hash, and does not change the original project.
+- Test commit: `03a0594e3500632791e6cfa3fa27895e349957d3`. WS-ACC-012 is IMPLEMENTED — UNVERIFIED pending exact-head CI and Preview D1 runtime acceptance.
+- Next: validate exact-head CI for WS-ACC-012, then continue auditing cloud save failure/atomicity and duplicate-version lifecycle. No Production D1 writes. PR #13 remains OPEN/DRAFT/UNMERGED; strict ₹0; no merge/deploy/paid services; consolidated final QA deferred until development inventory closure.
