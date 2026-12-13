@@ -1037,3 +1037,15 @@ No current localStorage Saved Projects or Cloud Project Index records were modif
 | Owner Key recovery after storage cleanup | re-entry inputs + explicit private-backup confirmation gate | Same exact-head Run #2524: SUCCESS | User workflow not yet manually tested | UI implemented; acceptance pending |
 
 No key cleanup runs automatically for Saved Projects/Cloud Index; explicit confirmation is required after private backups are secured. API consumers/Owner Inbox, import/export audit, and full cross-project/session lifecycle remain open. WS-SEC-001 remains IN PROGRESS.
+
+
+## 2026-12-13 — WS-SEC-001 session vault API and migration gate traceability
+
+| Requirement | Implementation | CI evidence | Runtime acceptance | State |
+|---|---|---|---|---|
+| Current autosave/history credential stripping | session vault + sanitized persistence helpers | Run #2530 (`49070761087`), commit `9879d3cc2d928f1c8bce848df45bf2081efac2d7`: SUCCESS; 676/676 pass | Browser reload/version restore not yet tested | CI VERIFIED; manual pending |
+| Saved Projects / Cloud Index migration | helper-backed read/write flows with explicit backup-confirmation gate | Same exact-head Run #2530: SUCCESS | Confirm backup, remove keys, reload and re-enter not yet tested | CI VERIFIED; manual pending |
+| Owner Key re-entry | local/cloud list input stores key only in session vault | Same exact-head Run #2530: SUCCESS | Invalid/valid key UX and actual cloud authorization need device testing | UI implemented; acceptance pending |
+| API / Owner Inbox / Blog / Store / Cloud actions | `getWebsiteOwnerKey` resolves credentials from session vault first | Same exact-head Run #2530: SUCCESS | End-to-end requests still require browser/device verification | CI VERIFIED; manual pending |
+
+Open: private backup export must remain intentionally credential-bearing; public HTML/ZIP, diagnostics, logs and other exports must never contain Owner Key. WS-SEC-001 remains IN PROGRESS until manual acceptance and full secret-leak audit pass.
