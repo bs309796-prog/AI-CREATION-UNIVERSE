@@ -402,3 +402,13 @@ test("navigation timing API failures do not break editor performance observation
     if (originalPerformance) Object.defineProperty(globalThis, "performance", originalPerformance);
   }
 });
+
+
+test("performance diagnostics never transmit or persist diagnostic data", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/studio/performance-diagnostics.js", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /\\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\\b/);
+  assert.doesNotMatch(source, /\\b(?:localStorage|sessionStorage|indexedDB)\\b/);
+  assert.doesNotMatch(source, /document\\.cookie|navigator\\.sendBeacon/);
+  assert.doesNotMatch(source, /getEntriesByType\\(\\s*["']resource["']\\s*\\)/);
+});
