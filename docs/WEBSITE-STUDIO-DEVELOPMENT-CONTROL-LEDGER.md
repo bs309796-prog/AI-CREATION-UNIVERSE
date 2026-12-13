@@ -2913,3 +2913,12 @@ At the end of every session append:
 - These are regression tests for the existing middleware contract, not proof that every possible custom hostname is correctly classified. The previously recorded unknown-host/default-allow behavior remains an OPEN security design review: determine approved custom-domain routing and Pages host identity before changing policy. No D1 binding, middleware policy, environment variable or Production resource was changed in this step.
 - New test file is committed to the active feature branch; exact-head workflow validation is pending/not yet returned by GitHub at the time of this entry. Do not mark the new tests as CI-passed until a run on the exact test commit completes.
 - PR #13 remains OPEN / DRAFT / UNMERGED; Production main and D1 unchanged; strict ₹0. WS-008 remains IN PROGRESS.
+
+
+## 2026-12-13 — Exact-head CI #2448 and Owner Key storage review
+
+- Verified exact-head GitHub Actions Run #2448 (`49066985753`) on `251a72356afa91e6f7af861c6d4384b4079e7f4b`: SUCCESS. Dependency installation, Preview Access provisioner syntax, regression suite, production asset build and protected Cloudflare Preview smoke test all passed.
+- Security review traced Owner Key use and found the full website object (including `ownerKey`) persisted in `localStorage` key `acu-website-current-project`; the device-local cloud project directory `acu-website-cloud-project-index` also persists each project's Owner Key. The key authorizes private Owner Inbox and owner-controlled project operations. This is a confirmed at-rest browser-storage exposure to same-origin script/XSS and persistent local-profile access; no remote exploit has been demonstrated.
+- Do not blindly strip/rotate Owner Keys: anonymous cloud-project reload and Owner Inbox may depend on them. Next: implement a backward-compatible, tested session-scoped credential vault/migration, preserve private backup/recovery, remove legacy localStorage secrets only after verified transfer, and test account-authenticated alternatives. No code behavior changed in this review step.
+- Separate open issue: `previewDatabaseIsolated()` still defaults unknown non-preview hostnames to allowed; approved custom-domain/Pages routing must be mapped before a safe fail-closed policy can be implemented.
+- PR #13 OPEN / DRAFT / UNMERGED; Production main/D1 unchanged; no paid resources or deployment; strict ₹0. WS-008 IN PROGRESS.
