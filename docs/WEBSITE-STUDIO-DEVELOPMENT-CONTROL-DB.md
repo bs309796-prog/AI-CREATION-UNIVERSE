@@ -1673,3 +1673,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Added targeted regression coverage across Store, Blog, Cloud Project, Shared Publisher, Account APIs, Media and Billing. Exact-head GitHub Actions Run #2483 (`49068322549`) on `ac2d07cdfb5dcf2dc0efc93a531f7002e73adb6e` completed SUCCESS: 660 tests passed, 0 failed, 0 skipped; Preview Access provisioner syntax passed; production asset build passed; protected Cloudflare Preview smoke test passed.
 - Two intermediate test runs failed while test requests lacked the canonical production hostname or used a malformed Preview test host; test fixtures were corrected. Final exact-head Run #2483 is green. No Production deployment, D1 migration/binding change, secret change, paid resource or main-branch change occurred.
 - PR #13 remains OPEN / DRAFT / UNMERGED; base `website-studio-completion`; Production `main` remains `c32960650dac9eae2e090fe61e84fbf76b81aa57`; strict ₹0. WS-008 remains IN PROGRESS pending remaining security review and full manual acceptance.
+
+
+## 2026-12-13 — WS-SEC-001 expanded storage inventory
+
+- Follow-up trace found the Owner Key is not limited to `acu-website-current-project` and `acu-website-cloud-project-index`. Full local saved project objects under `acu-website-projects` can also contain `ownerKey`; local version-history snapshots may retain project objects with the same key. These are additional persistent copies in browser localStorage.
+- Therefore WS-SEC-001 scope is expanded: inventory and migrate all credential-bearing local storage surfaces (current project, local saved projects, cloud-project directory, version-history snapshots, and any export/import copies). Do not scrub a single key in isolation; preserve project IDs, local content, histories, and private backup recovery. Current runtime behavior remains unchanged until a tested migration and re-entry/account-recovery UX exists.
+- Security interpretation unchanged: localStorage is readable by same-origin JavaScript and persistent local-profile access; no remote exploit demonstrated. No credentials were exposed in this diary; no runtime change or key rotation performed.
