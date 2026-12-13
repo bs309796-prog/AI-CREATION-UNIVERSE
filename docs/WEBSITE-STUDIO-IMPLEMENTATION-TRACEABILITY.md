@@ -1025,3 +1025,15 @@ Exact workflow logs confirm the regression suite completed with **667 tests, 667
 | Migrate Cloud Project Index credentials and persist metadata-only shortcuts | `restoreCloudProjectIndex` / `persistCloudProjectIndex`; four focused helper regressions | Same exact-head Run #2494: SUCCESS | Not wired to app; cloud shortcut recovery UI required first | HELPER CI VERIFIED; integration gated |
 
 No current localStorage Saved Projects or Cloud Project Index records were modified by this helper-only commit. WS-SEC-001 remains IN PROGRESS. API consumers, Owner Inbox, import/export and browser acceptance remain pending.
+
+
+## 2026-12-13 — WS-SEC-001 app integration and exact-head CI
+
+| Requirement | Implementation | CI evidence | Runtime acceptance | State |
+|---|---|---|---|---|
+| Current Project autosave and Local Version History credential stripping | session vault + autosave/history helpers | Run #2524 (`49070484587`), commit `94428cc8a87ee6962d2fe7d06aeb749bbb909e6a`: SUCCESS; 675/675 pass | Not yet browser-tested | CI VERIFIED; manual pending |
+| Saved Projects persistence and mutations | restore/persist helpers used for read/save/rename/duplicate/delete | Same exact-head Run #2524: SUCCESS | Reload, local save/load, duplicate/rename/delete not yet manually accepted | CI VERIFIED; manual pending |
+| Cloud Project Index and cloud open | metadata-only persistence helper, session-vault key lookup | Same exact-head Run #2524: SUCCESS | Cloud open/re-entry needs browser verification | CI VERIFIED; manual pending |
+| Owner Key recovery after storage cleanup | re-entry inputs + explicit private-backup confirmation gate | Same exact-head Run #2524: SUCCESS | User workflow not yet manually tested | UI implemented; acceptance pending |
+
+No key cleanup runs automatically for Saved Projects/Cloud Index; explicit confirmation is required after private backups are secured. API consumers/Owner Inbox, import/export audit, and full cross-project/session lifecycle remain open. WS-SEC-001 remains IN PROGRESS.
