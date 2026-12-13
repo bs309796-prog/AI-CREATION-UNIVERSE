@@ -2509,3 +2509,10 @@ For every task update, record:
 - Source changes cover missing Preview D1 guards on Store reads/preflight, Blog reads/preflight, Cloud Project and Shared Publisher readiness probes, account DB endpoints, Media quota writes and Billing Plans reads. Regression tests were added for the affected paths.
 - WS-SEC-003 is CI VERIFIED but not full manual security acceptance. WS-SEC-001 Owner Key localStorage credential exposure remains IN PROGRESS. WS-SEC-002 Store origin/tenant boundary remains IN PROGRESS pending broader API cross-tenant review. Unknown external/custom-host default-allow D1 policy remains OPEN.
 - No Production/main/D1 binding or migration, secret, deployment or paid service changed. PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; WS-008 IN PROGRESS.
+
+
+### WS-SEC-001 — expanded Owner Key storage inventory (2026-12-13)
+
+- **Confirmed persistent storage surfaces:** `acu-website-current-project` (full current project autosave), `acu-website-cloud-project-index` (Owner-Key-protected cloud-project shortcuts), `acu-website-projects` (full local saved project objects), and local version-history snapshots (project object copies). All may contain the same private `ownerKey`.
+- **Migration acceptance:** remove credentials from every persistent browser storage surface without losing project identity, content, local version history, cloud reopen capability, Owner Inbox, Blog/Store, save/load/publish/rollback or private backup restore. Design a session-memory-only credential flow with explicit key re-entry and/or account-backed recovery; test legacy migration, reload, tab close, project switch, duplicate, import/export and recovery. No partial scrubbing.
+- Status remains **IN PROGRESS**. Existing code behavior is unchanged pending a tested migration plan.
