@@ -23,7 +23,8 @@ import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-la
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify } from "./studio/website-normalization.js";
 import { classifyWebsiteStudioFeedback, getWebsiteStudioRecoveryGuidance } from "./studio/feedback.js";
-import { restoreCurrentWebsite, persistCurrentWebsite, attachCurrentWebsiteFlush, appendLocalVersionSnapshot } from "./studio/website-autosave.js";
+import { restoreCurrentWebsite, persistCurrentWebsite, attachCurrentWebsiteFlush, appendLocalVersionSnapshot, restoreSavedWebsiteProjects, persistSavedWebsiteProjects, restoreCloudProjectIndex, persistCloudProjectIndex } from "./studio/website-autosave.js";
+import { rememberSessionOwnerKey, getSessionOwnerKey } from "./studio/session-owner-key-vault.js";
 import { filterBlogPosts } from "./studio/blog-admin.js";
 import { prepareWebsiteZipImport, prepareWebsiteFolderImport } from "./studio/zip-import.js";
 import { prepareBlogPostPayload } from "./studio/blog-post-validation.js";
@@ -1609,25 +1610,25 @@ export default function WebsiteStudio({ onBack }) {
   const [cloudHistory, setCloudHistory] = useState([]);
   const [cloudProjects, setCloudProjects] = useState(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem("acu-website-cloud-project-index") || "[]");
-      return Array.isArray(saved) ? saved.filter(item =>
+      const saved = restoreCloudProjectIndex(() => localStorage);
+      return saved.filter(item =>
         item && typeof item.projectId === "string" &&
-        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.projectId) &&
-        typeof item.ownerKey === "string" && /^[A-Za-z0-9_-]{40,64}$/.test(item.ownerKey)
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.projectId)
       ).slice(0, 50).map(item => ({
         projectId: item.projectId,
-        ownerKey: item.ownerKey,
+        ownerKey: getSessionOwnerKey(item.projectId) || "",
         projectName: typeof item.projectName === "string" ? item.projectName.slice(0, 80) : "Website Project",
         websiteName: typeof item.websiteName === "string" ? item.websiteName.slice(0, 100) : "Website",
         publishedUrl: safePublishedUrl(item.publishedUrl || ""),
         updatedAt: typeof item.updatedAt === "string" && Number.isFinite(Date.parse(item.updatedAt))
           ? item.updatedAt
           : new Date(0).toISOString()
-      })) : [];
+      }));
     } catch {
       return [];
     }
   });
+  const [ownerKeyDrafts, setOwnerKeyDrafts] = useState({});
   const [showCloudProjects, setShowCloudProjects] = useState(false);
   const [cloudLoading, setCloudLoading] = useState(false);
   const [showCloudHistory, setShowCloudHistory] = useState(false);
@@ -1911,7 +1912,7 @@ export default function WebsiteStudio({ onBack }) {
   // this browser can reopen. It is not an account-wide or cross-device project list.
   useEffect(() => {
     try {
-      localStorage.setItem("acu-website-cloud-project-index", JSON.stringify(cloudProjects.slice(0, 50)));
+      persistCloudProjectIndex(() => localStorage, cloudProjects.slice(0, 50));
     } catch (error) {
       console.warn("Could not save the local cloud-project directory:", error?.message || error);
     }
@@ -3082,6 +3083,24 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
+  const unlockProjectOwnerKey = (projectId, value) => {
+    const ownerKey = String(value || "").trim();
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(projectId || "")) ||
+        !/^[A-Za-z0-9_-]{40,64}$/.test(ownerKey)) {
+      setMessage("Owner Key format सही नहीं है। अपने private JSON backup से original Owner Key डालें।");
+      return false;
+    }
+    rememberSessionOwnerKey(projectId, ownerKey);
+    setSavedProjects(current => current.map(item => item.project?.projectId === projectId
+      ? { ...item, project: { ...item.project, ownerKey } } : item));
+    setCloudProjects(current => current.map(item => item.projectId === projectId
+      ? { ...item, ownerKey } : item));
+    setWebsite(current => current.projectId === projectId ? { ...current, ownerKey } : current);
+    setOwnerKeyDrafts(current => ({ ...current, [projectId]: "" }));
+    setMessage("Owner Key इस browser session के लिए सुरक्षित memory में unlock हो गई। यह localStorage में वापस save नहीं होगी।");
+    return true;
+  };
+
   const rememberCloudProject = (project, name = projectName) => {
     if (!project?.projectId || !/^[A-Za-z0-9_-]{40,64}$/.test(String(project.ownerKey || ""))) return;
     const entry = {
@@ -3104,14 +3123,16 @@ export default function WebsiteStudio({ onBack }) {
     const startedAt = globalThis.performance?.now?.() ?? Date.now();
     setCloudLoading(true);
     try {
+      const ownerKey = getSessionOwnerKey(entry.projectId) || entry.ownerKey;
+      if (!ownerKey) throw new Error("इस Cloud Project को खोलने के लिए उसका Owner Key दर्ज करें।");
       const data = await cloudProjectAction("load", {}, {
         projectId: entry.projectId,
-        ownerKey: entry.ownerKey
+        ownerKey
       });
       const loaded = normalizeWebsite({
         ...data.project,
         projectId: entry.projectId,
-        ownerKey: entry.ownerKey
+        ownerKey
       }, website);
       replaceWebsiteAndResetHistory(loaded);
       setProjectName(data.projectName || entry.projectName || "Website Project");
@@ -3635,7 +3656,7 @@ export default function WebsiteStudio({ onBack }) {
   const refreshSavedProjects = () => {
     try {
       const raw = localStorage.getItem("acu-website-projects");
-      const saved = raw ? JSON.parse(raw) : {};
+      const saved = restoreSavedWebsiteProjects(() => localStorage, key);
       const entries = saved && typeof saved === "object" && !Array.isArray(saved)
         ? Object.entries(saved).map(([name, project]) => ({ name, project }))
         : [];
@@ -3670,7 +3691,7 @@ export default function WebsiteStudio({ onBack }) {
     const nextName = window.prompt("Enter a new project name:", name)?.trim().slice(0, 80);
     if (!nextName || nextName === name) return;
     try {
-      const saved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      const saved = restoreSavedWebsiteProjects(() => localStorage);
       if (Object.prototype.hasOwnProperty.call(saved, nextName)) return setMessage("A project with that name already exists.");
       const oldHistoryKey = `acu-website-history-${slugify(name)}`;
       const newHistoryKey = `acu-website-history-${slugify(nextName)}`;
@@ -3680,7 +3701,7 @@ export default function WebsiteStudio({ onBack }) {
       if (oldHistory) localStorage.setItem(newHistoryKey, oldHistory);
       Object.defineProperty(saved, nextName, { value: saved[name], enumerable: true, configurable: true, writable: true });
       delete saved[name];
-      localStorage.setItem("acu-website-projects", JSON.stringify(saved));
+      if (!persistSavedWebsiteProjects(() => localStorage, saved)) throw new Error("Saved projects could not be securely persisted.");
       let historyCleanupWarning = "";
       if (oldHistory) {
         try {
@@ -3813,7 +3834,7 @@ export default function WebsiteStudio({ onBack }) {
         configurable: true,
         writable: true
       });
-      localStorage.setItem(key, JSON.stringify(saved));
+      if (!persistSavedWebsiteProjects(() => localStorage, saved, key)) throw new Error("Saved projects could not be securely persisted.");
 
       let historyMessage = "";
       try {
@@ -3846,8 +3867,7 @@ export default function WebsiteStudio({ onBack }) {
   const loadProject = () => {
     const startedAt = globalThis.performance?.now?.() ?? Date.now();
     try {
-      const raw = localStorage.getItem("acu-website-projects");
-      const saved = raw ? JSON.parse(raw) : {};
+      const saved = restoreSavedWebsiteProjects(() => localStorage);
       if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
         throw new Error("Saved project list is invalid.");
       }
@@ -4895,6 +4915,10 @@ export default function WebsiteStudio({ onBack }) {
           <div key={entry.name} style={{ padding: 10, marginTop: 8, border: "1px solid #64748b", borderRadius: 9 }}>
             <strong>{entry.name}</strong>
             <p style={{ margin: "4px 0 8px", fontSize: 13 }}>{entry.project?.name || "Website"} · {entry.project?.pages?.length || 0} page(s) {entry.project?.publishedUrl ? "· Published" : ""}</p>
+            {entry.project?.projectId && !getSessionOwnerKey(entry.project.projectId) && <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginBottom: 8 }}>
+              <input style={{ ...inputStyle, flex: "1 1 220px" }} type="password" autoComplete="off" placeholder="Private Owner Key from backup" value={ownerKeyDrafts[entry.project.projectId] || ""} onChange={event => setOwnerKeyDrafts(current => ({ ...current, [entry.project.projectId]: event.target.value }))} />
+              <button style={buttonStyle} onClick={() => unlockProjectOwnerKey(entry.project.projectId, ownerKeyDrafts[entry.project.projectId])}>Unlock for Session</button>
+            </div>}
             <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
               <button style={buttonStyle} onClick={() => openSavedProject(entry.name)}>Open</button>
               <button style={buttonStyle} onClick={() => renameSavedProject(entry.name)}>Rename</button>
@@ -4916,8 +4940,12 @@ export default function WebsiteStudio({ onBack }) {
             <strong>{entry.projectName}</strong>
             <p style={{ margin: "4px 0 8px", fontSize: 13 }}>{entry.websiteName} · {entry.publishedUrl ? "Published" : "Not published"} · Updated locally {new Date(entry.updatedAt).toLocaleString()}</p>
             <p style={{ margin: "4px 0 8px", fontSize: 12, overflowWrap: "anywhere" }}>Website ID: {entry.projectId}</p>
+            {!getSessionOwnerKey(entry.projectId) && <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginBottom: 8 }}>
+              <input style={{ ...inputStyle, flex: "1 1 220px" }} type="password" autoComplete="off" placeholder="Private Owner Key from backup" value={ownerKeyDrafts[entry.projectId] || ""} onChange={event => setOwnerKeyDrafts(current => ({ ...current, [entry.projectId]: event.target.value }))} />
+              <button style={buttonStyle} onClick={() => unlockProjectOwnerKey(entry.projectId, ownerKeyDrafts[entry.projectId])}>Unlock for Session</button>
+            </div>}
             <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
-              <button style={buttonStyle} onClick={() => openCloudProjectEntry(entry)} disabled={cloudLoading}>Open Cloud Project</button>
+              <button style={buttonStyle} onClick={() => openCloudProjectEntry(entry)} disabled={cloudLoading || !getSessionOwnerKey(entry.projectId)}>Open Cloud Project</button>
               <button style={buttonStyle} onClick={() => forgetCloudProject(entry.projectId)} disabled={cloudLoading}>Forget on This Device</button>
             </div>
           </div>
