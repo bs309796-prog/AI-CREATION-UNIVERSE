@@ -2541,3 +2541,11 @@ For every task update, record:
 - Added focused regression coverage in tests/website-studio-autosave.test.js. Exact-head Run #2492 (49069620124) on e90571aacdea9235fea19101c68673aaf14f3174 is IN PROGRESS; validation pending.
 - Status: IN PROGRESS — current autosave/history helper path only. Saved local projects, cloud index, import/export, app state and API consumers remain to be integrated. No global credential cleanup or UI change performed.
 - No Production/main/D1/deployment/paid-resource changes; PR #13 OPEN/DRAFT/UNMERGED; ₹0.
+
+
+### WS-SEC-001 — autosave/history CI outcome (2026-12-13)
+
+- Run #2492 (49069620124) failed two autosave tests because the old tests asserted credential persistence. The assertions were corrected to require Owner Key omission and runtime-only recovery.
+- Corrected exact-head Run #2493 (49069761016) on commit 21b4f9cb408465dca4fd20ccedb2385b83f257be: **SUCCESS**. Do not interpret this as full application migration or manual browser acceptance.
+- Current-project autosave and local version-history helper path is CI-verified. Saved local projects, Cloud Project Index, backup import/export, UI re-entry and all API request consumers remain open. WS-SEC-001 remains IN PROGRESS.
+- No Production/main/D1/deployment/paid-resource changes; PR #13 OPEN/DRAFT/UNMERGED; ₹0.
