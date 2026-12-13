@@ -212,8 +212,21 @@ export async function onRequestPost({ request, env }) {
       return reply({ success: false, error: "Invalid Website ID." }, 400);
     }
     const ownerKeyValid = /^[A-Za-z0-9_-]{40,64}$/.test(ownerKey);
-    if (!["save", "load", "history", "restore", "rename", "delete", "account_load"].includes(action)) {
+    if (!["save", "load", "history", "restore", "rename", "delete", "account_load", "verify_owner_key"].includes(action)) {
       return reply({ success: false, error: "Unsupported cloud project action." }, 400);
+    }
+
+    // Credential verification is deliberately independent of platform-account
+    // fallback. A signed-in account must never make an unrelated Owner Key appear valid.
+    if (action === "verify_owner_key") {
+      if (!ownerKeyValid) {
+        return reply({ success: false, error: "A valid original Website Owner Key is required." }, 400);
+      }
+      const authenticated = await authenticate(env.DB, projectId, ownerKey);
+      if (!authenticated.owner) {
+        return reply({ success: false, error: "Website Owner Key could not be verified for this project." }, 401);
+      }
+      return reply({ success: true, verified: true, projectId });
     }
 
     let platformUser = null;
