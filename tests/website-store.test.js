@@ -284,3 +284,26 @@ test("owner can confirm COD collection only after delivery", async () => {
   assert.equal(db.orders[0].payment_status, "paid");
 });
 
+
+
+test("Store GET rejects an unverified Origin with 403 instead of throwing", async () => {
+  const db = mock(null);
+  const request = new Request("https://preview.example/api/website-store?projectId=" + PROJECT, {
+    headers: { Origin: "https://unverified.example" }
+  });
+  const response = await onRequestGet({ request, env: { DB: db } });
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).success, false);
+});
+
+test("Store POST rejects an unverified Origin with 403 instead of throwing", async () => {
+  const db = mock(await hash(OWNER));
+  const request = new Request("https://preview.example/api/website-store", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://unverified.example" },
+    body: JSON.stringify({ projectId: PROJECT, ownerKey: OWNER, action: "get_settings" })
+  });
+  const response = await onRequestPost({ request, env: { DB: db } });
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).success, false);
+});
