@@ -58,3 +58,9 @@ test("public pricing endpoint returns a short-cache INR catalogue", async () => 
     plans: [{ code: "free", name: "Free", order: 1, monthlyAmountPaise: 0, yearlyAmountPaise: 0, includedCredits: 0 }]
   });
 });
+
+test("Public pricing catalogue blocks Preview reads from shared D1", async () => {
+  const request = new Request("https://website-studio-step1-editor.ai-creation-universe.pages.dev/api/billing/plans");
+  const response = await onRequestGet({ request, env: { DB: makeDb([]) } });
+  assert.equal(response.status, 503);
+});
