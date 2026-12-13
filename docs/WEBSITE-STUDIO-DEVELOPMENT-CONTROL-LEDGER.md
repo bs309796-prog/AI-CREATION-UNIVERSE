@@ -2989,3 +2989,7 @@ At the end of every session append:
 - Corrected exact-head Run #2493 (`49069761016`) on `21b4f9cb408465dca4fd20ccedb2385b83f257be`: **SUCCESS**. Regression tests passed (667 total; 665 pass, 2 skipped? No: this successful run's exact totals are to be confirmed from the run log before recording counts); build and remaining workflow gates completed successfully.
 - The first failed run is retained as a test-discovery checkpoint, not hidden. This CI success covers autosave/history helper behavior only; no browser/device acceptance and no full Owner Key migration claim.
 - WS-SEC-001 remains IN PROGRESS; Saved Projects, Cloud Project Index, API consumers, UI re-entry and backup import/export remain pending. No Production/main/D1/deployment/paid-resource changes; PR #13 OPEN/DRAFT/UNMERGED; ₹0.
+
+
+### CI count clarification — Run #2493 (49069761016)
+Exact workflow logs confirm the regression suite completed with **667 tests, 667 passed, 0 failed, 0 skipped**; Vite production asset build passed (3.84s). This is automated CI evidence for the tested branch commit only, not browser/manual acceptance or full WS-SEC-001 completion.
