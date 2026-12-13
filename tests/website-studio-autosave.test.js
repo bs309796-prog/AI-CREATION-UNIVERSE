@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+
+import {
+  clearSessionOwnerKeys,
+  getSessionOwnerKey
+} from "../src/studio/session-owner-key-vault.js";
 import {
   CURRENT_WEBSITE_STORAGE_KEY,
   restoreCurrentWebsite,
@@ -181,4 +186,36 @@ test("local version snapshot append rejects an invalid project without mutating 
   assert.throws(() => appendLocalVersionSnapshot(history, []), /valid project snapshot/);
   assert.equal(history.length, 1);
   assert.equal(history[0].version, 1);
+});
+
+
+test("current-project autosave migrates legacy Owner Key to memory and persists no credential", () => {
+  clearSessionOwnerKeys();
+  const projectId = "123e4567-e89b-42d3-a456-426614174000";
+  const ownerKey = "A".repeat(43);
+  const storage = createStorage({ [CURRENT_WEBSITE_STORAGE_KEY]: JSON.stringify({ projectId, ownerKey, title: "Legacy" }) });
+  const restored = restoreCurrentWebsite(storage, value => value, () => ({}));
+  assert.equal(restored.ownerKey, ownerKey);
+  assert.equal(getSessionOwnerKey(projectId), ownerKey);
+
+  assert.equal(persistCurrentWebsite(storage, restored), true);
+  const persisted = JSON.parse(storage.getItem(CURRENT_WEBSITE_STORAGE_KEY));
+  assert.equal(persisted.projectId, projectId);
+  assert.equal(Object.hasOwn(persisted, "ownerKey"), false);
+  assert.equal(getSessionOwnerKey(projectId), ownerKey);
+  clearSessionOwnerKeys();
+});
+
+test("local version snapshots strip Owner Keys from current and historical versions", () => {
+  clearSessionOwnerKeys();
+  const projectId = "123e4567-e89b-42d3-a456-426614174000";
+  const ownerKey = "B".repeat(43);
+  const result = appendLocalVersionSnapshot([
+    { version: 1, project: { projectId, ownerKey, nested: [{ ownerKey, content: "old" }] } }
+  ], { projectId, ownerKey, title: "new" });
+  assert.equal(Object.hasOwn(result.history[0].project, "ownerKey"), false);
+  assert.equal(Object.hasOwn(result.history[0].project.nested[0], "ownerKey"), false);
+  assert.equal(Object.hasOwn(result.history[1].project, "ownerKey"), false);
+  assert.equal(getSessionOwnerKey(projectId), ownerKey);
+  clearSessionOwnerKeys();
 });
