@@ -1015,3 +1015,13 @@ Run #2492 failed two tests because legacy assertions expected Owner Key persiste
 
 ### CI count clarification — Run #2493 (49069761016)
 Exact workflow logs confirm the regression suite completed with **667 tests, 667 passed, 0 failed, 0 skipped**; Vite production asset build passed (3.84s). This is automated CI evidence for the tested branch commit only, not browser/manual acceptance or full WS-SEC-001 completion.
+
+
+## 2026-12-13 — WS-SEC-001 saved-project/cloud-index helper validation
+
+| Requirement | Source / tests | CI evidence | Runtime / rollout gate | State |
+|---|---|---|---|---|
+| Migrate Saved Projects Owner Keys into session memory and persist sanitized project map | `restoreSavedWebsiteProjects` / `persistSavedWebsiteProjects`; four focused helper regressions | Run #2494 (`49070024928`), commit `d5fbc3d03a41f54db73899f782208dea1f3fc66b`: SUCCESS; 671/671 pass | Not wired to app; do not activate until re-entry UX and reload recovery are tested | HELPER CI VERIFIED; integration gated |
+| Migrate Cloud Project Index credentials and persist metadata-only shortcuts | `restoreCloudProjectIndex` / `persistCloudProjectIndex`; four focused helper regressions | Same exact-head Run #2494: SUCCESS | Not wired to app; cloud shortcut recovery UI required first | HELPER CI VERIFIED; integration gated |
+
+No current localStorage Saved Projects or Cloud Project Index records were modified by this helper-only commit. WS-SEC-001 remains IN PROGRESS. API consumers, Owner Inbox, import/export and browser acceptance remain pending.
