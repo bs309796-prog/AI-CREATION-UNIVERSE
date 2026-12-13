@@ -971,3 +971,15 @@ Automated tests include active selected deletion fallback, non-active deletion p
 | Apply template | Clears selected section IDs and active section | tests/website-studio-multi-selection.test.js | Pending exact-head CI |
 
 Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc78bab44c6d80c3fbe8b240ebea0a5. This change postdates the 493/493 result; no validation claim until exact-head CI finishes.
+
+
+
+## 2026-12-13 — WS-SEC-001 session-vault foundation (integration pending)
+
+| Requirement | Source / tests | CI evidence | Runtime / acceptance | State |
+|---|---|---|---|---|
+| Owner Key held only in active runtime memory and omitted from persisted project snapshots | `src/studio/session-owner-key-vault.js`; `tests/session-owner-key-vault.test.js` | Run #2491 (`49069301043`) on `a25f0c8ba42663b2d5bb3d7e2bbf893bd7f13fb5`: IN PROGRESS | Not integrated into WebsiteStudio storage/API flows; no browser acceptance | FOUNDATION ADDED; WS-SEC-001 IN PROGRESS |
+
+The helper is intentionally not yet connected to application state. Do not claim Owner Key storage remediation, migration, or persistent-secret removal complete. Next traceability gate: wire all persistence/read/write/import/export and request-header consumers; test reload, tab close, switching, duplication, cloud save/load, Owner Inbox and backup recovery; only then remove legacy localStorage secrets after verified transfer.
+
+No Production/main/D1/deployment changes; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0.
