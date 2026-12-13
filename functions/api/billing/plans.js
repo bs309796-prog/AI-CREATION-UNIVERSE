@@ -1,3 +1,5 @@
+import { previewDatabaseIsolated, previewDatabaseIsolationError } from "../_contact.js";
+
 function jsonError(message, status = 503) {
   return Response.json({ success: false, error: message }, {
     status,
@@ -47,7 +49,6 @@ export async function listPublicSubscriptionPlans(db) {
 }
 
 export async function onRequestGet({ request, env }) {
-  const { previewDatabaseIsolated, previewDatabaseIsolationError } = await import("../_contact.js");
   if (!previewDatabaseIsolated(request, env)) return jsonError(previewDatabaseIsolationError().error, 503);
   try {
     const plans = await listPublicSubscriptionPlans(env?.DB);
