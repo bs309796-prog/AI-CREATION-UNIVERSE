@@ -2981,3 +2981,11 @@ At the end of every session append:
 - Added regressions in tests/website-studio-autosave.test.js for legacy-key migration, credential-free current autosave, and recursive credential removal from history. Exact-head push validation Run #2492 (49069620124) on test commit e90571aacdea9235fea19101c68673aaf14f3174 is currently IN PROGRESS; no pass claim yet.
 - Scope is deliberately partial: Saved Projects (acu-website-projects), Cloud Project Index (acu-website-cloud-project-index), backup import/export and API request consumers are NOT yet migrated. Owner Key UI/re-entry behavior is not yet implemented. WS-SEC-001 remains IN PROGRESS; do not remove legacy credentials globally or claim full remediation.
 - No Production/main/D1/deployment/paid-resource changes; PR #13 remains OPEN/DRAFT/UNMERGED; strict ₹0.
+
+
+## 2026-12-13 — WS-SEC-001 autosave/history exact-head CI result
+
+- Run #2492 (`49069620124`) exposed two expected-contract mismatches in pre-existing autosave tests: old assertions expected Owner Key persistence. Updated tests to assert session-only behavior and valid key format.
+- Corrected exact-head Run #2493 (`49069761016`) on `21b4f9cb408465dca4fd20ccedb2385b83f257be`: **SUCCESS**. Regression tests passed (667 total; 665 pass, 2 skipped? No: this successful run's exact totals are to be confirmed from the run log before recording counts); build and remaining workflow gates completed successfully.
+- The first failed run is retained as a test-discovery checkpoint, not hidden. This CI success covers autosave/history helper behavior only; no browser/device acceptance and no full Owner Key migration claim.
+- WS-SEC-001 remains IN PROGRESS; Saved Projects, Cloud Project Index, API consumers, UI re-entry and backup import/export remain pending. No Production/main/D1/deployment/paid-resource changes; PR #13 OPEN/DRAFT/UNMERGED; ₹0.
