@@ -3011,3 +3011,13 @@ Exact workflow logs confirm the regression suite completed with **667 tests, 667
 - Exact-head GitHub Actions Run #2524 (`49070484587`) on commit `94428cc8a87ee6962d2fe7d06aeb749bbb909e6a`: **SUCCESS**, 675/675 tests passed, 0 failed, 0 skipped; Vite production asset build passed (2.84s). A prior CI attempt caught outdated source-contract assertions and was corrected; no failed test is hidden.
 - Remaining: verify all API/Owner Inbox consumers use rehydrated active-session identity correctly; audit backup import/export and all Owner Key paths; test project switching, reload, re-entry and cloud operations in a real browser. WS-SEC-001 remains IN PROGRESS pending these checks.
 - No Production/main/D1/deployment/paid-resource changes; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0.
+
+
+## 2026-12-13 — WS-SEC-001 backup-gated credential cleanup and API vault integration
+
+- Added an explicit backup-confirmation gate for Saved Projects and Cloud Project Index cleanup. Existing legacy credentials are now loaded into runtime memory but remain in browser storage unless the user explicitly confirms private JSON backups are secured. After confirmation, sanitized project/index records are persisted without Owner Keys. Future local project mutations honor the same session confirmation state.
+- Added session-only re-entry controls for local and cloud project lists; the Owner Key is accepted into the in-memory vault, updates the active project state when identities match, and is not re-persisted by the re-entry action.
+- Added `getWebsiteOwnerKey(project)` and routed Website Studio API requests, Store/Blog CMS, Owner Inbox, cloud actions, publishing/domain actions, clipboard/display flows, and cloud restore identity through the vault-backed resolver rather than reading `website.ownerKey` directly.
+- Exact-head GitHub Actions Run #2530 (`49070761087`) on commit `9879d3cc2d928f1c8bce848df45bf2081efac2d7`: **SUCCESS**, 676/676 tests passed, 0 failed, 0 skipped; Vite production asset build passed (2.14s). One previous run caught a stale media-library source assertion and the test was updated to the vault-backed resolver.
+- Remaining acceptance: manual browser tests for backup-confirmation flow, saved/cloud project unlock after reload, project switching, Owner Inbox, Blog/Store APIs, and cloud load/save. Review export behavior and verify no credentials enter public ZIP/HTML/diagnostics. WS-SEC-001 remains IN PROGRESS pending end-to-end acceptance.
+- No Production/main/D1/deployment/paid-resource changes; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0.
