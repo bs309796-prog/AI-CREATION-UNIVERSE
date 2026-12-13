@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { onRequestGet, onRequestPost } from "../functions/api/website-blog.js";
+import { onRequestGet, onRequestPost, onRequestOptions } from "../functions/api/website-blog.js";
 
 const PROJECT = "123e4567-e89b-42d3-a456-426614174000";
 const OWNER = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijk";
@@ -222,4 +222,12 @@ test("public Blog API returns categories and filters archive pages by tenant-own
     "https://site.test/api/website-blog?projectId=" + PROJECT + "&categoryId=bad"
   ), env: { DB: db } });
   assert.equal(invalid.status, 400);
+});
+
+test("Blog GET and OPTIONS block Preview access to shared D1 without isolated binding opt-in", async () => {
+  const url = `https://website-studio-step1-editor.ai-creation-universe.pages.dev/api/website-blog?projectId=${PROJECT}`;
+  const get = await onRequestGet({ request: new Request(url), env: { DB: {} } });
+  assert.equal(get.status, 503);
+  const options = await onRequestOptions({ request: new Request(url, { method: "OPTIONS" }), env: { DB: {} } });
+  assert.equal(options.status, 503);
 });
