@@ -1628,3 +1628,12 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - The helper currently returns true for other hostnames. This may be required for verified custom-domain/shared-hosting routes or another approved production hostname, so it is recorded as a host-policy review item rather than labelled a confirmed vulnerability or changed blindly.
 - Before tightening this rule, map all actual Production, custom-domain, shared-hosting, Pages Preview and local development hostnames and verify which ones must reach the shared D1 database. Then add explicit allow/deny regression coverage and ensure unknown Preview aliases fail closed without breaking approved production routes. No host policy, binding or database setting was changed in this checkpoint.
 - Status: OPEN REVIEW ITEM under WS-008 security/privacy audit. Production and D1 unchanged; PR #13 remains OPEN/DRAFT/UNMERGED; strict ₹0.
+
+
+## 2026-12-13 — WS-008 Preview D1 isolation regression coverage
+
+- Verified the prior three-record security checkpoint was validated by exact-head GitHub Actions Run #2444 (ID 49066671696) on commit 7eb0269ed425670be5049e36e49df63e4f63450e. Job 150930514922 completed dependency install, Preview Access provisioner syntax, regression tests, production asset build and protected Cloudflare Preview smoke test successfully.
+- Added tests/preview-database-isolation.test.js (commit d944ca7b2ba6db6d5335f0f1f301f06611bda79a) to exercise the current host policy: canonical Production Pages host, branch/hash Pages Preview aliases with and without PREVIEW_DB_ISOLATED=true, localhost/loopback, malformed URL fail-closed behavior, and the safe isolation error response.
+- These are regression tests for the existing middleware contract, not proof that every possible custom hostname is correctly classified. The previously recorded unknown-host/default-allow behavior remains an OPEN security design review: determine approved custom-domain routing and Pages host identity before changing policy. No D1 binding, middleware policy, environment variable or Production resource was changed in this step.
+- New test file is committed to the active feature branch; exact-head workflow validation is pending/not yet returned by GitHub at the time of this entry. Do not mark the new tests as CI-passed until a run on the exact test commit completes.
+- PR #13 remains OPEN / DRAFT / UNMERGED; Production main and D1 unchanged; strict ₹0. WS-008 remains IN PROGRESS.
