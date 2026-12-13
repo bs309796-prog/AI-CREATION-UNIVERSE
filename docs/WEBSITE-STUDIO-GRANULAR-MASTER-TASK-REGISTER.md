@@ -2642,3 +2642,11 @@ For every task update, record:
 - The read-only server-side verifier action and its automated tests are now CI-validated. WS-SEC-001 overall remains IN PROGRESS because the client adapter, WebsiteStudio.jsx resolver/re-entry integration, owner-only API routing, persistence sanitization/migration and manual runtime acceptance are still open.
 - No Production main/D1 change, no credential cleanup/migration/rotation, no paid resource and no merge. PR #13 remains OPEN / DRAFT / UNMERGED; strict ₹0 and Nexus separation remain in force.
 - Next checkpoint-first substep: implement and unit-test a small client verification adapter that calls `/api/cloud-project` with `action: "verify_owner_key"`, validates HTTP success plus `success === true`, `verified === true` and exact returned `projectId`, and never logs or persists the key. Do not yet integrate the whole editor or alter legacy storage in that substep.
+
+
+## 2026-12-13 — WS-SEC-001 client verifier adapter substep pre-implementation checkpoint
+
+- Before implementation, register the next isolated task: add `src/studio/owner-credential-verifier.js` with an injectable fetch function. It will POST only `action`, `projectId` and `ownerKey` to the same-origin `/api/cloud-project` endpoint. It must return `true` only when HTTP response is successful and JSON explicitly contains `success === true`, `verified === true` and the exact same `projectId`; malformed response, non-2xx, network failure, mismatched project, invalid ID or malformed key must never return true. It must not log or persist the key.
+- Add focused `tests/owner-credential-verifier.test.js` for exact successful response, wrong project, false/missing verification flag, HTTP error, malformed JSON, network failure, invalid inputs, and request method/body/headers. Keep the fetch injected for deterministic tests.
+- Do not yet wire WebsiteStudio.jsx, change any storage writer, show re-entry UI, or migrate/remove existing Owner Keys in this substep. The server-side `verify_owner_key` action and its test already passed exact-head run #2587 (677/677, build PASS, Preview smoke PASS); this is a new client-side unit substep and must receive its own CI evidence.
+- No code changed for this planned substep yet. Strict ₹0; PR #13 remains draft/unmerged; Production and Production D1 unchanged.
