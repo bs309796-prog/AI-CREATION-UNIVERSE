@@ -2555,3 +2555,12 @@ For every task update, record:
 - Behavior covered: omit Owner Key from project/cloud-directory/history projections without mutating source objects or losing project content, shortcut identity, or history metadata.
 - Status: helper/test source added; exact-head CI pending; not integrated into live persistence writers. No localStorage data was modified. Existing credential exposure remains and WS-SEC-001 is still IN PROGRESS.
 - Next: integrate and test autosave, local saved-project, cloud-directory and version-history writers; implement safe credential re-entry/recovery before any legacy secret cleanup. Keep private JSON backup recovery intact.
+
+
+## 2026-12-13 — WS-SEC-001 persistence helper automated verification
+
+- Source/test exact commit `8b3adb8e91db990b05c32c0f85035c6dc048c61c` passed GitHub Actions Run `49110774822`, job `151069987785`: 668 tests passed, 0 failed, 0 skipped; production build succeeded; protected Cloudflare Preview smoke test passed.
+- Scope: automated verification of the pure project/cloud-directory/version-history credential projection helpers only. No WebsiteStudio writer integration, legacy storage migration, re-auth UI, Owner Inbox/cloud runtime or mobile acceptance is verified.
+- The subsequent docs-only current branch HEAD `ca0b8ce01897a062a962f14e68decda8dcd43551` has a cancelled push workflow (`49110810981`); do not call that exact HEAD CI-passed until rerun completes.
+- Task status: helper implementation + automated CI VERIFIED; WS-SEC-001 overall remains IN PROGRESS. Existing browser-persisted Owner Keys remain. No data scrub/migration occurred.
+- Next: implement credential re-entry/recovery, then integrate safe persistence projections and migration tests across current autosave, cloud directory, local projects and version history. Preserve private backup restore.
