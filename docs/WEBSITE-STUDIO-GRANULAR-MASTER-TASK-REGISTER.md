@@ -2549,3 +2549,7 @@ For every task update, record:
 - Corrected exact-head Run #2493 (49069761016) on commit 21b4f9cb408465dca4fd20ccedb2385b83f257be: **SUCCESS**. Do not interpret this as full application migration or manual browser acceptance.
 - Current-project autosave and local version-history helper path is CI-verified. Saved local projects, Cloud Project Index, backup import/export, UI re-entry and all API request consumers remain open. WS-SEC-001 remains IN PROGRESS.
 - No Production/main/D1/deployment/paid-resource changes; PR #13 OPEN/DRAFT/UNMERGED; ₹0.
+
+
+### CI count clarification — Run #2493 (49069761016)
+Exact workflow logs confirm the regression suite completed with **667 tests, 667 passed, 0 failed, 0 skipped**; Vite production asset build passed (3.84s). This is automated CI evidence for the tested branch commit only, not browser/manual acceptance or full WS-SEC-001 completion.
