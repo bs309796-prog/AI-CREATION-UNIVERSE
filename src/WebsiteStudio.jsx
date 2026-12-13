@@ -4236,7 +4236,7 @@ export default function WebsiteStudio({ onBack }) {
       if (!exportSecurity.safe) {
         const affectedFiles = [...new Set(exportSecurity.findings.map(item => item.path))].slice(0, 5).join(", ");
         setMessage("ZIP export blocked: private credentials were detected in generated public files (" + affectedFiles + "). Remove them from website content/source and run Quality Check again.");
-        diagnosticsRef.current?.record("website_export", { area: "export", outcome: "blocked", reasonCode: "security", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+        diagnosticsRef.current?.record("website_export", { area: "export", outcome: "error", reasonCode: "validation", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
         return;
       }
       const blob = await zip.generateAsync({
