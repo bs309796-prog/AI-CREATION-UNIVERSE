@@ -4,6 +4,7 @@ import { onRequestGet as getConfig } from "../functions/api/account/config.js";
 import { onRequestGet as getAccount } from "../functions/api/account/me.js";
 import { onRequestGet as getProjects } from "../functions/api/account/projects.js";
 import { onRequestPost as claimProject } from "../functions/api/account/claim-project.js";
+import { previewDatabaseIsolated } from "../functions/api/_contact.js";
 
 test("Platform auth configuration exposes no readiness without both public Supabase settings",async()=>{
  const response=await getConfig({env:{SUPABASE_URL:"https://example.supabase.co"}});
@@ -25,7 +26,9 @@ test("Existing project claim requires sign-in before reading Owner Key data",asy
 test("Account profile, project listing and project claim block Preview access to shared D1", async () => {
  const base = "https://website-studio-step1-editor.ai-creation-universe/api/account/";
  const env = { DB: {} };
- const me = await getAccount({ request: new Request(base + "me"), env });
+ const meRequest = new Request(base + "me");
+ assert.equal(previewDatabaseIsolated(meRequest, env), false);
+ const me = await getAccount({ request: meRequest, env });
  const projects = await getProjects({ request: new Request(base + "projects"), env });
  const claimRequest = new Request(base + "claim-project", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ projectId: "123e4567-e89b-42d3-a456-426614174000", ownerKey: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijk" }) });
  const claim = await claimProject({ request: claimRequest, env });
