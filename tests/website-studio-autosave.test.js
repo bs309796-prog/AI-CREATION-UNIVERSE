@@ -235,7 +235,7 @@ test("saved-project migration moves legacy keys to session memory and writes a s
       "No identity": { title: "Draft" }
     })
   });
-  const restored = restoreSavedWebsiteProjects(storage);
+  const restored = restoreSavedWebsiteProjects(storage, "acu-website-projects", true);
   assert.equal(restored["Main site"].ownerKey, ownerKey);
   assert.equal(getSessionOwnerKey(projectId), ownerKey);
   const persisted = JSON.parse(storage.getItem("acu-website-projects"));
@@ -252,7 +252,7 @@ test("saved-project persistence strips nested credentials but keeps session cred
   const storage = createStorage();
   assert.equal(persistSavedWebsiteProjects(storage, {
     Main: { projectId, ownerKey, settings: { nested: [{ ownerKey, keep: true }] } }
-  }), true);
+  }, "acu-website-projects", true), true);
   const persisted = JSON.parse(storage.getItem("acu-website-projects"));
   assert.equal(Object.hasOwn(persisted.Main, "ownerKey"), false);
   assert.equal(Object.hasOwn(persisted.Main.settings.nested[0], "ownerKey"), false);
@@ -269,7 +269,7 @@ test("cloud-project index migration keeps metadata and removes persisted Owner K
       { projectId, ownerKey, projectName: "Cloud site", publishedUrl: "https://example.pages.dev" }
     ])
   });
-  const restored = restoreCloudProjectIndex(storage);
+  const restored = restoreCloudProjectIndex(storage, "acu-website-cloud-project-index", true);
   assert.equal(restored[0].ownerKey, ownerKey);
   assert.equal(restored[0].projectName, "Cloud site");
   const persisted = JSON.parse(storage.getItem("acu-website-cloud-project-index"));
@@ -284,7 +284,7 @@ test("cloud-project index persistence caps entries and never stores Owner Keys",
   const ownerKey = "G".repeat(43);
   const storage = createStorage();
   const entries = Array.from({ length: 55 }, (_, index) => ({ projectId, ownerKey, projectName: String(index) }));
-  assert.equal(persistCloudProjectIndex(storage, entries), true);
+  assert.equal(persistCloudProjectIndex(storage, entries, "acu-website-cloud-project-index", true), true);
   const persisted = JSON.parse(storage.getItem("acu-website-cloud-project-index"));
   assert.equal(persisted.length, 50);
   assert.equal(Object.hasOwn(persisted[0], "ownerKey"), false);
@@ -315,4 +315,21 @@ test("cloud project UI offers session-only Owner Key re-entry and opens using th
   assert.match(source, /Private Owner Key from backup/);
   assert.match(source, /Unlock for Session/);
   assert.match(source, /persistCloudProjectIndex\(\(\) => localStorage, cloudProjects\.slice\(0, 50\)\)/);
+});
+
+
+test("saved-project and cloud-index helpers preserve legacy credentials until cleanup is explicitly authorized", () => {
+  clearSessionOwnerKeys();
+  const projectId = "123e4567-e89b-42d3-a456-426614174000";
+  const ownerKey = "H".repeat(43);
+  const storage = createStorage({
+    "acu-website-projects": JSON.stringify({ Main: { projectId, ownerKey } }),
+    "acu-website-cloud-project-index": JSON.stringify([{ projectId, ownerKey, projectName: "Main" }])
+  });
+  restoreSavedWebsiteProjects(storage);
+  restoreCloudProjectIndex(storage);
+  assert.equal(JSON.parse(storage.getItem("acu-website-projects")).Main.ownerKey, ownerKey);
+  assert.equal(JSON.parse(storage.getItem("acu-website-cloud-project-index"))[0].ownerKey, ownerKey);
+  assert.equal(getSessionOwnerKey(projectId), ownerKey);
+  clearSessionOwnerKeys();
 });
