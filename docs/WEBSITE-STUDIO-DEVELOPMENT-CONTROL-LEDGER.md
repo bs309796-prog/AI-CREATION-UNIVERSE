@@ -3094,3 +3094,13 @@ At the end of every session append:
 - Add focused `tests/owner-credential-verifier.test.js` for exact successful response, wrong project, false/missing verification flag, HTTP error, malformed JSON, network failure, invalid inputs, and request method/body/headers. Keep the fetch injected for deterministic tests.
 - Do not yet wire WebsiteStudio.jsx, change any storage writer, show re-entry UI, or migrate/remove existing Owner Keys in this substep. The server-side `verify_owner_key` action and its test already passed exact-head run #2587 (677/677, build PASS, Preview smoke PASS); this is a new client-side unit substep and must receive its own CI evidence.
 - No code changed for this planned substep yet. Strict ₹0; PR #13 remains draft/unmerged; Production and Production D1 unchanged.
+
+
+## 2026-12-13 — WS-SEC-001 client verifier adapter implemented (exact-head CI pending)
+
+- Added `src/studio/owner-credential-verifier.js` (source commit `8b0b04ea8949cbf48654cefa472e8cd4622a6f70`). It uses an injected fetch implementation, POSTs only to the same-origin `/api/cloud-project` endpoint with `action: "verify_owner_key"`, and returns true only for HTTP success plus explicit `success === true`, `verified === true` and an exact Project ID match. Invalid IDs/keys, HTTP errors, malformed JSON, network errors and mismatched projects fail closed. No key is logged or persisted.
+- Added `tests/owner-credential-verifier.test.js` (test commit `393024e704b41e123a66317eb2832208463cb354`) for request shape, exact success, project mismatch, missing/false flags, HTTP errors, malformed JSON, network errors and invalid inputs.
+- PR #13 live head at the time of implementation: `393024e704b41e123a66317eb2832208463cb354`. Exact-head Actions lookup had not yet returned a run; tests are authored but NOT yet executed/CI-passed. Await exact-head validation before counting this substep as verified.
+- Server-side verifier API is CI-validated on the preceding source/test tree at run #2587: 677/677 tests, production build PASS, protected Preview smoke PASS. This does not validate the new client adapter.
+- Scope boundary unchanged: client adapter only; no WebsiteStudio.jsx integration, re-entry UI, owner-only API routing, storage writer changes, migration or deletion. WS-SEC-001 remains IN PROGRESS. PR #13 draft/unmerged; Production and Production D1 untouched; strict ₹0.
+- Next: obtain exact-head CI for this adapter. If it passes, register a separate pre-implementation checkpoint for the smallest safe WebsiteStudio integration: session vault + resolver + explicit Owner Key prompt for one read-only cloud operation first, before routing all owner-only flows. Do not perform a broad persistence migration in one change.
