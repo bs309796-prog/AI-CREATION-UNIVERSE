@@ -21,3 +21,15 @@ test("Existing project claim requires sign-in before reading Owner Key data",asy
  const request=new Request("https://site.test/api/account/claim-project",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({projectId:"123e4567-e89b-42d3-a456-426614174000",ownerKey:"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijk"})});
  const response=await claimProject({request,env:{DB:{}}});assert.equal(response.status,401);
 });
+
+test("Account profile, project listing and project claim block Preview access to shared D1", async () => {
+ const base = "https://website-studio-step1-editor.ai-creation-universe/api/account/";
+ const env = { DB: {} };
+ const me = await getAccount({ request: new Request(base + "me"), env });
+ const projects = await getProjects({ request: new Request(base + "projects"), env });
+ const claimRequest = new Request(base + "claim-project", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ projectId: "123e4567-e89b-42d3-a456-426614174000", ownerKey: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijk" }) });
+ const claim = await claimProject({ request: claimRequest, env });
+ assert.equal(me.status, 503);
+ assert.equal(projects.status, 503);
+ assert.equal(claim.status, 503);
+});
