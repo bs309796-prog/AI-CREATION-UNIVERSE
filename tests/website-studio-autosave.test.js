@@ -296,7 +296,7 @@ test("cloud-project index persistence caps entries and never stores Owner Keys",
 test("Website Studio routes saved-project mutations through credential-safe persistence", async () => {
   const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
   assert.match(source, /const refreshSavedProjects = \(\) => \{[\s\S]*?restoreSavedWebsiteProjects\(\(\) => localStorage\)/);
-  assert.match(source, /const saveProject = \(\) => \{[\s\S]*?persistSavedWebsiteProjects\(\(\) => localStorage, saved, key\)/);
+  assert.match(source, /const saveProject = \(\) => \{[\s\S]*?persistSavedWebsiteProjects\(\(\) => localStorage, saved, key, ownerKeyStorageMigrationConfirmed\)/);
   for (const handlerName of ["renameSavedProject", "duplicateSavedProject", "deleteSavedProject"]) {
     const start = source.indexOf(`const ${handlerName} =`);
     const next = source.indexOf("\\n  const ", start + 1);
