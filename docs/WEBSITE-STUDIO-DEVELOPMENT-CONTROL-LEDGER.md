@@ -2930,3 +2930,11 @@ At the end of every session append:
 - Reviewed the `verifyWebsitePublicOrigin()` same-origin shortcut in the Store flow. Same-origin is retained for first-party app/editor requests; cross-origin published-site access is gated by project-scoped verified published-origin or verified shared-domain records. The public COD checkout must not accept an unregistered external origin.
 - Added regression tests in `tests/website-store.test.js` commit `e79b339d35205fb0c607c2c98300d2b944475c6b`: unregistered attacker origin must return 403 without inserting an order or decrementing stock; registered project hostname may complete checkout. Exact-head CI pending.
 - No runtime behavior changed. WS-SEC-001 Owner Key localStorage exposure remains IN PROGRESS; unknown-host D1 policy review remains open; PR #13 OPEN/DRAFT/UNMERGED; Production unchanged; strict ₹0.
+
+
+## 2026-12-13 — Run #2455 Store origin-boundary validation result
+
+- Exact-head Run #2455 (`49067473417`) on `e9c2f78d8cc9c30a196f2046aaad3f1be6ae7f28` completed SUCCESS. All steps passed: dependencies, Preview Access syntax, regression tests (including Store cross-origin origin-boundary cases), production build and protected Cloudflare Preview smoke test.
+- Run #2452 (`49067430807`) on the test-only commit was cancelled by later docs commits and is superseded by Run #2455; it is not a failure.
+- WS-SEC-002 focused automated coverage is validated. Broader cross-tenant audit remains open; WS-SEC-001 Owner Key localStorage persistence remains IN PROGRESS; unknown-host D1 policy review remains open.
+- PR #13 OPEN/DRAFT/UNMERGED, mergeable=false; Production unchanged; strict ₹0; no deploy/merge.
