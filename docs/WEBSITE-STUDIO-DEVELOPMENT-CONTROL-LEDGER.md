@@ -2922,3 +2922,11 @@ At the end of every session append:
 - Do not blindly strip/rotate Owner Keys: anonymous cloud-project reload and Owner Inbox may depend on them. Next: implement a backward-compatible, tested session-scoped credential vault/migration, preserve private backup/recovery, remove legacy localStorage secrets only after verified transfer, and test account-authenticated alternatives. No code behavior changed in this review step.
 - Separate open issue: `previewDatabaseIsolated()` still defaults unknown non-preview hostnames to allowed; approved custom-domain/Pages routing must be mapped before a safe fail-closed policy can be implemented.
 - PR #13 OPEN / DRAFT / UNMERGED; Production main/D1 unchanged; no paid resources or deployment; strict ₹0. WS-008 IN PROGRESS.
+
+
+## 2026-12-13 — Store cross-origin checkout boundary regression tests
+
+- Exact-head Run #2451 (`49067210198`) on docs commit `f692250f8fc8c7050a1e46348a844cf8f7735edc` passed all workflow steps (install, Preview Access syntax, regression tests, build and protected Preview smoke).
+- Reviewed the `verifyWebsitePublicOrigin()` same-origin shortcut in the Store flow. Same-origin is retained for first-party app/editor requests; cross-origin published-site access is gated by project-scoped verified published-origin or verified shared-domain records. The public COD checkout must not accept an unregistered external origin.
+- Added regression tests in `tests/website-store.test.js` commit `e79b339d35205fb0c607c2c98300d2b944475c6b`: unregistered attacker origin must return 403 without inserting an order or decrementing stock; registered project hostname may complete checkout. Exact-head CI pending.
+- No runtime behavior changed. WS-SEC-001 Owner Key localStorage exposure remains IN PROGRESS; unknown-host D1 policy review remains open; PR #13 OPEN/DRAFT/UNMERGED; Production unchanged; strict ₹0.
