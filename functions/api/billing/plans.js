@@ -46,7 +46,9 @@ export async function listPublicSubscriptionPlans(db) {
     }));
 }
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
+  const { previewDatabaseIsolated, previewDatabaseIsolationError } = await import("../_contact.js");
+  if (!previewDatabaseIsolated(request, env)) return jsonError(previewDatabaseIsolationError().error, 503);
   try {
     const plans = await listPublicSubscriptionPlans(env?.DB);
     return Response.json({ success: true, currency: "INR", plans }, {
