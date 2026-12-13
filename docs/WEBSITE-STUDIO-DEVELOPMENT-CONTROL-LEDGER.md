@@ -3134,3 +3134,11 @@ At the end of every session append:
 - This is UI + session verification only; the Open Cloud Project action does not yet consume the session vault. A separate next checkpoint is required to route that read-only load action through the verified session key without persisting it. Save, history, Owner Inbox, Blog, Store, restore, publish and credential migration remain out of scope.
 - PR #13 exact source head at implementation time: `379c8ebedf8c6eceaf6294e2d0dd123bd42d3b8c`. Exact-head CI lookup had not yet returned a run. Code and tests are committed but NOT yet CI-validated or manually browser-tested. Do not mark this UI substep done until CI and Preview smoke pass.
 - No legacy credential deletion/rotation/migration, no Production/main/D1 changes, no merge, no paid resources; strict ₹0; Nexus remains separate.
+
+
+## 2026-12-13 — WS-SEC-001 session re-entry UI CI failure and corrective checkpoint
+
+- Exact PR #13 head `949c35799fda5a6d616b9b83bae8be7d6ea22af3`; GitHub Actions run #2610 (`49128815151`) failed in regression tests before build/Preview steps. Summary: 685 tests, 684 passed, 1 failed, 0 build/Preview validation.
+- Single failure: `tests/owner-credential-session.test.js`, test “rejected or unavailable verification never caches the candidate key”. The network-failure path in `verifyOwnerCredential` intentionally catches fetch errors and returns `false`; therefore the resolver correctly emits its “was not verified” fail-closed error rather than the “could not be completed” thrown-verifier error expected by the test. No production or runtime failure is indicated by this mismatch, but the test must accurately assert the fail-closed contract.
+- Pre-registered corrective substep: update only the network-error assertion to expect the resolver's fail-closed “was not verified” message, retain the assertion that no key is cached, then re-run exact-head CI. Do not change application behavior just to satisfy an incorrect test expectation. Do not mark this UI integration complete until all tests/build/Preview smoke pass.
+- Production, Production D1 and legacy credentials unchanged; PR #13 remains draft/unmerged; strict ₹0; Nexus separate.
