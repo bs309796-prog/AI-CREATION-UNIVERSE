@@ -1775,3 +1775,14 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Server-side verifier API is CI-validated on the preceding source/test tree at run #2587: 677/677 tests, production build PASS, protected Preview smoke PASS. This does not validate the new client adapter.
 - Scope boundary unchanged: client adapter only; no WebsiteStudio.jsx integration, re-entry UI, owner-only API routing, storage writer changes, migration or deletion. WS-SEC-001 remains IN PROGRESS. PR #13 draft/unmerged; Production and Production D1 untouched; strict ₹0.
 - Next: obtain exact-head CI for this adapter. If it passes, register a separate pre-implementation checkpoint for the smallest safe WebsiteStudio integration: session vault + resolver + explicit Owner Key prompt for one read-only cloud operation first, before routing all owner-only flows. Do not perform a broad persistence migration in one change.
+
+
+## 2026-12-13 — WS-SEC-001 client verifier adapter exact-head CI and Preview validation PASS
+
+- Exact PR #13 head before this checkpoint: `31292d2fea2a10db36faca79b65862d091ea0ff8`; GitHub Actions run #2598 (`49128379609`) completed **SUCCESS**.
+- All workflow steps completed: dependency installation, provisioner syntax check, regression tests, production asset build and protected Cloudflare Preview smoke test.
+- Regression suite: **682/682 tests passed, 0 failed**. New client adapter cases are included (exact response/project binding, fail-closed behavior on invalid inputs, network/HTTP/JSON errors).
+- Production asset build PASS (Vite build completed in 2.30 seconds). Preview smoke PASS: app shell/bundle loaded and isolated Preview D1 health returned HTTP 200.
+- Together with prior server verifier run #2587 (677/677 tests, build and Preview smoke PASS), the isolated server API + client verifier adapter foundations are CI-validated. WS-SEC-001 overall remains IN PROGRESS: active editor integration, Owner Key re-entry UI, owner-only API routing, persistence sanitization/migration and manual runtime acceptance are not done.
+- No WebsiteStudio.jsx integration or storage mutation occurred in this substep. Existing Owner Keys remain untouched. PR #13 remains OPEN / DRAFT / UNMERGED; Production/main/Production D1 unchanged; strict ₹0 and Nexus separation remain in force.
+- Next task must be registered before implementation: inspect the existing vault/controller/persistence helper contracts and integrate only the session credential resolver into a narrowly scoped read-only Cloud Project load path first. Keep Owner Inbox, Save, restore, Blog/Store writers and all legacy storage unchanged until the first path is independently tested. Explicit user re-entry must be scoped to the exact project; do not cache unless the server verifier returns true. Add integration tests and get exact-head CI before expanding to another operation.
