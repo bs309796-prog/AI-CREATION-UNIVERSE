@@ -2570,3 +2570,11 @@ Exact workflow logs confirm the regression suite completed with **667 tests, 667
 - Legacy stored keys are not removed automatically. The new explicit confirmation control asks the user to secure private JSON backups before stripping keys from Saved Projects and Cloud Project Index. Without confirmation, old storage remains untouched.
 - Exact-head Run #2524 (`49070484587`) on `94428cc8a87ee6962d2fe7d06aeb749bbb909e6a`: **SUCCESS — 675 passed, 0 failed, 0 skipped; Vite build passed**.
 - **Status: PARTIAL / CI VERIFIED.** Manual browser acceptance and API/Owner Inbox consumer audit remain open; WS-SEC-001 is not complete. No Production/main/D1/deployment/paid-resource changes; PR #13 OPEN/DRAFT/UNMERGED; ₹0.
+
+
+### WS-SEC-001 — backup-gated cleanup and API integration (2026-12-13)
+
+- Saved Projects and Cloud Project Index legacy keys are retained by default. The user must confirm private JSON backups are secured before storage cleanup; the confirmation is explicit and cleanup writes sanitized records only.
+- Added session-only Owner Key re-entry fields for local/cloud project lists and routed API/Owner Inbox/Blog/Store/cloud actions through a vault-backed `getWebsiteOwnerKey` resolver.
+- Exact-head Run #2530 (`49070761087`) on commit `9879d3cc2d928f1c8bce848df45bf2081efac2d7`: **SUCCESS — 676 passed, 0 failed, 0 skipped; Vite build passed**.
+- **Status: PARTIAL / CI VERIFIED.** Manual browser acceptance and export/diagnostics secret-leak review remain pending. WS-SEC-001 remains IN PROGRESS. No Production/main/D1/deployment/paid-resource changes; PR #13 OPEN/DRAFT/UNMERGED; ₹0.
