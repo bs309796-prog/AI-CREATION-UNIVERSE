@@ -347,3 +347,9 @@ test("POST rejects oversized streamed shared-site uploads without Content-Length
   assert.equal(objects.length, 0);
   assert.equal(calls.some(call => call.type === "batch"), false);
 });
+
+test("Shared publisher readiness probe blocks Preview access to shared D1", async () => {
+  const request = new Request("https://website-studio-step1-editor.ai-creation-universe.pages.dev/api/publish-shared-website");
+  const response = await onRequestGet({ request, env: { DB: {}, SHARED_HOSTING_ENABLED: "true", SITE_ASSETS: {} } });
+  assert.equal(response.status, 503);
+});
