@@ -24,7 +24,7 @@ test("Existing project claim requires sign-in before reading Owner Key data",asy
 });
 
 test("Account profile, project listing and project claim block Preview access to shared D1", async () => {
- const base = "https://website-studio-step1-editor.ai-creation-universe/api/account/";
+ const base = "http://localhost:8788/api/account/";
  const env = { DB: {} };
  const meRequest = new Request(base + "me");
  assert.equal(previewDatabaseIsolated(meRequest, env), false);
