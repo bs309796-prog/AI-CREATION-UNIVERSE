@@ -28,7 +28,7 @@ test("device recovery restores and normalizes the last autosaved website", () =>
   const storage = createStorage({ [CURRENT_WEBSITE_STORAGE_KEY]: JSON.stringify(website) });
   const fallback = () => ({ id: "new-project" });
   const restored = restoreCurrentWebsite(storage, value => ({ ...value, normalized: true }), fallback);
-  assert.deepEqual(restored, { ...website, normalized: true });
+  assert.deepEqual(restored, { ...website, normalized: true, ownerKey: "" });
 });
 
 test("device recovery uses a fresh starter project and reports corrupt saved JSON", () => {
@@ -49,9 +49,9 @@ test("device recovery survives unavailable storage and a failing normalizer", ()
 
 test("autosave writes the complete project and reports quota or serialization failures", () => {
   const storage = createStorage();
-  const website = { id: "stable-project", ownerKey: "private-local-key", pages: [{ title: "Home" }] };
+  const website = { id: "stable-project", projectId: "123e4567-e89b-42d3-a456-426614174000", ownerKey: "C".repeat(43), pages: [{ title: "Home" }] };
   assert.equal(persistCurrentWebsite(storage, website), true);
-  assert.deepEqual(JSON.parse(storage.getItem(CURRENT_WEBSITE_STORAGE_KEY)), website);
+  assert.deepEqual(JSON.parse(storage.getItem(CURRENT_WEBSITE_STORAGE_KEY)), { id: "stable-project", projectId: website.projectId, pages: [{ title: "Home" }] });
 
   const errors = [];
   const blockedStorage = { setItem() { throw new Error("quota exceeded"); } };
