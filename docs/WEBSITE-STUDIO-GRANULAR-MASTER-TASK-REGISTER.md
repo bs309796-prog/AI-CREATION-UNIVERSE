@@ -2495,3 +2495,17 @@ For every task update, record:
 - Run #2452 (`49067430807`) on the test-only commit was cancelled by later documentation updates; Run #2455 supersedes it and passed.
 - WS-SEC-002 remains IN PROGRESS because only the Store POST checkout boundary is covered; GET, OPTIONS, contact submit and other tenant-facing APIs still require review. WS-SEC-001 Owner Key storage remediation and Preview D1 hostname review remain open.
 - PR #13 OPEN/DRAFT/UNMERGED; mergeable=false; Production unchanged; strict ₹0; no deployment.
+
+
+## 2026-12-13 — Security task WS-SEC-003: Preview D1 isolation across API surface
+
+| ID | Requirement / acceptance outcome | Status | Evidence / next action |
+|---|---|---|---|
+| WS-SEC-003 | Prevent Website Studio Preview hostnames from using shared Production D1 through database-backed API reads, writes, quota endpoints or preflight checks; allow canonical Production Pages host; require explicit isolated Preview D1 opt-in. | IMPLEMENTED — CI VERIFIED | Added guards to Store GET/POST/OPTIONS; Blog GET/POST/OPTIONS; Cloud Project readiness GET; Shared Publisher readiness GET; Account profile/projects/claim; Media quota POST; Billing Plans GET. `_contact.js` now treats any non-canonical hostname containing `ai-creation-universe.pages.dev` as Preview and requires `PREVIEW_DB_ISOLATED === "true"`. Exact-head Run #2483 (`49068322549`) on `ac2d07cdfb5dcf2dc0efc93a531f7002e73adb6e`: 660/660 tests, build and protected Preview smoke test passed. Remaining: inventory every deployed/custom hostname and review unknown external-host default-allow policy; manual Cloudflare host/binding acceptance still pending. |
+
+## 2026-12-13 — WS-008 checkpoint after Preview D1 API sweep
+
+- Exact-head Run #2483 (`49068322549`) passed: 660 tests, zero failures/skips, Preview Access syntax, production asset build and protected Cloudflare Preview smoke test.
+- Source changes cover missing Preview D1 guards on Store reads/preflight, Blog reads/preflight, Cloud Project and Shared Publisher readiness probes, account DB endpoints, Media quota writes and Billing Plans reads. Regression tests were added for the affected paths.
+- WS-SEC-003 is CI VERIFIED but not full manual security acceptance. WS-SEC-001 Owner Key localStorage credential exposure remains IN PROGRESS. WS-SEC-002 Store origin/tenant boundary remains IN PROGRESS pending broader API cross-tenant review. Unknown external/custom-host default-allow D1 policy remains OPEN.
+- No Production/main/D1 binding or migration, secret, deployment or paid service changed. PR #13 OPEN/DRAFT/UNMERGED; strict ₹0; WS-008 IN PROGRESS.
