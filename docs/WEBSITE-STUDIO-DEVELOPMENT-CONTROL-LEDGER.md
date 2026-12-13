@@ -2996,3 +2996,13 @@ At the end of every session append:
 - These helpers are NOT yet wired into autosave, local project saves, cloud directory writes or version-history writes. Existing localStorage Owner Key exposure remains. No migration, credential deletion, key rotation, browser storage cleanup or user-data change was performed. WS-SEC-001 remains IN PROGRESS.
 - Next: exact-head CI for `8b3adb8`; then integrate each projection into its matching persistence writer with migration/re-authentication tests before removing any existing stored credentials. Preserve cloud/Owner Inbox access and explicit private backup recovery.
 - PR #13 remains OPEN/DRAFT/UNMERGED. Feature branch/Preview only; Production `main`, Production D1 `acu-main-db`, live deployment and paid resources unchanged; strict ₹0.
+
+
+## 2026-12-13 — WS-SEC-001 persistence projection CI verification correction
+
+- Confirmed exact source/test commit `8b3adb8e91db990b05c32c0f85035c6dc048c61c` passed GitHub Actions Run `49110774822` (job `151069987785`): **668/668 tests passed, 0 failed, 0 skipped**; Vite production build succeeded; protected Cloudflare Preview smoke test passed (app shell, built bundle and isolated Preview D1 health).
+- This CI run includes `dd29ced` source helper and `8b3adb8` tests. It verifies the pure projection helpers, not their integration into Website Studio persistence writers, browser storage migration, Owner Key re-entry, Owner Inbox/cloud runtime or Android device behavior.
+- Later ledger/register documentation commits moved branch HEAD to `ca0b8ce01897a062a962f14e68decda8dcd43551`; their push workflow Run `49110810981` was cancelled by rapid subsequent documentation pushes. The successful run above remains valid for the unchanged source/test tree at `8b3adb8`, but is not exact-HEAD CI for the documentation-only HEAD.
+- Current branch HEAD at this note: `ca0b8ce01897a062a962f14e68decda8dcd43551`. PR #13 remains OPEN/DRAFT/UNMERGED.
+- WS-SEC-001 remains IN PROGRESS: helper functions are still not wired into live persistence. Existing localStorage credential exposure remains; no legacy data was modified or scrubbed.
+- Next: design and implement explicit session re-authentication/credential recovery, then integrate sanitization with autosave, cloud shortcut directory, local saved projects and version history in tested stages. Keep private JSON backup recovery working. No Production/main/D1/deployment or paid resource changed.
