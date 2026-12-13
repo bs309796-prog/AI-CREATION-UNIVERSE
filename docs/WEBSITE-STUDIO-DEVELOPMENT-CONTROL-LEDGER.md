@@ -2973,3 +2973,11 @@ At the end of every session append:
 - Documentation checkpoint commits follow the tested source commit; no runtime files changed after the tested commit.
 - Confirmed Cloudflare `acu-main-db` currently exposes 15 tables and no diary/ledger table. The active development diary/register/traceability are repository Markdown records, not D1 rows. No D1 writes were made.
 - WS-SEC-001 remains IN PROGRESS — foundation only, integration pending. PR #13 remains OPEN/DRAFT/UNMERGED; Production/main/D1 unchanged; strict ₹0.
+
+
+## 2026-12-13 — WS-SEC-001 current-project autosave integration (CI pending)
+
+- Integrated the session Owner Key vault into src/studio/website-autosave.js. Legacy current-project autosaves are bridged into runtime memory before normalization; subsequent autosaves recursively omit ownerKey from the stored snapshot. Local version-history append now scrubs current and retained historical snapshots while preserving project content/version metadata.
+- Added regressions in tests/website-studio-autosave.test.js for legacy-key migration, credential-free current autosave, and recursive credential removal from history. Exact-head push validation Run #2492 (49069620124) on test commit e90571aacdea9235fea19101c68673aaf14f3174 is currently IN PROGRESS; no pass claim yet.
+- Scope is deliberately partial: Saved Projects (acu-website-projects), Cloud Project Index (acu-website-cloud-project-index), backup import/export and API request consumers are NOT yet migrated. Owner Key UI/re-entry behavior is not yet implemented. WS-SEC-001 remains IN PROGRESS; do not remove legacy credentials globally or claim full remediation.
+- No Production/main/D1/deployment/paid-resource changes; PR #13 remains OPEN/DRAFT/UNMERGED; strict ₹0.
