@@ -1049,3 +1049,15 @@ No key cleanup runs automatically for Saved Projects/Cloud Index; explicit confi
 | API / Owner Inbox / Blog / Store / Cloud actions | `getWebsiteOwnerKey` resolves credentials from session vault first | Same exact-head Run #2530: SUCCESS | End-to-end requests still require browser/device verification | CI VERIFIED; manual pending |
 
 Open: private backup export must remain intentionally credential-bearing; public HTML/ZIP, diagnostics, logs and other exports must never contain Owner Key. WS-SEC-001 remains IN PROGRESS until manual acceptance and full secret-leak audit pass.
+
+
+## 2026-12-13 — WS-SEC-001 public export scanner traceability
+
+| Requirement | Implementation | CI evidence | Acceptance / limitation | State |
+|---|---|---|---|---|
+| Detect exact active Owner Key in generated public export | `auditPublicExportEntries` scans actual generated textual ZIP entries before blob generation | Run #2540 (`49071413832`), commit `e69ff9f3dfffa977c82d60cca54cca7eaf9a89b3`: SUCCESS; 680/680 pass | Manual export with deliberately seeded test credential not performed on live preview | CI VERIFIED; manual pending |
+| Detect common private credential patterns in public text | Pattern scan for API tokens, private keys, database URLs, service-role key assignments | Same exact-head Run #2540: SUCCESS | Pattern checks are heuristic and cannot guarantee detection of every secret format | CI VERIFIED; bounded heuristic |
+| Avoid exposing secrets in diagnostics | Scanner findings contain only file path + generic code; diagnostics record allowlisted validation error | Same exact-head Run #2540: SUCCESS | Continue diagnostics privacy review | CI VERIFIED |
+| Preserve binary assets and public website content | Binary media extensions excluded; normal HTML/React package metadata accepted by tests | Same exact-head Run #2540: SUCCESS | Browser extraction and device acceptance pending | CI VERIFIED; manual pending |
+
+Private JSON backup deliberately remains a credential-bearing recovery artifact. Keep it offline/private. Manual Android ZIP test, Owner Key re-entry/reload, Owner Inbox and cloud operation acceptance remain open. WS-SEC-001 remains IN PROGRESS.
