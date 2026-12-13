@@ -389,14 +389,14 @@ test("cloud project reports missing D1 binding", async () => {
 
 test("cloud project health check verifies D1 tables", async () => {
   const { db } = makeDatabase();
-  const response = await onRequestGet({ env: { DB: db } });
+  const response = await onRequestGet({ request: new Request("https://ai-creation-universe.pages.dev/api/health"), env: { DB: db } });
   const data = await response.json();
   assert.equal(response.status, 200);
   assert.equal(data.database, "ready");
 });
 
 test("cloud project health check reports missing D1 binding", async () => {
-  const response = await onRequestGet({ env: {} });
+  const response = await onRequestGet({ request: new Request("https://ai-creation-universe.pages.dev/api/health"), env: {} });
   assert.equal(response.status, 503);
 });
 
