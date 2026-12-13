@@ -2578,3 +2578,10 @@ Exact workflow logs confirm the regression suite completed with **667 tests, 667
 - Added session-only Owner Key re-entry fields for local/cloud project lists and routed API/Owner Inbox/Blog/Store/cloud actions through a vault-backed `getWebsiteOwnerKey` resolver.
 - Exact-head Run #2530 (`49070761087`) on commit `9879d3cc2d928f1c8bce848df45bf2081efac2d7`: **SUCCESS — 676 passed, 0 failed, 0 skipped; Vite build passed**.
 - **Status: PARTIAL / CI VERIFIED.** Manual browser acceptance and export/diagnostics secret-leak review remain pending. WS-SEC-001 remains IN PROGRESS. No Production/main/D1/deployment/paid-resource changes; PR #13 OPEN/DRAFT/UNMERGED; ₹0.
+
+
+### WS-SEC-001 — generated public ZIP credential scan (2026-12-13)
+
+- Actual generated ZIP text files are now scanned immediately before download. Exact current Owner Key and common private credential formats block export; the warning names affected files only, never credential values. Binary media is excluded from text scan; private JSON backup remains intentionally credential-bearing.
+- Added four focused tests. Exact-head Run #2540 (`49071413832`) on `e69ff9f3dfffa977c82d60cca54cca7eaf9a89b3`: **SUCCESS — 680 passed, 0 failed, 0 skipped; Vite build passed**.
+- Manual mobile ZIP extraction/open and content-secret acceptance remain pending. This does not certify all custom content or third-party integration credentials. WS-SEC-001 remains IN PROGRESS. No Production/main/D1/deployment/paid-resource changes; PR #13 OPEN/DRAFT/UNMERGED; ₹0.
