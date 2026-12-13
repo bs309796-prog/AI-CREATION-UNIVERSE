@@ -1813,3 +1813,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Single failure: `tests/owner-credential-session.test.js`, test “rejected or unavailable verification never caches the candidate key”. The network-failure path in `verifyOwnerCredential` intentionally catches fetch errors and returns `false`; therefore the resolver correctly emits its “was not verified” fail-closed error rather than the “could not be completed” thrown-verifier error expected by the test. No production or runtime failure is indicated by this mismatch, but the test must accurately assert the fail-closed contract.
 - Pre-registered corrective substep: update only the network-error assertion to expect the resolver's fail-closed “was not verified” message, retain the assertion that no key is cached, then re-run exact-head CI. Do not change application behavior just to satisfy an incorrect test expectation. Do not mark this UI integration complete until all tests/build/Preview smoke pass.
 - Production, Production D1 and legacy credentials unchanged; PR #13 remains draft/unmerged; strict ₹0; Nexus separate.
+
+
+## 2026-12-13 — WS-SEC-001 session re-entry test expectation corrected (revalidation pending)
+
+- Corrected only the test expectation in `tests/owner-credential-session.test.js` (commit `43c27fc2f36c3063ee0eef12bba47a3924ecfd23`). Network errors are converted by the verifier adapter into a false verification result; the resolver therefore returns the expected fail-closed “Owner Key was not verified” error. The test still asserts that no candidate key enters the in-memory vault.
+- Application source was not changed in response to the failed test. The previous run #2610 remains a failed historical run (684/685). The corrective commit requires a fresh exact-head validation; do not count the UI integration as validated until all tests/build/Preview smoke pass.
+- No Production, Production D1, browser storage migration, key deletion or rotation, merge or paid-resource action.
