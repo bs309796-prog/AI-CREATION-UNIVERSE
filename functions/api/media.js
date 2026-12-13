@@ -1,3 +1,5 @@
+import { previewDatabaseIsolated, previewDatabaseIsolationError } from "./_contact.js";
+
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
 const MODELS = {
   image: "@cf/black-forest-labs/flux-1-schnell",
@@ -63,6 +65,7 @@ function pcmToWavBase64(base64, mimeType) {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (!previewDatabaseIsolated(request, env)) return json(previewDatabaseIsolationError(), 503);
   const contentLength = Number(request.headers.get("content-length") || 0);
   if (contentLength > 16000) {
     return json({ success: false, error: "Request बहुत बड़ी है। Prompt छोटा करें।" }, 413);
