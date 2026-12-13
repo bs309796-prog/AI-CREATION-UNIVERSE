@@ -3006,3 +3006,13 @@ At the end of every session append:
 - Current branch HEAD at this note: `ca0b8ce01897a062a962f14e68decda8dcd43551`. PR #13 remains OPEN/DRAFT/UNMERGED.
 - WS-SEC-001 remains IN PROGRESS: helper functions are still not wired into live persistence. Existing localStorage credential exposure remains; no legacy data was modified or scrubbed.
 - Next: design and implement explicit session re-authentication/credential recovery, then integrate sanitization with autosave, cloud shortcut directory, local saved projects and version history in tested stages. Keep private JSON backup recovery working. No Production/main/D1/deployment or paid resource changed.
+
+## 2026-12-13 — WS-SEC-001 migration/re-authentication design checkpoint
+
+- Added design document `docs/WS-SEC-001-OWNER-CREDENTIAL-MIGRATION-DESIGN.md`, commit `cf0e2e92298e17c17b93af32856778692555d38f`.
+- Defined the required memory-only credential lifecycle, explicit re-authentication on reload/new device, project-key isolation, private backup exception, four browser persistence surfaces, staged migration/verification/rollback, and Gates A–E for automated/runtime/device acceptance.
+- Gate A is automated-CI verified on helper/test commit `8b3adb8` by Run `49110774822`: 668/668 tests, 0 failed/skipped; production build and protected Preview smoke test passed. This is not an exact-HEAD run for the later documentation-only commits.
+- Current feature branch HEAD after design/diary updates: see live branch ref. The latest documentation push workflow may be cancelled by concurrency; check before claiming exact-head CI.
+- WS-SEC-001 remains IN PROGRESS. No live persistence writer is integrated; no browser credential has been removed or migrated. Do not scrub any legacy record until Gate B–D and recovery tests pass.
+- Next implementation task: Gate B — add a single session credential controller/resolver and explicit Owner Key re-entry UI, then test missing/invalid/cross-project/valid credentials before Gate C persistence changes.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Production main, D1, live deployment and paid resources unchanged; strict ₹0.
