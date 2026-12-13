@@ -39,7 +39,7 @@ test("rejected or unavailable verification never caches the candidate key", asyn
     verifyAndCacheOwnerCredential(PROJECT_ID, OWNER_KEY, {
       fetchImpl: async () => { throw new Error("network failure"); }
     }),
-    /could not be completed/
+    /was not verified/
   );
   assert.equal(getOwnerCredential(PROJECT_ID), "");
 });
