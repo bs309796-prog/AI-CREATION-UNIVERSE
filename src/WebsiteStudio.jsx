@@ -1517,6 +1517,7 @@ export default function WebsiteStudio({ onBack }) {
   ));
   const currentWebsiteRef = useRef(website);
   currentWebsiteRef.current = website;
+  const getWebsiteOwnerKey = project => getSessionOwnerKey(project?.projectId) || project?.ownerKey || "";
   const [showMediaLibrary, setShowMediaLibrary] = useState(false);
   const [mediaSearch, setMediaSearch] = useState("");
   const [mediaTypeFilter, setMediaTypeFilter] = useState("all");
@@ -2064,11 +2065,11 @@ export default function WebsiteStudio({ onBack }) {
 
   const blogCMSRequest = async (action, extra = {}) => {
     const authHeaders = await getPlatformAuthHeaders();
-    if (!website.ownerKey && !authHeaders.Authorization) throw new Error("पहले Website को Save to Cloud करें या My Account में sign in करें।");
+    if (!getWebsiteOwnerKey(website) && !authHeaders.Authorization) throw new Error("पहले Website को Save to Cloud करें या My Account में sign in करें।");
     const response = await fetch("/api/website-blog", {
       method: "POST",
       headers: { "Content-Type": "application/json", ...authHeaders },
-      body: JSON.stringify({ projectId: website.projectId, ownerKey: website.ownerKey, action, ...extra })
+      body: JSON.stringify({ projectId: website.projectId, ownerKey: getWebsiteOwnerKey(website), action, ...extra })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.success) throw new Error(data.error || "Blog CMS request failed.");
@@ -2212,8 +2213,8 @@ export default function WebsiteStudio({ onBack }) {
 
   const storeRequest = async (action, extra = {}) => {
     const authHeaders = await getPlatformAuthHeaders();
-    if (!website.ownerKey && !authHeaders.Authorization) throw new Error("पहले Website को Save to Cloud करें या My Account में sign in करें।");
-    const response = await fetch("/api/website-store", { method: "POST", headers: { "Content-Type": "application/json", ...authHeaders }, body: JSON.stringify({ projectId: website.projectId, ownerKey: website.ownerKey, action, ...extra }) });
+    if (!getWebsiteOwnerKey(website) && !authHeaders.Authorization) throw new Error("पहले Website को Save to Cloud करें या My Account में sign in करें।");
+    const response = await fetch("/api/website-store", { method: "POST", headers: { "Content-Type": "application/json", ...authHeaders }, body: JSON.stringify({ projectId: website.projectId, ownerKey: getWebsiteOwnerKey(website), action, ...extra }) });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.success) throw new Error(data.error || "Store request failed.");
     return data;
@@ -2718,7 +2719,7 @@ export default function WebsiteStudio({ onBack }) {
         ...(data.website || data),
         // Provider output must never overwrite trusted publishing identity or domain state.
         projectId: website.projectId,
-        ownerKey: website.ownerKey,
+        ownerKey: getWebsiteOwnerKey(website),
         publishedUrl: website.publishedUrl,
         hostingProvider: website.hostingProvider,
         customDomain: website.customDomain,
@@ -2852,7 +2853,7 @@ export default function WebsiteStudio({ onBack }) {
         pages: revisedPages,
         // Preserve the user's private project identity and all hosting/inbox state.
         projectId: current.projectId,
-        ownerKey: current.ownerKey,
+        ownerKey: getWebsiteOwnerKey(current),
         publishedUrl: current.publishedUrl,
         hostingProvider: current.hostingProvider,
         customDomain: current.customDomain,
@@ -2919,7 +2920,7 @@ export default function WebsiteStudio({ onBack }) {
       const response = await fetch("/api/contact-inbox/claim", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ projectId: website.projectId, ownerKey: website.ownerKey, siteName: website.name })
+        body: JSON.stringify({ projectId: website.projectId, ownerKey: getWebsiteOwnerKey(website), siteName: website.name })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) throw new Error(data.error || "Inbox activation failed.");
@@ -2933,7 +2934,7 @@ export default function WebsiteStudio({ onBack }) {
   const fetchOwnerInboxPage = async (beforeId = null) => {
     const response = await fetch("/api/contact-inbox/messages", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + website.ownerKey },
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + getWebsiteOwnerKey(website) },
       body: JSON.stringify({ projectId: website.projectId, limit: 100, beforeId })
     });
     const data = await response.json().catch(() => ({}));
@@ -2964,7 +2965,7 @@ export default function WebsiteStudio({ onBack }) {
     try {
       const response = await fetch("/api/contact-inbox/messages", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${website.ownerKey}` },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${getWebsiteOwnerKey(website)}` },
         body: JSON.stringify({
           projectId: website.projectId,
           action: "setRetention",
@@ -2988,7 +2989,7 @@ export default function WebsiteStudio({ onBack }) {
     try {
       const response = await fetch("/api/contact-inbox/messages", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${website.ownerKey}` },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${getWebsiteOwnerKey(website)}` },
         body: JSON.stringify({ projectId: website.projectId, action: "markRead", messageId })
       });
       const data = await response.json().catch(() => ({}));
@@ -3010,7 +3011,7 @@ export default function WebsiteStudio({ onBack }) {
     try {
       const response = await fetch("/api/contact-inbox/messages", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${website.ownerKey}` },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${getWebsiteOwnerKey(website)}` },
         body: JSON.stringify({ projectId: website.projectId, action: "delete", messageId })
       });
       const data = await response.json().catch(() => ({}));
@@ -3060,7 +3061,7 @@ export default function WebsiteStudio({ onBack }) {
 
   const copyOwnerKey = async () => {
     try {
-      await navigator.clipboard.writeText(website.ownerKey);
+      await navigator.clipboard.writeText(getWebsiteOwnerKey(website));
       setMessage("Private Owner Key copied. इसे किसी के साथ share न करें।");
     } catch {
       setOwnerKeyVisible(true);
@@ -3175,7 +3176,7 @@ export default function WebsiteStudio({ onBack }) {
       body: JSON.stringify({
         action,
         projectId: identity.projectId,
-        ownerKey: identity.ownerKey,
+        ownerKey: getWebsiteOwnerKey(identity),
         ...extra
       })
     });
@@ -3197,7 +3198,7 @@ export default function WebsiteStudio({ onBack }) {
       body: JSON.stringify({
         action,
         projectId: website.projectId,
-        ownerKey: website.ownerKey,
+        ownerKey: getWebsiteOwnerKey(website),
         ...(releaseId ? { releaseId } : {})
       })
     });
@@ -3298,7 +3299,7 @@ export default function WebsiteStudio({ onBack }) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             projectId: website.projectId,
-            ownerKey: website.ownerKey,
+            ownerKey: getWebsiteOwnerKey(website),
             projectName: website.name || projectName,
             files: files.map(file => ({ path: file.path, content: file.content }))
           })
@@ -3313,7 +3314,7 @@ export default function WebsiteStudio({ onBack }) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             projectId: website.projectId,
-            ownerKey: website.ownerKey,
+            ownerKey: getWebsiteOwnerKey(website),
             projectName: website.name || projectName,
             files
           })
@@ -3358,7 +3359,7 @@ export default function WebsiteStudio({ onBack }) {
         body: JSON.stringify({
           action,
           projectId: website.projectId,
-          ownerKey: website.ownerKey,
+          ownerKey: getWebsiteOwnerKey(website),
           domain
         })
       });
@@ -3405,7 +3406,7 @@ export default function WebsiteStudio({ onBack }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           projectId: website.projectId,
-          ownerKey: website.ownerKey,
+          ownerKey: getWebsiteOwnerKey(website),
           projectName: website.name || projectName,
           domain: customDomainInput
         })
@@ -3441,7 +3442,7 @@ export default function WebsiteStudio({ onBack }) {
         body: JSON.stringify({
           action,
           projectId: website.projectId,
-          ownerKey: website.ownerKey,
+          ownerKey: getWebsiteOwnerKey(website),
           projectName: website.name || projectName,
           domain
         })
@@ -3510,7 +3511,7 @@ export default function WebsiteStudio({ onBack }) {
     setCloudLoading(true);
     try {
       const data = await cloudProjectAction("load");
-      const loaded = normalizeWebsite({ ...data.project, ownerKey: website.ownerKey }, website);
+      const loaded = normalizeWebsite({ ...data.project, ownerKey: getWebsiteOwnerKey(website) }, website);
       replaceWebsiteAndResetHistory(loaded);
       rememberCloudProject(loaded, data.projectName || projectName);
       setInboxActivated(true);
@@ -5157,7 +5158,7 @@ export default function WebsiteStudio({ onBack }) {
           <button style={buttonStyle} onClick={copyOwnerKey}>Copy Owner Key</button>
           <button style={buttonStyle} onClick={() => setOwnerKeyVisible(v => !v)}>{ownerKeyVisible ? "Hide Key" : "Show Key"}</button>
         </div>
-        {ownerKeyVisible && <p style={{ padding: 10, background: "#fff", color: "#111827", overflowWrap: "anywhere", borderRadius: 8 }}>{website.ownerKey}</p>}
+        {ownerKeyVisible && <p style={{ padding: 10, background: "#fff", color: "#111827", overflowWrap: "anywhere", borderRadius: 8 }}>{getWebsiteOwnerKey(website)}</p>}
         <div style={{ display: "flex", gap: 8, alignItems: "end", flexWrap: "wrap", marginTop: 12 }}>
           <label style={{ display: "grid", gap: 6, fontSize: 13, flex: "1 1 220px" }}>
             Automatic message retention
