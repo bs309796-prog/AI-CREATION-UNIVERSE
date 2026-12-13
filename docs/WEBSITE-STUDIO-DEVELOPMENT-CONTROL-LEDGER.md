@@ -2985,3 +2985,14 @@ At the end of every session append:
 - Source commit: `2babbcb16223ed89b446b69719b63b9dcf6e6821`. Test commit: `1a11a84bf992a0e8b019a92de0b2259665aa8c2b` (current feature branch HEAD at checkpoint). GitHub Actions did not return a run associated with this exact HEAD at the time of recording; therefore no test pass count or Preview success is claimed for this change.
 - Next: run/verify CI for the exact HEAD; then design and test persistence sanitizers for current-project autosave, cloud shortcut index, local saved projects and local history, and wire credential re-entry/backup recovery through cloud and Owner Inbox operations. Remove persistent legacy keys only after integration and recovery tests pass.
 - Guardrails unchanged: PR #13 open/draft/unmerged; feature branch/Preview only; Production and `acu-main-db` unchanged; strict ₹0; no deployment or merge.
+
+
+## 2026-12-13 — WS-SEC-001 persistence projection helpers added (not integrated)
+
+- Added `src/studio/owner-credential-persistence.js` with pure projections that omit the top-level private `ownerKey` from a project, cloud-project directory entries, and version-history project snapshots. Inputs are not mutated; project identity/content/history metadata are retained. Explicit private owner-controlled backup artifacts are outside these helpers and remain unchanged.
+- Added `tests/owner-credential-persistence.test.js` for project data preservation/non-mutation, cloud shortcut preservation, history snapshot sanitization and malformed collection handling.
+- Source commit: `dd29ced8d84d1e35fc24d52ce90bb59a0f10e528`; test commit: `8b3adb8e91db990b05c32c0f85035c6dc048c61c`. Current feature branch HEAD at this checkpoint: `8b3adb8e91db990b05c32c0f85035c6dc048c61c`.
+- CI for this new exact HEAD has NOT yet been observed. Previous exact-head CI Run `49110572732` succeeded on prior HEAD `b14bd3d1543b3a1dabdd1d3c867b8bb04dccdc41`, including regression tests, production asset build and protected Cloudflare Preview smoke test; it does not verify these new helpers.
+- These helpers are NOT yet wired into autosave, local project saves, cloud directory writes or version-history writes. Existing localStorage Owner Key exposure remains. No migration, credential deletion, key rotation, browser storage cleanup or user-data change was performed. WS-SEC-001 remains IN PROGRESS.
+- Next: exact-head CI for `8b3adb8`; then integrate each projection into its matching persistence writer with migration/re-authentication tests before removing any existing stored credentials. Preserve cloud/Owner Inbox access and explicit private backup recovery.
+- PR #13 remains OPEN/DRAFT/UNMERGED. Feature branch/Preview only; Production `main`, Production D1 `acu-main-db`, live deployment and paid resources unchanged; strict ₹0.
