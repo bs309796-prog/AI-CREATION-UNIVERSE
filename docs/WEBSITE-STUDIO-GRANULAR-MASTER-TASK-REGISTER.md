@@ -2561,3 +2561,12 @@ Exact workflow logs confirm the regression suite completed with **667 tests, 667
 - Exact-head Run #2494 (`49070024928`) on `d5fbc3d03a41f54db73899f782208dea1f3fc66b`: **SUCCESS — 671 tests, 671 passed, 0 failed, 0 skipped; Vite build passed**.
 - **Not integrated into UI yet.** Keep legacy storage intact until a safe Owner Key re-entry/recovery screen and reload acceptance tests exist. The helper additions did not alter existing browser storage.
 - WS-SEC-001 remains IN PROGRESS; API consumers, Owner Inbox, import/export and browser acceptance pending. No Production/main/D1/deployment/paid-resource changes; PR #13 OPEN/DRAFT/UNMERGED; ₹0.
+
+
+### WS-SEC-001 — Saved Projects / Cloud Index integration (2026-12-13)
+
+- Saved Projects load/save/rename/duplicate/delete now use credential-aware helpers; Cloud Project Index restore/persist uses metadata sanitization and the session vault.
+- Added Owner Key re-entry inputs for local and cloud project lists. Keys are held in runtime memory only after re-entry. Cloud project opening now resolves its key through the session vault.
+- Legacy stored keys are not removed automatically. The new explicit confirmation control asks the user to secure private JSON backups before stripping keys from Saved Projects and Cloud Project Index. Without confirmation, old storage remains untouched.
+- Exact-head Run #2524 (`49070484587`) on `94428cc8a87ee6962d2fe7d06aeb749bbb909e6a`: **SUCCESS — 675 passed, 0 failed, 0 skipped; Vite build passed**.
+- **Status: PARTIAL / CI VERIFIED.** Manual browser acceptance and API/Owner Inbox consumer audit remain open; WS-SEC-001 is not complete. No Production/main/D1/deployment/paid-resource changes; PR #13 OPEN/DRAFT/UNMERGED; ₹0.
