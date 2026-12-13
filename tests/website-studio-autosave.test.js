@@ -291,3 +291,28 @@ test("cloud-project index persistence caps entries and never stores Owner Keys",
   assert.equal(getSessionOwnerKey(projectId), ownerKey);
   clearSessionOwnerKeys();
 });
+
+
+test("Website Studio routes saved-project mutations through credential-safe persistence", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  assert.match(source, /const refreshSavedProjects = \(\) => \{[\s\S]*?restoreSavedWebsiteProjects\(\(\) => localStorage\)/);
+  assert.match(source, /const saveProject = \(\) => \{[\s\S]*?persistSavedWebsiteProjects\(\(\) => localStorage, saved, key\)/);
+  for (const handlerName of ["renameSavedProject", "duplicateSavedProject", "deleteSavedProject"]) {
+    const start = source.indexOf(`const ${handlerName} =`);
+    const next = source.indexOf("\\n  const ", start + 1);
+    const handler = source.slice(start, next < 0 ? source.length : next);
+    assert.match(handler, /restoreSavedWebsiteProjects\(\(\) => localStorage\)/, handlerName);
+    assert.match(handler, /persistSavedWebsiteProjects\(\(\) => localStorage, saved\)/, handlerName);
+    assert.doesNotMatch(handler, /localStorage\.setItem\("acu-website-projects",\s*JSON\.stringify\(saved\)\)/, handlerName);
+  }
+});
+
+test("cloud project UI offers session-only Owner Key re-entry and opens using the vault", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  assert.match(source, /const unlockProjectOwnerKey = \(projectId, value\) =>/);
+  assert.match(source, /rememberSessionOwnerKey\(projectId, ownerKey\)/);
+  assert.match(source, /getSessionOwnerKey\(entry\.projectId\) \|\| entry\.ownerKey/);
+  assert.match(source, /Private Owner Key from backup/);
+  assert.match(source, /Unlock for Session/);
+  assert.match(source, /persistCloudProjectIndex\(\(\) => localStorage, cloudProjects\.slice\(0, 50\)\)/);
+});
