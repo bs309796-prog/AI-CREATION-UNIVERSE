@@ -357,6 +357,47 @@ test("concurrent cloud restores return the version committed by their own atomic
   assert.deepEqual(versions.get(PROJECT_ID).map(item => item.version).sort((a, b) => a - b), [1, 2, 3, 4]);
 });
 
+test("Owner Key verification accepts only the exact project key and does not mutate cloud state", async () => {
+  const { db, projects, versions } = makeDatabase();
+  await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  const beforeProject = structuredClone(projects.get(PROJECT_ID));
+  const beforeVersions = structuredClone(versions.get(PROJECT_ID));
+
+  const validResponse = await onRequestPost({
+    request: makeRequest({ action: "verify_owner_key", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db }
+  });
+  assert.equal(validResponse.status, 200);
+  assert.deepEqual(await validResponse.json(), { success: true, verified: true, projectId: PROJECT_ID });
+
+  const invalidResponse = await onRequestPost({
+    request: makeRequest({ action: "verify_owner_key", projectId: PROJECT_ID, ownerKey: OWNER_KEY + "wrong" }),
+    env: { DB: db }
+  });
+  assert.equal(invalidResponse.status, 401);
+  assert.deepEqual(await invalidResponse.json(), {
+    success: false,
+    error: "Website Owner Key could not be verified for this project."
+  });
+
+  const missingResponse = await onRequestPost({
+    request: makeRequest({ action: "verify_owner_key", projectId: PROJECT_ID, ownerKey: "" }),
+    env: { DB: db }
+  });
+  assert.equal(missingResponse.status, 400);
+
+  const unknownProjectResponse = await onRequestPost({
+    request: makeRequest({ action: "verify_owner_key", projectId: "223e4567-e89b-42d3-a456-426614174000", ownerKey: OWNER_KEY }),
+    env: { DB: db }
+  });
+  assert.equal(unknownProjectResponse.status, 401);
+  assert.deepEqual(projects.get(PROJECT_ID), beforeProject);
+  assert.deepEqual(versions.get(PROJECT_ID), beforeVersions);
+});
+
 test("cloud project rejects an incorrect private Owner Key", async () => {
   const { db } = makeDatabase();
   await onRequestPost({
