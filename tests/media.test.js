@@ -139,3 +139,12 @@ test("media generation fails closed when the D1 quota database is unavailable", 
   });
   assert.equal(response.status, 503);
 });
+
+test("Media generation blocks Preview quota writes to shared D1", async () => {
+  const previewRequest = new Request("https://website-studio-step1-editor.ai-creation-universe.pages.dev/api/media", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ type: "image", prompt: "A blue glass planet" })
+  });
+  const response = await onRequestPost({ request: previewRequest, env: { DB: database(), AI: { run: async () => ({ image: "aGVsbG8=" }) } } });
+  assert.equal(response.status, 503);
+});
