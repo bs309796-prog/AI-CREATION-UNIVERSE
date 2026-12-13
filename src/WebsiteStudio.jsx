@@ -3706,7 +3706,7 @@ export default function WebsiteStudio({ onBack }) {
     const nextName = window.prompt("Enter a new project name:", name)?.trim().slice(0, 80);
     if (!nextName || nextName === name) return;
     try {
-      const saved = restoreSavedWebsiteProjects(() => localStorage);
+      const saved = restoreSavedWebsiteProjects(() => localStorage, "acu-website-projects", ownerKeyStorageMigrationConfirmed);
       if (Object.prototype.hasOwnProperty.call(saved, nextName)) return setMessage("A project with that name already exists.");
       const oldHistoryKey = `acu-website-history-${slugify(name)}`;
       const newHistoryKey = `acu-website-history-${slugify(nextName)}`;
@@ -3754,7 +3754,7 @@ export default function WebsiteStudio({ onBack }) {
         sharedDomain: null
       }, website);
       Object.defineProperty(saved, nextName, { value: duplicate, enumerable: true, configurable: true, writable: true });
-      if (!persistSavedWebsiteProjects(() => localStorage, saved)) throw new Error("Saved projects could not be securely persisted.");
+      if (!persistSavedWebsiteProjects(() => localStorage, saved, "acu-website-projects", ownerKeyStorageMigrationConfirmed)) throw new Error("Saved projects could not be securely persisted.");
       refreshSavedProjects();
       setMessage(`Created local copy "${nextName}". Save it to Cloud separately if needed.`);
     } catch {
