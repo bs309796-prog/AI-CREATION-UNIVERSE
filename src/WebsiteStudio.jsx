@@ -1610,7 +1610,7 @@ export default function WebsiteStudio({ onBack }) {
   const [cloudHistory, setCloudHistory] = useState([]);
   const [cloudProjects, setCloudProjects] = useState(() => {
     try {
-      const saved = restoreCloudProjectIndex(() => localStorage);
+      const saved = restoreCloudProjectIndex(() => localStorage, "acu-website-cloud-project-index", ownerKeyStorageMigrationConfirmed);
       return saved.filter(item =>
         item && typeof item.projectId === "string" &&
         /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.projectId)
@@ -1629,6 +1629,7 @@ export default function WebsiteStudio({ onBack }) {
     }
   });
   const [ownerKeyDrafts, setOwnerKeyDrafts] = useState({});
+  const [ownerKeyStorageMigrationConfirmed, setOwnerKeyStorageMigrationConfirmed] = useState(false);
   const [showCloudProjects, setShowCloudProjects] = useState(false);
   const [cloudLoading, setCloudLoading] = useState(false);
   const [showCloudHistory, setShowCloudHistory] = useState(false);
@@ -1912,7 +1913,7 @@ export default function WebsiteStudio({ onBack }) {
   // this browser can reopen. It is not an account-wide or cross-device project list.
   useEffect(() => {
     try {
-      persistCloudProjectIndex(() => localStorage, cloudProjects.slice(0, 50));
+      persistCloudProjectIndex(() => localStorage, cloudProjects.slice(0, 50), "acu-website-cloud-project-index", ownerKeyStorageMigrationConfirmed);
     } catch (error) {
       console.warn("Could not save the local cloud-project directory:", error?.message || error);
     }
@@ -3083,6 +3084,21 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
+  const confirmOwnerKeyStorageMigration = () => {
+    if (!window.confirm("क्या आपने उन सभी cloud projects के private JSON backups डाउनलोड और सुरक्षित रख लिए हैं जिनकी access आपको आगे चाहिए? Backup में Owner Key होती है। पुष्टि करने पर इस browser की Saved Projects और Cloud Project Index से Owner Keys हटेंगी।")) return;
+    const saved = restoreSavedWebsiteProjects(() => localStorage, "acu-website-projects", true);
+    const cloud = restoreCloudProjectIndex(() => localStorage, "acu-website-cloud-project-index", true);
+    if (!persistSavedWebsiteProjects(() => localStorage, saved, "acu-website-projects", true) ||
+        !persistCloudProjectIndex(() => localStorage, cloud, "acu-website-cloud-project-index", true)) {
+      setMessage("Owner Key cleanup पूरी तरह सेव नहीं हुई। Original data को manually न हटाएँ; storage availability जाँचें।");
+      return;
+    }
+    setOwnerKeyStorageMigrationConfirmed(true);
+    setSavedProjects(Object.entries(saved).map(([name, project]) => ({ name, project })).sort((a, b) => a.name.localeCompare(b.name)));
+    setCloudProjects(cloud.map(item => ({ ...item, ownerKey: getSessionOwnerKey(item.projectId) || "" })));
+    setMessage("Saved Projects और Cloud Project Index से Owner Keys हटाई गईं। इस session में keys memory में उपलब्ध हैं; अगले session में backup से दोबारा unlock करें।");
+  };
+
   const unlockProjectOwnerKey = (projectId, value) => {
     const ownerKey = String(value || "").trim();
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(projectId || "")) ||
@@ -3655,7 +3671,7 @@ export default function WebsiteStudio({ onBack }) {
 
   const refreshSavedProjects = () => {
     try {
-      const saved = restoreSavedWebsiteProjects(() => localStorage);
+      const saved = restoreSavedWebsiteProjects(() => localStorage, "acu-website-projects", ownerKeyStorageMigrationConfirmed);
       const entries = saved && typeof saved === "object" && !Array.isArray(saved)
         ? Object.entries(saved).map(([name, project]) => ({ name, project }))
         : [];
@@ -3700,7 +3716,7 @@ export default function WebsiteStudio({ onBack }) {
       if (oldHistory) localStorage.setItem(newHistoryKey, oldHistory);
       Object.defineProperty(saved, nextName, { value: saved[name], enumerable: true, configurable: true, writable: true });
       delete saved[name];
-      if (!persistSavedWebsiteProjects(() => localStorage, saved)) throw new Error("Saved projects could not be securely persisted.");
+      if (!persistSavedWebsiteProjects(() => localStorage, saved, "acu-website-projects", ownerKeyStorageMigrationConfirmed)) throw new Error("Saved projects could not be securely persisted.");
       let historyCleanupWarning = "";
       if (oldHistory) {
         try {
@@ -3816,7 +3832,7 @@ export default function WebsiteStudio({ onBack }) {
 
     try {
       const key = "acu-website-projects";
-      const saved = restoreSavedWebsiteProjects(() => localStorage, key);
+      const saved = restoreSavedWebsiteProjects(() => localStorage, key, ownerKeyStorageMigrationConfirmed);
       if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
         throw new Error("Saved project list is invalid.");
       }
@@ -3832,7 +3848,7 @@ export default function WebsiteStudio({ onBack }) {
         configurable: true,
         writable: true
       });
-      if (!persistSavedWebsiteProjects(() => localStorage, saved, key)) throw new Error("Saved projects could not be securely persisted.");
+      if (!persistSavedWebsiteProjects(() => localStorage, saved, key, ownerKeyStorageMigrationConfirmed)) throw new Error("Saved projects could not be securely persisted.");
 
       let historyMessage = "";
       try {
@@ -4909,6 +4925,7 @@ export default function WebsiteStudio({ onBack }) {
           <button style={buttonStyle} onClick={() => setShowProjects(false)}>Close</button>
         </div>
         <p style={{ fontSize: 13 }}>These are saved on this device. Each project can also be saved to Cloud using its private Owner Key.</p>
+        <button style={{ ...buttonStyle, marginTop: 8 }} onClick={confirmOwnerKeyStorageMigration}>I have secured private backups — Remove stored Owner Keys</button>
         {savedProjects.length ? savedProjects.map(entry => (
           <div key={entry.name} style={{ padding: 10, marginTop: 8, border: "1px solid #64748b", borderRadius: 9 }}>
             <strong>{entry.name}</strong>
@@ -4932,7 +4949,8 @@ export default function WebsiteStudio({ onBack }) {
           <h3 style={{ margin: 0 }}>My Cloud Projects on This Device</h3>
           <button style={buttonStyle} onClick={() => setShowCloudProjects(false)}>Close</button>
         </div>
-        <p style={{ fontSize: 13 }}>This private device-only list remembers the cloud projects and Owner Keys available in this browser. It is not an account-wide list and does not sync to other devices. Keep your private JSON backups safe.</p>
+        <p style={{ fontSize: 13 }}>This private device-only list remembers cloud projects on this browser. It is not an account-wide list and does not sync to other devices. Keep your private JSON backups safe.</p>
+        <button style={{ ...buttonStyle, marginTop: 8 }} onClick={confirmOwnerKeyStorageMigration}>I have secured private backups — Remove stored Owner Keys</button>
         {cloudProjects.length ? cloudProjects.map(entry => (
           <div key={entry.projectId} style={{ padding: 10, marginTop: 8, border: "1px solid #64748b", borderRadius: 9 }}>
             <strong>{entry.projectName}</strong>
