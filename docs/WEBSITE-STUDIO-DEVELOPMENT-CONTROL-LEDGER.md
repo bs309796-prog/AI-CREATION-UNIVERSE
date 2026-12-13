@@ -3075,3 +3075,14 @@ At the end of every session append:
 - Exact-head GitHub Actions lookup for push and pull_request returned no workflow runs for `cd5f47bcb4fd434407f9a8f93ba45a7c2fbce5c5` at checkpoint time. Therefore the new API tests are authored but NOT yet executed or CI-passed. Do not count this substep as validated until the exact branch validation workflow runs successfully. The validation workflow file includes push on `website-studio-step1-editor-accessibility`; investigate why no run was returned or dispatch validation through an authorized GitHub UI/workflow action if available. Do not change workflow triggers merely to force a run without review.
 - Scope boundary: this is only the server-side verifier API and regression test. The client verifier adapter, WebsiteStudio.jsx resolver integration, explicit re-entry UI, owner-only API routing, persistence sanitization and migration remain NOT implemented. Existing Owner Keys in browser storage were not deleted, migrated or rotated. WS-SEC-001 remains IN PROGRESS.
 - PR #13 remains OPEN / DRAFT / UNMERGED; no Preview/browser/device acceptance for this new action; Production main/D1 unchanged; no paid resource; strict ₹0; Nexus remains separate.
+
+
+## 2026-12-13 — WS-SEC-001 verifier API exact-head CI and Preview validation PASS
+
+- Exact current PR #13 head `d17ce78a2af0b0de0ffa52bcd408d2ea81af1c2c`; GitHub Actions run #2587 (`49128145960`) — **SUCCESS**. Job `test-and-build` completed all steps successfully.
+- Regression suite: **677/677 tests passed, 0 failed** (run log summary). This includes the new `verify_owner_key` API tests.
+- Production asset build: PASS; Vite transformed 1,660 modules and built in 3.27 seconds.
+- Protected Cloudflare Preview smoke test: PASS. Preview app shell and built bundle loaded; isolated Preview D1 health returned HTTP 200. This is automated smoke evidence only, not full manual Owner Key/cloud/inbox/mobile acceptance.
+- The read-only server-side verifier action and its automated tests are now CI-validated. WS-SEC-001 overall remains IN PROGRESS because the client adapter, WebsiteStudio.jsx resolver/re-entry integration, owner-only API routing, persistence sanitization/migration and manual runtime acceptance are still open.
+- No Production main/D1 change, no credential cleanup/migration/rotation, no paid resource and no merge. PR #13 remains OPEN / DRAFT / UNMERGED; strict ₹0 and Nexus separation remain in force.
+- Next checkpoint-first substep: implement and unit-test a small client verification adapter that calls `/api/cloud-project` with `action: "verify_owner_key"`, validates HTTP success plus `success === true`, `verified === true` and exact returned `projectId`, and never logs or persists the key. Do not yet integrate the whole editor or alter legacy storage in that substep.
