@@ -991,3 +991,13 @@ No Production/main/D1/deployment changes; PR #13 OPEN/DRAFT/UNMERGED; strict ₹
 - Documentation checkpoint commits follow the tested source commit; no runtime files changed after the tested commit.
 - Confirmed Cloudflare `acu-main-db` currently exposes 15 tables and no diary/ledger table. The active development diary/register/traceability are repository Markdown records, not D1 rows. No D1 writes were made.
 - WS-SEC-001 remains IN PROGRESS — foundation only, integration pending. PR #13 remains OPEN/DRAFT/UNMERGED; Production/main/D1 unchanged; strict ₹0.
+
+
+## 2026-12-13 — WS-SEC-001 current autosave/history helper integration
+
+| Requirement | Source / tests | CI evidence | Runtime / acceptance | State |
+|---|---|---|---|---|
+| Migrate legacy current-project Owner Key to runtime memory and omit it from subsequent autosaves | src/studio/website-autosave.js; tests/website-studio-autosave.test.js | Run #2492 (49069620124) on e90571aacdea9235fea19101c68673aaf14f3174: IN PROGRESS | Not yet browser-tested; Saved Projects/cloud index/API consumers not integrated | PARTIAL; WS-SEC-001 IN PROGRESS |
+| Remove Owner Key recursively from local version-history snapshots | appendLocalVersionSnapshot plus regression coverage | Same exact-head run pending | History restore/project-switch behavior still requires end-to-end tests | PARTIAL; WS-SEC-001 IN PROGRESS |
+
+This change is limited to the current-project autosave and version-history helper functions. It does not migrate Saved Projects, Cloud Project Index, backup import/export, UI re-entry, or API request paths. No broad localStorage cleanup has occurred.
