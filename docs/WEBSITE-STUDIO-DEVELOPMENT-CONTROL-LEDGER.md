@@ -2938,3 +2938,13 @@ At the end of every session append:
 - Run #2452 (`49067430807`) on the test-only commit was cancelled by later docs commits and is superseded by Run #2455; it is not a failure.
 - WS-SEC-002 focused automated coverage is validated. Broader cross-tenant audit remains open; WS-SEC-001 Owner Key localStorage persistence remains IN PROGRESS; unknown-host D1 policy review remains open.
 - PR #13 OPEN/DRAFT/UNMERGED, mergeable=false; Production unchanged; strict ₹0; no deploy/merge.
+
+
+## 2026-12-13 — Preview D1 isolation API sweep — exact-head validation
+
+- Feature branch source checkpoint: `ac2d07cdfb5dcf2dc0efc93a531f7002e73adb6e`.
+- Enforced Preview D1 isolation before DB access on Store GET/POST/OPTIONS; Blog GET/POST/OPTIONS; Cloud Project readiness GET and existing POST; Shared Publisher readiness GET and existing POST; Account profile, project list and project claim; Media quota POST; Billing Plans GET. Existing API handlers already guarded for Preview writes were retained.
+- Updated `previewDatabaseIsolated()` to classify all non-canonical ACU Pages subdomains as Preview and require explicit `PREVIEW_DB_ISOLATED=true`; canonical Production Pages hostname remains allowed. Unknown non-ACU custom/external host classification remains an open design/security review; do not tighten without mapping approved domains.
+- Added regression tests for Store origin isolation and Preview DB behavior across the affected APIs. Exact-head GitHub Actions Run #2483 (`49068322549`) SUCCESS: 660/660 tests, 0 failures, 0 skipped; Preview Access syntax, production build and protected Preview smoke test all passed.
+- Earlier interim CI runs had test-fixture failures due to missing/malformed request host context; fixtures were corrected and final exact-head CI is green.
+- No Production deployment, D1 migration/binding, secret, paid resource or main branch changes. PR #13 OPEN / DRAFT / UNMERGED. Strict ₹0. WS-008 remains IN PROGRESS; security and manual acceptance gates remain.
