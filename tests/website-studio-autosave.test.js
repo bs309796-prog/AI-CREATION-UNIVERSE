@@ -6,6 +6,7 @@ import {
   clearSessionOwnerKeys,
   getSessionOwnerKey
 } from "../src/studio/session-owner-key-vault.js";
+import { auditPublicExportEntries } from "../src/studio/public-export-security.js";
 import {
   CURRENT_WEBSITE_STORAGE_KEY,
   restoreCurrentWebsite,
@@ -352,4 +353,45 @@ test("Website Studio API and Owner Inbox consumers resolve credentials through t
   assert.match(source, /Authorization: `Bearer \$\{getWebsiteOwnerKey\(website\)\}`/);
   assert.doesNotMatch(source, /ownerKey: website\.ownerKey/);
   assert.doesNotMatch(source, /Authorization: `Bearer \$\{website\.ownerKey\}`/);
+});
+
+
+test("public ZIP scanner blocks exact Owner Key exposure in generated HTML and source files", () => {
+  const ownerKey = "OWNERKEY".repeat(6);
+  const result = auditPublicExportEntries([
+    { path: "index.html", content: "<main>safe</main>" },
+    { path: "source/script.js", content: `const leaked = "${ownerKey}";` }
+  ], ownerKey);
+  assert.equal(result.safe, false);
+  assert.deepEqual(result.findings, [{ path: "source/script.js", code: "owner_key_exposed" }]);
+  assert.equal(JSON.stringify(result).includes(ownerKey), false);
+});
+
+test("public ZIP scanner blocks private credential patterns in generated text files", () => {
+  const result = auditPublicExportEntries([
+    { path: "react-source/src/App.jsx", content: 'const token = "sk-' + "A".repeat(28) + '";' },
+    { path: "assets/font.woff2", content: "sk-" + "A".repeat(28) }
+  ]);
+  assert.equal(result.safe, false);
+  assert.deepEqual(result.findings, [{ path: "react-source/src/App.jsx", code: "private_credential_pattern" }]);
+});
+
+test("public ZIP scanner ignores non-text binary media and allows normal public content", () => {
+  const result = auditPublicExportEntries([
+    { path: "assets/logo.png", content: "sk-" + "A".repeat(28) },
+    { path: "index.html", content: "<h1>Welcome</h1><p>Contact us</p>" },
+    { path: "react-source/package.json", content: '{"name":"my-site","private":true}' }
+  ], "A".repeat(43));
+  assert.deepEqual(result, { safe: true, findings: [] });
+});
+
+test("Website Studio scans actual generated ZIP text entries before creating the downloadable blob", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  const scanAt = source.indexOf("const exportSecurity = auditPublicExportEntries(");
+  const blobAt = source.indexOf("const blob = await zip.generateAsync(", scanAt);
+  assert.ok(scanAt >= 0);
+  assert.ok(blobAt > scanAt);
+  assert.match(source.slice(scanAt, blobAt), /Object\.values\(zip\.files\)/);
+  assert.match(source.slice(scanAt, blobAt), /getWebsiteOwnerKey\(website\)/);
+  assert.match(source.slice(scanAt, blobAt), /if \(!exportSecurity\.safe\)/);
 });
