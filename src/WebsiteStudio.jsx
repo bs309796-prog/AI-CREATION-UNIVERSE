@@ -1,6 +1,7 @@
 import { getPlatformAuthHeaders } from "./platform-auth-client.js";
-import { hasOwnerCredential } from "./studio/owner-credential-vault.js";
+import { getOwnerCredential, hasOwnerCredential } from "./studio/owner-credential-vault.js";
 import { verifyAndCacheOwnerCredential } from "./studio/owner-credential-session.js";
+import { loadCloudProjectWithSessionCredential } from "./studio/cloud-project-session-load.js";
 import { toggleWebsiteStudioSectionSelection, removeWebsiteStudioSectionFromSelection } from "./studio/section-selection.js";
 import { normalizeBoundedIntegerDraft } from "./studio/bounded-number.js";
 import { recordWebsiteHistoryChange, undoWebsiteHistory, redoWebsiteHistory, getWebsiteHistoryShortcut } from "./studio/website-history.js";
@@ -3062,8 +3063,13 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const copyOwnerKey = async () => {
+    const currentOwnerKey = getOwnerCredential(website.projectId) || website.ownerKey || "";
+    if (!currentOwnerKey) {
+      setMessage("इस Website का Owner Key अभी इस session में उपलब्ध नहीं है। पहले इसे verify करें या private backup restore करें।", "warning");
+      return;
+    }
     try {
-      await navigator.clipboard.writeText(website.ownerKey);
+      await navigator.clipboard.writeText(currentOwnerKey);
       setMessage("Private Owner Key copied. इसे किसी के साथ share न करें।");
     } catch {
       setOwnerKeyVisible(true);
@@ -3138,28 +3144,26 @@ export default function WebsiteStudio({ onBack }) {
     const startedAt = globalThis.performance?.now?.() ?? Date.now();
     setCloudLoading(true);
     try {
-      const data = await cloudProjectAction("load", {}, {
+      const result = await loadCloudProjectWithSessionCredential({
         projectId: entry.projectId,
-        ownerKey: entry.ownerKey
+        getCredential: getOwnerCredential,
+        loadProject: (projectId, ownerKey) => cloudProjectAction("load", {}, { projectId, ownerKey }),
+        normalizeProject: normalizeWebsite,
+        currentWebsite: website
       });
-      const loaded = normalizeWebsite({
-        ...data.project,
-        projectId: entry.projectId,
-        ownerKey: entry.ownerKey
-      }, website);
+      const { data, project: loaded } = result;
       replaceWebsiteAndResetHistory(loaded);
       setProjectName(data.projectName || entry.projectName || "Website Project");
       setActivePageId(loaded.pages[0]?.id || null);
       setActiveSectionId(null);
       setInboxActivated(true);
-      rememberCloudProject(loaded, data.projectName || entry.projectName);
       setShowCloudProjects(false);
       setShowCloudHistory(false);
       diagnosticsRef.current?.record("project_load", { area: "projects", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
-      setMessage(`Cloud project opened — version ${data.version}.`);
+      setMessage(`Cloud project opened — version ${data.version}. Owner Key remains in this browser session only.`);
     } catch (error) {
       diagnosticsRef.current?.record("project_load", { area: "projects", outcome: "error", reasonCode: "network", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
-      setMessage(error.message || "Could not open this cloud project. Restore its private backup and Owner Key if needed.");
+      setMessage(error.message || "Could not open this cloud project. Verify its original Owner Key or restore its private backup.");
     } finally {
       setCloudLoading(false);
     }
@@ -3172,7 +3176,7 @@ export default function WebsiteStudio({ onBack }) {
       body: JSON.stringify({
         action,
         projectId: identity.projectId,
-        ownerKey: identity.ownerKey,
+        ownerKey: getOwnerCredential(identity.projectId) || identity.ownerKey || "",
         ...extra
       })
     });
@@ -5177,7 +5181,7 @@ export default function WebsiteStudio({ onBack }) {
           <button style={buttonStyle} onClick={copyOwnerKey}>Copy Owner Key</button>
           <button style={buttonStyle} onClick={() => setOwnerKeyVisible(v => !v)}>{ownerKeyVisible ? "Hide Key" : "Show Key"}</button>
         </div>
-        {ownerKeyVisible && <p style={{ padding: 10, background: "#fff", color: "#111827", overflowWrap: "anywhere", borderRadius: 8 }}>{website.ownerKey}</p>}
+        {ownerKeyVisible && <p style={{ padding: 10, background: "#fff", color: "#111827", overflowWrap: "anywhere", borderRadius: 8 }}>{getOwnerCredential(website.projectId) || website.ownerKey}</p>}
         <div style={{ display: "flex", gap: 8, alignItems: "end", flexWrap: "wrap", marginTop: 12 }}>
           <label style={{ display: "grid", gap: 6, fontSize: 13, flex: "1 1 220px" }}>
             Automatic message retention
