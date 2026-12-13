@@ -8,14 +8,14 @@ async function hash(value) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
 }
-function req(body) {
-  return new Request("https://preview.example/api/website-store", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.10" },
-    body: JSON.stringify(body)
+function req(body, origin = "") {
+  const headers = { "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.10" };
+  if (origin) headers.Origin = origin;
+  return new Request("https://builder.example/api/website-store", {
+    method: "POST", headers, body: JSON.stringify(body)
   });
 }
-function mock(ownerHash) {
+function mock(ownerHash, verifiedOrigin = "") {
   const products = [], categories = [], orders = [], orderItems = [];
   let settings = { store_name: "Demo Store", currency: "INR", cod_enabled: 1, shipping_fee_minor: 500, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 };
   const db = {
@@ -28,6 +28,10 @@ function mock(ownerHash) {
         bind(...values) {
           return {
             async first() {
+              if (query.includes("FROM website_published_origins")) {
+                return verifiedOrigin && verifiedOrigin === values[1] ? { hostname: verifiedOrigin } : null;
+              }
+              if (query.includes("FROM website_site_domains")) return null;
               if (query.includes("SELECT owner_key_hash")) return { owner_key_hash: ownerHash };
               if (query.includes("SELECT * FROM website_store_products WHERE project_id=? AND slug=?")) return products.find(item => item.project_id === values[0] && item.slug === values[1] && item.is_active === 1) || null;
               if (query.includes("SELECT currency,cod_enabled")) return settings;
@@ -306,4 +310,33 @@ test("Store POST rejects an unverified Origin with 403 instead of throwing", asy
   const response = await onRequestPost({ request, env: { DB: db } });
   assert.equal(response.status, 403);
   assert.equal((await response.json()).success, false);
+});
+
+
+test("Store checkout rejects an unregistered cross-origin website before touching another project's data", async () => {
+  const db = mock(null);
+  db.products.push({ id: "product-0001", project_id: PROJECT, sku: "SKU-1", name: "Mouse", price_minor: 10000, currency: "INR", inventory_quantity: 8, is_active: 1 });
+  const response = await onRequestPost({ request: req({
+    projectId: PROJECT, action: "place_order", paymentMethod: "cash_on_delivery",
+    customer: { name: "Buyer", email: "buyer@example.com", phone: "+919876543210" },
+    shippingAddress: { line1: "12 Main Road", city: "Jaipur", postalCode: "302001", country: "India" },
+    items: [{ productId: "product-0001", quantity: 1 }]
+  }, "https://attacker.example"), env: { DB: db } });
+  assert.equal(response.status, 403);
+  assert.equal(db.orders.length, 0);
+  assert.equal(db.products[0].inventory_quantity, 8);
+});
+
+test("Store checkout accepts a cross-origin website only when its hostname is verified for the project", async () => {
+  const db = mock(null, "shop.example.com");
+  db.products.push({ id: "product-0001", project_id: PROJECT, sku: "SKU-1", name: "Mouse", price_minor: 10000, currency: "INR", inventory_quantity: 8, is_active: 1 });
+  const response = await onRequestPost({ request: req({
+    projectId: PROJECT, action: "place_order", paymentMethod: "cash_on_delivery",
+    customer: { name: "Buyer", email: "buyer@example.com", phone: "+919876543210" },
+    shippingAddress: { line1: "12 Main Road", city: "Jaipur", postalCode: "302001", country: "India" },
+    items: [{ productId: "product-0001", quantity: 1 }]
+  }, "https://shop.example.com"), env: { DB: db } });
+  assert.equal(response.status, 201);
+  assert.equal(db.orders.length, 1);
+  assert.equal(db.products[0].inventory_quantity, 7);
 });
