@@ -28,10 +28,13 @@ export async function loadCloudProjectWithSessionCredential({
   if (!data || data.success !== true || !data.project || typeof data.project !== "object") {
     throw new Error("The cloud project response was invalid. Your current editor project was not changed.");
   }
-  const project = normalizeProject({
+  const normalized = normalizeProject({
     ...data.project,
     projectId,
     ownerKey: ""
   }, currentWebsite);
+  // Some normalizers preserve a fallback Owner Key from the previously open
+  // project. Force the result to remain credential-free after normalization.
+  const project = { ...normalized, ownerKey: "" };
   return { data, project };
 }
