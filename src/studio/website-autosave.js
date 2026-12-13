@@ -92,3 +92,91 @@ export function appendLocalVersionSnapshot(history, project, savedAt = new Date(
     skippedCount: source.length - valid.length
   };
 }
+
+
+/**
+ * Read the legacy local saved-project map, recover each valid Owner Key into
+ * the current runtime session, then replace the stored map with a credential-
+ * free copy. If storage cleanup fails, keep the original data intact.
+ */
+export function restoreSavedWebsiteProjects(storage, storageKey = "acu-website-projects") {
+  try {
+    const target = resolveStorage(storage);
+    const raw = target?.getItem(storageKey);
+    const parsed = raw ? JSON.parse(raw) : {};
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    for (const project of Object.values(parsed)) {
+      if (project && typeof project === "object") {
+        rememberSessionOwnerKey(project.projectId, project.ownerKey || getSessionOwnerKey(project.projectId));
+      }
+    }
+    const sanitized = stripOwnerKeysForPersistence(parsed);
+    try {
+      if (raw) target.setItem(storageKey, JSON.stringify(sanitized));
+    } catch {
+      // A failed cleanup must not destroy the only legacy copy.
+    }
+    return Object.fromEntries(Object.entries(parsed).map(([name, project]) => [
+      name,
+      restoreSessionOwnerKey(project && typeof project === "object" ? project : {})
+    ]));
+  } catch {
+    return {};
+  }
+}
+
+export function persistSavedWebsiteProjects(storage, projects, storageKey = "acu-website-projects") {
+  try {
+    const target = resolveStorage(storage);
+    if (!target || typeof target.setItem !== "function" ||
+        !projects || typeof projects !== "object" || Array.isArray(projects)) return false;
+    for (const project of Object.values(projects)) {
+      if (project && typeof project === "object") {
+        rememberSessionOwnerKey(project.projectId, project.ownerKey || getSessionOwnerKey(project.projectId));
+      }
+    }
+    target.setItem(storageKey, JSON.stringify(stripOwnerKeysForPersistence(projects)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Cloud shortcuts contain only non-secret metadata in persistent storage. */
+export function restoreCloudProjectIndex(storage, storageKey = "acu-website-cloud-project-index") {
+  try {
+    const target = resolveStorage(storage);
+    const raw = target?.getItem(storageKey);
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return [];
+    for (const entry of parsed) {
+      if (entry && typeof entry === "object") {
+        rememberSessionOwnerKey(entry.projectId, entry.ownerKey || getSessionOwnerKey(entry.projectId));
+      }
+    }
+    try {
+      if (raw) target.setItem(storageKey, JSON.stringify(stripOwnerKeysForPersistence(parsed)));
+    } catch {
+      // Preserve the original if the browser refuses the cleanup write.
+    }
+    return parsed.map(entry => restoreSessionOwnerKey(entry && typeof entry === "object" ? entry : {}));
+  } catch {
+    return [];
+  }
+}
+
+export function persistCloudProjectIndex(storage, entries, storageKey = "acu-website-cloud-project-index") {
+  try {
+    const target = resolveStorage(storage);
+    if (!target || typeof target.setItem !== "function" || !Array.isArray(entries)) return false;
+    for (const entry of entries) {
+      if (entry && typeof entry === "object") {
+        rememberSessionOwnerKey(entry.projectId, entry.ownerKey || getSessionOwnerKey(entry.projectId));
+      }
+    }
+    target.setItem(storageKey, JSON.stringify(stripOwnerKeysForPersistence(entries.slice(0, 50))));
+    return true;
+  } catch {
+    return false;
+  }
+}
