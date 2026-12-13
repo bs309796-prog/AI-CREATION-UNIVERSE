@@ -1011,3 +1011,7 @@ This change is limited to the current-project autosave and version-history helpe
 | Recursive Owner Key removal from local version-history snapshots | appendLocalVersionSnapshot; autosave tests | Same exact-head Run #2493: SUCCESS | Restore/project-switch manual tests pending | CI VERIFIED; broader migration pending |
 
 Run #2492 failed two tests because legacy assertions expected Owner Key persistence; corrected tests now assert the intended session-only behavior. WS-SEC-001 overall remains IN PROGRESS because Saved Projects, Cloud Project Index, API consumers, backup import/export and UI re-entry are not integrated.
+
+
+### CI count clarification — Run #2493 (49069761016)
+Exact workflow logs confirm the regression suite completed with **667 tests, 667 passed, 0 failed, 0 skipped**; Vite production asset build passed (3.84s). This is automated CI evidence for the tested branch commit only, not browser/manual acceptance or full WS-SEC-001 completion.
