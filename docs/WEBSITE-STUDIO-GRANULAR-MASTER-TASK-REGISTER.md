@@ -2516,3 +2516,12 @@ For every task update, record:
 - **Confirmed persistent storage surfaces:** `acu-website-current-project` (full current project autosave), `acu-website-cloud-project-index` (Owner-Key-protected cloud-project shortcuts), `acu-website-projects` (full local saved project objects), and local version-history snapshots (project object copies). All may contain the same private `ownerKey`.
 - **Migration acceptance:** remove credentials from every persistent browser storage surface without losing project identity, content, local version history, cloud reopen capability, Owner Inbox, Blog/Store, save/load/publish/rollback or private backup restore. Design a session-memory-only credential flow with explicit key re-entry and/or account-backed recovery; test legacy migration, reload, tab close, project switch, duplicate, import/export and recovery. No partial scrubbing.
 - Status remains **IN PROGRESS**. Existing code behavior is unchanged pending a tested migration plan.
+
+
+
+### 2026-12-13 — WS-SEC-001 session-vault foundation checkpoint
+
+- Added module-memory-only credential vault helper and focused tests on branch `security/ws-sec-001-session-owner-key-vault`.
+- Added branch to Website Studio validation workflow; exact-head Run #2491 (`49069301043`) is IN PROGRESS at commit `a25f0c8ba42663b2d5bb3d7e2bbf893bd7f13fb5`.
+- **Status: IN PROGRESS — FOUNDATION ADDED, NOT INTEGRATED.** No persistent Owner Key removal or end-to-end migration has occurred. Integration must cover current project autosave, saved local projects, cloud project directory, local version history, private backup import/export, project switching/duplication, and all Owner Key API consumers without breaking anonymous cloud access or Owner Inbox.
+- No Production, D1, deployment or paid-resource changes; PR #13 remains open/draft/unmerged; ₹0.
