@@ -1001,3 +1001,13 @@ No Production/main/D1/deployment changes; PR #13 OPEN/DRAFT/UNMERGED; strict ₹
 | Remove Owner Key recursively from local version-history snapshots | appendLocalVersionSnapshot plus regression coverage | Same exact-head run pending | History restore/project-switch behavior still requires end-to-end tests | PARTIAL; WS-SEC-001 IN PROGRESS |
 
 This change is limited to the current-project autosave and version-history helper functions. It does not migrate Saved Projects, Cloud Project Index, backup import/export, UI re-entry, or API request paths. No broad localStorage cleanup has occurred.
+
+
+## 2026-12-13 — WS-SEC-001 autosave/history exact-head validation
+
+| Requirement | Source / tests | CI evidence | Runtime / acceptance | State |
+|---|---|---|---|---|
+| Current-project legacy key migration and credential-free autosave | src/studio/website-autosave.js; tests/website-studio-autosave.test.js | Run #2493 (49069761016), commit 21b4f9cb408465dca4fd20ccedb2385b83f257be: SUCCESS | Not browser-tested | CI VERIFIED; runtime acceptance pending |
+| Recursive Owner Key removal from local version-history snapshots | appendLocalVersionSnapshot; autosave tests | Same exact-head Run #2493: SUCCESS | Restore/project-switch manual tests pending | CI VERIFIED; broader migration pending |
+
+Run #2492 failed two tests because legacy assertions expected Owner Key persistence; corrected tests now assert the intended session-only behavior. WS-SEC-001 overall remains IN PROGRESS because Saved Projects, Cloud Project Index, API consumers, backup import/export and UI re-entry are not integrated.
