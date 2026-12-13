@@ -343,3 +343,13 @@ test("Owner Key storage cleanup requires explicit private-backup confirmation", 
   assert.match(source, /Remove stored Owner Keys/);
   assert.match(source, /setOwnerKeyStorageMigrationConfirmed\(true\)/);
 });
+
+
+test("Website Studio API and Owner Inbox consumers resolve credentials through the session vault", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  assert.match(source, /const getWebsiteOwnerKey = project => getSessionOwnerKey\(project\?\.projectId\) \|\| project\?\.ownerKey \|\| ""/);
+  assert.match(source, /body: JSON\.stringify\(\{ projectId: website\.projectId, ownerKey: getWebsiteOwnerKey\(website\), siteName: website\.name \}\)/);
+  assert.match(source, /Authorization: `Bearer \$\{getWebsiteOwnerKey\(website\)\}`/);
+  assert.doesNotMatch(source, /ownerKey: website\.ownerKey/);
+  assert.doesNotMatch(source, /Authorization: `Bearer \$\{website\.ownerKey\}`/);
+});
