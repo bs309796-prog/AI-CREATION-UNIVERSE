@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { onRequestGet, onRequestPost } from "../functions/api/website-store.js";
+import { onRequestGet, onRequestPost, onRequestOptions } from "../functions/api/website-store.js";
 
 const PROJECT = "123e4567-e89b-42d3-a456-426614174000";
 const OWNER = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijk";
@@ -339,4 +339,19 @@ test("Store checkout accepts a cross-origin website only when its hostname is ve
   assert.equal(response.status, 201);
   assert.equal(db.orders.length, 1);
   assert.equal(db.products[0].inventory_quantity, 7);
+});
+
+
+test("Store GET blocks branch Preview database access unless isolated D1 is explicitly enabled", async () => {
+  const request = new Request(`https://website-studio-step1-editor.ai-creation-universe.pages.dev/api/website-store?projectId=${PROJECT}`);
+  const blocked = await onRequestGet({ request, env: { DB: mock(null) } });
+  assert.equal(blocked.status, 503);
+  const allowed = await onRequestGet({ request, env: { DB: mock(null), PREVIEW_DB_ISOLATED: "true" } });
+  assert.equal(allowed.status, 200);
+});
+
+test("Store OPTIONS blocks branch Preview database access unless isolated D1 is explicitly enabled", async () => {
+  const request = new Request(`https://website-studio-step1-editor.ai-creation-universe.pages.dev/api/website-store?projectId=${PROJECT}`, { method: "OPTIONS" });
+  const blocked = await onRequestOptions({ request, env: { DB: mock(null) } });
+  assert.equal(blocked.status, 503);
 });
