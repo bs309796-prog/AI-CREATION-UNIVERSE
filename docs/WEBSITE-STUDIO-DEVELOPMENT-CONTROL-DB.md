@@ -1655,3 +1655,11 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Added two focused tests in `tests/website-store.test.js` (commit `e79b339d35205fb0c607c2c98300d2b944475c6b`): an unregistered attacker origin receives 403 with no order/stock mutation; a registered project hostname can complete the expected COD checkout. Exact-head CI for this test commit is pending; do not claim test pass until completed.
 - This is regression coverage, not a complete cross-tenant security certification. No runtime policy or API behavior changed. Owner Key localStorage exposure remains WS-SEC-001 IN PROGRESS; unknown-host D1 policy remains under review.
 - PR #13 OPEN / DRAFT / UNMERGED; Production unchanged; strict ₹0.
+
+
+## 2026-12-13 — Store origin-boundary regression exact-head result
+
+- Exact-head GitHub Actions Run #2455 (`49067473417`) on `e9c2f78d8cc9c30a196f2046aaad3f1be6ae7f28` completed SUCCESS. Dependency installation, Preview Access provisioner syntax, complete regression suite (including the new Store cross-origin checkout tests), production asset build and protected Cloudflare Preview smoke test all passed.
+- The earlier run #2452 (`49067430807`) on the isolated test commit was cancelled by the following documentation commits; it is superseded by successful exact-head Run #2455 and is not a test failure.
+- WS-SEC-002 now has automated regression evidence for unregistered cross-origin rejection without order/stock mutation and verified-origin checkout success. Broader GET/OPTIONS/contact/tenant API review remains open. WS-SEC-001 Owner Key localStorage exposure remains IN PROGRESS; unknown-host D1 host classification remains under review.
+- PR #13 remains OPEN / DRAFT / UNMERGED and currently mergeable=false; Production main/D1 unchanged; no deployment or paid resource; strict ₹0.
