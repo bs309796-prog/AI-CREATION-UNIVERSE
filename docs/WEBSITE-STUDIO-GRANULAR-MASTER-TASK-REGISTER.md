@@ -2585,3 +2585,14 @@ Exact workflow logs confirm the regression suite completed with **667 tests, 667
 - Actual generated ZIP text files are now scanned immediately before download. Exact current Owner Key and common private credential formats block export; the warning names affected files only, never credential values. Binary media is excluded from text scan; private JSON backup remains intentionally credential-bearing.
 - Added four focused tests. Exact-head Run #2540 (`49071413832`) on `e69ff9f3dfffa977c82d60cca54cca7eaf9a89b3`: **SUCCESS — 680 passed, 0 failed, 0 skipped; Vite build passed**.
 - Manual mobile ZIP extraction/open and content-secret acceptance remain pending. This does not certify all custom content or third-party integration credentials. WS-SEC-001 remains IN PROGRESS. No Production/main/D1/deployment/paid-resource changes; PR #13 OPEN/DRAFT/UNMERGED; ₹0.
+
+
+### WS-SEC-001 — post-ZIP security source audit (2026-12-13)
+
+- Audited current Website Studio source for Owner Key handling across autosave, saved projects, cloud index, API consumers, public export and diagnostics.
+- Confirmed source protections: project-scoped in-memory vault; persistence sanitization in current autosave/history and saved/cloud project paths; re-entry UI and explicit backup confirmation gate; vault-backed owner API resolver; public ZIP textual-file scan before download.
+- Private JSON backup intentionally contains the Owner Key and is labelled private. Public Website ZIP/HTML must remain credential-free.
+- Diagnostics helper has no direct Owner Key reference. Add a dedicated negative test proving diagnostic events/reports cannot retain or emit secret-like fields.
+- Run #2540 (`49071413832`): **680/680 tests passed and production asset build passed; Preview smoke test was SKIPPED**. Do not record Preview as passed.
+- Status remains **IN PROGRESS / source and CI partially verified**. Outstanding: diagnostics redaction regression, protected Preview runtime, mobile ZIP extraction/content review, reload/re-entry/project switching, Owner Inbox, Blog/Store and cloud API acceptance, and private backup restore.
+- No Production/main/D1/deployment/paid-resource changes; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0.
