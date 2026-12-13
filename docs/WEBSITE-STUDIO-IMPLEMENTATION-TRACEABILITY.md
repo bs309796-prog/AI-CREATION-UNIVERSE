@@ -983,3 +983,11 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 The helper is intentionally not yet connected to application state. Do not claim Owner Key storage remediation, migration, or persistent-secret removal complete. Next traceability gate: wire all persistence/read/write/import/export and request-header consumers; test reload, tab close, switching, duplication, cloud save/load, Owner Inbox and backup recovery; only then remove legacy localStorage secrets after verified transfer.
 
 No Production/main/D1/deployment changes; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0.
+
+
+## 2026-12-13 — WS-SEC-001 vault foundation CI result
+
+- Exact-head GitHub Actions Run #2491 (`49069301043`) on source commit `a25f0c8ba42663b2d5bb3d7e2bbf893bd7f13fb5`: **SUCCESS**. Dependency install, Preview Access syntax, full regression test step and production asset build all passed. This validates the new helper/tests at that commit only; it does not validate app integration or end-to-end migration.
+- Documentation checkpoint commits follow the tested source commit; no runtime files changed after the tested commit.
+- Confirmed Cloudflare `acu-main-db` currently exposes 15 tables and no diary/ledger table. The active development diary/register/traceability are repository Markdown records, not D1 rows. No D1 writes were made.
+- WS-SEC-001 remains IN PROGRESS — foundation only, integration pending. PR #13 remains OPEN/DRAFT/UNMERGED; Production/main/D1 unchanged; strict ₹0.
