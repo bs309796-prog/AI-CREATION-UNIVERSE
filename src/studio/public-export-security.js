@@ -4,16 +4,16 @@ const TEXT_EXPORT_EXTENSIONS = new Set([
 ]);
 
 const PRIVATE_CREDENTIAL_PATTERNS = [
-  /\\bAIza[0-9A-Za-z_-]{20,}\\b/,
-  /\\bsk-[A-Za-z0-9_-]{20,}\\b/,
-  /\\bsk_(?:live|test)_[A-Za-z0-9]{20,}\\b/,
-  /\\bgh[pousr]_[A-Za-z0-9]{20,}\\b/,
-  /\\bgithub_pat_[A-Za-z0-9_]{20,}\\b/,
-  /\\bAKIA[0-9A-Z]{16}\\b/,
-  /\\bxox[baprs]-[A-Za-z0-9-]{20,}\\b/,
+  /\bAIza[0-9A-Za-z_-]{20,}\b/,
+  /\bsk-[A-Za-z0-9_-]{20,}\b/,
+  /\bsk_(?:live|test)_[A-Za-z0-9]{20,}\b/,
+  /\bgh[pousr]_[A-Za-z0-9]{20,}\b/,
+  /\bgithub_pat_[A-Za-z0-9_]{20,}\b/,
+  /\bAKIA[0-9A-Z]{16}\b/,
+  /\bxox[baprs]-[A-Za-z0-9-]{20,}\b/,
   /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,
-  /\\b(?:DATABASE_URL|POSTGRES_URL)\\s*[:=]\\s*["']?postgres(?:ql)?:\\/\\/[^\\s"'@]+:[^\\s"'@]+@/i,
-  /\\b(?:SUPABASE_)?SERVICE_ROLE_KEY\\s*[:=]\\s*["']?[^"'\\s,;]{20,}/i
+  /\b(?:DATABASE_URL|POSTGRES_URL)\s*[:=]\s*["']?postgres(?:ql)?:\/\/[^\s"'@]+:[^\s"'@]+@/i,
+  /\b(?:SUPABASE_)?SERVICE_ROLE_KEY\s*[:=]\s*["']?[^"'\s,;]{20,}/i
 ];
 
 const extensionOf = path => {
