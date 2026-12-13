@@ -6,6 +6,7 @@ on:
     branches:
       - website-studio-generation-quotas
       - website-studio-step1-editor-accessibility
+      - security/ws-sec-001-session-owner-key-vault
   pull_request:
     branches:
       - main
