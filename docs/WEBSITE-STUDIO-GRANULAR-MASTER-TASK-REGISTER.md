@@ -2459,3 +2459,17 @@ For every task update, record:
 - These are regression tests for the existing middleware contract, not proof that every possible custom hostname is correctly classified. The previously recorded unknown-host/default-allow behavior remains an OPEN security design review: determine approved custom-domain routing and Pages host identity before changing policy. No D1 binding, middleware policy, environment variable or Production resource was changed in this step.
 - New test file is committed to the active feature branch; exact-head workflow validation is pending/not yet returned by GitHub at the time of this entry. Do not mark the new tests as CI-passed until a run on the exact test commit completes.
 - PR #13 remains OPEN / DRAFT / UNMERGED; Production main and D1 unchanged; strict ₹0. WS-008 remains IN PROGRESS.
+
+
+## 2026-12-13 — Security task WS-SEC-001: protect Owner Key at rest
+
+| ID | Requirement / acceptance outcome | Status | Evidence / next action |
+|---|---|---|---|
+| WS-SEC-001 | Prevent private Website Owner Keys from being persistently stored in browser `localStorage`, while preserving cloud project recovery, Owner Inbox, save/load/publish flows and private backup recovery. | IN PROGRESS | Confirmed in `src/WebsiteStudio.jsx` and `src/studio/website-autosave.js`: `acu-website-current-project` stores the whole project including `ownerKey`; `acu-website-cloud-project-index` stores Owner Keys for up to 50 cloud projects. The credential authorizes private owner operations. Design and test a backward-compatible session-scoped credential vault/migration; ensure legacy localStorage secrets are removed only after verified transfer; test reload, tab lifecycle, project switching, anonymous cloud load, Owner Inbox, save/publish and backup restore. Do not blindly delete/rotate credentials. |
+
+## 2026-12-13 — WS-008 exact-head CI and security review checkpoint
+
+- Exact-head GitHub Actions Run #2448 (`49066985753`) on `251a72356afa91e6f7af861c6d4384b4079e7f4b`: SUCCESS; dependency installation, Preview Access provisioner syntax, regression suite, production asset build and protected Cloudflare Preview smoke test all passed.
+- Added WS-SEC-001 after confirming Owner Keys are persisted in both `acu-website-current-project` and `acu-website-cloud-project-index` localStorage records. This is a sensitive-credential at-rest exposure to same-origin scripts/XSS and persistent local-profile access; no remote exploit is demonstrated. Migration design and regression coverage are the next action.
+- Existing unknown-host/default-allow Preview D1 classification remains a separate open security review; approved custom-domain routing must be mapped before policy changes.
+- No runtime behavior, key, D1, middleware, Production resource, deployment or paid service changed. PR #13 remains OPEN/DRAFT/UNMERGED; strict ₹0; WS-008 remains IN PROGRESS and final acceptance is outstanding.
