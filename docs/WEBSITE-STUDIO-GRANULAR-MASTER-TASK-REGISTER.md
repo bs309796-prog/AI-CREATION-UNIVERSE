@@ -2564,3 +2564,11 @@ For every task update, record:
 - The subsequent docs-only current branch HEAD `ca0b8ce01897a062a962f14e68decda8dcd43551` has a cancelled push workflow (`49110810981`); do not call that exact HEAD CI-passed until rerun completes.
 - Task status: helper implementation + automated CI VERIFIED; WS-SEC-001 overall remains IN PROGRESS. Existing browser-persisted Owner Keys remain. No data scrub/migration occurred.
 - Next: implement credential re-entry/recovery, then integrate safe persistence projections and migration tests across current autosave, cloud directory, local projects and version history. Preserve private backup restore.
+
+## 2026-12-13 — WS-SEC-001 credential migration design registered
+
+- Design: `docs/WS-SEC-001-OWNER-CREDENTIAL-MIGRATION-DESIGN.md`, commit `cf0e2e92298e17c17b93af32856778692555d38f`.
+- Defined Gate B session credential resolver and explicit re-auth UI; Gate C integration for autosave/cloud index/local projects/history; Gate D staged migration/recovery; Gate E Preview and mobile acceptance. Preserves original project IDs/content/history and private JSON backup recovery.
+- Gate A helper CI evidence: Run `49110774822` on source/test commit `8b3adb8`, 668/668 tests passed, 0 failures/skips, production build and protected Preview smoke test passed.
+- Status: design recorded; implementation of re-authentication and persistence integration is NOT complete. WS-SEC-001 remains IN PROGRESS; legacy localStorage credentials remain untouched.
+- Next: implement Gate B session credential controller and re-entry UI; test valid, invalid, missing and cross-project keys before sanitizing any storage writer.
