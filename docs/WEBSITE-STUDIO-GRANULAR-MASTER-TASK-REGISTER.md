@@ -2487,3 +2487,11 @@ For every task update, record:
 - Added WS-SEC-002 and two Store checkout origin-boundary regression tests in commit `e79b339d35205fb0c607c2c98300d2b944475c6b`; exact-head CI is pending.
 - Tests verify an unregistered cross-origin caller is rejected before order insertion/stock decrement, while a verified project origin can complete checkout. This is focused regression coverage, not final cross-tenant security acceptance.
 - WS-SEC-001 Owner Key localStorage exposure remains IN PROGRESS; unknown-host Preview D1 policy review remains open. No runtime behavior, Production, D1 binding or deployment changed; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0.
+
+
+## 2026-12-13 — WS-SEC-002 exact-head regression evidence
+
+- Exact-head GitHub Actions Run #2455 (`49067473417`) on `e9c2f78d8cc9c30a196f2046aaad3f1be6ae7f28` completed SUCCESS. Regression tests, Preview Access syntax check, production asset build and protected Preview smoke test all passed, including the new unregistered-origin rejection and verified-origin checkout tests.
+- Run #2452 (`49067430807`) on the test-only commit was cancelled by later documentation updates; Run #2455 supersedes it and passed.
+- WS-SEC-002 remains IN PROGRESS because only the Store POST checkout boundary is covered; GET, OPTIONS, contact submit and other tenant-facing APIs still require review. WS-SEC-001 Owner Key storage remediation and Preview D1 hostname review remain open.
+- PR #13 OPEN/DRAFT/UNMERGED; mergeable=false; Production unchanged; strict ₹0; no deployment.
