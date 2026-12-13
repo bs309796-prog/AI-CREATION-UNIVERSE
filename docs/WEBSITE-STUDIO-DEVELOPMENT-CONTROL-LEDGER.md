@@ -3042,3 +3042,14 @@ Exact workflow logs confirm the regression suite completed with **667 tests, 667
 - Important validation correction: exact-head Run #2540 (`49071413832`) succeeded for tests/build (680/680), but its Cloudflare Preview smoke-test step was **SKIPPED**, not passed. No Preview/runtime acceptance is claimed from this run.
 - Remaining security acceptance: add diagnostics redaction regression; test Owner Key entry/reload/project switching and real Owner Inbox/Blog/Store/cloud APIs in protected Preview; download/extract a generated ZIP on Android and inspect HTML/JS/JSON for credentials; confirm backup restoration on a separate session/device. Keep WS-SEC-001 IN PROGRESS.
 - No Production/main/Production D1/DNS/deployment/paid-resource changes. PR #13 remains OPEN/DRAFT/UNMERGED on its separate head branch; this security work remains on `security/ws-sec-001-session-owner-key-vault`; strict ₹0.
+
+
+## 2026-12-13 — WS-SEC-001 diagnostics privacy regression tests
+
+- Added `tests/performance-diagnostics-privacy.test.js` with three negative/allowlist tests.
+- Tests exercise the diagnostics recorder with Owner Key-like strings, bearer-token-like values, email, URL/query token, project name/ID and prompt fields; verify snapshots contain only the documented fixed metadata.
+- Tests exercise the copyable diagnostic report with hostile extra event/metric fields; verify no secret-like values or forbidden property names appear in serialized output, while legitimate aggregate metrics and allowlisted event fields remain.
+- Tests also verify unknown event names are rejected and the bounded event buffer retains only the configured number of entries.
+- Test source commit: `444945bebfebd2a40f4c07ad46c503a0f617924a`. CI result is pending verification; no test-pass claim yet.
+- Previous latest-head Run #2562 (`49111472947`) passed tests/build, but its Preview smoke-test step was SKIPPED. Do not treat that as runtime acceptance.
+- WS-SEC-001 remains IN PROGRESS. Production/main/D1/deployment unchanged; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0.
