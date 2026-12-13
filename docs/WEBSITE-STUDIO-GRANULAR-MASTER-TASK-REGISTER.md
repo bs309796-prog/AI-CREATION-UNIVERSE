@@ -2553,3 +2553,11 @@ For every task update, record:
 
 ### CI count clarification — Run #2493 (49069761016)
 Exact workflow logs confirm the regression suite completed with **667 tests, 667 passed, 0 failed, 0 skipped**; Vite production asset build passed (3.84s). This is automated CI evidence for the tested branch commit only, not browser/manual acceptance or full WS-SEC-001 completion.
+
+
+### WS-SEC-001 — saved project/cloud index helper checkpoint (2026-12-13)
+
+- Added helper-only migration/persistence functions for `acu-website-projects` and `acu-website-cloud-project-index`. Keys transfer to runtime memory and sanitized storage removes Owner Key recursively while preserving other fields.
+- Exact-head Run #2494 (`49070024928`) on `d5fbc3d03a41f54db73899f782208dea1f3fc66b`: **SUCCESS — 671 tests, 671 passed, 0 failed, 0 skipped; Vite build passed**.
+- **Not integrated into UI yet.** Keep legacy storage intact until a safe Owner Key re-entry/recovery screen and reload acceptance tests exist. The helper additions did not alter existing browser storage.
+- WS-SEC-001 remains IN PROGRESS; API consumers, Owner Inbox, import/export and browser acceptance pending. No Production/main/D1/deployment/paid-resource changes; PR #13 OPEN/DRAFT/UNMERGED; ₹0.
