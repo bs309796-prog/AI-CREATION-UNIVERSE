@@ -2546,3 +2546,12 @@ For every task update, record:
 - Source commit: `2babbcb16223ed89b446b69719b63b9dcf6e6821`. Test commit: `1a11a84bf992a0e8b019a92de0b2259665aa8c2b` (current feature branch HEAD at checkpoint). GitHub Actions did not return a run associated with this exact HEAD at the time of recording; therefore no test pass count or Preview success is claimed for this change.
 - Next: run/verify CI for the exact HEAD; then design and test persistence sanitizers for current-project autosave, cloud shortcut index, local saved projects and local history, and wire credential re-entry/backup recovery through cloud and Owner Inbox operations. Remove persistent legacy keys only after integration and recovery tests pass.
 - Guardrails unchanged: PR #13 open/draft/unmerged; feature branch/Preview only; Production and `acu-main-db` unchanged; strict ₹0; no deployment or merge.
+
+
+## 2026-12-13 — WS-SEC-001 persistence projection helper substep
+
+- Source: `src/studio/owner-credential-persistence.js`, commit `dd29ced8d84d1e35fc24d52ce90bb59a0f10e528`.
+- Tests: `tests/owner-credential-persistence.test.js`, commit `8b3adb8e91db990b05c32c0f85035c6dc048c61c`.
+- Behavior covered: omit Owner Key from project/cloud-directory/history projections without mutating source objects or losing project content, shortcut identity, or history metadata.
+- Status: helper/test source added; exact-head CI pending; not integrated into live persistence writers. No localStorage data was modified. Existing credential exposure remains and WS-SEC-001 is still IN PROGRESS.
+- Next: integrate and test autosave, local saved-project, cloud-directory and version-history writers; implement safe credential re-entry/recovery before any legacy secret cleanup. Keep private JSON backup recovery intact.
