@@ -120,7 +120,7 @@ test("shared publishing mutations are blocked on Preview without isolated D1", a
 });
 
 test("GET reports shared publishing unavailable until both bindings exist", async () => {
-  const response = await onRequestGet({ env: {} });
+  const response = await onRequestGet({ request: new Request("https://ai-creation-universe.pages.dev/api/health"), env: {} });
   assert.equal(response.status, 200);
   const data = await response.json();
   assert.equal(data.enabled, false);
