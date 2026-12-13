@@ -1,3 +1,5 @@
+import { rememberSessionOwnerKey, getSessionOwnerKey, stripOwnerKeysForPersistence, restoreSessionOwnerKey } from "./session-owner-key-vault.js";
+
 export const CURRENT_WEBSITE_STORAGE_KEY = "acu-website-current-project";
 
 function resolveStorage(storage) {
@@ -12,7 +14,15 @@ function reportError(onError, error) {
 export function restoreCurrentWebsite(storage, normalizeWebsite, createFallback, onError) {
   try {
     const serialized = resolveStorage(storage)?.getItem(CURRENT_WEBSITE_STORAGE_KEY);
-    if (serialized) return normalizeWebsite(JSON.parse(serialized));
+    if (serialized) {
+      const storedProject = JSON.parse(serialized);
+      // One-time compatibility bridge: recover a legacy key into memory before
+      // normalizing. The next autosave writes a credential-free snapshot.
+      if (storedProject && typeof storedProject === "object") {
+        rememberSessionOwnerKey(storedProject.projectId, storedProject.ownerKey);
+      }
+      return restoreSessionOwnerKey(normalizeWebsite(storedProject));
+    }
   } catch (error) {
     reportError(onError, error);
   }
@@ -25,7 +35,10 @@ export function persistCurrentWebsite(storage, website, onError) {
     if (!target || typeof target.setItem !== "function") {
       throw new Error("Local storage is unavailable.");
     }
-    const serialized = JSON.stringify(website);
+    if (website && typeof website === "object") {
+      rememberSessionOwnerKey(website.projectId, website.ownerKey || getSessionOwnerKey(website.projectId));
+    }
+    const serialized = JSON.stringify(stripOwnerKeysForPersistence(website));
     if (typeof serialized !== "string") throw new TypeError("The current website could not be serialized.");
     target.setItem(CURRENT_WEBSITE_STORAGE_KEY, serialized);
     return true;
@@ -71,9 +84,11 @@ export function appendLocalVersionSnapshot(history, project, savedAt = new Date(
   if (!project || typeof project !== "object" || Array.isArray(project)) {
     throw new TypeError("A valid project snapshot is required.");
   }
-  const snapshot = { version: latestVersion + 1, savedAt, project };
+  rememberSessionOwnerKey(project.projectId, project.ownerKey || getSessionOwnerKey(project.projectId));
+  const sanitizedHistory = valid.map(entry => ({ ...entry, project: stripOwnerKeysForPersistence(entry.project) }));
+  const snapshot = { version: latestVersion + 1, savedAt, project: stripOwnerKeysForPersistence(project) };
   return {
-    history: [...valid.slice(-4), snapshot],
+    history: [...sanitizedHistory.slice(-4), snapshot],
     skippedCount: source.length - valid.length
   };
 }
