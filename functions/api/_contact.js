@@ -8,7 +8,7 @@ export function previewDatabaseIsolated(request, env) {
   // binding has been provisioned and verified by the operator.
   if (hostname === "ai-creation-universe.pages.dev") return true;
   if (
-    hostname.endsWith(".ai-creation-universe.pages.dev") ||
+    hostname.includes("ai-creation-universe.pages.dev") ||
     hostname === "localhost" ||
     hostname === "127.0.0.1" ||
     hostname === "[::1]" ||
