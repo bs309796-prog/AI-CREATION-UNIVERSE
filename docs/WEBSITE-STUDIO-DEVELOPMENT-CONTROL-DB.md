@@ -1646,3 +1646,12 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - This is a confirmed sensitive-credential persistence exposure (browser JavaScript/XSS and persistent local-profile access can read it), not evidence of a remote exploit. Do not remove or rotate the key blindly: that could break anonymous cloud-project recovery and Owner Inbox access. Next security task is to design a tested credential-storage migration (session-scoped secret handling plus backward-compatible recovery/export path), add migration and regression tests, and ensure legacy localStorage copies are removed only after safe migration. Consider account-authenticated alternatives where supported.
 - No source behavior, key, D1, middleware, environment, Production, billing or deployment was changed in this checkpoint. Unknown-host/default-allow D1 classification remains a separate open review.
 - PR #13 remains OPEN / DRAFT / UNMERGED; Production unchanged; strict ₹0. WS-008 remains IN PROGRESS; final acceptance remains outstanding.
+
+
+## 2026-12-13 — Store checkout cross-origin tenant-boundary regression coverage
+
+- Exact-head documentation checkpoint Run #2451 (`49067210198`) on `f692250f8fc8c7050a1e46348a844cf8f7735edc` completed SUCCESS: dependency install, Preview Access syntax, regression tests, production asset build and protected Cloudflare Preview smoke test all passed.
+- Continued the same-origin/origin-verification security trace. `verifyWebsitePublicOrigin()` intentionally permits same-origin first-party requests and permits cross-origin published sites only after a project-scoped `website_published_origins` or verified shared-domain record. Store `place_order` is public by design, so the critical tenant boundary is origin verification plus project-scoped product queries.
+- Added two focused tests in `tests/website-store.test.js` (commit `e79b339d35205fb0c607c2c98300d2b944475c6b`): an unregistered attacker origin receives 403 with no order/stock mutation; a registered project hostname can complete the expected COD checkout. Exact-head CI for this test commit is pending; do not claim test pass until completed.
+- This is regression coverage, not a complete cross-tenant security certification. No runtime policy or API behavior changed. Owner Key localStorage exposure remains WS-SEC-001 IN PROGRESS; unknown-host D1 policy remains under review.
+- PR #13 OPEN / DRAFT / UNMERGED; Production unchanged; strict ₹0.
