@@ -36,3 +36,12 @@ This is a real configuration/status discrepancy. No setting has been changed in 
 5. Defer player/admin end-to-end acceptance and production cutover until the owner explicitly authorizes those steps.
 
 No source, D1 rows, KV values, Pages settings, secrets, DNS, deployments, or Production resources were modified by this status read-back.
+
+
+## 2026-12-13 — Nexus source-boundary verification
+
+- Live GitHub metadata confirms ACU PR #17 is CLOSED / MERGED, merge commit `c32960650dac9eae2e090fe61e84fbf76b81aa57`. The PR body still contains stale pre-merge Draft/unmerged language; the live PR state is authoritative.
+- Recursive tree inspection of ACU `main` at the PR #17 merge commit found Nexus documentation, `src/managed-projects/nexus-esports.json`, and `tests/nexus-separation.test.js`; no Nexus player/admin UI components or tournament/player/admin runtime API paths remain. The Website Studio feature branch contains the Nexus continuation note and separation regression test only. This confirms the source separation boundary; do not duplicate old runtime files back into ACU.
+- The independent private source repository remains recorded as `bs309796-prog/nexus-esports`. The connected GitHub integration returns 404 for this private repository, so its current source tree cannot be inspected or written in this session. This is an authorization/connector visibility limitation, not evidence the repository is absent. Keep all Nexus application code in that independent repository. Next Nexus task is to restore authorized repository access, inspect its files/branch/commit, and compare against the merged extraction record.
+- Earlier Cloudflare read-back in the handover documented a discrepancy between PR claims (production deployments disabled) and Cloudflare read-back (production deployments enabled with a successful production deployment). This setting was not re-read or changed on 13 December; keep production cutover/configuration changes blocked until the owner-approved intent is reconciled.
+- No Nexus source, D1, KV, Pages settings, secrets, DNS, deployment, or production resource was modified in this checkpoint.
