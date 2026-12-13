@@ -167,7 +167,8 @@ async function authenticate(db, projectId, ownerKey) {
   return { owner, exists: true };
 }
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
+  if (!previewDatabaseIsolated(request, env)) return reply(previewDatabaseIsolationError(), 503);
   if (!env?.DB) {
     return reply({ success: false, status: "DB unavailable", error: "Cloud project D1 binding is missing." }, 503);
   }
