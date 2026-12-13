@@ -3021,3 +3021,13 @@ Exact workflow logs confirm the regression suite completed with **667 tests, 667
 - Exact-head GitHub Actions Run #2530 (`49070761087`) on commit `9879d3cc2d928f1c8bce848df45bf2081efac2d7`: **SUCCESS**, 676/676 tests passed, 0 failed, 0 skipped; Vite production asset build passed (2.14s). One previous run caught a stale media-library source assertion and the test was updated to the vault-backed resolver.
 - Remaining acceptance: manual browser tests for backup-confirmation flow, saved/cloud project unlock after reload, project switching, Owner Inbox, Blog/Store APIs, and cloud load/save. Review export behavior and verify no credentials enter public ZIP/HTML/diagnostics. WS-SEC-001 remains IN PROGRESS pending end-to-end acceptance.
 - No Production/main/D1/deployment/paid-resource changes; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0.
+
+
+## 2026-12-13 — WS-SEC-001 generated public ZIP credential audit
+
+- Added `src/studio/public-export-security.js` to scan the actual generated ZIP's textual entries (HTML/CSS/JS/JSX/JSON/XML/TXT/SVG/Markdown/config/manifest files) before download. The scan blocks the exact active Owner Key and common private credential patterns; findings expose only file paths and generic codes, never matched secret values. Binary media is excluded from text scanning.
+- Wired the scan into `exportWebsite` after all ZIP files are assembled and before `generateAsync`/download. A detection aborts export, shows affected text-file paths and records only an allowlisted validation error; diagnostics do not receive credential contents.
+- Added four regression tests for exact Owner Key detection, common secret detection, binary-media exclusion/public-content acceptance, and ordering of the scan before ZIP blob creation.
+- Exact-head GitHub Actions Run #2540 (`49071413832`) on commit `e69ff9f3dfffa977c82d60cca54cca7eaf9a89b3`: **SUCCESS**, 680/680 tests passed, 0 failed, 0 skipped; Vite production asset build passed (2.53s). Earlier CI attempts exposed an escaping defect in the new scanner and a misplaced source assertion; both were corrected and the final exact-head run passed.
+- Scope: this is a source-level generated-ZIP guard, not proof that every user-created project is secret-free. Manual Android ZIP extraction/open test and targeted content/credential acceptance remain pending. Private JSON backup intentionally continues to contain the Owner Key and must remain private.
+- No Production/main/D1/deployment/paid-resource changes; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0. WS-SEC-001 remains IN PROGRESS.
