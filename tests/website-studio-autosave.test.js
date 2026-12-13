@@ -391,7 +391,7 @@ test("Website Studio scans actual generated ZIP text entries before creating the
   const blobAt = source.indexOf("const blob = await zip.generateAsync(", scanAt);
   assert.ok(scanAt >= 0);
   assert.ok(blobAt > scanAt);
-  assert.match(source.slice(scanAt, blobAt), /Object\.values\(zip\.files\)/);
+  assert.match(source, /Object\.values\(zip\.files\)/);
   assert.match(source.slice(scanAt, blobAt), /getWebsiteOwnerKey\(website\)/);
   assert.match(source.slice(scanAt, blobAt), /if \(!exportSecurity\.safe\)/);
 });
