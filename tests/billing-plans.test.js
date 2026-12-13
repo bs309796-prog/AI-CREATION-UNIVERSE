@@ -41,14 +41,14 @@ test("public plan catalogue safely normalizes invalid amounts and identifiers", 
 });
 
 test("public pricing endpoint returns no-store error when D1 is unavailable", async () => {
-  const response = await onRequestGet({ env: {} });
+  const response = await onRequestGet({ request: new Request("https://ai-creation-universe.pages.dev/api/health"), env: {} });
   assert.equal(response.status, 503);
   assert.equal(response.headers.get("Cache-Control"), "no-store");
   assert.equal((await response.json()).success, false);
 });
 
 test("public pricing endpoint returns a short-cache INR catalogue", async () => {
-  const response = await onRequestGet({ env: { DB: makeDb([
+  const response = await onRequestGet({ request: new Request("https://ai-creation-universe.pages.dev/api/health"), env: { DB: makeDb([
     { code: "free", display_name: "Free", display_order: 1, monthly_amount_paise: 0, yearly_amount_paise: 0, included_credits: 0 }
   ]) } });
   assert.equal(response.status, 200);
