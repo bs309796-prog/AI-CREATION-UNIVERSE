@@ -3001,3 +3001,13 @@ Exact workflow logs confirm the regression suite completed with **667 tests, 667
 - Added four focused regressions in `tests/website-studio-autosave.test.js`. Exact-head Run #2494 (`49070024928`) on commit `d5fbc3d03a41f54db73899f782208dea1f3fc66b`: **SUCCESS**, 671/671 tests passed, 0 failed, 0 skipped; Vite production asset build passed (2.67s).
 - **Critical rollout gate:** these new saved-project/cloud-index helpers are not yet wired into WebsiteStudio UI/storage flows. Do not invoke destructive migration until Owner Key re-entry/recovery UX is implemented and tested; otherwise a later reload could leave older cloud projects without a recoverable session key. Existing saved-project and cloud-index data has not been modified by this helper-only change.
 - WS-SEC-001 remains IN PROGRESS. API consumers, UI re-entry, end-to-end project switching/reload, import/export and Owner Inbox remain open. No Production/main/D1/deployment/paid-resource changes; PR #13 OPEN/DRAFT/UNMERGED; ₹0.
+
+
+## 2026-12-13 — WS-SEC-001 Saved Projects / Cloud Project Index integration
+
+- Integrated the session Owner Key vault into Website Studio's Saved Projects and Cloud Project Index flows. Existing legacy keys are recovered into runtime memory; local save, rename, duplicate and delete operations now route through credential-aware helpers. Cloud shortcuts persist metadata through the sanitizer.
+- Added session-only Owner Key re-entry fields for saved/cloud projects. A key is accepted into the in-memory vault and active project state only; it is not written back to localStorage by the re-entry action.
+- Added an explicit confirmation gate before removing legacy Owner Keys from Saved Projects and Cloud Project Index. The user must affirm that private JSON backups are secured; without confirmation, legacy records remain intact. This avoids silently destroying the only recoverable copy.
+- Exact-head GitHub Actions Run #2524 (`49070484587`) on commit `94428cc8a87ee6962d2fe7d06aeb749bbb909e6a`: **SUCCESS**, 675/675 tests passed, 0 failed, 0 skipped; Vite production asset build passed (2.84s). A prior CI attempt caught outdated source-contract assertions and was corrected; no failed test is hidden.
+- Remaining: verify all API/Owner Inbox consumers use rehydrated active-session identity correctly; audit backup import/export and all Owner Key paths; test project switching, reload, re-entry and cloud operations in a real browser. WS-SEC-001 remains IN PROGRESS pending these checks.
+- No Production/main/D1/deployment/paid-resource changes; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0.
