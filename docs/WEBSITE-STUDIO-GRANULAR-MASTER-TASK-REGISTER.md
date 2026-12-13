@@ -2533,3 +2533,11 @@ For every task update, record:
 - Documentation checkpoint commits follow the tested source commit; no runtime files changed after the tested commit.
 - Confirmed Cloudflare `acu-main-db` currently exposes 15 tables and no diary/ledger table. The active development diary/register/traceability are repository Markdown records, not D1 rows. No D1 writes were made.
 - WS-SEC-001 remains IN PROGRESS — foundation only, integration pending. PR #13 remains OPEN/DRAFT/UNMERGED; Production/main/D1 unchanged; strict ₹0.
+
+
+### WS-SEC-001 — current-project autosave integration (2026-12-13)
+
+- website-autosave.js now migrates a legacy current-project Owner Key into the runtime-only vault before normalization and writes future current-project autosaves without the credential. Local version-history append strips ownerKey recursively from both retained entries and new snapshots.
+- Added focused regression coverage in tests/website-studio-autosave.test.js. Exact-head Run #2492 (49069620124) on e90571aacdea9235fea19101c68673aaf14f3174 is IN PROGRESS; validation pending.
+- Status: IN PROGRESS — current autosave/history helper path only. Saved local projects, cloud index, import/export, app state and API consumers remain to be integrated. No global credential cleanup or UI change performed.
+- No Production/main/D1/deployment/paid-resource changes; PR #13 OPEN/DRAFT/UNMERGED; ₹0.
