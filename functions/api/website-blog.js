@@ -133,6 +133,7 @@ function mapPost(row) {
 }
 
 export async function onRequestGet({ request, env }) {
+  if (!previewDatabaseIsolated(request, env)) return json(previewDatabaseIsolationError(), 503);
   if (!env?.DB) return json({ success: false, error: "Blog storage is not configured." }, 503);
   const url = new URL(request.url);
   const projectId = url.searchParams.get("projectId") || "";
@@ -324,6 +325,7 @@ export async function onRequestPost({ request, env }) {
 }
 
 export async function onRequestOptions({ request, env }) {
+  if (!previewDatabaseIsolated(request, env)) return json(previewDatabaseIsolationError(), 503);
   const projectId = new URL(request.url).searchParams.get("projectId") || "";
   return websitePreflightResponse(await verifyWebsitePublicOrigin(request, env, projectId));
 }
