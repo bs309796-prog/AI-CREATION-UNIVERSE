@@ -2954,3 +2954,14 @@ At the end of every session append:
 
 - Additional trace confirmed `acu-website-projects` stores full local website objects and can preserve Owner Keys; local version-history snapshots may also store project objects carrying the key. The previous two-key inventory (`acu-website-current-project`, `acu-website-cloud-project-index`) was incomplete.
 - WS-SEC-001 must migrate all local persistence surfaces together, including current project, saved local projects, cloud-project directory, local version history and any import/export recovery paths. Preserve identity/content/history and require safe credential re-entry or account-backed recovery before removing legacy secrets. No code change or key rotation performed in this step.
+
+
+
+## 2026-12-13 — WS-SEC-001 session-vault implementation foundation
+
+- Created isolated branch `security/ws-sec-001-session-owner-key-vault` from the latest documented feature-branch head.
+- Added `src/studio/session-owner-key-vault.js`: a module-memory-only Owner Key vault scoped by validated project UUID, explicit lookup/forget/clear operations, recursive persistence scrubbing, and session-only rehydration. The helper does not use browser storage, cookies, URLs, logs or exports.
+- Added `tests/session-owner-key-vault.test.js` covering key validation, project scoping, clearing, recursive scrub/no mutation, and runtime-only restoration.
+- Updated the validation workflow push filter so this security branch receives the same test/build pipeline. Exact-head Run #2491 (`49069301043`) started on commit `a25f0c8ba42663b2d5bb3d7e2bbf893bd7f13fb5`; result pending at this checkpoint.
+- IMPORTANT: this is a tested-design foundation only. The helper is not yet wired into WebsiteStudio autosave, local saved projects, cloud-project index, local version history, import/export or API request paths. No legacy credential was removed, no runtime migration is complete, and WS-SEC-001 remains IN PROGRESS. Next: integrate every persistence and credential-consumer path atomically, add migration/reload/project-switch/backup/Owner Inbox regressions, then validate exact-head CI.
+- PR #13 remains OPEN / DRAFT / UNMERGED; Production/main/D1 unchanged; no deployment, paid resource or secret changes; strict ₹0.
