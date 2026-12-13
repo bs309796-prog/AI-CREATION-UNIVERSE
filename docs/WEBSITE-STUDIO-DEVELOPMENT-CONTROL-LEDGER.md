@@ -2965,3 +2965,11 @@ At the end of every session append:
 - Updated the validation workflow push filter so this security branch receives the same test/build pipeline. Exact-head Run #2491 (`49069301043`) started on commit `a25f0c8ba42663b2d5bb3d7e2bbf893bd7f13fb5`; result pending at this checkpoint.
 - IMPORTANT: this is a tested-design foundation only. The helper is not yet wired into WebsiteStudio autosave, local saved projects, cloud-project index, local version history, import/export or API request paths. No legacy credential was removed, no runtime migration is complete, and WS-SEC-001 remains IN PROGRESS. Next: integrate every persistence and credential-consumer path atomically, add migration/reload/project-switch/backup/Owner Inbox regressions, then validate exact-head CI.
 - PR #13 remains OPEN / DRAFT / UNMERGED; Production/main/D1 unchanged; no deployment, paid resource or secret changes; strict ₹0.
+
+
+## 2026-12-13 — WS-SEC-001 vault foundation CI result
+
+- Exact-head GitHub Actions Run #2491 (`49069301043`) on source commit `a25f0c8ba42663b2d5bb3d7e2bbf893bd7f13fb5`: **SUCCESS**. Dependency install, Preview Access syntax, full regression test step and production asset build all passed. This validates the new helper/tests at that commit only; it does not validate app integration or end-to-end migration.
+- Documentation checkpoint commits follow the tested source commit; no runtime files changed after the tested commit.
+- Confirmed Cloudflare `acu-main-db` currently exposes 15 tables and no diary/ledger table. The active development diary/register/traceability are repository Markdown records, not D1 rows. No D1 writes were made.
+- WS-SEC-001 remains IN PROGRESS — foundation only, integration pending. PR #13 remains OPEN/DRAFT/UNMERGED; Production/main/D1 unchanged; strict ₹0.
