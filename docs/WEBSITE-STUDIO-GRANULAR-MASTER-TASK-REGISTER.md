@@ -2525,3 +2525,11 @@ For every task update, record:
 - Added branch to Website Studio validation workflow; exact-head Run #2491 (`49069301043`) is IN PROGRESS at commit `a25f0c8ba42663b2d5bb3d7e2bbf893bd7f13fb5`.
 - **Status: IN PROGRESS — FOUNDATION ADDED, NOT INTEGRATED.** No persistent Owner Key removal or end-to-end migration has occurred. Integration must cover current project autosave, saved local projects, cloud project directory, local version history, private backup import/export, project switching/duplication, and all Owner Key API consumers without breaking anonymous cloud access or Owner Inbox.
 - No Production, D1, deployment or paid-resource changes; PR #13 remains open/draft/unmerged; ₹0.
+
+
+## 2026-12-13 — WS-SEC-001 vault foundation CI result
+
+- Exact-head GitHub Actions Run #2491 (`49069301043`) on source commit `a25f0c8ba42663b2d5bb3d7e2bbf893bd7f13fb5`: **SUCCESS**. Dependency install, Preview Access syntax, full regression test step and production asset build all passed. This validates the new helper/tests at that commit only; it does not validate app integration or end-to-end migration.
+- Documentation checkpoint commits follow the tested source commit; no runtime files changed after the tested commit.
+- Confirmed Cloudflare `acu-main-db` currently exposes 15 tables and no diary/ledger table. The active development diary/register/traceability are repository Markdown records, not D1 rows. No D1 writes were made.
+- WS-SEC-001 remains IN PROGRESS — foundation only, integration pending. PR #13 remains OPEN/DRAFT/UNMERGED; Production/main/D1 unchanged; strict ₹0.
