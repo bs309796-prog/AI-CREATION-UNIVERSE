@@ -3655,8 +3655,7 @@ export default function WebsiteStudio({ onBack }) {
 
   const refreshSavedProjects = () => {
     try {
-      const raw = localStorage.getItem("acu-website-projects");
-      const saved = restoreSavedWebsiteProjects(() => localStorage, key);
+      const saved = restoreSavedWebsiteProjects(() => localStorage);
       const entries = saved && typeof saved === "object" && !Array.isArray(saved)
         ? Object.entries(saved).map(([name, project]) => ({ name, project }))
         : [];
@@ -3720,7 +3719,7 @@ export default function WebsiteStudio({ onBack }) {
 
   const duplicateSavedProject = (name) => {
     try {
-      const saved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      const saved = restoreSavedWebsiteProjects(() => localStorage);
       const original = saved[name];
       if (!original) return;
       let nextName = `${name} Copy`.slice(0, 80);
@@ -3739,7 +3738,7 @@ export default function WebsiteStudio({ onBack }) {
         sharedDomain: null
       }, website);
       Object.defineProperty(saved, nextName, { value: duplicate, enumerable: true, configurable: true, writable: true });
-      localStorage.setItem("acu-website-projects", JSON.stringify(saved));
+      if (!persistSavedWebsiteProjects(() => localStorage, saved)) throw new Error("Saved projects could not be securely persisted.");
       refreshSavedProjects();
       setMessage(`Created local copy "${nextName}". Save it to Cloud separately if needed.`);
     } catch {
@@ -3817,8 +3816,7 @@ export default function WebsiteStudio({ onBack }) {
 
     try {
       const key = "acu-website-projects";
-      const raw = localStorage.getItem(key);
-      const saved = raw ? JSON.parse(raw) : {};
+      const saved = restoreSavedWebsiteProjects(() => localStorage, key);
       if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
         throw new Error("Saved project list is invalid.");
       }
