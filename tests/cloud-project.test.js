@@ -1032,3 +1032,9 @@ test("cloud version history filters duplicate, unsafe and invalid-timestamp rows
   assert.deepEqual(data.versions.map(item => item.version), [1]);
   assert.ok(Number.isFinite(Date.parse(data.versions[0].savedAt)));
 });
+
+test("Cloud project readiness probe blocks Preview access to shared D1", async () => {
+  const request = new Request("https://website-studio-step1-editor.ai-creation-universe.pages.dev/api/cloud-project");
+  const response = await onRequestGet({ request, env: { DB: {} } });
+  assert.equal(response.status, 503);
+});
