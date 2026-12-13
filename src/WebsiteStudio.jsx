@@ -1,4 +1,6 @@
 import { getPlatformAuthHeaders } from "./platform-auth-client.js";
+import { hasOwnerCredential } from "./studio/owner-credential-vault.js";
+import { verifyAndCacheOwnerCredential } from "./studio/owner-credential-session.js";
 import { toggleWebsiteStudioSectionSelection, removeWebsiteStudioSectionFromSelection } from "./studio/section-selection.js";
 import { normalizeBoundedIntegerDraft } from "./studio/bounded-number.js";
 import { recordWebsiteHistoryChange, undoWebsiteHistory, redoWebsiteHistory, getWebsiteHistoryShortcut } from "./studio/website-history.js";
@@ -1630,6 +1632,9 @@ export default function WebsiteStudio({ onBack }) {
   });
   const [showCloudProjects, setShowCloudProjects] = useState(false);
   const [cloudLoading, setCloudLoading] = useState(false);
+  const [ownerKeyPromptProjectId, setOwnerKeyPromptProjectId] = useState("");
+  const [ownerKeyPromptDraft, setOwnerKeyPromptDraft] = useState("");
+  const [ownerKeyPromptBusy, setOwnerKeyPromptBusy] = useState(false);
   const [showCloudHistory, setShowCloudHistory] = useState(false);
   const [sharedReleases, setSharedReleases] = useState([]);
   const [currentSharedReleaseId, setCurrentSharedReleaseId] = useState("");
@@ -3079,6 +3084,35 @@ export default function WebsiteStudio({ onBack }) {
     } catch (error) {
       diagnosticsRef.current?.record("quality_check", { area: "quality", outcome: "error", reasonCode: "unknown", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage(error?.message || "Pre-publish check could not be completed. Your current editor content was not changed.");
+    }
+  };
+
+  const beginOwnerKeyReentry = projectId => {
+    if (!projectId || hasOwnerCredential(projectId)) return;
+    setOwnerKeyPromptDraft("");
+    setOwnerKeyPromptProjectId(projectId);
+  };
+
+  const cancelOwnerKeyReentry = () => {
+    setOwnerKeyPromptDraft("");
+    setOwnerKeyPromptProjectId("");
+    setOwnerKeyPromptBusy(false);
+  };
+
+  const submitOwnerKeyReentry = async event => {
+    event.preventDefault();
+    const projectId = ownerKeyPromptProjectId;
+    if (!projectId || ownerKeyPromptBusy) return;
+    setOwnerKeyPromptBusy(true);
+    try {
+      await verifyAndCacheOwnerCredential(projectId, ownerKeyPromptDraft);
+      setMessage("Owner Key verified for this Website. It is available only in this browser session and was not saved by this verification step.", "success");
+      cancelOwnerKeyReentry();
+    } catch (error) {
+      setMessage(error?.message || "Owner Key verification failed. The key was not saved to this session.", "warning");
+      setOwnerKeyPromptDraft("");
+    } finally {
+      setOwnerKeyPromptBusy(false);
     }
   };
 
@@ -4905,6 +4939,30 @@ export default function WebsiteStudio({ onBack }) {
         )) : <p style={{ fontSize: 13 }}>No local projects saved yet. Use Save Local to create one.</p>}
       </div>}
 
+      {ownerKeyPromptProjectId && <div role="dialog" aria-modal="true" aria-labelledby="owner-key-reentry-title" className="studio-panel" style={{ marginBottom: 18, border: "2px solid #38bdf8" }}>
+        <h3 id="owner-key-reentry-title">Verify Website Owner Key</h3>
+        <p style={{ fontSize: 13 }}>इस Website का original private Owner Key डालें। यह केवल server पर verify होगा और सफल होने पर सिर्फ इस browser session की memory में रहेगा। इसे local storage या backup में इस step से save नहीं किया जाएगा।</p>
+        <form onSubmit={submitOwnerKeyReentry}>
+          <label htmlFor="owner-key-reentry-input" style={{ display: "block", fontSize: 13, marginBottom: 6 }}>Original Owner Key</label>
+          <input
+            id="owner-key-reentry-input"
+            type="password"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            required
+            value={ownerKeyPromptDraft}
+            onChange={event => setOwnerKeyPromptDraft(event.target.value)}
+            style={{ width: "100%", boxSizing: "border-box", padding: 11, borderRadius: 8, border: "1px solid #64748b", background: "#0f172a", color: "#fff" }}
+          />
+          <p style={{ fontSize: 12, overflowWrap: "anywhere" }}>Website ID: {ownerKeyPromptProjectId}</p>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button type="submit" style={buttonStyle} disabled={ownerKeyPromptBusy || !ownerKeyPromptDraft}> {ownerKeyPromptBusy ? "Verifying…" : "Verify Owner Key"} </button>
+            <button type="button" style={buttonStyle} onClick={cancelOwnerKeyReentry} disabled={ownerKeyPromptBusy}>Cancel</button>
+          </div>
+        </form>
+      </div>}
+
       {showCloudProjects && <div className="studio-panel" style={{ marginBottom: 18 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
           <h3 style={{ margin: 0 }}>My Cloud Projects on This Device</h3>
@@ -4916,7 +4974,13 @@ export default function WebsiteStudio({ onBack }) {
             <strong>{entry.projectName}</strong>
             <p style={{ margin: "4px 0 8px", fontSize: 13 }}>{entry.websiteName} · {entry.publishedUrl ? "Published" : "Not published"} · Updated locally {new Date(entry.updatedAt).toLocaleString()}</p>
             <p style={{ margin: "4px 0 8px", fontSize: 12, overflowWrap: "anywhere" }}>Website ID: {entry.projectId}</p>
+            <p role="status" style={{ margin: "4px 0 8px", fontSize: 12, color: hasOwnerCredential(entry.projectId) ? "#86efac" : "#cbd5e1" }}>
+              {hasOwnerCredential(entry.projectId) ? "Owner Key verified for this browser session." : "Owner Key not verified in this browser session."}
+            </p>
             <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
+              <button style={buttonStyle} onClick={() => beginOwnerKeyReentry(entry.projectId)} disabled={cloudLoading || ownerKeyPromptBusy || hasOwnerCredential(entry.projectId)}>
+                {hasOwnerCredential(entry.projectId) ? "Verified This Session" : "Verify Owner Key"}
+              </button>
               <button style={buttonStyle} onClick={() => openCloudProjectEntry(entry)} disabled={cloudLoading}>Open Cloud Project</button>
               <button style={buttonStyle} onClick={() => forgetCloudProject(entry.projectId)} disabled={cloudLoading}>Forget on This Device</button>
             </div>
