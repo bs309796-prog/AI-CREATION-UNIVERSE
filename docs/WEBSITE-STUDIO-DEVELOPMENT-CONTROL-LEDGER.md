@@ -2993,3 +2993,11 @@ At the end of every session append:
 
 ### CI count clarification — Run #2493 (49069761016)
 Exact workflow logs confirm the regression suite completed with **667 tests, 667 passed, 0 failed, 0 skipped**; Vite production asset build passed (3.84s). This is automated CI evidence for the tested branch commit only, not browser/manual acceptance or full WS-SEC-001 completion.
+
+
+## 2026-12-13 — WS-SEC-001 saved-project/cloud-index migration helpers
+
+- Added tested helper functions to `src/studio/website-autosave.js` for legacy Saved Projects and Cloud Project Index: transfer valid Owner Keys into the runtime-only vault, recursively strip credentials from sanitized persisted copies, retain non-secret project metadata, and cap the cloud index at 50 entries.
+- Added four focused regressions in `tests/website-studio-autosave.test.js`. Exact-head Run #2494 (`49070024928`) on commit `d5fbc3d03a41f54db73899f782208dea1f3fc66b`: **SUCCESS**, 671/671 tests passed, 0 failed, 0 skipped; Vite production asset build passed (2.67s).
+- **Critical rollout gate:** these new saved-project/cloud-index helpers are not yet wired into WebsiteStudio UI/storage flows. Do not invoke destructive migration until Owner Key re-entry/recovery UX is implemented and tested; otherwise a later reload could leave older cloud projects without a recoverable session key. Existing saved-project and cloud-index data has not been modified by this helper-only change.
+- WS-SEC-001 remains IN PROGRESS. API consumers, UI re-entry, end-to-end project switching/reload, import/export and Owner Inbox remain open. No Production/main/D1/deployment/paid-resource changes; PR #13 OPEN/DRAFT/UNMERGED; ₹0.
