@@ -53,7 +53,8 @@ async function readBody(request) {
   }
 }
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
+  if (!previewDatabaseIsolated(request, env)) return reply(previewDatabaseIsolationError(), 503);
   const enabled = env?.SHARED_HOSTING_ENABLED === "true";
   const baseDomain = String(env?.SHARED_HOSTING_DOMAIN || "").trim().toLowerCase().replace(/^\.+|\.+$/g, "");
   const validDomain = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(baseDomain);
