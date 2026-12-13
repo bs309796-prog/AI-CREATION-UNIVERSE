@@ -246,7 +246,7 @@ test("POST marks an incomplete release failed when an R2 upload fails", async ()
 
 test("GET reports ready only when the feature flag and all shared-hosting bindings exist", async () => {
   const { env, calls } = await makeEnv();
-  const response = await onRequestGet({ env });
+  const response = await onRequestGet({ request: new Request("https://ai-creation-universe.pages.dev/api/publish-shared-website"), env });
   const data = await response.json();
   assert.equal(response.status, 200);
   assert.equal(data.enabled, true);
@@ -257,7 +257,7 @@ test("GET reports ready only when the feature flag and all shared-hosting bindin
 
 test("GET reports not ready when required contact inbox or rate-limit tables are missing", async () => {
   const { env } = await makeEnv({ contactSchemaMissing: true });
-  const response = await onRequestGet({ env });
+  const response = await onRequestGet({ request: new Request("https://ai-creation-universe.pages.dev/api/publish-shared-website"), env });
   const data = await response.json();
   assert.equal(response.status, 503);
   assert.equal(data.ready, false);
@@ -285,7 +285,7 @@ test("GET reports not ready when the shared-hosting D1 migrations are missing", 
       return { async first() { throw new Error("no such table: website_site_releases"); } };
     }
   };
-  const response = await onRequestGet({ env });
+  const response = await onRequestGet({ request: new Request("https://ai-creation-universe.pages.dev/api/publish-shared-website"), env });
   const data = await response.json();
   assert.equal(response.status, 503);
   assert.equal(data.enabled, true);
@@ -315,7 +315,7 @@ test("POST fails closed when the shared publishing quota table is unavailable", 
 
 test("GET reports not ready when the shared publishing quota migration is missing", async () => {
   const { env } = await makeEnv({ quotaSchemaMissing: true });
-  const response = await onRequestGet({ env });
+  const response = await onRequestGet({ request: new Request("https://ai-creation-universe.pages.dev/api/publish-shared-website"), env });
   const data = await response.json();
   assert.equal(response.status, 503);
   assert.equal(data.enabled, true);
