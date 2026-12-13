@@ -2473,3 +2473,17 @@ For every task update, record:
 - Added WS-SEC-001 after confirming Owner Keys are persisted in both `acu-website-current-project` and `acu-website-cloud-project-index` localStorage records. This is a sensitive-credential at-rest exposure to same-origin scripts/XSS and persistent local-profile access; no remote exploit is demonstrated. Migration design and regression coverage are the next action.
 - Existing unknown-host/default-allow Preview D1 classification remains a separate open security review; approved custom-domain routing must be mapped before policy changes.
 - No runtime behavior, key, D1, middleware, Production resource, deployment or paid service changed. PR #13 remains OPEN/DRAFT/UNMERGED; strict ₹0; WS-008 remains IN PROGRESS and final acceptance is outstanding.
+
+
+## 2026-12-13 — Security task WS-SEC-002: project-bound Store checkout origin
+
+| ID | Requirement / acceptance outcome | Status | Evidence / next action |
+|---|---|---|---|
+| WS-SEC-002 | Ensure public Store reads and COD checkout cannot be invoked from an unregistered external origin for another project's data; verified published Pages/shared domains remain functional; owner-only Store actions still require Owner Key or valid platform account. | IN PROGRESS | `verifyWebsitePublicOrigin()` uses project-scoped `website_published_origins` and verified shared-domain records for cross-origin calls; same-origin first-party calls remain supported. Added `tests/website-store.test.js` coverage in commit `e79b339d35205fb0c607c2c98300d2b944475c6b` for unregistered-origin 403/no order or stock mutation and registered-origin checkout success. Exact-head CI pending; extend audit to GET, OPTIONS, contact and all public tenant APIs. |
+
+## 2026-12-13 — Store origin boundary test checkpoint
+
+- Documentation checkpoint Run #2451 (`49067210198`) on `f692250f8fc8c7050a1e46348a844cf8f7735edc` completed SUCCESS across regression tests, build and protected Preview smoke test.
+- Added WS-SEC-002 and two Store checkout origin-boundary regression tests in commit `e79b339d35205fb0c607c2c98300d2b944475c6b`; exact-head CI is pending.
+- Tests verify an unregistered cross-origin caller is rejected before order insertion/stock decrement, while a verified project origin can complete checkout. This is focused regression coverage, not final cross-tenant security acceptance.
+- WS-SEC-001 Owner Key localStorage exposure remains IN PROGRESS; unknown-host Preview D1 policy review remains open. No runtime behavior, Production, D1 binding or deployment changed; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0.
