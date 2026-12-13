@@ -101,7 +101,7 @@ test("local project rename copies history before committing and reports cleanup 
   const handler = source.slice(start, end);
   const historyRead = handler.indexOf("const oldHistory = localStorage.getItem(oldHistoryKey)");
   const historyCopy = handler.indexOf("localStorage.setItem(newHistoryKey, oldHistory)");
-  const projectCommit = handler.indexOf('localStorage.setItem("acu-website-projects", JSON.stringify(saved))');
+  const projectCommit = handler.indexOf("persistSavedWebsiteProjects(");
   const oldHistoryDelete = handler.indexOf("localStorage.removeItem(oldHistoryKey)");
   assert.ok(historyRead >= 0 && historyCopy > historyRead);
   assert.ok(projectCommit > historyCopy, "project rename must commit only after history copy succeeds");
@@ -116,7 +116,7 @@ test("local project delete treats history cleanup failure as a non-fatal partial
   const start = source.indexOf("const deleteSavedProject =");
   const end = source.indexOf("\\n  };", start);
   const handler = source.slice(start, end);
-  const projectCommit = handler.indexOf('localStorage.setItem("acu-website-projects", JSON.stringify(saved))');
+  const projectCommit = handler.indexOf("persistSavedWebsiteProjects(");
   const historyDelete = handler.indexOf("localStorage.removeItem(`acu-website-history-${slugify(name)}`)");
   assert.ok(projectCommit >= 0 && historyDelete > projectCommit, "saved-project deletion commits before history cleanup");
   assert.match(handler, /historyCleanupWarning = " Its old local version history could not be cleared from device storage\."/);
@@ -314,7 +314,7 @@ test("cloud project UI offers session-only Owner Key re-entry and opens using th
   assert.match(source, /getSessionOwnerKey\(entry\.projectId\) \|\| entry\.ownerKey/);
   assert.match(source, /Private Owner Key from backup/);
   assert.match(source, /Unlock for Session/);
-  assert.match(source, /persistCloudProjectIndex\(\(\) => localStorage, cloudProjects\.slice\(0, 50\)\)/);
+  assert.match(source, /persistCloudProjectIndex\(\(\) => localStorage, cloudProjects\.slice\(0, 50\), "acu-website-cloud-project-index", ownerKeyStorageMigrationConfirmed\)/);
 });
 
 
@@ -332,4 +332,14 @@ test("saved-project and cloud-index helpers preserve legacy credentials until cl
   assert.equal(JSON.parse(storage.getItem("acu-website-cloud-project-index"))[0].ownerKey, ownerKey);
   assert.equal(getSessionOwnerKey(projectId), ownerKey);
   clearSessionOwnerKeys();
+});
+
+
+test("Owner Key storage cleanup requires explicit private-backup confirmation", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  assert.match(source, /const \[ownerKeyStorageMigrationConfirmed, setOwnerKeyStorageMigrationConfirmed\] = useState\(false\)/);
+  assert.match(source, /const confirmOwnerKeyStorageMigration = \(\) => \{/);
+  assert.match(source, /if \(!window\.confirm\([\s\S]*?private JSON backups[\s\S]*?\)\) return/);
+  assert.match(source, /Remove stored Owner Keys/);
+  assert.match(source, /setOwnerKeyStorageMigrationConfirmed\(true\)/);
 });
