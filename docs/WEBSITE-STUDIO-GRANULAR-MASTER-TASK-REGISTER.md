@@ -2596,3 +2596,11 @@ Exact workflow logs confirm the regression suite completed with **667 tests, 667
 - Run #2540 (`49071413832`): **680/680 tests passed and production asset build passed; Preview smoke test was SKIPPED**. Do not record Preview as passed.
 - Status remains **IN PROGRESS / source and CI partially verified**. Outstanding: diagnostics redaction regression, protected Preview runtime, mobile ZIP extraction/content review, reload/re-entry/project switching, Owner Inbox, Blog/Store and cloud API acceptance, and private backup restore.
 - No Production/main/D1/deployment/paid-resource changes; PR #13 OPEN/DRAFT/UNMERGED; strict ₹0.
+
+
+### WS-SEC-001 — diagnostics privacy regression tests (2026-12-13)
+
+- Added `tests/performance-diagnostics-privacy.test.js`: recorder drops arbitrary Owner Key/token/email/URL/project/prompt fields; report output is checked for hostile extra fields; unknown event names and bounded-buffer behavior are covered.
+- Source commit: `444945bebfebd2a40f4c07ad46c503a0f617924a`; CI pending verification.
+- Status: implementation/test added, not yet CI verified; Preview runtime and mobile acceptance remain open. WS-SEC-001 IN PROGRESS.
+- No Production/main/D1/deployment/paid-resource changes; PR #13 OPEN/DRAFT/UNMERGED; ₹0.
