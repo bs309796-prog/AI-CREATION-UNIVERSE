@@ -3749,9 +3749,9 @@ export default function WebsiteStudio({ onBack }) {
   const deleteSavedProject = (name) => {
     if (!window.confirm(`Delete the local saved copy "${name}"? This does not delete its cloud copy or published website.`)) return;
     try {
-      const saved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      const saved = restoreSavedWebsiteProjects(() => localStorage);
       delete saved[name];
-      localStorage.setItem("acu-website-projects", JSON.stringify(saved));
+      if (!persistSavedWebsiteProjects(() => localStorage, saved)) throw new Error("Saved projects could not be securely persisted.");
       let historyCleanupWarning = "";
       try {
         localStorage.removeItem(`acu-website-history-${slugify(name)}`);
