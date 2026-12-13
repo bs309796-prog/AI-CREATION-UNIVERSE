@@ -2948,3 +2948,9 @@ At the end of every session append:
 - Added regression tests for Store origin isolation and Preview DB behavior across the affected APIs. Exact-head GitHub Actions Run #2483 (`49068322549`) SUCCESS: 660/660 tests, 0 failures, 0 skipped; Preview Access syntax, production build and protected Preview smoke test all passed.
 - Earlier interim CI runs had test-fixture failures due to missing/malformed request host context; fixtures were corrected and final exact-head CI is green.
 - No Production deployment, D1 migration/binding, secret, paid resource or main branch changes. PR #13 OPEN / DRAFT / UNMERGED. Strict ₹0. WS-008 remains IN PROGRESS; security and manual acceptance gates remain.
+
+
+## 2026-12-13 — Owner Key localStorage inventory expanded
+
+- Additional trace confirmed `acu-website-projects` stores full local website objects and can preserve Owner Keys; local version-history snapshots may also store project objects carrying the key. The previous two-key inventory (`acu-website-current-project`, `acu-website-cloud-project-index`) was incomplete.
+- WS-SEC-001 must migrate all local persistence surfaces together, including current project, saved local projects, cloud-project directory, local version history and any import/export recovery paths. Preserve identity/content/history and require safe credential re-entry or account-backed recovery before removing legacy secrets. No code change or key rotation performed in this step.
