@@ -25,6 +25,7 @@ import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYP
 import { classifyWebsiteStudioFeedback, getWebsiteStudioRecoveryGuidance } from "./studio/feedback.js";
 import { restoreCurrentWebsite, persistCurrentWebsite, attachCurrentWebsiteFlush, appendLocalVersionSnapshot, restoreSavedWebsiteProjects, persistSavedWebsiteProjects, restoreCloudProjectIndex, persistCloudProjectIndex } from "./studio/website-autosave.js";
 import { rememberSessionOwnerKey, getSessionOwnerKey } from "./studio/session-owner-key-vault.js";
+import { auditPublicExportEntries } from "./studio/public-export-security.js";
 import { filterBlogPosts } from "./studio/blog-admin.js";
 import { prepareWebsiteZipImport, prepareWebsiteFolderImport } from "./studio/zip-import.js";
 import { prepareBlogPostPayload } from "./studio/blog-post-validation.js";
@@ -4228,6 +4229,16 @@ export default function WebsiteStudio({ onBack }) {
       zip.file("README.txt",
         `${website.name}\n\nWebsite exported from AI Creation Universe.\nFirst extract the entire ZIP into one folder, then open the extracted index.html. Do not preview index.html from inside the ZIP archive because some Android file managers cannot resolve sibling pages while browsing an archive.\n\nThe source folder contains editable custom HTML, CSS and JavaScript. If a React component was added, the react-source folder contains a Vite React starter project.\n\nContact forms send messages to the AI Creation Universe contact service and require the website owner's inbox to be activated first. For security, submissions are accepted only from this project's platform-published URL or a verified custom domain saved in Website Studio. If you host this ZIP on an unrelated third-party domain, configure your own backend endpoint in Database & API Integrations. The exported form contains the public Website ID only; never put your private Owner Key in public files.`
       );
+      const publicTextEntries = await Promise.all(Object.values(zip.files)
+        .filter(file => !file.dir && /\\.(?:html?|css|m?js|jsx|json|txt|xml|svg|md|ya?ml|toml|webmanifest)$/i.test(file.name))
+        .map(async file => ({ path: file.name, content: await file.async("string") })));
+      const exportSecurity = auditPublicExportEntries(publicTextEntries, getWebsiteOwnerKey(website));
+      if (!exportSecurity.safe) {
+        const affectedFiles = [...new Set(exportSecurity.findings.map(item => item.path))].slice(0, 5).join(", ");
+        setMessage("ZIP export blocked: private credentials were detected in generated public files (" + affectedFiles + "). Remove them from website content/source and run Quality Check again.");
+        diagnosticsRef.current?.record("website_export", { area: "export", outcome: "blocked", reasonCode: "security", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+        return;
+      }
       const blob = await zip.generateAsync({
         type: "blob",
         compression: "DEFLATE",
