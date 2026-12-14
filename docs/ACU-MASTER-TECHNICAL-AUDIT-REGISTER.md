@@ -1118,3 +1118,11 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Authoritative next pointer remains WS-MICRO-003.
 - No product source/tests, CI, PR, D1, Cloudflare settings, deployment, DNS, secrets, Nexus resources or paid resources changed. Strict ₹0 maintained.
 - Audit remains incomplete; runtime/device acceptance and final owner sign-off remain pending.
+
+## Checkpoint 084 — 2026-12-14 — WS-MICRO-003
+- Inspected exact current PR #13 head `00e1fbe0031d865414809fef484b769375b9d915`.
+- Exact-SHA pull_request event lookup returned no runs; push event run #2631 / `49321200520` completed SUCCESS.
+- Sole job `test-and-build` completed SUCCESS; all reported steps passed, including regression tests, production asset build and protected Preview smoke test.
+- CI green does not establish manual mobile/accessibility acceptance and does not resolve PR #13 mergeability.
+- WS-MICRO-003 marked DONE; next pointer WS-MICRO-004.
+- Read-only inspection and audit-branch documentation only; no source, D1, Cloudflare settings, deployment, merge, Production/main, Nexus or paid resources changed. Strict ₹0.
