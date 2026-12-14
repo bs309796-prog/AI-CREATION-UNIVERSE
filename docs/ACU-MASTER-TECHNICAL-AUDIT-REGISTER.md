@@ -898,3 +898,14 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Both depend on migration 0002 and are in Preview schema. Production main lacks Website Studio schema; R2 remains blocked. No migration/resource changes, ₹0. Full audit incomplete.
 
 **Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-063-2026-12-14.md
+
+
+## Checkpoint 064 — Shared publishing quota, publish API, Worker and Wrangler config
+
+- Reviewed `_shared-publish-quota.js` (blob a3a20afdf653feb45c2961aa0ff5dc383b1f2145): five publish attempts/project/hour, UTC windows, 7-day per-project cleanup, atomic guarded UPSERT, fail-closed.
+- Reviewed `publish-shared-website.js` (blob fd23f9d466c44d1b88f258911f1788eac3f24365): 20MB/100 files, Owner Key, traversal/duplicate/API path rejection, index.html requirement, SHA-256 manifest, R2 immutable release and D1 activation. Follow-ups: MIME-content match, executable user code/CSP, concurrent release/domain invariants, no quota refund on failed upload, cleanup deployment.
+- Reviewed published-sites Worker (blob 62d88d756f8d5d398779f18e03b6f2ae922d1d41): host/path safety, release lookup, R2 serve, contact host mapping, 90d contact/30d archive/24h failed release cleanup with locks. Live custom Worker + D1/R2 bindings + cron not verified.
+- Root `wrangler.jsonc` (blob 9887b4d9e0e1091eaed3d462234e039074960f43) binds DB directly to Production `acu-main-db`; never run Wrangler D1 migrations/writes using implicit root config. Use only explicit isolated Preview config after exact DB ID confirmation.
+- Publish test file has 20 tests, mocked R2/D1 only. No R2 activation or live test, ₹0. Full audit incomplete.
+
+**Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-064-2026-12-14.md
