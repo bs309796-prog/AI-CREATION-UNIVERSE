@@ -867,3 +867,14 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Static only; no migration/webhook/payment/production mutation, ₹0. Full audit incomplete.
 
 **Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-060-2026-12-14.md
+
+
+## Checkpoint 061 — Webhook route exposure, isolation helper and base migrations 0001–0002
+
+- Store diagnostics advertise `/api/website-store-webhook`; both webhook JS files are present in Pages Functions tree and no `_routes.json` exclusion file was found. Pages file-based routing implies both endpoints may be independently routable unless deployment rules exclude one. Legacy endpoint lacks isolation guard/lease token. Verify deployed route and Razorpay callback URL; do not claim external use confirmed. Payment activation remains gated pending endpoint consolidation/route tests.
+- `_contact.js` preview isolation helper allows exact production pages.dev; requires PREVIEW_DB_ISOLATED on branch pages.dev/local; unknown hostnames fall through to true. Review explicit trusted-host allowlist and unknown-host tests.
+- Migrations 0001/0002 reviewed and matched byte-identically across main and website-store-financial-ledger (SHAs a9abe8c7... and b09f63f5...). Contact owner/message tables and cloud project/version tables structurally coherent; application authorization, retention, JSON validation and version concurrency still need review.
+- Reviewed contact-submit excerpt: origin allowlist, CF-Connecting-IP hashing, atomic per-hour cap 5; depends on later rate-limit/domain schemas. Cloud-project handler only partially reviewed; full file/tests remain open.
+- No code/resource/database/payment mutation, ₹0. Full audit incomplete.
+
+**Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-061-2026-12-14.md
