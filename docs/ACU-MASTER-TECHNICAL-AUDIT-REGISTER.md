@@ -957,3 +957,14 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - No payment/DB/provider/production mutation, ₹0. Full audit incomplete.
 
 **Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-069-2026-12-14.md
+
+
+## Checkpoint 070 — Published-origin and account-usage migrations 0015–0016; billing scope
+
+- Reviewed migration 0015 (blob a4fbcfa1591549811e9633a7dd825ca460e319da): hostname/provider/active origin registry; app must normalize hostnames and ensure verification/ownership lifecycle.
+- Reconfirmed migration 0016 (blob 7c8edcdb9a35a24746d0f09df6d1caf8692282c5), previously reviewed in 053; same SHA on financial-ledger branch. Account mapping has no identity FK; server auth/verified-email controls ownership.
+- Main Production branch still has only migrations 0001–0002; 0015/0016 absent, so production account/origin/Store/Blog/shared hosting schema readiness is not established.
+- Billing inventory contains only public `billing/plans.js` and 4 tests; no checkout/purchase/webhook/credit grant handler found. Migration 0011 is schema foundation; paid plans seeded inactive with NULL pricing. Monetization not implemented/launch-ready.
+- No payment/provider/DB/source/secret/production mutation, ₹0. Full audit incomplete.
+
+**Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-070-2026-12-14.md
