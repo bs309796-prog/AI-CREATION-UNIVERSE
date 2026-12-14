@@ -53,7 +53,7 @@
 - [x] WS-MICRO-005 — Reconcile Preview project-level DB binding drift before any further Preview deployment. Evidence: Pages Preview project binding and `wrangler.jsonc` `env.preview.d1_databases.DB` now point to `acu-website-studio-preview-db` (`d353b7b8-01b4-4cd4-a779-7a5eefdc2729`); Production remains `acu-main-db` (`7748e174-b1ff-4d00-ae99-33155bd2dafb`); new Preview deployment `741c3f32-73b6-406b-99fd-d77fb32d84a0` SUCCESS and reports the isolated DB binding. Verified 2026-12-14.
 - [x] WS-MICRO-006 — Confirm isolated Preview D1 ID and PREVIEW_DB_ISOLATED setting from existing evidence. Corrected evidence: active development branch `website-studio-step1-editor-accessibility` has `env.preview.vars.PREVIEW_DB_ISOLATED = "true"` in `wrangler.jsonc`; `functions/api/_contact.js` checks the exact string `true`; `tests/preview-database-isolation.test.js` and `tests/preview-db-guard.test.js` assert the guard and config. Cloudflare Access app `*.ai-creation-universe.pages.dev` has owner-email Allow and CI Service Auth policies. Cloudflare project-level Preview `env_vars` is empty, and no deployment from the active development branch appears in the current deployment list; the audit-branch Preview deployment is not proof that the feature-branch flag is live. Source/config requirement confirmed; runtime deployment proof remains a later acceptance item.
 - [x] WS-MICRO-007 — Confirm Production DB is excluded from all test/Preview write paths; do not mutate it. Evidence: all 10 repository test files use in-memory/fake D1 bindings or no D1; no real Production DB credentials, D1 CLI execution, or migration commands in `package.json` or the sole GitHub Actions workflow (`npm test`, `npm run build` only); Cloudflare Preview binding and Wrangler `env.preview` point to isolated D1 `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`, while Production binding remains `acu-main-db`. Production application runtime still intentionally uses its Production `env.DB` for live user data; that is not a test path. No Production DB access or writes performed in this step.
-- [ ] WS-MICRO-008 — Reconcile the current 134-row historical register with all appended task rows and duplicate IDs.
+- [x] WS-MICRO-008 — Reconcile the current historical register with all appended task rows and duplicate IDs. Evidence from active branch website-studio-step1-editor-accessibility, register blob 4cde83b3fd89f862930a25fce3663b0c05720c06: 126 baseline rows + 8 appended rows = 134; 131 unique IDs; only collisions are WS-SEC-001, WS-SEC-002, WS-SEC-003 (each appears twice with distinct requirement text). Appended rows: WS-ACC-023–027 (five new unique IDs) plus the three SEC collisions. Statuses: 19 IN PROGRESS, 66 IMPLEMENTED—UNVERIFIED, 2 AUTOMATED PASS/RUNTIME PENDING, 33 PENDING, 11 CI VALIDATED, 2 BLOCKED, 1 CI VERIFIED, 0 DONE. Preserve both historical rows; do not renumber or delete. Step 009 will create the unique-ID crosswalk.
 - [ ] WS-MICRO-009 — Create a unique-ID crosswalk for every existing WS task without renumbering history.
 - [ ] WS-MICRO-010 — Map each WS task to exact source files, tests, runtime evidence and owner acceptance.
 - [x] WS-MICRO-011 — Map Phase B requirements from Unified Roadmap to granular tasks. Evidence: `docs/WEBSITE-STUDIO-MASTER-PLAN-TRACEABILITY-AUDIT-2026-12-14.md`.
@@ -366,10 +366,10 @@ These additions close Website Studio-specific acceptance details from Global Mas
 
 ## Current pointer and append-only progress log
 
-- **Next step:** `WS-MICRO-008` — reconcile the current historical task register with all appended task rows and duplicate IDs.
-- **Current step:** WS-MICRO-007 DONE — CI/tests and Preview use isolated/fake D1 only; Production D1 remains reserved for live Production runtime. Next: WS-MICRO-008.
-- **Last completed step:** WS-MICRO-007 (Production D1 excluded from CI/test and Preview paths; live Production runtime binding intentionally retained).
-- **Last updated:** 14 December 2026 (WS-MICRO-007 completed; no test/Preview Production D1 path found).
+- **Next step:** `WS-MICRO-009` — create a unique-ID crosswalk for every existing WS task without renumbering history.
+- **Current step:** WS-MICRO-008 DONE — current task register reconciled at 134 rows / 131 unique IDs, with three documented SEC ID collisions. Next: WS-MICRO-009.
+- **Last completed step:** WS-MICRO-008 (134 task rows reconciled; three historical SEC ID collisions documented without renumbering).
+- **Last updated:** 14 December 2026 (WS-MICRO-008 completed; register count and duplicate IDs reconciled).
 - **Evidence log:** no new implementation or product acceptance work was performed by creating this plan.
 
 | Date | Step | Result | Evidence / commit | Next pointer |
@@ -429,6 +429,17 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - **Safety:** Cloudflare GET/list/detail reads only; no settings, bindings, D1 data, source, Production/main, PR, deployment, DNS, secrets, Nexus or paid services changed. Strict ₹0 maintained.
 - **Next pointer:** `WS-MICRO-005` — reconcile Preview project-level DB binding drift before any further Preview deployment.
 
+
+### Execution checkpoint — 2026-12-14 — WS-MICRO-008 DONE
+- Canonical task register inspected on active development branch website-studio-step1-editor-accessibility, branch head at inspection 00e1fbe0031d865414809fef484b769375b9d915, file docs/WEBSITE-STUDIO-GRANULAR-MASTER-TASK-REGISTER.md, blob SHA 4cde83b3fd89f862930a25fce3663b0c05720c06.
+- Parsed actual table rows only (not narrative references): 126 baseline rows plus 8 appended rows = 134 rows total; 131 unique task IDs.
+- Appended rows: WS-ACC-023 through WS-ACC-027 (five unique new tasks), plus repeated IDs WS-SEC-001, WS-SEC-002, WS-SEC-003 with new, distinct requirement text.
+- Duplicate-ID collisions: WS-SEC-001 at lines 187 and 2468; WS-SEC-002 at lines 188 and 2482; WS-SEC-003 at lines 189 and 2504. The repeated rows are not identical tasks; they cover distinct requirements. Do not delete or renumber either occurrence.
+- Current status distribution across 134 rows: 19 IN PROGRESS; 66 IMPLEMENTED — UNVERIFIED; 2 IMPLEMENTED — AUTOMATED PASS / RUNTIME PENDING; 33 PENDING; 11 IMPLEMENTED — CI VALIDATED; 2 BLOCKED; 1 IMPLEMENTED — CI VERIFIED; 0 DONE.
+- Correction to WS-MICRO-006 recorded in the master plan and Checkpoint 088: active development branch Wrangler config sets PREVIEW_DB_ISOLATED=true; functions/api/_contact.js and tests enforce it. Earlier Step 006 audit inspected only the smaller audit branch and missed this. Active-feature-branch runtime deployment proof remains pending.
+- No task register rows, IDs, or source code were modified during this reconciliation.
+- **Status:** WS-MICRO-008 DONE.
+- **Next pointer:** WS-MICRO-009 — create a unique-ID crosswalk for every existing WS task without renumbering history.
 
 ### Execution checkpoint — 2026-12-14 — WS-MICRO-007 DONE
 - Inspected all 10 repository test files: `cloud-project`, `contact-inbox`, `contact-submit`, `custom-domain`, `generate`, `media`, `nexus-separation`, `publish-website`, `website-links`, and `website-studio-managed-app`.
