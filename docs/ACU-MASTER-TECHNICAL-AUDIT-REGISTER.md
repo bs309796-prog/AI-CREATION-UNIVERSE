@@ -284,3 +284,11 @@ Tree response: truncated=false.
 - Production D1 lacks Website Cloud Projects/Versions, Blog, Store, billing, shared hosting, media-library and migration ledger tables; Preview D1 has 27 applied migrations. Production has an empty test_check table (0 rows); left unchanged.
 - Production Pages env read-back lists only ADMIN_PASSWORD and GEMINI_API_KEY secrets. Required Supabase, Pages API publish token/account ID, payment encryption/activation, shared hosting/domain settings are not listed. Capabilities depending on these are not considered configured.
 - Full audit remains NOT COMPLETE. No Production migrations, D1 writes, code changes, payment tests, PR merge or deployment.
+
+
+## Checkpoint 008 — 2026-12-14
+- Critical Preview/Production D1 isolation risk: `docs/ACU-AUDIT-CHECKPOINT-008-2026-12-14.md` (commit 3828c1e10b1b2acd078c75b69fc618aee23e8d7a).
+- Correlated Cloudflare Preview DB binding (Production D1 UUID) with Production-main Preview handlers that perform D1 writes but do not have Preview isolation guards (cloud-project, media, Inbox, publish/domain). A mutating request to such a Preview can target Production D1. No request was sent; no rows were changed.
+- Active PR #13 adds guards on multiple routes, but the effective Preview DB UUID still must be proven isolated before any write. This is a release-blocking safety gate.
+- Compared Production main (49 files, migrations 0001–0002) with active PR #13 (197 files, migrations 0001–0017); newer Blog/Store/shared-hosting/security routes are not in Production main. Production main contact-submit lacks the newer published-origin check.
+- Full audit remains NOT COMPLETE; all Preview write tests remain prohibited until isolation is verified.
