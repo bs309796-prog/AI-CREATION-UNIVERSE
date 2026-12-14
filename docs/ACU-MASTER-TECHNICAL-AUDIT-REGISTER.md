@@ -702,3 +702,14 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Full audit NOT COMPLETE; remaining route/helper tests, frontend wiring, PR/CI, deployed bindings/migrations, security headers, original roadmap traceability and manual acceptance remain.
 
 **Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-045-2026-12-14.md`
+
+
+## Checkpoint 046 — Contact, auth, quota, media and account profile
+
+- Contact streamed body caps, owner-key hashing, origin controls, atomic rate limits and inbox tenant auth covered by tests; inbox GET deletes expired messages (mutating read).
+- Platform auth validates claims/signature and supports HS256/ES256/RS256, but tests cover HS256 only.
+- New media findings: spoofable X-Forwarded-For fallback; Content-Length-only 16KB check can be bypassed by absent/understated length; quota consumed before provider readiness; status polling uses opaque interaction ID without user/session owner check; runtime CREATE TABLE; tests omit these cases.
+- Account profile GET performs INSERT/UPSERT on read. Generation and shared publish quotas use atomic D1 operations; Preview middleware has host-isolation tests.
+- Read-only inspection only; no tests run or mutations. Production untouched; ₹0. Full audit NOT COMPLETE.
+
+**Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-046-2026-12-14.md`
