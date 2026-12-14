@@ -259,3 +259,11 @@ Tree response: truncated=false.
 - All 17 migration files on PR #13 head have been fetched and reviewed. Preview D1 has 27 applied migrations; extra 0018–0027 are present on separate Store branches.
 - Important coverage gaps: Owner Key sanitizer helpers have no active call sites; autosave stores the whole project; Preview isolation tests do not verify live DB UUID; manual screen-reader/mobile/browser/export acceptance remains outstanding.
 - Full audit still NOT COMPLETE. Continue source and API review after resolving Preview DB identity and WS-SEC-001 migration gates.
+
+
+## Checkpoint 005 — 2026-12-14
+- API authorization/origin and deployment-script findings: `docs/ACU-AUDIT-CHECKPOINT-005-2026-12-14.md` (commit 5e9159391a63d9bc8011a5e007a057c22a338a44).
+- New high-priority data-consistency bug identified in cloud-project save: account-owner fallback can accept a wrong well-formed Owner Key and use its hash to overwrite the Inbox owner hash, without changing the cloud project's owner hash. Patch/test not yet applied.
+- Public Store COD checkout currently accepts requests with no Origin header through the shared origin helper (rate-limited); review abuse policy.
+- Preview hostname guard uses substring matching rather than exact/dot-boundary suffix validation.
+- Reviewed active editor persistence/preview, key cloud API paths, all Functions endpoints at interface/security level, Preview/Access provisioning scripts, Worker, CI workflows and ZIP safety helpers. Full line-by-line audit remains in progress; no code/config/Production changes.
