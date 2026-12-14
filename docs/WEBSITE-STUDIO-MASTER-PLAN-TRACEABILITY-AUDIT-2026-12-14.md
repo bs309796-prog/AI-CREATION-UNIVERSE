@@ -76,3 +76,32 @@ The following are added append-only as WS-MICRO-250–267:
 - No Production/main/Production D1 writes, merge, deployment, secrets, DNS or destructive action.
 - Preview DB binding drift must be reconciled before another Preview deployment.
 - Keep Website Studio as the only active Studio priority until final acceptance.
+
+
+## Addendum — Global Master Development Roadmap Parts 1–4 (14-Dec-2026)
+
+Compared the four-part archived Global Master Development Roadmap against the existing 267-step Website Studio micro-plan.
+
+### Already represented in existing steps
+- Editor, page/section and responsive editing, HTML/CSS/JS, undo/redo/autosave/recovery: 060–088 and related editor/accessibility checks.
+- Media, Blog, Store, forms/Owner Inbox: 098–135, 188–190, 235, 239–241.
+- Accounts, cloud projects, versions, ownership, backup/recovery: 136–154, 237.
+- Real AI generation, safe revisions, provider and project-aware assistant: 155–176, 252–254, 266.
+- Preview/production publishing, deployment, domain/DNS/SSL, diagnostics: 177–192, 242–243, 264–265.
+- Export/import, SEO, structured output and offline independence: 193–211, 238, 244, 262.
+- Security/privacy/tenant isolation, migrations, backup/restore, operations and final evidence/owner sign-off: 212–230, 245–249.
+
+### Distinct Website Studio additions
+| Global roadmap requirement | Existing coverage | New step |
+|---|---|---|
+| Honest labels for live, preview, experimental, planned and unavailable capabilities (Part 1.3) | General honest-claims safeguards exist, but no explicit end-to-end status-label acceptance | WS-MICRO-268 |
+| Creator-facing project/usage/deployment/publishing metrics must be real, never fabricated (Part 1.4) | Save/publish state and fake-success checks are partial; explicit source-of-truth metric audit absent | WS-MICRO-269 |
+| Graceful operation on lower-powered mobile devices, with measured device behavior (Parts 1.2, 1.3 and 1.5) | Representative Android/mobile performance and touch tests exist; lower-powered-device graceful-degradation acceptance is not explicit | WS-MICRO-270 |
+
+### Result
+- Micro-plan expanded append-only from 267 to 270 steps.
+- Existing IDs 001–267 retained unchanged.
+- New IDs 268–270 are pending; none marked DONE.
+- Website Studio scope only. No unrelated Studios, general marketplace, payments, payouts, or other global roadmap modules added.
+- Strict ₹0, Preview isolation, Production safety and owner-approval gates remain unchanged.
+- Next pointer: WS-MICRO-003.
