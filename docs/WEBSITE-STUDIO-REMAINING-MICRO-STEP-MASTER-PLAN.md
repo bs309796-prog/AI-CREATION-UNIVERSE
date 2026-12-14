@@ -4,7 +4,7 @@
 **Repository:** `bs309796-prog/AI-CREATION-UNIVERSE`  
 **Plan branch:** `acu-master-audit-2026-12-14`  
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
-**Total micro-steps:** 249  
+**Total micro-steps:** 267 (249 original + 18 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
 **Status:** Newly authored plan; steps are NOT marked complete merely because related source or CI evidence exists.
 
@@ -20,7 +20,7 @@
 8. Strict ₹0: no paid plan, spending, R2 activation, payment activation or billable infrastructure.
 9. No Production/main/Production D1 writes, merge, deployment, secrets, DNS, destructive credential operation or irreversible action without explicit owner approval.
 10. Before creating a new Preview deployment, reconcile the known Preview DB binding drift and prove Production D1 isolation.
-11. The separate 25-Nov original master roadmap was not found in the current repository evidence; do not claim exact line-by-line reconciliation until it is supplied/recovered.
+11. Scope reconciliation source: `docs/AI-CREATION-UNIVERSE-UNIFIED-MASTER-ROADMAP.md` v1.1 (2-Dec-2026), which states it consolidates the owner's 25-Nov original roadmap, plus Product Plan v2.0 and detailed Website Studio documents. The raw four-part 25-Nov source file itself is still not present in the repository tree; therefore exact raw-document line-by-line verification remains an explicit limitation.
 12. Keep a single current pointer in this file and the latest checkpoint. If a new chat opens, inspect this file and latest checkpoint first.
 
 ## Baseline and status truth
@@ -56,11 +56,11 @@
 - [ ] WS-MICRO-008 — Reconcile the current 134-row historical register with all appended task rows and duplicate IDs.
 - [ ] WS-MICRO-009 — Create a unique-ID crosswalk for every existing WS task without renumbering history.
 - [ ] WS-MICRO-010 — Map each WS task to exact source files, tests, runtime evidence and owner acceptance.
-- [ ] WS-MICRO-011 — Map Phase B requirements from Unified Roadmap to granular tasks.
-- [ ] WS-MICRO-012 — Map Master Product Plan v2.0 requirements to granular tasks.
+- [x] WS-MICRO-011 — Map Phase B requirements from Unified Roadmap to granular tasks. Evidence: `docs/WEBSITE-STUDIO-MASTER-PLAN-TRACEABILITY-AUDIT-2026-12-14.md`.
+- [x] WS-MICRO-012 — Map Master Product Plan v2.0 requirements to granular tasks. Evidence: `docs/WEBSITE-STUDIO-MASTER-PLAN-TRACEABILITY-AUDIT-2026-12-14.md`.
 - [ ] WS-MICRO-013 — Record that the standalone 25-Nov original roadmap remains unavailable; do not claim exact comparison.
-- [ ] WS-MICRO-014 — Recover/attach the original 25-Nov roadmap when owner supplies it, then reconcile additions.
-- [ ] WS-MICRO-015 — Create a traceability gap list for requirements with no task ID.
+- [ ] WS-MICRO-014 — Recover/attach the raw four-part 25-Nov roadmap if available; compare it against the consolidated Unified Roadmap and append any requirements not represented.
+- [x] WS-MICRO-015 — Create a traceability gap list for requirements with no task ID. Evidence: `docs/WEBSITE-STUDIO-MASTER-PLAN-TRACEABILITY-AUDIT-2026-12-14.md`; this is a provisional reconciliation against Unified Roadmap v1.1, Product Plan v2.0 and Website Studio completion/traceability documents; raw four-part source still pending.
 - [ ] WS-MICRO-016 — Create a defect-to-originating-task cross-reference.
 - [ ] WS-MICRO-017 — Define completion evidence fields for source, CI, Preview, device, security and owner acceptance.
 - [ ] WS-MICRO-018 — Define statuses: NOT STARTED, IN PROGRESS, IMPLEMENTED-UNVERIFIED, CI-VERIFIED, RUNTIME-PENDING, BLOCKED, DONE, N/A with reason.
@@ -332,6 +332,29 @@
 - [ ] WS-MICRO-248 — Fix every defect and rerun linked regression tests; no orphan defects.
 - [ ] WS-MICRO-249 — Prepare owner sign-off evidence pack; Production release remains blocked until explicit approval.
 
+## N. Append-only reconciliation additions from Unified Roadmap v1.1
+
+These steps were added after comparing the 249-step plan against Phase 1A–1F of the Unified Master Development Roadmap v1.1, Product Plan v2.0 Phase B, and the detailed Website Studio completion/traceability documents. They supplement existing steps; they do not declare the corresponding feature implemented or accepted. Some overlap with existing steps is intentional only where the new step closes a distinct acceptance requirement.
+
+- [ ] WS-MICRO-250 — Build and verify the Website Studio template catalogue for business, agency, portfolio, gaming/esports, e-commerce, blog/news and landing-page categories, including preview, selection and honest template limits.
+- [ ] WS-MICRO-251 — Build and verify a reusable section/component preset library covering hero, about, features, services, gallery, testimonials, pricing, FAQ, stats, team, contact/form, CTA, image and footer; test insert, customize, reuse and version compatibility.
+- [ ] WS-MICRO-252 — Verify AI-assisted revision of an existing project preserves Website ID, project identity, settings, assets, SEO metadata and user content; require diff/confirmation and rollback evidence.
+- [ ] WS-MICRO-253 — Verify structured multi-page generation and full-code generation are distinct, documented modes with schema validation, complete output, safe normalization and no false-success state.
+- [ ] WS-MICRO-254 — Verify generation UI exposes progress, current quota/limits, retry and cancellation; prove safe failure and idempotent credit refund without paid usage.
+- [ ] WS-MICRO-255 — Verify generated-site login/registration flows only become available with a real configured backend/auth provider; test session, validation, recovery and fail-closed behavior, and ensure demo-only forms are never labelled production-ready.
+- [ ] WS-MICRO-256 — Verify a configurable contact/lead form builder supports field types, required rules, validation, consent/help text and tenant-safe submission routing; connect it to Owner Inbox without exposing private credentials.
+- [ ] WS-MICRO-257 — Verify database/API integration setup for generated sites, including connection instructions, public-vs-private credential separation, server-side secret handling, connection failure states and isolated test data.
+- [ ] WS-MICRO-258 — Verify Blog rich-content editing and image insertion in addition to safe Markdown; test draft/preview/publish output and ensure inserted media survives export and public article rendering.
+- [ ] WS-MICRO-259 — Verify Store Manager exports products, categories and orders to CSV with pagination/complete-result handling, UTF-8 compatibility, formula-injection neutralization and authorization checks.
+- [ ] WS-MICRO-260 — Verify Store catalog, inventory, carts and orders are scoped to the individual generated website/project; clearly label sample/demo inventory and prevent it being mistaken for ACU platform inventory or another tenant's data.
+- [ ] WS-MICRO-261 — Verify tax settings and invoices clearly distinguish manual tax configuration from an automated jurisdiction-aware tax engine; never imply automated tax calculation unless tested and implemented.
+- [ ] WS-MICRO-262 — Verify structured data/schema markup and per-page search-indexing controls alongside existing title, description, canonical, Open Graph, sitemap and robots controls.
+- [ ] WS-MICRO-263 — Verify reduced-motion preferences and semantic HTML behavior across generated and exported sites, including keyboard, screen-reader and touch acceptance.
+- [ ] WS-MICRO-264 — Verify shared-hosting release manifests, asset mapping, cache correctness/invalidation and rollback consistency using isolated test resources only; keep R2/billable paths blocked under ₹0.
+- [ ] WS-MICRO-265 — Verify a published test site independently after deployment: external browser navigation, assets, forms, APIs, SEO/canonical output, tenant isolation, update and rollback; do not use Production without explicit approval.
+- [ ] WS-MICRO-266 — Verify the project-aware Website Studio assistant supports project-context questions, code explanations, suggestions, conversation history and safe edit proposals with diff, confirmation and rollback.
+- [ ] WS-MICRO-267 — Verify Owner Inbox pagination and CSV export across large result sets, with formula-safe output, tenant isolation, per-message delete/export, retention and privacy controls.
+
 ## Current pointer and append-only progress log
 
 - **Next step:** `WS-MICRO-001`
@@ -342,4 +365,4 @@
 
 | Date | Step | Result | Evidence / commit | Next pointer |
 |---|---|---|---|---|
-| 2026-12-14 | Plan creation | 249 sequential micro-steps authored; no step marked DONE | audit branch documentation commit | WS-MICRO-001 |
+| 2026-12-14 | Plan creation | 267 sequential micro-steps now listed (249 original + 18 append-only traceability additions); no new feature step marked DONE | audit branch documentation commit | WS-MICRO-001 |
