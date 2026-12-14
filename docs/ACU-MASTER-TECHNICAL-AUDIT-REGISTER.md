@@ -1265,3 +1265,10 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Matrix commit 19ae5dbbf9b1716175ab4df7b5fba02337115a92; blob d63c6d842ae4a071baea75b8d3766bd7e6c64eaa; checkpoint file docs/ACU-AUDIT-CHECKPOINT-099-2026-12-14.md.
 - No fresh tests or device acceptance claimed. No original task status changed; no task marked DONE. Only audit docs changed; strict ₹0; Production/main/D1 untouched.
 - WS-MICRO-010 remains IN PROGRESS; last completed WS-MICRO-009; authoritative next pointer WS-MICRO-010.
+
+
+## Checkpoint 100 — 2026-12-14 — WS-MICRO-010 continued (IN PROGRESS)
+- Verified Owner Inbox retention schema/API and coverage gap, newest-20 cloud version retention assertion, shared release 30-day archive metadata/cleanup lock, and scoped dependency/incident/runbook evidence gaps.
+- Matrix commit 88375e11b4bf48fbdc9ea38e84353a45280cd30a; blob 032e8a647181a0d38b0c7caa8d24aa73147bdc8f; checkpoint file docs/ACU-AUDIT-CHECKPOINT-100-2026-12-14.md.
+- No fresh tests/runtime/device acceptance or live mutation. No task status changed; no task marked DONE. Only audit docs changed; strict ₹0; Production untouched.
+- WS-MICRO-010 remains IN PROGRESS; last completed WS-MICRO-009; authoritative next pointer WS-MICRO-010.
