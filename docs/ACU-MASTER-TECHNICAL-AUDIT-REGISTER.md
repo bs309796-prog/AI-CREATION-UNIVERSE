@@ -947,3 +947,13 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - No billing/provider/payment/credit/DB mutation, ₹0. Full audit incomplete; next review billing/blog handlers and migrations 0013/0014.
 
 **Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-068-2026-12-14.md
+
+
+## Checkpoint 069 — Storefront and checkout rate-limit migrations 0013–0014
+
+- Reviewed migration 0013 (blob 66ef46cf70c428cd9db1dced3c0d7ab335eb0a85): tenant categories/products/orders/items, checks, stock guard/reservation/restock triggers. App must enforce tenant category/order relationships and ISO currency; cancellation terminality is enforced by handler transition map.
+- Reviewed migration 0014 (blob af8aa00b9d43344d84ec820c64c62f32bd5f145a): per-project/IP order rate row; handler atomically resets count per window and blocks after 5; confirm 15-minute window calculation and retention.
+- Store API excerpt plus 29 tests cover product, stock, tax, COD, payment gates/retry, owner auth, status CAS and financial ledger; mocked D1/provider. Blog API category tenant check confirmed; 7 blog tests. Full Store/Blog files still open.
+- No payment/DB/provider/production mutation, ₹0. Full audit incomplete.
+
+**Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-069-2026-12-14.md
