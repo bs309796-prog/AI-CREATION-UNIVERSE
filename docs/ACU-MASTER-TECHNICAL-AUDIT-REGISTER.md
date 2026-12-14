@@ -531,3 +531,12 @@ Tree response: truncated=false.
 - PR16 improves matching captured-payment checks, provider refund identity validation, refund write acknowledgement and safe retry messaging. Its one added test in website-store.test.js is only a source-string assertion, not route behavior/DB transition testing; refund edge cases remain unproven.
 - PR16 is stacked on PR15; validate exact integrated head and full branch ancestry before any merge consideration.
 - No tests, webhook/provider calls, financial writes, migrations, PR changes, deployment/config/secret changes or spending. Full audit remains NOT COMPLETE.
+
+## Checkpoint 034 — 14 December 2026 (exact route/test inventory and deeper safety test review)
+- Saved `docs/ACU-AUDIT-CHECKPOINT-034-2026-12-14.md` (commit `78d2758f5355899824b7e31aa6a339edfc973d61`).
+- Fetched recursive Git tree for active Step 1 source SHA `95fc48f117dcd23eccbe19f7da0652ac23a1eadd`; tree is complete (not truncated), with 24 API route/helper files and 76 `tests/*.test.js` files.
+- Correct shared hosting test paths confirmed: `tests/publish-shared-website.test.js`, `tests/rollback-shared-website.test.js`; prior guessed filenames were incorrect.
+- Reviewed shared publish/rollback tests, Blog Markdown renderer tests, Owner Key persistence helper tests, website HTML renderer tests, ZIP import tests and imported-form safety tests.
+- Publish/rollback tests use fake D1 and fake SITE_ASSETS; they are not real R2/D1/runtime evidence. Blog renderer test is static source assertions rather than browser DOM/XSS execution. Owner Key persistence tests only test projection helpers, not active writer integration, so Checkpoint 029 localStorage credential issue remains open. ZIP import tests are extensive but browser/mobile/large-file acceptance remains pending.
+- No tests executed, no D1/R2 writes, no browser submissions, provider calls, migrations, PR/merge/deployment/config/secret/Access/DNS changes or spending. Full audit remains NOT COMPLETE.
+- Next: review remaining route handlers and test mapping, active editor credential writers and workflow, Cloudflare exact Preview config, and original 25-Nov roadmap traceability.
