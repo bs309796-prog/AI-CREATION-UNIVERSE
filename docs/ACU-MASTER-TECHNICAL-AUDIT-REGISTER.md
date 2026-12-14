@@ -1172,3 +1172,12 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - No Production D1 reads/writes or any D1 mutation were performed. Strict ₹0.
 - WS-MICRO-007 DONE; next pointer WS-MICRO-008 — reconcile historical task register rows and duplicate IDs.
 - Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-089-2026-12-14.md`; creation commit `89b6e764c02fc5054cb95ed82f3ed1d92f9738c6`.
+
+
+## Checkpoint 090 — 2026-12-14 — WS-MICRO-008 DONE; WS-MICRO-006 evidence corrected
+- Active development branch `website-studio-step1-editor-accessibility`, head at inspection `00e1fbe0031d865414809fef484b769375b9d915`, canonical task register `docs/WEBSITE-STUDIO-GRANULAR-MASTER-TASK-REGISTER.md`, blob `4cde83b3fd89f862930a25fce3663b0c05720c06`.
+- Parsed table: 126 baseline rows + 8 appended rows = 134 total; 131 unique IDs. Only collisions: WS-SEC-001 (lines 187/2468), WS-SEC-002 (188/2482), WS-SEC-003 (189/2504). Five appended unique IDs are WS-ACC-023–027; the other three appended rows reuse SEC IDs with distinct requirements. Preserve all rows; no renumbering/deletion.
+- Statuses across 134 rows: 19 IN PROGRESS; 66 IMPLEMENTED—UNVERIFIED; 2 AUTOMATED PASS/RUNTIME PENDING; 33 PENDING; 11 CI VALIDATED; 2 BLOCKED; 1 CI VERIFIED; 0 DONE.
+- **Correction to Checkpoint 088 / WS-MICRO-006:** active development branch Wrangler config sets `env.preview.vars.PREVIEW_DB_ISOLATED="true"`; `functions/api/_contact.js` enforces it; preview isolation tests assert it. Cloudflare Access wildcard app has owner-email Allow and CI Service Auth policies. Cloudflare project-level Preview env_vars is empty; no active-feature-branch deployment is currently listed, so runtime proof remains pending. The earlier conclusion that the flag was absent/not required was incorrect and has been corrected in Checkpoint 088 and the master plan.
+- WS-MICRO-008 DONE; next pointer WS-MICRO-009 — create a unique-ID crosswalk without renumbering history. No task register rows or source files changed. Strict ₹0.
+- Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-090-2026-12-14.md`; creation commit `9f5fd935019d4ed8c0ca6da07bfccd665859c0dd`.
