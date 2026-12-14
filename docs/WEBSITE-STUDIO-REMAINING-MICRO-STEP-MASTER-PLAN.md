@@ -366,10 +366,10 @@ These additions close Website Studio-specific acceptance details from Global Mas
 
 ## Current pointer and append-only progress log
 
-- **Next step:** `WS-MICRO-004`
-- **Current step:** none started; WS-MICRO-003 completed.
-- **Last completed step:** WS-MICRO-003 (exact-head Actions run and all job conclusions inspected).
-- **Last updated:** 14 December 2026 (WS-MICRO-003 exact-head CI audit completed; next pointer WS-MICRO-004).
+- **Next step:** `WS-MICRO-005`
+- **Current step:** none started; WS-MICRO-004 completed.
+- **Last completed step:** WS-MICRO-004 (current Preview deployment ID and deployed commit confirmed read-only).
+- **Last updated:** 14 December 2026 (WS-MICRO-004 Preview deployment identity confirmed; next pointer WS-MICRO-005).
 - **Evidence log:** no new implementation or product acceptance work was performed by creating this plan.
 
 | Date | Step | Result | Evidence / commit | Next pointer |
@@ -416,3 +416,15 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - **Interpretation:** CI is green for this exact head. This does not resolve PR #13 mergeability or prove manual Android/mobile/accessibility acceptance.
 - **Safety:** read-only GitHub inspection and audit-branch documentation only. No application source, CI configuration, D1, Cloudflare settings, deployment, Production/main, PR merge, Nexus resources or paid services changed. Strict ₹0 maintained.
 - **Next pointer:** `WS-MICRO-004` — confirm current Preview deployment ID and deployed commit without creating a deployment.
+
+
+### Execution checkpoint — 2026-12-14 — WS-MICRO-004
+- **Completed:** WS-MICRO-004 — confirmed the newest existing Pages Preview deployment and its exact source commit using Cloudflare read-only GET requests; no deployment was created.
+- **Project:** `ai-creation-universe`; environment: `preview`; branch: `acu-master-audit-2026-12-14`.
+- **Current newest deployment ID:** `5cffc924-0017-4b1c-be32-72594b932612`; URL: `https://5cffc924.ai-creation-universe.pages.dev`; branch alias: `https://acu-master-audit-2026-12-14.ai-creation-universe.pages.dev`.
+- **Deployed commit:** `427082a98fddcef88253b46dfa7e7de9fb93a4d0` — `docs(acu): append checkpoint 084 to audit register`; trigger reports `commit_dirty=false`.
+- **Deployment status:** deploy stage SUCCESS (detail re-fetched after initial list showed it active).
+- **Safety finding to carry into WS-MICRO-005:** this Preview deployment reports a D1 binding named `DB` with database ID `7748e174-b1ff-4d00-ae99-33155bd2dafb`, and no `PREVIEW_DB_ISOLATED` environment variable. This is recorded as an unresolved isolation/binding-drift risk, not treated as safe. Do not create another Preview deployment or perform writes until WS-MICRO-005/006 reconcile the binding and prove isolation.
+- A prior successful Preview deployment `596c0669-3bf9-45b2-a717-af6a50ceb804` was also inspected; it corresponds to commit `87ed92eaead8b2e2d57613e457a127d0f14bb2a1`, but is older than the current newest deployment.
+- **Safety:** Cloudflare GET/list/detail reads only; no settings, bindings, D1 data, source, Production/main, PR, deployment, DNS, secrets, Nexus or paid services changed. Strict ₹0 maintained.
+- **Next pointer:** `WS-MICRO-005` — reconcile Preview project-level DB binding drift before any further Preview deployment.
