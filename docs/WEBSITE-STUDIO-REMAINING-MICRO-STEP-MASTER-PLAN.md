@@ -556,3 +556,11 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - Checkpoint file: docs/ACU-AUDIT-CHECKPOINT-099-2026-12-14.md.
 - No fresh tests or device acceptance claimed. No original task status changed; no task marked DONE. Only audit docs changed; strict ₹0; Production/main/D1 untouched.
 - **WS-MICRO-010 remains IN PROGRESS; last completed WS-MICRO-009; authoritative next pointer WS-MICRO-010.**
+
+
+### Execution checkpoint — 2026-12-14 — WS-MICRO-010 continued (still IN PROGRESS)
+- Verified Owner Inbox retention API/schema (30/90/180/365 days, default 90), cloud version retention (newest 20, automated assertion), shared release 30-day archive metadata/cleanup lock, and scoped dependency/incident/runbook evidence gaps.
+- Evidence Matrix commit 88375e11b4bf48fbdc9ea38e84353a45280cd30a; blob 032e8a647181a0d38b0c7caa8d24aa73147bdc8f.
+- Checkpoint file: docs/ACU-AUDIT-CHECKPOINT-100-2026-12-14.md.
+- No fresh tests/runtime/device acceptance or live mutation performed. No task status changed; no task marked DONE. Only audit docs changed; strict ₹0; Production untouched.
+- **WS-MICRO-010 remains IN PROGRESS; last completed WS-MICRO-009; authoritative next pointer WS-MICRO-010.**
