@@ -227,3 +227,17 @@ Exact file counts:
 - repository root files: 5 (README.md, index.html, package.json, vite.config.js, wrangler.jsonc)
 Total: 197 files.
 Tree response: truncated=false.
+
+
+## 13. Checkpoint 004 — exact-head CI and latest commit chain — 2026-12-14
+- Latest PR #13 HEAD confirmed: `95fc48f117dcd23eccbe19f7da0652ac23a1eadd`.
+- Last five commits on the active branch show the cloud-load security slice:
+  1. `93af4063f0d5cd2e5b639d337b3838b0466a3c4d` — require verified session key for cloud shortcut load.
+  2. `d04cf79a232dbccd5c9d8fd2cd98f424d0ba0f80` — tests for verified session-only cloud project load.
+  3. `e8aca29b62cc8bc7bc488d9f84ea73a13a092c7a` — load cloud shortcuts with verified session credentials.
+  4. `95fc48f117dcd23eccbe19f7da0652ac23a1eadd` — strip fallback Owner Key after cloud project normalization.
+- Exact-head Actions run #2624 / ID 49129124295 has job `test-and-build` SUCCESS. Steps confirmed SUCCESS: dependency installation, Preview Access provisioner syntax, regression tests, production asset build, and deployed Cloudflare Preview smoke test. The connector did not expose the numeric test count; do not claim a number.
+- Active branch key source file sizes at this HEAD: src/WebsiteStudio.jsx 402,466 bytes; src/main.jsx 43,451; src/style.css 119,351; functions/api/cloud-project.js 23,288; functions/api/generate.js 33,396.
+- PR #13 remains OPEN / DRAFT / UNMERGED; base website-studio-completion. GitHub PR metadata reports mergeable=false. No merge was made.
+- Current active branch inventory corrected: 197 files and 16 directories (not 150 files). Main production branch remains 49 files; branch snapshots must be identified explicitly in all future reporting.
+- Preview CI smoke success is automated workflow evidence, not owner manual browser/device acceptance and not Production verification.
