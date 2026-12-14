@@ -804,3 +804,16 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Read-only only; no source/PR/branch/Production/D1/Pages/Access/secret/DNS/R2 changes, no migrations, ₹0. Full audit remains incomplete.
 
 **Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-054-2026-12-14.md
+
+
+## Checkpoint 055 — Live Cloudflare reconciliation, CI revalidation and migrations 0020–0021
+
+- Re-read Pages project/deployments, D1 database list and schemas, Access apps/policies, R2 endpoint, and exact feature deployment details. Production remains main SHA c32960650dac9eae2e090fe61e84fbf76b81aa57. Generic current Preview config binds main D1; exact Step 1 feature deployment 27166c16 is isolated to acu-website-studio-preview-db. Do not run mutating tests on generic Preview.
+- D1 read-only inventory: main has historical Nexus + ACU contact/media tables, no migration ledger; Website Studio Preview ledger 0001–0027; Shared Hosting Preview 0001–0025; Nexus standalone D1 exists separately. All queries were SELECT-only, changed_db=false, rows_written=0.
+- Access app exists with owner-email and CI service-token policies. R2 list is blocked with code 10042 because account-level R2 activation is not enabled; no activation/spend attempted. Pages custom-domain list empty.
+- Current Step 1 exact-head CI run 49129124295 succeeded: 688/688 tests, 0 fail/skip; Vite build and Preview smoke passed; shell and API health 200, isolated Preview D1 health live. This supersedes older Access-403 blocker notes for that exact feature deployment only.
+- PR #13 remains open/draft/unmerged/mergeable=false. Open drafts #6,#7,#13,#14,#15,#16. Discovered additional branches security/ws-sec-001-session-owner-key-vault (188 blobs), website-studio-android-workspace (108 blobs), full-platform-completion (60 blobs); each requires its own audit, not assumed to be merged/active.
+- Reviewed migrations 0020 and 0021 on website-store-financial-ledger; static structure coherent, with follow-up validation for ISO currency, signature/body hashing/privacy/idempotency and migration copy collision fixtures.
+- No code, production, D1, Access, DNS, R2, PR, branch or deployment mutation; ₹0. Audit incomplete.
+
+**Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-055-2026-12-14.md
