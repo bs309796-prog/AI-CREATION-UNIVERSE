@@ -387,3 +387,11 @@ Tree response: truncated=false.
 ### CP018 correction — exact active Preview deployment
 - Direct GET of active feature deployment `27166c16-36fb-421d-93d2-5afee9252b00` confirms branch `website-studio-step1-editor-accessibility` at head `95fc48f` is bound to dedicated Preview D1 `d353b7b8-01b4-4cd4-a779-7a5eefdc2729` with `PREVIEW_DB_ISOLATED=true`. This supersedes the earlier broad CP018 wording for the active feature Preview.
 - Project-wide/default Preview configuration still reads Production D1; docs-only audit Preview deployment `6cdf3490-17f9-4693-8eda-fbd3f7640a6d` is bound to Production D1 and lacks the isolation variable. Do not run API tests against the audit-branch Preview. No writes occurred.
+
+
+## Checkpoint 019 — 14 December 2026
+- Direct current-head review confirms Owner Key persistence migration is still incomplete: active autosave and pagehide flush serialize the complete Website object; cloud shortcut localStorage index serializes entries containing Owner Key; version-history writer stores full project snapshots.
+- Owner credential safe-projection helpers exist but are not imported/wired into the active WebsiteStudio.jsx writers. Session vault/verifier/re-entry work is partial progress, not full WS-SEC-001 completion.
+- CI #2624 (688/688, build + protected feature Preview smoke) does not validate these unintegrated persistence paths at runtime.
+- No code changes or credential migration performed. Full audit remains NOT COMPLETE.
+- Details: docs/ACU-AUDIT-CHECKPOINT-019-2026-12-14.md (commit c04b690fb5639e57ee03db13b533c2acf6cb28eb).
