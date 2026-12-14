@@ -371,3 +371,14 @@ Tree response: truncated=false.
 - CI runs npm test/build; deployed Preview smoke is not part of pull_request event in the inspected workflow. Preview provisioning requires Cloudflare credentials and was not run.
 - Full route, workflow and Worker review remains in progress. No tests, DB writes, deploy/merge, Cloudflare mutation or spending.
 - Details: docs/ACU-AUDIT-CHECKPOINT-017-2026-12-14.md (commit 7b87dd8b239f4ff9bdb2c14de165d0a29e456924).
+
+
+## Checkpoint 018 — 14 December 2026
+- Added full GitHub recursive tree inventory: active feature branch 213 entries (197 blobs / 16 directories), main 61 entries (49 blobs / 12 directories), 22 branches. File inventory complete; line-by-line review of every active-branch blob is NOT yet complete.
+- Reconciled historical task records: owner-facing 8-step Website Studio sequence still Step 1 active / Step 2 not started; 6-step infrastructure tracker is a separate nested checklist. Latest exact-head CI #2624 on PR13 head 95fc48f confirms 688/688 tests, build pass, Preview smoke pass; smoke 200 does not prove D1 UUID.
+- Read-only Cloudflare Pages readback confirms Preview DB binding currently equals Production D1 UUID 7748e174-b1ff-4d00-ae99-33155bd2dafb, conflicting with source Wrangler Preview UUID d353b7b8-01b4-4cd4-a779-7a5eefdc2729. No Preview writes.
+- Dedicated Website Studio Preview D1 has migration ledger 0001–0027; active feature branch has only 0001–0017; shared-hosting Preview DB has 0001–0025. Reconcile payment migrations before merges.
+- R2 remains unavailable (HTTP 403 / error 10042); no R2 bucket. Account Worker script inventory only lists bhagat-ai; published-sites Worker source is not proof of deployment.
+- Access wildcard app and owner/CI policies exist. Production main and D1 untouched.
+- Original 25 Nov raw roadmap remains referenced by unified roadmap but not located as a separate current branch file/Library result; requirement traceability still incomplete.
+- Full audit remains NOT COMPLETE; no weighted percentage/ETA claimed. Details: docs/ACU-AUDIT-CHECKPOINT-018-2026-12-14.md (commit 3c7c4e988b1a8d62013a6de4da183b12ece249cd).
