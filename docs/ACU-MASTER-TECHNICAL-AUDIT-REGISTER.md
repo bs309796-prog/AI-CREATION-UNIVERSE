@@ -723,3 +723,15 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Source-only review; no tests/browser run or mutations. Production untouched; ₹0. Full audit NOT COMPLETE.
 
 **Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-047-2026-12-14.md`
+
+
+## Checkpoint 048 — Website Studio action-path and credential-flow cross-check
+
+- Re-read active `src/WebsiteStudio.jsx` (blob `707c8edd2ffcd197cf1530850207e437f448b979`) and autosave helper. Public COD checkout submits customer name/email/phone and shipping address; PII retention policy remains open.
+- Archive action UI matches `archive_product`; backend CORS concern from checkpoint 044 remains.
+- Cloud-project action falls back from credential vault to `identity.ownerKey`; shared release/rollback action directly sends `website.ownerKey`. Include both paths in any session-only credential fix. Rollback then invokes cloud save too.
+- Local duplicate generates a new Owner Key and persists full project object. Private JSON backup intentionally contains key with warning.
+- Exact 25-Nov authoritative roadmap still not found in scoped conversation/Library search; 30-Nov repo plan is not a substitute.
+- Source-only; no tests/browser/live API run; no Cloudflare/Production changes; ₹0. Full audit INCOMPLETE.
+
+**Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-048-2026-12-14.md`
