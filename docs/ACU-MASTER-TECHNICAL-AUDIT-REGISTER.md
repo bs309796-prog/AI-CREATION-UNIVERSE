@@ -1075,3 +1075,12 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - The distinct 25-Nov standalone ZERO TO FINAL file remains unlocated; the 11-Dec handover is now available from owner-provided conversation text, so scope for this supplied version can be reconciled.
 - Documentation-only; no product code, tests, migrations, D1, Cloudflare configuration, Production, deployment, PR state, Nexus resources or paid service changed.
 - Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-079-2026-12-14.md`; creation commit `3b8f3f59f407162fd5da1953426e5132e1f7a081`.
+
+
+## Checkpoint 080 — Website Studio micro-step system (14-Dec-2026)
+- Created and read-back verified `docs/WEBSITE-STUDIO-REMAINING-MICRO-STEP-MASTER-PLAN.md` on `acu-master-audit-2026-12-14`.
+- 249 sequential micro-steps (`WS-MICRO-001`–`WS-MICRO-249`); initial next pointer `WS-MICRO-001`. Historical `WS-*` task IDs remain unchanged and are mapped evidence, not renumbered.
+- Plan blob SHA `fa2e92805a844f0710eaa8e2c4afbcdf51d87a04`; plan creation commit `bed7f896b3cb40c47965bb7cab84c448f5f2260f`.
+- Checkpoint file creation commit: `cc84d6d215c73dd66e524121760c1f0f6a0abc0b`.
+- No product functionality was changed. Before implementation, refresh live PR/CI/branch/register state and resolve Preview DB binding drift; preserve strict ₹0 and all Production approval gates.
+- Next: `WS-MICRO-001` — freeze and reconcile current Website Studio baseline.
