@@ -620,3 +620,16 @@ Read-only source/test review only. No tests executed in this batch; no DB writes
 ## Remaining
 Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all unreviewed routes/helpers/tests, schema migration reconciliation, PR review, Cloudflare deployed config, browser/mobile acceptance, and authoritative 25-Nov roadmap reconciliation.
 
+
+
+## Checkpoint 039 — Cloud project lifecycle, legacy Owner Key restore, and migration inventory
+
+- Reviewed complete cloud-project handler and its full test file plus session-load helper tests.
+- Found legacy snapshot risk: restore and account_load return stored project JSON without explicit Owner Key scrub; current saves strip the key, but legacy snapshots may predate the fix. Existing tests do not seed legacy Owner Key snapshots.
+- Cloud project deletion has explicit inbox/version/project deletes; migrations 0005–0017 define tenant tables with ON DELETE CASCADE, so earlier suspicion that all domain/release/blog/store/origin records are omitted is not supported by source migrations. Real deployed FK/schema verification remains open.
+- Tests cover batch failure, concurrency acknowledgements, partial R2 deletion retry, domain guard, oversized streams and duplicate tenant isolation, but use fake D1/R2.
+- Exact complete feature-branch tree (197 blobs) contains migrations 0001–0017 only; exact complete main tree contains 0001–0002 only. Earlier Preview migration ledger notes 0001–0025 / missing 0026–0027 refer to another branch/deployed DB context and must be reconciled, not merged into this source inventory.
+- Migration ordering: 0005 precedes 0008; 0013 precedes 0017. No dedicated shared-domain test file in this feature branch.
+- Read-only only; no tests executed, no data/config/deploy/PR changes or spending. Full audit NOT COMPLETE.
+
+**Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-039-2026-12-14.md`
