@@ -766,3 +766,16 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - No mutations, migrations, settings/deployments, secrets, DNS or spending; ₹0. Full audit INCOMPLETE.
 
 **Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-051-2026-12-14.md`
+
+
+## Checkpoint 052 — Live Access policy, exact Feature Preview binding and database confirmation
+
+- Re-fetched Website Studio Feature Preview deployment `27166c16-36fb-421d-93d2-5afee9252b00` at exact feature branch HEAD `95fc48f117dcd23eccbe19f7da0652ac23a1eadd`; build/deploy succeeded; deployment-specific DB binding is isolated `acu-website-studio-preview-db` (`d353b7b8-01b4-4cd4-a779-7a5eefdc2729`) with `PREVIEW_DB_ISOLATED=true`.
+- Important distinction: broad audit-branch Preview deployment uses Production `acu-main-db`, while the named Website Studio Feature Preview uses isolated Preview DB. Project-level Preview config still reports Production DB, so inspect the exact deployment before write-capable testing.
+- Live Cloudflare Access app for `*.ai-creation-universe.pages.dev` exists with Owner email allow and CI Service Auth policies. Policy presence is confirmed; real browser/session enforcement remains untested. Preview deployment setting remains all branches.
+- Production `acu-main-db` SELECT shows legacy Nexus tables, ACU contact/media tables and `test_check`; no migration ledger. Do not delete or mutate legacy Nexus data.
+- Website Studio Preview migration ledger is 0001–0027; Shared Hosting Preview ledger is 0001–0025, missing 0026–0027.
+- PR #13 remains open/draft/unmerged and mergeable=false. Production main remains at `c32960650dac9eae2e090fe61e84fbf76b81aa57` and 11-Dec deployment.
+- Read-only only; no source/Production/DB/Pages/Access/secret/DNS/R2/PR changes, no migrations, ₹0. Full audit remains INCOMPLETE.
+
+**Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-052-2026-12-14.md`
