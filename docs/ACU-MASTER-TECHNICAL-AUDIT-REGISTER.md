@@ -352,3 +352,13 @@ Tree response: truncated=false.
 - Workflow inventory and zero-budget guards inspected. Preview D1 identity mismatch and 17-vs-27 migration ledger discrepancy remain unresolved.
 - No production writes, deploys, merges, paid resources, or D1 writes.
 - Full details: `docs/ACU-AUDIT-CHECKPOINT-015-2026-12-14.md`.
+
+
+## Checkpoint 016 — 14 December 2026
+- Reconciled Store stock logic against migration 0013: stock guard, decrement, and cancellation restock triggers exist; handler uses D1 batch. Corrects CP014 suspicion that stock decrement was absent.
+- Real SQLite trigger/batch rollback integration coverage remains unverified; current test mock simulates the trigger behavior.
+- Confirmed Store archive_product bypasses verified-origin CORS wrapper; confirmed checkout rate-limit counter increments before cart validation.
+- Reviewed platform JWT verifier and public-origin helper; runtime auth/provider behavior still unverified. Store PII retention/access governance needs review.
+- Exact inventory: 17 migrations, 20 functions/api entries (including nested directories), 6 scripts, 76 tests, 2 workflows, one published-sites Worker directory.
+- Full audit remains NOT COMPLETE; no tests run, no D1 writes, no deploy/merge/config mutation.
+- Details: docs/ACU-AUDIT-CHECKPOINT-016-2026-12-14.md (commit 11109232fd478eaab8a84c15a1760e0fc2281dff).
