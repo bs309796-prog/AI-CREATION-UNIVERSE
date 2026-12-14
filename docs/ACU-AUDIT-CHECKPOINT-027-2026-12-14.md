@@ -59,3 +59,10 @@
 
 ### Safety record
 Read-only GitHub and Cloudflare inspection only. No application code, tests, migrations, D1 rows/schema, Cloudflare configuration, secrets, Access policies, DNS, PR state, production deployment, R2 activation or paid resource was changed.
+
+
+### Additional direct verification in the same audit session
+- Re-read the live Pages project configuration: production branch `main`; production and project-wide Preview both bind `DB` to the same Production D1 and both expose the `AI` binding. Production config lists `ADMIN_PASSWORD` and `GEMINI_API_KEY` as secret_text names, but API values are redacted; do not infer missing/invalid secrets.
+- Pages API returned the latest Production deployment as successful on 11-Dec-2026, main SHA `c32960650dac9eae2e090fe61e84fbf76b81aa57`; the newest 14-Dec deployment is a successful Preview of the audit branch, not Production.
+- Direct SELECT-only query against `acu-main-db` confirmed 15 application tables and these current counts: players 5; player_sessions 2; tournaments 2; tournament_registrations 1; tournament_players 5; teams 1; team_members 2; matches 2; match_results 3; notifications 0; admin_audit_logs 8; website_contact_messages 4; website_contact_owners 2; acu_media_usage 1; test_check 0. Every query reported zero rows written and `changed_db=false`. These are counts, not a row-by-row audit; preserve all data.
+- No production write, migration, deployment, secret/config change, PR mutation, Access change, DNS change, paid activation or destructive action was performed.
