@@ -472,3 +472,15 @@ Tree response: truncated=false.
 - Secret names are visible in Pages configuration but values are redacted; no claim is made that secrets are absent or valid.
 - No code, test, migration, D1 row/schema, Cloudflare setting, secret, Access policy, DNS, PR, production deployment or paid resource was changed. Full audit remains NOT COMPLETE.
 - Details: `docs/ACU-AUDIT-CHECKPOINT-027-2026-12-14.md` (follow-up commit `01c2349f74dbc08de1f424d6d76f09eeeaf57fd4`).
+
+
+## Checkpoint 028 — 14 December 2026 (roadmap, Cloudflare and D1 reconciliation)
+- Saved `docs/ACU-AUDIT-CHECKPOINT-028-2026-12-14.md` (checkpoint commit `655b6a558da31874b18d08320c43b2d02678c022`).
+- Read the current Product Plan v2.0, Unified Master Roadmap v1.1, project history inventory, Website Studio Completion Plan, granular task register, six-step tracker and API integration guide. The original 25-Nov roadmap is referenced as authoritative but has not yet been recovered as a standalone source file.
+- Active feature branch exact tree: 213 entries / 197 blobs, 76 test files, 24 API routes, 45 src files, 17 migration-related paths. Granular task register has 134 rows: 19 IN PROGRESS, 66 IMPLEMENTED—UNVERIFIED, 2 AUTOMATED PASS/RUNTIME PENDING, 11 CI VALIDATED, 1 CI VERIFIED, 33 PENDING, 2 BLOCKED; no DONE rows in this parsed table. Do not derive a misleading single completion percentage.
+- Fresh Cloudflare inventory lists 7 Pages projects and 4 D1 databases. ACU Production and project-wide Preview both bind Production D1. The 14-Dec audit Preview is also bound to Production D1 and must remain read-only. Previously isolated Website Studio feature Preview is on dedicated Preview D1; reconfirm exact deployment before write tests.
+- Direct read-only D1 schema/migration queries show ACU Production has 15 application tables and lacks the Website Studio cloud-project/blog/store/platform-account schema present in Preview. Website Studio Preview migration ledger is 0001–0027; shared-hosting Preview is only 0001–0025 (migrations 0026 and 0027 missing). Nexus D1 has the separate tournament schema and no d1_migrations table. All queries returned changed_db=false and rows_written=0.
+- Fresh Cloudflare API says Nexus Pages project currently has production_deployments_enabled=true and a successful main Production deployment on 11-Dec; this conflicts with PR #17's statement that production deployments remain disabled. Resolve before any release decision; no setting changed.
+- Worker inventory returns only bhagat-ai; no deployed ACU published-sites/shared-hosting Worker appears. Access app exists with owner-email and CI service-token policies. R2 still returns 403/error 10042 requiring activation; strict ₹0 means do not activate.
+- Full audit remains NOT COMPLETE. No code, DB rows/schema, Cloudflare settings, Access policies, secrets, DNS, PRs, deployments or paid resources were changed.
+- Full evidence and exact next queue: `docs/ACU-AUDIT-CHECKPOINT-028-2026-12-14.md`.
