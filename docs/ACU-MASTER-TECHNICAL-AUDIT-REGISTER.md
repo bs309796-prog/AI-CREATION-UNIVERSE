@@ -1190,3 +1190,13 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - WS-MICRO-009 DONE; next pointer WS-MICRO-010 — map each WS task to exact source files, tests, runtime evidence and owner acceptance.
 - No application source, tests, original register, Production/main, D1, secrets, DNS or paid resources changed. Strict ₹0.
 - Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-091-2026-12-14.md`; creation commit `e7be858e48a025cb66088679e8b6312bd02dbe5c`.
+
+
+## Checkpoint 092 — 2026-12-14 — WS-MICRO-010 IN PROGRESS
+- Created initial evidence matrix `docs/WEBSITE-STUDIO-TASK-EVIDENCE-MATRIX-2026-12-14.md`, blob SHA `11d716977caca34f3574e4fe9c8e4a720ffb3e8e`, with 134 XREF rows / 131 original IDs.
+- Active development source basis: register blob `4cde83b3fd89f862930a25fce3663b0c05720c06`; traceability blob `3cd0d5e62b5cfb4e49e3f332403f8138f72fd2cc`; Control DB blob `45754ac17bec03c1ac28e28f3b8d9138276260a1`; Control Ledger blob `e7f66fe0194e285ce145c347771c57f6f44e7cec`.
+- Source inventory: 45 src files, 24 API routes, 76 tests, 17 migrations, 6 scripts.
+- Lower-bound evidence references: exact source paths in task-row evidence for 5 unique IDs; exact test paths for 2; related source/test references in adjacent control records for 16/13; CI/Preview/runtime phrases for 58; owner/manual/device acceptance phrases for 42. These are reference-coverage counts, not completion percentages.
+- Many task-specific source/test/runtime/owner links remain unverified. Step 010 stays IN PROGRESS; pointer remains WS-MICRO-010. Do not advance until each task row is mapped or has an explicit gap/acceptance state.
+- No application source/tests, original task register, Production/main, D1 data, Cloudflare config, secrets, DNS or paid resources changed. Strict ₹0.
+- Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-092-2026-12-14.md`; initial creation commit `5489aa213fcbb11634c4bbb18ec0777ca461a562`.
