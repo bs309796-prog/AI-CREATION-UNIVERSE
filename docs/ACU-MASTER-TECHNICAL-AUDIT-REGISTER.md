@@ -324,3 +324,13 @@ Tree response: truncated=false.
 - WS-SEC-001 / Owner Key migration therefore remains INCOMPLETE, not merely unverified. Full callsite findings and required tests are in `docs/ACU-AUDIT-CHECKPOINT-012-2026-12-14.md` (commit `ea05d8d1eee0beb8f65b9cc6e0ca41162efa24a9`).
 - No code patch or tests were run; no Cloudflare/D1 mutation, PR merge, deployment, or spending.
 - Overall audit remains NOT COMPLETE.
+
+
+## Checkpoint 013 — 2026-12-14
+- Reviewed `package.json`, `wrangler.jsonc`, Vite config/performance budget plugin, consolidated roadmap through line 540, middleware, Preview DB guard, and partial Blog/Store API source.
+- Source `wrangler.jsonc` declares the dedicated Preview D1 UUID and Preview flag, while earlier Cloudflare deployed metadata read-back reported Production D1 UUID for Preview. Conflict remains unresolved; no Preview writes.
+- Found source-level isolation concerns in `previewDatabaseIsolated`: substring hostname matching and default allow for unknown hostnames. Needs strict allowlist/fail-closed review; not claimed as an exploit.
+- Consolidated roadmap confirms Website Studio is not complete on source presence alone; actual Preview, exports, publish, inbox, custom domain, security/cost and owner acceptance gates remain. Original 25 Nov roadmap still not located for complete traceability.
+- Blog/Store routes only partially reviewed; no full route-level pass or tests yet.
+- Details: `docs/ACU-AUDIT-CHECKPOINT-013-2026-12-14.md` (commit `76716bf6e7626e3c0913b713fd63c2cbdf232f3d`).
+- No code edits, tests, D1 writes, Cloudflare mutations, merge, deployment, or spending. Full audit remains NOT COMPLETE.
