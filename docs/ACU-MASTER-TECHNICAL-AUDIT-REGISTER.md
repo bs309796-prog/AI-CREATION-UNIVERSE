@@ -316,3 +316,11 @@ Tree response: truncated=false.
 - Notable follow-up: autosave persists the whole website object; verify sanitization at every writer/callsite before Owner Key migration can be marked complete. History snapshots are reference-based; large-object immutability/memory behavior needs tests. ZIP importer has strict size/path/CRC/content sanitization, but parser/archive/mobile browser edge cases still need execution tests.
 - Six source files reviewed; matching tests/callsites not yet fully traced; no tests executed in this checkpoint.
 - Full-system audit remains NOT COMPLETE. No source edits, Preview/Production writes, Cloudflare config changes, merge, deployment, or spending.
+
+
+## Checkpoint 012 — 2026-12-14
+- Traced the six helper modules through their active `src/WebsiteStudio.jsx` callsites.
+- Confirmed a concrete Owner Key persistence blocker: current-project autosave and pagehide flush serialize the complete `website` object; local version history stores full project snapshots; cloud shortcut state stores and persists `ownerKey`. The source comment itself identifies the current project object as including the private Owner Key.
+- WS-SEC-001 / Owner Key migration therefore remains INCOMPLETE, not merely unverified. Full callsite findings and required tests are in `docs/ACU-AUDIT-CHECKPOINT-012-2026-12-14.md` (commit `ea05d8d1eee0beb8f65b9cc6e0ca41162efa24a9`).
+- No code patch or tests were run; no Cloudflare/D1 mutation, PR merge, deployment, or spending.
+- Overall audit remains NOT COMPLETE.
