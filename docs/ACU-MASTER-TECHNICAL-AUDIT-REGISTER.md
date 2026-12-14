@@ -382,3 +382,8 @@ Tree response: truncated=false.
 - Access wildcard app and owner/CI policies exist. Production main and D1 untouched.
 - Original 25 Nov raw roadmap remains referenced by unified roadmap but not located as a separate current branch file/Library result; requirement traceability still incomplete.
 - Full audit remains NOT COMPLETE; no weighted percentage/ETA claimed. Details: docs/ACU-AUDIT-CHECKPOINT-018-2026-12-14.md (commit 3c7c4e988b1a8d62013a6de4da183b12ece249cd).
+
+
+### CP018 correction — exact active Preview deployment
+- Direct GET of active feature deployment `27166c16-36fb-421d-93d2-5afee9252b00` confirms branch `website-studio-step1-editor-accessibility` at head `95fc48f` is bound to dedicated Preview D1 `d353b7b8-01b4-4cd4-a779-7a5eefdc2729` with `PREVIEW_DB_ISOLATED=true`. This supersedes the earlier broad CP018 wording for the active feature Preview.
+- Project-wide/default Preview configuration still reads Production D1; docs-only audit Preview deployment `6cdf3490-17f9-4693-8eda-fbd3f7640a6d` is bound to Production D1 and lacks the isolation variable. Do not run API tests against the audit-branch Preview. No writes occurred.
