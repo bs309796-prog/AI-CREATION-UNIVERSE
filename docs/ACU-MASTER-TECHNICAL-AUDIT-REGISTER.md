@@ -522,3 +522,12 @@ Tree response: truncated=false.
 - #6/#7 successful build and Cloudflare Preview bot comments refer to their exact older PR head commits, not Production. #14 is documentation-only. #15 exact-head feature validation CI SUCCESS; #16 exact-head pull_request-event lookup returned no run and requires further CI verification. #13 exact-head known run #2624 remains prior evidence; pull_request-event lookup did not return a run.
 - PR15/16 changes include Store webhook claim/lease and financial ledger/refund reconciliation; full code and migration integration review remains pending. PR14 is only a concurrency documentation note, not the implementation.
 - No PR state, branch, production code/data/config/deployment or paid resource changed. Full audit remains NOT COMPLETE.
+
+## Checkpoint 033 — 14 December 2026 (Store webhook claim fencing and refund acknowledgement)
+- Saved `docs/ACU-AUDIT-CHECKPOINT-033-2026-12-14.md` (commit `dd150cc5c053d19ee646369405103da7c6bb3f58`).
+- Reviewed PR15 webhook lease/claim-token changes, financial UPDATE fencing, event completion guards, stale worker tests and migrations 0026/0027.
+- PR15 adds useful stale-worker protection and changed-row reconciliation, but full mutation-path fencing, lease timing, out-of-order transitions and actual D1 concurrency semantics still require integration testing. Fake DB tests are not real Cloudflare D1 proof.
+- Migration parity remains a blocker on Shared Hosting Preview until 0026/0027 are applied and verified there.
+- PR16 improves matching captured-payment checks, provider refund identity validation, refund write acknowledgement and safe retry messaging. Its one added test in website-store.test.js is only a source-string assertion, not route behavior/DB transition testing; refund edge cases remain unproven.
+- PR16 is stacked on PR15; validate exact integrated head and full branch ancestry before any merge consideration.
+- No tests, webhook/provider calls, financial writes, migrations, PR changes, deployment/config/secret changes or spending. Full audit remains NOT COMPLETE.
