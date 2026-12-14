@@ -521,3 +521,12 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-095-2026-12-14.md`.
 - No original task status changed and no task marked DONE. Runtime/device/owner acceptance remains separate. No application code/tests, original task register, Production/main, D1 data, Cloudflare configuration, secrets, DNS or paid resources changed. Strict ₹0.
 - **WS-MICRO-010 remains IN PROGRESS. Last completed WS-MICRO-009. Authoritative next pointer remains WS-MICRO-010.**
+
+
+### Execution checkpoint — 2026-12-14 — WS-MICRO-010 continued (still IN PROGRESS)
+- Added exact account/cloud project lifecycle, Owner Key, export/SEO and security assertion mappings to the Evidence Matrix. Nested account route paths were confirmed; account API tests cover session gating and Preview isolation, not cross-device/team/trash acceptance.
+- Matrix update commit: `e4b51b6d1575cd6dbde4f85df4a41daa2e652203`; blob SHA: `cec0d00d328931b6a2e0031e1fd96c9a77603721`.
+- Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-096-2026-12-14.md`.
+- Export anchor/object URL tests do not prove desktop/Android extraction; focused security tests do not replace full threat-model, penetration-style or supply-chain acceptance. No task status changed.
+- No application source/tests, original task register, Production/main, D1 data, Cloudflare configuration, secrets, DNS or paid resources changed. Strict ₹0. Audit commits may trigger automatic Access-protected Preview with isolated D1 only.
+- **WS-MICRO-010 remains IN PROGRESS. Last completed WS-MICRO-009. Authoritative next pointer remains WS-MICRO-010.**
