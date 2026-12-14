@@ -504,3 +504,13 @@ Tree response: truncated=false.
 - `_contact.js` preview guard is not authentication; route-level origin/owner checks remain necessary. Wildcard CORS intent requires review.
 - No tests, provider calls, live submissions, inbox/blog writes, publish/rollback, DB/config/PR/deployment changes or spending. Full audit remains NOT COMPLETE.
 - Next: complete publish-shared-website route, Blog rendering/tests, contact retention/CORS tests, generation quota semantics, shared publish/rollback concurrency, remaining routes/tests, editor and PR/Cloudflare/roadmap reconciliation.
+
+## Checkpoint 031 — 14 December 2026 (shared publishing and regression tests)
+- Saved `docs/ACU-AUDIT-CHECKPOINT-031-2026-12-14.md` (commit `793e7acafa35112cc8393c01366e716bf922b141`).
+- Reviewed shared publishing route and Contact/Inbox/Blog/Generation regression-test source. Shared publisher requires feature flag, D1, SITE_ASSETS/R2 and a configured base domain; current account R2 activation remains blocked under strict ₹0 constraints, so shared hosting cannot be marked operational.
+- Shared publisher validates Owner Key, paths, index.html, file count/size and manifest, then uploads immutable objects and activates a release pointer. Publish quota is consumed before storage/activation; failed attempts may consume quota and need explicit policy confirmation.
+- Contact Inbox test fake does not faithfully model retention cleanup DELETE parameter semantics, so tests do not validate actual expiry deletion/boundaries. Blog and generation tests use fake D1/provider mocks; no real provider, D1 or live runtime validation is established.
+- Blog API tests cover CRUD/search/pagination/tenant scope; Markdown renderer sanitization remains a separate UI review. Generate tests do not verify live Gemini availability/free-tier or real quota/refund concurrency.
+- Exact guessed shared-publish/rollback test filenames returned 404; actual test names must be identified from full recursive tree (absence under guessed names is not proof of absent tests).
+- No tests executed, no provider calls, D1/R2 writes, publish/rollback, production/config/PR/deploy mutation or spending. Full audit remains NOT COMPLETE.
+- Next: enumerate actual shared publish/rollback tests, complete all routes/tests, UI renderer, editor credential writers, PR diffs, Cloudflare and roadmap reconciliation.
