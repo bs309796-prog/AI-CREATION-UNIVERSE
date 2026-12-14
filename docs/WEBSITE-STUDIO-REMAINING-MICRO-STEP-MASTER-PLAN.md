@@ -50,7 +50,7 @@
 - [x] WS-MICRO-002 — Re-fetch PR #13 state, head SHA, base SHA and mergeability. Evidence: PR #13 OPEN/DRAFT/UNMERGED; GitHub `mergeable=false`, `mergeable_state=dirty`; base-ref SHA discrepancy recorded in checkpoint.
 - [x] WS-MICRO-003 — Re-fetch latest exact-head GitHub Actions run and all job conclusions. Evidence: PR #13 head `00e1fbe0031d865414809fef484b769375b9d915`; `pull_request` event query returned no runs; exact-SHA `push` workflow run #2631 (`49321200520`) completed SUCCESS. Its sole job `test-and-build` completed SUCCESS; all 11 reported steps (setup, checkout, Node, dependency install, Preview provisioner syntax, regression tests, production build, protected Preview smoke test, post steps and completion) succeeded. Checked 2026-12-14.
 - [ ] WS-MICRO-004 — Confirm current Preview deployment ID and deployed commit without creating a deployment.
-- [ ] WS-MICRO-005 — Reconcile Preview project-level DB binding drift before any further Preview deployment. (Project setting corrected to the dedicated Preview D1; new deployment verification is in progress.)
+- [x] WS-MICRO-005 — Reconcile Preview project-level DB binding drift before any further Preview deployment. Evidence: Pages Preview project binding and `wrangler.jsonc` `env.preview.d1_databases.DB` now point to `acu-website-studio-preview-db` (`d353b7b8-01b4-4cd4-a779-7a5eefdc2729`); Production remains `acu-main-db` (`7748e174-b1ff-4d00-ae99-33155bd2dafb`); new Preview deployment `741c3f32-73b6-406b-99fd-d77fb32d84a0` SUCCESS and reports the isolated DB binding. Verified 2026-12-14.
 - [ ] WS-MICRO-006 — Confirm isolated Preview D1 ID and PREVIEW_DB_ISOLATED setting from existing evidence.
 - [ ] WS-MICRO-007 — Confirm Production DB is excluded from all test/write paths; do not mutate it.
 - [ ] WS-MICRO-008 — Reconcile the current 134-row historical register with all appended task rows and duplicate IDs.
@@ -366,10 +366,10 @@ These additions close Website Studio-specific acceptance details from Global Mas
 
 ## Current pointer and append-only progress log
 
-- **Next step:** `WS-MICRO-005` (IN PROGRESS — Preview project binding now points to the dedicated isolated D1; verify the next Preview deployment uses it before closing the step).
-- **Current step:** WS-MICRO-005 remediation applied; project configuration read-back confirms isolation, but the newest existing deployment still carries the old Production binding. Redeployment verification is pending.
-- **Last completed step:** WS-MICRO-004 (current Preview deployment ID and deployed commit confirmed read-only).
-- **Last updated:** 14 December 2026 (WS-MICRO-005 project-level binding corrected; safe Preview deployment verification pending).
+- **Next step:** `WS-MICRO-006` — confirm isolated Preview D1 ID and `PREVIEW_DB_ISOLATED` setting from source/config/deployment evidence.
+- **Current step:** WS-MICRO-005 DONE — project-level and Wrangler Preview bindings are isolated; newest successful Preview deployment uses the isolated D1. `PREVIEW_DB_ISOLATED` is still absent and is explicitly carried into WS-MICRO-006.
+- **Last completed step:** WS-MICRO-005 (Preview D1 isolation binding corrected and successful deployment verified).
+- **Last updated:** 14 December 2026 (WS-MICRO-005 completed after isolated Preview deployment verification).
 - **Evidence log:** no new implementation or product acceptance work was performed by creating this plan.
 
 | Date | Step | Result | Evidence / commit | Next pointer |
@@ -430,15 +430,15 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - **Next pointer:** `WS-MICRO-005` — reconcile Preview project-level DB binding drift before any further Preview deployment.
 
 
-### Execution checkpoint — 2026-12-14 — WS-MICRO-005 remediation (verification pending)
-- Owner instruction: “Toh ise sahi kro” authorizes remediation of the Preview database isolation issue.
-- Existing isolated D1 found: `acu-website-studio-preview-db`, UUID `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`. It contains 34 Website Studio-related tables and 27 recorded migrations.
-- Cloudflare Pages project-level Preview binding was updated from Production `acu-main-db` (`7748e174-b1ff-4d00-ae99-33155bd2dafb`) to the dedicated Preview D1. Production binding remains unchanged at `acu-main-db`.
-- Preview AI binding, compatibility date, and existing Preview environment variables were preserved. Production environment variable names `ADMIN_PASSWORD` and `GEMINI_API_KEY` remain present; secret values were not read or changed.
-- Cloudflare required Preview and Production `fail_open` values to be included equally. Both were already `true`; the update explicitly preserved `true` for both.
-- Project settings read-back confirms Preview DB UUID is now `d353b7b8-01b4-4cd4-a779-7a5eefdc2729` and Production DB UUID remains `7748e174-b1ff-4d00-ae99-33155bd2dafb`.
-- Important: the newest pre-existing Preview deployment still reports the old Production DB binding. A new Preview deployment is required to apply the corrected project setting. No deployment was manually created; the next audit-branch commit is expected to trigger the normal configured Preview build.
-- `PREVIEW_DB_ISOLATED` is still absent; do not claim this flag is set. It remains to be verified in WS-MICRO-006.
-- **Status:** WS-MICRO-005 remediation applied; not yet DONE until the newly generated Preview deployment is verified to use the isolated D1.
-- **Safety:** no Production D1 SQL/data writes, no Production binding change, no secret value access/change, no PR merge, no main-branch commit, no DNS change, no paid resource creation. Strict ₹0 maintained.
-- **Next pointer:** WS-MICRO-005 — verify next Preview deployment binding and then close this step.
+### Execution checkpoint — 2026-12-14 — WS-MICRO-005 DONE
+- Owner instruction “Toh ise sahi kro” authorized remediation of the Preview database isolation issue.
+- Existing dedicated Preview D1 identified and verified: `acu-website-studio-preview-db`, UUID `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`; it contains 34 Website Studio tables and 27 recorded migrations.
+- Cloudflare Pages project Preview `DB` binding changed to the dedicated Preview D1. Production `DB` remains `acu-main-db`, UUID `7748e174-b1ff-4d00-ae99-33155bd2dafb`.
+- Wrangler configuration `wrangler.jsonc` now explicitly defines `env.preview.d1_databases.DB` as the dedicated Preview D1 while preserving the top-level Production D1 binding. Config commit: `efe348f4e49f88e39862912370c98776f059bf72`.
+- Cloudflare Pages Preview deployment `741c3f32-73b6-406b-99fd-d77fb32d84a0`, URL `https://741c3f32.ai-creation-universe.pages.dev`, deployed from audit branch commit `efe348f4e49f88e39862912370c98776f059bf72`; all stages SUCCESS; deployment detail confirms `DB` UUID `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`.
+- An immediately preceding deployment `af50e67a-4431-467c-994f-baab66e64461` still resolved to Production D1 despite the project-level setting; it is superseded by the later successful deployment above and must not be used as the safe Preview.
+- Project-level read-back confirms Preview DB UUID `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`, Production DB UUID `7748e174-b1ff-4d00-ae99-33155bd2dafb`; Preview AI binding preserved, Production secret variable names preserved, and both `fail_open` settings remain `true`.
+- `PREVIEW_DB_ISOLATED` remains absent from Preview env vars. Do not claim it is configured; verify source/test expectations in WS-MICRO-006.
+- **Status:** WS-MICRO-005 DONE — project configuration and successful deployed Preview both prove database separation.
+- **Safety:** no Production D1 SQL/data writes, no Production binding change, no secret value access/change, no main-branch commit, PR merge, DNS change, paid resource creation or payment activation. Strict ₹0 maintained.
+- **Next pointer:** `WS-MICRO-006` — confirm isolated Preview D1 ID and `PREVIEW_DB_ISOLATED` setting from existing evidence.
