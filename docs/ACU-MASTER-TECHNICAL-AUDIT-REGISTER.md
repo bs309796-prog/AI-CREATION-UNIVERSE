@@ -644,3 +644,15 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Read-only review; no tests run or changes to source/production. Full audit NOT COMPLETE.
 
 **Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-040-2026-12-14.md`
+
+
+## Checkpoint 041 — Local project/history and JSON backup/import dataflow
+
+- Confirmed local named project save writes raw website including Owner Key to `acu-website-projects`; local duplicate generates a new key and writes the full duplicate object.
+- Local version history stores full previous project objects in `acu-website-history-<slug>`; restore normalizes historical project without explicit credential scrub.
+- Private JSON backup intentionally contains Owner Key with explicit UI warnings; retain as protected recovery artifact. JSON import requires original ID/key and authenticates cloud when available, but restores key into editor state; session-only persistence after import remains needed.
+- Existing autosave test explicitly expects localStorage to contain Owner Key, so current test codifies unsafe behavior and must be changed with integration fix.
+- Safe projections must cover cloud directory, current autosave, named projects, duplicates, and version snapshots while preserving explicit private backup/import recovery.
+- Read-only; no tests or production changes. Full audit NOT COMPLETE.
+
+**Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-041-2026-12-14.md`
