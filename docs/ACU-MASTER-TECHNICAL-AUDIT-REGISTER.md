@@ -1024,3 +1024,13 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Pages project-wide Preview config still has empty env_vars and binds Production D1. Production secret values returned by Cloudflare API are redacted; do not interpret blank values as proof of absence.
 - Strict ₹0 maintained; no generation, D1 write, R2, secret, Cloudflare setting, source, PR, deployment, DNS or paid resource changed. Full audit remains INCOMPLETE.
 - Next: finish PR #16 Store API/test review; trace and remediate legacy webhook route before payment release; harden active media API; verify whether R2 media migration 0018 has a real API/Worker consumer; continue remaining full-source and original-roadmap reconciliation.
+
+
+## Checkpoint 076 — 2026-12-14
+- Saved `docs/ACU-AUDIT-CHECKPOINT-076-2026-12-14.md` on audit branch.
+- Rechecked live main, active Step 1 branch, PR #13, exact-head Actions and current master/completion plan.
+- Recorded source capabilities and open acceptance gaps: account-wide cloud listing/sync; live Gemini and Pages publishing credentials/runtime; custom domain DNS/TLS; R2/shared hosting; contact/Owner Inbox end-to-end; media request/IP/DDL hardening; online payment PR branch separation; Store Preview/manual acceptance; Android/desktop ZIP verification; accessibility/device acceptance; migration divergence; original roadmap traceability.
+- Current active Step 1 tree: 213 entries / 197 blobs / 24 API route/helper files / 17 migrations / 76 tests. `src/WebsiteStudio.jsx`: 5,902 lines, 400,275 bytes.
+- PR #13 remains open/draft/unmerged at 95fc48f117dcd23eccbe19f7da0652ac23a1eadd; exact-head Actions run 49129124295 passed tests, build and Preview smoke test. Production main remains c32960650dac9eae2e090fe61e84fbf76b81aa57.
+- Overall Website Studio remains NOT COMPLETE; final acceptance and full line-by-line/source-to-roadmap audit remain pending. No completion percentage assigned.
+- No product source, D1, Cloudflare configuration, production, PR, deployment or paid resource changed.
