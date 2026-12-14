@@ -301,3 +301,10 @@ Tree response: truncated=false.
 - Production contact-submit has no published-Origin allowlist; it is rate-limited 5/hour/project/IP. Active PR #13 adds stricter origin validation.
 - Production cloud-project APIs expect tables absent from Production D1; publish/domain API config secrets are not listed in Pages env read-back. No migration or write was performed.
 - Full audit remains NOT COMPLETE.
+
+
+## Checkpoint 010 — 2026-12-14 (audit coverage + resume state)
+- Comprehensive audit coverage and precise resume pointer saved in `docs/ACU-AUDIT-CHECKPOINT-010-2026-12-14.md` (commit 92d6b3cc0a33633f9ac1b6cc1e44d7ca9ba0d30b).
+- This records exactly what has been inspected across Cloudflare, GitHub, Production main, active Website Studio branch, source files, tests, migrations, PRs and D1; it explicitly distinguishes inventory/title-level review from line-level review.
+- Honest status: substantial partial audit only; every repository file/every code line is NOT yet checked. Resume first with remaining studio helper modules, then detailed API/Worker/scripts/workflows/config/docs review.
+- No production/preview writes, code patch, settings change, merge or deployment.
