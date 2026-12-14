@@ -838,3 +838,12 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - No code/PR/branch/production/resource changes; ₹0. Full audit remains incomplete.
 
 **Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-057-2026-12-14.md
+
+
+## Checkpoint 058 — Partial refund ledger migrations 0024–0025
+
+- Reviewed migration 0024 (blob 9607f12575b597525769382a29cd88fff4a7ed8d): tenant/project/order/payment-attempt refund ledger, tenant-scoped idempotency and gateway refund unique indexes. Follow-up: `amount_minor >= 100` means minimum 100 minor units (e.g. ₹1 INR); confirm intentional. Enforce ISO currency and exact captured-attempt/payment identity in API.
+- Reviewed migration 0025 (blob 6d1f4a43cb26400ced5a94d437be6f499f28e479): partial unique index permits only one requested/pending refund per project/payment attempt; app must handle conflicts and state transitions safely.
+- Both entries exist in Preview D1 ledgers. No migration executed. Cumulative static migration reviews recorded 0016–0025 except exact branch-specific review/reconciliation of 0001–0015 and 0026–0027 still open. No resource/source mutation, ₹0. Audit incomplete.
+
+**Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-058-2026-12-14.md
