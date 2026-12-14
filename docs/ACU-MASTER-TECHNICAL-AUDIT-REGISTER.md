@@ -746,3 +746,12 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Read-only; no Production/config/DB changes, deployments, merges, secrets, DNS or spending; ₹0. Full audit INCOMPLETE.
 
 **Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-049-2026-12-14.md`
+
+
+## Checkpoint 050 — Current open PR topology and exact-head CI reconciliation
+
+- Re-read all 6 currently open PRs: #6, #7, #13, #14, #15, #16; all remain draft/unmerged. #13 reports dirty / mergeable=false despite green exact-head Cloudflare Pages and test-and-build checks. #14 and #15 have both exact-head checks green. #16 has Cloudflare Pages success but no test-and-build check found on exact head.
+- #15 and #16 are stacked (#16 base equals #15 head); do not treat them as independent release train. #13 is 1,633 commits / 138 files and dirty against base.
+- No PR edits, merges, rebases, reruns or deployments. No Production changes; ₹0. Full audit INCOMPLETE.
+
+**Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-050-2026-12-14.md`
