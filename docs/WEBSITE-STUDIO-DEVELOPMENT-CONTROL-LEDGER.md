@@ -3172,3 +3172,13 @@ At the end of every session append:
 - The handover's 11-Dec status fields (for example HEAD `f3ba373...`, Run #2095 pending) are historical snapshots, not current live state. Never use them as current without fresh GitHub/Cloudflare verification. The most recent fetched control records include the 13-Dec exact-head PR #13 CI pass at `9571bfef5cdc57dd905a6a72a04586b899331ffa`, Run #2617 / `49128931570`, 685/685 regression tests, production build and protected Preview smoke PASS; manual owner device/accessibility acceptance remains open. Re-check live refs before the next implementation step.
 - Maintain strict ₹0; no Production/main/D1 changes, paid resources, R2 activation, secrets, DNS, payment activation, merge, deploy or destructive credential actions without explicit owner authorization.
 - Documentation-only reconciliation. No application source, tests, migrations, runtime, database, Cloudflare configuration, deployment or paid resource changed.
+
+
+## 2026-12-14 — WS-MICRO-001 baseline checkpoint
+
+- Completed `WS-MICRO-001`: froze the current Website Studio source baseline from live GitHub refs.
+- Development branch: `website-studio-completion`, HEAD `b7ac97d67f432ae4d47eed06fd119b2854947a68`.
+- PR #13: OPEN / DRAFT / UNMERGED; head branch `website-studio-step1-editor-accessibility`, HEAD `ef1c67dfa486f8a59ceba3ccd437649fcd49ee47`; base branch `website-studio-completion` at `b7ac97d67f432ae4d47eed06fd119b2854947a68`.
+- No application source, CI, D1, Cloudflare settings, Preview/Production deployment, Production `main`, PR merge, Nexus resources, or paid services changed.
+- Next micro-step: `WS-MICRO-002` — refresh PR #13 state, head SHA, base SHA and mergeability.
+- The four-part master-roadmap source remains a separate scope authority; do not claim raw-source line-by-line reconciliation until its complete source is verified. The 11-Dec owner-supplied handover is already recorded in the task register.
