@@ -1084,3 +1084,13 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Checkpoint file creation commit: `cc84d6d215c73dd66e524121760c1f0f6a0abc0b`.
 - No product functionality was changed. Before implementation, refresh live PR/CI/branch/register state and resolve Preview DB binding drift; preserve strict ₹0 and all Production approval gates.
 - Next: `WS-MICRO-001` — freeze and reconcile current Website Studio baseline.
+
+
+## Checkpoint 081 — Master roadmap reconciliation (14-Dec-2026)
+- Compared the 249-step micro-plan against Unified Master Development Roadmap v1.1 Phase 1A–1F, Product Plan v2.0 Phase B, Website Studio Completion Plan and Implementation Traceability on `website-studio-completion`.
+- Found 18 distinct acceptance/detail gaps and appended `WS-MICRO-250`–`WS-MICRO-267`; original IDs 001–249 remain unchanged.
+- Updated `docs/WEBSITE-STUDIO-REMAINING-MICRO-STEP-MASTER-PLAN.md` (267 total) and created `docs/WEBSITE-STUDIO-MASTER-PLAN-TRACEABILITY-AUDIT-2026-12-14.md`.
+- Raw standalone four-part 25-Nov source was not found in the inspected repo branch trees. Unified Roadmap v1.1 states that it consolidates the original; therefore this is a consolidated-scope reconciliation, not a certified raw-document line-by-line audit. Keep original-source recovery open.
+- Traceability steps 011, 012 and 015 have documentary evidence; no implementation steps were started or marked DONE. Current pointer remains `WS-MICRO-001`.
+- No product code, CI, migrations, D1, Cloudflare settings, Preview/Production deployment, Production main, Nexus resources or paid services were changed.
+- Next action: continue at `WS-MICRO-001`, refresh current baseline/register and resolve Preview DB binding drift before any new Preview deployment.
