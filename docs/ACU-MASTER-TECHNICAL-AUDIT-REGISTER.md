@@ -437,3 +437,12 @@ Tree response: truncated=false.
 - New findings: Media API unbounded JSON parse if Content-Length is absent/false, request-path DDL, X-Forwarded-For fallback, bearer-like video polling; paid-tier-only Gemini Omni video is incompatible with strict ₹0; payment branch Store handler TDZ on rejected origins and hard-coded COD payment method for online orders.
 - Pages Preview env-var list is empty; Production secret names are listed but secret values are redacted (blank API return is not evidence that the secret is empty). No live provider or custom-domain credentials were verified.
 - No code, tests, migrations, database rows/schema, Cloudflare settings, Access policies, secrets, DNS, PR states, production deployment or paid resources were changed. Full audit remains NOT COMPLETE.
+
+
+## Checkpoint 025 — 14 December 2026
+- Added `docs/ACU-AUDIT-CHECKPOINT-025-2026-12-14.md` after reviewing Blog CMS, local media library, ZIP/folder import, media API branch, Cloud project save/delete, direct Pages publishing, custom domains and the separate published-sites Worker.
+- Confirmed Blog scheduling is not implemented; ZIP/folder import handles one HTML entry page and removes scripts/forms; active branch media library is local project JSON only and has no persistent `website-media` API; the separate API/migration/R2 path is on a divergent branch and requires unavailable R2.
+- Confirmed cloud-project delete does not remove per-customer Pages projects created by `publish-website.js`, so a live site/custom domain can remain after its D1 owner record is deleted and Pages project slots are not freed. Shared media deletion would also orphan `website-media/<projectId>/` R2 objects unless added to cleanup.
+- Confirmed cloud-project save can desynchronize Owner Inbox hash when an account-authenticated owner submits a syntactically valid but wrong Owner Key: contact-owner hash changes while cloud-project hash does not.
+- Found published-sites Worker OPTIONS preflight calls `contactOptions()` without the required `{request, env}` argument; scheduled contact/release retention is not operational because the Worker is not deployed. Store customer PII has no inspected retention/deletion policy.
+- No code/runtime/DB/config/PR/deployment changes. Full audit remains NOT COMPLETE.
