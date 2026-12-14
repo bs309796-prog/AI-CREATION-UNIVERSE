@@ -713,3 +713,13 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Read-only inspection only; no tests run or mutations. Production untouched; ₹0. Full audit NOT COMPLETE.
 
 **Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-046-2026-12-14.md`
+
+
+## Checkpoint 047 — Frontend API wiring and active Owner Key persistence
+
+- Website Studio UI source wires generation, Blog, Store, Inbox, cloud project, Pages/shared publish, rollback and domain APIs. Store archive action matches backend name; CORS response gap from Checkpoint 044 remains.
+- Confirmed active localStorage writers persist Owner Key: cloud-project index, current website autosave, local named projects and version history. Duplicate generates a new Owner Key and stores full project. Owner Inbox UI sends website.ownerKey directly; cloud actions use vault first but fall back to object key. Re-entry's “session only” claim is not proven because current autosave serializes website object.
+- Credential stripping helper exists but is not wired into these active writers. Need integration tests across all localStorage keys and UI paths.
+- Source-only review; no tests/browser run or mutations. Production untouched; ₹0. Full audit NOT COMPLETE.
+
+**Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-047-2026-12-14.md`
