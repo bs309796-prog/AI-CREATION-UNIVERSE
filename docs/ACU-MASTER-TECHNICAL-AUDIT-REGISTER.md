@@ -276,3 +276,11 @@ Tree response: truncated=false.
 - Reconciled stale DB diary pointer: source now routes the Cloud Project shortcut Open flow through the verified session vault and clears Owner Key from loaded in-memory project; this does not complete WS-SEC-001 because autosave/index/history and other owner-only flows still use project Owner Key.
 - Test gap confirmed: account-owner + wrong-but-well-formed Owner Key cloud save case is not covered; missing-Origin COD order case not covered; Preview tests assert a boolean, not live DB identity.
 - Full audit still NOT COMPLETE; no Production/Preview writes, no code/config change, no PR merge/deploy initiated.
+
+
+## Checkpoint 007 — 2026-12-14
+- GitHub PR/branch, Store payment branch, Production D1 and Pages environment audit: `docs/ACU-AUDIT-CHECKPOINT-007-2026-12-14.md` (commit 20849fd3c7af3b4a864533ff4b2c1e57ac1f02b8).
+- Branch count refreshed to 22. PR #13 remains unmergeable; #6/#7 are older drafts; #14 is a doc-only note; #15/#16 contain unmerged Razorpay/ledger changes. PR #15 historical 366/366 CI+build passed with Preview smoke skipped; PR #16 current exact-head CI not found.
+- Production D1 lacks Website Cloud Projects/Versions, Blog, Store, billing, shared hosting, media-library and migration ledger tables; Preview D1 has 27 applied migrations. Production has an empty test_check table (0 rows); left unchanged.
+- Production Pages env read-back lists only ADMIN_PASSWORD and GEMINI_API_KEY secrets. Required Supabase, Pages API publish token/account ID, payment encryption/activation, shared hosting/domain settings are not listed. Capabilities depending on these are not considered configured.
+- Full audit remains NOT COMPLETE. No Production migrations, D1 writes, code changes, payment tests, PR merge or deployment.
