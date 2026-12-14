@@ -463,3 +463,12 @@ Tree response: truncated=false.
 - Reconfirmed the cloud-project save Owner Key / Owner Inbox hash desynchronization path, account/me GET write-on-read, no-Origin origin-guard behavior, media quota/DDL/X-Forwarded-For concerns, and non-deployed published-sites Worker retention.
 - No code, tests, migrations, D1 data, Cloudflare settings, secrets, Access policies, DNS, PR states, production deployments or paid resources changed. Full audit remains NOT COMPLETE.
 - Full details: `docs/ACU-AUDIT-CHECKPOINT-027-2026-12-14.md` (checkpoint commit `227c9ea9961acad1ab60d6dfc1a8df11c61542da`).
+
+
+### Checkpoint 027 — 14 December 2026 (direct production database/deployment confirmation)
+- Follow-up read-only Pages API inspection confirms production and project-wide Preview both bind `DB` to Production `acu-main-db`; audit Preview is therefore read-only. Active Step 1 feature Preview remains isolated on its dedicated Preview D1 according to the exact deployment record.
+- Production deployment is successful on main SHA `c32960650dac9eae2e090fe61e84fbf76b81aa57` (11-Dec); 14-Dec audit deployment is Preview only.
+- Read-only sqlite_master and SELECT COUNT checks confirmed 15 application tables and row counts recorded in Checkpoint 027; all queries returned zero rows written and `changed_db=false`.
+- Secret names are visible in Pages configuration but values are redacted; no claim is made that secrets are absent or valid.
+- No code, test, migration, D1 row/schema, Cloudflare setting, secret, Access policy, DNS, PR, production deployment or paid resource was changed. Full audit remains NOT COMPLETE.
+- Details: `docs/ACU-AUDIT-CHECKPOINT-027-2026-12-14.md` (follow-up commit `01c2349f74dbc08de1f424d6d76f09eeeaf57fd4`).
