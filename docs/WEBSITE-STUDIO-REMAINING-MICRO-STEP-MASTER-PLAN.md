@@ -1,0 +1,345 @@
+# Website Studio — Remaining Work Micro-Step Master Plan
+
+**Created:** 14 December 2026  
+**Repository:** `bs309796-prog/AI-CREATION-UNIVERSE`  
+**Plan branch:** `acu-master-audit-2026-12-14`  
+**Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
+**Total micro-steps:** 249  
+**Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
+**Status:** Newly authored plan; steps are NOT marked complete merely because related source or CI evidence exists.
+
+## Operating rules
+
+1. This plan is the user's new navigation system. Always resume from the saved pointer; never ask the user to repeat prior context.
+2. The existing granular task register and its IDs remain historical source-of-truth evidence. These new `WS-MICRO-NNN` IDs are a separate sequential execution layer; never renumber or overwrite existing WS IDs.
+3. A micro-step is DONE only when its stated outcome has evidence recorded. Source presence or mocked tests alone do not prove runtime/device acceptance.
+4. When a micro-step is complete, update this file's status/pointer and append the same checkpoint to the Development Control Ledger and Control DB on the active development branch. Keep the audit branch as an audit copy; do not merge it to main.
+5. Do not repeat verified completed work unless a new change causes a regression or a required final regression pass is explicitly scheduled.
+6. Work one numbered micro-step at a time, in order, unless a dependency requires a documented resequence. Record dependencies and reason.
+7. Keep Website Studio as the only active Studio priority until 100% accepted completion.
+8. Strict ₹0: no paid plan, spending, R2 activation, payment activation or billable infrastructure.
+9. No Production/main/Production D1 writes, merge, deployment, secrets, DNS, destructive credential operation or irreversible action without explicit owner approval.
+10. Before creating a new Preview deployment, reconcile the known Preview DB binding drift and prove Production D1 isolation.
+11. The separate 25-Nov original master roadmap was not found in the current repository evidence; do not claim exact line-by-line reconciliation until it is supplied/recovered.
+12. Keep a single current pointer in this file and the latest checkpoint. If a new chat opens, inspect this file and latest checkpoint first.
+
+## Baseline and status truth
+
+- Existing Website Studio granular register snapshot in Checkpoint 079: 134 historical task rows: 66 implemented-unverified, 19 in progress, 33 pending, 2 blocked, 11 CI validated, 1 CI verified, 2 automated-pass/runtime-pending, 0 DONE. Later task appends exist in the active branch register, so Step 001 must refresh the current count before execution planning is certified.
+- This distribution is not a completion percentage. Do not use the owner's illustrative 50% as an audited percentage.
+- Latest state recorded in Checkpoint 079: PR #13 open/draft/unmerged; exact head `9571bfef5cdc57dd905a6a72a04586b899331ffa`; Actions run #2617 / `49128931570`, 685/685 tests, production build and protected Preview smoke PASS. Manual accessibility/device acceptance remains open.
+- Preview project-level database binding drift remains a safety discrepancy. Do not create another Preview deployment until reconciled.
+- Nexus is separate; do not start Nexus or another Studio while Website Studio remains incomplete.
+
+## Status key
+
+- `NOT STARTED`: not yet attempted under this micro-step plan.
+- `IN PROGRESS`: currently being worked.
+- `IMPLEMENTED — UNVERIFIED`: source exists but required proof is missing.
+- `CI VERIFIED`: exact-head automated checks passed; runtime/device acceptance may still be open.
+- `RUNTIME PENDING`: needs real Preview/provider/database/browser/device evidence.
+- `BLOCKED`: dependency or owner approval prevents safe action.
+- `DONE`: acceptance outcome met and evidence linked.
+- `N/A`: owner-approved reason recorded.
+
+## Execution steps
+
+## A. Baseline, scope and traceability
+
+- [ ] WS-MICRO-001 — Freeze the current Website Studio source baseline and record exact branch/HEAD.
+- [ ] WS-MICRO-002 — Re-fetch PR #13 state, head SHA, base SHA and mergeability.
+- [ ] WS-MICRO-003 — Re-fetch latest exact-head GitHub Actions run and all job conclusions.
+- [ ] WS-MICRO-004 — Confirm current Preview deployment ID and deployed commit without creating a deployment.
+- [ ] WS-MICRO-005 — Reconcile Preview project-level DB binding drift before any further Preview deployment.
+- [ ] WS-MICRO-006 — Confirm isolated Preview D1 ID and PREVIEW_DB_ISOLATED setting from existing evidence.
+- [ ] WS-MICRO-007 — Confirm Production DB is excluded from all test/write paths; do not mutate it.
+- [ ] WS-MICRO-008 — Reconcile the current 134-row historical register with all appended task rows and duplicate IDs.
+- [ ] WS-MICRO-009 — Create a unique-ID crosswalk for every existing WS task without renumbering history.
+- [ ] WS-MICRO-010 — Map each WS task to exact source files, tests, runtime evidence and owner acceptance.
+- [ ] WS-MICRO-011 — Map Phase B requirements from Unified Roadmap to granular tasks.
+- [ ] WS-MICRO-012 — Map Master Product Plan v2.0 requirements to granular tasks.
+- [ ] WS-MICRO-013 — Record that the standalone 25-Nov original roadmap remains unavailable; do not claim exact comparison.
+- [ ] WS-MICRO-014 — Recover/attach the original 25-Nov roadmap when owner supplies it, then reconcile additions.
+- [ ] WS-MICRO-015 — Create a traceability gap list for requirements with no task ID.
+- [ ] WS-MICRO-016 — Create a defect-to-originating-task cross-reference.
+- [ ] WS-MICRO-017 — Define completion evidence fields for source, CI, Preview, device, security and owner acceptance.
+- [ ] WS-MICRO-018 — Define statuses: NOT STARTED, IN PROGRESS, IMPLEMENTED-UNVERIFIED, CI-VERIFIED, RUNTIME-PENDING, BLOCKED, DONE, N/A with reason.
+- [ ] WS-MICRO-019 — Set the authoritative next-step pointer and append-only update rules.
+- [ ] WS-MICRO-020 — Verify the saved plan and checkpoint are readable from GitHub audit branch.
+
+## B. Editor UX, help and operational states
+
+- [ ] WS-MICRO-021 — Audit editor shell routes and navigation against the intended creator journey.
+- [ ] WS-MICRO-022 — Verify first-time empty state and project-start guidance.
+- [ ] WS-MICRO-023 — Verify editor loading state and progress messaging.
+- [ ] WS-MICRO-024 — Verify save success feedback and saved timestamp/state.
+- [ ] WS-MICRO-025 — Verify save validation failure feedback and recovery guidance.
+- [ ] WS-MICRO-026 — Verify load success feedback and project identity preservation.
+- [ ] WS-MICRO-027 — Verify load failure leaves the current project intact.
+- [ ] WS-MICRO-028 — Verify import success feedback for each supported format.
+- [ ] WS-MICRO-029 — Verify import cancellation outcome is recorded accurately.
+- [ ] WS-MICRO-030 — Verify export success/failure/cancellation feedback.
+- [ ] WS-MICRO-031 — Verify publish/update progress, outcome and safe failure messaging.
+- [ ] WS-MICRO-032 — Verify Quality Check progress, results and remediation guidance.
+- [ ] WS-MICRO-033 — Verify all warning and destructive-confirmation dialogs are understandable.
+- [ ] WS-MICRO-034 — Verify confirmation dialogs identify the exact affected resource.
+- [ ] WS-MICRO-035 — Verify cancel actions preserve data and do not partially mutate state.
+- [ ] WS-MICRO-036 — Verify empty, loading, success, warning, error and recovery states for every major panel.
+- [ ] WS-MICRO-037 — Verify Quick Start instructions match current controls.
+- [ ] WS-MICRO-038 — Verify Tool Guide is discoverable without overwhelming new users.
+- [ ] WS-MICRO-039 — Verify help text does not create hidden/invalid ARIA references.
+
+## C. Accessibility and input methods
+
+- [ ] WS-MICRO-040 — Run keyboard-only navigation from app entry through all editor panels.
+- [ ] WS-MICRO-041 — Verify visible focus indicator on every interactive control.
+- [ ] WS-MICRO-042 — Verify logical focus order across toolbar, canvas, layers and dialogs.
+- [ ] WS-MICRO-043 — Verify focus returns to invoking control after dialogs close.
+- [ ] WS-MICRO-044 — Verify no keyboard trap in disclosures, menus, dialogs or code editor.
+- [ ] WS-MICRO-045 — Verify page/section list keyboard navigation and selection state.
+- [ ] WS-MICRO-046 — Verify keyboard alternatives for drag/drop reorder.
+- [ ] WS-MICRO-047 — Verify Ctrl/Cmd multi-select behavior and announcement.
+- [ ] WS-MICRO-048 — Verify move/reorder live announcements are accurate and not duplicated.
+- [ ] WS-MICRO-049 — Verify screen-reader names, roles, states and descriptions for toolbar controls.
+- [ ] WS-MICRO-050 — Verify collapsed Tool Guide content is not referenced as visible description.
+- [ ] WS-MICRO-051 — Verify form labels, instructions, errors and required-state announcements.
+- [ ] WS-MICRO-052 — Verify color contrast for text, controls, focus and status indicators.
+- [ ] WS-MICRO-053 — Verify zoom/reflow at 200% and narrow viewport.
+- [ ] WS-MICRO-054 — Verify touch targets meet the 44px target rule where applicable.
+- [ ] WS-MICRO-055 — Verify touch alternatives for every drag-only operation.
+- [ ] WS-MICRO-056 — Verify mobile panel switching and canvas interactions by touch.
+- [ ] WS-MICRO-057 — Verify Android TalkBack pass on core editor workflow.
+- [ ] WS-MICRO-058 — Verify representative screen-reader acceptance on desktop.
+- [ ] WS-MICRO-059 — Record accessibility defects with source task IDs and reproducible steps.
+
+## D. Core editor and visual design
+
+- [ ] WS-MICRO-060 — Verify active editor remains src/WebsiteStudio.jsx and no disconnected editor replaces it.
+- [ ] WS-MICRO-061 — Verify create, rename, duplicate, delete and reorder pages.
+- [ ] WS-MICRO-062 — Verify page slugs remain unique and route-safe.
+- [ ] WS-MICRO-063 — Verify internal page navigation and generated links resolve.
+- [ ] WS-MICRO-064 — Verify add, edit, duplicate, delete and reorder sections.
+- [ ] WS-MICRO-065 — Verify stable section identity after reorder and duplicate.
+- [ ] WS-MICRO-066 — Verify drag/drop cannot silently lose or overwrite content.
+- [ ] WS-MICRO-067 — Verify all section/component types and configuration options are represented.
+- [ ] WS-MICRO-068 — Verify global header/footer editing and propagation rules.
+- [ ] WS-MICRO-069 — Verify theme color, typography, spacing, background and layout controls.
+- [ ] WS-MICRO-070 — Verify button, link, CTA and section-specific interactions.
+- [ ] WS-MICRO-071 — Verify responsive desktop, tablet and mobile canvas behavior.
+- [ ] WS-MICRO-072 — Verify selection, layers and structure panel remain synchronized.
+- [ ] WS-MICRO-073 — Verify multi-select, alignment and precision editing behavior.
+- [ ] WS-MICRO-074 — Verify linked reusable components update all intended instances.
+- [ ] WS-MICRO-075 — Verify unlink/delete operations preserve unrelated instances.
+- [ ] WS-MICRO-076 — Verify design tokens propagate and package round-trip remains stable.
+- [ ] WS-MICRO-077 — Verify code editor HTML/CSS/JS editing and validation behavior.
+- [ ] WS-MICRO-078 — Verify React starter/source output builds and runs where claimed.
+
+## E. Undo, autosave, local projects and import
+
+- [ ] WS-MICRO-079 — Verify undo records each supported mutation exactly once.
+- [ ] WS-MICRO-080 — Verify redo restores the exact prior state.
+- [ ] WS-MICRO-081 — Verify undo/redo empty boundaries are safe no-ops.
+- [ ] WS-MICRO-082 — Verify new edits clear the redo branch correctly.
+- [ ] WS-MICRO-083 — Verify history bounds and memory limits are respected.
+- [ ] WS-MICRO-084 — Verify project switching does not leak undo/redo history.
+- [ ] WS-MICRO-085 — Verify reload restores expected local project state.
+- [ ] WS-MICRO-086 — Verify autosave debounce and flush behavior on pagehide/unmount.
+- [ ] WS-MICRO-087 — Verify unsaved-change protection for navigation and project switch.
+- [ ] WS-MICRO-088 — Verify storage quota/error handling preserves the last valid project.
+- [ ] WS-MICRO-089 — Verify local project list/open/rename/duplicate/delete behavior.
+- [ ] WS-MICRO-090 — Verify malformed local project data is rejected without replacing active project.
+- [ ] WS-MICRO-091 — Verify JSON export/import full-schema round-trip fidelity.
+- [ ] WS-MICRO-092 — Verify malformed JSON, oversized files and unsupported schema versions fail safely.
+- [ ] WS-MICRO-093 — Verify standalone HTML import sanitizes scripts, frames, actions and unsafe URLs.
+- [ ] WS-MICRO-094 — Verify standalone HTML import reports stripped assets/styles/navigation accurately.
+- [ ] WS-MICRO-095 — Verify ZIP/folder import validates paths, size limits and one entry HTML file.
+- [ ] WS-MICRO-096 — Verify nested CSS, images and fonts map correctly after ZIP/folder import.
+- [ ] WS-MICRO-097 — Verify failed/cancelled import preserves the active project and records outcome.
+
+## F. Media, blog and content lifecycle
+
+- [ ] WS-MICRO-098 — Verify image upload and HTTPS URL intake with MIME/size limits.
+- [ ] WS-MICRO-099 — Verify image compression/preview and responsive variant behavior.
+- [ ] WS-MICRO-100 — Verify alt text is editable, preserved and surfaced in quality checks.
+- [ ] WS-MICRO-101 — Verify icon upload/URL and rendering across export.
+- [ ] WS-MICRO-102 — Verify font upload/embed formats and file-size restrictions.
+- [ ] WS-MICRO-103 — Verify media library folders, search and filters.
+- [ ] WS-MICRO-104 — Verify media reuse in sections and deduplication behavior.
+- [ ] WS-MICRO-105 — Verify deleting media safely handles all references.
+- [ ] WS-MICRO-106 — Verify 50-item and 900 KB quota enforcement and user messaging.
+- [ ] WS-MICRO-107 — Verify video/audio URL validation and supported format matrix.
+- [ ] WS-MICRO-108 — Verify media playback controls, preload behavior and referrer privacy.
+- [ ] WS-MICRO-109 — Verify captions/transcripts and accessibility guidance for audio/video.
+- [ ] WS-MICRO-110 — Verify rights/attribution metadata and missing-rights warnings.
+- [ ] WS-MICRO-111 — Verify orphan cleanup and backup lifecycle without deleting referenced media.
+- [ ] WS-MICRO-112 — Verify Blog draft/create/edit/archive/publish flows.
+- [ ] WS-MICRO-113 — Verify Blog category/tag/slug uniqueness and search/pagination.
+- [ ] WS-MICRO-114 — Verify safe Markdown rendering and XSS handling.
+- [ ] WS-MICRO-115 — Verify Blog images, SEO metadata, archive/category/detail navigation.
+- [ ] WS-MICRO-116 — Verify scheduling engine, revision history, preview and rollback lifecycle.
+
+## G. Store and e-commerce
+
+- [ ] WS-MICRO-117 — Verify product/category create, edit, delete and image lifecycle.
+- [ ] WS-MICRO-118 — Verify storefront listing, search, category filter and empty states.
+- [ ] WS-MICRO-119 — Verify cart add/remove/quantity and server-calculated totals.
+- [ ] WS-MICRO-120 — Verify checkout validation and order creation with isolated test data.
+- [ ] WS-MICRO-121 — Verify order-item snapshots remain immutable after catalog edits.
+- [ ] WS-MICRO-122 — Verify COD order state transitions and authorization.
+- [ ] WS-MICRO-123 — Verify stock reservation/release behavior under concurrent checkout.
+- [ ] WS-MICRO-124 — Verify low-stock thresholds and alert delivery behavior.
+- [ ] WS-MICRO-125 — Verify storefront policies and customer-facing policy links.
+- [ ] WS-MICRO-126 — Verify order notifications and email content/consent behavior.
+- [ ] WS-MICRO-127 — Specify gateway integration only as dormant until owner approval.
+- [ ] WS-MICRO-128 — Design signed webhook verification and replay/idempotency tests without real charges.
+- [ ] WS-MICRO-129 — Specify refund/cancellation/dispute state machine without money movement.
+- [ ] WS-MICRO-130 — Specify shipping/carrier integration contract and failure states.
+- [ ] WS-MICRO-131 — Specify jurisdiction-aware tax and invoice requirements; manual tax is not tax-engine completion.
+- [ ] WS-MICRO-132 — Verify Store API origin allowlist across GET/POST/OPTIONS/contact routes.
+- [ ] WS-MICRO-133 — Verify external unregistered origins fail closed without order/stock mutation.
+- [ ] WS-MICRO-134 — Verify public Store reads do not expose another tenant's data.
+- [ ] WS-MICRO-135 — Verify Owner Key/platform account is required for all owner-only Store actions.
+
+## H. Accounts, cloud projects and credential safety
+
+- [ ] WS-MICRO-136 — Verify local save/load/recovery and JSON backup restore.
+- [ ] WS-MICRO-137 — Verify cloud save/load with Owner Key authorization in isolated Preview.
+- [ ] WS-MICRO-138 — Verify cloud rename/duplicate/delete/version restore with ownership checks.
+- [ ] WS-MICRO-139 — Verify cloud project identity continuity and directory behavior.
+- [ ] WS-MICRO-140 — Verify account registration/login/session recovery in isolated Preview.
+- [ ] WS-MICRO-141 — Verify RLS and server-side account/project authorization.
+- [ ] WS-MICRO-142 — Specify cross-device account-wide project sync beyond device-local index.
+- [ ] WS-MICRO-143 — Specify team roles, permissions, sharing and revocation lifecycle.
+- [ ] WS-MICRO-144 — Specify project trash, restore, export/delete and retention lifecycle.
+- [ ] WS-MICRO-145 — Verify backup retention limits and perform isolated restore drill.
+- [ ] WS-MICRO-146 — Verify duplicate projects receive fresh Website ID and Owner Key lineage.
+- [ ] WS-MICRO-147 — Verify duplicate project inbox ownership is isolated from original.
+- [ ] WS-MICRO-148 — Verify failed cloud save leaves project, inbox owner and version records consistent.
+- [ ] WS-MICRO-149 — Verify failed cloud restore rolls back project/inbox/version changes consistently.
+- [ ] WS-MICRO-150 — Verify deletion is blocked while active custom hostname is attached.
+- [ ] WS-MICRO-151 — Verify deletion fails closed when custom-domain schema is unavailable.
+- [ ] WS-MICRO-152 — Verify R2 deletion pagination logic using test doubles only; no live R2 activation.
+- [ ] WS-MICRO-153 — Verify malformed/truncated/repeated R2 cursors fail closed and remain retryable.
+- [ ] WS-MICRO-154 — Design backward-compatible Owner Key migration from localStorage to safer session-scoped vault; preserve recovery.
+
+## I. AI generation and editing
+
+- [ ] WS-MICRO-155 — Verify Gemini prompt-to-multipage generation in protected Preview when access/binding gates permit.
+- [ ] WS-MICRO-156 — Verify full generated HTML/CSS/JS output parses and runs.
+- [ ] WS-MICRO-157 — Verify supported React starter output builds successfully.
+- [ ] WS-MICRO-158 — Verify generation progress, cancellation and retry behavior.
+- [ ] WS-MICRO-159 — Verify provider timeout, malformed output and unusable output handling.
+- [ ] WS-MICRO-160 — Verify schema normalization and request/message size bounds.
+- [ ] WS-MICRO-161 — Verify quotas/rate limits and idempotent credit/refund logic with test doubles.
+- [ ] WS-MICRO-162 — Verify generated project edits preserve project identity and user settings.
+- [ ] WS-MICRO-163 — Specify and implement provider-neutral contract for supported providers.
+- [ ] WS-MICRO-164 — Specify additional providers and fallback behavior; do not add paid API usage.
+- [ ] WS-MICRO-165 — Implement natural-language edit of selected page/section with diff/confirmation.
+- [ ] WS-MICRO-166 — Implement AI quality/accessibility review suggestions and safe repair flow.
+- [ ] WS-MICRO-167 — Implement prompt history and reusable prompts with privacy/retention controls.
+- [ ] WS-MICRO-168 — Implement provider health status, retry/backoff and transparent provider errors.
+- [ ] WS-MICRO-169 — Add model/provider cost telemetry without exposing secrets.
+- [ ] WS-MICRO-170 — Verify abuse controls and public API authentication before public multi-user use.
+- [ ] WS-MICRO-171 — Verify generated code security validation and sandbox boundary.
+- [ ] WS-MICRO-172 — Verify generated-code runtime tests cover links/forms/navigation/assets.
+- [ ] WS-MICRO-173 — Document unsupported generation capabilities honestly in the UI.
+
+## J. Publishing, hosting, domains and integrations
+
+- [ ] WS-MICRO-174 — Verify publish/update UI state and pre-publish gate behavior in Preview only.
+- [ ] WS-MICRO-175 — Verify Pages publish API using an authorized non-production test target.
+- [ ] WS-MICRO-176 — Verify publish failure does not report success or corrupt previous release.
+- [ ] WS-MICRO-177 — Verify immutable release history and rollback behavior in isolated Preview.
+- [ ] WS-MICRO-178 — Verify stable public URL lifecycle for a test project without Production changes.
+- [ ] WS-MICRO-179 — Verify custom-domain ownership verification flow in a non-production test zone only if available.
+- [ ] WS-MICRO-180 — Specify DNS validation and safe retry behavior; no DNS changes without approval.
+- [ ] WS-MICRO-181 — Specify SSL issuance, renewal, failure and domain-removal lifecycle.
+- [ ] WS-MICRO-182 — Verify tenant isolation and hosting quota enforcement.
+- [ ] WS-MICRO-183 — Verify hosting health/log/uptime diagnostics avoid exposing private data.
+- [ ] WS-MICRO-184 — Verify backup/restore and customer deletion/retention lifecycle.
+- [ ] WS-MICRO-185 — Evaluate shared-hosting architecture without activating R2 or paid services.
+- [ ] WS-MICRO-186 — Keep shared hosting R2 path explicitly BLOCKED under strict ₹0 until owner approval.
+- [ ] WS-MICRO-187 — Verify external database/API configuration distinguishes public values from server secrets.
+- [ ] WS-MICRO-188 — Verify contact forms submit to the correct isolated Owner Inbox.
+- [ ] WS-MICRO-189 — Verify Inbox message privacy, per-message delete/export and retention.
+- [ ] WS-MICRO-190 — Verify spam protection and rate limits for contact submissions.
+- [ ] WS-MICRO-191 — Verify Preview and Production D1 migrations are tracked separately; Production changes require approval.
+- [ ] WS-MICRO-192 — Verify Pages environment binding overrides and all Preview hostname routes before new Preview deploy.
+
+## K. Export, SEO and pre-publish quality
+
+- [ ] WS-MICRO-193 — Verify multipage HTML/CSS/JS ZIP includes all required pages and assets.
+- [ ] WS-MICRO-194 — Verify ZIP relative paths and local-open behavior on desktop Chrome.
+- [ ] WS-MICRO-195 — Verify ZIP extraction and local-open behavior on Android Chrome.
+- [ ] WS-MICRO-196 — Reproduce and resolve historical Android ERR_FILE_NOT_FOUND if still present.
+- [ ] WS-MICRO-197 — Verify ZIP export preserves nested CSS, images, fonts and navigation.
+- [ ] WS-MICRO-198 — Verify ZIP import/export round-trip preserves assets and structure.
+- [ ] WS-MICRO-199 — Verify React export includes README/setup instructions and clean install/build.
+- [ ] WS-MICRO-200 — Verify project JSON export is private and contains no secrets.
+- [ ] WS-MICRO-201 — Verify canonical URL and per-page SEO metadata.
+- [ ] WS-MICRO-202 — Verify Open Graph/social preview metadata and generated assets.
+- [ ] WS-MICRO-203 — Verify sitemap.xml contains valid public URLs only.
+- [ ] WS-MICRO-204 — Verify robots.txt rules match intended publication state.
+- [ ] WS-MICRO-205 — Verify favicon and social assets exist and resolve.
+- [ ] WS-MICRO-206 — Verify broken-link, missing-alt and missing-content checks.
+- [ ] WS-MICRO-207 — Verify contrast and responsive quality checks.
+- [ ] WS-MICRO-208 — Verify pre-publish warnings distinguish blocking errors from advice.
+- [ ] WS-MICRO-209 — Verify external database/API integration instructions and secret handling.
+- [ ] WS-MICRO-210 — Verify analytics/consent integration is opt-in, privacy-minimizing and documented.
+- [ ] WS-MICRO-211 — Verify export is independent of ACU editor/runtime and works offline where promised.
+
+## L. Security, privacy, reliability and operations
+
+- [ ] WS-MICRO-212 — Complete server-side authorization and cross-tenant adversarial test matrix.
+- [ ] WS-MICRO-213 — Scan browser bundles, exports and source maps for private secrets/Owner Keys.
+- [ ] WS-MICRO-214 — Complete generated/imported HTML/JS/CSS sandbox threat review.
+- [ ] WS-MICRO-215 — Test URL, MIME, upload, path traversal and size-limit bypass cases.
+- [ ] WS-MICRO-216 — Test CSRF, Origin, CORS and rate-limit controls across all Website APIs.
+- [ ] WS-MICRO-217 — Map every personal/project/message/media data store and retention period.
+- [ ] WS-MICRO-218 — Implement consent, privacy notice and data export/deletion workflows.
+- [ ] WS-MICRO-219 — Implement append-only audit events for sensitive owner/admin actions.
+- [ ] WS-MICRO-220 — Define security incident handling, notification and evidence retention.
+- [ ] WS-MICRO-221 — Add dependency, vulnerability and supply-chain CI scanning.
+- [ ] WS-MICRO-222 — Verify migrations, backup integrity and restore drills in isolated environments.
+- [ ] WS-MICRO-223 — Create operational runbooks for deploy, rollback, provider outage and data recovery.
+- [ ] WS-MICRO-224 — Define support workflow, escalation, status messaging and owner recovery.
+- [ ] WS-MICRO-225 — Test API timeouts, retries, partial failures and idempotency.
+- [ ] WS-MICRO-226 — Test load/performance budgets on representative Android and desktop devices.
+- [ ] WS-MICRO-227 — Verify telemetry excludes prompts, source code, Owner Keys and personal content.
+- [ ] WS-MICRO-228 — Verify local diagnostics are bounded, privacy-filtered and user-controlled.
+- [ ] WS-MICRO-229 — Verify all security controls fail closed when schemas/configuration are missing.
+- [ ] WS-MICRO-230 — Document all unresolved paid-infrastructure/approval blockers without bypassing them.
+
+## M. Final acceptance and release gate
+
+- [ ] WS-MICRO-231 — Create complete browser matrix for Chrome, Firefox, Edge and Safari where supported.
+- [ ] WS-MICRO-232 — Run desktop acceptance across core creation/edit/save/export flows.
+- [ ] WS-MICRO-233 — Run tablet acceptance across core editor and media flows.
+- [ ] WS-MICRO-234 — Run Android real-device acceptance across core flows and ZIP export.
+- [ ] WS-MICRO-235 — Run mobile acceptance for Blog and Store workflows.
+- [ ] WS-MICRO-236 — Run full multi-page generation and edit acceptance.
+- [ ] WS-MICRO-237 — Run complete local/cloud save-load-version-restore acceptance.
+- [ ] WS-MICRO-238 — Run complete import/export round-trip acceptance.
+- [ ] WS-MICRO-239 — Run Blog CMS end-to-end acceptance using isolated data.
+- [ ] WS-MICRO-240 — Run Store/COD end-to-end acceptance using isolated data.
+- [ ] WS-MICRO-241 — Run contact form and Owner Inbox end-to-end acceptance using isolated data.
+- [ ] WS-MICRO-242 — Run Preview publish/update/rollback acceptance using authorized test target.
+- [ ] WS-MICRO-243 — Run custom-domain lifecycle acceptance only when safe test prerequisites exist.
+- [ ] WS-MICRO-244 — Run SEO/crawler/link/sitemap/metadata acceptance.
+- [ ] WS-MICRO-245 — Run full accessibility/keyboard/screen-reader/touch acceptance.
+- [ ] WS-MICRO-246 — Run security/privacy/tenant-isolation acceptance and close findings.
+- [ ] WS-MICRO-247 — Run performance/resilience/recovery acceptance and record baselines.
+- [ ] WS-MICRO-248 — Fix every defect and rerun linked regression tests; no orphan defects.
+- [ ] WS-MICRO-249 — Prepare owner sign-off evidence pack; Production release remains blocked until explicit approval.
+
+## Current pointer and append-only progress log
+
+- **Next step:** `WS-MICRO-001`
+- **Current step:** none started under this plan.
+- **Last completed step:** none.
+- **Last updated:** 14 December 2026 (plan creation only).
+- **Evidence log:** no new implementation or product acceptance work was performed by creating this plan.
+
+| Date | Step | Result | Evidence / commit | Next pointer |
+|---|---|---|---|---|
+| 2026-12-14 | Plan creation | 249 sequential micro-steps authored; no step marked DONE | audit branch documentation commit | WS-MICRO-001 |
