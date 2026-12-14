@@ -251,3 +251,11 @@ Tree response: truncated=false.
 - Production D1 lacks Website Cloud Project tables; isolated Website Studio Preview D1 has 27 migrations while active PR #13 branch contains only 17 migration files.
 - PR #13 is diverged/unmergeable; separate Store PRs #14–#16 remain open draft. R2 activation blocked; Cloudflare Access service-token policy exists and CI smoke succeeded.
 - Full audit remains NOT COMPLETE. Resume at Preview D1 binding identity verification, then WS-SEC-001 integration and full file-by-file audit.
+
+
+## Checkpoint 004 — 2026-12-14
+- Detailed test/migration review: `docs/ACU-AUDIT-CHECKPOINT-004-2026-12-14.md` (commit b89e3338d38f961076d446d4ef35a3895d12b1b9).
+- All 76 test files on PR #13 head have been fetched and reviewed at test-title/import/coverage-area level; exact-head CI run #2624 confirms 688/688 pass, 0 failed/skipped.
+- All 17 migration files on PR #13 head have been fetched and reviewed. Preview D1 has 27 applied migrations; extra 0018–0027 are present on separate Store branches.
+- Important coverage gaps: Owner Key sanitizer helpers have no active call sites; autosave stores the whole project; Preview isolation tests do not verify live DB UUID; manual screen-reader/mobile/browser/export acceptance remains outstanding.
+- Full audit still NOT COMPLETE. Continue source and API review after resolving Preview DB identity and WS-SEC-001 migration gates.
