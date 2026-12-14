@@ -154,3 +154,59 @@ G. Produce a final task-by-task Website Studio completion register and overall A
 Completed: recursive main tree inventory; branch list; open PR list; PR #13 metadata; latest Actions run status; Pages project configuration and recent production/preview deployment metadata; created this audit branch.
 Not completed: all line-by-line code reviews; full master roadmap reconciliation; exact Website Studio completion percentage; runtime verification of all features; D1 schema/data audit; Cloudflare Access/logs review; all branch/PR history review.
 Next exact action: audit master roadmap and completion plan fully, then start source review with src/main.jsx and src/WebsiteStudio.jsx on the relevant current development branch without modifying production.
+
+
+## 11. Checkpoint 002 — active development branch inventory and latest source spot-review — 2026-12-14
+Important correction/expansion: the previous 49-file count described Production `main` only. The current Website Studio development branch is substantially larger and is the correct primary source for the active work audit.
+- Active PR #13 head: `95fc48f117dcd23eccbe19f7da0652ac23a1eadd` (`website-studio-step1-editor-accessibility`).
+- Recursive tree at that exact head: 213 entries, 150 files, 63 directories, truncated=false.
+- It contains 10 docs, 35 functions/API and middleware files, 15 migrations, 3 workflow/config docs? (count must be reconciled from exact tree before using as final category totals), 45+ src modules and a much larger tests suite. Use the full tree as authoritative rather than guessed category counts.
+- Development branch contains additional account/billing APIs, generation quotas, shared hosting/publishing/domain routes, blog/store APIs, account authentication, Owner Key vault/session helpers, accessibility/ZIP import/export/performance modules, and a large regression suite absent from main.
+- Key active-branch files verified present: src/PlatformAccount.jsx, src/PremiumPlans.jsx, functions/api/_platform-auth.js, functions/api/_generation-quota.js, src/studio/website-language.js. Their absence from main tree is not an import defect on the active development branch.
+- Main remains at 49 files in its tree; development branch has 150 files. Do not mix main and development branch inventory when describing code coverage.
+
+### Active branch source spot-review findings (not full audit)
+- `src/main.jsx` imports WebsiteStudio lazily and exposes many platform menu entries. Sidebar/menu presence is not evidence that all listed studios/modules are functional or complete.
+- `functions/api/generate.js` includes bounded request-body reading, URL/image allowlists, schema normalization helpers, platform-user/quota imports, preview DB isolation checks and Workers AI/Gemini generation flow. Full provider behavior, quota refunds and edge-case audit pending.
+- `functions/api/cloud-project.js` includes bounded request reading, owner authentication helpers, version cap (20), and defensive shared asset deletion logic that refuses unsafe deletion when D1/R2 state cannot be confirmed. Full route-by-route authorization/concurrency/restore/delete audit pending.
+- `functions/api/publish-website.js` expects Cloudflare API token, account ID and D1; health endpoint reports configuration readiness. Publishing validates project ID/Owner Key and checks owner hash. Full publish authorization, external API error handling, limits and rollback behavior audit pending.
+- `functions/api/media.js` supports image/video/voice branches, uses Workers AI for image and Gemini interactions endpoint for other media, and creates a daily D1 media quota table. Provider availability, cost/free-tier eligibility, privacy, rate limiting and production behavior require full audit.
+- `functions/api/custom-domain.js` validates domain syntax, rejects pages.dev domains, verifies Owner Key against D1 and calls Cloudflare Pages domain API; full authorization and domain lifecycle test pending.
+- `wrangler.jsonc` confirms production D1 binding DB and Preview D1 binding plus AI binding and PREVIEW_DB_ISOLATED=true. Compare with live Pages configuration before any changes.
+- `migrations/0002_website_cloud_projects.sql` creates cloud project and version tables with unique project/version and cascading FK. Full migrations 0001–0017 and live D1 schema/data comparison pending.
+
+### Owner Key security path — observed current implementation
+- `owner-credential-vault.js` is module-scoped in-memory Map; it intentionally does not use localStorage/sessionStorage/IndexedDB/cookies/URL.
+- `owner-credential-session.js` verifies explicitly supplied credentials with the server verifier before caching.
+- `cloud-project-session-load.js` requires a valid project UUID and a verified session credential; loads through supplied callback and forces `ownerKey: ""` both before and after normalization.
+- `WebsiteStudio.jsx` imports the session vault and routes the cloud-shortcut Open action through `loadCloudProjectWithSessionCredential`.
+- However, `cloudProjectAction` still has a fallback expression using `getOwnerCredential(identity.projectId) || identity.ownerKey || ""`; and the legacy project-load/version-restore code paths also call `rememberCloudProject`. Therefore, audit must trace every owner-only path and every persistence writer before claiming credential migration complete.
+- `owner-credential-persistence.js` defines safe stripping projections for projects, cloud shortcut entries and version history, but whether every localStorage/autosave/index writer actually uses these helpers is NOT YET VERIFIED.
+- Current source commits at latest HEAD include security changes; latest exact-head GitHub Actions run #2624 (ID 49129124295) SUCCESS at SHA 95fc48f. Run #2623 and earlier rapid-push runs were cancelled; final HEAD run is the relevant success. Run metadata reports workflow completed; latest exact numeric test count not independently retrieved in this audit.
+
+### Current task ledger snapshot from branch docs
+The development control DB/ledger records 134 Website Studio requirement rows at its last recorded reconciliation:
+- 11 IMPLEMENTED — CI VALIDATED
+- 1 IMPLEMENTED — CI VERIFIED
+- 2 IMPLEMENTED — AUTOMATED PASS / RUNTIME PENDING
+- 66 IMPLEMENTED — UNVERIFIED
+- 19 IN PROGRESS
+- 33 PENDING
+- 2 BLOCKED
+These sum to 134, but are not a weighted completion percentage and may predate the latest 13 Dec code commits. Reconcile task statuses against HEAD before using as final current counts.
+- WS-006 remains OPEN/IN PROGRESS: feedback severity, live announcements and loading states have source/CI progress; full keyboard/screen-reader/mobile and operation failure/recovery acceptance remains open.
+- WS-007 remains IN PROGRESS: contextual help/destructive-action guidance and accessibility refinements exist; actual keyboard/screen-reader/touch/device acceptance remains open.
+- WS-008 remains IN PROGRESS: privacy-filtered diagnostics and advisory bundle budgets exist; source/privacy audit and real Android/desktop cold/warm measurement/acceptance remain open.
+- WS-ED-007/008/009/014/015/016/017/018 and WS-SEC-001 remain in progress or require runtime/acceptance gates as detailed in the granular register.
+- WS-SEC-001 latest source has session-only re-entry UI and a cloud-shortcut load helper; still not complete until every owner-only API action, autosave/index/version-history persistence, legacy credential migration/recovery and manual acceptance are verified.
+- Owner-facing Step 1 Editor & Visual Building remains ACTIVE; Step 2 Media & Blog CMS NOT STARTED according to the last control DB snapshot. Other features may have partial code but must not be treated as later step acceptance.
+
+### Corrected resume pointer
+1. First reconcile active branch docs/register/ledger against exact HEAD 95fc48f (the docs stop at earlier security substep and need a new exact-head entry).
+2. Review the complete 418 KB Granular Master Task Register by permanent Task IDs, not only owner-facing eight stages.
+3. Audit `src/WebsiteStudio.jsx` in focused line ranges and trace each event handler to helpers/APIs/tests.
+4. Finish the security persistence audit: vault, resolver, verifier, session-load helper, local autosave, cloud shortcut index, local saved projects, history, private JSON backup, restore, Owner Inbox, Blog, Store and publish paths.
+5. Continue backend APIs/migrations and test mapping; verify Cloudflare Access/Preview manually only under strict ₹0 (do not buy/activate paid features).
+6. Produce a requirement denominator and evidence-backed status; do not invent an overall percentage.
+
+This checkpoint is an expanded inventory and focused spot-review only. The complete 150-file line-by-line audit and end-to-end validation remain NOT COMPLETE.
