@@ -669,3 +669,14 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Read-only only; no tests or external mutations. Full audit NOT COMPLETE.
 
 **Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-042-2026-12-14.md`
+
+
+## Checkpoint 043 — Renderer, preview iframe, Blog Markdown and Preview Access policy
+
+- Website Studio preview iframe uses sandbox allow-scripts only and no-referrer; no allow-same-origin/forms/popups/top-navigation. This gives opaque-origin isolation while allowing custom scripts in the frame.
+- Main website renderer escapes HTML, validates colors and rejects unsafe URLs/traversal. Blog Markdown uses DOM textContent, safe external rel, HTTPS credential-free lazy images with no-referrer; tests are source assertions, not real browser DOM tests.
+- Custom HTML preview sanitizer uses DOMParser to remove scripts/frames/objects/event handlers/unsafe schemes; fallback is regex-only and weaker. Sandbox is defense in depth.
+- Preview Access policy helper/tests reviewed but no live Access session tested. CSP/security headers not yet proven.
+- Read-only; no tests or external changes. Full audit NOT COMPLETE.
+
+**Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-043-2026-12-14.md`
