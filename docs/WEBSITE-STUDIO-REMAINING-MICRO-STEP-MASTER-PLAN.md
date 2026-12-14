@@ -48,7 +48,7 @@
 
 - [x] WS-MICRO-001 — Freeze the current Website Studio source baseline and record exact branch/HEAD. Evidence: development branch `website-studio-completion` HEAD `b7ac97d67f432ae4d47eed06fd119b2854947a68`; PR #13 head `website-studio-step1-editor-accessibility` HEAD `ef1c67dfa486f8a59ceba3ccd437649fcd49ee47` (OPEN/DRAFT/UNMERGED). Fetched 2026-12-14.
 - [x] WS-MICRO-002 — Re-fetch PR #13 state, head SHA, base SHA and mergeability. Evidence: PR #13 OPEN/DRAFT/UNMERGED; GitHub `mergeable=false`, `mergeable_state=dirty`; base-ref SHA discrepancy recorded in checkpoint.
-- [ ] WS-MICRO-003 — Re-fetch latest exact-head GitHub Actions run and all job conclusions.
+- [x] WS-MICRO-003 — Re-fetch latest exact-head GitHub Actions run and all job conclusions. Evidence: PR #13 head `00e1fbe0031d865414809fef484b769375b9d915`; `pull_request` event query returned no runs; exact-SHA `push` workflow run #2631 (`49321200520`) completed SUCCESS. Its sole job `test-and-build` completed SUCCESS; all 11 reported steps (setup, checkout, Node, dependency install, Preview provisioner syntax, regression tests, production build, protected Preview smoke test, post steps and completion) succeeded. Checked 2026-12-14.
 - [ ] WS-MICRO-004 — Confirm current Preview deployment ID and deployed commit without creating a deployment.
 - [ ] WS-MICRO-005 — Reconcile Preview project-level DB binding drift before any further Preview deployment.
 - [ ] WS-MICRO-006 — Confirm isolated Preview D1 ID and PREVIEW_DB_ISOLATED setting from existing evidence.
@@ -405,3 +405,14 @@ These additions close Website Studio-specific acceptance details from Global Mas
 
 ## P. Append-only reconciliation additions from owner-supplied ZERO TO FINAL roadmap (25-Nov-2026)
 - [ ] WS-MICRO-271 — Run a site-type functional acceptance matrix for generated Website Studio projects covering business, portfolio, gaming/esports, e-commerce, blog/news and landing-page outputs. For each supported type, verify the generated site's actual navigation, primary actions/buttons, links, forms and relevant integrations in exported and independently hosted output; record working, blocked and unsupported behavior separately so a visual template/preview cannot pass as a functional website.
+
+
+### Execution checkpoint — 2026-12-14 — WS-MICRO-003
+- **Completed:** WS-MICRO-003 — inspected GitHub Actions for the exact current PR #13 head.
+- **PR #13 head SHA:** `00e1fbe0031d865414809fef484b769375b9d915`.
+- **Pull-request event:** no workflow run returned for this exact SHA.
+- **Push event:** workflow run #2631 / ID `49321200520`, “Website Studio feature branch validation”, completed with conclusion **SUCCESS**.
+- **Jobs:** one job, `test-and-build`, completed **SUCCESS**. Every reported step succeeded, including regression tests, production asset build and protected Cloudflare Preview smoke test.
+- **Interpretation:** CI is green for this exact head. This does not resolve PR #13 mergeability or prove manual Android/mobile/accessibility acceptance.
+- **Safety:** read-only GitHub inspection and audit-branch documentation only. No application source, CI configuration, D1, Cloudflare settings, deployment, Production/main, PR merge, Nexus resources or paid services changed. Strict ₹0 maintained.
+- **Next pointer:** `WS-MICRO-004` — confirm current Preview deployment ID and deployed commit without creating a deployment.
