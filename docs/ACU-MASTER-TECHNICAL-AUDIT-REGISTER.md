@@ -308,3 +308,11 @@ Tree response: truncated=false.
 - This records exactly what has been inspected across Cloudflare, GitHub, Production main, active Website Studio branch, source files, tests, migrations, PRs and D1; it explicitly distinguishes inventory/title-level review from line-level review.
 - Honest status: substantial partial audit only; every repository file/every code line is NOT yet checked. Resume first with remaining studio helper modules, then detailed API/Worker/scripts/workflows/config/docs review.
 - No production/preview writes, code patch, settings change, merge or deployment.
+
+
+## Checkpoint 011 — 2026-12-14
+- Detailed source review completed for six remaining helper modules on active Website Studio branch: `website-autosave.js`, `website-history.js`, `website-urls.js`, `website-links.js`, `zip-download.js`, and `zip-import.js`.
+- Findings and edge-case/test gaps are recorded in `docs/ACU-AUDIT-CHECKPOINT-011-2026-12-14.md` (commit `ae279fed3a7862e6c4965caf08abf9ca03d0ddd1`).
+- Notable follow-up: autosave persists the whole website object; verify sanitization at every writer/callsite before Owner Key migration can be marked complete. History snapshots are reference-based; large-object immutability/memory behavior needs tests. ZIP importer has strict size/path/CRC/content sanitization, but parser/archive/mobile browser edge cases still need execution tests.
+- Six source files reviewed; matching tests/callsites not yet fully traced; no tests executed in this checkpoint.
+- Full-system audit remains NOT COMPLETE. No source edits, Preview/Production writes, Cloudflare config changes, merge, deployment, or spending.
