@@ -878,3 +878,14 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - No code/resource/database/payment mutation, ₹0. Full audit incomplete.
 
 **Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-061-2026-12-14.md
+
+
+## Checkpoint 062 — Generation quota and contact rate-limit migrations 0003–0004
+
+- Reviewed migration 0003 (blob 14628c68aba63654a50bc0b31de49ec5fe8ea8fc): anonymous daily salted-IP generation quota; cleanup/retention still undefined. Reviewed migration 0004 (blob 4ab7cf47f01e7ba7b2832884d598262d409f89f8): per-project/IP/UTC-hour contact counter; app cap 5/hour; cleanup/retention undefined.
+- Reviewed `_generation-quota.js`: anonymous limit 10/day via CF-Connecting-IP; signed-in quotas use account generation limits/subscription entitlements and can debit/refund credit ledger.
+- Reviewed `generate.js`: only Gemini provider implemented; 5,000-char idea cap, 64KiB request, 45s timeout, 16,384 output-token cap in full modes. Gemini API key use can incur costs; app quota is not a provider billing cap. Under strict ₹0, do not live-call provider or enable until Google free-tier/billing state and explicit cost gate are confirmed.
+- Contact submit tests: 20 cases; generation quota tests: 5 cases. Mock/unit tests only; no live D1/provider acceptance.
+- No migration/API/provider/DB/config/deploy mutation, ₹0. Full audit incomplete.
+
+**Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-062-2026-12-14.md
