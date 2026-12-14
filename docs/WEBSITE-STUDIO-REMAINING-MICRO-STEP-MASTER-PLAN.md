@@ -548,3 +548,11 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - 76 active-branch test files were listed; focused assertion names were inspected. This is not equivalent to full 134-row closure or manual/browser/device/owner acceptance.
 - No original task status changed; no task marked DONE. Only audit docs changed; strict ₹0; Production/main/D1 untouched.
 - **WS-MICRO-010 remains IN PROGRESS; last completed WS-MICRO-009; authoritative next pointer WS-MICRO-010.**
+
+
+### Execution checkpoint — 2026-12-14 — WS-MICRO-010 continued (still IN PROGRESS)
+- Resolved exact Owner Inbox/contact route paths using the active branch recursive tree and fetched each source file; mapped published-site Worker/quota tests, performance/privacy telemetry contract and destructive-action safeguards.
+- Evidence Matrix commit 19ae5dbbf9b1716175ab4df7b5fba02337115a92; blob d63c6d842ae4a071baea75b8d3766bd7e6c64eaa.
+- Checkpoint file: docs/ACU-AUDIT-CHECKPOINT-099-2026-12-14.md.
+- No fresh tests or device acceptance claimed. No original task status changed; no task marked DONE. Only audit docs changed; strict ₹0; Production/main/D1 untouched.
+- **WS-MICRO-010 remains IN PROGRESS; last completed WS-MICRO-009; authoritative next pointer WS-MICRO-010.**
