@@ -13,7 +13,7 @@
 ### Initial mapping artifact
 - File: `docs/WEBSITE-STUDIO-TASK-EVIDENCE-MATRIX-2026-12-14.md`
 - It contains one row for each of 134 XREF references, preserving all 131 unique original Task IDs and duplicate SEC occurrences.
-- Matrix blob SHA at creation: pending read-back verification.
+- Matrix blob SHA after read-back: `11d716977caca34f3574e4fe9c8e4a720ffb3e8e`; 134 XREF rows confirmed.
 
 ### Coverage findings
 - 134 source task rows / 131 unique original IDs.
