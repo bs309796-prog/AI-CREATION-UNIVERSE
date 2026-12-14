@@ -817,3 +817,13 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - No code, production, D1, Access, DNS, R2, PR, branch or deployment mutation; ₹0. Audit incomplete.
 
 **Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-055-2026-12-14.md
+
+
+## Checkpoint 056 — Payment retry and refund migration review 0022–0023
+
+- Expanded branch inventory: `security/ws-sec-001-session-owner-key-vault` HEAD caab9ec5e1e88e5a15c70788d43f882af07cf012 has 188 blobs, 17 docs, 72 tests, 24 API files, 17 migrations, 41 src files; contains additional owner-key vault, accessibility, editor, import and Preview isolation tests. Its relationship to canonical branch/PR is still to be reconciled.
+- Reviewed migration 0022 (blob a7e5ec7fa4d35a5146f321a77f19b21938cd043c): rebuilds payment attempts to permit multiple attempts per order; old rows get attempt_number=1; adds tenant/order/attempt uniqueness and indexes. Application must enforce concurrent attempt numbering and preserve stock reservation.
+- Reviewed migration 0023 (blob 5c74bdaada6a73e812e8d3d7455d5ea016b9cd3f): adds refund identifiers/status/amount/idempotency/failure fields and tenant-scoped partial unique indexes. Application must cap refunds at captured/remaining amount and enforce currency/concurrency.
+- Both migration entries are present in both Preview ledgers; no migration executed. No production/source/resource mutation, ₹0. Audit remains incomplete.
+
+**Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-056-2026-12-14.md
