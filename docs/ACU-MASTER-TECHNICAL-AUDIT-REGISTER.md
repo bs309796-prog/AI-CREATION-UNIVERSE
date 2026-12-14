@@ -1162,3 +1162,13 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Preview `env_vars` is empty; `PREVIEW_DB_ISOLATED` is absent. GitHub code search and inspected Wrangler config, build workflow, package scripts, key tests and API code showed no use/requirement for this flag in those paths. The separate D1 binding is the verified isolation mechanism; do not add an ungrounded flag.
 - WS-MICRO-006 DONE; authoritative next pointer WS-MICRO-007 — confirm Production DB is excluded from all test/write paths. No changes were made during this read-only step. Strict ₹0 maintained.
 - Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-088-2026-12-14.md`; creation commit `eab9b3daa6ed75bbc4edccd53723737088f05bc0`.
+
+
+## Checkpoint 089 — 2026-12-14 — WS-MICRO-007 DONE
+- All 10 repository test files inspected. D1-dependent tests use in-memory/fake `env.DB`; external Cloudflare API calls are mocked; no test binds a real Cloudflare D1.
+- Sole GitHub Actions workflow runs install, `npm test`, and `npm run build`; no D1 CLI, migrations, Cloudflare DB credentials, or deployment write commands. `package.json` uses `node --test` and `vite build`.
+- Wrangler keeps Production `acu-main-db` (`7748e174-b1ff-4d00-ae99-33155bd2dafb`) at top-level and Preview `acu-website-studio-preview-db` (`d353b7b8-01b4-4cd4-a779-7a5eefdc2729`) in `env.preview`; Cloudflare project bindings are distinct.
+- Production runtime APIs intentionally use `env.DB` for live user operations. This is expected; CI/test and Preview paths are isolated from Production D1.
+- No Production D1 reads/writes or any D1 mutation were performed. Strict ₹0.
+- WS-MICRO-007 DONE; next pointer WS-MICRO-008 — reconcile historical task register rows and duplicate IDs.
+- Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-089-2026-12-14.md`; creation commit `89b6e764c02fc5054cb95ed82f3ed1d92f9738c6`.
