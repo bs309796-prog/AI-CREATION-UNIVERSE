@@ -530,3 +530,12 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - Export anchor/object URL tests do not prove desktop/Android extraction; focused security tests do not replace full threat-model, penetration-style or supply-chain acceptance. No task status changed.
 - No application source/tests, original task register, Production/main, D1 data, Cloudflare configuration, secrets, DNS or paid resources changed. Strict ₹0. Audit commits may trigger automatic Access-protected Preview with isolated D1 only.
 - **WS-MICRO-010 remains IN PROGRESS. Last completed WS-MICRO-009. Authoritative next pointer remains WS-MICRO-010.**
+
+
+### Execution checkpoint — 2026-12-14 — WS-MICRO-010 continued (still IN PROGRESS)
+- Added assertion-level mapping for editor workflow feedback/help, accessibility controls, layers/multi-selection, precision inputs, autosave/history and Preview D1 health/isolation tests.
+- Matrix update commit: `f13331d50ed73d3e872ef720bea6006c4b9f047d`; blob SHA: `fb841d5d2c5c9ff80ae80923e180003c56f3c4a7`.
+- Exact feature HEAD `00e1fbe0031d865414809fef484b769375b9d915` has historical successful push run #2631 / `49321200520`; no new test run was initiated. Mobile/screen-reader/runtime/owner acceptance remains open.
+- Checkpoint: `docs/ACU-AUDIT-CHECKPOINT-097-2026-12-14.md`.
+- No original task status changed; no task marked DONE. Only audit docs changed; strict ₹0 and Production/main/D1 untouched.
+- **WS-MICRO-010 remains IN PROGRESS; last completed WS-MICRO-009; authoritative next pointer WS-MICRO-010.**
