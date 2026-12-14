@@ -11,8 +11,8 @@ Scope: Website Studio only; no Game Studio/Nexus implementation.
 4. `docs/WEBSITE-STUDIO-IMPLEMENTATION-TRACEABILITY.md` on `website-studio-completion`.
 5. `docs/WEBSITE-STUDIO-REMAINING-MICRO-STEP-MASTER-PLAN.md`, original 249 steps.
 
-## Source limitation
-The raw standalone four-part 25-Nov original document was not present in the current audit branch's repository tree or the `website-studio-completion` branch docs listing. The Unified Roadmap v1.1 claims to consolidate it and is used as the current available master index. Therefore this audit is a detailed reconciliation against the consolidated roadmap and v2.0, not a certified raw-source line-by-line comparison. If the exact four-part source is later recovered, compare it and append only genuinely missing requirements.
+## Source provenance and limitation
+On 14-Dec-2026 the owner supplied the complete four-part `AI CREATION UNIVERSE — ZERO TO FINAL MASTER DEVELOPMENT ROADMAP` dated 25-Nov-2026 directly in conversation. This is the source used for the present reconciliation; it is not claimed to be a repository attachment or independently recovered file. The Website Studio requirements in the supplied text were compared against the 270-step plan. The separate archived Global Master Roadmap and Unified Roadmap/Product Plan were also used as cross-checks.
 
 ## Coverage findings — existing 249 steps already cover
 - Editor UX, page/section editing, visual controls, drag/drop, header/footer, responsive preview, code editing, undo/redo.
@@ -105,3 +105,31 @@ Compared the four-part archived Global Master Development Roadmap against the ex
 - Website Studio scope only. No unrelated Studios, general marketplace, payments, payouts, or other global roadmap modules added.
 - Strict ₹0, Preview isolation, Production safety and owner-approval gates remain unchanged.
 - Next pointer: WS-MICRO-003.
+
+
+## Addendum — Owner-supplied original ZERO TO FINAL roadmap (25-Nov-2026)
+
+### Existing Website Studio coverage confirmed
+- Prompt-based website generation and HTML/CSS/JS editing/output: 077, 155–160, 253.
+- Website categories (business, portfolio, gaming/esports, e-commerce, blog/news, landing): 250; generated-site login/registration: 255.
+- Visual editing, drag/drop, responsive preview, undo/redo, save/reopen and version/recovery: 060–097, 136–154.
+- Functional buttons/links/forms, contact/lead forms, API/database integration and Owner Inbox: 070, 172, 188–190, 256–257.
+- Export HTML/CSS/JS/ZIP, independent operation, SEO and publishing/update/domain lifecycle: 174–211, 242–244, 262, 264–265.
+- AI provider architecture/fallback groundwork, project-aware assistant and safe revisions: 163–173, 252, 266.
+- Accounts, project ownership, backup, security, privacy, admin/owner controls, monitoring and final acceptance: 136–154, 212–249, 267–270.
+
+### Explicitly excluded from this Website Studio-only execution plan
+The 25-Nov roadmap also contains Game Studio, App Studio/Android APK-AAB, platform-wide subscription/payment/credits, general multi-Studio asset marketplace and broader final ACU launch requirements. These are not missing Website Studio tasks and must not be mixed into this Website Studio micro-plan. Their future sequencing remains governed by the global roadmap and the owner's Website Studio-first rule.
+
+### One distinct Website Studio gap appended
+| Requirement from 25-Nov source | Prior coverage | Result |
+|---|---|---|
+| Verify each supported website type as a genuinely functional generated/exported/hosted site—not merely a visual template—with its navigation, primary actions, buttons, links, forms and relevant integrations tested | Component-level interaction, generated-code runtime and hosted-site checks existed (070, 172, 265), but no explicit per-site-type functional acceptance matrix existed | WS-MICRO-271 added, pending |
+
+### Reconciliation result
+- The owner-supplied 25-Nov Website Studio scope has now been compared with the 270-step plan.
+- Exactly one distinct standalone Website Studio acceptance step was missing and appended as WS-MICRO-271; existing IDs 001–270 are unchanged.
+- The plan now contains 271 steps: 249 original + 22 append-only additions.
+- Steps 013 and 014 record source provenance and the completed scope comparison; 015 retains the traceability-gap register. These are documentation/audit steps only.
+- Next pointer remains WS-MICRO-003. WS-MICRO-271 is pending; no implementation step is marked DONE by this reconciliation.
+- No Game Studio, App Studio, Nexus, platform-wide payment activation or paid infrastructure task was added.
