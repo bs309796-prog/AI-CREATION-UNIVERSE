@@ -484,3 +484,11 @@ Tree response: truncated=false.
 - Worker inventory returns only bhagat-ai; no deployed ACU published-sites/shared-hosting Worker appears. Access app exists with owner-email and CI service-token policies. R2 still returns 403/error 10042 requiring activation; strict ₹0 means do not activate.
 - Full audit remains NOT COMPLETE. No code, DB rows/schema, Cloudflare settings, Access policies, secrets, DNS, PRs, deployments or paid resources were changed.
 - Full evidence and exact next queue: `docs/ACU-AUDIT-CHECKPOINT-028-2026-12-14.md`.
+
+
+## Checkpoint 029 — 14 December 2026 (active editor credential and API source review)
+- Saved `docs/ACU-AUDIT-CHECKPOINT-029-2026-12-14.md` (checkpoint commit `9ee2d1cc3890066f61083d936a70061fcbc66ecb`).
+- Direct active-editor source/test inspection confirms Owner Keys are still written into browser localStorage: cloud-project index entries preserve `ownerKey`; current-project autosave serializes the entire project. The in-memory vault and safe projection helpers exist, but active autosave/directory writes do not use the projections. The autosave test explicitly expects the Owner Key to be persisted. High-priority security/privacy defect; preserve recoverability during remediation.
+- Rechecked `account/me.js` GET performs an upsert/write; public-origin helper allows absent Origin; media quota uses caller-controlled X-Forwarded-For fallback, request-path CREATE TABLE, and debits quota before provider readiness; Store `archive_product` returns raw reply without the verified-origin CORS wrapper. Store customer PII retention/deletion remains open.
+- No code/tests/DB/config/PR/deployment/paid resource changed. Full audit remains NOT COMPLETE.
+- Detailed source locations, impact and exact queue: `docs/ACU-AUDIT-CHECKPOINT-029-2026-12-14.md`.
