@@ -28,3 +28,11 @@
 - WS-MICRO-006: DONE.
 - Last completed: WS-MICRO-006.
 - Authoritative next step: WS-MICRO-007 — confirm Production DB is excluded from all test/write paths; do not mutate it.
+
+
+## Correction — 2026-12-14 — Active development branch evidence supersedes earlier flag finding
+- The earlier checkpoint inspected only the smaller audit branch and incorrectly concluded that `PREVIEW_DB_ISOLATED` was absent from source. The authoritative active development branch `website-studio-step1-editor-accessibility` (head `00e1fbe0031d865414809fef484b769375b9d915`) contains `env.preview.vars.PREVIEW_DB_ISOLATED = "true"` in `wrangler.jsonc`.
+- `functions/api/_contact.js` checks exact `env.PREVIEW_DB_ISOLATED === "true"` for hash/branch Preview hosts. `tests/preview-database-isolation.test.js` and `tests/preview-db-guard.test.js` assert the flag and separate Preview D1 config.
+- Cloudflare Access app `*.ai-creation-universe.pages.dev` exists with owner-email Allow and CI Service Auth policies. The documented protection prerequisite is therefore represented in the current Access configuration.
+- Cloudflare project-level Preview `env_vars` is empty, and no deployment from the active development branch was found in the current deployment list. Therefore source config is confirmed, but active-branch runtime deployment proof remains pending. The successful audit-branch Preview deployment is not proof of the active feature branch flag.
+- This correction supersedes the earlier statement in this checkpoint that the flag was absent/not required. No Cloudflare or source changes were made during this correction.
