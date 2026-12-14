@@ -403,3 +403,18 @@ Tree response: truncated=false.
 - Gemini/Workers AI real provider credentials and media output are not runtime-verified. Preview health 200 is not binding identity proof.
 - No writes/deploys/merges/spend. Full audit remains NOT COMPLETE.
 - Details: docs/ACU-AUDIT-CHECKPOINT-020-2026-12-14.md (commit 2c1028deca1738ab6060af5b1e4cd52cb8df2be3).
+
+
+## 12. Checkpoint 021 — 14 December 2026 (fresh GitHub/Cloudflare re-read)
+- Reconfirmed repository main HEAD `c32960650dac9eae2e090fe61e84fbf76b81aa57`, active Website Studio branch HEAD `95fc48f117dcd23eccbe19f7da0652ac23a1eadd`, and dedicated audit branch `acu-master-audit-2026-12-14`.
+- GitHub returned 21 branches; active feature tree is 213 entries / 197 file blobs / 16 directories; Production main tree is 61 entries / 49 file blobs / 12 directories.
+- PR #13 remains OPEN/DRAFT/UNMERGED and GitHub reports mergeable=false. Open draft PRs #6, #7, #14, #15, #16 remain separate, unmerged workstreams. PR #17 Nexus separation was merged to main on 11 Dec.
+- Exact-head Actions run #2624 / ID `49129124295` on `95fc48f`: 688 tests passed, 0 failed, 0 skipped; Vite build and protected feature Preview smoke passed.
+- Exact active feature Preview deployment `27166c16-36fb-421d-93d2-5afee9252b00` was fetched directly: branch `website-studio-step1-editor-accessibility`, SHA `95fc48f`, successful build/deploy, dedicated Preview D1 `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`, `PREVIEW_DB_ISOLATED=true`, AI binding present.
+- Project-wide Preview defaults still report Production D1 `7748e174-b1ff-4d00-ae99-33155bd2dafb`. Latest audit-branch Preview `fb69856e-796e-4bef-a053-89ded41a0130` is bound to Production D1 and lacks the isolation flag. Audit Preview must remain read-only; do not perform API/write/manual runtime tests there.
+- Cloudflare Access app for `*.ai-creation-universe.pages.dev` exists (24h session); detailed policy and live access acceptance still pending.
+- Read-only D1 schema query confirms Website Studio Preview DB has Cloud/Blog/Media/Store/Billing/Quota objects and Store stock triggers. Production `acu-main-db` still contains legacy Nexus tables as well as older contact tables; preserve them and reconcile against Nexus migration/preservation records before any deletion.
+- R2 listing remains blocked by HTTP 403/error 10042 (account-level activation required); strict ₹0 means do not activate. Worker inventory shows only `bhagat-ai`, not a deployed published-sites Worker. KV inventory shows `nexus-profile-media`.
+- Reconfirmed high-priority incomplete items: WS-SEC-001 Owner Key persistence/session migration; cloud-project save owner/wrong-key inbox hash inconsistency; Store archive CORS wrapper, stock reservation/trigger/concurrency and PII-retention review; account/me GET write semantics; missing-Origin/Preview hostname edge cases; payment PR/migration dependency reconciliation; real AI/media provider availability; raw 25-Nov roadmap retrieval and requirement traceability.
+- Full code audit remains NOT COMPLETE; no completion percentage is authorized. Full details: `docs/ACU-AUDIT-CHECKPOINT-021-2026-12-14.md`.
+- This checkpoint and the detailed note were saved on the dedicated audit branch. No Production source/data/config, secrets, DNS, Access policies, paid services, PR state or Production deployment were changed.
