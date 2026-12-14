@@ -978,3 +978,15 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Billing still has only plans listing; no purchase/webhook/credit-grant handler. No DB/content/provider/domain mutation, ₹0. Full audit incomplete.
 
 **Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-071-2026-12-14.md
+
+
+## Checkpoint 072 — 14 December 2026 (Storefront source review, payment-branch divergence and live Preview binding)
+- Saved `docs/ACU-AUDIT-CHECKPOINT-072-2026-12-14.md` on the dedicated audit branch.
+- Reconfirmed active Step 1 head `95fc48f117dcd23eccbe19f7da0652ac23a1eadd`, recursive tree 213 entries / 197 blobs, 24 API routes, 17 migrations and 76 tests; exact-head GitHub Actions run #2624 / ID `49129124295` succeeded, including tests, build and Preview smoke job.
+- PR #13 remains OPEN/DRAFT/UNMERGED and mergeable=false. PR #14, #15 and #16 are separate OPEN/DRAFT payment workstreams based on `website-studio-completion` / each other, not integrated into active Step 1. PR #15/#16 carry migrations 0001–0027 and payment/refund/webhook APIs; PR #14 carries migrations 0001–0025.
+- Reviewed active Step 1 Store handler, Store admin helpers, storefront migration 0013, order-rate migration 0014, account mapping migration 0016, tax migration 0017 and Store tests. Active branch Store currently implements catalog/category/settings, COD-only checkout, order lifecycle and tax snapshots. Online payment/refund/webhook behavior is not established on the active Step 1 branch. Automated Store tests are mock-D1 tests; real isolated Preview acceptance remains open.
+- Cloudflare confirms exact Feature Preview deployment `27166c16-36fb-421d-93d2-5afee9252b00` uses isolated Website Studio Preview D1 and `PREVIEW_DB_ISOLATED=true`. Project-level Preview and audit-branch Preview still bind Production `acu-main-db`; keep those URLs read-only.
+- Read-only schema listing shows payment/refund tables in both Preview databases; exact `d1_migrations` row reconciliation against each branch's migrations 0001–0027 remains a next action.
+- Unified Master Roadmap states it preserves the original 25-Nov roadmap, but the original roadmap was not found as a standalone file in current main/docs listing or repository text search. Original-source retrieval/traceability remains open.
+- No source, D1, Cloudflare settings, secrets, Access policies, DNS, PRs, production deployments or paid resources changed. Full audit remains INCOMPLETE.
+- Next: reconcile Store/payment branch diffs and dependencies; verify exact migration ledger rows; continue remaining API/source reviews and original-roadmap traceability.
