@@ -40,3 +40,11 @@ Scope: GitHub complete-tree inventory, historical control documents, current PR/
 ## Safety
 - All Cloudflare reads in this checkpoint were GET or read-only D1 SELECT statements. No D1 write, migration, binding/config update, Access policy update, R2 activation, merge, deployment or spending was performed by the audit.
 - Full audit remains NOT COMPLETE. Do not claim a completion percentage or final ETA until every source area, history record and acceptance gate is reconciled.
+
+## Correction — deployment-specific Preview binding verified (14 Dec 2026)
+The earlier statement that the active Website Studio Preview deployment itself uses Production D1 was too broad. Direct read-only GET of the exact active branch deployment `27166c16-36fb-421d-93d2-5afee9252b00` confirms:
+- branch `website-studio-step1-editor-accessibility`, commit `95fc48f117dcd23eccbe19f7da0652ac23a1eadd`;
+- DB binding is the dedicated Preview D1 `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`;
+- `PREVIEW_DB_ISOLATED=true`;
+- AI binding exists; deployment succeeded.
+The project-wide Preview environment configuration readback still lists Production D1, and the audit-branch docs-only Preview deployment `6cdf3490-17f9-4693-8eda-fbd3f7640a6d` is confirmed bound to Production D1 with no Preview isolation variable. Therefore: the active Website Studio feature Preview is isolated by its exact deployment metadata; the project-level/default Preview config and audit-branch Preview remain unsafe for API writes. Do not use the audit-branch Preview for API/runtime testing. This deployment-specific correction supersedes the broad claim above; no Preview writes were performed.
