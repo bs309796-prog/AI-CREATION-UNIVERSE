@@ -633,3 +633,14 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Read-only only; no tests executed, no data/config/deploy/PR changes or spending. Full audit NOT COMPLETE.
 
 **Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-039-2026-12-14.md`
+
+
+## Checkpoint 040 — Active UI Owner Key persistence dataflow
+
+- Confirmed active `WebsiteStudio.jsx` persists Owner Key in `acu-website-cloud-project-index`: initialization retains `item.ownerKey`, `rememberCloudProject` copies it, and the active effect writes raw cloudProjects JSON. Safe `stripCloudProjectCredentials` helper exists but is not wired into this writer.
+- Confirmed current-project autosave calls `persistCurrentWebsite`, which JSON.stringify's the entire website object; active comments identify Owner Key as part of current website. Safe `stripOwnerCredential` helper is not wired into this writer.
+- In-memory vault/session-load helper correctly keeps session key in module memory and blanks returned editor key, but normal cloud load reattaches `website.ownerKey` and rememberCloudProject persists it.
+- High-priority credential-at-rest defect remains confirmed. Do not clear local storage blindly; preserve recoverability and migrate to session-only credential flow with re-entry and integration tests.
+- Read-only review; no tests run or changes to source/production. Full audit NOT COMPLETE.
+
+**Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-040-2026-12-14.md`
