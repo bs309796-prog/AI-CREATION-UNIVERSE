@@ -680,3 +680,15 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Read-only; no tests or external changes. Full audit NOT COMPLETE.
 
 **Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-043-2026-12-14.md`
+
+
+## Checkpoint 044 — Shared domains/rollback, account APIs, billing, Store and Blog API
+
+- Shared-domain validates hostname and owner hash; provider calls server-side; primary switch batches; rollback validates immutable release and verifies active pointer against D1 primary.
+- Account project listing is JWT/user scoped; billing returns allowlisted public plan fields. Account claim-project has SELECT→conditional UPDATE but no changed-row acknowledgement; concurrent claim can report false success. It also parses unbounded request.json.
+- Store uses public-origin verification, 64KB streamed body cap, CF-Connecting-IP-only COD rate limit, project-scoped data, COD-only orders, safe status transitions. Found archive_product uses raw reply() instead of origin-aware send(), likely missing CORS. COD PII retention policy remains open.
+- Blog API project scoped; bounded body and owner/platform auth; UI Markdown safety in prior checkpoint.
+- Exact 25-Nov original roadmap not found in current conversation/Library search; later repo roadmap cannot replace it.
+- Read-only; no mutations or spending. Full audit NOT COMPLETE.
+
+**Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-044-2026-12-14.md`
