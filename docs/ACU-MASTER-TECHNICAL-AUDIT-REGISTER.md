@@ -1154,3 +1154,11 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - `PREVIEW_DB_ISOLATED` remains absent and is explicitly pending verification in WS-MICRO-006. WS-MICRO-007 must still independently confirm Production D1 exclusion from all test/write paths.
 - WS-MICRO-005 marked DONE; authoritative next pointer WS-MICRO-006.
 - Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-087-2026-12-14.md`; creation commit `6f1d809736cbc6bb7c35fa2b9412a1f172470faa`.
+
+
+## Checkpoint 088 — 2026-12-14 — WS-MICRO-006 DONE
+- Cloudflare Pages Preview `DB` binding and Wrangler `env.preview.d1_databases.DB` both point to `acu-website-studio-preview-db` UUID `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`; Production remains `acu-main-db` UUID `7748e174-b1ff-4d00-ae99-33155bd2dafb`.
+- Latest successful Preview deployment `d8654bd2-3540-4518-ba20-d527ddf1dbd8` reports the isolated Preview D1 UUID.
+- Preview `env_vars` is empty; `PREVIEW_DB_ISOLATED` is absent. GitHub code search and inspected Wrangler config, build workflow, package scripts, key tests and API code showed no use/requirement for this flag in those paths. The separate D1 binding is the verified isolation mechanism; do not add an ungrounded flag.
+- WS-MICRO-006 DONE; authoritative next pointer WS-MICRO-007 — confirm Production DB is excluded from all test/write paths. No changes were made during this read-only step. Strict ₹0 maintained.
+- Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-088-2026-12-14.md`; creation commit `eab9b3daa6ed75bbc4edccd53723737088f05bc0`.
