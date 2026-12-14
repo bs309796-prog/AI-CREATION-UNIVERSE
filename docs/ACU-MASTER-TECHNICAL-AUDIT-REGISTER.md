@@ -1013,3 +1013,14 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Migration 0018 and media path depend on R2. Strict ₹0 means no R2 activation; media persistence remains blocked pending an approved free path.
 - No code, tests, migrations, D1, Cloudflare config, R2, secrets, Access, DNS, PR, deployment or paid resource changed. Full audit remains INCOMPLETE.
 - Next: complete PR #16 Store API route/test review, compare payment branches against PR #13, audit R2 media dependencies and continue remaining platform/API files and original-roadmap traceability.
+
+
+## Checkpoint 075 — 14 December 2026 (media API guard and payment-branch integration delta)
+- Saved `docs/ACU-AUDIT-CHECKPOINT-075-2026-12-14.md` after comparing active Step 1 source with PR #16.
+- Active Step 1 media API has a Preview D1 isolation guard, but still uses caller-influenceable `X-Forwarded-For` fallback for quota identity, request-path `CREATE TABLE IF NOT EXISTS`, and `request.json()` after only checking declared Content-Length (no independent streamed-body bound). These previously known media hardening items remain open.
+- PR #16's `functions/api/media.js` lacks the Preview isolation guard present in active Step 1; do not merge it wholesale or regress the guard.
+- Active Step 1 WebsiteStudio source has no Razorpay/payment/refund UI. PR #16 has online checkout/setup/ledger/refund UI and 24 Store/payment actions with 30 Store tests; it remains a separate branch.
+- PR #16 payment activation requires `PAYMENT_ENCRYPTION_KEY`, `PAYMENT_ACTIVATION_ALLOWED=true`, and test/live gates. Exact isolated Feature Preview deployment does not expose these env vars; no payment activation or provider call was attempted.
+- Pages project-wide Preview config still has empty env_vars and binds Production D1. Production secret values returned by Cloudflare API are redacted; do not interpret blank values as proof of absence.
+- Strict ₹0 maintained; no generation, D1 write, R2, secret, Cloudflare setting, source, PR, deployment, DNS or paid resource changed. Full audit remains INCOMPLETE.
+- Next: finish PR #16 Store API/test review; trace and remediate legacy webhook route before payment release; harden active media API; verify whether R2 media migration 0018 has a real API/Worker consumer; continue remaining full-source and original-roadmap reconciliation.
