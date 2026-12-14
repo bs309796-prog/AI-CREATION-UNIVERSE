@@ -366,10 +366,10 @@ These additions close Website Studio-specific acceptance details from Global Mas
 
 ## Current pointer and append-only progress log
 
-- **Next step:** `WS-MICRO-003`
-- **Current step:** none started under this plan.
-- **Last completed step:** WS-MICRO-002 (PR #13 state refreshed; merge conflict reported).
-- **Last updated:** 14 December 2026 (four-part Global Master Roadmap reconciliation; WS-MICRO-268–270 appended).
+- **Next step:** `WS-MICRO-004`
+- **Current step:** none started; WS-MICRO-003 completed.
+- **Last completed step:** WS-MICRO-003 (exact-head Actions run and all job conclusions inspected).
+- **Last updated:** 14 December 2026 (WS-MICRO-003 exact-head CI audit completed; next pointer WS-MICRO-004).
 - **Evidence log:** no new implementation or product acceptance work was performed by creating this plan.
 
 | Date | Step | Result | Evidence / commit | Next pointer |
