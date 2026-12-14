@@ -1135,3 +1135,11 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - WS-MICRO-004 marked complete; authoritative next pointer WS-MICRO-005.
 - Cloudflare read-only GET requests only; no deployment, settings, binding, D1, source, PR, Production/main, DNS, secrets, Nexus or paid-resource changes. Strict ₹0.
 - Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-085-2026-12-14.md`; creation commit `2664151821105eabe00a7970629f3521036d669f`.
+
+
+## Checkpoint 086 — 2026-12-14 — WS-MICRO-005 BLOCKED
+- Cloudflare Pages project-level settings confirm Preview `DB` and Production `DB` both point to D1 UUID `7748e174-b1ff-4d00-ae99-33155bd2dafb`; both environments share Wrangler config hash `c08d1953d3a754e4451cdaf3b82864fab94b78e38c8003b35e1b88a0e8d829f0`.
+- Cloudflare D1 list identifies the shared UUID as `acu-main-db`, version `production`. Preview env vars are empty; `PREVIEW_DB_ISOLATED` is absent.
+- Preview is therefore configured against the Production D1 database. WS-MICRO-005 cannot be marked complete; it is BLOCKED pending an explicitly authorized, verified isolated Preview D1 target and safe configuration change. No billable resource activation is authorized.
+- Read-only GET requests only; no D1 SQL/data access, binding/settings change, deployment, source, PR, Production/main, DNS, secrets, Nexus or paid-resource changes. Strict ₹0.
+- Current pointer remains WS-MICRO-005. Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-086-2026-12-14.md`; creation commit `efbf94f92a65598965558e4296fd44f09734524f`.
