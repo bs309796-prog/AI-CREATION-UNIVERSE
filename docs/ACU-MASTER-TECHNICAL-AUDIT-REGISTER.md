@@ -1200,3 +1200,14 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Many task-specific source/test/runtime/owner links remain unverified. Step 010 stays IN PROGRESS; pointer remains WS-MICRO-010. Do not advance until each task row is mapped or has an explicit gap/acceptance state.
 - No application source/tests, original task register, Production/main, D1 data, Cloudflare config, secrets, DNS or paid resources changed. Strict ₹0.
 - Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-092-2026-12-14.md`; initial creation commit `5489aa213fcbb11634c4bbb18ec0777ca461a562`.
+
+
+## Checkpoint 093 — 2026-12-14 — WS-MICRO-010 continued (IN PROGRESS)
+- Continued active-head source/test inspection at development commit `00e1fbe0031d865414809fef484b769375b9d915`.
+- Verified exact source/test pairs and blob SHAs for media library/API, HTML/ZIP import, ZIP export/structured metadata, Blog CMS, account/session/Owner Key, autosave/history/layer selection, accessibility/performance diagnostics, and public-origin/CSRF boundary. Detailed paths and boundaries are recorded in the appended section of `docs/WEBSITE-STUDIO-TASK-EVIDENCE-MATRIX-2026-12-14.md`.
+- Matrix update commit `2bee3defb334aa27dc8880a95859e1f95c3d06b0`; read-back blob SHA `5133fd150699cc428b1443f63fa262e8041e7ca9`.
+- Account API route paths are nested under `functions/api/account/`; focused test file is `tests/account-api.test.js`. The earlier attempted flat path was incorrect; no absence is inferred.
+- Evidence remains feature-family mapping, not complete assertion-level mapping of every XREF. Runtime/Preview, browser/device, manual, security and owner acceptance remain separate. No task status changed; no task marked DONE.
+- WS-MICRO-010 remains IN PROGRESS; last completed WS-MICRO-009; authoritative next pointer WS-MICRO-010.
+- Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-093-2026-12-14.md`; creation commit `1e16a2898c49cb1bd76b62d4e27340c8915de427`.
+- Audit-doc commits may auto-trigger Pages Preview. Preview D1 is isolated and Access-protected; no active-feature-branch runtime acceptance is implied. No application code/tests, original task register, Production/main, D1 data, Cloudflare config, secrets, DNS or paid services changed. Strict ₹0.
