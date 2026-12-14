@@ -47,7 +47,7 @@
 ## A. Baseline, scope and traceability
 
 - [x] WS-MICRO-001 — Freeze the current Website Studio source baseline and record exact branch/HEAD. Evidence: development branch `website-studio-completion` HEAD `b7ac97d67f432ae4d47eed06fd119b2854947a68`; PR #13 head `website-studio-step1-editor-accessibility` HEAD `ef1c67dfa486f8a59ceba3ccd437649fcd49ee47` (OPEN/DRAFT/UNMERGED). Fetched 2026-12-14.
-- [ ] WS-MICRO-002 — Re-fetch PR #13 state, head SHA, base SHA and mergeability.
+- [x] WS-MICRO-002 — Re-fetch PR #13 state, head SHA, base SHA and mergeability. Evidence: PR #13 OPEN/DRAFT/UNMERGED; GitHub `mergeable=false`, `mergeable_state=dirty`; base-ref SHA discrepancy recorded in checkpoint.
 - [ ] WS-MICRO-003 — Re-fetch latest exact-head GitHub Actions run and all job conclusions.
 - [ ] WS-MICRO-004 — Confirm current Preview deployment ID and deployed commit without creating a deployment.
 - [ ] WS-MICRO-005 — Reconcile Preview project-level DB binding drift before any further Preview deployment.
@@ -359,8 +359,8 @@ These steps were added after comparing the 249-step plan against Phase 1A–1F o
 
 - **Next step:** `WS-MICRO-001`
 - **Current step:** none started under this plan.
-- **Last completed step:** WS-MICRO-001 (baseline frozen; source-only inspection).
-- **Last updated:** 14 December 2026 (WS-MICRO-001 baseline refresh).
+- **Last completed step:** WS-MICRO-002 (PR #13 state refreshed; merge conflict reported).
+- **Last updated:** 14 December 2026 (WS-MICRO-002 PR state refresh).
 - **Evidence log:** no new implementation or product acceptance work was performed by creating this plan.
 
 | Date | Step | Result | Evidence / commit | Next pointer |
@@ -373,3 +373,11 @@ These steps were added after comparing the 249-step plan against Phase 1A–1F o
 - **PR #13:** OPEN / DRAFT / UNMERGED; head `ef1c67dfa486f8a59ceba3ccd437649fcd49ee47`; base `website-studio-completion` at `b7ac97d67f432ae4d47eed06fd119b2854947a68`.
 - **No source code, CI, D1, Cloudflare settings, Preview/Production deployment, Production main, PR merge, Nexus resources or paid services changed.**
 - **Next pointer:** WS-MICRO-002.
+
+
+### Execution checkpoint — 2026-12-14 — WS-MICRO-002
+- **Completed:** WS-MICRO-002 — refreshed PR #13 metadata and mergeability.
+- PR #13 is OPEN / DRAFT / UNMERGED; head branch `website-studio-step1-editor-accessibility`, current recorded head at inspection `08ba92e90658906775ca4394d9cd91d93a4a637e`.
+- PR metadata reports base SHA `ea64302a4664d9fa7622058ba9af2b5696a6c72e`; the live `website-studio-completion` branch endpoint reports tip `b7ac97d67f432ae4d47eed06fd119b2854947a68`. This discrepancy is recorded for reconciliation, not silently normalized.
+- GitHub reports `mergeable=false`, `mergeable_state=dirty`; treat PR as conflict-blocked. **Do not merge.**
+- Next pointer: `WS-MICRO-003` — inspect exact-head CI/workflow runs and job conclusions.
