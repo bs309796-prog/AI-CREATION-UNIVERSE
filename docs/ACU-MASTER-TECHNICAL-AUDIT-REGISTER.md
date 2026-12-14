@@ -755,3 +755,14 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - No PR edits, merges, rebases, reruns or deployments. No Production changes; ₹0. Full audit INCOMPLETE.
 
 **Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-050-2026-12-14.md`
+
+
+## Checkpoint 051 — Live Cloudflare Pages deployments and D1 schema/migration reconciliation
+
+- Live Pages inventory: ACU project linked to ACU repo/main; build `npm run build` → `dist`; Preview branches include all. Production deploy remains 11-Dec main SHA `c32960650dac9eae2e090fe61e84fbf76b81aa57`, successful.
+- Current audit-branch Preview deploy `b5e9dbab-8751-42cd-9ae9-0ef274eadde5` succeeded but binds DB to Production `acu-main-db`; AI binding present; Preview env vars empty. Do not run write-capable API tests on this broad Preview URL; middleware guard is not isolation.
+- Live D1 SELECT: Production DB has legacy Nexus + contact tables and `test_check`, no migration ledger; Website Studio Preview DB ledger is 0001–0027; Shared Hosting Preview ledger is 0001–0025 (0026/0027 missing). Production DB is not Website Studio-schema-ready.
+- D1 SELECT metadata showed changed_db=false, rows_written=0. Nexus remains separate Pages/repo/D1; live Pages setting has production deployments enabled.
+- No mutations, migrations, settings/deployments, secrets, DNS or spending; ₹0. Full audit INCOMPLETE.
+
+**Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-051-2026-12-14.md`
