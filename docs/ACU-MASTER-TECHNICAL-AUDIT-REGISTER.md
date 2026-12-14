@@ -334,3 +334,11 @@ Tree response: truncated=false.
 - Blog/Store routes only partially reviewed; no full route-level pass or tests yet.
 - Details: `docs/ACU-AUDIT-CHECKPOINT-013-2026-12-14.md` (commit `76716bf6e7626e3c0913b713fd63c2cbdf232f3d`).
 - No code edits, tests, D1 writes, Cloudflare mutations, merge, deployment, or spending. Full audit remains NOT COMPLETE.
+
+
+## Checkpoint 014 — 2026-12-14
+- Full source pass completed for `functions/api/website-blog.js` and `functions/api/website-store.js` (GET/POST/OPTIONS and helper logic).
+- Blog: published-only public reads, verified-origin gating, bounded input, owner/platform-user authorization, tenant-scoped CRUD and cursor pagination are present. Migration uniqueness/indexes, platform-session semantics and rendered Markdown safety still need test/review.
+- Store: COD-only checkout, server-side price/tax/shipping calculation, bounded cart, IP rate limit, project-scoped owner CRUD and conditional order transitions are present. Follow-ups: `archive_product` bypasses CORS `send` wrapper; inventory reservation/decrement not visible in handler (inspect triggers/migrations); rate-limit consumes attempts before cart validation; customer PII retention/privacy controls need review.
+- Findings: `docs/ACU-AUDIT-CHECKPOINT-014-2026-12-14.md` (commit `050d13f20407a2561bb02fbc9b3edc26f7df9fa3`).
+- No tests run, code changes, D1 writes, Cloudflare mutations, merge, deployment, or spend. Full audit remains NOT COMPLETE.
