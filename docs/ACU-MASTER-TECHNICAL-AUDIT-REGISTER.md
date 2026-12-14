@@ -1034,3 +1034,18 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - PR #13 remains open/draft/unmerged at 95fc48f117dcd23eccbe19f7da0652ac23a1eadd; exact-head Actions run 49129124295 passed tests, build and Preview smoke test. Production main remains c32960650dac9eae2e090fe61e84fbf76b81aa57.
 - Overall Website Studio remains NOT COMPLETE; final acceptance and full line-by-line/source-to-roadmap audit remain pending. No completion percentage assigned.
 - No product source, D1, Cloudflare configuration, production, PR, deployment or paid resource changed.
+
+
+## Checkpoint 077 — Master roadmap reconciliation and live Website Studio state (2026-12-14)
+- Added `docs/ACU-AUDIT-CHECKPOINT-077-2026-12-14.md` in commit `981304dfc08e9ce572f0d07b17cccd66be29002c`.
+- Re-read Unified Master Roadmap v1.1, Master Product Plan v2.0, Website Studio Completion Plan, Development Control Ledger, Granular Master Task Register and Final Six-Step Tracker.
+- Original standalone 25-Nov ZERO TO FINAL MASTER DEVELOPMENT ROADMAP was not located in the active branch tree or searched personal Library. Unified Roadmap states it consolidates the original and preserves unlisted requirements; standalone line-by-line reconciliation remains open.
+- Active Step 1 branch HEAD `95fc48f117dcd23eccbe19f7da0652ac23a1eadd`; PR #13 remains OPEN/DRAFT/unmerged; exact-head Actions run #2624 / ID `49129124295` SUCCESS.
+- Exact Step 1 Preview deployment `27166c16-36fb-421d-93d2-5afee9252b00` SUCCESS on the exact active HEAD, with isolated D1 `d353b7b8-01b4-4cd4-a779-7a5eefdc2729` and `PREVIEW_DB_ISOLATED=true`.
+- Pages project-level Preview configuration currently reads DB binding as Production D1 `7748e174-b1ff-4d00-ae99-33155bd2dafb`, conflicting with the exact deployment snapshot and active branch wrangler.jsonc. Reconcile before any future Preview deployment; no config was changed.
+- D1 inventory: isolated Website Studio Preview DB has 34 tables and migrations 0001–0027; Production D1 has 15 observed tables and no d1_migrations/Website Blog/Store/Cloud Project/Media tables in its current inventory. Production remains untouched.
+- Active branch tree has 213 entries, 197 blobs, 16 dirs, 24 API route/helper files, 17 migrations, 76 test files.
+- Store active API is COD-only; online gateway/refund PRs #14–#16 remain separate Draft/unmerged. Blog API supports draft/published/archived, categories, search and pagination; scheduled publish engine is not evidenced. Store/Blog tests use mocked/fake D1.
+- Granular task register has 126 rows and no DONE rows; distribution: 62 IMPLEMENTED—UNVERIFIED, 15 IN PROGRESS, 33 PENDING, 2 BLOCKED, 11 CI VALIDATED, 1 CI VERIFIED, 2 AUTOMATED PASS/RUNTIME PENDING. Register reuses WS-SEC-001/002/003 IDs; unique-ID correction is required. No overall percentage assigned.
+- No source, test, migration, PR, Production D1/config/deployment, DNS, secret, R2, payment or paid resource changed. Strict ₹0 preserved.
+- Next: continue route-by-route Store/Blog and remaining API review; reconcile Preview binding drift; fix task-ID duplication in documentation; recover original 25-Nov file if owner has a copy; continue Step 1 only.
