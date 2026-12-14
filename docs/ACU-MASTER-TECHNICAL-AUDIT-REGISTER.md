@@ -793,3 +793,14 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - No code/production/DB/settings/Access/PR/DNS/R2 changes, no migrations, ₹0. Full audit remains incomplete.
 
 **Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-053-2026-12-14.md
+
+
+## Checkpoint 054 — Migration branch divergence and SQL review 0018–0019
+
+- Compared migration trees: main has 0001–0002; Step 1 editor branch has 0001–0017; website-studio-completion has 0001–0025; website-store-financial-ledger has 0001–0027. Live Website Studio Preview ledger is 0001–0027; Shared Hosting Preview 0001–0025.
+- Thus Step 1 branch lacks 0018–0025; website-studio-completion lacks 0026–0027; live DBs differ by environment. PR #13 targets website-studio-completion while its head has only migrations 0001–0017; do not merge until branch topology is reconciled.
+- Reviewed 0018 media library and 0019 payment accounts on website-studio-completion. Static SQL structure/constraints appear coherent; follow-ups include MIME/hash/R2 ownership/orphan checks and proof of encrypted secret handling/key rotation/tenant authorization/activation gate.
+- Library search for exact 25-Nov original roadmap title/date returned no matching file; 30-Nov repo plan says it supplements original, not replaces it.
+- Read-only only; no source/PR/branch/Production/D1/Pages/Access/secret/DNS/R2 changes, no migrations, ₹0. Full audit remains incomplete.
+
+**Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-054-2026-12-14.md
