@@ -492,3 +492,13 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - **Status:** WS-MICRO-005 DONE — project configuration and successful deployed Preview both prove database separation.
 - **Safety:** no Production D1 SQL/data writes, no Production binding change, no secret value access/change, no main-branch commit, PR merge, DNS change, paid resource creation or payment activation. Strict ₹0 maintained.
 - **Next pointer:** `WS-MICRO-006` — confirm isolated Preview D1 ID and `PREVIEW_DB_ISOLATED` setting from existing evidence.
+
+
+### Execution checkpoint — 2026-12-14 — WS-MICRO-010 continued (still IN PROGRESS)
+- Extended `docs/WEBSITE-STUDIO-TASK-EVIDENCE-MATRIX-2026-12-14.md` with verified source/test path pairs and exact blob SHAs for Media Library/media API, HTML/ZIP import, ZIP export/structured metadata, Blog CMS, account/session/Owner Key, autosave/history/layer selection, accessibility/performance diagnostics and public-origin/CSRF boundary.
+- Corrected account route lookup: handlers are nested under `functions/api/account/` (`me.js`, `projects.js`, `claim-project.js`); focused tests are in `tests/account-api.test.js`.
+- Matrix update commit: `2bee3defb334aa27dc8880a95859e1f95c3d06b0`; matrix blob SHA after read-back: `5133fd150699cc428b1443f63fa262e8041e7ca9`.
+- Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-093-2026-12-14.md`; creation commit: `1e16a2898c49cb1bd76b62d4e27340c8915de427`.
+- Evidence boundary: source/test existence and feature-family association are recorded, but assertion-level mapping for every XREF, current-head CI/runtime per row, browser/device/manual acceptance and owner approval remain outstanding. No original task status changed and no task marked DONE.
+- Audit-doc commit can trigger automatic Pages Preview build; Preview D1 remains isolated and Access-protected. This does not prove active feature-branch runtime. No application source/tests, original task register, Production/main, D1 data, Cloudflare configuration, secrets, DNS or paid resources changed. Strict ₹0.
+- **WS-MICRO-010 remains IN PROGRESS. Last completed: WS-MICRO-009. Authoritative next pointer remains WS-MICRO-010.**
