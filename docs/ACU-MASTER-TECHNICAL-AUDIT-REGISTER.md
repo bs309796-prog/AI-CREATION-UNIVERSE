@@ -446,3 +446,10 @@ Tree response: truncated=false.
 - Confirmed cloud-project save can desynchronize Owner Inbox hash when an account-authenticated owner submits a syntactically valid but wrong Owner Key: contact-owner hash changes while cloud-project hash does not.
 - Found published-sites Worker OPTIONS preflight calls `contactOptions()` without the required `{request, env}` argument; scheduled contact/release retention is not operational because the Worker is not deployed. Store customer PII has no inspected retention/deletion policy.
 - No code/runtime/DB/config/PR/deployment changes. Full audit remains NOT COMPLETE.
+
+
+## Checkpoint 026 — 14 December 2026
+- Added `docs/ACU-AUDIT-CHECKPOINT-026-2026-12-14.md` to preserve the current audit position and exact next work queue at the user's request.
+- Reconfirmed the audit is still NOT COMPLETE: active branch tree inventory and exact-head CI are known, but not every active-branch blob, test, commit diff, editor line, or live integration has been reviewed/accepted.
+- Consolidated already documented security, cloud-project/Inbox integrity, media, Blog scheduling, ZIP import, Store privacy, publishing/deletion, Worker, provider/₹0, branch divergence and D1 migration-parity findings.
+- Documentation-only commit on the dedicated audit branch; no product or production state changed.
