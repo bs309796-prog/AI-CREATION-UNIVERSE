@@ -502,3 +502,13 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - Evidence boundary: source/test existence and feature-family association are recorded, but assertion-level mapping for every XREF, current-head CI/runtime per row, browser/device/manual acceptance and owner approval remain outstanding. No original task status changed and no task marked DONE.
 - Audit-doc commit can trigger automatic Pages Preview build; Preview D1 remains isolated and Access-protected. This does not prove active feature-branch runtime. No application source/tests, original task register, Production/main, D1 data, Cloudflare configuration, secrets, DNS or paid resources changed. Strict ₹0.
 - **WS-MICRO-010 remains IN PROGRESS. Last completed: WS-MICRO-009. Authoritative next pointer remains WS-MICRO-010.**
+
+
+### Execution checkpoint — 2026-12-14 — WS-MICRO-010 continued (still IN PROGRESS)
+- Extended the evidence matrix with editor/UI, navigation, page/section interactions, keyboard/touch accessibility, import preview, media markup, Blog admin and Store admin/API test mappings from active development commit `00e1fbe0031d865414809fef484b769375b9d915`.
+- Matrix commit: `95cb621b5f404d0201d6bfbacf430ab406ce04b5`; read-back blob SHA: `b3420c9efab52bdd5949da27a32c85d635e9f9d0`.
+- Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-094-2026-12-14.md`; creation commit: `388d93695a6dee7edd297ed562e1ac6a63c8fdb6`.
+- The active branch test tree contains 76 files. Some plausible standalone test filenames are absent; this is only a filename observation, not evidence that integrated UI behavior is absent.
+- Test path existence does not establish assertion-level coverage for every granular task, Preview/runtime behavior, real-device/browser/screen-reader acceptance or Owner approval. Store payment/refund/carrier/compliance/notification requirements remain pending.
+- No original task status changed. No application source/tests, original register, Production/main, D1 data, Cloudflare settings, secrets, DNS or paid services changed. Audit-doc commit may trigger an automatic Access-protected Preview build against isolated Preview D1. Strict ₹0.
+- **WS-MICRO-010 remains IN PROGRESS. Last completed WS-MICRO-009. Authoritative next pointer remains WS-MICRO-010.**
