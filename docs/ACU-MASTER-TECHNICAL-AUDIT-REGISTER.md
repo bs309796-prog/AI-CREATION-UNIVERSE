@@ -889,3 +889,12 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - No migration/API/provider/DB/config/deploy mutation, ₹0. Full audit incomplete.
 
 **Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-062-2026-12-14.md
+
+
+## Checkpoint 063 — Shared hosting and publish quota migrations 0005–0006
+
+- Reviewed migration 0005 (blob c1b0b17c2cc1b64d61226f548cf5164c7ede5b7b): release manifests, site settings, platform/custom domain registry, verification/TLS states and one-primary-domain index. App must enforce current_release_id project ownership, hostname/slug normalization and object-store cleanup ordering.
+- Reviewed migration 0006 (blob ebfd3ff77c605436ce63dfccf5c6886e6f39fed7): per-project publish quota counter; app controls cap/window/retention.
+- Both depend on migration 0002 and are in Preview schema. Production main lacks Website Studio schema; R2 remains blocked. No migration/resource changes, ₹0. Full audit incomplete.
+
+**Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-063-2026-12-14.md
