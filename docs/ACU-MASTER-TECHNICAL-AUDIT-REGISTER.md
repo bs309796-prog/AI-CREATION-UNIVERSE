@@ -267,3 +267,12 @@ Tree response: truncated=false.
 - Public Store COD checkout currently accepts requests with no Origin header through the shared origin helper (rate-limited); review abuse policy.
 - Preview hostname guard uses substring matching rather than exact/dot-boundary suffix validation.
 - Reviewed active editor persistence/preview, key cloud API paths, all Functions endpoints at interface/security level, Preview/Access provisioning scripts, Worker, CI workflows and ZIP safety helpers. Full line-by-line audit remains in progress; no code/config/Production changes.
+
+
+## Checkpoint 006 — 2026-12-14
+- Fresh live Cloudflare/D1 + active editor reconciliation: `docs/ACU-AUDIT-CHECKPOINT-006-2026-12-14.md` (commit 0475734b910d4a9c4f525aff3522186e901fea32).
+- Current Pages API read-back: latest Preview deployment `fb644499-4373-4526-b798-3e3e96462186`; project Preview and deployment `DB` binding both report Production D1 UUID `7748e174-b1ff-4d00-ae99-33155bd2dafb`, while dedicated Preview D1 is `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`. Preview env_vars read-back empty. Effective runtime isolation flag remains unverified; no write test.
+- Read-only D1 schema inventory: Production has 15 app tables plus _cf_KV; Website Studio Preview has 35 app tables plus _cf_KV and applied migrations 0001–0027. Active PR #13 source includes migrations 0001–0017 only.
+- Reconciled stale DB diary pointer: source now routes the Cloud Project shortcut Open flow through the verified session vault and clears Owner Key from loaded in-memory project; this does not complete WS-SEC-001 because autosave/index/history and other owner-only flows still use project Owner Key.
+- Test gap confirmed: account-owner + wrong-but-well-formed Owner Key cloud save case is not covered; missing-Origin COD order case not covered; Preview tests assert a boolean, not live DB identity.
+- Full audit still NOT COMPLETE; no Production/Preview writes, no code/config change, no PR merge/deploy initiated.
