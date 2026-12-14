@@ -539,3 +539,12 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - Checkpoint: `docs/ACU-AUDIT-CHECKPOINT-097-2026-12-14.md`.
 - No original task status changed; no task marked DONE. Only audit docs changed; strict ₹0 and Production/main/D1 untouched.
 - **WS-MICRO-010 remains IN PROGRESS; last completed WS-MICRO-009; authoritative next pointer WS-MICRO-010.**
+
+
+### Execution checkpoint — 2026-12-14 — WS-MICRO-010 continued (still IN PROGRESS)
+- Added assertion-level mapping for Owner Inbox/contact submit, custom domain verification/removal, shared-host Worker routing, performance diagnostics/budget, safe URL/renderer boundaries and Preview Access/middleware/smoke policies.
+- Matrix commit `75b941ca794819becb81db6bf4fe10dc2cb02b5e`; blob `d6c760af0bec61042d06bc7618ca6a881beaa42f`.
+- Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-098-2026-12-14.md`.
+- 76 active-branch test files were listed; focused assertion names were inspected. This is not equivalent to full 134-row closure or manual/browser/device/owner acceptance.
+- No original task status changed; no task marked DONE. Only audit docs changed; strict ₹0; Production/main/D1 untouched.
+- **WS-MICRO-010 remains IN PROGRESS; last completed WS-MICRO-009; authoritative next pointer WS-MICRO-010.**
