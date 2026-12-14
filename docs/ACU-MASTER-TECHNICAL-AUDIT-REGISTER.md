@@ -453,3 +453,13 @@ Tree response: truncated=false.
 - Reconfirmed the audit is still NOT COMPLETE: active branch tree inventory and exact-head CI are known, but not every active-branch blob, test, commit diff, editor line, or live integration has been reviewed/accepted.
 - Consolidated already documented security, cloud-project/Inbox integrity, media, Blog scheduling, ZIP import, Store privacy, publishing/deletion, Worker, provider/₹0, branch divergence and D1 migration-parity findings.
 - Documentation-only commit on the dedicated audit branch; no product or production state changed.
+
+
+## Checkpoint 027 — 14 December 2026
+- Added `docs/ACU-AUDIT-CHECKPOINT-027-2026-12-14.md` after fresh read-only GitHub and Cloudflare checks.
+- Reconfirmed active feature branch tree: 197 blobs, 24 API routes, 17 migrations and 76 test files; exact-head CI #2624 remains 688/688 passing.
+- Reconfirmed all 21 branches and open PRs #6, #7, #13, #14, #15 and #16 remain separate draft workstreams; PR #13 changes 138 files and is not mergeable.
+- Fresh Cloudflare GET confirms the Pages project-wide Preview DB binding is Production D1, and the current audit-branch Preview deployment also binds Production D1. Do not run mutating tests on audit-branch Preview. The exact active feature Preview remains isolated on dedicated Website Studio Preview D1.
+- Reconfirmed the cloud-project save Owner Key / Owner Inbox hash desynchronization path, account/me GET write-on-read, no-Origin origin-guard behavior, media quota/DDL/X-Forwarded-For concerns, and non-deployed published-sites Worker retention.
+- No code, tests, migrations, D1 data, Cloudflare settings, secrets, Access policies, DNS, PR states, production deployments or paid resources changed. Full audit remains NOT COMPLETE.
+- Full details: `docs/ACU-AUDIT-CHECKPOINT-027-2026-12-14.md` (checkpoint commit `227c9ea9961acad1ab60d6dfc1a8df11c61542da`).
