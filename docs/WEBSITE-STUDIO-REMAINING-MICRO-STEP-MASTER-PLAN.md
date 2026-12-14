@@ -366,10 +366,10 @@ These additions close Website Studio-specific acceptance details from Global Mas
 
 ## Current pointer and append-only progress log
 
-- **Next step:** `WS-MICRO-005`
-- **Current step:** none started; WS-MICRO-004 completed.
+- **Next step:** `WS-MICRO-005` (BLOCKED — Preview DB binding points to production database; owner-approved safe remediation required).
+- **Current step:** WS-MICRO-005 investigated; BLOCKED, not completed.
 - **Last completed step:** WS-MICRO-004 (current Preview deployment ID and deployed commit confirmed read-only).
-- **Last updated:** 14 December 2026 (WS-MICRO-004 Preview deployment identity confirmed; next pointer WS-MICRO-005).
+- **Last updated:** 14 December 2026 (WS-MICRO-005 drift investigation; unsafe shared DB binding confirmed; pointer remains WS-MICRO-005).
 - **Evidence log:** no new implementation or product acceptance work was performed by creating this plan.
 
 | Date | Step | Result | Evidence / commit | Next pointer |
@@ -428,3 +428,14 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - A prior successful Preview deployment `596c0669-3bf9-45b2-a717-af6a50ceb804` was also inspected; it corresponds to commit `87ed92eaead8b2e2d57613e457a127d0f14bb2a1`, but is older than the current newest deployment.
 - **Safety:** Cloudflare GET/list/detail reads only; no settings, bindings, D1 data, source, Production/main, PR, deployment, DNS, secrets, Nexus or paid services changed. Strict ₹0 maintained.
 - **Next pointer:** `WS-MICRO-005` — reconcile Preview project-level DB binding drift before any further Preview deployment.
+
+
+### Execution checkpoint — 2026-12-14 — WS-MICRO-005 (BLOCKED)
+- **Started:** WS-MICRO-005 — reconcile Preview project-level DB binding drift before any further Preview deployment.
+- **Read-only project settings result:** Pages project `ai-creation-universe` has `deployment_configs.preview.d1_databases.DB.id = 7748e174-b1ff-4d00-ae99-33155bd2dafb`; `deployment_configs.production.d1_databases.DB.id` is the exact same UUID. Both environments also report the same Wrangler config hash `c08d1953d3a754e4451cdaf3b82864fab94b78e38c8003b35e1b88a0e8d829f0`.
+- **Database identity:** Cloudflare D1 list confirms UUID `7748e174-b1ff-4d00-ae99-33155bd2dafb` is named `acu-main-db` and has version `production`.
+- **Environment variable:** Preview `env_vars` is empty; `PREVIEW_DB_ISOLATED` is absent.
+- **Conclusion:** Preview and Production are configured to use the same production database `acu-main-db`. This is a confirmed isolation failure/risk, not merely a stale deployment snapshot. Step 005 cannot be marked DONE because drift is not safely remediated.
+- **Blocked reason:** The safe remedy requires an explicitly authorized, verified isolated Preview D1 database and coordinated project-level binding/configuration change. Existing owner rules prohibit configuration changes or billable resource activation without explicit approval. No safe Preview database ID is currently proven by this read-only inspection.
+- **Safety:** Cloudflare GET requests only. No D1 SQL/data read/write, no project settings or bindings changed, no deployment created, no source/PR/Production/main/DNS/secrets/Nexus or paid resources changed. Strict ₹0 maintained.
+- **Authoritative pointer:** remains `WS-MICRO-005` (BLOCKED). Do not proceed to Preview deployment or D1 writes. WS-MICRO-006/007 depend on proving isolated Preview and Production exclusion.
