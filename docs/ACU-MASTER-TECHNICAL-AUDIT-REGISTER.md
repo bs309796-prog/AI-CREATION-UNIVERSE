@@ -548,3 +548,13 @@ Tree response: truncated=false.
 - Cloud project save strips Owner Key and stores version history; account auth and Owner Key are separated. Delete appears not to remove shared-hosting D1 metadata tables (site_domains/site_releases/site_settings/shared_publish_limits) while success text implies hosting records deleted. Verify FK/schema and clean up safely. R2 deletion precedes D1 deletion, so partial failure recovery needs testing. Legacy snapshots may contain Owner Key and restore returns snapshot JSON; inspect migration/rehydration path.
 - No provider calls, Pages publish, D1/R2 writes, project deletion, migrations, PR/merge/deployment/config/secret/Access/DNS changes or spending. Full audit remains NOT COMPLETE.
 - Next: add/review tests for media limits/quota, duplicate publish paths, pending deployment semantics, cloud deletion cleanup/partial failure/legacy credential snapshots; continue route/UI/Cloudflare/master-plan audit.
+
+## Checkpoint 036 — 14 December 2026 (account, billing, inbox claim and domain APIs)
+- Saved `docs/ACU-AUDIT-CHECKPOINT-036-2026-12-14.md` (commit `c38a93ab31f6b99ec8d556efdb8ccd1667e6e483`).
+- Account profile GET performs an INSERT/UPSERT write on every read; platform JWT and Preview isolation are checked first. Account projects query is owner-scoped and excludes Owner Key.
+- Account project claim has a possible race: after SELECT, conditional UPDATE can affect zero rows if another user claims first, but handler does not verify changed-row count and may report success. Add atomic claim acknowledgement and concurrency test.
+- Public billing catalogue selects only safe public fields and validates numeric values; no raw entitlements/payment secrets selected.
+- Contact inbox claim uses bounded body, hashed Owner Key, idempotent same-key activation and rejects different-key conflict.
+- Pages per-site custom domain and Cloudflare for SaaS shared custom domain are separate implementations. Pages tests mock provider/D1; no real DNS/TLS/API evidence. Shared domain requires zone/token/CNAME/D1/migration 0008, feature flags, owner verification, published shared site, reserved-hostname checks and max five domains; compensation exists if provider create succeeds but D1 persist fails.
+- Preview health is readiness only, not authentication. Exact account/shared-domain test paths from the initial batch need confirmation.
+- No tests or D1/Cloudflare/domain mutations, migrations, PR/merge/deployment/config/secret/Access/DNS changes or spending. Full audit remains NOT COMPLETE.
