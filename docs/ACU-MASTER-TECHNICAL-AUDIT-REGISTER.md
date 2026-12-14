@@ -395,3 +395,11 @@ Tree response: truncated=false.
 - CI #2624 (688/688, build + protected feature Preview smoke) does not validate these unintegrated persistence paths at runtime.
 - No code changes or credential migration performed. Full audit remains NOT COMPLETE.
 - Details: docs/ACU-AUDIT-CHECKPOINT-019-2026-12-14.md (commit c04b690fb5639e57ee03db13b533c2acf6cb28eb).
+
+
+## Checkpoint 020 — 14 December 2026
+- Inventoried all 12 remaining top-level API modules with exact line counts and performed an initial static signal pass: quotas, cloud-project, contact-submit, custom-domain, generation, media, preview-health, publish/shared-publish, rollback and shared-domain.
+- Initial review confirms bounded request sizes and several auth/origin/Preview guards; full line-by-line authorization, tenant SQL, concurrency, error/CORS and migration cross-check remains pending.
+- Gemini/Workers AI real provider credentials and media output are not runtime-verified. Preview health 200 is not binding identity proof.
+- No writes/deploys/merges/spend. Full audit remains NOT COMPLETE.
+- Details: docs/ACU-AUDIT-CHECKPOINT-020-2026-12-14.md (commit 2c1028deca1738ab6060af5b1e4cd52cb8df2be3).
