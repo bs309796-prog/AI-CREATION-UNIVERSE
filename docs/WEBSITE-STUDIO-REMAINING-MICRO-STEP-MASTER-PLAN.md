@@ -55,7 +55,7 @@
 - [x] WS-MICRO-007 — Confirm Production DB is excluded from all test/Preview write paths; do not mutate it. Evidence: all 10 repository test files use in-memory/fake D1 bindings or no D1; no real Production DB credentials, D1 CLI execution, or migration commands in `package.json` or the sole GitHub Actions workflow (`npm test`, `npm run build` only); Cloudflare Preview binding and Wrangler `env.preview` point to isolated D1 `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`, while Production binding remains `acu-main-db`. Production application runtime still intentionally uses its Production `env.DB` for live user data; that is not a test path. No Production DB access or writes performed in this step.
 - [x] WS-MICRO-008 — Reconcile the current historical register with all appended task rows and duplicate IDs. Evidence from active branch website-studio-step1-editor-accessibility, register blob 4cde83b3fd89f862930a25fce3663b0c05720c06: 126 baseline rows + 8 appended rows = 134; 131 unique IDs; only collisions are WS-SEC-001, WS-SEC-002, WS-SEC-003 (each appears twice with distinct requirement text). Appended rows: WS-ACC-023–027 (five new unique IDs) plus the three SEC collisions. Statuses: 19 IN PROGRESS, 66 IMPLEMENTED—UNVERIFIED, 2 AUTOMATED PASS/RUNTIME PENDING, 33 PENDING, 11 CI VALIDATED, 2 BLOCKED, 1 CI VERIFIED, 0 DONE. Preserve both historical rows; do not renumber or delete. Step 009 will create the unique-ID crosswalk.
 - [x] WS-MICRO-009 — Create a unique-ID crosswalk for every existing WS task without renumbering history. Evidence: `docs/WEBSITE-STUDIO-TASK-ID-CROSSWALK-2026-12-14.md` contains 134 unique audit row references `WS-XREF-001`–`WS-XREF-134`, preserves all 134 original task rows/IDs, and maps the three SEC collision pairs separately. Source register blob SHA pinned in crosswalk; no source task ID was modified.
-- [ ] WS-MICRO-010 — Map each WS task to exact source files, tests, runtime evidence and owner acceptance.
+- [ ] WS-MICRO-010 — Map each WS task to exact source files, tests, runtime evidence and owner acceptance. (IN PROGRESS) Initial evidence matrix saved at `docs/WEBSITE-STUDIO-TASK-EVIDENCE-MATRIX-2026-12-14.md`. Current lower-bound mapping from source register/control records: 134 rows / 131 unique IDs; exact source paths directly cited for 5 unique IDs, exact test paths directly cited for 2; related source/test references in adjacent control records for 16/13 IDs; CI/Preview phrases in 58; owner/manual acceptance phrases in 42. Remaining task-level source/test/runtime/owner links require validation; do not close this step or infer missing evidence.
 - [x] WS-MICRO-011 — Map Phase B requirements from Unified Roadmap to granular tasks. Evidence: `docs/WEBSITE-STUDIO-MASTER-PLAN-TRACEABILITY-AUDIT-2026-12-14.md`.
 - [x] WS-MICRO-012 — Map Master Product Plan v2.0 requirements to granular tasks. Evidence: `docs/WEBSITE-STUDIO-MASTER-PLAN-TRACEABILITY-AUDIT-2026-12-14.md`.
 - [x] WS-MICRO-013 — Record source provenance: owner supplied the complete 25-Nov ZERO TO FINAL MASTER DEVELOPMENT ROADMAP in the 14-Dec-2026 conversation; it is not represented as a repository attachment.
@@ -429,6 +429,16 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - **Safety:** Cloudflare GET/list/detail reads only; no settings, bindings, D1 data, source, Production/main, PR, deployment, DNS, secrets, Nexus or paid services changed. Strict ₹0 maintained.
 - **Next pointer:** `WS-MICRO-005` — reconcile Preview project-level DB binding drift before any further Preview deployment.
 
+
+### Execution checkpoint — 2026-12-14 — WS-MICRO-010 IN PROGRESS
+- Read active-branch task register, implementation traceability, completion plan, development control DB and ledger, plus current source-tree inventory.
+- Initial mapping artifact: docs/WEBSITE-STUDIO-TASK-EVIDENCE-MATRIX-2026-12-14.md; 134 XREF rows and 131 unique original Task IDs.
+- Lower-bound evidence coverage: exact source paths directly cited in task-row evidence for 5 unique IDs; exact test paths directly cited for 2; related source/test paths in adjacent control-document context for 16/13; CI/Preview/runtime phrases in 58; owner/manual/device acceptance phrases in 42.
+- These counts are evidence-reference coverage only, not implementation/completion rates. Most tasks still lack a task-specific, validated source/test/runtime/owner mapping. Continue mapping family-by-family and verify files before closing WS-MICRO-010.
+- Source inventory at active branch head: 45 src files, 24 API routes, 76 tests, 17 migrations, 6 scripts.
+- No application code, tests, original task register, Production/main, D1 data, Cloudflare binding, secrets, DNS or paid resources changed.
+- **Status:** WS-MICRO-010 IN PROGRESS; do not advance pointer.
+- **Authoritative next pointer:** WS-MICRO-010.
 
 ### Execution checkpoint — 2026-12-14 — WS-MICRO-009 DONE
 - Created docs/WEBSITE-STUDIO-TASK-ID-CROSSWALK-2026-12-14.md on the audit branch.
