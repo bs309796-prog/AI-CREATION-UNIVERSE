@@ -1232,3 +1232,13 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-095-2026-12-14.md`.
 - No task status changed; no task marked DONE. Runtime/device/owner acceptance remains separate. Only audit docs changed; no application code/tests, original register, Production/main, D1 data, Cloudflare settings, secrets, DNS or paid resources changed. Strict ₹0.
 - WS-MICRO-010 remains IN PROGRESS; last completed WS-MICRO-009; authoritative next pointer WS-MICRO-010.
+
+
+## Checkpoint 096 — 2026-12-14 — WS-MICRO-010 continued (IN PROGRESS)
+- Added assertion-level mapping for account/cloud project lifecycle, Owner Key credential handling, ZIP download, structured SEO metadata, public-origin/CORS and imported-form safety tests.
+- Exact paths and blob SHAs, named assertions and acceptance limits are recorded in the Evidence Matrix.
+- Remaining boundaries include cross-device sync, teams/trash, Android/desktop ZIP extraction, complete SEO crawler acceptance, analytics/consent, full security threat model, penetration-style testing, supply-chain scan and incident response.
+- Matrix update commit: `e4b51b6d1575cd6dbde4f85df4a41daa2e652203`; blob SHA `cec0d00d328931b6a2e0031e1fd96c9a77603721`.
+- Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-096-2026-12-14.md`.
+- No task status changed; no task marked DONE. Only audit docs changed. Strict ₹0; Production/main and Production D1 remain untouched.
+- WS-MICRO-010 remains IN PROGRESS; last completed WS-MICRO-009; authoritative next pointer WS-MICRO-010.
