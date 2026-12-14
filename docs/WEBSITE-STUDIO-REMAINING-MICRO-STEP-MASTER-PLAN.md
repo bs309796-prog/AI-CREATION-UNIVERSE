@@ -355,17 +355,27 @@ These steps were added after comparing the 249-step plan against Phase 1A–1F o
 - [ ] WS-MICRO-266 — Verify the project-aware Website Studio assistant supports project-context questions, code explanations, suggestions, conversation history and safe edit proposals with diff, confirmation and rollback.
 - [ ] WS-MICRO-267 — Verify Owner Inbox pagination and CSV export across large result sets, with formula-safe output, tenant isolation, per-message delete/export, retention and privacy controls.
 
+
+## O. Append-only reconciliation additions from Global Master Development Roadmap (14-Dec-2026)
+
+These additions close Website Studio-specific acceptance details from Global Master Development Roadmap Parts 1 and 4. They do not expand into unrelated ACU platform or other Studio implementation. Existing steps remain unchanged.
+
+- [ ] WS-MICRO-268 — Verify Website Studio feature-status disclosures across editor/help/publishing surfaces: distinguish LIVE, PREVIEW, EXPERIMENTAL, PLANNED and UNAVAILABLE accurately; ensure screenshots, demos, buttons and help text never imply an unintegrated capability is live.
+- [ ] WS-MICRO-269 — Verify every Website Studio project, usage, quota, save, deployment and publishing status/metric shown to a creator is backed by the correct real project/server/deployment record; test empty, stale, unavailable and error states and prohibit fabricated counts, activity, success or earnings.
+- [ ] WS-MICRO-270 — Verify core Website Studio workflows degrade gracefully on lower-powered Android/mobile devices: startup/editor responsiveness, canvas and panel interactions, large-project behavior, memory/resource pressure, loading/recovery and touch usability; record device-level measurements and limits without hiding unavailable functionality.
+
 ## Current pointer and append-only progress log
 
-- **Next step:** `WS-MICRO-001`
+- **Next step:** `WS-MICRO-003`
 - **Current step:** none started under this plan.
 - **Last completed step:** WS-MICRO-002 (PR #13 state refreshed; merge conflict reported).
-- **Last updated:** 14 December 2026 (WS-MICRO-002 PR state refresh).
+- **Last updated:** 14 December 2026 (four-part Global Master Roadmap reconciliation; WS-MICRO-268–270 appended).
 - **Evidence log:** no new implementation or product acceptance work was performed by creating this plan.
 
 | Date | Step | Result | Evidence / commit | Next pointer |
 |---|---|---|---|---|
-| 2026-12-14 | Plan creation | 267 sequential micro-steps now listed (249 original + 18 append-only traceability additions); no new feature step marked DONE | audit branch documentation commit | WS-MICRO-001 |
+| 2026-12-14 | Plan creation | 267 sequential micro-steps listed (249 original + 18 append-only additions) | audit branch documentation commit | WS-MICRO-001 |
+| 2026-12-14 | Global four-part roadmap reconciliation | Added WS-MICRO-268–270 append-only; 270 total steps; no feature step marked DONE | Global Master Roadmap Parts 1–4 crosswalk; audit branch documentation commit | WS-MICRO-003 |
 
 ### Execution checkpoint — 2026-12-14
 - **Completed:** WS-MICRO-001 — baseline frozen from live GitHub refs.
@@ -381,3 +391,13 @@ These steps were added after comparing the 249-step plan against Phase 1A–1F o
 - PR metadata reports base SHA `ea64302a4664d9fa7622058ba9af2b5696a6c72e`; the live `website-studio-completion` branch endpoint reports tip `b7ac97d67f432ae4d47eed06fd119b2854947a68`. This discrepancy is recorded for reconciliation, not silently normalized.
 - GitHub reports `mergeable=false`, `mergeable_state=dirty`; treat PR as conflict-blocked. **Do not merge.**
 - Next pointer: `WS-MICRO-003` — inspect exact-head CI/workflow runs and job conclusions.
+
+
+### Execution checkpoint — 2026-12-14 — Global four-part roadmap reconciliation
+- Reconciled Website Studio-specific requirements in all four parts of `docs/AI-CREATION-UNIVERSE-GLOBAL-MASTER-DEVELOPMENT-ROADMAP.md` against the 267-step plan and prior traceability audit.
+- Existing coverage retained; no existing step ID renumbered or removed.
+- Appended three distinct Website Studio acceptance steps: WS-MICRO-268 (truthful feature-status disclosures), WS-MICRO-269 (real-data project/usage/deployment metrics), WS-MICRO-270 (graceful performance on lower-powered mobile devices).
+- New total: 270 micro-steps. No implementation/acceptance step marked DONE by this comparison.
+- Pointer corrected to WS-MICRO-003, because WS-MICRO-001 and WS-MICRO-002 are checked in the execution log.
+- Scope remains Website Studio only; unrelated global platform, monetization and other Studio features were not pulled into this plan.
+- Strict ₹0 and all Production/merge/deploy approval gates remain unchanged.
