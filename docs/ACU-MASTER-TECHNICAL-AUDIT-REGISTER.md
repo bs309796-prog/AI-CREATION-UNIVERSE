@@ -909,3 +909,13 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Publish test file has 20 tests, mocked R2/D1 only. No R2 activation or live test, ₹0. Full audit incomplete.
 
 **Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-064-2026-12-14.md
+
+
+## Checkpoint 065 — Shared release rollback and Preview Worker template
+
+- Reviewed rollback API (blob e9ba947fbbe243aaa962fb4c5f6d32b3e4836246): Owner Key auth, Preview isolation, manifest/index validation, cleanup-lock guard, R2 HEAD checks, active platform domain and D1 release pointer verification. Follow-ups: check D1 batch result counts and verify asset hash/size, not only existence.
+- Rollback tests: 13 named mocked D1/R2 cases including concurrency, missing assets, auth and Preview block.
+- Preview Worker config is only a template (blob 148bb6166fa95c28a51c3e40a771d510a7122789), with placeholder D1/R2 IDs, shared hosting disabled, and intended daily cron 03:17 UTC. No live custom Worker/cron deployment proven; R2 remains blocked.
+- No deployment or resource mutation, ₹0. Full audit incomplete.
+
+**Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-065-2026-12-14.md
