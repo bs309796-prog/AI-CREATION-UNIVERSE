@@ -1222,3 +1222,13 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - This remains source/test path mapping, not assertion-level closure for every XREF or browser/device/runtime/owner acceptance. Store payment/refund/carrier/compliance/notification gaps remain open. No original task status changed.
 - WS-MICRO-010 remains IN PROGRESS; last completed WS-MICRO-009; next pointer remains WS-MICRO-010.
 - Only audit docs changed. No application source/tests, original register, Production/main, D1 data, Cloudflare settings, secrets, DNS or paid services changed. Automatic Preview may be triggered; Preview D1 isolated and Access-protected. Strict ₹0.
+
+
+## Checkpoint 095 — 2026-12-14 — WS-MICRO-010 continued (IN PROGRESS)
+- Mapped named assertion intent and exact source/test blobs for Store API/admin, AI generation/quota and Pages/shared-hosting publishing test suites in the evidence matrix.
+- Confirmed open evidence gaps: Store payment/refund/carrier/invoice/alert/email lifecycle; AI provider fallback/selected-page editing/quality repair/prompt history; live publishing provider lifecycle and SSL acceptance.
+- Recorded the Master Plan ordering discrepancy: WS-MICRO-010 is open while WS-MICRO-011–015 are checked. Preserve historical records, but do not begin WS-MICRO-016+ until WS-MICRO-010 closes and the pointer advances.
+- Matrix update commit: `017f181ca8bcd9c0b7b0b985a1fc6994392bc08f`; blob SHA `2b512fe183122538839c6332c8cf8125d4916038`.
+- Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-095-2026-12-14.md`.
+- No task status changed; no task marked DONE. Runtime/device/owner acceptance remains separate. Only audit docs changed; no application code/tests, original register, Production/main, D1 data, Cloudflare settings, secrets, DNS or paid resources changed. Strict ₹0.
+- WS-MICRO-010 remains IN PROGRESS; last completed WS-MICRO-009; authoritative next pointer WS-MICRO-010.
