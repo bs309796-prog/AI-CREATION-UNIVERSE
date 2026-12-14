@@ -779,3 +779,17 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Read-only only; no source/Production/DB/Pages/Access/secret/DNS/R2/PR changes, no migrations, ₹0. Full audit remains INCOMPLETE.
 
 **Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-052-2026-12-14.md`
+
+
+## Checkpoint 053 — Repository inventory, Website Studio status baseline and SQL migration review
+
+- Reconciled the 197-blob feature branch tree, 76 tests, 19 API route files, 5 API helper files, 17 migrations, 45 src files, 2 Worker files, 6 scripts and 18 docs. Inventory does not mean all files line-reviewed.
+- Confirmed saved audit history Checkpoints 002–052 (51 files) and verified Checkpoint 052/register. New checkpoint 053 records this batch.
+- Open PRs #6,#7,#13,#14,#15,#16 all remain draft/unmerged; #15/#16 are stacked. Production main remains c32960650dac9eae2e090fe61e84fbf76b81aa57.
+- Six-step tracker: Steps 1–2 complete; Step 3 blocked by R2 account activation; Step 4 prepared but gated/not started; Steps 5–6 pending. This is 2/6 infrastructure checklist steps (33.3%), not overall product completion. Overall % requires refreshed task-status denominator and separate source/CI/runtime evidence.
+- Product source capabilities and gaps are in Checkpoint 053. Original 25-Nov authoritative roadmap not found in current repo tree; 30-Nov consolidated plan explicitly supplements rather than replaces it.
+- Reviewed SQL migrations 0016 and 0017 line by line; no obvious SQL syntax/constraint defect. 0016 adds user/project identity mapping and generation limit tables but does not itself enforce auth/backfill. 0017 adds bounded tax configuration and order tax snapshots but calculation/shipping semantics require application-code review.
+- Cloudflare facts from 051–052: exact protected feature Preview is isolated D1; broad audit Preview uses Production D1; Access policy presence confirmed but browser enforcement untested; Website Studio Preview migrations 0001–0027; Shared Hosting Preview 0001–0025; Production D1 not Website Studio schema-ready.
+- No code/production/DB/settings/Access/PR/DNS/R2 changes, no migrations, ₹0. Full audit remains incomplete.
+
+**Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-053-2026-12-14.md
