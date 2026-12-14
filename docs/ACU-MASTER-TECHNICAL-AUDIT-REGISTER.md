@@ -656,3 +656,16 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Read-only; no tests or production changes. Full audit NOT COMPLETE.
 
 **Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-041-2026-12-14.md`
+
+
+## Checkpoint 042 — ZIP import/export, Preview middleware, Pages publish and public-output checks
+
+- ZIP import has layered path/duplicate/symlink/type/size/count validation, bounded decompression, CRC checks, script/frame/object/meta-refresh removal, event-handler stripping, safe links/assets/CSS, disabled forms and size limits. It imports one HTML page only; some external HTTPS assets remain loadable.
+- ZIP download helper safely attaches anchor and delays blob URL cleanup 60s; actual Android browser download behavior still unverified.
+- Preview middleware blocks API routes unless PREVIEW_DB_ISOLATED=true; tests cover read/mutation and Production/static behavior.
+- Pages publish streams 20MB body, validates owner/hash/files/index, uploads hashed assets, checks deployment status. Gaps: duplicate paths not rejected; pagination semantics of 100-project limit unverified; origin-registry write can fail while deployment reports success; idle/active are success:true but not live; caller-supplied MIME types accepted; no live deployment test.
+- HTML/ZIP sanitizer uses DOMParser and fake-DOM tests; browser iframe sandbox/CSP and live security headers not verified. public/_headers and wrangler.toml absent at expected paths; full tree/live headers need inspection.
+- Quality audit credential scans are heuristic, not comprehensive secret detection.
+- Read-only only; no tests or external mutations. Full audit NOT COMPLETE.
+
+**Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-042-2026-12-14.md`
