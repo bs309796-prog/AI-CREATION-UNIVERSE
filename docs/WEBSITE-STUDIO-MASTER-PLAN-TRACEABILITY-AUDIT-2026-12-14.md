@@ -1,0 +1,78 @@
+# Website Studio — Master Plan Traceability Audit
+Date: 14 December 2026
+Repository: bs309796-prog/AI-CREATION-UNIVERSE
+Audit branch: acu-master-audit-2026-12-14
+Scope: Website Studio only; no Game Studio/Nexus implementation.
+
+## Sources inspected
+1. `docs/AI-CREATION-UNIVERSE-UNIFIED-MASTER-ROADMAP.md` v1.1 (2-Dec-2026), Phase 1A–1F. This document explicitly states that it consolidates the owner's 25-Nov-2026 original ZERO TO FINAL roadmap, Product Plan v2.0 and detailed Website Studio references.
+2. `docs/AI-CREATION-UNIVERSE-MASTER-PLAN.md` v2.0 (30-Nov-2026), Phase B and Website Studio sections 2.1, 5.1–5.5.
+3. `docs/WEBSITE-STUDIO-COMPLETION-PLAN.md` on `website-studio-completion`.
+4. `docs/WEBSITE-STUDIO-IMPLEMENTATION-TRACEABILITY.md` on `website-studio-completion`.
+5. `docs/WEBSITE-STUDIO-REMAINING-MICRO-STEP-MASTER-PLAN.md`, original 249 steps.
+
+## Source limitation
+The raw standalone four-part 25-Nov original document was not present in the current audit branch's repository tree or the `website-studio-completion` branch docs listing. The Unified Roadmap v1.1 claims to consolidate it and is used as the current available master index. Therefore this audit is a detailed reconciliation against the consolidated roadmap and v2.0, not a certified raw-source line-by-line comparison. If the exact four-part source is later recovered, compare it and append only genuinely missing requirements.
+
+## Coverage findings — existing 249 steps already cover
+- Editor UX, page/section editing, visual controls, drag/drop, header/footer, responsive preview, code editing, undo/redo.
+- Local/cloud project persistence, versions, restore, import/export, ZIP and Android/desktop acceptance.
+- Image/icon/font/media management and accessibility checks.
+- Blog lifecycle, categories/tags, slugs, safe Markdown, images/SEO, scheduling and rollback.
+- Store catalog, storefront, cart/checkout, orders, COD, stock, policies, notifications, tenant/origin checks.
+- Owner Inbox contact routing, privacy/retention, spam/rate controls.
+- AI generation, code validation, quota/rate tests, provider adapter/fallback groundwork, natural-language edits, AI quality suggestions.
+- Publishing, custom domains, hosting safety gates, external DB/API secret distinction, SEO basics, security/privacy/operations and final acceptance.
+- Accounts/cloud project authorization, project ownership, backups and cross-device/team requirements are represented as scope/design/verification items, with some dependencies explicitly gated.
+
+## Gaps found in the 249-step plan relative to the consolidated Website Studio scope
+The following are added append-only as WS-MICRO-250–267:
+- Explicit template catalogue categories and selection/preview.
+- Named reusable section/component preset library.
+- AI revision preservation of identity/settings/assets/metadata.
+- Distinct structured generation vs full-code modes.
+- User-visible generation progress/quota/retry/cancel/refund behavior.
+- Generated-site login/registration only with real auth integration.
+- Configurable contact/lead form builder, not only contact submission API.
+- Generated-site database/API integration workflow and secret boundaries.
+- Blog rich-content editor and image insertion acceptance.
+- CSV export for product/category/order records.
+- Strict per-site Store data scoping and demo-data labelling.
+- Clear manual-tax vs automated-tax distinction.
+- Structured data/schema and per-page indexing controls.
+- Reduced-motion and semantic HTML acceptance.
+- Shared-hosting release manifest/cache correctness/invalidation.
+- Independent hosted-site end-to-end validation.
+- Project-aware assistant conversation/context capability and safe edits.
+- Owner Inbox pagination and CSV export.
+
+## Requirement-to-step crosswalk
+| Consolidated roadmap requirement | Existing 249-step coverage | Added step / status |
+|---|---|---|
+| Template categories and template journey | Partial (starter templates/component checks) | 250 pending |
+| Section/component presets | 067, 074–076 | 251 pending |
+| AI-assisted existing-project revision preserves state | 162, 165 | 252 pending |
+| Structured and full-code generation paths | 155–160 | 253 pending |
+| Generation progress, quotas, retry, cancellation/refund | 158, 161, 173 | 254 pending |
+| Generated-site login/registration with real auth | 140–141 are ACU account auth; generated-site auth not explicit | 255 pending |
+| Contact/lead form builder | 188–190 cover submission/inbox/spam; builder field configuration absent | 256 pending |
+| Database/API integration setup and secrets | 187, 209 | 257 pending |
+| Blog rich content and image insertion | 112–116 | 258 pending |
+| Store CSV exports | Not explicit | 259 pending |
+| Store per-site data and demo labelling | 134 partial | 260 pending |
+| Manual tax vs tax engine truthfulness | 131 partial | 261 pending |
+| Schema markup and page indexing | 201–205 partial | 262 pending |
+| Reduced motion and semantic output | 040–059 accessibility; generated semantic/reduced-motion not explicit | 263 pending |
+| Hosting manifests/cache correctness | 177, 182–186 partial | 264 pending |
+| Independent hosted-site runtime validation | 242 partial | 265 pending |
+| Project-aware assistant conversation context | 162–168 partial | 266 pending |
+| Inbox pagination and CSV export | 189 partial; no explicit pagination/CSV | 267 pending |
+
+## Execution and safety
+- Total plan size: 267 steps (249 original + 18 append-only additions).
+- Current pointer remains WS-MICRO-001; no implementation step was started or marked DONE by this audit.
+- Steps 011, 012 and 015 have traceability evidence in this audit; the raw-original recovery task remains open.
+- Strict ₹0: no paid plan, R2 activation, payment activation or billable infrastructure.
+- No Production/main/Production D1 writes, merge, deployment, secrets, DNS or destructive action.
+- Preview DB binding drift must be reconciled before another Preview deployment.
+- Keep Website Studio as the only active Studio priority until final acceptance.
