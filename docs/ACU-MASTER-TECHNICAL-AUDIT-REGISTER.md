@@ -418,3 +418,22 @@ Tree response: truncated=false.
 - Reconfirmed high-priority incomplete items: WS-SEC-001 Owner Key persistence/session migration; cloud-project save owner/wrong-key inbox hash inconsistency; Store archive CORS wrapper, stock reservation/trigger/concurrency and PII-retention review; account/me GET write semantics; missing-Origin/Preview hostname edge cases; payment PR/migration dependency reconciliation; real AI/media provider availability; raw 25-Nov roadmap retrieval and requirement traceability.
 - Full code audit remains NOT COMPLETE; no completion percentage is authorized. Full details: `docs/ACU-AUDIT-CHECKPOINT-021-2026-12-14.md`.
 - This checkpoint and the detailed note were saved on the dedicated audit branch. No Production source/data/config, secrets, DNS, Access policies, paid services, PR state or Production deployment were changed.
+
+
+## Checkpoint 022 — 14 December 2026
+- Added consolidated continuity snapshot `docs/ACU-AUDIT-CHECKPOINT-022-2026-12-14.md`, preserving current project constraints, GitHub/Cloudflare baseline, Website Studio stage list, key gaps and next audit queue.
+- Checkpoint was read back and verified. Documentation-only write on dedicated audit branch; no product/production changes.
+
+## Checkpoint 023 — 14 December 2026
+- Added `docs/ACU-AUDIT-CHECKPOINT-023-2026-12-14.md` after further read-only review of active source paths, API inventory, migration inventory and Cloudflare Access policies.
+- New evidence includes: 24 API files; 17 active-branch migrations; 76 test files; media request-path DDL, caller-controlled X-Forwarded-For fallback and video interaction polling ownership gap; Store archive CORS inconsistency; Account GET write semantics; exact Access allow and CI service-token policies.
+- Full repository audit remains NOT COMPLETE.
+
+## Checkpoint 024 — 14 December 2026
+- Added `docs/ACU-AUDIT-CHECKPOINT-024-2026-12-14.md` after examining branch topology, Owner Key session workstream, payment/media branches, D1 migration parity, Pages environment configuration and additional source paths.
+- Found four divergent implementation workstreams: active Step1 (17 migrations/76 tests), completion/media/payment (25 migrations/52 tests), payment/refund hardening (27 migrations/55 tests), and session-vault security (17 migrations/72 tests). They are not integrated; PR #13 is still unmergeable and the completion base retains old Nexus API routes.
+- Confirmed Website Studio Preview D1 has 27 migrations, shared-hosting Preview D1 has 25, while Production D1 has no D1 migration ledger and lacks the queried Website Studio cloud/account/payment tables; Production still has legacy Nexus/contact data.
+- Active Step1 WS-SEC-001 remains incomplete: current persistence writers retain Owner Keys and several owner-only UI flows still read `website.ownerKey`; a separate security branch has a better session-only implementation but is unmerged and not exact-head validated.
+- New findings: Media API unbounded JSON parse if Content-Length is absent/false, request-path DDL, X-Forwarded-For fallback, bearer-like video polling; paid-tier-only Gemini Omni video is incompatible with strict ₹0; payment branch Store handler TDZ on rejected origins and hard-coded COD payment method for online orders.
+- Pages Preview env-var list is empty; Production secret names are listed but secret values are redacted (blank API return is not evidence that the secret is empty). No live provider or custom-domain credentials were verified.
+- No code, tests, migrations, database rows/schema, Cloudflare settings, Access policies, secrets, DNS, PR states, production deployment or paid resources were changed. Full audit remains NOT COMPLETE.
