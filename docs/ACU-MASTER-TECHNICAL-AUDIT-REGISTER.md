@@ -692,3 +692,13 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Read-only; no mutations or spending. Full audit NOT COMPLETE.
 
 **Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-044-2026-12-14.md`
+
+
+## Checkpoint 045 — API route/test traceability
+
+- Reviewed account, Store, custom-domain, shared rollback, Pages publish, Blog, public-origin, Preview isolation and published-sites Worker test suites.
+- Test suites cover many mocked/fake-D1 scenarios, but key omissions: account claim race/change-count, Store archive_product CORS, Pages duplicate paths/MIME spoof/origin-registry failure/pagination. Most tests do not exercise live Cloudflare/D1/R2 or browser behavior.
+- No tests executed in this batch. Read-only; Production untouched; ₹0.
+- Full audit NOT COMPLETE; remaining route/helper tests, frontend wiring, PR/CI, deployed bindings/migrations, security headers, original roadmap traceability and manual acceptance remain.
+
+**Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-045-2026-12-14.md`
