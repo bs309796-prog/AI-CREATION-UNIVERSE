@@ -210,3 +210,20 @@ These sum to 134, but are not a weighted completion percentage and may predate t
 6. Produce a requirement denominator and evidence-backed status; do not invent an overall percentage.
 
 This checkpoint is an expanded inventory and focused spot-review only. The complete 150-file line-by-line audit and end-to-end validation remain NOT COMPLETE.
+
+
+## 12. Checkpoint 003 — corrected exact active-branch file count — 2026-12-14
+Correction to Checkpoint 002: the first active-branch tree display was visually counted incorrectly. A programmatic recount of the exact same tree SHA `95fc48f117dcd23eccbe19f7da0652ac23a1eadd` gives **213 entries = 197 files + 16 directories**, not 150 files + 63 directories. The earlier 150/63 figures are superseded and must not be repeated.
+Exact file counts:
+- src/: 45
+- functions/: 25
+- tests/: 76
+- migrations/: 17
+- docs/: 18
+- scripts/: 6
+- workers/: 2
+- public/: 1
+- .github/: 2
+- repository root files: 5 (README.md, index.html, package.json, vite.config.js, wrangler.jsonc)
+Total: 197 files.
+Tree response: truncated=false.
