@@ -856,3 +856,14 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Read-only only; no deploy/binding/route/schedule/D1/Access/R2/secrets/Pages changes; ₹0. Full audit incomplete.
 
 **Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-059-2026-12-14.md
+
+
+## Checkpoint 060 — Webhook lease migrations 0026–0027 and handler/test cross-review
+
+- Reviewed migration 0026 (blob 4ed58c9ec577cd4913313e845ad4aa4371844e12): adds processing_started_at and claim lookup index. Migration 0027 (blob 3b81b66c956cbeeb6059dc14dc70395fd64a7a0f): adds processing_claim_token fencing field.
+- Corrected D1 ledger: Website Studio Preview has 0001–0027; Shared Hosting Preview has 0001–0025 (0026/0027 absent). Prior implication both had 0026/0027 was wrong.
+- Reviewed modern `website-store-webhook.js` and tests: five-minute lease, conditional claim, random token fencing, stale worker prevention; mocked tests cover duplicate, lease expiry, takeover, payment/refund and partial refund. This is CI/unit evidence, not live provider acceptance.
+- Found second legacy route `website-store-payment-webhook.js`: lacks Preview isolation guard and lease/token fencing; only basic capture/signature/duplicate tests. Dual endpoint route/provider configuration must be traced before gateway enablement. Risk unresolved, not asserted exploitable.
+- Static only; no migration/webhook/payment/production mutation, ₹0. Full audit incomplete.
+
+**Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-060-2026-12-14.md
