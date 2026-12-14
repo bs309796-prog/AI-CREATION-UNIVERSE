@@ -54,7 +54,7 @@
 - [x] WS-MICRO-006 — Confirm isolated Preview D1 ID and PREVIEW_DB_ISOLATED setting from existing evidence. Corrected evidence: active development branch `website-studio-step1-editor-accessibility` has `env.preview.vars.PREVIEW_DB_ISOLATED = "true"` in `wrangler.jsonc`; `functions/api/_contact.js` checks the exact string `true`; `tests/preview-database-isolation.test.js` and `tests/preview-db-guard.test.js` assert the guard and config. Cloudflare Access app `*.ai-creation-universe.pages.dev` has owner-email Allow and CI Service Auth policies. Cloudflare project-level Preview `env_vars` is empty, and no deployment from the active development branch appears in the current deployment list; the audit-branch Preview deployment is not proof that the feature-branch flag is live. Source/config requirement confirmed; runtime deployment proof remains a later acceptance item.
 - [x] WS-MICRO-007 — Confirm Production DB is excluded from all test/Preview write paths; do not mutate it. Evidence: all 10 repository test files use in-memory/fake D1 bindings or no D1; no real Production DB credentials, D1 CLI execution, or migration commands in `package.json` or the sole GitHub Actions workflow (`npm test`, `npm run build` only); Cloudflare Preview binding and Wrangler `env.preview` point to isolated D1 `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`, while Production binding remains `acu-main-db`. Production application runtime still intentionally uses its Production `env.DB` for live user data; that is not a test path. No Production DB access or writes performed in this step.
 - [x] WS-MICRO-008 — Reconcile the current historical register with all appended task rows and duplicate IDs. Evidence from active branch website-studio-step1-editor-accessibility, register blob 4cde83b3fd89f862930a25fce3663b0c05720c06: 126 baseline rows + 8 appended rows = 134; 131 unique IDs; only collisions are WS-SEC-001, WS-SEC-002, WS-SEC-003 (each appears twice with distinct requirement text). Appended rows: WS-ACC-023–027 (five new unique IDs) plus the three SEC collisions. Statuses: 19 IN PROGRESS, 66 IMPLEMENTED—UNVERIFIED, 2 AUTOMATED PASS/RUNTIME PENDING, 33 PENDING, 11 CI VALIDATED, 2 BLOCKED, 1 CI VERIFIED, 0 DONE. Preserve both historical rows; do not renumber or delete. Step 009 will create the unique-ID crosswalk.
-- [ ] WS-MICRO-009 — Create a unique-ID crosswalk for every existing WS task without renumbering history.
+- [x] WS-MICRO-009 — Create a unique-ID crosswalk for every existing WS task without renumbering history. Evidence: `docs/WEBSITE-STUDIO-TASK-ID-CROSSWALK-2026-12-14.md` contains 134 unique audit row references `WS-XREF-001`–`WS-XREF-134`, preserves all 134 original task rows/IDs, and maps the three SEC collision pairs separately. Source register blob SHA pinned in crosswalk; no source task ID was modified.
 - [ ] WS-MICRO-010 — Map each WS task to exact source files, tests, runtime evidence and owner acceptance.
 - [x] WS-MICRO-011 — Map Phase B requirements from Unified Roadmap to granular tasks. Evidence: `docs/WEBSITE-STUDIO-MASTER-PLAN-TRACEABILITY-AUDIT-2026-12-14.md`.
 - [x] WS-MICRO-012 — Map Master Product Plan v2.0 requirements to granular tasks. Evidence: `docs/WEBSITE-STUDIO-MASTER-PLAN-TRACEABILITY-AUDIT-2026-12-14.md`.
@@ -366,10 +366,10 @@ These additions close Website Studio-specific acceptance details from Global Mas
 
 ## Current pointer and append-only progress log
 
-- **Next step:** `WS-MICRO-009` — create a unique-ID crosswalk for every existing WS task without renumbering history.
-- **Current step:** WS-MICRO-008 DONE — current task register reconciled at 134 rows / 131 unique IDs, with three documented SEC ID collisions. Next: WS-MICRO-009.
-- **Last completed step:** WS-MICRO-008 (134 task rows reconciled; three historical SEC ID collisions documented without renumbering).
-- **Last updated:** 14 December 2026 (WS-MICRO-008 completed; register count and duplicate IDs reconciled).
+- **Next step:** `WS-MICRO-010` — map each WS task to exact source files, tests, runtime evidence and owner acceptance.
+- **Current step:** WS-MICRO-009 DONE — 134 source task rows have unique audit-only XREF handles; original IDs preserved. Next: WS-MICRO-010.
+- **Last completed step:** WS-MICRO-009 (134-row unique-ID crosswalk created; historical IDs preserved).
+- **Last updated:** 14 December 2026 (WS-MICRO-009 completed; task ID crosswalk saved and verified).
 - **Evidence log:** no new implementation or product acceptance work was performed by creating this plan.
 
 | Date | Step | Result | Evidence / commit | Next pointer |
@@ -429,6 +429,15 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - **Safety:** Cloudflare GET/list/detail reads only; no settings, bindings, D1 data, source, Production/main, PR, deployment, DNS, secrets, Nexus or paid services changed. Strict ₹0 maintained.
 - **Next pointer:** `WS-MICRO-005` — reconcile Preview project-level DB binding drift before any further Preview deployment.
 
+
+### Execution checkpoint — 2026-12-14 — WS-MICRO-009 DONE
+- Created docs/WEBSITE-STUDIO-TASK-ID-CROSSWALK-2026-12-14.md on the audit branch.
+- The crosswalk contains 134 unique audit-only row references WS-XREF-001 through WS-XREF-134, each mapped to the exact original Task ID, source line, requirement title and status.
+- Original source register remains unchanged. Duplicate ID groups WS-SEC-001, WS-SEC-002 and WS-SEC-003 each map to two separate XREF handles, preserving their distinct original and appended requirements.
+- Source register branch and blob SHA are pinned in the crosswalk to make the point-in-time basis explicit.
+- No application source, test, original Task ID, task row, Production resource, database, secret, DNS or paid resource changed.
+- **Status:** WS-MICRO-009 DONE.
+- **Next pointer:** WS-MICRO-010 — map each WS task to exact source files, tests, runtime evidence and owner acceptance.
 
 ### Execution checkpoint — 2026-12-14 — WS-MICRO-008 DONE
 - Canonical task register inspected on active development branch website-studio-step1-editor-accessibility, branch head at inspection 00e1fbe0031d865414809fef484b769375b9d915, file docs/WEBSITE-STUDIO-GRANULAR-MASTER-TASK-REGISTER.md, blob SHA 4cde83b3fd89f862930a25fce3663b0c05720c06.
