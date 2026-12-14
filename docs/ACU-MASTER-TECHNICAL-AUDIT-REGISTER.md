@@ -938,3 +938,12 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Preview ledgers include these migrations; Worker daily cron remains only a placeholder config, not live deployed proof. No migration/cleanup/rollback/production changes, ₹0. Full audit incomplete.
 
 **Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-067-2026-12-14.md
+
+
+## Checkpoint 068 — Billing foundation and Blog CMS migrations 0011–0012
+
+- Reviewed migration 0011 (blob ba844fa4a427a9697f7e69f90cae0c6e5be2de40): plans/subscriptions/billing orders/provider webhook events/credit ledger. Follow-ups: user FK, provider/currency allowlists, JSON validity, subscription uniqueness, webhook lease/replay and atomic credit ledger. Free active; paid plans inactive with NULL prices.
+- Reviewed migration 0012 (blob c2e48d326a0df12bfaae5aa9ba25bc48437576c2): tenant-scoped blog categories/posts and indexes. API must enforce category belongs to same project; tags JSON validity and slug normalization remain app-level.
+- No billing/provider/payment/credit/DB mutation, ₹0. Full audit incomplete; next review billing/blog handlers and migrations 0013/0014.
+
+**Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-068-2026-12-14.md
