@@ -990,3 +990,14 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Unified Master Roadmap states it preserves the original 25-Nov roadmap, but the original roadmap was not found as a standalone file in current main/docs listing or repository text search. Original-source retrieval/traceability remains open.
 - No source, D1, Cloudflare settings, secrets, Access policies, DNS, PRs, production deployments or paid resources changed. Full audit remains INCOMPLETE.
 - Next: reconcile Store/payment branch diffs and dependencies; verify exact migration ledger rows; continue remaining API/source reviews and original-roadmap traceability.
+
+
+## Checkpoint 073 — 14 December 2026 (exact D1 migration ledger reconciliation)
+- Saved `docs/ACU-AUDIT-CHECKPOINT-073-2026-12-14.md` after SELECT-only Cloudflare D1 queries.
+- Website Studio Preview `acu-website-studio-preview-db` (`d353b7b8-01b4-4cd4-a779-7a5eefdc2729`) has exactly 27 applied migration rows, 0001–0027, including 0026 and 0027.
+- Shared Hosting Preview `acu-shared-hosting-preview-db` (`3508ed1e-2a55-4209-b2bb-e5d7516bb113`) has exactly 25 applied rows, 0001–0025; 0026 and 0027 are absent.
+- Production `acu-main-db` (`7748e174-b1ff-4d00-ae99-33155bd2dafb`) has no `d1_migrations` table; SQLite returned `no such table`. Continue Production schema inventory separately; do not infer it from Preview.
+- All successful D1 queries reported `changed_db=false`, `rows_written=0`; no schema/data was modified.
+- Branch divergence confirmed: active Step 1 branch has migrations 0001–0017; PR #14 branch 0001–0025; PR #15/#16 branches 0001–0027. Website Studio Preview's 27-migration schema is ahead of active Step 1 branch; Shared Hosting Preview remains two migrations behind.
+- No code, tests, migrations, D1 data/schema, Cloudflare config, Access, secrets, DNS, PR state, deployments or paid resources changed. Full audit remains INCOMPLETE.
+- Next: review migrations 0018–0027 and payment/refund/webhook handlers on PR #15/#16; assess compatibility with active Step 1 runtime; continue Production read-only schema inventory and remaining API/source review.
