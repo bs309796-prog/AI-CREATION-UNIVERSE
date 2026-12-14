@@ -1094,3 +1094,15 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Traceability steps 011, 012 and 015 have documentary evidence; no implementation steps were started or marked DONE. Current pointer remains `WS-MICRO-001`.
 - No product code, CI, migrations, D1, Cloudflare settings, Preview/Production deployment, Production main, Nexus resources or paid services were changed.
 - Next action: continue at `WS-MICRO-001`, refresh current baseline/register and resolve Preview DB binding drift before any new Preview deployment.
+
+
+## Checkpoint 082 — Four-part Global Master Roadmap / Website Studio micro-plan reconciliation (14-Dec-2026)
+- Re-fetched the archived four-part Global Master Development Roadmap, current Website Studio micro-plan, traceability audit and technical audit register from GitHub.
+- Compared Website Studio-specific requirements across Parts 1–4, especially Part 2.2's full Website Studio scope/eight steps and Part 4's environment, security, evidence, ₹0 and 100% acceptance controls.
+- Confirmed existing micro-plan coverage for editor, media/Blog/Store, projects/accounts, AI, publishing, export/SEO, security, operations, regression and owner sign-off.
+- Appended three distinct requirements not explicit as standalone acceptance checks: WS-MICRO-268 truthful capability-status labels; WS-MICRO-269 real-data creator/project/usage/deployment metrics; WS-MICRO-270 graceful performance on lower-powered mobile devices.
+- Updated micro-plan to 270 total steps and traceability audit addendum. Existing IDs 001–267 preserved. New steps pending; none marked DONE.
+- Corrected the plan's authoritative next pointer to WS-MICRO-003 because WS-MICRO-001 and WS-MICRO-002 are already checked in the execution log.
+- No product code/tests, PR state, D1, Cloudflare settings, deployments, DNS, secrets, Nexus resources or paid resources changed. Strict ₹0 maintained.
+- Audit remains incomplete; raw original 25-Nov document reconciliation, live baseline refresh, runtime/device validation and final owner acceptance remain open.
+- Next: WS-MICRO-003 — refresh exact-head GitHub Actions runs and job conclusions.
