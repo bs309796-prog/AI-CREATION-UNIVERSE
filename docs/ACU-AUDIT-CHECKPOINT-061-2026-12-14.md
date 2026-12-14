@@ -1,0 +1,21 @@
+# ACU Audit Checkpoint 061 — Webhook route exposure, isolation helper and base migrations 0001–0002
+Date: 2026-12-14
+
+## Webhook route wiring finding
+- `functions/api/website-store.js`, blob 3cdbf8d56599b46928a7af787e14ace6758f8d01, reports the canonical webhook endpoint as `/api/website-store-webhook` in payment diagnostics (source around line 192).
+- The branch tree contains both `functions/api/website-store-webhook.js` and `functions/api/website-store-payment-webhook.js`; no `_routes.json` or explicit route-exclusion file was found in the recursive tree. Under Cloudflare Pages Functions file-based routing, both files are independently addressable at `/api/website-store-webhook` and `/api/website-store-payment-webhook` unless a deployment-level routing rule excludes one. This supports the unresolved legacy-route concern from Checkpoint 060; verify actual deployed branch/routing and Razorpay dashboard callback URL before concluding external reachability/configuration.
+- The legacy endpoint does not call `previewDatabaseIsolated` and does not use the claim lease/token; modern endpoint does. Keep payment activation locked until the old endpoint is explicitly retired/blocked or brought to parity, and add route-level tests proving which endpoint can mutate which database.
+
+## Preview database isolation helper review
+- `functions/api/_contact.js`, blob 7c79f2480a6469fa370adda59bc92bce8ef128d2: `previewDatabaseIsolated` allows exact production hostname `ai-creation-universe.pages.dev`; for `*.ai-creation-universe.pages.dev`, localhost and loopback it requires `PREVIEW_DB_ISOLATED=true`; for any other hostname it returns true. This is an allow-by-default branch for unknown hosts. Confirm whether all custom domains/worker hostnames are production-trusted; otherwise change to explicit trusted-host allowlist and test unknown/untrusted host denial. No exploit claim made.
+- The modern webhook and cloud-project POST handler use this helper; legacy webhook does not. Contact submit also uses it.
+
+## Base migration review — migrations 0001 and 0002
+- Compared `migrations/0001_website_contact.sql` on main and website-store-financial-ledger: same blob SHA a9abe8c7d879473ccb73ebeacff415e7c8b3863f. Creates contact owner/message tables with FK cascade and project/created + project/IP/time indexes. Static structure coherent; owner_key_hash length/format and message retention/privacy are enforced by application/operational controls, not schema.
+- Compared `migrations/0002_website_cloud_projects.sql` on main and website-store-financial-ledger: same blob SHA b09f63f5c1a54f0cb809b59a272a66dd659a5bbe. Creates cloud project and version snapshot tables, cascading FK and unique (project_id,version), with version index. Static structure coherent; JSON validity/size, owner authorization, version concurrency/retention and project deletion behavior are application concerns.
+- `functions/api/contact-submit.js`, blob 44914cbd9f74c645e36b4851e2f565f0dc43fa8c, depends on later `website_contact_rate_limits` schema (migration 0004) and published-domain records when available. It verifies project owner inbox exists, published Origin allowlist, hashes CF-Connecting-IP, atomically increments per-hour cap (5) and writes message. It does not trust X-Forwarded-For. Runtime D1 schema dependency and CORS/origin tests remain to verify.
+- `functions/api/cloud-project.js`, blob ff4c3918938172bd4fe3f2ffc14c6884035812c2, applies Preview isolation to POST and uses Owner Key hash/constant-time comparison plus platform account identity. It has separate GET health probe. Full remaining handler paths (history/restore/rename/delete/account_load), races and auth matrix still need line-by-line review; do not mark file fully audited from excerpt.
+
+## Safety and status
+- Read-only GitHub source inspection only. No code/PR/branch/production/Pages/D1/Access/R2/secret/route changes; no SQL or webhook mutation; ₹0.
+- Full audit remains INCOMPLETE. Next: finish full cloud-project handler and its tests; review contact inbox endpoints and migrations 0003/0004 two files at a time.
