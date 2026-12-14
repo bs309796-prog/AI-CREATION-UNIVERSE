@@ -492,3 +492,15 @@ Tree response: truncated=false.
 - Rechecked `account/me.js` GET performs an upsert/write; public-origin helper allows absent Origin; media quota uses caller-controlled X-Forwarded-For fallback, request-path CREATE TABLE, and debits quota before provider readiness; Store `archive_product` returns raw reply without the verified-origin CORS wrapper. Store customer PII retention/deletion remains open.
 - No code/tests/DB/config/PR/deployment/paid resource changed. Full audit remains NOT COMPLETE.
 - Detailed source locations, impact and exact queue: `docs/ACU-AUDIT-CHECKPOINT-029-2026-12-14.md`.
+
+## Checkpoint 030 — 14 December 2026 (Contact, Inbox, Blog, Generation and Rollback source review)
+- Saved `docs/ACU-AUDIT-CHECKPOINT-030-2026-12-14.md` (commit `3ff8acd883fdf8636b2a247acf2a5f0266078250`).
+- Reviewed active-branch Contact submission, Owner Inbox, Blog CMS, generation/quota, shared rollback and shared contact helper source.
+- Contact submission includes published-origin checks, project owner activation, bounded input, edge-IP hashed rate limiting and a per-hour cap. Sender PII retention/privacy review remains open.
+- Owner Inbox list operation also deletes expired messages during retrieval; opening/refreshing inbox can mutate D1. Confirm expected UX and retention boundaries.
+- Blog CMS source implements public published-post reads and owner CRUD with project-scoped SQL, Owner Key/platform-user auth, bounded body and field validation. Markdown display sanitization, complete action matrix, migration/runtime and tests remain pending.
+- Generation currently implements Gemini only; other provider identifiers are not implemented. Failed requests refund reserved credits when applicable, but daily attempt counters remain consumed. Clarify policy and test. No provider call made.
+- Shared rollback validates release manifest, R2 object presence, cleanup lock, active hostname and primary-session pointer after D1 batch; no live R2/rollback/concurrency test performed.
+- `_contact.js` preview guard is not authentication; route-level origin/owner checks remain necessary. Wildcard CORS intent requires review.
+- No tests, provider calls, live submissions, inbox/blog writes, publish/rollback, DB/config/PR/deployment changes or spending. Full audit remains NOT COMPLETE.
+- Next: complete publish-shared-website route, Blog rendering/tests, contact retention/CORS tests, generation quota semantics, shared publish/rollback concurrency, remaining routes/tests, editor and PR/Cloudflare/roadmap reconciliation.
