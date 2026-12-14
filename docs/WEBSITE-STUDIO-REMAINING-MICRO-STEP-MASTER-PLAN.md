@@ -46,7 +46,7 @@
 
 ## A. Baseline, scope and traceability
 
-- [ ] WS-MICRO-001 — Freeze the current Website Studio source baseline and record exact branch/HEAD.
+- [x] WS-MICRO-001 — Freeze the current Website Studio source baseline and record exact branch/HEAD. Evidence: development branch `website-studio-completion` HEAD `b7ac97d67f432ae4d47eed06fd119b2854947a68`; PR #13 head `website-studio-step1-editor-accessibility` HEAD `ef1c67dfa486f8a59ceba3ccd437649fcd49ee47` (OPEN/DRAFT/UNMERGED). Fetched 2026-12-14.
 - [ ] WS-MICRO-002 — Re-fetch PR #13 state, head SHA, base SHA and mergeability.
 - [ ] WS-MICRO-003 — Re-fetch latest exact-head GitHub Actions run and all job conclusions.
 - [ ] WS-MICRO-004 — Confirm current Preview deployment ID and deployed commit without creating a deployment.
@@ -359,10 +359,17 @@ These steps were added after comparing the 249-step plan against Phase 1A–1F o
 
 - **Next step:** `WS-MICRO-001`
 - **Current step:** none started under this plan.
-- **Last completed step:** none.
-- **Last updated:** 14 December 2026 (plan creation only).
+- **Last completed step:** WS-MICRO-001 (baseline frozen; source-only inspection).
+- **Last updated:** 14 December 2026 (WS-MICRO-001 baseline refresh).
 - **Evidence log:** no new implementation or product acceptance work was performed by creating this plan.
 
 | Date | Step | Result | Evidence / commit | Next pointer |
 |---|---|---|---|---|
 | 2026-12-14 | Plan creation | 267 sequential micro-steps now listed (249 original + 18 append-only traceability additions); no new feature step marked DONE | audit branch documentation commit | WS-MICRO-001 |
+
+### Execution checkpoint — 2026-12-14
+- **Completed:** WS-MICRO-001 — baseline frozen from live GitHub refs.
+- **Development branch HEAD:** `b7ac97d67f432ae4d47eed06fd119b2854947a68`.
+- **PR #13:** OPEN / DRAFT / UNMERGED; head `ef1c67dfa486f8a59ceba3ccd437649fcd49ee47`; base `website-studio-completion` at `b7ac97d67f432ae4d47eed06fd119b2854947a68`.
+- **No source code, CI, D1, Cloudflare settings, Preview/Production deployment, Production main, PR merge, Nexus resources or paid services changed.**
+- **Next pointer:** WS-MICRO-002.
