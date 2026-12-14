@@ -52,7 +52,7 @@
 - [ ] WS-MICRO-004 — Confirm current Preview deployment ID and deployed commit without creating a deployment.
 - [x] WS-MICRO-005 — Reconcile Preview project-level DB binding drift before any further Preview deployment. Evidence: Pages Preview project binding and `wrangler.jsonc` `env.preview.d1_databases.DB` now point to `acu-website-studio-preview-db` (`d353b7b8-01b4-4cd4-a779-7a5eefdc2729`); Production remains `acu-main-db` (`7748e174-b1ff-4d00-ae99-33155bd2dafb`); new Preview deployment `741c3f32-73b6-406b-99fd-d77fb32d84a0` SUCCESS and reports the isolated DB binding. Verified 2026-12-14.
 - [x] WS-MICRO-006 — Confirm isolated Preview D1 ID and PREVIEW_DB_ISOLATED setting from existing evidence. Evidence: Cloudflare Pages Preview binding and successful deployment `d8654bd2-3540-4518-ba20-d527ddf1dbd8` use isolated D1 `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`; Production remains `acu-main-db` `7748e174-b1ff-4d00-ae99-33155bd2dafb`. Preview `env_vars` is empty; `PREVIEW_DB_ISOLATED` is absent. No reference to the flag found in GitHub code search or inspected Wrangler config, build workflow, key API/test files. No code path currently consumes it in those inspected areas; do not add it without a concrete requirement.
-- [ ] WS-MICRO-007 — Confirm Production DB is excluded from all test/write paths; do not mutate it.
+- [x] WS-MICRO-007 — Confirm Production DB is excluded from all test/Preview write paths; do not mutate it. Evidence: all 10 repository test files use in-memory/fake D1 bindings or no D1; no real Production DB credentials, D1 CLI execution, or migration commands in `package.json` or the sole GitHub Actions workflow (`npm test`, `npm run build` only); Cloudflare Preview binding and Wrangler `env.preview` point to isolated D1 `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`, while Production binding remains `acu-main-db`. Production application runtime still intentionally uses its Production `env.DB` for live user data; that is not a test path. No Production DB access or writes performed in this step.
 - [ ] WS-MICRO-008 — Reconcile the current 134-row historical register with all appended task rows and duplicate IDs.
 - [ ] WS-MICRO-009 — Create a unique-ID crosswalk for every existing WS task without renumbering history.
 - [ ] WS-MICRO-010 — Map each WS task to exact source files, tests, runtime evidence and owner acceptance.
@@ -366,10 +366,10 @@ These additions close Website Studio-specific acceptance details from Global Mas
 
 ## Current pointer and append-only progress log
 
-- **Next step:** `WS-MICRO-007` — confirm Production DB is excluded from all test/write paths; do not mutate it.
-- **Current step:** WS-MICRO-006 DONE — isolated Preview D1 ID and absence/non-use of `PREVIEW_DB_ISOLATED` confirmed. Next: WS-MICRO-007.
-- **Last completed step:** WS-MICRO-006 (isolated Preview D1 and `PREVIEW_DB_ISOLATED` status confirmed).
-- **Last updated:** 14 December 2026 (WS-MICRO-006 completed; Preview isolation confirmed and flag absence recorded).
+- **Next step:** `WS-MICRO-008` — reconcile the current historical task register with all appended task rows and duplicate IDs.
+- **Current step:** WS-MICRO-007 DONE — CI/tests and Preview use isolated/fake D1 only; Production D1 remains reserved for live Production runtime. Next: WS-MICRO-008.
+- **Last completed step:** WS-MICRO-007 (Production D1 excluded from CI/test and Preview paths; live Production runtime binding intentionally retained).
+- **Last updated:** 14 December 2026 (WS-MICRO-007 completed; no test/Preview Production D1 path found).
 - **Evidence log:** no new implementation or product acceptance work was performed by creating this plan.
 
 | Date | Step | Result | Evidence / commit | Next pointer |
@@ -430,6 +430,16 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - **Next pointer:** `WS-MICRO-005` — reconcile Preview project-level DB binding drift before any further Preview deployment.
 
 
+### Execution checkpoint — 2026-12-14 — WS-MICRO-007 DONE
+- Inspected all 10 repository test files: `cloud-project`, `contact-inbox`, `contact-submit`, `custom-domain`, `generate`, `media`, `nexus-separation`, `publish-website`, `website-links`, and `website-studio-managed-app`.
+- D1-dependent tests pass in an in-memory/fake database supplied as `env.DB`; static tests use local source/manifest reads. Cloudflare API calls in custom-domain and publish tests are mocked. No test binds a real Cloudflare D1 database.
+- The sole repository GitHub Actions workflow runs dependency installation, `npm test`, and `npm run build`; no Wrangler D1 CLI, migration, Cloudflare DB credential, or deployment write step is present. `package.json` test script is `node --test`; build is `vite build`.
+- Source API handlers use `env.DB` for normal runtime operations. This is expected: Production application requests intentionally use the Production DB. The verified separation is that automated tests and Preview deployments do not point to Production D1.
+- Wrangler config keeps top-level Production D1 `acu-main-db` (`7748e174-b1ff-4d00-ae99-33155bd2dafb`) and explicit Preview D1 `acu-website-studio-preview-db` (`d353b7b8-01b4-4cd4-a779-7a5eefdc2729`). Cloudflare project-level Preview/Production bindings are distinct as well.
+- GitHub code search for the Production D1 UUID, `acu-main-db tests`, and D1 execute commands returned no results.
+- **Safety:** all repository/Cloudflare checks read-only; no D1 SQL, no Production reads/writes, no migration, no binding changes, no deployment action, no secret access, no paid resource.
+- **Status:** WS-MICRO-007 DONE for CI/test and Preview isolation. Production runtime continues to use its intended Production binding for real user operations.
+- **Next pointer:** WS-MICRO-008 — reconcile the current historical task register with all appended task rows and duplicate IDs.
 ### Execution checkpoint — 2026-12-14 — WS-MICRO-006 DONE
 - Cloudflare Pages project-level Preview `DB` binding read back as `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`; Production `DB` binding remains `7748e174-b1ff-4d00-ae99-33155bd2dafb`.
 - Wrangler source config `wrangler.jsonc` on the audit branch confirms top-level Production D1 remains `acu-main-db` and `env.preview.d1_databases.DB` points to `acu-website-studio-preview-db`.
