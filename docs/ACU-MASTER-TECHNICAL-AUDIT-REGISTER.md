@@ -1211,3 +1211,14 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - WS-MICRO-010 remains IN PROGRESS; last completed WS-MICRO-009; authoritative next pointer WS-MICRO-010.
 - Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-093-2026-12-14.md`; creation commit `1e16a2898c49cb1bd76b62d4e27340c8915de427`.
 - Audit-doc commits may auto-trigger Pages Preview. Preview D1 is isolated and Access-protected; no active-feature-branch runtime acceptance is implied. No application code/tests, original task register, Production/main, D1 data, Cloudflare config, secrets, DNS or paid services changed. Strict ₹0.
+
+
+## Checkpoint 094 — 2026-12-14 — WS-MICRO-010 continued (IN PROGRESS)
+- Continued active-head inspection at `website-studio-step1-editor-accessibility` commit `00e1fbe0031d865414809fef484b769375b9d915`.
+- Mapped additional UI/editor paths and tests for product journey/feedback/contextual help/diagnostics/performance, page/section interactions, import preview, keyboard/touch/reorder/multi-select/precision/history, media markup, Blog admin and Store admin/API. Exact paths and evidence boundaries are in the appended matrix section.
+- Matrix commit `95cb621b5f404d0201d6bfbacf430ab406ce04b5`; read-back blob SHA `b3420c9efab52bdd5949da27a32c85d635e9f9d0`.
+- Checkpoint file `docs/ACU-AUDIT-CHECKPOINT-094-2026-12-14.md`; creation commit `388d93695a6dee7edd297ed562e1ac6a63c8fdb6`.
+- Active branch test tree contains 76 files. Some guessed standalone test filenames are absent; no inference of feature absence is made because UI may be integrated and covered elsewhere.
+- This remains source/test path mapping, not assertion-level closure for every XREF or browser/device/runtime/owner acceptance. Store payment/refund/carrier/compliance/notification gaps remain open. No original task status changed.
+- WS-MICRO-010 remains IN PROGRESS; last completed WS-MICRO-009; next pointer remains WS-MICRO-010.
+- Only audit docs changed. No application source/tests, original register, Production/main, D1 data, Cloudflare settings, secrets, DNS or paid services changed. Automatic Preview may be triggered; Preview D1 isolated and Access-protected. Strict ₹0.
