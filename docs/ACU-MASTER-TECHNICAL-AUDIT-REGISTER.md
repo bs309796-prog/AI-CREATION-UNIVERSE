@@ -514,3 +514,11 @@ Tree response: truncated=false.
 - Exact guessed shared-publish/rollback test filenames returned 404; actual test names must be identified from full recursive tree (absence under guessed names is not proof of absent tests).
 - No tests executed, no provider calls, D1/R2 writes, publish/rollback, production/config/PR/deploy mutation or spending. Full audit remains NOT COMPLETE.
 - Next: enumerate actual shared publish/rollback tests, complete all routes/tests, UI renderer, editor credential writers, PR diffs, Cloudflare and roadmap reconciliation.
+
+## Checkpoint 032 — 14 December 2026 (open PR topology and CI evidence)
+- Saved `docs/ACU-AUDIT-CHECKPOINT-032-2026-12-14.md` (commit `bef16cc639b206ade4a9c28c6a71964e9bff7e9a`).
+- Re-read live metadata for open PRs #6, #7, #13, #14, #15 and #16. All six remain OPEN/DRAFT/UNMERGED, with zero submitted reviews and zero inline review threads at this read.
+- #6/#7 target main; #13/#14/#15 target website-studio-completion; #16 is stacked on #15. They are not one integrated release. #13 remains 138 files, 1,633 commits, mergeable=false. #15 is 21 files/230 commits; #16 is 33 files/226 commits. Do not merge blindly.
+- #6/#7 successful build and Cloudflare Preview bot comments refer to their exact older PR head commits, not Production. #14 is documentation-only. #15 exact-head feature validation CI SUCCESS; #16 exact-head pull_request-event lookup returned no run and requires further CI verification. #13 exact-head known run #2624 remains prior evidence; pull_request-event lookup did not return a run.
+- PR15/16 changes include Store webhook claim/lease and financial ledger/refund reconciliation; full code and migration integration review remains pending. PR14 is only a concurrency documentation note, not the implementation.
+- No PR state, branch, production code/data/config/deployment or paid resource changed. Full audit remains NOT COMPLETE.
