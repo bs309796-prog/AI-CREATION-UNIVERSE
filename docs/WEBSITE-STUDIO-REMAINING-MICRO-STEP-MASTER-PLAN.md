@@ -4,7 +4,7 @@
 **Repository:** `bs309796-prog/AI-CREATION-UNIVERSE`  
 **Plan branch:** `acu-master-audit-2026-12-14`  
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
-**Total micro-steps:** 270 (249 original + 21 append-only reconciliation steps)  
+**Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
 **Status:** Newly authored plan; steps are NOT marked complete merely because related source or CI evidence exists.
 
@@ -20,7 +20,7 @@
 8. Strict ₹0: no paid plan, spending, R2 activation, payment activation or billable infrastructure.
 9. No Production/main/Production D1 writes, merge, deployment, secrets, DNS, destructive credential operation or irreversible action without explicit owner approval.
 10. Before creating a new Preview deployment, reconcile the known Preview DB binding drift and prove Production D1 isolation.
-11. Scope reconciliation source: `docs/AI-CREATION-UNIVERSE-UNIFIED-MASTER-ROADMAP.md` v1.1 (2-Dec-2026), which states it consolidates the owner's 25-Nov original roadmap, plus Product Plan v2.0 and detailed Website Studio documents. The raw four-part 25-Nov source file itself is still not present in the repository tree; therefore exact raw-document line-by-line verification remains an explicit limitation.
+11. Scope reconciliation sources: the owner-supplied full `AI CREATION UNIVERSE — ZERO TO FINAL MASTER DEVELOPMENT ROADMAP` dated 25-Nov-2026 (pasted in conversation on 14-Dec-2026), the four-part Global Master Development Roadmap, Unified Master Roadmap v1.1, Product Plan v2.0 and detailed Website Studio documents. The 25-Nov source was supplied in conversation, not as a repository file; the exact supplied text was compared for Website Studio requirements.
 12. Keep a single current pointer in this file and the latest checkpoint. If a new chat opens, inspect this file and latest checkpoint first.
 
 ## Baseline and status truth
@@ -58,9 +58,9 @@
 - [ ] WS-MICRO-010 — Map each WS task to exact source files, tests, runtime evidence and owner acceptance.
 - [x] WS-MICRO-011 — Map Phase B requirements from Unified Roadmap to granular tasks. Evidence: `docs/WEBSITE-STUDIO-MASTER-PLAN-TRACEABILITY-AUDIT-2026-12-14.md`.
 - [x] WS-MICRO-012 — Map Master Product Plan v2.0 requirements to granular tasks. Evidence: `docs/WEBSITE-STUDIO-MASTER-PLAN-TRACEABILITY-AUDIT-2026-12-14.md`.
-- [ ] WS-MICRO-013 — Record that the standalone 25-Nov original roadmap remains unavailable; do not claim exact comparison.
-- [ ] WS-MICRO-014 — Recover/attach the raw four-part 25-Nov roadmap if available; compare it against the consolidated Unified Roadmap and append any requirements not represented.
-- [x] WS-MICRO-015 — Create a traceability gap list for requirements with no task ID. Evidence: `docs/WEBSITE-STUDIO-MASTER-PLAN-TRACEABILITY-AUDIT-2026-12-14.md`; this is a provisional reconciliation against Unified Roadmap v1.1, Product Plan v2.0 and Website Studio completion/traceability documents; raw four-part source still pending.
+- [x] WS-MICRO-013 — Record source provenance: owner supplied the complete 25-Nov ZERO TO FINAL MASTER DEVELOPMENT ROADMAP in the 14-Dec-2026 conversation; it is not represented as a repository attachment.
+- [x] WS-MICRO-014 — Compare the owner-supplied 25-Nov roadmap against the 270-step Website Studio plan; append only missing Website Studio acceptance requirements. Evidence: 25-Nov source reconciliation addendum in the traceability audit; WS-MICRO-271.
+- [x] WS-MICRO-015 — Maintain a traceability gap list for requirements with no task ID. Evidence: `docs/WEBSITE-STUDIO-MASTER-PLAN-TRACEABILITY-AUDIT-2026-12-14.md`, including the owner-supplied 25-Nov source and Global Master Roadmap.
 - [ ] WS-MICRO-016 — Create a defect-to-originating-task cross-reference.
 - [ ] WS-MICRO-017 — Define completion evidence fields for source, CI, Preview, device, security and owner acceptance.
 - [ ] WS-MICRO-018 — Define statuses: NOT STARTED, IN PROGRESS, IMPLEMENTED-UNVERIFIED, CI-VERIFIED, RUNTIME-PENDING, BLOCKED, DONE, N/A with reason.
@@ -401,3 +401,7 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - Pointer corrected to WS-MICRO-003, because WS-MICRO-001 and WS-MICRO-002 are checked in the execution log.
 - Scope remains Website Studio only; unrelated global platform, monetization and other Studio features were not pulled into this plan.
 - Strict ₹0 and all Production/merge/deploy approval gates remain unchanged.
+
+
+## P. Append-only reconciliation additions from owner-supplied ZERO TO FINAL roadmap (25-Nov-2026)
+- [ ] WS-MICRO-271 — Run a site-type functional acceptance matrix for generated Website Studio projects covering business, portfolio, gaming/esports, e-commerce, blog/news and landing-page outputs. For each supported type, verify the generated site's actual navigation, primary actions/buttons, links, forms and relevant integrations in exported and independently hosted output; record working, blocked and unsupported behavior separately so a visual template/preview cannot pass as a functional website.
