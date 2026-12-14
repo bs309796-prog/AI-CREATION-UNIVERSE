@@ -512,3 +512,12 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - Test path existence does not establish assertion-level coverage for every granular task, Preview/runtime behavior, real-device/browser/screen-reader acceptance or Owner approval. Store payment/refund/carrier/compliance/notification requirements remain pending.
 - No original task status changed. No application source/tests, original register, Production/main, D1 data, Cloudflare settings, secrets, DNS or paid services changed. Audit-doc commit may trigger an automatic Access-protected Preview build against isolated Preview D1. Strict ₹0.
 - **WS-MICRO-010 remains IN PROGRESS. Last completed WS-MICRO-009. Authoritative next pointer remains WS-MICRO-010.**
+
+
+### Execution checkpoint — 2026-12-14 — WS-MICRO-010 continued (still IN PROGRESS)
+- Extended the evidence matrix with assertion-intent mapping for Store API/admin, AI generation/quota, Pages publishing and shared-hosting tests. Exact test names, blob SHAs and remaining boundaries are recorded in the matrix.
+- Matrix update commit: `017f181ca8bcd9c0b7b0b985a1fc6994392bc08f`; read-back verification pending in this checkpoint.
+- Confirmed sequence discrepancy: WS-MICRO-010 remains open while WS-MICRO-011–015 are historically checked. Preserve those checkmarks as out-of-order completed records; do not begin WS-MICRO-016+ until WS-MICRO-010 closes and pointer advances.
+- Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-095-2026-12-14.md`.
+- No original task status changed and no task marked DONE. Runtime/device/owner acceptance remains separate. No application code/tests, original task register, Production/main, D1 data, Cloudflare configuration, secrets, DNS or paid resources changed. Strict ₹0.
+- **WS-MICRO-010 remains IN PROGRESS. Last completed WS-MICRO-009. Authoritative next pointer remains WS-MICRO-010.**
