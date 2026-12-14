@@ -1126,3 +1126,12 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - CI green does not establish manual mobile/accessibility acceptance and does not resolve PR #13 mergeability.
 - WS-MICRO-003 marked DONE; next pointer WS-MICRO-004.
 - Read-only inspection and audit-branch documentation only; no source, D1, Cloudflare settings, deployment, merge, Production/main, Nexus or paid resources changed. Strict ₹0.
+
+
+## Checkpoint 085 — 2026-12-14 — WS-MICRO-004
+- Confirmed newest existing Cloudflare Pages Preview deployment for `ai-creation-universe`: ID `5cffc924-0017-4b1c-be32-72594b932612`, URL `https://5cffc924.ai-creation-universe.pages.dev`, branch alias `https://acu-master-audit-2026-12-14.ai-creation-universe.pages.dev`.
+- Deployed commit: `427082a98fddcef88253b46dfa7e7de9fb93a4d0`; commit metadata reports clean tree; deploy stage re-fetched and confirmed SUCCESS.
+- Critical finding: deployment reports D1 binding `DB` -> `7748e174-b1ff-4d00-ae99-33155bd2dafb` and lacks `PREVIEW_DB_ISOLATED`. This is unresolved isolation/binding drift; do not create further Preview deployments or perform D1 writes until reconciled and isolated Preview is proven.
+- WS-MICRO-004 marked complete; authoritative next pointer WS-MICRO-005.
+- Cloudflare read-only GET requests only; no deployment, settings, binding, D1, source, PR, Production/main, DNS, secrets, Nexus or paid-resource changes. Strict ₹0.
+- Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-085-2026-12-14.md`; creation commit `2664151821105eabe00a7970629f3521036d669f`.
