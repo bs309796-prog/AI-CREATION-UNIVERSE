@@ -362,3 +362,12 @@ Tree response: truncated=false.
 - Exact inventory: 17 migrations, 20 functions/api entries (including nested directories), 6 scripts, 76 tests, 2 workflows, one published-sites Worker directory.
 - Full audit remains NOT COMPLETE; no tests run, no D1 writes, no deploy/merge/config mutation.
 - Details: docs/ACU-AUDIT-CHECKPOINT-016-2026-12-14.md (commit 11109232fd478eaab8a84c15a1760e0fc2281dff).
+
+
+## Checkpoint 017 — 14 December 2026
+- Sampled nested account, billing, contact-inbox routes; workflows, Preview smoke/provision scripts; published-sites Worker entry.
+- Account /api/account/me GET performs profile upsert; review HTTP semantics and mutation separation.
+- Account claim checks verified platform JWT + Owner Key; billing plans exposes a restricted public catalogue; contact inbox has owner claim and configurable retention deletion.
+- CI runs npm test/build; deployed Preview smoke is not part of pull_request event in the inspected workflow. Preview provisioning requires Cloudflare credentials and was not run.
+- Full route, workflow and Worker review remains in progress. No tests, DB writes, deploy/merge, Cloudflare mutation or spending.
+- Details: docs/ACU-AUDIT-CHECKPOINT-017-2026-12-14.md (commit 7b87dd8b239f4ff9bdb2c14de165d0a29e456924).
