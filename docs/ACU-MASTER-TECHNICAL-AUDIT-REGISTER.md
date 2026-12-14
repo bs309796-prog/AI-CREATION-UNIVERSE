@@ -968,3 +968,13 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - No payment/provider/DB/source/secret/production mutation, ₹0. Full audit incomplete.
 
 **Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-070-2026-12-14.md
+
+
+## Checkpoint 071 — Public-origin validation and Blog CMS handler completion
+
+- Reviewed `_website-public-origin.js` (blob 2cfd67a134e65c2432f778fcaea3c5436e62087e): same-origin, verified Pages/shared origin, CORS allowlist/no credentials. Follow-up: currently accepts HTTP and any port based on hostname; define HTTPS/port policy. No-Origin callers allowed for server-to-server; writes still owner-authenticated.
+- Public-origin tests: 7 cases; no explicit HTTP downgrade/nonstandard port tests.
+- Completed review of `website-blog.js` (blob 7a67cf9c5986f91c8f77c913846358cae83fe5f2): published-only public read, owner auth, tenant category check, bounded body/search/pagination, CRUD. Follow-ups: malformed limit NaN, update_post does not check changes, runtime CORS/D1 acceptance. Blog API tests 7 plus UI validation/filter/render tests.
+- Billing still has only plans listing; no purchase/webhook/credit-grant handler. No DB/content/provider/domain mutation, ₹0. Full audit incomplete.
+
+**Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-071-2026-12-14.md
