@@ -46,3 +46,9 @@ Continued source-level audit on feature branch `website-studio-step1-editor-acce
 
 ## Evidence boundary
 This checkpoint records source inspection and repository inventory only. It does not certify full system completion, live Store behavior, database trigger execution, or Preview isolation.
+
+## Additional verification after initial checkpoint save
+- Current feature-branch HEAD `95fc48f117dcd23eccbe19f7da0652ac23a1eadd` has a successful GitHub Actions push run `49129124295` (13 Dec 2026 15:40 UTC). Job steps passed: dependency install, provisioner syntax checks, regression tests, Vite production build, deployed Cloudflare Preview smoke test. This is CI evidence for that exact HEAD, not a substitute for manual mobile acceptance or proof of effective Preview D1 UUID.
+- Located `docs/AI-CREATION-UNIVERSE-MASTER-PLAN.md` (30 Nov 2026) and `docs/AI-CREATION-UNIVERSE-UNIFIED-MASTER-ROADMAP.md` (2 Dec 2026). Both explicitly preserve the original owner-approved 25 Nov “ZERO TO FINAL MASTER DEVELOPMENT ROADMAP”; the original raw 25 Nov document itself was not found in this repository search. Unified roadmap reinforces Website Studio completion → full acceptance/fixes → Nexus website milestones → Game Studio later.
+- Published-sites Worker source reviewed: hostname/path normalization, verified+TLS-active domain lookup, published release check, object lookup, no-sniff/referrer headers, and retention cleanup with lock/retry behavior are present. Live Worker/R2 operation is disabled by configuration and cannot be validated without isolated infrastructure; R2 provisioning remains blocked by zero-budget policy.
+- CP015 content updated; source-level inventory/audit only. No production or D1 changes.
