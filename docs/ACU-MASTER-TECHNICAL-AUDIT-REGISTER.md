@@ -827,3 +827,14 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Both migration entries are present in both Preview ledgers; no migration executed. No production/source/resource mutation, ₹0. Audit remains incomplete.
 
 **Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-056-2026-12-14.md
+
+
+## Checkpoint 057 — Branch divergence and task-register reconciliation
+
+- Compared Website Studio/platform branches to Production main: completion 1670 ahead/43 behind; Step1 2831/43; financial-ledger 1900/43; Android workspace 943/43; security Owner Key vault 2815/43; full-platform-completion 5/11; production-website-studio-sync 0/12. These are commit-history counts, not file counts. Branches are divergent; no automatic merge/rebase.
+- Granular task register has 134 rows / 131 unique IDs; duplicate rows WS-SEC-001/002/003. Statuses: 19 in progress, 66 implemented-unverified, 2 automated-pass/runtime-pending, 33 pending, 11 CI-validated, 2 blocked, 1 CI-verified. Not a completion percentage.
+- Security branch has owner-key vault/backup gate/public ZIP secret scan. WS-SEC-001 remains in progress; exact security-branch latest run #49111636180 cancelled. Passing 688/688 run #49129124295 belongs to Step1 PR #13 branch, not security head.
+- Open PRs #6/#7/#13/#14/#15/#16 remain draft/unmerged; no open PR for security branch. Keep branch reconciliation as a blocker before selecting canonical development source.
+- No code/PR/branch/production/resource changes; ₹0. Full audit remains incomplete.
+
+**Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-057-2026-12-14.md
