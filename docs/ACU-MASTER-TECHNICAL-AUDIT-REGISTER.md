@@ -1181,3 +1181,12 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - **Correction to Checkpoint 088 / WS-MICRO-006:** active development branch Wrangler config sets `env.preview.vars.PREVIEW_DB_ISOLATED="true"`; `functions/api/_contact.js` enforces it; preview isolation tests assert it. Cloudflare Access wildcard app has owner-email Allow and CI Service Auth policies. Cloudflare project-level Preview env_vars is empty; no active-feature-branch deployment is currently listed, so runtime proof remains pending. The earlier conclusion that the flag was absent/not required was incorrect and has been corrected in Checkpoint 088 and the master plan.
 - WS-MICRO-008 DONE; next pointer WS-MICRO-009 — create a unique-ID crosswalk without renumbering history. No task register rows or source files changed. Strict ₹0.
 - Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-090-2026-12-14.md`; creation commit `9f5fd935019d4ed8c0ca6da07bfccd665859c0dd`.
+
+
+## Checkpoint 091 — 2026-12-14 — WS-MICRO-009 DONE
+- Created `docs/WEBSITE-STUDIO-TASK-ID-CROSSWALK-2026-12-14.md` from the active development branch task register blob `4cde83b3fd89f862930a25fce3663b0c05720c06`.
+- Verified 134 crosswalk rows and 134 distinct audit-only row references `WS-XREF-001`–`WS-XREF-134`. Each maps to original Task ID, source line, requirement title and status.
+- Duplicate IDs WS-SEC-001/002/003 map to two separate XREF references each; original register IDs/rows remain unchanged.
+- WS-MICRO-009 DONE; next pointer WS-MICRO-010 — map each WS task to exact source files, tests, runtime evidence and owner acceptance.
+- No application source, tests, original register, Production/main, D1, secrets, DNS or paid resources changed. Strict ₹0.
+- Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-091-2026-12-14.md`; creation commit `e7be858e48a025cb66088679e8b6312bd02dbe5c`.
