@@ -1242,3 +1242,11 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-096-2026-12-14.md`.
 - No task status changed; no task marked DONE. Only audit docs changed. Strict ₹0; Production/main and Production D1 remain untouched.
 - WS-MICRO-010 remains IN PROGRESS; last completed WS-MICRO-009; authoritative next pointer WS-MICRO-010.
+
+
+## Checkpoint 097 — 2026-12-14 — WS-MICRO-010 continued (IN PROGRESS)
+- Added assertion-level evidence for editor feedback/help, accessibility controls, Layers/multi-selection, precision controls, autosave/history and Preview D1 health/isolation.
+- Exact feature HEAD `00e1fbe0031d865414809fef484b769375b9d915` has historical successful push run #2631 / `49321200520`; no fresh test run or manual device acceptance is claimed.
+- Matrix update commit `f13331d50ed73d3e872ef720bea6006c4b9f047d`, blob `fb841d5d2c5c9ff80ae80923e180003c56f3c4a7`; checkpoint file `docs/ACU-AUDIT-CHECKPOINT-097-2026-12-14.md`.
+- No task status changed; no task marked DONE. Only audit docs changed. Strict ₹0; Production/main/D1 untouched.
+- WS-MICRO-010 remains IN PROGRESS; last completed WS-MICRO-009; authoritative next pointer WS-MICRO-010.
