@@ -342,3 +342,13 @@ Tree response: truncated=false.
 - Store: COD-only checkout, server-side price/tax/shipping calculation, bounded cart, IP rate limit, project-scoped owner CRUD and conditional order transitions are present. Follow-ups: `archive_product` bypasses CORS `send` wrapper; inventory reservation/decrement not visible in handler (inspect triggers/migrations); rate-limit consumes attempts before cart validation; customer PII retention/privacy controls need review.
 - Findings: `docs/ACU-AUDIT-CHECKPOINT-014-2026-12-14.md` (commit `050d13f20407a2561bb02fbc9b3edc26f7df9fa3`).
 - No tests run, code changes, D1 writes, Cloudflare mutations, merge, deployment, or spend. Full audit remains NOT COMPLETE.
+
+
+## Checkpoint 015 — 14 December 2026
+- Source inventory verified: 17 migrations (0001–0017), 18 top-level API entries plus nested account/billing/contact-inbox handlers, 6 scripts, 2 workflows, 2 published-sites Worker files, 76 test files.
+- Store migrations 0013–0017 inspected. Migration 0013 implements stock guard/decrement and cancellation restock triggers; handler inserts order + items in D1 batch. Existing tests cover mock stock decrement but not actual SQLite trigger execution or cancellation restock.
+- Confirmed Store `archive_product` CORS wrapper bypass: raw `reply` used instead of verified-origin `send`.
+- Checkout rate limit is incremented before cart validation; invalid requests can consume attempts. Store order PII retention policy still needs review.
+- Workflow inventory and zero-budget guards inspected. Preview D1 identity mismatch and 17-vs-27 migration ledger discrepancy remain unresolved.
+- No production writes, deploys, merges, paid resources, or D1 writes.
+- Full details: `docs/ACU-AUDIT-CHECKPOINT-015-2026-12-14.md`.
