@@ -735,3 +735,14 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Source-only; no tests/browser/live API run; no Cloudflare/Production changes; ₹0. Full audit INCOMPLETE.
 
 **Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-048-2026-12-14.md`
+
+
+## Checkpoint 049 — Frontend test evidence and API surface inventory
+
+- Feature-branch `functions/api/` tree and `tests/` tree inventoried; 76 test files listed, including editor/accessibility, API, Preview, publish/rollback, Blog/Store and credential tests. WebsiteStudio.jsx contains 15 distinct API path templates/strings; full handler-to-route matrix remains open.
+- Reviewed editor interaction tests (pure helpers), touch-target tests (CSS assertions), destructive-action tests (source-string assertions), autosave tests (unit storage helpers) and credential-persistence tests (helper-only).
+- Autosave test explicitly expects complete project persistence including `ownerKey`; credential-strip helper tests do not prove active writers use it. Mobile CSS/static tests do not establish real browser/device hit testing.
+- CI 688/688 does not replace live Cloudflare/D1/R2/provider or browser/mobile acceptance. No tests executed in this batch.
+- Read-only; no Production/config/DB changes, deployments, merges, secrets, DNS or spending; ₹0. Full audit INCOMPLETE.
+
+**Checkpoint file:** `docs/ACU-AUDIT-CHECKPOINT-049-2026-12-14.md`
