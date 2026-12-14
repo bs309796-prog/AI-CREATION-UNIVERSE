@@ -919,3 +919,13 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - No deployment or resource mutation, ₹0. Full audit incomplete.
 
 **Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-065-2026-12-14.md
+
+
+## Checkpoint 066 — Contact retention and custom-domain migrations 0007–0008
+
+- Reviewed migration 0007 (blob 2c22c5d1ad6c3c4cf50bce1cb41b503d0e6a9bdd): per-project retention 30/90/180/365 days, default 90, FK cascade. Worker scheduled cleanup reads it; admin auth/tenant isolation still need tests.
+- Reviewed migration 0008 (blob 040817edcc9103d602bda99516090c7842ff355d): adds Cloudflare provider hostname/ownership/SSL metadata fields to shared domain table.
+- Reviewed custom-domain API (blob 4f8e3e2c372f7d9ad5ae5baed3b49752711be080): Owner Key + Cloudflare API token, add/status/retry/remove, domain normalization and response validation. It does not persist 0008 metadata fields; confirm separate Pages vs shared Worker domain lifecycle.
+- Custom-domain tests: 14 mocked Cloudflare cases; no real DNS/TLS acceptance. No domain/secret/D1/Worker mutation, ₹0. Full audit incomplete.
+
+**Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-066-2026-12-14.md
