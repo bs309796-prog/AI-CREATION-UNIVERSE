@@ -292,3 +292,12 @@ Tree response: truncated=false.
 - Active PR #13 adds guards on multiple routes, but the effective Preview DB UUID still must be proven isolated before any write. This is a release-blocking safety gate.
 - Compared Production main (49 files, migrations 0001–0002) with active PR #13 (197 files, migrations 0001–0017); newer Blog/Store/shared-hosting/security routes are not in Production main. Production main contact-submit lacks the newer published-origin check.
 - Full audit remains NOT COMPLETE; all Preview write tests remain prohibited until isolation is verified.
+
+
+## Checkpoint 009 — 2026-12-14
+- Production main vs active feature source comparison: `docs/ACU-AUDIT-CHECKPOINT-009-2026-12-14.md` (commit ca3b6e8ae633ed65a861306446ec27204ad21251).
+- Production main WebsiteStudio.jsx is 2,156 lines; active PR #13 editor is 5,902 lines. Production main does not include the newer Blog/Store APIs or the full current feature branch implementation.
+- Production main stores Owner Key in project localStorage and passes it to owner APIs; its Preview runs custom JS/forms in a sandboxed iframe. Active feature branch has newer security/UI behavior but is unmerged.
+- Production contact-submit has no published-Origin allowlist; it is rate-limited 5/hour/project/IP. Active PR #13 adds stricter origin validation.
+- Production cloud-project APIs expect tables absent from Production D1; publish/domain API config secrets are not listed in Pages env read-back. No migration or write was performed.
+- Full audit remains NOT COMPLETE.
