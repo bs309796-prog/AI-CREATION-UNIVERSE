@@ -847,3 +847,12 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Both entries exist in Preview D1 ledgers. No migration executed. Cumulative static migration reviews recorded 0016–0025 except exact branch-specific review/reconciliation of 0001–0015 and 0026–0027 still open. No resource/source mutation, ₹0. Audit incomplete.
 
 **Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-058-2026-12-14.md
+
+
+## Checkpoint 059 — Cloudflare Pages Worker architecture discovery
+
+- Read-only diagram inspection of generated Pages production Worker `pages-worker--24888816-production` (deployment 1faaf738-d87d-4548-b041-6a3d411e3a82; one version 100%) and Preview Worker `pages-worker--24888816-preview` (deployment 5ef3b2ae-b7f4-46b4-855d-79f69f6b5593; one version 100%).
+- Settings/deployment/routes/custom-domain categories queried; deployed bindings/resource bindings partial due read failures; schedule discovery failed; preview/D1/KV/DO/service/queue/tail enumeration partial/unproven. Worker wiring is not fully verified. This is generated Pages infrastructure, not proof of a custom Website Studio shared-hosting Worker.
+- Read-only only; no deploy/binding/route/schedule/D1/Access/R2/secrets/Pages changes; ₹0. Full audit incomplete.
+
+**Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-059-2026-12-14.md
