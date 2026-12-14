@@ -241,3 +241,13 @@ Tree response: truncated=false.
 - PR #13 remains OPEN / DRAFT / UNMERGED; base website-studio-completion. GitHub PR metadata reports mergeable=false. No merge was made.
 - Current active branch inventory corrected: 197 files and 16 directories (not 150 files). Main production branch remains 49 files; branch snapshots must be identified explicitly in all future reporting.
 - Preview CI smoke success is automated workflow evidence, not owner manual browser/device acceptance and not Production verification.
+
+
+## Checkpoint 003 — 2026-12-14
+- Detailed findings are in `docs/ACU-AUDIT-CHECKPOINT-003-2026-12-14.md` (commit b4f2e46dcf03cf5075eefdb46906ecf2c04c0464).
+- Exact PR #13 head CI log verified: 688/688 tests, build PASS, authenticated Preview smoke HTTP 200; actual D1 UUID remains unresolved due Cloudflare deployment metadata mismatch.
+- Found 134 task rows but 131 unique IDs (duplicate WS-SEC-001/002/003); current register statuses are recorded in Checkpoint 003.
+- Confirmed Owner Key migration remains incomplete: persistence sanitizers unused; browser storage and multiple owner-only API paths still use persisted/in-memory project Owner Key directly.
+- Production D1 lacks Website Cloud Project tables; isolated Website Studio Preview D1 has 27 migrations while active PR #13 branch contains only 17 migration files.
+- PR #13 is diverged/unmergeable; separate Store PRs #14–#16 remain open draft. R2 activation blocked; Cloudflare Access service-token policy exists and CI smoke succeeded.
+- Full audit remains NOT COMPLETE. Resume at Preview D1 binding identity verification, then WS-SEC-001 integration and full file-by-file audit.
