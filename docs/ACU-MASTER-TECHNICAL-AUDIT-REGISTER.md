@@ -1250,3 +1250,11 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Matrix update commit `f13331d50ed73d3e872ef720bea6006c4b9f047d`, blob `fb841d5d2c5c9ff80ae80923e180003c56f3c4a7`; checkpoint file `docs/ACU-AUDIT-CHECKPOINT-097-2026-12-14.md`.
 - No task status changed; no task marked DONE. Only audit docs changed. Strict ₹0; Production/main/D1 untouched.
 - WS-MICRO-010 remains IN PROGRESS; last completed WS-MICRO-009; authoritative next pointer WS-MICRO-010.
+
+
+## Checkpoint 098 — 2026-12-14 — WS-MICRO-010 continued (IN PROGRESS)
+- Mapped named assertions for contact submit/Owner Inbox, custom domains, shared-host routing, performance diagnostics/budget, safe link/renderer boundaries and Preview Access/smoke.
+- 76 active feature branch test files listed; selected test contents inspected. No fresh suite execution or manual owner acceptance claimed.
+- Matrix commit `75b941ca794819becb81db6bf4fe10dc2cb02b5e`, blob `d6c760af0bec61042d06bc7618ca6a881beaa42f`; checkpoint file `docs/ACU-AUDIT-CHECKPOINT-098-2026-12-14.md`.
+- No task status changed; no task marked DONE. Only audit docs changed. Strict ₹0; Production/main/D1 untouched.
+- WS-MICRO-010 remains IN PROGRESS; last completed WS-MICRO-009; authoritative next pointer WS-MICRO-010.
