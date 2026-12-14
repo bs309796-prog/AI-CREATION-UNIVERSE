@@ -1143,3 +1143,14 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Preview is therefore configured against the Production D1 database. WS-MICRO-005 cannot be marked complete; it is BLOCKED pending an explicitly authorized, verified isolated Preview D1 target and safe configuration change. No billable resource activation is authorized.
 - Read-only GET requests only; no D1 SQL/data access, binding/settings change, deployment, source, PR, Production/main, DNS, secrets, Nexus or paid-resource changes. Strict ₹0.
 - Current pointer remains WS-MICRO-005. Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-086-2026-12-14.md`; creation commit `efbf94f92a65598965558e4296fd44f09734524f`.
+
+
+## Checkpoint 087 — 2026-12-14 — WS-MICRO-005 DONE
+- Owner instructed remediation (“Toh ise sahi kro”). Existing isolated D1 `acu-website-studio-preview-db` was verified: UUID `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`, 34 Website Studio tables and 27 applied migrations.
+- Cloudflare Pages project Preview `DB` binding changed to the isolated Preview D1; Production `DB` remains `acu-main-db` UUID `7748e174-b1ff-4d00-ae99-33155bd2dafb`.
+- Root cause also existed in source config: `wrangler.jsonc` had only the top-level Production D1 binding. Added `env.preview.d1_databases.DB` pointing to the isolated Preview D1; top-level Production binding preserved. Config commit `efe348f4e49f88e39862912370c98776f059bf72`.
+- Cloudflare Pages deployment `741c3f32-73b6-406b-99fd-d77fb32d84a0` SUCCESS; deployment detail confirms Preview `DB` UUID `d353b7b8-01b4-4cd4-a779-7a5eefdc2729`. The earlier deployment `af50e67a-4431-467c-994f-baab66e64461` still used Production D1 and is superseded; do not use it.
+- Preview AI binding preserved, Production secret variable names preserved, and `fail_open=true` preserved in both environments. No Production D1 writes, no secret values accessed/changed, no main commit, PR merge, DNS, R2 or paid-resource activation. Strict ₹0.
+- `PREVIEW_DB_ISOLATED` remains absent and is explicitly pending verification in WS-MICRO-006. WS-MICRO-007 must still independently confirm Production D1 exclusion from all test/write paths.
+- WS-MICRO-005 marked DONE; authoritative next pointer WS-MICRO-006.
+- Checkpoint file: `docs/ACU-AUDIT-CHECKPOINT-087-2026-12-14.md`; creation commit `6f1d809736cbc6bb7c35fa2b9412a1f172470faa`.
