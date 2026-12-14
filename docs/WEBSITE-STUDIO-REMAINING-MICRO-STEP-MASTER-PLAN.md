@@ -4,7 +4,7 @@
 **Repository:** `bs309796-prog/AI-CREATION-UNIVERSE`  
 **Plan branch:** `acu-master-audit-2026-12-14`  
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
-**Total micro-steps:** 267 (249 original + 18 append-only reconciliation steps)  
+**Total micro-steps:** 270 (249 original + 21 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
 **Status:** Newly authored plan; steps are NOT marked complete merely because related source or CI evidence exists.
 
