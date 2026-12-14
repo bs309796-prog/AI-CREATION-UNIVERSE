@@ -1001,3 +1001,15 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Branch divergence confirmed: active Step 1 branch has migrations 0001–0017; PR #14 branch 0001–0025; PR #15/#16 branches 0001–0027. Website Studio Preview's 27-migration schema is ahead of active Step 1 branch; Shared Hosting Preview remains two migrations behind.
 - No code, tests, migrations, D1 data/schema, Cloudflare config, Access, secrets, DNS, PR state, deployments or paid resources changed. Full audit remains INCOMPLETE.
 - Next: review migrations 0018–0027 and payment/refund/webhook handlers on PR #15/#16; assess compatibility with active Step 1 runtime; continue Production read-only schema inventory and remaining API/source review.
+
+
+## Checkpoint 074 — 14 December 2026 (payment webhook legacy-route and tenant-idempotency review)
+- Saved `docs/ACU-AUDIT-CHECKPOINT-074-2026-12-14.md` after source review on PR #16 branch `website-store-refund-write-ack-hardening` at `b6868db2968a9e5b3255b6e79405aca1540cbe81`.
+- Reviewed migrations 0018–0027, both Store webhook handlers, payment vault/Razorpay helpers, webhook tests, and PR #16 Store/checkout UI references. These are separate from active Step 1 PR #13.
+- Newer `functions/api/website-store-webhook.js` has bounded body reading, raw-body HMAC validation, tenant-specific secret, lease/claim-token fencing, affected-row checks and read-back reconciliation for payment/refund state.
+- **New finding:** legacy `functions/api/website-store-payment-webhook.js` remains alongside the newer route. It lacks the Preview D1 isolation guard, does not verify affected-row counts/read-back for financial writes, and duplicate lookup is provider+event ID only despite migration 0021's tenant-scoped uniqueness. No frontend reference was found in inspected PR #16 WebsiteStudio source; verify routing and remove/delegate the legacy endpoint on a development branch before any payment launch.
+- Legacy webhook tests cover basic signature success/failure and duplicate delivery but not isolation, tenant event-ID collision or zero-row writes.
+- PR #16 payment UI/API includes online checkout, payment account setup, retry, full/partial refunds and ledger UI; not integrated into active Step 1 PR #13.
+- Migration 0018 and media path depend on R2. Strict ₹0 means no R2 activation; media persistence remains blocked pending an approved free path.
+- No code, tests, migrations, D1, Cloudflare config, R2, secrets, Access, DNS, PR, deployment or paid resource changed. Full audit remains INCOMPLETE.
+- Next: complete PR #16 Store API route/test review, compare payment branches against PR #13, audit R2 media dependencies and continue remaining platform/API files and original-roadmap traceability.
