@@ -929,3 +929,12 @@ Full audit remains NOT COMPLETE. Continue with full UI caller/dataflow map, all 
 - Custom-domain tests: 14 mocked Cloudflare cases; no real DNS/TLS acceptance. No domain/secret/D1/Worker mutation, ₹0. Full audit incomplete.
 
 **Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-066-2026-12-14.md
+
+
+## Checkpoint 067 — Shared release cleanup lock and archive retention migrations 0009–0010
+
+- Reviewed migration 0009 (blob 898db1cc1ded1400c5dea1605bd61c272edf9988): per-release cleanup lock with composite FK cascade; source-consistent with rollback lock checks and Worker cleanup.
+- Reviewed migration 0010 (blob ea03405e7213f5e6bba5cf16b8d7720c1fcea341): archived_at timestamp/backfill and retention index; backfill grants archived releases a new 30-day grace period at migration time.
+- Preview ledgers include these migrations; Worker daily cron remains only a placeholder config, not live deployed proof. No migration/cleanup/rollback/production changes, ₹0. Full audit incomplete.
+
+**Checkpoint file:** docs/ACU-AUDIT-CHECKPOINT-067-2026-12-14.md
