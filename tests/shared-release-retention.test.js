@@ -26,7 +26,7 @@ function makeEnv({ candidates = [], existingLock = null, lockChanges = 1, delete
         },
         async first() {
           calls.push({ type: "first", sql, values: this.values });
-          if (sql.includes("SELECT locked_at FROM website_site_release_cleanup")) return existingLock;
+          if (/SELECT\\s+locked_at\\s+FROM\\s+website_site_release_cleanup/i.test(sql)) return existingLock;
           return null;
         },
         async all() {
