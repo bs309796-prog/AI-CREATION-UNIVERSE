@@ -1,5 +1,5 @@
 import { getPlatformAuthHeaders } from "./platform-auth-client.js";
-import { getOwnerCredential, hasOwnerCredential } from "./studio/owner-credential-vault.js";
+import { getOwnerCredential, hasOwnerCredential, setOwnerCredential } from "./studio/owner-credential-vault.js";
 import { verifyAndCacheOwnerCredential } from "./studio/owner-credential-session.js";
 import { createOwnerAuthenticatedRequest } from "./studio/owner-authenticated-request.js";
 import { loadCloudProjectWithSessionCredential } from "./studio/cloud-project-session-load.js";
@@ -3856,20 +3856,30 @@ export default function WebsiteStudio({ onBack }) {
       while (Object.prototype.hasOwnProperty.call(saved, nextName)) {
         nextName = `${name} Copy ${suffix++}`.slice(0, 80);
       }
+      const duplicateProjectId = makeProjectId();
+      const duplicateOwnerKey = makeOwnerKey();
       const duplicate = normalizeWebsite({
         ...original,
-        projectId: makeProjectId(),
-        ownerKey: makeOwnerKey(),
+        projectId: duplicateProjectId,
+        ownerKey: duplicateOwnerKey,
         name: `${original.name} Copy`,
         publishedUrl: "",
         hostingProvider: "pages",
         customDomain: null,
         sharedDomain: null
-      }, website);
+      }, { projectId: duplicateProjectId, ownerKey: duplicateOwnerKey });
       Object.defineProperty(saved, nextName, { value: stripOwnerCredential(duplicate), enumerable: true, configurable: true, writable: true });
       localStorage.setItem("acu-website-projects", JSON.stringify(stripSavedProjectCredentials(saved)));
+      // Keep the fresh credential only in session memory and make the new
+      // project active so its private backup can be downloaded immediately.
+      setOwnerCredential(duplicateProjectId, duplicateOwnerKey);
+      replaceWebsiteAndResetHistory(duplicate);
+      setProjectName(nextName);
+      setActivePageId(duplicate.pages[0]?.id || null);
+      setActiveSectionId(null);
+      setOwnerKeyVisible(true);
       refreshSavedProjects();
-      setMessage(`Created local copy "${nextName}". Save it to Cloud separately if needed.`);
+      setMessage(`Created independent local copy "${nextName}". Its new Owner Key is session-only; download a private JSON backup before ending this browser session.`);
     } catch {
       setMessage("Could not duplicate the local project. Device storage may be full.");
     }
