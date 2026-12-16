@@ -234,3 +234,28 @@ Owner-controlled branch protection on `main` and governance for pushes to `websi
 - This may be an intentional device-recovery trade-off, but it means the Owner Key is persisted in browser localStorage as part of the current project, not only in the in-memory vault. It is also present by design in explicit private JSON backup. This must not be described as “never persisted”.
 - No code change was made: removing the key from autosave without a coordinated re-authentication/recovery design could break same-device cloud-project access after reload. Required next engineering decision: define whether Owner Keys may persist in local browser storage; if not, update autosave, pagehide flush, cloud project index and version snapshots consistently to strip credentials and require explicit re-entry/verification after reload. Add integration tests proving the chosen behavior across all persistence paths.
 - Until that decision and implementation are completed, mark Owner-Key at-rest protection as **OPEN / NEEDS DESIGN DECISION**, not closed. STEP 010 remains IN PROGRESS.
+
+
+## Expanded Owner Key at-rest exposure map and safe-remediation dependency — 17 December 2026
+
+A deeper call-site audit confirms the earlier finding affects multiple browser persistence paths, not only the current-project autosave:
+
+1. **Current project autosave:** the debounced autosave passes the full `website` object to `persistCurrentWebsite`; `website-autosave.js` serializes it directly. The pagehide flush also uses the full current website object.
+2. **Manual local project save:** the Save Local handler writes the full `website` object into `acu-website-projects`.
+3. **Local version history:** `appendLocalVersionSnapshot` receives the unprojected previous/current website object, then its returned history is serialized to `acu-website-history-*`.
+4. **Cloud-project shortcut index:** initialization currently requires and loads `item.ownerKey`; the cloud-project index effect serializes the full `cloudProjects` array, and the save shortcut entry includes `project.ownerKey`.
+5. **Explicit private JSON backup:** separately and intentionally contains the Owner Key; it is sensitive and must remain user-controlled/private.
+
+The repository already contains `stripOwnerCredential`, `stripCloudProjectCredentials`, and `stripVersionHistoryCredentials`, with unit tests, but the inspected WebsiteStudio persistence call sites do not currently apply these projections. This is a concrete integration gap, not just a theoretical concern.
+
+**Why no quick sanitization patch was applied:** the UI currently has numerous feature requests that read `website.ownerKey` directly (Blog CMS, Store Manager, Owner Inbox, publishing, shared domains/releases and other owner actions). The existing session vault and re-entry flow can verify/cache a key in memory, but do not yet consistently supply it to all those API request paths. Cloud shortcut loading intentionally returns a project with an empty Owner Key. Simply stripping the key from browser persistence without first completing a centralized session-credential resolver for every owner API call would risk breaking existing cloud-owner features after reload or cloud load.
+
+**Required safe remediation sequence:**
+- Inventory and route every owner-protected API action through one resolver that obtains the key from the in-memory vault for the exact Website ID, prompts for re-entry when missing, and verifies before use.
+- Ensure the active editor project itself does not need to hold the secret; avoid copying the key back into React project state.
+- Apply the existing safe projection helpers to current autosave, pagehide flush, Save Local, local version history, and cloud shortcut index; remove legacy stored keys during a safe migration.
+- Keep explicit private JSON backup as a clearly labelled secret-bearing export, with warning and no automatic cloud/public upload.
+- Add integration tests for all storage keys and feature API paths, including reload, session expiry, project switching, and missing/invalid Owner Key.
+- Only then close the at-rest gap after automated CI and browser/Android acceptance.
+
+Status: **OPEN — cross-cutting credential architecture/remediation required.** No production data, local user browser data, Cloudflare settings, D1 or Nexus resources were touched. STEP 010 remains IN PROGRESS.
