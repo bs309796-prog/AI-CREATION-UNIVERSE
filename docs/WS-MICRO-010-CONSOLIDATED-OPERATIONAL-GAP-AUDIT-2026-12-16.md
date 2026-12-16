@@ -97,3 +97,11 @@ Continue with the read-only verification and documentation of the open governanc
 - Read-only Cloudflare inventory returned both named D1 databases (`acu-website-studio-preview-db` and `acu-main-db`). This confirms the database resources exist, but does not independently prove the Pages binding points to the Preview UUID; binding-level confirmation remains open.
 - No D1 writes, restore, export/import, Production changes, or Nexus changes were performed.
 - The latest-head CI and Preview deployment are now VERIFIED. Remaining owner, governance, recovery-drill, and interactive/device acceptance gates remain open.
+
+## Pages D1 binding isolation — read-only configuration verification
+
+- Re-read the live Cloudflare Pages project deployment configuration.
+- Production environment binding `DB` points to the D1 resource named `acu-main-db`.
+- Preview environment binding `DB` points to the separate D1 resource named `acu-website-studio-preview-db`.
+- The two environments therefore have distinct database UUIDs in the current Pages configuration. No binding was changed.
+- This closes the previously open *binding identity check* only. It does not prove backup/restore readiness, data correctness, or RPO/RTO; the approved Preview-only restore drill remains pending.
