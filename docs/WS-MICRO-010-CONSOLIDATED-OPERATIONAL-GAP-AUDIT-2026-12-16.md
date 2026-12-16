@@ -328,3 +328,17 @@ Updated `src/WebsiteStudio.jsx` so Store Manager API requests use the shared Own
 - No browser persistence cleanup or Production change was made.
 
 Commit: `6c5e718016ff0f9e0c4573ada8079a9637d86ba9`. Awaiting exact-head CI evidence at time of this audit entry. STEP 010 remains IN PROGRESS.
+
+
+## Owner Inbox owner-authentication migration — 17 December 2026
+
+Migrated all Owner Inbox owner-protected browser requests in `src/WebsiteStudio.jsx` to the shared verified Owner Authentication Adapter.
+
+- Inbox claim uses `credentialMode: "body"`, matching `functions/api/contact-inbox/claim.js`, which reads and hashes `body.ownerKey`.
+- Inbox message listing, pagination, retention updates, mark-read and delete use `credentialMode: "bearer"`, matching `functions/api/contact-inbox/messages.js`, which authenticates from the Bearer token (with legacy body-key support retained server-side).
+- All requests resolve the credential by exact Website Project ID from the session-memory vault; legacy active-editor key is verified before caching.
+- Missing credentials open the existing Owner Key re-entry UI and fail closed.
+- A source scan confirmed no remaining direct browser `fetch("/api/contact-inbox/...")` calls in `WebsiteStudio.jsx`.
+- No database, message data, Production deployment, or persisted Owner Key cleanup was performed.
+
+Code commit: `3bbb8fcfa79c22a76ff73edfb98d09a3acb2e8c1`. CI evidence is pending exact-head run. STEP 010 remains IN PROGRESS.
