@@ -3200,3 +3200,11 @@ At the end of every session append:
 - D1 restore procedure documented only. Any restore/export/import is a write operation requiring explicit owner approval; target must be freshly verified as isolated `acu-website-studio-preview-db` by UUID and Pages binding. No restore was run; no Production or Nexus DB touched.
 - WS-MICRO-010 remains IN PROGRESS; outstanding: confirmed incident owners/private channel, MFA, Access service-token owner/lifetime decision, complete credential inventory, isolated restore drill, measured RPO/RTO, notification/legal review, browser/device acceptance and owner sign-off.
 - No production merge/deploy, D1 mutation, secrets/permissions/DNS change, credential rotation, paid resource or Nexus action. Strict ₹0.
+
+
+## 2026-12-16 — Cloudflare access inventory refresh
+
+- Fresh read-only Cloudflare GET confirmed one accepted account member (Super Administrator - All Privileges) and no visible backup operator.
+- Fresh read-only Access token inventory confirmed one token, `AI-CREATION-UNIVERSE-PREVIEW`, expiry 2126-11-10 (nearly 100 years). Owner must verify ongoing Preview need and set an appropriate shorter lifetime/rotation policy. No token operation or secret retrieval performed.
+- Cloudflare API-token metadata remains unverified due to missing API Tokens Read scope. No OAuth permission changes.
+- WS-MICRO-010 remains IN PROGRESS; no production/Preview resources modified, no Nexus action, strict ₹0.
