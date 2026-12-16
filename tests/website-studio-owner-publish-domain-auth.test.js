@@ -31,3 +31,8 @@ test("Pages and shared custom-domain actions use the owner request adapter", asy
   assert.doesNotMatch(handlers, /ownerKey:\s*website\.ownerKey/);
   assert.doesNotMatch(handlers, /fetch\("\/api\/(?:shared-domain|custom-domain)"/);
 });
+
+test("direct cloud-load flow keeps the loaded editor state free of Owner Key", async () => {
+  const source = await sourcePromise;
+  assert.match(source, /const loaded = \{ \.\.\.normalizeWebsite\(\{ \.\.\.data\.project, ownerKey: "" \}, website\), ownerKey: "" \};/);
+});
