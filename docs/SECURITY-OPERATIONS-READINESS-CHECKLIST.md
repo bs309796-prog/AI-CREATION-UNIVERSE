@@ -122,3 +122,11 @@ A read-only attempt was made to list Account API Tokens using GET `/accounts/{ac
 - Cloudflare API Tokens, Global API Keys, OAuth credentials, GitHub repository/environment secrets, and external integrations remain UNKNOWN / NOT VERIFIED unless separately inspected through an authorized metadata-only path.
 
 This is an access limitation, not evidence that tokens are absent or compromised. Do not broaden OAuth permissions or connect a new credential without explicit owner approval. If the owner wants this inventory completed, use Cloudflare's dashboard or a deliberately scoped read-only credential; never paste a secret into chat or the repository.
+
+
+## 2026-12-16 — GitHub repository protection visibility follow-up
+
+- Repository ruleset listing via the connected GitHub integration returned no visible rulesets.
+- Reading `main` branch protection returned HTTP 403 because the integration lacks access to that endpoint. Branch protection is UNKNOWN / NOT VERIFIED; this is not evidence that protection is disabled.
+- Repository Environments and GitHub Actions secret inventory could not be read through the connected integration. Environment-scoped settings and secret inventory remain NOT VERIFIED; no secret values were requested.
+- No repository security settings, branch protections, rulesets, environments, secrets, or workflows were changed.
