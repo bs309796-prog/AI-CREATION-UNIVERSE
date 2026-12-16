@@ -3296,6 +3296,18 @@ export default function WebsiteStudio({ onBack }) {
     return data;
   };
 
+  const createWebsiteOwnerRequest = () => createOwnerAuthenticatedRequest({
+    resolveCredential: async projectId => {
+      const cached = getOwnerCredential(projectId);
+      if (cached) return cached;
+      if (projectId !== website.projectId || !website.ownerKey) {
+        beginOwnerKeyReentry(projectId);
+        throw new Error("इस Website का Owner Key verify करें, फिर action दोबारा चलाएँ।");
+      }
+      return verifyAndCacheOwnerCredential(projectId, website.ownerKey);
+    }
+  });
+
   const sharedReleaseAction = async (action, releaseId = "") => {
     const ownerRequest = createOwnerAuthenticatedRequest({
       resolveCredential: async projectId => {
@@ -3411,36 +3423,20 @@ export default function WebsiteStudio({ onBack }) {
         { path: "robots.txt", content: seoFiles.robots, contentType: "text/plain; charset=utf-8" }
       ];
       let data;
-      if (useSharedHosting) {
-        const sharedResponse = await fetch("/api/publish-shared-website", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            projectId: website.projectId,
-            ownerKey: website.ownerKey,
-            projectName: website.name || projectName,
-            files: files.map(file => ({ path: file.path, content: file.content }))
-          })
-        });
-        data = await sharedResponse.json().catch(() => ({}));
-        if (!sharedResponse.ok || !data.success || !data.url) {
-          throw new Error(data.error || `Shared hosting publish failed (HTTP ${sharedResponse.status}).`);
-        }
-      } else {
-        const response = await fetch("/api/publish-website", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            projectId: website.projectId,
-            ownerKey: website.ownerKey,
-            projectName: website.name || projectName,
-            files
-          })
-        });
-        data = await response.json().catch(() => ({}));
-        if (!response.ok || !data.success || !data.url) {
-          throw new Error(data.error || `Publishing failed (HTTP ${response.status}).`);
-        }
+      const ownerRequest = createWebsiteOwnerRequest();
+      const publishUrl = useSharedHosting ? "/api/publish-shared-website" : "/api/publish-website";
+      const publishBody = useSharedHosting
+        ? { projectName: website.name || projectName, files: files.map(file => ({ path: file.path, content: file.content })) }
+        : { projectName: website.name || projectName, files };
+      const response = await ownerRequest({
+        url: publishUrl,
+        projectId: website.projectId,
+        body: publishBody,
+        credentialMode: "body"
+      });
+      data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success || !data.url) {
+        throw new Error(data.error || `Publishing failed (HTTP ${response.status}).`);
       }
       setPublishedUrl(data.url);
       const publishedProject = {
@@ -3471,15 +3467,11 @@ export default function WebsiteStudio({ onBack }) {
     )) return;
     setCloudLoading(true);
     try {
-      const response = await fetch("/api/shared-domain", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action,
-          projectId: website.projectId,
-          ownerKey: website.ownerKey,
-          domain
-        })
+      const response = await createWebsiteOwnerRequest()({
+        url: "/api/shared-domain",
+        projectId: website.projectId,
+        body: { action, domain },
+        credentialMode: "body"
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) {
@@ -3519,15 +3511,11 @@ export default function WebsiteStudio({ onBack }) {
     if (!publishedUrl) return setMessage("Publish the website before connecting a custom domain.");
     setCloudLoading(true);
     try {
-      const response = await fetch("/api/custom-domain", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          projectId: website.projectId,
-          ownerKey: website.ownerKey,
-          projectName: website.name || projectName,
-          domain: customDomainInput
-        })
+      const response = await createWebsiteOwnerRequest()({
+        url: "/api/custom-domain",
+        projectId: website.projectId,
+        body: { projectName: website.name || projectName, domain: customDomainInput },
+        credentialMode: "body"
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) throw new Error(data.error || `Custom domain setup failed (HTTP ${response.status}).`);
@@ -3554,16 +3542,11 @@ export default function WebsiteStudio({ onBack }) {
     )) return;
     setCloudLoading(true);
     try {
-      const response = await fetch("/api/custom-domain", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action,
-          projectId: website.projectId,
-          ownerKey: website.ownerKey,
-          projectName: website.name || projectName,
-          domain
-        })
+      const response = await createWebsiteOwnerRequest()({
+        url: "/api/custom-domain",
+        projectId: website.projectId,
+        body: { action, projectName: website.name || projectName, domain },
+        credentialMode: "body"
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) throw new Error(data.error || `Custom domain ${action} failed (HTTP ${response.status}).`);
