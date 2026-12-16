@@ -7,7 +7,7 @@ const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
 const OWNER_KEY = "A".repeat(48);
 const RELEASE_ID = "223e4567-e89b-42d3-a456-426614174000";
 
-async function makeEnv({ ownerHash = null, releaseStatus = "archived", currentReleaseId = "323e4567-e89b-42d3-a456-426614174000", domain = "site.example.test", missingAsset = false, batchDoesNotActivate = false } = {}) {
+async function makeEnv({ ownerHash = null, releaseStatus = "archived", currentReleaseId = "323e4567-e89b-42d3-a456-426614174000", domain = "site.example.test", missingAsset = false, batchDoesNotActivate = false, cleanupLocked = false } = {}) {
   const calls = [];
   const expectedHash = ownerHash || await sha256Hex(OWNER_KEY);
   let activeReleaseId = currentReleaseId;
@@ -26,7 +26,7 @@ async function makeEnv({ ownerHash = null, releaseStatus = "archived", currentRe
         async first() {
           calls.push({ type: "first", sql, values: this.values });
           if (sql.includes("SELECT archived_at FROM website_site_releases")) return { archived_at: null };
-          if (sql.includes("website_site_release_cleanup")) return null;
+          if (sql.includes("website_site_release_cleanup")) return cleanupLocked ? { locked_at: "2026-12-16T00:00:00.000Z" } : null;
           if (sql.includes("website_cloud_projects")) return { owner_key_hash: expectedHash };
           if (sql.includes("SELECT current_release_id")) return { current_release_id: activeReleaseId };
           if (sql.includes("website_site_releases")) return { status: releaseStatus, manifest_json: JSON.stringify([{ path: "index.html" }, { path: "assets/site.css" }]) };
@@ -99,6 +99,19 @@ test("owner can atomically restore an archived release", async () => {
   assert.ok(batch.statements[0].sql.includes("SET status = 'archived'"));
   assert.ok(batch.statements[1].sql.includes("SET status = 'published'"));
   assert.ok(batch.statements[2].sql.includes("current_release_id = ?"));
+});
+
+
+test("rollback refuses a release already locked by retention cleanup before checking assets or mutating D1", async () => {
+  const { env, calls } = await makeEnv({ cleanupLocked: true });
+  const response = await onRequestPost({ request: request(body()), env });
+  const data = await response.json();
+  assert.equal(response.status, 409);
+  assert.equal(data.success, false);
+  assert.match(data.error, /being removed by scheduled retention cleanup/);
+  assert.equal(calls.some(call => call.type === "batch"), false);
+  assert.equal(calls.some(call => call.type === "session"), false);
+  assert.equal(calls.some(call => call.type === "first" && call.sql.includes("website_site_releases") && call.sql.includes("manifest_json")), false);
 });
 
 test("rollback rejects an incorrect Owner Key", async () => {
