@@ -17,9 +17,10 @@ test("Preview smoke fails when configured Cloudflare Access credentials are reje
   assert.notEqual(accessStart, -1);
   assert.notEqual(appShellStart, -1);
   const accessHandling = smoke.slice(accessStart, appShellStart);
-  assert.ok(accessHandling.includes("if (hasAccessServiceToken)"));
   assert.ok(accessHandling.includes("throw permanentError("));
-  assert.ok(accessHandling.includes("process.exit(0)"), "only the no-token skip path may exit successfully");
+  assert.ok(!accessHandling.includes("process.exit(0)"), "Access rejection must never be treated as a successful skip");
+  assert.ok(smoke.includes("if (!hasAccessServiceToken)"));
+  assert.ok(smoke.includes("Authenticated Preview smoke requires both"));
 });
 
 test("Step 1 push validation runs the authenticated Preview smoke check", () => {

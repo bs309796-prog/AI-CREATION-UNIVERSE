@@ -71,7 +71,7 @@ test("manual Access provisioner wires the owner and CI token without running on 
   const script = await readFile(new URL("../scripts/provision-preview-access.mjs", import.meta.url), "utf8");
   const workflow = await readFile(new URL("../.github/workflows/website-studio-build.yml", import.meta.url), "utf8");
   const accessJob = workflow.slice(workflow.indexOf("  provision-preview-access:"));
-  assert.match(script, /buildOwnerPreviewPolicy\(OWNER_EMAIL\)/);
+  assert.match(script, /planOwnerPreviewPolicyChange\(policies, OWNER_EMAIL\)/);
   assert.match(script, /buildPreviewServiceAuthPolicy\(SERVICE_TOKEN_ID\)/);
   assert.match(script, /hasPreviewServiceAuthPolicy\(verifiedPolicies, SERVICE_TOKEN_ID\)/);
   assert.match(accessJob, /if: github\.event_name == 'workflow_dispatch' && inputs\.operation == 'preview-access'/);
