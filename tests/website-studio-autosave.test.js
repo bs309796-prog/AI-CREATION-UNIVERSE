@@ -96,7 +96,7 @@ test("local project rename copies history before committing and reports cleanup 
   const end = source.indexOf("\\n  };", start);
   const handler = source.slice(start, end);
   const historyRead = handler.indexOf("const oldHistory = localStorage.getItem(oldHistoryKey)");
-  const historyCopy = handler.indexOf("localStorage.setItem(newHistoryKey, oldHistory)");
+  const historyCopy = handler.indexOf("localStorage.setItem(newHistoryKey, JSON.stringify(stripVersionHistoryCredentials(parsedHistory)))");
   const projectCommit = handler.indexOf('localStorage.setItem("acu-website-projects", JSON.stringify(stripSavedProjectCredentials(saved)))');
   const oldHistoryDelete = handler.indexOf("localStorage.removeItem(oldHistoryKey)");
   assert.ok(historyRead >= 0 && historyCopy > historyRead);
@@ -112,7 +112,7 @@ test("local project delete treats history cleanup failure as a non-fatal partial
   const start = source.indexOf("const deleteSavedProject =");
   const end = source.indexOf("\\n  };", start);
   const handler = source.slice(start, end);
-  const projectCommit = handler.indexOf('localStorage.setItem("acu-website-projects", JSON.stringify(saved))');
+  const projectCommit = handler.indexOf('localStorage.setItem("acu-website-projects", JSON.stringify(stripSavedProjectCredentials(saved)))');
   const historyDelete = handler.indexOf("localStorage.removeItem(`acu-website-history-${slugify(name)}`)");
   assert.ok(projectCommit >= 0 && historyDelete > projectCommit, "saved-project deletion commits before history cleanup");
   assert.match(handler, /historyCleanupWarning = " Its old local version history could not be cleared from device storage\."/);
@@ -142,7 +142,7 @@ test("local version history filters malformed entries and caps displayed history
   const handler = source.slice(start, end);
   assert.match(handler, /Number\.isSafeInteger\(entry\.version\) && entry\.version > 0/);
   assert.match(handler, /entry\.project && typeof entry\.project === "object" && !Array\.isArray\(entry\.project\)/);
-  assert.match(handler, /validHistory\.slice\(-5\)\.reverse\(\)/);
+  assert.match(handler, /stripVersionHistoryCredentials\(validHistory\)\.slice\(-5\)\.reverse\(\)/);
   assert.match(handler, /Some damaged local version-history entries were skipped\. Your current project was not changed\./);
 });
 
