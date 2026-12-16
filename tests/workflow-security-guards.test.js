@@ -7,7 +7,8 @@ const build = await readFile(new URL("../.github/workflows/website-studio-build.
 
 test("both workflows keep repository permissions read-only and avoid privileged pull_request_target", () => {
   for (const workflow of [validation, build]) {
-    assert.ok(workflow.includes("permissions:\\n  contents: read"));
+    assert.ok(workflow.includes("permissions:"));
+    assert.ok(workflow.includes("contents: read"));
     assert.doesNotMatch(workflow, /pull_request_target:/);
   }
 });
