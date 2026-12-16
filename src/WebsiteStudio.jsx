@@ -28,7 +28,7 @@ import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify } from "./studio/website-normalization.js";
 import { classifyWebsiteStudioFeedback, getWebsiteStudioRecoveryGuidance } from "./studio/feedback.js";
 import { restoreCurrentWebsite, persistCurrentWebsite, attachCurrentWebsiteFlush, appendLocalVersionSnapshot } from "./studio/website-autosave.js";
-import { stripOwnerCredential, stripSavedProjectCredentials } from "./studio/owner-credential-persistence.js";
+import { stripOwnerCredential, stripSavedProjectCredentials, stripVersionHistoryCredentials } from "./studio/owner-credential-persistence.js";
 import { filterBlogPosts } from "./studio/blog-admin.js";
 import { prepareWebsiteZipImport, prepareWebsiteFolderImport } from "./studio/zip-import.js";
 import { prepareBlogPostPayload } from "./studio/blog-post-validation.js";
@@ -3823,7 +3823,10 @@ export default function WebsiteStudio({ onBack }) {
       const oldHistory = localStorage.getItem(oldHistoryKey);
       // Copy history before committing the project-list rename. If storage is
       // full, the original project and its history remain available unchanged.
-      if (oldHistory) localStorage.setItem(newHistoryKey, oldHistory);
+      if (oldHistory) {
+        const parsedHistory = JSON.parse(oldHistory);
+        localStorage.setItem(newHistoryKey, JSON.stringify(stripVersionHistoryCredentials(parsedHistory)));
+      }
       Object.defineProperty(saved, nextName, { value: saved[name], enumerable: true, configurable: true, writable: true });
       delete saved[name];
       localStorage.setItem("acu-website-projects", JSON.stringify(stripSavedProjectCredentials(saved)));
@@ -3901,7 +3904,7 @@ export default function WebsiteStudio({ onBack }) {
           Number.isSafeInteger(entry.version) && entry.version > 0 &&
           entry.project && typeof entry.project === "object" && !Array.isArray(entry.project))
         : [];
-      setVersionHistory(validHistory.slice(-5).reverse());
+      setVersionHistory(stripVersionHistoryCredentials(validHistory).slice(-5).reverse());
       if (!Array.isArray(history) || validHistory.length !== history.length) {
         setMessage("Some damaged local version-history entries were skipped. Your current project was not changed.");
       }
