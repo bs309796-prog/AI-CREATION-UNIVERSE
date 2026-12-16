@@ -204,3 +204,9 @@ test("local version history snapshots strip Owner Key and preserve original proj
   assert.equal(result.history[0].project.content, "safe");
   assert.equal(project.ownerKey, "A".repeat(48));
 });
+
+test("legacy history rename and display paths strip credentials before retaining snapshots", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  assert.match(source, /JSON\.stringify\(stripVersionHistoryCredentials\(parsedHistory\)\)/);
+  assert.match(source, /setVersionHistory\(stripVersionHistoryCredentials\(validHistory\)\.slice\(-5\)\.reverse\(\)\)/);
+});
