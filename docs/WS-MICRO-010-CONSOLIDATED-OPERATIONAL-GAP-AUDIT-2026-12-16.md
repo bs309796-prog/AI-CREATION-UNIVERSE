@@ -105,3 +105,12 @@ Continue with the read-only verification and documentation of the open governanc
 - Preview environment binding `DB` points to the separate D1 resource named `acu-website-studio-preview-db`.
 - The two environments therefore have distinct database UUIDs in the current Pages configuration. No binding was changed.
 - This closes the previously open *binding identity check* only. It does not prove backup/restore readiness, data correctness, or RPO/RTO; the approved Preview-only restore drill remains pending.
+
+
+## CI trigger-scope review — 16 December 2026
+
+- Read-only review of `.github/workflows/website-studio-validation.yml` (blob `e892298593dd0b2ccf3e8854d66b391a1c21f3aa`) confirms the workflow listens for pull requests targeting `main`, `website-studio-completion`, and `website-studio-generation-quotas`; the `test-and-build` job is therefore the appropriate required status check for a PR into `main`.
+- The Cloudflare Preview smoke step has an explicit condition limited to `workflow_dispatch` or `push` events on `ws-micro-010-retention-regression-tests`. It does **not** execute on pull_request events. PR CI therefore validates dependency audit, Preview Access script syntax, regression tests and production asset build, but does not itself validate a deployed Preview URL or isolated Preview D1 health.
+- Exact-head push run #2676 did execute the smoke step successfully (app shell/bundle and isolated Preview D1 health; API HTTP 200). This push evidence must not be represented as a PR-required check.
+- Recommended follow-up: decide whether a protected, authenticated Preview smoke should be added to the PR workflow after a safe Preview deployment is available for that PR. Keep secrets out of fork PRs; use least-privilege credentials and never point smoke tests at Production. No workflow code was changed in this audit.
+- This is a newly documented CI coverage distinction, not a new test failure. Branch protection, PR workflow execution, Preview smoke-on-PR, and owner/device acceptance remain separate gates.
