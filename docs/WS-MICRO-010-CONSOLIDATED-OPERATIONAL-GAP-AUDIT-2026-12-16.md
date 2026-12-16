@@ -205,3 +205,12 @@ Owner-controlled branch protection on `main` and governance for pushes to `websi
 6. Full interactive Website Studio editor journey and Android visual/device acceptance plus owner sign-off remain outstanding.
 
 **Safety:** no Production merge/deploy, Production D1 write, Cloudflare account/Access/MFA/token modification, paid resource, or Nexus resource change was performed. Keep STEP 010 open until every listed gate has evidence and owner acceptance.
+
+
+## Additional import-preservation and latest CI verification — 17 December 2026
+
+- Reviewed `src/WebsiteStudio.jsx` import transaction flow. ZIP and folder imports call `prepareWebsiteZipImport` / `prepareWebsiteFolderImport` first and only call `applyImportedWebsite` after preparation resolves. The shared apply function constructs and normalizes a new project before `replaceWebsiteAndResetHistory`; validation exceptions are caught without invoking project replacement.
+- Existing `tests/website-studio-import-preview.test.js` includes regression guards for failed ZIP and folder imports preserving the active project, and for project replacement clearing undo/redo history. `tests/zip-import.test.js` covers archive path safety, symlinks, duplicate paths, size/count limits, corrupt/encrypted archives, unsafe data URLs, and local asset handling. This is automated source/logic evidence, not a substitute for interactive browser and Android testing.
+- Private backup handler regression coverage exists in `tests/private-backup-export.test.js`: success is recorded only after download invocation; failure is recorded as error and cannot claim successful download.
+- GitHub Actions Run #2699 (ID `49885458011`) completed SUCCESS on exact head `34b803b4fb4b83063e5955fdf9a06c4ebff528f3`; job `test-and-build` concluded success. The current suite's precise test count is not asserted in this record because the run summary inspected here exposed the job conclusion but not the per-test total.
+- The import-preservation checks and Run #2699 close an automated evidence gap only. Interactive browser/device acceptance and owner-only security/recovery gates listed above remain OPEN; STEP 010 remains IN PROGRESS.
