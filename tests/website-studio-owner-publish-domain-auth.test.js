@@ -36,3 +36,24 @@ test("direct cloud-load flow keeps the loaded editor state free of Owner Key", a
   const source = await sourcePromise;
   assert.match(source, /const loaded = \{ \.\.\.normalizeWebsite\(\{ \.\.\.data\.project, ownerKey: "" \}, website\), ownerKey: "" \};/);
 });
+
+test("cloud shortcut index stores project metadata without Owner Keys", async () => {
+  const source = await sourcePromise;
+  const initStart = source.indexOf("const [cloudProjects, setCloudProjects] = useState(() => {");
+  const initEnd = source.indexOf("const [showCloudProjects", initStart);
+  assert.ok(initStart >= 0 && initEnd > initStart);
+  const initializer = source.slice(initStart, initEnd);
+  assert.match(initializer, /projectId: item\.projectId/);
+  assert.doesNotMatch(initializer, /ownerKey/);
+  const persistStart = source.indexOf('localStorage.setItem("acu-website-cloud-project-index"');
+  assert.ok(persistStart >= 0);
+  assert.match(source.slice(persistStart - 350, persistStart + 120), /ownerKey:\s*_privateOwnerKey/);
+  const rememberStart = source.indexOf("const rememberCloudProject =");
+  const rememberEnd = source.indexOf("const forgetCloudProject", rememberStart);
+  const remember = source.slice(rememberStart, rememberEnd);
+  assert.match(remember, /projectId:\s*project\.projectId/);
+  assert.doesNotMatch(remember, /ownerKey/);
+  const openStart = source.indexOf("const openCloudProjectEntry =");
+  const openEnd = source.indexOf("const cloudProjectAction =", openStart);
+  assert.match(source.slice(openStart, openEnd), /beginOwnerKeyReentry\(entry\.projectId\)/);
+});
