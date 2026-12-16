@@ -7,18 +7,25 @@ export function triggerBlobDownload(blob, filename, {
   revokeDelayMs = 60000
 } = {}) {
   const objectUrl = urlApi.createObjectURL(blob);
-  const anchor = documentRef.createElement("a");
-  anchor.href = objectUrl;
-  anchor.download = filename;
-  anchor.style.display = "none";
-  documentRef.body.appendChild(anchor);
+  let anchor = null;
+  let attached = false;
 
   try {
+    anchor = documentRef.createElement("a");
+    anchor.href = objectUrl;
+    anchor.download = filename;
+    anchor.style.display = "none";
+    documentRef.body.appendChild(anchor);
+    attached = true;
     anchor.click();
+    return objectUrl;
   } finally {
-    anchor.remove();
-    schedule(() => urlApi.revokeObjectURL(objectUrl), revokeDelayMs);
+    if (attached) anchor.remove();
+    try {
+      schedule(() => urlApi.revokeObjectURL(objectUrl), revokeDelayMs);
+    } catch {
+      // If scheduling is unavailable, do not leak the temporary object URL.
+      urlApi.revokeObjectURL(objectUrl);
+    }
   }
-
-  return objectUrl;
 }

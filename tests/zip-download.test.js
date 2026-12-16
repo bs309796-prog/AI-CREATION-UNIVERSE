@@ -60,3 +60,39 @@ test("ZIP download still schedules object URL cleanup if the browser click throw
   assert.equal(env.events.includes("remove"), true);
   assert.equal(env.getScheduled().delay, 60000);
 });
+
+
+test("ZIP download revokes its object URL if anchor creation fails", () => {
+  const env = makeEnvironment();
+  const documentRef = { createElement() { throw new Error("DOM unavailable"); }, body: env.documentRef.body };
+  assert.throws(() => triggerBlobDownload({}, "site.zip", {
+    documentRef, urlApi: env.urlApi, schedule: env.schedule, revokeDelayMs: 60000
+  }), /DOM unavailable/);
+  assert.equal(env.getScheduled().delay, 60000);
+  env.getScheduled().callback();
+  assert.deepEqual(env.events.at(-1), ["revoke", "blob:test-zip"]);
+});
+
+test("ZIP download revokes its object URL if attaching the anchor fails", () => {
+  const env = makeEnvironment();
+  const documentRef = {
+    createElement: env.documentRef.createElement,
+    body: { appendChild() { throw new Error("DOM insertion failed"); } }
+  };
+  assert.throws(() => triggerBlobDownload({}, "site.zip", {
+    documentRef, urlApi: env.urlApi, schedule: env.schedule, revokeDelayMs: 60000
+  }), /DOM insertion failed/);
+  assert.equal(env.getScheduled().delay, 60000);
+  env.getScheduled().callback();
+  assert.deepEqual(env.events.at(-1), ["revoke", "blob:test-zip"]);
+});
+
+test("ZIP download immediately revokes its object URL if cleanup scheduling fails", () => {
+  const env = makeEnvironment();
+  assert.throws(() => triggerBlobDownload({}, "site.zip", {
+    documentRef: env.documentRef,
+    urlApi: env.urlApi,
+    schedule: () => { throw new Error("timer unavailable"); }
+  }), /timer unavailable/);
+  assert.deepEqual(env.events.at(-1), ["revoke", "blob:test-zip"]);
+});
