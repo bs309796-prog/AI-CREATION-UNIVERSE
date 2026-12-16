@@ -97,7 +97,7 @@ test("local project rename copies history before committing and reports cleanup 
   const handler = source.slice(start, end);
   const historyRead = handler.indexOf("const oldHistory = localStorage.getItem(oldHistoryKey)");
   const historyCopy = handler.indexOf("localStorage.setItem(newHistoryKey, oldHistory)");
-  const projectCommit = handler.indexOf('localStorage.setItem("acu-website-projects", JSON.stringify(saved))');
+  const projectCommit = handler.indexOf('localStorage.setItem("acu-website-projects", JSON.stringify(stripSavedProjectCredentials(saved)))');
   const oldHistoryDelete = handler.indexOf("localStorage.removeItem(oldHistoryKey)");
   assert.ok(historyRead >= 0 && historyCopy > historyRead);
   assert.ok(projectCommit > historyCopy, "project rename must commit only after history copy succeeds");
