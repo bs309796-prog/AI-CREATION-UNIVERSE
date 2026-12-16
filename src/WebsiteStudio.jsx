@@ -2989,6 +2989,20 @@ export default function WebsiteStudio({ onBack }) {
     }
   });
 
+  const requestOwnerInboxApi = async body => {
+    try {
+      return await createInboxOwnerRequest()({
+        url: "/api/contact-inbox/messages",
+        projectId: website.projectId,
+        body,
+        credentialMode: "bearer"
+      });
+    } catch (error) {
+      if (!getOwnerCredential(website.projectId)) beginOwnerKeyReentry(website.projectId);
+      throw error;
+    }
+  };
+
   const activateOwnerInbox = async () => {
     try {
       const response = await createInboxOwnerRequest()({
@@ -3010,12 +3024,7 @@ export default function WebsiteStudio({ onBack }) {
   const fetchOwnerInboxPage = async (beforeId = null) => {
     let response;
     try {
-      response = await createInboxOwnerRequest()({
-        url: "/api/contact-inbox/messages",
-        projectId: website.projectId,
-        body: { limit: 100, beforeId },
-        credentialMode: "bearer"
-      });
+      response = await requestOwnerInboxApi({ limit: 100, beforeId });
     } catch (error) {
       if (!getOwnerCredential(website.projectId)) beginOwnerKeyReentry(website.projectId);
       throw error;
@@ -3046,14 +3055,9 @@ export default function WebsiteStudio({ onBack }) {
   const saveOwnerInboxRetention = async () => {
     setInboxLoading(true);
     try {
-      const response = await fetch("/api/contact-inbox/messages", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${website.ownerKey}` },
-        body: JSON.stringify({
-          projectId: website.projectId,
-          action: "setRetention",
-          retentionDays: Number(inboxRetentionDays)
-        })
+      const response = await requestOwnerInboxApi({
+        action: "setRetention",
+        retentionDays: Number(inboxRetentionDays)
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) throw new Error(data.error || "Retention setting could not be saved.");
@@ -3070,11 +3074,7 @@ export default function WebsiteStudio({ onBack }) {
   const markOwnerInboxMessageRead = async (messageId) => {
     setInboxLoading(true);
     try {
-      const response = await fetch("/api/contact-inbox/messages", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${website.ownerKey}` },
-        body: JSON.stringify({ projectId: website.projectId, action: "markRead", messageId })
-      });
+      const response = await requestOwnerInboxApi({ action: "markRead", messageId });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) throw new Error(data.error || "Message could not be marked as read.");
       setInboxMessages(current => current.map(item =>
@@ -3092,11 +3092,7 @@ export default function WebsiteStudio({ onBack }) {
     if (!window.confirm("Delete this contact message permanently?")) return;
     setInboxLoading(true);
     try {
-      const response = await fetch("/api/contact-inbox/messages", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${website.ownerKey}` },
-        body: JSON.stringify({ projectId: website.projectId, action: "delete", messageId })
-      });
+      const response = await requestOwnerInboxApi({ action: "delete", messageId });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) throw new Error(data.error || "Message could not be deleted.");
       setInboxMessages(current => current.filter(item => item.id !== messageId));
