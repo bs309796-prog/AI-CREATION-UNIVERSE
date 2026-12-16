@@ -40,7 +40,8 @@ The current source also sends Owner Keys to protected cloud, Owner Inbox, Blog a
 - Gate C — persistence integration: route all four browser persistence surfaces through sanitized projections; keep private backup export/import explicitly separate.
 - Gate D — migration and recovery: stage/verify/rollback protocol, reload recovery and no-data-loss tests.
 - Gate E — runtime acceptance: verify cloud reopen, Owner Inbox, Blog/Store, local history, backup restore and public ZIP on a protected Preview; then Android/mobile acceptance.
-- WS-SEC-001 remains open until every gate passes. A unit-test pass for pure helpers does not close migration, runtime or device acceptance.
+- Gate C — persistence integration: first code pass now covers current-project autosave/pagehide, Save Local, local version snapshots, cloud shortcut index, credential-free local loads/restores, and rename/duplicate/delete writes. Exact-head run #2745 (`49892928014`) on `b7dfc54cfee38d96102eebab6d524bedbdc23fc4` passed 734/734 tests, build, dependency audit and authenticated Preview smoke. This does not yet complete Gate C: the staged legacy-storage migration protocol, full API inventory, and local-duplicate identity/recovery behavior remain open.
+- WS-SEC-001 remains open until every gate passes. A unit-test pass does not close migration, runtime or device acceptance.
 
 ## Guardrails
 Feature branch and Preview only. PR #13 remains draft/unmerged. Production main, Production D1 acu-main-db, live deployment, DNS, secrets and customer data remain unchanged. Strict ₹0; do not activate paid resources.
