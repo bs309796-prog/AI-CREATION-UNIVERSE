@@ -2737,3 +2737,13 @@ For every task update, record:
 - GitHub branch-protection status is UNKNOWN/NOT VERIFIED (403); no visible repository rulesets were returned. Environments and Actions secret inventory could not be read through the connected integration.
 - Outstanding owner/operational acceptance: incident commander + backup + private channel, enable MFA, decide purpose/lifetime of the long-lived Cloudflare Access service token, credential/operator inventory, isolated restore drill and measured RPO/RTO, notification/legal review, full interactive browser/device acceptance and final owner sign-off.
 - Production/main, Production D1, secrets, DNS, Cloudflare access settings, paid resources and Nexus resources remain untouched; strict ₹0. No completion percentage or final acceptance is claimed.
+
+
+## 2026-12-16 — WS-MICRO-010 governance checkpoint
+
+- **Critical governance finding:** GitHub reports `main` branch `protected=false`; required status checks are not enforced. Owner must enable branch protection/rules requiring PR and successful CI before merge. No settings changed.
+- Current feature branch `ws-micro-010-retention-regression-tests` has no PR. No PR or merge was created.
+- Latest exact-head CI run #2666: 698/698 tests, npm audit, build and Preview smoke passed; Preview API health HTTP 200. Automated smoke is not full interactive acceptance.
+- Consolidated gap audit saved at `docs/WS-MICRO-010-CONSOLIDATED-OPERATIONAL-GAP-AUDIT-2026-12-16.md` (commit `cdebcd95f248b8b0b8a25b1a840f800a2c711745`).
+- Restore drill, RPO/RTO, MFA, service-token lifetime decision, backup operator, incident response ownership/channel, notification/legal review, browser/editor acceptance and owner sign-off remain open. STEP 010 remains IN PROGRESS.
+- Strict ₹0; Production, Nexus, paid resources and account settings untouched.
