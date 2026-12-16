@@ -420,3 +420,20 @@ Remaining before WS-SEC-001/STEP 010 can close:
 5. Complete protected Preview runtime and Android/mobile owner acceptance, and close the outstanding Cloudflare/GitHub owner-operational gates already documented above.
 
 STEP 010 remains IN PROGRESS. Do not mark it complete or advance to STEP 011.
+
+
+## Website Owner Key persistence migration — 17 December 2026
+
+- Shared owner-authenticated request adapter migration is recorded as complete for Blog CMS, Store Manager, Owner Inbox, Cloud Projects, shared release management, Pages/Shared Hosting publishing and custom-domain operations. These paths use the in-memory project-scoped credential vault/re-entry flow when platform-account Authorization is unavailable; endpoint-specific body/Bearer modes were checked against their handlers. This does not yet prove all Website Studio owner-only endpoints are migrated.
+- Current project autosave and pagehide/unmount flush now serialize a top-level Owner-Key-free projection. Restore strips the legacy key before normalizing editor state.
+- Local project save, duplicate, rename and delete write sanitized project collections. Local open/load and version restore explicitly start without an Owner Key, so a key is not inherited from a different active project.
+- Local version-history append strips keys from new and retained legacy snapshots; history display/restore and rename-copy paths sanitize records. The explicit private JSON backup/import remains the intentional owner-controlled secret-bearing recovery route.
+- Cloud shortcut index remains metadata-only and does not store Owner Keys.
+- Exact-head GitHub Actions run #2745, ID 49892928014, commit b7dfc54cfee38d96102eebab6d524bedbdc23fc4: **734/734 regression tests passed, 0 failed; npm audit found 0 vulnerabilities; production build passed; authenticated Cloudflare Preview smoke returned API HTTP 200.**
+- Important limitation: this is write-path sanitization and editor-load protection, **not** a transactional one-time purge of every existing legacy browser record. Old records may retain Owner Keys until the corresponding safe rewrite path is used. A stage/read-back/replace/rollback migration with crash/quota/conflicting-key tests remains open, as do end-to-end session-expiry/project-switch tests and Android owner acceptance.
+- No user browser data was accessed or modified. No Production branch/deployment/database/secrets/DNS, paid resource, or Nexus resource was changed.
+
+## Updated STEP 010 status
+
+- Owner Key persistence work: **PARTIAL / CI-VERIFIED for the exact commit above**.
+- STEP 010: **IN PROGRESS — NOT COMPLETE**. The operational gates remain open: current main branch protection is not verified through this integration; owner-level Cloudflare MFA/token-lifetime/backup-operator decisions remain outstanding; D1 restore drill and RPO/RTO are not approved/measured; incident-response ownership and private channel are not confirmed; full Website Studio and Android acceptance/sign-off are pending.
