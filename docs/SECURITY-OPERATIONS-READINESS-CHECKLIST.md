@@ -110,3 +110,15 @@ Read-only checks only; no token values, client secrets, API keys, or credentials
 - No conclusion of compromise or unauthorized access is made from this limited review.
 
 Owner action still required: identify the purpose and owner of the long-lived Access service token and decide whether its lifetime should be shortened or the token retired. Never share its secret in chat or repository files.
+
+
+## 10. Cloudflare API-token inventory access limitation — 2026-12-16
+
+A read-only attempt was made to list Account API Tokens using GET `/accounts/{account_id}/tokens` and User API Tokens using GET `/user/tokens`.
+
+- The User API Token endpoint returned HTTP 403 / error 9109 because the connected OAuth session does not carry the required API Tokens Read scope. No API token metadata or values were returned from that endpoint.
+- The account-token metadata request was attempted in the same read-only check; the combined request failed because the User endpoint was unauthorized, so no complete account-token inventory is claimed from this attempt.
+- No token value, secret, key, or credential was retrieved. No token was created, changed, rolled, or deleted.
+- Cloudflare API Tokens, Global API Keys, OAuth credentials, GitHub repository/environment secrets, and external integrations remain UNKNOWN / NOT VERIFIED unless separately inspected through an authorized metadata-only path.
+
+This is an access limitation, not evidence that tokens are absent or compromised. Do not broaden OAuth permissions or connect a new credential without explicit owner approval. If the owner wants this inventory completed, use Cloudflare's dashboard or a deliberately scoped read-only credential; never paste a secret into chat or the repository.
