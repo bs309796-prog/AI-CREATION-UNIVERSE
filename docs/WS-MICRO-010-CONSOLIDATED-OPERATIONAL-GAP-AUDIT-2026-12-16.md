@@ -114,3 +114,15 @@ Continue with the read-only verification and documentation of the open governanc
 - Exact-head push run #2676 did execute the smoke step successfully (app shell/bundle and isolated Preview D1 health; API HTTP 200). This push evidence must not be represented as a PR-required check.
 - Recommended follow-up: decide whether a protected, authenticated Preview smoke should be added to the PR workflow after a safe Preview deployment is available for that PR. Keep secrets out of fork PRs; use least-privilege credentials and never point smoke tests at Production. No workflow code was changed in this audit.
 - This is a newly documented CI coverage distinction, not a new test failure. Branch protection, PR workflow execution, Preview smoke-on-PR, and owner/device acceptance remain separate gates.
+
+## Exact-head validation of the CI-coverage audit — Run #2678
+
+- Documentation commit under test: `9ecf01990c498fa083d0c9e21eb290679e0b7490` on `ws-micro-010-retention-regression-tests`.
+- GitHub Actions run #2678, ID `49809169902`, event `push`, completed SUCCESS. Job `test-and-build`, ID `153461307743`, completed SUCCESS.
+- Dependency audit: `npm audit --audit-level=high` reported **0 vulnerabilities**.
+- Regression suite: **698 tests passed, 0 failed, 0 skipped**.
+- Preview Access policy/provisioner syntax checks passed.
+- Vite production build passed. Performance budgets passed: initial static JavaScript 89.24 KiB gzip / 250 KiB target; Website Studio lazy chunk 129.37 KiB gzip / 350 KiB target.
+- Authenticated Cloudflare Preview smoke passed on the same commit: app shell and root element detected; Preview API health HTTP 200; built bundle and isolated Preview D1 health verified.
+- This closes the documentation commit's exact-head push-CI evidence gap. It does not make Preview smoke a PR-required check, enable branch protection, test restore, or complete browser/device and owner acceptance.
+- No Production, D1 data, secrets, DNS, account settings, paid resources, or Nexus resources were changed.
