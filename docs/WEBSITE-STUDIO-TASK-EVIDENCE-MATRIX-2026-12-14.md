@@ -459,3 +459,13 @@ Inspected HEAD: `00e1fbe0031d865414809fef484b769375b9d915`
 - Inspected repository root and `.github` configuration on this branch. `.github` contains only `workflows`; no Dependabot configuration or repository-level `SECURITY.md` was present in the inspected root/config listing. The two existing workflows declare `contents: read`; the feature validation workflow runs tests/build but no dependency vulnerability scan or secret scan step was observed in its inspected contents.
 - These are audit gaps, not proof that no platform-level GitHub security controls exist. Incident-response runbook/owner escalation evidence and a full repository security-settings review remain outstanding. Do not mark WS-MICRO-010 complete until the required security/dependency/incident-response evidence is addressed and owner acceptance is captured.
 - Retention regression coverage and CI verification are complete on this isolated branch. No merge, Production deployment, live D1 access/data change, secrets, DNS, paid services, or Nexus resources touched; strict ₹0.
+
+
+## WS-MICRO-010 follow-up — 2026-12-16 (incident-response runbook)
+
+- Added `docs/SECURITY-INCIDENT-RESPONSE-RUNBOOK.md` on isolated branch `ws-micro-010-retention-regression-tests` (commit `56d70280d97a9ac41f4e111ee1bcd9830b4b191f`).
+- The runbook records safe triage, evidence preservation, credential exposure handling, least-privilege containment, isolated-branch remediation, CI/Preview verification, owner approval gates, and closure evidence.
+- It explicitly marks the incident commander/backup, private emergency contact, Cloudflare resource/operator inventory, tested backup/restore procedure, and notification/legal requirements as unconfirmed. It does not invent contacts or recovery guarantees.
+- Dependency audit remains open: `package.json` exists but `package-lock.json` was not found on this branch. The current validation workflow runs `npm install --no-audit --no-fund`; no dependency vulnerability scan or secret scan is configured in that workflow. A lockfile-based audit must wait until a reproducible lockfile/dependency baseline is established; no dependency versions or install artifacts were changed as part of this audit.
+- Repository-level `SECURITY.md` was not found. GitHub code search for incident response, security policy, dependency audit, npm audit, and secret scanning returned no matches; this does not establish the state of account-level GitHub security settings.
+- No Production changes, merge, deployment, D1 access/data changes, secret changes, DNS changes, paid services, or Nexus resources. ₹0.
