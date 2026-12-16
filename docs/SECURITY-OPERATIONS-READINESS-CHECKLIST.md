@@ -155,3 +155,12 @@ Cloudflare D1 API schema was reviewed read-only. The documented Time Travel rest
 - Backup/export cadence, retention window, storage location, encryption/access owner and restore operator: NOT VERIFIED.
 
 **Current status:** bookmark retrieval was previously verified for Production and Preview, but no SQL export, import, Time Travel restore, isolated integrity check or recovery-time measurement has been performed. Restore drill remains NOT TESTED and the WS-MICRO-010 gate remains OPEN. No API write, database mutation, resource creation, paid service or Production action occurred during this documentation pass.
+
+
+## 2026-12-16 — Refreshed Cloudflare Access and operator inventory (read-only)
+
+- Fresh GET of account Access service-token list returned exactly one token: `AI-CREATION-UNIVERSE-PREVIEW`, created/updated `2026-12-04T03:27:49Z`, expiry `2126-11-10T03:27:49Z`. Its detail endpoint confirms the same metadata. This is an unusually long lifetime (nearly 100 years); token owner must confirm it is still required for Preview and choose a shorter rotation/expiry policy. No token was refreshed, rotated, modified, or deleted.
+- The token detail response did not return a client secret. No credential material was retrieved or exposed. Prior observation of last-seen time (2026-12-16T09:38:10Z) is retained as historical evidence only; the current detail endpoint did not provide a refreshed last-seen value.
+- Fresh GET of account members returned exactly one accepted member, with role `Super Administrator - All Privileges`. No backup human operator is present in the visible account membership list. Owner must nominate a backup operator and grant only the minimum required role through Cloudflare's UI; do not add anyone without approval.
+- These reads confirm the earlier findings; no account, Access, MFA, membership, token, secret, DNS, D1, Pages or Worker settings were changed. Strict ₹0.
+- Cloudflare API token inventory remains UNKNOWN because the connected OAuth integration lacks API Tokens Read scope; do not broaden permissions without owner approval.
