@@ -437,3 +437,11 @@ STEP 010 remains IN PROGRESS. Do not mark it complete or advance to STEP 011.
 
 - Owner Key persistence work: **PARTIAL / CI-VERIFIED for the exact commit above**.
 - STEP 010: **IN PROGRESS — NOT COMPLETE**. The operational gates remain open: current main branch protection is not verified through this integration; owner-level Cloudflare MFA/token-lifetime/backup-operator decisions remain outstanding; D1 restore drill and RPO/RTO are not approved/measured; incident-response ownership and private channel are not confirmed; full Website Studio and Android acceptance/sign-off are pending.
+
+
+## Final exact-head confirmation for local credential-free persistence — 17 December 2026
+
+- Local device duplicate now receives a newly generated independent Website Project ID and Owner Key; the new key is placed in the in-memory vault only, the duplicate becomes the active editor project, and the UI prompts the owner to download a private JSON backup before ending the session. The local saved record itself remains Owner-Key-free.
+- Regression guards were updated for local duplicate recovery, media-rights preservation and the actual project-history reset call count.
+- GitHub Actions run #2761, ID 49893922052, exact branch head e45008f60f3199ffc53756ec96f534cc1295a746: **735 tests passed, 0 failed; npm audit found 0 vulnerabilities; production asset build passed; authenticated Preview smoke passed with API health HTTP 200.**
+- This exact-head CI result supersedes the earlier 734-test checkpoint. It still does not close transactional legacy-record migration, complete owner-only endpoint inventory, session-expiry/project-switch end-to-end acceptance, Android device acceptance, or the outstanding STEP 010 operational owner gates.
