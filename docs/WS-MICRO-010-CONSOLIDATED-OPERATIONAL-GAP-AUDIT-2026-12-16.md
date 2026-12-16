@@ -283,3 +283,20 @@ This list is the minimum direct-use inventory from the inspected component, not 
 **Implementation boundary:** do not strip keys from the current project autosave or local shortcut directory in isolation. First refactor every owner-protected request and project transition to resolve a verified key by exact Project ID from the in-memory vault, with a re-entry path when absent. Then integrate safe projections and legacy-storage migration. This order avoids silently disabling Blog, Store, Inbox, publishing, domains, and release-management after reload or project switching.
 
 Status remains **OPEN**. The next safe code change should be a small shared owner-authenticated request adapter plus unit tests, followed by incremental adoption by each feature; no bulk replacement until request semantics and platform-account auth fallback are preserved.
+
+
+## First shared Owner-authenticated request adapter prototype — 17 December 2026
+
+Added `src/studio/owner-authenticated-request.js` and `tests/owner-authenticated-request.test.js`.
+
+The adapter:
+- Requires a caller-provided session credential resolver and resolves by the exact Website Project ID for each request.
+- Accepts only same-origin absolute API paths and valid UUIDv4 project IDs.
+- Fails closed before network access when a credential is missing or malformed.
+- Supports body, Bearer-header, and dual credential placement to accommodate the current mix of API contracts.
+- Forces the supplied Project ID into the JSON body, preserves caller data immutably, preserves additional headers, and never writes credentials to storage or logs.
+- Does not create credentials, prompt the user, or change API authorization policy.
+
+Seven unit tests cover the request modes, project binding, immutability, invalid IDs, invalid credentials, path/mode rejection, and per-request project-specific resolution.
+
+**Integration status:** prototype only; not yet wired into WebsiteStudio feature calls. Existing direct Owner Key consumers remain active. Do not describe the at-rest exposure as fixed. Next work is to connect the adapter to the UI's verified in-memory vault and safe re-entry flow, then migrate one API feature at a time while preserving platform-account Authorization fallback. STEP 010 remains IN PROGRESS.
