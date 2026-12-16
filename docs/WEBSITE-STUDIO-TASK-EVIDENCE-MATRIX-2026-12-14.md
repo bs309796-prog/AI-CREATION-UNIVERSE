@@ -580,3 +580,12 @@ WS-MICRO-010 remains IN PROGRESS pending owner-confirmed operational responders/
 - Read-only account membership list confirmed one accepted Super Administrator and no visible backup operator. Backup coverage remains NOT VERIFIED.
 - Account API-token inventory remains NOT VERIFIED due to missing API Tokens Read permission on the connected integration; no permission change was requested.
 - No Cloudflare settings, members, credentials, secrets, DNS, D1, Pages, Worker or Nexus resources changed. ₹0.
+
+
+## 2026-12-16 — Main branch governance and latest exact-head CI
+
+- GitHub branch API read for `main` returns `protected=false`; `required_status_checks.enforcement_level=off`, with no required contexts/checks. Treat as a high-priority owner action: configure required PR/CI protections. No settings were changed.
+- Active `ws-micro-010-retention-regression-tests` branch is unprotected and has no associated PR. No PR created; no merge.
+- Latest branch head `d072d8d895498fe5482de6a45345c7d730ca0fac` Actions run #2666 / ID `49802547801`: **698 tests passed**, npm audit passed, build passed, Preview smoke passed, Preview API health HTTP 200. This is automated app-shell/bundle/isolated-D1 smoke only, not interactive owner acceptance or disaster-recovery evidence.
+- Consolidated operational gap audit: `docs/WS-MICRO-010-CONSOLIDATED-OPERATIONAL-GAP-AUDIT-2026-12-16.md`, commit `cdebcd95f248b8b0b8a25b1a840f800a2c711745`.
+- No production branch, D1, Cloudflare account settings, Access tokens/policies, secrets, DNS, paid resources or Nexus resources changed. ₹0.
