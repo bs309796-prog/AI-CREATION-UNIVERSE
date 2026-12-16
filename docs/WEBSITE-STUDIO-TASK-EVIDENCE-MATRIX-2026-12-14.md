@@ -539,3 +539,15 @@ Inspected HEAD: `00e1fbe0031d865414809fef484b769375b9d915`
 - No API token values or secrets were requested, listed, copied, or modified. This audit did not enumerate external integrations or service credentials.
 - No changes to account membership, roles, MFA settings, API tokens, Pages, D1, DNS, R2, Production, or Nexus. Read-only only; ₹0.
 - Operational gates still open: owner-designated primary/backup incident responders, private emergency channel, inventory of service credentials/integrations and relevant external operators, isolated backup/restore drill, recovery objectives, notification/legal review, and final owner acceptance. WS-MICRO-010 remains IN PROGRESS.
+
+## WS-MICRO-010 follow-up — Cloudflare service-token metadata and audit-log visibility (2026-12-16)
+
+Read-only Cloudflare checks; no token values, client secrets, API keys, or credentials were retrieved or changed.
+
+- Access service-token inventory returned one record: enabled; no leak report recorded; last seen `2026-12-16T09:38:10Z`; expiry `2126-11-10T03:27:49Z`.
+- The validity period is unusually long and requires account-owner review. The owner should confirm whether the token is still needed and, if retained, select a shorter appropriate lifetime. No disable, revoke, rotate, or expiry change was performed.
+- This endpoint covers Access service tokens only. Cloudflare API tokens, Global API Keys, OAuth credentials, GitHub secrets and external integrations remain outside this inventory and are NOT VERIFIED.
+- Account audit-log read access succeeded; the first page returned 100 records for the period beginning `2026-12-01`. This was a limited page, not a complete audit review. Broad account events were not attributed to ACU without resource-level evidence.
+- No compromise or unauthorized access conclusion is made from this limited review.
+
+Step 010 remains IN PROGRESS. Owner-only confirmation and isolated restore evidence remain open. No Production, Nexus, account-security, token, DNS, secret, or database configuration was changed.
