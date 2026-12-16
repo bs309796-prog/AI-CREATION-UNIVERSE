@@ -214,3 +214,13 @@ Owner-controlled branch protection on `main` and governance for pushes to `websi
 - Private backup handler regression coverage exists in `tests/private-backup-export.test.js`: success is recorded only after download invocation; failure is recorded as error and cannot claim successful download.
 - GitHub Actions Run #2699 (ID `49885458011`) completed SUCCESS on exact head `34b803b4fb4b83063e5955fdf9a06c4ebff528f3`; job `test-and-build` concluded success. The current suite's precise test count is not asserted in this record because the run summary inspected here exposed the job conclusion but not the per-test total.
 - The import-preservation checks and Run #2699 close an automated evidence gap only. Interactive browser/device acceptance and owner-only security/recovery gates listed above remain OPEN; STEP 010 remains IN PROGRESS.
+
+
+## Private backup import trust-boundary regression — 17 December 2026
+
+- Added `tests/private-backup-import-security.test.js` to guard the private JSON backup restore path.
+- Regression checks cover the 10 MB size guard before file reading, required UUIDv4 project ID and 40–64 character Owner Key format, authenticated cloud lookup using the original project identity, refusal to trust hosting-provider/shared-domain state from an unauthenticated local backup, pending status for an imported custom domain without authenticated cloud state, and no active-project replacement on invalid import.
+- Exact commit: `e7594431ce08b6a1012ab5c964a21e79bd63d199`.
+- GitHub Actions Run #2701 (ID `49886086000`) completed SUCCESS on that exact commit; `test-and-build` workflow run conclusion: success.
+- This is regression-test evidence, not a live browser restore drill. Private backup JSON intentionally contains the Owner Key and remains sensitive plaintext: store it privately, do not upload it to public repos, share it, or include it in public Website ZIPs.
+- STEP 010 remains IN PROGRESS; owner-only recovery, account-security, governance, device acceptance and sign-off gates remain open.
