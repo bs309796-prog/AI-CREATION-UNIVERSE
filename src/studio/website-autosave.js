@@ -1,3 +1,5 @@
+import { stripOwnerCredential } from "./owner-credential-persistence.js";
+
 export const CURRENT_WEBSITE_STORAGE_KEY = "acu-website-current-project";
 
 function resolveStorage(storage) {
@@ -12,7 +14,7 @@ function reportError(onError, error) {
 export function restoreCurrentWebsite(storage, normalizeWebsite, createFallback, onError) {
   try {
     const serialized = resolveStorage(storage)?.getItem(CURRENT_WEBSITE_STORAGE_KEY);
-    if (serialized) return normalizeWebsite(JSON.parse(serialized));
+    if (serialized) return normalizeWebsite(stripOwnerCredential(JSON.parse(serialized)));
   } catch (error) {
     reportError(onError, error);
   }
@@ -25,7 +27,7 @@ export function persistCurrentWebsite(storage, website, onError) {
     if (!target || typeof target.setItem !== "function") {
       throw new Error("Local storage is unavailable.");
     }
-    const serialized = JSON.stringify(website);
+    const serialized = JSON.stringify(stripOwnerCredential(website));
     if (typeof serialized !== "string") throw new TypeError("The current website could not be serialized.");
     target.setItem(CURRENT_WEBSITE_STORAGE_KEY, serialized);
     return true;
@@ -71,7 +73,7 @@ export function appendLocalVersionSnapshot(history, project, savedAt = new Date(
   if (!project || typeof project !== "object" || Array.isArray(project)) {
     throw new TypeError("A valid project snapshot is required.");
   }
-  const snapshot = { version: latestVersion + 1, savedAt, project };
+  const snapshot = { version: latestVersion + 1, savedAt, project: stripOwnerCredential(project) };
   return {
     history: [...valid.slice(-4), snapshot],
     skippedCount: source.length - valid.length
