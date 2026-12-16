@@ -61,3 +61,22 @@ A backup is not considered verified until a restore has been performed in an iso
 - [ ] Repository owner acceptance recorded.
 
 Until these gates have evidence, WS-MICRO-010 remains IN PROGRESS.
+
+
+## 6. Read-only Cloudflare inventory check — 2026-12-16
+
+Checked through the connected Cloudflare account using read-only API requests. No configuration, secrets, access, deployment, or database data was changed.
+
+| ACU resource | Verified observation | Limit |
+|---|---|---|
+| Pages project | `ai-creation-universe`; production branch `main`; public Pages hostname `ai-creation-universe.pages.dev` | Account API inventory only; not a full security-settings review |
+| Pages Preview | Latest deployment for this isolated branch commit `efed1471748faa99aa0a671936a1767e3e6083c5` completed its Cloudflare Preview deploy stage successfully | CI Preview smoke/browser/device acceptance remains unperformed |
+| ACU production D1 binding | Pages production config names the binding `DB` and references database `acu-main-db` | No SQL or data access performed; backup/restore not tested |
+| ACU Preview D1 binding | Pages Preview config names the binding `DB` and references database `acu-website-studio-preview-db`; Preview config sets `PREVIEW_DB_ISOLATED=true` | No SQL or data access performed; isolation behavior not runtime-tested in this inventory check |
+| R2 | List-buckets request returned Cloudflare error 10042: “Please enable R2 through the Cloudflare Dashboard.” | R2 inventory is BLOCKED/NOT VERIFIED. Do not enable or subscribe to R2 without explicit approval; no paid upgrade attempted |
+| DNS zones | Account-filtered zone list returned zero zones | This only covers zones visible to this account/API request; custom-domain and external DNS ownership not established |
+| Account members/tokens | NOT INSPECTED | Requires separate least-privilege/access review; token values must never be copied into this repository |
+
+Separation note: Cloudflare also returned a separate Pages project named `nexus-esports` and a separate D1 database named `nexus-esports-db`. These are explicitly outside ACU scope. No Nexus configuration or resource was modified or used for ACU.
+
+This inventory is an initial read-only snapshot, not a complete Cloudflare operator inventory. Keep responsible operator, account-member permissions, emergency channel, backup/restore, and recovery objectives UNKNOWN/NOT TESTED until separately evidenced.
