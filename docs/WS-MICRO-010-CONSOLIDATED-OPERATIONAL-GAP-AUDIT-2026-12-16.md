@@ -138,3 +138,14 @@ Continue with the read-only verification and documentation of the open governanc
 - Performance budgets passed: initial static JavaScript 89.24 KiB gzip / 250 KiB target; Website Studio lazy chunk 129.37 KiB gzip / 350 KiB target.
 - Authenticated Preview smoke passed: app shell/root detected, API health HTTP 200, built bundle and isolated Preview D1 health verified.
 - This validates the exact documentation commit by push CI. It does not prove PR-required Preview smoke, branch protection, restore readiness, or interactive/browser/device acceptance.
+
+## Preview Access automation fail-closed review — 16 December 2026
+
+Read-only review of `scripts/preview-smoke.mjs` and `scripts/provision-preview-access.mjs` identified two operational-safety issues requiring correction before treating the Preview Access automation as fully hardened:
+
+1. **Smoke can exit successfully without checking the app.** If Cloudflare Access returns its login page and neither service-token secret is present, `preview-smoke.mjs` logs that the check was skipped and calls `process.exit(0)`. A green workflow can therefore mean “smoke skipped,” not “Preview healthy,” unless the job separately enforces that both secrets exist and that the smoke reached the app/API assertions. Recent exact-head runs did reach the app/API and verify isolated Preview D1; this is a latent fail-open reporting path, not evidence that those runs skipped.
+2. **Provisioner replaces every existing Allow policy.** `provision-preview-access.mjs` gathers every policy with decision `allow` and sends a PUT with the same owner-email policy body to each policy ID. If the Preview Access app contains unrelated Allow policies (for example, other approved identity/group conditions), this can overwrite their conditions. The script should instead identify a uniquely managed policy by stable name/ownership marker, preserve unrelated policies, and fail closed on ambiguous pre-existing policies. Do not run this provisioning script again until reviewed/fixed.
+
+Recommended safe remediation: make smoke fail (non-zero) when Access blocks the app and credentials are missing; add an explicit preflight assertion for both secrets on the authenticated smoke path; make the provisioner create/update only its uniquely identified managed policy and refuse ambiguous policy inventories. Add unit tests for missing-token skip, duplicate/unrelated Allow policies, and preservation of existing policy bodies. Keep any future Cloudflare writes behind explicit owner approval and Preview-only read-back checks.
+
+No workflow, script, Access policy, credential, Cloudflare setting, D1 data, Production resource, or Nexus resource was changed during this review.
