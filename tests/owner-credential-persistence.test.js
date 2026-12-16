@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
   stripOwnerCredential,
   stripCloudProjectCredentials,
-  stripVersionHistoryCredentials
+  stripVersionHistoryCredentials,
+  stripSavedProjectCredentials
 } from "../src/studio/owner-credential-persistence.js";
 
 const OWNER_KEY = "A".repeat(48);
@@ -53,4 +54,15 @@ test("persistence projections handle malformed collections safely", () => {
   assert.deepEqual(stripCloudProjectCredentials(null), []);
   assert.deepEqual(stripVersionHistoryCredentials({}), []);
   assert.throws(() => stripOwnerCredential(null), /project object/);
+});
+
+test("saved project collection projection removes keys from every project", () => {
+  const source = { First: PROJECT, Second: { ...PROJECT, projectId: "22222222-2222-4222-8222-222222222222" } };
+  const safe = stripSavedProjectCredentials(source);
+  assert.deepEqual(Object.keys(safe), ["First", "Second"]);
+  assert.equal(Object.hasOwn(safe.First, "ownerKey"), false);
+  assert.equal(Object.hasOwn(safe.Second, "ownerKey"), false);
+  assert.equal(safe.First.projectId, PROJECT.projectId);
+  assert.equal(source.First.ownerKey, OWNER_KEY);
+  assert.deepEqual(stripSavedProjectCredentials(null), {});
 });
