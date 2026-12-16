@@ -1,0 +1,62 @@
+# WS-MICRO-010 — Consolidated Operational Gap Audit
+Date: 2026-12-16
+Branch: `ws-micro-010-retention-regression-tests`
+Scope: Website Studio operational readiness, CI evidence, repository governance, Cloudflare Access and recovery readiness.
+Budget: ₹0. No production, paid, or Nexus changes authorized or performed.
+
+## Executive result
+
+**WS-MICRO-010 remains IN PROGRESS.** Automated build/test and isolated Preview smoke are green, but production governance and operational recovery are not yet accepted. The most important newly confirmed gap is that GitHub reports the `main` branch as **unprotected**, with required status-check enforcement off. The active feature branch is also unprotected. The current feature branch has no associated pull request.
+
+## Verified evidence
+
+| Area | Latest evidence | Status |
+|---|---|---|
+| Regression suite | GitHub Actions run #2666, ID `49802547801`, exact branch head `d072d8d895498fe5482de6a45345c7d730ca0fac`: 698 tests passed, 0 failed; npm audit, build, smoke all successful | VERIFIED for this run |
+| Preview runtime smoke | Run #2666: Preview API health HTTP 200; app shell, built bundle, isolated Preview D1 health verified | VERIFIED by automated smoke only; not full interactive acceptance |
+| Main branch governance | GitHub branch API reports `protected=false`; required status checks enforcement `off`; contexts/checks empty | HIGH-PRIORITY GAP |
+| Feature branch governance | Active branch API reports `protected=false` | EXPECTED for working branch; no merge authorization implied |
+| Pull request | No PR found with head `ws-micro-010-retention-regression-tests` | NO PR / no review trail |
+| Workflow permissions | Both Website Studio workflows declare `permissions: contents: read`; validation workflow uses concurrency cancellation; privileged provisioning is separate/manual or restricted to `website-studio-completion` push | WORKFLOW FILE REVIEWED |
+| Cloudflare Access token | One Preview service token; expiry 2126-11-10; owner review needed for unusually long lifetime | OWNER DECISION REQUIRED |
+| Cloudflare account membership | One accepted Super Administrator; no visible backup operator | BACKUP COVERAGE GAP |
+| Cloudflare API tokens | API Tokens Read scope unavailable through current connector | NOT VERIFIED |
+| MFA | Previously read as disabled | OWNER ACTION REQUIRED |
+| D1 recovery | Bookmarks previously retrievable; restore/export/import drill not performed | NOT TESTED |
+| RPO/RTO | No approved targets or measured recovery time | NOT DEFINED |
+| Incident response | Runbook exists, but named incident commander, backup and private channel not established | NOT OPERATIONALIZED |
+| Browser/device acceptance | Automated smoke only; full editor journey and Android acceptance not evidenced | NOT ACCEPTED |
+| Customer notification/legal review | No approved incident notification/legal review evidence | NOT VERIFIED |
+
+## CI run #2666 details
+
+- Commit: `d072d8d895498fe5482de6a45345c7d730ca0fac`
+- Run: `49802547801` (run number 2666)
+- Job: `test-and-build`, ID `153438207279`, conclusion `success`
+- `npm audit --audit-level=high`: passed
+- Regression tests: **698 passed**
+- Production asset build: passed
+- Preview smoke: passed; API health HTTP 200
+- Smoke confirms app shell, built bundle and isolated Preview D1 health. It does not prove full editor workflows, restore capability, or owner acceptance.
+
+## Required owner decisions/actions
+
+1. Enable branch protection/rules on `main`: require pull requests and the appropriate passing CI checks before merge; decide review requirements and prevent force pushes/deletion. This is a GitHub settings change and has **not** been performed.
+2. Decide whether the Preview Access service token is still required and set a short, operationally justified expiry/rotation schedule. No token operation has been performed.
+3. Enable account MFA and nominate a backup operator through Cloudflare. No account settings or membership changes have been performed.
+4. Approve a Preview-only D1 restore drill. Before execution, freshly verify the Preview database UUID and Pages binding; never use Production or Nexus databases.
+5. Set RPO/RTO targets and measure them during the approved isolated restore drill.
+6. Name incident commander and backup, establish a private emergency channel, and approve customer notification/legal escalation steps.
+7. Complete browser-based Website Studio editor acceptance and owner sign-off.
+
+## Safety boundaries
+
+- Do not merge this branch or deploy to Production as part of this audit.
+- Do not modify Production `main`, Production D1, secrets, DNS, Cloudflare Access policies, service tokens, account members, or paid resources without explicit owner approval.
+- Do not touch Nexus repositories, Pages projects, databases, or runtime.
+- Do not request or expose secret values. API token inventory remains unknown until an owner-approved read-only credential path is available.
+- A Preview-only restore drill does not prove Production disaster recovery capability.
+
+## Next action
+
+Continue with the read-only verification and documentation of the open governance gates. Ask the owner only for actions that require their account-level authority. **Do not mark WS-MICRO-010 complete until every operational gate and owner acceptance has evidence.**
