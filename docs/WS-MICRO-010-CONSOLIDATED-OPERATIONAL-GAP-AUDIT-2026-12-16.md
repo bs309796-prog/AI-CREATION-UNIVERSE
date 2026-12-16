@@ -342,3 +342,8 @@ Migrated all Owner Inbox owner-protected browser requests in `src/WebsiteStudio.
 - No database, message data, Production deployment, or persisted Owner Key cleanup was performed.
 
 Code commit: `3bbb8fcfa79c22a76ff73edfb98d09a3acb2e8c1`. CI evidence is pending exact-head run. STEP 010 remains IN PROGRESS.
+
+
+### Owner Inbox migration CI correction
+
+The first test run for the Inbox migration exposed one stale source-guard assertion that expected the former direct `fetch` call. Updated the destructive-action guard to assert that the delete confirmation occurs before `requestOwnerInboxApi`. The exact resulting commit `5a28b858a7d5f3f7b7194e4f455f5233d6f453ff` passed GitHub Actions run #2716 (`test-and-build`: SUCCESS). The earlier run #2715 failure was limited to that stale test assertion; no deployment or data mutation occurred.
