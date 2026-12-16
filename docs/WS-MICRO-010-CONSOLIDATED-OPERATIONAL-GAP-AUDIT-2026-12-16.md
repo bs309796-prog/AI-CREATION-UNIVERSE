@@ -170,3 +170,15 @@ Read-only review of both repository workflows found that repository permissions 
 Added `tests/workflow-security-guards.test.js` to lock these boundaries with regression tests: read-only workflow permissions, no privileged fork-PR trigger, trusted-branch smoke gating, D1/Access provisioning event restrictions, manual validation isolation, and disabled paid/shared-hosting deployment. This is a static configuration guard, not proof that GitHub branch protection or Actions secrets are correctly configured in the account.
 
 Owner-controlled branch protection on `main` and governance for pushes to `website-studio-completion` remain required. No workflow execution with provisioning inputs, Cloudflare write, secret read, deployment, Production change, paid service, or Nexus operation was performed as part of this review.
+
+## GitHub Actions workflow-boundary regression guards — exact-head validation Run #2687
+
+- Added `tests/workflow-security-guards.test.js` to preserve the reviewed workflow boundaries:
+  - Both workflows declare read-only `contents: read` repository permissions and do not use `pull_request_target`.
+  - Authenticated deployed Preview smoke is restricted to trusted micro-step branch push/manual dispatch, not pull requests.
+  - Preview D1 provisioning remains restricted to `website-studio-completion` pushes.
+  - Cloudflare Access policy provisioning remains manual-dispatch-only with the explicit `preview-access` input.
+  - Shared-hosting/R2 deployment remains disabled; manual validation dispatch does not invoke Cloudflare provisioning.
+- The first two CI attempts exposed an assertion-formatting defect in the new test itself; the assertions were corrected. Final exact-head validation is commit `9c48745a813fb07c3a3b21389d5f67312fa27491`, Actions run #2687 (ID `49815928442`), job `test-and-build` (ID `153485084254`), completed SUCCESS.
+- Final suite: **706 passed, 0 failed, 0 skipped**; dependency audit: **0 vulnerabilities**; production build and performance budgets passed (initial JS 89.24 KiB gzip / 250 KiB target; Website Studio lazy chunk 129.37 KiB gzip / 350 KiB target); authenticated Preview smoke passed, API health HTTP 200, app shell/bundle/isolated Preview D1 verified.
+- These are static workflow regression guards and automated Preview checks. They do not configure GitHub branch protection, inspect secret values, prove account permissions, or replace owner/device acceptance. No Cloudflare write, provisioning operation, Production change, paid service, or Nexus operation was performed.
