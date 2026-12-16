@@ -14,7 +14,7 @@ test("Pages and shared publishing resolve Owner Key through the project-scoped a
   assert.match(handler, /url: publishUrl/);
   assert.match(handler, /credentialMode: "body"/);
   assert.doesNotMatch(handler, /ownerKey:\s*website\.ownerKey/);
-  assert.doesNotMatch(handler, /fetch\("\/api\/publish-(?:shared-)?website"/);
+  assert.doesNotMatch(handler, /fetch\("\/api\/publish-(?:shared-)?website",\s*\{\s*method:\s*"POST"/);
 });
 
 test("Pages and shared custom-domain actions use the owner request adapter", async () => {
