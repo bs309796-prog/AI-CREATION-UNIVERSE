@@ -28,6 +28,7 @@ import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify } from "./studio/website-normalization.js";
 import { classifyWebsiteStudioFeedback, getWebsiteStudioRecoveryGuidance } from "./studio/feedback.js";
 import { restoreCurrentWebsite, persistCurrentWebsite, attachCurrentWebsiteFlush, appendLocalVersionSnapshot } from "./studio/website-autosave.js";
+import { stripOwnerCredential, stripSavedProjectCredentials } from "./studio/owner-credential-persistence.js";
 import { filterBlogPosts } from "./studio/blog-admin.js";
 import { prepareWebsiteZipImport, prepareWebsiteFolderImport } from "./studio/zip-import.js";
 import { prepareBlogPostPayload } from "./studio/blog-post-validation.js";
@@ -3796,7 +3797,7 @@ export default function WebsiteStudio({ onBack }) {
     const entry = savedProjects.find(item => item.name === name);
     if (!entry) return;
     try {
-      const loaded = normalizeWebsite(entry.project, website);
+      const loaded = normalizeWebsite({ ...entry.project, ownerKey: "" }, { projectId: entry.project.projectId, ownerKey: "" });
       replaceWebsiteAndResetHistory(loaded);
       setProjectName(name);
       setActivePageId(loaded.pages[0]?.id || null);
@@ -3825,7 +3826,7 @@ export default function WebsiteStudio({ onBack }) {
       if (oldHistory) localStorage.setItem(newHistoryKey, oldHistory);
       Object.defineProperty(saved, nextName, { value: saved[name], enumerable: true, configurable: true, writable: true });
       delete saved[name];
-      localStorage.setItem("acu-website-projects", JSON.stringify(saved));
+      localStorage.setItem("acu-website-projects", JSON.stringify(stripSavedProjectCredentials(saved)));
       let historyCleanupWarning = "";
       if (oldHistory) {
         try {
@@ -3862,7 +3863,7 @@ export default function WebsiteStudio({ onBack }) {
         customDomain: null,
         sharedDomain: null
       }, website);
-      Object.defineProperty(saved, nextName, { value: duplicate, enumerable: true, configurable: true, writable: true });
+      Object.defineProperty(saved, nextName, { value: stripOwnerCredential(duplicate), enumerable: true, configurable: true, writable: true });
       localStorage.setItem("acu-website-projects", JSON.stringify(saved));
       refreshSavedProjects();
       setMessage(`Created local copy "${nextName}". Save it to Cloud separately if needed.`);
@@ -3918,7 +3919,7 @@ export default function WebsiteStudio({ onBack }) {
       return;
     }
     try {
-      const restored = normalizeWebsite(entry.project, website);
+      const restored = normalizeWebsite({ ...entry.project, ownerKey: "" }, { projectId: entry.project.projectId, ownerKey: "" });
       replaceWebsiteAndResetHistory(restored);
       setActivePageId(restored.pages[0]?.id || null);
       setActiveSectionId(null);
@@ -3953,12 +3954,12 @@ export default function WebsiteStudio({ onBack }) {
       }
       const previousVersion = alreadyExists ? saved[name] : website;
       Object.defineProperty(saved, name, {
-        value: website,
+        value: stripOwnerCredential(website),
         enumerable: true,
         configurable: true,
         writable: true
       });
-      localStorage.setItem(key, JSON.stringify(saved));
+      localStorage.setItem(key, JSON.stringify(stripSavedProjectCredentials(saved)));
 
       let historyMessage = "";
       try {
@@ -4006,7 +4007,7 @@ export default function WebsiteStudio({ onBack }) {
       if (!Object.prototype.hasOwnProperty.call(saved, choice)) {
         return setMessage("Project name not found. Please choose an exact saved name.");
       }
-      const loaded = normalizeWebsite(saved[choice], website);
+      const loaded = normalizeWebsite({ ...saved[choice], ownerKey: "" }, { projectId: saved[choice].projectId, ownerKey: "" });
       replaceWebsiteAndResetHistory(loaded);
       setInboxActivated(false);
       setActivePageId(loaded.pages[0].id);
