@@ -89,3 +89,12 @@ Cloudflare D1 Time Travel current-bookmark GET requests succeeded for both ACU d
 - Preview `acu-website-studio-preview-db`: current bookmark returned successfully.
 
 This establishes that a current D1 bookmark is retrievable for each database at the time of inspection. It does NOT prove a complete backup export, retention duration, recovery-point objectives, restore correctness, application consistency, or tested disaster recovery. No restore, export, import, SQL query, write, or database mutation was performed. Full restore drill remains NOT TESTED and requires an isolated disposable target plus explicit authorization before any restore operation.
+
+
+## 8. Latest isolated Preview deployment and automated smoke evidence — 2026-12-16
+
+- Commit: `b34c380c0822821b2e6a5ad249018f65cddd50eb` on `ws-micro-010-retention-regression-tests`.
+- Cloudflare Pages check run completed SUCCESS; deployment ID `24518d84-c7c8-4802-8c3d-93ae98b714ef`; deployment URL `https://24518d84.ai-creation-universe.pages.dev`; branch alias `https://ws-micro-010-retention-regre.ai-creation-universe.pages.dev`.
+- GitHub Actions run #2647 completed SUCCESS: 693 tests passed, zero failures; dependency audit and asset build passed; Preview smoke passed and returned API health HTTP 200, confirming app shell, built bundle and isolated Preview D1 health.
+- This closes the previous “Preview smoke skipped” evidence gap for this commit. It does not prove full interactive browser acceptance, restore correctness, or the operational checklist items in Sections 1–5. The user's Android confirmation is limited to homepage visibility.
+- Production branch remains `main`; no merge or Production deployment was performed. No live D1 data, secrets, DNS, permissions, paid resources or Nexus resources were changed.
