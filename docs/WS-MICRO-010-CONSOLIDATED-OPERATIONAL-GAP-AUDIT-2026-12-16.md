@@ -386,3 +386,14 @@ Code commit: `f2ce601d9294dcb1267ee88f70011198ff1aa071`. CI pending exact-head e
 - Code commit: `0319f0d51bf9b91b6e566d850261fba818e67894`; regression guard commit: `74e5bb028a36eb399e4973bb0ad582f7beb5717`.
 - CI evidence for the latest test commit is pending verification; do not mark this migration CI-verified until an exact-head run succeeds.
 - Remaining Owner Key exposure work is still open: AI generation identity merge, cloud-load identity merge, cloud shortcut index, autosave/pagehide, Save Local, and local version-history persistence. Do not strip persisted credentials until all dependencies and reload/project-switch recovery tests are addressed.
+
+
+## 2026-12-17 — Cloud-load and shortcut-index credential boundary
+
+- Cloud project load now forces `ownerKey: ""` after normalization, so the loaded React editor project does not inherit the previously active project's credential. The separately verified credential remains in the in-memory vault scoped by exact project ID.
+- Cloud shortcut index migration now reads legacy entries by valid project ID and display metadata only; any legacy `ownerKey` is ignored. The next local index write serializes entries with `ownerKey` explicitly projected out.
+- `rememberCloudProject` no longer requires or stores a credential. Reopening a shortcut without a session credential requests Owner Key re-entry for that exact project, then requires the user to retry opening it.
+- The device-local list UI now explains that it stores IDs/metadata only and that each project's key must be verified again after a new browser session.
+- Added regression guards for credential-free cloud-load state and shortcut-index persistence. CI #2729 passed on commit `5afd8294fda268abe0047aeaa11f6641cf90398c` (the cloud-load assertion update). Shortcut-index code and its new regression guard are on later commits; exact-head CI remains pending.
+- No localStorage of a user's live browser was inspected or changed from this automation; no D1, Production, Cloudflare setting, R2, paid service, or Nexus resource changed.
+- Remaining local persistence work: current-project autosave/pagehide, Save Local, and local version-history snapshots. Explicit private JSON backup remains intentionally secret-bearing and user-controlled.
