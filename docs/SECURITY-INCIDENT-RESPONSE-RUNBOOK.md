@@ -57,3 +57,8 @@ Close only when impact is assessed, containment and recovery evidence are record
 - Customer/user notification and legal escalation requirements: require owner review.
 
 These are explicit launch-readiness gaps. Do not invent names, contact details, recovery guarantees, or notification obligations.
+
+
+### D1 restore safety gate
+
+A D1 bookmark lookup is read-only; a Time Travel restore, SQL import, or SQL query that mutates data is not. Before any recovery drill, follow the mandatory isolated-target procedure in `docs/SECURITY-OPERATIONS-READINESS-CHECKLIST.md`. Require explicit owner approval, verify the Preview database UUID and Preview binding immediately before the operation, and stop if target identity or isolation is uncertain. Never use the Production `acu-main-db` or Nexus databases for a drill. A Preview-only drill does not establish Production recovery capability. No restore is authorized by this runbook.
