@@ -224,3 +224,13 @@ Owner-controlled branch protection on `main` and governance for pushes to `websi
 - GitHub Actions Run #2701 (ID `49886086000`) completed SUCCESS on that exact commit; `test-and-build` workflow run conclusion: success.
 - This is regression-test evidence, not a live browser restore drill. Private backup JSON intentionally contains the Owner Key and remains sensitive plaintext: store it privately, do not upload it to public repos, share it, or include it in public Website ZIPs.
 - STEP 010 remains IN PROGRESS; owner-only recovery, account-security, governance, device acceptance and sign-off gates remain open.
+
+
+## Additional credential-at-rest review — 17 December 2026
+
+- Reviewed `src/studio/owner-credential-vault.js`: its module-scoped Map keeps Owner Keys in memory only, and its comment explicitly excludes localStorage, sessionStorage, IndexedDB, cookies and URLs.
+- Reviewed `src/studio/owner-credential-persistence.js`: it provides projections that strip `ownerKey` from local-project, cloud-directory and version-history records, with unit tests for those helpers.
+- **Open security design inconsistency found:** `src/WebsiteStudio.jsx` currently initializes the project from localStorage and its autosave effect calls `persistCurrentWebsite(..., website, ...)`; `src/studio/website-autosave.js` serializes the supplied project directly with `JSON.stringify(website)`. The current Website Studio comment also explicitly says the current project including its private Owner Key is kept on-device. The credential-stripping projection helper is not imported by the main component in the inspected import list. Therefore the module-vault's “memory only” guarantee does not describe the complete application persistence path.
+- This may be an intentional device-recovery trade-off, but it means the Owner Key is persisted in browser localStorage as part of the current project, not only in the in-memory vault. It is also present by design in explicit private JSON backup. This must not be described as “never persisted”.
+- No code change was made: removing the key from autosave without a coordinated re-authentication/recovery design could break same-device cloud-project access after reload. Required next engineering decision: define whether Owner Keys may persist in local browser storage; if not, update autosave, pagehide flush, cloud project index and version snapshots consistently to strip credentials and require explicit re-entry/verification after reload. Add integration tests proving the chosen behavior across all persistence paths.
+- Until that decision and implementation are completed, mark Owner-Key at-rest protection as **OPEN / NEEDS DESIGN DECISION**, not closed. STEP 010 remains IN PROGRESS.
