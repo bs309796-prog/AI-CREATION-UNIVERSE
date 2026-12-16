@@ -130,3 +130,28 @@ This is an access limitation, not evidence that tokens are absent or compromised
 - Reading `main` branch protection returned HTTP 403 because the integration lacks access to that endpoint. Branch protection is UNKNOWN / NOT VERIFIED; this is not evidence that protection is disabled.
 - Repository Environments and GitHub Actions secret inventory could not be read through the connected integration. Environment-scoped settings and secret inventory remain NOT VERIFIED; no secret values were requested.
 - No repository security settings, branch protections, rulesets, environments, secrets, or workflows were changed.
+
+
+## 2026-12-16 — D1 restore-drill safety procedure (planning only; not executed)
+
+Cloudflare D1 API schema was reviewed read-only. The documented Time Travel restore operation is a POST to `/accounts/{account_id}/d1/database/{database_id}/time_travel/restore`, with either a `bookmark` or a `timestamp`. This operation restores the selected database; it is not a harmless read. The export endpoint is a separate POST workflow, and D1 import is also a write operation.
+
+### Mandatory safe drill sequence
+
+1. Obtain explicit repository-owner approval for a restore against the isolated Preview database only. This checklist does not authorize the operation.
+2. Reconfirm the target by both database name and immutable database UUID from a fresh read-only account inventory. The only permitted target for this drill is `acu-website-studio-preview-db`; reject any mismatch. Never target `acu-main-db` or any Nexus resource.
+3. Confirm the Pages Preview binding still points to the same isolated Preview database and `PREVIEW_DB_ISOLATED=true`. If either fact cannot be verified at execution time, stop.
+4. Record the selected bookmark/timestamp, current bookmark, target UUID, operator, approver, start time and rollback/abort criteria in a private operational record. Do not put secrets or customer data in Git.
+5. Use a pre-agreed disposable/synthetic test dataset or an explicitly approved Preview snapshot. Do not use customer data as test fixtures.
+6. Perform the restore only after a second-person/owner target confirmation. Poll for completion and stop on any unexpected target or API response.
+7. Verify schema/table inventory, row counts and agreed synthetic sentinel records using read-only queries. Compare against the recorded expected values. Confirm the Preview application can read/write only the expected synthetic records after approval.
+8. Record duration, integrity results, errors and residual limitations. Do not claim Production recovery capability from a Preview-only drill.
+9. Do not delete the isolated target or its evidence until the owner confirms retention and cleanup.
+
+### Recovery objectives — owner decision required
+
+- RPO (maximum acceptable data loss): NOT SET. Owner must select a target based on the actual business/data criticality and verified backup frequency.
+- RTO (maximum acceptable restoration time): NOT SET. Owner must select a target after measuring a successful isolated restore; do not promise a time before a drill.
+- Backup/export cadence, retention window, storage location, encryption/access owner and restore operator: NOT VERIFIED.
+
+**Current status:** bookmark retrieval was previously verified for Production and Preview, but no SQL export, import, Time Travel restore, isolated integrity check or recovery-time measurement has been performed. Restore drill remains NOT TESTED and the WS-MICRO-010 gate remains OPEN. No API write, database mutation, resource creation, paid service or Production action occurred during this documentation pass.
