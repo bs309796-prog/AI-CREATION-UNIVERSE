@@ -19,6 +19,9 @@ function makeEnv({ candidates = [], existingLock = null, lockChanges = 1, delete
           if (sql.includes("INSERT OR IGNORE INTO website_site_release_cleanup")) {
             return { meta: { changes: lockChanges } };
           }
+          if (sql.includes("UPDATE website_site_release_cleanup")) {
+            return { meta: { changes: 0 } };
+          }
           return { meta: { changes: 1 } };
         },
         async first() {
