@@ -217,9 +217,9 @@ test("local duplicate receives a session-vault credential and becomes the active
   const end = source.indexOf("\\n  };", start);
   const handler = source.slice(start, end);
   assert.match(source, /getOwnerCredential, hasOwnerCredential, setOwnerCredential/);
-  assert.match(handler, /setOwnerCredential\\(duplicateProjectId, duplicateOwnerKey\\)/);
-  assert.match(handler, /replaceWebsiteAndResetHistory\\(duplicate\\)/);
-  assert.match(handler, /setOwnerKeyVisible\\(true\\)/);
+  assert.match(handler, /setOwnerCredential\(duplicateProjectId, duplicateOwnerKey\)/);
+  assert.match(handler, /replaceWebsiteAndResetHistory\(duplicate\)/);
+  assert.match(handler, /setOwnerKeyVisible\(true\)/);
   assert.match(handler, /download a private JSON backup before ending this browser session/i);
-  assert.match(handler, /stripOwnerCredential\\(duplicate\\)/);
+  assert.match(handler, /stripOwnerCredential\(duplicate\)/);
 });
