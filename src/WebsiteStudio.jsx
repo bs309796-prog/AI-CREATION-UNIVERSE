@@ -3660,14 +3660,21 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const downloadPrivateBackup = () => {
-    const blob = new Blob([JSON.stringify(website, null, 2)], { type: "application/json" });
-    triggerBlobDownload(blob, `${slugify(website.name)}-PRIVATE-project-backup.json`, {
-      documentRef: document,
-      urlApi: URL,
-      schedule: window.setTimeout.bind(window),
-      revokeDelayMs: 60000
-    });
-    setMessage("Private backup downloaded. इसमें Owner Key है—इसे public website/ZIP में upload न करें।");
+    const startedAt = globalThis.performance?.now?.() ?? Date.now();
+    try {
+      const blob = new Blob([JSON.stringify(website, null, 2)], { type: "application/json" });
+      triggerBlobDownload(blob, `${slugify(website.name)}-PRIVATE-project-backup.json`, {
+        documentRef: document,
+        urlApi: URL,
+        schedule: window.setTimeout.bind(window),
+        revokeDelayMs: 60000
+      });
+      diagnosticsRef.current?.record("website_export", { area: "export", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+      setMessage("Private backup downloaded. इसमें Owner Key है—इसे public website/ZIP या किसी के साथ share न करें।");
+    } catch {
+      diagnosticsRef.current?.record("website_export", { area: "export", outcome: "error", reasonCode: "unknown", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+      setMessage("Private backup download failed. Check available device storage and try again.");
+    }
   };
 
   const refreshSavedProjects = () => {
