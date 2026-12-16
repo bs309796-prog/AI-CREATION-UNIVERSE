@@ -42,11 +42,15 @@ test("device recovery survives unavailable storage and a failing normalizer", ()
   assert.equal(restoreCurrentWebsite(createStorage({ [CURRENT_WEBSITE_STORAGE_KEY]: "{}" }), () => { throw new Error("invalid project"); }, () => fallback), fallback);
 });
 
-test("autosave writes the complete project and reports quota or serialization failures", () => {
+test("autosave strips Owner Key while preserving project content and reports storage failures", () => {
   const storage = createStorage();
   const website = { id: "stable-project", ownerKey: "private-local-key", pages: [{ title: "Home" }] };
   assert.equal(persistCurrentWebsite(storage, website), true);
-  assert.deepEqual(JSON.parse(storage.getItem(CURRENT_WEBSITE_STORAGE_KEY)), website);
+  const stored = JSON.parse(storage.getItem(CURRENT_WEBSITE_STORAGE_KEY));
+  assert.equal(Object.hasOwn(stored, "ownerKey"), false);
+  assert.equal(stored.id, website.id);
+  assert.deepEqual(stored.pages, website.pages);
+  assert.equal(website.ownerKey, "private-local-key");
 
   const errors = [];
   const blockedStorage = { setItem() { throw new Error("quota exceeded"); } };
@@ -68,7 +72,8 @@ test("pagehide and in-app unmount cleanup flush the latest project reference", (
 
   currentWebsite = { id: "project", revision: 2 };
   listeners.get("pagehide")();
-  assert.deepEqual(JSON.parse(storage.getItem(CURRENT_WEBSITE_STORAGE_KEY)), currentWebsite);
+  assert.equal(Object.hasOwn(JSON.parse(storage.getItem(CURRENT_WEBSITE_STORAGE_KEY)), "ownerKey"), false);
+  assert.equal(JSON.parse(storage.getItem(CURRENT_WEBSITE_STORAGE_KEY)).revision, currentWebsite.revision);
 
   currentWebsite = { id: "project", revision: 3 };
   assert.equal(cleanup(), true);
@@ -120,7 +125,7 @@ test("version history restore isolates malformed entries and preserves the activ
   const start = source.indexOf("const restoreHistoryVersion =");
   const end = source.indexOf("\\n  };", start);
   const handler = source.slice(start, end);
-  const normalize = handler.indexOf("const restored = normalizeWebsite(entry.project, website)");
+  const normalize = handler.indexOf('const restored = normalizeWebsite({ ...entry.project, ownerKey: "" }, { projectId: entry.project.projectId, ownerKey: "" })');
   const commit = handler.indexOf("replaceWebsiteAndResetHistory(restored)");
   const recovery = handler.indexOf("Could not restore this version. Its local history entry may be damaged; the current editor content was not replaced.");
   assert.ok(normalize >= 0 && commit > normalize, "history entry must normalize before editor replacement");
@@ -181,4 +186,21 @@ test("local version snapshot append rejects an invalid project without mutating 
   assert.throws(() => appendLocalVersionSnapshot(history, []), /valid project snapshot/);
   assert.equal(history.length, 1);
   assert.equal(history[0].version, 1);
+});
+
+test("local project save, duplicate, delete and load use credential-free storage projections", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  assert.match(source, /value: stripOwnerCredential\(website\)/);
+  assert.match(source, /JSON\.stringify\(stripSavedProjectCredentials\(saved\)\)/);
+  assert.match(source, /value: stripOwnerCredential\(duplicate\)/);
+  assert.match(source, /normalizeWebsite\(\{ \.\.\.saved\[choice\], ownerKey: "" \}, \{ projectId: saved\[choice\]\.projectId, ownerKey: "" \}\)/);
+  assert.match(source, /normalizeWebsite\(\{ \.\.\.entry\.project, ownerKey: "" \}, \{ projectId: entry\.project\.projectId, ownerKey: "" \}\)/);
+});
+
+test("local version history snapshots strip Owner Key and preserve original project", () => {
+  const project = { projectId: "11111111-1111-4111-8111-111111111111", ownerKey: "A".repeat(48), content: "safe" };
+  const result = appendLocalVersionSnapshot([], project, "2026-12-17T00:00:00.000Z");
+  assert.equal(Object.hasOwn(result.history[0].project, "ownerKey"), false);
+  assert.equal(result.history[0].project.content, "safe");
+  assert.equal(project.ownerKey, "A".repeat(48));
 });
