@@ -162,3 +162,11 @@ No workflow, script, Access policy, credential, Cloudflare setting, D1 data, Pro
 - Regression suite: **702 passed, 0 failed, 0 skipped**. `npm audit --audit-level=high`: **0 vulnerabilities**. Preview Access script syntax checks passed. Vite build and both performance budgets passed (initial JS 89.24 KiB gzip / 250 KiB target; Website Studio lazy chunk 129.37 KiB gzip / 350 KiB target). Authenticated Preview smoke reached the app shell, bundle, and isolated Preview D1 health; API returned HTTP 200.
 - These are code/test changes only. The Cloudflare provisioner was not run; no Access policy, credentials, account settings, D1 data, Production resource, paid service, or Nexus resource was changed.
 - Remaining: PR-required Preview smoke and branch governance; MFA/token/operator owner decisions; approved Preview D1 restore drill and measured RPO/RTO; incident response owner/channel; interactive editor and Android acceptance.
+
+## GitHub Actions privileged-workflow guard review — 16 December 2026
+
+Read-only review of both repository workflows found that repository permissions are declared as `contents: read`; the validation workflow's deployed Preview smoke is restricted to the trusted micro-step branch push/manual dispatch; Cloudflare D1 provisioning is restricted to pushes on `website-studio-completion`; Access policy provisioning is manual-dispatch-only; and the shared-hosting/R2 deployment job remains disabled (`if: false`). Neither workflow uses `pull_request_target`. This avoids exposing Preview Access credentials to fork pull-request code through the current validation workflow.
+
+Added `tests/workflow-security-guards.test.js` to lock these boundaries with regression tests: read-only workflow permissions, no privileged fork-PR trigger, trusted-branch smoke gating, D1/Access provisioning event restrictions, manual validation isolation, and disabled paid/shared-hosting deployment. This is a static configuration guard, not proof that GitHub branch protection or Actions secrets are correctly configured in the account.
+
+Owner-controlled branch protection on `main` and governance for pushes to `website-studio-completion` remain required. No workflow execution with provisioning inputs, Cloudflare write, secret read, deployment, Production change, paid service, or Nexus operation was performed as part of this review.
