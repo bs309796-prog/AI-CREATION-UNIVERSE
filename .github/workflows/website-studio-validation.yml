@@ -36,6 +36,12 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Generate temporary npm lockfile for dependency audit
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Audit installed dependency graph
+        run: npm audit --audit-level=high
+
       - name: Check Preview Access provisioner syntax
         run: |
           node --check scripts/preview-access-policy.mjs
