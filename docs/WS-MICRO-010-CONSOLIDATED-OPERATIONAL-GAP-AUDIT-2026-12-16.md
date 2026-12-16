@@ -373,3 +373,16 @@ Updated `sharedReleaseAction` in `src/WebsiteStudio.jsx` to use the shared Owner
 - No shared-hosting feature flag, D1, R2, release data, Production deployment, or stored credentials were changed.
 
 Code commit: `f2ce601d9294dcb1267ee88f70011198ff1aa071`. CI pending exact-head evidence. STEP 010 remains IN PROGRESS.
+
+
+## 2026-12-17 — Publishing and custom-domain Owner Key migration
+
+- Client requests for `/api/publish-website` and `/api/publish-shared-website` now use the shared project-scoped Owner Authentication Adapter. The adapter resolves the verified key from the in-memory vault or verifies the active editor's key before caching it; the request body receives the credential only at the adapter boundary.
+- Client requests for `/api/custom-domain` (add/status/retry/remove) and `/api/shared-domain` (add/status/retry/remove/primary) now use the same adapter.
+- Server contracts were inspected before migration: all four handlers read `projectId` and `ownerKey` from the JSON body and verify the key against the matching project's stored hash. Client adapter mode is therefore `body`.
+- Publishing still saves the project to Cloud first. The platform-account auth fallback in Cloud Project operations remains unchanged.
+- Shared hosting remains disabled unless the existing server feature flag is enabled; no feature flag, R2 binding, D1 data, Cloudflare resource, secret, Production deployment, or Nexus resource was changed.
+- Added `tests/website-studio-owner-publish-domain-auth.test.js` to prevent direct Owner Key payload regressions across publishing and custom-domain handlers.
+- Code commit: `0319f0d51bf9b91b6e566d850261fba818e67894`; regression guard commit: `74e5bb028a36eb399e4973bb0ad582f7beb5717`.
+- CI evidence for the latest test commit is pending verification; do not mark this migration CI-verified until an exact-head run succeeds.
+- Remaining Owner Key exposure work is still open: AI generation identity merge, cloud-load identity merge, cloud shortcut index, autosave/pagehide, Save Local, and local version-history persistence. Do not strip persisted credentials until all dependencies and reload/project-switch recovery tests are addressed.
