@@ -551,3 +551,13 @@ Read-only Cloudflare checks; no token values, client secrets, API keys, or crede
 - No compromise or unauthorized access conclusion is made from this limited review.
 
 Step 010 remains IN PROGRESS. Owner-only confirmation and isolated restore evidence remain open. No Production, Nexus, account-security, token, DNS, secret, or database configuration was changed.
+
+
+## WS-MICRO-010 follow-up — design-token regression coverage and CI evidence (2026-12-16)
+
+- Added `tests/design-tokens.test.js` on the isolated branch to cover stable defaults, semantic-token precedence over legacy theme values, invalid-color fallback, numeric bounds/defaults, and safe semantic color resolution.
+- Commit: `6c85038fd34d8c612b5eea99dc7ea8585ed35f7c`.
+- GitHub Actions run #2655 (run ID `49800422699`) completed SUCCESS. Dependency installation, temporary lockfile generation, `npm audit --audit-level=high`, Preview Access provisioner syntax, regression tests, production asset build, and deployed Preview smoke all passed.
+- Regression suite result: 698 tests passed, 0 failed. Preview API health returned HTTP 200; smoke log confirms app shell, built bundle and isolated Preview D1 health were live.
+- This closes the missing focused automated unit-test mapping for design-token normalization/resolution. It does not establish complete design-system visual consistency, contrast/accessibility acceptance, authenticated full editor journey, Android visual acceptance, or owner sign-off.
+- No production merge/deploy, production D1 access/data change, secrets/DNS/access change, paid service, or Nexus resource action. Strict ₹0. WS-MICRO-010 remains IN PROGRESS.
