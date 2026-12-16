@@ -1,6 +1,7 @@
 import { getPlatformAuthHeaders } from "./platform-auth-client.js";
 import { getOwnerCredential, hasOwnerCredential } from "./studio/owner-credential-vault.js";
 import { verifyAndCacheOwnerCredential } from "./studio/owner-credential-session.js";
+import { createOwnerAuthenticatedRequest } from "./studio/owner-authenticated-request.js";
 import { loadCloudProjectWithSessionCredential } from "./studio/cloud-project-session-load.js";
 import { toggleWebsiteStudioSectionSelection, removeWebsiteStudioSectionFromSelection } from "./studio/section-selection.js";
 import { normalizeBoundedIntegerDraft } from "./studio/bounded-number.js";
@@ -2068,12 +2069,39 @@ export default function WebsiteStudio({ onBack }) {
 
   const blogCMSRequest = async (action, extra = {}) => {
     const authHeaders = await getPlatformAuthHeaders();
-    if (!website.ownerKey && !authHeaders.Authorization) throw new Error("पहले Website को Save to Cloud करें या My Account में sign in करें।");
-    const response = await fetch("/api/website-blog", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...authHeaders },
-      body: JSON.stringify({ projectId: website.projectId, ownerKey: website.ownerKey, action, ...extra })
-    });
+    let response;
+    if (authHeaders.Authorization) {
+      // Preserve the existing platform-account authorization fallback.
+      response = await fetch("/api/website-blog", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...authHeaders },
+        body: JSON.stringify({ projectId: website.projectId, action, ...extra })
+      });
+    } else {
+      const ownerRequest = createOwnerAuthenticatedRequest({
+        resolveCredential: async projectId => {
+          const cached = getOwnerCredential(projectId);
+          if (cached) return cached;
+          if (projectId !== website.projectId || !website.ownerKey) {
+            beginOwnerKeyReentry(projectId);
+            throw new Error("इस Website का Owner Key दोबारा verify करें, फिर Blog CMS action फिर से चलाएँ।");
+          }
+          return verifyAndCacheOwnerCredential(projectId, website.ownerKey);
+        }
+      });
+      try {
+        response = await ownerRequest({
+          url: "/api/website-blog",
+          projectId: website.projectId,
+          body: { action, ...extra },
+          headers: authHeaders,
+          credentialMode: "body"
+        });
+      } catch (error) {
+        if (!getOwnerCredential(website.projectId)) beginOwnerKeyReentry(website.projectId);
+        throw error;
+      }
+    }
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.success) throw new Error(data.error || "Blog CMS request failed.");
     return data;
