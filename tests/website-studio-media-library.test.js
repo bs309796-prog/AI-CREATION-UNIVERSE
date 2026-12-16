@@ -683,7 +683,7 @@ test("media rights fields survive local, cloud, version-restore and duplicate pr
   assert.match(websiteStudioSource, /importedMediaRightsManifest: normalizeImportedMediaRightsManifest\(input\.importedMediaRightsManifest\)/);
   assert.match(websiteStudioSource, /const duplicateCloudProject = async \(\) => \{[\s\S]*?\.\.\.website,[\s\S]*?project: duplicate/);
   assert.match(websiteStudioSource, /cloudProjectAction\("save", \{ projectName, project: website \}\)/);
-  assert.match(websiteStudioSource, /normalizeWebsite\(\{ \.\.\.data\.project, ownerKey: website\.ownerKey \}, website\)/);
+  assert.match(websiteStudioSource, /normalizeWebsite\(\{ \.\.\.data\.project, ownerKey: "" \}, website\)/);
   assert.match(websiteStudioSource, /normalizeWebsite\(data\.project, website\)/);
   assert.match(websiteStudioSource, /const duplicate = normalizeWebsite\(\{[\s\S]*?\.\.\.original,[\s\S]*?projectId: makeProjectId\(\)/);
   assert.match(websiteStudioSource, /const duplicate = \{[\s\S]*?\.\.\.website,[\s\S]*?projectId: makeProjectId\(\)/);
