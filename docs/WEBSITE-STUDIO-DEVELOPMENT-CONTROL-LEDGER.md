@@ -3227,3 +3227,15 @@ At the end of every session append:
 - Regression tests: **698 passed, 0 failed**; `npm audit --audit-level=high` passed; Vite production build passed.
 - Preview smoke passed; Preview API health returned HTTP 200 and the smoke verified app shell, built bundle and isolated Preview D1 health.
 - This validates the documentation-only checkpoint at that exact head; it does not close main branch protection, owner actions, recovery drill, or interactive acceptance gates.
+
+
+## 2026-12-16 — WS-MICRO-010 exact-head CI confirmation (Run #2676)
+
+- Exact commit: `c8438715cdf0bede405376eab026b08c766bc803`.
+- GitHub Actions run #2676, ID `49807680349`, job `test-and-build`, ID `153456057273`: completed SUCCESS on the exact commit.
+- Regression suite: **698 passed, 0 failed**.
+- Dependency audit step, Preview Access provisioner syntax check, Vite production asset build and Cloudflare Preview smoke all completed successfully.
+- Preview smoke returned API health HTTP 200 and verified app shell, built bundle and isolated Preview D1 health.
+- Build performance budgets: initial static JavaScript 89.24 KiB gzip / 250 KiB target; Website Studio lazy chunk 129.37 KiB gzip / 350 KiB target — both within target.
+- This is automated exact-head validation only. It does not close main-branch protection, MFA, credential inventory, owner/operator, restore/RPO/RTO, incident-response, customer/legal, interactive Android/browser acceptance or owner sign-off gates.
+- No source/runtime changes, production merge/deploy, D1 mutation/restore, secrets, DNS, Access credential, paid resource or Nexus change was made in this checkpoint.
