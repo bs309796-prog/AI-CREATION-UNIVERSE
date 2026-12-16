@@ -3864,7 +3864,7 @@ export default function WebsiteStudio({ onBack }) {
         sharedDomain: null
       }, website);
       Object.defineProperty(saved, nextName, { value: stripOwnerCredential(duplicate), enumerable: true, configurable: true, writable: true });
-      localStorage.setItem("acu-website-projects", JSON.stringify(saved));
+      localStorage.setItem("acu-website-projects", JSON.stringify(stripSavedProjectCredentials(saved)));
       refreshSavedProjects();
       setMessage(`Created local copy "${nextName}". Save it to Cloud separately if needed.`);
     } catch {
