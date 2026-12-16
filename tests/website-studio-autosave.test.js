@@ -210,3 +210,16 @@ test("legacy history rename and display paths strip credentials before retaining
   assert.match(source, /JSON\.stringify\(stripVersionHistoryCredentials\(parsedHistory\)\)/);
   assert.match(source, /setVersionHistory\(stripVersionHistoryCredentials\(validHistory\)\.slice\(-5\)\.reverse\(\)\)/);
 });
+
+test("local duplicate receives a session-vault credential and becomes the active recoverable project", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  const start = source.indexOf("const duplicateSavedProject =");
+  const end = source.indexOf("\\n  };", start);
+  const handler = source.slice(start, end);
+  assert.match(source, /getOwnerCredential, hasOwnerCredential, setOwnerCredential/);
+  assert.match(handler, /setOwnerCredential\\(duplicateProjectId, duplicateOwnerKey\\)/);
+  assert.match(handler, /replaceWebsiteAndResetHistory\\(duplicate\\)/);
+  assert.match(handler, /setOwnerKeyVisible\\(true\\)/);
+  assert.match(handler, /download a private JSON backup before ending this browser session/i);
+  assert.match(handler, /stripOwnerCredential\\(duplicate\\)/);
+});
