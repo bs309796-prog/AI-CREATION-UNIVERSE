@@ -3877,7 +3877,7 @@ export default function WebsiteStudio({ onBack }) {
     try {
       const saved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
       delete saved[name];
-      localStorage.setItem("acu-website-projects", JSON.stringify(saved));
+      localStorage.setItem("acu-website-projects", JSON.stringify(stripSavedProjectCredentials(saved)));
       let historyCleanupWarning = "";
       try {
         localStorage.removeItem(`acu-website-history-${slugify(name)}`);
