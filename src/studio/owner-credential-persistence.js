@@ -30,3 +30,11 @@ export function stripVersionHistoryCredentials(history) {
     ...(asRecord(entry.project) ? { project: stripOwnerCredential(entry.project) } : {})
   }));
 }
+
+export function stripSavedProjectCredentials(projects) {
+  if (!asRecord(projects)) return {};
+  return Object.fromEntries(Object.entries(projects).map(([name, project]) => [
+    name,
+    asRecord(project) ? stripOwnerCredential(project) : project
+  ]));
+}
