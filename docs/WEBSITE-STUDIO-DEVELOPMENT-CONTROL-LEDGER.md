@@ -3218,3 +3218,12 @@ At the end of every session append:
 - Exact latest branch head `d072d8d895498fe5482de6a45345c7d730ca0fac` has GitHub Actions run #2666 / `49802547801` SUCCESS: npm audit passed, 698 tests passed, build passed, Preview smoke passed, Preview API health HTTP 200. This is automated smoke, not full editor or recovery acceptance.
 - Open owner gates remain: enable main branch protection; MFA; decide 100-year Preview service-token lifetime; backup operator; full API-token metadata inventory; approved isolated D1 restore drill; measured RPO/RTO; incident owners/channel; notification/legal review; full interactive/browser/device acceptance; owner sign-off.
 - No production/paid/Nexus resources, secrets, Access policies, memberships, D1 data, DNS, or account settings changed. Strict ₹0.
+
+
+## Follow-up CI confirmation — Run #2670
+
+- Exact commit: `948d7578408168800ceb0d291ba7b44e7d7ecffe`.
+- GitHub Actions run #2670, ID `49803158155`, completed SUCCESS.
+- Regression tests: **698 passed, 0 failed**; `npm audit --audit-level=high` passed; Vite production build passed.
+- Preview smoke passed; Preview API health returned HTTP 200 and the smoke verified app shell, built bundle and isolated Preview D1 health.
+- This validates the documentation-only checkpoint at that exact head; it does not close main branch protection, owner actions, recovery drill, or interactive acceptance gates.
