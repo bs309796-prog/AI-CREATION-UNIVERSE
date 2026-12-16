@@ -298,3 +298,13 @@ When this document is shared in a future conversation, treat it as the project's
 - Gap: no evidence yet of server-side binary signature/MIME sniffing or spoofed-MIME adversarial tests; no exact CI run tied to inspected HEAD, authenticated Preview upload run, Android acceptance or owner sign-off. Status remains `IMPLEMENTED — UNVERIFIED`.
 - Next mapping: `WS-XREF-106 / WS-SEC-005` — CSRF, Origin, CORS, rate-limit and abuse controls. Continue from exact crosswalk and source evidence; do not infer completion.
 - Scope guard: documentation-only update. No application source/tests, Production, live D1, secrets, DNS, paid services or Nexus resources changed. ₹0.
+
+
+## 16 December 2026 — Website Studio micro-audit continuation
+- `WS-MICRO-010` remains `IN PROGRESS`; do not advance the micro-step pointer until all required mappings and evidence gates are satisfied.
+- Mapped `WS-XREF-106 / WS-SEC-005` (CSRF, Origin, CORS, rate-limit and abuse controls) from development branch `website-studio-step1-editor-accessibility`, inspected HEAD `00e1fbe0031d865414809fef484b769375b9d915`.
+- Evidence: published-Origin checks for public contact submissions; verified-origin CORS for public store; atomic D1 contact/generation/publish quotas; edge-IP hashing rather than trusting X-Forwarded-For; bounded request-body readers; fail-closed quota/database behavior. Relevant files and focused test names are recorded in the Website Studio Evidence Matrix.
+- Security caveats: contact CORS helper currently returns wildcard Allow-Origin despite server-side Origin checks; no dedicated CSRF-token evidence for cookie-authenticated mutations; absent Origin is permitted in one public-origin helper for server-to-server compatibility. These require endpoint-by-endpoint threat-model review. No exact CI run tied to inspected HEAD, real-D1 concurrency test, authenticated Preview/browser/device acceptance or owner sign-off was captured.
+- Status: `IMPLEMENTED — UNVERIFIED`.
+- Next mapping: `WS-XREF-107 / WS-SEC-006` — privacy notices, consent, retention and deletion. Start by reading the exact task crosswalk and evidence; do not assume implementation exists.
+- Documentation-only update. No application code, tests, Production, D1 data, secrets, DNS, paid service or Nexus resource changed. ₹0.
