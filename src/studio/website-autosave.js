@@ -1,4 +1,4 @@
-import { stripOwnerCredential } from "./owner-credential-persistence.js";
+import { stripOwnerCredential, stripVersionHistoryCredentials } from "./owner-credential-persistence.js";
 
 export const CURRENT_WEBSITE_STORAGE_KEY = "acu-website-current-project";
 
@@ -75,7 +75,7 @@ export function appendLocalVersionSnapshot(history, project, savedAt = new Date(
   }
   const snapshot = { version: latestVersion + 1, savedAt, project: stripOwnerCredential(project) };
   return {
-    history: [...valid.slice(-4), snapshot],
+    history: stripVersionHistoryCredentials([...valid.slice(-4), snapshot]),
     skippedCount: source.length - valid.length
   };
 }
