@@ -72,7 +72,7 @@ test("Owner Inbox permanent message deletion requires confirmation before its AP
   const source = await sourcePromise;
   const handler = block(source, "const deleteOwnerInboxMessage =", "const exportOwnerInboxCSV");
   assert.match(handler, /Delete this contact message permanently/);
-  assert.ok(handler.indexOf("window.confirm(") < handler.indexOf('fetch("/api/contact-inbox/messages"'));
+  assert.ok(handler.indexOf("window.confirm(") < handler.indexOf("requestOwnerInboxApi("));
 });
 
 test("custom domain removal and primary-domain promotion require explicit confirmation", async () => {
