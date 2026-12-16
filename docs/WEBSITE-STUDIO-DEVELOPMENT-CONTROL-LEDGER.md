@@ -3208,3 +3208,13 @@ At the end of every session append:
 - Fresh read-only Access token inventory confirmed one token, `AI-CREATION-UNIVERSE-PREVIEW`, expiry 2126-11-10 (nearly 100 years). Owner must verify ongoing Preview need and set an appropriate shorter lifetime/rotation policy. No token operation or secret retrieval performed.
 - Cloudflare API-token metadata remains unverified due to missing API Tokens Read scope. No OAuth permission changes.
 - WS-MICRO-010 remains IN PROGRESS; no production/Preview resources modified, no Nexus action, strict ₹0.
+
+
+## 2026-12-16 — Consolidated operational governance audit
+
+- Added `docs/WS-MICRO-010-CONSOLIDATED-OPERATIONAL-GAP-AUDIT-2026-12-16.md` (commit `cdebcd95f248b8b0b8a25b1a840f800a2c711745`).
+- Fresh GitHub branch API read confirms `main` is `protected=false`, required status-check enforcement off, no required contexts/checks. This is a high-priority owner-controlled governance gap. Active feature branch is also unprotected; expected for a working branch. No protection settings were changed.
+- Active feature branch has no associated pull request. No PR was created and no merge performed.
+- Exact latest branch head `d072d8d895498fe5482de6a45345c7d730ca0fac` has GitHub Actions run #2666 / `49802547801` SUCCESS: npm audit passed, 698 tests passed, build passed, Preview smoke passed, Preview API health HTTP 200. This is automated smoke, not full editor or recovery acceptance.
+- Open owner gates remain: enable main branch protection; MFA; decide 100-year Preview service-token lifetime; backup operator; full API-token metadata inventory; approved isolated D1 restore drill; measured RPO/RTO; incident owners/channel; notification/legal review; full interactive/browser/device acceptance; owner sign-off.
+- No production/paid/Nexus resources, secrets, Access policies, memberships, D1 data, DNS, or account settings changed. Strict ₹0.
