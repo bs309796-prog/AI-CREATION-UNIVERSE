@@ -452,3 +452,10 @@ Inspected HEAD: `00e1fbe0031d865414809fef484b769375b9d915`
 - This is an isolated development branch only. No merge, production deployment, live D1 access/data change, secrets, DNS, paid service, or Nexus resource was touched. Strict ₹0.
 
 - Workflow enablement: added `ws-micro-010-retention-regression-tests` to the existing Website Studio validation workflow branch allowlist so this isolated branch runs test/build CI. Commit `aeb31214014a3c8a94d913dd6fc6649fe81905ac`.
+
+## WS-MICRO-010 follow-up audit — 2026-12-16
+
+- Verified CI run #2632 completed successfully: dependency installation, `npm test`, and `npm run build` all passed; Preview smoke test was skipped, so no deployed Preview/browser acceptance is claimed.
+- Inspected repository root and `.github` configuration on this branch. `.github` contains only `workflows`; no Dependabot configuration or repository-level `SECURITY.md` was present in the inspected root/config listing. The two existing workflows declare `contents: read`; the feature validation workflow runs tests/build but no dependency vulnerability scan or secret scan step was observed in its inspected contents.
+- These are audit gaps, not proof that no platform-level GitHub security controls exist. Incident-response runbook/owner escalation evidence and a full repository security-settings review remain outstanding. Do not mark WS-MICRO-010 complete until the required security/dependency/incident-response evidence is addressed and owner acceptance is captured.
+- Retention regression coverage and CI verification are complete on this isolated branch. No merge, Production deployment, live D1 access/data change, secrets, DNS, paid services, or Nexus resources touched; strict ₹0.
