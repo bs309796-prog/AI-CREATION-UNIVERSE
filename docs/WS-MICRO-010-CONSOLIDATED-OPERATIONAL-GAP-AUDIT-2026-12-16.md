@@ -347,3 +347,16 @@ Code commit: `3bbb8fcfa79c22a76ff73edfb98d09a3acb2e8c1`. CI evidence is pending 
 ### Owner Inbox migration CI correction
 
 The first test run for the Inbox migration exposed one stale source-guard assertion that expected the former direct `fetch` call. Updated the destructive-action guard to assert that the delete confirmation occurs before `requestOwnerInboxApi`. The exact resulting commit `5a28b858a7d5f3f7b7194e4f455f5233d6f453ff` passed GitHub Actions run #2716 (`test-and-build`: SUCCESS). The earlier run #2715 failure was limited to that stale test assertion; no deployment or data mutation occurred.
+
+
+## Cloud Projects first-path owner-auth migration — 17 December 2026
+
+Updated the shared `cloudProjectAction` in `src/WebsiteStudio.jsx`.
+
+- When platform-account Authorization exists, the existing account-authenticated path is preserved.
+- When neither platform Authorization nor a special `account_load` / `verify_owner_key` action applies, the shared Owner Authentication Adapter supplies the verified project-scoped key in the request body.
+- Credential resolution uses the session-memory vault first, then verifies the active/selected identity's legacy Owner Key against the exact project ID; missing credentials open the existing re-entry UI and fail closed.
+- `account_load` remains platform-account-only; explicit `verify_owner_key` remains on its dedicated verification path.
+- No cloud data, D1 binding, Production resource, or persisted credential was modified by this code change.
+
+Code commit: `bef8fd2c8fbced9f73b7bd60361550409e4c7118`. CI evidence pending exact-head run. STEP 010 remains IN PROGRESS.
