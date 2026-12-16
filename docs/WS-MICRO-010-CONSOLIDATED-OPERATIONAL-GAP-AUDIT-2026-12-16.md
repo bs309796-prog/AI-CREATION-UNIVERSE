@@ -360,3 +360,16 @@ Updated the shared `cloudProjectAction` in `src/WebsiteStudio.jsx`.
 - No cloud data, D1 binding, Production resource, or persisted credential was modified by this code change.
 
 Code commit: `bef8fd2c8fbced9f73b7bd60361550409e4c7118`. CI evidence pending exact-head run. STEP 010 remains IN PROGRESS.
+
+
+## Shared Release Management owner-auth migration — 17 December 2026
+
+Updated `sharedReleaseAction` in `src/WebsiteStudio.jsx` to use the shared Owner Authentication Adapter for `/api/rollback-shared-website`.
+
+- The adapter resolves the verified Owner Key by exact Website Project ID from session memory, or verifies the active editor's legacy key before caching.
+- Missing/invalid credentials fail closed and open the existing Owner Key re-entry UI.
+- Uses `credentialMode: "body"`, matching the endpoint's current contract: it reads `body.ownerKey`, validates the key and compares its hash against the project's stored owner hash.
+- Both release listing and rollback actions use the migrated shared function.
+- No shared-hosting feature flag, D1, R2, release data, Production deployment, or stored credentials were changed.
+
+Code commit: `f2ce601d9294dcb1267ee88f70011198ff1aa071`. CI pending exact-head evidence. STEP 010 remains IN PROGRESS.
