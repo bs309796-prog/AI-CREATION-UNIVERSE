@@ -3297,16 +3297,29 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const sharedReleaseAction = async (action, releaseId = "") => {
-    const response = await fetch("/api/rollback-shared-website", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action,
-        projectId: website.projectId,
-        ownerKey: website.ownerKey,
-        ...(releaseId ? { releaseId } : {})
-      })
+    const ownerRequest = createOwnerAuthenticatedRequest({
+      resolveCredential: async projectId => {
+        const cached = getOwnerCredential(projectId);
+        if (cached) return cached;
+        if (projectId !== website.projectId || !website.ownerKey) {
+          beginOwnerKeyReentry(projectId);
+          throw new Error("इस Website का Owner Key verify करें, फिर Release Management action दोबारा चलाएँ।");
+        }
+        return verifyAndCacheOwnerCredential(projectId, website.ownerKey);
+      }
     });
+    let response;
+    try {
+      response = await ownerRequest({
+        url: "/api/rollback-shared-website",
+        projectId: website.projectId,
+        body: { action, ...(releaseId ? { releaseId } : {}) },
+        credentialMode: "body"
+      });
+    } catch (error) {
+      if (!getOwnerCredential(website.projectId)) beginOwnerKeyReentry(website.projectId);
+      throw error;
+    }
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.success) {
       throw new Error(data.error || `Shared release ${action} failed (HTTP ${response.status}).`);
