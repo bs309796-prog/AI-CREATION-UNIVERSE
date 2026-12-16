@@ -479,3 +479,12 @@ Inspected HEAD: `00e1fbe0031d865414809fef484b769375b9d915`
 - Audit limitation: the lockfile is generated temporarily on the CI runner and is not committed. This is a provisional audit of the dependency graph resolved during this run, not yet a committed, reproducible lockfile baseline. No dependency versions were intentionally changed and no permanent lockfile was added.
 - Incident-response operational gaps remain open: named incident commander/backup, private emergency contact channel, Cloudflare resource/operator inventory, tested backup/restore procedure, and notification/legal escalation requirements are not confirmed. Owner acceptance is not yet recorded. Keep WS-MICRO-010 IN PROGRESS.
 - Isolated branch only. No merge, Production deployment, live D1 access/data change, secrets, DNS, paid services, or Nexus resources touched. Strict ₹0.
+
+
+## WS-MICRO-010 follow-up — operational readiness checklist (2026-12-16)
+
+- Added `docs/SECURITY-OPERATIONS-READINESS-CHECKLIST.md` (commit `9594c62962aac2204cccfcb4a2df0d6d1165fb89`) on the isolated feature branch.
+- The checklist explicitly records incident commander/backup, private emergency channel, Cloudflare resource/operator inventory, backup/restore evidence, recovery objectives, and notification/escalation requirements as UNKNOWN or NOT TESTED where no verified evidence exists.
+- No individual has been assigned incident command; primary and backup ownership require explicit repository owner confirmation. No private contact details or secrets are stored in the repository.
+- This is documentation/planning only. No Cloudflare account inspection, backup creation, restore operation, access change, Production operation, merge, or deployment was performed.
+- WS-MICRO-010 remains IN PROGRESS pending owner confirmation and actual operational evidence. Strict ₹0.
