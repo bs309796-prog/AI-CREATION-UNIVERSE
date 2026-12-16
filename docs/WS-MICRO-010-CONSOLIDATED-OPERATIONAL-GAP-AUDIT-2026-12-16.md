@@ -149,3 +149,16 @@ Read-only review of `scripts/preview-smoke.mjs` and `scripts/provision-preview-a
 Recommended safe remediation: make smoke fail (non-zero) when Access blocks the app and credentials are missing; add an explicit preflight assertion for both secrets on the authenticated smoke path; make the provisioner create/update only its uniquely identified managed policy and refuse ambiguous policy inventories. Add unit tests for missing-token skip, duplicate/unrelated Allow policies, and preservation of existing policy bodies. Keep any future Cloudflare writes behind explicit owner approval and Preview-only read-back checks.
 
 No workflow, script, Access policy, credential, Cloudflare setting, D1 data, Production resource, or Nexus resource was changed during this review.
+
+## Preview Access fail-closed hardening — exact-head validation Run #2683
+
+- Code changes committed on the active working branch:
+  - `scripts/preview-smoke.mjs`: authenticated Preview smoke now requires both Access service-token secrets before starting. An Access login page is a hard failure; it can no longer exit successfully as a skipped smoke.
+  - `scripts/preview-access-policy.mjs`: added a deterministic owner-policy change planner. It updates only the uniquely named policy managed by this workflow, creates it only when no Allow policy exists, and refuses unrelated Allow policies or duplicate managed policies.
+  - `scripts/provision-preview-access.mjs`: uses the planner; it no longer overwrites every Allow policy on the Preview Access app.
+  - `tests/preview-access-policy.test.js` and `tests/preview-smoke-config.test.js`: added regression coverage for fail-closed behavior, unique managed-policy updates, and refusing ambiguous/unmanaged Allow policies.
+- Initial CI run #2682 exposed two stale source-assertion tests after the behavior change. Those assertions were updated in commit `7afdeaa83d461d011057ae993901b52123d4fb72`; no runtime rollback was needed.
+- Final validation on exact commit `7afdeaa83d461d011057ae993901b52123d4fb72`: Actions run #2683, ID `49812298631`, job `test-and-build`, ID `153472268684`, completed SUCCESS.
+- Regression suite: **702 passed, 0 failed, 0 skipped**. `npm audit --audit-level=high`: **0 vulnerabilities**. Preview Access script syntax checks passed. Vite build and both performance budgets passed (initial JS 89.24 KiB gzip / 250 KiB target; Website Studio lazy chunk 129.37 KiB gzip / 350 KiB target). Authenticated Preview smoke reached the app shell, bundle, and isolated Preview D1 health; API returned HTTP 200.
+- These are code/test changes only. The Cloudflare provisioner was not run; no Access policy, credentials, account settings, D1 data, Production resource, paid service, or Nexus resource was changed.
+- Remaining: PR-required Preview smoke and branch governance; MFA/token/operator owner decisions; approved Preview D1 restore drill and measured RPO/RTO; incident response owner/channel; interactive editor and Android acceptance.
