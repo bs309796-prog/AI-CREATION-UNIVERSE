@@ -98,3 +98,15 @@ This establishes that a current D1 bookmark is retrievable for each database at 
 - GitHub Actions run #2647 completed SUCCESS: 693 tests passed, zero failures; dependency audit and asset build passed; Preview smoke passed and returned API health HTTP 200, confirming app shell, built bundle and isolated Preview D1 health.
 - This closes the previous “Preview smoke skipped” evidence gap for this commit. It does not prove full interactive browser acceptance, restore correctness, or the operational checklist items in Sections 1–5. The user's Android confirmation is limited to homepage visibility.
 - Production branch remains `main`; no merge or Production deployment was performed. No live D1 data, secrets, DNS, permissions, paid resources or Nexus resources were changed.
+
+## 9. Read-only Cloudflare credential metadata and audit-log visibility — 2026-12-16
+
+Read-only checks only; no token values, client secrets, API keys, or credentials were retrieved or changed.
+
+- Cloudflare Access service-token inventory returned one record: enabled; no leak report is recorded; last-seen timestamp was 2026-12-16T09:38:10Z; expiry is 2126-11-10T03:27:49Z.
+- This is an unusually long validity period. The account owner should confirm whether this service token is still required and, if so, choose an appropriate shorter lifetime through the Cloudflare dashboard. No disable, revoke, rotate, or expiry change was made.
+- This endpoint inventories Cloudflare Access service tokens only. It does not establish the inventory or status of Cloudflare API tokens, Global API Keys, OAuth credentials, GitHub secrets, or external integrations. Those remain UNKNOWN / NOT VERIFIED.
+- Account audit-log read access succeeded. The first page returned 100 records for the requested period beginning 2026-12-01. Records include broad account activity; this limited page was not treated as a complete audit review, and events were not attributed to ACU without resource-level proof.
+- No conclusion of compromise or unauthorized access is made from this limited review.
+
+Owner action still required: identify the purpose and owner of the long-lived Access service token and decide whether its lifetime should be shortened or the token retired. Never share its secret in chat or repository files.
