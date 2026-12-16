@@ -69,3 +69,20 @@ Continue with the read-only verification and documentation of the open governanc
 - Regression tests: **698 passed, 0 failed**; `npm audit --audit-level=high` passed; Vite production build passed.
 - Preview smoke passed; Preview API health returned HTTP 200 and the smoke verified app shell, built bundle and isolated Preview D1 health.
 - This validates the documentation-only checkpoint at that exact head; it does not close main branch protection, owner actions, recovery drill, or interactive acceptance gates.
+
+## Follow-up CI confirmation — Run #2673 (latest branch head)
+
+- Exact branch head: `80e9ef60958ae00f90736dffc8add279ae746814`.
+- GitHub Actions run #2673, ID `49804060757`, event `push`, conclusion `success`; job `test-and-build`, ID `153443427884`.
+- `npm audit --audit-level=high`: passed; **0 vulnerabilities found**.
+- Regression suite: **698 tests, 698 passed, 0 failed**.
+- Vite production asset build: passed.
+- Authenticated Cloudflare Preview smoke: passed; API health returned HTTP 200 and app shell, built bundle, and isolated Preview D1 health were verified.
+- This is the latest exact-head automated validation. It does not close owner/browser acceptance, recovery, or governance gates.
+
+## Governance access re-check — 16 December 2026
+
+- Repository rulesets collection returned an empty array (`[]`).
+- A fresh read of the classic `main` branch-protection endpoint was denied by the connected GitHub integration with HTTP 403 (`Resource not accessible by integration`). Therefore this session cannot freshly verify the current classic protection payload or apply a protection change.
+- Earlier read-only evidence recorded `main` as unprotected and required-check enforcement off. Treat that as the last successful classic-protection observation, not as a newly re-verified result.
+- No branch-protection or ruleset mutation was attempted. No Production branch, deployment, database, secret, or Nexus resource was changed.
