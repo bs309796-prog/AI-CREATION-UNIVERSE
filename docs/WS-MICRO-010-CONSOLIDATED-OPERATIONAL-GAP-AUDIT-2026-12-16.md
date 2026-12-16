@@ -300,3 +300,17 @@ The adapter:
 Seven unit tests cover the request modes, project binding, immutability, invalid IDs, invalid credentials, path/mode rejection, and per-request project-specific resolution.
 
 **Integration status:** prototype only; not yet wired into WebsiteStudio feature calls. Existing direct Owner Key consumers remain active. Do not describe the at-rest exposure as fixed. Next work is to connect the adapter to the UI's verified in-memory vault and safe re-entry flow, then migrate one API feature at a time while preserving platform-account Authorization fallback. STEP 010 remains IN PROGRESS.
+
+
+## Blog CMS first-path migration — 17 December 2026
+
+Updated `src/WebsiteStudio.jsx` so Blog CMS requests use the shared Owner-authenticated request adapter when platform-account Authorization is unavailable.
+
+- A session-vault credential is used by exact project ID.
+- If the vault is empty but the active editor still has a legacy Owner Key, that candidate is verified against the same project before it is cached in memory and sent.
+- If neither is available, the existing Owner Key re-entry UI is opened and the operation fails closed with a retry instruction.
+- Existing platform-account Authorization fallback is preserved as a separate path.
+- This migration is limited to Blog CMS; Store Manager, Inbox, cloud/project, publishing, release and domain calls still require separate review/migration.
+- No persisted Owner Key cleanup was attempted.
+
+Commit `a507b4be6b79c38467828f08e10c19d7edca0b31` completed GitHub Actions run #2709 with SUCCESS. This validates the repository workflow for the commit; it is not evidence of a live end-to-end Blog CMS session test. STEP 010 remains IN PROGRESS.
