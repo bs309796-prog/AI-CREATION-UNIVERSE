@@ -132,7 +132,7 @@ Status: IN PROGRESS — evidence gaps are intentionally visible; no missing evid
 | WS-XREF-097 | WS-EXP-008 | IMPLEMENTED — UNVERIFIED | NOT MAPPED in current evidence | NOT MAPPED in current evidence | No exact run ID in task row | No runtime/Preview detail in task row | Not recorded in task row |
 | WS-XREF-098 | WS-EXP-009 | IMPLEMENTED — UNVERIFIED | NOT MAPPED in current evidence | NOT MAPPED in current evidence | No exact run ID in task row | No runtime/Preview detail in task row | Not recorded in task row |
 | WS-XREF-099 | WS-EXP-010 | IMPLEMENTED — UNVERIFIED | NOT MAPPED in current evidence | NOT MAPPED in current evidence | No exact run ID in task row | runtime/RLS validation | Not recorded in task row |
-| WS-XREF-100 | WS-EXP-011 | IMPLEMENTED — UNVERIFIED | NOT MAPPED in current evidence | NOT MAPPED in current evidence | No exact run ID in task row | Historical API/Inbox runtime | Not recorded in task row |
+| WS-XREF-100 | WS-EXP-011 | IMPLEMENTED — UNVERIFIED | `src/WebsiteStudio.jsx`; `functions/api/contact-inbox/messages.js`; `migrations/0007_website_contact_retention.sql` (verified on development branch `website-studio-step1-editor-accessibility` HEAD `00e1fbe0031d865414809fef484b769375b9d915`) | `tests/contact-inbox.test.js` (related test file; no explicit `setRetention` case found) | No exact run ID mapped to this task yet | Historical API/Inbox runtime; retention runtime not verified in this audit | Owner/browser/device acceptance not recorded; retention UI interaction not verified |
 | WS-XREF-101 | WS-EXP-012 | PENDING | NOT MAPPED in current evidence | NOT MAPPED in current evidence | No exact run ID in task row | No runtime/Preview detail in task row | Not recorded in task row |
 | WS-XREF-102 | WS-SEC-001 | IMPLEMENTED — UNVERIFIED | NOT MAPPED in current evidence | NOT MAPPED in current evidence | No exact run ID in task row | No runtime/Preview detail in task row | Owner-Key/D1 design recorded |
 | WS-XREF-103 | WS-SEC-002 | IMPLEMENTED — UNVERIFIED | NOT MAPPED in current evidence | NOT MAPPED in current evidence | No exact run ID in task row | No runtime/Preview detail in task row | Not recorded in task row |
@@ -323,3 +323,12 @@ Active feature source snapshot: website-studio-step1-editor-accessibility at 00e
 - Coverage is uneven: Owner Inbox expiry has no dedicated assertion among the inspected 12 contact-inbox test names; shared release 30-day cleanup scheduling and disaster-recovery drills were not demonstrated.
 - Dependency overrides do not replace dependency scanning. Current CI install flags include --no-audit; no dedicated Dependabot/CodeQL config/workflow was found in the inspected active tree.
 - No fresh test run, runtime/device acceptance, live D1/R2 mutation, deletion, domain change, production deployment or paid service action occurred. No original task status changed; no task marked DONE.
+
+
+## WS-MICRO-010 progress log — 2026-12-16
+
+- Mapped `WS-XREF-100` / `WS-EXP-011` to the Website Studio Owner Inbox retention UI, API handler and D1 migration on development branch `website-studio-step1-editor-accessibility`, exact inspected HEAD `00e1fbe0031d865414809fef484b769375b9d915`.
+- Source paths: `src/WebsiteStudio.jsx` (retention state, load, `setRetention` request and selector); `functions/api/contact-inbox/messages.js` (owner-authenticated 30/90/180/365-day setting and expired-message cleanup); `migrations/0007_website_contact_retention.sql` (per-project retention table and CHECK constraint).
+- Related test path: `tests/contact-inbox.test.js`. Its current test double does not model retention preference reads/upserts, and no explicit `setRetention` test is present. Record this as an automated-evidence gap, not proof of a production defect.
+- No Preview/browser/device retention interaction evidence or exact-head CI run was tied to this task during this substep. `WS-EXP-011` remains `IMPLEMENTED — UNVERIFIED`; WS-MICRO-010 remains `IN PROGRESS`.
+- No source code, production resources, database records, secrets, deployments, or pull requests were changed.
