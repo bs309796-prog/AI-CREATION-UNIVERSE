@@ -14,12 +14,26 @@ export function buildPreviewServiceAuthPolicy(tokenId) {
   return { name: SERVICE_POLICY_NAME, decision: "non_identity", include: [{ service_token: { token_id: normalizedTokenId } }], exclude: [], require: [] };
 }
 
+export function planOwnerPreviewPolicyChange(policies, email) {
+  const body = buildOwnerPreviewPolicy(email);
+  const existing = Array.isArray(policies) ? policies : [];
+  const managed = existing.filter(policy => policy?.name === OWNER_POLICY_NAME);
+  if (managed.length > 1) throw new Error("Multiple managed owner Preview policies exist; refusing an ambiguous update.");
+  const unrelatedAllow = existing.filter(policy => policy?.decision === "allow" && policy?.name !== OWNER_POLICY_NAME);
+  if (unrelatedAllow.length) throw new Error("Unmanaged Allow policies exist on the Preview Access app; review them manually before provisioning.");
+  if (managed.length === 1) {
+    const policy = managed[0];
+    if (policy.decision !== "allow" || !policy.id) throw new Error("The managed owner Preview policy has an unexpected decision or missing ID.");
+    return { method: "PUT", policyId: String(policy.id), body };
+  }
+  return { method: "POST", policyId: null, body };
+}
+
 export function hasOwnerPreviewAllowPolicy(policies, email) {
   const normalizedEmail = String(email || "").trim().toLowerCase();
   return (Array.isArray(policies) ? policies : []).some(policy =>
-    policy?.decision === "allow" && (policy.include || []).some(rule =>
-      String(rule?.email?.email || "").trim().toLowerCase() === normalizedEmail
-    )
+    policy?.name === OWNER_POLICY_NAME && policy?.decision === "allow" &&
+    (policy.include || []).some(rule => String(rule?.email?.email || "").trim().toLowerCase() === normalizedEmail)
   );
 }
 

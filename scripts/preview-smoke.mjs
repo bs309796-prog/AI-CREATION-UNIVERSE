@@ -15,6 +15,9 @@ const hasPartialAccessServiceToken = Boolean(
 if (hasPartialAccessServiceToken && !hasAccessServiceToken) {
   throw new Error("Both CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET must be configured together.");
 }
+if (!hasAccessServiceToken) {
+  throw new Error("Authenticated Preview smoke requires both CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET; refusing an unauthenticated or skipped check.");
+}
 
 function permanentError(message) {
   const error = new Error(message);
@@ -57,11 +60,7 @@ for (let attempt = 1; attempt <= 18; attempt += 1) {
     const hasRoot = html.includes('id="root"');
     console.log(`Preview shell title: "${pageTitle || "(missing)"}"; root element present: ${hasRoot}`);
     if (/Cloudflare Access/i.test(pageTitle) || /cloudflareaccess\.com/i.test(html.slice(0, 5000))) {
-      if (hasAccessServiceToken) {
-        throw permanentError("Cloudflare Access rejected the configured service token. No app, bundle, or API runtime check was performed; verify the token's hostname policy and GitHub Actions secret values.");
-      }
-      console.log("Preview smoke skipped: no Cloudflare Access service token is configured. No app, bundle, or API runtime check was performed; configure CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET GitHub Actions secrets to enable this check.");
-      process.exit(0);
+      throw permanentError("Cloudflare Access rejected the configured service token. No app, bundle, or API runtime check was performed; verify the token's hostname policy and GitHub Actions secret values.");
     }
     if (!/AI Creation Universe/i.test(pageTitle) || !hasRoot) {
       console.log(`Preview HTML excerpt: ${html.slice(0, 600)}`);

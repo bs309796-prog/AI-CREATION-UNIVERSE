@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { buildOwnerPreviewPolicy, buildPreviewServiceAuthPolicy, hasOwnerPreviewAllowPolicy, hasPreviewServiceAuthPolicy, hasPreviewBypassPolicy, hasUnapprovedPreviewServiceAuthPolicy } from "./preview-access-policy.mjs";
+import { planOwnerPreviewPolicyChange, buildPreviewServiceAuthPolicy, hasOwnerPreviewAllowPolicy, hasPreviewServiceAuthPolicy, hasPreviewBypassPolicy, hasUnapprovedPreviewServiceAuthPolicy } from "./preview-access-policy.mjs";
 
 const API = "https://api.cloudflare.com/client/v4";
 const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
@@ -55,21 +55,15 @@ async function main() {
     throw new Error("An additional or broad Service Auth policy exists on the Pages Preview Access application. Review it manually before provisioning.");
   }
 
-  const ownerPolicyBody = buildOwnerPreviewPolicy(OWNER_EMAIL);
-  const allowPolicies = policies.filter(item => item.decision === "allow");
-  if (allowPolicies.length) {
-    for (const policy of allowPolicies) {
-      await cloudflare("/accounts/" + ACCOUNT_ID + "/access/apps/" + app.id + "/policies/" + policy.id, {
-        method: "PUT",
-        body: ownerPolicyBody
-      });
-    }
-  } else {
-    await cloudflare("/accounts/" + ACCOUNT_ID + "/access/apps/" + app.id + "/policies", {
-      method: "POST",
-      body: ownerPolicyBody
-    });
-  }
+  // Update only the uniquely named policy managed by this workflow.
+  // Preserve unrelated Allow policies and fail closed on ambiguous inventories.
+  const ownerPolicyPlan = planOwnerPreviewPolicyChange(policies, OWNER_EMAIL);
+  const ownerPolicyPath = "/accounts/" + ACCOUNT_ID + "/access/apps/" + app.id +
+    "/policies" + (ownerPolicyPlan.policyId ? "/" + ownerPolicyPlan.policyId : "");
+  await cloudflare(ownerPolicyPath, {
+    method: ownerPolicyPlan.method,
+    body: ownerPolicyPlan.body
+  });
 
   // CI uses Access Service Token headers. Keep this non_identity policy
   // separate from the interactive owner-email allow policy.
