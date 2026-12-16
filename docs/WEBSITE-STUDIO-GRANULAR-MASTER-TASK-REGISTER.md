@@ -2728,3 +2728,12 @@ For every task update, record:
 - The handover's 11-Dec status fields (for example HEAD `f3ba373...`, Run #2095 pending) are historical snapshots, not current live state. Never use them as current without fresh GitHub/Cloudflare verification. The most recent fetched control records include the 13-Dec exact-head PR #13 CI pass at `9571bfef5cdc57dd905a6a72a04586b899331ffa`, Run #2617 / `49128931570`, 685/685 regression tests, production build and protected Preview smoke PASS; manual owner device/accessibility acceptance remains open. Re-check live refs before the next implementation step.
 - Maintain strict ₹0; no Production/main/D1 changes, paid resources, R2 activation, secrets, DNS, payment activation, merge, deploy or destructive credential actions without explicit owner authorization.
 - Documentation-only reconciliation. No application source, tests, migrations, runtime, database, Cloudflare configuration, deployment or paid resource changed.
+
+
+## 2026-12-16 — WS-MICRO-010 operational evidence checkpoint
+
+- Status remains **IN PROGRESS**. Added a safe D1 restore-drill procedure to the readiness checklist and incident runbook; no restore/export/import/SQL write was executed. A real isolated restore drill and integrity verification remain NOT TESTED; RPO/RTO remain NOT DEFINED.
+- Design-token regression coverage added in `tests/design-tokens.test.js`; exact-head GitHub Actions run #2655 passed **698/698 tests**, npm audit, asset build and Preview smoke HTTP 200. Test commit `6c85038fd34d8c612b5eea99dc7ea8585ed35f7c`; run ID `49800422699`.
+- GitHub branch-protection status is UNKNOWN/NOT VERIFIED (403); no visible repository rulesets were returned. Environments and Actions secret inventory could not be read through the connected integration.
+- Outstanding owner/operational acceptance: incident commander + backup + private channel, enable MFA, decide purpose/lifetime of the long-lived Cloudflare Access service token, credential/operator inventory, isolated restore drill and measured RPO/RTO, notification/legal review, full interactive browser/device acceptance and final owner sign-off.
+- Production/main, Production D1, secrets, DNS, Cloudflare access settings, paid resources and Nexus resources remain untouched; strict ₹0. No completion percentage or final acceptance is claimed.
