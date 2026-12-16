@@ -1861,3 +1861,13 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - PR metadata reports base SHA `ea64302a4664d9fa7622058ba9af2b5696a6c72e`; the live `website-studio-completion` branch endpoint reports tip `b7ac97d67f432ae4d47eed06fd119b2854947a68`. This discrepancy is recorded for reconciliation, not silently normalized.
 - GitHub reports `mergeable=false`, `mergeable_state=dirty`; treat PR as conflict-blocked. **Do not merge.**
 - Next pointer: `WS-MICRO-003` — inspect exact-head CI/workflow runs and job conclusions.
+
+
+## 2026-12-16 — WS-MICRO-010 continued operational audit
+
+- Latest branch checkpoint commit recorded in this session: `a99cbb5d6228816407e78b821b1e835f9150f65b`; active branch `ws-micro-010-retention-regression-tests`. Do not infer that docs-only commits have a fresh application CI run.
+- Added focused design-token normalization/resolution regression tests in `tests/design-tokens.test.js`; exact test commit `6c85038fd34d8c612b5eea99dc7ea8585ed35f7c`; GitHub Actions run #2655 / ID `49800422699` passed **698/698 tests**, npm audit, production asset build and isolated Preview smoke (API health HTTP 200). Evidence matrix update commit `96afc3da1b03dc25f6cae908bf95d2265d06aa99` records the result.
+- GitHub ruleset listing returned no visible rulesets; reading `main` branch protection returned 403, so branch protection is UNKNOWN/NOT VERIFIED, not proven disabled. Environment and Actions secret inventory are not accessible through the connected integration; no secret values were requested.
+- D1 Time Travel restore safety procedure has been added to the Security Readiness Checklist (commit `1f0c27bdf0c753080c8e4f2d469cc7d119fd5373`) and Incident Response Runbook (commit `a99cbb5d6228816407e78b821b1e835f9150f65b`). It requires explicit owner approval and exact isolated Preview DB UUID/binding confirmation. No restore/export/import/SQL mutation was performed.
+- WS-MICRO-010 remains IN PROGRESS. Open gates: incident primary/backup and private channel, complete credential/operator inventory, MFA, long-lived Access service-token owner/lifetime decision, isolated restore drill and measured RPO/RTO, notification/legal review, interactive browser/device acceptance, and owner sign-off.
+- No Production/main merge/deploy, Production D1/data change, credential rotation, secrets/DNS/access modification, paid resource, or Nexus action. Strict ₹0.
