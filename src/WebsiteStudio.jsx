@@ -3246,16 +3246,45 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const cloudProjectAction = async (action, extra = {}, identity = website) => {
-    const response = await fetch("/api/cloud-project", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...(await getPlatformAuthHeaders()) },
-      body: JSON.stringify({
-        action,
-        projectId: identity.projectId,
-        ownerKey: getOwnerCredential(identity.projectId) || identity.ownerKey || "",
-        ...extra
-      })
-    });
+    const authHeaders = await getPlatformAuthHeaders();
+    let response;
+    if (authHeaders.Authorization || action === "account_load" || action === "verify_owner_key") {
+      // Keep account-linked cloud access and explicit Owner Key verification on their original auth paths.
+      response = await fetch("/api/cloud-project", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...authHeaders },
+        body: JSON.stringify({
+          action,
+          projectId: identity.projectId,
+          ownerKey: getOwnerCredential(identity.projectId) || identity.ownerKey || "",
+          ...extra
+        })
+      });
+    } else {
+      const ownerRequest = createOwnerAuthenticatedRequest({
+        resolveCredential: async projectId => {
+          const cached = getOwnerCredential(projectId);
+          if (cached) return cached;
+          if (projectId !== identity.projectId || !identity.ownerKey) {
+            beginOwnerKeyReentry(projectId);
+            throw new Error("इस Cloud Project का original Owner Key verify करें, फिर action दोबारा चलाएँ।");
+          }
+          return verifyAndCacheOwnerCredential(projectId, identity.ownerKey);
+        }
+      });
+      try {
+        response = await ownerRequest({
+          url: "/api/cloud-project",
+          projectId: identity.projectId,
+          body: { action, ...extra },
+          headers: authHeaders,
+          credentialMode: "body"
+        });
+      } catch (error) {
+        if (!getOwnerCredential(identity.projectId)) beginOwnerKeyReentry(identity.projectId);
+        throw error;
+      }
+    }
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.success) {
       throw new Error(data.error || `Cloud project ${action} failed (HTTP ${response.status}).`);
