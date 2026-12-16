@@ -3612,7 +3612,7 @@ export default function WebsiteStudio({ onBack }) {
     setCloudLoading(true);
     try {
       const data = await cloudProjectAction("load");
-      const loaded = normalizeWebsite({ ...data.project, ownerKey: website.ownerKey }, website);
+      const loaded = { ...normalizeWebsite({ ...data.project, ownerKey: "" }, website), ownerKey: "" };
       replaceWebsiteAndResetHistory(loaded);
       rememberCloudProject(loaded, data.projectName || projectName);
       setInboxActivated(true);
