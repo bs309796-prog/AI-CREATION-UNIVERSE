@@ -81,9 +81,9 @@ test("custom domain removal and primary-domain promotion require explicit confir
   const pages = block(source, "const refreshCustomDomain =", "const saveCloudProject =");
   assert.match(shared, /action === "remove" && !window.confirm/);
   assert.match(shared, /action === "primary" && !window.confirm/);
-  assert.ok(shared.indexOf("window.confirm(") < shared.indexOf('fetch("/api/shared-domain"'));
+  assert.ok(shared.indexOf("window.confirm(") < shared.indexOf('createWebsiteOwnerRequest()('));
   assert.match(pages, /action === "remove" && !window.confirm/);
-  assert.ok(pages.indexOf("window.confirm(") < pages.indexOf('fetch("/api/custom-domain"'));
+  assert.ok(pages.indexOf("window.confirm(") < pages.indexOf('createWebsiteOwnerRequest()('));
 });
 
 test("manual Cash on Delivery payment marking requires confirmation", async () => {
