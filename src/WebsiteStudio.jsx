@@ -2244,8 +2244,39 @@ export default function WebsiteStudio({ onBack }) {
 
   const storeRequest = async (action, extra = {}) => {
     const authHeaders = await getPlatformAuthHeaders();
-    if (!website.ownerKey && !authHeaders.Authorization) throw new Error("पहले Website को Save to Cloud करें या My Account में sign in करें।");
-    const response = await fetch("/api/website-store", { method: "POST", headers: { "Content-Type": "application/json", ...authHeaders }, body: JSON.stringify({ projectId: website.projectId, ownerKey: website.ownerKey, action, ...extra }) });
+    let response;
+    if (authHeaders.Authorization) {
+      // Preserve the existing platform-account authorization fallback.
+      response = await fetch("/api/website-store", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...authHeaders },
+        body: JSON.stringify({ projectId: website.projectId, action, ...extra })
+      });
+    } else {
+      const ownerRequest = createOwnerAuthenticatedRequest({
+        resolveCredential: async projectId => {
+          const cached = getOwnerCredential(projectId);
+          if (cached) return cached;
+          if (projectId !== website.projectId || !website.ownerKey) {
+            setOwnerKeyPromptProjectId(projectId);
+            throw new Error("इस Website का Owner Key दोबारा verify करें, फिर Store Manager action फिर से चलाएँ।");
+          }
+          return verifyAndCacheOwnerCredential(projectId, website.ownerKey);
+        }
+      });
+      try {
+        response = await ownerRequest({
+          url: "/api/website-store",
+          projectId: website.projectId,
+          body: { action, ...extra },
+          headers: authHeaders,
+          credentialMode: "body"
+        });
+      } catch (error) {
+        if (!getOwnerCredential(website.projectId)) setOwnerKeyPromptProjectId(website.projectId);
+        throw error;
+      }
+    }
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.success) throw new Error(data.error || "Store request failed.");
     return data;
