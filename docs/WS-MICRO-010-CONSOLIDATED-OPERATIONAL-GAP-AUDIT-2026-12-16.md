@@ -314,3 +314,17 @@ Updated `src/WebsiteStudio.jsx` so Blog CMS requests use the shared Owner-authen
 - No persisted Owner Key cleanup was attempted.
 
 Commit `a507b4be6b79c38467828f08e10c19d7edca0b31` completed GitHub Actions run #2709 with SUCCESS. This validates the repository workflow for the commit; it is not evidence of a live end-to-end Blog CMS session test. STEP 010 remains IN PROGRESS.
+
+
+## Store Manager first-path migration — 17 December 2026
+
+Updated `src/WebsiteStudio.jsx` so Store Manager API requests use the shared Owner-authenticated request adapter when platform-account Authorization is unavailable.
+
+- Uses the in-memory Owner Key vault scoped to the active Website Project ID.
+- If the vault is empty, verifies the active project's legacy key before use and caches it only in session memory.
+- If the key is missing or verification fails, opens the existing Owner Key re-entry UI and fails closed.
+- Preserves the existing platform-account Authorization fallback.
+- This change covers the shared `storeRequest` function, therefore product, category, order and settings operations that call it.
+- No browser persistence cleanup or Production change was made.
+
+Commit: `6c5e718016ff0f9e0c4573ada8079a9637d86ba9`. Awaiting exact-head CI evidence at time of this audit entry. STEP 010 remains IN PROGRESS.
