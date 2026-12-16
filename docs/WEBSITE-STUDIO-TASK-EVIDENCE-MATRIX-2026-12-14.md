@@ -469,3 +469,13 @@ Inspected HEAD: `00e1fbe0031d865414809fef484b769375b9d915`
 - Dependency audit remains open: `package.json` exists but `package-lock.json` was not found on this branch. The current validation workflow runs `npm install --no-audit --no-fund`; no dependency vulnerability scan or secret scan is configured in that workflow. A lockfile-based audit must wait until a reproducible lockfile/dependency baseline is established; no dependency versions or install artifacts were changed as part of this audit.
 - Repository-level `SECURITY.md` was not found. GitHub code search for incident response, security policy, dependency audit, npm audit, and secret scanning returned no matches; this does not establish the state of account-level GitHub security settings.
 - No Production changes, merge, deployment, D1 access/data changes, secret changes, DNS changes, paid services, or Nexus resources. ₹0.
+
+
+## WS-MICRO-010 follow-up — 2026-12-16 (dependency audit CI result)
+
+- Added a provisional dependency-audit stage to `.github/workflows/website-studio-validation.yml` on isolated branch `ws-micro-010-retention-regression-tests` (workflow change commit `b389bb374c47e9f0043c9a0d61a00fa3f05eb180`). CI generates a temporary npm lockfile on the runner with `npm install --package-lock-only --ignore-scripts --no-audit --no-fund`, then runs `npm audit --audit-level=high`.
+- GitHub Actions run #2637 (run ID `49738815127`) completed with conclusion `success`. Job `test-and-build`: dependency install PASS; temporary lockfile generation PASS; dependency audit PASS with exact log output `found 0 vulnerabilities`; Preview provisioner syntax checks PASS; regression tests PASS; production asset build PASS.
+- The deployed Cloudflare Preview smoke-test step was SKIPPED by workflow conditions. Therefore this run provides CI dependency-audit/test/build evidence only, not authenticated Preview/browser/device acceptance.
+- Audit limitation: the lockfile is generated temporarily on the CI runner and is not committed. This is a provisional audit of the dependency graph resolved during this run, not yet a committed, reproducible lockfile baseline. No dependency versions were intentionally changed and no permanent lockfile was added.
+- Incident-response operational gaps remain open: named incident commander/backup, private emergency contact channel, Cloudflare resource/operator inventory, tested backup/restore procedure, and notification/legal escalation requirements are not confirmed. Owner acceptance is not yet recorded. Keep WS-MICRO-010 IN PROGRESS.
+- Isolated branch only. No merge, Production deployment, live D1 access/data change, secrets, DNS, paid services, or Nexus resources touched. Strict ₹0.
