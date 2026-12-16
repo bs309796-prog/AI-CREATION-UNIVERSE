@@ -80,3 +80,12 @@ Checked through the connected Cloudflare account using read-only API requests. N
 Separation note: Cloudflare also returned a separate Pages project named `nexus-esports` and a separate D1 database named `nexus-esports-db`. These are explicitly outside ACU scope. No Nexus configuration or resource was modified or used for ACU.
 
 This inventory is an initial read-only snapshot, not a complete Cloudflare operator inventory. Keep responsible operator, account-member permissions, emergency channel, backup/restore, and recovery objectives UNKNOWN/NOT TESTED until separately evidenced.
+
+
+## 7. D1 recovery-point visibility check — 2026-12-16 (read-only)
+
+Cloudflare D1 Time Travel current-bookmark GET requests succeeded for both ACU databases:
+- Production `acu-main-db`: current bookmark returned successfully.
+- Preview `acu-website-studio-preview-db`: current bookmark returned successfully.
+
+This establishes that a current D1 bookmark is retrievable for each database at the time of inspection. It does NOT prove a complete backup export, retention duration, recovery-point objectives, restore correctness, application consistency, or tested disaster recovery. No restore, export, import, SQL query, write, or database mutation was performed. Full restore drill remains NOT TESTED and requires an isolated disposable target plus explicit authorization before any restore operation.
