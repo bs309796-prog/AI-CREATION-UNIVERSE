@@ -6,6 +6,7 @@ on:
     branches:
       - website-studio-generation-quotas
       - website-studio-step1-editor-accessibility
+      - ws-micro-010-retention-regression-tests
   pull_request:
     branches:
       - main
