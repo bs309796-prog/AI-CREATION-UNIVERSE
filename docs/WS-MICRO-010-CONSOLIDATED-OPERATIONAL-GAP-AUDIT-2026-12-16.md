@@ -397,3 +397,26 @@ Code commit: `f2ce601d9294dcb1267ee88f70011198ff1aa071`. CI pending exact-head e
 - Added regression guards for credential-free cloud-load state and shortcut-index persistence. CI #2729 passed on commit `5afd8294fda268abe0047aeaa11f6641cf90398c` (the cloud-load assertion update). Shortcut-index code and its new regression guard are on later commits; exact-head CI remains pending.
 - No localStorage of a user's live browser was inspected or changed from this automation; no D1, Production, Cloudflare setting, R2, paid service, or Nexus resource changed.
 - Remaining local persistence work: current-project autosave/pagehide, Save Local, and local version-history snapshots. Explicit private JSON backup remains intentionally secret-bearing and user-controlled.
+
+## 2026-12-17 — Local browser persistence Owner Key projection
+
+Completed the first code-and-CI-verified pass for credential-free local browser persistence on the Website Studio feature branch.
+
+- `src/studio/website-autosave.js` now strips top-level `ownerKey` when writing the current-project autosave and pagehide/unmount flush. Recovery normalizes a credential-free project.
+- Local Save Project writes `acu-website-projects` through `stripSavedProjectCredentials`; local duplicate, rename and delete writes also use credential-free projections.
+- Local version snapshots created by `appendLocalVersionSnapshot` remove `ownerKey` from each stored project. History display and rename-copy paths sanitize legacy snapshots before use/copy.
+- Local project open/load and version restore explicitly normalize with an empty Owner Key and the original Project ID, preventing the currently active project's credential from leaking across project switches.
+- Explicit private JSON backup export/import remains separate and intentionally retains its owner-controlled recovery credential.
+- Added/updated regression assertions for autosave projection, local saved-project collection projection, version-history projection, legacy history handling and source wiring.
+- Exact-head GitHub Actions run #2745 (`49892928014`) passed on commit `b7dfc54cfee38d96102eebab6d524bedbdc23fc4`: 734 tests passed, 0 failed; dependency audit, Preview Access syntax, production build and authenticated Cloudflare Preview smoke all succeeded.
+- The previous run #2736 exposed stale test expectations (3 failing assertions); those expectations were corrected and the exact later head passed. No test failures are being hidden.
+- This is code-side behavior only. Automation did not inspect or mutate any user's live browser localStorage; no D1, R2, Cloudflare account setting, Production deployment, DNS, paid service, or Nexus resource was changed.
+
+Remaining before WS-SEC-001/STEP 010 can close:
+1. Finish inventory and migrate any remaining owner-protected API request paths, including any AI generation identity-merge assumptions and any unreviewed endpoint call sites.
+2. Resolve local duplicate-project identity/recovery behavior so a newly duplicated project never receives an inaccessible, discarded Owner Key.
+3. Add explicit reload/session-expiry, project-switch, missing/invalid credential, and backup-import integration coverage across the complete editor flow.
+4. Implement and test the staged legacy-browser-storage migration protocol before any automatic removal of pre-existing stored credentials.
+5. Complete protected Preview runtime and Android/mobile owner acceptance, and close the outstanding Cloudflare/GitHub owner-operational gates already documented above.
+
+STEP 010 remains IN PROGRESS. Do not mark it complete or advance to STEP 011.
