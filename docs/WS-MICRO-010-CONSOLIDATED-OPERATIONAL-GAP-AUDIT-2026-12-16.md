@@ -6,7 +6,7 @@ Budget: ₹0. No production, paid, or Nexus changes authorized or performed.
 
 ## Executive result
 
-**WS-MICRO-010 remains IN PROGRESS.** Automated build/test and isolated Preview smoke are green, but production governance and operational recovery are not yet accepted. The most important newly confirmed gap is that GitHub reports the `main` branch as **unprotected**, with required status-check enforcement off. The active feature branch is also unprotected. The current feature branch has no associated pull request.
+**WS-MICRO-010 remains IN PROGRESS.** Automated build/test and isolated Preview smoke are green, but production governance and operational recovery are not yet accepted. GitHub repository rulesets listing returned an empty array; however, the connected integration's fresh classic `main` branch-protection read returned HTTP 403. Therefore current `main` protection status is **UNKNOWN / NOT VERIFIED** in this session. An earlier successful read had reported `protected=false` and required-check enforcement off; retain that only as historical evidence, not a fresh confirmation. The active feature branch has no associated pull request.
 
 ## Verified evidence
 
@@ -14,7 +14,7 @@ Budget: ₹0. No production, paid, or Nexus changes authorized or performed.
 |---|---|---|
 | Regression suite | GitHub Actions run #2666, ID `49802547801`, exact branch head `d072d8d895498fe5482de6a45345c7d730ca0fac`: 698 tests passed, 0 failed; npm audit, build, smoke all successful | VERIFIED for this run |
 | Preview runtime smoke | Run #2666: Preview API health HTTP 200; app shell, built bundle, isolated Preview D1 health verified | VERIFIED by automated smoke only; not full interactive acceptance |
-| Main branch governance | GitHub branch API reports `protected=false`; required status checks enforcement `off`; contexts/checks empty | HIGH-PRIORITY GAP |
+| Main branch governance | Latest classic branch-protection read returned HTTP 403; rulesets list empty. Earlier successful read reported `protected=false`, enforcement off | UNKNOWN / NOT VERIFIED now; owner must inspect GitHub settings |
 | Feature branch governance | Active branch API reports `protected=false` | EXPECTED for working branch; no merge authorization implied |
 | Pull request | No PR found with head `ws-micro-010-retention-regression-tests` | NO PR / no review trail |
 | Workflow permissions | Both Website Studio workflows declare `permissions: contents: read`; validation workflow uses concurrency cancellation; privileged provisioning is separate/manual or restricted to `website-studio-completion` push | WORKFLOW FILE REVIEWED |
@@ -126,3 +126,15 @@ Continue with the read-only verification and documentation of the open governanc
 - Authenticated Cloudflare Preview smoke passed on the same commit: app shell and root element detected; Preview API health HTTP 200; built bundle and isolated Preview D1 health verified.
 - This closes the documentation commit's exact-head push-CI evidence gap. It does not make Preview smoke a PR-required check, enable branch protection, test restore, or complete browser/device and owner acceptance.
 - No Production, D1 data, secrets, DNS, account settings, paid resources, or Nexus resources were changed.
+
+
+## Exact-head CI confirmation — Run #2679
+
+- Commit: `5a41ec3c2cf6bb5063d5f62ab967cf63d5e06ed6`.
+- GitHub Actions run #2679, ID `49810144926`, event `push`, completed SUCCESS; job `test-and-build`, ID `153464742629`, completed SUCCESS.
+- Dependency audit: **0 vulnerabilities**.
+- Regression suite: **698 passed, 0 failed, 0 skipped**.
+- Preview Access provisioner syntax checks passed; Vite production asset build passed.
+- Performance budgets passed: initial static JavaScript 89.24 KiB gzip / 250 KiB target; Website Studio lazy chunk 129.37 KiB gzip / 350 KiB target.
+- Authenticated Preview smoke passed: app shell/root detected, API health HTTP 200, built bundle and isolated Preview D1 health verified.
+- This validates the exact documentation commit by push CI. It does not prove PR-required Preview smoke, branch protection, restore readiness, or interactive/browser/device acceptance.
