@@ -86,3 +86,14 @@ Continue with the read-only verification and documentation of the open governanc
 - A fresh read of the classic `main` branch-protection endpoint was denied by the connected GitHub integration with HTTP 403 (`Resource not accessible by integration`). Therefore this session cannot freshly verify the current classic protection payload or apply a protection change.
 - Earlier read-only evidence recorded `main` as unprotected and required-check enforcement off. Treat that as the last successful classic-protection observation, not as a newly re-verified result.
 - No branch-protection or ruleset mutation was attempted. No Production branch, deployment, database, secret, or Nexus resource was changed.
+
+## Exact-head revalidation — Run #2674 and Cloudflare Preview
+
+- Latest branch head at re-check: `7233bbfd7aab398ed357633376e37d027c28b859`.
+- GitHub Actions run #2674, ID `49807335588`, job `test-and-build`, ID `153454816648`: completed SUCCESS on the exact head.
+- Dependency audit: **0 vulnerabilities**; regression suite: **698/698 passed, 0 failed**; Vite production build passed.
+- Preview smoke passed on this run; Preview API health returned HTTP 200 and the app shell, built bundle, and isolated Preview D1 health endpoint were live.
+- Cloudflare Pages deployment `d68addeb-33e2-4bbf-8e17-b4689f0b7bc4` completed with stage status `success`; environment `preview`; trigger branch `ws-micro-010-retention-regression-tests`; deployed commit exactly matches `7233bbfd7aab398ed357633376e37d027c28b859`.
+- Read-only Cloudflare inventory returned both named D1 databases (`acu-website-studio-preview-db` and `acu-main-db`). This confirms the database resources exist, but does not independently prove the Pages binding points to the Preview UUID; binding-level confirmation remains open.
+- No D1 writes, restore, export/import, Production changes, or Nexus changes were performed.
+- The latest-head CI and Preview deployment are now VERIFIED. Remaining owner, governance, recovery-drill, and interactive/device acceptance gates remain open.
