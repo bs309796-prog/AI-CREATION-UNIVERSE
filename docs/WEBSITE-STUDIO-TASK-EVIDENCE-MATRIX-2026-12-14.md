@@ -561,3 +561,14 @@ Step 010 remains IN PROGRESS. Owner-only confirmation and isolated restore evide
 - Regression suite result: 698 tests passed, 0 failed. Preview API health returned HTTP 200; smoke log confirms app shell, built bundle and isolated Preview D1 health were live.
 - This closes the missing focused automated unit-test mapping for design-token normalization/resolution. It does not establish complete design-system visual consistency, contrast/accessibility acceptance, authenticated full editor journey, Android visual acceptance, or owner sign-off.
 - No production merge/deploy, production D1 access/data change, secrets/DNS/access change, paid service, or Nexus resource action. Strict ₹0. WS-MICRO-010 remains IN PROGRESS.
+
+
+## WS-MICRO-010 follow-up — GitHub repository protection visibility (2026-12-16)
+
+- Read-only GitHub repository ruleset listing returned an empty array; no repository rulesets were visible through the connected integration at the time of inspection.
+- Read-only request for `main` branch protection returned HTTP 403 (`Resource not accessible by integration`). Branch protection status is therefore UNKNOWN / NOT VERIFIED; do not interpret the permission error as proof that protection is disabled.
+- Repository Environments listing was rejected by the connected GitHub fetch interface as an unsupported endpoint. Environment configuration and environment-scoped secrets remain NOT VERIFIED.
+- GitHub secrets endpoints are not supported by the connected fetch interface; secret names/counts and Actions secret inventory remain NOT VERIFIED. No secret values were requested or exposed.
+- No repository settings, branch protection, rulesets, environments, secrets, workflows, production resources, D1 data, or Nexus resources were changed. Read-only audit only; ₹0.
+
+WS-MICRO-010 remains IN PROGRESS pending owner-confirmed operational responders/channel, complete credential/operator inventory, isolated backup/restore drill, recovery objectives, notification/legal review, browser/device acceptance, and final owner sign-off.
