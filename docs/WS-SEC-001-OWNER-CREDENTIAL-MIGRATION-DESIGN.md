@@ -1,6 +1,6 @@
 # WS-SEC-001 — Owner Credential Migration and Re-authentication Design
 
-**Status:** Design proposal for implementation on the Website Studio feature branch. No browser data has been migrated by this document.
+**Status:** Partial implementation on the Website Studio feature branch. Ordinary browser persistence write paths are now being sanitized and exact-head CI has passed; a transactional one-time migration of every legacy browser record and full runtime/device acceptance remain open.
 
 ## Security and compatibility invariants
 1. A Website Owner Key is private. It must not remain in ordinary browser persistence (localStorage, sessionStorage, IndexedDB, cookies), public website files, ZIP exports, URLs, diagnostics, or logs.
@@ -8,7 +8,7 @@
 3. Project content, project ID, page/section IDs, local version history, published metadata and cloud records must not be silently replaced or discarded during migration.
 4. Existing projects must never receive a newly generated Project ID or Owner Key merely because a credential is absent. Re-authentication must use the original Owner Key or a verified account-backed authorization path.
 5. The explicit private JSON backup remains an owner-controlled recovery artifact and may contain the original Project ID and Owner Key. It must never be treated as a public website/ZIP export.
-6. No credential is removed from legacy browser storage until the complete migration/recovery path has passed automated tests and the user has a clear re-authentication route.
+6. No bulk credential purge is performed on page load. Existing legacy records are sanitized when restored into the editor or rewritten by the corresponding save/rename/history paths; a transactional one-time migration and rollback protocol remains a separate open gate.
 
 ## Credential lifecycle
 - New project: generate Project ID and Owner Key once; place the key in the in-memory vault; retain it in React state only as needed for current API compatibility while the session is active.
@@ -23,7 +23,7 @@
 - acu-website-projects: store each local project projection without ownerKey.
 - acu-website-history-*: strip ownerKey from every historical project snapshot while preserving version number, timestamp, Project ID and content.
 
-The current source also sends Owner Keys to protected cloud, Owner Inbox, Blog and Store APIs. These API requests remain authenticated, but credentials must be sourced from the active session vault/re-authentication state rather than any persisted shortcut.
+The current source also sends Owner Keys to protected cloud, Owner Inbox, Blog and Store APIs. These API requests remain authenticated, but credentials must be sourced from the active session vault/re-authentication state rather than any persisted shortcut. The shared request adapter is integrated for Blog CMS, Store Manager, Owner Inbox, Cloud Projects, release management, publishing and custom domains; each migrated path has handler-contract and regression coverage. Other owner-only endpoints and any remaining direct identity dependencies still require a fresh inventory before claiming complete coverage.
 
 ## Migration safety protocol
 1. Inventory and parse every affected record before changing storage. Reject malformed records without overwriting them.
