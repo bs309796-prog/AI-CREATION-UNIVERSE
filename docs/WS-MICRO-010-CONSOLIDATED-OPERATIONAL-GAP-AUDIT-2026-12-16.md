@@ -60,3 +60,12 @@ Budget: ₹0. No production, paid, or Nexus changes authorized or performed.
 ## Next action
 
 Continue with the read-only verification and documentation of the open governance gates. Ask the owner only for actions that require their account-level authority. **Do not mark WS-MICRO-010 complete until every operational gate and owner acceptance has evidence.**
+
+
+## Follow-up CI confirmation — Run #2670
+
+- Exact commit: `948d7578408168800ceb0d291ba7b44e7d7ecffe`.
+- GitHub Actions run #2670, ID `49803158155`, completed SUCCESS.
+- Regression tests: **698 passed, 0 failed**; `npm audit --audit-level=high` passed; Vite production build passed.
+- Preview smoke passed; Preview API health returned HTTP 200 and the smoke verified app shell, built bundle and isolated Preview D1 health.
+- This validates the documentation-only checkpoint at that exact head; it does not close main branch protection, owner actions, recovery drill, or interactive acceptance gates.
