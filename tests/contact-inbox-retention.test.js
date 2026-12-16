@@ -76,6 +76,10 @@ test("owner can set each supported contact-message retention period", async () =
     assert.equal(data.expiredDeleted, 3);
     assert.equal(state.retentionDays, days);
     assert.ok(state.statements.some(item => item.sql.includes("ON CONFLICT(project_id) DO UPDATE")));
+    const cleanup = state.statements.find(item => item.sql.startsWith("DELETE FROM website_contact_messages"));
+    assert.ok(cleanup, "retention update must run expiry cleanup");
+    assert.match(cleanup.sql, /WHERE project_id = \\?/);
+    assert.deepEqual(cleanup.values, [PROJECT_ID, days], "cleanup must be scoped to this website and its selected retention period");
     assert.ok(state.statements.some(item => item.sql.includes("created_at < strftime")));
   }
 });
