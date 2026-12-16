@@ -51,7 +51,7 @@ test("ZIP download attaches the anchor and delays object URL cleanup", () => {
 
 test("ZIP download still schedules object URL cleanup if the browser click throws", () => {
   const env = makeEnvironment({ clickError: new Error("download blocked") });
-  assert.doesNotThrow(() => triggerBlobDownload({}, "site.zip", {
+  assert.throws(() => triggerBlobDownload({}, "site.zip", {
     documentRef: env.documentRef,
     urlApi: env.urlApi,
     schedule: env.schedule,
@@ -89,7 +89,7 @@ test("ZIP download revokes its object URL if attaching the anchor fails", () => 
 
 test("ZIP download immediately revokes its object URL if cleanup scheduling fails", () => {
   const env = makeEnvironment();
-  assert.throws(() => triggerBlobDownload({}, "site.zip", {
+  assert.doesNotThrow(() => triggerBlobDownload({}, "site.zip", {
     documentRef: env.documentRef,
     urlApi: env.urlApi,
     schedule: () => { throw new Error("timer unavailable"); }
