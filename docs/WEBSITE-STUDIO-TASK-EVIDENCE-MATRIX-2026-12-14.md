@@ -519,3 +519,13 @@ Inspected HEAD: `00e1fbe0031d865414809fef484b769375b9d915`
 - User confirmed on Android that the Preview opens and the ACU homepage is visible. Record this as user-confirmed mobile homepage visibility only; no independent device screenshot or full interaction checklist is attached.
 - Previously noted workflow gap (smoke step skipped) is superseded for this commit by the successful run above. Earlier operational checklist gaps remain open: named incident commander/backup, private emergency channel, account/operator inventory, tested backup/restore, recovery objectives and notification/escalation review. D1 bookmark retrieval is not a restore drill.
 - No merge or Production deployment, Production D1 access/data changes, secrets/DNS/access changes, paid services, or Nexus resources. Strict ₹0. WS-MICRO-010 remains IN PROGRESS pending remaining operational evidence and owner acceptance; do not mark complete solely from this CI run.
+
+
+## WS-MICRO-010 deployment verification — 2026-12-16
+
+- Independently checked commit check-runs for `b34c380c0822821b2e6a5ad249018f65cddd50eb`: Cloudflare Pages deployment check completed SUCCESS (deployment `24518d84-c7c8-4802-8c3d-93ae98b714ef`) and GitHub Actions `test-and-build` completed SUCCESS.
+- Cloudflare-provided Preview URL: `https://24518d84.ai-creation-universe.pages.dev`; branch alias: `https://ws-micro-010-retention-regre.ai-creation-universe.pages.dev`.
+- Automated smoke on the branch alias returned HTTP 200 for Preview API health and confirmed app shell, built bundle, and isolated Preview D1 health. Test suite: 693 passed, 0 failed. Audit and production asset build passed.
+- This is deployment + automated HTTP smoke evidence, not a complete interactive editor/browser acceptance run or D1 restore test. Android homepage visibility remains user-confirmed only.
+- Operational acceptance gates still open: primary/backup incident owners, private emergency channel, complete Cloudflare operator inventory, tested isolated backup/restore, recovery objectives, notification/legal review, and repository owner sign-off. Step remains IN PROGRESS.
+- No production merge/deploy, production D1 access/data change, secret/DNS/access change, paid service, or Nexus resource action. ₹0.
