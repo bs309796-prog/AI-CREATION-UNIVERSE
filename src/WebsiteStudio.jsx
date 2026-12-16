@@ -2977,28 +2977,49 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
+  const createInboxOwnerRequest = () => createOwnerAuthenticatedRequest({
+    resolveCredential: async projectId => {
+      const cached = getOwnerCredential(projectId);
+      if (cached) return cached;
+      if (projectId !== website.projectId || !website.ownerKey) {
+        beginOwnerKeyReentry(projectId);
+        throw new Error("इस Website का Owner Key दोबारा verify करें, फिर Owner Inbox action फिर से चलाएँ।");
+      }
+      return verifyAndCacheOwnerCredential(projectId, website.ownerKey);
+    }
+  });
+
   const activateOwnerInbox = async () => {
     try {
-      const response = await fetch("/api/contact-inbox/claim", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ projectId: website.projectId, ownerKey: website.ownerKey, siteName: website.name })
+      const response = await createInboxOwnerRequest()({
+        url: "/api/contact-inbox/claim",
+        projectId: website.projectId,
+        body: { siteName: website.name },
+        credentialMode: "body"
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) throw new Error(data.error || "Inbox activation failed.");
       setInboxActivated(true);
       setMessage("Owner Inbox activated. अब private Project JSON backup सुरक्षित रखें।");
     } catch (error) {
+      if (!getOwnerCredential(website.projectId)) beginOwnerKeyReentry(website.projectId);
       setMessage(error.message || "Owner Inbox could not be activated.");
     }
   };
 
   const fetchOwnerInboxPage = async (beforeId = null) => {
-    const response = await fetch("/api/contact-inbox/messages", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + website.ownerKey },
-      body: JSON.stringify({ projectId: website.projectId, limit: 100, beforeId })
-    });
+    let response;
+    try {
+      response = await createInboxOwnerRequest()({
+        url: "/api/contact-inbox/messages",
+        projectId: website.projectId,
+        body: { limit: 100, beforeId },
+        credentialMode: "bearer"
+      });
+    } catch (error) {
+      if (!getOwnerCredential(website.projectId)) beginOwnerKeyReentry(website.projectId);
+      throw error;
+    }
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.success) throw new Error(data.error || "Inbox could not be loaded.");
     return data;
