@@ -259,3 +259,27 @@ The repository already contains `stripOwnerCredential`, `stripCloudProjectCreden
 - Only then close the at-rest gap after automated CI and browser/Android acceptance.
 
 Status: **OPEN — cross-cutting credential architecture/remediation required.** No production data, local user browser data, Cloudflare settings, D1 or Nexus resources were touched. STEP 010 remains IN PROGRESS.
+
+
+## Owner Key request-path dependency inventory — 17 December 2026
+
+Before changing the project-state credential model, the Website Studio component was scanned for direct credential dependencies. At least these 12 call sites/flows currently read `website.ownerKey` or `project.ownerKey` directly:
+
+- Blog CMS API request.
+- Store Manager API request.
+- AI generation identity-preservation merge (copies the field back into generated project state).
+- Owner Inbox claim.
+- Cloud-project shortcut creation (copies key into directory entry).
+- Shared release actions.
+- Shared hosting publish.
+- Pages publish.
+- Shared custom-domain actions.
+- Custom-domain setup.
+- Custom-domain removal/update action.
+- Cloud load merge (copies the current editor key into the loaded project).
+
+This list is the minimum direct-use inventory from the inspected component, not a claim that it covers every API call in all modules. The existing explicit Owner Key re-entry dialog verifies the submitted key and caches it in the in-memory vault; the cloud shortcut loader already retrieves the key from the vault and returns a project with an empty `ownerKey`. However, the other listed request flows are not yet consistently routed through a single resolver.
+
+**Implementation boundary:** do not strip keys from the current project autosave or local shortcut directory in isolation. First refactor every owner-protected request and project transition to resolve a verified key by exact Project ID from the in-memory vault, with a re-entry path when absent. Then integrate safe projections and legacy-storage migration. This order avoids silently disabling Blog, Store, Inbox, publishing, domains, and release-management after reload or project switching.
+
+Status remains **OPEN**. The next safe code change should be a small shared owner-authenticated request adapter plus unit tests, followed by incremental adoption by each feature; no bulk replacement until request semantics and platform-account auth fallback are preserved.
