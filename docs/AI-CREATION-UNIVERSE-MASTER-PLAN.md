@@ -289,3 +289,12 @@ Working rules:
 When this document is shared in a future conversation, treat it as the project's consolidated product vision, appended requirements, status dashboard and handover record. Also consult the original user-approved “ZERO TO FINAL MASTER DEVELOPMENT ROADMAP” and the latest GitHub files/PRs/CI. Do not infer that a listed requirement is complete unless current source, deployment and test evidence support it.
 
 **Owner's core goal:** Build a professional AI Creation Universe that people can use to create websites, games and apps from prompts, edit and publish their work, while the owner operates a sustainable SaaS business with secure payments, subscriptions, credits, marketplace revenue and complete Super Admin control.
+
+
+## 16 December 2026 — Website Studio micro-audit continuation
+- Current micro-step: `WS-MICRO-010` remains `IN PROGRESS`; do not advance to `WS-MICRO-011` until the full evidence-mapping gate is satisfied.
+- Completed this session's evidence mapping: `WS-XREF-105 / WS-SEC-004` (URL, image, upload, MIME and size validation). Development branch inspected: `website-studio-step1-editor-accessibility`, HEAD `00e1fbe0031d865414809fef484b769375b9d915`.
+- Evidence: HTTPS-only URL/image source validation, raster data-URL allowlist, media type/source bounds, 50-item media library cap, 5 MB image upload UI limit, 10 MB ZIP limit, and ZIP path/type/count/per-file/total-size checks; relevant tests are recorded in `docs/WEBSITE-STUDIO-TASK-EVIDENCE-MATRIX-2026-12-14.md`.
+- Gap: no evidence yet of server-side binary signature/MIME sniffing or spoofed-MIME adversarial tests; no exact CI run tied to inspected HEAD, authenticated Preview upload run, Android acceptance or owner sign-off. Status remains `IMPLEMENTED — UNVERIFIED`.
+- Next mapping: `WS-XREF-106 / WS-SEC-005` — CSRF, Origin, CORS, rate-limit and abuse controls. Continue from exact crosswalk and source evidence; do not infer completion.
+- Scope guard: documentation-only update. No application source/tests, Production, live D1, secrets, DNS, paid services or Nexus resources changed. ₹0.
