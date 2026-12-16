@@ -182,3 +182,26 @@ Owner-controlled branch protection on `main` and governance for pushes to `websi
 - The first two CI attempts exposed an assertion-formatting defect in the new test itself; the assertions were corrected. Final exact-head validation is commit `9c48745a813fb07c3a3b21389d5f67312fa27491`, Actions run #2687 (ID `49815928442`), job `test-and-build` (ID `153485084254`), completed SUCCESS.
 - Final suite: **706 passed, 0 failed, 0 skipped**; dependency audit: **0 vulnerabilities**; production build and performance budgets passed (initial JS 89.24 KiB gzip / 250 KiB target; Website Studio lazy chunk 129.37 KiB gzip / 350 KiB target); authenticated Preview smoke passed, API health HTTP 200, app shell/bundle/isolated Preview D1 verified.
 - These are static workflow regression guards and automated Preview checks. They do not configure GitHub branch protection, inspect secret values, prove account permissions, or replace owner/device acceptance. No Cloudflare write, provisioning operation, Production change, paid service, or Nexus operation was performed.
+
+
+## Follow-up operational regression work — 17 December 2026
+
+- Exact-head CI Run #2688 (documentation checkpoint), #2689 (contact-inbox retention tenant-scope guard), #2692 and #2693 (shared release-retention lock regression correction), and #2696 (ZIP download cleanup regression correction) completed successfully on their respective exact branch heads. Historical test counts differ as the suite grew; do not treat an earlier count as the current total.
+- ZIP download handling was hardened in `src/studio/zip-download.js`: temporary anchors are removed in cleanup; object URLs are revoked after a handoff delay; scheduling failure falls back to immediate revocation. Regression tests cover anchor creation/attachment failures and timer scheduling failure. An intermediate test assertion defect caused Run #2695 to fail; corrected in commit `27d43ed8cdcb515e2674b7d6f749504bc46d3f5a`, with exact-head Run #2696 successful.
+- Private owner-backup download error reporting was corrected in commit `9a4cc09d54918e6208a00641349903f890559608`: a failed download no longer reports success. Regression guard added in commit `1e80f24cf4c047dc3f9ee72d4d2ff60b9e776a5f`.
+- Exact-head GitHub Actions Run #2697 (ID `49885007449`) completed SUCCESS; job `test-and-build` passed.
+- Exact-head GitHub Actions Run #2698 (ID `49885226600`) completed SUCCESS; job `test-and-build` passed.
+- These runs validate automated checks on their respective commits. They do not satisfy owner-only account governance, D1 restore approval, RPO/RTO, incident-response ownership, or interactive Android/browser acceptance.
+
+## STEP 010 completion decision — 17 December 2026
+
+**STEP 010 remains IN PROGRESS — NOT COMPLETE.** The following mandatory gates remain open and cannot be truthfully self-certified by automated CI:
+
+1. Owner must configure and verify `main` branch protection: PR required and `test-and-build` required. Current protection state is UNKNOWN / NOT VERIFIED because the connected GitHub integration cannot read the classic protection endpoint; empty rulesets response alone is not enough to prove protection state.
+2. Owner must decide whether to add protected Preview smoke to PR validation. Current authenticated Preview smoke runs on trusted branch push/manual dispatch, not PR; fork-PR secrets must remain protected.
+3. Owner must enable Cloudflare MFA and review the unusually long-lived Preview Access service token; the connected integration cannot inspect all Cloudflare API-token metadata.
+4. Owner must nominate a backup Cloudflare operator and confirm incident commander, backup, private emergency channel, and customer notification/legal escalation.
+5. Owner approval is required before a synthetic-data restore drill against the freshly reverified isolated Preview D1 only. No restore, write, Production D1, or Nexus database operation is authorized or performed. RPO/RTO must be set only after a measured drill.
+6. Full interactive Website Studio editor journey and Android visual/device acceptance plus owner sign-off remain outstanding.
+
+**Safety:** no Production merge/deploy, Production D1 write, Cloudflare account/Access/MFA/token modification, paid resource, or Nexus resource change was performed. Keep STEP 010 open until every listed gate has evidence and owner acceptance.
