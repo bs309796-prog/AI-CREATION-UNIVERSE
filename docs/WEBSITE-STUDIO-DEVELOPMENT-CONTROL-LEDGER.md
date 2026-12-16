@@ -3190,3 +3190,13 @@ At the end of every session append:
 - PR metadata reports base SHA `ea64302a4664d9fa7622058ba9af2b5696a6c72e`; the live `website-studio-completion` branch endpoint reports tip `b7ac97d67f432ae4d47eed06fd119b2854947a68`. This discrepancy is recorded for reconciliation, not silently normalized.
 - GitHub reports `mergeable=false`, `mergeable_state=dirty`; treat PR as conflict-blocked. **Do not merge.**
 - Next pointer: `WS-MICRO-003` — inspect exact-head CI/workflow runs and job conclusions.
+
+
+## 2026-12-16 — WS-MICRO-010 continued operational audit checkpoint
+
+- Active branch: `ws-micro-010-retention-regression-tests`; latest documentation checkpoint commit: `a99cbb5d6228816407e78b821b1e835f9150f65b`.
+- Focused design-token tests committed as `6c85038fd34d8c612b5eea99dc7ea8585ed35f7c`; exact-head Actions run #2655 / `49800422699` passed **698/698 tests**, npm audit, asset build and Preview smoke HTTP 200. Evidence matrix update: `96afc3da1b03dc25f6cae908bf95d2265d06aa99`.
+- GitHub rulesets: none visible. Branch protection read: HTTP 403; therefore UNKNOWN/NOT VERIFIED. GitHub Environments and Actions secret inventory are unavailable through this integration; do not infer they are absent.
+- D1 restore procedure documented only. Any restore/export/import is a write operation requiring explicit owner approval; target must be freshly verified as isolated `acu-website-studio-preview-db` by UUID and Pages binding. No restore was run; no Production or Nexus DB touched.
+- WS-MICRO-010 remains IN PROGRESS; outstanding: confirmed incident owners/private channel, MFA, Access service-token owner/lifetime decision, complete credential inventory, isolated restore drill, measured RPO/RTO, notification/legal review, browser/device acceptance and owner sign-off.
+- No production merge/deploy, D1 mutation, secrets/permissions/DNS change, credential rotation, paid resource or Nexus action. Strict ₹0.
