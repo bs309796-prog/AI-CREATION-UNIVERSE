@@ -564,3 +564,10 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - Checkpoint file: docs/ACU-AUDIT-CHECKPOINT-100-2026-12-14.md.
 - No fresh tests/runtime/device acceptance or live mutation performed. No task status changed; no task marked DONE. Only audit docs changed; strict ₹0; Production untouched.
 - **WS-MICRO-010 remains IN PROGRESS; last completed WS-MICRO-009; authoritative next pointer WS-MICRO-010.**
+
+
+### Execution checkpoint — 2026-12-16 — WS-MICRO-010 continued (WS-SEC-003 mapping)
+- Mapped WS-XREF-104 / WS-SEC-003 to sandboxed Preview, CSP, imported HTML/form sanitization, bounded ZIP import and five related test files on inspected development HEAD `00e1fbe0031d865414809fef484b769375b9d915`.
+- Evidence Matrix updated; no fresh CI, authenticated Preview, browser/device adversarial sandbox test or owner acceptance claimed. Task remains IMPLEMENTED — UNVERIFIED.
+- Only audit docs changed; strict ₹0; Production/main/D1, secrets and Nexus untouched.
+- **WS-MICRO-010 remains IN PROGRESS; authoritative pointer unchanged.**
