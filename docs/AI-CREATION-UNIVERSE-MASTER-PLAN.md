@@ -318,3 +318,10 @@ When this document is shared in a future conversation, treat it as the project's
 - Therefore `WS-SEC-006` remains `PENDING` (partial controls mapped, implementation and acceptance gaps open); no unsupported completion claim is made. This mapping task itself is documented; it does not mean the privacy requirement is implemented or verified.
 - Micro-step `WS-MICRO-010`: evidence-mapping gate for `WS-XREF-107` completed and recorded. Keep the next micro-step pointer unchanged until the master checklist confirms the full WS-MICRO-010 gate; the underlying `WS-SEC-006` implementation remains open.
 - Scope guard: documentation-only audit update. No application source/tests, Production, live D1, secrets, DNS, paid services or Nexus resources changed. ₹0.
+
+
+## 16 December 2026 — Website Studio scope reconciliation evidence
+- Mapped `WS-XREF-001 / WS-001` to the Unified Master Roadmap v1.1, Product Plan v2.0, archived four-part Global Master Development Roadmap, Website Studio traceability audit, 271-step micro-plan, Completion Plan and implementation traceability.
+- The documents consistently preserve the original product scope and enforce Website Studio-first sequencing. The 25-Nov owner-supplied source provenance and 25-Nov addendum are described in the traceability audit.
+- Exact provenance gap remains: the 25-Nov ZERO TO FINAL and 11-Dec ZERO TO 100% source texts are not independently available as verbatim repository files; the archived four-part roadmap states it is a consolidated archival edition, not a word-for-word transcript. Do not declare WS-001 complete until exact source reconciliation is resolved.
+- Evidence Matrix updated; `WS-001` remains IN PROGRESS. Documentation-only; ₹0; no application/runtime/Production/D1/secrets/DNS/Nexus changes.
