@@ -497,3 +497,14 @@ Inspected HEAD: `00e1fbe0031d865414809fef484b769375b9d915`
 - The workflow's deployed Cloudflare Preview smoke-test step was SKIPPED. This is not authenticated Preview, browser, or Android/device acceptance.
 - The run verifies the checklist documentation commit and the existing automated CI gates. It does not verify incident ownership, Cloudflare inventory, backup/restore, emergency communications, or owner acceptance. WS-MICRO-010 remains IN PROGRESS.
 - Isolated development branch only. No merge, Production deployment, live D1 access/data change, secrets, DNS, paid services, or Nexus resources touched. Strict ₹0.
+
+
+## WS-MICRO-010 follow-up — read-only Cloudflare inventory (2026-12-16)
+
+- Confirmed the connected Cloudflare profile matches the ACU project owner account and performed read-only account inventory requests only.
+- ACU Pages project `ai-creation-universe` is connected to repository `bs309796-prog/AI-CREATION-UNIVERSE`, with production branch `main`. Its production D1 binding is `acu-main-db`; Preview binding is `acu-website-studio-preview-db`, and Preview config has `PREVIEW_DB_ISOLATED=true`.
+- Account-filtered DNS zone listing returned zero zones. R2 listing was blocked with Cloudflare error 10042 (“Please enable R2 through the Cloudflare Dashboard”); R2 remains NOT VERIFIED and no activation/subscription was attempted. Account members/tokens were not inspected.
+- Cloudflare also lists separate `nexus-esports` Pages and `nexus-esports-db` resources. They remain separate from ACU; no Nexus resource was modified or used.
+- The Cloudflare Preview for commit `6abd68e9fa4cfd9fbc71b1f619291ed10652c768` was still BUILDING at the last status check; do not claim deployment completion for that commit yet. Earlier commit `efed1471748faa99aa0a671936a1767e3e6083c5` had a successful Preview deploy stage.
+- No database query, data change, secret access/change, account permission change, production operation, paid activation, merge or Nexus modification was performed. Inventory documentation only; ₹0.
+- Operational gaps remain: named primary/backup incident owners, private emergency channel, account-member/operator permissions, R2 visibility, backup/restore test, recovery objectives, notification review, authenticated Preview/browser/device acceptance and owner sign-off. Keep WS-MICRO-010 IN PROGRESS.
