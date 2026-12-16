@@ -589,3 +589,12 @@ WS-MICRO-010 remains IN PROGRESS pending owner-confirmed operational responders/
 - Latest branch head `d072d8d895498fe5482de6a45345c7d730ca0fac` Actions run #2666 / ID `49802547801`: **698 tests passed**, npm audit passed, build passed, Preview smoke passed, Preview API health HTTP 200. This is automated app-shell/bundle/isolated-D1 smoke only, not interactive owner acceptance or disaster-recovery evidence.
 - Consolidated operational gap audit: `docs/WS-MICRO-010-CONSOLIDATED-OPERATIONAL-GAP-AUDIT-2026-12-16.md`, commit `cdebcd95f248b8b0b8a25b1a840f800a2c711745`.
 - No production branch, D1, Cloudflare account settings, Access tokens/policies, secrets, DNS, paid resources or Nexus resources changed. ₹0.
+
+
+## Follow-up CI confirmation — Run #2670
+
+- Exact commit: `948d7578408168800ceb0d291ba7b44e7d7ecffe`.
+- GitHub Actions run #2670, ID `49803158155`, completed SUCCESS.
+- Regression tests: **698 passed, 0 failed**; `npm audit --audit-level=high` passed; Vite production build passed.
+- Preview smoke passed; Preview API health returned HTTP 200 and the smoke verified app shell, built bundle and isolated Preview D1 health.
+- This validates the documentation-only checkpoint at that exact head; it does not close main branch protection, owner actions, recovery drill, or interactive acceptance gates.
