@@ -1,4 +1,5 @@
 import { getPlatformAuthHeaders } from "./platform-auth-client.js";
+import { applyScopedWebsiteRevision } from "./studio/ai-revision-scope.js";
 import { getOwnerCredential, hasOwnerCredential, setOwnerCredential } from "./studio/owner-credential-vault.js";
 import { verifyAndCacheOwnerCredential } from "./studio/owner-credential-session.js";
 import { createOwnerAuthenticatedRequest } from "./studio/owner-authenticated-request.js";
@@ -2804,13 +2805,13 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
-  const reviseWebsiteWithAI = async () => {
+  const reviseWebsiteWithAI = async (revisionScope = null) => {
     if (!prompt.trim()) return setMessage("पहले बताइए कि मौजूदा वेबसाइट में क्या बदलाव चाहिए।");
     if (!website.pages?.length) return setMessage("AI editing के लिए पहले एक वेबसाइट बनाइए।");
     setLastGenerationMode("revise");
     setGenerationError("");
     setLoading(true);
-    setMessage("AI आपकी मौजूदा वेबसाइट में बताए गए बदलाव कर रहा है...");
+    setMessage(revisionScope?.type === "section" ? "AI चुने हुए section को edit कर रहा है..." : revisionScope?.type === "page" ? "AI चुने हुए page को edit कर रहा है..." : "AI आपकी मौजूदा वेबसाइट में बताए गए बदलाव कर रहा है...");
     try {
       const revisionWebsite = {
         name: website.name,
@@ -2852,7 +2853,7 @@ export default function WebsiteStudio({ onBack }) {
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(await getPlatformAuthHeaders()) },
-        body: JSON.stringify({ prompt: prompt.trim(), mode: "reviseWebsite", website: revisionWebsite })
+        body: JSON.stringify({ prompt: prompt.trim(), mode: "reviseWebsite", website: revisionWebsite, ...(revisionScope ? { revisionScope } : {}) })
       });
       const contentType = response.headers.get("content-type") || "";
       const data = contentType.includes("application/json") ? await response.json() : null;
@@ -2866,7 +2867,8 @@ export default function WebsiteStudio({ onBack }) {
       }
 
       const current = currentWebsiteRef.current;
-      const revisedPages = data.website.pages.map((page, pageIndex) => {
+      const scopedWebsite = revisionScope ? applyScopedWebsiteRevision(current, data.website, revisionScope) : data.website;
+      const revisedPages = scopedWebsite.pages.map((page, pageIndex) => {
         const previousPage = current.pages.find(item => item.id === page.id) ||
           current.pages.find(item => item.slug === page.slug) ||
           (pageIndex === 0 ? current.pages[0] : null);
@@ -2913,7 +2915,7 @@ export default function WebsiteStudio({ onBack }) {
       });
       const revised = normalizeWebsite({
         ...current,
-        ...data.website,
+        ...scopedWebsite,
         pages: revisedPages,
         // Preserve the user's private project identity and all hosting/inbox state.
         projectId: current.projectId,
@@ -2927,8 +2929,8 @@ export default function WebsiteStudio({ onBack }) {
         footer: current.footer
       }, current);
       replaceWebsiteAndResetHistory(revised);
-      setActivePageId(revised.pages[0]?.id || null);
-      setActiveSectionId(null);
+      setActivePageId(revisionScope?.pageId || revised.pages[0]?.id || null);
+      setActiveSectionId(revisionScope?.type === "section" ? revisionScope.sectionId : null);
       setGenerationError("");
       setMessage("AI ने आपकी मौजूदा वेबसाइट में बदलाव लागू कर दिए हैं। बाकी content और project identity सुरक्षित रखी गई है।" + (data.usage?.creditUsed ? " Daily limit पूरी होने पर 1 credit इस्तेमाल हुआ; शेष credits: " + data.usage.creditsRemaining + "." : ""));
     } catch (error) {
@@ -5363,7 +5365,11 @@ export default function WebsiteStudio({ onBack }) {
             onClick={generateWebsite}>{loading ? "Generating..." : "✨ Generate Full Website with AI"}</button>
           <button disabled={loading} style={{ ...buttonStyle, width: "100%", marginTop: 8, opacity: loading ? .6 : 1 }}
             onClick={reviseWebsiteWithAI}>{loading ? "Updating..." : "✏️ Update Existing Website with AI"}</button>
-          <small style={{ display: "block", marginTop: 4 }}>ऊपर बदलाव लिखें — जैसे नया section जोड़ें, रंग बदलें, Home page सुधारें या Contact page अपडेट करें। AI मौजूदा वेबसाइट को बदलेगा, नई वेबसाइट शुरू नहीं करेगा।</small>
+          <button disabled={loading || !activePage} style={{ ...buttonStyle, width: "100%", marginTop: 8, opacity: loading || !activePage ? .6 : 1 }}
+            onClick={() => reviseWebsiteWithAI({ type: "page", pageId: activePage.id })}>{loading ? "Updating..." : "✏️ AI Edit Current Page Only"}</button>
+          <button disabled={loading || !activePage || !activeSectionId || !activePage.sections.some(section => section.id === activeSectionId)} style={{ ...buttonStyle, width: "100%", marginTop: 8, opacity: loading || !activePage || !activeSectionId ? .6 : 1 }}
+            onClick={() => reviseWebsiteWithAI({ type: "section", pageId: activePage.id, sectionId: activeSectionId })}>{loading ? "Updating..." : "✦ AI Edit Selected Section Only"}</button>
+          <small style={{ display: "block", marginTop: 4 }}>ऊपर बदलाव लिखें। Full update पूरी वेबसाइट पर लागू होगा; Page Only और Section Only बाकी content को जस का तस रखते हैं। Section edit के लिए पहले editor में section चुनें।</small>
           <button disabled={loading} style={{ ...buttonStyle, width: "100%", marginTop: 8, opacity: loading ? .6 : 1 }}
             onClick={generateCodeWebsite}>{loading ? "Generating..." : "</> Generate HTML / CSS / JS / React Code"}</button>
           {loading && <div className="ws-generation-status" role="status" aria-live="polite" aria-busy="true">
