@@ -1,5 +1,7 @@
 import React from "react";
 import { getPlatformSupabaseClient } from "./platform-auth-client.js";
+import { clearAllOwnerCredentials } from "./studio/owner-credential-vault.js";
+import { clearOwnerCredentialsOnPlatformSessionChange } from "./studio/owner-credential-session-boundary.js";
 import { UserCircle, LogIn, UserPlus, LogOut, RefreshCw, ShieldCheck, FolderOpen, Coins, Zap, Link2 } from "lucide-react";
 export default function PlatformAccount() {
   const [client,setClient]=React.useState(null),[configured,setConfigured]=React.useState(null),[session,setSession]=React.useState(null),[account,setAccount]=React.useState(null),[projects,setProjects]=React.useState([]),[mode,setMode]=React.useState("login"),[form,setForm]=React.useState({displayName:"",email:"",password:""}),[claim,setClaim]=React.useState({projectId:"",ownerKey:""}),[loading,setLoading]=React.useState(false),[error,setError]=React.useState(""),[notice,setNotice]=React.useState("");
@@ -12,12 +14,13 @@ export default function PlatformAccount() {
     setAccount(a);setProjects(pr.ok&&p.success?(p.projects||[]):[]);
   },[]);
   React.useEffect(()=>{
-    let alive=true,subscription=null;
+    let alive=true,subscription=null,activeUserId=null;
     (async()=>{try{
       const supabase=await getPlatformSupabaseClient();if(!alive)return;setClient(supabase);setConfigured(Boolean(supabase));if(!supabase)return;
       const {data,error:sessionError}=await supabase.auth.getSession();if(sessionError)throw sessionError;
+      activeUserId=data?.session?.user?.id||null;
       if(alive&&data?.session){setSession(data.session);await loadAccountData(data.session);}
-      const result=supabase.auth.onAuthStateChange((event,next)=>{if(!alive)return;if(event==="PASSWORD_RECOVERY")setMode("recovery");setSession(next);if(next&&event!=="PASSWORD_RECOVERY"){setLoading(true);loadAccountData(next).catch(e=>setError(e.message)).finally(()=>setLoading(false));}else{setAccount(null);setProjects([]);}});
+      const result=supabase.auth.onAuthStateChange((event,next)=>{if(!alive)return;activeUserId=clearOwnerCredentialsOnPlatformSessionChange(activeUserId,next?.user?.id,clearAllOwnerCredentials);if(event==="PASSWORD_RECOVERY")setMode("recovery");setSession(next);if(next&&event!=="PASSWORD_RECOVERY"){setLoading(true);loadAccountData(next).catch(e=>setError(e.message)).finally(()=>setLoading(false));}else{setAccount(null);setProjects([]);}});
       subscription=result.data.subscription;
     }catch(e){if(alive)setError(e.message||"Account setup failed.");}})();
     return()=>{alive=false;subscription?.unsubscribe();};
@@ -30,7 +33,7 @@ export default function PlatformAccount() {
   }catch(e){setError(e.message||"Authentication failed.");}finally{setLoading(false);}};
   const forgotPassword=async()=>{if(!client||!form.email.trim()){setError("Enter your account email first.");return;}setLoading(true);setError("");setNotice("");try{const {error}=await client.auth.resetPasswordForEmail(form.email.trim(),{redirectTo:window.location.origin});if(error)throw error;setNotice("Password reset email sent. Open the link in that email to set a new password.");}catch(e){setError(e.message||"Could not send password reset email.");}finally{setLoading(false);}};
   const resendVerification=async()=>{if(!client||!session?.user?.email)return;setLoading(true);setError("");setNotice("");try{const {error}=await client.auth.resend({type:"signup",email:session.user.email});if(error)throw error;setNotice("Verification email sent again.");}catch(e){setError(e.message||"Could not resend verification email.");}finally{setLoading(false);}};
-  const logout=async()=>{if(!client)return;setLoading(true);setError("");try{const {error}=await client.auth.signOut();if(error)throw error;setSession(null);setAccount(null);setProjects([]);setNotice("You have signed out.");}catch(e){setError(e.message||"Sign out failed.");}finally{setLoading(false);}};
+  const logout=async()=>{if(!client)return;setLoading(true);setError("");try{const {error}=await client.auth.signOut();if(error)throw error;clearAllOwnerCredentials();setSession(null);setAccount(null);setProjects([]);setNotice("You have signed out.");}catch(e){setError(e.message||"Sign out failed.");}finally{setLoading(false);}};
   const claimProject=async event=>{event.preventDefault();setLoading(true);setError("");setNotice("");try{const response=await fetch("/api/account/claim-project",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify(claim)});const data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.error||"Could not link project.");setClaim({projectId:"",ownerKey:""});await loadAccountData(session);setNotice(data.message||"Website linked to account.");}catch(e){setError(e.message||"Project linking failed.");}finally{setLoading(false);}};
   const refresh=async()=>{if(!session)return;setLoading(true);setError("");try{await loadAccountData(session);setNotice("Account data refreshed.");}catch(e){setError(e.message||"Refresh failed.");}finally{setLoading(false);}};
   return <section className="module-page platform-account-module">
