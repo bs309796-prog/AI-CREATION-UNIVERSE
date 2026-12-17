@@ -1647,6 +1647,9 @@ export default function WebsiteStudio({ onBack }) {
   const [sharedReleaseLoading, setSharedReleaseLoading] = useState(false);
   const [qualityReport, setQualityReport] = useState([]);
   const [showQualityReport, setShowQualityReport] = useState(false);
+  const [aiQualityFindings, setAiQualityFindings] = useState([]);
+  const [aiQualityLoading, setAiQualityLoading] = useState(false);
+  const [aiQualityError, setAiQualityError] = useState("");
   const [publishedUrl, setPublishedUrl] = useState(website.publishedUrl || "");
   const [customDomainInput, setCustomDomainInput] = useState("");
   const [customDomainResult, setCustomDomainResult] = useState(website.customDomain || null);
@@ -3172,6 +3175,79 @@ export default function WebsiteStudio({ onBack }) {
     } catch (error) {
       diagnosticsRef.current?.record("quality_check", { area: "quality", outcome: "error", reasonCode: "unknown", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage(error?.message || "Pre-publish check could not be completed. Your current editor content was not changed.");
+    }
+  };
+
+  const runAiQualityReview = async () => {
+    if (!website.pages?.length || aiQualityLoading) return;
+    setAiQualityLoading(true);
+    setAiQualityError("");
+    setAiQualityFindings([]);
+    setMessage("AI वेबसाइट की SEO, accessibility और usability समीक्षा कर रहा है...");
+    try {
+      const reviewWebsite = {
+        name: String(website.name || "Website").slice(0, 100),
+        seo: {
+          title: String(website.seo?.title || "").slice(0, 150),
+          description: String(website.seo?.description || "").slice(0, 300)
+        },
+        theme: {
+          background: website.theme?.background || "#ffffff",
+          surface: website.theme?.surface || "#f3f4f6",
+          text: website.theme?.text || "#172033",
+          accent: website.theme?.accent || "#6c5ce7"
+        },
+        pages: website.pages.slice(0, 8).map(page => ({
+          id: page.id,
+          title: String(page.title || "").slice(0, 100),
+          slug: String(page.slug || "").slice(0, 100),
+          seoTitle: String(page.seoTitle || "").slice(0, 150),
+          seoDescription: String(page.seoDescription || "").slice(0, 300),
+          sections: (page.sections || []).slice(0, 20).map(section => ({
+            id: section.id,
+            type: section.type,
+            title: String(section.title || "").slice(0, 150),
+            subtitle: String(section.subtitle || "").slice(0, 300),
+            content: String(section.content || "").slice(0, 1200),
+            buttonText: String(section.buttonText || "").slice(0, 80),
+            buttonUrl: String(section.buttonUrl || "").slice(0, 2048),
+            image: section.image,
+            heroBackgroundImage: section.heroBackgroundImage,
+            iconImage: section.iconImage,
+            hasLocalImage: String(section.image || "").startsWith("data:image/"),
+            hasLocalHeroBackgroundImage: String(section.heroBackgroundImage || "").startsWith("data:image/"),
+            hasLocalIconImage: String(section.iconImage || "").startsWith("data:image/"),
+            imageAlt: String(section.imageAlt || "").slice(0, 300),
+            items: Array.isArray(section.items) ? section.items.slice(0, 8).map(item => String(item).slice(0, 200)) : []
+          }))
+        }))
+      };
+      if (JSON.stringify(reviewWebsite).length > 30000) {
+        throw new Error("यह वेबसाइट AI Quality Review के लिए बहुत बड़ी है। Content कम करके फिर कोशिश करें।");
+      }
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(await getPlatformAuthHeaders()) },
+        body: JSON.stringify({
+          prompt: "Review this website and return evidence-based quality and accessibility improvement suggestions.",
+          mode: "qualityReview",
+          website: reviewWebsite
+        })
+      });
+      const contentType = response.headers.get("content-type") || "";
+      const data = contentType.includes("application/json") ? await response.json() : null;
+      if (!data) throw new Error(response.ok ? "AI server returned an unexpected response." : `AI quality review failed (HTTP ${response.status}).`);
+      if (!response.ok || !data.success || data.mode !== "qualityReview" || !Array.isArray(data.findings)) {
+        throw new Error(data.error || `AI quality review failed (HTTP ${response.status}).`);
+      }
+      setAiQualityFindings(data.findings);
+      setMessage("AI Quality Review complete: " + data.findings.length + " actionable suggestion(s)." + (data.usage?.creditUsed ? " 1 AI credit इस्तेमाल हुआ; शेष credits: " + data.usage.creditsRemaining + "." : ""));
+    } catch (error) {
+      const message = error?.message || "AI quality review could not be completed.";
+      setAiQualityError(message);
+      setMessage(message, "warning");
+    } finally {
+      setAiQualityLoading(false);
     }
   };
 
@@ -4976,6 +5052,29 @@ export default function WebsiteStudio({ onBack }) {
           <button style={buttonStyle} onClick={() => setShowQualityReport(false)}>Close</button>
         </div>
         <p style={{ fontSize: 13 }}>This automated check covers common SEO and accessibility issues; it does not replace real-device or browser testing.</p>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+          <button type="button" style={{ ...buttonStyle, background: "#4f46e5", color: "#fff" }} onClick={runAiQualityReview} disabled={aiQualityLoading || loading}>
+            {aiQualityLoading ? "AI reviewing..." : "✦ Get AI Quality & Accessibility Suggestions"}
+          </button>
+        </div>
+        {aiQualityError && <p role="alert" style={{ color: "#fca5a5", fontSize: 13 }}>{aiQualityError}</p>}
+        {aiQualityFindings.length > 0 && <div style={{ marginTop: 12 }}>
+          <h4 style={{ margin: "8px 0" }}>AI improvement recommendations</h4>
+          <p style={{ fontSize: 12, opacity: .8 }}>Suggestions are advisory. AI has not changed your website. Verify each recommendation and edit the relevant page or section yourself.</p>
+          {aiQualityFindings.map((item, index) => {
+            const page = website.pages.find(entry => entry.id === item.pageId);
+            const section = page?.sections.find(entry => entry.id === item.sectionId);
+            const location = [page?.title, section?.title].filter(Boolean).join(" / ");
+            return <div key={index} style={{ padding: 10, marginTop: 8, border: "1px solid #64748b", borderRadius: 8 }}>
+              <strong>{String(item.severity || "info").toUpperCase()} · {String(item.category || "content").toUpperCase()}</strong>
+              <p style={{ margin: "5px 0", fontWeight: 700 }}>{item.title}</p>
+              {location && <p style={{ margin: "3px 0", fontSize: 12, opacity: .8 }}>Location: {location}</p>}
+              <p style={{ margin: "4px 0", fontSize: 13 }}>{item.problem}</p>
+              <p style={{ margin: "4px 0 0", fontSize: 13 }}><strong>Suggested repair:</strong> {item.recommendation}</p>
+            </div>;
+          })}
+        </div>}
+        {aiQualityFindings.length === 0 && !aiQualityLoading && !aiQualityError && <p style={{ fontSize: 12, opacity: .75 }}>AI suggestions appear here after you run the review. An empty result means no supported suggestions were returned, not a guarantee of accessibility or SEO compliance.</p>}
         {qualityReport.map((item, index) => (
           <div key={index} style={{ padding: 9, marginTop: 7, border: "1px solid #64748b", borderRadius: 8 }}>
             <strong>{item.level.toUpperCase()}</strong> · {item.location}<p style={{ margin: "4px 0 0", fontSize: 13 }}>{item.message}</p>
