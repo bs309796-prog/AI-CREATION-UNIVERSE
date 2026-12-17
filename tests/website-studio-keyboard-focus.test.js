@@ -133,3 +133,11 @@ test("Reusable component import picker is a labelled native file input", () => {
   assert.match(source, /<label htmlFor="ws-import-reusable-component"[^>]*>Import component package/);
   assert.match(source, /<input id="ws-import-reusable-component" type="file" accept="\.json,application\/json"/);
 });
+
+test("Layers and Structure page and section reorder controls reference keyboard guidance", () => {
+  const layers = source.slice(source.indexOf('<section className="studio-layers-tree"'), source.indexOf('<hr />', source.indexOf('<section className="studio-layers-tree"')));
+  assert.match(layers, /aria-label=\{\x60Move page \$\{page\.title\} up\x60\} aria-describedby="ws-page-reorder-help"/);
+  assert.match(layers, /aria-label=\{\x60Move page \$\{page\.title\} down\x60\} aria-describedby="ws-page-reorder-help"/);
+  assert.match(layers, /aria-label=\{\x60Move \$\{section\.title \|\| section\.type\} up in layers\x60\} aria-describedby="ws-section-reorder-help"/);
+  assert.match(layers, /aria-label=\{\x60Move \$\{section\.title \|\| section\.type\} down in layers\x60\} aria-describedby="ws-section-reorder-help"/);
+});
