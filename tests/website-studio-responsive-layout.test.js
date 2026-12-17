@@ -5,10 +5,16 @@ import { readFile } from "node:fs/promises";
 const css = await readFile(new URL("../src/style.css", import.meta.url), "utf8");
 
 function mediaBlock(width) {
-  const start = css.search(new RegExp(`@media\\s*\\(max-width:\\s*${width}px\\)`));
-  assert.notEqual(start, -1, `Expected a ${width}px responsive media query`);
-  const next = css.indexOf("@media", start + 6);
-  return css.slice(start, next < 0 ? css.length : next);
+  const pattern = new RegExp(`@media\\s*\\(max-width:\\s*${width}px\\)`, "g");
+  const matches = [...css.matchAll(pattern)];
+  const blocks = matches.map(match => {
+    const start = match.index;
+    const next = css.indexOf("@media", start + match[0].length);
+    return css.slice(start, next < 0 ? css.length : next);
+  });
+  const block = blocks.find(value => value.includes(".website-studio-workspace"));
+  assert.ok(block, `Expected Website Studio responsive rules at ${width}px`);
+  return block;
 }
 
 test("Website Studio switches editor columns to one column at tablet widths", () => {
