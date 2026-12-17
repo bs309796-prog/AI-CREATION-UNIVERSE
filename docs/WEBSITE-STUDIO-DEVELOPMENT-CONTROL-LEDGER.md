@@ -3657,3 +3657,8 @@ At the end of every session append:
 - Added two tests verifying all four reorder buttons reference the appropriate help text.
 - Run #50090236844 on commit `2985571d2a5034766b337b3c96f9b910b50d5d84`: 698 passed / 0 failed; build passed; isolated Preview smoke passed (Preview D1 health HTTP 200).
 - Automated validation only; manual browser keyboard and assistive-technology verification still pending. Step 040 remains IN PROGRESS.
+
+
+### WS-MICRO-040 manual acceptance checklist — 2026-12-17
+
+Required real-browser keyboard-only pass: Studio entry; Quick Start, Tool Guide, diagnostics, toolbar and all visible panels; Pages Manager and Layers/Structure select/reorder; Preview section Enter/Space; Owner Key dialog initial focus, Tab/Shift+Tab containment and focus restoration; every import/upload picker on select and cancel; narrow viewport focus visibility and unintended-trap check. Record browser/device, keyboard and per-check pass/fail evidence in the keyboard-navigation audit. Browser automation is unavailable in this environment. Keep IN PROGRESS until evidence and fixes/retests are complete.
