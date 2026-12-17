@@ -3149,9 +3149,19 @@ export default function WebsiteStudio({ onBack }) {
       }
     };
 
-    dialog?.addEventListener("keydown", handleDialogKeyDown);
+    const handleDialogFocusIn = event => {
+      if (dialog && !dialog.contains(event.target)) {
+        ownerKeyInputRef.current?.focus();
+      }
+    };
+
+    // Listen at document level so Tab is still trapped if focus is moved
+    // outside the dialog by browser chrome, assistive technology or scripts.
+    document.addEventListener("keydown", handleDialogKeyDown, true);
+    document.addEventListener("focusin", handleDialogFocusIn, true);
     return () => {
-      dialog?.removeEventListener("keydown", handleDialogKeyDown);
+      document.removeEventListener("keydown", handleDialogKeyDown, true);
+      document.removeEventListener("focusin", handleDialogFocusIn, true);
       const returnTarget = ownerKeyReturnFocusRef.current;
       ownerKeyReturnFocusRef.current = null;
       if (returnTarget?.isConnected && typeof returnTarget.focus === "function") {
