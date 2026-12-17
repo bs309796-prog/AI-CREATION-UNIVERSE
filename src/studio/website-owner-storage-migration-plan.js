@@ -25,13 +25,18 @@ function requireRecord(value, key, description) {
   return value;
 }
 
+function requireProjectId(record, key) {
+  const id = record?.projectId;
+  if (typeof id !== "string" || !id.trim()) {
+    throw new Error(`Cannot migrate "${key}": a project record has no valid project ID.`);
+  }
+  return id;
+}
+
 function uniqueProjectIds(records, key) {
   const seen = new Set();
   for (const record of records) {
-    const id = record.projectId;
-    if (typeof id !== "string" || !id.trim()) {
-      throw new Error(`Cannot migrate "${key}": a project record has no valid project ID.`);
-    }
+    const id = requireProjectId(record, key);
     if (seen.has(id)) {
       throw new Error(`Cannot migrate "${key}": duplicate project ID "${id}" needs manual review.`);
     }
@@ -41,6 +46,7 @@ function uniqueProjectIds(records, key) {
 
 function transformCurrentProject(raw, key) {
   const project = requireRecord(parseJson(raw, key), key, "current project");
+  requireProjectId(project, key);
   return JSON.stringify(stripOwnerCredential(project));
 }
 
@@ -68,6 +74,10 @@ function transformHistory(raw, key) {
     !entry || typeof entry !== "object" || Array.isArray(entry) ||
     !entry.project || typeof entry.project !== "object" || Array.isArray(entry.project))) {
     throw new Error(`Cannot migrate "${key}": version history contains an invalid entry. Original data was left untouched.`);
+  }
+  const projectIds = new Set(history.map(entry => requireProjectId(entry.project, key)));
+  if (projectIds.size > 1) {
+    throw new Error(`Cannot migrate "${key}": history entries refer to conflicting project IDs. Original data was left untouched.`);
   }
   return JSON.stringify(stripVersionHistoryCredentials(history));
 }
