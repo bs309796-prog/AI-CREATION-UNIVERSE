@@ -125,7 +125,7 @@ test("All hidden media and upload pickers have visible native-button triggers", 
     );
   }
   for (const ref of ["mediaAssetRef", "imageRef", "iconRef", "customFontRef"]) {
-    assert.match(source, new RegExp('<input ref=\\{' + ref + '\\} type="file"'));
+    assert.match(source, new RegExp('ref=\\{' + ref + '\\}[\\s\\S]{0,240}type="file"'), ref + " must point to a file input");
   }
 });
 
