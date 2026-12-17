@@ -3260,3 +3260,13 @@ At the end of every session append:
 - Authenticated Preview smoke passed: app shell, built bundle and isolated Preview D1 health (HTTP 200).
 - This is automated CI and Preview smoke evidence only. No real Gemini response, user browser page/section edit, Android acceptance or final AI editing acceptance is claimed.
 - WS-AI-009 remains IN PROGRESS; STEP 010 remains IN PROGRESS — NOT COMPLETE.
+## 2026-12-17 — WS-AI-010 AI quality review implementation
+
+- WS-AI-010 moved from PENDING to IN PROGRESS; existing task ID preserved.
+- Added qualityReview mode to functions/api/generate.js using the existing provider boundary and usage quota. The prompt requests evidence-based accessibility, SEO, content, usability, security-awareness and performance recommendations, with a strict maximum of 12 findings.
+- Request data is deliberately minimized: website name, SEO metadata, theme, page/section IDs and bounded visible content/metadata only. Owner Key, project ID, integrations, custom code, publishing/domain data, account details and customer submissions are not sent.
+- API validates the 1–8 page limit and 30 KB sanitized payload limit; output is normalized to allowlisted severity/category values and page/section IDs that actually exist in the submitted website. Invalid/missing provider output fails closed.
+- Website Studio Pre-publish Quality Check now offers Get AI Quality & Accessibility Suggestions. Suggestions show severity, category, relevant page/section, observed problem and recommended repair. The UI explicitly states that AI has not changed the website; all repairs remain owner-reviewed/manual, avoiding silent or untrusted edits.
+- Commits: API e1448a8ad0f3397538b62ed0513e4c32ab8d0da2; UI 802094c4d2bc4fc3d6f35065aa38fe315ac06d65; API tests fc9f9ad8358d469db34146c76d81c277b0aa76ba; UI/privacy tests 542017ed19cad15caea72e275b429727966616e8.
+- Exact-head GitHub Actions Run #2841 / 50023018418 is queued as of this checkpoint. No CI success is claimed yet.
+- This is feature implementation in Preview branch only. Real provider response, browser UI, and Android acceptance remain unverified. No Production, Production D1, secrets, DNS, paid resources or Nexus resources changed.
