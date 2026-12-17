@@ -1871,3 +1871,17 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - D1 Time Travel restore safety procedure has been added to the Security Readiness Checklist (commit `1f0c27bdf0c753080c8e4f2d469cc7d119fd5373`) and Incident Response Runbook (commit `a99cbb5d6228816407e78b821b1e835f9150f65b`). It requires explicit owner approval and exact isolated Preview DB UUID/binding confirmation. No restore/export/import/SQL mutation was performed.
 - WS-MICRO-010 remains IN PROGRESS. Open gates: incident primary/backup and private channel, complete credential/operator inventory, MFA, long-lived Access service-token owner/lifetime decision, isolated restore drill and measured RPO/RTO, notification/legal review, interactive browser/device acceptance, and owner sign-off.
 - No Production/main merge/deploy, Production D1/data change, credential rotation, secrets/DNS/access modification, paid resource, or Nexus action. Strict ₹0.
+
+
+## 2026-12-17 — Authoritative micro-step checkpoint: WS-MICRO-010 DONE
+
+- Micro-step: `WS-MICRO-010` — map every original Website Studio task to source files, tests, runtime evidence and owner acceptance.
+- Result: **134/134 original task rows reconciled** in `docs/WEBSITE-STUDIO-TASK-EVIDENCE-MATRIX-2026-12-14.md`. Original WS task IDs and ordering remain unchanged.
+- Evidence completeness: each row has exact source path(s) or explicit no-implementation/source reason; test path(s) or explicit no-test/not-applicable reason; CI state; runtime/Preview evidence or explicit absence; and owner/manual acceptance state or explicit approval requirement. No generic unmapped placeholders remain.
+- Repository path audit: **156 distinct active-branch source/test/migration/script/worker/workflow paths verified present**. Cross-branch governance references were independently verified on their designated archive branches.
+- Added retention regression tests for Owner Inbox policy persistence (30/90/180/365 days), invalid policy rejection without side effects, and tenant-scoped expiry cleanup. Test DB mock now models the policy table and cleanup query.
+- Exact CI: Run #50029008078, commit `df13df4f9a1bbc3510454d879ac25925b8248dc0` — SUCCESS; **801 passed, 0 failed, 0 skipped**; dependency audit, Vite production build and authenticated isolated Preview smoke passed.
+- Important distinction: this closes the mapping micro-step, not every product requirement. Underlying rows preserve real PENDING/BLOCKED/IN PROGRESS/UNVERIFIED status where implementation or runtime/owner acceptance is missing. Production release WS-TST-015 remains blocked without explicit approval.
+- Plan audit copy updated on `acu-master-audit-2026-12-14`; WS-MICRO-011–015 were already completed in the saved plan, so next uncompleted micro-step is **WS-MICRO-016**.
+- Working branch evidence-matrix checkpoint: `3b53c67b321945acd038a87eccecb94b3bba2ef1`; ledger checkpoint commit: `2c6848a365102c643794e21e9736ad4c82f20608`.
+- No Production/main deployment/merge, Production D1 write, secrets/DNS/Cloudflare settings, R2 activation, payment activation, paid resource or Nexus change.
