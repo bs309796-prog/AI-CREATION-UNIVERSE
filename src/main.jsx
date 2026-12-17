@@ -130,9 +130,11 @@ function ProjectsPage({onNavigate}) {
   const [projects,setProjects]=React.useState([]);
   const [filter,setFilter]=React.useState("All");
   const [notice,setNotice]=React.useState("");
-  const [loading,setLoading]=React.useState(false);
+  const [loading,setLoading]=React.useState(true);
+  const [loadError,setLoadError]=React.useState(false);
   const load=async()=>{
     setLoading(true);
+    setLoadError(false);
     try{
       const saved=JSON.parse(localStorage.getItem("acu-website-projects")||"{}");
       const local=Object.entries(saved).map(([name,data])=>({name,type:"Website",updated:"Saved on this device",data,source:"local"}));
@@ -149,7 +151,7 @@ function ProjectsPage({onNavigate}) {
       }catch(error){setNotice(error.message||"Account project sync is not available in this environment.");}
       setProjects([...cloud,...local]);
       if(!cloud.length&&local.length)setNotice(old=>old||"Showing device-local projects. Sign in to sync projects across devices.");
-    }catch{setNotice("Could not read locally saved projects.");}
+    }catch{setLoadError(true);setNotice("Could not read locally saved projects.");}
     finally{setLoading(false);}
   };
   React.useEffect(()=>{load();},[]);
@@ -162,7 +164,7 @@ function ProjectsPage({onNavigate}) {
    <div className="project-toolbar"><div className="project-search"><Search size={17}/><span>Search your saved projects</span></div><button className="secondary-action" onClick={load} disabled={loading}><RefreshCw size={15}/> {loading?"Refreshing…":"Refresh library"}</button></div>
    <div className="project-filters">{["All","Website","App","Game"].map(x=><button key={x} className={filter===x?"selected":""} onClick={()=>setFilter(x)}>{x}</button>)}</div>
    {notice&&<p className="module-notice">{notice} <button className="text-action" onClick={()=>onNavigate?.("My Account")}>Open My Account</button></p>}
-   {shown.length?<div className="project-grid">{shown.map((p,i)=><article className="project-card" key={(p.projectId||p.name)+"-"+i}><div className="project-thumb"><Globe size={32}/></div><div className="project-card-body"><span className="card-eyebrow">{p.type} · {p.source==="cloud"?"ACCOUNT CLOUD":"DEVICE LOCAL"}</span><h3>{p.name}</h3><p>{p.updated}</p>{p.source==="cloud"?<button onClick={()=>openCloudProject(p.projectId)}>Open in Website Studio <ArrowRight size={14}/></button>:<button onClick={()=>window.alert("This project is saved on this device. Open Website Studio and use Load Local.")}>Project details <ArrowRight size={14}/></button>}</div></article>)}</div>:<div className="library-empty"><FolderOpen size={42}/><h3>No saved {filter==="All"?"projects":filter.toLowerCase()+" projects"} yet</h3><p>Save a project from a studio and it will appear in this library.</p><button className="primary-action" onClick={()=>onNavigate?.("Website Studio")}>Explore Website Studio <ArrowRight size={15}/></button></div>}
+   {loading?<div className="library-empty" role="status" aria-live="polite"><RefreshCw size={30}/><h3>Loading your saved projects…</h3><p>Checking this device and your account cloud library.</p></div>:loadError?<div className="library-empty" role="alert"><FolderOpen size={42}/><h3>Could not load your projects</h3><p>Check your connection or saved browser data, then try again.</p><button className="primary-action" onClick={load}>Try again <RefreshCw size={15}/></button></div>:shown.length?<div className="project-grid">{shown.map((p,i)=><article className="project-card" key={(p.projectId||p.name)+"-"+i}><div className="project-thumb"><Globe size={32}/></div><div className="project-card-body"><span className="card-eyebrow">{p.type} · {p.source==="cloud"?"ACCOUNT CLOUD":"DEVICE LOCAL"}</span><h3>{p.name}</h3><p>{p.updated}</p>{p.source==="cloud"?<button onClick={()=>openCloudProject(p.projectId)}>Open in Website Studio <ArrowRight size={14}/></button>:<button onClick={()=>window.alert("This project is saved on this device. Open Website Studio and use Load Local.")}>Project details <ArrowRight size={14}/></button>}</div></article>)}</div>:projects.length?<div className="library-empty"><FolderOpen size={42}/><h3>No {filter.toLowerCase()} projects match</h3><p>Choose All to see every saved project, or create a new website.</p><button className="primary-action" onClick={()=>setFilter("All")}>Show all projects <ArrowRight size={15}/></button></div>:<div className="library-empty"><FolderOpen size={42}/><h3>No saved projects yet</h3><p>Start with Website Studio. Your saved work will appear here.</p><button className="primary-action" onClick={()=>onNavigate?.("Website Studio")}>Create your first website <ArrowRight size={15}/></button></div>}
   </StudioShell>;
 }
 
