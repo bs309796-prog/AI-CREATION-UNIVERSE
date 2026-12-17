@@ -169,7 +169,10 @@ export async function onRequestPost({ request, env }) {
 
     // Use only Cloudflare's edge-provided client IP. Never trust caller-controlled
     // X-Forwarded-For values for abuse controls.
-    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    const ip = String(request.headers.get("CF-Connecting-IP") || "").trim();
+    if (!ip) {
+      return contactReply(request, { success: false, error: "Contact service is temporarily unavailable." }, 503, headers);
+    }
     const rateLimitSalt = env.CONTACT_RATE_LIMIT_SALT || env.CLOUDFLARE_ACCOUNT_ID || "acu-contact-rate-limit";
     const ipHash = await sha256Hex(rateLimitSalt + ":" + projectId + ":" + ip);
     const now = new Date();
