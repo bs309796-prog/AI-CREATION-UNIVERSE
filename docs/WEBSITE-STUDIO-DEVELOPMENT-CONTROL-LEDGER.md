@@ -3422,3 +3422,11 @@ At the end of every session append:
 - Read-back verified source branches and test file contents. Tests have **not** been executed yet; final comprehensive test/build gate remains deferred until feature development is complete.
 - No Preview, Production, D1, secrets, DNS, paid resources or Nexus resources changed. This does not prove real cloud sync or browser/device behavior.
 - WS-MICRO-022 implementation and focused test authoring complete; exact-head test execution remains for final validation.
+
+
+### Canonical micro-step pointer mirror — 2026-12-17
+
+- Last completed: `WS-MICRO-022`.
+- Next uncompleted: `WS-MICRO-023` — verify editor loading state and progress messaging.
+- Canonical plan branch: `acu-master-audit-2026-12-14`; latest plan update commit: `1ede34d14573e560a5c53dc9c98392d684a66054`.
+- WS-MICRO-022 test file is authored but not executed; retain this explicit boundary for final integrated validation.
