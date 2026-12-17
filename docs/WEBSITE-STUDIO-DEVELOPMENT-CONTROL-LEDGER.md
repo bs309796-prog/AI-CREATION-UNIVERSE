@@ -3430,3 +3430,14 @@ At the end of every session append:
 - Next uncompleted: `WS-MICRO-023` — verify editor loading state and progress messaging.
 - Canonical plan branch: `acu-master-audit-2026-12-14`; latest plan update commit: `1ede34d14573e560a5c53dc9c98392d684a66054`.
 - WS-MICRO-022 test file is authored but not executed; retain this explicit boundary for final integrated validation.
+
+
+## 2026-12-17 — WS-MICRO-023 editor loading/progress audit
+
+- Inspected `src/main.jsx` lazy Website Studio entry and `src/WebsiteStudio.jsx` asynchronous workflows.
+- Recorded the initial polite Suspense fallback, AI generation busy labels/progress/live region/`aria-busy` and retry alert, plus Cloud, Owner Inbox, shared-release, Blog CMS and Store Manager loading announcements.
+- Mapped existing source-contract assertions in `tests/website-studio-workflow-feedback.test.js`, including success/failure busy-state cleanup via `finally` across the enumerated handlers.
+- Audit saved as `docs/WEBSITE-STUDIO-EDITOR-LOADING-PROGRESS-AUDIT.md`, commit `5d9995b7963efdb03679a38f31404160628499a6`; linked from the granular task register in commit `92d9a69ea67e17fddc34c1bcc6af29ca46a9c5ca`.
+- This is source and existing-test inspection only. No focused test execution, final-candidate CI, live slow/failing Preview network test, physical device/browser or assistive-technology test is claimed. These remain explicit final integrated validation gates.
+- No application source behavior was changed; no Production, D1, Cloudflare settings/secrets/DNS, paid resource or Nexus resource changed.
+- **WS-MICRO-023 source/test audit deliverable completed.** Next micro-step: WS-MICRO-024 — verify save success feedback and saved timestamp/state.
