@@ -85,3 +85,13 @@ STEP 010 remains **IN PROGRESS — NOT COMPLETE** until the remaining end-to-end
 - This proves Preview app-shell/bundle/isolated-database health; it does not exercise a real user's browser session or create a Cloud Project record.
 - Additional code review confirmed the new copy's Owner Key is placed in the session credential vault after successful save, while local project/shortcut persistence strips Owner Keys. The private JSON backup action serializes the active project (including its Owner Key) and warns users to keep it private.
 - Run #2807 is on source commit `ad191f9a6f1a66b963a74476430d711b5dc1e0cf`; this checkpoint is documentation-only and does not change runtime code.
+
+
+## 2026-12-17 follow-up — cloud-copy construction isolated and regression-tested
+
+- Added `src/studio/cloud-project-copy.js` with validated fresh UUIDv4 and Owner Key inputs; it preserves website content while resetting publication URL, hosting provider, and domain bindings for the copy.
+- Refactored `duplicateCloudProject` to use this pure helper. The active editor is still replaced only after the cloud save succeeds.
+- Added `tests/cloud-project-copy.test.js` for fresh identity, preserved content, no source mutation, unpublished state, cleared custom/shared domains, and invalid-identity rejection.
+- Updated the existing Website Studio source-contract tests to assert the extracted helper's behavior rather than the former inline object literal.
+- GitHub Actions Run #2815 on exact source/test commit `afb6fb4643a334306078beb63522f20c29c17d3e`: **SUCCESS** — 775 passed, 0 failed, 0 skipped; dependency audit reported 0 vulnerabilities; production asset build passed; deployed Preview smoke passed (app shell, bundle, Preview D1 health).
+- No production deployment or database write was performed. Browser-driven creation/download/reload acceptance remains pending.
