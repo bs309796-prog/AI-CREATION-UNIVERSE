@@ -56,3 +56,8 @@ Remediation committed to the active feature branch `website-studio-step1-editor-
 - Commit `a3bafb0f1148d82b143948a07b463d31e36dca00`: added source-contract regression tests in `tests/website-studio-keyboard-focus.test.js` for the workspace focus override, initial dialog focus, Tab trap, and focus restoration.
 
 The earlier static observation that the dialog had no focus placement/trap/restore remains accurate for the pre-fix source. It is now remediated in the feature branch, but source-contract tests are not browser interaction tests. Real Tab/Shift+Tab traversal, focus cycling, dialog close/restore, file-picker return focus, and all editor panels still require browser/device evidence. Do not mark WS-MICRO-040 DONE yet.
+
+
+## CI verification checkpoint — 2026-12-17
+
+Feature branch `website-studio-step1-editor-accessibility` now contains the focus remediation and four focused source-contract tests. GitHub Actions workflow `Website Studio feature branch validation`, run #2906 (`50086961468`), on commit `a3bafb0f1148d82b143948a07b463d31e36dca00` completed SUCCESS. Its `test-and-build` job reports successful dependency installation, regression tests, production asset build, and authenticated Cloudflare Preview smoke test. The exact source and new test file were fetched back from GitHub after the commits. This verifies automated regression/build and the existing deployed Preview smoke endpoint only; it does not simulate Tab/Shift+Tab, browser focus cycling, screen-reader behavior, file-picker return focus, or manual interaction across all editor panels. WS-MICRO-040 remains IN PROGRESS pending those runtime keyboard observations.
