@@ -1,5 +1,6 @@
 import { getPlatformAuthHeaders } from "./platform-auth-client.js";
 import { applyScopedWebsiteRevision } from "./studio/ai-revision-scope.js";
+import { readPromptHistory, recordPromptHistory, readReusablePrompts, saveReusablePrompt, deleteReusablePrompt, readGenerationVersions, saveGenerationVersion } from "./studio/ai-generation-library.js";
 import { getOwnerCredential, hasOwnerCredential, setOwnerCredential } from "./studio/owner-credential-vault.js";
 import { verifyAndCacheOwnerCredential } from "./studio/owner-credential-session.js";
 import { createOwnerAuthenticatedRequest } from "./studio/owner-authenticated-request.js";
@@ -1560,6 +1561,12 @@ export default function WebsiteStudio({ onBack }) {
   const [collapsedLayerPageIds, setCollapsedLayerPageIds] = useState([]);
   const [reusableComponentName, setReusableComponentName] = useState("");
   const [prompt, setPrompt] = useState("");
+  const [promptHistory, setPromptHistory] = useState(() => readPromptHistory(window.localStorage));
+  const [reusablePrompts, setReusablePrompts] = useState(() => readReusablePrompts(window.localStorage));
+  const [reusablePromptName, setReusablePromptName] = useState("");
+  const [generationVersions, setGenerationVersions] = useState(() => readGenerationVersions(window.localStorage, website.projectId));
+  const [selectedGenerationVersionId, setSelectedGenerationVersionId] = useState("");
+
   const [loading, setLoading] = useState(false);
   const [generationError, setGenerationError] = useState("");
   const [lastGenerationMode, setLastGenerationMode] = useState("");
@@ -2760,6 +2767,49 @@ export default function WebsiteStudio({ onBack }) {
     setMessage(`${moved.title || moved.type} moved to position ${targetIndex + 1} of ${sections.length}.`);
   };
 
+  const rememberAiPromptAndVersion = (resultWebsite, usedPrompt, mode) => {
+    setPromptHistory(recordPromptHistory(window.localStorage, usedPrompt, mode));
+    const saved = saveGenerationVersion(window.localStorage, resultWebsite, usedPrompt, mode);
+    setGenerationVersions(saved.entries);
+    if (saved.ok) {
+      setSelectedGenerationVersionId(saved.entries[0]?.id || "");
+    } else if (saved.reason === "version_too_large") {
+      setMessage("AI बदलाव लागू हुए, लेकिन यह generation version device storage limit से बड़ा है; private project backup सुरक्षित रखें।", "warning");
+    } else {
+      setMessage("AI बदलाव लागू हुए, लेकिन browser storage में generation version save नहीं हो सका।", "warning");
+    }
+  };
+
+  const restoreAiGenerationVersion = versionId => {
+    const selected = generationVersions.find(item => item.id === versionId);
+    if (!selected?.website) return setMessage("यह generation version उपलब्ध नहीं है।", "warning");
+    const current = currentWebsiteRef.current;
+    const restored = normalizeWebsite({
+      ...selected.website,
+      projectId: current.projectId,
+      ownerKey: current.ownerKey,
+      publishedUrl: current.publishedUrl,
+      hostingProvider: current.hostingProvider,
+      customDomain: current.customDomain,
+      sharedDomain: current.sharedDomain,
+      customCode: current.customCode,
+      header: current.header,
+      footer: current.footer
+    }, current);
+    replaceWebsiteAndResetHistory(restored);
+    setActivePageId(restored.pages[0]?.id || null);
+    setActiveSectionId(null);
+    setMessage("Local AI generation version restored. Cloud hosting and private project identity were preserved.");
+  };
+
+  const saveCurrentReusablePrompt = () => {
+    const result = saveReusablePrompt(window.localStorage, reusablePromptName, prompt);
+    if (!result.ok) return setMessage("Reusable prompt save नहीं हुआ। नाम और prompt भरें तथा browser storage उपलब्ध रखें।", "warning");
+    setReusablePrompts(result.entries);
+    setReusablePromptName("");
+    setMessage("Reusable prompt इस device पर सुरक्षित कर दिया गया।");
+  };
+
   const generateWebsite = async () => {
     if (!prompt.trim()) return setMessage("पहले अपनी website का idea लिखें।");
     setLastGenerationMode("website");
@@ -2796,6 +2846,7 @@ export default function WebsiteStudio({ onBack }) {
         customFonts: website.customFonts || []
       }, website);
       replaceWebsiteAndResetHistory(generated);
+      rememberAiPromptAndVersion(generated, prompt, "website");
       setActivePageId(generated.pages[0].id);
       setActiveSectionId(null);
       setGenerationError("");
@@ -2934,6 +2985,7 @@ export default function WebsiteStudio({ onBack }) {
         footer: current.footer
       }, current);
       replaceWebsiteAndResetHistory(revised);
+      rememberAiPromptAndVersion(revised, prompt, revisionScope ? "scoped-revision" : "revision");
       setActivePageId(revisionScope?.pageId || revised.pages[0]?.id || null);
       setActiveSectionId(revisionScope?.type === "section" ? revisionScope.sectionId : null);
       setGenerationError("");
@@ -5462,6 +5514,48 @@ export default function WebsiteStudio({ onBack }) {
             onChange={e => { setPrompt(e.target.value); setGenerationError(""); }}
             placeholder="Describe your website. Example: Create a modern gaming website with Home, About, Services, Gallery and Contact pages..." />
           <small style={{ display: "block", textAlign: "right", opacity: .75 }}>{prompt.length.toLocaleString()} / 5,000 characters</small>
+          <div style={{ display: "grid", gap: 8, margin: "10px 0", padding: 10, border: "1px solid #64748b", borderRadius: 8 }}>
+            <strong>AI Prompt Library · This device only</strong>
+            <label htmlFor="ws-prompt-history">Recent prompts</label>
+            <select id="ws-prompt-history" style={inputStyle} value="" onChange={event => {
+              const entry = promptHistory.find(item => item.id === event.target.value);
+              if (entry) setPrompt(entry.prompt);
+            }}>
+              <option value="">Choose a recent prompt...</option>
+              {promptHistory.map(item => <option key={item.id} value={item.id}>{item.mode} · {item.prompt.slice(0, 90)}</option>)}
+            </select>
+            <label htmlFor="ws-reusable-prompts">Reusable prompts</label>
+            <select id="ws-reusable-prompts" style={inputStyle} value="" onChange={event => {
+              const entry = reusablePrompts.find(item => item.id === event.target.value);
+              if (entry) setPrompt(entry.prompt);
+            }}>
+              <option value="">Choose a saved prompt...</option>
+              {reusablePrompts.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+            </select>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              <input aria-label="Reusable prompt name" style={{ ...inputStyle, flex: "1 1 150px", margin: 0 }} value={reusablePromptName} maxLength={60} onChange={event => setReusablePromptName(event.target.value)} placeholder="Reusable prompt name" />
+              <button type="button" style={buttonStyle} disabled={!prompt.trim() || !reusablePromptName.trim()} onClick={saveCurrentReusablePrompt}>Save Prompt</button>
+            </div>
+            {reusablePrompts.length > 0 && <div style={{ display: "grid", gap: 5 }}>
+              {reusablePrompts.map(item => <div key={item.id} style={{ display: "flex", gap: 6, alignItems: "center", justifyContent: "space-between" }}>
+                <small>{item.name}</small>
+                <button type="button" style={buttonStyle} onClick={() => {
+                  const result = deleteReusablePrompt(window.localStorage, item.id);
+                  if (result.ok) setReusablePrompts(result.entries);
+                }}>Delete</button>
+              </div>)}
+            </div>}
+            <small>Prompt history: अधिकतम 20 recent entries. Reusable prompts: अधिकतम 20. ये केवल इस browser/device में save होते हैं; cloud या account पर sync नहीं होते।</small>
+          </div>
+          <div style={{ display: "grid", gap: 6, marginBottom: 10, padding: 10, border: "1px solid #64748b", borderRadius: 8 }}>
+            <strong>AI Generation Versions · {generationVersions.length}/{8}</strong>
+            <select aria-label="Saved AI generation versions" style={inputStyle} value={selectedGenerationVersionId} onChange={event => setSelectedGenerationVersionId(event.target.value)}>
+              <option value="">Choose a saved generation...</option>
+              {generationVersions.map(item => <option key={item.id} value={item.id}>{new Date(item.createdAt).toLocaleString()} · {item.mode}</option>)}
+            </select>
+            <button type="button" style={buttonStyle} disabled={!generationVersions.some(item => item.id === selectedGenerationVersionId)} onClick={() => restoreAiGenerationVersion(selectedGenerationVersionId)}>Restore Selected AI Version</button>
+            <small>अधिकतम 8 versions इस device पर save होते हैं। Restore करने पर current project ID, Owner Key और hosting/domain settings सुरक्षित रहते हैं। यह cloud version restore नहीं है।</small>
+          </div>
           <button disabled={loading} style={{ ...buttonStyle, background: "#6c5ce7", color: "#fff", width: "100%", opacity: loading ? .6 : 1 }}
             onClick={generateWebsite}>{loading ? "Generating..." : "✨ Generate Full Website with AI"}</button>
           <button disabled={loading} style={{ ...buttonStyle, width: "100%", marginTop: 8, opacity: loading ? .6 : 1 }}
