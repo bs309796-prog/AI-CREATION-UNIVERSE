@@ -119,3 +119,15 @@ STEP 010 remains **IN PROGRESS — NOT COMPLETE**. Preserve Version 1; do not ru
 - CMS list shows 0 saved articles; no article was created, edited, or published during this check.
 - This verifies the CMS read/load connection for the current website, not create/update/delete, category, public article rendering, or publishing workflows.
 - No production changes or database writes were requested or performed by this acceptance step.
+
+
+## User-confirmed Owner Inbox connectivity — 2026-12-17
+
+- On the Website Studio Preview, the user pressed **Refresh Inbox**.
+- The UI displayed the exact success message: `Inbox loaded: 0 message(s).`
+- This verifies the Owner Inbox refresh/read connectivity for Website ID `f7e81fc2-9d30-4d10-9ef5-4cca1aa432d7` in this Preview session.
+- The empty inbox is expected; no messages were created or modified.
+- No Owner Key was displayed or shared.
+- Scope limitation: this confirms the inbox list can be loaded, not message submission/receipt, retention expiry, CSV export, or backup recovery.
+- No production deployment or production data changes were made.
+
