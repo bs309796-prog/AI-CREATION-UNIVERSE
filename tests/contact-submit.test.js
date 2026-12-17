@@ -224,7 +224,8 @@ test("POST accepts the URL-encoded form used by exported websites", async () => 
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
       "Origin": "https://example.test",
-      "Accept": "text/html"
+      "Accept": "text/html",
+      "CF-Connecting-IP": "203.0.113.22"
     },
     body: form.toString()
   });
