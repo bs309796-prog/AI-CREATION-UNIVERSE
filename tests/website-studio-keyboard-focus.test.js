@@ -25,8 +25,11 @@ test("Owner Key dialog traps Tab and Shift+Tab within its enabled controls", () 
   assert.match(source, /if \(event\.key !== "Tab"\) return/);
   assert.match(source, /event\.shiftKey && \(document\.activeElement === first \|\| focusIsOutside\)/);
   assert.match(source, /!event\.shiftKey && \(document\.activeElement === last \|\| focusIsOutside\)/);
-  assert.match(source, /dialog\?\.addEventListener\("keydown", handleDialogKeyDown\)/);
-  assert.match(source, /dialog\?\.removeEventListener\("keydown", handleDialogKeyDown\)/);
+  assert.match(source, /document\.addEventListener\("keydown", handleDialogKeyDown, true\)/);
+  assert.match(source, /document\.removeEventListener\("keydown", handleDialogKeyDown, true\)/);
+  assert.match(source, /document\.addEventListener\("focusin", handleDialogFocusIn, true\)/);
+  assert.match(source, /document\.removeEventListener\("focusin", handleDialogFocusIn, true\)/);
+  assert.match(source, /if \(dialog && !dialog\.contains\(event\.target\)\)/);
 });
 
 test("Owner Key dialog restores focus to the control that opened it", () => {
