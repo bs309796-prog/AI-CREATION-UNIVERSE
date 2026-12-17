@@ -83,3 +83,18 @@ Added source-contract regression tests for keyboard alternatives to drag-and-dro
 ## Reorder-button accessible guidance follow-up — 2026-12-17
 
 A focused review found that the Move up buttons referenced the keyboard/touch reorder guidance, but the corresponding Move down buttons did not. Added the same `aria-describedby` guidance reference to both Page Move down and Section Move down buttons. Added two regression tests to verify all four up/down controls reference their respective help text. GitHub Actions run #50090236844 on commit `2985571d2a5034766b337b3c96f9b910b50d5d84` succeeded: 698 tests passed, 0 failed; production build passed; isolated Cloudflare Preview smoke passed, including Preview D1 health HTTP 200. This automated validation does not verify actual rendered keyboard traversal, focus order, or screen-reader output. WS-MICRO-040 remains IN PROGRESS.
+
+
+## Remaining manual acceptance checklist — WS-MICRO-040
+
+The source review and CI do not establish the real browser tab sequence. Complete this checklist in a real browser with a physical/Bluetooth keyboard before marking the step VERIFIED:
+
+1. Open the app and enter Website Studio using only Tab/Shift+Tab and Enter/Space; confirm the visible focus indicator is always apparent and no focus disappears.
+2. Traverse Quick Start, Tool Guide, diagnostics, toolbar actions, save/load/import/export controls, Media Library, and every visible editor panel in DOM order; confirm collapsed disclosures do not expose hidden descendants to Tab.
+3. Open Pages Manager and Layers/Structure; use the page/section select controls and Move up/Move down buttons without a pointer; verify disabled boundary controls are skipped and order changes correctly.
+4. In Preview, Tab to each selectable section and select with Enter and Space; confirm nested interactive controls retain their own keyboard behavior.
+5. Open the Owner Key dialog; confirm initial focus enters the input, Tab and Shift+Tab remain inside, Escape/Cancel behavior is understandable, and closing restores focus to the opener.
+6. Open each import/upload picker (JSON, HTML, ZIP, folder, media, section image/icon, custom font); test both selecting a file and cancelling, and confirm focus returns to a sensible visible control and the next Tab continues in order.
+7. Repeat at narrow/mobile viewport and check there is no keyboard trap outside intended dialogs, no clipped focus outline, and no inaccessible panel.
+
+Evidence required: browser/device name, keyboard used, pass/fail per item, and any defect details. Browser automation is not available in this connected environment, so this is intentionally left for real-device acceptance. Do not mark WS-MICRO-040 complete until all applicable items pass and failures are fixed/retested.
