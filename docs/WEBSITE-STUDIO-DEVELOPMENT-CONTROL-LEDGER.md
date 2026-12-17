@@ -3649,3 +3649,11 @@ At the end of every session append:
 - Final validation: GitHub Actions #50089888551, commit `2261c713ff85f5c6c3eaec3cd993a6b407fa6887`: 696 tests passed / 0 failed; Vite production build passed; isolated Preview smoke passed (app shell, built bundle, Preview D1 health HTTP 200).
 - Initial test attempts failed on incorrect assertions; assertions were corrected and the final run passed. Keep that history transparent.
 - Runtime manual Tab/Shift+Tab, reorder, dialog/file-picker focus and assistive-technology checks remain open. Step 040 remains IN PROGRESS; pointer not advanced.
+
+
+### WS-MICRO-040 reorder help association fix and CI — 2026-12-17
+
+- Source fix: Page and Section Move down buttons now reference the same reorder guidance as their Move up counterparts via `aria-describedby`.
+- Added two tests verifying all four reorder buttons reference the appropriate help text.
+- Run #50090236844 on commit `2985571d2a5034766b337b3c96f9b910b50d5d84`: 698 passed / 0 failed; build passed; isolated Preview smoke passed (Preview D1 health HTTP 200).
+- Automated validation only; manual browser keyboard and assistive-technology verification still pending. Step 040 remains IN PROGRESS.
