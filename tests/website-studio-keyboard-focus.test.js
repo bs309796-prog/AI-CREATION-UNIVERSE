@@ -96,3 +96,16 @@ test("Website Studio focus-visible treatment covers mobile and editor controls",
   assert.match(css, /\.website-studio-workspace :is\(button, input, textarea, select, a, \[tabindex\]\):focus-visible \{\s*outline: 3px solid #55d9f4 !important;/);
   assert.match(css, /outline-offset: 3px !important;/);
 });
+
+
+test("Visible section and font upload controls have accessible names", () => {
+  assert.match(source, /<label htmlFor="ws-section-image-upload">Upload section image<\/label>[\s\S]*?<input[\s\S]*?id="ws-section-image-upload"[\s\S]*?type="file"/);
+  assert.match(source, /<input ref=\{iconRef\} type="file" aria-label="Upload section icon"/);
+  assert.match(source, /<label htmlFor="ws-custom-font-upload">Upload Custom Font/);
+  assert.match(source, /<input id="ws-custom-font-upload" ref=\{customFontRef\} type="file" aria-label="Upload custom font"/);
+});
+
+test("Website Studio base form controls and buttons preserve minimum touch height", () => {
+  assert.match(source, /const inputStyle = \{[\s\S]*?minHeight: 46/);
+  assert.match(source, /const buttonStyle = \{[\s\S]*?minHeight: 44/);
+});
