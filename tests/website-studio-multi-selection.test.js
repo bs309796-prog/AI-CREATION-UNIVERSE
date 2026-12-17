@@ -51,7 +51,7 @@ test("adding, inserting and duplicating a section synchronize the active editor 
 });
 
 test("clicking a rendered preview section makes it the sole active selection", () => {
-  assert.match(editor, /<section key=\{section\.id\} onClick=\{\(\) => \{ setActiveSectionId\(section\.id\); setSelectedSectionIds\(\[section\.id\]\); \}\}/);
+  assert.match(editor, /<section key=\{section\.id\} tabIndex=\{0\} aria-label=\{`Select \\$\{section\.title \\|\\| section\.type\} section in Preview`\}\\s*onClick=\{\(\) => \{ setActiveSectionId\(section\.id\); setSelectedSectionIds\(\[section\.id\]\); \}\}/);
 });
 
 test("applying a template clears stale section selection", () => {
