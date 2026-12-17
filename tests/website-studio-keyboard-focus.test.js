@@ -70,3 +70,29 @@ test("Section reorder up and down controls both reference their keyboard guidanc
   assert.match(source, /aria-label=\{\x60Move \$\{section\.type\} section up\x60\} aria-describedby="ws-section-reorder-help"/);
   assert.match(source, /aria-label=\{\x60Move \$\{section\.type\} section down\x60\} aria-describedby="ws-section-reorder-help"/);
 });
+
+
+test("Hidden project import pickers are triggered by visible native toolbar buttons", () => {
+  for (const [ref, label] of [
+    ["importRef", "Import JSON"],
+    ["existingHtmlImportRef", "Import Existing HTML"],
+    ["existingZipImportRef", "Import Website ZIP"],
+    ["existingFolderImportRef", "Import Website Folder"],
+  ]) {
+    assert.match(source, new RegExp('<button[^>]*onClick=\\{\\(\\) => ' + ref + '\\.current\\?\\.click\\(\\)\\}[^>]*>' + label));
+    assert.match(source, new RegExp('<input ref=\\{' + ref + '\\} type="file"[^>]*hidden'));
+  }
+  assert.match(source, /<button[^>]*onClick=\{\(\) => mediaAssetRef\.current\?\.click\(\)\}/);
+});
+
+test("Website Studio mobile toolbar and reorder controls meet 44px touch-target minimum", async () => {
+  const css = await readFile(new URL("../src/style.css", import.meta.url), "utf8");
+  assert.match(css, /@media \(max-width: 700px\)[\s\S]*?\.ws-studio-toolbar button \{\s*min-height: 44px !important;\s*touch-action: manipulation;/);
+  assert.match(css, /\.studio-page-row > button,[\s\S]*?\.studio-section-row > button \{\s*min-height: 44px !important;\s*touch-action: manipulation;/);
+});
+
+test("Website Studio focus-visible treatment covers mobile and editor controls", async () => {
+  const css = await readFile(new URL("../src/style.css", import.meta.url), "utf8");
+  assert.match(css, /\.website-studio-workspace :is\(button, input, textarea, select, a, \[tabindex\]\):focus-visible \{\s*outline: 3px solid #55d9f4 !important;/);
+  assert.match(css, /outline-offset: 3px !important;/);
+});
