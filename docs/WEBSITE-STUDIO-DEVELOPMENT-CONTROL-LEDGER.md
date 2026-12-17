@@ -3194,12 +3194,12 @@ At the end of every session append:
 
 ## WS-MICRO-040 — keyboard navigation/accessibility checkpoint (2026-12-17)
 
-- Active branch: `website-studio-step1-editor-accessibility`; source head validated: `ac6948736c8df6be45448d148e8652196e0558b2`.
-- Latest Actions run: [50092943687](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50092943687) — SUCCESS.
-- Automated tests: **703 passed, 0 failed, 0 skipped** (verified from job log, not inferred from prior chat).
+- Active branch: `website-studio-step1-editor-accessibility`; source change: `6021e83b03c00f3bc95975ffc0df53309d6ac316`; latest test/documentation head: `fd68484d57e30eeefcc76377405aedc4acede429`.
+- Latest Actions run: [50094245889](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50094245889) — SUCCESS.
+- Automated tests: **707 passed, 0 failed, 0 skipped** (verified from job log, not inferred from prior chat).
 - Vite production asset build: SUCCESS. Initial JavaScript gzip 89.24 KiB / 250 KiB target; Website Studio lazy chunk 129.97 KiB / 350 KiB target.
 - Cloudflare isolated Preview smoke: SUCCESS; app shell and built bundle present; Preview API/D1 health HTTP 200.
-- Source coverage in this workstream includes visible focus styling, dialog focus handling, keyboard-operable reorder/preview section controls, accessible labels/help references, import/upload controls and mobile touch-target source checks.
+- Source coverage in this workstream includes visible focus styling, dialog focus handling, keyboard-operable reorder/preview section controls (including Layers & Structure page/section reorder help references), accessible labels/help references, import/upload controls and mobile touch-target source checks.
 - **Not verified:** real keyboard-only traversal and focus order in a live browser; dialog tab cycling/focus restoration with actual keyboard; screen-reader/TalkBack announcements; real Android touch interaction and file-picker select/cancel focus return. Automated source-contract tests do not prove these behaviors.
 - Owner confirmed no physical keyboard is available. No purchase or paid service is required or recommended.
 - **Status: IMPLEMENTED + AUTOMATED VERIFIED; MANUAL ACCESSIBILITY ACCEPTANCE PENDING. WS-MICRO-040 is NOT marked DONE.** Do not start WS-MICRO-041 until the remaining manual acceptance is completed or the owner explicitly approves a revised acceptance scope.
