@@ -3269,6 +3269,12 @@ export default function WebsiteStudio({ onBack }) {
             beginOwnerKeyReentry(projectId);
             throw new Error("इस Cloud Project का original Owner Key verify करें, फिर action दोबारा चलाएँ।");
           }
+          // First Cloud Save must be allowed to create the project. The server
+          // validates the supplied key atomically: new IDs are created with its
+          // hash; existing IDs still require a matching stored hash. Calling
+          // verify_owner_key before first save can never succeed because no row
+          // exists yet.
+          if (action === "save") return identity.ownerKey;
           return verifyAndCacheOwnerCredential(projectId, identity.ownerKey);
         }
       });
@@ -3290,6 +3296,9 @@ export default function WebsiteStudio({ onBack }) {
       throw new Error(data.error || `Cloud project ${action} failed (HTTP ${response.status}).`);
     }
     if (action === "save") {
+      if (identity.ownerKey && !getOwnerCredential(identity.projectId)) {
+        setOwnerCredential(identity.projectId, identity.ownerKey);
+      }
       rememberCloudProject(extra.project || identity, extra.projectName || projectName);
       setInboxActivated(true);
     }
