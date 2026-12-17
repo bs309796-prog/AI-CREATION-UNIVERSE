@@ -69,7 +69,7 @@
 - [x] WS-MICRO-017 — Define completion evidence fields for source, CI, Preview, device, security and owner acceptance. Evidence: `docs/WEBSITE-STUDIO-COMPLETION-EVIDENCE-TEMPLATE.md` on working branch `ws-micro-016-defect-origin-crosswalk`; template commit `db13a125e9d661cdd6d8e237318bb3b7280211cf`; linked from granular register and control ledger. Read-back confirmed all six evidence gates and explicit missing-evidence rules.
 - [x] WS-MICRO-018 — Define statuses: NOT STARTED, IN PROGRESS, IMPLEMENTED-UNVERIFIED, CI-VERIFIED, RUNTIME-PENDING, BLOCKED, DONE, N/A with reason. Evidence: canonical status key expanded in `docs/WEBSITE-STUDIO-GRANULAR-MASTER-TASK-REGISTER.md` (commit `2e598c3262ab62b6ed74df6f2a0a0a9ed6316fde`) and recorded in the control ledger. Read-back verified all required statuses plus REOPENED and the rule that CI/source alone never establishes DONE.
 - [x] WS-MICRO-019 — Set the authoritative next-step pointer and append-only update rules. Evidence: operating rules 13–16 define pointer fields, GitHub read-back before advancement, active-ledger synchronization and append-only history.
-- [ ] WS-MICRO-020 — Verify the saved plan and checkpoint are readable from GitHub audit branch.
+- [x] WS-MICRO-020 — Verify the saved plan and checkpoint are readable from GitHub audit branch. Evidence: fetched and read back the canonical plan, prior Checkpoint 100 and new `docs/ACU-AUDIT-CHECKPOINT-101-2026-12-17.md` from `acu-master-audit-2026-12-14`; Checkpoint 101 blob SHA `baf5e5aa45b183466c0be9df8c88ce65ebc730b9`.
 
 ## B. Editor UX, help and operational states
 
@@ -398,12 +398,18 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - No task IDs were renumbered or skipped. Documentation-only; no application, Preview, Production, D1, secrets, DNS, paid resources or Nexus resources changed.
 - WS-MICRO-019 complete. Next: WS-MICRO-020.
 
+## WS-MICRO-020 completion record — 2026-12-17
+
+- Read back the canonical plan, prior Checkpoint 100 and new Checkpoint 101 from audit branch `acu-master-audit-2026-12-14`.
+- New checkpoint: `docs/ACU-AUDIT-CHECKPOINT-101-2026-12-17.md`, blob SHA `baf5e5aa45b183466c0be9df8c88ce65ebc730b9`; creation commit `9ef3ca156aff35797756123ec944df5748cd0e2b`.
+- WS-MICRO-020 is complete. Next uncompleted step: WS-MICRO-021.
+
 ## Current pointer and append-only progress log
 
-- **Next uncompleted step:** `WS-MICRO-020` — verify the saved plan and checkpoint are readable from GitHub audit branch. WS-MICRO-011–019 are complete in the original plan and are not being repeated.
-- **Current step:** WS-MICRO-019 DONE — canonical pointer fields, synchronization and append-only update protocol defined.
-- **Last completed step:** WS-MICRO-019 (pointer and append-only protocol saved).
-- **Last updated:** 17 December 2026 (WS-MICRO-019 pointer protocol defined; documentation-only; feature statuses unchanged).
+- **Next uncompleted step:** `WS-MICRO-021` — audit editor shell routes and navigation against the intended creator journey. WS-MICRO-011–020 are complete in the original plan and are not being repeated.
+- **Current step:** WS-MICRO-020 DONE — canonical plan and checkpoints 100/101 fetched and read back from the GitHub audit branch.
+- **Last completed step:** WS-MICRO-020 (plan and checkpoint readability verified).
+- **Last updated:** 17 December 2026 (WS-MICRO-020 plan/checkpoint read-back verified; documentation-only; feature statuses unchanged).
 - **Evidence log:** no new implementation or product acceptance work was performed by creating this plan.
 
 | Date | Step | Result | Evidence / commit | Next pointer |
