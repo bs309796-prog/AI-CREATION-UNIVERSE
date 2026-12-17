@@ -3541,3 +3541,11 @@ At the end of every session append:
 - Existing destructive-action acceptance tests inspected, not executed. Gaps: permanent article/message prompts omit recovery expectations; custom font removal copy may not explain theme effect; most confirmation cancellations have no diagnostic event.
 - No source changes, no runtime/device acceptance. Next WS-MICRO-034 — verify confirmation dialogs identify the exact affected resource.
 - Plan pointer update commit: `84190204c5f74c888d878c1f54d530d11a9a03e1`. No Production/main merge/deploy, D1, Cloudflare settings/secrets/DNS, paid resources or Nexus resources changed.
+
+## 2026-12-17 — WS-MICRO-034 exact confirmation target audit
+
+- Added `docs/WEBSITE-STUDIO-CONFIRMATION-RESOURCE-IDENTITY-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; commit `c2db97400a801ad64486a8a667868e3ee9ff640c`.
+- Exact labels exist for local saved project, media asset and domains. Generic confirmation targets remain for page/section, cloud project, categories/article, product/order, Owner Inbox message, template and shared release; version prompts identify version number only.
+- Existing destructive-action acceptance tests inspected, not executed. No source changes or runtime/device acceptance.
+- Plan pointer updated on `acu-master-audit-2026-12-14`, commit `cca85ef17234d28ea9a3f36333641ed602e79fe7`. Next WS-MICRO-035 — verify cancel actions preserve data and do not partially mutate state.
+- No Production/main merge/deploy, D1, Cloudflare settings/secrets/DNS, paid resources or Nexus resources changed.
