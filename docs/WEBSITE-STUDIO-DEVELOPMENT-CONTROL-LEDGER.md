@@ -3558,3 +3558,12 @@ At the end of every session append:
 - Gaps: broad confirm=false runtime simulation, reusable-component cancellation diagnostics and Android/desktop manual cancellation acceptance remain open.
 - Plan pointer update commit: `14cf2cfe6a72aa69741881fdf1c169c9be8e421a`. Last completed WS-MICRO-035; next WS-MICRO-036 — verify empty/loading/success/warning/error/recovery states for all major panels.
 - No Production/main merge/deploy, D1, Cloudflare settings/secrets/DNS, paid resources or Nexus resources changed.
+
+## 2026-12-17 — WS-MICRO-036 major panel UI state audit
+
+- Added `docs/WEBSITE-STUDIO-MAJOR-PANEL-UI-STATE-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; commit `3b994cfb3a71ae16e4f82a7997c5463a3e3e5c8b`.
+- Mapped empty/loading/success/warning/error/recovery states across AI Generator, Quality Check, Media Library, Pages/Layers, reusable components, local/cloud project lists, Blog CMS, Store Manager, Owner Inbox, Shared Releases and Live Preview.
+- Inspected workflow-feedback, diagnostics, AI quality/generation and project-library empty-state test coverage; tests not executed.
+- Gaps: no explicit zero-page/invalid-active-page fallback; Live Preview has no observable render-failure state; local storage errors can be console-only; Media Library and reusable-component state transitions need focused coverage.
+- No application source changes, no runtime/device acceptance, no Preview/Production deployment. Next: WS-MICRO-037 — verify Quick Start instructions match current controls.
+- Master plan pointer commit: `0dad9cdd3ca49112480365f955a14743fc568492`. No Production/main merge/deploy, D1, Cloudflare settings/secrets/DNS, paid resources or Nexus resources changed.
