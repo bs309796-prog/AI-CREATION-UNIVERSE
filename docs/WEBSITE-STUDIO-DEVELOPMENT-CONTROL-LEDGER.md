@@ -3463,3 +3463,14 @@ At the end of every session append:
 - No test execution or Preview/browser/device/screen-reader acceptance is claimed. Final integrated failure injection and exact-head CI remain required.
 - No app source, user data, Production/D1, Cloudflare settings/secrets/DNS, paid resource or Nexus resource changed.
 - **WS-MICRO-025 audit deliverable complete.** Next: WS-MICRO-026 — verify load success feedback and project identity preservation.
+
+
+## 2026-12-17 — WS-MICRO-026 load success and project identity audit
+
+- Inspected local `loadProject()`, project-library `openSavedProject()`, cloud `loadCloudProject()`, account-load effect and cloud-history loader in `src/WebsiteStudio.jsx`.
+- Confirmed source normalizes saved/returned content while retaining its Website ID, clears transient Owner Key from editor payload, resets editor history, selects the first page and emits success feedback after editor replacement.
+- Located adjacent cloud API coverage in `tests/cloud-project.test.js`; no direct client-level regression test for exact Website ID preservation across local quick-load/library open/cloud load was identified.
+- Audit saved as `docs/WEBSITE-STUDIO-LOAD-SUCCESS-IDENTITY-AUDIT.md`, commit `dda2c7661c50f1465dd6624edd9ee2c17f82e05c`; linked from granular register in commit `c280a2898e1fe96bd6578e0f664336e8cd52c850`.
+- Client identity tests, failed-load non-replacement, exact-head CI and Preview/browser/device/screen-reader acceptance remain open for final integrated validation. No tests executed here.
+- No user project, Production/D1, Cloudflare settings/secrets/DNS, paid resource or Nexus resource changed.
+- **WS-MICRO-026 source audit complete with client regression gaps recorded.** Next: WS-MICRO-027 — verify load failure leaves the current project intact.
