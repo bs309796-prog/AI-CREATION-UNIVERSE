@@ -34,3 +34,14 @@ test("Owner Key dialog restores focus to the control that opened it", () => {
   assert.match(source, /returnTarget\?\.isConnected/);
   assert.match(source, /returnTarget\.focus\(\{ preventScroll: true \}\)/);
 });
+
+test("Preview sections can be selected with Enter and Space without hijacking nested controls", () => {
+  assert.match(source, /<section key=\{section\.id\} tabIndex=\{0\} aria-label=\{\x60Select \$\{section\.title \|\| section\.type\} section in Preview\x60\}/);
+  assert.match(source, /onKeyDown=\{event => \{\s*if \(event\.target !== event\.currentTarget\) return;\s*if \(event\.key === "Enter" \|\| event\.key === " "\)/);
+  assert.match(source, /event\.preventDefault\(\);\s*setActiveSectionId\(section\.id\);\s*setSelectedSectionIds\(\[section\.id\]\);/);
+});
+
+test("Website Studio source contains no positive tabIndex overrides", () => {
+  const values = [...source.matchAll(/tabIndex\s*=\s*\{([^}]+)\}/g)].map(match => match[1].trim());
+  assert.ok(values.every(value => value === "-1" || value === "0"), "positive tabIndex values disrupt natural keyboard order: " + values.join(", "));
+});
