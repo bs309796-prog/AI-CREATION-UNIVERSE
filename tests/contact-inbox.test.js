@@ -143,7 +143,7 @@ test("owner inbox claim is idempotent for the same private key", async () => {
   assert.equal(data.success, true);
 });
 
-test("owner inbox claim rejects an already claimed project with another key", async () => {
+test("owner inbox claim rejects a key that differs from the saved cloud owner", async () => {
   const { db, cloudProjects } = makeDb();
   cloudProjects.set(PROJECT_ID, { owner_key_hash: await sha256Hex(OWNER_KEY) });
   await claimInbox({
@@ -158,7 +158,7 @@ test("owner inbox claim rejects an already claimed project with another key", as
     }),
     env: { DB: db }
   });
-  assert.equal(response.status, 409);
+  assert.equal(response.status, 401);
 });
 
 
