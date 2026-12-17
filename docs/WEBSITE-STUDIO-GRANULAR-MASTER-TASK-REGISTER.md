@@ -23,11 +23,19 @@
 
 ## Status key and initial confidence
 
-- **IMPLEMENTED — UNVERIFIED (historical source record):** prior plans/history say source exists, but current-head verification is outstanding.
-- **IN PROGRESS:** current active work or audit.
-- **PENDING:** no sufficient implementation evidence in current record.
-- **BLOCKED:** dependency/approval prevents safe completion.
-- All initial entries are provisional until task-by-task audit links exact current source commits and test evidence.
+Use the following canonical status meanings for new updates. Historical labels already present in older rows are preserved; do not silently rewrite historical status text.
+
+- **NOT STARTED** (legacy register alias: **PENDING**): no implementation or verification work has begun for this task, or no evidence has been collected yet.
+- **IN PROGRESS**: active implementation, audit, or acceptance work is underway.
+- **IMPLEMENTED — UNVERIFIED** (alias: **IMPLEMENTED-UNVERIFIED**): relevant source implementation is identified, but required exact-head CI and/or applicable runtime, device, security, or owner gates have not all been evidenced.
+- **CI-VERIFIED**: the exact candidate SHA has a successful automated workflow with test counts, build and applicable audit results recorded. This status alone does not imply Preview, live-provider, browser/device, security acceptance, or owner approval.
+- **RUNTIME-PENDING**: implementation and any available automated checks are recorded, but required Preview/API/provider/browser/device/assistive-technology runtime acceptance remains incomplete. Preserve the CI result separately; CI-VERIFIED and runtime-pending are distinct evidence facts, not proof of overall completion.
+- **BLOCKED**: a named dependency, safety boundary, unavailable environment, or explicit owner approval prevents the next required action. Record the blocker and safe prerequisite.
+- **DONE**: every applicable source, exact-head CI, Preview/runtime, browser/device, security/privacy, defect/retest, and owner-acceptance gate has evidence; any N/A gate has a reason; no unresolved blocking defect remains. Source presence or a green CI run alone never qualifies.
+- **N/A (with reason)**: the requirement genuinely does not apply to this task; document the reason and keep the original task ID.
+- **REOPENED**: a previously accepted task is reopened only for a reproduced defect/regression, changed requirement, or explicitly scheduled acceptance that invalidates prior evidence.
+
+For legacy rows, map **PENDING → NOT STARTED**, **IMPLEMENTED — UNVERIFIED → IMPLEMENTED — UNVERIFIED**, and historical CI/runtime labels to the evidence they actually establish. Never promote a task to DONE by inference. Keep CI, Preview/runtime, device, security/privacy and owner acceptance as separate evidence gates.
 
 ## Owner-facing stages (not the full task count)
 
