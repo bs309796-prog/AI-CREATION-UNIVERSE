@@ -244,6 +244,53 @@ test("cloud save creates a private project and first version", async () => {
   assert.ok(sessions.includes("first-primary"));
 });
 
+test("recovery cloud copy creates an independent first version and leaves the original untouched", async () => {
+  const { db, projects, versions, contactOwners } = makeDatabase();
+  const originalResponse = await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+    env: { DB: db }
+  });
+  assert.equal(originalResponse.status, 201);
+  const originalProject = structuredClone(projects.get(PROJECT_ID));
+  const originalVersions = structuredClone(versions.get(PROJECT_ID));
+  const originalInboxOwner = structuredClone(contactOwners.get(PROJECT_ID));
+
+  const copyId = "223e4567-e89b-42d3-a456-426614174000";
+  const copyKey = "abcdefghijklmnopqrstuvwxyz_0123456789-ABCDEFGH";
+  const copyProject = {
+    ...PROJECT,
+    projectId: copyId,
+    ownerKey: copyKey,
+    name: "Demo Site Copy",
+    publishedUrl: "",
+    hostingProvider: "pages",
+    customDomain: null,
+    sharedDomain: null
+  };
+  const copyResponse = await onRequestPost({
+    request: makeRequest({
+      action: "save",
+      projectId: copyId,
+      ownerKey: copyKey,
+      projectName: "Demo Project Copy",
+      project: copyProject
+    }),
+    env: { DB: db }
+  });
+  const copyData = await copyResponse.json();
+
+  assert.equal(copyResponse.status, 201);
+  assert.equal(copyData.version, 1);
+  assert.equal(projects.get(copyId).current_version, 1);
+  assert.notEqual(projects.get(copyId).owner_key_hash, projects.get(PROJECT_ID).owner_key_hash);
+  assert.equal(JSON.parse(projects.get(copyId).project_json).ownerKey, undefined);
+  assert.equal(versions.get(copyId).length, 1);
+  assert.equal(contactOwners.get(copyId).site_name, "Demo Site Copy");
+  assert.deepEqual(projects.get(PROJECT_ID), originalProject);
+  assert.deepEqual(versions.get(PROJECT_ID), originalVersions);
+  assert.deepEqual(contactOwners.get(PROJECT_ID), originalInboxOwner);
+});
+
 test("concurrent cloud saves return the version committed by their own atomic batch", async () => {
   const { db, projects, versions } = makeDatabase();
   const initial = await onRequestPost({
