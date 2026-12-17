@@ -17,7 +17,7 @@ function makeQuotaDb() {
 function makeRequest(body) {
   return new Request("https://example.test/api/generate", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.20" },
     body: JSON.stringify(body)
   });
 }
