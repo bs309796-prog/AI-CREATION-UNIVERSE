@@ -22,6 +22,10 @@
 10. Before creating a new Preview deployment, reconcile the known Preview DB binding drift and prove Production D1 isolation.
 11. Scope reconciliation sources: the owner-supplied full `AI CREATION UNIVERSE — ZERO TO FINAL MASTER DEVELOPMENT ROADMAP` dated 25-Nov-2026 (pasted in conversation on 14-Dec-2026), the four-part Global Master Development Roadmap, Unified Master Roadmap v1.1, Product Plan v2.0 and detailed Website Studio documents. The 25-Nov source was supplied in conversation, not as a repository file; the exact supplied text was compared for Website Studio requirements.
 12. Keep a single current pointer in this file and the latest checkpoint. If a new chat opens, inspect this file and latest checkpoint first.
+13. The authoritative pointer must state last completed ID, current active ID, next unchecked ID, and exact plan branch/revision; never infer it from chat text or stale summaries.
+14. Advance only after committing and reading back the deliverable from GitHub. Append a dated record with result, evidence commits, branch, limitations, and next pointer; never overwrite old entries.
+15. This audit-branch plan is the canonical sequential pointer. The active development Control Ledger must mirror the same last-completed and next-uncompleted IDs; reconcile any mismatch before continuing.
+16. Never renumber, reuse, skip, or invent WS-MICRO IDs. Preserve completed IDs and resume at the earliest unchecked step; document any dependency-based resequence explicitly.
 
 ## Baseline and status truth
 
@@ -64,7 +68,7 @@
 - [x] WS-MICRO-016 — Create a defect-to-originating-task cross-reference. Evidence: `docs/WEBSITE-STUDIO-DEFECT-ORIGIN-TASK-CROSSWALK.md` on working branch `ws-micro-016-defect-origin-crosswalk`; crosswalk commit `a6b39d72e8b1572a0eab04962db1dd1080a84f74`; linked from the granular register and recorded in the control ledger. Five historical findings are linked to WS-006; test-only assertion drift is distinguished from product defects; ZIP `ERR_FILE_NOT_FOUND` remains unconfirmed. No feature task status changed.
 - [x] WS-MICRO-017 — Define completion evidence fields for source, CI, Preview, device, security and owner acceptance. Evidence: `docs/WEBSITE-STUDIO-COMPLETION-EVIDENCE-TEMPLATE.md` on working branch `ws-micro-016-defect-origin-crosswalk`; template commit `db13a125e9d661cdd6d8e237318bb3b7280211cf`; linked from granular register and control ledger. Read-back confirmed all six evidence gates and explicit missing-evidence rules.
 - [x] WS-MICRO-018 — Define statuses: NOT STARTED, IN PROGRESS, IMPLEMENTED-UNVERIFIED, CI-VERIFIED, RUNTIME-PENDING, BLOCKED, DONE, N/A with reason. Evidence: canonical status key expanded in `docs/WEBSITE-STUDIO-GRANULAR-MASTER-TASK-REGISTER.md` (commit `2e598c3262ab62b6ed74df6f2a0a0a9ed6316fde`) and recorded in the control ledger. Read-back verified all required statuses plus REOPENED and the rule that CI/source alone never establishes DONE.
-- [ ] WS-MICRO-019 — Set the authoritative next-step pointer and append-only update rules.
+- [x] WS-MICRO-019 — Set the authoritative next-step pointer and append-only update rules. Evidence: operating rules 13–16 define pointer fields, GitHub read-back before advancement, active-ledger synchronization and append-only history.
 - [ ] WS-MICRO-020 — Verify the saved plan and checkpoint are readable from GitHub audit branch.
 
 ## B. Editor UX, help and operational states
@@ -388,12 +392,18 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - Historical row statuses and task IDs were preserved; no task was promoted to DONE. Documentation-only; no app code, tests, Preview, Production, D1, secrets, DNS, paid resources or Nexus resources changed.
 - WS-MICRO-018 is complete. Next uncompleted micro-step: WS-MICRO-019.
 
+## WS-MICRO-019 completion record — 2026-12-17
+
+- Added rules 13–16 defining the canonical pointer, read-back-before-advance, active-ledger synchronization and append-only history.
+- No task IDs were renumbered or skipped. Documentation-only; no application, Preview, Production, D1, secrets, DNS, paid resources or Nexus resources changed.
+- WS-MICRO-019 complete. Next: WS-MICRO-020.
+
 ## Current pointer and append-only progress log
 
-- **Next uncompleted step:** `WS-MICRO-019` — set the authoritative next-step pointer and append-only update rules. WS-MICRO-011–018 are complete in the original plan and are not being repeated.
-- **Current step:** WS-MICRO-018 DONE — canonical task statuses and evidence boundaries defined; historical row statuses preserved.
-- **Last completed step:** WS-MICRO-018 (status taxonomy saved and read-back verified).
-- **Last updated:** 17 December 2026 (WS-MICRO-018 status taxonomy saved and read-back verified; documentation-only; feature statuses unchanged).
+- **Next uncompleted step:** `WS-MICRO-020` — verify the saved plan and checkpoint are readable from GitHub audit branch. WS-MICRO-011–019 are complete in the original plan and are not being repeated.
+- **Current step:** WS-MICRO-019 DONE — canonical pointer fields, synchronization and append-only update protocol defined.
+- **Last completed step:** WS-MICRO-019 (pointer and append-only protocol saved).
+- **Last updated:** 17 December 2026 (WS-MICRO-019 pointer protocol defined; documentation-only; feature statuses unchanged).
 - **Evidence log:** no new implementation or product acceptance work was performed by creating this plan.
 
 | Date | Step | Result | Evidence / commit | Next pointer |
