@@ -227,3 +227,29 @@ test("journal cleanup failure retains rollback data and next recovery restores o
   assert.deepEqual(recoverOwnerStorageMigration(storage), { recovered: true, restoredKeys: 1 });
   assert.equal(storage.getItem("current"), original);
 });
+
+
+test("refuses duplicate journal keys before restoring any source", () => {
+  const original = JSON.stringify({ ownerKey: "secret" });
+  const journal = JSON.stringify({
+    version: 1,
+    entries: [
+      { key: "current", original, replacement: "{}" },
+      { key: "current", original: "{}", replacement: original }
+    ]
+  });
+  const storage = memoryStorage({
+    current: "{}",
+    [OWNER_STORAGE_MIGRATION_JOURNAL_KEY]: journal
+  });
+  assert.throws(() => recoverOwnerStorageMigration(storage), /journal is invalid/);
+  assert.equal(storage.getItem("current"), "{}");
+  assert.equal(storage.getItem(OWNER_STORAGE_MIGRATION_JOURNAL_KEY), journal);
+});
+
+test("refuses an empty journal without clearing it", () => {
+  const journal = JSON.stringify({ version: 1, entries: [] });
+  const storage = memoryStorage({ [OWNER_STORAGE_MIGRATION_JOURNAL_KEY]: journal });
+  assert.throws(() => recoverOwnerStorageMigration(storage), /journal is invalid/);
+  assert.equal(storage.getItem(OWNER_STORAGE_MIGRATION_JOURNAL_KEY), journal);
+});
