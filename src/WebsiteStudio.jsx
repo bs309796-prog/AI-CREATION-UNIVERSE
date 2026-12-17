@@ -1685,6 +1685,11 @@ export default function WebsiteStudio({ onBack }) {
   const existingHtmlImportRef = useRef(null);
   const existingZipImportRef = useRef(null);
   const existingFolderImportRef = useRef(null);
+  const importProjectButtonRef = useRef(null);
+  const importHtmlButtonRef = useRef(null);
+  const importZipButtonRef = useRef(null);
+  const importFolderButtonRef = useRef(null);
+  const uploadMediaButtonRef = useRef(null);
   const previewFrameRef = useRef(null);
   const imageRef = useRef(null);
   const iconRef = useRef(null);
@@ -4801,19 +4806,19 @@ export default function WebsiteStudio({ onBack }) {
         <button style={buttonStyle} onClick={loadCloudHistory} disabled={cloudLoading}>Cloud Versions</button>
         <button style={buttonStyle} onClick={() => { const next = !showHistory; setShowHistory(next); if (next) loadVersionHistory(); }}>Local History</button>
         <button style={buttonStyle} onClick={downloadProjectJSON} title="Exports a private backup that includes the Owner Key">Export Private JSON</button>
-        <button style={buttonStyle} onClick={() => importRef.current?.click()}>Import JSON</button>
-        <button style={buttonStyle} onClick={() => existingHtmlImportRef.current?.click()}>Import Existing HTML</button>
-        <button style={buttonStyle} onClick={() => existingZipImportRef.current?.click()}>Import Website ZIP</button>
-        <button style={buttonStyle} onClick={() => existingFolderImportRef.current?.click()}>Import Website Folder</button>
+        <button ref={importProjectButtonRef} type="button" style={buttonStyle} onClick={() => importRef.current?.click()}>Import JSON</button>
+        <button ref={importHtmlButtonRef} type="button" style={buttonStyle} onClick={() => existingHtmlImportRef.current?.click()}>Import Existing HTML</button>
+        <button ref={importZipButtonRef} type="button" style={buttonStyle} onClick={() => existingZipImportRef.current?.click()}>Import Website ZIP</button>
+        <button ref={importFolderButtonRef} type="button" style={buttonStyle} onClick={() => existingFolderImportRef.current?.click()}>Import Website Folder</button>
         <button style={{ ...buttonStyle, background: "#6c5ce7", color: "#fff" }} onClick={exportWebsite}>Export Website ZIP</button>
         <button style={{ ...buttonStyle, background: "#0f766e", color: "#fff" }} onClick={publishWebsite} disabled={cloudLoading}>{cloudLoading ? "Publishing..." : "Publish / Update Website"}</button>
         {website.hostingProvider === "shared" && <button style={buttonStyle} onClick={loadSharedReleases} disabled={sharedReleaseLoading || cloudLoading}>{sharedReleaseLoading ? "Loading releases..." : "Shared Release History"}</button>}
         <button style={buttonStyle} onClick={runWebsiteAudit}>Pre-publish Quality Check</button>
-        <input ref={importRef} type="file" accept=".json,application/json" hidden onChange={importProject} />
-        <input ref={existingHtmlImportRef} type="file" accept=".html,.htm,text/html" hidden onChange={importExistingHTML} />
-        <input ref={existingZipImportRef} type="file" accept=".zip,application/zip" hidden onChange={importExistingWebsiteZip} />
-        <input ref={existingFolderImportRef} type="file" accept=".html,.htm,.css,.png,.jpg,.jpeg,.gif,.webp,.woff,.woff2,.ttf,.otf" webkitdirectory="" directory="" multiple hidden onChange={importExistingWebsiteFolder} />
-        <input ref={mediaAssetRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={uploadMediaLibraryAsset} />
+        <input ref={importRef} type="file" accept=".json,application/json" hidden onChange={event => { importProject(event); importProjectButtonRef.current?.focus({ preventScroll: true }); }} onCancel={() => importProjectButtonRef.current?.focus({ preventScroll: true })} />
+        <input ref={existingHtmlImportRef} type="file" accept=".html,.htm,text/html" hidden onChange={event => { importExistingHTML(event); importHtmlButtonRef.current?.focus({ preventScroll: true }); }} onCancel={() => importHtmlButtonRef.current?.focus({ preventScroll: true })} />
+        <input ref={existingZipImportRef} type="file" accept=".zip,application/zip" hidden onChange={event => { importExistingWebsiteZip(event); importZipButtonRef.current?.focus({ preventScroll: true }); }} onCancel={() => importZipButtonRef.current?.focus({ preventScroll: true })} />
+        <input ref={existingFolderImportRef} type="file" accept=".html,.htm,.css,.png,.jpg,.jpeg,.gif,.webp,.woff,.woff2,.ttf,.otf" webkitdirectory="" directory="" multiple hidden onChange={event => { importExistingWebsiteFolder(event); importFolderButtonRef.current?.focus({ preventScroll: true }); }} onCancel={() => importFolderButtonRef.current?.focus({ preventScroll: true })} />
+        <input ref={mediaAssetRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={event => { uploadMediaLibraryAsset(event); uploadMediaButtonRef.current?.focus({ preventScroll: true }); }} onCancel={() => uploadMediaButtonRef.current?.focus({ preventScroll: true })} />
       </div>
 
       {showMediaLibrary && <section className="studio-panel" aria-labelledby="ws-media-library-heading" style={{ marginBottom: 14 }}>
@@ -4825,7 +4830,7 @@ export default function WebsiteStudio({ onBack }) {
           <input aria-label="Search media library" style={inputStyle} value={mediaSearch} onChange={event => setMediaSearch(event.target.value)} placeholder="Search name, alt text or folder" />
           <select aria-label="Filter media type" style={inputStyle} value={mediaTypeFilter} onChange={event => setMediaTypeFilter(event.target.value)}><option value="all">All media types</option><option value="image">Images</option><option value="icon">Icons</option><option value="font">Fonts</option><option value="video">Videos</option><option value="audio">Audio</option></select>
           <select aria-label="Filter media folder" style={inputStyle} value={mediaFolderFilter} onChange={event => setMediaFolderFilter(event.target.value)}><option value="all">All folders</option>{mediaFolders.map(folder => <option key={folder} value={folder}>{folder}</option>)}</select>
-          <button type="button" style={buttonStyle} onClick={() => mediaAssetRef.current?.click()}>Upload to Media Library</button>
+          <button ref={uploadMediaButtonRef} type="button" style={buttonStyle} onClick={() => mediaAssetRef.current?.click()}>Upload to Media Library</button>
           <select aria-label="Media URL type" style={inputStyle} value={mediaUrlType} onChange={event => setMediaUrlType(event.target.value)}><option value="image">Image URL</option><option value="video">Video URL</option><option value="audio">Audio URL</option></select>
           <input aria-label="Secure media URL" style={inputStyle} value={mediaUrlDraft} onChange={event => setMediaUrlDraft(event.target.value)} placeholder="https://example.com/media-file" />
           <button type="button" style={buttonStyle} onClick={addMediaUrlToLibrary}>Add HTTPS URL</button>
