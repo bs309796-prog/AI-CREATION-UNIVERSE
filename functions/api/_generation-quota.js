@@ -94,7 +94,8 @@ export async function consumeGenerationQuota({ db, request, salt, now = new Date
 
   // Cloudflare overwrites this header at the edge. Never fall back to a client-controlled
   // X-Forwarded-For value, which would let callers rotate identities to evade the limit.
-  const clientIp = request.headers.get("CF-Connecting-IP") || "unknown-client";
+  const clientIp = String(request.headers.get("CF-Connecting-IP") || "").trim();
+  if (!clientIp) return { allowed: false, unavailable: true, scope: "network" };
   const ipHash = await hashIdentifier(clientIp, salt || "acu-generation-v1");
   const day = utcDay(now);
   const updatedAt = now.toISOString();
