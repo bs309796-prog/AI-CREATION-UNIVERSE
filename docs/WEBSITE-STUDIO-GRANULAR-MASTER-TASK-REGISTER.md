@@ -235,6 +235,10 @@ Every defect receives a permanent `WS-BUG-###` ID with: originating task ID, sev
 - Production main/D1/deployment: no change from the history/ledger documentation commits.
 - Exact next action: refresh PR/head/Cloudflare Preview and inspect the build failure; reconcile the complete task register against all original plans/source/tests; then select the earliest not-DONE task based on dependency order. Do not simply start at WS-ED-001 or recreate already implemented features.
 
+## Load success and identity evidence
+
+Source-level audit: `docs/WEBSITE-STUDIO-LOAD-SUCCESS-IDENTITY-AUDIT.md` (WS-MICRO-026, 17-Dec-2026). Local quick-load, project-library open and cloud load preserve the returned/saved Website ID through normalization and emit success feedback after editor replacement. A direct client-level regression test for exact ID preservation was not identified; add it and failed-load non-replacement coverage in final integrated validation.
+
 ## Save validation and recovery evidence
 
 Source-level audit: `docs/WEBSITE-STUDIO-SAVE-VALIDATION-RECOVERY-AUDIT.md` (WS-MICRO-025, 17-Dec-2026). It maps empty-name validation, overwrite cancellation, malformed local state, quota/storage failure, Cloud Save size guard and cloud API errors to source and existing recovery tests. Test execution, final-candidate failure injection, Preview/browser/device and screen-reader checks remain final-validation gates.
