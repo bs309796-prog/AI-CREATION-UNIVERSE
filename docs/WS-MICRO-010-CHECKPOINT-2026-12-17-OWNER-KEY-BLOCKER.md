@@ -206,3 +206,8 @@ Operational interpretation for this workstream:
 - Commits: helper b408d5303faa280f31c64db8442a387aeaef8e7f; UI integration 342ecfb6481c7f8425f6fc6d63e46cd7ffac6ceb; project-switch reload c50b6091fa512a67235aaa87eb6d9c7d727a8ee6; helper tests 553a383d6bbaa69ee0069122359d669c562549fc; UI integration tests ebf01a7f6aa6d73376c09408c379677f793751d9.
 - Automated CI for the exact latest commit is pending. Earlier runs were cancelled when subsequent commits superseded them; do not count them as validation.
 - No browser/Android UI acceptance claimed. No Production, Production D1, DNS, secrets, paid resources or Nexus resources changed. STEP 010 remains IN PROGRESS — NOT COMPLETE.
+### CI feedback and correction — WS-AI-011
+
+- First exact-head workflow Run #2856 (`a86d582...`) ran 791 tests: 790 passed, 1 failed. New prompt/version library tests passed; the failure was an existing brittle undo/redo integration assertion that hard-coded the number of calls to replaceWebsiteAndResetHistory (15). The new, required AI version restore adds one legitimate call.
+- Updated tests/website-studio-undo-redo.test.js expected call count to 16, documenting the additional restore path. Commit: 6c26d0ef02d7c93cf975afd3f2c6922d74eac3cf.
+- Rerun for the corrected exact head is pending; do not mark the feature CI-verified yet.
