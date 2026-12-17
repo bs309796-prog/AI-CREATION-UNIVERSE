@@ -1960,3 +1960,8 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - All Page/Section Move up and Move down controls now associate with the appropriate keyboard/touch reorder guidance using `aria-describedby`.
 - Run #50090236844, commit `2985571d2a5034766b337b3c96f9b910b50d5d84`: 698 tests passed, 0 failed; build passed; isolated Preview smoke passed; Preview D1 health HTTP 200.
 - Manual browser focus traversal and screen-reader behavior are not established by this CI run. Status remains IN PROGRESS; pointer 039/040 unchanged.
+
+
+### WS-MICRO-040 manual acceptance checklist — 2026-12-17
+
+Required real-browser keyboard-only pass: Studio entry; all disclosures/toolbars/panels; Pages Manager and Layers/Structure select/reorder; Preview section Enter/Space; Owner Key dialog focus containment/restoration; each import/upload picker on file selection and cancellation; narrow viewport focus visibility and no unintended keyboard trap. Record browser/device, keyboard and per-check results in the audit. No browser automation is available in this environment. Keep status IN PROGRESS pending real-device evidence, fixes and retests.
