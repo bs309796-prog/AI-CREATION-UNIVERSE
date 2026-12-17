@@ -1563,6 +1563,7 @@ export default function WebsiteStudio({ onBack }) {
   const [loading, setLoading] = useState(false);
   const [generationError, setGenerationError] = useState("");
   const [lastGenerationMode, setLastGenerationMode] = useState("");
+  const lastRevisionScopeRef = useRef(null);
   const [message, setMessageText] = useState("");
   const [messageSeverity, setMessageSeverity] = useState("info");
   const setMessage = (nextMessage, severity) => {
@@ -2806,6 +2807,7 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const reviseWebsiteWithAI = async (revisionScope = null) => {
+    lastRevisionScopeRef.current = revisionScope;
     if (!prompt.trim()) return setMessage("पहले बताइए कि मौजूदा वेबसाइट में क्या बदलाव चाहिए।");
     if (!website.pages?.length) return setMessage("AI editing के लिए पहले एक वेबसाइट बनाइए।");
     setLastGenerationMode("revise");
@@ -5380,7 +5382,7 @@ export default function WebsiteStudio({ onBack }) {
             <p style={{ margin: "0 0 8px", fontSize: 12 }}>Generation failed. You can retry the same request.</p>
             <button type="button" style={buttonStyle} onClick={() =>
               lastGenerationMode === "code" ? generateCodeWebsite() :
-              lastGenerationMode === "revise" ? reviseWebsiteWithAI() : generateWebsite()
+              lastGenerationMode === "revise" ? reviseWebsiteWithAI(lastRevisionScopeRef.current) : generateWebsite()
             } disabled={loading}>
               Retry {lastGenerationMode === "code" ? "Code Generation" : lastGenerationMode === "revise" ? "Website Update" : "Website Generation"}
             </button>
