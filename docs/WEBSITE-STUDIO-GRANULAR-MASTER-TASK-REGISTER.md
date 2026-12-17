@@ -216,7 +216,7 @@ Then: consolidated Testing, Bug Fixing, Accessibility, Performance, Security Aud
 
 ## Defect and retest register
 
-Every defect receives a permanent `WS-BUG-###` ID with: originating task ID, severity, reproducible steps, expected/actual result, affected commit/build/device, root cause, fix commit, regression test, Preview retest and closure evidence. Known historical lead: ZIP extraction/local-file `ERR_FILE_NOT_FOUND`; exact current reproduction is not yet established.
+Every defect receives a permanent `WS-BUG-###` ID with: originating task ID, severity, reproducible steps, expected/actual result, affected commit/build/device, root cause, fix commit, regression test, Preview retest and closure evidence. Historical defect/test-failure cross-reference: `docs/WEBSITE-STUDIO-DEFECT-ORIGIN-TASK-CROSSWALK.md` (WS-MICRO-016, 17-Dec-2026). It distinguishes confirmed historical product/recovery defects from test-only assertion drift and the unconfirmed ZIP `ERR_FILE_NOT_FOUND` lead; no current ZIP product defect is asserted.
 
 ## Current checkpoint (must be refreshed before coding)
 
