@@ -3583,3 +3583,11 @@ At the end of every session append:
 - Inspected `src/WebsiteStudio.jsx` lines 4920–4960, blob `fe59eb4e76d8b73be306e915bf2de1604562f383`: Tool Guide sits after Quick Start and before the editor toolbar; clear label; native collapsed disclosure; 12 concise definitions in a responsive grid; separate safety note; 44px minimum summary height.
 - No app source/UI edits, browser/device/TalkBack or focused regression test; runtime/device acceptance remains open for later acceptance. No Preview/Production deployment, D1/config/secrets/DNS, paid resources or Nexus changes.
 - Plan audit copy updated on `acu-master-audit-2026-12-14`; plan commit `2690eedf3e197eba81c9ab53392b3d33b18a11fc`. Last completed `WS-MICRO-038`; next `WS-MICRO-039`.
+
+
+## 2026-12-17 — WS-MICRO-039 help-text ARIA reference audit
+
+- Completed static source audit; report: `docs/WEBSITE-STUDIO-HELP-ARIA-REFERENCES-AUDIT.md`, commit `4f3ab6a5796cfebbedcba51db4ebf074b3497e1f`.
+- Inspected `src/WebsiteStudio.jsx` blob `fe59eb4e76d8b73be306e915bf2de1604562f383`: 80 unique literal IDs, no duplicate literal IDs; all eight static ARIA ID-reference attributes resolve; collapsed Tool Guide container `ws-toolbar-help` has no ARIA reference pointing to it.
+- No app source/UI changes or runtime/browser/screen-reader/device tests. Dynamic/conditional IDs and rendered accessibility-tree acceptance remain open. No Preview/Production deployment, D1/config/secrets/DNS, paid resources or Nexus changes.
+- Plan audit copy updated on `acu-master-audit-2026-12-14`; plan commit `0a93c13a48e6d226b64579de9e7850d880abd7c1`. Last completed `WS-MICRO-039`; next `WS-MICRO-040`.
