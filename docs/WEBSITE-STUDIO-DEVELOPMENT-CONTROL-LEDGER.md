@@ -3524,3 +3524,12 @@ At the end of every session append:
 - Gap: if remote deployment succeeds but the subsequent Cloud save fails, the UI currently records generic publish error and displays a total-failure message although the website may already be live. Preflight blocks have no publish diagnostic event; caught failures use generic reasonCode `unknown`.
 - No source changes, runtime/device acceptance, deployment, or Production changes. Next micro-step WS-MICRO-032; exact wording must be read from the plan before work.
 - Plan pointer update commit: `edc8b06b69d0226cb43621230b5d081f635459bb`. No Production/main merge/deploy, D1, Cloudflare settings/secrets/DNS, paid resources or Nexus resources changed.
+
+## 2026-12-17 — WS-MICRO-032 quality check/remediation audit
+
+- Added `docs/WEBSITE-STUDIO-QUALITY-CHECK-REMEDIATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; commit `d51ce3c5253b5749d3a82dd8f4db9ebc870b2078`.
+- Audited synchronous quality check, count summary, severity/location findings, publish error gate, heuristic coverage, actionable message text, AI advisory suggestions, failure preservation and accessibility feedback.
+- Existing diagnostics, workflow-feedback, accessibility and AI-review tests inspected, not executed. No source changes or runtime/device acceptance.
+- Gaps: no per-finding field navigation/guided repair; quality result cards are not individually live-announced; heuristic scan does not replace manual/device testing.
+- Plan pointer updated on `acu-master-audit-2026-12-14`, commit `bc621cd669fe874cb5b832e31b8cd3e9c7efb3a4`. Last completed WS-MICRO-032; next WS-MICRO-033 — warning and destructive-confirmation dialogs.
+- No Production/main merge/deploy, D1, Cloudflare settings/secrets/DNS, paid resources or Nexus resources changed.
