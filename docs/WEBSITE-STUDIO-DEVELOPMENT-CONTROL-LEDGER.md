@@ -3474,3 +3474,13 @@ At the end of every session append:
 - Client identity tests, failed-load non-replacement, exact-head CI and Preview/browser/device/screen-reader acceptance remain open for final integrated validation. No tests executed here.
 - No user project, Production/D1, Cloudflare settings/secrets/DNS, paid resource or Nexus resource changed.
 - **WS-MICRO-026 source audit complete with client regression gaps recorded.** Next: WS-MICRO-027 — verify load failure leaves the current project intact.
+
+
+## 2026-12-17 — WS-MICRO-027 load-failure preservation audit
+
+- Added `docs/WEBSITE-STUDIO-LOAD-FAILURE-PRESERVATION-AUDIT.md`; commit `5c754f2c1d13d5f3cf6dc768758600cd5b54bf75`.
+- Inspected local saved-project load, primary cloud load and cloud-shortcut load. Source order shows candidate validation/normalization completes before editor replacement; failure handlers do not replace project/page/history state.
+- Existing `tests/cloud-project-session-load.test.js` covers exact session credential handling and malformed cloud response rejection. A direct mounted-editor preservation regression for project ID/content/page/undo history and isolated Preview failure injection are not yet evidenced; retained as final integrated-acceptance gaps.
+- No source code changed and no tests were run for this documentation audit. No underlying task row marked DONE.
+- Plan updated on audit branch `acu-master-audit-2026-12-14`, commit `3028d3d940fbf6d572731f6efa2919ddea1e8cd9`; next micro-step is WS-MICRO-028.
+- No Production/main merge/deploy, D1, secrets, DNS, paid resources or Nexus resources changed.
