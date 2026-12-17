@@ -479,3 +479,18 @@ STEP 010 remains IN PROGRESS. Do not mark it complete or advance to STEP 011.
 - Owner Inbox claim authorization: **FIXED AND CI-VERIFIED** on the exact commit above.
 - Other inspected owner-sensitive handlers (Cloud Project, Blog CMS, Store Manager, Pages/shared publishing, custom/shared domains, shared release rollback, Owner Inbox messages) showed project-scoped owner-key or linked-account checks in the reviewed paths. This is a targeted source review, not a claim that every endpoint and every runtime branch has been exhaustively penetration-tested.
 - Continue end-to-end acceptance and remaining operational gates before marking STEP 010 complete.
+
+## Anonymous generation quota trusted-IP fail-closed correction — 17 December 2026
+
+- Follow-up review of the shared generation quota helper found that anonymous requests without the Cloudflare edge IP header were assigned the shared fallback identity `unknown-client`. This did not permit identity rotation, but it could collapse unrelated clients into one quota bucket and obscured a missing trusted-edge context.
+- Updated `functions/api/_generation-quota.js` to fail closed with an unavailable network-quota result when `CF-Connecting-IP` is absent or blank; it never falls back to a client-controlled forwarding header or shared placeholder. Authenticated account quota handling remains independent of this network identity path.
+- Added a regression test proving a missing trusted edge IP is rejected before any quota database write. Updated AI generation request fixtures to include the Cloudflare edge header, matching the deployed Workers request context.
+- The intermediate CI run #2782 exposed seven existing generation-handler fixtures that lacked the edge header; the fixtures were corrected, not the production fail-closed behavior.
+- Exact final commit: `4cb52ccee23c2a4835a8d522a61e2ef0dbf80f23`; GitHub Actions run #2783, ID `49986344316`, completed SUCCESS. Regression suite: **763 passed, 0 failed**; dependency audit: **0 vulnerabilities**; production asset build passed; authenticated Cloudflare Preview smoke passed with API health HTTP 200.
+- No Production deployment, Production D1 write, Cloudflare setting, paid resource, DNS, secret, or Nexus resource was changed.
+
+## STEP 010 continuation status — 17 December 2026
+
+- Media quota spoofing correction: **CI-VERIFIED** on commit `fb428a014918fc7e7fd67b7c98599fb2afedab29` (run #2780).
+- Anonymous generation quota now requires the trusted Cloudflare edge IP: **CI-VERIFIED** on commit `4cb52ccee23c2a4835a8d522a61e2ef0dbf80f23` (run #2783).
+- STEP 010 remains **IN PROGRESS — NOT COMPLETE**. Remaining gates include safe legacy Owner-Key migration decision, complete browser/Android editor acceptance, current `main` branch-protection verification, owner-level Cloudflare MFA/token-lifetime/backup-operator decisions, approved isolated Preview D1 restore drill and measured RPO/RTO, and operationalized incident-response ownership.
