@@ -110,3 +110,12 @@ STEP 010 remains **IN PROGRESS — NOT COMPLETE** until the remaining end-to-end
 ## Updated status
 
 STEP 010 remains **IN PROGRESS — NOT COMPLETE**. Preserve Version 1; do not run Restore or Delete during this acceptance pass. Next technical work should continue with non-destructive end-to-end acceptance coverage and feature/security review on the authorized working branch. The remaining user-device interactions should be requested one at a time only when the browser is required.
+
+
+## 2026-12-17 follow-up — user-confirmed Blog CMS connectivity
+
+- User pressed **Refresh CMS** in the authenticated Preview browser for Website ID `f7e81fc2-9d30-4d10-9ef5-4cca1aa432d7`.
+- The UI displayed: **“Blog CMS content loaded securely for this website.”**
+- CMS list shows 0 saved articles; no article was created, edited, or published during this check.
+- This verifies the CMS read/load connection for the current website, not create/update/delete, category, public article rendering, or publishing workflows.
+- No production changes or database writes were requested or performed by this acceptance step.
