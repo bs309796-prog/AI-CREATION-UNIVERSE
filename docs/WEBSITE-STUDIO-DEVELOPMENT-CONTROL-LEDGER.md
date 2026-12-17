@@ -3515,3 +3515,12 @@ At the end of every session append:
 - No app source changed; no Preview/browser/device acceptance or export feature-task DONE status claimed.
 - Plan pointer updated on `acu-master-audit-2026-12-14`, commit `487cd32361e066fff3112ec256918efe80d8556c`. Last completed: WS-MICRO-030. Next: WS-MICRO-031 — verify publish/update progress, outcome and safe failure messaging.
 - No Production/main merge/deploy, D1, Cloudflare settings/secrets/DNS, paid resources or Nexus resources changed.
+
+## 2026-12-17 — WS-MICRO-031 publish/update progress audit
+
+- Added `docs/WEBSITE-STUDIO-PUBLISH-UPDATE-PROGRESS-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; commit `81bd7f62660eac0e55568b43bba0e5a68e527522`.
+- Verified toolbar busy state, disabled repeat action, pre-publish gate, Pages API deployment-status handling, shared-hosting immutable release activation/primary-read verification, and owner-request credential adapter.
+- Existing tests inspected: Pages success/skipped/unknown-status and request validation cases; shared-hosting upload cleanup, activation-race, uncertain-verification, quota and configuration cases. Tests not executed.
+- Gap: if remote deployment succeeds but the subsequent Cloud save fails, the UI currently records generic publish error and displays a total-failure message although the website may already be live. Preflight blocks have no publish diagnostic event; caught failures use generic reasonCode `unknown`.
+- No source changes, runtime/device acceptance, deployment, or Production changes. Next micro-step WS-MICRO-032; exact wording must be read from the plan before work.
+- Plan pointer update commit: `edc8b06b69d0226cb43621230b5d081f635459bb`. No Production/main merge/deploy, D1, Cloudflare settings/secrets/DNS, paid resources or Nexus resources changed.
