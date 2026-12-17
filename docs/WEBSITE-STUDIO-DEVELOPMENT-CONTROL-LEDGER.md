@@ -3626,3 +3626,11 @@ At the end of every session append:
 - Feature branch `website-studio-step1-editor-accessibility`, GitHub Actions validation run #2906 / `50086961468`, commit `a3bafb0f1148d82b143948a07b463d31e36dca00`: SUCCESS.
 - `npm test`, production asset build and authenticated deployed Preview smoke test all completed successfully; source and new four-test focus/dialog contract test file fetched back from GitHub.
 - This is automated CI/Preview smoke evidence only. It does not establish actual browser keyboard traversal, screen-reader behavior, file-picker focus return or full editor panel access. WS-MICRO-040 remains IN PROGRESS; no pointer advance.
+
+
+### WS-MICRO-040 Preview keyboard selection — 2026-12-17
+
+- Source scan found rendered Preview sections were clickable but not keyboard focusable. Feature branch `website-studio-step1-editor-accessibility`, commit `eb8621502165d1b5abc3aeb01752bc6009d139bd`, adds `tabIndex={0}`, a dynamic accessible name and Enter/Space selection; nested controls' key events are ignored. No positive `tabIndex` values found.
+- Updated pre-existing multi-selection source assertion to allow the new keyboard attributes.
+- Latest validation run #2907 / `50088254506`, commit `f88d55cd82a718eda85067442236a4488e0eb571`: SUCCESS for regression tests, build and authenticated Preview smoke.
+- Browser Tab/Shift+Tab traversal and assistive-technology acceptance still outstanding. WS-MICRO-040 remains IN PROGRESS; pointer not advanced.
