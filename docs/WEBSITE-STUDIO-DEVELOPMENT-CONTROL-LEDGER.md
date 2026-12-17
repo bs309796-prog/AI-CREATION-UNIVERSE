@@ -3357,3 +3357,13 @@ At the end of every session append:
 - Linked the template from the granular task register (commit `e91fe5197f1a7d0c974f5d22bfdc0a5824081edd`). Existing task IDs/statuses were not changed.
 - This is a governance/template deliverable. No application source, runtime tests, Preview, Production, D1, secrets, DNS, paid resources or Nexus resources changed.
 - **WS-MICRO-017 deliverable is saved; read-back verification is required before closing it.**
+
+
+## 2026-12-17 — WS-MICRO-018 canonical status definitions
+
+- Expanded the granular register's status key in commit `2e598c3262ab62b6ed74df6f2a0a0a9ed6316fde`.
+- Defined NOT STARTED (legacy PENDING), IN PROGRESS, IMPLEMENTED — UNVERIFIED, CI-VERIFIED, RUNTIME-PENDING, BLOCKED, DONE, N/A with reason, and REOPENED.
+- Explicitly separated CI evidence from runtime/device/security/owner acceptance; a green CI run or source presence alone cannot produce DONE.
+- Preserved all existing historical row statuses and task IDs; no bulk status conversion or feature completion claim was made.
+- Documentation-only change. No app source/runtime tests, Preview, Production, D1, secrets, DNS, paid resources or Nexus resources changed.
+- **WS-MICRO-018 status definitions are saved; read-back verification is required before closing it.**
