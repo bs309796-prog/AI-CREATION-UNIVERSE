@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (17 December 2026):** Last completed `WS-MICRO-036`; current active `WS-MICRO-037`; next unchecked `WS-MICRO-037`; plan branch `acu-master-audit-2026-12-14`. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (17 December 2026):** Last completed `WS-MICRO-037`; current active `WS-MICRO-038`; next unchecked `WS-MICRO-038`; plan branch `acu-master-audit-2026-12-14`. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
 ## Operating rules
 
@@ -89,7 +89,7 @@
 - [x] WS-MICRO-034 — Verify confirmation dialogs identify the exact affected resource. Evidence: `docs/WEBSITE-STUDIO-CONFIRMATION-RESOURCE-IDENTITY-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; target labels checked across destructive/restore/domain/template actions. Several dialogs still use generic “this page/category/article/product/order/message/project” wording; exact-target regression coverage remains open.
 - [x] WS-MICRO-035 — Verify cancel actions preserve data and do not partially mutate state. Evidence: `docs/WEBSITE-STUDIO-CANCEL-DATA-PRESERVATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; all native confirmation cancel guards, restore/overwrite cancellation, import-picker paths and related existing tests inspected. Full confirm=false runtime simulation and device acceptance remain open.
 - [x] WS-MICRO-036 — Verify empty, loading, success, warning, error and recovery states for every major panel. Evidence: `docs/WEBSITE-STUDIO-MAJOR-PANEL-UI-STATE-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; mapped AI Generator, Quality Check, Media Library, Pages/Layers, reusable components, local/cloud project lists, Blog, Store, Owner Inbox, Shared Releases and Preview states; existing workflow-feedback/empty-state tests inspected. Zero-page/Preview failure and local-storage recovery gaps remain open.
-- [ ] WS-MICRO-037 — Verify Quick Start instructions match current controls.
+- [x] WS-MICRO-037 — Verify Quick Start instructions match current controls. Evidence: `docs/WEBSITE-STUDIO-QUICK-START-CONTROLS-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; all five instructions mapped to present controls. Minor clarity opportunities recorded; no source edits or runtime/device acceptance claimed.
 - [ ] WS-MICRO-038 — Verify Tool Guide is discoverable without overwhelming new users.
 - [ ] WS-MICRO-039 — Verify help text does not create hidden/invalid ARIA references.
 
@@ -454,7 +454,7 @@ These additions close Website Studio-specific acceptance details from Global Mas
 
 ## Current pointer and append-only progress log
 
-- **Next uncompleted step:** `WS-MICRO-036` — verify all major panel states.
+- **Next uncompleted step:** `WS-MICRO-038` — verify Tool Guide discoverability and information density.
 - **Current step:** WS-MICRO-026 DONE — local/library/cloud load success and project identity paths mapped; direct client identity regression remains open for final validation.
 - **Last completed step:** WS-MICRO-026 (load success and project identity audit).
 - **Last updated:** 17 December 2026 (WS-MICRO-026 load identity audit saved; client-level regression gap recorded).
@@ -739,3 +739,11 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Mapped empty/loading/success/warning/error/recovery behavior across major editor and management panels. Existing workflow feedback, diagnostics, AI review and My Projects empty-state tests inspected; not executed.
 - Gaps recorded: no explicit zero-page/invalid-active-page fallback, no observable Live Preview render-failure state, local-storage failures can be console-only, and Media Library/Reusable Component panel state transitions need more focused tests.
 - No source changes or runtime/device acceptance. Next: WS-MICRO-037 — verify Quick Start instructions against current controls.
+
+
+## WS-MICRO-037 completion record — 2026-12-17
+
+- Audit saved: `docs/WEBSITE-STUDIO-QUICK-START-CONTROLS-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; commit `4e7ac766cba03696370cec14b7837efd784de6ea`.
+- Cross-checked AI Generator, Pages Manager, Section Manager/Layers, responsive Preview and Quality Check, Save Local/Cloud, Private JSON warning, ZIP export and Publish/Update controls.
+- All five Quick Start instructions match existing controls. Recorded copy refinements: distinguish working saves from portable private backup; clarify cloud-backed CMS/store/inbox refresh; preserve preview limitations and Owner Key warning.
+- No application source or UI copy changed; no runtime/device testing or production action claimed. Next: WS-MICRO-038.
