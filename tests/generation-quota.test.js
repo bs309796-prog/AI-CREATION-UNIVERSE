@@ -91,3 +91,12 @@ test("daily generation quota fails closed when D1 is unavailable", async () => {
   assert.equal(result.allowed, false);
   assert.equal(result.unavailable, true);
 });
+
+test("anonymous generation quota fails closed when the trusted Cloudflare client IP is missing", async () => {
+  const db = makeDb();
+  const result = await consumeGenerationQuota({ db, request: makeRequest(null), salt: "test" });
+  assert.equal(result.allowed, false);
+  assert.equal(result.unavailable, true);
+  assert.equal(result.scope, "network");
+  assert.equal(db.rows.size, 0);
+});
