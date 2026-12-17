@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (17 December 2026):** Last completed `WS-MICRO-033`; current active `WS-MICRO-034`; next unchecked `WS-MICRO-034`; plan branch `acu-master-audit-2026-12-14`. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (17 December 2026):** Last completed `WS-MICRO-034`; current active `WS-MICRO-035`; next unchecked `WS-MICRO-035`; plan branch `acu-master-audit-2026-12-14`. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
 ## Operating rules
 
@@ -86,7 +86,7 @@
 - [x] WS-MICRO-031 — Verify publish/update progress, outcome and safe failure messaging. Evidence: `docs/WEBSITE-STUDIO-PUBLISH-UPDATE-PROGRESS-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; visible busy state, preflight gate, Pages/shared API status handling, owner credential adapter and existing API tests inspected. Post-deploy Cloud-save failure can be misreported as total publish failure; client-level regression and device acceptance remain open.
 - [x] WS-MICRO-032 — Verify Quality Check progress, results and remediation guidance. Evidence: `docs/WEBSITE-STUDIO-QUALITY-CHECK-REMEDIATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; synchronous local audit, severity/location result list, publish gate, actionable text guidance, AI advisory review, failure preservation and existing tests inspected. No guided field navigation or device acceptance claimed.
 - [x] WS-MICRO-033 — Verify all warning and destructive-confirmation dialogs are understandable. Evidence: `docs/WEBSITE-STUDIO-WARNING-DESTRUCTIVE-CONFIRMATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; shared warning semantics/recovery guidance and high-impact native confirmations inspected with existing acceptance tests. Permanent article/message wording and some cancellation telemetry remain gaps.
-- [ ] WS-MICRO-034 — Verify confirmation dialogs identify the exact affected resource.
+- [x] WS-MICRO-034 — Verify confirmation dialogs identify the exact affected resource. Evidence: `docs/WEBSITE-STUDIO-CONFIRMATION-RESOURCE-IDENTITY-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; target labels checked across destructive/restore/domain/template actions. Several dialogs still use generic “this page/category/article/product/order/message/project” wording; exact-target regression coverage remains open.
 - [ ] WS-MICRO-035 — Verify cancel actions preserve data and do not partially mutate state.
 - [ ] WS-MICRO-036 — Verify empty, loading, success, warning, error and recovery states for every major panel.
 - [ ] WS-MICRO-037 — Verify Quick Start instructions match current controls.
@@ -454,7 +454,7 @@ These additions close Website Studio-specific acceptance details from Global Mas
 
 ## Current pointer and append-only progress log
 
-- **Next uncompleted step:** `WS-MICRO-034` — verify confirmation dialogs identify the exact affected resource.
+- **Next uncompleted step:** `WS-MICRO-035` — verify cancel actions preserve data and do not partially mutate state.
 - **Current step:** WS-MICRO-026 DONE — local/library/cloud load success and project identity paths mapped; direct client identity regression remains open for final validation.
 - **Last completed step:** WS-MICRO-026 (load success and project identity audit).
 - **Last updated:** 17 December 2026 (WS-MICRO-026 load identity audit saved; client-level regression gap recorded).
@@ -715,3 +715,11 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Reviewed shared warning/error announcements and recovery notes, plus high-impact confirmations across page/section, project, media, CMS, Store, Owner Inbox, domains, templates and version restore.
 - Existing destructive-action acceptance tests inspected, not executed. Identified short permanent-delete wording for article/message and incomplete cancellation telemetry; no source changes or device acceptance.
 - Next: WS-MICRO-034 — verify confirmation dialogs identify the exact affected resource.
+
+
+## WS-MICRO-034 completion record — 2026-12-17
+
+- Audit saved as `docs/WEBSITE-STUDIO-CONFIRMATION-RESOURCE-IDENTITY-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; commit `c2db97400a801ad64486a8a667868e3ee9ff640c`.
+- Exact resource identity confirmed for local saved copy, media asset and domain prompts; generic target wording remains for page/section, cloud project, CMS categories/article, Store product/order, Owner Inbox message, template and shared release prompts.
+- Existing destructive-action tests inspected, not executed. No source change or device acceptance.
+- Next: WS-MICRO-035 — verify cancellation preserves data and avoids partial mutation.
