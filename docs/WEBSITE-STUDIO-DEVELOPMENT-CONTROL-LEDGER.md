@@ -3260,3 +3260,13 @@ At the end of every session append:
 - Vite production asset build succeeded; Website Studio lazy chunk gzip 130.27 KiB / 350 KiB target. Isolated Preview smoke passed; Preview API/D1 health HTTP 200.
 - **WS-MICRO-040 remains IN PROGRESS / NOT DONE.** Automated source checks do not establish actual keyboard-only browser traversal, rendered accessibility-tree behavior, screen-reader/TalkBack announcements, or Android file-picker focus return. These still need runtime/device acceptance.
 - No merge to main, production deployment, Production D1/config/secrets/DNS change, Nexus change, or paid resource use. PR #13 remains unmerged; strict ₹0 preserved.
+
+
+## WS-MICRO-040 — selectable Preview section keyboard regression checkpoint (2026-12-17)
+
+- Static interaction scan found one non-native clickable element in the editor JSX: the selectable Preview `section`. It is already focusable and handles Enter/Space; its handler ignores events originating from nested controls. Added a regression test to preserve those keyboard behaviors.
+- Exact-head commit: `46adbf828192a58ca41b8ab9dd6da131fa4fc4b0`.
+- Exact-head GitHub Actions run [50098043174](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50098043174) — SUCCESS; **721 tests passed, 0 failed, 0 skipped** (verified from job logs).
+- Vite production asset build succeeded; Website Studio lazy chunk gzip 130.27 KiB / 350 KiB target. Isolated Preview smoke passed; Preview API/D1 health HTTP 200.
+- **WS-MICRO-040 remains IN PROGRESS / NOT DONE.** Browser keyboard-only traversal, rendered accessibility-tree behavior, real screen-reader/TalkBack announcements, and Android file-picker focus return remain unverified.
+- No merge to main, production deployment, Production D1/config/secrets/DNS change, Nexus change, or paid resource use. PR #13 remains unmerged; strict ₹0 preserved.
