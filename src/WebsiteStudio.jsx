@@ -3,6 +3,7 @@ import { getOwnerCredential, hasOwnerCredential, setOwnerCredential } from "./st
 import { verifyAndCacheOwnerCredential } from "./studio/owner-credential-session.js";
 import { createOwnerAuthenticatedRequest } from "./studio/owner-authenticated-request.js";
 import { loadCloudProjectWithSessionCredential } from "./studio/cloud-project-session-load.js";
+import { createCloudProjectCopy } from "./studio/cloud-project-copy.js";
 import { toggleWebsiteStudioSectionSelection, removeWebsiteStudioSectionFromSelection } from "./studio/section-selection.js";
 import { normalizeBoundedIntegerDraft } from "./studio/bounded-number.js";
 import { recordWebsiteHistoryChange, undoWebsiteHistory, redoWebsiteHistory, getWebsiteHistoryShortcut } from "./studio/website-history.js";
@@ -3742,16 +3743,10 @@ export default function WebsiteStudio({ onBack }) {
     if (!window.confirm("Create a separate Cloud copy with a new Website ID and Owner Key? The current cloud project will not be modified. The new copy starts unpublished and any existing custom-domain connection is not transferred.")) return;
     setCloudLoading(true);
     try {
-      const duplicate = {
-        ...website,
+      const duplicate = createCloudProjectCopy(website, {
         projectId: makeProjectId(),
-        ownerKey: makeOwnerKey(),
-        name: `${website.name} Copy`,
-        publishedUrl: "",
-        hostingProvider: "pages",
-        customDomain: null,
-        sharedDomain: null
-      };
+        ownerKey: makeOwnerKey()
+      });
       const duplicateName = `${projectName.trim() || "Website Project"} Copy`.slice(0, 80);
       const data = await cloudProjectAction("save", {
         projectName: duplicateName,
