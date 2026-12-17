@@ -3250,3 +3250,13 @@ At the end of every session append:
 - Commits: helper f098d4e20cef8b2019589adcf0ad826c3bf46d9c; helper tests ca16dd8368537ed548fbb8b5064cd441dd92cdfb; UI 9b4bfb9c35da8dd251f56ab9cbee9bf54fc1aaa8; API 64866b25035bda46e2eeb71dae2040e2adc4d87c; retry fix 75f1fba253a1ec90924398ea22c80f5f35c30c85; integration tests 485b133deb943b0e89065848b31544625c50db3a.
 - Exact-head GitHub Actions Run #2831 / 50022342020 on 485b133... is IN PROGRESS at checkpoint time. Do not mark CI-validated until it completes successfully.
 - This is a feature implementation checkpoint, not full AI/provider or Android acceptance. No Production, Production D1, DNS, secrets, paid resources, or Nexus resources changed. Strict ₹0 remains.
+### WS-AI-009 exact-head CI result — Run #2831
+
+- Exact source/test head: 485b133deb943b0e89065848b31544625c50db3a.
+- GitHub Actions Run #2831 / 50022342020: SUCCESS; all workflow steps passed.
+- Regression suite: 781 passed, 0 failed.
+- Dependency audit: 0 vulnerabilities at the configured high-severity threshold.
+- Vite production asset build passed. Website Studio lazy chunk measured 134.85 KiB gzip, below the configured 350 KiB target; initial static JavaScript measured 91.75 KiB gzip.
+- Authenticated Preview smoke passed: app shell, built bundle and isolated Preview D1 health (HTTP 200).
+- This is automated CI and Preview smoke evidence only. No real Gemini response, user browser page/section edit, Android acceptance or final AI editing acceptance is claimed.
+- WS-AI-009 remains IN PROGRESS; STEP 010 remains IN PROGRESS — NOT COMPLETE.
