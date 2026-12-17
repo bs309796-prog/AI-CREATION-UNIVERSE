@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (17 December 2026):** Last completed `WS-MICRO-030`; current active `WS-MICRO-031`; next unchecked `WS-MICRO-031`; plan branch `acu-master-audit-2026-12-14`. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (17 December 2026):** Last completed `WS-MICRO-031`; current active `WS-MICRO-032`; next unchecked `WS-MICRO-032`; plan branch `acu-master-audit-2026-12-14`. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
 ## Operating rules
 
@@ -83,7 +83,7 @@
 - [x] WS-MICRO-028 — Verify import success feedback for each supported format. Evidence: `docs/WEBSITE-STUDIO-IMPORT-SUCCESS-FEEDBACK-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`, commit `375e5331dbd7e148342282955545f2d3e23bb37d`. Audited private JSON, existing HTML, ZIP, folder and reusable-component package success messages. Main imports emit success diagnostics; reusable-component import has a telemetry-consistency gap; physical Preview/UI acceptance remains final-phase work.
 - [x] WS-MICRO-029 — Verify import cancellation outcome is recorded accurately. Evidence: `docs/WEBSITE-STUDIO-IMPORT-CANCELLATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`, commit `f4bf474457a00cacd5c1f0d2bd74a187770abfeb`. JSON/HTML/ZIP/folder cancellations emit `cancelled`; reusable-component cancellation is silent and lacks diagnostics, recorded as a telemetry gap. No runtime change; browser cancel acceptance remains untested.
 - [x] WS-MICRO-030 — Verify export success/failure/cancellation feedback. Evidence: `docs/WEBSITE-STUDIO-EXPORT-OUTCOME-FEEDBACK-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; source/test audit recorded ZIP/private JSON success and error paths, reusable-component/Store/Inbox export feedback, helper URL cleanup and browser cancellation observability limits. Follow-up gaps remain; no runtime acceptance or underlying feature task marked DONE.
-- [ ] WS-MICRO-031 — Verify publish/update progress, outcome and safe failure messaging.
+- [x] WS-MICRO-031 — Verify publish/update progress, outcome and safe failure messaging. Evidence: `docs/WEBSITE-STUDIO-PUBLISH-UPDATE-PROGRESS-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; visible busy state, preflight gate, Pages/shared API status handling, owner credential adapter and existing API tests inspected. Post-deploy Cloud-save failure can be misreported as total publish failure; client-level regression and device acceptance remain open.
 - [ ] WS-MICRO-032 — Verify Quality Check progress, results and remediation guidance.
 - [ ] WS-MICRO-033 — Verify all warning and destructive-confirmation dialogs are understandable.
 - [ ] WS-MICRO-034 — Verify confirmation dialogs identify the exact affected resource.
@@ -454,7 +454,7 @@ These additions close Website Studio-specific acceptance details from Global Mas
 
 ## Current pointer and append-only progress log
 
-- **Next uncompleted step:** `WS-MICRO-031` — verify publish/update progress, outcome and safe failure messaging.
+- **Next uncompleted step:** `WS-MICRO-032` — fetch exact task wording before starting.
 - **Current step:** WS-MICRO-026 DONE — local/library/cloud load success and project identity paths mapped; direct client identity regression remains open for final validation.
 - **Last completed step:** WS-MICRO-026 (load success and project identity audit).
 - **Last updated:** 17 December 2026 (WS-MICRO-026 load identity audit saved; client-level regression gap recorded).
@@ -690,3 +690,12 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Helper tests cover anchor lifecycle and failure cleanup; private-backup tests cover success/error messaging. No tests were run and no physical browser download was claimed.
 - Browser-native download cancellation/completion is not observable through the current anchor mechanism; current success means initiation, not confirmed device persistence.
 - No application source changed. Next: `WS-MICRO-031` — verify publish/update progress, outcome and safe failure messaging.
+
+
+## WS-MICRO-031 completion record — 2026-12-17
+
+- Audit saved as `docs/WEBSITE-STUDIO-PUBLISH-UPDATE-PROGRESS-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; commit `81bd7f62660eac0e55568b43bba0e5a68e527522`.
+- Confirmed generic Publishing busy state, quality preflight gate, Pages status fail-closed behavior, shared release activation/verification safeguards, and project-scoped Owner Key request adapter.
+- Identified partial-success ambiguity: if deployment succeeds but the follow-up Cloud save fails, the editor reports overall publish failure even though the public site may already be live. Generic error reason codes and missing preflight diagnostic events also recorded as gaps.
+- Existing API and source tests were inspected, not executed. No client source changed; no browser/Android or Preview runtime acceptance claimed.
+- Next: WS-MICRO-032. Fetch its exact original wording before work.
