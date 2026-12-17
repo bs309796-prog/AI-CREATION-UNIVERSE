@@ -3237,3 +3237,15 @@ At the end of every session append:
 - Source audit found no uses of `aria-owns`, `aria-activedescendant`, `aria-details`, or `aria-errormessage`; the only explicit ARIA role found in this JSX scan is the Owner Key dialog. These static checks do not validate the rendered accessibility tree.
 - **WS-MICRO-040 remains IN PROGRESS / NOT DONE.** Actual browser keyboard-only traversal, real dialog tab cycling/focus restoration, screen-reader/TalkBack announcements, and Android file-picker select/cancel focus return remain unverified. Do not mark complete based on CI alone.
 - No merge to main, Production deployment, Production D1/config/secrets/DNS change, Nexus change, or paid resource use. PR #13 remains unmerged; strict ₹0 preserved.
+
+
+## WS-MICRO-040 — Blog/Store form naming + exact-head CI checkpoint (2026-12-17)
+
+- Fixed 30 Blog CMS and Store Manager form controls by associating their labels with stable unique control IDs using `htmlFor`/ `id`; covered Blog title, slug, author, category, status, excerpt, cover image, tags, Markdown content, image metadata, SEO fields, Store settings/tax/shipping, product category/name/slug/SKU/currency/price/compare-price/inventory/image/description.
+- Added regression coverage for all 30 label/control pairs, plus the per-order status selector now exposes an order-specific accessible name (`Update status for order {orderNumber}`).
+- Source commits: `49e48b7bd2817eed2987766597aac9a89807e715` (label association), `8e84c1b45dd7d452ec25af6f855b3b7bebb212fa` (initial test), `c3d57fb040accb36202665df4c2b320b6dfe8a91` (stable test assertion), `15c05d233ce907d27cda320d7ac974345c8479ab` (order status name), and exact final test commit `0f2bb2a8c7bf39b09dcbeef6f9536a0897aea8f2`.
+- Exact-head GitHub Actions run [50097118312](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50097118312) — SUCCESS; **718 tests passed, 0 failed, 0 skipped** (verified from job logs).
+- Vite production asset build succeeded; Website Studio lazy chunk gzip 130.27 KiB / 350 KiB target. Isolated Preview smoke passed; Preview API/D1 health HTTP 200.
+- Static scan also found four checkboxes and one retention selector with their accessible names provided by wrapping labels; hidden file inputs remain hidden and are opened by visible controls. Per-order status selector was given an explicit order-specific `aria-label`.
+- **WS-MICRO-040 remains IN PROGRESS / NOT DONE.** Browser keyboard-only traversal, rendered accessibility-tree review, real screen-reader/TalkBack announcements, and Android file-picker focus return remain unverified.
+- No merge to main, production deployment, Production D1/config/secrets/DNS change, Nexus change, or paid resource use. PR #13 remains unmerged; strict ₹0 preserved.
