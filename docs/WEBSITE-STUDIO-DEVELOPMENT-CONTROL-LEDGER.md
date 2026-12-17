@@ -3503,3 +3503,15 @@ At the end of every session append:
 - No project/component mutation occurs on these no-file early returns. Browser-native picker cancellation was not physically exercised; no tests/source changes were made.
 - Plan updated on `acu-master-audit-2026-12-14`, commit `842c5e90dd6f9c16d61030ca08eb833c57fa1847`; next micro-step WS-MICRO-030.
 - No Production/main merge/deploy, D1, secrets, DNS, paid resources or Nexus resources changed.
+
+
+## 2026-12-17 — WS-MICRO-030 export outcome feedback audit
+
+- Added `docs/WEBSITE-STUDIO-EXPORT-OUTCOME-FEEDBACK-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; commit `8eccad1a01dc6aba9df5dfeb82c470a037662721`.
+- Audited Website ZIP, private JSON, reusable-component JSON, Store CSV and Owner Inbox CSV export outcomes. Main ZIP/private JSON paths have success/error feedback and sanitized diagnostics; reusable-component, Store CSV and Inbox CSV diagnostic coverage is inconsistent.
+- Identified a distinct ZIP security-block outcome that is not recorded in diagnostics and a possible Owner Inbox CSV object-URL cleanup gap if anchor attachment throws.
+- `tests/zip-download.test.js` covers helper cleanup/error cases; `tests/private-backup-export.test.js` covers private backup success/error messaging; Store CSV tests cover serialization, not download initiation. Tests were inspected, not executed.
+- Browser-native download cancellation/completion is not observable with the current anchor-download mechanism. Success feedback only confirms Blob generation/download initiation, not confirmed device persistence.
+- No app source changed; no Preview/browser/device acceptance or export feature-task DONE status claimed.
+- Plan pointer updated on `acu-master-audit-2026-12-14`, commit `487cd32361e066fff3112ec256918efe80d8556c`. Last completed: WS-MICRO-030. Next: WS-MICRO-031 — verify publish/update progress, outcome and safe failure messaging.
+- No Production/main merge/deploy, D1, Cloudflare settings/secrets/DNS, paid resources or Nexus resources changed.
