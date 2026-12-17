@@ -3190,3 +3190,17 @@ At the end of every session append:
 - PR metadata reports base SHA `ea64302a4664d9fa7622058ba9af2b5696a6c72e`; the live `website-studio-completion` branch endpoint reports tip `b7ac97d67f432ae4d47eed06fd119b2854947a68`. This discrepancy is recorded for reconciliation, not silently normalized.
 - GitHub reports `mergeable=false`, `mergeable_state=dirty`; treat PR as conflict-blocked. **Do not merge.**
 - Next pointer: `WS-MICRO-003` — inspect exact-head CI/workflow runs and job conclusions.
+
+
+## WS-MICRO-040 — keyboard navigation/accessibility checkpoint (2026-12-17)
+
+- Active branch: `website-studio-step1-editor-accessibility`; source head validated: `ac6948736c8df6be45448d148e8652196e0558b2`.
+- Latest Actions run: [50092943687](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50092943687) — SUCCESS.
+- Automated tests: **703 passed, 0 failed, 0 skipped** (verified from job log, not inferred from prior chat).
+- Vite production asset build: SUCCESS. Initial JavaScript gzip 89.24 KiB / 250 KiB target; Website Studio lazy chunk 129.97 KiB / 350 KiB target.
+- Cloudflare isolated Preview smoke: SUCCESS; app shell and built bundle present; Preview API/D1 health HTTP 200.
+- Source coverage in this workstream includes visible focus styling, dialog focus handling, keyboard-operable reorder/preview section controls, accessible labels/help references, import/upload controls and mobile touch-target source checks.
+- **Not verified:** real keyboard-only traversal and focus order in a live browser; dialog tab cycling/focus restoration with actual keyboard; screen-reader/TalkBack announcements; real Android touch interaction and file-picker select/cancel focus return. Automated source-contract tests do not prove these behaviors.
+- Owner confirmed no physical keyboard is available. No purchase or paid service is required or recommended.
+- **Status: IMPLEMENTED + AUTOMATED VERIFIED; MANUAL ACCESSIBILITY ACCEPTANCE PENDING. WS-MICRO-040 is NOT marked DONE.** Do not start WS-MICRO-041 until the remaining manual acceptance is completed or the owner explicitly approves a revised acceptance scope.
+- Safety: development branch only; PR #13 remains unmerged; Production, Production D1, DNS, secrets, Nexus and paid resources unchanged.
