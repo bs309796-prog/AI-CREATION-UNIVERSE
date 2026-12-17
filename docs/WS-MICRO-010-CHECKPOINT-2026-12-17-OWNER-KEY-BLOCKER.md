@@ -165,3 +165,13 @@ Operational interpretation for this workstream:
 - Commits: 485b133deb943b0e89065848b31544625c50db3a (latest exact head).
 - GitHub Actions Run #2831 / 50022342020 was IN PROGRESS when recorded; automated validation is pending. WS-AI-009 remains IN PROGRESS and STEP 010 remains IN PROGRESS — NOT COMPLETE.
 - No user browser action requested; no Production or paid-resource change.
+### WS-AI-009 exact-head CI result — Run #2831
+
+- Exact source/test head: 485b133deb943b0e89065848b31544625c50db3a.
+- GitHub Actions Run #2831 / 50022342020: SUCCESS; all workflow steps passed.
+- Regression suite: 781 passed, 0 failed.
+- Dependency audit: 0 vulnerabilities at the configured high-severity threshold.
+- Vite production asset build passed. Website Studio lazy chunk measured 134.85 KiB gzip, below the configured 350 KiB target; initial static JavaScript measured 91.75 KiB gzip.
+- Authenticated Preview smoke passed: app shell, built bundle and isolated Preview D1 health (HTTP 200).
+- This is automated CI and Preview smoke evidence only. No real Gemini response, user browser page/section edit, Android acceptance or final AI editing acceptance is claimed.
+- WS-AI-009 remains IN PROGRESS; STEP 010 remains IN PROGRESS — NOT COMPLETE.
