@@ -3575,3 +3575,11 @@ At the end of every session append:
 - All five Quick Start steps cross-checked against AI Generator, Pages/Section Manager, Layers, responsive Preview/Quality Check, save/backup, ZIP export and Publish/Update controls.
 - Accuracy confirmed; minor copy clarity suggestions recorded. No UI copy/source changes, runtime/device tests or production actions.
 - Master plan pointer advanced to WS-MICRO-038; plan commit `1ce3f67f09c6338bad035673472e0d8223985d1e`.
+
+
+## 2026-12-17 — WS-MICRO-038 Tool Guide discoverability
+
+- Completed the source/layout discoverability audit; report: `docs/WEBSITE-STUDIO-TOOL-GUIDE-DISCOVERABILITY-AUDIT.md`, commit `355df203fe800bdc88f75f6d98515726f44342dc`.
+- Inspected `src/WebsiteStudio.jsx` lines 4920–4960, blob `fe59eb4e76d8b73be306e915bf2de1604562f383`: Tool Guide sits after Quick Start and before the editor toolbar; clear label; native collapsed disclosure; 12 concise definitions in a responsive grid; separate safety note; 44px minimum summary height.
+- No app source/UI edits, browser/device/TalkBack or focused regression test; runtime/device acceptance remains open for later acceptance. No Preview/Production deployment, D1/config/secrets/DNS, paid resources or Nexus changes.
+- Plan audit copy updated on `acu-master-audit-2026-12-14`; plan commit `2690eedf3e197eba81c9ab53392b3d33b18a11fc`. Last completed `WS-MICRO-038`; next `WS-MICRO-039`.
