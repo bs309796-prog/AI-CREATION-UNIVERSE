@@ -1875,3 +1875,14 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Owner confirmed no physical keyboard is available. No purchase or paid service is required or recommended.
 - **Status: IMPLEMENTED + AUTOMATED VERIFIED; MANUAL ACCESSIBILITY ACCEPTANCE PENDING. WS-MICRO-040 is NOT marked DONE.** Do not start WS-MICRO-041 until the remaining manual acceptance is completed or the owner explicitly approves a revised acceptance scope.
 - Safety: development branch only; PR #13 remains unmerged; Production, Production D1, DNS, secrets, Nexus and paid resources unchanged.
+
+
+## WS-MICRO-040 — aria-describedby integrity test checkpoint (2026-12-17)
+
+- Added `tests/website-studio-describedby-integrity.test.js` on feature branch `website-studio-step1-editor-accessibility`; commit `a02459172a704da53c276346535b2b48cde4f264`.
+- The test verifies every static `aria-describedby` target in `src/WebsiteStudio.jsx` resolves to exactly one matching element ID, and explicitly checks the Page reorder, Section reorder and Code Editor help targets.
+- GitHub Actions run [50094906471](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50094906471) — SUCCESS; **709 passed, 0 failed, 0 skipped**. Both new assertions passed (test cases 455 and 456).
+- Vite production build succeeded; performance budgets remain within target (initial JS gzip 89.24 KiB / 250 KiB; Website Studio lazy chunk 129.97 KiB / 350 KiB).
+- Isolated Cloudflare Preview smoke succeeded; app shell/bundle available and Preview API/D1 health HTTP 200.
+- This adds automated source integrity evidence only; it does not verify real browser keyboard traversal, actual dialog focus cycling/restoration, screen-reader/TalkBack announcements, or Android file-picker behavior.
+- **Status remains: IMPLEMENTED + AUTOMATED VERIFIED; MANUAL ACCESSIBILITY ACCEPTANCE PENDING. WS-MICRO-040 is NOT marked DONE.** Production/main, production D1, DNS, secrets, Nexus and paid resources unchanged.
