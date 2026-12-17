@@ -74,7 +74,7 @@
 ## B. Editor UX, help and operational states
 
 - [x] WS-MICRO-021 — Audit editor shell routes and navigation against the intended creator journey. Evidence: `docs/WEBSITE-STUDIO-SHELL-NAVIGATION-AUDIT.md` on working branch `ws-micro-016-defect-origin-crosswalk`; source blobs for `src/main.jsx`, `src/WorkspacePages.jsx` and the existing navigation test recorded. All 18 sidebar entries mapped; gaps and follow-up decisions documented. No runtime/browser acceptance is claimed.
-- [ ] WS-MICRO-022 — Verify first-time empty state and project-start guidance.
+- [x] WS-MICRO-022 — Verify first-time empty state and project-start guidance. Evidence: active DashboardHome and ProjectsPage inspected; initial false-empty flash, load-error fallback and filtered-empty ambiguity corrected in `src/main.jsx` commit `6995af00e24e933b65ea798b1b99e782b3de24fe`; three focused source-contract tests authored in `tests/workspace-project-library-empty-state.test.js` commit `89c186e368241e33f2966c5619817866c4ffa310`. Read-back verified source/test contents. Test execution and real browser/device acceptance are explicitly deferred to final integrated validation; no pass is claimed.
 - [ ] WS-MICRO-023 — Verify editor loading state and progress messaging.
 - [ ] WS-MICRO-024 — Verify save success feedback and saved timestamp/state.
 - [ ] WS-MICRO-025 — Verify save validation failure feedback and recovery guidance.
@@ -411,12 +411,19 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - Identified state-only navigation, an unvalidated custom-event destination, duplicate unreachable page configs and no end-to-end navigation test. Follow-up inspection confirmed the active DashboardHome CTA opens Website Studio; the old AI Studio CTA belongs to an unused legacy HeroDashboard helper. These are follow-up gaps, not claims of fixed behavior.
 - WS-MICRO-021 audit complete. Next: WS-MICRO-022.
 
+## WS-MICRO-022 completion record — 2026-12-17
+
+- Updated `ProjectsPage` so first render shows an accessible loading state rather than briefly claiming the library is empty; storage-read failure now has a retry state; filtered-empty and first-use empty states are distinct; the first-use action opens Website Studio.
+- Source commit `6995af00e24e933b65ea798b1b99e782b3de24fe`; focused tests authored in `tests/workspace-project-library-empty-state.test.js`, commit `89c186e368241e33f2966c5619817866c4ffa310`.
+- Read-back verified source and test contents. Focused test execution, comprehensive CI/build and browser/device acceptance are not claimed; defer to final integrated validation.
+- WS-MICRO-022 implementation/test-authoring deliverable complete. Next: WS-MICRO-023.
+
 ## Current pointer and append-only progress log
 
-- **Next uncompleted step:** `WS-MICRO-022` — verify first-time empty state and project-start guidance. WS-MICRO-011–021 are complete in the original plan and are not being repeated.
-- **Current step:** WS-MICRO-021 DONE — all 18 shell navigation entries mapped and route gaps documented.
-- **Last completed step:** WS-MICRO-021 (shell route/navigation audit saved and read back).
-- **Last updated:** 17 December 2026 (WS-MICRO-021 shell navigation audit saved; no app behavior changed).
+- **Next uncompleted step:** `WS-MICRO-023` — verify editor loading state and progress messaging. WS-MICRO-011–022 are complete in the original plan and are not being repeated.
+- **Current step:** WS-MICRO-022 DONE — project library loading, error, filtered-empty and first-use empty states refined; focused tests authored, not yet executed.
+- **Last completed step:** WS-MICRO-022 (first-time project-start guidance and empty-state handling updated).
+- **Last updated:** 17 December 2026 (WS-MICRO-022 project library state handling updated; tests deferred to final validation).
 - **Evidence log:** no new implementation or product acceptance work was performed by creating this plan.
 
 | Date | Step | Result | Evidence / commit | Next pointer |
