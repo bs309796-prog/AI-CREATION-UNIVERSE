@@ -1901,3 +1901,12 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Inspected `src/WebsiteStudio.jsx` blob `fe59eb4e76d8b73be306e915bf2de1604562f383`: 80 unique literal IDs, no duplicate literal IDs; all eight static ARIA ID-reference attributes resolve; collapsed Tool Guide container `ws-toolbar-help` has no ARIA reference pointing to it.
 - No app source/UI changes or runtime/browser/screen-reader/device tests. Dynamic/conditional IDs and rendered accessibility-tree acceptance remain open. No Preview/Production deployment, D1/config/secrets/DNS, paid resources or Nexus changes.
 - Plan audit copy updated on `acu-master-audit-2026-12-14`; plan commit `0a93c13a48e6d226b64579de9e7850d880abd7c1`. Last completed `WS-MICRO-039`; next `WS-MICRO-040`.
+
+
+## 2026-12-17 — WS-MICRO-040 keyboard-only navigation (IN PROGRESS)
+
+- Static source review recorded in `docs/WEBSITE-STUDIO-KEYBOARD-NAVIGATION-AUDIT.md`, commit `a23f21f56a715b554a1652deaac15c0726b675dd`.
+- Native disclosures, toolbar buttons, form controls, page/layer/section controls, keyboard reorder alternatives and Ctrl/Cmd+Space selection handlers inspected. No custom positive tabindex values found; three explicit keydown handlers found.
+- Actual browser Tab/Shift+Tab traversal, focus indicator visibility, hidden file-input behavior, focus return and keyboard-trap checks not executed. No end-to-end browser harness/test file found at inspected paths. Step remains IN PROGRESS; authoritative pointer remains WS-MICRO-040.
+- No app source/UI edits, tests, Preview/Production deploy, D1/config/secrets/DNS, paid resources or Nexus changes. Strict ₹0.
+- Master plan progress note updated on `acu-master-audit-2026-12-14`, commit `3caf37e7f85cf709ea80c7a93f52a483d0ca6a1f`.
