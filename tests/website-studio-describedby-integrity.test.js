@@ -93,3 +93,43 @@ test("Website Studio aria-controls references resolve to exactly one static ID",
     }
   }
 });
+
+
+test("Website Studio Blog CMS and Store Manager labels are explicitly associated with their controls", () => {
+  const requiredPairs = [
+    ["ws-store-name", "Store name"],
+    ["ws-store-currency", "Store currency"],
+    ["ws-store-shipping-fee", "Shipping fee"],
+    ["ws-store-tax-label", "Tax label"],
+    ["ws-store-tax-rate", "Tax rate (%)"],
+    ["ws-blog-category-name", "Edit Blog category"],
+    ["ws-blog-title", "Article title"],
+    ["ws-blog-slug", "URL slug"],
+    ["ws-blog-author", "Author"],
+    ["ws-blog-category", "Category"],
+    ["ws-blog-status", "Status"],
+    ["ws-blog-excerpt", "Short excerpt"],
+    ["ws-blog-cover-url", "Article cover image"],
+    ["ws-blog-tags", "Tags (comma separated)"],
+    ["ws-blog-content", "Article content (Markdown)"],
+    ["ws-blog-image-url", "Image HTTPS URL"],
+    ["ws-blog-image-alt", "Image alt text"],
+    ["ws-blog-seo-title", "SEO title"],
+    ["ws-blog-seo-description", "SEO description"],
+    ["ws-store-category-name", "Edit product category"],
+    ["ws-store-product-name", "Product name"],
+    ["ws-store-product-slug", "URL slug"],
+    ["ws-store-product-sku", "SKU (optional)"],
+    ["ws-store-product-currency", "Product currency"],
+    ["ws-store-product-price", "Price"],
+    ["ws-store-product-compare-price", "Compare-at price"],
+    ["ws-store-product-inventory", "Inventory quantity"],
+    ["ws-store-product-category", "Category"],
+    ["ws-store-product-image", "Product image"],
+    ["ws-store-product-description", "Product description"]
+  ];
+  for (const [id, labelText] of requiredPairs) {
+    assert.match(source, new RegExp('<label\\\\b[^>]*htmlFor=["\\\\\\\\']' + id + '["\\\\\\\\'][^>]*>\\\\s*' + labelText.replace(/[.*+?^$()|[\\\\]\\\\\\\\]/g, "\\\\\\\\$&")));
+    assert.match(source, new RegExp('<(?:input|select|textarea)\\\\b[^>]*id=["\\\\\\\\']' + id + '["\\\\\\\\']'));
+  }
+});
