@@ -73,3 +73,15 @@ STEP 010 remains **IN PROGRESS — NOT COMPLETE** until the remaining end-to-end
 - Source commit: `ad191f9a6f1a66b963a74476430d711b5dc1e0cf`.
 - GitHub Actions validation Run #2807 on the exact commit: **SUCCESS**.
 - The previous backend regression test commit `c7dc353fb0f3234a381101ef1e209ab5673de204` also passed Run #2806.
+
+
+## 2026-12-17 follow-up — authenticated Preview deployment smoke evidence
+
+- Inspected the complete GitHub Actions job for Run #2807 (`50015788135`), on the code commit containing the recovery control and tool-guide clarification.
+- All job steps completed successfully: dependency installation, npm audit, Preview Access provisioner syntax checks, regression tests, production-asset build, and deployed Preview smoke.
+- Exact automated test result: **773 passed, 0 failed, 0 skipped**.
+- Dependency audit: **0 vulnerabilities** at the configured high-severity threshold.
+- Authenticated Preview smoke: app shell title `AI Creation Universe`, root element present, JavaScript bundle fetched, `/api/preview-health` returned HTTP 200, and the endpoint confirmed isolated Preview D1 health.
+- This proves Preview app-shell/bundle/isolated-database health; it does not exercise a real user's browser session or create a Cloud Project record.
+- Additional code review confirmed the new copy's Owner Key is placed in the session credential vault after successful save, while local project/shortcut persistence strips Owner Keys. The private JSON backup action serializes the active project (including its Owner Key) and warns users to keep it private.
+- Run #2807 is on source commit `ad191f9a6f1a66b963a74476430d711b5dc1e0cf`; this checkpoint is documentation-only and does not change runtime code.
