@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { createCloudProjectCopy } from "../src/studio/cloud-project-copy.js";
 import {
   normalizeMediaAsset,
   normalizeMediaLibraryAssets,
@@ -681,7 +682,7 @@ test("media rights fields survive local, cloud, version-restore and duplicate pr
   assert.match(websiteStudioSource, /mediaLibraryAssets,\s*mediaFolders: pruneMediaFolderAssignments/);
   assert.match(websiteStudioSource, /mediaMetadata: pruneMediaMetadataAssignments\(normalizeMediaMetadataAssignments\(input\.mediaMetadata\), mediaCatalog\)/);
   assert.match(websiteStudioSource, /importedMediaRightsManifest: normalizeImportedMediaRightsManifest\(input\.importedMediaRightsManifest\)/);
-  assert.match(websiteStudioSource, /const duplicateCloudProject = async \(\) => \{[\s\S]*?\.\.\.website,[\s\S]*?project: duplicate/);
+  assert.match(websiteStudioSource, /const duplicateCloudProject = async \(\) => \{[\s\S]*?createCloudProjectCopy\(website,[\s\S]*?project: duplicate/);
   assert.match(websiteStudioSource, /cloudProjectAction\("save", \{ projectName, project: website \}\)/);
   assert.match(websiteStudioSource, /normalizeWebsite\(\{ \.\.\.data\.project, ownerKey: "" \}, website\)/);
   assert.match(websiteStudioSource, /normalizeWebsite\(\{ \.\.\.entry\.project, ownerKey: "" \}, \{ projectId: entry\.project\.projectId, ownerKey: "" \}\)/);
@@ -695,12 +696,14 @@ test("cloud project duplication creates an isolated unpublished project and pres
   const duplicateEnd = websiteStudioSource.indexOf("\n  const downloadPrivateBackup", duplicateStart);
   const duplicate = websiteStudioSource.slice(duplicateStart, duplicateEnd);
   assert.ok(duplicateStart >= 0 && duplicateEnd > duplicateStart);
+  assert.match(duplicate, /createCloudProjectCopy\(website,\s*\{/);
   assert.match(duplicate, /projectId:\s*makeProjectId\(\)/);
   assert.match(duplicate, /ownerKey:\s*makeOwnerKey\(\)/);
-  assert.match(duplicate, /publishedUrl:\s*""/);
-  assert.match(duplicate, /hostingProvider:\s*"pages"/);
-  assert.match(duplicate, /customDomain:\s*null/);
-  assert.match(duplicate, /sharedDomain:\s*null/);
+  const copyHelper = await readFile(new URL("../src/studio/cloud-project-copy.js", import.meta.url), "utf8");
+  assert.match(copyHelper, /publishedUrl:\s*""/);
+  assert.match(copyHelper, /hostingProvider:\s*"pages"/);
+  assert.match(copyHelper, /customDomain:\s*null/);
+  assert.match(copyHelper, /sharedDomain:\s*null/);
   assert.ok(duplicate.indexOf('await cloudProjectAction("save"') < duplicate.indexOf("replaceWebsiteAndResetHistory(duplicate)"));
   assert.match(duplicate, /catch \(error\) \{[\s\S]*?Cloud project duplication failed/);
 });
