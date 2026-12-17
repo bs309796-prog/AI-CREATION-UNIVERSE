@@ -6,6 +6,8 @@ import {
   stripVersionHistoryCredentials
 } from "./owner-credential-persistence.js";
 
+export { CURRENT_WEBSITE_STORAGE_KEY };
+
 export const SAVED_WEBSITE_PROJECTS_KEY = "acu-website-projects";
 export const CLOUD_PROJECT_INDEX_KEY = "acu-website-cloud-project-index";
 export const LOCAL_VERSION_HISTORY_PREFIX = "acu-website-history-";
