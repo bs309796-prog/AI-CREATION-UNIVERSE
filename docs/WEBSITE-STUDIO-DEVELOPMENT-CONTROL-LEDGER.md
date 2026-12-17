@@ -3610,3 +3610,12 @@ At the end of every session append:
 - Targeted manager-navigation and blog-editor focus restoration exist; only explicit tabIndex values are -1, with no positive tabindex found.
 - These are audit findings, not runtime results. WS-MICRO-040 remains IN PROGRESS; no pointer advancement. Browser Tab/Shift+Tab, focus indicator, dialog behavior and file-picker return-focus tests remain unperformed.
 - No source/UI changes, test execution, Preview/Production deployment, D1/config/secrets/DNS, paid resource or Nexus changes. Strict ₹0.
+
+
+### WS-MICRO-040 correction and remediation — 2026-12-17
+
+- Corrected earlier overstatement: `src/style.css` already supplies 2px cyan `:focus-visible` outlines for buttons, textareas, inputs and selects. The real risk was inline `outline` styles on section-selection buttons overriding that global rule.
+- Feature branch `website-studio-step1-editor-accessibility`, source commit `6584396b5e79ecb0b2f6334aff95caa2d645b122`: workspace-scoped high-contrast focus-visible outline with `!important`; Owner Key dialog initial focus, Tab/Shift+Tab containment, and return-focus restoration.
+- Feature branch test commit `a3bafb0f1148d82b143948a07b463d31e36dca00`: added source-contract tests for focus override and dialog focus management. Tests have not yet been executed/CI-confirmed at this checkpoint.
+- No browser runtime result is claimed. Full Tab/Shift+Tab traversal, focus cycling, file-picker focus return and all-panel keyboard access remain outstanding. WS-MICRO-040 stays IN PROGRESS; pointer not advanced.
+- No merge, Production deployment, D1/config/secrets/DNS changes, paid resources or Nexus changes. Strict ₹0.
