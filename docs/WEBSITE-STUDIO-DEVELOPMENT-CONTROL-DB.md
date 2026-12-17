@@ -1940,3 +1940,9 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - No positive `tabIndex` values found in static source scan. Old regression expectation updated.
 - CI run #2910 / `50088254506` on `f88d55cd82a718eda85067442236a4488e0eb571` succeeded: tests, build, authenticated Preview smoke.
 - Real browser Tab/Shift+Tab and focus-return acceptance pending. Step 040 remains IN PROGRESS; pointer unchanged.
+
+
+### WS-MICRO-040 keyboard reorder alternatives — 2026-12-17
+
+- Verified in source: draggable Pages Manager rows have labelled Move page up/down native buttons; draggable Layers/Structure section rows have labelled Move section up/down native buttons. Help text identifies keyboard/touch alternatives. Native section-selection buttons advertise Ctrl+Space / Meta+Space.
+- Not runtime-verified. Browser focus traversal and reorder interaction evidence remain pending; status stays IN PROGRESS and pointer does not advance.
