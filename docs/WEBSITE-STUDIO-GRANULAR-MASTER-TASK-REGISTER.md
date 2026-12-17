@@ -229,6 +229,8 @@ Every defect receives a permanent `WS-BUG-###` ID with: originating task ID, sev
 
 ## Required per-task update format
 
+Use `docs/WEBSITE-STUDIO-COMPLETION-EVIDENCE-TEMPLATE.md` as the canonical field-level record for source, exact-head CI, Preview/runtime, browser/device, security/privacy and owner acceptance. The checklist below remains the minimum register summary; a missing evidence gate must be marked NOT RUN / NOT FOUND / BLOCKED / NOT TESTED / NOT APPLICABLE with a reason, never inferred.
+
 For every task update, record:
 - Task ID and requirement
 - Previous status -> new status
