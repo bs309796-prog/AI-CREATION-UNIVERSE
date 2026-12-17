@@ -59,3 +59,14 @@ test("Layers and Structure exposes keyboard-operable section reorder controls an
   assert.match(source, /Sections को drag करके क्रम बदलें, या keyboard और touch-friendly reordering के लिए labelled Move section up\/down buttons इस्तेमाल करें।/);
   assert.match(source, /aria-keyshortcuts="Control\+Space Meta\+Space"/);
 });
+
+
+test("Page reorder up and down controls both reference their keyboard guidance", () => {
+  assert.match(source, /aria-label=\{\x60Move page \$\{page\.title\} up\x60\} aria-describedby="ws-page-reorder-help"/);
+  assert.match(source, /aria-label=\{\x60Move page \$\{page\.title\} down\x60\} aria-describedby="ws-page-reorder-help"/);
+});
+
+test("Section reorder up and down controls both reference their keyboard guidance", () => {
+  assert.match(source, /aria-label=\{\x60Move \$\{section\.type\} section up\x60\} aria-describedby="ws-section-reorder-help"/);
+  assert.match(source, /aria-label=\{\x60Move \$\{section\.type\} section down\x60\} aria-describedby="ws-section-reorder-help"/);
+});
