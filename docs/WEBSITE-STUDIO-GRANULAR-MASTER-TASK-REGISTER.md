@@ -235,6 +235,10 @@ Every defect receives a permanent `WS-BUG-###` ID with: originating task ID, sev
 - Production main/D1/deployment: no change from the history/ledger documentation commits.
 - Exact next action: refresh PR/head/Cloudflare Preview and inspect the build failure; reconcile the complete task register against all original plans/source/tests; then select the earliest not-DONE task based on dependency order. Do not simply start at WS-ED-001 or recreate already implemented features.
 
+## Editor loading/progress evidence
+
+Source-level loading/progress audit: `docs/WEBSITE-STUDIO-EDITOR-LOADING-PROGRESS-AUDIT.md` (WS-MICRO-023, 17-Dec-2026). It maps lazy editor entry, AI generation, cloud operations, Owner Inbox, shared releases, Blog CMS and Store Manager loading affordances to source and existing source-contract tests. Browser/device, slow/failing network, assistive-technology and exact-final-commit test execution remain explicit final-validation gates.
+
 ## Required per-task update format
 
 Use `docs/WEBSITE-STUDIO-COMPLETION-EVIDENCE-TEMPLATE.md` as the canonical field-level record for source, exact-head CI, Preview/runtime, browser/device, security/privacy and owner acceptance. The checklist below remains the minimum register summary; a missing evidence gate must be marked NOT RUN / NOT FOUND / BLOCKED / NOT TESTED / NOT APPLICABLE with a reason, never inferred.
