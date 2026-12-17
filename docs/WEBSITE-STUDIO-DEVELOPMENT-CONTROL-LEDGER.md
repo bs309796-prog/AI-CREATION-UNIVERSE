@@ -3533,3 +3533,11 @@ At the end of every session append:
 - Gaps: no per-finding field navigation/guided repair; quality result cards are not individually live-announced; heuristic scan does not replace manual/device testing.
 - Plan pointer updated on `acu-master-audit-2026-12-14`, commit `bc621cd669fe874cb5b832e31b8cd3e9c7efb3a4`. Last completed WS-MICRO-032; next WS-MICRO-033 — warning and destructive-confirmation dialogs.
 - No Production/main merge/deploy, D1, Cloudflare settings/secrets/DNS, paid resources or Nexus resources changed.
+
+## 2026-12-17 — WS-MICRO-033 warning/destructive confirmation audit
+
+- Added `docs/WEBSITE-STUDIO-WARNING-DESTRUCTIVE-CONFIRMATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; commit `131315d35f1b1157b35a7f03b36d2c444767df7a`.
+- Reviewed shared warning/error semantics and recovery guidance; native confirmations for high-impact page/section, project, media, CMS, Store, Inbox, domain, template and restore actions.
+- Existing destructive-action acceptance tests inspected, not executed. Gaps: permanent article/message prompts omit recovery expectations; custom font removal copy may not explain theme effect; most confirmation cancellations have no diagnostic event.
+- No source changes, no runtime/device acceptance. Next WS-MICRO-034 — verify confirmation dialogs identify the exact affected resource.
+- Plan pointer update commit: `84190204c5f74c888d878c1f54d530d11a9a03e1`. No Production/main merge/deploy, D1, Cloudflare settings/secrets/DNS, paid resources or Nexus resources changed.
