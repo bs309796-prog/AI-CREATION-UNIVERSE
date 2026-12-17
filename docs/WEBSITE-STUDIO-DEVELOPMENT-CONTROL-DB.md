@@ -1938,5 +1938,5 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 
 - Preview section click-selection is now also keyboard reachable with `tabIndex={0}`, accessible name and Enter/Space handling; nested control key events are not intercepted. Feature branch commit `eb8621502165d1b5abc3aeb01752bc6009d139bd`.
 - No positive `tabIndex` values found in static source scan. Old regression expectation updated.
-- CI run #2907 / `50088254506` on `f88d55cd82a718eda85067442236a4488e0eb571` succeeded: tests, build, authenticated Preview smoke.
+- CI run #2910 / `50088254506` on `f88d55cd82a718eda85067442236a4488e0eb571` succeeded: tests, build, authenticated Preview smoke.
 - Real browser Tab/Shift+Tab and focus-return acceptance pending. Step 040 remains IN PROGRESS; pointer unchanged.
