@@ -42,3 +42,18 @@ Continue read-only diagnosis of the current Preview deployment, branch/workflow 
 
 ---
 This checkpoint records verified automated evidence and known blockers only. It does not declare STEP 010 complete.
+
+
+## 2026-12-17 follow-up — safe new-cloud-copy recovery option
+
+- Added an explicit **Create New Cloud Copy (New Key)** action beside Save to Cloud in `src/WebsiteStudio.jsx`.
+- The action reuses the existing `duplicateCloudProject` flow: create a fresh UUID project ID and cryptographically random Owner Key, save a separate new cloud project, and switch the editor only after the server confirms success.
+- It now asks for confirmation and explains that the old cloud project is not modified, the new copy starts unpublished, and any custom-domain connection is not transferred.
+- This provides a recovery route for the currently open local website content when the previous Owner Key is unavailable; it does **not** recover the old cloud project, its inbox, or its versions.
+- Commit: `b9e1216cf3a854401d6405cf1c47d18ba3f319b5`.
+- GitHub Actions validation Run #2804 on the exact commit: **SUCCESS**.
+- Remaining acceptance: use the action in an authenticated Preview browser session, verify new cloud save + version 1 + Owner Inbox creation, confirm Owner Key display/private backup, reload and verify the key is not silently persisted, then test re-entry and load. No production merge/deploy or production D1 write was performed.
+
+## Current status
+
+STEP 010 remains **IN PROGRESS — NOT COMPLETE** until the remaining end-to-end cloud, Android, feature acceptance, and security gates are verified.
