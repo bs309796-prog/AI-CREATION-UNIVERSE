@@ -50,3 +50,22 @@ test("Website Studio aria-labelledby references resolve to existing unique IDs",
     }
   }
 });
+
+
+test("Website Studio page deletion schedules focus back to Pages Manager heading", () => {
+  assert.match(source, /pendingManagerFocusRef\.current\s*=\s*["']ws-pages-manager-heading["']/);
+  assert.match(source, /const deletePage\s*=\s*\(pageId\)\s*=>\s*\{[\s\S]*?pendingManagerFocusRef\.current\s*=\s*["']ws-pages-manager-heading["'][\s\S]*?updateWebsite\(\{\s*pages\s*\}\)/);
+  assert.match(source, /id=["']ws-pages-manager-heading["']\s+tabIndex=\{-1\}/);
+});
+
+test("Website Studio section deletion schedules focus back to Section Manager heading", () => {
+  assert.match(source, /const removeSection\s*=\s*\(sectionId\)\s*=>\s*\{[\s\S]*?pendingManagerFocusRef\.current\s*=\s*["']ws-section-manager-heading["'][\s\S]*?updatePage\(/);
+  assert.match(source, /id=["']ws-section-manager-heading["']\s+tabIndex=\{-1\}/);
+});
+
+test("Owner Key dialog retains labelled modal focus containment and restoration", () => {
+  assert.match(source, /role=["']dialog["'][^>]*aria-modal=["']true["'][^>]*aria-labelledby=["']owner-key-reentry-title["']/);
+  assert.match(source, /const focusableSelector\s*=\s*["'][^"']*button:not\(\[disabled\]\)[^"']*input:not\(\[disabled\]\)[^"']*/);
+  assert.match(source, /event\.shiftKey[\s\S]*?last\.focus\(\)[\s\S]*?first\.focus\(\)/);
+  assert.match(source, /returnTarget\?\.isConnected[\s\S]*?returnTarget\.focus\(\{\s*preventScroll:\s*true\s*\}\)/);
+});
