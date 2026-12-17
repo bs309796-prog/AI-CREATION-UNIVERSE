@@ -783,3 +783,6 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 
 
 **WS-MICRO-040 automated validation checkpoint (17 December 2026):** Added regression tests for Pages Manager and Layers/Structure keyboard reorder alternatives. After correcting initial test assertion mismatches, GitHub Actions run #50089888551 (commit `2261c713ff85f5c6c3eaec3cd993a6b407fa6887`) succeeded: 696/696 tests, production build, and isolated Cloudflare Preview smoke test (app shell/bundle and Preview D1 health HTTP 200). This does not replace manual browser keyboard traversal and interaction testing; Step 040 remains IN PROGRESS, pointer unchanged (039 complete, 040 active).
+
+
+**WS-MICRO-040 reorder guidance follow-up (17 December 2026):** Added `aria-describedby` references from Page and Section Move down buttons to the same keyboard/touch reorder help text already referenced by Move up buttons. Added two source-contract tests covering all four controls. GitHub Actions #50090236844, commit `2985571d2a5034766b337b3c96f9b910b50d5d84`, succeeded: 698/698 tests, production build and isolated Preview smoke (Preview D1 health HTTP 200). Browser-rendered focus traversal and screen-reader verification remain outstanding; Step 040 stays IN PROGRESS and pointer remains 039/040.
