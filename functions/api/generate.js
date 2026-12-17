@@ -3,6 +3,7 @@ import { getPlatformUser } from "./_platform-auth.js";
 import { consumeGenerationQuota, refundGenerationCredit } from "./_generation-quota.js";
 import { previewDatabaseIsolated, previewDatabaseIsolationError } from "./_contact.js";
 import { normalizeWebsiteLanguage } from "../../src/studio/website-language.js";
+import { resolveGenerationBudget, sanitizeProviderUsage, buildGenerationCostTelemetry } from "./_generation-cost-policy.js";
 
 const SECTION_TYPES = [
   "hero", "about", "features", "services", "gallery",
@@ -366,7 +367,11 @@ async function callGemini(apiKey, prompt, env, maxOutputTokens = 8192) {
     );
   }
 
-  return parseAIJSON(text);
+  return {
+    data: parseAIJSON(text),
+    usage: sanitizeProviderUsage(result.usageMetadata),
+    model
+  };
 }
 
 // Provider-neutral boundary for Website Studio generation.
@@ -619,6 +624,8 @@ export async function onRequestPost({ request, env }) {
   if (!previewDatabaseIsolated(request, env)) return jsonError(previewDatabaseIsolationError().error, 503);
   let platformUser = null;
   let quota = null;
+  let generationMode = "legacy";
+  let generationProvider = "unknown";
   const refundReservedCredit = async () => {
     if (!quota?.creditUsed || !platformUser?.id) return;
     try {
@@ -630,6 +637,7 @@ export async function onRequestPost({ request, env }) {
   };
   try {
     const provider = cleanText(env.WEBSITE_AI_PROVIDER, "gemini", 32).toLowerCase();
+    generationProvider = provider;
     const apiKey = provider === "gemini" ? env.GEMINI_API_KEY : "";
 
     if (!apiKey) {
@@ -670,6 +678,7 @@ export async function onRequestPost({ request, env }) {
       return jsonError(authError?.message || "Platform account session could not be verified.", authError?.status || 401);
     }
 
+    generationMode = cleanText(body.mode, "legacy", 32);
     const fullWebsiteMode = body.mode === "fullWebsite";
     const fullCodeMode = body.mode === "fullCode";
     const reviseWebsiteMode = body.mode === "reviseWebsite";
@@ -853,13 +862,27 @@ export async function onRequestPost({ request, env }) {
       ...(typeof quota.creditsRemaining === "number" ? { creditsRemaining: quota.creditsRemaining } : {})
     };
 
-    const aiData = await callAIProvider({
+    const providerResult = await callAIProvider({
       provider,
       apiKey,
       prompt,
       env,
-      maxOutputTokens: fullWebsiteMode || fullCodeMode || reviseWebsiteMode ? 16384 : qualityReviewMode ? 4096 : 2048
+      maxOutputTokens: resolveGenerationBudget(generationMode, env.WEBSITE_AI_MAX_OUTPUT_TOKENS)
     });
+    const aiData = providerResult.data;
+    const providerUsage = providerResult.usage;
+    const providerModel = providerResult.model || cleanText(env.GEMINI_MODEL, "gemini-3.5-flash-lite", 100);
+    const telemetry = buildGenerationCostTelemetry({
+      provider,
+      model: providerModel,
+      mode: generationMode,
+      usage: providerUsage,
+      success: true
+    });
+    console.info(JSON.stringify(telemetry));
+    usage.provider = provider;
+    usage.model = providerModel;
+    usage.tokens = providerUsage;
 
     if (qualityReviewMode) {
       const rawFindings = Array.isArray(aiData?.findings) ? aiData.findings.slice(0, 12) : null;
@@ -938,6 +961,13 @@ export async function onRequestPost({ request, env }) {
     });
 
   } catch (error) {
+    console.warn(JSON.stringify(buildGenerationCostTelemetry({
+      provider: generationProvider,
+      model: cleanText(env.GEMINI_MODEL, "gemini-3.5-flash-lite", 100),
+      mode: generationMode,
+      usage: null,
+      success: false
+    })));
     await refundReservedCredit();
     return jsonError(
       error.message || "Website generation failed.",
