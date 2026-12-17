@@ -28,7 +28,10 @@ function outputBlock(payload, type) {
 
 async function consumeMediaQuota(env, request, type) {
   if (!env?.DB) return { ok: false, status: 503, error: "Media quota database is not configured. Check the D1 binding named DB." };
-  const ip = request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For")?.split(",")[0]?.trim() || "unknown";
+  // CF-Connecting-IP is set by Cloudflare at the edge. Never trust X-Forwarded-For
+  // for quota identity: callers can supply it and rotate values to evade limits.
+  const ip = request.headers.get("CF-Connecting-IP")?.trim();
+  if (!ip) return { ok: false, status: 503, error: "Trusted client IP is unavailable. Media generation is paused to protect the daily quota." };
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
   const ipHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
   const day = new Date().toISOString().slice(0, 10);
