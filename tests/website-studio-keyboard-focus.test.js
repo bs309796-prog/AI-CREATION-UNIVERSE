@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+
+test("Website Studio workspace focus styling overrides inline section-selection outlines", () => {
+  assert.match(
+    source,
+    /\.website-studio-workspace :is\(button, a\[href\], input:not\(\[type="hidden"\]\), select, textarea, summary, \[tabindex\]\):focus-visible \{ outline: 3px solid #facc15 !important; outline-offset: 3px !important; \}/
+  );
+  assert.match(source, /outline: activePage\?\.id === page\.id && activeSectionId === section\.id \? "2px solid #2563eb" : "none"/);
+});
+
+test("Owner Key dialog receives initial keyboard focus", () => {
+  assert.match(source, /const ownerKeyDialogRef = useRef\(null\)/);
+  assert.match(source, /const ownerKeyInputRef = useRef\(null\)/);
+  assert.match(source, /ref=\{ownerKeyDialogRef\} tabIndex=\{-1\} role="dialog" aria-modal="true"/);
+  assert.match(source, /id="owner-key-reentry-input"\s+ref=\{ownerKeyInputRef\}/);
+  assert.match(source, /ownerKeyInputRef\.current\?\.focus\(\)/);
+});
+
+test("Owner Key dialog traps Tab and Shift+Tab within its enabled controls", () => {
+  assert.match(source, /const focusableSelector = 'a\[href\].*button:not\(\[disabled\]\).*input:not\(\[disabled\]\)/);
+  assert.match(source, /if \(event\.key !== "Tab"\) return/);
+  assert.match(source, /event\.shiftKey && \(document\.activeElement === first \|\| focusIsOutside\)/);
+  assert.match(source, /!event\.shiftKey && \(document\.activeElement === last \|\| focusIsOutside\)/);
+  assert.match(source, /dialog\?\.addEventListener\("keydown", handleDialogKeyDown\)/);
+  assert.match(source, /dialog\?\.removeEventListener\("keydown", handleDialogKeyDown\)/);
+});
+
+test("Owner Key dialog restores focus to the control that opened it", () => {
+  assert.match(source, /ownerKeyReturnFocusRef\.current = previousFocus/);
+  assert.match(source, /returnTarget\?\.isConnected/);
+  assert.match(source, /returnTarget\.focus\(\{ preventScroll: true \}\)/);
+});
