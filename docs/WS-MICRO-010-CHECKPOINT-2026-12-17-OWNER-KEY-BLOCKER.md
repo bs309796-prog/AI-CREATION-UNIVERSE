@@ -95,3 +95,18 @@ STEP 010 remains **IN PROGRESS — NOT COMPLETE** until the remaining end-to-end
 - Updated the existing Website Studio source-contract tests to assert the extracted helper's behavior rather than the former inline object literal.
 - GitHub Actions Run #2815 on exact source/test commit `afb6fb4643a334306078beb63522f20c29c17d3e`: **SUCCESS** — 775 passed, 0 failed, 0 skipped; dependency audit reported 0 vulnerabilities; production asset build passed; deployed Preview smoke passed (app shell, bundle, Preview D1 health).
 - No production deployment or database write was performed. Browser-driven creation/download/reload acceptance remains pending.
+
+
+## 2026-12-17 follow-up — private backup identity and trusted-state validation
+
+- Added `src/studio/private-project-backup.js` to require a valid original UUIDv4 Website ID and private Owner Key in a private JSON backup. Invalid/missing identity is rejected; no replacement key is generated.
+- Hardened the private JSON import path to validate the backup identity before project normalization/replacement, authenticate the original cloud project before trusting hosting/domain state, and keep the current editor unchanged on failed/invalid import.
+- Added regression coverage for identity validation, authentication before trusting cloud hosting state, and failure preserving the active project.
+- Branch CI Run #2820 on exact branch head `2eeb2a96aec3c2790d11fb1af8e12709f5ec4c83`: **SUCCESS** — 776 tests passed, 0 failed; `npm audit --audit-level=high` reported 0 vulnerabilities; production asset build passed; authenticated Preview smoke passed for app shell, JavaScript bundle and isolated Preview D1 health.
+- User-confirmed Preview browser acceptance: private JSON backup import reported that authenticated cloud hosting settings were restored; Cloud Project loaded successfully at **Version 1**; Cloud Version History loaded with **1 valid version**, Version 1 dated **17/12/2026 14:38:39**.
+- These user-visible checks verify backup import, cloud load and history retrieval for Website ID `f7e81fc2-9d30-4d10-9ef5-4cca1aa432d7`. They do not yet verify a second save/version increment, version restore, account-linked recovery, CMS/store/inbox operations, publishing, or full Android acceptance.
+- No production deployment, Production D1 write, secret/configuration change, paid resource, or Nexus action was performed.
+
+## Updated status
+
+STEP 010 remains **IN PROGRESS — NOT COMPLETE**. Preserve Version 1; do not run Restore or Delete during this acceptance pass. Next technical work should continue with non-destructive end-to-end acceptance coverage and feature/security review on the authorized working branch. The remaining user-device interactions should be requested one at a time only when the browser is required.
