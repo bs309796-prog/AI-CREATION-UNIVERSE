@@ -66,6 +66,13 @@ test("Page reorder up and down controls both reference their keyboard guidance",
   assert.match(source, /aria-label=\{\x60Move page \$\{page\.title\} down\x60\} aria-describedby="ws-page-reorder-help"/);
 });
 
+test("Layers and Structure page and section reorder controls reference keyboard guidance", () => {
+  assert.match(source, /aria-label=\{\x60Move page \$\{page\.title\} up\x60\} aria-describedby="ws-page-reorder-help"/);
+  assert.match(source, /aria-label=\{\x60Move page \$\{page\.title\} down\x60\} aria-describedby="ws-page-reorder-help"/);
+  assert.match(source, /aria-label=\{\x60Move \$\{section\.title \|\| section\.type\} up in layers\x60\} aria-describedby="ws-section-reorder-help"/);
+  assert.match(source, /aria-label=\{\x60Move \$\{section\.title \|\| section\.type\} down in layers\x60\} aria-describedby="ws-section-reorder-help"/);
+});
+
 test("Section reorder up and down controls both reference their keyboard guidance", () => {
   assert.match(source, /aria-label=\{\x60Move \$\{section\.type\} section up\x60\} aria-describedby="ws-section-reorder-help"/);
   assert.match(source, /aria-label=\{\x60Move \$\{section\.type\} section down\x60\} aria-describedby="ws-section-reorder-help"/);
