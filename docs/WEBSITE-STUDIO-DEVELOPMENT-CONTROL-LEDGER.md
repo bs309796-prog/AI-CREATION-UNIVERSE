@@ -3270,3 +3270,15 @@ At the end of every session append:
 - Vite production asset build succeeded; Website Studio lazy chunk gzip 130.27 KiB / 350 KiB target. Isolated Preview smoke passed; Preview API/D1 health HTTP 200.
 - **WS-MICRO-040 remains IN PROGRESS / NOT DONE.** Browser keyboard-only traversal, rendered accessibility-tree behavior, real screen-reader/TalkBack announcements, and Android file-picker focus return remain unverified.
 - No merge to main, production deployment, Production D1/config/secrets/DNS change, Nexus change, or paid resource use. PR #13 remains unmerged; strict ₹0 preserved.
+
+
+## WS-MICRO-040 — Owner Key document-level focus containment + file-picker focus return (2026-12-17)
+
+- Owner Key dialog focus trap now listens for Tab/Shift+Tab at document capture level, so the boundary logic still runs if focus has escaped the dialog. A document-level `focusin` guard redirects outside focus to the Owner Key input. Cleanup removes both listeners before restoring focus to the original opener.
+- Five hidden file pickers (JSON, existing HTML, website ZIP, website folder, Media Library asset) now restore focus to their invoking toolbar button after file selection and on the file-input cancel event. Each trigger has a stable ref.
+- Added/updated automated regression tests for the five picker selection/cancel focus-return paths and Owner Key document-level keydown/focusin containment.
+- Relevant source/test commits: `809403a8764008ce66b595169baed09c38e0fa33` (picker focus return), `2bbd582d6231357e98dd178ed8ecc818f88d64da` (picker regression tests), `0ef8090469e090901ab2e3614c81d8e05215d846` (document-level dialog focus containment), `a99c9ce378a52fe7d5071221c4c9272a807f46fb` (dialog regression tests), `60ca41d7de91267b21bbcf4d03b46a73d4ac6f71` (keyboard focus test assertions).
+- Exact-head GitHub Actions run [50098965432](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50098965432) — SUCCESS; **723 tests passed, 0 failed, 0 skipped** (verified from job logs).
+- Vite production asset build succeeded; Website Studio lazy chunk gzip 130.45 KiB / 350 KiB target. Isolated Preview smoke passed; Preview API/D1 health HTTP 200.
+- **WS-MICRO-040 remains IN PROGRESS / NOT DONE.** Automated source tests do not establish real browser focus order, Android file-picker focus restoration, or actual TalkBack announcements; those still require runtime/device acceptance.
+- No merge to main, production deployment, Production D1/config/secrets/DNS change, Nexus change, or paid resource use. PR #13 remains unmerged; strict ₹0 preserved.
