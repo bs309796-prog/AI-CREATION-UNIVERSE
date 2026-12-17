@@ -45,3 +45,17 @@ test("Website Studio source contains no positive tabIndex overrides", () => {
   const values = [...source.matchAll(/tabIndex\s*=\s*\{([^}]+)\}/g)].map(match => match[1].trim());
   assert.ok(values.every(value => value === "-1" || value === "0"), "positive tabIndex values disrupt natural keyboard order: " + values.join(", "));
 });
+
+
+test("Pages Manager exposes keyboard-operable page reorder controls beside drag-and-drop rows", () => {
+  assert.match(source, /onDrop=\{e => onPageDrop\(e, index\)\}[\s\S]*?aria-label=\{\x60Move page \$\{page\.title\} up\x60\}[\s\S]*?onClick=\{\(\) => movePage\(page\.id, -1\)\}/);
+  assert.match(source, /aria-label=\{\x60Move page \$\{page\.title\} down\x60\}[\s\S]*?onClick=\{\(\) => movePage\(page\.id, 1\)\}/);
+  assert.match(source, /Drag pages to reorder them, or use the labelled Move page up\/down buttons for keyboard and touch-friendly reordering\./);
+});
+
+test("Layers and Structure exposes keyboard-operable section reorder controls and multi-select shortcut", () => {
+  assert.match(source, /onDrop=\{e => onSectionDrop\(e, index\)\}[\s\S]*?aria-label=\{\x60Move \$\{section\.type\} section up\x60\}[\s\S]*?onClick=\{\(\) => moveSection\(section\.id, -1\)\}/);
+  assert.match(source, /aria-label=\{\x60Move \$\{section\.type\} section down\x60\}[\s\S]*?onClick=\{\(\) => moveSection\(section\.id, 1\)\}/);
+  assert.match(source, /Sections को drag करके क्रम बदलें, या keyboard और touch-friendly reordering के लिए labelled Move section up\/down buttons इस्तेमाल करें\./);
+  assert.match(source, /aria-keyshortcuts="Control\+Space Meta\+Space"/);
+});
