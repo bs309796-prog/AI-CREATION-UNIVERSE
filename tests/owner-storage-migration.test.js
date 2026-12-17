@@ -169,3 +169,61 @@ test("a transform failure on a later key leaves every source untouched", () => {
   assert.equal(storage.getItem("b"), originalB);
   assert.equal(storage.getItem(OWNER_STORAGE_MIGRATION_JOURNAL_KEY), null);
 });
+
+
+test("journal read-back mismatch blocks all source writes", () => {
+  const original = JSON.stringify({ ownerKey: "secret" });
+  const storage = memoryStorage({ current: original }, {
+    getItem(key, data) {
+      if (key === OWNER_STORAGE_MIGRATION_JOURNAL_KEY && data.has(key)) return "{mismatched-journal";
+      return data.has(key) ? data.get(key) : null;
+    }
+  });
+  assert.throws(() => migrateOwnerStorageTransaction({
+    storage, entries: [{ key: "current", transform: stripKey }]
+  }), /journal could not be verified/);
+  assert.equal(storage.snapshot().current, original);
+});
+
+test("failed rollback retains its journal for a later recovery attempt", () => {
+  const originalA = JSON.stringify({ ownerKey: "secret-a" });
+  const originalB = JSON.stringify({ ownerKey: "secret-b" });
+  let failTarget = false;
+  let failRollback = false;
+  const storage = memoryStorage({ a: originalA, b: originalB }, {
+    setItem(key, value, data) {
+      if (key === "b" && value !== originalB && failTarget) throw new Error("target write failed");
+      if (key === "a" && value === originalA && failRollback) throw new Error("rollback write failed");
+      data.set(key, String(value));
+    }
+  });
+  failTarget = true;
+  failRollback = true;
+  assert.throws(() => migrateOwnerStorageTransaction({
+    storage, entries: [{ key: "a", transform: stripKey }, { key: "b", transform: stripKey }]
+  }), /target write failed/);
+  assert.notEqual(storage.snapshot()[OWNER_STORAGE_MIGRATION_JOURNAL_KEY], undefined);
+  failTarget = false;
+  failRollback = false;
+  assert.deepEqual(recoverOwnerStorageMigration(storage), { recovered: true, restoredKeys: 2 });
+  assert.equal(storage.getItem("a"), originalA);
+  assert.equal(storage.getItem("b"), originalB);
+});
+
+test("journal cleanup failure retains rollback data and next recovery restores originals", () => {
+  const original = JSON.stringify({ ownerKey: "secret" });
+  let failCleanup = true;
+  const storage = memoryStorage({ current: original }, {
+    removeItem(key, data) {
+      if (key === OWNER_STORAGE_MIGRATION_JOURNAL_KEY && failCleanup) throw new Error("cleanup blocked");
+      data.delete(key);
+    }
+  });
+  assert.throws(() => migrateOwnerStorageTransaction({
+    storage, entries: [{ key: "current", transform: stripKey }]
+  }), /cleanup blocked/);
+  assert.notEqual(storage.snapshot()[OWNER_STORAGE_MIGRATION_JOURNAL_KEY], undefined);
+  failCleanup = false;
+  assert.deepEqual(recoverOwnerStorageMigration(storage), { recovered: true, restoredKeys: 1 });
+  assert.equal(storage.getItem("current"), original);
+});
