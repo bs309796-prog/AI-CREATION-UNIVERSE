@@ -3,6 +3,7 @@ import {
   readContactBody,
   validProjectId,
   sha256Hex,
+  constantTimeEqual,
   previewDatabaseIsolated,
   previewDatabaseIsolationError
 } from "../_contact.js";
@@ -29,7 +30,18 @@ export async function onRequestPost({ request, env }) {
       return contactJson({ success: false, error: "Invalid owner key." }, 400);
     }
 
+    // A public project ID is not proof of ownership. Bind inbox claims to
+    // the Owner Key already established by the saved Website Studio project.
+    const cloudOwner = await env.DB.prepare(`
+      SELECT owner_key_hash FROM website_cloud_projects WHERE project_id = ? LIMIT 1
+    `).bind(projectId).first();
+    if (!cloudOwner?.owner_key_hash) {
+      return contactJson({ success: false, error: "Save this website to Cloud before activating its owner inbox." }, 404);
+    }
     const ownerKeyHash = await sha256Hex(ownerKey);
+    if (!constantTimeEqual(cloudOwner.owner_key_hash, ownerKeyHash)) {
+      return contactJson({ success: false, error: "Website owner authentication failed." }, 401);
+    }
     try {
       await env.DB.prepare(`
         INSERT INTO website_contact_owners (project_id, site_name, owner_key_hash, created_at)
