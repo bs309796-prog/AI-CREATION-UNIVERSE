@@ -56,6 +56,6 @@ test("Pages Manager exposes keyboard-operable page reorder controls beside drag-
 test("Layers and Structure exposes keyboard-operable section reorder controls and multi-select shortcut", () => {
   assert.match(source, /onDrop=\{e => onSectionDrop\(e, index\)\}[\s\S]*?aria-label=\{\x60Move \$\{section\.type\} section up\x60\}[\s\S]*?onClick=\{\(\) => moveSection\(index, -1\)\}/);
   assert.match(source, /aria-label=\{\x60Move \$\{section\.type\} section down\x60\}[\s\S]*?onClick=\{\(\) => moveSection\(index, 1\)\}/);
-  assert.match(source, /Sections को drag करके क्रम बदलें, या keyboard और touch-friendly reordering के लिए labelled Move section up\/down buttons इस्तेमाल करें\./);
+  assert.match(source, /Sections को drag करके क्रम बदलें, या keyboard और touch-friendly reordering के लिए labelled Move section up\/down buttons इस्तेमाल करें।/);
   assert.match(source, /aria-keyshortcuts="Control\+Space Meta\+Space"/);
 });
