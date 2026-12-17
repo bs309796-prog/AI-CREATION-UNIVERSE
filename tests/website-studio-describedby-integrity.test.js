@@ -188,3 +188,12 @@ test("hidden import and media file pickers restore focus to their invoking butto
     assert.match(inputTag, new RegExp(`onCancel={[\\s\\S]*?${buttonRef}\\.current\\?\\.focus\\(\\{ preventScroll: true \\}\\)\\}`));
   }
 });
+
+
+test("Owner Key dialog traps document-level Tab navigation and redirects outside focus", () => {
+  assert.match(source, /document\.addEventListener\("keydown", handleDialogKeyDown, true\)/);
+  assert.match(source, /document\.removeEventListener\("keydown", handleDialogKeyDown, true\)/);
+  assert.match(source, /document\.addEventListener\("focusin", handleDialogFocusIn, true\)/);
+  assert.match(source, /document\.removeEventListener\("focusin", handleDialogFocusIn, true\)/);
+  assert.match(source, /if \(dialog && !dialog\.contains\(event\.target\)\)\s*\{\s*ownerKeyInputRef\.current\?\.focus\(\);/);
+});
