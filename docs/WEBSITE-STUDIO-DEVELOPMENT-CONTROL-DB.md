@@ -1918,3 +1918,11 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Owner Key re-entry is the only modal dialog; no focus placement/trap/restore was found statically.
 - Focus restoration exists for section-manager navigation and blog Markdown image insertion. Explicit tabIndex uses are -1 only; no positive values found.
 - Step remains IN PROGRESS; real browser keyboard traversal and dialog/file-picker focus verification remain required. No app code, tests, deployment, DB/config, paid resource or Nexus change.
+
+
+### WS-MICRO-040 correction and remediation — 2026-12-17
+
+- Corrected audit: global `src/style.css` already provides cyan `:focus-visible` outlines; the narrower issue was inline section-button outlines overriding them.
+- Feature branch `website-studio-step1-editor-accessibility` commit `6584396b5e79ecb0b2f6334aff95caa2d645b122` adds workspace-specific `:focus-visible !important` styling and Owner Key dialog initial focus, Tab/Shift+Tab containment and return-focus restoration.
+- Test commit `a3bafb0f1148d82b143948a07b463d31e36dca00` adds source-contract tests; execution/CI confirmation pending.
+- Browser/device keyboard traversal and file-picker focus-return evidence remain outstanding. Step 040 remains IN PROGRESS; no pointer advance. No merge/deployment/Production/D1/paid/Nexus changes.
