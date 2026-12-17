@@ -4572,7 +4572,16 @@ export default function WebsiteStudio({ onBack }) {
         </nav>
         <main id="studio-preview-main">
         {page.sections.map(section => (
-          <section key={section.id} onClick={() => { setActiveSectionId(section.id); setSelectedSectionIds([section.id]); }}
+          <section key={section.id} tabIndex={0} aria-label={`Select ${section.title || section.type} section in Preview`}
+            onClick={() => { setActiveSectionId(section.id); setSelectedSectionIds([section.id]); }}
+            onKeyDown={event => {
+              if (event.target !== event.currentTarget) return;
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                setActiveSectionId(section.id);
+                setSelectedSectionIds([section.id]);
+              }
+            }}
             style={{
               position: "relative", overflow: "hidden",
               padding: section.type === "hero" ? "clamp(72px, 11vw, 140px) 24px" : (theme.sectionSpacing || 65) + "px 7%",
