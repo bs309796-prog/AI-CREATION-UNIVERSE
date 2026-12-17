@@ -3376,3 +3376,12 @@ At the end of every session append:
 - The active development ledger mirrors the canonical pointer. Advance only after GitHub read-back; append evidence and limitations; never overwrite history or renumber/skip IDs.
 - WS-MICRO-019 complete. Next uncompleted step: WS-MICRO-020 (readability verification of plan and checkpoint).
 - No application code, runtime tests, Preview, Production, D1, secrets, DNS, paid resources or Nexus resources changed.
+
+
+## 2026-12-17 — WS-MICRO-020 audit-plan/checkpoint readability verified
+
+- Read back from audit branch `acu-master-audit-2026-12-14`: canonical micro-step plan, prior Checkpoint 100 and new `docs/ACU-AUDIT-CHECKPOINT-101-2026-12-17.md`.
+- Checkpoint 101 blob SHA: `baf5e5aa45b183466c0be9df8c88ce65ebc730b9`; creation commit `9ef3ca156aff35797756123ec944df5748cd0e2b`.
+- Plan update closing WS-MICRO-020: commit `38cad9155e700480bc594b5cbc3819c7541673ff`.
+- Canonical pointer mirror: last completed `WS-MICRO-020`; next uncompleted `WS-MICRO-021`.
+- WS-MICRO-020 complete. No application code/runtime tests, Preview, Production, D1, secrets, DNS, paid resources or Nexus resources changed.
