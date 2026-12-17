@@ -1886,3 +1886,14 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Isolated Cloudflare Preview smoke succeeded; app shell/bundle available and Preview API/D1 health HTTP 200.
 - This adds automated source integrity evidence only; it does not verify real browser keyboard traversal, actual dialog focus cycling/restoration, screen-reader/TalkBack announcements, or Android file-picker behavior.
 - **Status remains: IMPLEMENTED + AUTOMATED VERIFIED; MANUAL ACCESSIBILITY ACCEPTANCE PENDING. WS-MICRO-040 is NOT marked DONE.** Production/main, production D1, DNS, secrets, Nexus and paid resources unchanged.
+
+
+## WS-MICRO-040 — static ID and aria-labelledby integrity checkpoint (2026-12-17)
+
+- Extended `tests/website-studio-describedby-integrity.test.js` in commit `783120e54b1bd5a569056ec43a417065a61b0e4d`.
+- Added two tests: all static JSX IDs are unique; each literal `aria-labelledby` reference resolves to exactly one existing ID.
+- Source audit found 78 literal IDs with no duplicates; both literal `aria-labelledby` targets resolve uniquely. No obvious icon-only/empty JSX button was found in the static scan; this is not a substitute for rendered DOM/accessibility-tree testing.
+- GitHub Actions run [50095338497](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50095338497) — SUCCESS; **711 passed, 0 failed, 0 skipped**. New checks passed (test cases 457 and 458); existing aria-describedby checks also passed.
+- Vite build succeeded; gzip budgets remain within target (initial JS 89.24 KiB / 250 KiB; Website Studio lazy chunk 129.97 KiB / 350 KiB). Isolated Preview smoke succeeded; Preview API/D1 health HTTP 200.
+- **WS-MICRO-040 remains IN PROGRESS / NOT DONE.** Actual browser keyboard traversal, dialog focus cycling/restoration, screen-reader/TalkBack announcements, and Android file-picker focus behavior remain unverified.
+- No merge to main, production deployment, production D1/config/secrets/DNS change, Nexus change, or paid resource use.
