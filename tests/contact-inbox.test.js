@@ -17,6 +17,7 @@ function request(url, body, headers = {}) {
 
 function makeDb() {
   const owners = new Map();
+  const cloudProjects = new Map();
   const messages = new Map();
   const db = {
     prepare(sql) {
@@ -27,6 +28,9 @@ function makeDb() {
             async first() {
               if (query.includes("FROM website_contact_owners")) {
                 return owners.get(values[0]) || null;
+              }
+              if (query.includes("FROM website_cloud_projects")) {
+                return cloudProjects.get(values[0]) || null;
               }
               return null;
             },
@@ -70,7 +74,7 @@ function makeDb() {
       };
     }
   };
-  return { db, owners, messages };
+  return { db, owners, cloudProjects, messages };
 }
 
 test("Preview Owner Inbox claim and read routes are blocked without isolated D1", async () => {
@@ -109,7 +113,8 @@ test("Owner Inbox claim and message routes reject non-object JSON payloads", asy
 });
 
 test("owner inbox claim creates a hashed owner record", async () => {
-  const { db, owners } = makeDb();
+  const { db, owners, cloudProjects } = makeDb();
+  cloudProjects.set(PROJECT_ID, { owner_key_hash: await sha256Hex(OWNER_KEY) });
   const response = await claimInbox({
     request: request("https://example.test/api/contact-inbox/claim", {
       projectId: PROJECT_ID, ownerKey: OWNER_KEY, siteName: "Demo Website"
@@ -125,7 +130,8 @@ test("owner inbox claim creates a hashed owner record", async () => {
 });
 
 test("owner inbox claim is idempotent for the same private key", async () => {
-  const { db } = makeDb();
+  const { db, cloudProjects } = makeDb();
+  cloudProjects.set(PROJECT_ID, { owner_key_hash: await sha256Hex(OWNER_KEY) });
   const body = { projectId: PROJECT_ID, ownerKey: OWNER_KEY, siteName: "Demo Website" };
   await claimInbox({ request: request("https://example.test/api/contact-inbox/claim", body), env: { DB: db } });
   const response = await claimInbox({
@@ -138,7 +144,8 @@ test("owner inbox claim is idempotent for the same private key", async () => {
 });
 
 test("owner inbox claim rejects an already claimed project with another key", async () => {
-  const { db } = makeDb();
+  const { db, cloudProjects } = makeDb();
+  cloudProjects.set(PROJECT_ID, { owner_key_hash: await sha256Hex(OWNER_KEY) });
   await claimInbox({
     request: request("https://example.test/api/contact-inbox/claim", {
       projectId: PROJECT_ID, ownerKey: OWNER_KEY, siteName: "Demo Website"
@@ -152,6 +159,32 @@ test("owner inbox claim rejects an already claimed project with another key", as
     env: { DB: db }
   });
   assert.equal(response.status, 409);
+});
+
+
+test("owner inbox claim refuses a project ID that is not backed by a saved cloud project", async () => {
+  const { db, owners } = makeDb();
+  const response = await claimInbox({
+    request: request("https://example.test/api/contact-inbox/claim", {
+      projectId: PROJECT_ID, ownerKey: OWNER_KEY
+    }),
+    env: { DB: db }
+  });
+  assert.equal(response.status, 404);
+  assert.equal(owners.has(PROJECT_ID), false);
+});
+
+test("owner inbox claim rejects a key that does not match the saved cloud project", async () => {
+  const { db, owners, cloudProjects } = makeDb();
+  cloudProjects.set(PROJECT_ID, { owner_key_hash: await sha256Hex(OWNER_KEY) });
+  const response = await claimInbox({
+    request: request("https://example.test/api/contact-inbox/claim", {
+      projectId: PROJECT_ID, ownerKey: OWNER_KEY + "wrong"
+    }),
+    env: { DB: db }
+  });
+  assert.equal(response.status, 401);
+  assert.equal(owners.has(PROJECT_ID), false);
 });
 
 test("owner inbox returns messages only to the matching owner key", async () => {
