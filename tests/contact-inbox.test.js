@@ -19,6 +19,7 @@ function makeDb() {
   const owners = new Map();
   const cloudProjects = new Map();
   const messages = new Map();
+  const retention = new Map();
   const db = {
     prepare(sql) {
       const query = sql.replace(/\s+/g, " ").trim();
@@ -31,6 +32,10 @@ function makeDb() {
               }
               if (query.includes("FROM website_cloud_projects")) {
                 return cloudProjects.get(values[0]) || null;
+              }
+              if (query.includes("FROM website_contact_retention")) {
+                const days = retention.get(values[0]);
+                return days ? { retention_days: days } : null;
               }
               return null;
             },
@@ -46,6 +51,19 @@ function makeDb() {
               return { results: [] };
             },
             async run() {
+              if (query.startsWith("INSERT INTO website_contact_retention")) {
+                const [projectId, retentionDays, updatedAt] = values;
+                retention.set(projectId, retentionDays);
+                return { success: true, meta: { changes: 1 }, updatedAt };
+              }
+              if (query.startsWith("DELETE FROM website_contact_messages") && query.includes("created_at <")) {
+                const [projectId, retentionDays] = values;
+                const cutoff = Date.now() - Number(retentionDays) * 24 * 60 * 60 * 1000;
+                const existing = messages.get(projectId) || [];
+                const remaining = existing.filter(message => Date.parse(message.created_at) >= cutoff);
+                messages.set(projectId, remaining);
+                return { success: true, meta: { changes: existing.length - remaining.length } };
+              }
               if (query.startsWith("UPDATE website_contact_messages SET is_read = 1")) {
                 const [messageId, projectId] = values;
                 const existing = messages.get(projectId) || [];
@@ -74,7 +92,7 @@ function makeDb() {
       };
     }
   };
-  return { db, owners, cloudProjects, messages };
+  return { db, owners, cloudProjects, messages, retention };
 }
 
 test("Preview Owner Inbox claim and read routes are blocked without isolated D1", async () => {
@@ -359,4 +377,92 @@ test("owner inbox rejects invalid pagination cursors", async () => {
     });
     assert.equal(response.status, 400);
   }
+});
+
+
+test("owner can set and persist each supported Owner Inbox retention period", async () => {
+  const { db, owners, retention } = makeDb();
+  owners.set(PROJECT_ID, {
+    project_id: PROJECT_ID,
+    site_name: "Retention Site",
+    owner_key_hash: await sha256Hex(OWNER_KEY)
+  });
+
+  for (const retentionDays of [30, 90, 180, 365]) {
+    const response = await loadInbox({
+      request: request("https://example.test/api/contact-inbox/messages", {
+        projectId: PROJECT_ID, action: "setRetention", retentionDays
+      }, { Authorization: `Bearer ${OWNER_KEY}` }),
+      env: { DB: db }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.success, true);
+    assert.equal(data.retentionDays, retentionDays);
+    assert.equal(retention.get(PROJECT_ID), retentionDays);
+  }
+});
+
+test("Owner Inbox rejects unsupported retention periods without changing saved policy", async () => {
+  const { db, owners, retention, messages } = makeDb();
+  owners.set(PROJECT_ID, {
+    project_id: PROJECT_ID,
+    site_name: "Retention Site",
+    owner_key_hash: await sha256Hex(OWNER_KEY)
+  });
+  retention.set(PROJECT_ID, 90);
+  messages.set(PROJECT_ID, [{
+    id: 1, sender_name: "Visitor", sender_email: "visitor@example.com",
+    message: "Keep this message", is_read: 0, created_at: "2000-01-01T00:00:00.000Z"
+  }]);
+
+  for (const retentionDays of [0, 7, 29, 31, 89, 91, 180.5, 366, "90 days", null]) {
+    const response = await loadInbox({
+      request: request("https://example.test/api/contact-inbox/messages", {
+        projectId: PROJECT_ID, action: "setRetention", retentionDays
+      }, { Authorization: `Bearer ${OWNER_KEY}` }),
+      env: { DB: db }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 400, String(retentionDays));
+    assert.equal(data.success, false);
+    assert.equal(retention.get(PROJECT_ID), 90);
+    assert.equal(messages.get(PROJECT_ID).length, 1);
+  }
+});
+
+test("retention cleanup deletes expired messages only for the authenticated website", async () => {
+  const OTHER_PROJECT_ID = "223e4567-e89b-42d3-a456-426614174000";
+  const OTHER_OWNER_KEY = "ABCDEFGHIJKLMN0123456789QRSTUVWXYZ_abcdefgh";
+  const { db, owners, messages, retention } = makeDb();
+  owners.set(PROJECT_ID, {
+    project_id: PROJECT_ID, site_name: "Primary",
+    owner_key_hash: await sha256Hex(OWNER_KEY)
+  });
+  owners.set(OTHER_PROJECT_ID, {
+    project_id: OTHER_PROJECT_ID, site_name: "Other",
+    owner_key_hash: await sha256Hex(OTHER_OWNER_KEY)
+  });
+  const recent = new Date().toISOString();
+  messages.set(PROJECT_ID, [
+    { id: 1, sender_name: "Old", sender_email: "old@example.com", message: "Expired", is_read: 0, created_at: "2000-01-01T00:00:00.000Z" },
+    { id: 2, sender_name: "New", sender_email: "new@example.com", message: "Retain", is_read: 0, created_at: recent }
+  ]);
+  messages.set(OTHER_PROJECT_ID, [
+    { id: 3, sender_name: "Other", sender_email: "other@example.com", message: "Other tenant", is_read: 0, created_at: "2000-01-01T00:00:00.000Z" }
+  ]);
+
+  const response = await loadInbox({
+    request: request("https://example.test/api/contact-inbox/messages", {
+      projectId: PROJECT_ID, action: "setRetention", retentionDays: 30
+    }, { Authorization: `Bearer ${OWNER_KEY}` }),
+    env: { DB: db }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(data.expiredDeleted, 1);
+  assert.deepEqual(messages.get(PROJECT_ID).map(item => item.id), [2]);
+  assert.deepEqual(messages.get(OTHER_PROJECT_ID).map(item => item.id), [3]);
+  assert.equal(retention.get(PROJECT_ID), 30);
+  assert.equal(retention.has(OTHER_PROJECT_ID), false);
 });
