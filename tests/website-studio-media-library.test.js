@@ -691,7 +691,7 @@ test("media rights fields survive local, cloud, version-restore and duplicate pr
   assert.match(websiteStudioSource, /normalizeWebsite\(\{\s*\.\.\.rawProject/);
 });
 
-test("cloud project duplication creates an isolated unpublished project and preserves the active editor on save failure", () => {
+test("cloud project duplication creates an isolated unpublished project and preserves the active editor on save failure", async () => {
   const duplicateStart = websiteStudioSource.indexOf("const duplicateCloudProject = async () => {");
   const duplicateEnd = websiteStudioSource.indexOf("\n  const downloadPrivateBackup", duplicateStart);
   const duplicate = websiteStudioSource.slice(duplicateStart, duplicateEnd);
