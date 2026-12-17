@@ -3600,3 +3600,13 @@ At the end of every session append:
 - Actual browser Tab/Shift+Tab traversal, focus indicator visibility, hidden file-input behavior, focus return and keyboard-trap checks not executed. No end-to-end browser harness/test file found at inspected paths. Step remains IN PROGRESS; authoritative pointer remains WS-MICRO-040.
 - No app source/UI edits, tests, Preview/Production deploy, D1/config/secrets/DNS, paid resources or Nexus changes. Strict ₹0.
 - Master plan progress note updated on `acu-master-audit-2026-12-14`, commit `3caf37e7f85cf709ea80c7a93f52a483d0ca6a1f`.
+
+
+### WS-MICRO-040 supplemental static review — 2026-12-17
+
+- Second full-source pass recorded in docs/WEBSITE-STUDIO-KEYBOARD-NAVIGATION-AUDIT.md.
+- Focus indicator risk: editor workspace does not receive the generated-site KEYBOARD_FOCUS_CSS; two section-selection buttons use inline outline: none in unselected state.
+- Owner Key re-entry is the only role=dialog / aria-modal=true panel; no focus placement, trap or restoration was located statically.
+- Targeted manager-navigation and blog-editor focus restoration exist; only explicit tabIndex values are -1, with no positive tabindex found.
+- These are audit findings, not runtime results. WS-MICRO-040 remains IN PROGRESS; no pointer advancement. Browser Tab/Shift+Tab, focus indicator, dialog behavior and file-picker return-focus tests remain unperformed.
+- No source/UI changes, test execution, Preview/Production deployment, D1/config/secrets/DNS, paid resource or Nexus changes. Strict ₹0.
