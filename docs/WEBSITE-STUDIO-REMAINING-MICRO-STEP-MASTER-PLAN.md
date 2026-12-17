@@ -780,3 +780,6 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 
 
 **WS-MICRO-040 drag/reorder source checkpoint (17 December 2026):** Source audit confirms Pages Manager and Layers/Structure rows support drag-and-drop but also provide native labelled Move up/Move down buttons, with help text identifying keyboard/touch alternatives. Section selection uses native buttons and advertises Ctrl+Space / Meta+Space multi-select. This is static source evidence only; runtime operation and natural focus order remain unverified. Pointer unchanged: last completed 039, current active/next unchecked 040.
+
+
+**WS-MICRO-040 automated validation checkpoint (17 December 2026):** Added regression tests for Pages Manager and Layers/Structure keyboard reorder alternatives. After correcting initial test assertion mismatches, GitHub Actions run #50089888551 (commit `2261c713ff85f5c6c3eaec3cd993a6b407fa6887`) succeeded: 696/696 tests, production build, and isolated Cloudflare Preview smoke test (app shell/bundle and Preview D1 health HTTP 200). This does not replace manual browser keyboard traversal and interaction testing; Step 040 remains IN PROGRESS, pointer unchanged (039 complete, 040 active).
