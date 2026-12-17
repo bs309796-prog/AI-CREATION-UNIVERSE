@@ -3619,3 +3619,10 @@ At the end of every session append:
 - Feature branch test commit `a3bafb0f1148d82b143948a07b463d31e36dca00`: added source-contract tests for focus override and dialog focus management. Tests have not yet been executed/CI-confirmed at this checkpoint.
 - No browser runtime result is claimed. Full Tab/Shift+Tab traversal, focus cycling, file-picker focus return and all-panel keyboard access remain outstanding. WS-MICRO-040 stays IN PROGRESS; pointer not advanced.
 - No merge, Production deployment, D1/config/secrets/DNS changes, paid resources or Nexus changes. Strict ₹0.
+
+
+### WS-MICRO-040 CI result — 2026-12-17
+
+- Feature branch `website-studio-step1-editor-accessibility`, GitHub Actions validation run #2906 / `50086961468`, commit `a3bafb0f1148d82b143948a07b463d31e36dca00`: SUCCESS.
+- `npm test`, production asset build and authenticated deployed Preview smoke test all completed successfully; source and new four-test focus/dialog contract test file fetched back from GitHub.
+- This is automated CI/Preview smoke evidence only. It does not establish actual browser keyboard traversal, screen-reader behavior, file-picker focus return or full editor panel access. WS-MICRO-040 remains IN PROGRESS; no pointer advance.
