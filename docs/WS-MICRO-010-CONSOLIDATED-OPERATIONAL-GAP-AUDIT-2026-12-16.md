@@ -548,3 +548,16 @@ No Production, paid resource, DNS, secret, Cloudflare account setting, D1 data, 
 - The workflow log used branch alias `https://ws-micro-010-retention-regre.ai-creation-universe.pages.dev`; the separately inventoried successful deployment URL remains the exact deployment-ID URL recorded above. Do not treat the alias as independently confirmed by deployment inventory.
 - This is automated exact-head validation only. It does not close Android/account-switch acceptance, the Preview-only D1 restore drill/RPO/RTO, main branch governance, Cloudflare owner-level MFA/token/backup-operator decisions, or incident-response ownership.
 - No Production merge/deployment, Production D1 data change, DNS/secret/account setting, paid resource, or Nexus resource was changed. STEP 010 remains **IN PROGRESS — NOT COMPLETE**.
+
+
+## Exact-head CI confirmation — Run #2797 — 17 December 2026
+
+- Documentation commit: `bd1129e524237fcd98051fe4be93f2f7ca259f8b` on `ws-micro-010-retention-regression-tests`.
+- GitHub Actions run #2797, ID `50006615210`, completed SUCCESS; job `test-and-build`, ID `154145596859`, completed SUCCESS on that exact head.
+- Regression suite: **772 passed, 0 failed**. The test runner reported 772 pass and 0 fail.
+- Dependency audit, Preview Access provisioner syntax check, and Vite production asset build all completed successfully.
+- Authenticated Cloudflare Preview smoke passed: app shell title `AI Creation Universe`, root element present, built bundle loaded, and isolated Preview D1 API health returned HTTP 200.
+- Build output reported Website Studio lazy chunk **133.84 KB gzip**; initial static JS chunk **91.75 KB gzip**. These are measured bundle sizes, not a claim of overall page-load performance on Android.
+- The workflow log's branch-alias URL passed its authenticated smoke test. This remains distinct from independently inventory-confirmed deployment-ID URLs; do not present an alias as a deployment inventory record.
+- This is automated exact-head validation only. It does not close Android/account-switch acceptance, the Preview-only D1 restore drill/RPO/RTO, main branch governance, Cloudflare owner-level MFA/token/backup-operator decisions, incident-response ownership, or final STEP 010 acceptance.
+- No Production merge/deployment, Production D1 data mutation, DNS/secret/account setting change, paid resource, or Nexus resource was changed. STEP 010 remains **IN PROGRESS — NOT COMPLETE**.
