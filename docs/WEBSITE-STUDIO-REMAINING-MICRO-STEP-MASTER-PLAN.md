@@ -61,7 +61,7 @@
 - [x] WS-MICRO-013 — Record source provenance: owner supplied the complete 25-Nov ZERO TO FINAL MASTER DEVELOPMENT ROADMAP in the 14-Dec-2026 conversation; it is not represented as a repository attachment.
 - [x] WS-MICRO-014 — Compare the owner-supplied 25-Nov roadmap against the 270-step Website Studio plan; append only missing Website Studio acceptance requirements. Evidence: 25-Nov source reconciliation addendum in the traceability audit; WS-MICRO-271.
 - [x] WS-MICRO-015 — Maintain a traceability gap list for requirements with no task ID. Evidence: `docs/WEBSITE-STUDIO-MASTER-PLAN-TRACEABILITY-AUDIT-2026-12-14.md`, including the owner-supplied 25-Nov source and Global Master Roadmap.
-- [ ] WS-MICRO-016 — Create a defect-to-originating-task cross-reference.
+- [x] WS-MICRO-016 — Create a defect-to-originating-task cross-reference. Evidence: `docs/WEBSITE-STUDIO-DEFECT-ORIGIN-TASK-CROSSWALK.md` on working branch `ws-micro-016-defect-origin-crosswalk`; crosswalk commit `a6b39d72e8b1572a0eab04962db1dd1080a84f74`; linked from the granular register and recorded in the control ledger. Five historical findings are linked to WS-006; test-only assertion drift is distinguished from product defects; ZIP `ERR_FILE_NOT_FOUND` remains unconfirmed. No feature task status changed.
 - [ ] WS-MICRO-017 — Define completion evidence fields for source, CI, Preview, device, security and owner acceptance.
 - [ ] WS-MICRO-018 — Define statuses: NOT STARTED, IN PROGRESS, IMPLEMENTED-UNVERIFIED, CI-VERIFIED, RUNTIME-PENDING, BLOCKED, DONE, N/A with reason.
 - [ ] WS-MICRO-019 — Set the authoritative next-step pointer and append-only update rules.
@@ -364,12 +364,20 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - [ ] WS-MICRO-269 — Verify every Website Studio project, usage, quota, save, deployment and publishing status/metric shown to a creator is backed by the correct real project/server/deployment record; test empty, stale, unavailable and error states and prohibit fabricated counts, activity, success or earnings.
 - [ ] WS-MICRO-270 — Verify core Website Studio workflows degrade gracefully on lower-powered Android/mobile devices: startup/editor responsiveness, canvas and panel interactions, large-project behavior, memory/resource pressure, loading/recovery and touch usability; record device-level measurements and limits without hiding unavailable functionality.
 
+## WS-MICRO-016 completion record — 2026-12-17
+
+- Created `docs/WEBSITE-STUDIO-DEFECT-ORIGIN-TASK-CROSSWALK.md` on `ws-micro-016-defect-origin-crosswalk`.
+- Crosswalk commit: `a6b39d72e8b1572a0eab04962db1dd1080a84f74`; register link commit: `a2eaea8aee733020c012b044e82f4e1ede99d595`; control-ledger append commit: `c7c2b94451c5bfd8e533c99a21a515405804761f`.
+- Five historical findings WS-BUG-001–005 map to WS-006. Historical test-only failures are explicitly not mislabeled as product defects. ZIP `ERR_FILE_NOT_FOUND` remains unconfirmed and receives no permanent bug ID.
+- No app source/runtime test, Production, D1, secrets, DNS, paid resource or Nexus changes. WS-TST-014 final integrated-candidate defect triage remains open.
+- WS-MICRO-016 is complete as a traceability deliverable. Next uncompleted micro-step: WS-MICRO-017.
+
 ## Current pointer and append-only progress log
 
-- **Next uncompleted step:** `WS-MICRO-016` — create a defect-to-originating-task cross-reference. WS-MICRO-011–015 were already marked complete in the original plan and are not being repeated.
-- **Current step:** WS-MICRO-010 DONE — all 134 original task rows mapped to source/test/runtime/owner evidence or an explicit documented gap.
-- **Last completed step:** WS-MICRO-010 (134-row evidence matrix reconciled and path-validated).
-- **Last updated:** 17 December 2026 (WS-MICRO-010 completed; evidence matrix and exact-head CI record verified).
+- **Next uncompleted step:** `WS-MICRO-017` — define completion evidence fields for source, CI, Preview, device, security and owner acceptance. WS-MICRO-011–016 are complete in the original plan and are not being repeated.
+- **Current step:** WS-MICRO-016 DONE — historical defects and QA/test findings cross-referenced to originating task IDs; see crosswalk and working-branch ledger.
+- **Last completed step:** WS-MICRO-016 (defect-to-originating-task cross-reference saved and linked).
+- **Last updated:** 17 December 2026 (WS-MICRO-016 crosswalk created and linked; documentation-only; feature statuses unchanged).
 - **Evidence log:** no new implementation or product acceptance work was performed by creating this plan.
 
 | Date | Step | Result | Evidence / commit | Next pointer |
