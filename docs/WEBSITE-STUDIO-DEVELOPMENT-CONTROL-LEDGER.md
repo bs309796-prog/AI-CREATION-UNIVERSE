@@ -3334,3 +3334,16 @@ At the end of every session append:
 - Updated audit-plan copy `docs/WEBSITE-STUDIO-REMAINING-MICRO-STEP-MASTER-PLAN.md` on `acu-master-audit-2026-12-14`; its next uncompleted pointer is WS-MICRO-016 because WS-MICRO-011–015 were already marked complete in the original plan.
 - Working branch checkpoint for the evidence matrix: `3b53c67b321945acd038a87eccecb94b3bba2ef1`.
 - No Production/main merge/deploy, Production D1 change, Cloudflare secret/DNS/settings change, R2 activation, payment activation, paid service or Nexus change.
+
+
+## 2026-12-17 — WS-MICRO-016 defect-to-originating-task cross-reference
+
+- Created `docs/WEBSITE-STUDIO-DEFECT-ORIGIN-TASK-CROSSWALK.md` on branch `ws-micro-016-defect-origin-crosswalk`.
+- Assigned permanent references WS-BUG-001–005 to five historical, evidenced findings and linked each to its originating task (all five currently map to WS-006), affected behavior/test, recorded root cause, fix commit and regression evidence.
+- The crosswalk explicitly distinguishes product/recovery defects from test-only assertion drift; it preserves historical CI failures and does not claim unverified exact-head retests passed.
+- Preserved the historical ZIP `ERR_FILE_NOT_FOUND` report as an unconfirmed lead only, with candidate task links WS-ED-015 / WS-EXP-001–003 and no WS-BUG ID. The encoded-traversal fixture correction is not misreported as a confirmed importer vulnerability.
+- Linked the crosswalk from the existing granular register's Defect and retest register. No original task IDs or task statuses were changed.
+- Documentation commits: crosswalk `a6b39d72e8b1572a0eab04962db1dd1080a84f74`; register link `a2eaea8aee733020c012b044e82f4e1ede99d595`.
+- Validation boundary: documentation/provenance task; no application source or runtime tests were changed or run. Final integrated-candidate defect triage remains WS-TST-014; this does not close WS-TST-014 or any underlying feature task.
+- No Production/main merge/deploy, Production D1 change, Cloudflare secrets/settings/DNS change, paid service, or Nexus change.
+- **WS-MICRO-016 deliverable is drafted and linked on the working branch.** The plan's next tasks remain WS-MICRO-017, WS-MICRO-018, WS-MICRO-019 and WS-MICRO-020; WS-MICRO-016 should be called complete only after the saved crosswalk and ledger are read back from GitHub.
