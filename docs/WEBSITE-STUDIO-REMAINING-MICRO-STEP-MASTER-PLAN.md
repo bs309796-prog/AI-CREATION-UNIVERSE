@@ -77,7 +77,7 @@
 - [x] WS-MICRO-022 — Verify first-time empty state and project-start guidance. Evidence: active DashboardHome and ProjectsPage inspected; initial false-empty flash, load-error fallback and filtered-empty ambiguity corrected in `src/main.jsx` commit `6995af00e24e933b65ea798b1b99e782b3de24fe`; three focused source-contract tests authored in `tests/workspace-project-library-empty-state.test.js` commit `89c186e368241e33f2966c5619817866c4ffa310`. Read-back verified source/test contents. Test execution and real browser/device acceptance are explicitly deferred to final integrated validation; no pass is claimed.
 - [x] WS-MICRO-023 — Verify editor loading state and progress messaging. Evidence: `docs/WEBSITE-STUDIO-EDITOR-LOADING-PROGRESS-AUDIT.md` on working branch `ws-micro-016-defect-origin-crosswalk`; audit commit `5d9995b7963efdb03679a38f31404160628499a6`; linked from granular register and recorded in control ledger. Lazy editor fallback, AI generation, cloud, Owner Inbox, shared releases, Blog CMS and Store Manager states mapped to source and existing source-contract tests. No runtime/physical-device test or exact-head test execution claimed; final integrated validation gaps retained.
 - [x] WS-MICRO-024 — Verify save success feedback and saved timestamp/state. Evidence: `docs/WEBSITE-STUDIO-SAVE-SUCCESS-STATE-AUDIT.md` on working branch `ws-micro-016-defect-origin-crosswalk`; audit commit `0f6ff33b5f3b1192cae33e56358ebefddec18810`; linked from granular register and recorded in control ledger. Confirmed device-only local-save wording, cloud version success, validated cloud-history timestamps; recorded missing local last-saved state/timestamp as a UX gap rather than claiming it exists.
-- [ ] WS-MICRO-025 — Verify save validation failure feedback and recovery guidance.
+- [x] WS-MICRO-025 — Verify save validation failure feedback and recovery guidance. Evidence: `docs/WEBSITE-STUDIO-SAVE-VALIDATION-RECOVERY-AUDIT.md` on working branch `ws-micro-016-defect-origin-crosswalk`; audit commit `ee9279942d0f023bb93a253808ca0f01599f5a6a`; linked from granular register and recorded in control ledger. Empty-name, overwrite-cancel, malformed local state, quota, Cloud size guard and API failure paths mapped to source and existing recovery assertions; final-candidate failure injection remains open.
 - [ ] WS-MICRO-026 — Verify load success feedback and project identity preservation.
 - [ ] WS-MICRO-027 — Verify load failure leaves the current project intact.
 - [ ] WS-MICRO-028 — Verify import success feedback for each supported format.
@@ -435,12 +435,20 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - No app source/test was changed or run; no user data or Production resource changed.
 - WS-MICRO-024 audit complete. Next: WS-MICRO-025.
 
+## WS-MICRO-025 completion record — 2026-12-17
+
+- Saved `docs/WEBSITE-STUDIO-SAVE-VALIDATION-RECOVERY-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; commit `ee9279942d0f023bb93a253808ca0f01599f5a6a`.
+- Linked from `docs/WEBSITE-STUDIO-GRANULAR-MASTER-TASK-REGISTER.md`; commit `ac8777d52d85a01e34356cbe6df833218dec1f4d`.
+- Appended to `docs/WEBSITE-STUDIO-DEVELOPMENT-CONTROL-LEDGER.md`; commit `02e0578a66c62cab3a0d7fdca8b168313d1da582`.
+- Verified source paths for local/cloud save validation, cancellation, quota and size guards; existing recovery assertions identified. No tests executed and no Preview/browser/device acceptance claimed.
+- WS-MICRO-025 audit complete. Next: WS-MICRO-026.
+
 ## Current pointer and append-only progress log
 
-- **Next uncompleted step:** `WS-MICRO-025` — verify save validation failure feedback and recovery guidance. WS-MICRO-011–024 are complete in the original plan and are not being repeated.
-- **Current step:** WS-MICRO-024 DONE — local/cloud save success messages and timestamp behavior audited; local saved-state timestamp gap recorded for follow-up.
-- **Last completed step:** WS-MICRO-024 (save success and saved-state/timestamp audit).
-- **Last updated:** 17 December 2026 (WS-MICRO-024 save-state audit saved; visible local timestamp gap recorded).
+- **Next uncompleted step:** `WS-MICRO-026` — verify load success feedback and project identity preservation. WS-MICRO-011–025 are complete in the original plan and are not being repeated.
+- **Current step:** WS-MICRO-025 DONE — local/cloud save validation and recovery paths mapped to source and existing regression assertions; final failure-injection tests deferred.
+- **Last completed step:** WS-MICRO-025 (save validation failure and recovery audit).
+- **Last updated:** 17 December 2026 (WS-MICRO-025 save-recovery audit saved; final failure-injection validation deferred).
 - **Evidence log:** no new implementation or product acceptance work was performed by creating this plan.
 
 | Date | Step | Result | Evidence / commit | Next pointer |
