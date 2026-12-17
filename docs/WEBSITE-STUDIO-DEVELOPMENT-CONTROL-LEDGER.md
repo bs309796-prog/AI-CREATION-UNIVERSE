@@ -3411,3 +3411,14 @@ At the end of every session append:
 - The earlier audit draft incorrectly treated the separate legacy `HeroDashboard` helper in `main.jsx` as the active page. It is not called by `renderPage()`; its AI Studio CTA is stale unused code.
 - Corrected `docs/WEBSITE-STUDIO-SHELL-NAVIGATION-AUDIT.md` in commit `1a752f42ab278dc629537b10b920fa98dd832847`. No live CTA change was needed.
 - Retain the stale-helper cleanup as a follow-up, subject to call-site review. WS-MICRO-021 remains an audit deliverable; no runtime acceptance is claimed.
+
+
+## 2026-12-17 — WS-MICRO-022 first-time project-start and empty-state refinement
+
+- Inspected active Overview in `src/DashboardHome.jsx`: primary “Start Creating Free” and “Explore studios” actions route to Website Studio; studio cards provide a direct Website Studio entry.
+- Inspected `ProjectsPage` in `src/main.jsx`. Found an initial false-empty flash because `loading` started false before the first effect loaded local/cloud projects; filtered-empty states were also indistinguishable from a first-use empty library, and local-storage read failure fell through to the empty state.
+- Fixed the project library: loading now starts true and announces “Loading your saved projects”; storage-read failure has a retry/error state; filtered-empty has a separate “No … projects match” state; first-use empty state has a direct “Create your first website” action to Website Studio.
+- Source commit: `6995af00e24e933b65ea798b1b99e782b3de24fe`; focused test file added in commit `89c186e368241e33f2966c5619817866c4ffa310`: `tests/workspace-project-library-empty-state.test.js` (3 source-contract tests).
+- Read-back verified source branches and test file contents. Tests have **not** been executed yet; final comprehensive test/build gate remains deferred until feature development is complete.
+- No Preview, Production, D1, secrets, DNS, paid resources or Nexus resources changed. This does not prove real cloud sync or browser/device behavior.
+- WS-MICRO-022 implementation and focused test authoring complete; exact-head test execution remains for final validation.
