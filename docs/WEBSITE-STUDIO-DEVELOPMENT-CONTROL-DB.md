@@ -1926,3 +1926,9 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Feature branch `website-studio-step1-editor-accessibility` commit `6584396b5e79ecb0b2f6334aff95caa2d645b122` adds workspace-specific `:focus-visible !important` styling and Owner Key dialog initial focus, Tab/Shift+Tab containment and return-focus restoration.
 - Test commit `a3bafb0f1148d82b143948a07b463d31e36dca00` adds source-contract tests; execution/CI confirmation pending.
 - Browser/device keyboard traversal and file-picker focus-return evidence remain outstanding. Step 040 remains IN PROGRESS; no pointer advance. No merge/deployment/Production/D1/paid/Nexus changes.
+
+
+### WS-MICRO-040 CI result — 2026-12-17
+
+- Feature branch validation run #2906 / `50086961468` on commit `a3bafb0f1148d82b143948a07b463d31e36dca00` completed SUCCESS: regression tests, build and authenticated Preview smoke passed.
+- CI does not replace browser Tab/Shift+Tab and focus restoration acceptance. Step remains IN PROGRESS; pointer remains 039/040. No merge or Production deployment.
