@@ -1566,6 +1566,11 @@ export default function WebsiteStudio({ onBack }) {
   const [reusablePromptName, setReusablePromptName] = useState("");
   const [generationVersions, setGenerationVersions] = useState(() => readGenerationVersions(window.localStorage, website.projectId));
   const [selectedGenerationVersionId, setSelectedGenerationVersionId] = useState("");
+  useEffect(() => {
+    const versions = readGenerationVersions(window.localStorage, website.projectId);
+    setGenerationVersions(versions);
+    setSelectedGenerationVersionId(versions[0]?.id || "");
+  }, [website.projectId]);
 
   const [loading, setLoading] = useState(false);
   const [generationError, setGenerationError] = useState("");
