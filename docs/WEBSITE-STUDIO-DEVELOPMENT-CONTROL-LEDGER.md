@@ -3641,3 +3641,11 @@ At the end of every session append:
 - Pages Manager draggable rows include native labelled Move page up/down buttons; Layers/Structure draggable section rows include native labelled Move section up/down buttons. Visible help text identifies these as keyboard/touch-friendly alternatives.
 - Section selection is via native buttons and exposes Ctrl+Space / Meta+Space multi-selection shortcuts.
 - Static source evidence only. No live browser proof of focus order or reorder action behavior. WS-MICRO-040 remains IN PROGRESS; pointer remains 039/040.
+
+
+### WS-MICRO-040 automated regression checkpoint — 2026-12-17
+
+- Added regression coverage for keyboard reorder alternatives in Pages Manager and Layers/Structure.
+- Final validation: GitHub Actions #50089888551, commit `2261c713ff85f5c6c3eaec3cd993a6b407fa6887`: 696 tests passed / 0 failed; Vite production build passed; isolated Preview smoke passed (app shell, built bundle, Preview D1 health HTTP 200).
+- Initial test attempts failed on incorrect assertions; assertions were corrected and the final run passed. Keep that history transparent.
+- Runtime manual Tab/Shift+Tab, reorder, dialog/file-picker focus and assistive-technology checks remain open. Step 040 remains IN PROGRESS; pointer not advanced.
