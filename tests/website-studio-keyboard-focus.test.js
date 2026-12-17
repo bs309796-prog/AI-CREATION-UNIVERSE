@@ -109,3 +109,27 @@ test("Website Studio base form controls and buttons preserve minimum touch heigh
   assert.match(source, /const inputStyle = \{[\s\S]*?minHeight: 46/);
   assert.match(source, /const buttonStyle = \{[\s\S]*?minHeight: 44/);
 });
+
+
+test("All hidden media and upload pickers have visible native-button triggers", () => {
+  for (const [ref, label] of [
+    ["mediaAssetRef", "Upload to Media Library"],
+    ["imageRef", "Upload image to selected section"],
+    ["iconRef", "Upload icon to selected section"],
+    ["customFontRef", "Upload custom font"],
+  ]) {
+    assert.match(
+      source,
+      new RegExp('<button[^>]*onClick=\\{\\(\\) => ' + ref + '\\.current\\?\\.click\\(\\)\\}[^>]*>' + label.replace(/[.*+?^$\{\}()|[\]\\\\]/g, "\\\\$&")),
+      ref + " must have a visible button trigger"
+    );
+  }
+  for (const ref of ["mediaAssetRef", "imageRef", "iconRef", "customFontRef"]) {
+    assert.match(source, new RegExp('<input ref=\\{' + ref + '\\} type="file"'));
+  }
+});
+
+test("Reusable component import picker is a labelled native file input", () => {
+  assert.match(source, /<label htmlFor="ws-import-reusable-component"[^>]*>Import component package/);
+  assert.match(source, /<input id="ws-import-reusable-component" type="file" accept="\.json,application\/json"/);
+});
