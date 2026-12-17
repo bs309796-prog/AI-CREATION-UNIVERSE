@@ -98,3 +98,8 @@ The source review and CI do not establish the real browser tab sequence. Complet
 7. Repeat at narrow/mobile viewport and check there is no keyboard trap outside intended dialogs, no clipped focus outline, and no inaccessible panel.
 
 Evidence required: browser/device name, keyboard used, pass/fail per item, and any defect details. Browser automation is not available in this connected environment, so this is intentionally left for real-device acceptance. Do not mark WS-MICRO-040 complete until all applicable items pass and failures are fixed/retested.
+
+
+## Android-friendly source checks — 2026-12-17
+
+Added three source-contract regression checks in commit `edb0fda9a4dcbb708df78be7451fd619f77191bf`: (1) visible native toolbar buttons trigger the hidden JSON/HTML/ZIP/folder/media file pickers; (2) mobile toolbar and page/section reorder controls retain 44px minimum touch height with manipulation touch-action; (3) Website Studio controls retain a high-contrast focus-visible outline. GitHub Actions run #50092240616 succeeded: 701 tests passed, 0 failed; production build passed; isolated Preview smoke passed and Preview D1 health returned HTTP 200. These are static/source-contract checks and do not prove real Android TalkBack, touch interaction, file-picker cancellation focus, or physical keyboard traversal. Step 040 remains IN PROGRESS.
