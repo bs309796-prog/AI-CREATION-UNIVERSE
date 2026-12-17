@@ -1885,3 +1885,11 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Plan audit copy updated on `acu-master-audit-2026-12-14`; WS-MICRO-011–015 were already completed in the saved plan, so next uncompleted micro-step is **WS-MICRO-016**.
 - Working branch evidence-matrix checkpoint: `3b53c67b321945acd038a87eccecb94b3bba2ef1`; ledger checkpoint commit: `2c6848a365102c643794e21e9736ad4c82f20608`.
 - No Production/main deployment/merge, Production D1 write, secrets/DNS/Cloudflare settings, R2 activation, payment activation, paid resource or Nexus change.
+
+
+## 2026-12-17 — WS-MICRO-038 Tool Guide discoverability
+
+- Completed the source/layout discoverability audit; report: `docs/WEBSITE-STUDIO-TOOL-GUIDE-DISCOVERABILITY-AUDIT.md`, commit `355df203fe800bdc88f75f6d98515726f44342dc`.
+- Inspected `src/WebsiteStudio.jsx` lines 4920–4960, blob `fe59eb4e76d8b73be306e915bf2de1604562f383`: Tool Guide sits after Quick Start and before the editor toolbar; clear label; native collapsed disclosure; 12 concise definitions in a responsive grid; separate safety note; 44px minimum summary height.
+- No app source/UI edits, browser/device/TalkBack or focused regression test; runtime/device acceptance remains open for later acceptance. No Preview/Production deployment, D1/config/secrets/DNS, paid resources or Nexus changes.
+- Plan audit copy updated on `acu-master-audit-2026-12-14`; plan commit `2690eedf3e197eba81c9ab53392b3d33b18a11fc`. Last completed `WS-MICRO-038`; next `WS-MICRO-039`.
