@@ -3239,3 +3239,14 @@ At the end of every session append:
 - Build performance budgets: initial static JavaScript 89.24 KiB gzip / 250 KiB target; Website Studio lazy chunk 129.37 KiB gzip / 350 KiB target — both within target.
 - This is automated exact-head validation only. It does not close main-branch protection, MFA, credential inventory, owner/operator, restore/RPO/RTO, incident-response, customer/legal, interactive Android/browser acceptance or owner sign-off gates.
 - No source/runtime changes, production merge/deploy, D1 mutation/restore, secrets, DNS, Access credential, paid resource or Nexus change was made in this checkpoint.
+
+## 2026-12-17 — WS-AI-009 scoped natural-language editing implementation
+
+- Registered existing task WS-AI-009 as IN PROGRESS; no task IDs were renumbered.
+- Added a pure scoped merge helper at src/studio/ai-revision-scope.js. Page scope changes only the selected page; section scope changes only the selected section. Other pages/sections, global theme/SEO, and private project identity remain unchanged. Missing/stale targets or missing AI output fail closed without applying a partial result.
+- Integrated two controls into Website Studio: AI Edit Current Page Only and AI Edit Selected Section Only. Both use the existing prompt box and generation/quota flow; the selected section action is disabled until a valid section is selected.
+- The generation API validates that requested page/section IDs belong to the supplied current website and adds strict scope instructions to the model prompt. The client independently enforces the scope before editor replacement, so model deviations outside the target are discarded.
+- Retry retains the same scoped target instead of accidentally retrying as a whole-site revision.
+- Commits: helper f098d4e20cef8b2019589adcf0ad826c3bf46d9c; helper tests ca16dd8368537ed548fbb8b5064cd441dd92cdfb; UI 9b4bfb9c35da8dd251f56ab9cbee9bf54fc1aaa8; API 64866b25035bda46e2eeb71dae2040e2adc4d87c; retry fix 75f1fba253a1ec90924398ea22c80f5f35c30c85; integration tests 485b133deb943b0e89065848b31544625c50db3a.
+- Exact-head GitHub Actions Run #2831 / 50022342020 on 485b133... is IN PROGRESS at checkpoint time. Do not mark CI-validated until it completes successfully.
+- This is a feature implementation checkpoint, not full AI/provider or Android acceptance. No Production, Production D1, DNS, secrets, paid resources, or Nexus resources changed. Strict ₹0 remains.
