@@ -3567,3 +3567,11 @@ At the end of every session append:
 - Gaps: no explicit zero-page/invalid-active-page fallback; Live Preview has no observable render-failure state; local storage errors can be console-only; Media Library and reusable-component state transitions need focused coverage.
 - No application source changes, no runtime/device acceptance, no Preview/Production deployment. Next: WS-MICRO-037 — verify Quick Start instructions match current controls.
 - Master plan pointer commit: `0dad9cdd3ca49112480365f955a14743fc568492`. No Production/main merge/deploy, D1, Cloudflare settings/secrets/DNS, paid resources or Nexus resources changed.
+
+
+## 2026-12-17 — WS-MICRO-037 Quick Start audit
+
+- Saved `docs/WEBSITE-STUDIO-QUICK-START-CONTROLS-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; commit `4e7ac766cba03696370cec14b7837efd784de6ea`.
+- All five Quick Start steps cross-checked against AI Generator, Pages/Section Manager, Layers, responsive Preview/Quality Check, save/backup, ZIP export and Publish/Update controls.
+- Accuracy confirmed; minor copy clarity suggestions recorded. No UI copy/source changes, runtime/device tests or production actions.
+- Master plan pointer advanced to WS-MICRO-038; plan commit `1ce3f67f09c6338bad035673472e0d8223985d1e`.
