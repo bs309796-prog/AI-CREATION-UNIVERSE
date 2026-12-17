@@ -445,3 +445,20 @@ STEP 010 remains IN PROGRESS. Do not mark it complete or advance to STEP 011.
 - Regression guards were updated for local duplicate recovery, media-rights preservation and the actual project-history reset call count.
 - GitHub Actions run #2761, ID 49893922052, exact branch head e45008f60f3199ffc53756ec96f534cc1295a746: **735 tests passed, 0 failed; npm audit found 0 vulnerabilities; production asset build passed; authenticated Preview smoke passed with API health HTTP 200.**
 - This exact-head CI result supersedes the earlier 734-test checkpoint. It still does not close transactional legacy-record migration, complete owner-only endpoint inventory, session-expiry/project-switch end-to-end acceptance, Android device acceptance, or the outstanding STEP 010 operational owner gates.
+
+
+## Transactional legacy-storage migration helper — exact-head CI confirmation, 17 December 2026
+
+- Added a reusable transaction helper at `src/studio/owner-storage-migration.js` and regression coverage at `tests/owner-storage-migration.test.js`.
+- The helper writes and reads back a recovery journal before replacing source keys, attempts rollback on write failure, restores originals after interrupted transactions, and retains the journal when rollback or cleanup cannot be verified.
+- Validation rejects duplicate journal keys and empty journals. Tests cover successful migration, malformed/corrupt journals, journal quota/write/read-back failures, target write failures, rollback failures, interrupted multi-key recovery, transform failures, duplicate keys, and cleanup failures.
+- Added a Website Studio storage planner at `src/studio/website-owner-storage-migration-plan.js` for only the known current-project, saved-project, cloud-index, and version-history key families. It rejects malformed records, missing/duplicate project identities, and conflicting history identities; unrelated localStorage keys are not planned for rewrite.
+- GitHub Actions run #2773, ID `49981579027`, exact commit `ce2a92980b6022fa2f8dbe5f5e2fb7cd9d6fb0af`, completed SUCCESS. Job `test-and-build`, ID `154063685230`, succeeded. Regression suite: **758 passed, 0 failed**. `npm audit --audit-level=high`: **0 vulnerabilities**. Production asset build passed. Authenticated Cloudflare Preview smoke passed; API health returned HTTP 200 and the app shell, built bundle, and isolated Preview D1 health were verified.
+- **Security limitation / activation decision:** the current journal contains original serialized records. If a legacy record includes an Owner Key, the journal temporarily contains that credential too. Therefore this helper and planner are **not wired into app startup and have not been run against live browser storage**. Do not enable automatic migration or claim that old browser records have been purged. A shadow-key copy would also duplicate the credential and is not an acceptable resolution by itself. Keep migration dormant until a reviewed recovery design avoids unacceptable secret duplication and end-to-end reload/project-switch/recovery acceptance is complete.
+- No live browser localStorage, Production branch/deployment/database/secrets/DNS, Cloudflare account settings, paid resources, or Nexus resources were changed.
+
+## STEP 010 status after Run #2773
+
+- Automated exact-head validation: **VERIFIED — 758/758 tests; audit 0 vulnerabilities; build and authenticated Preview smoke successful**.
+- Transactional migration implementation: **TESTED BUT DORMANT**; not startup-enabled and not executed against user data because the journal temporarily retains original serialized records.
+- STEP 010: **IN PROGRESS — NOT COMPLETE**. Outstanding gates still include complete owner-only endpoint/integration coverage, secure legacy-record migration decision, browser/Android editor acceptance, current `main` branch-protection verification, Cloudflare MFA/token-lifetime/backup-operator owner decisions, approved isolated Preview D1 restore drill and measured RPO/RTO, and operationalized incident-response ownership.
