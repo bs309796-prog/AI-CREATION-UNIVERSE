@@ -44,3 +44,15 @@ A second pass inspected the complete current src/WebsiteStudio.jsx and src/studi
 ## Updated result
 
 The second pass adds two actionable accessibility risks: workspace focus visibility on section-selection controls, and focus management for the Owner Key modal. No code change was made in this audit-only continuation. WS-MICRO-040 remains IN PROGRESS: a real browser session is still required to record Tab/Shift+Tab order, visible focus, modal entry/exit behavior, file-picker focus return, and keyboard reorder/selection behavior.
+
+
+## Correction and remediation checkpoint — 2026-12-17
+
+A cross-branch comparison with the active feature branch `website-studio-step1-editor-accessibility` identified that the earlier supplemental note overstated the focus-style gap. `src/style.css` already contains `button:focus-visible`, `textarea:focus-visible`, `input:focus-visible`, and `select:focus-visible` rules with a 2px cyan outline and 3px offset. Therefore it is incorrect to state that the editor workspace has no focus-visible styling. However, the section-selection buttons use an inline conditional `outline` value (including `none` when not active); inline styling can override the global stylesheet. The actual issue is this narrower override risk.
+
+Remediation committed to the active feature branch `website-studio-step1-editor-accessibility`:
+- Commit `6584396b5e79ecb0b2f6334aff95caa2d645b122`: added a workspace-scoped `:focus-visible` outline with `!important` so keyboard focus remains visible even when section buttons carry inline outline styles.
+- Added Owner Key dialog/input/return-focus refs; opening the dialog focuses the Owner Key input; Tab and Shift+Tab are constrained to enabled dialog controls; closing restores focus to the previously focused connected element.
+- Commit `a3bafb0f1148d82b143948a07b463d31e36dca00`: added source-contract regression tests in `tests/website-studio-keyboard-focus.test.js` for the workspace focus override, initial dialog focus, Tab trap, and focus restoration.
+
+The earlier static observation that the dialog had no focus placement/trap/restore remains accurate for the pre-fix source. It is now remediated in the feature branch, but source-contract tests are not browser interaction tests. Real Tab/Shift+Tab traversal, focus cycling, dialog close/restore, file-picker return focus, and all editor panels still require browser/device evidence. Do not mark WS-MICRO-040 DONE yet.
