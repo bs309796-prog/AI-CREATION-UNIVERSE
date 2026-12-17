@@ -1920,3 +1920,14 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Static scan also found four checkboxes and one retention selector with their accessible names provided by wrapping labels; hidden file inputs remain hidden and are opened by visible controls. Per-order status selector was given an explicit order-specific `aria-label`.
 - **WS-MICRO-040 remains IN PROGRESS / NOT DONE.** Browser keyboard-only traversal, rendered accessibility-tree review, real screen-reader/TalkBack announcements, and Android file-picker focus return remain unverified.
 - No merge to main, production deployment, Production D1/config/secrets/DNS change, Nexus change, or paid resource use. PR #13 remains unmerged; strict ₹0 preserved.
+
+
+## WS-MICRO-040 — static ID uniqueness and complete ARIA reference integrity (2026-12-17)
+
+- Added regression tests enforcing unique literal static HTML IDs and requiring each literal `aria-labelledby`, `aria-describedby`, `aria-controls`, `aria-details`, `aria-errormessage`, and `aria-activedescendant` reference to resolve to exactly one static target.
+- Static source audit at this checkpoint: 108 literal IDs, no duplicates; 14 literal ARIA ID references, none unresolved.
+- Exact-head source/test commit: `28a0a9fa0a061c5aeb0c54562c36170b6f8ff34e`.
+- Exact-head GitHub Actions run [50097723200](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50097723200) — SUCCESS; **720 tests passed, 0 failed, 0 skipped** (verified from job logs).
+- Vite production asset build succeeded; Website Studio lazy chunk gzip 130.27 KiB / 350 KiB target. Isolated Preview smoke passed; Preview API/D1 health HTTP 200.
+- **WS-MICRO-040 remains IN PROGRESS / NOT DONE.** Automated source checks do not establish actual keyboard-only browser traversal, rendered accessibility-tree behavior, screen-reader/TalkBack announcements, or Android file-picker focus return. These still need runtime/device acceptance.
+- No merge to main, production deployment, Production D1/config/secrets/DNS change, Nexus change, or paid resource use. PR #13 remains unmerged; strict ₹0 preserved.
