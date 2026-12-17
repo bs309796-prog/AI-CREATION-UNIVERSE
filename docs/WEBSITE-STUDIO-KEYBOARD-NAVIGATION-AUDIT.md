@@ -78,3 +78,8 @@ A focused source scan of `src/WebsiteStudio.jsx` located two draggable row types
 ## Keyboard reorder regression-test checkpoint — 2026-12-17
 
 Added source-contract regression tests for keyboard alternatives to drag-and-drop in Pages Manager and Layers/Structure. The first CI run exposed assertion mismatches (including handler arguments and Hindi punctuation); these were corrected. Final GitHub Actions run #50089888551 on commit `2261c713ff85f5c6c3eaec3cd993a6b407fa6887` succeeded: 696 tests passed, 0 failed; Vite production build succeeded; isolated Cloudflare Preview smoke test passed (app shell, built bundle, Preview D1 health HTTP 200). This is automated source/build/API-health evidence, not a manual browser keyboard traversal test. Actual Tab/Shift+Tab focus order, reorder interaction, dialog/file-picker focus behavior, and assistive-technology checks remain pending. WS-MICRO-040 remains IN PROGRESS.
+
+
+## Reorder-button accessible guidance follow-up — 2026-12-17
+
+A focused review found that the Move up buttons referenced the keyboard/touch reorder guidance, but the corresponding Move down buttons did not. Added the same `aria-describedby` guidance reference to both Page Move down and Section Move down buttons. Added two regression tests to verify all four up/down controls reference their respective help text. GitHub Actions run #50090236844 on commit `2985571d2a5034766b337b3c96f9b910b50d5d84` succeeded: 698 tests passed, 0 failed; production build passed; isolated Cloudflare Preview smoke passed, including Preview D1 health HTTP 200. This automated validation does not verify actual rendered keyboard traversal, focus order, or screen-reader output. WS-MICRO-040 remains IN PROGRESS.
