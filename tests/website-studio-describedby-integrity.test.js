@@ -167,3 +167,24 @@ test("selectable Preview sections support keyboard activation without hijacking 
   assert.match(source, /<section[^>]*tabIndex=\{0\}[^>]*aria-label=\{\`Select \$\{section\.title \|\| section\.type\} section in Preview\`\}/);
   assert.match(source, /onKeyDown=\{event => \{[\s\S]*?event\.target !== event\.currentTarget[\s\S]*?event\.key === "Enter" \|\| event\.key === " "[\s\S]*?setActiveSectionId\(section\.id\)/);
 });
+
+
+test("hidden import and media file pickers restore focus to their invoking buttons on selection and cancel", () => {
+  const pickerPairs = [
+    ["importRef", "importProjectButtonRef", "importProject"],
+    ["existingHtmlImportRef", "importHtmlButtonRef", "importExistingHTML"],
+    ["existingZipImportRef", "importZipButtonRef", "importExistingWebsiteZip"],
+    ["existingFolderImportRef", "importFolderButtonRef", "importExistingWebsiteFolder"],
+    ["mediaAssetRef", "uploadMediaButtonRef", "uploadMediaLibraryAsset"]
+  ];
+  for (const [inputRef, buttonRef, handler] of pickerPairs) {
+    const inputStart = source.indexOf(`ref={${inputRef}}`);
+    assert.notEqual(inputStart, -1, `missing hidden picker ${inputRef}`);
+    const inputTagStart = source.lastIndexOf("<input", inputStart);
+    const inputTagEnd = source.indexOf("/>", inputStart);
+    assert.notEqual(inputTagEnd, -1, `picker ${inputRef} tag must be complete`);
+    const inputTag = source.slice(inputTagStart, inputTagEnd + 2);
+    assert.match(inputTag, new RegExp(`onChange={[\\s\\S]*?${handler}\\(event\\)[\\s\\S]*?${buttonRef}\\.current\\?\\.focus\\(\\{ preventScroll: true \\}\\)\\}`));
+    assert.match(inputTag, new RegExp(`onCancel={[\\s\\S]*?${buttonRef}\\.current\\?\\.focus\\(\\{ preventScroll: true \\}\\)\\}`));
+  }
+});
