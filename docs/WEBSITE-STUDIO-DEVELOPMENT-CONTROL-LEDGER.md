@@ -3385,3 +3385,13 @@ At the end of every session append:
 - Plan update closing WS-MICRO-020: commit `38cad9155e700480bc594b5cbc3819c7541673ff`.
 - Canonical pointer mirror: last completed `WS-MICRO-020`; next uncompleted `WS-MICRO-021`.
 - WS-MICRO-020 complete. No application code/runtime tests, Preview, Production, D1, secrets, DNS, paid resources or Nexus resources changed.
+
+
+## 2026-12-17 — WS-MICRO-021 app-shell navigation audit
+
+- Created and read back `docs/WEBSITE-STUDIO-SHELL-NAVIGATION-AUDIT.md`; creation commit `67f67b9cdbfd0c3ceed609c9c3f532bf77f87982`, verified blob `aacd5efdbf890fbf57fe6e4c49320e45055e3689`.
+- Mapped all 18 sidebar entries to their actual `renderPage()` targets and documented dashboard/custom-event entry points.
+- Confirmed gaps: state-only navigation without URL history/deep-link handling; Overview “Start Creating” currently opens AI Studio; custom `acu-open-studio` event accepts unvalidated detail; duplicate unused My Projects/AI Assistant configurations exist in WorkspacePages; existing navigation test only covers account code splitting.
+- No application behavior was changed. These are recorded follow-up decisions/tests for later development and final browser/device acceptance; no feature task status was promoted to DONE.
+- Documentation-only. No runtime tests, Preview, Production, D1, secrets, DNS, paid resources or Nexus resources changed.
+- WS-MICRO-021 audit deliverable complete. Next uncompleted step: WS-MICRO-022.
