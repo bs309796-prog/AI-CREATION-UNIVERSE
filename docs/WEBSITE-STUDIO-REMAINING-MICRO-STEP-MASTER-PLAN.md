@@ -789,3 +789,6 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 
 
 **WS-MICRO-040 manual acceptance gate (17 December 2026):** Before completion, run a real-browser keyboard-only acceptance pass: entry to Studio; Quick Start/Tool Guide/diagnostics and all toolbar/panels; Pages Manager and Layers/Structure selection/reordering; Preview section Enter/Space; Owner Key dialog initial focus, Tab containment and focus restoration; every import/upload picker on both select and cancel; narrow viewport focus visibility and no unintended traps. Record browser/device, keyboard and per-check evidence in the keyboard-navigation audit. No browser automation is available in the connected environment; keep status IN PROGRESS until real-device evidence and any necessary fixes/retests are recorded.
+
+
+**WS-MICRO-040 Android-friendly source validation (17 December 2026):** Added tests for native visible toolbar triggers for JSON/HTML/ZIP/folder/media pickers, 44px mobile toolbar/reorder touch targets, and high-contrast focus-visible styles. Run #50092240616 on commit `edb0fda9a4dcbb708df78be7451fd619f77191bf` passed 701/701 tests, production build, and isolated Preview smoke (D1 health HTTP 200). Static checks only; Android TalkBack/touch/file-picker runtime and physical keyboard checks remain unverified. Keep Step 040 IN PROGRESS and pointer at 039/040.
