@@ -3549,3 +3549,12 @@ At the end of every session append:
 - Existing destructive-action acceptance tests inspected, not executed. No source changes or runtime/device acceptance.
 - Plan pointer updated on `acu-master-audit-2026-12-14`, commit `cca85ef17234d28ea9a3f36333641ed602e79fe7`. Next WS-MICRO-035 — verify cancel actions preserve data and do not partially mutate state.
 - No Production/main merge/deploy, D1, Cloudflare settings/secrets/DNS, paid resources or Nexus resources changed.
+
+## 2026-12-17 — WS-MICRO-035 cancellation preservation audit
+
+- Added `docs/WEBSITE-STUDIO-CANCEL-DATA-PRESERVATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; commit `9159839254afadb731fb008935cab0b3ca060dbb`.
+- Located all 20 native confirmation sites. Cancel branches return before destructive mutations/API requests. Cloud/local restore and overwrite cancellation have diagnostics; other confirmation cancellations generally do not.
+- Reviewed existing destructive-action, performance-diagnostics, import-preview and ZIP helper tests; tests inspected, not executed.
+- Gaps: broad confirm=false runtime simulation, reusable-component cancellation diagnostics and Android/desktop manual cancellation acceptance remain open.
+- Plan pointer update commit: `14cf2cfe6a72aa69741881fdf1c169c9be8e421a`. Last completed WS-MICRO-035; next WS-MICRO-036 — verify empty/loading/success/warning/error/recovery states for all major panels.
+- No Production/main merge/deploy, D1, Cloudflare settings/secrets/DNS, paid resources or Nexus resources changed.
