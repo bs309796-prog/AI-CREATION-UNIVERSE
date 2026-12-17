@@ -3301,3 +3301,15 @@ At the end of every session append:
 - Cloudflare Preview smoke passed: app shell, built bundle and isolated Preview D1 health HTTP 200.
 - The first run exposed one stale hard-coded undo/redo test count after adding a legitimate version-restore call. Updated that assertion; the exact corrected head then passed all 791 tests.
 - Automated CI does not replace manual browser/Android acceptance. WS-AI-011 remains IN PROGRESS until the feature is exercised in the Preview UI. STEP 010 remains IN PROGRESS — NOT COMPLETE.
+## 2026-12-17 — WS-AI-012 AI provider cost controls and abuse protection
+
+- WS-AI-012 moved to IN PROGRESS; task ID preserved.
+- Added `functions/api/_generation-cost-policy.js`: bounded per-mode output token budgets (legacy 2,048; quality review 4,096; full website/revision/full code 8,192). Optional `WEBSITE_AI_MAX_OUTPUT_TOKENS` is a global ceiling that can only lower these mode budgets; it cannot raise them above the hard mode ceiling.
+- `generate.js` now uses the server-side policy instead of the former 16,384 output-token ceiling for full code/site/revisions.
+- Gemini adapter captures provider `usageMetadata` (prompt/output/total token counts), sanitizes counts to safe nonnegative integers and returns provider/model/token usage with the API response.
+- Added structured success/failure telemetry with provider, model, mode, token counts and outcome only. It deliberately excludes prompt text, API keys, account IDs and project identity. No prompt content is written to logs.
+- Existing atomic daily quota, account-plan allowance, credit debit/refund, request body byte limit, prompt length validation, and fail-closed quota DB behavior retained.
+- Added `tests/generation-cost-policy.test.js` and expanded `tests/generate.test.js` for token ceiling enforcement, usage metadata sanitization, telemetry privacy and API response usage.
+- Commits: policy helper 2d9a00b74f42867bbb109a1e0450de0f8d3d5a29; API integration 82e30c41155ed820c882f51a9894ebc39ae1b8ac; API tests d392f4f63f8303c6021256bac15731ea9aeeba59; policy tests fc1c817ad75e5cb6bf327d4ee0588309e68c40e9.
+- Exact-head CI pending. Actual monetary cost is not calculated: provider pricing is not configured/verified and token counts are returned for future billing/analytics; do not describe this as dollar-accurate cost reporting.
+- No provider API call, browser/Android acceptance, production config change, secret change, D1 production migration, paid resource, or Nexus change performed. STEP 010 and WS-AI-012 remain IN PROGRESS.
