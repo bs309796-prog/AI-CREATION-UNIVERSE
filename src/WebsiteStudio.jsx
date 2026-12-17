@@ -1636,6 +1636,9 @@ export default function WebsiteStudio({ onBack }) {
   const [ownerKeyPromptProjectId, setOwnerKeyPromptProjectId] = useState("");
   const [ownerKeyPromptDraft, setOwnerKeyPromptDraft] = useState("");
   const [ownerKeyPromptBusy, setOwnerKeyPromptBusy] = useState(false);
+  const ownerKeyDialogRef = useRef(null);
+  const ownerKeyInputRef = useRef(null);
+  const ownerKeyReturnFocusRef = useRef(null);
   const [showCloudHistory, setShowCloudHistory] = useState(false);
   const [sharedReleases, setSharedReleases] = useState([]);
   const [currentSharedReleaseId, setCurrentSharedReleaseId] = useState("");
@@ -3104,6 +3107,53 @@ export default function WebsiteStudio({ onBack }) {
     setOwnerKeyPromptProjectId("");
     setOwnerKeyPromptBusy(false);
   };
+
+  // Keep keyboard focus inside the Owner Key verification dialog and return it
+  // to the control that opened the dialog when the dialog closes.
+  useEffect(() => {
+    if (!ownerKeyPromptProjectId) return undefined;
+    const dialog = ownerKeyDialogRef.current;
+    const previousFocus = document.activeElement && typeof document.activeElement.focus === "function"
+      ? document.activeElement
+      : null;
+    ownerKeyReturnFocusRef.current = previousFocus;
+    const focusableSelector = 'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const getFocusableElements = () => dialog
+      ? Array.from(dialog.querySelectorAll(focusableSelector)).filter(element =>
+          !element.hasAttribute("hidden") && element.getAttribute("aria-hidden") !== "true")
+      : [];
+    ownerKeyInputRef.current?.focus();
+
+    const handleDialogKeyDown = event => {
+      if (event.key !== "Tab") return;
+      const focusable = getFocusableElements();
+      if (!focusable.length) {
+        event.preventDefault();
+        dialog?.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const focusIsOutside = !dialog?.contains(document.activeElement);
+      if (event.shiftKey && (document.activeElement === first || focusIsOutside)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || focusIsOutside)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    dialog?.addEventListener("keydown", handleDialogKeyDown);
+    return () => {
+      dialog?.removeEventListener("keydown", handleDialogKeyDown);
+      const returnTarget = ownerKeyReturnFocusRef.current;
+      ownerKeyReturnFocusRef.current = null;
+      if (returnTarget?.isConnected && typeof returnTarget.focus === "function") {
+        returnTarget.focus({ preventScroll: true });
+      }
+    };
+  }, [ownerKeyPromptProjectId]);
 
   const submitOwnerKeyReentry = async event => {
     event.preventDefault();
@@ -4646,6 +4696,7 @@ export default function WebsiteStudio({ onBack }) {
         .website-studio-workspace input, .website-studio-workspace textarea,
         .website-studio-workspace select { font-size: 16px; color: #111827; background: #fff; }
         .website-studio-workspace button { touch-action: manipulation; }
+        .website-studio-workspace :is(button, a[href], input:not([type="hidden"]), select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #facc15 !important; outline-offset: 3px !important; }
         .website-studio-workspace .studio-panel { min-width: 0; width: 100%; padding: 18px; border: 1px solid #64748b; border-radius: 14px; background: rgba(15,23,42,.96); }
         .website-studio-workspace .studio-columns { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 18px; align-items: start; }
         .website-studio-workspace .studio-section-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: stretch; }
@@ -4943,13 +4994,14 @@ export default function WebsiteStudio({ onBack }) {
         )) : <p style={{ fontSize: 13 }}>No local projects saved yet. Use Save Local to create one.</p>}
       </div>}
 
-      {ownerKeyPromptProjectId && <div role="dialog" aria-modal="true" aria-labelledby="owner-key-reentry-title" className="studio-panel" style={{ marginBottom: 18, border: "2px solid #38bdf8" }}>
+      {ownerKeyPromptProjectId && <div ref={ownerKeyDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="owner-key-reentry-title" className="studio-panel" style={{ marginBottom: 18, border: "2px solid #38bdf8" }}>
         <h3 id="owner-key-reentry-title">Verify Website Owner Key</h3>
         <p style={{ fontSize: 13 }}>इस Website का original private Owner Key डालें। यह केवल server पर verify होगा और सफल होने पर सिर्फ इस browser session की memory में रहेगा। इसे local storage या backup में इस step से save नहीं किया जाएगा।</p>
         <form onSubmit={submitOwnerKeyReentry}>
           <label htmlFor="owner-key-reentry-input" style={{ display: "block", fontSize: 13, marginBottom: 6 }}>Original Owner Key</label>
           <input
             id="owner-key-reentry-input"
+            ref={ownerKeyInputRef}
             type="password"
             autoComplete="off"
             autoCapitalize="none"
