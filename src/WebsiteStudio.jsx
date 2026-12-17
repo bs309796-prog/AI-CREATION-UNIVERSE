@@ -3739,6 +3739,7 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const duplicateCloudProject = async () => {
+    if (!window.confirm("Create a separate Cloud copy with a new Website ID and Owner Key? The current cloud project will not be modified. The new copy starts unpublished and any existing custom-domain connection is not transferred.")) return;
     setCloudLoading(true);
     try {
       const duplicate = {
@@ -4866,6 +4867,7 @@ export default function WebsiteStudio({ onBack }) {
         <button style={buttonStyle} onClick={() => { refreshSavedProjects(); setShowProjects(true); }}>My Projects</button>
         <button style={buttonStyle} onClick={() => setShowMediaLibrary(value => !value)} aria-expanded={showMediaLibrary}>Media Library ({mediaAssets.length})</button>
         <button style={buttonStyle} onClick={saveCloudProject} disabled={cloudLoading}>{cloudLoading ? "Cloud..." : "Save to Cloud"}</button>
+        <button style={buttonStyle} onClick={duplicateCloudProject} disabled={cloudLoading}>{cloudLoading ? "Creating..." : (!website.ownerKey && !hasOwnerCredential(website.projectId) ? "Create New Cloud Copy (New Key)" : "Duplicate Cloud Project")}</button>
         <button style={buttonStyle} onClick={() => setShowCloudProjects(true)}>My Cloud Projects ({cloudProjects.length})</button>
         <button style={buttonStyle} onClick={loadCloudProject} disabled={cloudLoading}>Load from Cloud</button>
         <button style={buttonStyle} onClick={loadCloudHistory} disabled={cloudLoading}>Cloud Versions</button>
