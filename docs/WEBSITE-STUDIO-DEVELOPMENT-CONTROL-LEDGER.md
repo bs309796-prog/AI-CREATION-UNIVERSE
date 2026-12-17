@@ -3291,3 +3291,13 @@ At the end of every session append:
 - Commits: helper b408d5303faa280f31c64db8442a387aeaef8e7f; UI integration 342ecfb6481c7f8425f6fc6d63e46cd7ffac6ceb; project-switch reload c50b6091fa512a67235aaa87eb6d9c7d727a8ee6; helper tests 553a383d6bbaa69ee0069122359d669c562549fc; UI integration tests ebf01a7f6aa6d73376c09408c379677f793751d9.
 - Automated CI for the exact latest commit is pending. Earlier runs were cancelled when subsequent commits superseded them; do not count them as validation.
 - No browser/Android UI acceptance claimed. No Production, Production D1, DNS, secrets, paid resources or Nexus resources changed. STEP 010 remains IN PROGRESS — NOT COMPLETE.
+### WS-AI-011 exact-head CI result — Run #2858
+
+- Exact validated source head: 2f2880ae050ee40a6893254994f853aa562bba25.
+- GitHub Actions Run #2858 / 50023963452: SUCCESS; all workflow steps passed.
+- Regression suite: 791 passed, 0 failed.
+- Dependency audit: 0 vulnerabilities.
+- Vite production asset build passed; Website Studio lazy chunk 137.72 KiB gzip, within the configured 350 KiB target.
+- Cloudflare Preview smoke passed: app shell, built bundle and isolated Preview D1 health HTTP 200.
+- The first run exposed one stale hard-coded undo/redo test count after adding a legitimate version-restore call. Updated that assertion; the exact corrected head then passed all 791 tests.
+- Automated CI does not replace manual browser/Android acceptance. WS-AI-011 remains IN PROGRESS until the feature is exercised in the Preview UI. STEP 010 remains IN PROGRESS — NOT COMPLETE.

@@ -211,3 +211,13 @@ Operational interpretation for this workstream:
 - First exact-head workflow Run #2856 (`a86d582...`) ran 791 tests: 790 passed, 1 failed. New prompt/version library tests passed; the failure was an existing brittle undo/redo integration assertion that hard-coded the number of calls to replaceWebsiteAndResetHistory (15). The new, required AI version restore adds one legitimate call.
 - Updated tests/website-studio-undo-redo.test.js expected call count to 16, documenting the additional restore path. Commit: 6c26d0ef02d7c93cf975afd3f2c6922d74eac3cf.
 - Rerun for the corrected exact head is pending; do not mark the feature CI-verified yet.
+### WS-AI-011 exact-head CI result — Run #2858
+
+- Exact validated source head: 2f2880ae050ee40a6893254994f853aa562bba25.
+- GitHub Actions Run #2858 / 50023963452: SUCCESS; all workflow steps passed.
+- Regression suite: 791 passed, 0 failed.
+- Dependency audit: 0 vulnerabilities.
+- Vite production asset build passed; Website Studio lazy chunk 137.72 KiB gzip, within the configured 350 KiB target.
+- Cloudflare Preview smoke passed: app shell, built bundle and isolated Preview D1 health HTTP 200.
+- The first run exposed one stale hard-coded undo/redo test count after adding a legitimate version-restore call. Updated that assertion; the exact corrected head then passed all 791 tests.
+- Automated CI does not replace manual browser/Android acceptance. WS-AI-011 remains IN PROGRESS until the feature is exercised in the Preview UI. STEP 010 remains IN PROGRESS — NOT COMPLETE.
