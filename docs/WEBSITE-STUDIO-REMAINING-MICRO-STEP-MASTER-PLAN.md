@@ -63,7 +63,7 @@
 - [x] WS-MICRO-015 — Maintain a traceability gap list for requirements with no task ID. Evidence: `docs/WEBSITE-STUDIO-MASTER-PLAN-TRACEABILITY-AUDIT-2026-12-14.md`, including the owner-supplied 25-Nov source and Global Master Roadmap.
 - [x] WS-MICRO-016 — Create a defect-to-originating-task cross-reference. Evidence: `docs/WEBSITE-STUDIO-DEFECT-ORIGIN-TASK-CROSSWALK.md` on working branch `ws-micro-016-defect-origin-crosswalk`; crosswalk commit `a6b39d72e8b1572a0eab04962db1dd1080a84f74`; linked from the granular register and recorded in the control ledger. Five historical findings are linked to WS-006; test-only assertion drift is distinguished from product defects; ZIP `ERR_FILE_NOT_FOUND` remains unconfirmed. No feature task status changed.
 - [x] WS-MICRO-017 — Define completion evidence fields for source, CI, Preview, device, security and owner acceptance. Evidence: `docs/WEBSITE-STUDIO-COMPLETION-EVIDENCE-TEMPLATE.md` on working branch `ws-micro-016-defect-origin-crosswalk`; template commit `db13a125e9d661cdd6d8e237318bb3b7280211cf`; linked from granular register and control ledger. Read-back confirmed all six evidence gates and explicit missing-evidence rules.
-- [ ] WS-MICRO-018 — Define statuses: NOT STARTED, IN PROGRESS, IMPLEMENTED-UNVERIFIED, CI-VERIFIED, RUNTIME-PENDING, BLOCKED, DONE, N/A with reason.
+- [x] WS-MICRO-018 — Define statuses: NOT STARTED, IN PROGRESS, IMPLEMENTED-UNVERIFIED, CI-VERIFIED, RUNTIME-PENDING, BLOCKED, DONE, N/A with reason. Evidence: canonical status key expanded in `docs/WEBSITE-STUDIO-GRANULAR-MASTER-TASK-REGISTER.md` (commit `2e598c3262ab62b6ed74df6f2a0a0a9ed6316fde`) and recorded in the control ledger. Read-back verified all required statuses plus REOPENED and the rule that CI/source alone never establishes DONE.
 - [ ] WS-MICRO-019 — Set the authoritative next-step pointer and append-only update rules.
 - [ ] WS-MICRO-020 — Verify the saved plan and checkpoint are readable from GitHub audit branch.
 
@@ -380,12 +380,20 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - No application source/runtime tests, Preview, Production, D1, secrets, DNS, paid resources or Nexus resources changed. No original task statuses changed.
 - WS-MICRO-017 is complete as a documentation standard. Next uncompleted micro-step: WS-MICRO-018.
 
+## WS-MICRO-018 completion record — 2026-12-17
+
+- Expanded the canonical status key in `docs/WEBSITE-STUDIO-GRANULAR-MASTER-TASK-REGISTER.md`; commit `2e598c3262ab62b6ed74df6f2a0a0a9ed6316fde`.
+- Appended the decision and evidence boundary to `docs/WEBSITE-STUDIO-DEVELOPMENT-CONTROL-LEDGER.md`; commit `b189ed81cb5d6a646be6b5c06c85c043cdea361d`.
+- Read-back verified NOT STARTED, IN PROGRESS, IMPLEMENTED — UNVERIFIED, CI-VERIFIED, RUNTIME-PENDING, BLOCKED, DONE, N/A with reason and REOPENED.
+- Historical row statuses and task IDs were preserved; no task was promoted to DONE. Documentation-only; no app code, tests, Preview, Production, D1, secrets, DNS, paid resources or Nexus resources changed.
+- WS-MICRO-018 is complete. Next uncompleted micro-step: WS-MICRO-019.
+
 ## Current pointer and append-only progress log
 
-- **Next uncompleted step:** `WS-MICRO-018` — define statuses: NOT STARTED, IN PROGRESS, IMPLEMENTED-UNVERIFIED, CI-VERIFIED, RUNTIME-PENDING, BLOCKED, DONE, N/A with reason. WS-MICRO-011–017 are complete in the original plan and are not being repeated.
-- **Current step:** WS-MICRO-017 DONE — standard completion evidence template defined for source, CI, Preview/runtime, device, security and owner acceptance.
-- **Last completed step:** WS-MICRO-017 (completion evidence template saved, linked and read-back verified).
-- **Last updated:** 17 December 2026 (WS-MICRO-017 evidence template created and read-back verified; documentation-only; feature statuses unchanged).
+- **Next uncompleted step:** `WS-MICRO-019` — set the authoritative next-step pointer and append-only update rules. WS-MICRO-011–018 are complete in the original plan and are not being repeated.
+- **Current step:** WS-MICRO-018 DONE — canonical task statuses and evidence boundaries defined; historical row statuses preserved.
+- **Last completed step:** WS-MICRO-018 (status taxonomy saved and read-back verified).
+- **Last updated:** 17 December 2026 (WS-MICRO-018 status taxonomy saved and read-back verified; documentation-only; feature statuses unchanged).
 - **Evidence log:** no new implementation or product acceptance work was performed by creating this plan.
 
 | Date | Step | Result | Evidence / commit | Next pointer |
