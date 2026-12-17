@@ -139,3 +139,25 @@ test("Website Studio Blog CMS and Store Manager labels are explicitly associated
 test("each Store Manager order status selector has an order-specific accessible name", () => {
   assert.match(source, /aria-label=\{\`Update status for order \$\{order\.orderNumber\}\`\}/);
 });
+
+
+test("Website Studio literal static IDs are unique", () => {
+  const ids = [...source.matchAll(/\\bid=["']([^"'{}]+)["']/g)].map((match) => match[1]);
+  assert.ok(ids.length > 0, "expected static IDs for editor controls and landmarks");
+  assert.equal(new Set(ids).size, ids.length, "static HTML IDs must be unique");
+});
+
+test("Website Studio ARIA ID references resolve to exactly one static target", () => {
+  const ids = [...source.matchAll(/\\bid=["']([^"'{}]+)["']/g)].map((match) => match[1]);
+  const attributes = ["aria-labelledby", "aria-describedby", "aria-controls", "aria-details", "aria-errormessage", "aria-activedescendant"];
+  for (const attribute of attributes) {
+    const refs = [...source.matchAll(new RegExp(attribute + '=["']([^"']+)["']', "g"))]
+      .map((match) => match[1]);
+    for (const value of refs) {
+      for (const target of value.trim().split(/\\s+/).filter(Boolean)) {
+        assert.equal(ids.filter((id) => id === target).length, 1,
+          `${attribute} target "${target}" must resolve exactly once`);
+      }
+    }
+  }
+});
