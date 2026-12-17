@@ -161,3 +161,9 @@ test("Website Studio ARIA ID references resolve to exactly one static target", (
     }
   }
 });
+
+
+test("selectable Preview sections support keyboard activation without hijacking nested controls", () => {
+  assert.match(source, /<section[^>]*tabIndex=\{0\}[^>]*aria-label=\{\`Select \$\{section\.title \|\| section\.type\} section in Preview\`\}/);
+  assert.match(source, /onKeyDown=\{event => \{[\s\S]*?event\.target !== event\.currentTarget[\s\S]*?event\.key === "Enter" \|\| event\.key === " "[\s\S]*?setActiveSectionId\(section\.id\)/);
+});
