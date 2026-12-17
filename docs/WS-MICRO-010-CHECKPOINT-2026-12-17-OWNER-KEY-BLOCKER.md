@@ -185,3 +185,13 @@ Operational interpretation for this workstream:
 - Commits: API e1448a8ad0f3397538b62ed0513e4c32ab8d0da2; UI 802094c4d2bc4fc3d6f35065aa38fe315ac06d65; API tests fc9f9ad8358d469db34146c76d81c277b0aa76ba; UI/privacy tests 542017ed19cad15caea72e275b429727966616e8.
 - Exact-head GitHub Actions Run #2841 / 50023018418 is queued as of this checkpoint. No CI success is claimed yet.
 - This is feature implementation in Preview branch only. Real provider response, browser UI, and Android acceptance remain unverified. No Production, Production D1, secrets, DNS, paid resources or Nexus resources changed.
+### WS-AI-010 feature-head CI result — Run #2841
+
+- Exact feature source/test head: 542017ed19cad15caea72e275b429727966616e8.
+- GitHub Actions Run #2841 / 50023018418: SUCCESS; all workflow steps passed.
+- Regression suite: 785 passed, 0 failed.
+- Dependency audit: 0 vulnerabilities at the configured high-severity threshold.
+- Vite production asset build passed; Website Studio lazy chunk 135.94 KiB gzip, within the configured 350 KiB target.
+- Authenticated Preview smoke passed: app shell, built bundle and isolated Preview D1 health HTTP 200.
+- Automated tests do not establish a real Gemini provider response or Android/browser acceptance. No live AI request was made as part of this work.
+- WS-AI-010 remains IN PROGRESS; STEP 010 remains IN PROGRESS — NOT COMPLETE.
