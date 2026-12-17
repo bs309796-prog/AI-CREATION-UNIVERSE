@@ -457,7 +457,7 @@ RULES:
 `;
 }
 
-function buildWebsiteRevisionPrompt(userIdea, currentWebsite) {
+function buildWebsiteRevisionPrompt(userIdea, currentWebsite, revisionScope = null) {
   return `
 You are editing an existing website inside a professional visual website builder.
 
@@ -466,6 +466,8 @@ ${userIdea}
 
 CURRENT WEBSITE (authoritative source to modify):
 ${JSON.stringify(currentWebsite)}
+
+${revisionScope ? (revisionScope.type === "section" ? "STRICT SCOPE: Edit ONLY section ID " + revisionScope.sectionId + " on page ID " + revisionScope.pageId + ". Return the complete website schema, but copy every other page and section without any changes. Do not rename, reorder, add or remove anything outside the selected section. Preserve all IDs." : "STRICT SCOPE: Edit ONLY page ID " + revisionScope.pageId + ". Return the complete website schema, but copy every other page without any changes. Do not change the global theme or SEO, and do not modify any other page. Preserve all IDs.") : ""}
 
 Return ONLY a complete valid JSON website object with the same schema used for full website generation:
 {
@@ -652,6 +654,7 @@ export async function onRequestPost({ request, env }) {
     const fullCodeMode = body.mode === "fullCode";
     const reviseWebsiteMode = body.mode === "reviseWebsite";
     let revisionSource = null;
+    let revisionScope = null;
 
     if (reviseWebsiteMode) {
       const input = body.website;
@@ -712,13 +715,32 @@ export async function onRequestPost({ request, env }) {
           })) : []
         }))
       };
+      if (body.revisionScope !== undefined) {
+        const candidate = body.revisionScope;
+        if (!candidate || typeof candidate !== "object" || Array.isArray(candidate) ||
+            !["page", "section"].includes(candidate.type)) {
+          return jsonError("Invalid AI revision scope.", 400);
+        }
+        const pageId = cleanText(candidate.pageId, "", 80);
+        const page = revisionSource.pages.find(item => item.id === pageId);
+        if (!page) return jsonError("The selected page is not part of this website.", 400);
+        if (candidate.type === "section") {
+          const sectionId = cleanText(candidate.sectionId, "", 80);
+          if (!sectionId || !page.sections.some(section => section.id === sectionId)) {
+            return jsonError("The selected section is not part of this page.", 400);
+          }
+          revisionScope = { type: "section", pageId, sectionId };
+        } else {
+          revisionScope = { type: "page", pageId };
+        }
+      }
       if (JSON.stringify(revisionSource).length > 42000) {
         return jsonError("The current website is too large for an AI revision request. Reduce its content or images and try again.", 413);
       }
     }
 
     const prompt = reviseWebsiteMode
-      ? buildWebsiteRevisionPrompt(userIdea, revisionSource)
+      ? buildWebsiteRevisionPrompt(userIdea, revisionSource, revisionScope)
       : fullWebsiteMode
         ? buildFullWebsitePrompt(userIdea)
         : fullCodeMode
