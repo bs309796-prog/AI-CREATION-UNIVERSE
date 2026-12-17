@@ -3441,3 +3441,14 @@ At the end of every session append:
 - This is source and existing-test inspection only. No focused test execution, final-candidate CI, live slow/failing Preview network test, physical device/browser or assistive-technology test is claimed. These remain explicit final integrated validation gates.
 - No application source behavior was changed; no Production, D1, Cloudflare settings/secrets/DNS, paid resource or Nexus resource changed.
 - **WS-MICRO-023 source/test audit deliverable completed.** Next micro-step: WS-MICRO-024 — verify save success feedback and saved timestamp/state.
+
+
+## 2026-12-17 — WS-MICRO-024 save success and saved-state audit
+
+- Inspected `saveProject()`, the 250 ms local autosave effect using `persistCurrentWebsite()`, `saveCloudProject()`, and `loadCloudHistory()` in `src/WebsiteStudio.jsx`.
+- Confirmed local manual-save success explicitly says device-only/not cloud-synced; cloud save reports the server-returned version; cloud history validates and presents `savedAt` values.
+- Identified and documented a user-visible gap: local save/autosave has no confirmed “last saved” timestamp/state indicator; immediate cloud-save success reports a version, not a timestamp. Do not claim these timestamp indicators exist.
+- Audit: `docs/WEBSITE-STUDIO-SAVE-SUCCESS-STATE-AUDIT.md`, commit `0f6ff33b5f3b1192cae33e56358ebefddec18810`; linked from the granular register in commit `6c58ad99141a4bd84cb3d4cfd7b67cd13c17472c`.
+- Existing test references include local-only-vs-cloud warning classification, cloud-save success classification and asynchronous cloud busy-state cleanup. Tests were not executed here; exact-final-head CI and runtime remain final validation.
+- No app source, user data, Production, D1, Cloudflare settings/secrets/DNS, paid resource or Nexus resource changed.
+- **WS-MICRO-024 audit deliverable complete with a concrete UX gap recorded.** Next: WS-MICRO-025 — verify save validation failure feedback and recovery guidance.
