@@ -1953,3 +1953,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Final run #50089888551 at commit `2261c713ff85f5c6c3eaec3cd993a6b407fa6887`: 696 passed, 0 failed; production build passed; isolated Preview app shell/bundle and D1 health smoke passed (HTTP 200).
 - Source-contract coverage now includes keyboard reorder buttons for pages and sections. Initial assertions failed and were corrected before final success.
 - Manual browser keyboard traversal and actual interaction remain unverified; retain IN PROGRESS status and 039/040 pointer.
+
+
+### WS-MICRO-040 reorder guidance and latest CI — 2026-12-17
+
+- All Page/Section Move up and Move down controls now associate with the appropriate keyboard/touch reorder guidance using `aria-describedby`.
+- Run #50090236844, commit `2985571d2a5034766b337b3c96f9b910b50d5d84`: 698 tests passed, 0 failed; build passed; isolated Preview smoke passed; Preview D1 health HTTP 200.
+- Manual browser focus traversal and screen-reader behavior are not established by this CI run. Status remains IN PROGRESS; pointer 039/040 unchanged.
