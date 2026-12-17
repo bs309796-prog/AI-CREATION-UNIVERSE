@@ -65,3 +65,11 @@ STEP 010 remains **IN PROGRESS — NOT COMPLETE** until the remaining end-to-end
 - Test commit: `c7dc353fb0f3234a381101ef1e209ab5673de204`.
 - GitHub Actions validation Run #2806 on the exact test commit: **SUCCESS**.
 - This is server-contract regression evidence only. Browser-driven Preview acceptance of the new UI action is still outstanding.
+
+
+## 2026-12-17 follow-up — recovery control guidance and validation
+
+- Added a Tool Guide entry explaining **Create New Cloud Copy (New Key)** and explicitly noting that the original project's versions, inbox, and domain are not transferred or changed.
+- Source commit: `ad191f9a6f1a66b963a74476430d711b5dc1e0cf`.
+- GitHub Actions validation Run #2807 on the exact commit: **SUCCESS**.
+- The previous backend regression test commit `c7dc353fb0f3234a381101ef1e209ab5673de204` also passed Run #2806.
