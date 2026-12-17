@@ -3662,3 +3662,10 @@ At the end of every session append:
 ### WS-MICRO-040 manual acceptance checklist — 2026-12-17
 
 Required real-browser keyboard-only pass: Studio entry; Quick Start, Tool Guide, diagnostics, toolbar and all visible panels; Pages Manager and Layers/Structure select/reorder; Preview section Enter/Space; Owner Key dialog initial focus, Tab/Shift+Tab containment and focus restoration; every import/upload picker on select and cancel; narrow viewport focus visibility and unintended-trap check. Record browser/device, keyboard and per-check pass/fail evidence in the keyboard-navigation audit. Browser automation is unavailable in this environment. Keep IN PROGRESS until evidence and fixes/retests are complete.
+
+
+### WS-MICRO-040 Android-friendly source checks and CI — 2026-12-17
+
+- Added tests for visible native buttons triggering hidden project import pickers, mobile 44px toolbar/reorder targets, and high-contrast focus-visible styling.
+- Run #50092240616, commit `edb0fda9a4dcbb708df78be7451fd619f77191bf`: 701 passed / 0 failed; production build and isolated Preview smoke passed; Preview D1 health HTTP 200.
+- Static source validation only. Android TalkBack/touch/file-picker runtime and physical keyboard traversal remain pending. Step 040 IN PROGRESS.
