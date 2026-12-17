@@ -47,7 +47,7 @@ test("generation versions are project-scoped, bounded and never persist Owner Ke
   assert.equal(saved.ok, true);
   assert.equal(saved.entries.length, 1);
   assert.equal("ownerKey" in saved.entries[0].website, false);
-  assert.equal(JSON.stringify(storage.values).includes("DO-NOT-PERSIST"), false);
+  assert.equal([...storage.values.values()].some(value => value.includes("DO-NOT-PERSIST")), false);
   assert.equal(readGenerationVersions(storage, "project-123").length, 1);
   assert.equal(readGenerationVersions(storage, "another-project").length, 0);
   for (let i = 0; i < 10; i++) saveGenerationVersion(storage, { ...website, pages: [{ id: "home", sections: [{ id: "hero", content: "v" + i }] }] }, "Prompt " + i, "revision", "2026-12-17T11:" + String(i).padStart(2, "0") + ":00.000Z");
