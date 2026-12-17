@@ -524,3 +524,13 @@ STEP 010 remains IN PROGRESS. Do not mark it complete or advance to STEP 011.
 5. Full Website Studio editor journey and device acceptance remain pending.
 
 No Production, paid resource, DNS, secret, Cloudflare account setting, D1 data, or Nexus resource was changed.
+
+
+## Exact-head documentation validation and Preview deployment — 17 December 2026
+
+- GitHub Actions run #2794, ID `50002849790`, completed SUCCESS on exact feature-branch head `1e986e24d703b94fc550839b6a328046a84ea34a`.
+- The `test-and-build` job completed all steps successfully: dependency audit reported **0 vulnerabilities**; regression suite reported **772 passed, 0 failed**; Vite production asset build passed.
+- The authenticated Cloudflare Preview smoke test passed: app shell title was `AI Creation Universe`, root element was present, and isolated Preview D1 API health returned HTTP 200.
+- Cloudflare Pages read-only deployment inventory independently confirmed deployment `2b67cdbd-a7de-4748-964f-684bf34f041e` at `https://2b67cdbd.ai-creation-universe.pages.dev`, environment `preview`, successful deploy stage, branch `ws-micro-010-retention-regression-tests`, exact commit `1e986e24d703b94fc550839b6a328046a84ea34a`. Project production branch remains `main`.
+- The Preview URL is for owner-only manual account/session acceptance; automated smoke is not equivalent to a human Android account-switch journey. The owner-acceptance gate remains OPEN.
+- No Production deployment, branch merge, D1 data mutation, Cloudflare setting/secret/DNS change, paid resource, or Nexus resource was changed. STEP 010 remains **IN PROGRESS — NOT COMPLETE**.
