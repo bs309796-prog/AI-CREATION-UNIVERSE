@@ -75,9 +75,12 @@ for (let attempt = 1; attempt <= 18; attempt += 1) {
       if (![502, 503, 504].includes(bundle.status)) error.permanent = true;
       throw error;
     }
-    const bundleType = bundle.headers.get("content-type") || "";
+    const bundleType = bundle.headers.get("content-type") || "(missing)";
     if (!/javascript|ecmascript/i.test(bundleType)) {
-      throw permanentError("Preview JavaScript bundle has an unexpected content type.");
+      const bundleHost = (() => { try { return new URL(bundle.url).host; } catch { return "unknown"; } })();
+      throw permanentError(
+        `Preview JavaScript bundle has unexpected content type "${bundleType}" (HTTP ${bundle.status}; host ${bundleHost}; server ${bundle.headers.get("server") || "unknown"}; cf-ray ${bundle.headers.get("cf-ray") || "not supplied"}).`
+      );
     }
 
     const api = await fetchWithTimeout(new URL("/api/preview-health", baseUrl));
