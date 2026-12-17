@@ -3494,3 +3494,12 @@ At the end of every session append:
 - Physical Preview/browser/screen-reader acceptance remains final-phase work; no tests executed and no source code changed in this audit.
 - Plan updated on `acu-master-audit-2026-12-14`, commit `d738b07bddac7d32bc2bdef1230afd71f72f79d6`; next micro-step WS-MICRO-029.
 - No Production/main merge/deploy, D1, secrets, DNS, paid resources or Nexus resources changed.
+
+
+## 2026-12-17 — WS-MICRO-029 import cancellation audit
+
+- Added `docs/WEBSITE-STUDIO-IMPORT-CANCELLATION-AUDIT.md`; commit `f4bf474457a00cacd5c1f0d2bd74a187770abfeb`.
+- JSON, HTML, ZIP and folder no-file/cancel paths record `website_import:cancelled`; reusable-component import returns silently and lacks cancellation diagnostics.
+- No project/component mutation occurs on these no-file early returns. Browser-native picker cancellation was not physically exercised; no tests/source changes were made.
+- Plan updated on `acu-master-audit-2026-12-14`, commit `842c5e90dd6f9c16d61030ca08eb833c57fa1847`; next micro-step WS-MICRO-030.
+- No Production/main merge/deploy, D1, secrets, DNS, paid resources or Nexus resources changed.
