@@ -57,3 +57,11 @@ This checkpoint records verified automated evidence and known blockers only. It 
 ## Current status
 
 STEP 010 remains **IN PROGRESS — NOT COMPLETE** until the remaining end-to-end cloud, Android, feature acceptance, and security gates are verified.
+
+
+## 2026-12-17 follow-up — independent-copy regression coverage
+
+- Added `tests/cloud-project.test.js` coverage for the recovery-copy contract: a second project ID and Owner Key create an independent cloud project at version 1; its Owner Key is stripped from stored project JSON; a separate Owner Inbox owner record is created; original project metadata, version history, and inbox owner remain unchanged.
+- Test commit: `c7dc353fb0f3234a381101ef1e209ab5673de204`.
+- GitHub Actions validation Run #2806 on the exact test commit: **SUCCESS**.
+- This is server-contract regression evidence only. Browser-driven Preview acceptance of the new UI action is still outstanding.
