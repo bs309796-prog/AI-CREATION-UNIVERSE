@@ -134,3 +134,8 @@ test("Website Studio Blog CMS and Store Manager labels are explicitly associated
     assert.ok(source.includes('id="' + id + '"'),
       `expected a form control with ID "${id}"`);
   }});
+
+
+test("each Store Manager order status selector has an order-specific accessible name", () => {
+  assert.match(source, /aria-label=\{\`Update status for order \$\{order\.orderNumber\}\`\}/);
+});
