@@ -75,7 +75,7 @@
 
 - [x] WS-MICRO-021 — Audit editor shell routes and navigation against the intended creator journey. Evidence: `docs/WEBSITE-STUDIO-SHELL-NAVIGATION-AUDIT.md` on working branch `ws-micro-016-defect-origin-crosswalk`; source blobs for `src/main.jsx`, `src/WorkspacePages.jsx` and the existing navigation test recorded. All 18 sidebar entries mapped; gaps and follow-up decisions documented. No runtime/browser acceptance is claimed.
 - [x] WS-MICRO-022 — Verify first-time empty state and project-start guidance. Evidence: active DashboardHome and ProjectsPage inspected; initial false-empty flash, load-error fallback and filtered-empty ambiguity corrected in `src/main.jsx` commit `6995af00e24e933b65ea798b1b99e782b3de24fe`; three focused source-contract tests authored in `tests/workspace-project-library-empty-state.test.js` commit `89c186e368241e33f2966c5619817866c4ffa310`. Read-back verified source/test contents. Test execution and real browser/device acceptance are explicitly deferred to final integrated validation; no pass is claimed.
-- [ ] WS-MICRO-023 — Verify editor loading state and progress messaging.
+- [x] WS-MICRO-023 — Verify editor loading state and progress messaging. Evidence: `docs/WEBSITE-STUDIO-EDITOR-LOADING-PROGRESS-AUDIT.md` on working branch `ws-micro-016-defect-origin-crosswalk`; audit commit `5d9995b7963efdb03679a38f31404160628499a6`; linked from granular register and recorded in control ledger. Lazy editor fallback, AI generation, cloud, Owner Inbox, shared releases, Blog CMS and Store Manager states mapped to source and existing source-contract tests. No runtime/physical-device test or exact-head test execution claimed; final integrated validation gaps retained.
 - [ ] WS-MICRO-024 — Verify save success feedback and saved timestamp/state.
 - [ ] WS-MICRO-025 — Verify save validation failure feedback and recovery guidance.
 - [ ] WS-MICRO-026 — Verify load success feedback and project identity preservation.
@@ -418,12 +418,20 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - Read-back verified source and test contents. Focused test execution, comprehensive CI/build and browser/device acceptance are not claimed; defer to final integrated validation.
 - WS-MICRO-022 implementation/test-authoring deliverable complete. Next: WS-MICRO-023.
 
+## WS-MICRO-023 completion record — 2026-12-17
+
+- Saved `docs/WEBSITE-STUDIO-EDITOR-LOADING-PROGRESS-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; commit `5d9995b7963efdb03679a38f31404160628499a6`.
+- Linked the audit from `docs/WEBSITE-STUDIO-GRANULAR-MASTER-TASK-REGISTER.md`; commit `92d9a69ea67e17fddc34c1bcc6af29ca46a9c5ca`.
+- Appended the operational record to `docs/WEBSITE-STUDIO-DEVELOPMENT-CONTROL-LEDGER.md`; commit `2e9911a41a07a10a94f54b555a64f19233aa8a48`.
+- Inspected source for initial lazy-load fallback, AI generation progress, cloud operations, Owner Inbox, shared releases, Blog CMS and Store Manager. Existing tests assert announcements and finally-based busy-state cleanup. No tests executed and no Preview/browser/device/assistive-technology result is claimed.
+- WS-MICRO-023 source/test audit complete. Next: WS-MICRO-024 — verify save success feedback and saved timestamp/state.
+
 ## Current pointer and append-only progress log
 
-- **Next uncompleted step:** `WS-MICRO-023` — verify editor loading state and progress messaging. WS-MICRO-011–022 are complete in the original plan and are not being repeated.
-- **Current step:** WS-MICRO-022 DONE — project library loading, error, filtered-empty and first-use empty states refined; focused tests authored, not yet executed.
-- **Last completed step:** WS-MICRO-022 (first-time project-start guidance and empty-state handling updated).
-- **Last updated:** 17 December 2026 (WS-MICRO-022 project library state handling updated; tests deferred to final validation).
+- **Next uncompleted step:** `WS-MICRO-024` — verify save success feedback and saved timestamp/state. WS-MICRO-011–023 are complete in the original plan and are not being repeated.
+- **Current step:** WS-MICRO-023 DONE — editor loading/progress affordances mapped to source and existing tests; runtime/device validation deferred to final integrated acceptance.
+- **Last completed step:** WS-MICRO-023 (editor loading/progress source and test audit).
+- **Last updated:** 17 December 2026 (WS-MICRO-023 loading/progress audit saved; runtime and final test execution deferred).
 - **Evidence log:** no new implementation or product acceptance work was performed by creating this plan.
 
 | Date | Step | Result | Evidence / commit | Next pointer |
