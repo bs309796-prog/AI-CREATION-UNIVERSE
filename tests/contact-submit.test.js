@@ -330,3 +330,17 @@ test("POST enforces the contact body limit while streaming without Content-Lengt
   assert.equal(response.status, 413);
   assert.equal(calls.length, 0);
 });
+
+
+test("POST fails closed when Cloudflare does not provide a trusted client IP", async () => {
+  const { db, calls } = makeDatabase();
+  const response = await onRequestPost({
+    request: makeRequest(validBody, { "X-Forwarded-For": "198.51.100.77" }),
+    env: { DB: db }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 503);
+  assert.match(data.error, /temporarily unavailable/i);
+  assert.equal(calls.filter(call => call.sql.includes("website_contact_rate_limits")).length, 0);
+  assert.equal(calls.filter(call => call.type === "run").length, 0);
+});
