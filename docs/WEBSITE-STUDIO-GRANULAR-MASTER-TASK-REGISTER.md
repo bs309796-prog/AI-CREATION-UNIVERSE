@@ -1893,7 +1893,7 @@ For every task update, record:
 
 - Added local diagnostics for the My Projects saved-project Open action, including success and validation-error outcomes with bounded duration only.
 - Wrapped normalization/open in a guarded path so malformed saved project data reports a safe recovery message and does not replace the current editor content.
-- Added focused regression coverage for both outcomes and the preservation message. Exact-head CI pending.
+- Added focused regression coverage for both outcomes and the preservation message. Exact-head CI Run #2864 (`50024665082`) on `4ac9d04` PASS: 795/795 tests, 0 vulnerabilities, production build PASS, Preview smoke PASS including isolated Preview D1 health HTTP 200. Actual monetary pricing remains unconfigured/unverified; no dollar cost claim.
 
 
 ## 2026-12-12 — WS-008 saved-project open recovery verified

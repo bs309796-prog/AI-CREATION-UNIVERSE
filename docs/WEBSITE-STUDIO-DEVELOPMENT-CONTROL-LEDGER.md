@@ -3313,3 +3313,12 @@ At the end of every session append:
 - Commits: policy helper 2d9a00b74f42867bbb109a1e0450de0f8d3d5a29; API integration 82e30c41155ed820c882f51a9894ebc39ae1b8ac; API tests d392f4f63f8303c6021256bac15731ea9aeeba59; policy tests fc1c817ad75e5cb6bf327d4ee0588309e68c40e9.
 - Exact-head CI pending. Actual monetary cost is not calculated: provider pricing is not configured/verified and token counts are returned for future billing/analytics; do not describe this as dollar-accurate cost reporting.
 - No provider API call, browser/Android acceptance, production config change, secret change, D1 production migration, paid resource, or Nexus change performed. STEP 010 and WS-AI-012 remain IN PROGRESS.
+### WS-AI-012 exact-head CI result — Run #2864
+
+- Exact validated head: `4ac9d045f0216ab48fd30c7a0f14f06551996eea`.
+- GitHub Actions Run #2864 / `50024665082`: SUCCESS.
+- Regression suite: 795 passed, 0 failed.
+- Dependency audit: 0 vulnerabilities.
+- Production asset build passed; Website Studio lazy chunk 137.72 KiB gzip.
+- Cloudflare Preview smoke passed: app shell, built bundle and isolated Preview D1 health HTTP 200.
+- This confirms code/tests/build/Preview infrastructure only; no live Gemini provider billing/pricing validation or browser/Android UI acceptance was performed. WS-AI-012 remains IN PROGRESS pending final product acceptance and provider-cost configuration.
