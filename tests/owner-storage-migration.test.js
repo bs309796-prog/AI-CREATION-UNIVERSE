@@ -130,3 +130,42 @@ test("refuses a corrupt recovery journal without changing source values", () => 
   assert.throws(() => recoverOwnerStorageMigration(storage), /journal is corrupt/);
   assert.equal(storage.getItem("current"), original);
 });
+
+
+test("recovery restores every key after a crash between sequential replacements", () => {
+  const originalA = JSON.stringify({ projectId: "a", ownerKey: "secret-a", title: "A" });
+  const originalB = JSON.stringify({ projectId: "b", ownerKey: "secret-b", title: "B" });
+  const journal = JSON.stringify({
+    version: 1,
+    entries: [
+      { key: "a", original: originalA, replacement: JSON.stringify({ projectId: "a", title: "A" }) },
+      { key: "b", original: originalB, replacement: JSON.stringify({ projectId: "b", title: "B" }) }
+    ]
+  });
+  const storage = memoryStorage({
+    a: JSON.stringify({ projectId: "a", title: "A" }),
+    b: originalB,
+    [OWNER_STORAGE_MIGRATION_JOURNAL_KEY]: journal
+  });
+  const result = recoverOwnerStorageMigration(storage);
+  assert.deepEqual(result, { recovered: true, restoredKeys: 2 });
+  assert.equal(storage.getItem("a"), originalA);
+  assert.equal(storage.getItem("b"), originalB);
+  assert.equal(storage.getItem(OWNER_STORAGE_MIGRATION_JOURNAL_KEY), null);
+});
+
+test("a transform failure on a later key leaves every source untouched", () => {
+  const originalA = JSON.stringify({ projectId: "a", ownerKey: "secret-a" });
+  const originalB = "{malformed";
+  const storage = memoryStorage({ a: originalA, b: originalB });
+  assert.throws(() => migrateOwnerStorageTransaction({
+    storage,
+    entries: [
+      { key: "a", transform: stripKey },
+      { key: "b", transform: stripKey }
+    ]
+  }));
+  assert.equal(storage.getItem("a"), originalA);
+  assert.equal(storage.getItem("b"), originalB);
+  assert.equal(storage.getItem(OWNER_STORAGE_MIGRATION_JOURNAL_KEY), null);
+});
