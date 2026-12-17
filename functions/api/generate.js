@@ -457,6 +457,26 @@ RULES:
 `;
 }
 
+function buildWebsiteQualityReviewPrompt(website) {
+  return `
+You are an expert website quality reviewer specializing in accessibility (WCAG 2.2 AA), SEO, content clarity, responsive usability, security awareness and conversion UX.
+
+Review this sanitized website structure. It contains no private keys, account data, custom scripts or customer submissions:
+${JSON.stringify(website)}
+
+Return ONLY JSON with this exact shape:
+{"findings":[{"severity":"critical|high|medium|low|info","category":"accessibility|seo|content|usability|security|performance","pageId":"exact supplied page ID or empty string","sectionId":"exact supplied section ID or empty string","title":"short finding title","problem":"specific observed issue","recommendation":"concrete actionable repair"}]}
+
+Rules:
+- Only report issues supported by the supplied data. Never claim you tested a live browser, screen reader, page speed, mobile device, link destination or real HTTP response.
+- Do not invent page/section IDs, content, business facts, legal compliance or certifications.
+- Prioritize concrete accessibility barriers: missing image alternative text, unclear headings, ambiguous button labels, link text and form purpose when visible in the supplied data.
+- Distinguish confirmed observations from things the owner must manually verify. Keep recommendations practical and concise.
+- Do not recommend removing content merely because it is unfamiliar. Do not provide replacement alt text unless the supplied section title/content clearly describes the image.
+- Maximum 12 findings. Avoid duplicates and generic advice. If no supported issues exist, return an empty findings array.
+`;
+}
+
 function buildWebsiteRevisionPrompt(userIdea, currentWebsite, revisionScope = null) {
   return `
 You are editing an existing website inside a professional visual website builder.
@@ -653,8 +673,53 @@ export async function onRequestPost({ request, env }) {
     const fullWebsiteMode = body.mode === "fullWebsite";
     const fullCodeMode = body.mode === "fullCode";
     const reviseWebsiteMode = body.mode === "reviseWebsite";
+    const qualityReviewMode = body.mode === "qualityReview";
     let revisionSource = null;
     let revisionScope = null;
+
+    let qualityReviewSource = null;
+    if (qualityReviewMode) {
+      const input = body.website;
+      if (!input || typeof input !== "object" || Array.isArray(input) ||
+          !Array.isArray(input.pages) || input.pages.length < 1 || input.pages.length > 8) {
+        return jsonError("A valid website with 1–8 pages is required for AI quality review.", 400);
+      }
+      qualityReviewSource = {
+        name: cleanText(input.name, "Website", 100),
+        seo: {
+          title: cleanText(input.seo?.title, "", 150),
+          description: cleanText(input.seo?.description, "", 300)
+        },
+        theme: {
+          background: validColor(input.theme?.background, "#ffffff"),
+          surface: validColor(input.theme?.surface, "#f3f4f6"),
+          text: validColor(input.theme?.text, "#172033"),
+          accent: validColor(input.theme?.accent, "#6c5ce7")
+        },
+        pages: input.pages.map((page, index) => ({
+          id: cleanText(page?.id, "", 80),
+          title: cleanText(page?.title, "Page " + (index + 1), 100),
+          slug: slugify(page?.slug || page?.title),
+          seoTitle: cleanText(page?.seoTitle, "", 150),
+          seoDescription: cleanText(page?.seoDescription, "", 300),
+          sections: Array.isArray(page?.sections) ? page.sections.slice(0, 20).map(section => ({
+            id: cleanText(section?.id, "", 80),
+            type: SECTION_TYPES.includes(section?.type) ? section.type : "about",
+            title: cleanText(section?.title, "", 150),
+            subtitle: cleanText(section?.subtitle, "", 300),
+            content: cleanText(section?.content, "", 1200),
+            buttonText: cleanText(section?.buttonText, "", 80),
+            buttonUrlPresent: Boolean(cleanText(section?.buttonUrl, "", 2048)),
+            imagePresent: Boolean(safeImageUrl(section?.image) || safeImageUrl(section?.heroBackgroundImage) || safeImageUrl(section?.iconImage) || section?.hasLocalImage || section?.hasLocalHeroBackgroundImage || section?.hasLocalIconImage),
+            imageAlt: cleanText(section?.imageAlt, "", 300),
+            items: Array.isArray(section?.items) ? section.items.slice(0, 8).map(item => cleanText(String(item), "", 200)) : []
+          })) : []
+        }))
+      };
+      if (JSON.stringify(qualityReviewSource).length > 30000) {
+        return jsonError("This website is too large for AI quality review. Review fewer pages or reduce content and try again.", 413);
+      }
+    }
 
     if (reviseWebsiteMode) {
       const input = body.website;
@@ -739,9 +804,11 @@ export async function onRequestPost({ request, env }) {
       }
     }
 
-    const prompt = reviseWebsiteMode
-      ? buildWebsiteRevisionPrompt(userIdea, revisionSource, revisionScope)
-      : fullWebsiteMode
+    const prompt = qualityReviewMode
+      ? buildWebsiteQualityReviewPrompt(qualityReviewSource)
+      : reviseWebsiteMode
+        ? buildWebsiteRevisionPrompt(userIdea, revisionSource, revisionScope)
+        : fullWebsiteMode
         ? buildFullWebsitePrompt(userIdea)
         : fullCodeMode
           ? buildCodeWebsitePrompt(userIdea)
@@ -791,8 +858,34 @@ export async function onRequestPost({ request, env }) {
       apiKey,
       prompt,
       env,
-      maxOutputTokens: fullWebsiteMode || fullCodeMode || reviseWebsiteMode ? 16384 : 2048
+      maxOutputTokens: fullWebsiteMode || fullCodeMode || reviseWebsiteMode ? 16384 : qualityReviewMode ? 4096 : 2048
     });
+
+    if (qualityReviewMode) {
+      const rawFindings = Array.isArray(aiData?.findings) ? aiData.findings.slice(0, 12) : null;
+      if (!rawFindings) {
+        await refundReservedCredit();
+        return jsonError("AI returned an invalid quality review. Please run the review again.", 502);
+      }
+      const allowedSeverities = new Set(["critical", "high", "medium", "low", "info"]);
+      const allowedCategories = new Set(["accessibility", "seo", "content", "usability", "security", "performance"]);
+      const findings = rawFindings.map(item => {
+        const pageId = cleanText(item?.pageId, "", 80);
+        const page = qualityReviewSource.pages.find(entry => entry.id === pageId);
+        const sectionId = cleanText(item?.sectionId, "", 80);
+        const section = page?.sections.find(entry => entry.id === sectionId);
+        return {
+          severity: allowedSeverities.has(item?.severity) ? item.severity : "info",
+          category: allowedCategories.has(item?.category) ? item.category : "content",
+          pageId: page ? page.id : "",
+          sectionId: section ? section.id : "",
+          title: cleanText(item?.title, "Quality suggestion", 120),
+          problem: cleanText(item?.problem, "", 500),
+          recommendation: cleanText(item?.recommendation, "", 700)
+        };
+      }).filter(item => item.problem && item.recommendation);
+      return Response.json({ success: true, mode: "qualityReview", findings, usage });
+    }
 
     if (fullCodeMode) {
       const customCode = {
