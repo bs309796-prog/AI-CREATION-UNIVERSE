@@ -494,3 +494,12 @@ STEP 010 remains IN PROGRESS. Do not mark it complete or advance to STEP 011.
 - Media quota spoofing correction: **CI-VERIFIED** on commit `fb428a014918fc7e7fd67b7c98599fb2afedab29` (run #2780).
 - Anonymous generation quota now requires the trusted Cloudflare edge IP: **CI-VERIFIED** on commit `4cb52ccee23c2a4835a8d522a61e2ef0dbf80f23` (run #2783).
 - STEP 010 remains **IN PROGRESS — NOT COMPLETE**. Remaining gates include safe legacy Owner-Key migration decision, complete browser/Android editor acceptance, current `main` branch-protection verification, owner-level Cloudflare MFA/token-lifetime/backup-operator decisions, approved isolated Preview D1 restore drill and measured RPO/RTO, and operationalized incident-response ownership.
+
+## Follow-up owner-sensitive API source inventory — 17 December 2026
+
+- Re-read the current feature-branch source for the platform JWT verifier, account profile/projects/claim routes, Cloud Project actions, Blog CMS, Store Manager, Owner Inbox claim/messages, Pages/shared publishing, custom/shared domain actions, shared release rollback, and Media/AI generation handlers.
+- Confirmed the Owner Inbox claim correction remains present: a claim must match the saved Cloud Project owner hash before an inbox owner row can be created or accepted idempotently.
+- The reviewed project mutation routes continue to enforce a project-scoped Owner Key hash or a linked authenticated account where that fallback is explicitly supported. Public Blog/Store reads remain origin-verified and limited to published/active customer-facing data; owner mutation paths perform owner authentication.
+- Media generation continues to require a D1 quota check and trusted Cloudflare edge IP for anonymous network quota identity. The separate video-job polling route uses the opaque provider interaction ID; no new owner-auth bypass or safe, narrowly scoped code defect was established in this pass, so no speculative change was made.
+- Scope limitation: this was a targeted source review of the named handlers and key auth paths, not exhaustive penetration testing, live browser testing, or verification of every deployment environment and runtime branch. No API token, secret, live browser data, Production resource, paid resource, or Nexus resource was accessed or changed.
+- This follow-up does not close the operational gates listed above. STEP 010 remains **IN PROGRESS — NOT COMPLETE**.
