@@ -131,3 +131,13 @@ STEP 010 remains **IN PROGRESS — NOT COMPLETE**. Preserve Version 1; do not ru
 - Scope limitation: this confirms the inbox list can be loaded, not message submission/receipt, retention expiry, CSV export, or backup recovery.
 - No production deployment or production data changes were made.
 
+
+
+## User-confirmed private backup download — 2026-12-17
+
+- User confirmed that clicking **Download Private Backup** completed successfully.
+- Treat this as a user-confirmed download only; the assistant did not inspect the downloaded file's contents or verify its integrity.
+- The private backup remains with the user and was not requested or uploaded.
+- Reminder: keep the backup private because it contains sensitive owner credentials.
+- No production data or deployment was changed.
+
