@@ -69,3 +69,27 @@ test("Owner Key dialog retains labelled modal focus containment and restoration"
   assert.match(source, /event\.shiftKey[\s\S]*?last\.focus\(\)[\s\S]*?first\.focus\(\)/);
   assert.match(source, /returnTarget\?\.isConnected[\s\S]*?returnTarget\.focus\(\{\s*preventScroll:\s*true\s*\}\)/);
 });
+
+
+test("Website Studio explicit label htmlFor targets resolve to exactly one static ID", () => {
+  const ids = [...source.matchAll(/\bid=["']([^"'{}]+)["']/g)].map((match) => match[1]);
+  const labelTargets = [...source.matchAll(/<label\b[^>]*\bhtmlFor=["']([^"']+)["']/g)]
+    .map((match) => match[1]);
+  assert.ok(labelTargets.length > 0, "expected explicit form labels");
+  for (const target of labelTargets) {
+    assert.equal(ids.filter((id) => id === target).length, 1,
+      `label htmlFor target "${target}" must exist exactly once`);
+  }
+});
+
+test("Website Studio aria-controls references resolve to exactly one static ID", () => {
+  const ids = [...source.matchAll(/\bid=["']([^"'{}]+)["']/g)].map((match) => match[1]);
+  const controls = [...source.matchAll(/aria-controls=["']([^"']+)["']/g)]
+    .map((match) => match[1]);
+  for (const value of controls) {
+    for (const target of value.trim().split(/\s+/).filter(Boolean)) {
+      assert.equal(ids.filter((id) => id === target).length, 1,
+        `aria-controls target "${target}" must exist exactly once`);
+    }
+  }
+});
