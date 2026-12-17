@@ -49,7 +49,7 @@ test("fullCode mode returns bounded HTML, CSS, JavaScript and React source", asy
   globalThis.fetch = async (_url, options) => {
     const body = JSON.parse(options.body);
     assert.equal(body.generationConfig.responseMimeType, "application/json");
-    assert.equal(body.generationConfig.maxOutputTokens, 16384);
+    assert.equal(body.generationConfig.maxOutputTokens, 8192);
     return new Response(JSON.stringify({
       candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
     }), { status: 200, headers: { "Content-Type": "application/json" } });
@@ -78,6 +78,35 @@ test("generation API rejects requests when the Gemini key is missing", async () 
   assert.equal(response.status, 503);
   const data = await response.json();
   assert.match(data.error, /GEMINI_API_KEY is missing/);
+});
+
+test("fullCode generation reports sanitized provider token usage without exposing prompt or credentials", async () => {
+  const originalFetch = globalThis.fetch;
+  const generated = {
+    html: "<main>Site</main>", css: "main{padding:1rem}", js: "document.addEventListener('DOMContentLoaded',()=>{});",
+    react: "export default function App(){return <main>Site</main>}"
+  };
+  globalThis.fetch = async (_url, options) => {
+    const requestBody = JSON.parse(options.body);
+    assert.equal(requestBody.generationConfig.maxOutputTokens, 8192);
+    return new Response(JSON.stringify({
+      candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }],
+      usageMetadata: { promptTokenCount: 120, candidatesTokenCount: 340, totalTokenCount: 460, cachedContentTokenCount: 5 }
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "private prompt must not be logged", mode: "fullCode" }),
+      env: { GEMINI_API_KEY: "secret-test-key", GEMINI_MODEL: "gemini-test", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.deepEqual(data.usage.tokens, { promptTokens: 120, outputTokens: 340, totalTokens: 460 });
+    assert.equal(data.usage.provider, "gemini");
+    assert.equal(data.usage.model, "gemini-test");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 test("generation API rejects an empty website prompt", async () => {
