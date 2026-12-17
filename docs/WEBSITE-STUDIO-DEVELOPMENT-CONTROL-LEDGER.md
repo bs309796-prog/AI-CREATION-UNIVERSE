@@ -3280,3 +3280,14 @@ At the end of every session append:
 - Authenticated Preview smoke passed: app shell, built bundle and isolated Preview D1 health HTTP 200.
 - Automated tests do not establish a real Gemini provider response or Android/browser acceptance. No live AI request was made as part of this work.
 - WS-AI-010 remains IN PROGRESS; STEP 010 remains IN PROGRESS — NOT COMPLETE.
+## 2026-12-17 — WS-AI-011 prompt history, reusable prompts and generation versions
+
+- WS-AI-011 moved from PENDING to IN PROGRESS; task ID preserved.
+- Added src/studio/ai-generation-library.js with bounded local-only storage helpers: 20 recent prompts, 20 reusable prompts, and 8 AI generation snapshots per Website ID.
+- Prompt history is deduplicated by prompt+mode; reusable prompts can be saved, loaded, renamed by saving the same name, and deleted.
+- Successful full-site generation and AI revisions record a prompt and a generation snapshot. Snapshot restore re-normalizes the saved content while preserving the current Website ID, Owner Key, published URL, hosting provider, custom/shared domain, custom code, header and footer.
+- Owner Key is stripped before snapshot persistence. Data is stored in browser localStorage only; there is no cloud/account sync. Storage is bounded and oversized snapshots fail safely without overwriting existing versions.
+- UI integrated into AI Website Generator: Recent prompts, Reusable prompts, Save Prompt, Delete, AI Generation Versions and Restore Selected AI Version.
+- Commits: helper b408d5303faa280f31c64db8442a387aeaef8e7f; UI integration 342ecfb6481c7f8425f6fc6d63e46cd7ffac6ceb; project-switch reload c50b6091fa512a67235aaa87eb6d9c7d727a8ee6; helper tests 553a383d6bbaa69ee0069122359d669c562549fc; UI integration tests ebf01a7f6aa6d73376c09408c379677f793751d9.
+- Automated CI for the exact latest commit is pending. Earlier runs were cancelled when subsequent commits superseded them; do not count them as validation.
+- No browser/Android UI acceptance claimed. No Production, Production D1, DNS, secrets, paid resources or Nexus resources changed. STEP 010 remains IN PROGRESS — NOT COMPLETE.
