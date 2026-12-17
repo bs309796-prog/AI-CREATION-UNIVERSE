@@ -1910,3 +1910,11 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Actual browser Tab/Shift+Tab traversal, focus indicator visibility, hidden file-input behavior, focus return and keyboard-trap checks not executed. No end-to-end browser harness/test file found at inspected paths. Step remains IN PROGRESS; authoritative pointer remains WS-MICRO-040.
 - No app source/UI edits, tests, Preview/Production deploy, D1/config/secrets/DNS, paid resources or Nexus changes. Strict ₹0.
 - Master plan progress note updated on `acu-master-audit-2026-12-14`, commit `3caf37e7f85cf709ea80c7a93f52a483d0ca6a1f`.
+
+
+### WS-MICRO-040 supplemental keyboard review — 2026-12-17
+
+- Extended static audit found workspace focus-style gap: generated-site KEYBOARD_FOCUS_CSS does not style the editor workspace, and two section-selection buttons apply inline outline: none while unselected.
+- Owner Key re-entry is the only modal dialog; no focus placement/trap/restore was found statically.
+- Focus restoration exists for section-manager navigation and blog Markdown image insertion. Explicit tabIndex uses are -1 only; no positive values found.
+- Step remains IN PROGRESS; real browser keyboard traversal and dialog/file-picker focus verification remain required. No app code, tests, deployment, DB/config, paid resource or Nexus change.
