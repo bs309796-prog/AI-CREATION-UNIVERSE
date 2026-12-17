@@ -29,3 +29,18 @@ Static preparation completed; **WS-MICRO-040 remains IN PROGRESS** because an ac
 ## Safety boundary
 
 No application source/UI changes, tests, Preview or Production deployments, main merge, D1 operation, Cloudflare setting/secret/DNS change, paid resource, or Nexus resource. Strict ₹0 preserved.
+
+
+## Additional static review — 2026-12-17
+
+A second pass inspected the complete current src/WebsiteStudio.jsx and src/studio/accessibility-css.js source:
+
+9. The KEYBOARD_FOCUS_CSS rule (:focus-visible with a 3px outline) is interpolated into generated/published website HTML. It is not applied to the editor workspace's own style block. Do not count this generated-site rule as proof of editor focus visibility.
+10. Two Section Manager / Layers section-selection buttons set an inline outline: none when the section is not selected (or when it is not the active selection). Inline styling can suppress the browser's default focus outline. This is a concrete focus-indicator risk and needs a workspace-level :focus-visible rule plus browser verification.
+11. The Owner Key re-entry panel is the only role=dialog / aria-modal=true element found in the component. Static review did not find dialog-open focus placement, a focus trap, or focus restoration in the surrounding component code. This requires runtime keyboard testing and likely remediation; do not claim modal keyboard accessibility from the ARIA attributes alone.
+12. Source includes deliberate programmatic focus return for the section manager after page/section changes, and a separate blog-editor cursor restoration after inserting image Markdown. These are useful targeted focus behaviors, but do not substitute for whole-workspace Tab-order testing.
+13. The contact-preview honeypot input is intentionally tabIndex=-1 and placed off-screen with aria-hidden=true on its label; the only other explicit tabIndex values are -1 on the Pages Manager and Section Manager headings to permit programmatic focus. No positive tabIndex was found in the complete source scan.
+
+## Updated result
+
+The second pass adds two actionable accessibility risks: workspace focus visibility on section-selection controls, and focus management for the Owner Key modal. No code change was made in this audit-only continuation. WS-MICRO-040 remains IN PROGRESS: a real browser session is still required to record Tab/Shift+Tab order, visible focus, modal entry/exit behavior, file-picker focus return, and keyboard reorder/selection behavior.
