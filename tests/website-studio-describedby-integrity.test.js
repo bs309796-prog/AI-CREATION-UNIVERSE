@@ -26,3 +26,27 @@ test("Website Studio reorder and code-editor help targets remain present", () =>
       `expected exactly one "${id}" help target`);
   }
 });
+
+test("Website Studio static element IDs are unique", () => {
+  const ids = [...source.matchAll(/\bid=["']([^"'{}]+)["']/g)].map((match) => match[1]);
+  const seen = new Set();
+  const duplicates = [];
+  for (const id of ids) {
+    if (seen.has(id)) duplicates.push(id);
+    seen.add(id);
+  }
+  assert.deepEqual(duplicates, [], "duplicate static IDs can break labels and focus references");
+});
+
+test("Website Studio aria-labelledby references resolve to existing unique IDs", () => {
+  const ids = [...source.matchAll(/\bid=["']([^"'{}]+)["']/g)].map((match) => match[1]);
+  const labelledByValues = [...source.matchAll(/aria-labelledby=["']([^"']+)["']/g)]
+    .map((match) => match[1]);
+  assert.ok(labelledByValues.length > 0, "expected labelled dialogs or panels to use aria-labelledby");
+  for (const value of labelledByValues) {
+    for (const id of value.trim().split(/\s+/).filter(Boolean)) {
+      assert.equal(ids.filter((candidate) => candidate === id).length, 1,
+        `aria-labelledby target "${id}" must exist exactly once`);
+    }
+  }
+});
