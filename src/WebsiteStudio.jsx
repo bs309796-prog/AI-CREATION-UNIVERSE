@@ -5332,7 +5332,7 @@ export default function WebsiteStudio({ onBack }) {
                 ⠿ {page.title} <small>/{page.slug === "index" ? "" : page.slug}</small>
               </button>
               <button type="button" style={buttonStyle} title="Move page up" aria-label={`Move page ${page.title} up`} aria-describedby="ws-page-reorder-help" disabled={index === 0} onClick={() => movePage(index, -1)}>↑</button>
-              <button type="button" style={buttonStyle} title="Move page down" aria-label={`Move page ${page.title} down`} disabled={index === website.pages.length - 1} onClick={() => movePage(index, 1)}>↓</button>
+              <button type="button" style={buttonStyle} title="Move page down" aria-label={`Move page ${page.title} down`} aria-describedby="ws-page-reorder-help" disabled={index === website.pages.length - 1} onClick={() => movePage(index, 1)}>↓</button>
               <button type="button" style={buttonStyle} title="Rename page" aria-label={`Rename page ${page.title}`} onClick={() => renamePage(page.id)}>✎</button>
               <button type="button" style={buttonStyle} title="Duplicate page" aria-label={`Duplicate page ${page.title}`} onClick={() => duplicatePage(page.id)}>⧉</button>
               <button type="button" style={buttonStyle} title="Delete page" aria-label={`Delete page ${page.title}`} onClick={() => deletePage(page.id)}>×</button>
@@ -5430,7 +5430,7 @@ export default function WebsiteStudio({ onBack }) {
                 ⠿ {section.type}: {section.title || "Untitled"}
               </button>
               <button type="button" style={buttonStyle} title="Move section up" aria-label={`Move ${section.type} section up`} aria-describedby="ws-section-reorder-help" disabled={index === 0} onClick={() => moveSection(index, -1)}>↑</button>
-              <button type="button" style={buttonStyle} title="Move section down" aria-label={`Move ${section.type} section down`} disabled={index === activePage.sections.length - 1} onClick={() => moveSection(index, 1)}>↓</button>
+              <button type="button" style={buttonStyle} title="Move section down" aria-label={`Move ${section.type} section down`} aria-describedby="ws-section-reorder-help" disabled={index === activePage.sections.length - 1} onClick={() => moveSection(index, 1)}>↓</button>
               <button style={buttonStyle} title="Duplicate section" aria-label="Duplicate section"
                 disabled={activePage.sections.length >= 20}
                 onClick={() => duplicateSection(section.id)}>⧉</button>
