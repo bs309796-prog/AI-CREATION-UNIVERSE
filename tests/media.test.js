@@ -1,15 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { onRequestGet, onRequestPost } from "../functions/api/media.js";
 
 function database(changes = 1) {
   return { prepare() { return { bind() { return { run: async () => ({ success: true, meta: { changes } }) }; }, run: async () => ({ success: true }) }; } };
 }
 
-function request(body) {
+function request(body, extraHeaders = {}) {
   return new Request("https://acu.test/api/media", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.10", ...extraHeaders },
     body: JSON.stringify(body)
   });
 }
@@ -130,6 +131,48 @@ test("media API enforces per-IP daily limits through D1", async () => {
   const data = await response.json();
   assert.equal(response.status, 429);
   assert.match(data.error, /limit/);
+});
+
+test("media quota rejects spoofed forwarded IP when the trusted Cloudflare IP is absent", async () => {
+  const response = await onRequestPost({
+    request: request({ type: "image", prompt: "A tree" }, {
+      "CF-Connecting-IP": "",
+      "X-Forwarded-For": "198.51.100.77"
+    }),
+    env: { AI: { run: async () => ({ image: "aGVsbG8=" }) }, DB: database() }
+  });
+  assert.equal(response.status, 503);
+  const data = await response.json();
+  assert.match(data.error, /Trusted client IP/);
+});
+
+test("media quota identity uses the Cloudflare edge IP and ignores forwarded IP", async () => {
+  const bound = [];
+  const DB = {
+    prepare(sql) {
+      return {
+        bind(...args) {
+          bound.push({ sql, args });
+          return { run: async () => ({ success: true, meta: { changes: 1 } }) };
+        },
+        run: async () => ({ success: true })
+      };
+    }
+  };
+  const response = await onRequestPost({
+    request: request({ type: "image", prompt: "A tree" }, {
+      "CF-Connecting-IP": "203.0.113.10",
+      "X-Forwarded-For": "198.51.100.77"
+    }),
+    env: { AI: { run: async () => ({ image: "aGVsbG8=" }) }, DB }
+  });
+  assert.equal(response.status, 200);
+  const quotaWrite = bound.find(item => item.sql.includes("INSERT INTO acu_media_usage"));
+  assert.ok(quotaWrite);
+  const expected = createHash("sha256").update("203.0.113.10").digest("hex");
+  const spoofed = createHash("sha256").update("198.51.100.77").digest("hex");
+  assert.equal(quotaWrite.args[0], expected);
+  assert.notEqual(quotaWrite.args[0], spoofed);
 });
 
 test("media generation fails closed when the D1 quota database is unavailable", async () => {
