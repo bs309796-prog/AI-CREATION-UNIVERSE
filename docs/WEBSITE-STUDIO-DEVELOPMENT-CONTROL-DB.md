@@ -1946,3 +1946,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 
 - Verified in source: draggable Pages Manager rows have labelled Move page up/down native buttons; draggable Layers/Structure section rows have labelled Move section up/down native buttons. Help text identifies keyboard/touch alternatives. Native section-selection buttons advertise Ctrl+Space / Meta+Space.
 - Not runtime-verified. Browser focus traversal and reorder interaction evidence remain pending; status stays IN PROGRESS and pointer does not advance.
+
+
+### WS-MICRO-040 CI result — 2026-12-17
+
+- Final run #50089888551 at commit `2261c713ff85f5c6c3eaec3cd993a6b407fa6887`: 696 passed, 0 failed; production build passed; isolated Preview app shell/bundle and D1 health smoke passed (HTTP 200).
+- Source-contract coverage now includes keyboard reorder buttons for pages and sections. Initial assertions failed and were corrected before final success.
+- Manual browser keyboard traversal and actual interaction remain unverified; retain IN PROGRESS status and 039/040 pointer.
