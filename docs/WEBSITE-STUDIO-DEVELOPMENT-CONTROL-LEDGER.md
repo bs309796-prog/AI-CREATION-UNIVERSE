@@ -3347,3 +3347,13 @@ At the end of every session append:
 - Validation boundary: documentation/provenance task; no application source or runtime tests were changed or run. Final integrated-candidate defect triage remains WS-TST-014; this does not close WS-TST-014 or any underlying feature task.
 - No Production/main merge/deploy, Production D1 change, Cloudflare secrets/settings/DNS change, paid service, or Nexus change.
 - **WS-MICRO-016 deliverable is drafted and linked on the working branch.** The plan's next tasks remain WS-MICRO-017, WS-MICRO-018, WS-MICRO-019 and WS-MICRO-020; WS-MICRO-016 should be called complete only after the saved crosswalk and ledger are read back from GitHub.
+
+
+## 2026-12-17 — WS-MICRO-017 standard completion evidence fields
+
+- Created `docs/WEBSITE-STUDIO-COMPLETION-EVIDENCE-TEMPLATE.md` (commit `db13a125e9d661cdd6d8e237318bb3b7280211cf`).
+- Defined separate required evidence sections for task identity, exact source/commit, automated tests and exact-head CI, Preview/runtime, browser/device/viewport, security/privacy, owner acceptance, final status decision and next task.
+- Added explicit NOT RUN / NOT FOUND / BLOCKED / NOT TESTED / NOT APPLICABLE rules so missing evidence cannot be mistaken for a pass.
+- Linked the template from the granular task register (commit `e91fe5197f1a7d0c974f5d22bfdc0a5824081edd`). Existing task IDs/statuses were not changed.
+- This is a governance/template deliverable. No application source, runtime tests, Preview, Production, D1, secrets, DNS, paid resources or Nexus resources changed.
+- **WS-MICRO-017 deliverable is saved; read-back verification is required before closing it.**
