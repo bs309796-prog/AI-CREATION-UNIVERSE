@@ -3367,3 +3367,12 @@ At the end of every session append:
 - Preserved all existing historical row statuses and task IDs; no bulk status conversion or feature completion claim was made.
 - Documentation-only change. No app source/runtime tests, Preview, Production, D1, secrets, DNS, paid resources or Nexus resources changed.
 - **WS-MICRO-018 status definitions are saved; read-back verification is required before closing it.**
+
+
+## 2026-12-17 — WS-MICRO-019 pointer synchronization and append-only rules
+
+- Canonical audit-plan pointer is now: last completed `WS-MICRO-019`; next uncompleted `WS-MICRO-020`; plan branch `acu-master-audit-2026-12-14`.
+- Pointer protocol is defined by rules 13–16 in `docs/WEBSITE-STUDIO-REMAINING-MICRO-STEP-MASTER-PLAN.md`, commit `20c78c42ff5eb590f9e2efa45dc86f5d959511a5`.
+- The active development ledger mirrors the canonical pointer. Advance only after GitHub read-back; append evidence and limitations; never overwrite history or renumber/skip IDs.
+- WS-MICRO-019 complete. Next uncompleted step: WS-MICRO-020 (readability verification of plan and checkpoint).
+- No application code, runtime tests, Preview, Production, D1, secrets, DNS, paid resources or Nexus resources changed.
