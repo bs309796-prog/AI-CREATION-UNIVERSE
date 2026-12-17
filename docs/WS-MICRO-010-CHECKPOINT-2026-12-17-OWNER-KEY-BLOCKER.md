@@ -141,3 +141,18 @@ STEP 010 remains **IN PROGRESS — NOT COMPLETE**. Preserve Version 1; do not ru
 - Reminder: keep the backup private because it contains sensitive owner credentials.
 - No production data or deployment was changed.
 
+
+
+## Owner priority clarification — development-first sequence (2026-12-17)
+
+The owner has reiterated that the immediate goal is to develop Website Studio from the current state to feature-complete 100% before beginning the consolidated final testing and bug-fixing phase. The owner is tired of repeated manual acceptance requests and wants rapid progress through the small implementation steps.
+
+Operational interpretation for this workstream:
+- Prioritize implementation and integration of all remaining in-scope Website Studio features and micro-steps.
+- Do not interrupt feature development with repeated non-destructive browser checks or ask the owner to run manual acceptance for every subtask.
+- Use code/source inspection and existing automated checks as needed to prevent unsafe changes, but reserve the comprehensive regression, bug-fixing, accessibility, device, security and final acceptance campaign for the final phase after feature development.
+- Request owner-device interaction only when a genuine account/device action cannot be performed by the assistant, and batch/sequence such requests sparingly.
+- Keep the 271-step inventory and existing permanent task IDs intact; do not renumber or silently mark requirements complete.
+- Continue to work only on the authorized development branch and Preview. Production main, Production D1, DNS, secrets, paid services and Nexus remain untouched.
+- This clarification changes work sequencing, not the definition of 100% completion. Feature completeness must include real implementation and integration, not placeholder controls or documentation-only progress.
+- STEP 010 remains in progress; this note does not declare it complete.
