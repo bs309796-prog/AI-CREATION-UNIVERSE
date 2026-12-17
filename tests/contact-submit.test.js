@@ -256,11 +256,11 @@ test("HTML confirmation explains unavailable contact service", async () => {
 test("POST ignores caller-controlled X-Forwarded-For for rate-limit identity", async () => {
   const { db, calls } = makeDatabase();
   await onRequestPost({
-    request: makeRequest(validBody, { "X-Forwarded-For": "198.51.100.10" }),
+    request: makeRequest(validBody, { "CF-Connecting-IP": "203.0.113.10", "X-Forwarded-For": "198.51.100.10" }),
     env: { DB: db }
   });
   await onRequestPost({
-    request: makeRequest(validBody, { "X-Forwarded-For": "203.0.113.99" }),
+    request: makeRequest(validBody, { "CF-Connecting-IP": "203.0.113.10", "X-Forwarded-For": "203.0.113.99" }),
     env: { DB: db }
   });
   const rateCalls = calls.filter(call => call.sql.includes("website_contact_rate_limits"));
