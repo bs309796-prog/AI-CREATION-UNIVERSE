@@ -151,7 +151,7 @@ test("Website Studio ARIA ID references resolve to exactly one static target", (
   const ids = [...source.matchAll(/\\bid=["']([^"'{}]+)["']/g)].map((match) => match[1]);
   const attributes = ["aria-labelledby", "aria-describedby", "aria-controls", "aria-details", "aria-errormessage", "aria-activedescendant"];
   for (const attribute of attributes) {
-    const refs = [...source.matchAll(new RegExp(attribute + '=["']([^"']+)["']', "g"))]
+    const refs = [...source.matchAll(new RegExp(`${attribute}=["']([^"']+)["']`, "g"))]
       .map((match) => match[1]);
     for (const value of refs) {
       for (const target of value.trim().split(/\\s+/).filter(Boolean)) {
