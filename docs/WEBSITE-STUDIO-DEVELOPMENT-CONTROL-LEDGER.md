@@ -3322,3 +3322,15 @@ At the end of every session append:
 - Production asset build passed; Website Studio lazy chunk 137.72 KiB gzip.
 - Cloudflare Preview smoke passed: app shell, built bundle and isolated Preview D1 health HTTP 200.
 - This confirms code/tests/build/Preview infrastructure only; no live Gemini provider billing/pricing validation or browser/Android UI acceptance was performed. WS-AI-012 remains IN PROGRESS pending final product acceptance and provider-cost configuration.
+
+## 2026-12-17 — WS-MICRO-010 completed: 134-row source/test/runtime/owner evidence mapping
+
+- Completed WS-MICRO-010 in the authoritative 271-step plan. All 134 original task rows are preserved under `WS-XREF-001`–`WS-XREF-134`; no original task IDs were renumbered or deleted.
+- Updated `docs/WEBSITE-STUDIO-TASK-EVIDENCE-MATRIX-2026-12-14.md` with explicit source mappings, test paths or documented gaps, CI state, runtime/Preview evidence or explicit absence, and owner/manual acceptance status for every row. No generic NOT MAPPED/runtime/owner placeholders remain.
+- Verified 156 distinct active-branch source/test/migration/script/worker/workflow paths against the recursive Git tree. Verified the four-part roadmap, traceability audit and 271-step master plan on their designated archive branches.
+- Added focused Owner Inbox retention tests in `tests/contact-inbox.test.js` for valid 30/90/180/365-day persistence, invalid-period rejection without side effects, and tenant-scoped expired-message cleanup. The test DB double now models retention persistence and scoped cleanup.
+- Exact automated validation: GitHub Actions Run #50029008078 on code/test commit `df13df4f9a1bbc3510454d879ac25925b8248dc0` SUCCESS — 801 tests passed, 0 failed, 0 skipped; dependency audit, Vite build and authenticated isolated Preview smoke passed.
+- Completion boundary: WS-MICRO-010 completes evidence mapping only. Individual feature rows retain their true IMPLEMENTED/IN PROGRESS/PENDING/BLOCKED states; real browser/device/provider/security/load/restore/owner acceptance gaps remain explicit. WS-TST-015 Production release remains blocked pending explicit owner approval.
+- Updated audit-plan copy `docs/WEBSITE-STUDIO-REMAINING-MICRO-STEP-MASTER-PLAN.md` on `acu-master-audit-2026-12-14`; its next uncompleted pointer is WS-MICRO-016 because WS-MICRO-011–015 were already marked complete in the original plan.
+- Working branch checkpoint for the evidence matrix: `3b53c67b321945acd038a87eccecb94b3bba2ef1`.
+- No Production/main merge/deploy, Production D1 change, Cloudflare secret/DNS/settings change, R2 activation, payment activation, paid service or Nexus change.
