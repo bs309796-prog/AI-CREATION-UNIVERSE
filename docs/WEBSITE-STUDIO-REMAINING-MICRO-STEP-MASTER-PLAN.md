@@ -62,7 +62,7 @@
 - [x] WS-MICRO-014 — Compare the owner-supplied 25-Nov roadmap against the 270-step Website Studio plan; append only missing Website Studio acceptance requirements. Evidence: 25-Nov source reconciliation addendum in the traceability audit; WS-MICRO-271.
 - [x] WS-MICRO-015 — Maintain a traceability gap list for requirements with no task ID. Evidence: `docs/WEBSITE-STUDIO-MASTER-PLAN-TRACEABILITY-AUDIT-2026-12-14.md`, including the owner-supplied 25-Nov source and Global Master Roadmap.
 - [x] WS-MICRO-016 — Create a defect-to-originating-task cross-reference. Evidence: `docs/WEBSITE-STUDIO-DEFECT-ORIGIN-TASK-CROSSWALK.md` on working branch `ws-micro-016-defect-origin-crosswalk`; crosswalk commit `a6b39d72e8b1572a0eab04962db1dd1080a84f74`; linked from the granular register and recorded in the control ledger. Five historical findings are linked to WS-006; test-only assertion drift is distinguished from product defects; ZIP `ERR_FILE_NOT_FOUND` remains unconfirmed. No feature task status changed.
-- [ ] WS-MICRO-017 — Define completion evidence fields for source, CI, Preview, device, security and owner acceptance.
+- [x] WS-MICRO-017 — Define completion evidence fields for source, CI, Preview, device, security and owner acceptance. Evidence: `docs/WEBSITE-STUDIO-COMPLETION-EVIDENCE-TEMPLATE.md` on working branch `ws-micro-016-defect-origin-crosswalk`; template commit `db13a125e9d661cdd6d8e237318bb3b7280211cf`; linked from granular register and control ledger. Read-back confirmed all six evidence gates and explicit missing-evidence rules.
 - [ ] WS-MICRO-018 — Define statuses: NOT STARTED, IN PROGRESS, IMPLEMENTED-UNVERIFIED, CI-VERIFIED, RUNTIME-PENDING, BLOCKED, DONE, N/A with reason.
 - [ ] WS-MICRO-019 — Set the authoritative next-step pointer and append-only update rules.
 - [ ] WS-MICRO-020 — Verify the saved plan and checkpoint are readable from GitHub audit branch.
@@ -372,12 +372,20 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - No app source/runtime test, Production, D1, secrets, DNS, paid resource or Nexus changes. WS-TST-014 final integrated-candidate defect triage remains open.
 - WS-MICRO-016 is complete as a traceability deliverable. Next uncompleted micro-step: WS-MICRO-017.
 
+## WS-MICRO-017 completion record — 2026-12-17
+
+- Created `docs/WEBSITE-STUDIO-COMPLETION-EVIDENCE-TEMPLATE.md` on `ws-micro-016-defect-origin-crosswalk`.
+- Template commit: `db13a125e9d661cdd6d8e237318bb3b7280211cf`; register link commit: `e91fe5197f1a7d0c974f5d22bfdc0a5824081edd`; control-ledger append commit: `4cac4cddb98afcf3a5622459783aea4092d09342`.
+- Read-back verified the template includes exact source/commit, automated test/CI, Preview/runtime, browser/device/viewport, security/privacy, owner acceptance and final decision fields, with explicit missing-evidence states.
+- No application source/runtime tests, Preview, Production, D1, secrets, DNS, paid resources or Nexus resources changed. No original task statuses changed.
+- WS-MICRO-017 is complete as a documentation standard. Next uncompleted micro-step: WS-MICRO-018.
+
 ## Current pointer and append-only progress log
 
-- **Next uncompleted step:** `WS-MICRO-017` — define completion evidence fields for source, CI, Preview, device, security and owner acceptance. WS-MICRO-011–016 are complete in the original plan and are not being repeated.
-- **Current step:** WS-MICRO-016 DONE — historical defects and QA/test findings cross-referenced to originating task IDs; see crosswalk and working-branch ledger.
-- **Last completed step:** WS-MICRO-016 (defect-to-originating-task cross-reference saved and linked).
-- **Last updated:** 17 December 2026 (WS-MICRO-016 crosswalk created and linked; documentation-only; feature statuses unchanged).
+- **Next uncompleted step:** `WS-MICRO-018` — define statuses: NOT STARTED, IN PROGRESS, IMPLEMENTED-UNVERIFIED, CI-VERIFIED, RUNTIME-PENDING, BLOCKED, DONE, N/A with reason. WS-MICRO-011–017 are complete in the original plan and are not being repeated.
+- **Current step:** WS-MICRO-017 DONE — standard completion evidence template defined for source, CI, Preview/runtime, device, security and owner acceptance.
+- **Last completed step:** WS-MICRO-017 (completion evidence template saved, linked and read-back verified).
+- **Last updated:** 17 December 2026 (WS-MICRO-017 evidence template created and read-back verified; documentation-only; feature statuses unchanged).
 - **Evidence log:** no new implementation or product acceptance work was performed by creating this plan.
 
 | Date | Step | Result | Evidence / commit | Next pointer |
