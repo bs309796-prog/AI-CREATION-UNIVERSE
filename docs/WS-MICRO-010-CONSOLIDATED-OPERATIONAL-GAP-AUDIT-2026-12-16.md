@@ -561,3 +561,14 @@ No Production, paid resource, DNS, secret, Cloudflare account setting, D1 data, 
 - The workflow log's branch-alias URL passed its authenticated smoke test. This remains distinct from independently inventory-confirmed deployment-ID URLs; do not present an alias as a deployment inventory record.
 - This is automated exact-head validation only. It does not close Android/account-switch acceptance, the Preview-only D1 restore drill/RPO/RTO, main branch governance, Cloudflare owner-level MFA/token/backup-operator decisions, incident-response ownership, or final STEP 010 acceptance.
 - No Production merge/deployment, Production D1 data mutation, DNS/secret/account setting change, paid resource, or Nexus resource was changed. STEP 010 remains **IN PROGRESS — NOT COMPLETE**.
+
+
+## Exact-head CI confirmation — Run #2798 — 17 December 2026
+
+- Audit evidence commit: `28d9f1cca7fc400b51868b07c7f1b813e3954b53` on `ws-micro-010-retention-regression-tests`.
+- GitHub Actions run #2798, ID `50006954033`, completed SUCCESS; job `test-and-build`, ID `154146694067`, completed SUCCESS on that exact head.
+- Regression suite: **772 passed, 0 failed**.
+- Dependency audit, Preview Access provisioner syntax validation, Vite production asset build, and authenticated Cloudflare Preview smoke all completed successfully. Preview API health returned HTTP 200; smoke confirmed app shell, built bundle, and isolated Preview D1 health.
+- Measured gzip output: initial static JavaScript **91.75 KiB**; Website Studio lazy chunk **130.39 KiB**, within its **350 KiB** configured target. CSS gzip was **23.41 KiB**. These bundle figures do not replace real-device load/performance acceptance.
+- This exact-head automated validation does not close Android/account-switch acceptance, the Preview-only D1 restore drill/RPO/RTO, current main branch governance, Cloudflare owner-level MFA/token/backup-operator decisions, incident-response ownership, or final STEP 010 acceptance.
+- No Production merge/deployment, Production D1 data mutation, DNS/secret/account setting change, paid resource, or Nexus resource was changed. STEP 010 remains **IN PROGRESS — NOT COMPLETE**.
