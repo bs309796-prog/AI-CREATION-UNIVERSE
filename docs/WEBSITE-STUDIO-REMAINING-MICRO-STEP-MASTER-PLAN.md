@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (17 December 2026):** Last completed `WS-MICRO-038`; current active `WS-MICRO-039`; next unchecked `WS-MICRO-039`; plan branch `acu-master-audit-2026-12-14`. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (17 December 2026):** Last completed `WS-MICRO-039`; current active `WS-MICRO-040`; next unchecked `WS-MICRO-040`; plan branch `acu-master-audit-2026-12-14`. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
 ## Operating rules
 
@@ -91,7 +91,7 @@
 - [x] WS-MICRO-036 — Verify empty, loading, success, warning, error and recovery states for every major panel. Evidence: `docs/WEBSITE-STUDIO-MAJOR-PANEL-UI-STATE-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; mapped AI Generator, Quality Check, Media Library, Pages/Layers, reusable components, local/cloud project lists, Blog, Store, Owner Inbox, Shared Releases and Preview states; existing workflow-feedback/empty-state tests inspected. Zero-page/Preview failure and local-storage recovery gaps remain open.
 - [x] WS-MICRO-037 — Verify Quick Start instructions match current controls. Evidence: `docs/WEBSITE-STUDIO-QUICK-START-CONTROLS-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; all five instructions mapped to present controls. Minor clarity opportunities recorded; no source edits or runtime/device acceptance claimed.
 - [x] WS-MICRO-038 — Verify Tool Guide is discoverable without overwhelming new users. Evidence: `docs/WEBSITE-STUDIO-TOOL-GUIDE-DISCOVERABILITY-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; source review of `src/WebsiteStudio.jsx` lines 4920–4960 confirms placement immediately after Quick Start and before the editor toolbar, clear disclosure label, collapsed-by-default native `<details>`, 12 concise entries in a responsive `auto-fit/minmax(220px,1fr)` grid, separate safety note and 44px minimum summary height. Source/layout audit only; no browser/device/TalkBack or focused regression test executed; those acceptance gates remain open.
-- [ ] WS-MICRO-039 — Verify help text does not create hidden/invalid ARIA references.
+- [x] WS-MICRO-039 — Verify help text does not create hidden/invalid ARIA references. Evidence: `docs/WEBSITE-STUDIO-HELP-ARIA-REFERENCES-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; static scan of `src/WebsiteStudio.jsx` blob `fe59eb4e76d8b73be306e915bf2de1604562f383` found 80 unique literal IDs, no duplicate literal IDs, all eight static ARIA ID-reference attributes resolving to present targets, and no ARIA reference to collapsed Tool Guide container `ws-toolbar-help`. Static source audit only; rendered DOM/browser accessibility-tree and screen-reader/device acceptance remain open.
 
 ## C. Accessibility and input methods
 
@@ -755,3 +755,11 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Inspected `src/WebsiteStudio.jsx` lines 4920–4960 (blob `fe59eb4e76d8b73be306e915bf2de1604562f383`): Tool Guide appears after Quick Start and before the toolbar, uses a clear native disclosure summary, is collapsed by default, contains 12 concise entries in a responsive grid, includes a separate safety note and has a 44px minimum summary height.
 - No UI/source change, browser/device/TalkBack test, focused regression test, Preview/Production deployment or database/configuration change. Runtime/device acceptance remains a later gate.
 - Last completed: `WS-MICRO-038`; next/current: `WS-MICRO-039` — verify help text does not create hidden/invalid ARIA references.
+
+
+## 2026-12-17 — WS-MICRO-039 help-text ARIA reference audit
+
+- Completed static source audit and saved `docs/WEBSITE-STUDIO-HELP-ARIA-REFERENCES-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; audit commit `4f3ab6a5796cfebbedcba51db4ebf074b3497e1f`.
+- Inspected `src/WebsiteStudio.jsx` blob `fe59eb4e76d8b73be306e915bf2de1604562f383`: 80 unique literal IDs, zero duplicate literal IDs; all eight static `aria-describedby` / `aria-labelledby` references resolve to existing targets. The collapsed Tool Guide container `ws-toolbar-help` has no ARIA ID-reference pointing to it.
+- No application source/UI changes or runtime/browser/screen-reader/device tests. Dynamic/conditional IDs and rendered accessibility-tree acceptance remain open.
+- Last completed: `WS-MICRO-039`; next/current: `WS-MICRO-040` — keyboard-only navigation through all editor panels.
