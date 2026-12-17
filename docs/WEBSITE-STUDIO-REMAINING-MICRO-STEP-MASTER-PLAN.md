@@ -73,7 +73,7 @@
 
 ## B. Editor UX, help and operational states
 
-- [ ] WS-MICRO-021 — Audit editor shell routes and navigation against the intended creator journey.
+- [x] WS-MICRO-021 — Audit editor shell routes and navigation against the intended creator journey. Evidence: `docs/WEBSITE-STUDIO-SHELL-NAVIGATION-AUDIT.md` on working branch `ws-micro-016-defect-origin-crosswalk`; source blobs for `src/main.jsx`, `src/WorkspacePages.jsx` and the existing navigation test recorded. All 18 sidebar entries mapped; gaps and follow-up decisions documented. No runtime/browser acceptance is claimed.
 - [ ] WS-MICRO-022 — Verify first-time empty state and project-start guidance.
 - [ ] WS-MICRO-023 — Verify editor loading state and progress messaging.
 - [ ] WS-MICRO-024 — Verify save success feedback and saved timestamp/state.
@@ -404,12 +404,19 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - New checkpoint: `docs/ACU-AUDIT-CHECKPOINT-101-2026-12-17.md`, blob SHA `baf5e5aa45b183466c0be9df8c88ce65ebc730b9`; creation commit `9ef3ca156aff35797756123ec944df5748cd0e2b`.
 - WS-MICRO-020 is complete. Next uncompleted step: WS-MICRO-021.
 
+## WS-MICRO-021 completion record — 2026-12-17
+
+- Audited the 18-entry sidebar, `renderPage()` routing, dashboard entry points, custom navigation event and WorkspacePages call sites.
+- Saved `docs/WEBSITE-STUDIO-SHELL-NAVIGATION-AUDIT.md` on the development branch; blob SHA `aacd5efdbf890fbf57fe6e4c49320e45055e3689`; creation commit `67f67b9cdbfd0c3ceed609c9c3f532bf77f87982`.
+- Identified and documented state-only navigation, Start Creating routing to AI Studio, unvalidated custom-event destination, duplicate unreachable page configs, and lack of end-to-end navigation tests. These are follow-up gaps, not claims of fixed behavior.
+- WS-MICRO-021 audit complete. Next: WS-MICRO-022.
+
 ## Current pointer and append-only progress log
 
-- **Next uncompleted step:** `WS-MICRO-021` — audit editor shell routes and navigation against the intended creator journey. WS-MICRO-011–020 are complete in the original plan and are not being repeated.
-- **Current step:** WS-MICRO-020 DONE — canonical plan and checkpoints 100/101 fetched and read back from the GitHub audit branch.
-- **Last completed step:** WS-MICRO-020 (plan and checkpoint readability verified).
-- **Last updated:** 17 December 2026 (WS-MICRO-020 plan/checkpoint read-back verified; documentation-only; feature statuses unchanged).
+- **Next uncompleted step:** `WS-MICRO-022` — verify first-time empty state and project-start guidance. WS-MICRO-011–021 are complete in the original plan and are not being repeated.
+- **Current step:** WS-MICRO-021 DONE — all 18 shell navigation entries mapped and route gaps documented.
+- **Last completed step:** WS-MICRO-021 (shell route/navigation audit saved and read back).
+- **Last updated:** 17 December 2026 (WS-MICRO-021 shell navigation audit saved; no app behavior changed).
 - **Evidence log:** no new implementation or product acceptance work was performed by creating this plan.
 
 | Date | Step | Result | Evidence / commit | Next pointer |
