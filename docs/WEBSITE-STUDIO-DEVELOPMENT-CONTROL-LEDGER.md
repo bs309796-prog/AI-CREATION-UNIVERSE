@@ -3403,3 +3403,11 @@ At the end of every session append:
 - Next uncompleted: `WS-MICRO-022` — first-time empty state and project-start guidance.
 - Canonical plan branch: `acu-master-audit-2026-12-14`; latest plan update commit: `64c4019d9725ecc77a93371d7384d70962d31f5f`.
 - Continue only from WS-MICRO-022; retain all earlier completed IDs.
+
+
+### WS-MICRO-021 audit correction — active Overview CTA
+
+- Follow-up inspection of `src/DashboardHome.jsx` confirmed that `main.jsx` renders the imported `DashboardHome` for Overview; its live “Start Creating Free” and “Explore studios” actions route to Website Studio.
+- The earlier audit draft incorrectly treated the separate legacy `HeroDashboard` helper in `main.jsx` as the active page. It is not called by `renderPage()`; its AI Studio CTA is stale unused code.
+- Corrected `docs/WEBSITE-STUDIO-SHELL-NAVIGATION-AUDIT.md` in commit `1a752f42ab278dc629537b10b920fa98dd832847`. No live CTA change was needed.
+- Retain the stale-helper cleanup as a follow-up, subject to call-site review. WS-MICRO-021 remains an audit deliverable; no runtime acceptance is claimed.
