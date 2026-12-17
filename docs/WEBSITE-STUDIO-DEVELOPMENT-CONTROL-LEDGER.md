@@ -3226,3 +3226,14 @@ At the end of every session append:
 - Vite build succeeded; gzip budgets remain within target (initial JS 89.24 KiB / 250 KiB; Website Studio lazy chunk 129.97 KiB / 350 KiB). Isolated Preview smoke succeeded; Preview API/D1 health HTTP 200.
 - **WS-MICRO-040 remains IN PROGRESS / NOT DONE.** Actual browser keyboard traversal, dialog focus cycling/restoration, screen-reader/TalkBack announcements, and Android file-picker focus behavior remain unverified.
 - No merge to main, production deployment, production D1/config/secrets/DNS change, Nexus change, or paid resource use.
+
+
+## WS-MICRO-040 — label and aria-controls integrity + exact-head CI checkpoint (2026-12-17)
+
+- Extended `tests/website-studio-describedby-integrity.test.js` in source/test commit `d609cc327ab76da9d014c165c06053d0ea40a2ee`: explicit `label htmlFor` targets must resolve to exactly one static ID; every literal `aria-controls` target must resolve to exactly one static ID.
+- Exact-head GitHub Actions run [50095755713](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50095755713) — SUCCESS; **716 tests passed, 0 failed, 0 skipped** (verified from job log). Vite production asset build succeeded.
+- Current build gzip measurements: initial entry JS 91.73 KiB / 250 KiB target; Website Studio lazy chunk 133.41 KiB / 350 KiB target. Both remain within configured targets.
+- Isolated Cloudflare Preview smoke succeeded: app shell and built bundle loaded; isolated Preview API/D1 health returned HTTP 200.
+- Source audit found no uses of `aria-owns`, `aria-activedescendant`, `aria-details`, or `aria-errormessage`; the only explicit ARIA role found in this JSX scan is the Owner Key dialog. These static checks do not validate the rendered accessibility tree.
+- **WS-MICRO-040 remains IN PROGRESS / NOT DONE.** Actual browser keyboard-only traversal, real dialog tab cycling/focus restoration, screen-reader/TalkBack announcements, and Android file-picker select/cancel focus return remain unverified. Do not mark complete based on CI alone.
+- No merge to main, Production deployment, Production D1/config/secrets/DNS change, Nexus change, or paid resource use. PR #13 remains unmerged; strict ₹0 preserved.
