@@ -503,3 +503,24 @@ STEP 010 remains IN PROGRESS. Do not mark it complete or advance to STEP 011.
 - Media generation continues to require a D1 quota check and trusted Cloudflare edge IP for anonymous network quota identity. The separate video-job polling route uses the opaque provider interaction ID; no new owner-auth bypass or safe, narrowly scoped code defect was established in this pass, so no speculative change was made.
 - Scope limitation: this was a targeted source review of the named handlers and key auth paths, not exhaustive penetration testing, live browser testing, or verification of every deployment environment and runtime branch. No API token, secret, live browser data, Production resource, paid resource, or Nexus resource was accessed or changed.
 - This follow-up does not close the operational gates listed above. STEP 010 remains **IN PROGRESS — NOT COMPLETE**.
+
+
+## Session security follow-up and exact-head CI — 17 December 2026
+
+- Owner credential lifecycle boundary added: in-memory Website Studio Owner Keys are cleared when the authenticated platform identity changes (sign-out or account switch); same-user token refresh does not clear the active user's keys.
+- Added focused regression coverage for same-user refresh, sign-out, account switch, anonymous initial state and missing clear callback.
+- Commit: `3c593c2907299445738e15f8bfe8ea00e49264de`.
+- The first validation exposed a pre-existing contact-form test fixture that omitted Cloudflare's trusted `CF-Connecting-IP` header. The endpoint correctly failed closed with HTTP 503; the test fixture was corrected to include the trusted edge header. No production endpoint security check was weakened.
+- Follow-up test-only commit: `cf2c615bfa23833938ec4cfde3ec494383c943bd`.
+- GitHub Actions run #2793, ID `49998122931`, exact head `cf2c615bfa23833938ec4cfde3ec494383c943bd`: **772 tests passed, 0 failed**; `npm audit --audit-level=high` found **0 vulnerabilities**; Vite production build passed; authenticated Preview smoke passed and Preview API health returned HTTP 200.
+- This verifies automated checks for the exact feature-branch head only. It is not Android/browser owner acceptance, D1 restore evidence, branch governance confirmation, Production deployment, or completion of WS-MICRO-010.
+
+### Remaining explicit acceptance gates
+
+1. Owner must perform the Android/browser account sign-out and account-switch journey in the protected Preview, then confirm project access and Owner Key re-entry behave as expected.
+2. Owner-authorized Preview-only D1 export/restore drill and RPO/RTO definition remain open.
+3. GitHub `main` protection status remains UNKNOWN / NOT VERIFIED because the connected integration cannot read the classic protection endpoint.
+4. Cloudflare account MFA, Preview service-token lifetime/rotation and backup-operator designation require owner-level review.
+5. Full Website Studio editor journey and device acceptance remain pending.
+
+No Production, paid resource, DNS, secret, Cloudflare account setting, D1 data, or Nexus resource was changed.
