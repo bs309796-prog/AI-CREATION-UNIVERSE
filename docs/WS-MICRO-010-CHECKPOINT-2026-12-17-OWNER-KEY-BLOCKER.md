@@ -156,3 +156,12 @@ Operational interpretation for this workstream:
 - Continue to work only on the authorized development branch and Preview. Production main, Production D1, DNS, secrets, paid services and Nexus remain untouched.
 - This clarification changes work sequencing, not the definition of 100% completion. Feature completeness must include real implementation and integration, not placeholder controls or documentation-only progress.
 - STEP 010 remains in progress; this note does not declare it complete.
+
+## 2026-12-17 follow-up — scoped AI page/section editing
+
+- Implemented page-only and selected-section-only natural-language editing under existing Website Studio AI Generator.
+- Scope is enforced twice: API validates the target IDs and instructs the model to edit only that scope; client-side applyScopedWebsiteRevision merges only the selected page/section and preserves all out-of-scope content and project identity.
+- Added fail-closed tests for stale/missing targets, omitted AI output, and preservation of untouched content. Added UI/API integration contract tests.
+- Commits: 485b133deb943b0e89065848b31544625c50db3a (latest exact head).
+- GitHub Actions Run #2831 / 50022342020 was IN PROGRESS when recorded; automated validation is pending. WS-AI-009 remains IN PROGRESS and STEP 010 remains IN PROGRESS — NOT COMPLETE.
+- No user browser action requested; no Production or paid-resource change.
