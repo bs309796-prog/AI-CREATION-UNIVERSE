@@ -24,16 +24,16 @@ test("Existing project claim requires sign-in before reading Owner Key data",asy
 });
 
 test("Concurrent project claim reports conflict when another account wins the conditional update",async()=>{
- const db={prepare(sql){return{bind(){return{run:async()=>({meta:{changes:0}}),first:async()=>({owner_user_id:"other-user"})}}};}};
+ const db = { prepare: () => ({ bind: () => ({ run: async () => ({ meta: { changes: 0 } }), first: async () => ({ owner_user_id: "other-user" }) }) }) };
  assert.equal(await linkProjectToUser(db,"123e4567-e89b-42d3-a456-426614174000","current-user"),false);
 });
 test("Project claim remains idempotently successful for the same linked account",async()=>{
- const db={prepare(sql){return{bind(){return{run:async()=>({meta:{changes:0}}),first:async()=>({owner_user_id:"current-user"})}}};}};
+ const db = { prepare: () => ({ bind: () => ({ run: async () => ({ meta: { changes: 0 } }), first: async () => ({ owner_user_id: "current-user" }) }) }) };
  assert.equal(await linkProjectToUser(db,"123e4567-e89b-42d3-a456-426614174000","current-user"),true);
 });
 test("Successful conditional project claim is accepted without a follow-up read",async()=>{
  let reads=0;
- const db={prepare(sql){return{bind(){return{run:async()=>({meta:{changes:1}}),first:async()=>{reads++;return null;}}};}};
+ const db = { prepare: () => ({ bind: () => ({ run: async () => ({ meta: { changes: 1 } }), first: async () => { reads++; return null; } }) }) };
  assert.equal(await linkProjectToUser(db,"123e4567-e89b-42d3-a456-426614174000","current-user"),true);
  assert.equal(reads,0);
 });
