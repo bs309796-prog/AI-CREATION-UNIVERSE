@@ -3452,3 +3452,14 @@ At the end of every session append:
 - Existing test references include local-only-vs-cloud warning classification, cloud-save success classification and asynchronous cloud busy-state cleanup. Tests were not executed here; exact-final-head CI and runtime remain final validation.
 - No app source, user data, Production, D1, Cloudflare settings/secrets/DNS, paid resource or Nexus resource changed.
 - **WS-MICRO-024 audit deliverable complete with a concrete UX gap recorded.** Next: WS-MICRO-025 — verify save validation failure feedback and recovery guidance.
+
+
+## 2026-12-17 — WS-MICRO-025 save validation and recovery audit
+
+- Inspected local `saveProject()`, cloud `saveCloudProject()`, autosave failure handling, and `src/studio/feedback.js` recovery guidance.
+- Mapped empty-name validation, overwrite cancellation, malformed local project list, local quota/generic save failure, Cloud Save 1.5 MB guard/size-estimation failure and cloud API failure.
+- Located existing regression coverage in `tests/website-studio-workflow-feedback.test.js` for Cloud size/recovery, quota backup guidance, local-only-vs-cloud messaging, duplicate-name warning, negated-success wording, delayed/incomplete operations and not clearing browser data.
+- Audit saved as `docs/WEBSITE-STUDIO-SAVE-VALIDATION-RECOVERY-AUDIT.md`, commit `ee9279942d0f023bb93a253808ca0f01599f5a6a`; linked from granular register in commit `ac8777d52d85a01e34356cbe6df833218dec1f4d`.
+- No test execution or Preview/browser/device/screen-reader acceptance is claimed. Final integrated failure injection and exact-head CI remain required.
+- No app source, user data, Production/D1, Cloudflare settings/secrets/DNS, paid resource or Nexus resource changed.
+- **WS-MICRO-025 audit deliverable complete.** Next: WS-MICRO-026 — verify load success feedback and project identity preservation.
