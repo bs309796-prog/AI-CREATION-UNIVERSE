@@ -28,12 +28,19 @@ function readJournal(storage) {
     throw new Error("The owner-storage migration journal is corrupt; source data was not changed.");
   }
   if (!journal || journal.version !== JOURNAL_VERSION ||
-      !Array.isArray(journal.entries) ||
-      journal.entries.some(entry => !entry || typeof entry.key !== "string" ||
-        !entry.key || entry.key === OWNER_STORAGE_MIGRATION_JOURNAL_KEY ||
-        !(entry.original === null || typeof entry.original === "string") ||
-        typeof entry.replacement !== "string")) {
+      !Array.isArray(journal.entries) || journal.entries.length === 0) {
     throw new Error("The owner-storage migration journal is invalid; source data was not changed.");
+  }
+  const seen = new Set();
+  for (const entry of journal.entries) {
+    if (!entry || typeof entry.key !== "string" || !entry.key ||
+        entry.key === OWNER_STORAGE_MIGRATION_JOURNAL_KEY ||
+        seen.has(entry.key) ||
+        !(entry.original === null || typeof entry.original === "string") ||
+        typeof entry.replacement !== "string") {
+      throw new Error("The owner-storage migration journal is invalid; source data was not changed.");
+    }
+    seen.add(entry.key);
   }
   return journal;
 }
