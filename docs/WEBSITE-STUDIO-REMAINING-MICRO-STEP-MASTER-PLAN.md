@@ -408,7 +408,7 @@ These additions close Website Studio-specific acceptance details from Global Mas
 
 - Audited the 18-entry sidebar, `renderPage()` routing, dashboard entry points, custom navigation event and WorkspacePages call sites.
 - Saved `docs/WEBSITE-STUDIO-SHELL-NAVIGATION-AUDIT.md` on the development branch; blob SHA `aacd5efdbf890fbf57fe6e4c49320e45055e3689`; creation commit `67f67b9cdbfd0c3ceed609c9c3f532bf77f87982`.
-- Identified and documented state-only navigation, Start Creating routing to AI Studio, unvalidated custom-event destination, duplicate unreachable page configs, and lack of end-to-end navigation tests. These are follow-up gaps, not claims of fixed behavior.
+- Identified state-only navigation, an unvalidated custom-event destination, duplicate unreachable page configs and no end-to-end navigation test. Follow-up inspection confirmed the active DashboardHome CTA opens Website Studio; the old AI Studio CTA belongs to an unused legacy HeroDashboard helper. These are follow-up gaps, not claims of fixed behavior.
 - WS-MICRO-021 audit complete. Next: WS-MICRO-022.
 
 ## Current pointer and append-only progress log
