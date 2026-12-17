@@ -78,7 +78,7 @@
 - [x] WS-MICRO-023 — Verify editor loading state and progress messaging. Evidence: `docs/WEBSITE-STUDIO-EDITOR-LOADING-PROGRESS-AUDIT.md` on working branch `ws-micro-016-defect-origin-crosswalk`; audit commit `5d9995b7963efdb03679a38f31404160628499a6`; linked from granular register and recorded in control ledger. Lazy editor fallback, AI generation, cloud, Owner Inbox, shared releases, Blog CMS and Store Manager states mapped to source and existing source-contract tests. No runtime/physical-device test or exact-head test execution claimed; final integrated validation gaps retained.
 - [x] WS-MICRO-024 — Verify save success feedback and saved timestamp/state. Evidence: `docs/WEBSITE-STUDIO-SAVE-SUCCESS-STATE-AUDIT.md` on working branch `ws-micro-016-defect-origin-crosswalk`; audit commit `0f6ff33b5f3b1192cae33e56358ebefddec18810`; linked from granular register and recorded in control ledger. Confirmed device-only local-save wording, cloud version success, validated cloud-history timestamps; recorded missing local last-saved state/timestamp as a UX gap rather than claiming it exists.
 - [x] WS-MICRO-025 — Verify save validation failure feedback and recovery guidance. Evidence: `docs/WEBSITE-STUDIO-SAVE-VALIDATION-RECOVERY-AUDIT.md` on working branch `ws-micro-016-defect-origin-crosswalk`; audit commit `ee9279942d0f023bb93a253808ca0f01599f5a6a`; linked from granular register and recorded in control ledger. Empty-name, overwrite-cancel, malformed local state, quota, Cloud size guard and API failure paths mapped to source and existing recovery assertions; final-candidate failure injection remains open.
-- [ ] WS-MICRO-026 — Verify load success feedback and project identity preservation.
+- [x] WS-MICRO-026 — Verify load success feedback and project identity preservation. Evidence: `docs/WEBSITE-STUDIO-LOAD-SUCCESS-IDENTITY-AUDIT.md` on working branch `ws-micro-016-defect-origin-crosswalk`; audit commit `dda2c7661c50f1465dd6624edd9ee2c17f82e05c`; linked from granular register and recorded in control ledger. Local quick-load, library open and cloud load identity/success behavior mapped; direct client ID-preservation regression test remains a final-validation gap.
 - [ ] WS-MICRO-027 — Verify load failure leaves the current project intact.
 - [ ] WS-MICRO-028 — Verify import success feedback for each supported format.
 - [ ] WS-MICRO-029 — Verify import cancellation outcome is recorded accurately.
@@ -443,12 +443,21 @@ These additions close Website Studio-specific acceptance details from Global Mas
 - Verified source paths for local/cloud save validation, cancellation, quota and size guards; existing recovery assertions identified. No tests executed and no Preview/browser/device acceptance claimed.
 - WS-MICRO-025 audit complete. Next: WS-MICRO-026.
 
+## WS-MICRO-026 completion record — 2026-12-17
+
+- Saved `docs/WEBSITE-STUDIO-LOAD-SUCCESS-IDENTITY-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk`; commit `dda2c7661c50f1465dd6624edd9ee2c17f82e05c`.
+- Linked from `docs/WEBSITE-STUDIO-GRANULAR-MASTER-TASK-REGISTER.md`; commit `c280a2898e1fe96bd6578e0f664336e8cd52c850`.
+- Appended to `docs/WEBSITE-STUDIO-DEVELOPMENT-CONTROL-LEDGER.md`; commit `7207d1fd7e0e2331405fa8f64ba5644dab11e9a6`.
+- Source confirms local/library/cloud load preserves saved/returned Website ID through normalization and emits success feedback after editor replacement. Direct client identity regression test not found; final validation follow-up recorded.
+- No tests executed; no user data or Production resource changed.
+- WS-MICRO-026 audit complete. Next: WS-MICRO-027.
+
 ## Current pointer and append-only progress log
 
-- **Next uncompleted step:** `WS-MICRO-026` — verify load success feedback and project identity preservation. WS-MICRO-011–025 are complete in the original plan and are not being repeated.
-- **Current step:** WS-MICRO-025 DONE — local/cloud save validation and recovery paths mapped to source and existing regression assertions; final failure-injection tests deferred.
-- **Last completed step:** WS-MICRO-025 (save validation failure and recovery audit).
-- **Last updated:** 17 December 2026 (WS-MICRO-025 save-recovery audit saved; final failure-injection validation deferred).
+- **Next uncompleted step:** `WS-MICRO-027` — verify load failure leaves the current project intact. WS-MICRO-011–026 are complete in the original plan and are not being repeated.
+- **Current step:** WS-MICRO-026 DONE — local/library/cloud load success and project identity paths mapped; direct client identity regression remains open for final validation.
+- **Last completed step:** WS-MICRO-026 (load success and project identity audit).
+- **Last updated:** 17 December 2026 (WS-MICRO-026 load identity audit saved; client-level regression gap recorded).
 - **Evidence log:** no new implementation or product acceptance work was performed by creating this plan.
 
 | Date | Step | Result | Evidence / commit | Next pointer |
