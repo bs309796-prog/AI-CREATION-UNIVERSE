@@ -4,6 +4,7 @@ import { verifyAndCacheOwnerCredential } from "./studio/owner-credential-session
 import { createOwnerAuthenticatedRequest } from "./studio/owner-authenticated-request.js";
 import { loadCloudProjectWithSessionCredential } from "./studio/cloud-project-session-load.js";
 import { createCloudProjectCopy } from "./studio/cloud-project-copy.js";
+import { validatePrivateProjectBackupIdentity } from "./studio/private-project-backup.js";
 import { toggleWebsiteStudioSectionSelection, removeWebsiteStudioSectionFromSelection } from "./studio/section-selection.js";
 import { normalizeBoundedIntegerDraft } from "./studio/bounded-number.js";
 import { recordWebsiteHistoryChange, undoWebsiteHistory, redoWebsiteHistory, getWebsiteHistoryShortcut } from "./studio/website-history.js";
@@ -4069,13 +4070,7 @@ export default function WebsiteStudio({ onBack }) {
         throw new Error("Project file is larger than 10 MB.");
       }
       const rawProject = JSON.parse(await file.text());
-      if (!rawProject || typeof rawProject !== "object" ||
-          typeof rawProject.projectId !== "string" ||
-          !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(rawProject.projectId) ||
-          typeof rawProject.ownerKey !== "string" ||
-          !/^[A-Za-z0-9_-]{40,64}$/.test(rawProject.ownerKey)) {
-        throw new Error("This backup is missing its original Website ID or private Owner Key. No replacement key was created.");
-      }
+      const { projectId: backupProjectId, ownerKey: backupOwnerKey } = validatePrivateProjectBackupIdentity(rawProject);
       // A backup file is user-controlled. First authenticate its original
       // project identity, then restore provider/domain state only from D1.
       const importedDomain = String(rawProject.customDomain?.domain || "").trim().toLowerCase().replace(/\.$/, "");
@@ -4086,8 +4081,8 @@ export default function WebsiteStudio({ onBack }) {
       let trustedCloudProjectName = "";
       try {
         const cloudData = await cloudProjectAction("load", {}, {
-          projectId: rawProject.projectId,
-          ownerKey: rawProject.ownerKey
+          projectId: backupProjectId,
+          ownerKey: backupOwnerKey
         });
         trustedCloudProject = cloudData.project || null;
         trustedCloudProjectName = String(cloudData.projectName || "").slice(0, 80);
