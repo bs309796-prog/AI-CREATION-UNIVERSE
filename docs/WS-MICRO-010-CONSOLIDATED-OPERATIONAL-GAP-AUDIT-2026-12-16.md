@@ -462,3 +462,20 @@ STEP 010 remains IN PROGRESS. Do not mark it complete or advance to STEP 011.
 - Automated exact-head validation: **VERIFIED — 758/758 tests; audit 0 vulnerabilities; build and authenticated Preview smoke successful**.
 - Transactional migration implementation: **TESTED BUT DORMANT**; not startup-enabled and not executed against user data because the journal temporarily retains original serialized records.
 - STEP 010: **IN PROGRESS — NOT COMPLETE**. Outstanding gates still include complete owner-only endpoint/integration coverage, secure legacy-record migration decision, browser/Android editor acceptance, current `main` branch-protection verification, Cloudflare MFA/token-lifetime/backup-operator owner decisions, approved isolated Preview D1 restore drill and measured RPO/RTO, and operationalized incident-response ownership.
+
+
+## Owner Inbox claim authorization correction — 17 December 2026
+
+- Focused endpoint review found that `functions/api/contact-inbox/claim.js` accepted a syntactically valid project ID and Owner Key, then created the inbox owner record without first proving that the supplied key matched the saved Website Studio cloud project's `owner_key_hash`.
+- Corrected the claim route to require an existing `website_cloud_projects` row and constant-time compare the supplied key hash to that project's saved owner hash before creating or idempotently accepting an inbox claim. Missing cloud project now returns 404; mismatched key returns 401. A public project ID alone is no longer sufficient to claim the inbox.
+- Website Studio's publishing flow was checked: it explicitly saves the project to Cloud before publishing, and the Cloud save transaction upserts the matching `website_contact_owners` record. The stricter claim route therefore aligns with the established ownership lifecycle.
+- Added regression coverage for missing cloud project, wrong key, correct key/hash persistence, same-key idempotency, and rejection of a key that differs from the saved cloud owner.
+- First CI attempt exposed an outdated test expectation (the stricter cloud-owner check correctly rejects a wrong key with 401 before reaching the already-claimed conflict branch); the test expectation was corrected. No production code rollback was needed.
+- GitHub Actions run #2777, ID `49982298253`, exact commit `82b9773b7bab2954252d365b577675f97f6ded2d`, completed SUCCESS. Regression suite: **760 passed, 0 failed**. Dependency audit: **0 vulnerabilities**. Production asset build and authenticated Cloudflare Preview smoke both passed; Preview API health returned HTTP 200.
+- Scope: feature branch only. No production deployment, live D1 mutation, Cloudflare settings, paid resource, or Nexus change.
+
+## STEP 010 owner-authenticated endpoint review update
+
+- Owner Inbox claim authorization: **FIXED AND CI-VERIFIED** on the exact commit above.
+- Other inspected owner-sensitive handlers (Cloud Project, Blog CMS, Store Manager, Pages/shared publishing, custom/shared domains, shared release rollback, Owner Inbox messages) showed project-scoped owner-key or linked-account checks in the reviewed paths. This is a targeted source review, not a claim that every endpoint and every runtime branch has been exhaustively penetration-tested.
+- Continue end-to-end acceptance and remaining operational gates before marking STEP 010 complete.
