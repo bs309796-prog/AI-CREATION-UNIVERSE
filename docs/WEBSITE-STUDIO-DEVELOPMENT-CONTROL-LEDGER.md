@@ -3634,3 +3634,10 @@ At the end of every session append:
 - Updated pre-existing multi-selection source assertion to allow the new keyboard attributes.
 - Latest validation run #2910 / `50088254506`, commit `f88d55cd82a718eda85067442236a4488e0eb571`: SUCCESS for regression tests, build and authenticated Preview smoke.
 - Browser Tab/Shift+Tab traversal and assistive-technology acceptance still outstanding. WS-MICRO-040 remains IN PROGRESS; pointer not advanced.
+
+
+### WS-MICRO-040 drag/reorder keyboard alternative source audit — 2026-12-17
+
+- Pages Manager draggable rows include native labelled Move page up/down buttons; Layers/Structure draggable section rows include native labelled Move section up/down buttons. Visible help text identifies these as keyboard/touch-friendly alternatives.
+- Section selection is via native buttons and exposes Ctrl+Space / Meta+Space multi-selection shortcuts.
+- Static source evidence only. No live browser proof of focus order or reorder action behavior. WS-MICRO-040 remains IN PROGRESS; pointer remains 039/040.
