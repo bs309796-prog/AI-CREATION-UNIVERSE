@@ -3395,3 +3395,11 @@ At the end of every session append:
 - No application behavior was changed. These are recorded follow-up decisions/tests for later development and final browser/device acceptance; no feature task status was promoted to DONE.
 - Documentation-only. No runtime tests, Preview, Production, D1, secrets, DNS, paid resources or Nexus resources changed.
 - WS-MICRO-021 audit deliverable complete. Next uncompleted step: WS-MICRO-022.
+
+
+### Canonical micro-step pointer mirror — 2026-12-17
+
+- Last completed: `WS-MICRO-021`.
+- Next uncompleted: `WS-MICRO-022` — first-time empty state and project-start guidance.
+- Canonical plan branch: `acu-master-audit-2026-12-14`; latest plan update commit: `64c4019d9725ecc77a93371d7384d70962d31f5f`.
+- Continue only from WS-MICRO-022; retain all earlier completed IDs.
