@@ -235,6 +235,10 @@ Every defect receives a permanent `WS-BUG-###` ID with: originating task ID, sev
 - Production main/D1/deployment: no change from the history/ledger documentation commits.
 - Exact next action: refresh PR/head/Cloudflare Preview and inspect the build failure; reconcile the complete task register against all original plans/source/tests; then select the earliest not-DONE task based on dependency order. Do not simply start at WS-ED-001 or recreate already implemented features.
 
+## Save success and saved-state evidence
+
+Source-level audit: `docs/WEBSITE-STUDIO-SAVE-SUCCESS-STATE-AUDIT.md` (WS-MICRO-024, 17-Dec-2026). It confirms local-save and cloud-save messages distinguish device-only from cloud persistence; cloud history validates `savedAt`. It also records a visible-state gap: successful local save/autosave has no confirmed last-saved timestamp/indicator, and immediate cloud-save success reports a version rather than a timestamp. Preserve this as a UX follow-up; do not mark timestamp behavior complete without implementation and final-candidate tests.
+
 ## Editor loading/progress evidence
 
 Source-level loading/progress audit: `docs/WEBSITE-STUDIO-EDITOR-LOADING-PROGRESS-AUDIT.md` (WS-MICRO-023, 17-Dec-2026). It maps lazy editor entry, AI generation, cloud operations, Owner Inbox, shared releases, Blog CMS and Store Manager loading affordances to source and existing source-contract tests. Browser/device, slow/failing network, assistive-technology and exact-final-commit test execution remain explicit final-validation gates.
