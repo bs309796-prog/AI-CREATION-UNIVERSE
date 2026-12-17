@@ -584,3 +584,15 @@ No Production, paid resource, DNS, secret, Cloudflare account setting, D1 data, 
 - Authenticated Cloudflare Preview smoke passed: app shell and built bundle verified; isolated Preview D1 API health returned HTTP 200.
 - This is exact-head automated CI/HTTP smoke evidence only. It does not close Android/browser account-switch acceptance, owner-authorized Preview D1 export/restore and RPO/RTO, current `main` branch-protection verification, Cloudflare MFA/token-lifetime/backup-operator decisions, incident-response ownership, or final owner acceptance.
 - No Production merge/deployment, Production D1 mutation, DNS/secret/account setting change, paid resource, or Nexus resource was changed. STEP 010 remains **IN PROGRESS — NOT COMPLETE**.
+
+
+## Exact-head CI and Cloudflare Preview confirmation — Run #2800 — 17 December 2026
+
+- Exact tested commit: `2ce63da8eba48545462970b9a1d0adf61f0301be` on `ws-micro-010-retention-regression-tests`.
+- GitHub Actions run #2800, ID `50007442868`, completed SUCCESS; job `test-and-build`, ID `154148327804`, completed SUCCESS on that exact head.
+- Regression suite: **772 passed, 0 failed**. Dependency audit: **0 vulnerabilities**. Preview Access provisioner syntax checks and Vite production build passed.
+- Gzip budgets: initial static JavaScript **89.24 KiB / 250 KiB target**; Website Studio lazy chunk **130.39 KiB / 350 KiB target**. Both within configured targets.
+- Authenticated Preview smoke passed: app shell, built bundle and isolated Preview D1 API health verified; API health returned HTTP 200.
+- Cloudflare Pages check independently completed SUCCESS for this exact commit and recorded deployment `580641c9-9f4c-434f-9c36-cee14c1eaa32` at `https://580641c9.ai-creation-universe.pages.dev`; branch preview URL also recorded by Cloudflare.
+- Automated deployment and HTTP smoke are not a human Android/browser account-switch journey, D1 restore drill, branch governance confirmation or owner acceptance. Those gates remain OPEN; STEP 010 remains **IN PROGRESS — NOT COMPLETE**.
+- No Production merge/deployment, Production D1 mutation, DNS/secret/account setting change, paid resource, or Nexus resource was changed.
