@@ -103,3 +103,24 @@ test("planner leaves unrelated localStorage records outside the migration", () =
   assert.deepEqual(createWebsiteOwnerStorageMigrationEntries(storage), []);
   assert.deepEqual(storage.snapshot(), { "app-other-data": JSON.stringify({ value: "keep" }) });
 });
+
+
+test("current project without a project ID is rejected before migration", () => {
+  const original = JSON.stringify({ ownerKey: "secret", title: "Legacy" });
+  const storage = storageWith({ [CURRENT_WEBSITE_STORAGE_KEY]: original });
+  const entry = createWebsiteOwnerStorageMigrationEntries(storage)[0];
+  assert.throws(() => entry.transform(original), /no valid project ID/);
+  assert.equal(storage.getItem(CURRENT_WEBSITE_STORAGE_KEY), original);
+});
+
+test("history entries that mix project identities are rejected without rewriting history", () => {
+  const key = LOCAL_VERSION_HISTORY_PREFIX + "home";
+  const original = JSON.stringify([
+    { version: 1, project: { projectId: "project-a", ownerKey: "secret-a" } },
+    { version: 2, project: { projectId: "project-b", ownerKey: "secret-b" } }
+  ]);
+  const storage = storageWith({ [key]: original });
+  const entry = createWebsiteOwnerStorageMigrationEntries(storage)[0];
+  assert.throws(() => entry.transform(original), /conflicting project IDs/);
+  assert.equal(storage.getItem(key), original);
+});
