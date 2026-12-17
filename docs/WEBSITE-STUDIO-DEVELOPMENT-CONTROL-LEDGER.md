@@ -3484,3 +3484,13 @@ At the end of every session append:
 - No source code changed and no tests were run for this documentation audit. No underlying task row marked DONE.
 - Plan updated on audit branch `acu-master-audit-2026-12-14`, commit `3028d3d940fbf6d572731f6efa2919ddea1e8cd9`; next micro-step is WS-MICRO-028.
 - No Production/main merge/deploy, D1, secrets, DNS, paid resources or Nexus resources changed.
+
+
+## 2026-12-17 — WS-MICRO-028 import success-feedback audit
+
+- Added `docs/WEBSITE-STUDIO-IMPORT-SUCCESS-FEEDBACK-AUDIT.md`; commit `375e5331dbd7e148342282955545f2d3e23bb37d`.
+- Audited private project JSON, existing HTML, Website ZIP, Website folder and reusable-component package imports. Each has a visible success message; main project imports also record sanitized success diagnostics.
+- Found telemetry consistency gap: reusable-component import does not emit the same import diagnostics. It is documented as a follow-up, not as missing visible feedback.
+- Physical Preview/browser/screen-reader acceptance remains final-phase work; no tests executed and no source code changed in this audit.
+- Plan updated on `acu-master-audit-2026-12-14`, commit `d738b07bddac7d32bc2bdef1230afd71f72f79d6`; next micro-step WS-MICRO-029.
+- No Production/main merge/deploy, D1, secrets, DNS, paid resources or Nexus resources changed.
