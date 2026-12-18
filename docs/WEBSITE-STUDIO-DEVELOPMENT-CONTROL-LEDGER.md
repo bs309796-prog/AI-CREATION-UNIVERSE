@@ -3292,3 +3292,15 @@ At the end of every session append:
 - Production asset build succeeded; Website Studio lazy chunk gzip 130.45 KiB / 350 KiB target. Isolated Cloudflare Preview smoke passed; Preview API health HTTP 200 and Preview D1 isolation check passed.
 - **WS-MICRO-040 remains IN PROGRESS / NOT DONE.** CI tests verify source contracts, not actual browser focus order, Android native file-picker focus restoration/cancel behavior, rendered accessibility tree, or TalkBack announcements. Those still require real runtime/device acceptance.
 - Main/production, Production D1/config/secrets/DNS, Nexus, and paid resources remain untouched; strict ₹0 preserved.
+
+
+## WS-MICRO-040 — Preview toggle state semantics checkpoint (2026-12-18 IST)
+
+- The Visual Editor / Rendered Website mode controls now expose their selected state using `aria-pressed`.
+- Desktop / Tablet / Mobile preview device choices now expose selected state using `aria-pressed` and are grouped under the accessible name "Preview device size".
+- Added a regression test covering all mode and device selected-state semantics.
+- Exact tested head: `a22021f5a90256d7de0ab12316f7ea2c64b46572`.
+- Exact-head GitHub Actions run [50198916890](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50198916890) — SUCCESS; **724 tests passed, 0 failed, 0 skipped**.
+- Production asset build succeeded; Website Studio lazy chunk gzip 130.49 KiB / 350 KiB target. Isolated Cloudflare Preview smoke passed; Preview API health HTTP 200 and isolated Preview D1 health passed.
+- **WS-MICRO-040 remains IN PROGRESS / NOT DONE.** Actual browser keyboard traversal, Android native file-picker focus return, rendered accessibility-tree inspection, and TalkBack announcements still require runtime/device acceptance.
+- Main/production, Production D1/config/secrets/DNS, Nexus, and paid resources remain untouched; strict ₹0 preserved.
