@@ -602,7 +602,7 @@ try {
   console.log("PASS: Website Studio reflows at 200%-equivalent 640px and narrow 320px without horizontal overflow.");
   const touchAudit = await page.evaluate(() => {
     const controls = Array.from(document.querySelectorAll(
-      ".website-studio-workspace .ws-studio-toolbar button, .website-studio-workspace .studio-page-row > button, .website-studio-workspace .studio-section-row > button"
+      ".website-studio-workspace button"
     )).filter(element => element.checkVisibility());
     return controls.map(element => {
       const rect = element.getBoundingClientRect();
@@ -617,7 +617,7 @@ try {
   if (undersizedTouchTargets.length) {
     throw new Error("Touch targets below 44x44 CSS pixels: " + JSON.stringify(undersizedTouchTargets));
   }
-  console.log("PASS: " + touchAudit.length + " toolbar/page/section controls meet the 44x44px touch-target minimum at 320px viewport.");
+  console.log("PASS: " + touchAudit.length + " visible Website Studio buttons meet the 44x44px touch-target minimum at 320px viewport.");
 } finally {
   if (browser) await browser.close();
   server.kill("SIGTERM");
