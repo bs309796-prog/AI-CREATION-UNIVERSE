@@ -1975,3 +1975,15 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Production asset build succeeded; Website Studio lazy chunk gzip 130.49 KiB / 350 KiB target. Isolated Cloudflare Preview smoke passed; Preview API health HTTP 200 and isolated Preview D1 health passed.
 - **WS-MICRO-040 remains IN PROGRESS / NOT DONE.** Actual browser keyboard traversal, Android native file-picker focus return, rendered accessibility-tree inspection, and TalkBack announcements still require runtime/device acceptance.
 - Main/production, Production D1/config/secrets/DNS, Nexus, and paid resources remain untouched; strict ₹0 preserved.
+
+
+## WS-MICRO-041 — visible focus indicator source audit started (2026-12-18 IST)
+
+- Status: **STARTED / IN PROGRESS**. Step 40 remains separately IN PROGRESS pending real browser keyboard traversal, rendered accessibility-tree inspection, Android file-picker focus return, and TalkBack acceptance. Owner's instruction to continue is treated as approval to proceed with the next independent source-audit task; it does not waive those Step 40 acceptance gates.
+- Authoritative 271-step plan title: “Verify visible focus indicator on every interactive control.”
+- Read-only source audit on branch `website-studio-step1-editor-accessibility`: `src/WebsiteStudio.jsx` contains the workspace focus rule `.website-studio-workspace :is(button, a[href], input:not([type="hidden"]), select, textarea, summary, [tabindex]):focus-visible` with a 3px solid yellow outline and 3px offset. Source file blob SHA: `b2a364358da495395eae811b8e946b34989aa37d`.
+- Shared `src/studio/accessibility-css.js` also defines a 3px high-contrast `:focus-visible` outline with 3px offset for generated-site keyboard focus. File blob SHA: `969cba36842aca9053fb50487e71f05900555db3`.
+- Static JSX scan found 159 `onClick` occurrences: 155 native buttons, 2 form propagation handlers, and the known keyboard-operable Preview section; the workspace selector covers native controls and all elements with `tabIndex`. No custom `role="button"` or `role="link"` target was found in the inspected role declarations.
+- This is source-level evidence only. It does **not** prove that every rendered interactive control visibly displays the outline in a real browser, nor that overlays/iframes or browser-native controls render it consistently. No code or tests were changed in this audit; no CI run is claimed.
+- Next: inspect the rendered Preview on desktop/mobile with keyboard focus where available; verify focus outline is visible and not clipped/obscured on toolbar, page/section controls, dialogs, form controls and preview device controls. Add a focused regression test only if a concrete source-level coverage gap is identified. Keep Step 41 IN PROGRESS until visual/runtime acceptance is evidenced.
+- Safety: development branch only; PR #13 remains draft/unmerged; Production/main, Production D1/config/secrets/DNS, Nexus and paid resources unchanged; strict ₹0 preserved.
