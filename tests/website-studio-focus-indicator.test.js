@@ -17,6 +17,11 @@ test("Website Studio workspace exposes a high-contrast visible keyboard focus in
     "select",
     "textarea",
     "summary",
+    "audio[controls]",
+    "video[controls]",
+    '[contenteditable="true"]',
+    '[role="button"]',
+    '[role="tab"]',
     "[tabindex]",
   ]) {
     assert.ok(selector.includes(requiredSelector), `workspace focus selector must include ${requiredSelector}`);
