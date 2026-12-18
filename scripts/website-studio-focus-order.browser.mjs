@@ -127,7 +127,7 @@ try {
       while (current) {
         const style = getComputedStyle(current);
         const color = parse(style.backgroundColor);
-        const imageColors = Array.from(style.backgroundImage.matchAll(/rgba?\\([^)]+\\)/g))
+        const imageColors = Array.from(style.backgroundImage.matchAll(/rgba?\([^)]+\)/g))
           .map(match => parse(match[0])).filter(Boolean);
         layers.push({ color, imageColors });
         current = current.parentElement;
