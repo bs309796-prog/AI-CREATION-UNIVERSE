@@ -3357,3 +3357,10 @@ At the end of every session append:
 - Exact-head GitHub Actions run [50201384605](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50201384605) — **SUCCESS**; **728 tests passed, 0 failed, 0 skipped**. Vite production build and isolated Cloudflare Preview smoke both succeeded. Website Studio lazy chunk gzip **133.95 KiB / 350 KiB**.
 - WS-MICRO-041 remains **IN PROGRESS / NOT DONE** pending actual browser visual confirmation that focus outlines are visible and not clipped/obscured across toolbar, page/section controls, dialogs, forms, Preview device controls and generated Preview. WS-MICRO-040 remains IN PROGRESS pending keyboard traversal, Android file-picker focus restoration, rendered accessibility tree and TalkBack acceptance.
 - No merge, Production deployment, Production D1/config/secrets/DNS change, Nexus change or paid resource use. Strict ₹0 preserved.
+
+
+## 2026-12-18 — WS-MICRO-041 additional interactive-target coverage
+- On development branch `website-studio-step1-editor-accessibility`, extended workspace focus-visible selector coverage for audio/video native controls, contenteditable elements and custom button/tab roles.
+- Added matching source-contract assertions in `tests/website-studio-focus-indicator.test.js`.
+- Commits: source `63c8effba9f65067659fc4e63258a48fef1f746f`; tests `3f1fd6b186b7255e7e90d8f56dd2ddc697d1838d`. Exact-head push workflow `50202013690` was queued when recorded; verify its final result before marking automated acceptance passed.
+- WS-MICRO-041 remains IN PROGRESS pending exact-head CI and real Preview visual checks for focus visibility/clipping. WS-MICRO-040 manual keyboard/TalkBack/file-picker acceptance remains open. PR #13 remains OPEN/DRAFT/UNMERGED; Production untouched.
