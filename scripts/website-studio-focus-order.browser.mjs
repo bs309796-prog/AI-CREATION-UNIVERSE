@@ -69,6 +69,26 @@ try {
   if (unnamedToolbarControls.length) {
     throw new Error("Toolbar contains controls with missing names, broken ARIA references or invalid states: " + JSON.stringify(unnamedToolbarControls));
   }
+  const accessibilitySession = await page.context().newCDPSession(page);
+  const accessibilityTree = await accessibilitySession.send("Accessibility.getFullAXTree");
+  const toolbarAX = accessibilityTree.nodes.find(node =>
+    node.role?.value === "group" && node.name?.value === "Website Studio editing toolbar"
+  );
+  if (!toolbarAX) throw new Error("Chromium accessibility tree omitted the named Website Studio toolbar group.");
+  const toolbarButtonsAX = accessibilityTree.nodes.filter(node =>
+    node.parentId === toolbarAX.nodeId && node.role?.value === "button"
+  );
+  const unnamedAXButtons = toolbarButtonsAX.filter(node => !node.name?.value?.trim());
+  if (!toolbarButtonsAX.length || unnamedAXButtons.length) {
+    throw new Error("Chromium accessibility tree found missing toolbar button names: " + JSON.stringify(unnamedAXButtons));
+  }
+  const mediaAX = toolbarButtonsAX.find(node => node.name?.value.includes("Media Library"));
+  const mediaExpandedAX = mediaAX?.properties?.find(property => property.name === "expanded")?.value?.value;
+  if (mediaExpandedAX !== false) {
+    throw new Error("Chromium accessibility tree did not expose the initial collapsed Media Library state.");
+  }
+  await accessibilitySession.detach();
+
   const mediaToggle = toolbar.getByRole("button", { name: /Media Library/ });
   if (await mediaToggle.getAttribute("aria-expanded") !== "false") throw new Error("Media Library initial expanded state is not exposed.");
   await mediaToggle.focus();
