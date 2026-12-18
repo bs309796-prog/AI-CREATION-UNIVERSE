@@ -228,13 +228,13 @@ try {
   await page.locator('.studio-section-row button[aria-label="Move hero section down"]').focus();
   await page.keyboard.press("Enter");
   const sectionOrderAfterDown = await sectionNames.allTextContents();
-  if (sectionOrderAfterDown[0]?.includes("HERO") || !sectionOrderAfterDown[1]?.includes("HERO")) {
-    throw new Error("Keyboard Move section down did not reorder the first section.");
+  if (sectionOrderAfterDown[0] !== sectionOrderBefore[1] || sectionOrderAfterDown[1] !== sectionOrderBefore[0]) {
+    throw new Error("Keyboard Move section down did not reorder the first two sections. Before: " + JSON.stringify(sectionOrderBefore.slice(0, 2)) + "; after: " + JSON.stringify(sectionOrderAfterDown.slice(0, 2)));
   }
   await page.locator('.studio-section-row button[aria-label="Move hero section up"]').focus();
   await page.keyboard.press("Enter");
   const sectionOrderRestored = await sectionNames.allTextContents();
-  if (!sectionOrderRestored[0]?.includes("HERO") || sectionOrderBefore.length !== sectionOrderRestored.length) {
+  if (JSON.stringify(sectionOrderRestored) !== JSON.stringify(sectionOrderBefore)) {
     throw new Error("Keyboard Move section up did not restore the original section order.");
   }
   console.log("PASS: keyboard Move page up/down and Move section up/down controls reorder and restore the lists.");
