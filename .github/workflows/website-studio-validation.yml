@@ -46,6 +46,15 @@ jobs:
       - name: Build production assets
         run: npm run build
 
+      - name: Install browser automation for rendered keyboard traversal
+        run: npm install --no-save --no-package-lock playwright
+
+      - name: Install Chromium
+        run: npx playwright install chromium
+
+      - name: Verify rendered Website Studio keyboard focus order
+        run: node scripts/website-studio-focus-order.browser.mjs
+
       - name: Smoke test deployed Cloudflare Preview
         if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/website-studio-step1-editor-accessibility'
         env:
