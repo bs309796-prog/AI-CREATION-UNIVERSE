@@ -209,6 +209,36 @@ try {
   }
   console.log("PASS: Pages Manager Enter selection, page aria-current, section Enter selection, Ctrl+Space multi-select and live count.");
 
+  const pageOrderBefore = await pageButtons.allTextContents();
+  await page.getByRole("button", { name: "Move page Home down" }).focus();
+  await page.keyboard.press("Enter");
+  const pageOrderAfterDown = await pageButtons.allTextContents();
+  if (pageOrderAfterDown[0]?.includes("Home") || !pageOrderAfterDown[1]?.includes("Home")) {
+    throw new Error("Keyboard Move page down did not reorder Home after the second page.");
+  }
+  await page.getByRole("button", { name: "Move page Home up" }).focus();
+  await page.keyboard.press("Enter");
+  const pageOrderRestored = await pageButtons.allTextContents();
+  if (!pageOrderRestored[0]?.includes("Home") || pageOrderBefore.length !== pageOrderRestored.length) {
+    throw new Error("Keyboard Move page up did not restore the original page order.");
+  }
+
+  const sectionNames = page.locator(".studio-section-row .studio-section-name");
+  const sectionOrderBefore = await sectionNames.allTextContents();
+  await page.getByRole("button", { name: "Move hero section down" }).focus();
+  await page.keyboard.press("Enter");
+  const sectionOrderAfterDown = await sectionNames.allTextContents();
+  if (sectionOrderAfterDown[0]?.includes("HERO") || !sectionOrderAfterDown[1]?.includes("HERO")) {
+    throw new Error("Keyboard Move section down did not reorder the first section.");
+  }
+  await page.getByRole("button", { name: "Move hero section up" }).focus();
+  await page.keyboard.press("Enter");
+  const sectionOrderRestored = await sectionNames.allTextContents();
+  if (!sectionOrderRestored[0]?.includes("HERO") || sectionOrderBefore.length !== sectionOrderRestored.length) {
+    throw new Error("Keyboard Move section up did not restore the original section order.");
+  }
+  console.log("PASS: keyboard Move page up/down and Move section up/down controls reorder and restore the lists.");
+
   const deleteHome = page.getByRole("button", { name: "Delete page Home" });
   const nativeDialogPromise = page.waitForEvent("dialog").then(async dialog => {
     const type = dialog.type();
