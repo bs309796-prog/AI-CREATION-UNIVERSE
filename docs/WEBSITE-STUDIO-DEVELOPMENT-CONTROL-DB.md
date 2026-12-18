@@ -2001,3 +2001,11 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 
 - Initial push validation run `50200380647` (run #2968) for regression-test commit `05038bce6d6bd483ae7f2fd6cfaeeede6978da4b` was **CANCELLED** after subsequent ledger/DB/register documentation commits updated the same branch and superseded the in-flight run. This is not a test failure and does not count as a pass.
 - The two new regression tests remain **UNVERIFIED by CI** until a non-cancelled exact-head run completes. Keep WS-MICRO-041 IN PROGRESS; do not claim completion.
+
+
+### WS-MICRO-041 CI rerun — 2026-12-18 IST
+
+- Re-ran the previously cancelled GitHub Actions job 154820673381 in workflow run 50200380647 for source/test commit 05038bce6d6bd483ae7f2fd6cfaeeede6978da4b.
+- Final job conclusion: **SUCCESS**. Regression tests: **726 passed, 0 failed, 0 skipped**. Production asset build: SUCCESS. Website Studio lazy chunk gzip: **133.95 KiB / 350 KiB**. Isolated Cloudflare Preview smoke: SUCCESS; app shell/built bundle loaded and Preview API plus isolated Preview D1 health returned HTTP 200.
+- This exact-head validation covers the two focus-indicator regression tests. It does **not** prove browser-rendered focus visibility, outline clipping/obscuration, native file picker behavior or TalkBack. WS-MICRO-041 remains IN PROGRESS pending real Preview visual acceptance. WS-MICRO-040 also remains IN PROGRESS pending Android/browser accessibility acceptance.
+- Production/main, Production D1, DNS, secrets, Nexus, billing and paid resources unchanged; strict ₹0 preserved.
