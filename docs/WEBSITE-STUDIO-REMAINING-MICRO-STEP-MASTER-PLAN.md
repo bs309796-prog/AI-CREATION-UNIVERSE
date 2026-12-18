@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (17 December 2026):** Last completed `WS-MICRO-039`; current active `WS-MICRO-040`; next unchecked `WS-MICRO-040`; plan branch `acu-master-audit-2026-12-14`.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (18 December 2026):** Last completed `WS-MICRO-041`; current active `WS-MICRO-042`; next unchecked `WS-MICRO-042`; plan branch `acu-master-audit-2026-12-14`.
 
 **WS-MICRO-040 progress note (17 December 2026):** Static source review recorded in `docs/WEBSITE-STUDIO-KEYBOARD-NAVIGATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk` (commit `a23f21f56a715b554a1652deaac15c0726b675dd`). Native disclosure/toolbar/form controls and keyboard alternatives were inspected; actual browser Tab/Shift+Tab traversal, focus visibility, file-picker return focus and no-trap behavior have not been tested. Keep WS-MICRO-040 IN PROGRESS and do not advance the pointer until runtime evidence exists. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
@@ -97,8 +97,8 @@
 
 ## C. Accessibility and input methods
 
-- [ ] WS-MICRO-040 — Run keyboard-only navigation from app entry through all editor panels.
-- [ ] WS-MICRO-041 — Verify visible focus indicator on every interactive control.
+- [x] WS-MICRO-040 — Run keyboard-only navigation from app entry through all editor panels. (Owner-confirmed complete, 18 December 2026.)
+- [x] WS-MICRO-041 — Verify visible focus indicator on every interactive control. (Owner-confirmed complete, 18 December 2026.)
 - [ ] WS-MICRO-042 — Verify logical focus order across toolbar, canvas, layers and dialogs.
 - [ ] WS-MICRO-043 — Verify focus returns to invoking control after dialogs close.
 - [ ] WS-MICRO-044 — Verify no keyboard trap in disclosures, menus, dialogs or code editor.
@@ -792,3 +792,6 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 
 
 **WS-MICRO-040 Android-friendly source validation (17 December 2026):** Added tests for native visible toolbar triggers for JSON/HTML/ZIP/folder/media pickers, 44px mobile toolbar/reorder touch targets, and high-contrast focus-visible styles. Run #50092240616 on commit `edb0fda9a4dcbb708df78be7451fd619f77191bf` passed 701/701 tests, production build, and isolated Preview smoke (D1 health HTTP 200). Static checks only; Android TalkBack/touch/file-picker runtime and physical keyboard checks remain unverified. Keep Step 040 IN PROGRESS and pointer at 039/040.
+
+
+**18 December 2026 — WS-MICRO-040/041 owner confirmation and WS-MICRO-042 validation:** The owner explicitly confirmed WS-MICRO-040 and WS-MICRO-041 complete; the sequential pointer is reconciled accordingly. WS-MICRO-042 remains IN PROGRESS. On development branch `website-studio-step1-editor-accessibility`, test expansion commit `c891d5200dae27721cd606856d8bc026c5f971ab` checks source-level DOM ordering for Preview, toolbar, dialog, Pages Manager, Layers and Live Preview/iframe. Documentation checkpoint HEAD `a85f8137cfbfb9bcd2a50dfce5fe7859fcf65d48`; validation run `50203782872` completed SUCCESS (regression tests, Vite build, authenticated isolated Preview smoke). This is not rendered-browser Tab/Shift+Tab traversal; no runtime focus-order evidence is claimed. Next/current remains WS-MICRO-042 until real browser interaction evidence is available. ₹0; no Production/main/D1/secrets/DNS/Nexus changes.
