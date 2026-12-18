@@ -2041,3 +2041,11 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 ### WS-MICRO-041 — expanded-selector regression test correction (2026-12-18 IST)
 - Exact-head run `50202067466` on commit `7560da3cd6004bfcd27c8cd49e1939ea6b27d04c` failed in regression test #499 (727/728 passed). Failure was a stale exact-regex expectation in `tests/website-studio-keyboard-focus.test.js`, which still expected the pre-expansion selector; the runtime CSS change itself was not reported as a failure.
 - Updated that test to assert the expanded selector in commit `7e4bc2d38f73b327f81c12232e4ce3c164bdf98c`. Await exact-head CI before declaring test acceptance. Step 41 remains IN PROGRESS; visual Preview acceptance remains open.
+
+
+### 2026-12-18 — WS-MICRO-041 focus visibility follow-up
+- Added `scroll-margin: 8px` to the Website Studio workspace `:focus-visible` rule and shared generated-site `KEYBOARD_FOCUS_CSS` so keyboard-focused controls have scroll clearance when browsers bring them into view.
+- Extended regression coverage in `website-studio-focus-indicator.test.js`, `website-studio-keyboard-focus.test.js`, and `website-renderer.test.js`.
+- Audited actual custom roles in `WebsiteStudio.jsx`: `button` and `tab` are present; no `switch`, `checkbox`, `radio`, or `menuitem` roles were found, so no unsupported selectors were added.
+- Overflow review found intentional clipping/scroll containers (hero section and visual preview). CSS scroll margin is a mitigation, not proof that outlines cannot be clipped in every rendered layout.
+- Status remains IN PROGRESS until latest CI passes and visual/browser acceptance confirms focus visibility; no production changes.
