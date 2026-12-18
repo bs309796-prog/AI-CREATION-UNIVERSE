@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (18 December 2026):** Last completed `WS-MICRO-045`; current active `WS-MICRO-046`; next unchecked `WS-MICRO-046`; plan branch `acu-master-audit-2026-12-14`.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (18 December 2026):** Last completed `WS-MICRO-046`; current active `WS-MICRO-047`; next unchecked `WS-MICRO-047`; plan branch `acu-master-audit-2026-12-14`.
 
 **WS-MICRO-040 progress note (17 December 2026):** Static source review recorded in `docs/WEBSITE-STUDIO-KEYBOARD-NAVIGATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk` (commit `a23f21f56a715b554a1652deaac15c0726b675dd`). Native disclosure/toolbar/form controls and keyboard alternatives were inspected; actual browser Tab/Shift+Tab traversal, focus visibility, file-picker return focus and no-trap behavior have not been tested. Keep WS-MICRO-040 IN PROGRESS and do not advance the pointer until runtime evidence exists. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
@@ -103,7 +103,7 @@
 - [x] WS-MICRO-043 — Verify focus returns to invoking control after dialogs close.
 - [x] WS-MICRO-044 — Verify no keyboard trap in disclosures, menus, dialogs or code editor.
 - [x] WS-MICRO-045 — Verify page/section list keyboard navigation and selection state.
-- [ ] WS-MICRO-046 — Verify keyboard alternatives for drag/drop reorder.
+- [x] WS-MICRO-046 — Verify keyboard alternatives for drag/drop reorder.
 - [ ] WS-MICRO-047 — Verify Ctrl/Cmd multi-select behavior and announcement.
 - [ ] WS-MICRO-048 — Verify move/reorder live announcements are accurate and not duplicated.
 - [ ] WS-MICRO-049 — Verify screen-reader names, roles, states and descriptions for toolbar controls.
@@ -837,4 +837,12 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Added real Chromium checks for Pages Manager page selection and Layers/Structure section selection. The test uses Enter on both page buttons and verifies the selected page exposes `aria-current="page"`; it uses Enter on a section and verifies `aria-pressed="true"`; then Ctrl+Space on a second section verifies multi-select retains both selections and the live status announces exactly “2 sections selected”.
 - GitHub Actions run `50205783263` completed SUCCESS on development branch `website-studio-step1-editor-accessibility`, HEAD `7ad448b360177748e111da8a14fd70ba04b6482b`: 729/729 regression tests passed; Vite production build passed; Chromium printed PASS for page/section keyboard selection, page current state, multi-select state and live count, alongside all previous focus-order/disclosure/dialog/code-editor checks; authenticated Cloudflare Preview smoke passed including isolated Preview D1 health HTTP 200.
 - WS-MICRO-045 is complete. Last completed: WS-MICRO-045. Current/next: WS-MICRO-046 — Verify keyboard alternatives for drag/drop reorder.
+- ₹0; no Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid infrastructure or Nexus changes. PR #13 remains open/draft/unmerged.
+
+
+### 2026-12-18 — WS-MICRO-046 VERIFIED COMPLETE; advance to WS-MICRO-047
+
+- Extended rendered Chromium acceptance to exercise the labelled Pages Manager “Move page Home down/up” buttons and Section Manager “Move hero section down/up” buttons using keyboard focus plus Enter. The test verifies each reorder actually changes the list order and the inverse control restores the original order. This is real interaction evidence for keyboard alternatives to drag-and-drop, not only source assertions.
+- GitHub Actions run `50206335510` completed SUCCESS on development branch `website-studio-step1-editor-accessibility`, HEAD `96a00e4754c9f48b302bb2c1153b74496d1ccf05`: 729/729 regression tests passed; Vite production build passed; Chromium printed PASS for page and section keyboard reorder and restoration, alongside focus order, disclosure/no-trap, Code Editor/native select, Owner Key dialog, selection state and native confirmation focus checks; authenticated Cloudflare Preview smoke passed including isolated Preview D1 health HTTP 200.
+- WS-MICRO-046 is complete. Last completed: WS-MICRO-046. Current/next: WS-MICRO-047 — Verify Ctrl/Cmd multi-select behavior and announcement.
 - ₹0; no Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid infrastructure or Nexus changes. PR #13 remains open/draft/unmerged.
