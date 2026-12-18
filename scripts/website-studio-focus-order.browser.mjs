@@ -175,6 +175,40 @@ try {
   await page.getByRole("button", { name: "Close" }).click();
   await page.getByRole("button", { name: /Add Page/ }).click();
 
+  const pageButtons = page.locator(".studio-page-row > button:first-child");
+  await pageButtons.nth(0).focus();
+  await page.keyboard.press("Enter");
+  if (await pageButtons.nth(0).getAttribute("aria-current") !== "page") {
+    throw new Error("Enter did not activate the first Pages Manager page.");
+  }
+  await pageButtons.nth(1).focus();
+  await page.keyboard.press("Enter");
+  if (await pageButtons.nth(1).getAttribute("aria-current") !== "page") {
+    throw new Error("Enter did not activate the second Pages Manager page.");
+  }
+  await pageButtons.nth(0).focus();
+  await page.keyboard.press("Enter");
+
+  const sectionButtons = page.locator(".studio-layers-tree button[aria-keyshortcuts]");
+  const firstSection = sectionButtons.nth(0);
+  const secondSection = sectionButtons.nth(1);
+  await firstSection.focus();
+  await page.keyboard.press("Enter");
+  if (await firstSection.getAttribute("aria-pressed") !== "true") {
+    throw new Error("Enter did not select the focused section or expose aria-pressed=true.");
+  }
+  await secondSection.focus();
+  await page.keyboard.press("Control+Space");
+  if (await secondSection.getAttribute("aria-pressed") !== "true" ||
+      await firstSection.getAttribute("aria-pressed") !== "true") {
+    throw new Error("Ctrl+Space did not add a second section while preserving the first selection.");
+  }
+  const selectedStatus = page.locator(".studio-multi-select-toolbar small[aria-live='polite']");
+  if (!(await selectedStatus.textContent()).includes("2 sections selected")) {
+    throw new Error("Multi-section selection count was not announced accurately.");
+  }
+  console.log("PASS: Pages Manager Enter selection, page aria-current, section Enter selection, Ctrl+Space multi-select and live count.");
+
   const deleteHome = page.getByRole("button", { name: "Delete page Home" });
   const nativeDialogPromise = page.waitForEvent("dialog").then(async dialog => {
     const type = dialog.type();
