@@ -3369,3 +3369,11 @@ At the end of every session append:
 ### 2026-12-18 — WS-MICRO-041 stale assertion fixed
 - Run `50202067466` failed because one older keyboard-focus test asserted the former exact selector string (727/728 passed). Updated `tests/website-studio-keyboard-focus.test.js` to expect the extended media/contenteditable/custom-role selector; commit `7e4bc2d38f73b327f81c12232e4ce3c164bdf98c`.
 - This is a test expectation correction, not evidence of a runtime focus-style defect. Await new exact-head CI. WS-MICRO-041 still IN PROGRESS; no browser visual verification claimed.
+
+
+### 2026-12-18 — WS-MICRO-041 focus visibility follow-up
+- Workspace and generated-site focus rules now include `scroll-margin: 8px` alongside the 3px high-contrast outline and offset.
+- Added regression assertions for the scroll margin in workspace and generated renderer tests.
+- Source audit found only custom `role="button"` and `role="tab"` roles; no switch/checkbox/radio/menuitem roles requiring additional selectors.
+- Intentional overflow contexts remain in generated hero and visual preview. Scroll margin helps browser focus scrolling but does not establish that all focus rings are visually unclipped.
+- Status remains IN PROGRESS pending latest CI and visual/browser acceptance. Production remains untouched.
