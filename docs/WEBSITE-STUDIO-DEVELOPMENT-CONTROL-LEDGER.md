@@ -3316,3 +3316,11 @@ At the end of every session append:
 - This is source-level evidence only. It does **not** prove that every rendered interactive control visibly displays the outline in a real browser, nor that overlays/iframes or browser-native controls render it consistently. No code or tests were changed in this audit; no CI run is claimed.
 - Next: inspect the rendered Preview on desktop/mobile with keyboard focus where available; verify focus outline is visible and not clipped/obscured on toolbar, page/section controls, dialogs, form controls and preview device controls. Add a focused regression test only if a concrete source-level coverage gap is identified. Keep Step 41 IN PROGRESS until visual/runtime acceptance is evidenced.
 - Safety: development branch only; PR #13 remains draft/unmerged; Production/main, Production D1/config/secrets/DNS, Nexus and paid resources unchanged; strict ₹0 preserved.
+
+
+### WS-MICRO-041 follow-up — regression guard added (2026-12-18 IST)
+
+- Added `tests/website-studio-focus-indicator.test.js` in commit `05038bce6d6bd483ae7f2fd6cfaeeede6978da4b`.
+- Two source-contract regression tests assert that the Website Studio workspace keeps visible focus styling for buttons, links, visible form controls, summaries and tabindex targets (3px yellow outline / 3px offset), and that generated websites retain the exported 3px blue `:focus-visible` indicator.
+- This guards the existing CSS against accidental removal/regression. It does not test browser rendering, clipping, native controls or TalkBack; Step 41 remains IN PROGRESS pending runtime visual acceptance.
+- No application source, production build output, data, Cloudflare configuration, deployment or payment settings changed. Await exact-head GitHub Actions result before counting these tests as passed.
