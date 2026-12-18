@@ -795,3 +795,12 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 
 
 **18 December 2026 — WS-MICRO-040/041 owner confirmation and WS-MICRO-042 validation:** The owner explicitly confirmed WS-MICRO-040 and WS-MICRO-041 complete; the sequential pointer is reconciled accordingly. WS-MICRO-042 remains IN PROGRESS. On development branch `website-studio-step1-editor-accessibility`, test expansion commit `c891d5200dae27721cd606856d8bc026c5f971ab` checks source-level DOM ordering for Preview, toolbar, dialog, Pages Manager, Layers and Live Preview/iframe. Documentation checkpoint HEAD `a85f8137cfbfb9bcd2a50dfce5fe7859fcf65d48`; validation run `50203782872` completed SUCCESS (regression tests, Vite build, authenticated isolated Preview smoke). This is not rendered-browser Tab/Shift+Tab traversal; no runtime focus-order evidence is claimed. Next/current remains WS-MICRO-042 until real browser interaction evidence is available. ₹0; no Production/main/D1/secrets/DNS/Nexus changes.
+
+
+### 2026-12-18 — WS-MICRO-042 rendered-browser keyboard-order test added
+
+- Added `scripts/website-studio-focus-order.browser.mjs` (commit `86b34e7af994724f5205d53b8a701b8e4b222c3c`). It launches a local Vite Preview build in headless Chromium, opens Website Studio, then sends real Tab key events and checks the rendered focus progression from the editor toolbar through Pages Manager, Layers and Live Preview.
+- Updated `.github/workflows/website-studio-validation.yml` (commit `60418f5242c2ff098b858c1589950c59632e11dc`) to install Playwright/Chromium in the ephemeral GitHub Actions runner and execute this browser test. This is a free CI-only test dependency; it is not added to app runtime dependencies or the lockfile.
+- First push-triggered run `50204220419` was cancelled by the workflow's cancel-in-progress concurrency while consecutive commits were being pushed. The new workflow definition is on the development branch HEAD `60418f5242c2ff098b858c1589950c59632e11dc`; a fresh push validation is required to obtain browser-test evidence.
+- WS-MICRO-042 remains IN PROGRESS until Chromium traversal passes and the dialog-specific rendered behavior is covered. Existing source-contract test and prior CI run `50203782872` remain supplementary only.
+- Last completed remains WS-MICRO-041; current/next remains WS-MICRO-042. ₹0; no Production/main/D1/secrets/DNS/Nexus changes.
