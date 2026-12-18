@@ -159,3 +159,21 @@ test("Preview mode and device-size controls expose their selected state to assis
   assert.match(source, /<div role="group" aria-label="Preview device size"/);
   assert.match(source, /aria-pressed=\{device === size\}/);
 });
+
+
+test("Website Studio preserves logical DOM focus order for preview, editor toolbar, dialogs and layers", () => {
+  const previewNav = source.indexOf('<nav', source.indexOf('Preview'));
+  const previewCanvas = source.indexOf('<main id="studio-preview-main">');
+  const editorToolbar = source.indexOf('<div className="ws-studio-toolbar"');
+  const ownerDialog = source.indexOf('role="dialog" aria-modal="true" aria-labelledby="owner-key-reentry-title"');
+  const pagesManager = source.indexOf('id="ws-pages-manager-heading"');
+  const layersTree = source.indexOf('<section className="studio-layers-tree"');
+
+  assert.ok(previewNav >= 0 && previewCanvas > previewNav, "Preview navigation must precede its canvas in DOM order");
+  assert.ok(editorToolbar > previewCanvas, "editor toolbar must follow the separate Preview-mode markup");
+  assert.ok(ownerDialog > editorToolbar, "editor dialogs must follow the toolbar in DOM order");
+  assert.ok(pagesManager > ownerDialog, "page manager must follow the dialog region in editor DOM order");
+  assert.ok(layersTree > pagesManager, "layers tree must follow the page manager in editor DOM order");
+  assert.match(source, /role="dialog" aria-modal="true" aria-labelledby="owner-key-reentry-title"/);
+  assert.match(source, /if \(event\.key !== "Tab"\) return/);
+});
