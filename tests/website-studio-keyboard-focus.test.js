@@ -16,7 +16,7 @@ test("Owner Key dialog receives initial keyboard focus", () => {
   assert.match(source, /const ownerKeyDialogRef = useRef\(null\)/);
   assert.match(source, /const ownerKeyInputRef = useRef\(null\)/);
   assert.match(source, /ref=\{ownerKeyDialogRef\} tabIndex=\{-1\} role="dialog" aria-modal="true"/);
-  assert.match(source, /id="owner-key-reentry-input"\s+ref=\{ownerKeyInputRef\}/);
+  assert.match(source, /id="owner-key-reentry-input"[\s\S]{0,160}aria-describedby="owner-key-reentry-instructions"[\s\S]{0,160}ref=\{ownerKeyInputRef\}/);
   assert.match(source, /ownerKeyInputRef\.current\?\.focus\(\)/);
 });
 
