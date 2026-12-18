@@ -5937,14 +5937,19 @@ export default function WebsiteStudio({ onBack }) {
       <div className="studio-preview-panel" style={{ border: "1px solid #ddd", borderRadius: 12, padding: 14, marginTop: 18 }}>
         <div className="ws-preview-heading" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 12 }}>
           <div><span className="ws-studio-eyebrow">REAL-TIME RESPONSIVE PREVIEW</span><h3 style={{ margin: "5px 0 0", flex: 1 }}>Live Website Preview</h3></div>
-          <button style={{ ...buttonStyle, background: previewMode === "visual" ? "#ede9fe" : "#fff" }}
+          <button type="button" style={{ ...buttonStyle, background: previewMode === "visual" ? "#ede9fe" : "#fff" }}
+            aria-pressed={previewMode === "visual"}
             onClick={() => setPreviewMode("visual")}>Visual Editor</button>
-          <button style={{ ...buttonStyle, background: previewMode === "rendered" ? "#ede9fe" : "#fff" }}
+          <button type="button" style={{ ...buttonStyle, background: previewMode === "rendered" ? "#ede9fe" : "#fff" }}
+            aria-pressed={previewMode === "rendered"}
             onClick={() => setPreviewMode("rendered")}>Rendered Website</button>
-          {["desktop", "tablet", "mobile"].map(size => (
-            <button key={size} style={{ ...buttonStyle, background: device === size ? "#ede9fe" : "#fff" }}
-              onClick={() => setDevice(size)}>{size}</button>
-          ))}
+          <div role="group" aria-label="Preview device size" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {["desktop", "tablet", "mobile"].map(size => (
+              <button type="button" key={size} style={{ ...buttonStyle, background: device === size ? "#ede9fe" : "#fff" }}
+                aria-pressed={device === size}
+                onClick={() => setDevice(size)}>{size}</button>
+            ))}
+          </div>
         </div>
         {previewMode === "visual" ? (
           <div style={{
