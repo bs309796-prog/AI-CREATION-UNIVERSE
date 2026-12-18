@@ -37,6 +37,47 @@ try {
   const toolbar = page.locator(".ws-studio-toolbar");
   await toolbar.waitFor({ state: "visible" });
 
+  const toolbarAudit = await toolbar.evaluate(element => {
+    const referencesResolve = (control, attribute) => (control.getAttribute(attribute) || "")
+      .split(/\\s+/).filter(Boolean).every(id => {
+        const target = document.getElementById(id);
+        return Boolean(target && target.textContent.trim());
+      });
+    const controls = Array.from(element.querySelectorAll("button")).filter(button => button.getClientRects().length > 0);
+    return {
+      role: element.getAttribute("role"),
+      label: element.getAttribute("aria-label"),
+      controls: controls.map(button => ({
+        name: button.getAttribute("aria-label") || button.innerText.trim() || button.getAttribute("title") ||
+          (button.getAttribute("aria-labelledby") || "").split(/\\s+/).map(id => document.getElementById(id)?.textContent || "").join(" ").trim(),
+        describedByValid: referencesResolve(button, "aria-describedby"),
+        labelledByValid: referencesResolve(button, "aria-labelledby"),
+        pressed: button.getAttribute("aria-pressed"),
+        expanded: button.getAttribute("aria-expanded"),
+        disabled: button.disabled
+      }))
+    };
+  });
+  if (toolbarAudit.role !== "group" || toolbarAudit.label !== "Website Studio editing toolbar") {
+    throw new Error("Website Studio toolbar does not expose its named group role.");
+  }
+  const unnamedToolbarControls = toolbarAudit.controls.filter(control =>
+    !control.name || !control.describedByValid || !control.labelledByValid ||
+    (control.pressed !== null && !["true", "false"].includes(control.pressed)) ||
+    (control.expanded !== null && !["true", "false"].includes(control.expanded))
+  );
+  if (unnamedToolbarControls.length) {
+    throw new Error("Toolbar contains controls with missing names, broken ARIA references or invalid states: " + JSON.stringify(unnamedToolbarControls));
+  }
+  const mediaToggle = toolbar.getByRole("button", { name: /Media Library/ });
+  if (await mediaToggle.getAttribute("aria-expanded") !== "false") throw new Error("Media Library initial expanded state is not exposed.");
+  await mediaToggle.focus();
+  await page.keyboard.press("Enter");
+  if (await mediaToggle.getAttribute("aria-expanded") !== "true") throw new Error("Media Library expanded state was not announced after opening.");
+  await page.keyboard.press("Enter");
+  if (await mediaToggle.getAttribute("aria-expanded") !== "false") throw new Error("Media Library collapsed state was not announced after closing.");
+  console.log("PASS: toolbar group, accessible button names, ARIA references and expanded states.");
+
   const start = toolbar.locator("button:not([disabled])").first();
   await start.focus();
   const visited = [];
