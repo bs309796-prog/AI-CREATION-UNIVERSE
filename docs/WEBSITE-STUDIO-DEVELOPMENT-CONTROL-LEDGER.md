@@ -3510,3 +3510,12 @@ At the end of every session append:
 - GitHub Actions run `50208979446` completed SUCCESS on development branch `website-studio-step1-editor-accessibility`, HEAD `895dc0e7f1318fadb027b6ad0c4fb07b08bfd8af`: 729/729 regression tests passed; Vite production build passed; Chromium printed PASS for the 56-control form audit and required/native-error instruction association, plus all prior accessibility checks; authenticated Cloudflare Preview smoke passed including isolated Preview D1 health HTTP 200.
 - WS-MICRO-051 is complete. Last completed: WS-MICRO-051. Current/next: WS-MICRO-052 — Verify color contrast for text, controls, focus and status indicators.
 - ₹0; no Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid infrastructure or Nexus changes. PR #13 remains open/draft/unmerged.
+
+
+### 2026-12-18 — WS-MICRO-052 VERIFIED COMPLETE; advance to WS-MICRO-053
+
+- Added rendered Chromium WCAG contrast calculations for visible Website Studio control text (minimum 4.5:1), accounting for translucent ancestor surfaces and gradient color stops. The test also verifies the cyan focus outline against a dark surface and the dark focus shadow ring against a white surface (each minimum 3:1).
+- Checked all four live feedback palette surfaces (error, warning, success and info): status text/background contrast is at least 4.5:1 and each status surface remains distinguishable from the dark workspace at 3:1 or better. Actual reorder status regions are also checked at runtime for text/surface contrast while preserving the single polite/atomic live-region contract.
+- GitHub Actions run `50210066931` completed SUCCESS on development branch `website-studio-step1-editor-accessibility`, HEAD `8f66dcb0991a5f1bd93e2ec55020c963cea32f11`: 729/729 regression tests passed; Vite production build passed; Chromium printed PASS for control text, focus ring and status contrast; authenticated Cloudflare Preview smoke passed including isolated Preview D1 health HTTP 200.
+- WS-MICRO-052 is complete. Last completed: WS-MICRO-052. Current/next: WS-MICRO-053 — Verify zoom/reflow at 200% and narrow viewport.
+- ₹0; no Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid infrastructure or Nexus changes. PR #13 remains open/draft/unmerged.
