@@ -3377,3 +3377,9 @@ At the end of every session append:
 - Source audit found only custom `role="button"` and `role="tab"` roles; no switch/checkbox/radio/menuitem roles requiring additional selectors.
 - Intentional overflow contexts remain in generated hero and visual preview. Scroll margin helps browser focus scrolling but does not establish that all focus rings are visually unclipped.
 - Status remains IN PROGRESS pending latest CI and visual/browser acceptance. Production remains untouched.
+
+
+### 2026-12-18 — WS-MICRO-041 CI verification update
+- Latest HEAD `76a589e678eb8061bb1efa7cd117851dc061fa91`, Actions run `50202535268`: SUCCESS.
+- Regression tests 728/728 passed; production asset build and isolated Preview smoke passed; Website Studio lazy chunk gzip 134.00 kB against 350 kB budget.
+- CI does not establish visual/browser focus-ring acceptance. Keep WS-MICRO-041 IN PROGRESS pending that evidence; no production deployment or PR merge.
