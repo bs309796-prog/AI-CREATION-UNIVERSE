@@ -145,10 +145,25 @@ try {
 
   const toolDetails = page.locator("details").nth(1);
   const toolSummary = toolDetails.locator("summary");
+  const toolbarHelp = page.locator("#ws-toolbar-help");
+  const hasToolbarHelpReference = () => page.evaluate(() =>
+    Array.from(document.querySelectorAll("[aria-describedby]")).some(element =>
+      (element.getAttribute("aria-describedby") || "").split(/\\s+/).includes("ws-toolbar-help")
+    )
+  );
+  if (await toolDetails.evaluate(element => element.open) ||
+      await toolbarHelp.evaluate(element => element.getClientRects().length > 0) ||
+      await hasToolbarHelpReference()) {
+    throw new Error("Collapsed Tool Guide content is visible or referenced as a description.");
+  }
   const diagnosticsDetails = page.locator("details").nth(2);
   const diagnosticsSummary = diagnosticsDetails.locator("summary");
   await toolSummary.focus();
   await page.keyboard.press("Enter");
+  if (!(await toolDetails.evaluate(element => element.open)) ||
+      !(await toolbarHelp.evaluate(element => element.getClientRects().length > 0))) {
+    throw new Error("Tool Guide content did not become visible when its disclosure opened.");
+  }
   await page.keyboard.press("Tab");
   if (!(await diagnosticsSummary.evaluate(element => element === document.activeElement))) {
     throw new Error("Tab from Tool Guide did not advance to the Diagnostics disclosure.");
@@ -168,7 +183,15 @@ try {
   if (await diagnosticsDetails.evaluate(element => element.contains(document.activeElement))) {
     throw new Error("Tab remained trapped inside the Diagnostics disclosure.");
   }
+  await toolSummary.focus();
+  await page.keyboard.press("Space");
+  if (await toolDetails.evaluate(element => element.open) ||
+      await toolbarHelp.evaluate(element => element.getClientRects().length > 0) ||
+      await hasToolbarHelpReference()) {
+    throw new Error("Collapsed Tool Guide content remained visible or was referenced by aria-describedby.");
+  }
   console.log("PASS: native disclosures open/close and keyboard focus enters and exits without trapping.");
+  console.log("PASS: collapsed Tool Guide content is hidden and never referenced as a visible description.");
 
   const codeToggle = page.getByRole("button", { name: /Advanced Code Editor/ });
   await codeToggle.click();
