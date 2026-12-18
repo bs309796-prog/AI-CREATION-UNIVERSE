@@ -3347,3 +3347,13 @@ At the end of every session append:
 - Exact-head GitHub Actions run [50201015953](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50201015953) — **SUCCESS**; **727 tests passed, 0 failed, 0 skipped**. Production asset build succeeded; Website Studio lazy chunk gzip **133.95 KiB / 350 KiB**; isolated Preview smoke succeeded, with app shell/bundle and Preview API/D1 health verified.
 - WS-MICRO-041 remains **IN PROGRESS**, not DONE: the CI test validates generated HTML source integration but does not establish real browser focus rendering, clipping/obscuration, native browser controls or TalkBack. WS-MICRO-040's separate device/assistive-technology acceptance also remains open.
 - No merge, Production deployment, Production D1/config/secrets/DNS change, Nexus change or paid resource use; strict ₹0 preserved.
+
+
+### WS-MICRO-041 follow-up — legacy HTML renderer focus support (2026-12-18 IST)
+
+- Source audit found a second HTML generation path in `src/studio/websiteRenderer.js` that did not include the shared keyboard focus CSS. Updated this legacy renderer to import and append `KEYBOARD_FOCUS_CSS` in its generated document styles.
+- Added a dedicated generated-output regression test in `tests/website-renderer.test.js` to verify the 3px blue `:focus-visible` outline and 3px offset are present in the legacy renderer output.
+- The first test attempt failed because the newly authored test regex was over-escaped; the generated HTML itself contained the intended CSS. Corrected the assertion and reran validation on the exact final code/test head `e9ec88c9306001891ba449dc911381f3a5fb1846`.
+- Exact-head GitHub Actions run [50201384605](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50201384605) — **SUCCESS**; **728 tests passed, 0 failed, 0 skipped**. Vite production build and isolated Cloudflare Preview smoke both succeeded. Website Studio lazy chunk gzip **133.95 KiB / 350 KiB**.
+- WS-MICRO-041 remains **IN PROGRESS / NOT DONE** pending actual browser visual confirmation that focus outlines are visible and not clipped/obscured across toolbar, page/section controls, dialogs, forms, Preview device controls and generated Preview. WS-MICRO-040 remains IN PROGRESS pending keyboard traversal, Android file-picker focus restoration, rendered accessibility tree and TalkBack acceptance.
+- No merge, Production deployment, Production D1/config/secrets/DNS change, Nexus change or paid resource use. Strict ₹0 preserved.
