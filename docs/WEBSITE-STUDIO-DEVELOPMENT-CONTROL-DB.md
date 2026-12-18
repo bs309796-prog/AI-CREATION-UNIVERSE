@@ -2028,3 +2028,11 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Exact-head GitHub Actions run [50201384605](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50201384605) — **SUCCESS**; **728 tests passed, 0 failed, 0 skipped**. Vite production build and isolated Cloudflare Preview smoke both succeeded. Website Studio lazy chunk gzip **133.95 KiB / 350 KiB**.
 - WS-MICRO-041 remains **IN PROGRESS / NOT DONE** pending actual browser visual confirmation that focus outlines are visible and not clipped/obscured across toolbar, page/section controls, dialogs, forms, Preview device controls and generated Preview. WS-MICRO-040 remains IN PROGRESS pending keyboard traversal, Android file-picker focus restoration, rendered accessibility tree and TalkBack acceptance.
 - No merge, Production deployment, Production D1/config/secrets/DNS change, Nexus change or paid resource use. Strict ₹0 preserved.
+
+
+## WS-MICRO-041 — extended focus target coverage (2026-12-18 IST)
+- Source change commit: `63c8effba9f65067659fc4e63258a48fef1f746f`; regression-test commit: `3f1fd6b186b7255e7e90d8f56dd2ddc697d1838d`.
+- Expanded the Website Studio workspace `:focus-visible` selector to explicitly cover native `audio[controls]` and `video[controls]`, `[contenteditable="true"]`, and custom `[role="button"]` / `[role="tab"]` targets. Existing buttons, links, form controls, summaries and tabindex targets remain covered.
+- Expanded `tests/website-studio-focus-indicator.test.js` to assert these additional selector targets.
+- Exact-head GitHub Actions push run `50202013690` was QUEUED at checkpoint time. Do not claim CI success until this exact-head run completes.
+- Status: **IN PROGRESS**. Automated CI and actual browser visual acceptance remain pending; verify outlines are not clipped or obscured. Step 40 remains independently IN PROGRESS. Production, Production D1, DNS, secrets, Nexus and paid resources unchanged.
