@@ -203,6 +203,46 @@ try {
   console.log("PASS: native disclosures open/close and keyboard focus enters and exits without trapping.");
   console.log("PASS: collapsed Tool Guide content is hidden and never referenced as a visible description.");
 
+  const formControlAudit = await page.evaluate(() => {
+    const controls = Array.from(document.querySelectorAll(
+      ".website-studio-workspace input:not([type='hidden']), .website-studio-workspace select, .website-studio-workspace textarea"
+    )).filter(element =>
+      !element.hidden && element.type !== "file" && element.tabIndex >= 0 &&
+      !element.closest('[aria-hidden="true"]') && element.checkVisibility()
+    );
+    return controls.map(element => {
+      const labelledBy = (element.getAttribute("aria-labelledby") || "").split(/\\s+/).filter(Boolean);
+      const describedBy = (element.getAttribute("aria-describedby") || "").split(/\\s+/).filter(Boolean);
+      const labelledByText = labelledBy.map(id => document.getElementById(id)?.textContent || "").join(" ").trim();
+      const descriptionsValid = describedBy.every(id => {
+        const target = document.getElementById(id);
+        return Boolean(target && target.textContent.trim());
+      });
+      const name = element.getAttribute("aria-label") ||
+        Array.from(element.labels || []).map(label => label.textContent.trim()).join(" ") ||
+        labelledByText;
+      return {
+        tag: element.tagName.toLowerCase(),
+        id: element.id,
+        name: name.trim(),
+        required: Boolean(element.required),
+        ariaRequired: element.getAttribute("aria-required"),
+        invalid: element.getAttribute("aria-invalid"),
+        describedByValid: descriptionsValid
+      };
+    });
+  });
+  const unnamedFormControls = formControlAudit.filter(control => !control.name);
+  const brokenFormDescriptions = formControlAudit.filter(control => !control.describedByValid);
+  const invalidWithoutHelp = formControlAudit.filter(control =>
+    control.invalid === "true" && !control.describedByValid
+  );
+  if (unnamedFormControls.length || brokenFormDescriptions.length || invalidWithoutHelp.length) {
+    throw new Error("Visible form controls have missing names or invalid instruction/error references: " +
+      JSON.stringify({ unnamedFormControls, brokenFormDescriptions, invalidWithoutHelp }));
+  }
+  console.log("PASS: " + formControlAudit.length + " visible form controls expose accessible names, valid instructions and required/invalid state metadata.");
+
   const codeToggle = page.getByRole("button", { name: /Advanced Code Editor/ });
   await codeToggle.click();
   const htmlEditor = page.locator("#ws-custom-html");
