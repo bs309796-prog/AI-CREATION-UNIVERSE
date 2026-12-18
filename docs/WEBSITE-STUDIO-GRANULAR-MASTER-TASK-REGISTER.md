@@ -2844,3 +2844,12 @@ For every task update, record:
 - First push-triggered run `50204220419` was cancelled by the workflow's cancel-in-progress concurrency while consecutive commits were being pushed. The new workflow definition is on the development branch HEAD `60418f5242c2ff098b858c1589950c59632e11dc`; a fresh push validation is required to obtain browser-test evidence.
 - WS-MICRO-042 remains IN PROGRESS until Chromium traversal passes and the dialog-specific rendered behavior is covered. Existing source-contract test and prior CI run `50203782872` remain supplementary only.
 - Last completed remains WS-MICRO-041; current/next remains WS-MICRO-042. ₹0; no Production/main/D1/secrets/DNS/Nexus changes.
+
+
+### 2026-12-18 — WS-MICRO-042 VERIFIED COMPLETE; advance to WS-MICRO-043
+
+- Added and executed headless Chromium rendered-browser keyboard traversal in `scripts/website-studio-focus-order.browser.mjs`. The test opens Website Studio, sends real Tab and Shift+Tab key events, and verifies Toolbar → Pages Manager → Layers → Live Preview order.
+- The same browser test seeds a synthetic CI-only cloud-project index entry (no real user/customer data and no network write), opens the Owner Key dialog, and verifies initial focus in the key input, Tab to Verify/Cancel, Tab wrap to first, Shift+Tab wrap to last, and Cancel restoring focus to the invoking Verify Owner Key control. The placeholder key is never submitted.
+- GitHub Actions run `50204512708` completed SUCCESS on development branch `website-studio-step1-editor-accessibility`, HEAD `9c37612425972eff9addfa45212592d34cdc8bce`: 729/729 tests passed; Vite production build passed; Chromium focus-order and Owner Key dialog checks both printed PASS; authenticated Cloudflare Preview smoke passed including isolated Preview D1 health HTTP 200.
+- This closes WS-MICRO-042 with rendered-browser evidence. Last completed: WS-MICRO-042. Current/next: WS-MICRO-043 — Verify focus returns to invoking control after dialogs close (broader dialog coverage remains a separate step).
+- Strict ₹0; no production deployment, main merge, Production D1 write, secret/DNS change, paid infrastructure or Nexus change. PR #13 remains open/draft/unmerged.
