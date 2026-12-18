@@ -2061,3 +2061,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Authoritative title: “Verify logical focus order across toolbar, canvas, layers and dialogs.” Source: `docs/WEBSITE-STUDIO-REMAINING-MICRO-STEP-MASTER-PLAN.md` on `acu-master-audit-2026-12-14`.
 - Added regression coverage asserting natural DOM order for Preview navigation/canvas, editor toolbar, Owner Key dialog region, Pages Manager, and Layers tree; also retains the no-positive-tabIndex and modal Tab-trap checks. Test commit: `1318e369db5944619a6edd617dcbbb3d8514ac23`.
 - This is structural regression coverage, not a claim of real-browser traversal. WS-MICRO-042 remains IN PROGRESS pending exact-head CI and rendered keyboard traversal evidence. No production changes.
+
+
+### 2026-12-18 — Owner confirmation: Website Studio Steps 40 and 41 COMPLETE
+- The owner explicitly confirmed that **Step 40 (keyboard navigation/accessibility checkpoint)** and **Step 41 (visible focus indicator on every interactive control)** are both COMPLETE.
+- Progress tracking is closed for Steps 40 and 41. Do not reopen, repeat, or block continuation on these steps unless the owner later requests it.
+- Earlier technical evidence and caveats remain preserved as historical records; this confirmation does not rewrite them or invent additional browser/device test evidence.
+- Continue from **Step 42 — “Verify logical focus order across toolbar, canvas, layers and dialogs.”**
