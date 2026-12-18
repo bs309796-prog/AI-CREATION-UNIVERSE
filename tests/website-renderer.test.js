@@ -96,7 +96,7 @@ test("legacy website renderer includes safe video and audio controls in section 
 test("legacy generated websites include a visible keyboard focus indicator", () => {
   const website = createWebsiteSchema("Keyboard Accessible Site");
   const html = renderWebsiteHTML(website, website.pages[0].id);
-  assert.match(html, /:focus-visible\\s*\\{/);
-  assert.match(html, /outline:\\s*3px solid #0b63ce !important/);
-  assert.match(html, /outline-offset:\\s*3px !important/);
+  assert.match(html, /:focus-visible\s*\{/);
+  assert.match(html, /outline:\s*3px solid #0b63ce !important/);
+  assert.match(html, /outline-offset:\s*3px !important/);
 });
