@@ -2738,3 +2738,11 @@ For every task update, record:
 - No source/test changes or CI claims in this checkpoint. Manual rendered focus visibility, clipping/occlusion, iframe and native-control behavior remain unverified.
 - Next: perform actual browser focus checks across toolbar, page/section controls, dialogs, form controls and preview controls; add a targeted regression only for a reproduced source gap. Do not mark DONE until visual/runtime evidence is recorded.
 - Production/main, Production D1/config/secrets/DNS, Nexus, paid resources unchanged; PR #13 draft/unmerged; strict ₹0.
+
+
+### WS-MICRO-041 follow-up — regression guard added (2026-12-18 IST)
+
+- Added `tests/website-studio-focus-indicator.test.js` in commit `05038bce6d6bd483ae7f2fd6cfaeeede6978da4b`.
+- Two source-contract regression tests assert that the Website Studio workspace keeps visible focus styling for buttons, links, visible form controls, summaries and tabindex targets (3px yellow outline / 3px offset), and that generated websites retain the exported 3px blue `:focus-visible` indicator.
+- This guards the existing CSS against accidental removal/regression. It does not test browser rendering, clipping, native controls or TalkBack; Step 41 remains IN PROGRESS pending runtime visual acceptance.
+- No application source, production build output, data, Cloudflare configuration, deployment or payment settings changed. Await exact-head GitHub Actions result before counting these tests as passed.
