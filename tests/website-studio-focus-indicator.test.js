@@ -32,3 +32,11 @@ test("generated websites keep a visible keyboard focus indicator", () => {
   assert.match(rule[1], /outline:\s*3px\s+solid\s+#0b63ce\s*!important/i);
   assert.match(rule[1], /outline-offset:\s*3px\s*!important/i);
 });
+
+test("Website Studio injects keyboard focus CSS into generated Preview, publish and export HTML", () => {
+  assert.match(
+    websiteStudio,
+    /\\$\\{customCSS\\}\\s*\\$\\{REDUCED_MOTION_CSS\\}\\s*\\$\\{KEYBOARD_FOCUS_CSS\\}\\s*<\\/style>/,
+    "generated page styles must append the shared keyboard focus rule after user CSS"
+  );
+});
