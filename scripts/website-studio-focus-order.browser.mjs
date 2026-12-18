@@ -572,6 +572,34 @@ try {
     throw new Error("Dismissing the native confirmation did not leave focus on its invoking Delete page control.");
   }
   console.log("PASS: native destructive-confirmation dismissal preserves focus on its invoking control.");
+
+  await codeToggle.click();
+  await diagnosticsSummary.focus();
+  await page.keyboard.press("Space");
+  for (const width of [640, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const layout = await page.evaluate(() => {
+      const workspace = document.querySelector(".website-studio-workspace");
+      const toolbar = document.querySelector(".ws-studio-toolbar");
+      const outOfBounds = Array.from(toolbar?.querySelectorAll("button") || []).filter(button => {
+        const rect = button.getBoundingClientRect();
+        return rect.left < -1 || rect.right > window.innerWidth + 1;
+      }).map(button => button.getAttribute("aria-label") || button.innerText.trim());
+      return {
+        viewport: window.innerWidth,
+        documentOverflow: document.documentElement.scrollWidth - window.innerWidth,
+        bodyOverflow: document.body.scrollWidth - window.innerWidth,
+        workspaceOverflow: workspace ? workspace.scrollWidth - workspace.clientWidth : 0,
+        toolbarOverflow: toolbar ? toolbar.scrollWidth - toolbar.clientWidth : 0,
+        outOfBounds
+      };
+    });
+    if (layout.documentOverflow > 1 || layout.bodyOverflow > 1 ||
+        layout.workspaceOverflow > 1 || layout.toolbarOverflow > 1 || layout.outOfBounds.length) {
+      throw new Error("Website Studio zoom/reflow overflow at " + width + "px: " + JSON.stringify(layout));
+    }
+  }
+  console.log("PASS: Website Studio reflows at 200%-equivalent 640px and narrow 320px without horizontal overflow.");
 } finally {
   if (browser) await browser.close();
   server.kill("SIGTERM");
