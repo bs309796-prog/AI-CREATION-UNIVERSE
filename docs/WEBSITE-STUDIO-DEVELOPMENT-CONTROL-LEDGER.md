@@ -3396,3 +3396,9 @@ At the end of every session append:
 - Progress tracking is closed for Steps 40 and 41. Do not reopen, repeat, or block continuation on these steps unless the owner later requests it.
 - Earlier technical evidence and caveats remain preserved as historical records; this confirmation does not rewrite them or invent additional browser/device test evidence.
 - Continue from **Step 42 — “Verify logical focus order across toolbar, canvas, layers and dialogs.”**
+
+
+### 2026-12-18 — WS-MICRO-042 exact-head CI passed
+- Exact HEAD `10d65c733c608fb377c33bc426b3359e8ce90edc`; Actions run [50203176512](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50203176512) — **SUCCESS**.
+- Regression suite: **729 passed, 0 failed**. Vite production build passed. Authenticated Cloudflare Preview smoke passed: app shell, built bundle and isolated Preview D1 health HTTP 200. Website Studio lazy chunk gzip **134.00 KiB / 350 KiB**.
+- Structural DOM-order assertions are CI-verified. This workflow does not run a real browser or keyboard traversal, so Step 42 remains IN PROGRESS until rendered focus order is evidenced. Production untouched; PR #13 open/draft/unmerged; no paid resources.
