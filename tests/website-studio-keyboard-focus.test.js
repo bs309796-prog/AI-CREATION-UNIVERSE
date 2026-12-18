@@ -7,7 +7,7 @@ const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.ur
 test("Website Studio workspace focus styling overrides inline section-selection outlines", () => {
   assert.match(
     source,
-    /\.website-studio-workspace :is\(button, a\[href\], input:not\(\[type="hidden"\]\), select, textarea, summary, audio\[controls\], video\[controls\], \[contenteditable="true"\], \[role="button"\], \[role="tab"\], \[tabindex\]\):focus-visible \{ outline: 3px solid #facc15 !important; outline-offset: 3px !important; \}/
+    /\.website-studio-workspace :is\(button, a\[href\], input:not\(\[type="hidden"\]\), select, textarea, summary, audio\[controls\], video\[controls\], \[contenteditable="true"\], \[role="button"\], \[role="tab"\], \[tabindex\]\):focus-visible \{ outline: 3px solid #facc15 !important; outline-offset: 3px !important; scroll-margin: 8px; \}/
   );
   assert.match(source, /outline: activePage\?\.id === page\.id && activeSectionId === section\.id \? "2px solid #2563eb" : "none"/);
 });
