@@ -28,6 +28,7 @@ test("Website Studio workspace exposes a high-contrast visible keyboard focus in
   }
   assert.match(declarations, /outline:\s*3px\s+solid\s+#facc15\s*!important/i);
   assert.match(declarations, /outline-offset:\s*3px\s*!important/i);
+  assert.match(declarations, /scroll-margin:\s*8px/i);
 });
 
 test("generated websites keep a visible keyboard focus indicator", () => {
@@ -36,6 +37,7 @@ test("generated websites keep a visible keyboard focus indicator", () => {
   assert.match(rule[1], /:focus-visible\s*\{/);
   assert.match(rule[1], /outline:\s*3px\s+solid\s+#0b63ce\s*!important/i);
   assert.match(rule[1], /outline-offset:\s*3px\s*!important/i);
+  assert.match(rule[1], /scroll-margin:\s*8px/i);
 });
 
 test("Website Studio injects keyboard focus CSS into generated Preview, publish and export HTML", () => {
