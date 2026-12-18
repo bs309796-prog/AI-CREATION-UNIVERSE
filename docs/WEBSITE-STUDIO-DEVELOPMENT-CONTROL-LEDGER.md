@@ -3282,3 +3282,13 @@ At the end of every session append:
 - Vite production asset build succeeded; Website Studio lazy chunk gzip 130.45 KiB / 350 KiB target. Isolated Preview smoke passed; Preview API/D1 health HTTP 200.
 - **WS-MICRO-040 remains IN PROGRESS / NOT DONE.** Automated source tests do not establish real browser focus order, Android file-picker focus restoration, or actual TalkBack announcements; those still require runtime/device acceptance.
 - No merge to main, production deployment, Production D1/config/secrets/DNS change, Nexus change, or paid resource use. PR #13 remains unmerged; strict ₹0 preserved.
+
+
+## WS-MICRO-040 — corrected exact-head verification (2026-12-18 IST)
+
+- The initial CI run for the new focus changes exposed one stale assertion in the existing Owner Key focus-trap test (722 passed, 1 failed); no production/main change occurred. Updated that test to assert the document-capture listeners actually implemented.
+- Exact tested source commit: `a9c672b2c538cd73edbb859edc7487b2c7d807bc`.
+- Exact-head GitHub Actions run [50099199347](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50099199347) — SUCCESS; **723 tests passed, 0 failed, 0 skipped**.
+- Production asset build succeeded; Website Studio lazy chunk gzip 130.45 KiB / 350 KiB target. Isolated Cloudflare Preview smoke passed; Preview API health HTTP 200 and Preview D1 isolation check passed.
+- **WS-MICRO-040 remains IN PROGRESS / NOT DONE.** CI tests verify source contracts, not actual browser focus order, Android native file-picker focus restoration/cancel behavior, rendered accessibility tree, or TalkBack announcements. Those still require real runtime/device acceptance.
+- Main/production, Production D1/config/secrets/DNS, Nexus, and paid resources remain untouched; strict ₹0 preserved.
