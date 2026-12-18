@@ -96,6 +96,71 @@ try {
   if (await mediaToggle.getAttribute("aria-expanded") !== "true") throw new Error("Media Library expanded state was not announced after opening.");
   await page.keyboard.press("Enter");
   if (await mediaToggle.getAttribute("aria-expanded") !== "false") throw new Error("Media Library collapsed state was not announced after closing.");
+  const contrastAudit = await page.evaluate(() => {
+    const parse = value => {
+      const match = value.match(/rgba?\\(([^)]+)\\)/);
+      if (!match) return null;
+      const parts = match[1].split(",").map(part => Number.parseFloat(part.trim()));
+      return { r: parts[0], g: parts[1], b: parts[2], a: parts.length > 3 ? parts[3] : 1 };
+    };
+    const composite = (front, back) => ({
+      r: front.r * front.a + back.r * (1 - front.a),
+      g: front.g * front.a + back.g * (1 - front.a),
+      b: front.b * front.a + back.b * (1 - front.a),
+      a: 1
+    });
+    const luminance = color => {
+      const channel = value => {
+        const normalized = value / 255;
+        return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * channel(color.r) + 0.7152 * channel(color.g) + 0.0722 * channel(color.b);
+    };
+    const ratio = (a, b) => {
+      const values = [luminance(a), luminance(b)].sort((x, y) => y - x);
+      return (values[0] + 0.05) / (values[1] + 0.05);
+    };
+    const effectiveBackground = element => {
+      let current = element;
+      while (current) {
+        const color = parse(getComputedStyle(current).backgroundColor);
+        if (color && color.a > 0) return color;
+        current = current.parentElement;
+      }
+      return parse("rgb(255, 255, 255)");
+    };
+    const workspace = document.querySelector(".website-studio-workspace");
+    const controls = Array.from(workspace.querySelectorAll("button:enabled, input:not([type='hidden']), select, textarea"))
+      .filter(element => element.checkVisibility());
+    const failures = [];
+    for (const element of controls) {
+      const text = parse(getComputedStyle(element).color);
+      const background = effectiveBackground(element);
+      if (text && background && ratio(text, background) < 4.5) {
+        failures.push({ control: element.getAttribute("aria-label") || element.innerText?.trim() || element.id || element.tagName, contrast: Number(ratio(text, background).toFixed(2)) });
+      }
+    }
+    const focusButton = workspace.querySelector(".ws-studio-toolbar button:enabled");
+    const focusStyle = getComputedStyle(focusButton);
+    const outline = parse(focusStyle.outlineColor);
+    const darkSurface = parse("rgb(8, 20, 38)");
+    const shadowMatch = focusStyle.boxShadow.match(/rgba?\\([^)]+\\)/);
+    const shadow = shadowMatch ? parse(shadowMatch[0]) : null;
+    const white = parse("rgb(255, 255, 255)");
+    const shadowOnWhite = shadow ? composite(shadow, white) : null;
+    return {
+      controlFailures: failures,
+      focusOutlineOnDark: outline ? Number(ratio(outline, darkSurface).toFixed(2)) : 0,
+      focusShadowOnWhite: shadowOnWhite ? Number(ratio(shadowOnWhite, white).toFixed(2)) : 0
+    };
+  });
+  if (contrastAudit.controlFailures.length ||
+      contrastAudit.focusOutlineOnDark < 3 ||
+      contrastAudit.focusShadowOnWhite < 3) {
+    throw new Error("Website Studio contrast audit failed: " + JSON.stringify(contrastAudit));
+  }
+  console.log("PASS: visible control text meets 4.5:1; focus outline/shadow provide at least 3:1 on dark/light surfaces.");
+
   console.log("PASS: toolbar group, accessible button names, ARIA references and expanded states.");
 
   const start = toolbar.locator("button:not([disabled])").first();
