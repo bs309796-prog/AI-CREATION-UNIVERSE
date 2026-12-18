@@ -210,13 +210,13 @@ try {
   console.log("PASS: Pages Manager Enter selection, page aria-current, section Enter selection, Ctrl+Space multi-select and live count.");
 
   const pageOrderBefore = await pageButtons.allTextContents();
-  await page.getByRole("button", { name: "Move page Home down" }).focus();
+  await page.locator('.studio-page-row button[aria-label="Move page Home down"]').focus();
   await page.keyboard.press("Enter");
   const pageOrderAfterDown = await pageButtons.allTextContents();
   if (pageOrderAfterDown[0]?.includes("Home") || !pageOrderAfterDown[1]?.includes("Home")) {
     throw new Error("Keyboard Move page down did not reorder Home after the second page.");
   }
-  await page.getByRole("button", { name: "Move page Home up" }).focus();
+  await page.locator('.studio-page-row button[aria-label="Move page Home up"]').focus();
   await page.keyboard.press("Enter");
   const pageOrderRestored = await pageButtons.allTextContents();
   if (!pageOrderRestored[0]?.includes("Home") || pageOrderBefore.length !== pageOrderRestored.length) {
@@ -225,13 +225,13 @@ try {
 
   const sectionNames = page.locator(".studio-section-row .studio-section-name");
   const sectionOrderBefore = await sectionNames.allTextContents();
-  await page.getByRole("button", { name: "Move hero section down" }).focus();
+  await page.locator('.studio-section-row button[aria-label="Move hero section down"]').focus();
   await page.keyboard.press("Enter");
   const sectionOrderAfterDown = await sectionNames.allTextContents();
   if (sectionOrderAfterDown[0]?.includes("HERO") || !sectionOrderAfterDown[1]?.includes("HERO")) {
     throw new Error("Keyboard Move section down did not reorder the first section.");
   }
-  await page.getByRole("button", { name: "Move hero section up" }).focus();
+  await page.locator('.studio-section-row button[aria-label="Move hero section up"]').focus();
   await page.keyboard.press("Enter");
   const sectionOrderRestored = await sectionNames.allTextContents();
   if (!sectionOrderRestored[0]?.includes("HERO") || sectionOrderBefore.length !== sectionOrderRestored.length) {
