@@ -2080,3 +2080,12 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Extended `tests/website-studio-keyboard-focus.test.js` to assert the editor's actual live-preview region follows Pages Manager and Layers/Structure in DOM source order, and that the rendered website iframe is nested in that region with an accessible title.
 - Test commit: `c891d5200dae27721cd606856d8bc026c5f971ab`.
 - This adds source-contract coverage for the editor's live canvas, but does not replace rendered browser keyboard traversal. Await exact-head CI; Step 42 remains IN PROGRESS. Production untouched.
+
+
+### 2026-12-18 — Website Studio sequential pointer reconciliation and WS-MICRO-042 CI
+
+- Owner explicitly confirmed WS-MICRO-040 and WS-MICRO-041 complete; aligned this operational record with the canonical 271-step plan.
+- Last completed: WS-MICRO-041. Current/next: WS-MICRO-042 — Verify logical focus order across toolbar, canvas, layers and dialogs.
+- WS-MICRO-042 source-order regression expansion: commit c891d5200dae27721cd606856d8bc026c5f971ab; latest docs HEAD a85f8137cfbfb9bcd2a50dfce5fe7859fcf65d48; GitHub Actions run 50203782872 SUCCESS (tests, build, authenticated Preview smoke).
+- Limitation: test asserts source/DOM markup ordering; it does not prove rendered-browser keyboard traversal. WS-MICRO-042 remains IN PROGRESS pending browser-level Tab/Shift+Tab evidence.
+- ₹0. No Production/main merge/deploy, Production D1, secrets, DNS, paid services or Nexus changes.
