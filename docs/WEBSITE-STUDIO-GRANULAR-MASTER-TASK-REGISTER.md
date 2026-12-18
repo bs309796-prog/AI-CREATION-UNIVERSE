@@ -2821,3 +2821,8 @@ For every task update, record:
 - Exact-head Actions run [50203176512](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50203176512) on `10d65c733c608fb377c33bc426b3359e8ce90edc`: **SUCCESS**; 729/729 regression tests passed, 0 failed; Vite build passed; authenticated Preview smoke passed (app shell, built bundle, isolated Preview D1 health HTTP 200).
 - Website Studio lazy chunk gzip: 134.00 KiB / 350 KiB budget.
 - CI verifies the source-order regression assertions only. Rendered browser keyboard traversal is not run by this workflow; keep WS-MICRO-042 IN PROGRESS pending runtime evidence. No production deployment or PR merge.
+
+
+### 2026-12-18 — WS-MICRO-042 live canvas coverage expanded
+- Extended the keyboard-focus regression test to include the editor live-preview panel and its titled rendered-website iframe after the Pages Manager and Layers tree.
+- Commit: `c891d5200dae27721cd606856d8bc026c5f971ab`. Await exact-head CI; rendered browser keyboard traversal remains the completion gate. Production untouched.
