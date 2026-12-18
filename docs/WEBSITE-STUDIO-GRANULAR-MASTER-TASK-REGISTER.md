@@ -2808,3 +2808,10 @@ For every task update, record:
 - Started the authoritative next micro-step after Step 41. Added structural regression test for Preview navigation/canvas and editor toolbar/dialog/page-manager/layers DOM order; existing tests also prohibit positive tabIndex and verify Owner Key dialog Tab trapping.
 - Commit: `1318e369db5944619a6edd617dcbbb3d8514ac23`.
 - Status: IN PROGRESS pending CI and real rendered keyboard traversal; do not mark complete from source-order assertions alone. Production remains untouched.
+
+
+### 2026-12-18 — Owner confirmation: Website Studio Steps 40 and 41 COMPLETE
+- The owner explicitly confirmed that **Step 40 (keyboard navigation/accessibility checkpoint)** and **Step 41 (visible focus indicator on every interactive control)** are both COMPLETE.
+- Progress tracking is closed for Steps 40 and 41. Do not reopen, repeat, or block continuation on these steps unless the owner later requests it.
+- Earlier technical evidence and caveats remain preserved as historical records; this confirmation does not rewrite them or invent additional browser/device test evidence.
+- Continue from **Step 42 — “Verify logical focus order across toolbar, canvas, layers and dialogs.”**
