@@ -168,12 +168,17 @@ test("Website Studio preserves logical DOM focus order for preview, editor toolb
   const ownerDialog = source.indexOf('role="dialog" aria-modal="true" aria-labelledby="owner-key-reentry-title"');
   const pagesManager = source.indexOf('id="ws-pages-manager-heading"');
   const layersTree = source.indexOf('<section className="studio-layers-tree"');
+  const livePreview = source.indexOf('<div className="studio-preview-panel"');
+  const renderedCanvas = source.indexOf('<iframe', livePreview);
 
   assert.ok(previewNav >= 0 && previewCanvas > previewNav, "Preview navigation must precede its canvas in DOM order");
   assert.ok(editorToolbar > previewCanvas, "editor toolbar must follow the separate Preview-mode markup");
   assert.ok(ownerDialog > editorToolbar, "editor dialogs must follow the toolbar in DOM order");
   assert.ok(pagesManager > ownerDialog, "page manager must follow the dialog region in editor DOM order");
   assert.ok(layersTree > pagesManager, "layers tree must follow the page manager in editor DOM order");
+  assert.ok(livePreview > layersTree, "live canvas preview must follow the page and layers managers in editor DOM order");
+  assert.ok(renderedCanvas > livePreview, "rendered website iframe must be nested in the live preview region");
+  assert.match(source, /<iframe[\s\S]*?title="Rendered website preview"/);
   assert.match(source, /role="dialog" aria-modal="true" aria-labelledby="owner-key-reentry-title"/);
   assert.match(source, /if \(event\.key !== "Tab"\) return/);
 });
