@@ -4719,12 +4719,16 @@ export default function WebsiteStudio({ onBack }) {
         .website-studio-workspace label { display: block; font-size: 15px; font-weight: 700; margin: 10px 0 4px; }
         .website-studio-workspace input, .website-studio-workspace textarea,
         .website-studio-workspace select { font-size: 16px; color: #111827; background: #fff; }
-        .website-studio-workspace button { min-width: 44px; min-height: 44px; touch-action: manipulation; }
+        .website-studio-workspace button { touch-action: manipulation; }
         .website-studio-workspace :is(button, a[href], input:not([type="hidden"]), select, textarea, summary, audio[controls], video[controls], [contenteditable="true"], [role="button"], [role="tab"], [tabindex]):focus-visible { outline: 3px solid #facc15 !important; outline-offset: 3px !important; scroll-margin: 8px; }
         .website-studio-workspace .studio-panel { min-width: 0; width: 100%; padding: 18px; border: 1px solid #64748b; border-radius: 14px; background: rgba(15,23,42,.96); }
         .website-studio-workspace .studio-columns { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 18px; align-items: start; }
         .website-studio-workspace .studio-section-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: stretch; }
         .website-studio-workspace .studio-section-row button { min-width: 44px; }
+        .website-studio-workspace .studio-page-row > button:not(:first-child),
+        .website-studio-workspace .studio-section-row > button:not(.studio-section-name) { flex: 0 0 44px; min-width: 44px; }
+        .website-studio-workspace .studio-layers-tree button,
+        .website-studio-workspace .studio-multi-select-toolbar button { min-width: 44px; min-height: 44px; }
         .website-studio-workspace .studio-section-row .studio-section-name { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: left; }
         @media (max-width: 900px) {
           .website-studio-workspace { padding: 12px !important; }
@@ -5372,7 +5376,7 @@ export default function WebsiteStudio({ onBack }) {
                 return (
                   <li key={page.id} style={{ margin: "4px 0" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                      <button type="button" style={{ ...buttonStyle, minWidth: 30 }} aria-label={expanded ? `Collapse page ${page.title}` : `Expand page ${page.title}`} aria-expanded={expanded}
+                      <button type="button" style={{ ...buttonStyle, minWidth: 44 }} aria-label={expanded ? `Collapse page ${page.title}` : `Expand page ${page.title}`} aria-expanded={expanded}
                         onClick={() => setCollapsedLayerPageIds(current => expanded ? [...current, page.id] : current.filter(id => id !== page.id))}>{expanded ? "▾" : "▸"}</button>
                       <button type="button" style={{ ...buttonStyle, flex: 1, textAlign: "left", background: activePage?.id === page.id ? "#ede9fe" : "#fff" }} aria-current={activePage?.id === page.id ? "page" : undefined}
                         onClick={() => { setActivePageId(page.id); setActiveSectionId(null); setSelectedSectionIds([]); }}>📄 {page.title} <small>({page.sections.length})</small></button>
