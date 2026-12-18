@@ -22,6 +22,15 @@ try {
 
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
   const page = await browser.newPage();
+  await page.addInitScript(() => {
+    localStorage.setItem("acu-website-cloud-project-index", JSON.stringify([{
+      projectId: "00000000-0000-4000-8000-000000000042",
+      ownerKey: "A".repeat(43),
+      projectName: "CI-only keyboard test",
+      websiteName: "Temporary Test Site",
+      updatedAt: new Date().toISOString()
+    }]));
+  });
   await page.goto(origin, { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Website Studio" }).click();
   const toolbar = page.locator(".ws-studio-toolbar");
@@ -55,6 +64,40 @@ try {
 
   console.log("PASS: real Chromium Tab traversal reached Pages Manager, Layers and Live Preview in logical order.");
   console.log("Observed after toolbar: " + visited.join(" → "));
+
+  const cloudProjects = page.getByRole("button", { name: /My Cloud Projects/ });
+  await cloudProjects.click();
+  const openDialog = page.getByRole("button", { name: "Verify Owner Key" });
+  await openDialog.click();
+  const dialog = page.getByRole("dialog", { name: "Verify Website Owner Key" });
+  await dialog.waitFor({ state: "visible" });
+  const keyInput = dialog.locator("#owner-key-reentry-input");
+  await keyInput.fill("ci-only-placeholder-not-a-real-owner-key");
+  if (await page.evaluate(() => document.activeElement?.id) !== "owner-key-reentry-input") {
+    throw new Error("Owner Key dialog did not place initial focus in its input.");
+  }
+
+  await page.keyboard.press("Tab");
+  if (!(await dialog.getByRole("button", { name: "Verify Owner Key" }).evaluate(element => element === document.activeElement))) {
+    throw new Error("Tab did not move from Owner Key input to Verify button.");
+  }
+  await page.keyboard.press("Tab");
+  if (!(await dialog.getByRole("button", { name: "Cancel" }).evaluate(element => element === document.activeElement))) {
+    throw new Error("Tab did not move to Owner Key dialog Cancel button.");
+  }
+  await page.keyboard.press("Tab");
+  if (await page.evaluate(() => document.activeElement?.id) !== "owner-key-reentry-input") {
+    throw new Error("Tab escaped the end of the Owner Key dialog instead of wrapping to its first control.");
+  }
+  await page.keyboard.press("Shift+Tab");
+  if (!(await dialog.getByRole("button", { name: "Cancel" }).evaluate(element => element === document.activeElement))) {
+    throw new Error("Shift+Tab escaped the start of the Owner Key dialog instead of wrapping to its last control.");
+  }
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  if (!(await openDialog.evaluate(element => element === document.activeElement))) {
+    throw new Error("Closing Owner Key dialog did not restore focus to its invoking control.");
+  }
+  console.log("PASS: Owner Key dialog initial focus, Tab/Shift+Tab containment and return focus.");
 } finally {
   if (browser) await browser.close();
   server.kill("SIGTERM");
