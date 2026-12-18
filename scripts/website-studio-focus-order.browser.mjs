@@ -98,7 +98,7 @@ try {
   if (await mediaToggle.getAttribute("aria-expanded") !== "false") throw new Error("Media Library collapsed state was not announced after closing.");
   const contrastAudit = await page.evaluate(() => {
     const parse = value => {
-      const match = value.match(/rgba?\\(([^)]+)\\)/);
+      const match = value.match(/rgba?\(([^)]+)\)/);
       if (!match) return null;
       const parts = match[1].split(",").map(part => Number.parseFloat(part.trim()));
       return { r: parts[0], g: parts[1], b: parts[2], a: parts.length > 3 ? parts[3] : 1 };
@@ -144,7 +144,7 @@ try {
     const focusStyle = getComputedStyle(focusButton);
     const outline = parse(focusStyle.outlineColor);
     const darkSurface = parse("rgb(8, 20, 38)");
-    const shadowMatch = focusStyle.boxShadow.match(/rgba?\\([^)]+\\)/);
+    const shadowMatch = focusStyle.boxShadow.match(/rgba?\([^)]+\)/);
     const shadow = shadowMatch ? parse(shadowMatch[0]) : null;
     const white = parse("rgb(255, 255, 255)");
     const shadowOnWhite = shadow ? composite(shadow, white) : null;
