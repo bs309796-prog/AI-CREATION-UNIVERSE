@@ -2132,3 +2132,11 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - GitHub Actions run `50205783263` completed SUCCESS on development branch `website-studio-step1-editor-accessibility`, HEAD `7ad448b360177748e111da8a14fd70ba04b6482b`: 729/729 regression tests passed; Vite production build passed; Chromium printed PASS for page/section keyboard selection, page current state, multi-select state and live count, alongside all previous focus-order/disclosure/dialog/code-editor checks; authenticated Cloudflare Preview smoke passed including isolated Preview D1 health HTTP 200.
 - WS-MICRO-045 is complete. Last completed: WS-MICRO-045. Current/next: WS-MICRO-046 — Verify keyboard alternatives for drag/drop reorder.
 - ₹0; no Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid infrastructure or Nexus changes. PR #13 remains open/draft/unmerged.
+
+
+### 2026-12-18 — WS-MICRO-046 VERIFIED COMPLETE; advance to WS-MICRO-047
+
+- Extended rendered Chromium acceptance to exercise the labelled Pages Manager “Move page Home down/up” buttons and Section Manager “Move hero section down/up” buttons using keyboard focus plus Enter. The test verifies each reorder actually changes the list order and the inverse control restores the original order. This is real interaction evidence for keyboard alternatives to drag-and-drop, not only source assertions.
+- GitHub Actions run `50206335510` completed SUCCESS on development branch `website-studio-step1-editor-accessibility`, HEAD `96a00e4754c9f48b302bb2c1153b74496d1ccf05`: 729/729 regression tests passed; Vite production build passed; Chromium printed PASS for page and section keyboard reorder and restoration, alongside focus order, disclosure/no-trap, Code Editor/native select, Owner Key dialog, selection state and native confirmation focus checks; authenticated Cloudflare Preview smoke passed including isolated Preview D1 health HTTP 200.
+- WS-MICRO-046 is complete. Last completed: WS-MICRO-046. Current/next: WS-MICRO-047 — Verify Ctrl/Cmd multi-select behavior and announcement.
+- ₹0; no Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid infrastructure or Nexus changes. PR #13 remains open/draft/unmerged.
