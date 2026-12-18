@@ -143,7 +143,7 @@ try {
   await page.keyboard.press("Space");
   if (await quickDetails.evaluate(element => element.open)) throw new Error("Space did not close the Quick Start disclosure.");
 
-  const toolDetails = page.locator("details").nth(1);
+  const toolDetails = page.locator("details").filter({ hasText: "Tool guide: what each Website Studio control does" });
   const toolSummary = toolDetails.locator("summary");
   const toolbarHelp = page.locator("#ws-toolbar-help");
   const hasToolbarHelpReference = () => page.evaluate(() =>
@@ -152,16 +152,17 @@ try {
     )
   );
   if (await toolDetails.evaluate(element => element.open) ||
-      await toolbarHelp.evaluate(element => element.getClientRects().length > 0) ||
+      await toolbarHelp.isVisible() ||
       await hasToolbarHelpReference()) {
-    throw new Error("Collapsed Tool Guide content is visible or referenced as a description.");
+    const debugState = await toolDetails.evaluate(element => ({ open: element.open, summary: element.querySelector("summary")?.textContent, helpVisible: document.getElementById("ws-toolbar-help")?.checkVisibility(), describedByRefs: Array.from(document.querySelectorAll("[aria-describedby]")).filter(node => (node.getAttribute("aria-describedby") || "").split(/\\s+/).includes("ws-toolbar-help")).length }));
+    throw new Error("Collapsed Tool Guide content is visible or referenced as a description: " + JSON.stringify(debugState));
   }
   const diagnosticsDetails = page.locator("details").nth(2);
   const diagnosticsSummary = diagnosticsDetails.locator("summary");
   await toolSummary.focus();
   await page.keyboard.press("Enter");
   if (!(await toolDetails.evaluate(element => element.open)) ||
-      !(await toolbarHelp.evaluate(element => element.getClientRects().length > 0))) {
+      !(await toolbarHelp.isVisible())) {
     throw new Error("Tool Guide content did not become visible when its disclosure opened.");
   }
   await page.keyboard.press("Tab");
