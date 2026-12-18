@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (18 December 2026):** Last completed `WS-MICRO-051`; current active `WS-MICRO-052`; next unchecked `WS-MICRO-052`; plan branch `acu-master-audit-2026-12-14`.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (18 December 2026):** Last completed `WS-MICRO-052`; current active `WS-MICRO-053`; next unchecked `WS-MICRO-053`; plan branch `acu-master-audit-2026-12-14`.
 
 **WS-MICRO-040 progress note (17 December 2026):** Static source review recorded in `docs/WEBSITE-STUDIO-KEYBOARD-NAVIGATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk` (commit `a23f21f56a715b554a1652deaac15c0726b675dd`). Native disclosure/toolbar/form controls and keyboard alternatives were inspected; actual browser Tab/Shift+Tab traversal, focus visibility, file-picker return focus and no-trap behavior have not been tested. Keep WS-MICRO-040 IN PROGRESS and do not advance the pointer until runtime evidence exists. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
@@ -109,7 +109,7 @@
 - [x] WS-MICRO-049 — Verify screen-reader names, roles, states and descriptions for toolbar controls.
 - [x] WS-MICRO-050 — Verify collapsed Tool Guide content is not referenced as visible description.
 - [x] WS-MICRO-051 — Verify form labels, instructions, errors and required-state announcements.
-- [ ] WS-MICRO-052 — Verify color contrast for text, controls, focus and status indicators.
+- [x] WS-MICRO-052 — Verify color contrast for text, controls, focus and status indicators.
 - [ ] WS-MICRO-053 — Verify zoom/reflow at 200% and narrow viewport.
 - [ ] WS-MICRO-054 — Verify touch targets meet the 44px target rule where applicable.
 - [ ] WS-MICRO-055 — Verify touch alternatives for every drag-only operation.
@@ -888,4 +888,13 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Browser acceptance verified the Owner Key field is required, invalid while empty, has a non-empty native validation message, `reportValidity()` returns false, and the linked instruction text describes the original private Owner Key. The test uses only a synthetic CI placeholder and never submits it.
 - GitHub Actions run `50208979446` completed SUCCESS on development branch `website-studio-step1-editor-accessibility`, HEAD `895dc0e7f1318fadb027b6ad0c4fb07b08bfd8af`: 729/729 regression tests passed; Vite production build passed; Chromium printed PASS for the 56-control form audit and required/native-error instruction association, plus all prior accessibility checks; authenticated Cloudflare Preview smoke passed including isolated Preview D1 health HTTP 200.
 - WS-MICRO-051 is complete. Last completed: WS-MICRO-051. Current/next: WS-MICRO-052 — Verify color contrast for text, controls, focus and status indicators.
+- ₹0; no Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid infrastructure or Nexus changes. PR #13 remains open/draft/unmerged.
+
+
+### 2026-12-18 — WS-MICRO-052 VERIFIED COMPLETE; advance to WS-MICRO-053
+
+- Added rendered Chromium WCAG contrast calculations for visible Website Studio control text (minimum 4.5:1), accounting for translucent ancestor surfaces and gradient color stops. The test also verifies the cyan focus outline against a dark surface and the dark focus shadow ring against a white surface (each minimum 3:1).
+- Checked all four live feedback palette surfaces (error, warning, success and info): status text/background contrast is at least 4.5:1 and each status surface remains distinguishable from the dark workspace at 3:1 or better. Actual reorder status regions are also checked at runtime for text/surface contrast while preserving the single polite/atomic live-region contract.
+- GitHub Actions run `50210066931` completed SUCCESS on development branch `website-studio-step1-editor-accessibility`, HEAD `8f66dcb0991a5f1bd93e2ec55020c963cea32f11`: 729/729 regression tests passed; Vite production build passed; Chromium printed PASS for control text, focus ring and status contrast; authenticated Cloudflare Preview smoke passed including isolated Preview D1 health HTTP 200.
+- WS-MICRO-052 is complete. Last completed: WS-MICRO-052. Current/next: WS-MICRO-053 — Verify zoom/reflow at 200% and narrow viewport.
 - ₹0; no Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid infrastructure or Nexus changes. PR #13 remains open/draft/unmerged.
