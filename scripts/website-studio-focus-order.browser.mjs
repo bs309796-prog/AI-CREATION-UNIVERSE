@@ -96,6 +96,7 @@ try {
   if (await mediaToggle.getAttribute("aria-expanded") !== "true") throw new Error("Media Library expanded state was not announced after opening.");
   await page.keyboard.press("Enter");
   if (await mediaToggle.getAttribute("aria-expanded") !== "false") throw new Error("Media Library collapsed state was not announced after closing.");
+  await toolbar.locator("button:enabled").first().focus();
   const contrastAudit = await page.evaluate(() => {
     const parse = value => {
       const match = value.match(/rgba?\(([^)]+)\)/);
@@ -121,13 +122,18 @@ try {
       return (values[0] + 0.05) / (values[1] + 0.05);
     };
     const effectiveBackground = element => {
+      const layers = [];
       let current = element;
       while (current) {
         const color = parse(getComputedStyle(current).backgroundColor);
-        if (color && color.a > 0) return color;
+        if (color && color.a > 0) layers.push(color);
         current = current.parentElement;
       }
-      return parse("rgb(255, 255, 255)");
+      let background = parse("rgb(255, 255, 255)");
+      for (let index = layers.length - 1; index >= 0; index -= 1) {
+        background = composite(layers[index], background);
+      }
+      return background;
     };
     const workspace = document.querySelector(".website-studio-workspace");
     const controls = Array.from(workspace.querySelectorAll("button:enabled, input:not([type='hidden']), select, textarea"))
