@@ -2826,3 +2826,12 @@ For every task update, record:
 ### 2026-12-18 — WS-MICRO-042 live canvas coverage expanded
 - Extended the keyboard-focus regression test to include the editor live-preview panel and its titled rendered-website iframe after the Pages Manager and Layers tree.
 - Commit: `c891d5200dae27721cd606856d8bc026c5f971ab`. Await exact-head CI; rendered browser keyboard traversal remains the completion gate. Production untouched.
+
+
+### 2026-12-18 — Website Studio sequential pointer reconciliation and WS-MICRO-042 CI
+
+- Owner explicitly confirmed WS-MICRO-040 and WS-MICRO-041 complete; aligned this operational record with the canonical 271-step plan.
+- Last completed: WS-MICRO-041. Current/next: WS-MICRO-042 — Verify logical focus order across toolbar, canvas, layers and dialogs.
+- WS-MICRO-042 source-order regression expansion: commit c891d5200dae27721cd606856d8bc026c5f971ab; latest docs HEAD a85f8137cfbfb9bcd2a50dfce5fe7859fcf65d48; GitHub Actions run 50203782872 SUCCESS (tests, build, authenticated Preview smoke).
+- Limitation: test asserts source/DOM markup ordering; it does not prove rendered-browser keyboard traversal. WS-MICRO-042 remains IN PROGRESS pending browser-level Tab/Shift+Tab evidence.
+- ₹0. No Production/main merge/deploy, Production D1, secrets, DNS, paid services or Nexus changes.
