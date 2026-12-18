@@ -148,7 +148,7 @@ try {
   const toolbarHelp = page.locator("#ws-toolbar-help");
   const hasToolbarHelpReference = () => page.evaluate(() =>
     Array.from(document.querySelectorAll("[aria-describedby]")).some(element =>
-      (element.getAttribute("aria-describedby") || "").split(/\\s+/).includes("ws-toolbar-help")
+      (element.getAttribute("aria-describedby") || "").split(/\s+/).includes("ws-toolbar-help")
     )
   );
   if (await toolDetails.evaluate(element => element.open) ||
