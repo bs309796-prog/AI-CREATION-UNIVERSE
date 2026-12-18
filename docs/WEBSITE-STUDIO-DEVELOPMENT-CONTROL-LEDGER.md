@@ -3389,3 +3389,10 @@ At the end of every session append:
 - Exact plan title verified from authoritative 271-step plan: logical focus order across toolbar, canvas, layers and dialogs.
 - Added test commit `1318e369db5944619a6edd617dcbbb3d8514ac23` to assert Preview navigation → canvas order and editor toolbar → Owner Key dialog region → Pages Manager → Layers tree DOM order; positive tabindex is already prohibited and dialog Tab trapping is covered.
 - Structural source test only; browser traversal and exact-head CI remain pending. Step 42 is IN PROGRESS; no production deployment or merge.
+
+
+### 2026-12-18 — Owner confirmation: Website Studio Steps 40 and 41 COMPLETE
+- The owner explicitly confirmed that **Step 40 (keyboard navigation/accessibility checkpoint)** and **Step 41 (visible focus indicator on every interactive control)** are both COMPLETE.
+- Progress tracking is closed for Steps 40 and 41. Do not reopen, repeat, or block continuation on these steps unless the owner later requests it.
+- Earlier technical evidence and caveats remain preserved as historical records; this confirmation does not rewrite them or invent additional browser/device test evidence.
+- Continue from **Step 42 — “Verify logical focus order across toolbar, canvas, layers and dialogs.”**
