@@ -2853,3 +2853,11 @@ For every task update, record:
 - GitHub Actions run `50204512708` completed SUCCESS on development branch `website-studio-step1-editor-accessibility`, HEAD `9c37612425972eff9addfa45212592d34cdc8bce`: 729/729 tests passed; Vite production build passed; Chromium focus-order and Owner Key dialog checks both printed PASS; authenticated Cloudflare Preview smoke passed including isolated Preview D1 health HTTP 200.
 - This closes WS-MICRO-042 with rendered-browser evidence. Last completed: WS-MICRO-042. Current/next: WS-MICRO-043 — Verify focus returns to invoking control after dialogs close (broader dialog coverage remains a separate step).
 - Strict ₹0; no production deployment, main merge, Production D1 write, secret/DNS change, paid infrastructure or Nexus change. PR #13 remains open/draft/unmerged.
+
+
+### 2026-12-18 — WS-MICRO-043 VERIFIED COMPLETE; advance to WS-MICRO-044
+
+- Extended the headless Chromium test to verify focus after both custom and native dialogs close. Owner Key dialog: initial focus in input, Tab/Shift+Tab containment, Cancel closes and restores focus to the exact invoking Verify Owner Key button. Native destructive confirmation: the test adds a second temporary page, opens Delete page Home confirmation, dismisses it, and verifies focus remains on the invoking Delete page control. All test-only data is local to the CI browser; the placeholder Owner Key is not submitted and the destructive action is dismissed.
+- Final GitHub Actions run `50205164100` completed SUCCESS on development branch `website-studio-step1-editor-accessibility`, HEAD `fed337ef6cfea896fa5b1807c1185a602ab42886`: 729/729 regression tests passed; Vite production build passed; Chromium printed PASS for logical Toolbar → Pages → Layers → Canvas traversal, Owner Key dialog initial/contained/restored focus, and native confirmation focus preservation; authenticated Cloudflare Preview smoke passed including isolated Preview D1 health HTTP 200.
+- WS-MICRO-043 is complete. Last completed: WS-MICRO-043. Current/next: WS-MICRO-044 — Verify no keyboard trap in disclosures, menus, dialogs or code editor.
+- ₹0; no Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid infrastructure or Nexus changes. PR #13 remains open/draft/unmerged.
