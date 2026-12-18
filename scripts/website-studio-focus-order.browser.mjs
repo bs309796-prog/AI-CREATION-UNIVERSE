@@ -82,8 +82,9 @@ try {
   await page.keyboard.press("Space");
   if (await quickDetails.evaluate(element => element.open)) throw new Error("Space did not close the Quick Start disclosure.");
 
-  const toolSummary = page.locator("details").filter({ hasText: "Tool guide: what each Website Studio control does" }).locator("summary");
-  const diagnosticsDetails = page.locator("details").filter({ hasText: "Performance and privacy-safe diagnostics" });
+  const toolDetails = page.locator("details").nth(1);
+  const toolSummary = toolDetails.locator("summary");
+  const diagnosticsDetails = page.locator("details").nth(2);
   const diagnosticsSummary = diagnosticsDetails.locator("summary");
   await toolSummary.focus();
   await page.keyboard.press("Enter");
