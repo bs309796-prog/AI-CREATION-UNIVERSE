@@ -99,4 +99,5 @@ test("legacy generated websites include a visible keyboard focus indicator", () 
   assert.match(html, /:focus-visible\s*\{/);
   assert.match(html, /outline:\s*3px solid #0b63ce !important/);
   assert.match(html, /outline-offset:\s*3px !important/);
+  assert.match(html, /scroll-margin:\s*8px/);
 });
