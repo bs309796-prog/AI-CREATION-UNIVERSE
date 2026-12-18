@@ -39,7 +39,7 @@ try {
 
   const toolbarAudit = await toolbar.evaluate(element => {
     const referencesResolve = (control, attribute) => (control.getAttribute(attribute) || "")
-      .split(/\\s+/).filter(Boolean).every(id => {
+      .split(/\s+/).filter(Boolean).every(id => {
         const target = document.getElementById(id);
         return Boolean(target && target.textContent.trim());
       });
@@ -49,7 +49,7 @@ try {
       label: element.getAttribute("aria-label"),
       controls: controls.map(button => ({
         name: button.getAttribute("aria-label") || button.innerText.trim() || button.getAttribute("title") ||
-          (button.getAttribute("aria-labelledby") || "").split(/\\s+/).map(id => document.getElementById(id)?.textContent || "").join(" ").trim(),
+          (button.getAttribute("aria-labelledby") || "").split(/\s+/).map(id => document.getElementById(id)?.textContent || "").join(" ").trim(),
         describedByValid: referencesResolve(button, "aria-describedby"),
         labelledByValid: referencesResolve(button, "aria-labelledby"),
         pressed: button.getAttribute("aria-pressed"),
