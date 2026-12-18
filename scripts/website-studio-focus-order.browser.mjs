@@ -100,6 +100,7 @@ try {
   }
   console.log("PASS: Owner Key dialog initial focus, Tab/Shift+Tab containment and return focus.");
   await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: /Add Page/ }).click();
 
   const deleteHome = page.getByRole("button", { name: "Delete page Home" });
   const nativeDialogPromise = page.waitForEvent("dialog").then(async dialog => {
