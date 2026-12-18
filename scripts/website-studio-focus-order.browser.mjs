@@ -186,10 +186,19 @@ try {
   }
   await toolSummary.focus();
   await page.keyboard.press("Space");
-  if (await toolDetails.evaluate(element => element.open) ||
-      await toolbarHelp.evaluate(element => element.getClientRects().length > 0) ||
+  const closedToolGuideState = await toolDetails.evaluate(element => ({
+    open: element.open,
+    summary: element.querySelector("summary")?.textContent,
+    helpVisible: document.getElementById("ws-toolbar-help")?.checkVisibility(),
+    helpDisplay: document.getElementById("ws-toolbar-help") ? getComputedStyle(document.getElementById("ws-toolbar-help")).display : "missing",
+    helpRects: document.getElementById("ws-toolbar-help")?.getClientRects().length,
+    describedByRefs: Array.from(document.querySelectorAll("[aria-describedby]")).filter(node =>
+      (node.getAttribute("aria-describedby") || "").split(/\\s+/).includes("ws-toolbar-help")
+    ).length
+  }));
+  if (closedToolGuideState.open || closedToolGuideState.helpVisible ||
       await hasToolbarHelpReference()) {
-    throw new Error("Collapsed Tool Guide content remained visible or was referenced by aria-describedby.");
+    throw new Error("Collapsed Tool Guide content remained visible or was referenced by aria-describedby: " + JSON.stringify(closedToolGuideState));
   }
   console.log("PASS: native disclosures open/close and keyboard focus enters and exits without trapping.");
   console.log("PASS: collapsed Tool Guide content is hidden and never referenced as a visible description.");
