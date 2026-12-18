@@ -2049,3 +2049,9 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Audited actual custom roles in `WebsiteStudio.jsx`: `button` and `tab` are present; no `switch`, `checkbox`, `radio`, or `menuitem` roles were found, so no unsupported selectors were added.
 - Overflow review found intentional clipping/scroll containers (hero section and visual preview). CSS scroll margin is a mitigation, not proof that outlines cannot be clipped in every rendered layout.
 - Status remains IN PROGRESS until latest CI passes and visual/browser acceptance confirms focus visibility; no production changes.
+
+
+### 2026-12-18 — WS-MICRO-041 CI verification update
+- Latest branch HEAD `76a589e678eb8061bb1efa7cd117851dc061fa91` validated by Actions run `50202535268` (success).
+- Automated regression tests: 728 passed, 0 failed. Production asset build passed. Isolated Cloudflare Preview smoke passed (app shell, built bundle, isolated Preview D1 health). Website Studio lazy chunk gzip: 134.00 kB, below 350 kB budget.
+- This validates code/tests/build/smoke only. Browser visual focus-ring/clipping acceptance is still outstanding; WS-MICRO-041 remains IN PROGRESS, not VERIFIED.
