@@ -239,15 +239,31 @@ try {
   }
   console.log("PASS: Ctrl+click and Ctrl+Space add/remove sections with accurate aria-live selection counts.");
 
+  const assertReorderAnnouncement = async expected => {
+    await page.waitForFunction(value => {
+      const region = document.querySelector("[data-feedback-severity]");
+      return region && region.textContent.trim() === value;
+    }, expected);
+    const regions = page.locator("[data-feedback-severity]");
+    if (await regions.count() !== 1 ||
+        await regions.getAttribute("role") !== "status" ||
+        await regions.getAttribute("aria-live") !== "polite" ||
+        await regions.getAttribute("aria-atomic") !== "true") {
+      throw new Error("Reorder feedback must use exactly one polite, atomic status region.");
+    }
+  };
+
   const pageOrderBefore = await pageButtons.allTextContents();
   await page.locator('.studio-page-row button[aria-label="Move page Home down"]').focus();
   await page.keyboard.press("Enter");
+  await assertReorderAnnouncement("Home moved to position 2 of 2.");
   const pageOrderAfterDown = await pageButtons.allTextContents();
   if (pageOrderAfterDown[0]?.includes("Home") || !pageOrderAfterDown[1]?.includes("Home")) {
     throw new Error("Keyboard Move page down did not reorder Home after the second page.");
   }
   await page.locator('.studio-page-row button[aria-label="Move page Home up"]').focus();
   await page.keyboard.press("Enter");
+  await assertReorderAnnouncement("Home moved to position 1 of 2.");
   const pageOrderRestored = await pageButtons.allTextContents();
   if (!pageOrderRestored[0]?.includes("Home") || pageOrderBefore.length !== pageOrderRestored.length) {
     throw new Error("Keyboard Move page up did not restore the original page order.");
@@ -257,12 +273,14 @@ try {
   const sectionOrderBefore = await sectionNames.allTextContents();
   await page.locator('.studio-section-row button[aria-label="Move hero section down"]').focus();
   await page.keyboard.press("Enter");
+  await assertReorderAnnouncement("Create Something Amazing moved to position 2 of 4.");
   const sectionOrderAfterDown = await sectionNames.allTextContents();
   if (sectionOrderAfterDown[0] !== sectionOrderBefore[1] || sectionOrderAfterDown[1] !== sectionOrderBefore[0]) {
     throw new Error("Keyboard Move section down did not reorder the first two sections. Before: " + JSON.stringify(sectionOrderBefore.slice(0, 2)) + "; after: " + JSON.stringify(sectionOrderAfterDown.slice(0, 2)));
   }
   await page.locator('.studio-section-row button[aria-label="Move hero section up"]').focus();
   await page.keyboard.press("Enter");
+  await assertReorderAnnouncement("Create Something Amazing moved to position 1 of 4.");
   const sectionOrderRestored = await sectionNames.allTextContents();
   if (JSON.stringify(sectionOrderRestored) !== JSON.stringify(sectionOrderBefore)) {
     throw new Error("Keyboard Move section up did not restore the original section order.");
