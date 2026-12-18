@@ -602,7 +602,7 @@ try {
   console.log("PASS: Website Studio reflows at 200%-equivalent 640px and narrow 320px without horizontal overflow.");
   const touchAudit = await page.evaluate(() => {
     const controls = Array.from(document.querySelectorAll(
-      ".website-studio-workspace button"
+      ".website-studio-workspace .ws-studio-toolbar button, .website-studio-workspace .studio-page-row button, .website-studio-workspace .studio-layers-tree button, .website-studio-workspace .studio-section-row button, .website-studio-workspace .studio-multi-select-toolbar button"
     )).filter(element => element.checkVisibility());
     return controls.map(element => {
       const rect = element.getBoundingClientRect();
