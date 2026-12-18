@@ -209,6 +209,36 @@ try {
   }
   console.log("PASS: Pages Manager Enter selection, page aria-current, section Enter selection, Ctrl+Space multi-select and live count.");
 
+  await firstSection.click();
+  if (await firstSection.getAttribute("aria-pressed") !== "true" ||
+      await secondSection.getAttribute("aria-pressed") !== "false") {
+    throw new Error("Plain section click did not reduce selection to the invoking section.");
+  }
+  await secondSection.click({ modifiers: ["Control"] });
+  if (await firstSection.getAttribute("aria-pressed") !== "true" ||
+      await secondSection.getAttribute("aria-pressed") !== "true" ||
+      !(await selectedStatus.textContent()).includes("2 sections selected")) {
+    throw new Error("Ctrl+click did not add the second section or announce the updated selection count.");
+  }
+  await secondSection.click({ modifiers: ["Control"] });
+  if (await firstSection.getAttribute("aria-pressed") !== "true" ||
+      await secondSection.getAttribute("aria-pressed") !== "false" ||
+      !(await selectedStatus.textContent()).includes("1 sections selected")) {
+    throw new Error("Ctrl+click did not toggle the second section off or announce the reduced count.");
+  }
+  await secondSection.focus();
+  await page.keyboard.press("Control+Space");
+  if (await secondSection.getAttribute("aria-pressed") !== "true" ||
+      !(await selectedStatus.textContent()).includes("2 sections selected")) {
+    throw new Error("Ctrl+Space did not add the focused section and announce the multi-select count.");
+  }
+  await page.keyboard.press("Control+Space");
+  if (await secondSection.getAttribute("aria-pressed") !== "false" ||
+      !(await selectedStatus.textContent()).includes("1 sections selected")) {
+    throw new Error("Ctrl+Space did not toggle the focused section off and announce the count.");
+  }
+  console.log("PASS: Ctrl+click and Ctrl+Space add/remove sections with accurate aria-live selection counts.");
+
   const pageOrderBefore = await pageButtons.allTextContents();
   await page.locator('.studio-page-row button[aria-label="Move page Home down"]').focus();
   await page.keyboard.press("Enter");
