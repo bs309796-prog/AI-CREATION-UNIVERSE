@@ -1,6 +1,7 @@
 
 import { normalizeWebsiteSchema } from "./websiteSchema.js"; // Explicit extension for Node's ESM test runner.
 import { renderWebsiteMediaMarkup } from "./website-media-markup.js";
+import { KEYBOARD_FOCUS_CSS } from "./accessibility-css.js";
 
 function escapeHTML(value = "") {
   return String(value).replace(/[&<>"']/g, char => ({
@@ -454,6 +455,8 @@ export function renderWebsiteHTML(input, pageId) {
       html { scroll-behavior: auto; }
       * { transition: none !important; }
     }
+
+    ${KEYBOARD_FOCUS_CSS}
   </style>
 </head>
 
