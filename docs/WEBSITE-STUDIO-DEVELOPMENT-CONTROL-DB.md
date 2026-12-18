@@ -2036,3 +2036,8 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Expanded `tests/website-studio-focus-indicator.test.js` to assert these additional selector targets.
 - Exact-head GitHub Actions push run `50202013690` was QUEUED at checkpoint time. Do not claim CI success until this exact-head run completes.
 - Status: **IN PROGRESS**. Automated CI and actual browser visual acceptance remain pending; verify outlines are not clipped or obscured. Step 40 remains independently IN PROGRESS. Production, Production D1, DNS, secrets, Nexus and paid resources unchanged.
+
+
+### WS-MICRO-041 — expanded-selector regression test correction (2026-12-18 IST)
+- Exact-head run `50202067466` on commit `7560da3cd6004bfcd27c8cd49e1939ea6b27d04c` failed in regression test #499 (727/728 passed). Failure was a stale exact-regex expectation in `tests/website-studio-keyboard-focus.test.js`, which still expected the pre-expansion selector; the runtime CSS change itself was not reported as a failure.
+- Updated that test to assert the expanded selector in commit `7e4bc2d38f73b327f81c12232e4ce3c164bdf98c`. Await exact-head CI before declaring test acceptance. Step 41 remains IN PROGRESS; visual Preview acceptance remains open.
