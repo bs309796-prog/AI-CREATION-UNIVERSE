@@ -3500,3 +3500,13 @@ At the end of every session append:
 - GitHub Actions run `50208216574` completed SUCCESS on development branch `website-studio-step1-editor-accessibility`, HEAD `81dbef50719a2c5bdc3b3d28740515eb6433cfd2`: 729/729 regression tests passed; Vite production build passed; Chromium printed PASS for collapsed Tool Guide visibility/reference checks and all prior keyboard/accessibility acceptance; authenticated Cloudflare Preview smoke passed including isolated Preview D1 health HTTP 200.
 - WS-MICRO-050 is complete. Last completed: WS-MICRO-050. Current/next: WS-MICRO-051 — Verify form labels, instructions, errors and required-state announcements.
 - ₹0; no Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid infrastructure or Nexus changes. PR #13 remains open/draft/unmerged.
+
+
+### 2026-12-18 — WS-MICRO-051 VERIFIED COMPLETE; advance to WS-MICRO-052
+
+- Rendered Chromium audited 56 visible Website Studio form controls. All expose an accessible name through associated labels or ARIA naming; all `aria-describedby` references resolve to non-empty instruction text; any exposed invalid state is checked for linked help/error text; required-state metadata is retained.
+- Remediated the Owner Key re-entry field by assigning the instruction paragraph `id="owner-key-reentry-instructions"` and linking the required password input with `aria-describedby`. Updated its source-contract regression test accordingly.
+- Browser acceptance verified the Owner Key field is required, invalid while empty, has a non-empty native validation message, `reportValidity()` returns false, and the linked instruction text describes the original private Owner Key. The test uses only a synthetic CI placeholder and never submits it.
+- GitHub Actions run `50208979446` completed SUCCESS on development branch `website-studio-step1-editor-accessibility`, HEAD `895dc0e7f1318fadb027b6ad0c4fb07b08bfd8af`: 729/729 regression tests passed; Vite production build passed; Chromium printed PASS for the 56-control form audit and required/native-error instruction association, plus all prior accessibility checks; authenticated Cloudflare Preview smoke passed including isolated Preview D1 health HTTP 200.
+- WS-MICRO-051 is complete. Last completed: WS-MICRO-051. Current/next: WS-MICRO-052 — Verify color contrast for text, controls, focus and status indicators.
+- ₹0; no Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid infrastructure or Nexus changes. PR #13 remains open/draft/unmerged.
