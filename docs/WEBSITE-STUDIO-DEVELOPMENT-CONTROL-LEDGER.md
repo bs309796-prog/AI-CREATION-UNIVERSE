@@ -3467,3 +3467,11 @@ At the end of every session append:
 - GitHub Actions run `50206335510` completed SUCCESS on development branch `website-studio-step1-editor-accessibility`, HEAD `96a00e4754c9f48b302bb2c1153b74496d1ccf05`: 729/729 regression tests passed; Vite production build passed; Chromium printed PASS for page and section keyboard reorder and restoration, alongside focus order, disclosure/no-trap, Code Editor/native select, Owner Key dialog, selection state and native confirmation focus checks; authenticated Cloudflare Preview smoke passed including isolated Preview D1 health HTTP 200.
 - WS-MICRO-046 is complete. Last completed: WS-MICRO-046. Current/next: WS-MICRO-047 — Verify Ctrl/Cmd multi-select behavior and announcement.
 - ₹0; no Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid infrastructure or Nexus changes. PR #13 remains open/draft/unmerged.
+
+
+### 2026-12-18 — WS-MICRO-047 VERIFIED COMPLETE; advance to WS-MICRO-048
+
+- Extended rendered Chromium acceptance for both modifier-based multi-selection paths: Ctrl+click adds/removes a section; Ctrl+Space adds/removes the focused section. After each operation, the test checks `aria-pressed` on both affected controls and the polite live-region count transitions accurately between “2 sections selected” and “1 sections selected”.
+- GitHub Actions run `50206600141` completed SUCCESS on development branch `website-studio-step1-editor-accessibility`, HEAD `199d86106565b811edee258dbd3cfd70d9056d28`: 729/729 regression tests passed; Vite production build passed; Chromium printed PASS for Ctrl+click/Ctrl+Space add/remove behavior and accurate live announcements, alongside page selection, keyboard reorder, no-trap and dialog focus checks; authenticated Cloudflare Preview smoke passed including isolated Preview D1 health HTTP 200.
+- WS-MICRO-047 is complete. Last completed: WS-MICRO-047. Current/next: WS-MICRO-048 — Verify move/reorder live announcements are accurate and not duplicated.
+- ₹0; no Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid infrastructure or Nexus changes. PR #13 remains open/draft/unmerged.
