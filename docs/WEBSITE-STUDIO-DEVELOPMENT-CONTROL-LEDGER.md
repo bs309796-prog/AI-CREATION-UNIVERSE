@@ -3383,3 +3383,9 @@ At the end of every session append:
 - Latest HEAD `76a589e678eb8061bb1efa7cd117851dc061fa91`, Actions run `50202535268`: SUCCESS.
 - Regression tests 728/728 passed; production asset build and isolated Preview smoke passed; Website Studio lazy chunk gzip 134.00 kB against 350 kB budget.
 - CI does not establish visual/browser focus-ring acceptance. Keep WS-MICRO-041 IN PROGRESS pending that evidence; no production deployment or PR merge.
+
+
+### 2026-12-18 — WS-MICRO-042 started
+- Exact plan title verified from authoritative 271-step plan: logical focus order across toolbar, canvas, layers and dialogs.
+- Added test commit `1318e369db5944619a6edd617dcbbb3d8514ac23` to assert Preview navigation → canvas order and editor toolbar → Owner Key dialog region → Pages Manager → Layers tree DOM order; positive tabindex is already prohibited and dialog Tab trapping is covered.
+- Structural source test only; browser traversal and exact-head CI remain pending. Step 42 is IN PROGRESS; no production deployment or merge.
