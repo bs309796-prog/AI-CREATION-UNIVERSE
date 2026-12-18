@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (18 December 2026):** Last completed `WS-MICRO-048`; current active `WS-MICRO-049`; next unchecked `WS-MICRO-049`; plan branch `acu-master-audit-2026-12-14`.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (18 December 2026):** Last completed `WS-MICRO-049`; current active `WS-MICRO-050`; next unchecked `WS-MICRO-050`; plan branch `acu-master-audit-2026-12-14`.
 
 **WS-MICRO-040 progress note (17 December 2026):** Static source review recorded in `docs/WEBSITE-STUDIO-KEYBOARD-NAVIGATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk` (commit `a23f21f56a715b554a1652deaac15c0726b675dd`). Native disclosure/toolbar/form controls and keyboard alternatives were inspected; actual browser Tab/Shift+Tab traversal, focus visibility, file-picker return focus and no-trap behavior have not been tested. Keep WS-MICRO-040 IN PROGRESS and do not advance the pointer until runtime evidence exists. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
@@ -106,7 +106,7 @@
 - [x] WS-MICRO-046 — Verify keyboard alternatives for drag/drop reorder.
 - [x] WS-MICRO-047 — Verify Ctrl/Cmd multi-select behavior and announcement.
 - [x] WS-MICRO-048 — Verify move/reorder live announcements are accurate and not duplicated.
-- [ ] WS-MICRO-049 — Verify screen-reader names, roles, states and descriptions for toolbar controls.
+- [x] WS-MICRO-049 — Verify screen-reader names, roles, states and descriptions for toolbar controls.
 - [ ] WS-MICRO-050 — Verify collapsed Tool Guide content is not referenced as visible description.
 - [ ] WS-MICRO-051 — Verify form labels, instructions, errors and required-state announcements.
 - [ ] WS-MICRO-052 — Verify color contrast for text, controls, focus and status indicators.
@@ -862,3 +862,12 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - GitHub Actions run `50207023969` completed SUCCESS on development branch `website-studio-step1-editor-accessibility`, HEAD `0f782fa4cb23685c5ffa9da63985e04560234dd1`: 729/729 regression tests passed; Vite production build passed; Chromium printed PASS for accurate non-duplicated page/section reorder announcements and all prior keyboard focus, disclosure, code editor, selection and dialog checks; authenticated Cloudflare Preview smoke passed including isolated Preview D1 health HTTP 200.
 - WS-MICRO-048 is complete. Last completed: WS-MICRO-048. Current/next: WS-MICRO-049 — Verify screen-reader names, roles, states and descriptions for toolbar controls.
 - ₹0; no Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid infrastructure or Nexus changes. PR #13 remains open/draft/unmerged.
+
+
+### 2026-12-18 — WS-MICRO-049 VERIFIED COMPLETE; advance to WS-MICRO-050
+
+- Browser DOM audit verified the toolbar container exposes the named `group` role “Website Studio editing toolbar”; every visible toolbar button has a non-empty accessible name; `aria-labelledby`/`aria-describedby` references resolve to text targets; `aria-pressed`/`aria-expanded` values are valid boolean states. Media Library exposes `aria-expanded=false` initially, `true` after keyboard activation, and `false` after closing.
+- Chromium DevTools Accessibility tree (`Accessibility.getFullAXTree`) independently confirmed the named toolbar group exists in the accessibility tree, its child controls expose button roles and non-empty names, and the collapsed Media Library expanded state is represented as false.
+- GitHub Actions run `50207474721` completed SUCCESS on development branch `website-studio-step1-editor-accessibility`, HEAD `de4f7ce0f6b667c19ddb1bef857af12a90c2d814`: 729/729 regression tests passed; Vite production build passed; Chromium accessibility-tree/toolbar checks and all prior browser acceptance checks passed; authenticated Cloudflare Preview smoke passed including isolated Preview D1 health HTTP 200.
+- WS-MICRO-049 is complete. Last completed: WS-MICRO-049. Current/next: WS-MICRO-050 — Verify collapsed Tool Guide content is not referenced as visible description.
+- Note: this is automated browser accessibility-tree evidence; no manual TalkBack/physical screen-reader session is claimed. ₹0; no Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid infrastructure or Nexus changes. PR #13 remains open/draft/unmerged.
