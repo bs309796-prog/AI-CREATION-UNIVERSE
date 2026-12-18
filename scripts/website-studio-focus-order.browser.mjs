@@ -100,14 +100,16 @@ try {
   console.log("PASS: Owner Key dialog initial focus, Tab/Shift+Tab containment and return focus.");
 
   const deleteHome = page.getByRole("button", { name: "Delete page Home" });
-  const nativeDialogPromise = page.waitForEvent("dialog");
+  const nativeDialogPromise = page.waitForEvent("dialog").then(async dialog => {
+    const type = dialog.type();
+    await dialog.dismiss();
+    return type;
+  });
   await deleteHome.click();
-  const nativeDialog = await nativeDialogPromise;
-  if (nativeDialog.type() !== "confirm") {
-    await nativeDialog.dismiss();
+  const nativeDialogType = await nativeDialogPromise;
+  if (nativeDialogType !== "confirm") {
     throw new Error("Delete page did not open the expected native confirmation dialog.");
   }
-  await nativeDialog.dismiss();
   if (!(await deleteHome.evaluate(element => element === document.activeElement))) {
     throw new Error("Dismissing the native confirmation did not leave focus on its invoking Delete page control.");
   }
