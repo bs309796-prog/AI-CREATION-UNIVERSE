@@ -1995,3 +1995,9 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Two source-contract regression tests assert that the Website Studio workspace keeps visible focus styling for buttons, links, visible form controls, summaries and tabindex targets (3px yellow outline / 3px offset), and that generated websites retain the exported 3px blue `:focus-visible` indicator.
 - This guards the existing CSS against accidental removal/regression. It does not test browser rendering, clipping, native controls or TalkBack; Step 41 remains IN PROGRESS pending runtime visual acceptance.
 - No application source, production build output, data, Cloudflare configuration, deployment or payment settings changed. Await exact-head GitHub Actions result before counting these tests as passed.
+
+
+### WS-MICRO-041 CI status update — 2026-12-18 IST
+
+- Initial push validation run `50200380647` (run #2968) for regression-test commit `05038bce6d6bd483ae7f2fd6cfaeeede6978da4b` was **CANCELLED** after subsequent ledger/DB/register documentation commits updated the same branch and superseded the in-flight run. This is not a test failure and does not count as a pass.
+- The two new regression tests remain **UNVERIFIED by CI** until a non-cancelled exact-head run completes. Keep WS-MICRO-041 IN PROGRESS; do not claim completion.
