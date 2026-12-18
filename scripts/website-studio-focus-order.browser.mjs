@@ -166,15 +166,26 @@ try {
     const shadow = shadowMatch ? parse(shadowMatch[0]) : null;
     const white = parse("rgb(255, 255, 255)");
     const shadowOnWhite = shadow ? composite(shadow, white) : null;
+    const statusText = parse("rgb(31, 41, 55)");
+    const statusBackgrounds = [
+      parse("rgb(254, 226, 226)"),
+      parse("rgb(254, 243, 199)"),
+      parse("rgb(220, 252, 231)"),
+      parse("rgb(238, 242, 255)")
+    ];
     return {
       controlFailures: failures,
       focusOutlineOnDark: outline ? Number(ratio(outline, darkSurface).toFixed(2)) : 0,
-      focusShadowOnWhite: shadowOnWhite ? Number(ratio(shadowOnWhite, white).toFixed(2)) : 0
+      focusShadowOnWhite: shadowOnWhite ? Number(ratio(shadowOnWhite, white).toFixed(2)) : 0,
+      statusTextMinimum: Math.min(...statusBackgrounds.map(background => ratio(statusText, background))),
+      statusSurfaceMinimum: Math.min(...statusBackgrounds.map(background => ratio(background, darkSurface)))
     };
   });
   if (contrastAudit.controlFailures.length ||
       contrastAudit.focusOutlineOnDark < 3 ||
-      contrastAudit.focusShadowOnWhite < 3) {
+      contrastAudit.focusShadowOnWhite < 3 ||
+      contrastAudit.statusTextMinimum < 4.5 ||
+      contrastAudit.statusSurfaceMinimum < 3) {
     throw new Error("Website Studio contrast audit failed: " + JSON.stringify(contrastAudit));
   }
   console.log("PASS: visible control text meets 4.5:1; focus outline/shadow provide at least 3:1 on dark/light surfaces.");
@@ -482,6 +493,32 @@ try {
         await regions.getAttribute("aria-live") !== "polite" ||
         await regions.getAttribute("aria-atomic") !== "true") {
       throw new Error("Reorder feedback must use exactly one polite, atomic status region.");
+    }
+    const liveContrast = await regions.evaluate(element => {
+      const parse = value => {
+        const match = value.match(/rgba?\\(([^)]+)\\)/);
+        if (!match) return null;
+        const values = match[1].split(",").map(part => Number.parseFloat(part.trim()));
+        return { r: values[0], g: values[1], b: values[2], a: values.length > 3 ? values[3] : 1 };
+      };
+      const luminance = color => {
+        const channel = value => {
+          const normalized = value / 255;
+          return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+        };
+        return 0.2126 * channel(color.r) + 0.7152 * channel(color.g) + 0.0722 * channel(color.b);
+      };
+      const ratio = (a, b) => {
+        const values = [luminance(a), luminance(b)].sort((x, y) => y - x);
+        return (values[0] + 0.05) / (values[1] + 0.05);
+      };
+      const style = getComputedStyle(element);
+      const foreground = parse(style.color);
+      const background = parse(style.backgroundColor);
+      return { text: style.color, surface: style.backgroundColor, textContrast: ratio(foreground, background), surfaceContrast: ratio(background, parse("rgb(8, 20, 38)")) };
+    });
+    if (liveContrast.textContrast < 4.5 || liveContrast.surfaceContrast < 3) {
+      throw new Error("Live status text/surface contrast failed: " + JSON.stringify(liveContrast));
     }
   };
 
