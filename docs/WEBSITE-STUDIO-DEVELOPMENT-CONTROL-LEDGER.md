@@ -3364,3 +3364,8 @@ At the end of every session append:
 - Added matching source-contract assertions in `tests/website-studio-focus-indicator.test.js`.
 - Commits: source `63c8effba9f65067659fc4e63258a48fef1f746f`; tests `3f1fd6b186b7255e7e90d8f56dd2ddc697d1838d`. Exact-head push workflow `50202013690` was queued when recorded; verify its final result before marking automated acceptance passed.
 - WS-MICRO-041 remains IN PROGRESS pending exact-head CI and real Preview visual checks for focus visibility/clipping. WS-MICRO-040 manual keyboard/TalkBack/file-picker acceptance remains open. PR #13 remains OPEN/DRAFT/UNMERGED; Production untouched.
+
+
+### 2026-12-18 — WS-MICRO-041 stale assertion fixed
+- Run `50202067466` failed because one older keyboard-focus test asserted the former exact selector string (727/728 passed). Updated `tests/website-studio-keyboard-focus.test.js` to expect the extended media/contenteditable/custom-role selector; commit `7e4bc2d38f73b327f81c12232e4ce3c164bdf98c`.
+- This is a test expectation correction, not evidence of a runtime focus-style defect. Await new exact-head CI. WS-MICRO-041 still IN PROGRESS; no browser visual verification claimed.
