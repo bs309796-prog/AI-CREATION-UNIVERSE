@@ -66,6 +66,78 @@ try {
   console.log("PASS: real Chromium Tab traversal reached Pages Manager, Layers and Live Preview in logical order.");
   console.log("Observed after toolbar: " + visited.join(" → "));
 
+  const quickDetails = page.locator("details").filter({ hasText: "New here? Quick start guide" });
+  const quickSummary = quickDetails.locator("summary");
+  await quickSummary.focus();
+  await page.keyboard.press("Enter");
+  if (!(await quickDetails.evaluate(element => element.open))) throw new Error("Quick Start disclosure did not open from the keyboard.");
+  await page.keyboard.press("Tab");
+  if (!(await page.evaluate(() => document.activeElement?.textContent?.trim()) || "").startsWith("Tool guide:")) {
+    throw new Error("Tab from Quick Start disclosure did not continue to the next Tool Guide summary.");
+  }
+  await page.keyboard.press("Shift+Tab");
+  if (!(await quickSummary.evaluate(element => element === document.activeElement))) {
+    throw new Error("Shift+Tab did not return to the Quick Start summary.");
+  }
+  await page.keyboard.press("Space");
+  if (await quickDetails.evaluate(element => element.open)) throw new Error("Space did not close the Quick Start disclosure.");
+
+  const toolSummary = page.locator("details").filter({ hasText: "Tool guide: what each Website Studio control does" }).locator("summary");
+  const diagnosticsDetails = page.locator("details").filter({ hasText: "Performance and privacy-safe diagnostics" });
+  const diagnosticsSummary = diagnosticsDetails.locator("summary");
+  await toolSummary.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  if (!(await diagnosticsSummary.evaluate(element => element === document.activeElement))) {
+    throw new Error("Tab from Tool Guide did not advance to the Diagnostics disclosure.");
+  }
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  if (!(await diagnosticsDetails.getByRole("button", { name: "Copy privacy-safe diagnostics" }).evaluate(element => element === document.activeElement))) {
+    throw new Error("Tab did not enter the open Diagnostics disclosure at its first button.");
+  }
+  await page.keyboard.press("Shift+Tab");
+  if (!(await diagnosticsSummary.evaluate(element => element === document.activeElement))) {
+    throw new Error("Shift+Tab from the first Diagnostics control did not return to its summary.");
+  }
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  if (await diagnosticsDetails.evaluate(element => element.contains(document.activeElement))) {
+    throw new Error("Tab remained trapped inside the Diagnostics disclosure.");
+  }
+  console.log("PASS: native disclosures open/close and keyboard focus enters and exits without trapping.");
+
+  const codeToggle = page.getByRole("button", { name: /Advanced Code Editor/ });
+  await codeToggle.click();
+  const htmlEditor = page.locator("#ws-custom-html");
+  await htmlEditor.focus();
+  await page.keyboard.press("Shift+Tab");
+  if (!(await codeToggle.evaluate(element => element === document.activeElement))) {
+    throw new Error("Shift+Tab from Custom HTML did not leave the code editor at its invoking toggle.");
+  }
+  await htmlEditor.focus();
+  for (const nextId of ["ws-custom-css", "ws-custom-js", "ws-custom-react"]) {
+    await page.keyboard.press("Tab");
+    if (await page.evaluate(() => document.activeElement?.id) !== nextId) {
+      throw new Error("Code editor Tab order did not advance to " + nextId + ".");
+    }
+  }
+  await page.keyboard.press("Tab");
+  if (["ws-custom-html", "ws-custom-css", "ws-custom-js", "ws-custom-react"].includes(await page.evaluate(() => document.activeElement?.id))) {
+    throw new Error("Tab remained trapped within the Code Editor textareas.");
+  }
+
+  const nativeSelect = page.locator("select:visible").first();
+  if (await nativeSelect.count()) {
+    await nativeSelect.focus();
+    await page.keyboard.press("Tab");
+    if (await nativeSelect.evaluate(element => element === document.activeElement)) {
+      throw new Error("Tab remained trapped on a native select/menu control.");
+    }
+  }
+  console.log("PASS: Code Editor textareas and native select controls allow keyboard exit without trapping.");
+
   const cloudProjects = page.getByRole("button", { name: /My Cloud Projects/ });
   await cloudProjects.click();
   const openDialog = page.getByRole("button", { name: "Verify Owner Key" });
