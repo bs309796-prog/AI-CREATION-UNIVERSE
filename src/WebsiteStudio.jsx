@@ -4720,7 +4720,7 @@ export default function WebsiteStudio({ onBack }) {
         .website-studio-workspace input, .website-studio-workspace textarea,
         .website-studio-workspace select { font-size: 16px; color: #111827; background: #fff; }
         .website-studio-workspace button { touch-action: manipulation; }
-        .website-studio-workspace :is(button, a[href], input:not([type="hidden"]), select, textarea, summary, audio[controls], video[controls], [contenteditable="true"], [role="button"], [role="tab"], [tabindex]):focus-visible { outline: 3px solid #facc15 !important; outline-offset: 3px !important; }
+        .website-studio-workspace :is(button, a[href], input:not([type="hidden"]), select, textarea, summary, audio[controls], video[controls], [contenteditable="true"], [role="button"], [role="tab"], [tabindex]):focus-visible { outline: 3px solid #facc15 !important; outline-offset: 3px !important; scroll-margin: 8px; }
         .website-studio-workspace .studio-panel { min-width: 0; width: 100%; padding: 18px; border: 1px solid #64748b; border-radius: 14px; background: rgba(15,23,42,.96); }
         .website-studio-workspace .studio-columns { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 18px; align-items: start; }
         .website-studio-workspace .studio-section-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: stretch; }
