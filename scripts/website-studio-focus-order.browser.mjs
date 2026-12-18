@@ -121,19 +121,30 @@ try {
       const values = [luminance(a), luminance(b)].sort((x, y) => y - x);
       return (values[0] + 0.05) / (values[1] + 0.05);
     };
-    const effectiveBackground = element => {
+    const effectiveBackgrounds = element => {
       const layers = [];
       let current = element;
       while (current) {
-        const color = parse(getComputedStyle(current).backgroundColor);
-        if (color && color.a > 0) layers.push(color);
+        const style = getComputedStyle(current);
+        const color = parse(style.backgroundColor);
+        const imageColors = Array.from(style.backgroundImage.matchAll(/rgba?\\([^)]+\\)/g))
+          .map(match => parse(match[0])).filter(Boolean);
+        layers.push({ color, imageColors });
         current = current.parentElement;
       }
-      let background = parse("rgb(255, 255, 255)");
+      let backgrounds = [parse("rgb(255, 255, 255)")];
       for (let index = layers.length - 1; index >= 0; index -= 1) {
-        background = composite(layers[index], background);
+        const layer = layers[index];
+        if (layer.color && layer.color.a > 0) {
+          backgrounds = backgrounds.map(background => composite(layer.color, background));
+        }
+        if (layer.imageColors.length) {
+          backgrounds = layer.imageColors.flatMap(front =>
+            backgrounds.map(background => composite(front, background))
+          );
+        }
       }
-      return background;
+      return backgrounds;
     };
     const workspace = document.querySelector(".website-studio-workspace");
     const controls = Array.from(workspace.querySelectorAll("button:enabled, input:not([type='hidden']), select, textarea"))
@@ -141,9 +152,10 @@ try {
     const failures = [];
     for (const element of controls) {
       const text = parse(getComputedStyle(element).color);
-      const background = effectiveBackground(element);
-      if (text && background && ratio(text, background) < 4.5) {
-        failures.push({ control: element.getAttribute("aria-label") || element.innerText?.trim() || element.id || element.tagName, contrast: Number(ratio(text, background).toFixed(2)) });
+      const backgrounds = effectiveBackgrounds(element);
+      const minimumContrast = text && backgrounds.length ? Math.min(...backgrounds.map(background => ratio(text, background))) : 21;
+      if (minimumContrast < 4.5) {
+        failures.push({ control: element.getAttribute("aria-label") || element.innerText?.trim() || element.id || element.tagName, contrast: Number(minimumContrast.toFixed(2)) });
       }
     }
     const focusButton = workspace.querySelector(".ws-studio-toolbar button:enabled");
