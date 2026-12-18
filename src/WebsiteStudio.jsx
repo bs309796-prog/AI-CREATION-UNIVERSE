@@ -5020,11 +5020,12 @@ export default function WebsiteStudio({ onBack }) {
 
       {ownerKeyPromptProjectId && <div ref={ownerKeyDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="owner-key-reentry-title" className="studio-panel" style={{ marginBottom: 18, border: "2px solid #38bdf8" }}>
         <h3 id="owner-key-reentry-title">Verify Website Owner Key</h3>
-        <p style={{ fontSize: 13 }}>इस Website का original private Owner Key डालें। यह केवल server पर verify होगा और सफल होने पर सिर्फ इस browser session की memory में रहेगा। इसे local storage या backup में इस step से save नहीं किया जाएगा।</p>
+        <p id="owner-key-reentry-instructions" style={{ fontSize: 13 }}>इस Website का original private Owner Key डालें। यह केवल server पर verify होगा और सफल होने पर सिर्फ इस browser session की memory में रहेगा। इसे local storage या backup में इस step से save नहीं किया जाएगा।</p>
         <form onSubmit={submitOwnerKeyReentry}>
           <label htmlFor="owner-key-reentry-input" style={{ display: "block", fontSize: 13, marginBottom: 6 }}>Original Owner Key</label>
           <input
             id="owner-key-reentry-input"
+            aria-describedby="owner-key-reentry-instructions"
             ref={ownerKeyInputRef}
             type="password"
             autoComplete="off"
