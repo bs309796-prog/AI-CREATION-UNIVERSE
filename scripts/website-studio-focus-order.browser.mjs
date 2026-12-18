@@ -22,6 +22,7 @@ try {
 
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
   const page = await browser.newPage();
+  page.setDefaultTimeout(15000);
   await page.addInitScript(() => {
     localStorage.setItem("acu-website-cloud-project-index", JSON.stringify([{
       projectId: "00000000-0000-4000-8000-000000000042",
@@ -98,6 +99,7 @@ try {
     throw new Error("Closing Owner Key dialog did not restore focus to its invoking control.");
   }
   console.log("PASS: Owner Key dialog initial focus, Tab/Shift+Tab containment and return focus.");
+  await page.getByRole("button", { name: "Close" }).click();
 
   const deleteHome = page.getByRole("button", { name: "Delete page Home" });
   const nativeDialogPromise = page.waitForEvent("dialog").then(async dialog => {
