@@ -2074,3 +2074,9 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - GitHub Actions run `50203176512` on HEAD `10d65c733c608fb377c33bc426b3359e8ce90edc` completed **SUCCESS**; all 729/729 regression tests passed (0 failed), Vite production build passed, and authenticated Cloudflare Preview smoke passed (app shell, bundle, isolated Preview D1 health HTTP 200).
 - Website Studio lazy chunk gzip: 134.00 KiB / 350 KiB budget.
 - This confirms automated structural assertions only. The current CI workflow has no browser automation dependency or rendered keyboard traversal step; no browser-level focus-order result is claimed. WS-MICRO-042 remains IN PROGRESS pending rendered DOM/keyboard traversal evidence. Production unchanged; PR #13 remains draft/unmerged; ₹0 maintained.
+
+
+### WS-MICRO-042 — live canvas order coverage added (2026-12-18 IST)
+- Extended `tests/website-studio-keyboard-focus.test.js` to assert the editor's actual live-preview region follows Pages Manager and Layers/Structure in DOM source order, and that the rendered website iframe is nested in that region with an accessible title.
+- Test commit: `c891d5200dae27721cd606856d8bc026c5f971ab`.
+- This adds source-contract coverage for the editor's live canvas, but does not replace rendered browser keyboard traversal. Await exact-head CI; Step 42 remains IN PROGRESS. Production untouched.
