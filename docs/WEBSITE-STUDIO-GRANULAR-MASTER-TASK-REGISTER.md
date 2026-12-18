@@ -2785,3 +2785,8 @@ For every task update, record:
 - Updated workspace focus-visible CSS to include native audio/video controls, contenteditable elements, and custom role=button/role=tab targets in addition to existing controls.
 - Added regression assertions for these targets. Source commit `63c8effba9f65067659fc4e63258a48fef1f746f`; test commit `3f1fd6b186b7255e7e90d8f56dd2ddc697d1838d`.
 - Exact-head push workflow `50202013690` was queued at recording time; CI acceptance is pending. Actual browser/Preview visual verification also remains pending. WS-MICRO-041 is NOT DONE.
+
+
+### WS-MICRO-041 — stale selector assertion correction (2026-12-18 IST)
+- Exact-head CI run `50202067466` failed at test #499 (727 passed, 1 failed): an older test still expected the previous focus selector. Updated that assertion in `tests/website-studio-keyboard-focus.test.js` to match the expanded selector. Commit: `7e4bc2d38f73b327f81c12232e4ce3c164bdf98c`.
+- Await exact-head CI. This correction does not close Step 41; actual Preview visual acceptance remains outstanding.
