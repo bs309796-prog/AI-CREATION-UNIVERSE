@@ -285,6 +285,7 @@ try {
   if (JSON.stringify(sectionOrderRestored) !== JSON.stringify(sectionOrderBefore)) {
     throw new Error("Keyboard Move section up did not restore the original section order.");
   }
+  console.log("PASS: page and section reorder announcements are exact, polite, atomic and single-instance.");
   console.log("PASS: keyboard Move page up/down and Move section up/down controls reorder and restore the lists.");
 
   const deleteHome = page.getByRole("button", { name: "Delete page Home" });
