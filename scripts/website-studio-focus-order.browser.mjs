@@ -280,6 +280,21 @@ try {
   const dialog = page.getByRole("dialog", { name: "Verify Website Owner Key" });
   await dialog.waitFor({ state: "visible" });
   const keyInput = dialog.locator("#owner-key-reentry-input");
+  const ownerKeyValidation = await keyInput.evaluate(element => ({
+    required: element.required,
+    valid: element.checkValidity(),
+    validationMessage: element.validationMessage,
+    reportValidity: element.reportValidity(),
+    describedBy: element.getAttribute("aria-describedby"),
+    instructions: document.getElementById("owner-key-reentry-instructions")?.textContent?.trim() || ""
+  }));
+  if (!ownerKeyValidation.required || ownerKeyValidation.valid ||
+      !ownerKeyValidation.validationMessage || ownerKeyValidation.reportValidity !== false ||
+      ownerKeyValidation.describedBy !== "owner-key-reentry-instructions" ||
+      !ownerKeyValidation.instructions.includes("original private Owner Key")) {
+    throw new Error("Owner Key required/error/instruction accessibility contract failed: " + JSON.stringify(ownerKeyValidation));
+  }
+  console.log("PASS: required Owner Key field exposes linked instructions and native validation error.");
   await keyInput.fill("ci-only-placeholder-not-a-real-owner-key");
   if (await page.evaluate(() => document.activeElement?.id) !== "owner-key-reentry-input") {
     throw new Error("Owner Key dialog did not place initial focus in its input.");
