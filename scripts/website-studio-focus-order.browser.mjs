@@ -98,6 +98,20 @@ try {
     throw new Error("Closing Owner Key dialog did not restore focus to its invoking control.");
   }
   console.log("PASS: Owner Key dialog initial focus, Tab/Shift+Tab containment and return focus.");
+
+  const deleteHome = page.getByRole("button", { name: "Delete page Home" });
+  const nativeDialogPromise = page.waitForEvent("dialog");
+  await deleteHome.click();
+  const nativeDialog = await nativeDialogPromise;
+  if (nativeDialog.type() !== "confirm") {
+    await nativeDialog.dismiss();
+    throw new Error("Delete page did not open the expected native confirmation dialog.");
+  }
+  await nativeDialog.dismiss();
+  if (!(await deleteHome.evaluate(element => element === document.activeElement))) {
+    throw new Error("Dismissing the native confirmation did not leave focus on its invoking Delete page control.");
+  }
+  console.log("PASS: native destructive-confirmation dismissal preserves focus on its invoking control.");
 } finally {
   if (browser) await browser.close();
   server.kill("SIGTERM");
