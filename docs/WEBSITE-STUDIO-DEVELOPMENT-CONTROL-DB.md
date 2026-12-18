@@ -2055,3 +2055,9 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Latest branch HEAD `76a589e678eb8061bb1efa7cd117851dc061fa91` validated by Actions run `50202535268` (success).
 - Automated regression tests: 728 passed, 0 failed. Production asset build passed. Isolated Cloudflare Preview smoke passed (app shell, built bundle, isolated Preview D1 health). Website Studio lazy chunk gzip: 134.00 kB, below 350 kB budget.
 - This validates code/tests/build/smoke only. Browser visual focus-ring/clipping acceptance is still outstanding; WS-MICRO-041 remains IN PROGRESS, not VERIFIED.
+
+
+### WS-MICRO-042 — logical focus order audit started (2026-12-18 IST)
+- Authoritative title: “Verify logical focus order across toolbar, canvas, layers and dialogs.” Source: `docs/WEBSITE-STUDIO-REMAINING-MICRO-STEP-MASTER-PLAN.md` on `acu-master-audit-2026-12-14`.
+- Added regression coverage asserting natural DOM order for Preview navigation/canvas, editor toolbar, Owner Key dialog region, Pages Manager, and Layers tree; also retains the no-positive-tabIndex and modal Tab-trap checks. Test commit: `1318e369db5944619a6edd617dcbbb3d8514ac23`.
+- This is structural regression coverage, not a claim of real-browser traversal. WS-MICRO-042 remains IN PROGRESS pending exact-head CI and rendered keyboard traversal evidence. No production changes.
