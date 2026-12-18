@@ -17,4 +17,5 @@ export const REDUCED_MOTION_CSS = `@media (prefers-reduced-motion: reduce) {
 export const KEYBOARD_FOCUS_CSS = `:focus-visible {
   outline: 3px solid #0b63ce !important;
   outline-offset: 3px !important;
+  scroll-margin: 8px;
 }`;
