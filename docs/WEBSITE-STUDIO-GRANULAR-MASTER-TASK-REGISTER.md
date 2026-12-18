@@ -2870,3 +2870,11 @@ For every task update, record:
 - GitHub Actions run `50205540415` completed SUCCESS on development branch `website-studio-step1-editor-accessibility`, HEAD `9b1483edf1bece78dc7351db12e9b489afdde0d6`: 729/729 tests passed; Vite production build passed; Chromium printed PASS for logical workspace order, disclosure traversal, Code Editor/native-select exit, Owner Key dialog containment/return focus and native confirm focus preservation; authenticated Cloudflare Preview smoke passed including isolated Preview D1 health HTTP 200.
 - No custom menu widget was found in this component; native select controls were tested instead. WS-MICRO-044 is complete. Last completed: WS-MICRO-044. Current/next: WS-MICRO-045 — Verify page/section list keyboard navigation and selection state.
 - ₹0; no Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid infrastructure or Nexus changes. PR #13 remains open/draft/unmerged.
+
+
+### 2026-12-18 — WS-MICRO-045 VERIFIED COMPLETE; advance to WS-MICRO-046
+
+- Added real Chromium checks for Pages Manager page selection and Layers/Structure section selection. The test uses Enter on both page buttons and verifies the selected page exposes `aria-current="page"`; it uses Enter on a section and verifies `aria-pressed="true"`; then Ctrl+Space on a second section verifies multi-select retains both selections and the live status announces exactly “2 sections selected”.
+- GitHub Actions run `50205783263` completed SUCCESS on development branch `website-studio-step1-editor-accessibility`, HEAD `7ad448b360177748e111da8a14fd70ba04b6482b`: 729/729 regression tests passed; Vite production build passed; Chromium printed PASS for page/section keyboard selection, page current state, multi-select state and live count, alongside all previous focus-order/disclosure/dialog/code-editor checks; authenticated Cloudflare Preview smoke passed including isolated Preview D1 health HTTP 200.
+- WS-MICRO-045 is complete. Last completed: WS-MICRO-045. Current/next: WS-MICRO-046 — Verify keyboard alternatives for drag/drop reorder.
+- ₹0; no Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid infrastructure or Nexus changes. PR #13 remains open/draft/unmerged.
