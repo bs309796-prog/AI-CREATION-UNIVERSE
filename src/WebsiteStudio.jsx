@@ -4730,6 +4730,11 @@ export default function WebsiteStudio({ onBack }) {
         .website-studio-workspace .studio-layers-tree button,
         .website-studio-workspace .studio-multi-select-toolbar button { min-width: 44px; min-height: 44px; }
         .website-studio-workspace .studio-section-row .studio-section-name { flex: 0 0 44px; width: 44px !important; min-width: 44px !important; min-height: 44px; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+        .website-studio-workspace .studio-panel, .website-studio-workspace .studio-layers-tree,
+        .website-studio-workspace .studio-layers-tree ul, .website-studio-workspace .studio-layers-tree li,
+        .website-studio-workspace .studio-layers-tree li > div { min-width: 0; max-width: 100%; }
+        .website-studio-workspace .studio-layers-tree ul { overflow-wrap: anywhere; }
+        .website-studio-workspace .studio-layers-tree li > div > button { min-width: 44px; max-width: 100%; overflow-wrap: anywhere; }
         @media (max-width: 900px) {
           .website-studio-workspace { padding: 12px !important; }
           .website-studio-workspace .studio-columns { grid-template-columns: minmax(0,1fr) !important; }
