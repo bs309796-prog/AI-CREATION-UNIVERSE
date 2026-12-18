@@ -3402,3 +3402,8 @@ At the end of every session append:
 - Exact HEAD `10d65c733c608fb377c33bc426b3359e8ce90edc`; Actions run [50203176512](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50203176512) — **SUCCESS**.
 - Regression suite: **729 passed, 0 failed**. Vite production build passed. Authenticated Cloudflare Preview smoke passed: app shell, built bundle and isolated Preview D1 health HTTP 200. Website Studio lazy chunk gzip **134.00 KiB / 350 KiB**.
 - Structural DOM-order assertions are CI-verified. This workflow does not run a real browser or keyboard traversal, so Step 42 remains IN PROGRESS until rendered focus order is evidenced. Production untouched; PR #13 open/draft/unmerged; no paid resources.
+
+
+### 2026-12-18 — WS-MICRO-042 live preview order test expanded
+- Added assertions for Pages Manager → Layers/Structure → live preview panel → titled rendered-preview iframe DOM order.
+- Test commit `c891d5200dae27721cd606856d8bc026c5f971ab`; exact-head CI pending. Structural checks are not browser traversal; keep Step 42 IN PROGRESS. No production change.
