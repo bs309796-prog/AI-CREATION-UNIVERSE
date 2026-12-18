@@ -151,3 +151,11 @@ test("Layers and Structure page and section reorder controls reference keyboard 
   assert.match(layers, /aria-label=\{\x60Move \$\{section\.title \|\| section\.type\} up in layers\x60\} aria-describedby="ws-section-reorder-help"/);
   assert.match(layers, /aria-label=\{\x60Move \$\{section\.title \|\| section\.type\} down in layers\x60\} aria-describedby="ws-section-reorder-help"/);
 });
+
+
+test("Preview mode and device-size controls expose their selected state to assistive technology", () => {
+  assert.match(source, /aria-pressed=\{previewMode === "visual"\}/);
+  assert.match(source, /aria-pressed=\{previewMode === "rendered"\}/);
+  assert.match(source, /<div role="group" aria-label="Preview device size"/);
+  assert.match(source, /aria-pressed=\{device === size\}/);
+});
