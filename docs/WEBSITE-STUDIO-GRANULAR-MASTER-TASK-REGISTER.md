@@ -2790,3 +2790,10 @@ For every task update, record:
 ### WS-MICRO-041 — stale selector assertion correction (2026-12-18 IST)
 - Exact-head CI run `50202067466` failed at test #499 (727 passed, 1 failed): an older test still expected the previous focus selector. Updated that assertion in `tests/website-studio-keyboard-focus.test.js` to match the expanded selector. Commit: `7e4bc2d38f73b327f81c12232e4ce3c164bdf98c`.
 - Await exact-head CI. This correction does not close Step 41; actual Preview visual acceptance remains outstanding.
+
+
+### 2026-12-18 — WS-MICRO-041 focus visibility follow-up
+- Added 8px scroll margin to workspace and generated-site `:focus-visible` styling; expanded automated assertions across focus-indicator and renderer tests.
+- Audited custom ARIA roles in WebsiteStudio.jsx; only button/tab roles were found beyond status/note/group/dialog/alert, so no unused role selectors were added.
+- Identified intentional overflow clipping/scroll regions (hero and visual preview); scroll margin is only a mitigation, not visual verification.
+- WS-MICRO-041 remains IN PROGRESS until latest CI and browser/visual acceptance pass. No production deployment or merge.
