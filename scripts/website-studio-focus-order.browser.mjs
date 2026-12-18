@@ -496,7 +496,7 @@ try {
     }
     const liveContrast = await regions.evaluate(element => {
       const parse = value => {
-        const match = value.match(/rgba?\\(([^)]+)\\)/);
+        const match = value.match(/rgba?\(([^)]+)\)/);
         if (!match) return null;
         const values = match[1].split(",").map(part => Number.parseFloat(part.trim()));
         return { r: values[0], g: values[1], b: values[2], a: values.length > 3 ? values[3] : 1 };
