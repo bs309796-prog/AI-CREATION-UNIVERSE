@@ -2779,3 +2779,9 @@ For every task update, record:
 - Exact-head GitHub Actions run [50201384605](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50201384605) — **SUCCESS**; **728 tests passed, 0 failed, 0 skipped**. Vite production build and isolated Cloudflare Preview smoke both succeeded. Website Studio lazy chunk gzip **133.95 KiB / 350 KiB**.
 - WS-MICRO-041 remains **IN PROGRESS / NOT DONE** pending actual browser visual confirmation that focus outlines are visible and not clipped/obscured across toolbar, page/section controls, dialogs, forms, Preview device controls and generated Preview. WS-MICRO-040 remains IN PROGRESS pending keyboard traversal, Android file-picker focus restoration, rendered accessibility tree and TalkBack acceptance.
 - No merge, Production deployment, Production D1/config/secrets/DNS change, Nexus change or paid resource use. Strict ₹0 preserved.
+
+
+### WS-MICRO-041 — expanded focus target coverage (2026-12-18 IST)
+- Updated workspace focus-visible CSS to include native audio/video controls, contenteditable elements, and custom role=button/role=tab targets in addition to existing controls.
+- Added regression assertions for these targets. Source commit `63c8effba9f65067659fc4e63258a48fef1f746f`; test commit `3f1fd6b186b7255e7e90d8f56dd2ddc697d1838d`.
+- Exact-head push workflow `50202013690` was queued at recording time; CI acceptance is pending. Actual browser/Preview visual verification also remains pending. WS-MICRO-041 is NOT DONE.
