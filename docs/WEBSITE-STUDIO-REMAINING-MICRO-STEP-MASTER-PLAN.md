@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (18 December 2026):** Last completed `WS-MICRO-047`; current active `WS-MICRO-048`; next unchecked `WS-MICRO-048`; plan branch `acu-master-audit-2026-12-14`.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (18 December 2026):** Last completed `WS-MICRO-048`; current active `WS-MICRO-049`; next unchecked `WS-MICRO-049`; plan branch `acu-master-audit-2026-12-14`.
 
 **WS-MICRO-040 progress note (17 December 2026):** Static source review recorded in `docs/WEBSITE-STUDIO-KEYBOARD-NAVIGATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk` (commit `a23f21f56a715b554a1652deaac15c0726b675dd`). Native disclosure/toolbar/form controls and keyboard alternatives were inspected; actual browser Tab/Shift+Tab traversal, focus visibility, file-picker return focus and no-trap behavior have not been tested. Keep WS-MICRO-040 IN PROGRESS and do not advance the pointer until runtime evidence exists. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
@@ -105,7 +105,7 @@
 - [x] WS-MICRO-045 — Verify page/section list keyboard navigation and selection state.
 - [x] WS-MICRO-046 — Verify keyboard alternatives for drag/drop reorder.
 - [x] WS-MICRO-047 — Verify Ctrl/Cmd multi-select behavior and announcement.
-- [ ] WS-MICRO-048 — Verify move/reorder live announcements are accurate and not duplicated.
+- [x] WS-MICRO-048 — Verify move/reorder live announcements are accurate and not duplicated.
 - [ ] WS-MICRO-049 — Verify screen-reader names, roles, states and descriptions for toolbar controls.
 - [ ] WS-MICRO-050 — Verify collapsed Tool Guide content is not referenced as visible description.
 - [ ] WS-MICRO-051 — Verify form labels, instructions, errors and required-state announcements.
@@ -853,4 +853,12 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Extended rendered Chromium acceptance for both modifier-based multi-selection paths: Ctrl+click adds/removes a section; Ctrl+Space adds/removes the focused section. After each operation, the test checks `aria-pressed` on both affected controls and the polite live-region count transitions accurately between “2 sections selected” and “1 sections selected”.
 - GitHub Actions run `50206600141` completed SUCCESS on development branch `website-studio-step1-editor-accessibility`, HEAD `199d86106565b811edee258dbd3cfd70d9056d28`: 729/729 regression tests passed; Vite production build passed; Chromium printed PASS for Ctrl+click/Ctrl+Space add/remove behavior and accurate live announcements, alongside page selection, keyboard reorder, no-trap and dialog focus checks; authenticated Cloudflare Preview smoke passed including isolated Preview D1 health HTTP 200.
 - WS-MICRO-047 is complete. Last completed: WS-MICRO-047. Current/next: WS-MICRO-048 — Verify move/reorder live announcements are accurate and not duplicated.
+- ₹0; no Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid infrastructure or Nexus changes. PR #13 remains open/draft/unmerged.
+
+
+### 2026-12-18 — WS-MICRO-048 VERIFIED COMPLETE; advance to WS-MICRO-049
+
+- Rendered Chromium checks now validate all four keyboard reorder outcomes: Home page down/up and first section down/up. After each action, the test waits for the exact status message (e.g. “Home moved to position 2 of 2.” and “Create Something Amazing moved to position 2 of 4.”), verifies the feedback uses exactly one `data-feedback-severity` region, and asserts `role="status"`, `aria-live="polite"` and `aria-atomic="true"`. The browser test logs an explicit PASS for exact, polite, atomic, single-instance reorder announcements.
+- GitHub Actions run `50207023969` completed SUCCESS on development branch `website-studio-step1-editor-accessibility`, HEAD `0f782fa4cb23685c5ffa9da63985e04560234dd1`: 729/729 regression tests passed; Vite production build passed; Chromium printed PASS for accurate non-duplicated page/section reorder announcements and all prior keyboard focus, disclosure, code editor, selection and dialog checks; authenticated Cloudflare Preview smoke passed including isolated Preview D1 health HTTP 200.
+- WS-MICRO-048 is complete. Last completed: WS-MICRO-048. Current/next: WS-MICRO-049 — Verify screen-reader names, roles, states and descriptions for toolbar controls.
 - ₹0; no Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid infrastructure or Nexus changes. PR #13 remains open/draft/unmerged.
