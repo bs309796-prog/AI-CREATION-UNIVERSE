@@ -2802,3 +2802,9 @@ For every task update, record:
 ### 2026-12-18 — WS-MICRO-041 CI verification update
 - Latest HEAD `76a589e678eb8061bb1efa7cd117851dc061fa91` passed Actions run `50202535268`: 728 tests passed, 0 failed; production asset build passed; isolated Cloudflare Preview smoke passed; Website Studio lazy chunk gzip 134.00 kB / 350 kB budget.
 - Automated checks are green, but visual/browser acceptance for focus-ring visibility and clipping is still not evidenced. Keep WS-MICRO-041 IN PROGRESS (not VERIFIED). Production untouched; PR #13 remains draft/unmerged.
+
+
+### WS-MICRO-042 — logical keyboard focus order (2026-12-18 IST)
+- Started the authoritative next micro-step after Step 41. Added structural regression test for Preview navigation/canvas and editor toolbar/dialog/page-manager/layers DOM order; existing tests also prohibit positive tabIndex and verify Owner Key dialog Tab trapping.
+- Commit: `1318e369db5944619a6edd617dcbbb3d8514ac23`.
+- Status: IN PROGRESS pending CI and real rendered keyboard traversal; do not mark complete from source-order assertions alone. Production remains untouched.
