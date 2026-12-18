@@ -2797,3 +2797,8 @@ For every task update, record:
 - Audited custom ARIA roles in WebsiteStudio.jsx; only button/tab roles were found beyond status/note/group/dialog/alert, so no unused role selectors were added.
 - Identified intentional overflow clipping/scroll regions (hero and visual preview); scroll margin is only a mitigation, not visual verification.
 - WS-MICRO-041 remains IN PROGRESS until latest CI and browser/visual acceptance pass. No production deployment or merge.
+
+
+### 2026-12-18 — WS-MICRO-041 CI verification update
+- Latest HEAD `76a589e678eb8061bb1efa7cd117851dc061fa91` passed Actions run `50202535268`: 728 tests passed, 0 failed; production asset build passed; isolated Cloudflare Preview smoke passed; Website Studio lazy chunk gzip 134.00 kB / 350 kB budget.
+- Automated checks are green, but visual/browser acceptance for focus-ring visibility and clipping is still not evidenced. Keep WS-MICRO-041 IN PROGRESS (not VERIFIED). Production untouched; PR #13 remains draft/unmerged.
