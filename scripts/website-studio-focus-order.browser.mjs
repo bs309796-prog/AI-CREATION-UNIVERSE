@@ -154,7 +154,7 @@ try {
   if (await toolDetails.evaluate(element => element.open) ||
       await toolbarHelp.isVisible() ||
       await hasToolbarHelpReference()) {
-    const debugState = await toolDetails.evaluate(element => ({ open: element.open, summary: element.querySelector("summary")?.textContent, helpVisible: document.getElementById("ws-toolbar-help")?.checkVisibility(), describedByRefs: Array.from(document.querySelectorAll("[aria-describedby]")).filter(node => (node.getAttribute("aria-describedby") || "").split(/\\s+/).includes("ws-toolbar-help")).length }));
+    const debugState = await toolDetails.evaluate(element => ({ open: element.open, summary: element.querySelector("summary")?.textContent, helpVisible: document.getElementById("ws-toolbar-help")?.checkVisibility(), describedByRefs: Array.from(document.querySelectorAll("[aria-describedby]")).filter(node => (node.getAttribute("aria-describedby") || "").split(/\s+/).includes("ws-toolbar-help")).length }));
     throw new Error("Collapsed Tool Guide content is visible or referenced as a description: " + JSON.stringify(debugState));
   }
   const diagnosticsDetails = page.locator("details").nth(2);
@@ -193,7 +193,7 @@ try {
     helpDisplay: document.getElementById("ws-toolbar-help") ? getComputedStyle(document.getElementById("ws-toolbar-help")).display : "missing",
     helpRects: document.getElementById("ws-toolbar-help")?.getClientRects().length,
     describedByRefs: Array.from(document.querySelectorAll("[aria-describedby]")).filter(node =>
-      (node.getAttribute("aria-describedby") || "").split(/\\s+/).includes("ws-toolbar-help")
+      (node.getAttribute("aria-describedby") || "").split(/\s+/).includes("ws-toolbar-help")
     ).length
   }));
   if (closedToolGuideState.open || closedToolGuideState.helpVisible ||
@@ -211,8 +211,8 @@ try {
       !element.closest('[aria-hidden="true"]') && element.checkVisibility()
     );
     return controls.map(element => {
-      const labelledBy = (element.getAttribute("aria-labelledby") || "").split(/\\s+/).filter(Boolean);
-      const describedBy = (element.getAttribute("aria-describedby") || "").split(/\\s+/).filter(Boolean);
+      const labelledBy = (element.getAttribute("aria-labelledby") || "").split(/\s+/).filter(Boolean);
+      const describedBy = (element.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
       const labelledByText = labelledBy.map(id => document.getElementById(id)?.textContent || "").join(" ").trim();
       const descriptionsValid = describedBy.every(id => {
         const target = document.getElementById(id);
