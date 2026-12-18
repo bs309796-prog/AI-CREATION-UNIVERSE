@@ -2728,3 +2728,13 @@ For every task update, record:
 - The handover's 11-Dec status fields (for example HEAD `f3ba373...`, Run #2095 pending) are historical snapshots, not current live state. Never use them as current without fresh GitHub/Cloudflare verification. The most recent fetched control records include the 13-Dec exact-head PR #13 CI pass at `9571bfef5cdc57dd905a6a72a04586b899331ffa`, Run #2617 / `49128931570`, 685/685 regression tests, production build and protected Preview smoke PASS; manual owner device/accessibility acceptance remains open. Re-check live refs before the next implementation step.
 - Maintain strict ₹0; no Production/main/D1 changes, paid resources, R2 activation, secrets, DNS, payment activation, merge, deploy or destructive credential actions without explicit owner authorization.
 - Documentation-only reconciliation. No application source, tests, migrations, runtime, database, Cloudflare configuration, deployment or paid resource changed.
+
+
+## WS-MICRO-041 — visible focus indicator audit (2026-12-18 IST)
+
+- **Status: IN PROGRESS / STARTED.** Requirement: verify visible focus indicator on every interactive control. Step 40 remains separately IN PROGRESS; continuation does not waive its manual acceptance.
+- Existing source evidence: `src/WebsiteStudio.jsx` has a scoped `:focus-visible` rule for buttons, links, visible form controls, summaries and `[tabindex]`, with a 3px solid yellow outline and 3px offset (blob `b2a364358da495395eae811b8e946b34989aa37d`). Shared `src/studio/accessibility-css.js` provides a 3px blue `:focus-visible` outline with 3px offset for generated websites (blob `969cba36842aca9053fb50487e71f05900555db3`).
+- Static scan: 159 `onClick` occurrences (155 native buttons, 2 form event handlers that only stop propagation, and one keyboard-operable Preview section); inspected role declarations contain no custom button/link role. Source audit only; not a browser-rendered visual test.
+- No source/test changes or CI claims in this checkpoint. Manual rendered focus visibility, clipping/occlusion, iframe and native-control behavior remain unverified.
+- Next: perform actual browser focus checks across toolbar, page/section controls, dialogs, form controls and preview controls; add a targeted regression only for a reproduced source gap. Do not mark DONE until visual/runtime evidence is recorded.
+- Production/main, Production D1/config/secrets/DNS, Nexus, paid resources unchanged; PR #13 draft/unmerged; strict ₹0.
