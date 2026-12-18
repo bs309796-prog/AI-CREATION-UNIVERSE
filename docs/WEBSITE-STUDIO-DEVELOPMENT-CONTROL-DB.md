@@ -2009,3 +2009,12 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Final job conclusion: **SUCCESS**. Regression tests: **726 passed, 0 failed, 0 skipped**. Production asset build: SUCCESS. Website Studio lazy chunk gzip: **133.95 KiB / 350 KiB**. Isolated Cloudflare Preview smoke: SUCCESS; app shell/built bundle loaded and Preview API plus isolated Preview D1 health returned HTTP 200.
 - This exact-head validation covers the two focus-indicator regression tests. It does **not** prove browser-rendered focus visibility, outline clipping/obscuration, native file picker behavior or TalkBack. WS-MICRO-041 remains IN PROGRESS pending real Preview visual acceptance. WS-MICRO-040 also remains IN PROGRESS pending Android/browser accessibility acceptance.
 - Production/main, Production D1, DNS, secrets, Nexus, billing and paid resources unchanged; strict ₹0 preserved.
+
+
+### WS-MICRO-041 — generated-site focus CSS integration guard (2026-12-18 IST)
+
+- Extended `tests/website-studio-focus-indicator.test.js` with a third regression test verifying `makePageHTML` injects `KEYBOARD_FOCUS_CSS` into generated Preview, publish and export HTML, after custom CSS and reduced-motion CSS. This closes a test-coverage gap: the shared CSS existed, but there was no direct assertion that the actual generated HTML template included it.
+- Test commit: `7bd7db1878887d438204b06e0294f56ee1139acf`.
+- Exact-head GitHub Actions run [50201015953](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50201015953) — **SUCCESS**; **727 tests passed, 0 failed, 0 skipped**. Production asset build succeeded; Website Studio lazy chunk gzip **133.95 KiB / 350 KiB**; isolated Preview smoke succeeded, with app shell/bundle and Preview API/D1 health verified.
+- WS-MICRO-041 remains **IN PROGRESS**, not DONE: the CI test validates generated HTML source integration but does not establish real browser focus rendering, clipping/obscuration, native browser controls or TalkBack. WS-MICRO-040's separate device/assistive-technology acceptance also remains open.
+- No merge, Production deployment, Production D1/config/secrets/DNS change, Nexus change or paid resource use; strict ₹0 preserved.
