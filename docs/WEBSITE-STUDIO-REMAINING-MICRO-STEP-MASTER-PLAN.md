@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (18 December 2026):** Last completed `WS-MICRO-041`; current active `WS-MICRO-042`; next unchecked `WS-MICRO-042`; plan branch `acu-master-audit-2026-12-14`.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (18 December 2026):** Last completed `WS-MICRO-042`; current active `WS-MICRO-043`; next unchecked `WS-MICRO-043`; plan branch `acu-master-audit-2026-12-14`.
 
 **WS-MICRO-040 progress note (17 December 2026):** Static source review recorded in `docs/WEBSITE-STUDIO-KEYBOARD-NAVIGATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk` (commit `a23f21f56a715b554a1652deaac15c0726b675dd`). Native disclosure/toolbar/form controls and keyboard alternatives were inspected; actual browser Tab/Shift+Tab traversal, focus visibility, file-picker return focus and no-trap behavior have not been tested. Keep WS-MICRO-040 IN PROGRESS and do not advance the pointer until runtime evidence exists. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
@@ -99,7 +99,7 @@
 
 - [x] WS-MICRO-040 — Run keyboard-only navigation from app entry through all editor panels. (Owner-confirmed complete, 18 December 2026.)
 - [x] WS-MICRO-041 — Verify visible focus indicator on every interactive control. (Owner-confirmed complete, 18 December 2026.)
-- [ ] WS-MICRO-042 — Verify logical focus order across toolbar, canvas, layers and dialogs.
+- [x] WS-MICRO-042 — Verify logical focus order across toolbar, canvas, layers and dialogs.
 - [ ] WS-MICRO-043 — Verify focus returns to invoking control after dialogs close.
 - [ ] WS-MICRO-044 — Verify no keyboard trap in disclosures, menus, dialogs or code editor.
 - [ ] WS-MICRO-045 — Verify page/section list keyboard navigation and selection state.
@@ -804,3 +804,12 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - First push-triggered run `50204220419` was cancelled by the workflow's cancel-in-progress concurrency while consecutive commits were being pushed. The new workflow definition is on the development branch HEAD `60418f5242c2ff098b858c1589950c59632e11dc`; a fresh push validation is required to obtain browser-test evidence.
 - WS-MICRO-042 remains IN PROGRESS until Chromium traversal passes and the dialog-specific rendered behavior is covered. Existing source-contract test and prior CI run `50203782872` remain supplementary only.
 - Last completed remains WS-MICRO-041; current/next remains WS-MICRO-042. ₹0; no Production/main/D1/secrets/DNS/Nexus changes.
+
+
+### 2026-12-18 — WS-MICRO-042 VERIFIED COMPLETE; advance to WS-MICRO-043
+
+- Added and executed headless Chromium rendered-browser keyboard traversal in `scripts/website-studio-focus-order.browser.mjs`. The test opens Website Studio, sends real Tab and Shift+Tab key events, and verifies Toolbar → Pages Manager → Layers → Live Preview order.
+- The same browser test seeds a synthetic CI-only cloud-project index entry (no real user/customer data and no network write), opens the Owner Key dialog, and verifies initial focus in the key input, Tab to Verify/Cancel, Tab wrap to first, Shift+Tab wrap to last, and Cancel restoring focus to the invoking Verify Owner Key control. The placeholder key is never submitted.
+- GitHub Actions run `50204512708` completed SUCCESS on development branch `website-studio-step1-editor-accessibility`, HEAD `9c37612425972eff9addfa45212592d34cdc8bce`: 729/729 tests passed; Vite production build passed; Chromium focus-order and Owner Key dialog checks both printed PASS; authenticated Cloudflare Preview smoke passed including isolated Preview D1 health HTTP 200.
+- This closes WS-MICRO-042 with rendered-browser evidence. Last completed: WS-MICRO-042. Current/next: WS-MICRO-043 — Verify focus returns to invoking control after dialogs close (broader dialog coverage remains a separate step).
+- Strict ₹0; no production deployment, main merge, Production D1 write, secret/DNS change, paid infrastructure or Nexus change. PR #13 remains open/draft/unmerged.
