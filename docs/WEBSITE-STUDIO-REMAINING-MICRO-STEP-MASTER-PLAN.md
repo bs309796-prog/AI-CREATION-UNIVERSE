@@ -1019,3 +1019,10 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Future user-reported accessibility issues are intentionally deferred to the planned Website Studio support/contact intake and final testing/bug-fix phase. This does not waive fixing confirmed issues when reported.
 - WS-MICRO-059 is complete. Since WS-MICRO-060 was previously verified complete out of order, the sequential pointer advances to WS-MICRO-061. Continue strictly in order from 061.
 - Strict ₹0; no production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes.
+
+
+## WS-MICRO-061 rendered Pages Manager verification extension — 2026-12-19 (CI pending)
+- Added an end-to-end Playwright interaction sequence to `scripts/website-studio-focus-order.browser.mjs` on feature branch `website-studio-step1-editor-accessibility`, commit `f8b2a6a8c4522aac3a6a843f995d4a93cc07857`.
+- The browser test opens the real Website Studio route and exercises Add Page, Rename Page through the browser prompt, Duplicate Page, Move Up/Move Down controls, first-page Home-route preservation, and Delete Page through the browser confirmation. It checks resulting rendered page counts, labels and order.
+- GitHub Actions run `50470622365` / run #3189 was queued and then entered `in_progress`; at this checkpoint dependency installation is still running. No test/build/browser/Preview result is claimed until the run completes.
+- WS-MICRO-061 remains IN PROGRESS. The previous source-contract tests and run #3182 are not substituted for this new rendered interaction test. Manual/real-browser acceptance remains pending if the CI harness does not fully cover all required behavior. No production/main changes, merge, deployment, Production D1 writes, secrets, DNS, paid services, or Nexus changes.
