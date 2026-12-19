@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (19 December 2026):** Last sequentially completed `WS-MICRO-062`; current active `WS-MICRO-063`; next unchecked `WS-MICRO-063`; plan branch `acu-master-audit-2026-12-14`. WS-MICRO-060 and WS-MICRO-061 remain complete and sequentially passed; do not reopen them.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (19 December 2026):** Last sequentially completed `WS-MICRO-063`; current active `WS-MICRO-064`; next unchecked `WS-MICRO-064`; plan branch `acu-master-audit-2026-12-14`. WS-MICRO-060 through WS-MICRO-062 remain complete and sequentially passed; do not reopen them.
 
 **WS-MICRO-040 progress note (17 December 2026):** Static source review recorded in `docs/WEBSITE-STUDIO-KEYBOARD-NAVIGATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk` (commit `a23f21f56a715b554a1652deaac15c0726b675dd`). Native disclosure/toolbar/form controls and keyboard alternatives were inspected; actual browser Tab/Shift+Tab traversal, focus visibility, file-picker return focus and no-trap behavior have not been tested. Keep WS-MICRO-040 IN PROGRESS and do not advance the pointer until runtime evidence exists. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
@@ -123,7 +123,7 @@
 - [x] WS-MICRO-060 — Verify active editor remains src/WebsiteStudio.jsx and no disconnected editor replaces it.
 - [x] WS-MICRO-061 — Verify create, rename, duplicate, delete and reorder pages. (DONE — 2026-12-19; rendered Chromium UI acceptance and exact-head CI/Preview passed.)
 - [x] WS-MICRO-062 — Verify page slugs remain unique and route-safe. (DONE — 2026-12-19; bounded unique-slug helper, unit tests, rendered Chromium acceptance and exact-head CI/Preview passed.)
-- [ ] WS-MICRO-063 — Verify internal page navigation and generated links resolve.
+- [x] WS-MICRO-063 — Verify internal page navigation and generated links resolve. (DONE — 2026-12-19; preview navigation, exported ZIP links, sitemap targets and exact-head CI/Preview passed.)
 - [ ] WS-MICRO-064 — Verify add, edit, duplicate, delete and reorder sections.
 - [ ] WS-MICRO-065 — Verify stable section identity after reorder and duplicate.
 - [ ] WS-MICRO-066 — Verify drag/drop cannot silently lose or overwrite content.
@@ -1049,4 +1049,12 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Development-branch source/test commits: helper `7cd8fd0c45bd1d8567e6b77ab237c49a8cbbf67e`; editor integration `618ec10d35b34e86e36d0632aa18262a4684375c`; focused normalization tests `59e5ced818c740d9bac5fee7acf70763824f7851`; rendered browser test `51dfb4148b0fcb8018dc774b8ff793a0066932f5`; final exact-head `6a090725597be4f925140cabc706da09ac6a2e81`.
 - GitHub Actions run #3199 / `50471100702` completed SUCCESS. Regression suite: **742/742 passed, 0 failed**; Vite production build passed; rendered Chromium verified that two identical 100-character page titles produce distinct, route-safe slugs no longer than 64 characters, and restored the original fixture. The full keyboard/accessibility/browser suite passed. Protected Cloudflare Preview smoke passed: app shell present and isolated Preview D1 health HTTP 200.
 - WS-MICRO-062 is DONE. Last sequentially completed: `WS-MICRO-062`; current active and next unchecked: `WS-MICRO-063` — verify internal page navigation and generated links resolve.
+- No Production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes. PR #13 remains unmerged; Website Studio remains the only active Studio priority.
+
+## WS-MICRO-063 — VERIFIED COMPLETE — 2026-12-19
+- Centralized generated route paths in `src/studio/website-routing.js`: `getWebsitePageFileName`, `getWebsitePageHref`, and `getWebsitePageSitemapPath`. The active editor now uses the same route helpers for published/exported navigation anchors, ZIP HTML filenames and sitemap paths, preventing those outputs from drifting apart.
+- Added focused route tests in `tests/website-routing.test.js` for Home, secondary pages, href-to-file correspondence, reserved stems and unsafe path canonicalization.
+- Added rendered Chromium acceptance: created About Us and Contact Us pages, followed each link in the Rendered Website preview and confirmed the editor selected the matching page; exported a real Website ZIP, opened it with JSZip, verified `index.html`, `about-us.html`, `contact-us.html`, checked every generated relative HTML navigation href resolves to an existing ZIP file, and verified sitemap routes `/`, `/about-us.html`, `/contact-us.html`. Temporary pages were removed and the original fixture restored.
+- Exact feature-branch HEAD: `bfd48a8d0a9528102cb864fd0899ba80e469c856`. GitHub Actions run #3208 / `50471406118` completed SUCCESS: **745/745 regression tests passed, 0 failed**; Vite production build passed; rendered Chromium keyboard/accessibility, internal navigation and exported ZIP route checks passed; protected Cloudflare Preview smoke passed with app shell and isolated Preview D1 health HTTP 200.
+- WS-MICRO-063 is DONE. Last sequentially completed: `WS-MICRO-063`; current active and next unchecked: `WS-MICRO-064` — verify add, edit, duplicate, delete and reorder sections.
 - No Production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes. PR #13 remains unmerged; Website Studio remains the only active Studio priority.
