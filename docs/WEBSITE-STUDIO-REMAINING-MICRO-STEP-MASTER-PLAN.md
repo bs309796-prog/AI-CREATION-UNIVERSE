@@ -121,7 +121,7 @@
 ## D. Core editor and visual design
 
 - [x] WS-MICRO-060 — Verify active editor remains src/WebsiteStudio.jsx and no disconnected editor replaces it.
-- [ ] WS-MICRO-061 — Verify create, rename, duplicate, delete and reorder pages.
+- [ ] WS-MICRO-061 — Verify create, rename, duplicate, delete and reorder pages. (IN PROGRESS — source audit and focused regression tests added; runtime/CI acceptance pending.)
 - [ ] WS-MICRO-062 — Verify page slugs remain unique and route-safe.
 - [ ] WS-MICRO-063 — Verify internal page navigation and generated links resolve.
 - [ ] WS-MICRO-064 — Verify add, edit, duplicate, delete and reorder sections.
@@ -996,3 +996,11 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Read-back source blobs: `src/main.jsx` `e3b9383f9bc6fd3e96144e9dd21628561f283bce`; `src/WebsiteStudio.jsx` `bd63e5e9fd6b472026d1630c8062c324755beabd`; `src/studio/WebsiteBuilderV2.jsx` `8f5978679b18c0a34cc6ad4f5023d6a2a06b1a5c`.
 - Scope limitation: this verifies the active entry-point import/render path and the known V2 file's disconnected status; it is not a runtime end-to-end navigation test.
 - WS-MICRO-060 is complete out of order. Current sequential pointer remains last sequentially completed `WS-MICRO-057`; current/next `WS-MICRO-058`. WS-MICRO-058 and WS-MICRO-059 remain IN PROGRESS. No production/main changes, merge, deployment, D1 writes, paid services, or Nexus changes.
+
+
+## WS-MICRO-061 page-manager verification — 2026-12-19 (in progress)
+- Inspected the active editor source `src/WebsiteStudio.jsx` on feature branch `website-studio-step1-editor-accessibility`. The Pages Manager has handlers for add, rename, duplicate, delete, and reorder, plus labelled Move up/down controls and drag/drop wiring.
+- Source review confirms: an eight-page cap for create/duplicate; unique page IDs and slugs on create/duplicate; duplicated pages receive fresh section IDs and clear linked-component identity; rename protects the first page's `index` slug; delete protects the final remaining page and requires confirmation; reorder guards invalid bounds and reserves `index` for the first page.
+- Added focused regression file `tests/website-studio-page-manager-operations.test.js` in feature-branch commit `1f6043687f016d982feb071728732bef4640d46b`; GitHub read-back confirmed the file is present (blob `b412db76052e7dfdb8d9dd06102d1899304bf40b`).
+- Limitation: these are source-contract assertions and code inspection, not browser interaction acceptance. No matching Actions run for the new commit was returned, so test execution is NOT claimed. Manual create/rename/duplicate/delete/reorder acceptance remains pending; do not mark WS-MICRO-061 complete yet.
+- Sequential pointer remains last completed `WS-MICRO-057`, current/next `WS-MICRO-058`; WS-MICRO-058/059 remain IN PROGRESS. Step 061 is a documented independent work item in progress only, not a pointer skip. Feature branch only; no merge, production deploy, Production D1, secrets, DNS, paid services, or Nexus changes.
