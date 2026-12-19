@@ -557,6 +557,27 @@ try {
   console.log("PASS: page and section reorder announcements are exact, polite, atomic and single-instance.");
   console.log("PASS: keyboard Move page up/down and Move section up/down controls reorder and restore the lists.");
 
+  await page.setViewportSize({ width: 320, height: 800 });
+  const mobilePageDown = page.locator('.studio-page-row button[aria-label="Move page Home down"]');
+  const mobilePageUp = page.locator('.studio-page-row button[aria-label="Move page Home up"]');
+  const mobileSectionDown = page.locator('.studio-section-row button[aria-label="Move hero section down"]');
+  const mobileSectionUp = page.locator('.studio-section-row button[aria-label="Move hero section up"]');
+  for (const control of [mobilePageDown, mobilePageUp, mobileSectionDown, mobileSectionUp]) {
+    const box = await control.boundingBox();
+    if (!box || box.width < 44 || box.height < 44) {
+      throw new Error("Mobile reorder alternative is missing or below 44x44px: " + await control.getAttribute("aria-label") + " " + JSON.stringify(box));
+    }
+  }
+  await mobilePageDown.click();
+  await assertReorderAnnouncement("Home moved to position 2 of 2.");
+  await mobilePageUp.click();
+  await assertReorderAnnouncement("Home moved to position 1 of 2.");
+  await mobileSectionDown.click();
+  await assertReorderAnnouncement("Create Something Amazing moved to position 2 of 4.");
+  await mobileSectionUp.click();
+  await assertReorderAnnouncement("Create Something Amazing moved to position 1 of 4.");
+  console.log("PASS: 320px mobile page/section reorder alternatives are visible, at least 44x44px, and pointer-operable without dragging.");
+
   const deleteHome = page.getByRole("button", { name: "Delete page Home" });
   const nativeDialogPromise = page.waitForEvent("dialog").then(async dialog => {
     const type = dialog.type();
