@@ -3645,3 +3645,10 @@ At the end of every session append:
 - Two earlier browser attempts exposed harness-only issues (ambiguous locator; temporary page fixture not restored). Both were corrected and the final exact-head run passed. No product defect was recorded from those harness issues.
 - Last sequentially completed: `WS-MICRO-061`. Current active / next unchecked: `WS-MICRO-062` — verify page slugs remain unique and route-safe. Do not reopen 061 unless regression or new defect evidence appears.
 - Feature branch only. No merge, Production/main deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes. PR #13 remains open/draft/unmerged.
+
+### 2026-12-19 — WS-MICRO-062 VERIFIED COMPLETE; WS-MICRO-063 ACTIVE
+- Found and fixed long-slug collision risk: suffixing a 64-character slug could exceed the portable filename limit and collapse back to a duplicate route during later normalization.
+- Added shared `uniqueWebsitePageSlug` in `src/studio/website-normalization.js` and wired Website Studio add/rename/duplicate plus page import normalization to the same bounded helper. `index` stays reserved, suffixes stay within 64 characters, and portable filename rules are retained.
+- Exact tested feature-branch HEAD: `6a090725597be4f925140cabc706da09ac6a2e81`; Actions run #3199 / `50471100702` SUCCESS. Regression suite 742/742 passed, 0 failed; Vite production build passed; Chromium verified identical 100-character page titles generate distinct route-safe slugs no longer than 64 characters; full browser keyboard/accessibility checks passed; authenticated Preview smoke passed with app shell and isolated Preview D1 health HTTP 200.
+- Last sequentially completed: `WS-MICRO-062`. Current active / next unchecked: `WS-MICRO-063` — verify internal page navigation and generated links resolve.
+- Feature branch only. No merge, Production/main deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes. PR #13 remains open/draft/unmerged.
