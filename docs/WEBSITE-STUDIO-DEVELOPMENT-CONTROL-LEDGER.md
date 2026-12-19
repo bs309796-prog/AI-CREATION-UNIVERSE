@@ -3681,3 +3681,10 @@ At the end of every session append:
 - First browser attempt was blocked by an incorrect test expectation for original content (the test had already edited it); corrected expectation passed on the exact-head retest. No product defect was identified.
 - Last sequentially completed: `WS-MICRO-065`. Current active / next unchecked: `WS-MICRO-066` (read canonical checklist entry before starting).
 - Feature branch only. No merge, Production/main deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes. PR #13 remains open/draft/unmerged.
+
+### 2026-12-19 — WS-MICRO-066 IN PROGRESS — exact-head drag/drop retest pending
+- Added `src/studio/section-reorder.js` with immutable `reorderSectionById`: valid moves preserve the exact section objects/content and order; missing IDs, invalid indices, same-position drops and out-of-range targets return a no-op without mutating the original array.
+- Wired both Section Manager button reorder and HTML drag/drop through the shared helper. Added unit coverage for both directions, exact object/ID/content preservation, input immutability and invalid-drop no-ops.
+- Rendered Chromium initially showed drag gestures were not moving sections. The visible page/section name buttons are now the draggable handles and set their own native `DataTransfer` payload; containing rows retain drag-over/drop handling. Browser acceptance now drags page and section handles and checks order, section content, page content and fixture restoration.
+- Latest exact-head feature commit `f8e94a7d22ed67e9fdadc1276104cc594524e5bd`; GitHub Actions run #3243 / `50472778896` is still pending with no job allocated. Previous browser runs exposed the handle wiring issue; do not mark Step 066 complete until the exact-head Chromium drag/drop tests, build and Preview smoke pass.
+- Last completed: `WS-MICRO-065`; current active / next unchecked: `WS-MICRO-066` — verify drag/drop cannot silently lose or overwrite content. No Production/main merge/deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes.
