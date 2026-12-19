@@ -130,18 +130,37 @@ try {
     const brokenReferences = controls.filter(control =>
       [...control.describedBy, ...control.labelledBy].some(id => !document.getElementById(id))
     );
+    const duplicateIds = Array.from(workspace.querySelectorAll("[id]"))
+      .map(element => element.id)
+      .filter((id, index, all) => all.indexOf(id) !== index);
+    const controlledElements = Array.from(workspace.querySelectorAll("[aria-controls], [aria-owns]"))
+      .filter(visible)
+      .map(element => ({
+        role: element.getAttribute("role") || element.tagName.toLowerCase(),
+        name: accessibleName(element),
+        controls: (element.getAttribute("aria-controls") || "").split(/\\s+/).filter(Boolean),
+        owns: (element.getAttribute("aria-owns") || "").split(/\\s+/).filter(Boolean)
+      }));
+    const brokenControlReferences = controlledElements.filter(control =>
+      [...control.controls, ...control.owns].some(id => !document.getElementById(id))
+    );
     const titledFrames = Array.from(workspace.querySelectorAll("iframe")).filter(visible)
       .map(frame => ({ title: frame.getAttribute("title") || "", hasTitle: Boolean(frame.getAttribute("title")?.trim()) }));
     const namedGroups = Array.from(workspace.querySelectorAll('[role="group"], [role="region"], nav, main, aside'))
       .filter(visible)
       .map(element => ({
         role: element.getAttribute("role") || element.tagName.toLowerCase(),
-        name: element.getAttribute("aria-label") || element.getAttribute("aria-labelledby") || element.getAttribute("title") || ""
+        name: element.getAttribute("aria-label") ||
+          (element.getAttribute("aria-labelledby") || "").split(/\\s+/).map(id => document.getElementById(id)?.textContent || "").join(" ").trim() ||
+          element.getAttribute("title") || ""
       }));
-    return { controlCount: controls.length, unnamed, brokenReferences, titledFrames, namedGroups };
+    const unnamedRegions = namedGroups.filter(group => group.role === "region" && !group.name.trim());
+    return { controlCount: controls.length, unnamed, brokenReferences, duplicateIds,
+      controlledElements, brokenControlReferences, titledFrames, namedGroups, unnamedRegions };
   });
   if (!desktopScreenReaderAudit.controlCount || desktopScreenReaderAudit.unnamed.length ||
-      desktopScreenReaderAudit.brokenReferences.length ||
+      desktopScreenReaderAudit.brokenReferences.length || desktopScreenReaderAudit.duplicateIds.length ||
+      desktopScreenReaderAudit.brokenControlReferences.length || desktopScreenReaderAudit.unnamedRegions.length ||
       desktopScreenReaderAudit.titledFrames.some(frame => !frame.hasTitle)) {
     throw new Error("Representative desktop screen-reader semantic audit failed: " + JSON.stringify(desktopScreenReaderAudit));
   }
