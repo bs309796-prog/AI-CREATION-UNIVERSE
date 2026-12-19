@@ -87,6 +87,52 @@ try {
   if (mediaExpandedAX !== false) {
     throw new Error("Chromium accessibility tree did not expose the initial collapsed Media Library state.");
   }
+  const desktopScreenReaderAudit = await page.evaluate(() => {
+    const workspace = document.querySelector(".website-studio-workspace");
+    if (!workspace) throw new Error("Website Studio workspace is missing.");
+    const visible = element => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== "hidden";
+    const accessibleName = element => {
+      const labelledBy = (element.getAttribute("aria-labelledby") || "").split(/\\s+/).filter(Boolean)
+        .map(id => document.getElementById(id)?.textContent?.trim() || "").filter(Boolean).join(" ");
+      const explicit = element.getAttribute("aria-label")?.trim();
+      const labels = element.labels ? Array.from(element.labels).map(label => label.textContent.trim()).filter(Boolean).join(" ") : "";
+      const wrappingLabel = element.closest("label")?.textContent?.trim() || "";
+      const text = element.innerText?.trim() || element.textContent?.trim() || "";
+      const title = element.getAttribute("title")?.trim() || "";
+      return labelledBy || explicit || labels || wrappingLabel || text || title;
+    };
+    const controls = Array.from(workspace.querySelectorAll("button, input:not([type='hidden']), select, textarea, [role='button'], [role='checkbox'], [role='tab'], [role='switch']"))
+      .filter(visible)
+      .map(element => ({
+        tag: element.tagName.toLowerCase(),
+        role: element.getAttribute("role") || (element.tagName === "BUTTON" ? "button" : element.tagName.toLowerCase()),
+        name: accessibleName(element),
+        id: element.id || null,
+        describedBy: (element.getAttribute("aria-describedby") || "").split(/\\s+/).filter(Boolean),
+        labelledBy: (element.getAttribute("aria-labelledby") || "").split(/\\s+/).filter(Boolean)
+      }));
+    const unnamed = controls.filter(control => !control.name);
+    const brokenReferences = controls.filter(control =>
+      [...control.describedBy, ...control.labelledBy].some(id => !document.getElementById(id))
+    );
+    const titledFrames = Array.from(workspace.querySelectorAll("iframe")).filter(visible)
+      .map(frame => ({ title: frame.getAttribute("title") || "", hasTitle: Boolean(frame.getAttribute("title")?.trim()) }));
+    const namedGroups = Array.from(workspace.querySelectorAll('[role="group"], [role="region"], nav, main, aside'))
+      .filter(visible)
+      .map(element => ({
+        role: element.getAttribute("role") || element.tagName.toLowerCase(),
+        name: element.getAttribute("aria-label") || element.getAttribute("aria-labelledby") || element.getAttribute("title") || ""
+      }));
+    return { controlCount: controls.length, unnamed, brokenReferences, titledFrames, namedGroups };
+  });
+  if (!desktopScreenReaderAudit.controlCount || desktopScreenReaderAudit.unnamed.length ||
+      desktopScreenReaderAudit.brokenReferences.length ||
+      desktopScreenReaderAudit.titledFrames.some(frame => !frame.hasTitle)) {
+    throw new Error("Representative desktop screen-reader semantic audit failed: " + JSON.stringify(desktopScreenReaderAudit));
+  }
+  console.log("PASS: representative desktop screen-reader semantics — " +
+    desktopScreenReaderAudit.controlCount + " visible controls have accessible names; ARIA references resolve; visible frames have titles.");
+
   await accessibilitySession.detach();
 
   const mediaToggle = toolbar.getByRole("button", { name: /Media Library/ });
