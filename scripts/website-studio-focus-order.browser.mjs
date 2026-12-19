@@ -163,6 +163,8 @@ try {
   for (const path of ["/", "/about-us.html", "/contact-us.html"]) {
     if (!sitemap.includes(path)) throw new Error("Generated sitemap is missing page route " + path);
   }
+  const qualityPanel = page.locator(".studio-panel").filter({ has: page.getByRole("heading", { name: "Pre-publish Quality Check" }) });
+  await qualityPanel.getByRole("button", { name: "Close", exact: true }).click();
   page.once("dialog", dialog => dialog.accept());
   await contactRow.getByRole("button", { name: /^Delete page / }).click();
   page.once("dialog", dialog => dialog.accept());
