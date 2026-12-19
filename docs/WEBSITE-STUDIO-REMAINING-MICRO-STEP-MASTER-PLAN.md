@@ -946,3 +946,10 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - `src/WebsiteStudio.jsx` contains the default export `WebsiteStudio({ onBack })`; the inspected blob SHAs were `e3b9383f9bc6fd3e96144e9dd21628561f283bce` (main.jsx) and `bd63e5e9fd6b472026d1630c8062c324755beabd` (WebsiteStudio.jsx).
 - This is limited source-level evidence for the primary import/render path, not a complete repository-wide search or runtime proof that no disconnected editor exists. It is preparation only: WS-MICRO-060 has NOT started and is NOT complete.
 - Current pointer remains WS-MICRO-058; desktop screen-reader speech acceptance is still unverified. WS-MICRO-059 remains dependent/in progress. No production/main changes, merge, deployment, paid service, or Nexus changes.
+
+
+## WS-MICRO-058 CI verification — 2026-12-19 (expanded Chromium accessibility-tree audit)
+- Feature-branch source commit: `cc194ef63d708989602d11b01fd47e5dd5301bbb`.
+- GitHub Actions run `50465945287` (run #3161) completed with **SUCCESS**. The complete `test-and-build` job passed dependency installation, regression tests, production asset build, browser automation install, Chromium install, rendered Website Studio keyboard/focus and accessibility checks, and deployed Cloudflare Preview smoke test.
+- The added Chromium accessibility-tree check verified that exposed interactive controls across the tested roles have accessible names. This is automated browser/semantics evidence only; it does NOT establish desktop NVDA/JAWS/VoiceOver speech acceptance.
+- WS-MICRO-058 remains IN PROGRESS pending genuine desktop screen-reader speech acceptance. WS-MICRO-059 remains IN PROGRESS and dependent on Step 58 acceptance and recording any resulting findings. Do not advance to WS-MICRO-060. No merge/deploy to Production or main; no Production D1, secrets, DNS, paid services or Nexus changes.
