@@ -658,6 +658,68 @@ try {
     throw new Error("Touch targets below 44x44 CSS pixels: " + JSON.stringify(undersizedTouchTargets));
   }
   console.log("PASS: " + touchAudit.length + " visible Website Studio buttons meet the 44x44px touch-target minimum at 320px viewport.");
+
+  const touchContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    screen: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 1
+  });
+  try {
+    const touchPage = await touchContext.newPage();
+    touchPage.setDefaultTimeout(15000);
+    await touchPage.addInitScript(() => {
+      localStorage.setItem("acu-website-cloud-project-index", JSON.stringify([{
+        projectId: "00000000-0000-4000-8000-000000000042",
+        ownerKey: "A".repeat(43),
+        projectName: "CI-only touch test",
+        websiteName: "Temporary Test Site",
+        updatedAt: new Date().toISOString()
+      }]));
+    });
+    await touchPage.goto(origin, { waitUntil: "networkidle" });
+    await touchPage.getByRole("button", { name: "Website Studio" }).tap();
+    const preview = touchPage.locator(".studio-preview-panel");
+    await preview.waitFor({ state: "visible" });
+    const mobileDevice = preview.getByRole("button", { name: "mobile", exact: true });
+    await mobileDevice.tap();
+    if (await mobileDevice.getAttribute("aria-pressed") !== "true") {
+      throw new Error("Touch activation did not switch the visual preview to mobile device mode.");
+    }
+    const visualMode = preview.getByRole("button", { name: "Visual Editor", exact: true });
+    const renderedMode = preview.getByRole("button", { name: "Rendered Website", exact: true });
+    if (await visualMode.getAttribute("aria-pressed") !== "true") {
+      throw new Error("Visual Editor was not the initial selected preview panel.");
+    }
+    const visualCanvas = preview.locator("#studio-preview-main");
+    await visualCanvas.waitFor({ state: "visible" });
+    const heroPreview = preview.getByRole("region", { name: "Select Create Something Amazing section in Preview" });
+    await heroPreview.tap();
+    const heroLayer = touchPage.locator(".studio-layers-tree button[aria-pressed='true']").filter({ hasText: "Create Something Amazing" });
+    if (await heroLayer.count() !== 1) {
+      throw new Error("Touching the visual canvas section did not select the matching layer for editing.");
+    }
+    await renderedMode.tap();
+    if (await renderedMode.getAttribute("aria-pressed") !== "true") {
+      throw new Error("Touch activation did not switch to Rendered Website preview.");
+    }
+    const renderedFrame = preview.getByTitle("Rendered website preview");
+    await renderedFrame.waitFor({ state: "visible" });
+    const renderedWidth = await renderedFrame.evaluate(element => element.getBoundingClientRect().width);
+    if (renderedWidth > 390 || renderedWidth < 1) {
+      throw new Error("Rendered mobile preview is not constrained to the mobile viewport: " + renderedWidth);
+    }
+    await visualMode.tap();
+    if (await visualMode.getAttribute("aria-pressed") !== "true" ||
+        !(await visualCanvas.isVisible())) {
+      throw new Error("Touch activation did not return from Rendered Website to the Visual Editor canvas.");
+    }
+    console.log("PASS: 390px touch panel switching, mobile device mode, visual canvas section selection and rendered-preview return.");
+  } finally {
+    await touchContext.close();
+  }
+
 } finally {
   if (browser) await browser.close();
   server.kill("SIGTERM");
