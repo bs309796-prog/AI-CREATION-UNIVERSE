@@ -82,6 +82,34 @@ try {
   }
   console.log("PASS: rendered Pages Manager add, rename, duplicate, delete-confirmation and keyboard reorder flows; original fixture restored.");
 
+  // Long duplicate page names must produce distinct bounded route-safe slugs.
+  const slugFixtureCount = await pageRows.count();
+  const longPageTitle = "A".repeat(100);
+  await addPageButton.click();
+  const longRowA = pageRows.nth(slugFixtureCount);
+  page.once("dialog", dialog => dialog.accept(longPageTitle));
+  await longRowA.getByRole("button", { name: /^Rename page / }).click();
+  const slugA = (await longRowA.locator("small").innerText()).trim().replace(/^\\/+/, "");
+  if (slugA.length > 64 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slugA)) {
+    throw new Error("Long page title produced a non-portable or overlong slug: " + slugA);
+  }
+  await addPageButton.click();
+  const longRowB = pageRows.nth(slugFixtureCount + 1);
+  page.once("dialog", dialog => dialog.accept(longPageTitle));
+  await longRowB.getByRole("button", { name: /^Rename page / }).click();
+  const slugB = (await longRowB.locator("small").innerText()).trim().replace(/^\\/+/, "");
+  if (slugB === slugA || slugB.length > 64 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slugB)) {
+    throw new Error("Duplicate long page title did not receive a distinct bounded route-safe slug: " + JSON.stringify({ slugA, slugB }));
+  }
+  page.once("dialog", dialog => dialog.accept());
+  await longRowB.getByRole("button", { name: /^Delete page / }).click();
+  page.once("dialog", dialog => dialog.accept());
+  await pageRows.nth(slugFixtureCount).getByRole("button", { name: /^Delete page / }).click();
+  if (await pageRows.count() !== slugFixtureCount) {
+    throw new Error("Long-slug browser test did not restore the original page fixture.");
+  }
+  console.log("PASS: long duplicate page titles produce unique, <=64-character route-safe slugs and restore the original fixture.");
+
 
   const toolbarAudit = await toolbar.evaluate(element => {
     const referencesResolve = (control, attribute) => (control.getAttribute(attribute) || "")
