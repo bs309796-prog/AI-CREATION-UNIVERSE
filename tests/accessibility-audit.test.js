@@ -169,3 +169,26 @@ test("accepts unique IDs and a sequential heading hierarchy", () => {
     []
   );
 });
+
+test("reports custom ARIA interactive roles without accessible names", () => {
+  const findings = auditCustomHtmlAccessibility(
+    '<div role="button" tabindex="0"></div><span role="tab"></span>'
+  );
+  const finding = findings.find(item => item.code === "unnamed-custom-role-controls");
+  assert.equal(finding?.count, 2);
+});
+
+test("accepts custom ARIA interactive roles with aria-label or aria-labelledby", () => {
+  const findings = auditCustomHtmlAccessibility(
+    '<div role="button" aria-label="Open menu" tabindex="0"></div>' +
+    '<div id="tab-name">Pages</div><div role="tab" aria-labelledby="tab-name"></div>'
+  );
+  assert.equal(findings.some(item => item.code === "unnamed-custom-role-controls"), false);
+});
+
+test("does not double-count native controls carrying their native ARIA role", () => {
+  const findings = auditCustomHtmlAccessibility(
+    '<button role="button">Save</button><a role="link" href="/">Home</a>'
+  );
+  assert.equal(findings.some(item => item.code === "unnamed-custom-role-controls"), false);
+});
