@@ -5327,12 +5327,12 @@ export default function WebsiteStudio({ onBack }) {
           <hr />
           <h3 id="ws-pages-manager-heading" tabIndex={-1}>Pages Manager</h3>
           {website.pages.map((page, index) => (
-            <div key={page.id} className="studio-page-row" draggable
-              onDragStart={e => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("application/x-acu-page-id", page.id); e.dataTransfer.setData("text/plain", page.id); }}
+            <div key={page.id} className="studio-page-row"
               onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; }}
               onDrop={e => onPageDrop(e, index)}
               style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 7, alignItems: "center" }}>
-              <button type="button" style={{ ...buttonStyle, flex: 1, minWidth: 120, textAlign: "left", background: activePage?.id === page.id ? "#ede9fe" : "#fff" }}
+              <button type="button" draggable style={{ ...buttonStyle, flex: 1, minWidth: 120, textAlign: "left", background: activePage?.id === page.id ? "#ede9fe" : "#fff" }}
+                onDragStart={e => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("application/x-acu-page-id", page.id); e.dataTransfer.setData("text/plain", page.id); }}
                 aria-current={activePage?.id === page.id ? "page" : undefined}
                 onClick={() => { setActivePageId(page.id); setActiveSectionId(null); setSelectedSectionIds([]); }}>
                 ⠿ {page.title} <small>/{page.slug === "index" ? "" : page.slug}</small>
@@ -5419,12 +5419,12 @@ export default function WebsiteStudio({ onBack }) {
             </div>
           )}
           {activePage?.sections.map((section, index) => (
-            <div className="studio-section-row" key={section.id} draggable
-              onDragStart={e => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("application/x-acu-section-id", section.id); e.dataTransfer.setData("text/plain", section.id); }}
+            <div className="studio-section-row" key={section.id}
               onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; }}
               onDrop={e => onSectionDrop(e, index)}
               style={{}}>
               <button className="studio-section-name" type="button" draggable aria-label={`Select ${section.type} section ${section.title || "Untitled"}`} aria-pressed={selectedSectionIds.includes(section.id)} style={{ ...buttonStyle, background: selectedSectionIds.includes(section.id) ? "#dbeafe" : activeSectionId === section.id ? "#ede9fe" : "#fff", outline: selectedSectionIds.includes(section.id) ? "2px solid #2563eb" : "none" }}
+                onDragStart={e => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("application/x-acu-section-id", section.id); e.dataTransfer.setData("text/plain", section.id); }}
                 aria-keyshortcuts="Control+Space Meta+Space"
                onDragStart={event => {
                  event.dataTransfer.effectAllowed = "move";
