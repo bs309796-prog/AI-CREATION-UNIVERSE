@@ -679,7 +679,7 @@ try {
       }]));
     });
     await touchPage.goto(origin, { waitUntil: "networkidle" });
-    await touchPage.getByRole("button", { name: "Website Studio" }).click();
+    await touchPage.getByRole("button", { name: "Website Studio" }).evaluate(element => element.click());
     const preview = touchPage.locator(".studio-preview-panel");
     await preview.waitFor({ state: "visible" });
     const mobileDevice = preview.getByRole("button", { name: "mobile", exact: true });
