@@ -26,6 +26,7 @@ import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-la
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify, uniqueWebsitePageSlug as uniquePageSlug } from "./studio/website-normalization.js";
 import { getWebsitePageFileName, getWebsitePageHref, getWebsitePageSitemapPath } from "./studio/website-routing.js";
+import { reorderSectionById } from "./studio/section-reorder.js";
 import { classifyWebsiteStudioFeedback, getWebsiteStudioRecoveryGuidance } from "./studio/feedback.js";
 import { restoreCurrentWebsite, persistCurrentWebsite, attachCurrentWebsiteFlush, appendLocalVersionSnapshot } from "./studio/website-autosave.js";
 import { filterBlogPosts } from "./studio/blog-admin.js";
@@ -2664,29 +2665,22 @@ export default function WebsiteStudio({ onBack }) {
 
   const moveSection = (index, direction) => {
     if (!activePage) return;
-    const sections = [...activePage.sections];
     const target = index + direction;
-    if (target < 0 || target >= sections.length) return;
-    const movedSection = sections[index];
-    [sections[index], sections[target]] = [sections[target], sections[index]];
-    updatePage(activePage.id, { sections });
-    setMessage(`${movedSection.title || movedSection.type} moved to position ${target + 1} of ${sections.length}.`);
+    const movedSection = activePage.sections[index];
+    const reordered = reorderSectionById(activePage.sections, movedSection?.id, target);
+    if (!reordered.movedSection) return;
+    updatePage(activePage.id, { sections: reordered.sections });
+    setMessage(`${reordered.movedSection.title || reordered.movedSection.type} moved to position ${target + 1} of ${reordered.sections.length}.`);
   };
 
   const onSectionDrop = (event, targetIndex) => {
     event.preventDefault();
     const draggedSectionId = event.dataTransfer.getData("application/x-acu-section-id") || event.dataTransfer.getData("text/plain");
-    if (!draggedSectionId) return;
-    const sourceIndex = activePage?.sections.findIndex(section => section.id === draggedSectionId) ?? -1;
-    if (!Number.isInteger(sourceIndex) || !activePage ||
-        sourceIndex < 0 || sourceIndex >= activePage.sections.length ||
-        targetIndex < 0 || targetIndex >= activePage.sections.length ||
-        sourceIndex === targetIndex) return;
-    const sections = [...activePage.sections];
-    const [moved] = sections.splice(sourceIndex, 1);
-    sections.splice(targetIndex, 0, moved);
-    updatePage(activePage.id, { sections });
-    setMessage(`${moved.title || moved.type} moved to position ${targetIndex + 1} of ${sections.length}.`);
+    if (!draggedSectionId || !activePage) return;
+    const reordered = reorderSectionById(activePage.sections, draggedSectionId, targetIndex);
+    if (!reordered.movedSection) return;
+    updatePage(activePage.id, { sections: reordered.sections });
+    setMessage(`${reordered.movedSection.title || reordered.movedSection.type} moved to position ${targetIndex + 1} of ${reordered.sections.length}.`);
   };
 
   const generateWebsite = async () => {
