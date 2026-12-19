@@ -81,7 +81,7 @@ test("page and section reordering use stable ids and accessible move controls", 
   assert.match(source, /application\/x-acu-page-id/);
   assert.match(source, /application\/x-acu-section-id/);
   assert.match(source, /findIndex\(page => page\.id === draggedPageId\)/);
-  assert.match(source, /findIndex\(section => section\.id === draggedSectionId\)/);
+  assert.match(source, /reorderSectionById\(activePage\.sections, draggedSectionId, targetIndex\)/);
   assert.match(source, /Move page up/);
   assert.match(source, /Move page down/);
   assert.match(source, /Move section up/);
@@ -95,13 +95,15 @@ test("page and section reordering use stable ids and accessible move controls", 
 test("keyboard and drag section reordering announce completion to assistive technology", () => {
   const moveSection = source.match(/const moveSection = \(index, direction\) => \{[\s\S]*?\n  \};/);
   assert.ok(moveSection, "section move handler must exist");
-  assert.match(moveSection[0], /updatePage\(activePage\.id, \{ sections \}\)/);
-  assert.ok(moveSection[0].includes("setMessage(`${movedSection.title || movedSection.type} moved to position"));
+  assert.match(moveSection[0], /reorderSectionById\(activePage\.sections, movedSection\?\.id, target\)/);
+  assert.match(moveSection[0], /updatePage\(activePage\.id, \{ sections: reordered\.sections \}\)/);
+  assert.ok(moveSection[0].includes("setMessage(`${reordered.movedSection.title || reordered.movedSection.type} moved to position"));
 
   const dropSection = source.match(/const onSectionDrop = \(event, targetIndex\) => \{[\s\S]*?\n  \};/);
   assert.ok(dropSection, "section drop handler must exist");
-  assert.match(dropSection[0], /updatePage\(activePage\.id, \{ sections \}\)/);
-  assert.ok(dropSection[0].includes("setMessage(`${moved.title || moved.type} moved to position"));
+  assert.match(dropSection[0], /reorderSectionById\(activePage\.sections, draggedSectionId, targetIndex\)/);
+  assert.match(dropSection[0], /updatePage\(activePage\.id, \{ sections: reordered\.sections \}\)/);
+  assert.ok(dropSection[0].includes("setMessage(`${reordered.movedSection.title || reordered.movedSection.type} moved to position"));
   assert.match(source, /message && <div role=\{messageSeverity === "error" \? "alert" : "status"\} aria-live=/);
 });
 
