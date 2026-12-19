@@ -76,7 +76,7 @@ export function auditCustomHtmlAccessibility(source = "") {
   }
 
   const interactiveRoles = new Set(["button", "link", "checkbox", "radio", "switch", "tab", "textbox", "combobox", "listbox", "menuitem", "slider", "spinbutton", "searchbox"]);
-  const unnamedCustomRoleControls = [...html.matchAll(/<([a-z][\\w:-]*)\\b([^>]*)>([\\s\\S]*?)<\\/\\1\\s*>/gi)]
+  const unnamedCustomRoleControls = [...html.matchAll(/<([a-z][\w:-]*)\b([^>]*)>([\s\S]*?)<\/\1\s*>/gi)]
     .filter(match => {
       const tag = match[1].toLowerCase();
       if (["a", "button", "input", "select", "textarea"].includes(tag)) return false;
