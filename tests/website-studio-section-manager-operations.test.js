@@ -68,6 +68,7 @@ test("Section Manager exposes accessible add, duplicate, delete and reorder cont
   assert.notEqual(start, -1);
   assert.notEqual(end, -1);
   const manager = editor.slice(start, end + 250);
+  assert.match(manager, /className="studio-section-name" type="button" draggable/);
   for (const text of ["ws-add-section-type", "Duplicate section", "Delete section", "Move section up", "Move section down"]) {
     assert.ok(manager.includes(text), `Section Manager must expose ${text}`);
   }
