@@ -76,7 +76,7 @@ try {
     throw new Error("The renamed page was unexpectedly lost during duplicate deletion.");
   }
   page.once("dialog", dialog => dialog.accept());
-  await page.getByRole("button", { name: "Delete page CI Renamed Page" }).click();
+  await renamedRow.getByRole("button", { name: "Delete page CI Renamed Page" }).click();
   if (await pageRows.count() !== initialPageCount) {
     throw new Error("Pages Manager browser test did not restore its original page fixture.");
   }
