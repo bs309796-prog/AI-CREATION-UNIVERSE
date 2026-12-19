@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (18 December 2026):** Last completed `WS-MICRO-053`; current active `WS-MICRO-054`; next unchecked `WS-MICRO-054`; plan branch `acu-master-audit-2026-12-14`.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (19 December 2026):** Last completed `WS-MICRO-057`; current active `WS-MICRO-058`; next unchecked `WS-MICRO-058`; plan branch `acu-master-audit-2026-12-14`. WS-MICRO-059 has a draft/evidence-backed defect register on the active development branch but remains IN PROGRESS pending the WS-MICRO-058 desktop screen-reader acceptance dependency.
 
 **WS-MICRO-040 progress note (17 December 2026):** Static source review recorded in `docs/WEBSITE-STUDIO-KEYBOARD-NAVIGATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk` (commit `a23f21f56a715b554a1652deaac15c0726b675dd`). Native disclosure/toolbar/form controls and keyboard alternatives were inspected; actual browser Tab/Shift+Tab traversal, focus visibility, file-picker return focus and no-trap behavior have not been tested. Keep WS-MICRO-040 IN PROGRESS and do not advance the pointer until runtime evidence exists. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
@@ -906,3 +906,15 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - GitHub Actions run `50210344598` completed SUCCESS on development branch `website-studio-step1-editor-accessibility`, HEAD `a3bc0ee2368c1a495c4208b3b455042349adcceb`: 729/729 regression tests passed; Vite production build passed; Chromium printed PASS for 640px and 320px reflow; authenticated Cloudflare Preview smoke passed including isolated Preview D1 health HTTP 200.
 - WS-MICRO-053 is complete. Last completed: WS-MICRO-053. Current/next: WS-MICRO-054 — Verify touch targets meet the 44px target rule where applicable.
 - ₹0; no Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid infrastructure or Nexus changes. PR #13 remains open/draft/unmerged.
+
+
+### 2026-12-19 — WS-MICRO-054 through WS-MICRO-057 verified; WS-MICRO-058/059 current evidence
+
+- WS-MICRO-054 verified: rendered Chromium measured 81 visible Website Studio buttons at 320px; all met 44×44 CSS-pixel touch targets.
+- WS-MICRO-055 verified: mobile page/section reorder alternatives worked without drag, and reverse actions restored order with expected announcements.
+- WS-MICRO-056 verified: Playwright mobile context (390×844, touch enabled) switched mobile preview mode and Visual Editor/Rendered Website panels, selected the hero section from the canvas with matching Layers state, and returned to Visual Editor.
+- Exact-head GitHub Actions run `50462336116` passed at `22b4a5a5b5a11bf507fa30595bb56a3716a73c1c` for regression tests, build, Chromium and authenticated Preview smoke.
+- WS-MICRO-057 verified from the owner's manual Android TalkBack confirmation: core control names/button info and Visual Editor/Rendered Website panel switching were announced correctly.
+- WS-MICRO-058: automated desktop accessibility semantics checks added to `scripts/website-studio-focus-order.browser.mjs`; run `50462889723` SUCCESS at `e0554299b56c4665461112c05ece4ae5e9db66e1`. This checks visible control accessible names, ARIA IDREF resolution and visible iframe titles, but does not replace manual NVDA/JAWS/VoiceOver acceptance. Keep WS-MICRO-058 open.
+- WS-MICRO-059: created `docs/WEBSITE-STUDIO-ACCESSIBILITY-DEFECT-REGISTER.md` on development branch commit `1f6e3c1f88bbe49d85be59fddbcfccb045221dca`. It records four historical accessibility findings (focus indicator override risk, Owner Key dialog focus management, keyboard access to Preview section selection, and missing Move down guidance descriptions), their originating task IDs, reproduction steps and remediation/retest evidence. These are recorded as remediated; no new unresolved product defect is claimed. WS-MICRO-059 remains IN PROGRESS until the WS-MICRO-058 manual desktop screen-reader dependency is completed and any findings are appended.
+- Current sequential pointer remains: last completed `WS-MICRO-057`; current/next unchecked `WS-MICRO-058`. Do not start WS-MICRO-060 yet. Strict ₹0; no production merge/deploy, Production D1 writes, secrets/DNS changes, paid services or Nexus changes.
