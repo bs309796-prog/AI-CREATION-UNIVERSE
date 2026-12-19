@@ -52,7 +52,7 @@ test("page and section move buttons reference their keyboard and touch instructi
 test("page and section reorder actions announce the completed position through the live feedback region", () => {
   assert.match(source, /setMessage\(\x60\$\{movedPage\.title\} moved to position \$\{target \+ 1\} of \$\{pages\.length\}\.\x60\)/);
   assert.match(source, /setMessage\(\x60\$\{moved\.title\} moved to position \$\{targetIndex \+ 1\} of \$\{pages\.length\}\.\x60\)/);
-  assert.match(source, /setMessage\(\x60\$\{movedSection\.title \|\| movedSection\.type\} moved to position \$\{target \+ 1\} of \$\{sections\.length\}\.\x60\)/);
+  assert.match(source, /setMessage\(\x60\$\{reordered\.movedSection\.title \|\| reordered\.movedSection\.type\} moved to position \$\{target \+ 1\} of \$\{reordered\.sections\.length\}\.\x60\)/);
   assert.match(source, /role=\{messageSeverity === "error" \? "alert" : "status"\} aria-live=\{messageSeverity === "error" \|\| messageSeverity === "warning" \? "assertive" : "polite"\}/);
 });
 
