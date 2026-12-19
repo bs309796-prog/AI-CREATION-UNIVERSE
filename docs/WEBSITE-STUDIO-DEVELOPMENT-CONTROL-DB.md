@@ -2317,3 +2317,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Exact feature branch HEAD `74bb2d67307aa831e7198679cc4ac5cf4b2f0efe`; Actions run #3216 / `50471668562` SUCCESS; 751/751 regression tests passed, Vite build passed, rendered browser checks passed, protected Cloudflare Preview smoke passed (app shell + bundle + isolated Preview D1 health HTTP 200).
 - Last completed: `WS-MICRO-064`; current active / next unchecked: `WS-MICRO-065` (read canonical checklist entry before starting).
 - No Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes; PR #13 remains unmerged.
+
+## WS-MICRO-065 completion — 2026-12-19
+- Verified stable section identity after duplicate/reorder: new duplicates get unique IDs; reorder keeps existing section objects/IDs and selected identity; independent duplicate edits do not alter the original; linked instances retain their component identity.
+- Rendered Chromium tested selection persistence after moving the duplicate, independent content edits on original and duplicate, confirmed deletion and fixture restoration.
+- Exact feature branch HEAD `0f62dfe0499e81826613a2235f4b6091c0a98fac`; Actions run #3221 / `50471968144` SUCCESS; 755/755 regression tests passed, Vite build passed, browser tests passed, protected Preview smoke passed (app shell + bundle + isolated Preview D1 health HTTP 200).
+- Last completed: `WS-MICRO-065`; current active / next unchecked: `WS-MICRO-066` (read canonical checklist entry before starting).
+- No Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes; PR #13 remains unmerged.
