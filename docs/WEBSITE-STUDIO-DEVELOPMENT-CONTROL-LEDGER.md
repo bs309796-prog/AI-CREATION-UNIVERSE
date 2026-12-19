@@ -3666,3 +3666,10 @@ At the end of every session append:
 - Exact tested feature-branch HEAD: `bfd48a8d0a9528102cb864fd0899ba80e469c856`; GitHub Actions run #3208 / `50471406118` SUCCESS. Regression suite 745/745 passed, 0 failed; Vite build passed; browser keyboard/accessibility, Pages Manager, long-slug, preview navigation and ZIP-link checks passed; authenticated Preview smoke passed (app shell + built bundle + isolated Preview D1 health HTTP 200).
 - Last sequentially completed: `WS-MICRO-063`. Current active / next unchecked: `WS-MICRO-064` — verify add, edit, duplicate, delete and reorder sections.
 - Feature branch only. No merge, Production/main deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes. PR #13 remains open/draft/unmerged.
+
+### 2026-12-19 — WS-MICRO-064 VERIFIED COMPLETE; WS-MICRO-065 ACTIVE
+- Verified Section Manager add/edit/duplicate/delete/reorder handlers and added source-contract coverage for 20-section bounds, unique IDs, linked-component-aware editing, independent duplicate copies, confirmed deletion, selection cleanup, and reorder boundary guards.
+- Rendered Chromium acceptance added a CTA section, edited its title/content, duplicated and independently edited the copy, moved it up/down, confirmed deletion of both, and verified original fixture restoration.
+- Exact tested feature-branch HEAD `74bb2d67307aa831e7198679cc4ac5cf4b2f0efe`; Actions run #3216 / `50471668562` SUCCESS. Regression suite 751/751 passed, 0 failed; Vite build passed; all rendered section interactions passed; page manager, long-slug, preview navigation/ZIP, accessibility checks passed; authenticated Preview smoke passed (app shell + built bundle + isolated Preview D1 health HTTP 200).
+- Last sequentially completed: `WS-MICRO-064`. Current active / next unchecked: `WS-MICRO-065` (read the canonical checklist entry before starting).
+- Feature branch only. No merge, Production/main deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes. PR #13 remains open/draft/unmerged.
