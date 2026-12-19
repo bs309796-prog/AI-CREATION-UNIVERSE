@@ -2296,3 +2296,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Exact feature branch HEAD `6a090725597be4f925140cabc706da09ac6a2e81`; Actions run #3199 / `50471100702` SUCCESS; 742/742 regression tests passed; Vite build passed; Chromium verified duplicate 100-character titles produce distinct, bounded, route-safe slugs and restores the original fixture; full keyboard/accessibility browser checks and authenticated Cloudflare Preview smoke passed (app shell + isolated Preview D1 health HTTP 200).
 - Last completed: `WS-MICRO-062`; current active / next unchecked: `WS-MICRO-063` — verify internal page navigation and generated links resolve.
 - No Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes; PR #13 remains unmerged.
+
+## WS-MICRO-063 completion — 2026-12-19
+- Centralized generated page filename, internal href and sitemap route mapping in `src/studio/website-routing.js`; Website Studio now shares these helpers between published/exported navigation, ZIP HTML filenames and sitemap generation.
+- Added unit tests and rendered Chromium acceptance: preview About Us and Contact Us links selected the correct editor pages; actual exported ZIP was parsed and all internal relative HTML links resolved to included files; sitemap contained Home and secondary-page routes. Test fixture restored.
+- Exact feature branch HEAD `bfd48a8d0a9528102cb864fd0899ba80e469c856`; Actions run #3208 / `50471406118` SUCCESS; 745/745 regression tests passed; Vite build passed; Chromium keyboard/accessibility and route/export checks passed; authenticated Cloudflare Preview smoke passed (app shell + isolated Preview D1 health HTTP 200).
+- Last completed: `WS-MICRO-063`; current active / next unchecked: `WS-MICRO-064` — verify add, edit, duplicate, delete and reorder sections.
+- No Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes; PR #13 remains unmerged.
