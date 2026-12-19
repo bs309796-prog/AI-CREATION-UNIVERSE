@@ -92,7 +92,7 @@ try {
     if (!workspace) throw new Error("Website Studio workspace is missing.");
     const visible = element => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== "hidden";
     const accessibleName = element => {
-      const labelledBy = (element.getAttribute("aria-labelledby") || "").split(/\\s+/).filter(Boolean)
+      const labelledBy = (element.getAttribute("aria-labelledby") || "").split(/\s+/).filter(Boolean)
         .map(id => document.getElementById(id)?.textContent?.trim() || "").filter(Boolean).join(" ");
       const explicit = element.getAttribute("aria-label")?.trim();
       const labels = element.labels ? Array.from(element.labels).map(label => label.textContent.trim()).filter(Boolean).join(" ") : "";
@@ -108,8 +108,8 @@ try {
         role: element.getAttribute("role") || (element.tagName === "BUTTON" ? "button" : element.tagName.toLowerCase()),
         name: accessibleName(element),
         id: element.id || null,
-        describedBy: (element.getAttribute("aria-describedby") || "").split(/\\s+/).filter(Boolean),
-        labelledBy: (element.getAttribute("aria-labelledby") || "").split(/\\s+/).filter(Boolean)
+        describedBy: (element.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean),
+        labelledBy: (element.getAttribute("aria-labelledby") || "").split(/\s+/).filter(Boolean)
       }));
     const unnamed = controls.filter(control => !control.name);
     const brokenReferences = controls.filter(control =>
