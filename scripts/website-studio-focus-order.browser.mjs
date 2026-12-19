@@ -174,6 +174,54 @@ try {
   }
   console.log("PASS: preview internal navigation selects each page; exported ZIP nav links resolve to HTML files and sitemap routes.");
 
+  // Exercise real Section Manager create, edit, duplicate, reorder and confirmed-delete flows.
+  const sectionRows = page.locator(".studio-section-row");
+  const initialSectionCount = await sectionRows.count();
+  await page.locator("#ws-add-section-type").selectOption("cta");
+  if (await sectionRows.count() !== initialSectionCount + 1) {
+    throw new Error("Section Manager Add did not create exactly one section.");
+  }
+  const originalSectionRow = sectionRows.nth(initialSectionCount);
+  await page.locator("#ws-section-title").fill("CI Section Original");
+  await page.locator("#ws-section-content").fill("Section edit acceptance content.");
+  if (!(await originalSectionRow.innerText()).includes("CI Section Original")) {
+    throw new Error("Section Manager edit did not update the selected section title.");
+  }
+  await originalSectionRow.getByRole("button", { name: "Duplicate section" }).click();
+  if (await sectionRows.count() !== initialSectionCount + 2) {
+    throw new Error("Section Manager Duplicate did not create exactly one section.");
+  }
+  await page.locator("#ws-section-title").fill("CI Section Copy");
+  const copyRow = page.locator(".studio-section-row").filter({
+    has: page.locator('button[aria-label="Select cta section CI Section Copy"]')
+  });
+  const originalRow = page.locator(".studio-section-row").filter({
+    has: page.locator('button[aria-label="Select cta section CI Section Original"]')
+  });
+  await copyRow.getByRole("button", { name: "Move cta section up" }).click();
+  let sectionOrder = await sectionRows.locator(".studio-section-name").allInnerTexts();
+  if (!sectionOrder[initialSectionCount].includes("CI Section Copy") ||
+      !sectionOrder[initialSectionCount + 1].includes("CI Section Original")) {
+    throw new Error("Section Manager Move Up did not reorder the duplicated section.");
+  }
+  await copyRow.getByRole("button", { name: "Move cta section down" }).click();
+  sectionOrder = await sectionRows.locator(".studio-section-name").allInnerTexts();
+  if (!sectionOrder[initialSectionCount].includes("CI Section Original") ||
+      !sectionOrder[initialSectionCount + 1].includes("CI Section Copy")) {
+    throw new Error("Section Manager Move Down did not restore the original section order.");
+  }
+  page.once("dialog", dialog => dialog.accept());
+  await copyRow.getByRole("button", { name: "Delete cta section" }).click();
+  if (await sectionRows.count() !== initialSectionCount + 1) {
+    throw new Error("Section Manager confirmed Delete did not remove the duplicated section.");
+  }
+  page.once("dialog", dialog => dialog.accept());
+  await originalRow.getByRole("button", { name: "Delete cta section" }).click();
+  if (await sectionRows.count() !== initialSectionCount) {
+    throw new Error("Section Manager browser test did not restore its original section fixture.");
+  }
+  console.log("PASS: rendered Section Manager add, edit, duplicate, move up/down and confirmed-delete flows; original fixture restored.");
+
   // Exercise section CRUD and keyboard/touch reorder controls in the rendered editor.
   const sectionRows = page.locator(".studio-section-row");
   const initialSectionCount = await sectionRows.count();
