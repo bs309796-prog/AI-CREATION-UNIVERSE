@@ -939,3 +939,10 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Successful job `test-and-build`: dependency install, regression tests, production asset build, browser automation install, Chromium install, rendered Website Studio keyboard-focus-order verification, and deployed Cloudflare Preview smoke test all completed successfully.
 - This closes the automated CI gap for the IDREF whitespace parser correction. It does NOT establish desktop NVDA/JAWS/VoiceOver speech acceptance; that manual desktop acceptance remains NOT VERIFIED.
 - WS-MICRO-058 remains IN PROGRESS; WS-MICRO-059 remains IN PROGRESS pending Step 58 acceptance and any findings. Do not advance to WS-MICRO-060. PR #13 remains draft; no merge/deploy or Production/main changes.
+
+## Read-only next-step preparation — 2026-12-19 (not started / not completion evidence)
+- While WS-MICRO-058/059 remain gated, performed a read-only source-path check to prepare the later WS-MICRO-060 verification without starting or advancing that step.
+- On feature branch `website-studio-step1-editor-accessibility`, `src/main.jsx` declares `React.lazy(() => import("./WebsiteStudio"))` and the active route renders that imported component when `active === "Website Studio"`.
+- `src/WebsiteStudio.jsx` contains the default export `WebsiteStudio({ onBack })`; the inspected blob SHAs were `e3b9383f9bc6fd3e96144e9dd21628561f283bce` (main.jsx) and `bd63e5e9fd6b472026d1630c8062c324755beabd` (WebsiteStudio.jsx).
+- This is limited source-level evidence for the primary import/render path, not a complete repository-wide search or runtime proof that no disconnected editor exists. It is preparation only: WS-MICRO-060 has NOT started and is NOT complete.
+- Current pointer remains WS-MICRO-058; desktop screen-reader speech acceptance is still unverified. WS-MICRO-059 remains dependent/in progress. No production/main changes, merge, deployment, paid service, or Nexus changes.
