@@ -286,40 +286,6 @@ try {
   }
   console.log("PASS: drag/drop moved existing sections in both directions without losing or overwriting content; fixture restored.");
 
-  // Drag-and-drop must move page/section objects intact, never discard or overwrite their content.
-  const dragSectionBase = await sectionRows.count();
-  await page.locator("#ws-add-section-type").selectOption("cta");
-  await page.locator("#ws-section-title").fill("CI Drag Section A");
-  await page.locator("#ws-section-content").fill("Unique section A payload.");
-  await page.locator("#ws-add-section-type").selectOption("hero");
-  await page.locator("#ws-section-title").fill("CI Drag Section B");
-  await page.locator("#ws-section-content").fill("Unique section B payload.");
-  await sectionRows.nth(dragSectionBase).dragTo(sectionRows.nth(dragSectionBase + 1));
-  let dragSectionOrder = await sectionRows.locator(".studio-section-name").allInnerTexts();
-  if (!dragSectionOrder[dragSectionBase].includes("CI Drag Section B") ||
-      !dragSectionOrder[dragSectionBase + 1].includes("CI Drag Section A")) {
-    throw new Error("Section drag-and-drop did not move the selected section to the drop target.");
-  }
-  await sectionRows.filter({ has: page.locator('button[aria-label="Select cta section CI Drag Section A"]') })
-    .locator(".studio-section-name").click();
-  if (await page.locator("#ws-section-content").inputValue() !== "Unique section A payload.") {
-    throw new Error("Section drag-and-drop lost or overwrote section A content.");
-  }
-  await sectionRows.filter({ has: page.locator('button[aria-label="Select hero section CI Drag Section B"]') })
-    .locator(".studio-section-name").click();
-  if (await page.locator("#ws-section-content").inputValue() !== "Unique section B payload.") {
-    throw new Error("Section drag-and-drop lost or overwrote section B content.");
-  }
-  page.once("dialog", dialog => dialog.accept());
-  await sectionRows.filter({ has: page.locator('button[aria-label="Select cta section CI Drag Section A"]') })
-    .getByRole("button", { name: "Delete cta section" }).click();
-  page.once("dialog", dialog => dialog.accept());
-  await sectionRows.filter({ has: page.locator('button[aria-label="Select hero section CI Drag Section B"]') })
-    .getByRole("button", { name: "Delete hero section" }).click();
-  if (await sectionRows.count() !== dragSectionBase) {
-    throw new Error("Section drag-and-drop test did not restore the original section fixture.");
-  }
-
   const dragPageBase = await pageRows.count();
   await addPageButton.click();
   const dragPageA = pageRows.nth(dragPageBase);
