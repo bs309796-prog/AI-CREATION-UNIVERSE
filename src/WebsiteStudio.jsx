@@ -25,6 +25,7 @@ import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMedi
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify, uniqueWebsitePageSlug as uniquePageSlug } from "./studio/website-normalization.js";
+import { getWebsitePageFileName, getWebsitePageHref, getWebsitePageSitemapPath } from "./studio/website-routing.js";
 import { classifyWebsiteStudioFeedback, getWebsiteStudioRecoveryGuidance } from "./studio/feedback.js";
 import { restoreCurrentWebsite, persistCurrentWebsite, attachCurrentWebsiteFlush, appendLocalVersionSnapshot } from "./studio/website-autosave.js";
 import { filterBlogPosts } from "./studio/blog-admin.js";
@@ -528,7 +529,7 @@ function getPagesProjectName(_siteName, projectId) {
 
 function buildSeoFiles(website, baseUrl) {
   const urls = website.pages.filter(page => page.noIndex !== true).map(page => {
-    const path = page.slug === "index" ? "/" : `/${slugify(page.slug)}.html`;
+    const path = getWebsitePageSitemapPath(page.slug);
     return `  <url><loc>${escapeHTML(baseUrl + path)}</loc></url>`;
   }).join("\n");
   return {
@@ -1144,7 +1145,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
       return `<a href="#acu-preview-${escapeHTML(p.id)}" data-acu-preview-page="${escapeHTML(p.id)}">${escapeHTML(p.title)}</a>`;
     }
     // Keep published/exported navigation targets identical to the ZIP filenames.
-    const targetFile = p.slug === "index" ? "index.html" : `${slugify(p.slug)}.html`;
+    const targetFile = getWebsitePageFileName(p.slug);
     return `<a href="./${escapeHTML(targetFile)}">${escapeHTML(p.title)}</a>`;
   }).join("");
   const headerBrand = header.showBrand === false ? "" : `<strong>${escapeHTML(header.brandText || website.name)}</strong>`;
@@ -4220,9 +4221,9 @@ export default function WebsiteStudio({ onBack }) {
         return;
       }
       const zip = new JSZip();
-      zip.file("index.html", makePageHTML(website, website.pages[0], "", { mode: "export" }));
+      zip.file(getWebsitePageFileName(website.pages[0].slug), makePageHTML(website, website.pages[0], "", { mode: "export" }));
       website.pages.slice(1).forEach(page => {
-        zip.file(`${slugify(page.slug)}.html`, makePageHTML(website, page, "", { mode: "export" }));
+        zip.file(getWebsitePageFileName(page.slug), makePageHTML(website, page, "", { mode: "export" }));
       });
       const activeSharedDomain = website.sharedDomain?.status === "verified" &&
         website.sharedDomain?.tlsStatus === "active" && website.sharedDomain?.isPrimary &&
