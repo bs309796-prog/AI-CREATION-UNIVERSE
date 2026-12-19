@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (19 December 2026):** Last sequentially completed `WS-MICRO-058`; current active `WS-MICRO-059`; next unchecked `WS-MICRO-059`; plan branch `acu-master-audit-2026-12-14`. WS-MICRO-060 remains out-of-order complete but does not change the sequential pointer.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (19 December 2026):** Last sequentially completed `WS-MICRO-059`; current active `WS-MICRO-061`; next unchecked `WS-MICRO-061`; plan branch `acu-master-audit-2026-12-14`. WS-MICRO-060 remains out-of-order complete and is now sequentially passed; do not reopen it.
 
 **WS-MICRO-040 progress note (17 December 2026):** Static source review recorded in `docs/WEBSITE-STUDIO-KEYBOARD-NAVIGATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk` (commit `a23f21f56a715b554a1652deaac15c0726b675dd`). Native disclosure/toolbar/form controls and keyboard alternatives were inspected; actual browser Tab/Shift+Tab traversal, focus visibility, file-picker return focus and no-trap behavior have not been tested. Keep WS-MICRO-040 IN PROGRESS and do not advance the pointer until runtime evidence exists. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
@@ -116,7 +116,7 @@
 - [x] WS-MICRO-056 — Verify mobile panel switching and canvas interactions by touch.
 - [x] WS-MICRO-057 — Verify Android TalkBack pass on core editor workflow.
 - [x] WS-MICRO-058 — Verify representative screen-reader acceptance on desktop. Owner confirmation received 2026-12-19 that the 12-item NVDA desktop checklist was manually checked. The owner reports completion; detailed OS/NVDA/browser versions, per-check outcomes, and any defect list were not supplied in this checkpoint, so do not invent them. See the acceptance follow-up note below.
-- [ ] WS-MICRO-059 — Record accessibility defects with source task IDs and reproducible steps.
+- [x] WS-MICRO-059 — Record accessibility defects with source task IDs and reproducible steps. Four historical findings WS-A11Y-001–004 are preserved with originating task IDs, reproduction steps, severity, fixes and retest evidence. Owner reports no additional issue noticed during the desktop NVDA check; no new finding is fabricated. Future user-reported issues will be handled through the planned support/contact system and the final testing/bug-fix phase.
 
 ## D. Core editor and visual design
 
@@ -1010,4 +1010,12 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - The owner explicitly confirmed that the desktop screen-reader acceptance was checked and instructed continuation. Based on that direct confirmation, WS-MICRO-058 is marked complete.
 - Evidence limitation retained: no separate tester report, environment/version details, recordings, or per-item transcript were attached to this repository checkpoint. This record captures owner confirmation only and does not fabricate individual test results.
 - Sequential pointer advances from WS-MICRO-057 to WS-MICRO-058 complete; WS-MICRO-059 is now the current active/next unchecked step. Do not skip to WS-MICRO-060 or any later step.
+- Strict ₹0; no production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes.
+
+
+## WS-MICRO-059 completion — 2026-12-19
+- Completed the permanent accessibility defect register with four historical findings WS-A11Y-001 through WS-A11Y-004, each retaining originating task IDs, reproduction steps, severity, remediation and retest evidence.
+- Owner confirmed no additional issue was noticed during the 12-item desktop NVDA acceptance. No unsupported zero-defect claim is made beyond that owner report; no new defect was invented.
+- Future user-reported accessibility issues are intentionally deferred to the planned Website Studio support/contact intake and final testing/bug-fix phase. This does not waive fixing confirmed issues when reported.
+- WS-MICRO-059 is complete. Since WS-MICRO-060 was previously verified complete out of order, the sequential pointer advances to WS-MICRO-061. Continue strictly in order from 061.
 - Strict ₹0; no production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes.
