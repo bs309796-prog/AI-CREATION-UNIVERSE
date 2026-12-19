@@ -2995,3 +2995,10 @@ For every task update, record:
 - Corrected all three expressions to split on whitespace in source commit `322648a6ff468680686a78956a76ec63ba1adebb`; GitHub read-back verified the updated blob and zero remaining malformed expressions.
 - Exact-head GitHub Actions run has NOT been returned for this commit (pull_request and push event lookups returned no runs). CI is PENDING; do not reuse the earlier run as validation for this fix.
 - Desktop screen-reader speech acceptance remains NOT VERIFIED. Do not mark WS-MICRO-058 complete, do not mark WS-MICRO-059 complete, and do not advance to WS-MICRO-060. Production and main remain unchanged.
+
+
+## WS-MICRO-058 follow-up — 2026-12-19 (IDREF parser smoke checks)
+- Executed focused JavaScript smoke checks against the corrected whitespace-token parsing behavior: multiple space-separated IDs, tab/newline-separated IDs, empty value, and whitespace-only value; all 4 cases passed.
+- Confirmed PR #13 remains Draft and its head is the latest documentation commit `5f9ddaa582ff99cbb32b27734bd72e76aa74a4f6`; the source fix `322648a6ff468680686a78956a76ec63ba1adebb` is included in that branch history.
+- GitHub Actions has not produced an exact-head run for the source-fix commit. This smoke check is not a substitute for repository CI or a full rendered-browser run.
+- Desktop screen-reader speech acceptance remains NOT VERIFIED; WS-MICRO-058 and dependent WS-MICRO-059 remain IN PROGRESS. No Step 60 advancement; Production/main unchanged.
