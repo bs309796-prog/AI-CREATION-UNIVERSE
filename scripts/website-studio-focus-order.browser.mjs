@@ -252,14 +252,14 @@ try {
   const dragTargetRow = page.locator(".studio-section-row").filter({
     has: page.locator('button[aria-label="Select services section Drag Target"]')
   });
-  await dragSourceRow.dragTo(dragTargetRow);
+  await dragSourceRow.locator('.studio-section-name').dragTo(dragTargetRow.locator('.studio-section-name'));
   if (await sectionRows.count() !== dragFixtureCount + 2) {
     throw new Error("Section drag/drop changed the section count or lost a section.");
   }
   let dragOrder = await sectionRows.locator(".studio-section-name").allInnerTexts();
   if (!dragOrder[dragFixtureCount].includes("Drag Target") ||
       !dragOrder[dragFixtureCount + 1].includes("Drag Source")) {
-    throw new Error("Section drag/drop did not move the source to the intended target position.");
+    throw new Error("Section drag/drop did not move the source to the intended target position: " + JSON.stringify(dragOrder.slice(dragFixtureCount, dragFixtureCount + 2)));
   }
   await dragSourceRow.locator(".studio-section-name").click();
   if (await page.locator("#ws-section-title").inputValue() !== "Drag Source" ||
@@ -271,7 +271,7 @@ try {
       await page.locator("#ws-section-content").inputValue() !== "Unique target content survives drag.") {
     throw new Error("Drag/drop overwrote or lost the drop-target section's title/content.");
   }
-  await dragSourceRow.dragTo(dragTargetRow);
+  await dragSourceRow.locator('.studio-section-name').dragTo(dragTargetRow.locator('.studio-section-name'));
   dragOrder = await sectionRows.locator(".studio-section-name").allInnerTexts();
   if (!dragOrder[dragFixtureCount].includes("Drag Source") ||
       !dragOrder[dragFixtureCount + 1].includes("Drag Target")) {
