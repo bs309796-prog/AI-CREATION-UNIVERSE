@@ -591,7 +591,26 @@ try {
         bodyOverflow: document.body.scrollWidth - window.innerWidth,
         workspaceOverflow: workspace ? workspace.scrollWidth - workspace.clientWidth : 0,
         toolbarOverflow: toolbar ? toolbar.scrollWidth - toolbar.clientWidth : 0,
-        outOfBounds
+        outOfBounds,
+        widestElements: Array.from(document.querySelectorAll("body *")).map(element => {
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return {
+            tag: element.tagName.toLowerCase(),
+            className: typeof element.className === "string" ? element.className.slice(0, 100) : "",
+            text: (element.innerText || "").trim().slice(0, 70),
+            left: Number(rect.left.toFixed(1)),
+            right: Number(rect.right.toFixed(1)),
+            width: Number(rect.width.toFixed(1)),
+            scrollWidth: element.scrollWidth,
+            clientWidth: element.clientWidth,
+            display: style.display,
+            minWidth: style.minWidth,
+            flex: style.flex
+          };
+        }).filter(item => item.right > window.innerWidth + 1 || item.width > window.innerWidth + 1 || item.scrollWidth > item.clientWidth + 1)
+          .sort((a, b) => Math.max(b.right - window.innerWidth, b.scrollWidth - b.clientWidth) - Math.max(a.right - window.innerWidth, a.scrollWidth - a.clientWidth))
+          .slice(0, 20)
       };
     });
     if (layout.documentOverflow > 1 || layout.bodyOverflow > 1 ||
