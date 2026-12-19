@@ -1145,8 +1145,8 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
       return `<a href="#acu-preview-${escapeHTML(p.id)}" data-acu-preview-page="${escapeHTML(p.id)}">${escapeHTML(p.title)}</a>`;
     }
     // Keep published/exported navigation targets identical to the ZIP filenames.
-    const targetFile = getWebsitePageFileName(p.slug);
-    return `<a href="./${escapeHTML(targetFile)}">${escapeHTML(p.title)}</a>`;
+    const targetHref = getWebsitePageHref(p.slug);
+    return `<a href="${escapeHTML(targetHref)}">${escapeHTML(p.title)}</a>`;
   }).join("");
   const headerBrand = header.showBrand === false ? "" : `<strong>${escapeHTML(header.brandText || website.name)}</strong>`;
   const headerStyle = header.sticky === true ? "position:sticky;top:0;z-index:20;" : "";
