@@ -238,6 +238,54 @@ try {
   }
   console.log("PASS: rendered Section Manager add, edit, duplicate, move up/down and confirmed-delete flows; original fixture restored.");
 
+  // Drag-and-drop must move the original section records without dropping or overwriting content.
+  const dragFixtureCount = await sectionRows.count();
+  await page.locator("#ws-add-section-type").selectOption("features");
+  await page.locator("#ws-section-title").fill("Drag Source");
+  await page.locator("#ws-section-content").fill("Unique source content survives drag.");
+  await page.locator("#ws-add-section-type").selectOption("services");
+  await page.locator("#ws-section-title").fill("Drag Target");
+  await page.locator("#ws-section-content").fill("Unique target content survives drag.");
+  const dragSourceRow = page.locator(".studio-section-row").filter({
+    has: page.locator('button[aria-label="Select features section Drag Source"]')
+  });
+  const dragTargetRow = page.locator(".studio-section-row").filter({
+    has: page.locator('button[aria-label="Select services section Drag Target"]')
+  });
+  await dragSourceRow.dragTo(dragTargetRow);
+  if (await sectionRows.count() !== dragFixtureCount + 2) {
+    throw new Error("Section drag/drop changed the section count or lost a section.");
+  }
+  let dragOrder = await sectionRows.locator(".studio-section-name").allInnerTexts();
+  if (!dragOrder[dragFixtureCount].includes("Drag Target") ||
+      !dragOrder[dragFixtureCount + 1].includes("Drag Source")) {
+    throw new Error("Section drag/drop did not move the source to the intended target position.");
+  }
+  await dragSourceRow.locator(".studio-section-name").click();
+  if (await page.locator("#ws-section-title").inputValue() !== "Drag Source" ||
+      await page.locator("#ws-section-content").inputValue() !== "Unique source content survives drag.") {
+    throw new Error("Drag/drop overwrote or lost the dragged section's title/content.");
+  }
+  await dragTargetRow.locator(".studio-section-name").click();
+  if (await page.locator("#ws-section-title").inputValue() !== "Drag Target" ||
+      await page.locator("#ws-section-content").inputValue() !== "Unique target content survives drag.") {
+    throw new Error("Drag/drop overwrote or lost the drop-target section's title/content.");
+  }
+  await dragSourceRow.dragTo(dragTargetRow);
+  dragOrder = await sectionRows.locator(".studio-section-name").allInnerTexts();
+  if (!dragOrder[dragFixtureCount].includes("Drag Source") ||
+      !dragOrder[dragFixtureCount + 1].includes("Drag Target")) {
+    throw new Error("Reverse section drag/drop did not restore the original order.");
+  }
+  page.once("dialog", dialog => dialog.accept());
+  await dragTargetRow.getByRole("button", { name: "Delete services section" }).click();
+  page.once("dialog", dialog => dialog.accept());
+  await dragSourceRow.getByRole("button", { name: "Delete features section" }).click();
+  if (await sectionRows.count() !== dragFixtureCount) {
+    throw new Error("Drag/drop browser test did not restore the original section fixture.");
+  }
+  console.log("PASS: drag/drop moved existing sections in both directions without losing or overwriting content; fixture restored.");
+
   // Drag-and-drop must move page/section objects intact, never discard or overwrite their content.
   const dragSectionBase = await sectionRows.count();
   await page.locator("#ws-add-section-type").selectOption("cta");
