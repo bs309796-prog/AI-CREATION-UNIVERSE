@@ -192,3 +192,23 @@ test("does not double-count native controls carrying their native ARIA role", ()
   );
   assert.equal(findings.some(item => item.code === "unnamed-custom-role-controls"), false);
 });
+
+test("reports unnamed custom ARIA menu, option, scrollbar and tree item controls", () => {
+  const findings = auditCustomHtmlAccessibility(
+    '<div role="menuitemcheckbox"></div><div role="menuitemradio"></div>' +
+    '<div role="option"></div><div role="scrollbar"></div><div role="treeitem"></div>'
+  );
+  const finding = findings.find(item => item.code === "unnamed-custom-role-controls");
+  assert.equal(finding?.count, 5);
+});
+
+test("accepts named custom ARIA menu, option, scrollbar and tree item controls", () => {
+  const findings = auditCustomHtmlAccessibility(
+    '<div role="menuitemcheckbox" aria-label="Select all"></div>' +
+    '<div role="menuitemradio" aria-label="Sort by date"></div>' +
+    '<div role="option" aria-label="India"></div>' +
+    '<div role="scrollbar" aria-label="Page scroll"></div>' +
+    '<div role="treeitem" aria-label="Documents"></div>'
+  );
+  assert.equal(findings.some(item => item.code === "unnamed-custom-role-controls"), false);
+});
