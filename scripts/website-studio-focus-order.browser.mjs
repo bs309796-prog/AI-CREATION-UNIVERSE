@@ -50,25 +50,27 @@ try {
   const renameButton = createdRow.getByRole("button", { name: new RegExp("^Rename page ") });
   page.once("dialog", dialog => dialog.accept("CI Renamed Page"));
   await renameButton.click();
-  await page.getByRole("button", { name: /CI Renamed Page/ }).waitFor({ state: "visible" });
+  await createdRow.locator("button").first().waitFor({ state: "visible" });
   if (!(await pageRows.nth(initialPageCount).innerText()).includes("CI Renamed Page")) {
     throw new Error("Rename Page did not update the page title.");
   }
-  await page.getByRole("button", { name: "Duplicate page CI Renamed Page" }).click();
+  const renamedRow = page.locator(".studio-page-row").filter({ has: page.locator('button[aria-label="Rename page CI Renamed Page"]') });
+  await renamedRow.getByRole("button", { name: "Duplicate page CI Renamed Page" }).click();
   if (await pageRows.count() !== initialPageCount + 2) throw new Error("Duplicate Page did not create exactly one additional page.");
   const duplicateRow = pageRows.nth(initialPageCount + 1);
   if (!(await duplicateRow.innerText()).includes("CI Renamed Page Copy")) {
     throw new Error("Duplicate Page did not expose the expected independent copy title.");
   }
-  await page.getByRole("button", { name: "Move page CI Renamed Page up" }).click();
+  await renamedRow.getByRole("button", { name: "Move page CI Renamed Page up" }).click();
   const firstAfterMove = (await pageRows.first().innerText()).trim();
   if (!firstAfterMove.includes("CI Renamed Page")) throw new Error("Move page up did not reorder the selected page to the first position.");
   if (!firstAfterMove.includes("/")) throw new Error("Reordering failed to preserve the first page's reserved Home route display.");
-  await page.getByRole("button", { name: "Move page CI Renamed Page down" }).click();
+  await renamedRow.getByRole("button", { name: "Move page CI Renamed Page down" }).click();
   const restoredFirst = (await pageRows.first().innerText()).trim();
   if (restoredFirst.includes("CI Renamed Page")) throw new Error("Move page down did not restore the original page order.");
   page.once("dialog", dialog => dialog.accept());
-  await page.getByRole("button", { name: "Delete page CI Renamed Page Copy" }).click();
+  const duplicateDeleteRow = page.locator(".studio-page-row").filter({ has: page.locator('button[aria-label="Delete page CI Renamed Page Copy"]') });
+  await duplicateDeleteRow.getByRole("button", { name: "Delete page CI Renamed Page Copy" }).click();
   if (await pageRows.count() !== initialPageCount + 1) throw new Error("Delete Page did not remove the confirmed duplicate.");
   if (createdTitle && !(await pageRows.nth(initialPageCount).innerText()).includes("CI Renamed Page")) {
     throw new Error("The renamed page was unexpectedly lost during duplicate deletion.");
