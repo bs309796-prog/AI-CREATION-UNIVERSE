@@ -75,6 +75,19 @@ export function auditCustomHtmlAccessibility(source = "") {
       message: `${unnamedButtons} custom HTML button(s) have no discernible text or accessible label.` });
   }
 
+  const interactiveRoles = new Set(["button", "link", "checkbox", "radio", "switch", "tab", "textbox", "combobox", "listbox", "menuitem", "slider", "spinbutton", "searchbox"]);
+  const unnamedCustomRoleControls = [...html.matchAll(/<([a-z][\\w:-]*)\\b([^>]*)>([\\s\\S]*?)<\\/\\1\\s*>/gi)]
+    .filter(match => {
+      const tag = match[1].toLowerCase();
+      if (["a", "button", "input", "select", "textarea"].includes(tag)) return false;
+      const role = getAttributeValue(match[2], "role")?.trim().toLowerCase();
+      return Boolean(role && interactiveRoles.has(role) && !hasAccessibleName(match[2], match[3]));
+    }).length;
+  if (unnamedCustomRoleControls) {
+    findings.push({ code: "unnamed-custom-role-controls", count: unnamedCustomRoleControls,
+      message: `${unnamedCustomRoleControls} custom interactive element(s) with ARIA roles have no discernible text or accessible label.` });
+  }
+
   const labels = [...html.matchAll(/<label\b([^>]*)>([\s\S]*?)<\/label\s*>/gi)];
   const meaningfulLabels = labels.filter(match => Boolean(getTextContent(match[2])));
   const labelledIds = new Set(meaningfulLabels
