@@ -309,10 +309,12 @@ try {
     throw new Error("Page drag-and-drop did not move the source page to the drop target.");
   }
   await pageRows.filter({ hasText: "CI Drag Page A" }).locator("button").first().click();
+  await sectionRows.filter({ hasText: "Page A Section" }).locator(".studio-section-name").click();
   if (await page.locator("#ws-section-content").inputValue() !== "Unique page A payload.") {
     throw new Error("Page drag-and-drop lost or overwrote page A section content.");
   }
   await pageRows.filter({ hasText: "CI Drag Page B" }).locator("button").first().click();
+  await sectionRows.filter({ hasText: "Page B Section" }).locator(".studio-section-name").click();
   if (await page.locator("#ws-section-content").inputValue() !== "Unique page B payload.") {
     throw new Error("Page drag-and-drop lost or overwrote page B section content.");
   }
