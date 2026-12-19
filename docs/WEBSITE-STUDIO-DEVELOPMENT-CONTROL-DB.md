@@ -2324,3 +2324,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Exact feature branch HEAD `0f62dfe0499e81826613a2235f4b6091c0a98fac`; Actions run #3221 / `50471968144` SUCCESS; 755/755 regression tests passed, Vite build passed, browser tests passed, protected Preview smoke passed (app shell + bundle + isolated Preview D1 health HTTP 200).
 - Last completed: `WS-MICRO-065`; current active / next unchecked: `WS-MICRO-066` (read canonical checklist entry before starting).
 - No Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes; PR #13 remains unmerged.
+
+## WS-MICRO-066 progress — 2026-12-19 (IN PROGRESS)
+- Added immutable `reorderSectionById` shared by section move buttons and drag/drop. Valid moves preserve exact objects, IDs and content; invalid/missing/same-position/out-of-range drops are no-ops and never mutate the source array.
+- Added unit tests for drag reorder in both directions, no data loss/overwrite, ID uniqueness and immutability. Added rendered Chromium tests for dragging section and page handles, verifying resulting order, preserving unique source/target content and restoring test fixtures.
+- Initial Chromium drag attempts did not reorder, exposing a real handle-wiring issue. Moved native drag-start payloads onto the visible page-name and section-name buttons while keeping drop handling on row containers.
+- Exact latest feature-branch commit `f8e94a7d22ed67e9fdadc1276104cc594524e5bd`; Actions run #3243 / `50472778896` remains pending with no job allocated. Keep Step 066 IN PROGRESS until exact-head rendered drag/drop, build and Preview smoke pass.
+- Last completed `WS-MICRO-065`; active/next unchecked `WS-MICRO-066`. No production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid services or Nexus changes.
