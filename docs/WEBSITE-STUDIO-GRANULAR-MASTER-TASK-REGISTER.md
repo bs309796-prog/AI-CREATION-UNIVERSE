@@ -2964,3 +2964,10 @@ For every task update, record:
 - WS-MICRO-057 is complete based on the user's physical-device confirmation. This is manual acceptance evidence, not an automated CI claim.
 - Last completed: WS-MICRO-057. Current/next: WS-MICRO-058 — Representative desktop screen-reader acceptance.
 - ₹0; no production merge/deploy, production database writes, secrets/DNS changes, paid infrastructure or Nexus changes.
+
+## 2026-12-19 — Website Studio micro-step 057
+- WS-MICRO-057 (Android TalkBack acceptance): **COMPLETED**.
+- User-confirmed manual device check: main controls' accessible names and button information were announced correctly, and switching between the Visual Editor and Rendered Website preview was announced/working without a reported issue.
+- Evidence scope: user-reported Android TalkBack check; this is manual acceptance evidence, not an automated CI test or a full accessibility audit.
+- Last completed micro-step: 057. Next/current pointer: 058 (representative desktop screen-reader acceptance).
+- Scope guardrails unchanged: feature branch only; no production merge/deploy, paid services, secrets/DNS changes, or Nexus changes.
