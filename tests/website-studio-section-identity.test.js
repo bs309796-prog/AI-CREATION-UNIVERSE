@@ -48,12 +48,11 @@ test("editing linked sections preserves every instance ID and its original link 
   assert.equal(website.pages[0].sections[0].title, "Before A");
 });
 
-test("reordering sections swaps existing section objects and leaves active identity untouched", () => {
+test("reordering sections delegates to immutable lossless reorder logic and leaves active identity untouched", () => {
   const body = functionBody("moveSection", "onSectionDrop");
-  assert.match(body, /const sections = \[\.\.\.activePage\.sections\]/);
-  assert.match(body, /const movedSection = sections\[index\]/);
-  assert.match(body, /\[sections\[index\],\s*sections\[target\]\]\s*=\s*\[sections\[target\],\s*sections\[index\]\]/);
-  assert.match(body, /updatePage\(activePage\.id,\s*\{\s*sections\s*\}\)/);
+  assert.match(body, /const movedSection = activePage\.sections\[index\]/);
+  assert.match(body, /reorderSectionById\(activePage\.sections,\s*movedSection\?\.id,\s*target\)/);
+  assert.match(body, /updatePage\(activePage\.id,\s*\{\s*sections:\s*reordered\.sections\s*\}\)/);
   assert.doesNotMatch(body, /setActiveSectionId\s*\(/);
   assert.doesNotMatch(body, /createUniqueSectionId\s*\(/);
 });
