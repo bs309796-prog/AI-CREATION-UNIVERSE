@@ -3002,3 +3002,9 @@ For every task update, record:
 - Confirmed PR #13 remains Draft and its head is the latest documentation commit `5f9ddaa582ff99cbb32b27734bd72e76aa74a4f6`; the source fix `322648a6ff468680686a78956a76ec63ba1adebb` is included in that branch history.
 - GitHub Actions has not produced an exact-head run for the source-fix commit. This smoke check is not a substitute for repository CI or a full rendered-browser run.
 - Desktop screen-reader speech acceptance remains NOT VERIFIED; WS-MICRO-058 and dependent WS-MICRO-059 remain IN PROGRESS. No Step 60 advancement; Production/main unchanged.
+
+## WS-MICRO-058 CI verification — 2026-12-19
+- Exact-source commit `322648a6ff468680686a78956a76ec63ba1adebb` now has GitHub Actions run `50464832343` completed with SUCCESS.
+- Successful job `test-and-build`: dependency install, regression tests, production asset build, browser automation install, Chromium install, rendered Website Studio keyboard-focus-order verification, and deployed Cloudflare Preview smoke test all completed successfully.
+- This closes the automated CI gap for the IDREF whitespace parser correction. It does NOT establish desktop NVDA/JAWS/VoiceOver speech acceptance; that manual desktop acceptance remains NOT VERIFIED.
+- WS-MICRO-058 remains IN PROGRESS; WS-MICRO-059 remains IN PROGRESS pending Step 58 acceptance and any findings. Do not advance to WS-MICRO-060. PR #13 remains draft; no merge/deploy or Production/main changes.
