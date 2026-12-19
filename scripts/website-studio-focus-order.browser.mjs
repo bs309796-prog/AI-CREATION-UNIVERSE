@@ -151,7 +151,7 @@ try {
   }
   for (const fileName of expectedPageFiles) {
     const html = await exportedZip.file(fileName).async("string");
-    const targets = Array.from(html.matchAll(/<a\\b[^>]*href="\\.\\/([^"]+)"/g)).map(match => match[1]);
+    const targets = Array.from(html.matchAll(/<a\b[^>]*href="\.\/([^"]+)"/g)).map(match => match[1]);
     for (const target of targets) {
       if (!exportedZip.file(target)) throw new Error(fileName + " contains a navigation link with no matching ZIP file: " + target);
     }
