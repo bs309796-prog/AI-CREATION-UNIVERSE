@@ -111,16 +111,16 @@
 - [x] WS-MICRO-051 — Verify form labels, instructions, errors and required-state announcements.
 - [x] WS-MICRO-052 — Verify color contrast for text, controls, focus and status indicators.
 - [x] WS-MICRO-053 — Verify zoom/reflow at 200% and narrow viewport.
-- [ ] WS-MICRO-054 — Verify touch targets meet the 44px target rule where applicable.
-- [ ] WS-MICRO-055 — Verify touch alternatives for every drag-only operation.
-- [ ] WS-MICRO-056 — Verify mobile panel switching and canvas interactions by touch.
-- [ ] WS-MICRO-057 — Verify Android TalkBack pass on core editor workflow.
+- [x] WS-MICRO-054 — Verify touch targets meet the 44px target rule where applicable.
+- [x] WS-MICRO-055 — Verify touch alternatives for every drag-only operation.
+- [x] WS-MICRO-056 — Verify mobile panel switching and canvas interactions by touch.
+- [x] WS-MICRO-057 — Verify Android TalkBack pass on core editor workflow.
 - [ ] WS-MICRO-058 — Verify representative screen-reader acceptance on desktop.
 - [ ] WS-MICRO-059 — Record accessibility defects with source task IDs and reproducible steps.
 
 ## D. Core editor and visual design
 
-- [ ] WS-MICRO-060 — Verify active editor remains src/WebsiteStudio.jsx and no disconnected editor replaces it.
+- [x] WS-MICRO-060 — Verify active editor remains src/WebsiteStudio.jsx and no disconnected editor replaces it.
 - [ ] WS-MICRO-061 — Verify create, rename, duplicate, delete and reorder pages.
 - [ ] WS-MICRO-062 — Verify page slugs remain unique and route-safe.
 - [ ] WS-MICRO-063 — Verify internal page navigation and generated links resolve.
@@ -987,3 +987,12 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Feature branch `website-studio-step1-editor-accessibility` HEAD: `b549f48d46d11a8f4f0dbb5976eb138d7af3baab`.
 - GitHub Actions run [50467689798](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50467689798), run #3181, completed **SUCCESS**. Dependency installation, Preview provisioner syntax, regression tests, production asset build, browser automation/Chromium installation, rendered Website Studio keyboard-focus/accessibility audit, and Cloudflare Preview smoke test all passed.
 - This closes automated coverage and exact-head CI for the added role checks only. It does NOT establish manual desktop NVDA/JAWS/VoiceOver speech acceptance. WS-MICRO-058 remains IN PROGRESS; dependent WS-MICRO-059 remains IN PROGRESS. Do not start WS-MICRO-060. Feature branch only; no merge/deploy or Production/main, D1, secrets, DNS, paid-service, or Nexus changes.
+
+
+## WS-MICRO-060 — verified out of order due independent dependency — 2026-12-19
+- A dependency-based resequence was used because WS-MICRO-058 requires genuine desktop screen-reader speech acceptance, while WS-MICRO-060 is an independent source-architecture verification. This does not waive or mark complete WS-MICRO-058/059; the sequential pointer remains at WS-MICRO-058.
+- On feature branch `website-studio-step1-editor-accessibility`, `src/main.jsx` lazily imports `./WebsiteStudio` and renders `<WebsiteStudio onBack={...}/>` only when the active route is `Website Studio`. The imported component at `src/WebsiteStudio.jsx` has the default `WebsiteStudio` export.
+- The repository tree contains `src/studio/WebsiteBuilderV2.jsx`, but `src/main.jsx` does not import or render it. `docs/WEBSITE-STUDIO-COMPLETION-PLAN.md` explicitly records this V2 builder as disconnected and less complete. The active route therefore remains the established `src/WebsiteStudio.jsx` editor; no replacement route was found in the inspected application entry point.
+- Read-back source blobs: `src/main.jsx` `e3b9383f9bc6fd3e96144e9dd21628561f283bce`; `src/WebsiteStudio.jsx` `bd63e5e9fd6b472026d1630c8062c324755beabd`; `src/studio/WebsiteBuilderV2.jsx` `8f5978679b18c0a34cc6ad4f5023d6a2a06b1a5c`.
+- Scope limitation: this verifies the active entry-point import/render path and the known V2 file's disconnected status; it is not a runtime end-to-end navigation test.
+- WS-MICRO-060 is complete out of order. Current sequential pointer remains last sequentially completed `WS-MICRO-057`; current/next `WS-MICRO-058`. WS-MICRO-058 and WS-MICRO-059 remain IN PROGRESS. No production/main changes, merge, deployment, D1 writes, paid services, or Nexus changes.
