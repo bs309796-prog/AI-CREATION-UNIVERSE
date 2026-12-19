@@ -5424,7 +5424,6 @@ export default function WebsiteStudio({ onBack }) {
               onDrop={e => onSectionDrop(e, index)}
               style={{}}>
               <button className="studio-section-name" type="button" draggable aria-label={`Select ${section.type} section ${section.title || "Untitled"}`} aria-pressed={selectedSectionIds.includes(section.id)} style={{ ...buttonStyle, background: selectedSectionIds.includes(section.id) ? "#dbeafe" : activeSectionId === section.id ? "#ede9fe" : "#fff", outline: selectedSectionIds.includes(section.id) ? "2px solid #2563eb" : "none" }}
-                onDragStart={e => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("application/x-acu-section-id", section.id); e.dataTransfer.setData("text/plain", section.id); }}
                 aria-keyshortcuts="Control+Space Meta+Space"
                onDragStart={event => {
                  event.dataTransfer.effectAllowed = "move";
