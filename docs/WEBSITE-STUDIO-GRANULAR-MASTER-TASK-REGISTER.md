@@ -3022,3 +3022,9 @@ For every task update, record:
 - GitHub Actions run `50465945287` (run #3161) completed with **SUCCESS**. The complete `test-and-build` job passed dependency installation, regression tests, production asset build, browser automation install, Chromium install, rendered Website Studio keyboard/focus and accessibility checks, and deployed Cloudflare Preview smoke test.
 - The added Chromium accessibility-tree check verified that exposed interactive controls across the tested roles have accessible names. This is automated browser/semantics evidence only; it does NOT establish desktop NVDA/JAWS/VoiceOver speech acceptance.
 - WS-MICRO-058 remains IN PROGRESS pending genuine desktop screen-reader speech acceptance. WS-MICRO-059 remains IN PROGRESS and dependent on Step 58 acceptance and recording any resulting findings. Do not advance to WS-MICRO-060. No merge/deploy to Production or main; no Production D1, secrets, DNS, paid services or Nexus changes.
+
+
+## WS-MICRO-058 desktop acceptance preparation — 2026-12-19 (not executed)
+- Added `docs/WEBSITE-STUDIO-DESKTOP-SCREEN-READER-ACCEPTANCE.md` on feature branch `website-studio-step1-editor-accessibility`, commit `d94818237b421b1b93bed52eaa546562e6851ae3`; GitHub read-back verified the checklist.
+- The checklist defines a repeatable 12-item NVDA + Chrome/Firefox manual speech test, including toolbar names/states, keyboard traversal, disclosures, Pages/Layers/Canvas, preview panel/iframe, dialog focus, status announcements, and privacy-safe defect recording.
+- This is test preparation only. No desktop computer/NVDA speech session has been run; no PASS result is claimed. WS-MICRO-058 remains IN PROGRESS and WS-MICRO-059 remains IN PROGRESS pending genuine Step 58 acceptance and recording any findings. Do not advance to WS-MICRO-060. Production/main remain unchanged; no paid services or Nexus changes.
