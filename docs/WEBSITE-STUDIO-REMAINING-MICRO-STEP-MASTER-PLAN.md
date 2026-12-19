@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (19 December 2026):** Last sequentially completed `WS-MICRO-065`; current active `WS-MICRO-066`; next unchecked `WS-MICRO-066`; plan branch `acu-master-audit-2026-12-14`. WS-MICRO-060 through WS-MICRO-064 remain complete and sequentially passed; do not reopen them.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (19 December 2026):** Last sequentially completed `WS-MICRO-066`; current active `WS-MICRO-067`; next unchecked `WS-MICRO-067`; plan branch `acu-master-audit-2026-12-14`. WS-MICRO-060 through WS-MICRO-064 remain complete and sequentially passed; do not reopen them.
 
 **WS-MICRO-040 progress note (17 December 2026):** Static source review recorded in `docs/WEBSITE-STUDIO-KEYBOARD-NAVIGATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk` (commit `a23f21f56a715b554a1652deaac15c0726b675dd`). Native disclosure/toolbar/form controls and keyboard alternatives were inspected; actual browser Tab/Shift+Tab traversal, focus visibility, file-picker return focus and no-trap behavior have not been tested. Keep WS-MICRO-040 IN PROGRESS and do not advance the pointer until runtime evidence exists. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
@@ -126,8 +126,8 @@
 - [x] WS-MICRO-063 — Verify internal page navigation and generated links resolve. (DONE — 2026-12-19; preview navigation, exported ZIP links, sitemap targets and exact-head CI/Preview passed.)
 - [x] WS-MICRO-064 — Verify add, edit, duplicate, delete and reorder sections. (DONE — 2026-12-19; rendered Chromium acceptance for add/edit/duplicate/delete/reorder passed, including independent duplicate editing and fixture restoration.)
 - [x] WS-MICRO-065 — Verify stable section identity after reorder and duplicate. (DONE — 2026-12-19; source identity tests and rendered Chromium selection/content checks passed after reorder and duplicate.)
-- [ ] WS-MICRO-066 — Verify drag/drop cannot silently lose or overwrite content. (IN PROGRESS — adding rendered Chromium section/page drag-and-drop checks that verify original content remains attached to the correct item.)
-- [ ] WS-MICRO-067 — Verify all section/component types and configuration options are represented.
+- [x] WS-MICRO-066 — Verify drag/drop cannot silently lose or overwrite content. (DONE — 2026-12-19; rendered Chromium drag/drop moved sections both directions and reordered pages/sections while preserving unique content; fixtures restored.)
+- [ ] WS-MICRO-067 — Verify all section/component types and configuration options are represented. (IN PROGRESS — beginning inventory and coverage audit.)
 - [ ] WS-MICRO-068 — Verify global header/footer editing and propagation rules.
 - [ ] WS-MICRO-069 — Verify theme color, typography, spacing, background and layout controls.
 - [ ] WS-MICRO-070 — Verify button, link, CTA and section-specific interactions.
@@ -1088,3 +1088,10 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 ### WS-MICRO-066 rendered-handle retest — 2026-12-19
 - Source now assigns drag-start payloads directly to the visible draggable page-name and section-name buttons; drop targets remain the containing rows. Section handle is also explicitly draggable and exposes its own drag-over behavior.
 - The browser test now starts the gesture from the actual draggable page/section handles rather than the non-draggable row container. Final exact-head feature commit `f8e94a7d22ed67e9fdadc1276104cc594524e5bd`; Actions run #3243 / `50472778896` is pending with no job allocated yet. WS-MICRO-066 remains IN PROGRESS until the exact-head regression, rendered drag/drop content checks, build and Preview smoke all pass.
+
+### WS-MICRO-066 drag/drop content-preservation verification — 2026-12-19
+- Exact tested feature-branch HEAD: `78d650ecb9df28c4b057c762e70ecaf90260ae7b`. GitHub Actions run #3246 / `50473359888` completed SUCCESS.
+- Regression suite: **759 passed, 0 failed**; Vite production build passed; rendered Chromium verified section drag/drop in both directions without losing or overwriting content, and verified page/section drag-and-drop preserved each item's unique content; original fixtures restored.
+- Existing rendered Page Manager operations, keyboard reorder/focus/accessibility, mobile 320px reorder alternatives/touch targets, responsive layout and Preview smoke all passed; protected Cloudflare Preview app shell/bundle and isolated Preview D1 health returned HTTP 200.
+- WS-MICRO-066 is DONE. Last sequentially completed: `WS-MICRO-066`; current active and next unchecked: `WS-MICRO-067`.
+- No Production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes.
