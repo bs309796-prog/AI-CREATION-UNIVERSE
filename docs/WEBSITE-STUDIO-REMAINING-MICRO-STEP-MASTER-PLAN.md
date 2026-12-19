@@ -972,3 +972,10 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Source commit `f31f53f51997d520e043022810f1e1791b1273ff` corrected three over-escaped whitespace split expressions in the rendered Chromium audit. The `aria-controls`, `aria-owns`, and named-landmark `aria-labelledby` token lists now use actual whitespace splitting, including multiple ID references.
 - GitHub read-back verified the corrected expressions. GitHub Actions run [50466601482](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50466601482), run #3172, completed SUCCESS; all test/build, Chromium rendered keyboard/accessibility, and Cloudflare Preview smoke-test steps passed.
 - This is automated test-harness correctness evidence, not desktop screen-reader speech acceptance. WS-MICRO-058 and dependent WS-MICRO-059 remain IN PROGRESS. Do not advance to WS-MICRO-060 until the actual Step 58 desktop acceptance dependency is met. Production/main, D1, secrets, DNS, paid services and Nexus remain unchanged.
+
+
+## 2026-12-19 follow-up evidence — custom ARIA role audit
+- Source fix commit: `5ad280003297635536a3e3b0757438d2e7ab501f`. Corrected the custom interactive-role HTML matcher so its tag-name, attribute, inner-content and closing-tag regex uses real regex tokens rather than over-escaped literal backslashes.
+- Verified source read-back at blob `530388b8849d805ce2a5808d20472cd9835013e1` on `website-studio-step1-editor-accessibility`.
+- GitHub Actions run [50467554108](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50467554108), run #3179, completed SUCCESS. Regression tests, production asset build, rendered Chromium keyboard/focus audit, and Cloudflare Preview smoke test all passed.
+- This is automated CI evidence only. It does not satisfy the manual desktop screen-reader speech acceptance required by WS-MICRO-058. WS-MICRO-058 and dependent WS-MICRO-059 remain IN PROGRESS; WS-MICRO-060 must not begin until those dependencies are complete. No production/main, D1, secrets, DNS, paid services, or Nexus changes were made.
