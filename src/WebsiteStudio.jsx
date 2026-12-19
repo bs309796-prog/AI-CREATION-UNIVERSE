@@ -5426,6 +5426,15 @@ export default function WebsiteStudio({ onBack }) {
               style={{}}>
               <button className="studio-section-name" type="button" draggable aria-label={`Select ${section.type} section ${section.title || "Untitled"}`} aria-pressed={selectedSectionIds.includes(section.id)} style={{ ...buttonStyle, background: selectedSectionIds.includes(section.id) ? "#dbeafe" : activeSectionId === section.id ? "#ede9fe" : "#fff", outline: selectedSectionIds.includes(section.id) ? "2px solid #2563eb" : "none" }}
                 aria-keyshortcuts="Control+Space Meta+Space"
+               onDragStart={event => {
+                 event.dataTransfer.effectAllowed = "move";
+                 event.dataTransfer.setData("application/x-acu-section-id", section.id);
+                 event.dataTransfer.setData("text/plain", section.id);
+               }}
+               onDragOver={event => {
+                 event.preventDefault();
+                 event.dataTransfer.dropEffect = "move";
+               }}
                onClick={event => selectSectionInPage(activePage.id, section.id, event.ctrlKey || event.metaKey)}
                onKeyDown={event => {
                  if ((event.ctrlKey || event.metaKey) && event.code === "Space") {
