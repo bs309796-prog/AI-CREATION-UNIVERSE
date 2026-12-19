@@ -979,3 +979,11 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Verified source read-back at blob `530388b8849d805ce2a5808d20472cd9835013e1` on `website-studio-step1-editor-accessibility`.
 - GitHub Actions run [50467554108](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50467554108), run #3179, completed SUCCESS. Regression tests, production asset build, rendered Chromium keyboard/focus audit, and Cloudflare Preview smoke test all passed.
 - This is automated CI evidence only. It does not satisfy the manual desktop screen-reader speech acceptance required by WS-MICRO-058. WS-MICRO-058 and dependent WS-MICRO-059 remain IN PROGRESS; WS-MICRO-060 must not begin until those dependencies are complete. No production/main, D1, secrets, DNS, paid services, or Nexus changes were made.
+
+
+## WS-MICRO-058 automated custom-role coverage — 2026-12-19
+- Expanded the rendered accessibility audit's interactive ARIA role set to include `menuitemcheckbox`, `menuitemradio`, `option`, `scrollbar`, and `treeitem`.
+- Added regression tests proving unnamed instances of these custom roles are reported and correctly named instances are accepted.
+- Feature branch `website-studio-step1-editor-accessibility` HEAD: `b549f48d46d11a8f4f0dbb5976eb138d7af3baab`.
+- GitHub Actions run [50467689798](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50467689798), run #3181, completed **SUCCESS**. Dependency installation, Preview provisioner syntax, regression tests, production asset build, browser automation/Chromium installation, rendered Website Studio keyboard-focus/accessibility audit, and Cloudflare Preview smoke test all passed.
+- This closes automated coverage and exact-head CI for the added role checks only. It does NOT establish manual desktop NVDA/JAWS/VoiceOver speech acceptance. WS-MICRO-058 remains IN PROGRESS; dependent WS-MICRO-059 remains IN PROGRESS. Do not start WS-MICRO-060. Feature branch only; no merge/deploy or Production/main, D1, secrets, DNS, paid-service, or Nexus changes.
