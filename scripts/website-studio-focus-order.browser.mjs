@@ -210,6 +210,22 @@ try {
       !sectionOrder[initialSectionCount + 1].includes("CI Section Copy")) {
     throw new Error("Section Manager Move Down did not restore the original section order.");
   }
+  if (await copyRow.locator(".studio-section-name").getAttribute("aria-pressed") !== "true" ||
+      await originalRow.locator(".studio-section-name").getAttribute("aria-pressed") !== "false") {
+    throw new Error("Reordering changed which duplicated section identity is selected.");
+  }
+  await copyRow.locator(".studio-section-name").click();
+  await page.locator("#ws-section-content").fill("Copy identity remains independent after reorder.");
+  await originalRow.locator(".studio-section-name").click();
+  if (await page.locator("#ws-section-title").inputValue() !== "CI Section Original" ||
+      await page.locator("#ws-section-content").inputValue() !== "Add your content here.") {
+    throw new Error("Editing the duplicated section changed the original section's identity or content.");
+  }
+  await copyRow.locator(".studio-section-name").click();
+  if (await page.locator("#ws-section-title").inputValue() !== "CI Section Copy" ||
+      await page.locator("#ws-section-content").inputValue() !== "Copy identity remains independent after reorder.") {
+    throw new Error("Duplicated section identity/content did not remain stable after reorder.");
+  }
   page.once("dialog", dialog => dialog.accept());
   await copyRow.getByRole("button", { name: "Delete cta section" }).click();
   if (await sectionRows.count() !== initialSectionCount + 1) {
