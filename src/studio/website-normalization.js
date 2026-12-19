@@ -17,6 +17,28 @@ export function slugifyPortablePath(value) {
   return WINDOWS_RESERVED_FILE_STEMS.has(slug) ? slug + "-page" : slug;
 }
 
+function uniqueSlugFromUsed(value, usedSlugs) {
+  let base = slugifyPortablePath(value);
+  if (base === "index") base = "page";
+  let candidate = base;
+  let suffix = 2;
+  while (usedSlugs.has(candidate) || candidate === "index") {
+    const suffixText = `-${suffix++}`;
+    const prefix = base.slice(0, 64 - suffixText.length).replace(/-+$/g, "") || "page";
+    candidate = prefix + suffixText;
+  }
+  return candidate;
+}
+
+export function uniqueWebsitePageSlug(value, pages, excludeId = null) {
+  const usedSlugs = new Set(
+    (Array.isArray(pages) ? pages : [])
+      .filter(page => page && typeof page === "object" && page.id !== excludeId)
+      .map(page => slugifyPortablePath(page.slug))
+  );
+  return uniqueSlugFromUsed(value, usedSlugs);
+}
+
 export function normalizeWebsitePages(inputPages, {
   nextId,
   slugify,
@@ -58,11 +80,7 @@ export function normalizeWebsitePages(inputPages, {
 
   return pages.map((page, index) => {
     const title = String(page.title || `Page ${index + 1}`).slice(0, 100);
-    let slug = index === 0 ? "index" : slugify(page.slug || title);
-    if (index > 0 && slug === "index") slug = "page";
-    const baseSlug = slug;
-    let suffix = 2;
-    while (usedSlugs.has(slug)) slug = `${baseSlug}-${suffix++}`;
+    const slug = index === 0 ? "index" : uniqueSlugFromUsed(page.slug || title, usedSlugs);
     usedSlugs.add(slug);
 
     const sections = (Array.isArray(page.sections) ? page.sections : [])
