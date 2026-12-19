@@ -3616,3 +3616,9 @@ At the end of every session append:
 - All job steps passed: dependency installation, syntax validation, regression tests, production asset build, Playwright/Chromium setup, rendered Website Studio keyboard/focus/accessibility audit, and Cloudflare Preview smoke test.
 - The rendered audit now checks duplicate IDs, broken visible `aria-controls`/`aria-owns` references, and unnamed visible `role=region` landmarks, in addition to the existing exposed-interactive-role accessible-name checks.
 - This is successful automated Chromium evidence only. It does NOT prove NVDA/JAWS/VoiceOver desktop speech acceptance. WS-MICRO-058 remains IN PROGRESS; WS-MICRO-059 remains IN PROGRESS and blocked on Step 58 acceptance/findings. Do not advance to WS-MICRO-060. Feature branch only; Production/main, D1, secrets, DNS, paid services, and Nexus unchanged.
+
+
+## WS-MICRO-058 ARIA whitespace-reference parser correction — 2026-12-19
+- Source commit `f31f53f51997d520e043022810f1e1791b1273ff` corrected three over-escaped whitespace split expressions in the rendered Chromium audit. The `aria-controls`, `aria-owns`, and named-landmark `aria-labelledby` token lists now use actual whitespace splitting, including multiple ID references.
+- GitHub read-back verified the corrected expressions. GitHub Actions run [50466601482](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50466601482), run #3172, completed SUCCESS; all test/build, Chromium rendered keyboard/accessibility, and Cloudflare Preview smoke-test steps passed.
+- This is automated test-harness correctness evidence, not desktop screen-reader speech acceptance. WS-MICRO-058 and dependent WS-MICRO-059 remain IN PROGRESS. Do not advance to WS-MICRO-060 until the actual Step 58 desktop acceptance dependency is met. Production/main, D1, secrets, DNS, paid services and Nexus remain unchanged.
