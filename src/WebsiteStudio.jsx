@@ -24,7 +24,7 @@ import { renderWebsiteMediaMarkup } from "./studio/website-media-markup.js";
 import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, stableMediaId, restoreImportedMediaRights, safeVideoUrl, safeAudioUrl, safeVideoCaptionsUrl, canReuseEmbeddedImage, getEmbeddedImagePayloadSize, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite, pruneMediaFolderAssignments, pruneMediaMetadataAssignments, buildMediaRightsManifest, buildExportedMediaRightsManifest, normalizeImportedMediaRightsManifest } from "./studio/media-library.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
 import { triggerBlobDownload } from "./studio/zip-download.js";
-import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify } from "./studio/website-normalization.js";
+import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify, uniqueWebsitePageSlug as uniquePageSlug } from "./studio/website-normalization.js";
 import { classifyWebsiteStudioFeedback, getWebsiteStudioRecoveryGuidance } from "./studio/feedback.js";
 import { restoreCurrentWebsite, persistCurrentWebsite, attachCurrentWebsiteFlush, appendLocalVersionSnapshot } from "./studio/website-autosave.js";
 import { filterBlogPosts } from "./studio/blog-admin.js";
@@ -137,20 +137,6 @@ export function renderBlogMarkdownPreview(markdown) {
   if (inCode && code.length) blocks.push(React.createElement("pre", { key: "code-" + blocks.length }, React.createElement("code", null, code.join("\n"))));
   return blocks.length ? blocks : [React.createElement("p", { key: "empty", style: { opacity: .65 } }, "Your article preview will appear here as you write.")];
 }
-
-const uniquePageSlug = (value, pages, excludeId = null) => {
-  let base = slugify(value);
-  if (base === "index") base = "page";
-  const used = new Set(
-    pages.filter(page => page.id !== excludeId).map(page => slugify(page.slug))
-  );
-  let candidate = base;
-  let suffix = 2;
-  while (used.has(candidate) || candidate === "index") {
-    candidate = base + "-" + suffix++;
-  }
-  return candidate;
-};
 
 const safeThemeColor = (value, fallback) =>
   typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback;
