@@ -75,7 +75,7 @@ export function auditCustomHtmlAccessibility(source = "") {
       message: `${unnamedButtons} custom HTML button(s) have no discernible text or accessible label.` });
   }
 
-  const interactiveRoles = new Set(["button", "link", "checkbox", "radio", "switch", "tab", "textbox", "combobox", "listbox", "menuitem", "slider", "spinbutton", "searchbox"]);
+  const interactiveRoles = new Set(["button", "link", "checkbox", "radio", "switch", "tab", "textbox", "combobox", "listbox", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "scrollbar", "slider", "spinbutton", "searchbox", "treeitem"]);
   const unnamedCustomRoleControls = [...html.matchAll(/<([a-z][\w:-]*)\b([^>]*)>([\s\S]*?)<\/\1\s*>/gi)]
     .filter(match => {
       const tag = match[1].toLowerCase();
