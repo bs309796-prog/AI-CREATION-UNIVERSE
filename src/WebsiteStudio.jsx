@@ -5393,7 +5393,7 @@ export default function WebsiteStudio({ onBack }) {
                         {page.sections.map((section, sectionIndex) => (
                           <li key={section.id} style={{ margin: "3px 0" }}>
                             <div style={{ display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap" }}>
-                              <button type="button" style={{ ...buttonStyle, flex: "1 1 44px", minWidth: 44, textAlign: "left", background: selectedSectionIds.includes(section.id) ? "#dbeafe" : "#fff", outline: activePage?.id === page.id && activeSectionId === section.id ? "2px solid #2563eb" : "none" }}
+                              <button type="button" style={{ ...buttonStyle, flex: "1 1 44px", width: "auto", minWidth: 44, minHeight: 44, maxWidth: "100%", alignSelf: "stretch", textAlign: "left", whiteSpace: "normal", overflowWrap: "anywhere", background: selectedSectionIds.includes(section.id) ? "#dbeafe" : "#fff", outline: activePage?.id === page.id && activeSectionId === section.id ? "2px solid #2563eb" : "none" }}
                                 aria-label={`Select ${section.type} section ${section.title || "Untitled"} on ${page.title}`}
                                 aria-pressed={activePage?.id === page.id && selectedSectionIds.includes(section.id)}
                                 aria-keyshortcuts="Control+Space Meta+Space"
