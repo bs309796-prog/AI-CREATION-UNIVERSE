@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
+import JSZip from "jszip";
 
 const origin = "http://127.0.0.1:4173";
 const server = spawn(process.execPath, ["node_modules/vite/bin/vite.js", "preview", "--host", "127.0.0.1", "--port", "4173", "--strictPort"], {
@@ -109,6 +110,67 @@ try {
     throw new Error("Long-slug browser test did not restore the original page fixture.");
   }
   console.log("PASS: long duplicate page titles produce unique, <=64-character route-safe slugs and restore the original fixture.");
+
+  // Exercise parent-editor preview navigation and verify exported HTML links resolve inside the ZIP.
+  const navigationFixtureCount = await pageRows.count();
+  await addPageButton.click();
+  const aboutRow = pageRows.nth(navigationFixtureCount);
+  page.once("dialog", dialog => dialog.accept("About Us"));
+  await aboutRow.getByRole("button", { name: /^Rename page / }).click();
+  await addPageButton.click();
+  const contactRow = pageRows.nth(navigationFixtureCount + 1);
+  page.once("dialog", dialog => dialog.accept("Contact Us"));
+  await contactRow.getByRole("button", { name: /^Rename page / }).click();
+  const previewPanel = page.locator(".studio-preview-panel");
+  await previewPanel.getByRole("button", { name: "Rendered Website", exact: true }).click();
+  const renderedFrame = page.frameLocator('iframe[title="Rendered website preview"]');
+  await renderedFrame.getByRole("link", { name: "About Us", exact: true }).click();
+  await page.waitForFunction(() => {
+    const row = Array.from(document.querySelectorAll(".studio-page-row"))
+      .find(element => element.innerText.includes("About Us"));
+    return Boolean(row?.querySelector('button[aria-current="page"]'));
+  });
+  await renderedFrame.getByRole("link", { name: "Contact Us", exact: true }).click();
+  await page.waitForFunction(() => {
+    const row = Array.from(document.querySelectorAll(".studio-page-row"))
+      .find(element => element.innerText.includes("Contact Us"));
+    return Boolean(row?.querySelector('button[aria-current="page"]'));
+  });
+
+  const zipDownloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export Website ZIP", exact: true }).click();
+  const zipDownload = await zipDownloadPromise;
+  const zipStream = await zipDownload.createReadStream();
+  if (!zipStream) throw new Error("Export Website ZIP did not expose a readable download stream.");
+  const zipChunks = [];
+  for await (const chunk of zipStream) zipChunks.push(chunk);
+  const exportedZip = await JSZip.loadAsync(Buffer.concat(zipChunks));
+  const expectedPageFiles = ["index.html", "about-us.html", "contact-us.html"];
+  for (const fileName of [...expectedPageFiles, "sitemap.xml"]) {
+    if (!exportedZip.file(fileName)) throw new Error("Exported ZIP is missing generated route file: " + fileName);
+  }
+  for (const fileName of expectedPageFiles) {
+    const html = await exportedZip.file(fileName).async("string");
+    const targets = Array.from(html.matchAll(/<a\\b[^>]*href="\\.\\/([^"]+)"/g)).map(match => match[1]);
+    for (const target of targets) {
+      if (!exportedZip.file(target)) throw new Error(fileName + " contains a navigation link with no matching ZIP file: " + target);
+    }
+    for (const target of expectedPageFiles) {
+      if (!targets.includes(target)) throw new Error(fileName + " navigation is missing expected target " + target);
+    }
+  }
+  const sitemap = await exportedZip.file("sitemap.xml").async("string");
+  for (const path of ["/", "/about-us.html", "/contact-us.html"]) {
+    if (!sitemap.includes(path)) throw new Error("Generated sitemap is missing page route " + path);
+  }
+  page.once("dialog", dialog => dialog.accept());
+  await contactRow.getByRole("button", { name: /^Delete page / }).click();
+  page.once("dialog", dialog => dialog.accept());
+  await pageRows.nth(navigationFixtureCount).getByRole("button", { name: /^Delete page / }).click();
+  if (await pageRows.count() !== navigationFixtureCount) {
+    throw new Error("Navigation/export browser test did not restore the original page fixture.");
+  }
+  console.log("PASS: preview internal navigation selects each page; exported ZIP nav links resolve to HTML files and sitemap routes.");
 
 
   const toolbarAudit = await toolbar.evaluate(element => {
