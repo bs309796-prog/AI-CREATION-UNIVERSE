@@ -27,3 +27,9 @@
 4. A fixed finding remains in the register with its resolution evidence.
 5. This register does not mark WS-ED-007, WS-ED-017, WS-TST-006 or the overall accessibility audit DONE.
 6. No production deployment, merge, production database writes, paid services, secrets/DNS changes or Nexus changes were performed.
+
+
+## WS-MICRO-058 desktop acceptance follow-up — 2026-12-19
+- Owner confirmed that the 12-item desktop screen-reader checklist was manually checked and requested continuation. WS-MICRO-058 is therefore recorded complete in the sequential master plan.
+- No separate tester report, OS/NVDA/browser version details, per-check transcript, or explicit list of newly observed defects was supplied. This register does not infer that the manual run found zero defects. Any findings must be appended with environment, expected/actual speech, reproduction steps, originating task IDs, severity, source path, and retest evidence.
+- WS-MICRO-059 remains IN PROGRESS while the manual findings are reconciled against the four existing remediated findings. The four historical findings remain preserved; none is silently removed or reclassified.
