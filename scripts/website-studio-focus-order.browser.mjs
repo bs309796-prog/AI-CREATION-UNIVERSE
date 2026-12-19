@@ -138,8 +138,8 @@ try {
       .map(element => ({
         role: element.getAttribute("role") || element.tagName.toLowerCase(),
         name: accessibleName(element),
-        controls: (element.getAttribute("aria-controls") || "").split(/\\s+/).filter(Boolean),
-        owns: (element.getAttribute("aria-owns") || "").split(/\\s+/).filter(Boolean)
+        controls: (element.getAttribute("aria-controls") || "").split(/\s+/).filter(Boolean),
+        owns: (element.getAttribute("aria-owns") || "").split(/\s+/).filter(Boolean)
       }));
     const brokenControlReferences = controlledElements.filter(control =>
       [...control.controls, ...control.owns].some(id => !document.getElementById(id))
@@ -151,7 +151,7 @@ try {
       .map(element => ({
         role: element.getAttribute("role") || element.tagName.toLowerCase(),
         name: element.getAttribute("aria-label") ||
-          (element.getAttribute("aria-labelledby") || "").split(/\\s+/).map(id => document.getElementById(id)?.textContent || "").join(" ").trim() ||
+          (element.getAttribute("aria-labelledby") || "").split(/\s+/).map(id => document.getElementById(id)?.textContent || "").join(" ").trim() ||
           element.getAttribute("title") || ""
       }));
     const unnamedRegions = namedGroups.filter(group => group.role === "region" && !group.name.trim());
