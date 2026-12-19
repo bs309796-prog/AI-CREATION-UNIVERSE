@@ -75,7 +75,12 @@ try {
   if (createdTitle && !(await pageRows.nth(initialPageCount).innerText()).includes("CI Renamed Page")) {
     throw new Error("The renamed page was unexpectedly lost during duplicate deletion.");
   }
-  console.log("PASS: rendered Pages Manager add, rename, duplicate, delete-confirmation and keyboard reorder flows.");
+  page.once("dialog", dialog => dialog.accept());
+  await page.getByRole("button", { name: "Delete page CI Renamed Page" }).click();
+  if (await pageRows.count() !== initialPageCount) {
+    throw new Error("Pages Manager browser test did not restore its original page fixture.");
+  }
+  console.log("PASS: rendered Pages Manager add, rename, duplicate, delete-confirmation and keyboard reorder flows; original fixture restored.");
 
 
   const toolbarAudit = await toolbar.evaluate(element => {
