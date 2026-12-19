@@ -125,7 +125,7 @@
 - [x] WS-MICRO-062 — Verify page slugs remain unique and route-safe. (DONE — 2026-12-19; bounded unique-slug helper, unit tests, rendered Chromium acceptance and exact-head CI/Preview passed.)
 - [x] WS-MICRO-063 — Verify internal page navigation and generated links resolve. (DONE — 2026-12-19; preview navigation, exported ZIP links, sitemap targets and exact-head CI/Preview passed.)
 - [x] WS-MICRO-064 — Verify add, edit, duplicate, delete and reorder sections. (DONE — 2026-12-19; rendered Chromium acceptance for add/edit/duplicate/delete/reorder passed, including independent duplicate editing and fixture restoration.)
-- [ ] WS-MICRO-065 — Verify stable section identity after reorder and duplicate.
+- [ ] WS-MICRO-065 — Verify stable section identity after reorder and duplicate. (IN PROGRESS — source identity/ID checks and rendered Chromium selection-after-reorder plus duplicate-independence acceptance being added.)
 - [ ] WS-MICRO-066 — Verify drag/drop cannot silently lose or overwrite content.
 - [ ] WS-MICRO-067 — Verify all section/component types and configuration options are represented.
 - [ ] WS-MICRO-068 — Verify global header/footer editing and propagation rules.
