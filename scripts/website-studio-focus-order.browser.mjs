@@ -294,18 +294,18 @@ try {
       !(await pageRows.nth(dragPageBase + 1).innerText()).includes("CI Drag Page A")) {
     throw new Error("Page drag-and-drop did not move the source page to the drop target.");
   }
-  await dragPageA.locator("button").first().click();
+  await pageRows.filter({ hasText: "CI Drag Page A" }).locator("button").first().click();
   if (await page.locator("#ws-section-content").inputValue() !== "Unique page A payload.") {
     throw new Error("Page drag-and-drop lost or overwrote page A section content.");
   }
-  await dragPageB.locator("button").first().click();
+  await pageRows.filter({ hasText: "CI Drag Page B" }).locator("button").first().click();
   if (await page.locator("#ws-section-content").inputValue() !== "Unique page B payload.") {
     throw new Error("Page drag-and-drop lost or overwrote page B section content.");
   }
   page.once("dialog", dialog => dialog.accept());
-  await dragPageA.getByRole("button", { name: "Delete page CI Drag Page A" }).click();
+  await pageRows.filter({ hasText: "CI Drag Page A" }).getByRole("button", { name: "Delete page CI Drag Page A" }).click();
   page.once("dialog", dialog => dialog.accept());
-  await dragPageB.getByRole("button", { name: "Delete page CI Drag Page B" }).click();
+  await pageRows.filter({ hasText: "CI Drag Page B" }).getByRole("button", { name: "Delete page CI Drag Page B" }).click();
   if (await pageRows.count() !== dragPageBase) {
     throw new Error("Page drag-and-drop test did not restore the original page fixture.");
   }
