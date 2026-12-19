@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeWebsitePages, WEBSITE_SECTION_TYPES, slugifyPortablePath } from "../src/studio/website-normalization.js";
+import { normalizeWebsitePages, WEBSITE_SECTION_TYPES, slugifyPortablePath, uniqueWebsitePageSlug } from "../src/studio/website-normalization.js";
 import { safeVideoUrl, safeAudioUrl, safeVideoCaptionsUrl } from "../src/studio/media-library.js";
 
 let idCounter = 0;
@@ -185,4 +185,37 @@ test("section normalization accepts safe HTTPS video/audio URLs and bounds capti
   assert.equal(page.sections[0].audioCaption, "Listen");
   assert.equal(page.sections[1].videoUrl, "");
   assert.equal(page.sections[1].audioUrl, "");
+});
+
+
+test("unique page slugs skip existing suffixes and preserve route-safe reserved-name handling", () => {
+  const pages = [
+    { id: "home", slug: "index" },
+    { id: "about", slug: "about" },
+    { id: "about-copy", slug: "about-2" }
+  ];
+  assert.equal(uniqueWebsitePageSlug("About", pages), "about-3");
+  assert.equal(uniqueWebsitePageSlug("About", pages, "about"), "about");
+  assert.equal(uniqueWebsitePageSlug("index", []), "page");
+  assert.equal(uniqueWebsitePageSlug("CON", []), "con-page");
+  assert.equal(uniqueWebsitePageSlug("../About?team", []), "about-team");
+});
+
+test("duplicate long page slugs remain unique, bounded and portable after suffixing", () => {
+  const longSlug = "a".repeat(64);
+  const pages = normalizeWebsitePages([
+    { id: "home", title: "Home", slug: "index", sections: [] },
+    { id: "long-1", title: "Long one", slug: longSlug, sections: [] },
+    { id: "long-2", title: "Long two", slug: longSlug, sections: [] },
+    { id: "long-3", title: "Long three", slug: longSlug, sections: [] },
+    { id: "long-4", title: "Long four", slug: longSlug, sections: [] }
+  ], helpers);
+  const slugs = pages.map(page => page.slug);
+  assert.equal(new Set(slugs).size, slugs.length);
+  for (const slug of slugs.slice(1)) {
+    assert.ok(slug.length <= 64, slug);
+    assert.match(slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/, slug);
+    assert.equal(slugifyPortablePath(slug), slug);
+  }
+  assert.deepEqual(slugs.slice(1).map(slug => slug.length), [64, 64, 64, 64]);
 });
