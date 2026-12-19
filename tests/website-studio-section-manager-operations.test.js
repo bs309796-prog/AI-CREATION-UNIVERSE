@@ -48,18 +48,18 @@ test("Section Manager delete requires confirmation and updates selection safely"
   assert.match(body, /setActiveSectionId\(selection\.activeSectionId\)/);
 });
 
-test("Section Manager button and drag reorder operations guard bounds and preserve section objects", () => {
+test("Section Manager button and drag reorder operations share guarded lossless reorder logic", () => {
   const buttonMove = functionBody("moveSection", "onSectionDrop");
-  assert.match(buttonMove, /target\s*<\s*0\s*\|\|\s*target\s*>=\s*sections\.length/);
-  assert.match(buttonMove, /\[sections\[index\],\s*sections\[target\]\]\s*=\s*\[sections\[target\],\s*sections\[index\]\]/);
-  assert.match(buttonMove, /updatePage\(activePage\.id,\s*\{\s*sections\s*\}\)/);
+  assert.match(buttonMove, /target\s*=\s*index\s*\+\s*direction/);
+  assert.match(buttonMove, /reorderSectionById\(activePage\.sections,\s*movedSection\?\.id,\s*target\)/);
+  assert.match(buttonMove, /updatePage\(activePage\.id,\s*\{\s*sections:\s*reordered\.sections\s*\}\)/);
 
   const dragMove = functionBody("onSectionDrop", "generateWebsite");
   assert.match(dragMove, /application\/x-acu-section-id/);
-  assert.match(dragMove, /sourceIndex\s*===\s*targetIndex/);
-  assert.match(dragMove, /targetIndex\s*<\s*0\s*\|\|\s*targetIndex\s*>=\s*activePage\.sections\.length/);
-  assert.match(dragMove, /sections\.splice\(targetIndex,\s*0,\s*moved\)/);
-  assert.match(dragMove, /updatePage\(activePage\.id,\s*\{\s*sections\s*\}\)/);
+  assert.match(dragMove, /if\s*\(!draggedSectionId\s*\|\|\s*!activePage\)\s*return/);
+  assert.match(dragMove, /reorderSectionById\(activePage\.sections,\s*draggedSectionId,\s*targetIndex\)/);
+  assert.match(dragMove, /if\s*\(!reordered\.movedSection\)\s*return/);
+  assert.match(dragMove, /updatePage\(activePage\.id,\s*\{\s*sections:\s*reordered\.sections\s*\}\)/);
 });
 
 test("Section Manager exposes accessible add, duplicate, delete and reorder controls", () => {
