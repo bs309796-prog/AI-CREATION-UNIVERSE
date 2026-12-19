@@ -3659,3 +3659,10 @@ At the end of every session append:
 - Exact feature-branch HEAD: `bfd48a8d0a9528102cb864fd0899ba80e469c856`; GitHub Actions run #3208 / `50471406118` SUCCESS. Regression suite 745/745 passed, 0 failed; Vite build passed; full rendered Chromium keyboard/accessibility and navigation/export route checks passed; authenticated Cloudflare Preview smoke passed with app shell and isolated Preview D1 health HTTP 200.
 - Last sequentially completed: `WS-MICRO-063`. Current active / next unchecked: `WS-MICRO-064` — verify add, edit, duplicate, delete and reorder sections.
 - Feature branch only. No merge, Production/main deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes. PR #13 remains open/draft/unmerged.
+
+### 2026-12-19 — WS-MICRO-063 VERIFIED COMPLETE; WS-MICRO-064 ACTIVE
+- Centralized canonical generated page paths in `src/studio/website-routing.js` and wired navigation hrefs, ZIP HTML file names and sitemap paths to the same helpers.
+- Rendered Chromium created About Us and Contact Us pages, clicked each preview link and confirmed the editor selected the target page; exported a real ZIP and verified every internal href resolves to an included HTML file, expected page files exist, and sitemap routes are present. Temporary pages were deleted and the original fixture restored.
+- Exact tested feature-branch HEAD: `bfd48a8d0a9528102cb864fd0899ba80e469c856`; GitHub Actions run #3208 / `50471406118` SUCCESS. Regression suite 745/745 passed, 0 failed; Vite build passed; browser keyboard/accessibility, Pages Manager, long-slug, preview navigation and ZIP-link checks passed; authenticated Preview smoke passed (app shell + built bundle + isolated Preview D1 health HTTP 200).
+- Last sequentially completed: `WS-MICRO-063`. Current active / next unchecked: `WS-MICRO-064` — verify add, edit, duplicate, delete and reorder sections.
+- Feature branch only. No merge, Production/main deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes. PR #13 remains open/draft/unmerged.
