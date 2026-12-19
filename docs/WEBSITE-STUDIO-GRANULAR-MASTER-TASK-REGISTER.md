@@ -2980,3 +2980,10 @@ For every task update, record:
 - Scope: automated Chromium accessibility-tree/DOM semantics checks only. This does not replace manual NVDA/desktop screen-reader listening and acceptance. WS-MICRO-058 remains in progress until desktop screen-reader acceptance is completed.
 - Last completed: WS-MICRO-057. Current: WS-MICRO-058. Next: WS-MICRO-059 — record accessibility defects with task IDs and reproduction steps, if any are found.
 - Feature branch only; no production merge/deploy, paid services, secrets/DNS changes, or Nexus changes.
+
+
+### 2026-12-19 — WS-MICRO-059 accessibility defect register created (IN PROGRESS)
+
+- Created `docs/WEBSITE-STUDIO-ACCESSIBILITY-DEFECT-REGISTER.md` (commit `1f6e3c1f88bbe49d85be59fddbcfccb045221dca`). It records four evidence-backed historical accessibility findings with permanent IDs, originating task IDs, reproducible steps, severity, remediation and retest evidence: WS-A11Y-001 focus visibility risk; WS-A11Y-002 Owner Key dialog focus management; WS-A11Y-003 keyboard access to Preview section selection; WS-A11Y-004 missing screen-reader reorder guidance on Move down controls. All four are recorded as remediated with the evidence cited; none is represented as an outstanding current product defect.
+- The register separately identifies the uncompleted desktop screen-reader acceptance (WS-MICRO-058) as an acceptance gap, not a fabricated defect. Latest automated semantics audit run `50462889723` succeeded at `e0554299b56c4665461112c05ece4ae5e9db66e1`, but cannot establish NVDA/JAWS/VoiceOver speech output.
+- WS-MICRO-059 remains IN PROGRESS pending completion of the desktop screen-reader acceptance dependency and confirmation that any findings from that acceptance are recorded. Current sequential pointer remains WS-MICRO-058; do not advance to WS-MICRO-060. Feature branch only; no production merge/deploy, paid service, secret/DNS, Production D1 or Nexus change.
