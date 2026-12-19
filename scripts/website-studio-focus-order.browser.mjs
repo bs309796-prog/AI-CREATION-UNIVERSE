@@ -252,7 +252,7 @@ try {
   const dragTargetRow = page.locator(".studio-section-row").filter({
     has: page.locator('button[aria-label="Select services section Drag Target"]')
   });
-  await dragSourceRow.dragTo(dragTargetRow, { sourcePosition: { x: 4, y: 4 }, targetPosition: { x: 4, y: 4 } });
+  await dragSourceRow.locator(".studio-section-name").dragTo(dragTargetRow.locator(".studio-section-name"));
   if (await sectionRows.count() !== dragFixtureCount + 2) {
     throw new Error("Section drag/drop changed the section count or lost a section.");
   }
@@ -271,7 +271,7 @@ try {
       await page.locator("#ws-section-content").inputValue() !== "Unique target content survives drag.") {
     throw new Error("Drag/drop overwrote or lost the drop-target section's title/content.");
   }
-  await dragSourceRow.dragTo(dragTargetRow, { sourcePosition: { x: 4, y: 4 }, targetPosition: { x: 4, y: 4 } });
+  await dragSourceRow.locator(".studio-section-name").dragTo(dragTargetRow.locator(".studio-section-name"));
   dragOrder = await sectionRows.locator(".studio-section-name").allInnerTexts();
   if (!dragOrder[dragFixtureCount].includes("Drag Source") ||
       !dragOrder[dragFixtureCount + 1].includes("Drag Target")) {
@@ -303,7 +303,7 @@ try {
   await page.locator("#ws-add-section-type").selectOption("hero");
   await page.locator("#ws-section-title").fill("Page B Section");
   await page.locator("#ws-section-content").fill("Unique page B payload.");
-  await dragPageA.dragTo(dragPageB);
+  await dragPageA.locator("button").first().dragTo(dragPageB.locator("button").first());
   if (!(await pageRows.nth(dragPageBase).innerText()).includes("CI Drag Page B") ||
       !(await pageRows.nth(dragPageBase + 1).innerText()).includes("CI Drag Page A")) {
     throw new Error("Page drag-and-drop did not move the source page to the drop target.");
