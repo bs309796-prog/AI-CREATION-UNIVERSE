@@ -3609,3 +3609,10 @@ At the end of every session append:
 - Added `docs/WEBSITE-STUDIO-DESKTOP-SCREEN-READER-ACCEPTANCE.md` on feature branch `website-studio-step1-editor-accessibility`, commit `d94818237b421b1b93bed52eaa546562e6851ae3`; GitHub read-back verified the checklist.
 - The checklist defines a repeatable 12-item NVDA + Chrome/Firefox manual speech test, including toolbar names/states, keyboard traversal, disclosures, Pages/Layers/Canvas, preview panel/iframe, dialog focus, status announcements, and privacy-safe defect recording.
 - This is test preparation only. No desktop computer/NVDA speech session has been run; no PASS result is claimed. WS-MICRO-058 remains IN PROGRESS and WS-MICRO-059 remains IN PROGRESS pending genuine Step 58 acceptance and recording any findings. Do not advance to WS-MICRO-060. Production/main remain unchanged; no paid services or Nexus changes.
+
+
+## WS-MICRO-058 automated accessibility audit extension — 2026-12-19
+- GitHub Actions run [50466404221](https://github.com/bs309796-prog/AI-CREATION-UNIVERSE/actions/runs/50466404221), run #3169, completed with **SUCCESS** at source commit `62556bffd201faca8bff75e18f1955d989eefe43`.
+- All job steps passed: dependency installation, syntax validation, regression tests, production asset build, Playwright/Chromium setup, rendered Website Studio keyboard/focus/accessibility audit, and Cloudflare Preview smoke test.
+- The rendered audit now checks duplicate IDs, broken visible `aria-controls`/`aria-owns` references, and unnamed visible `role=region` landmarks, in addition to the existing exposed-interactive-role accessible-name checks.
+- This is successful automated Chromium evidence only. It does NOT prove NVDA/JAWS/VoiceOver desktop speech acceptance. WS-MICRO-058 remains IN PROGRESS; WS-MICRO-059 remains IN PROGRESS and blocked on Step 58 acceptance/findings. Do not advance to WS-MICRO-060. Feature branch only; Production/main, D1, secrets, DNS, paid services, and Nexus unchanged.
