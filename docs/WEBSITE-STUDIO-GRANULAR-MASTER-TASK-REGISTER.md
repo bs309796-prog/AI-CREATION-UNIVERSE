@@ -2971,3 +2971,12 @@ For every task update, record:
 - Evidence scope: user-reported Android TalkBack check; this is manual acceptance evidence, not an automated CI test or a full accessibility audit.
 - Last completed micro-step: 057. Next/current pointer: 058 (representative desktop screen-reader acceptance).
 - Scope guardrails unchanged: feature branch only; no production merge/deploy, paid services, secrets/DNS changes, or Nexus changes.
+
+
+### 2026-12-19 — WS-MICRO-058 automated desktop accessibility semantics audit
+
+- Added a representative desktop screen-reader semantics audit to `scripts/website-studio-focus-order.browser.mjs`: visible Website Studio controls must expose accessible names; referenced ARIA label/description IDs must resolve; visible iframe previews must have non-empty titles.
+- GitHub Actions run 50462889723 completed **SUCCESS** at commit `e0554299b56c4665461112c05ece4ae5e9db66e1`. Regression tests, production build, Chromium keyboard/focus-order and accessibility browser checks, and deployed Cloudflare Preview smoke test all passed.
+- Scope: automated Chromium accessibility-tree/DOM semantics checks only. This does not replace manual NVDA/desktop screen-reader listening and acceptance. WS-MICRO-058 remains in progress until desktop screen-reader acceptance is completed.
+- Last completed: WS-MICRO-057. Current: WS-MICRO-058. Next: WS-MICRO-059 — record accessibility defects with task IDs and reproduction steps, if any are found.
+- Feature branch only; no production merge/deploy, paid services, secrets/DNS changes, or Nexus changes.
