@@ -82,6 +82,21 @@ try {
   if (!toolbarButtonsAX.length || unnamedAXButtons.length) {
     throw new Error("Chromium accessibility tree found missing toolbar button names: " + JSON.stringify(unnamedAXButtons));
   }
+  const interactiveAXRoles = new Set(["button", "link", "checkbox", "radio", "switch", "tab", "textbox", "combobox", "listbox", "menuitem", "slider", "spinbutton", "searchbox"]);
+  const exposedInteractiveAX = accessibilityTree.nodes.filter(node =>
+    !node.ignored && interactiveAXRoles.has(node.role?.value)
+  );
+  const unnamedInteractiveAX = exposedInteractiveAX.filter(node => !node.name?.value?.trim());
+  const interactiveRoleCounts = Object.fromEntries(
+    [...interactiveAXRoles].map(role => [role, exposedInteractiveAX.filter(node => node.role?.value === role).length])
+      .filter(([, count]) => count > 0)
+  );
+  if (!exposedInteractiveAX.length || unnamedInteractiveAX.length) {
+    throw new Error("Chromium accessibility tree found exposed interactive controls without accessible names: " +
+      JSON.stringify({ unnamedInteractiveAX, interactiveRoleCounts }));
+  }
+  console.log("PASS: Chromium accessibility tree exposes " + exposedInteractiveAX.length +
+    " named interactive controls across roles: " + JSON.stringify(interactiveRoleCounts));
   const mediaAX = toolbarButtonsAX.find(node => node.name?.value.includes("Media Library"));
   const mediaExpandedAX = mediaAX?.properties?.find(property => property.name === "expanded")?.value?.value;
   if (mediaExpandedAX !== false) {
