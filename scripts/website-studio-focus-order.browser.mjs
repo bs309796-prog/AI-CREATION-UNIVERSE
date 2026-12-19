@@ -218,7 +218,7 @@ try {
   await page.locator("#ws-section-content").fill("Copy identity remains independent after reorder.");
   await originalRow.locator(".studio-section-name").click();
   if (await page.locator("#ws-section-title").inputValue() !== "CI Section Original" ||
-      await page.locator("#ws-section-content").inputValue() !== "Add your content here.") {
+      await page.locator("#ws-section-content").inputValue() !== "Section edit acceptance content.") {
     throw new Error("Editing the duplicated section changed the original section's identity or content.");
   }
   await copyRow.locator(".studio-section-name").click();
