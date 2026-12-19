@@ -126,7 +126,7 @@
 - [x] WS-MICRO-063 — Verify internal page navigation and generated links resolve. (DONE — 2026-12-19; preview navigation, exported ZIP links, sitemap targets and exact-head CI/Preview passed.)
 - [x] WS-MICRO-064 — Verify add, edit, duplicate, delete and reorder sections. (DONE — 2026-12-19; rendered Chromium acceptance for add/edit/duplicate/delete/reorder passed, including independent duplicate editing and fixture restoration.)
 - [x] WS-MICRO-065 — Verify stable section identity after reorder and duplicate. (DONE — 2026-12-19; source identity tests and rendered Chromium selection/content checks passed after reorder and duplicate.)
-- [ ] WS-MICRO-066 — Verify drag/drop cannot silently lose or overwrite content.
+- [ ] WS-MICRO-066 — Verify drag/drop cannot silently lose or overwrite content. (IN PROGRESS — adding rendered Chromium section/page drag-and-drop checks that verify original content remains attached to the correct item.)
 - [ ] WS-MICRO-067 — Verify all section/component types and configuration options are represented.
 - [ ] WS-MICRO-068 — Verify global header/footer editing and propagation rules.
 - [ ] WS-MICRO-069 — Verify theme color, typography, spacing, background and layout controls.
