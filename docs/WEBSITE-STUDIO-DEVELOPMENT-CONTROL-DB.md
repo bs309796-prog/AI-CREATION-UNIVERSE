@@ -2303,3 +2303,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Exact feature branch HEAD `bfd48a8d0a9528102cb864fd0899ba80e469c856`; Actions run #3208 / `50471406118` SUCCESS; 745/745 regression tests passed; Vite build passed; Chromium keyboard/accessibility and route/export checks passed; authenticated Cloudflare Preview smoke passed (app shell + isolated Preview D1 health HTTP 200).
 - Last completed: `WS-MICRO-063`; current active / next unchecked: `WS-MICRO-064` — verify add, edit, duplicate, delete and reorder sections.
 - No Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes; PR #13 remains unmerged.
+
+## WS-MICRO-063 completion — 2026-12-19
+- Generated navigation, ZIP HTML file names and sitemap paths now share canonical route helpers; Home and secondary pages resolve consistently.
+- Rendered Chromium verified internal About Us and Contact Us links select the correct page in the preview/editor. A real exported ZIP was inspected: each internal href resolves to a generated HTML file, all expected page files and sitemap paths exist, and test fixtures were restored.
+- Exact feature branch HEAD `bfd48a8d0a9528102cb864fd0899ba80e469c856`; Actions run #3208 / `50471406118` SUCCESS; 745/745 tests passed, Vite build passed, rendered browser checks passed, protected Cloudflare Preview smoke passed (app shell, bundle, isolated Preview D1 health HTTP 200).
+- Last completed: `WS-MICRO-063`; current active / next unchecked: `WS-MICRO-064` — verify add, edit, duplicate, delete and reorder sections.
+- No Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes; PR #13 remains unmerged.
