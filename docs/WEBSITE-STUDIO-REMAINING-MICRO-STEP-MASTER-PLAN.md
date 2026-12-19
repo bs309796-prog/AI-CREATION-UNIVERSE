@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (19 December 2026):** Last sequentially completed `WS-MICRO-059`; current active `WS-MICRO-061`; next unchecked `WS-MICRO-061`; plan branch `acu-master-audit-2026-12-14`. WS-MICRO-060 remains out-of-order complete and is now sequentially passed; do not reopen it.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (19 December 2026):** Last sequentially completed `WS-MICRO-061`; current active `WS-MICRO-062`; next unchecked `WS-MICRO-062`; plan branch `acu-master-audit-2026-12-14`. WS-MICRO-060 remains complete and sequentially passed; do not reopen it.
 
 **WS-MICRO-040 progress note (17 December 2026):** Static source review recorded in `docs/WEBSITE-STUDIO-KEYBOARD-NAVIGATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk` (commit `a23f21f56a715b554a1652deaac15c0726b675dd`). Native disclosure/toolbar/form controls and keyboard alternatives were inspected; actual browser Tab/Shift+Tab traversal, focus visibility, file-picker return focus and no-trap behavior have not been tested. Keep WS-MICRO-040 IN PROGRESS and do not advance the pointer until runtime evidence exists. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
@@ -121,7 +121,7 @@
 ## D. Core editor and visual design
 
 - [x] WS-MICRO-060 — Verify active editor remains src/WebsiteStudio.jsx and no disconnected editor replaces it.
-- [ ] WS-MICRO-061 — Verify create, rename, duplicate, delete and reorder pages. (IN PROGRESS — source audit and focused regression tests added; runtime/CI acceptance pending.)
+- [x] WS-MICRO-061 — Verify create, rename, duplicate, delete and reorder pages. (DONE — 2026-12-19; rendered Chromium UI acceptance and exact-head CI/Preview passed.)
 - [ ] WS-MICRO-062 — Verify page slugs remain unique and route-safe.
 - [ ] WS-MICRO-063 — Verify internal page navigation and generated links resolve.
 - [ ] WS-MICRO-064 — Verify add, edit, duplicate, delete and reorder sections.
@@ -1033,3 +1033,12 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - On the next run #3190 / `50470709648`, all five rendered Pages Manager actions passed, but a later pre-existing page-reorder announcement check timed out. Log inspection showed the new browser test had left its renamed temporary page in the fixture, changing the state expected by downstream checks.
 - Corrected the test to confirm-delete the temporary renamed page as well as its duplicate and assert that the original page count is restored. Final correction commit: `1336312c5125d6414d877335357465554d659b28`.
 - Exact-head Actions run #3192 / `50470809280` is in progress. Regression tests and build results are not yet available for this final correction; the rendered browser and Preview smoke results remain pending. WS-MICRO-061 stays IN PROGRESS and must not be marked complete until the exact-head run passes and the resulting acceptance evidence is read back. No Production/main, Production D1, secrets, DNS, paid service, deployment or Nexus changes.
+
+
+## WS-MICRO-061 — VERIFIED COMPLETE — 2026-12-19
+- Active Website Studio editor: `src/WebsiteStudio.jsx` on development branch `website-studio-step1-editor-accessibility`; rendered UI test added to `scripts/website-studio-focus-order.browser.mjs` and focused source-contract coverage remains in `tests/website-studio-page-manager-operations.test.js`.
+- Exact-head feature branch commit: `1336312c5125d6414d877335357465554d659b28`.
+- GitHub Actions run #3192 / `50470809280` completed SUCCESS. Regression suite: **740/740 passed, 0 failed**; Vite production build passed; Chromium rendered Pages Manager acceptance passed for Add, Rename, Duplicate, Move Up, Move Down, confirmed Delete, and restoration of the original fixture. The wider Chromium keyboard/accessibility, focus, reorder announcement, touch-target, 320px reflow and 390px mobile checks also passed. Protected Cloudflare Preview smoke passed: app shell present and isolated Preview D1 health HTTP 200.
+- The two earlier red runs are preserved in the progress notes above: an ambiguous Playwright locator, then a temporary page fixture not being restored. Both were corrected; the final exact-head run is green.
+- WS-MICRO-061 is DONE. Sequential pointer advances from last completed `WS-MICRO-059` (with WS-MICRO-060 already complete and sequentially passed) through WS-MICRO-061. Last completed: `WS-MICRO-061`; current active and next unchecked: `WS-MICRO-062` — verify page slugs remain unique and route-safe.
+- No production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes. PR #13 remains unmerged; Website Studio remains the only active Studio priority.
