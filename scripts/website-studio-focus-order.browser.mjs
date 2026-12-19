@@ -222,48 +222,6 @@ try {
   }
   console.log("PASS: rendered Section Manager add, edit, duplicate, move up/down and confirmed-delete flows; original fixture restored.");
 
-  // Exercise section CRUD and keyboard/touch reorder controls in the rendered editor.
-  const sectionRows = page.locator(".studio-section-row");
-  const initialSectionCount = await sectionRows.count();
-  const addSectionSelect = page.locator("#ws-add-section-type");
-  await addSectionSelect.selectOption("features");
-  if (await sectionRows.count() !== initialSectionCount + 1) {
-    throw new Error("Section Manager Add did not create exactly one section.");
-  }
-  const addedSectionRow = sectionRows.nth(initialSectionCount);
-  const sectionTitleInput = page.locator("#ws-section-title");
-  await sectionTitleInput.fill("CI Section Edited");
-  if ((await addedSectionRow.innerText()).includes("CI Section Edited") === false) {
-    throw new Error("Section Manager Edit did not update the selected section title.");
-  }
-  await addedSectionRow.getByRole("button", { name: "Duplicate section" }).click();
-  if (await sectionRows.count() !== initialSectionCount + 2) {
-    throw new Error("Section Manager Duplicate did not create exactly one additional section.");
-  }
-  const duplicateSectionRow = sectionRows.nth(initialSectionCount + 1);
-  await sectionTitleInput.fill("CI Section Duplicate");
-  if (!(await duplicateSectionRow.innerText()).includes("CI Section Duplicate")) {
-    throw new Error("Duplicated section could not be independently edited.");
-  }
-  await duplicateSectionRow.getByRole("button", { name: /Move features section up/ }).click();
-  if (!(await sectionRows.nth(initialSectionCount).innerText()).includes("CI Section Duplicate")) {
-    throw new Error("Move section up did not reorder the duplicate before the original.");
-  }
-  await sectionRows.nth(initialSectionCount).getByRole("button", { name: /Move features section down/ }).click();
-  if (!(await sectionRows.nth(initialSectionCount + 1).innerText()).includes("CI Section Duplicate")) {
-    throw new Error("Move section down did not restore the duplicate's prior position.");
-  }
-  page.once("dialog", dialog => dialog.accept());
-  await sectionRows.nth(initialSectionCount + 1).getByRole("button", { name: /Delete features section/ }).click();
-  if (await sectionRows.count() !== initialSectionCount + 1) {
-    throw new Error("Section Manager Delete did not remove the confirmed duplicate.");
-  }
-  page.once("dialog", dialog => dialog.accept());
-  await sectionRows.nth(initialSectionCount).getByRole("button", { name: /Delete features section/ }).click();
-  if (await sectionRows.count() !== initialSectionCount) {
-    throw new Error("Section Manager browser test did not restore the original section fixture.");
-  }
-  console.log("PASS: rendered Section Manager add, edit, duplicate, independent edit, move up/down and confirmed delete; original fixture restored.");
 
 
   const toolbarAudit = await toolbar.evaluate(element => {
