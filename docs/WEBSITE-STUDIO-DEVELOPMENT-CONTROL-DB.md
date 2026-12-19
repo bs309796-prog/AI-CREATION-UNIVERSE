@@ -2310,3 +2310,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Exact feature branch HEAD `bfd48a8d0a9528102cb864fd0899ba80e469c856`; Actions run #3208 / `50471406118` SUCCESS; 745/745 tests passed, Vite build passed, rendered browser checks passed, protected Cloudflare Preview smoke passed (app shell, bundle, isolated Preview D1 health HTTP 200).
 - Last completed: `WS-MICRO-063`; current active / next unchecked: `WS-MICRO-064` — verify add, edit, duplicate, delete and reorder sections.
 - No Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes; PR #13 remains unmerged.
+
+## WS-MICRO-064 completion — 2026-12-19
+- Section Manager handlers and acceptance were checked for Add, Edit, Duplicate, Delete and Reorder. Duplicates receive independent IDs/content; delete requires confirmation; movement is boundary guarded.
+- Chromium rendered UI test created a CTA section, edited title/content, duplicated and independently edited it, moved it up/down, confirmed deletion of both, and restored the original fixture.
+- Exact feature branch HEAD `74bb2d67307aa831e7198679cc4ac5cf4b2f0efe`; Actions run #3216 / `50471668562` SUCCESS; 751/751 regression tests passed, Vite build passed, rendered browser checks passed, protected Cloudflare Preview smoke passed (app shell + bundle + isolated Preview D1 health HTTP 200).
+- Last completed: `WS-MICRO-064`; current active / next unchecked: `WS-MICRO-065` (read canonical checklist entry before starting).
+- No Production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes; PR #13 remains unmerged.
