@@ -61,6 +61,6 @@ test("hero, catalog, form/auth and media-specific settings are represented", () 
   assert.match(editor, /activeSection\.type === "blog" \? "Articles/);
   assert.match(editor, /activeSection\.type === "hero" &&/);
   assert.match(editor, /\["contact", "form"\]\.includes\(activeSection\.type\)/);
-  assert.match(editor, /activeSection\.type === "login" \|\| activeSection\.type === "register"/);
+  assert.match(editor, /section\\.type === "login" \\|\\| section\\.type === "register"/);
   assert.match(editor, /Maximum 12 items per section/);
 });
