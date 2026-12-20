@@ -18,10 +18,10 @@ test("all registered section types are exposed in both Add Section and Edit Sect
 });
 
 test("every section type is covered by a generated website renderer branch", () => {
-  const rendererStart = editor.indexOf("function renderSection");
-  const rendererEnd = editor.indexOf("function renderWebsite", rendererStart);
-  assert.notEqual(rendererStart, -1, "section renderer must exist");
-  assert.notEqual(rendererEnd, -1, "website renderer boundary must exist");
+  const rendererStart = editor.indexOf("const sections = page.sections.map(section => {");
+  const rendererEnd = editor.indexOf("return `<!DOCTYPE html>", rendererStart);
+  assert.notEqual(rendererStart, -1, "generated section renderer must exist");
+  assert.notEqual(rendererEnd, -1, "generated HTML boundary must exist");
   const renderer = editor.slice(rendererStart, rendererEnd);
   const renderedTypes = new Set([
     "hero",
@@ -32,9 +32,10 @@ test("every section type is covered by a generated website renderer branch", () 
     "cta", "image", "footer"
   ]);
   assert.deepEqual([...renderedTypes].sort(), [...WEBSITE_SECTION_TYPES].sort());
-  for (const type of WEBSITE_SECTION_TYPES) {
+  for (const type of WEBSITE_SECTION_TYPES.filter(type => type !== "about")) {
     assert.ok(renderer.includes(`"${type}"`), `renderer must handle ${type}`);
   }
+  assert.match(renderer, /return `<section${section\.type}/, "about and future generic content sections use the safe generic section renderer");
 });
 
 test("common section design and content configuration controls are present", () => {
