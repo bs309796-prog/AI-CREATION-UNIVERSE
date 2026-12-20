@@ -9,7 +9,7 @@ test("all registered section types are exposed in both Add Section and Edit Sect
   assert.equal(WEBSITE_SECTION_TYPES.length, 19);
   assert.equal(new Set(WEBSITE_SECTION_TYPES).size, WEBSITE_SECTION_TYPES.length);
   for (const type of WEBSITE_SECTION_TYPES) {
-    assert.ok(editor.includes(`{SECTION_TYPES.map(type => <option key={type} value={type}>`), "both type selectors must be generated from the shared registry");
+    assert.ok(editor.includes(`{SECTION_TYPES.map(type => <option key={type} value={type}>`), "section options must be generated from the shared registry");
     assert.ok(editor.includes(`type === "${type}"`) || editor.includes(`type !== "${type}"`) ||
       editor.includes(`"${type}"`), `registered type ${type} must be referenced by the editor/renderer`);
   }
