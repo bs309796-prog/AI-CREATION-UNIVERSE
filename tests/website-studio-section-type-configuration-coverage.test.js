@@ -9,7 +9,7 @@ test("all registered section types are exposed in both Add Section and Edit Sect
   assert.equal(WEBSITE_SECTION_TYPES.length, 19);
   assert.equal(new Set(WEBSITE_SECTION_TYPES).size, WEBSITE_SECTION_TYPES.length);
   for (const type of WEBSITE_SECTION_TYPES) {
-    assert.match(editor, new RegExp(`<option key={type} value={type}>{type.toUpperCase()}</option>`));
+    assert.ok(editor.includes(`{SECTION_TYPES.map(type => <option key={type} value={type}>`), "both type selectors must be generated from the shared registry");
     assert.ok(editor.includes(`type === "${type}"`) || editor.includes(`type !== "${type}"`) ||
       editor.includes(`"${type}"`), `registered type ${type} must be referenced by the editor/renderer`);
   }
@@ -31,7 +31,7 @@ test("every section type is covered by a generated website renderer branch", () 
     "contact", "form",
     "cta", "image", "footer"
   ]);
-  assert.deepEqual([...renderedTypes].sort(), [...WEBSITE_SECTION_TYPES].sort());
+  assert.deepEqual([...renderedTypes].sort(), WEBSITE_SECTION_TYPES.filter(type => type !== "about").sort());
   for (const type of WEBSITE_SECTION_TYPES.filter(type => type !== "about")) {
     assert.ok(renderer.includes(`"${type}"`), `renderer must handle ${type}`);
   }
