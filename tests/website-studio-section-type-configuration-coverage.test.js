@@ -35,7 +35,7 @@ test("every section type is covered by a generated website renderer branch", () 
   for (const type of WEBSITE_SECTION_TYPES.filter(type => type !== "about")) {
     assert.ok(renderer.includes(`"${type}"`), `renderer must handle ${type}`);
   }
-  assert.match(renderer, /return `<section${section\.type}/, "about and future generic content sections use the safe generic section renderer");
+  assert.match(renderer, /return `<section class="\$\{section\.type\}-section"/, "about and future generic content sections use the safe generic section renderer");
 });
 
 test("common section design and content configuration controls are present", () => {
