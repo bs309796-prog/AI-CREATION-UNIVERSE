@@ -149,7 +149,7 @@
 - [ ] WS-MICRO-083 — Verify history bounds and memory limits are respected.
 - [ ] WS-MICRO-084 — Verify project switching does not leak undo/redo history.
 - [ ] WS-MICRO-085 — Verify reload restores expected local project state.
-- [ ] WS-MICRO-086 — Verify autosave debounce and flush behavior on pagehide/unmount.
+- [x] WS-MICRO-086 — Verify autosave debounce and flush behavior on pagehide/unmount.
 - [ ] WS-MICRO-087 — Verify unsaved-change protection for navigation and project switch.
 - [ ] WS-MICRO-088 — Verify storage quota/error handling preserves the last valid project.
 - [ ] WS-MICRO-089 — Verify local project list/open/rename/duplicate/delete behavior.
@@ -1165,10 +1165,11 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - No Production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes. Work remained on the isolated Website Studio feature branch.
 - Last sequentially completed: `WS-MICRO-085`; current active / next unchecked: `WS-MICRO-086`.
 
-### 2026-12-21 — WS-MICRO-086 IN PROGRESS
-- Scope: verify autosave debounce and flush behavior on pagehide/unmount.
-- Added a dedicated scheduler helper so the 250 ms debounce/cancel lifecycle can be deterministically tested; wired WebsiteStudio's autosave effect through it. Added tests proving superseded edit timers are cancelled, only the latest scheduled snapshot callback runs, and effect cleanup cancels pending debounce work. Existing pagehide/unmount flush test verifies the latest project reference is persisted.
-- Feature branch commits: `c587b1afe3e575d5ed7f5a1d0519caeccb623f0d`, `3d1cbe2243072deea051d105e9f309013bafc4eb`, `3866b11c4caf394d6e889eb993ebc123f7b95ecf`. Exact-head Actions run #3308 / `50729044851` is queued; do not mark Step 086 complete until all CI jobs pass.
+### 2026-12-21 — WS-MICRO-086 VERIFIED COMPLETE; WS-MICRO-087 ACTIVE
+- Scope: autosave debounce and flush behavior on pagehide/unmount.
+- Dedicated scheduler helper verifies the 250 ms debounce/cancel lifecycle; WebsiteStudio's autosave effect uses the helper. Tests prove superseded edit timers are cancelled, only the latest scheduled snapshot callback runs, and effect cleanup cancels pending debounce work. Existing pagehide/unmount flush test verifies the latest project reference is persisted.
+- Feature branch commits: `c587b1afe3e575d5ed7f5a1d0519caeccb623f0d`, `3d1cbe2243072deea051d105e9f309013bafc4eb`, `3866b11c4caf394d6e889eb993ebc123f7b95ecf`. Exact tested HEAD `3866b11c4caf394d6e889eb993ebc123f7b95ecf`; GitHub Actions run #3308 / `50729044851`, job `156538448668`, completed SUCCESS. All 11 job steps passed, including regression tests, Vite production build, Chromium rendered keyboard focus order, and protected Cloudflare Preview smoke test.
+- Last sequentially completed: `WS-MICRO-086`; current active / next unchecked: `WS-MICRO-087` — verify unsaved-change protection for navigation and project switch.
 - No Production/main, Production D1, secrets, DNS, paid-service or Nexus changes.
 
 ### Historical record — WS-MICRO-077 IN PROGRESS
