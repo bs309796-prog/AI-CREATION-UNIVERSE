@@ -6,6 +6,7 @@ import {
   restoreCurrentWebsite,
   persistCurrentWebsite,
   attachCurrentWebsiteFlush,
+  scheduleCurrentWebsiteAutosave,
   appendLocalVersionSnapshot
 } from "../src/studio/website-autosave.js";
 
@@ -81,7 +82,7 @@ test("autosave recovery and exit-flush helpers are wired into the active editor"
   assert.match(source, /restoreCurrentWebsite\(\s*\(\) => window\.localStorage/);
   assert.match(source, /persistCurrentWebsite\(\s*\(\) => window\.localStorage,\s*website/);
   assert.match(source, /attachCurrentWebsiteFlush\(\s*window,\s*\(\) => currentWebsiteRef\.current/);
-  assert.match(source, /}, 250\)/);
+  assert.match(source, /scheduleCurrentWebsiteAutosave\([\s\S]*?\n    250\n  \), \[website\]\)/);
 });
 
 
@@ -204,4 +205,53 @@ test("reload with no saved project uses the supplied starter project", () => {
   const fallback = { projectId: "starter-after-reload", pages: [] };
   const restored = restoreCurrentWebsite(createStorage(), value => value, () => fallback);
   assert.strictEqual(restored, fallback);
+});
+
+
+test("debounced autosave cancels superseded edits and saves only the latest snapshot", () => {
+  const scheduled = new Map();
+  let nextId = 0;
+  const schedule = (callback, delay) => {
+    const id = ++nextId;
+    scheduled.set(id, { callback, delay });
+    return id;
+  };
+  const cancel = id => scheduled.delete(id);
+  const saved = [];
+
+  const cleanupFirst = scheduleCurrentWebsiteAutosave(
+    schedule, cancel, () => saved.push("older"), 250
+  );
+  assert.equal(scheduled.size, 1);
+  assert.equal([...scheduled.values()][0].delay, 250);
+  cleanupFirst();
+  assert.equal(scheduled.size, 0);
+
+  const cleanupLatest = scheduleCurrentWebsiteAutosave(
+    schedule, cancel, () => saved.push("latest"), 250
+  );
+  assert.equal(scheduled.size, 1);
+  const [latest] = [...scheduled.values()];
+  latest.callback();
+  assert.deepEqual(saved, ["latest"]);
+  cleanupLatest();
+  assert.equal(scheduled.size, 0);
+});
+
+test("autosave effect cleanup cancels a pending debounce before the exit flush", () => {
+  const scheduled = new Map();
+  let nextId = 0;
+  const schedule = callback => {
+    const id = ++nextId;
+    scheduled.set(id, callback);
+    return id;
+  };
+  const cancel = id => scheduled.delete(id);
+  let writes = 0;
+
+  const cleanup = scheduleCurrentWebsiteAutosave(schedule, cancel, () => { writes += 1; }, 250);
+  assert.equal(scheduled.size, 1);
+  cleanup();
+  assert.equal(scheduled.size, 0);
+  assert.equal(writes, 0);
 });
