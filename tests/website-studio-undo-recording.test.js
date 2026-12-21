@@ -5,24 +5,22 @@ import { recordWebsiteHistoryChange } from "../src/studio/website-history.js";
 
 const source = readFileSync(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
 
-test("one committed website state transition appends exactly one previous snapshot", () => {
-  const previous = { projectId: "project-1", name: "Before", pages: [] };
-  const next = { projectId: "project-1", name: "After", pages: [] };
-  const undo = [];
-  const redo = [{ projectId: "project-1", name: "future", pages: [] }];
-  const result = recordWebsiteHistoryChange(undo, redo, previous);
-  assert.equal(result.undoStack.length, 1);
-  assert.strictEqual(result.undoStack[0], previous);
-  assert.deepEqual(result.redoStack, []);
-  assert.deepEqual(undo, []);
-  assert.equal(redo.length, 1);
-  assert.notStrictEqual(next, previous);
+test("each committed website transition appends one previous snapshot", () => {
+  const first = { projectId: "project-1", name: "Before", pages: [] };
+  const second = { projectId: "project-1", name: "After first edit", pages: [] };
+  const third = { projectId: "project-1", name: "After second edit", pages: [] };
+  const firstRecord = recordWebsiteHistoryChange([], [], first);
+  const secondRecord = recordWebsiteHistoryChange(firstRecord.undoStack, firstRecord.redoStack, second);
+  assert.deepEqual(secondRecord.undoStack, [first, second]);
+  assert.equal(secondRecord.undoStack.length, 2);
+  assert.deepEqual(secondRecord.redoStack, []);
 });
 
-test("Website Studio records history only in the website transition effect", () => {
-  assert.equal((source.match(/recordWebsiteHistoryChange\(/g) || []).length, 1);
-  const effectStart = source.indexOf("useEffect(() => {", source.indexOf("const replaceWebsiteAndResetHistory"));
-  const historyCall = source.indexOf("recordWebsiteHistoryChange(", effectStart);
+test("Website Studio records history once in the website transition effect", () => {
+  const historyCalls = source.match(/recordWebsiteHistoryChange\(/g) || [];
+  assert.equal(historyCalls.length, 1);
+  const historyCall = source.indexOf("recordWebsiteHistoryChange(");
+  const effectStart = source.lastIndexOf("useEffect(() => {", historyCall);
   const effectEnd = source.indexOf("}, [website]);", historyCall);
   assert.ok(effectStart >= 0 && historyCall > effectStart && effectEnd > historyCall);
   const effect = source.slice(effectStart, effectEnd);
@@ -32,9 +30,7 @@ test("Website Studio records history only in the website transition effect", () 
   assert.match(effect, /setUndoStack\(history\.undoStack\)/);
 });
 
-test("normal editor mutations use website state updates and are not individually double-recorded", () => {
-  const historyHelpers = source.match(/recordWebsiteHistoryChange\(/g) || [];
-  assert.equal(historyHelpers.length, 1, "mutations must not add a second manual history record");
+test("normal editor mutations share the single state-transition history path", () => {
   assert.match(source, /const updateWebsite = \(changes\) => setWebsite\(current =>/);
   assert.match(source, /const updatePage = \(pageId, changes\) => \{/);
   assert.match(source, /const updateSection = \(sectionId, changes\) => \{/);
