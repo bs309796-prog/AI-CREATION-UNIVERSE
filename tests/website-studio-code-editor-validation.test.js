@@ -21,7 +21,7 @@ test("HTML, CSS, JavaScript and JSX editor fields update only their own saved co
     ["ws-custom-react", "react"]
   ]) {
     assert.match(editor, new RegExp('id="' + id + '"'));
-    assert.match(editor, new RegExp(key + ': event.target.value'));
+    assert.match(editor, new RegExp(key + ': e.target.value'));
     assert.match(editor, /\.\.\.\(website\.customCode \|\| \{\}\)/);
   }
 });
@@ -54,7 +54,7 @@ test("generated preview includes custom HTML and CSS but withholds custom JavaSc
 });
 
 test("website ZIP export preserves source files and separates React JSX starter source", () => {
-  const exportBlock = between('const zipDownloadPromise', 'const downloadBlob');
+  const exportBlock = between('const exportWebsite = async () => {', 'const uploadMediaLibraryAsset = async (event) => {');
   assert.match(exportBlock, /zip\.file\("source\/custom\.html", customCode\.html \|\| ""\)/);
   assert.match(exportBlock, /zip\.file\("source\/styles\.css", customCode\.css \|\| ""\)/);
   assert.match(exportBlock, /zip\.file\("source\/script\.js", customCode\.js \|\| ""\)/);
