@@ -153,7 +153,7 @@
 - [x] WS-MICRO-087 — Verify unsaved-change protection for navigation and project switch. (DONE — 2026-12-21; exact tested feature-branch HEAD `0b9cac1c9064355d953152d988d942496d759710`; Actions run #3316 / `50729513304` SUCCESS.)
 - [x] WS-MICRO-088 — Verify storage quota/error handling preserves the last valid project. (DONE — 2026-12-21; exact tested feature-branch HEAD `f9d60c03975a433c8992199c3ae9f36e2487a830`; Actions run #3317 / `50729782273` SUCCESS.)
 - [x] WS-MICRO-089 — Verify local project list/open/rename/duplicate/delete behavior. (DONE — 2026-12-21; exact tested feature-branch HEAD `a78ffeb3548e7cdf6746969cf00115fa60ca6e80`; Actions run #3319 / `50730030235` SUCCESS.)
-- [ ] WS-MICRO-090 — Verify malformed local project data is rejected without replacing active project.
+- [x] WS-MICRO-090 — Verify malformed local project data is rejected without replacing active project. (DONE — 2026-12-21; exact tested feature-branch HEAD `e660ea0a103cf7017612be989ee3f223de11d5c5`; Actions run #3322 / `50730276229` SUCCESS.)
 - [ ] WS-MICRO-091 — Verify JSON export/import full-schema round-trip fidelity.
 - [ ] WS-MICRO-092 — Verify malformed JSON, oversized files and unsupported schema versions fail safely.
 - [ ] WS-MICRO-093 — Verify standalone HTML import sanitizes scripts, frames, actions and unsafe URLs.
@@ -1165,13 +1165,14 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - No Production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes. Work remained on the isolated Website Studio feature branch.
 - Last sequentially completed: `WS-MICRO-085`; current active / next unchecked: `WS-MICRO-086`.
 
-### 2026-12-21 — WS-MICRO-089 VERIFIED COMPLETE; WS-MICRO-090 NEXT
+### 2026-12-21 — WS-MICRO-090 VERIFIED COMPLETE; WS-MICRO-091 NEXT
 
-- **WS-MICRO-087 — Navigation and project-switch protection:** Browser `beforeunload` and `pagehide` listeners flush the latest current project and are removed during cleanup. Local project open/switch flushes the outgoing project first; if storage fails, the switch is cancelled. Tests verify event listener cleanup, latest-snapshot persistence, successful switch flush, and failure blocking. Exact tested feature-branch HEAD `0b9cac1c9064355d953152d988d942496d759710`; Actions run #3316 / `50729513304`, SUCCESS.
-- **WS-MICRO-088 — Storage quota/error recovery:** Added regression coverage proving quota and serialization failures do not overwrite the previous valid local snapshot; recovery after reload still returns the last valid project. Exact tested feature-branch HEAD `f9d60c03975a433c8992199c3ae9f36e2487a830`; Actions run #3317 / `50729782273`, SUCCESS.
-- **WS-MICRO-089 — Local project lifecycle:** Added six focused checks for device-local project listing/sorting, opening after protecting outgoing edits, rename collision/history-copy ordering, duplicate identity and publication reset, confirmed local-only deletion, and save/overwrite confirmation. Exact tested feature-branch HEAD `a78ffeb3548e7cdf6746969cf00115fa60ca6e80`; Actions run #3319 / `50730030235`, SUCCESS.
-- **Last sequentially completed:** `WS-MICRO-089`. **Next active step:** `WS-MICRO-090` — verify malformed local project data is rejected without replacing the active project.
-- All three exact-head CI runs passed regression tests, production build, Chromium rendered keyboard focus-order verification, and protected Cloudflare Preview smoke test.
+- **WS-MICRO-087 — Navigation and project-switch protection:** Browser `beforeunload` and `pagehide` listeners flush the latest current project and are removed during cleanup. Local project open/switch flushes the outgoing project first; if storage fails, the switch is cancelled. Exact tested feature-branch HEAD `0b9cac1c9064355d953152d988d942496d759710`; Actions run #3316 / `50729513304`, SUCCESS.
+- **WS-MICRO-088 — Storage quota/error recovery:** Regression coverage proves quota and serialization failures do not overwrite the previous valid local snapshot; recovery after reload still returns the last valid project. Exact tested feature-branch HEAD `f9d60c03975a433c8992199c3ae9f36e2487a830`; Actions run #3317 / `50729782273`, SUCCESS.
+- **WS-MICRO-089 — Local project lifecycle:** Checks cover device-local project listing/sorting, opening after protecting outgoing edits, rename collision/history-copy ordering, duplicate identity and publication reset, confirmed local-only deletion, and save/overwrite confirmation. Exact tested feature-branch HEAD `a78ffeb3548e7cdf6746969cf00115fa60ca6e80`; Actions run #3319 / `50730030235`, SUCCESS.
+- **WS-MICRO-090 — Malformed local project protection:** Added `isValidLocalWebsiteProject` validation for non-empty page lists, valid page records and valid section records. Both saved-project open paths validate before flushing or replacing the active editor; malformed data is rejected with a non-destructive message. Tests cover invalid primitives, arrays, empty pages, malformed pages/sections and both UI paths. Exact tested feature-branch HEAD `e660ea0a103cf7017612be989ee3f223de11d5c5`; Actions run #3322 / `50730276229`, SUCCESS.
+- **Last sequentially completed:** `WS-MICRO-090`. **Next active step:** `WS-MICRO-091` — verify JSON export/import full-schema round-trip fidelity.
+- All four exact-head CI runs passed regression tests, production build, Chromium rendered keyboard focus-order verification, and protected Cloudflare Preview smoke test.
 - Work remained on isolated feature branch `website-studio-step1-editor-accessibility`; no Production/main, Production D1, secrets, DNS, paid-service or Nexus eSports changes.
 
 ### Historical record — WS-MICRO-077 IN PROGRESS
