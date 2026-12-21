@@ -47,7 +47,10 @@ test("section spacing slider and exact input share bounded spacing token", () =>
 test("custom font upload is limited and removing a font resets an active font safely", () => {
   const panel = between('<label htmlFor="ws-custom-font-upload">', '<hr />\n            <h4>Header Settings</h4>');
   assert.match(panel, /accept="\.woff2,\.woff,\.ttf,\.otf/);
-  assert.match(panel, /normalizeCustomFonts/);
+  assert.match(panel, /Upload up to 4 custom fonts/);
+  assert.match(panel, /120 KB/);
+  assert.match(panel, /360 KB/);
+  assert.match(panel, /updateWebsite\(\{ customFonts: remaining/);
   assert.match(panel, /website\.customFonts\.filter/);
   assert.match(panel, /"Arial, sans-serif"/);
 });
