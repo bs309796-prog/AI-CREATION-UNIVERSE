@@ -130,7 +130,7 @@
 - [x] WS-MICRO-067 — Verify all section/component types and configuration options are represented. (DONE — 2026-12-20; completion confirmed by the user.)
 - [x] WS-MICRO-068 — Verify global header/footer editing and propagation rules. Evidence: feature branch `website-studio-step1-editor-accessibility`, fix commit `a0b7563` (short SHA recorded from the active branch); exact workflow run #3256 completed SUCCESS. Regression suite, production build, Chromium rendered keyboard focus-order verification, and deployed Cloudflare Preview smoke test all passed. No Production/main changes.
 - [x] WS-MICRO-069 — Verify theme color, typography, spacing, background and layout controls. Evidence: feature branch `website-studio-step1-editor-accessibility`, correction commit `6f3454559428e57dce2db79145df5f5c988b414f`; exact-head GitHub Actions run #3258 / `50709024441` completed SUCCESS. Regression tests, Vite production build, rendered Chromium keyboard focus-order verification, and protected Cloudflare Preview smoke all passed. The custom-font test was corrected to assert the implemented upload/removal limits and `updateWebsite` propagation; no production/main change.
-- [ ] WS-MICRO-070 — Verify button, link, CTA and section-specific interactions.
+- [ ] WS-MICRO-070 — Verify button, link, CTA and section-specific interactions. (IN PROGRESS — source audit and focused regression coverage started on the Website Studio feature branch.)
 - [ ] WS-MICRO-071 — Verify responsive desktop, tablet and mobile canvas behavior.
 - [ ] WS-MICRO-072 — Verify selection, layers and structure panel remain synchronized.
 - [ ] WS-MICRO-073 — Verify multi-select, alignment and precision editing behavior.
@@ -1108,3 +1108,10 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Exact feature-branch correction commit `6f3454559428e57dce2db79145df5f5c988b414f`. GitHub Actions run #3258 / `50709024441` completed SUCCESS: regression tests, Vite production build, rendered Chromium keyboard focus-order verification, and protected Cloudflare Preview smoke all passed.
 - WS-MICRO-069 is complete. Last sequentially completed: `WS-MICRO-069`; current active and next unchecked: `WS-MICRO-070` — verify button, link, CTA and section-specific interactions.
 - No production/main changes, merge, deployment, Production D1 writes, paid services, secrets/DNS changes, or Nexus changes.
+
+
+## WS-MICRO-070 progress — 2026-12-21 (in progress)
+- Confirmed work remains exclusively in repository `bs309796-prog/AI-CREATION-UNIVERSE`, feature branch `website-studio-step1-editor-accessibility`; no other website or repository was opened or changed.
+- Audited the Website Studio generated-page CTA, contact/form and authentication-section markup plus the editor's button text/link controls. CTA targets pass through `safeLinkTarget`; preview contact submissions are disabled; auth forms are disabled until configured and expose an accessible live status region.
+- Added `tests/website-studio-section-interactions.test.js` in feature-branch commit `f3d27c4ee4ffe183f333843e4833462e7b2a1973`, covering CTA output and destination safety, editor CTA controls, preview contact-form safeguards and configured-only authentication actions.
+- No matching Actions run was returned for this commit yet. Test execution, build and rendered interaction acceptance are pending; WS-MICRO-070 remains IN PROGRESS. No production/main changes, merge, deployment, Production D1 writes, paid services, secrets/DNS changes, or Nexus changes.
