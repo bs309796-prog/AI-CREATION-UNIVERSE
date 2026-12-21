@@ -35,6 +35,17 @@ export function persistCurrentWebsite(storage, website, onError) {
   }
 }
 
+export function scheduleCurrentWebsiteAutosave(schedule, cancel, save, delay = 250) {
+  if (typeof schedule !== "function" || typeof cancel !== "function" || typeof save !== "function") {
+    return () => false;
+  }
+  const timeoutId = schedule(save, delay);
+  return () => {
+    cancel(timeoutId);
+    return true;
+  };
+}
+
 export function attachCurrentWebsiteFlush(target, getWebsite, storage, onError) {
   if (!target || typeof target.addEventListener !== "function" ||
       typeof target.removeEventListener !== "function" || typeof getWebsite !== "function") {
