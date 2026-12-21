@@ -3703,3 +3703,10 @@ At the end of every session append:
 - GitHub Actions run #3271 / `50716535389` completed SUCCESS. Regression suite: 785/785 passed, 0 failed; Vite production build passed; rendered Chromium responsive canvas checks passed at desktop 1280px, tablet 768px and mobile 390px; protected Cloudflare Preview smoke test passed.
 - Tablet assertion was corrected to match the rendered 420px canvas; no product code change for that correction. No Production/main merge/deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes.
 - Last sequentially completed: `WS-MICRO-071`. Current active / next unchecked: `WS-MICRO-072` — verify selection, layers and structure panel synchronization.
+
+
+### 2026-12-21 — WS-MICRO-072 VERIFIED COMPLETE; WS-MICRO-073 ACTIVE
+- Scope: selection, Layers and Structure synchronization. Feature branch implementation commit `9e3dacc0ae22d161a60bf3ce86fc6f9c906f049b`; browser test refinement `b871ca21c9022fcf8c7351f7d707b3b873a351d0`.
+- GitHub Actions run #3274 / `50716847896` SUCCESS. Chromium proved Layers selection updates Section Manager and selected-section editor controls; Visual Editor preview selection synchronizes back to Layers and Section Manager. Full regression tests, Vite build, rendered Chromium accessibility/interaction checks and protected Cloudflare Preview smoke (including isolated Preview D1 health) passed.
+- Native HTML5 drag/drop remains runtime-unverified; keyboard/touch move controls passed. No Production/main or Production D1 changes.
+- Last sequentially completed: `WS-MICRO-072`. Current active / next unchecked: `WS-MICRO-073` — verify multi-select, alignment and precision editing behavior.
