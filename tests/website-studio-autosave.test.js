@@ -276,3 +276,20 @@ test("navigation flush persists the latest project on beforeunload and pagehide"
   cleanup();
   assert.equal(listeners.size, 0);
 });
+
+
+test("project switch flush saves the outgoing project before replacement", () => {
+  const storage = createStorage();
+  const outgoing = { projectId: "outgoing-project", pages: [{ id: "home", title: "Latest unsaved edit" }] };
+  assert.equal(flushCurrentWebsiteBeforeSwitch(storage, outgoing), true);
+  assert.deepEqual(JSON.parse(storage.getItem(CURRENT_WEBSITE_STORAGE_KEY)), outgoing);
+});
+
+test("project switch is blocked when the outgoing project cannot be flushed", () => {
+  const errors = [];
+  const blockedStorage = { setItem() { throw new Error("storage quota"); } };
+  const outgoing = { projectId: "must-not-be-lost" };
+  assert.equal(flushCurrentWebsiteBeforeSwitch(blockedStorage, outgoing, error => errors.push(error)), false);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0].message, /storage quota/);
+});
