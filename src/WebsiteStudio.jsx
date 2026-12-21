@@ -28,7 +28,7 @@ import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYP
 import { getWebsitePageFileName, getWebsitePageHref, getWebsitePageSitemapPath } from "./studio/website-routing.js";
 import { reorderSectionById } from "./studio/section-reorder.js";
 import { classifyWebsiteStudioFeedback, getWebsiteStudioRecoveryGuidance } from "./studio/feedback.js";
-import { restoreCurrentWebsite, persistCurrentWebsite, scheduleCurrentWebsiteAutosave, attachCurrentWebsiteFlush, appendLocalVersionSnapshot } from "./studio/website-autosave.js";
+import { restoreCurrentWebsite, persistCurrentWebsite, flushCurrentWebsiteBeforeSwitch, scheduleCurrentWebsiteAutosave, attachCurrentWebsiteFlush, appendLocalVersionSnapshot } from "./studio/website-autosave.js";
 import { filterBlogPosts } from "./studio/blog-admin.js";
 import { prepareWebsiteZipImport, prepareWebsiteFolderImport } from "./studio/zip-import.js";
 import { prepareBlogPostPayload } from "./studio/blog-post-validation.js";
@@ -3736,6 +3736,14 @@ export default function WebsiteStudio({ onBack }) {
     const startedAt = globalThis.performance?.now?.() ?? Date.now();
     const entry = savedProjects.find(item => item.name === name);
     if (!entry) return;
+    if (!flushCurrentWebsiteBeforeSwitch(
+      () => window.localStorage,
+      currentWebsiteRef.current,
+      error => console.warn("Could not protect the current project before switching:", error?.message || error)
+    )) {
+      setMessage("Project switch cancelled because the current changes could not be saved on this device. Free browser storage or export a private JSON backup, then try again.", "warning");
+      return;
+    }
     try {
       const loaded = normalizeWebsite(entry.project, website);
       replaceWebsiteAndResetHistory(loaded);
@@ -3947,6 +3955,14 @@ export default function WebsiteStudio({ onBack }) {
       if (!Object.prototype.hasOwnProperty.call(saved, choice)) {
         return setMessage("Project name not found. Please choose an exact saved name.");
       }
+    if (!flushCurrentWebsiteBeforeSwitch(
+      () => window.localStorage,
+      currentWebsiteRef.current,
+      error => console.warn("Could not protect the current project before switching:", error?.message || error)
+    )) {
+      setMessage("Project switch cancelled because the current changes could not be saved on this device. Free browser storage or export a private JSON backup, then try again.", "warning");
+      return;
+    }
       const loaded = normalizeWebsite(saved[choice], website);
       replaceWebsiteAndResetHistory(loaded);
       setInboxActivated(false);
