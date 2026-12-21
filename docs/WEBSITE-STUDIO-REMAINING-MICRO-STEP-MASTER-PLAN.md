@@ -1140,3 +1140,10 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - The earlier browser failure was a test sequencing issue: the status assertion ran while a different page/section was selected. The test now explicitly selects the linked instance before checking its status. No product defect was inferred from that assertion failure.
 - WS-MICRO-074 is VERIFIED COMPLETE. Last sequentially completed: `WS-MICRO-074`; current active / next unchecked: `WS-MICRO-075` — verify unlink/delete operations preserve unrelated instances.
 - No Production/main merge/deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes.
+
+
+### 2026-12-21 — WS-MICRO-075 IN PROGRESS
+- Audited `detachActiveReusableComponent`, `detachReusableComponentInstance`, and `removeReusableComponentAndDetach`. The intended contract is to detach only the selected instance on unlink; deleting a library definition detaches all of that component's instances while preserving section content and unrelated components/sections.
+- Added rendered Chromium acceptance to `scripts/website-studio-focus-order.browser.mjs` in feature-branch commit `aa16c90dae5dec7000241f2de00a5c1b1e5c2dcd`: unlink one of two linked instances, edit it independently, verify the remaining link still updates, delete the library definition, and verify both sections' content plus an unrelated original section remain intact.
+- Exact-head CI, regression/build, browser acceptance and protected Preview smoke are pending. WS-MICRO-075 remains IN PROGRESS until all required checks pass.
+- No Production/main merge/deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes.
