@@ -252,13 +252,10 @@ try {
   const dragTargetRow = page.locator(".studio-section-row").filter({
     has: page.locator('button[aria-label="Select services section Drag Target"]')
   });
-  await dragSourceRow.locator(".studio-section-name").evaluate((source, target) => {
-    const transfer = new DataTransfer();
-    source.dispatchEvent(new DragEvent("dragstart", { bubbles: true, dataTransfer: transfer }));
-    target.dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer: transfer }));
-    target.closest(".studio-section-row").dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: transfer }));
-    source.dispatchEvent(new DragEvent("dragend", { bubbles: true, dataTransfer: transfer }));
-  }, await dragTargetRow.locator(".studio-section-name").elementHandle());
+  await dragSourceRow.locator(".studio-section-name").dragTo(
+    dragTargetRow.locator(".studio-section-name"),
+    { sourcePosition: { x: 24, y: 16 }, targetPosition: { x: 24, y: 16 }, steps: 12 }
+  );
   if (await sectionRows.count() !== dragFixtureCount + 2) {
     throw new Error("Section drag/drop changed the section count or lost a section.");
   }
