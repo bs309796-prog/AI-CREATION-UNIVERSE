@@ -38,7 +38,7 @@ test("contact form is disabled in preview and has required bounded fields", () =
 });
 
 test("authentication section submit action is configured-only and reports status accessibly", () => {
-  assert.match(build, /data-acu-auth-form="${action}"/);
+  assert.match(build, /data-acu-auth-form="\$\{escapeHTML\(action\)\}"/);
   assert.match(build, /configured \? "" : "disabled"/);
   assert.match(build, /data-acu-auth-status role="status" aria-live="polite"/);
 });
