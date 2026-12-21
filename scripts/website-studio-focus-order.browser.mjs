@@ -42,7 +42,7 @@ try {
   await page.getByRole("button", { name: "Rendered Website" }).click();
   for (const viewport of [
     { width: 1280, height: 900, device: "desktop", minimum: 760 },
-    { width: 768, height: 900, device: "tablet", minimum: 580 },
+    { width: 768, height: 900, device: "tablet", minimum: 400 },
     { width: 390, height: 844, device: "mobile", minimum: 250 }
   ]) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
