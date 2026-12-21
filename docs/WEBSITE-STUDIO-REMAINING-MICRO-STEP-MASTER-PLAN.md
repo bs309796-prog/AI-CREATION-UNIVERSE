@@ -997,8 +997,7 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Scope limitation: this verifies the active entry-point import/render path and the known V2 file's disconnected status; it is not a runtime end-to-end navigation test.
 - WS-MICRO-060 is complete out of order. Current sequential pointer remains last sequentially completed `WS-MICRO-057`; current/next `WS-MICRO-058`. WS-MICRO-058 and WS-MICRO-059 remain IN PROGRESS. No production/main changes, merge, deployment, D1 writes, paid services, or Nexus changes.
 
-## WS-MICRO-061 page-manager verification — 2026-12-19 (in progress)
-- Inspected the active editor source `src/WebsiteStudio.jsx` on feature branch `website-studio-step1-editor-accessibility`. The Pages Manager has handlers for add, rename, duplicate, delete, and reorder, plus labelled Move up/down controls and drag/drop wiring.
+## WS-MICRO-061 page-manager verification — 2026-12-19 (in progress)- Inspected the active editor source `src/WebsiteStudio.jsx` on feature branch `website-studio-step1-editor-accessibility`. The Pages Manager has handlers for add, rename, duplicate, delete, and reorder, plus labelled Move up/down controls and drag/drop wiring.
 - Source review confirms: an eight-page cap for create/duplicate; unique page IDs and slugs on create/duplicate; duplicated pages receive fresh section IDs and clear linked-component identity; rename protects the first page's `index` slug; delete protects the final remaining page and requires confirmation; reorder guards invalid bounds and reserves `index` for the first page.
 - Added focused regression file `tests/website-studio-page-manager-operations.test.js` in feature-branch commit `1f6043687f016d982feb071728732bef4640d46b`; GitHub read-back confirmed the file is present (blob `b412db76052e7dfdb8d9dd06102d1899304bf40b`).
 - Limitation: these are source-contract assertions and code inspection, not browser interaction acceptance. No matching Actions run for the new commit was returned, so test execution is NOT claimed. Manual create/rename/duplicate/delete/reorder acceptance remains pending; do not mark WS-MICRO-061 complete yet.
@@ -1148,3 +1147,10 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - WS-MICRO-075 is VERIFIED COMPLETE. Last sequentially completed: `WS-MICRO-075`; current active / next unchecked: `WS-MICRO-076` (read its exact canonical checklist description before starting).
 - No Production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes. Website Studio work remains exclusively in `bs309796-prog/AI-CREATION-UNIVERSE`.
 
+### 2026-12-21 — WS-MICRO-076 IN PROGRESS
+- Exact checklist: verify semantic design-token propagation and reusable-component package round-trip stability.
+- Audited `src/studio/design-tokens.js`, `src/studio/section-design.js`, and `src/studio/reusable-component-package.js`; verified token normalization bounds, section token resolution, and the editor's package export/import handlers.
+- Added `tests/website-studio-design-token-package-roundtrip.test.js` to cover idempotent token normalization, legacy theme compatibility, token-based section colors, package export/import preservation, link detachment, and rejection of unsupported package versions/section types.
+- Test file initial commit `6fd28a78c6d2dc5f843b8de450cc8fd87d4eaab3`; aligned test resolver with the editor's actual export/import path in correction commit `45cdfe579de5c0b35f72bba69350d958604680ad`.
+- Exact-head GitHub Actions run #3287 / `50722848934`, job `156518880314`: regression tests and Vite production build have passed; Chromium browser verification is currently in progress, followed by protected Cloudflare Preview smoke. Do not mark Step 076 complete until the job finishes successfully.
+- No Production/main merge/deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes.
