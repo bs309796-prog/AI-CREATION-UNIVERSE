@@ -5,6 +5,8 @@ import { resetWebsiteHistory, undoWebsiteHistory, redoWebsiteHistory } from "../
 test("switching projects clears undo and redo snapshots from the previous project", () => {
   const previousProject = { projectId: "project-a", pages: [{ id: "a-home" }] };
   const replacementProject = { projectId: "project-b", pages: [{ id: "b-home" }] };
+  const previousUndoStack = [{ projectId: "project-a", revision: 1 }];
+  const previousRedoStack = [{ projectId: "project-a", revision: 2 }];
   const reset = resetWebsiteHistory();
 
   const undo = undoWebsiteHistory(reset.undoStack, reset.redoStack, replacementProject);
@@ -16,8 +18,8 @@ test("switching projects clears undo and redo snapshots from the previous projec
   assert.equal(redo.changed, false);
   assert.strictEqual(undo.website, replacementProject);
   assert.strictEqual(redo.website, replacementProject);
-  assert.notStrictEqual(reset.undoStack, []);
-  assert.notStrictEqual(reset.redoStack, []);
+  assert.notStrictEqual(reset.undoStack, previousUndoStack);
+  assert.notStrictEqual(reset.redoStack, previousRedoStack);
   assert.equal(previousProject.projectId, "project-a");
 });
 
