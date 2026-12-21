@@ -232,6 +232,44 @@ try {
   }
   console.log("PASS: Layers and rendered Preview selection synchronize with Section Manager and selected-section editor controls.");
 
+  // WS-MICRO-073: multi-select alignment and exact precision editing.
+  const alignmentButtons = page.locator(".studio-section-name");
+  if (await alignmentButtons.count() < 2) throw new Error("Multi-select alignment requires at least two sections on the active page.");
+  const alignmentOriginals = [];
+  for (let index = 0; index < 2; index += 1) {
+    await alignmentButtons.nth(index).click();
+    alignmentOriginals.push(await page.locator("#ws-section-text-align").inputValue());
+  }
+  await alignmentButtons.nth(0).click();
+  await alignmentButtons.nth(1).click({ modifiers: ["Control"] });
+  if (await page.locator(".studio-section-name[aria-pressed='true']").count() !== 2) {
+    throw new Error("Ctrl-click did not retain exactly two selected sections.");
+  }
+  const alignLeft = page.getByRole("button", { name: "Align left", exact: true });
+  if (await alignLeft.isDisabled()) throw new Error("Align left remained disabled with two sections selected.");
+  await alignLeft.click();
+  for (let index = 0; index < 2; index += 1) {
+    await alignmentButtons.nth(index).click();
+    if (await page.locator("#ws-section-text-align").inputValue() !== "left") {
+      throw new Error("Multi-select Align left did not update section " + index + ".");
+    }
+    await page.locator("#ws-section-text-align").selectOption(alignmentOriginals[index]);
+  }
+  const spacingRange = page.locator("#ws-section-padding-y");
+  const exactSpacing = page.getByRole("spinbutton", { name: "Exact vertical spacing in pixels" });
+  const originalSpacing = await exactSpacing.inputValue();
+  await exactSpacing.fill("93");
+  await exactSpacing.press("Tab");
+  if (await spacingRange.inputValue() !== "93") {
+    throw new Error("Exact vertical spacing did not commit 93px to the linked range control.");
+  }
+  await exactSpacing.fill(originalSpacing);
+  await exactSpacing.press("Tab");
+  if (await spacingRange.inputValue() !== originalSpacing) {
+    throw new Error("Exact vertical spacing did not restore its original value after acceptance test.");
+  }
+  console.log("PASS: Ctrl-click multi-select, multi-section alignment, and exact bounded spacing commit/restore.");
+
   // Exercise real Section Manager create, edit, duplicate, reorder and confirmed-delete flows.
   const sectionRows = page.locator(".studio-section-row");
   const initialSectionCount = await sectionRows.count();
