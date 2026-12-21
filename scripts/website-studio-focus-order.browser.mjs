@@ -39,7 +39,6 @@ try {
   await toolbar.waitFor({ state: "visible" });
 
   // Responsive canvas acceptance at desktop, tablet and mobile viewport widths.
-  const previewPanel = page.locator(".studio-preview-panel");
   await page.getByRole("button", { name: "Rendered Website" }).click();
   for (const viewport of [
     { width: 1280, height: 900, device: "desktop", minimum: 760 },
