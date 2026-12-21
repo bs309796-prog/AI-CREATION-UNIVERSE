@@ -1155,6 +1155,49 @@ try {
   }
   console.log("PASS: linked reusable-component edits propagate across two pages and expose linked status; temporary page, library entry and sections cleaned up.");
 
+  // WS-MICRO-075: unlink one instance and delete its library entry without losing any section content.
+  const step75SectionNames = page.locator(".studio-section-row .studio-section-name");
+  const step75OriginalCount = await step75SectionNames.count();
+  if (step75OriginalCount < 1) throw new Error("Unlink/delete preservation test needs an existing section.");
+  const step75OriginalTitle = (await step75SectionNames.first().innerText()).trim();
+  await step75SectionNames.first().click();
+  await page.locator("#ws-reusable-component-name").fill("CI Step 075 Component");
+  await page.getByRole("button", { name: "Save Selected Section as Component" }).click();
+  const step75InsertLinked = page.getByRole("button", { name: "Insert Linked", exact: true });
+  await step75InsertLinked.click();
+  await step75InsertLinked.click();
+  const step75Instances = page.locator(".studio-section-row .studio-section-name");
+  await step75Instances.nth(step75OriginalCount).click();
+  if (await page.getByRole("button", { name: "Unlink This Section" }).count() !== 1) {
+    throw new Error("First linked instance did not expose its unlink action.");
+  }
+  await page.getByRole("button", { name: "Unlink This Section" }).click();
+  await page.locator("#ws-section-title").fill("CI Unlinked Preserved");
+  if (await page.getByRole("button", { name: "Unlink This Section" }).count() !== 0) {
+    throw new Error("Unlinked instance still exposes a linked-component action.");
+  }
+  await step75Instances.last().click();
+  if (await page.getByRole("button", { name: "Unlink This Section" }).count() !== 1) {
+    throw new Error("Unlinking one instance unexpectedly detached the other linked instance.");
+  }
+  await page.locator("#ws-section-title").fill("CI Linked Preserved Before Delete");
+  const step75UnlinkedName = page.locator(".studio-section-row .studio-section-name").filter({ hasText: "CI Unlinked Preserved" });
+  const step75LinkedName = page.locator(".studio-section-row .studio-section-name").filter({ hasText: "CI Linked Preserved Before Delete" });
+  if (await step75UnlinkedName.count() !== 1 || await step75LinkedName.count() !== 1) {
+    throw new Error("Editing the remaining linked instance changed the already-unlinked instance or failed to update itself.");
+  }
+  await page.getByRole("button", { name: "Delete reusable component CI Step 075 Component" }).click();
+  if (await page.getByRole("button", { name: "Unlink This Section" }).count() !== 0) {
+    throw new Error("Deleting the reusable library entry did not detach its remaining linked instance.");
+  }
+  if (await step75UnlinkedName.count() !== 1 || await step75LinkedName.count() !== 1) {
+    throw new Error("Deleting the reusable component removed or changed preserved section content.");
+  }
+  if ((await step75SectionNames.first().innerText()).trim() !== step75OriginalTitle) {
+    throw new Error("Unrelated original section was changed by unlink/delete operations.");
+  }
+  console.log("PASS: unlinking one instance preserves its independent content and other links; deleting the library component detaches remaining instances without deleting content or changing unrelated sections.");
+
 
 } finally {
   if (browser) await browser.close();
