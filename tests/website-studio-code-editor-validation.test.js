@@ -50,7 +50,7 @@ test("generated preview includes custom HTML and CSS but withholds custom JavaSc
   assert.match(builder, /\$\{customCSS\}/);
   assert.match(builder, /\$\{customHTML\}/);
   assert.match(builder, /const customJS = !isPreviewDocument && typeof customCode\.js === "string" \? customCode\.js : ""/);
-  assert.match(builder, /<script>\$\{customJS\}<\\/script>/);
+  assert.ok(builder.includes("<script>${customJS}</script>"));
 });
 
 test("website ZIP export preserves source files and separates React JSX starter source", () => {
