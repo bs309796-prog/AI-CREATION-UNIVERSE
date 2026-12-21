@@ -215,7 +215,8 @@ try {
   if (firstLayerTitle && (await page.locator("#ws-section-title").inputValue()) !== firstLayerTitle) {
     throw new Error("Layers selection did not load the matching section into the editor controls.");
   }
-  const previewSection = page.frameLocator('iframe[title="Rendered website preview"]').locator("main#studio-preview-main > section").first();
+  await page.getByRole("button", { name: "Visual Editor", exact: true }).click();
+  const previewSection = page.locator("#studio-preview-main > section").first();
   await previewSection.click();
   const previewLabel = await previewSection.getAttribute("aria-label");
   const previewTitle = previewLabel.match(/^Select (.*) section in Preview$/)?.[1];
