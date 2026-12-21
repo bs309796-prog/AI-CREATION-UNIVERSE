@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (21 December 2026):** Last sequentially completed `WS-MICRO-068`; current active `WS-MICRO-069`; next unchecked `WS-MICRO-069`; plan branch `acu-master-audit-2026-12-14`. WS-MICRO-060 through WS-MICRO-064 remain complete and sequentially passed; do not reopen them.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (21 December 2026):** Last sequentially completed `WS-MICRO-069`; current active `WS-MICRO-070`; next unchecked `WS-MICRO-070`; plan branch `acu-master-audit-2026-12-14`. WS-MICRO-060 through WS-MICRO-064 remain complete and sequentially passed; do not reopen them.
 
 **WS-MICRO-040 progress note (17 December 2026):** Static source review recorded in `docs/WEBSITE-STUDIO-KEYBOARD-NAVIGATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk` (commit `a23f21f56a715b554a1652deaac15c0726b675dd`). Native disclosure/toolbar/form controls and keyboard alternatives were inspected; actual browser Tab/Shift+Tab traversal, focus visibility, file-picker return focus and no-trap behavior have not been tested. Keep WS-MICRO-040 IN PROGRESS and do not advance the pointer until runtime evidence exists. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
@@ -129,7 +129,7 @@
 - [x] WS-MICRO-066 — Verify drag/drop cannot silently lose or overwrite content. (DONE — 2026-12-19; rendered Chromium drag/drop moved sections both directions and reordered pages/sections while preserving unique content; fixtures restored.)
 - [x] WS-MICRO-067 — Verify all section/component types and configuration options are represented. (DONE — 2026-12-20; completion confirmed by the user.)
 - [x] WS-MICRO-068 — Verify global header/footer editing and propagation rules. Evidence: feature branch `website-studio-step1-editor-accessibility`, fix commit `a0b7563` (short SHA recorded from the active branch); exact workflow run #3256 completed SUCCESS. Regression suite, production build, Chromium rendered keyboard focus-order verification, and deployed Cloudflare Preview smoke test all passed. No Production/main changes.
-- [ ] WS-MICRO-069 — Verify theme color, typography, spacing, background and layout controls. (IN PROGRESS — auditing theme editor controls, design-token normalization, persistence and preview propagation.)
+- [x] WS-MICRO-069 — Verify theme color, typography, spacing, background and layout controls. Evidence: feature branch `website-studio-step1-editor-accessibility`, correction commit `6f3454559428e57dce2db79145df5f5c988b414f`; exact-head GitHub Actions run #3258 / `50709024441` completed SUCCESS. Regression tests, Vite production build, rendered Chromium keyboard focus-order verification, and protected Cloudflare Preview smoke all passed. The custom-font test was corrected to assert the implemented upload/removal limits and `updateWebsite` propagation; no production/main change.
 - [ ] WS-MICRO-070 — Verify button, link, CTA and section-specific interactions.
 - [ ] WS-MICRO-071 — Verify responsive desktop, tablet and mobile canvas behavior.
 - [ ] WS-MICRO-072 — Verify selection, layers and structure panel remain synchronized.
@@ -1100,3 +1100,11 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 ### WS-MICRO-067 completion confirmation — 2026-12-20
 - User confirmed WS-MICRO-067 complete and instructed to proceed. This is recorded as user-confirmed completion; no new CI evidence is claimed in this note.
 - Last sequentially completed: `WS-MICRO-068`; current active and next unchecked: `WS-MICRO-069`.
+
+
+## WS-MICRO-069 — VERIFIED COMPLETE — 2026-12-21
+- Audited `src/WebsiteStudio.jsx` and `src/studio/design-tokens.js` for background/surface/text/accent colors, body and heading typography, font-size and section-spacing controls, custom-font upload/removal, and propagation into generated HTML and interactive preview.
+- Added focused coverage in `tests/website-studio-theme-controls.test.js`. A first assertion expected a nonexistent helper; inspection confirmed the actual custom-font flow enforces four fonts, 120 KB per file and 360 KB total, then updates `customFonts`. The assertion was corrected to match the real contract; no product defect was inferred from that test-only mismatch.
+- Exact feature-branch correction commit `6f3454559428e57dce2db79145df5f5c988b414f`. GitHub Actions run #3258 / `50709024441` completed SUCCESS: regression tests, Vite production build, rendered Chromium keyboard focus-order verification, and protected Cloudflare Preview smoke all passed.
+- WS-MICRO-069 is complete. Last sequentially completed: `WS-MICRO-069`; current active and next unchecked: `WS-MICRO-070` — verify button, link, CTA and section-specific interactions.
+- No production/main changes, merge, deployment, Production D1 writes, paid services, secrets/DNS changes, or Nexus changes.
