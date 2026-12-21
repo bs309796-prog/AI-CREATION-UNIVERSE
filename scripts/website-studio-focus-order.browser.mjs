@@ -53,7 +53,7 @@ try {
   if (!firstLinkedLabel.includes(originalSectionLabel.split(": ").slice(1).join(": "))) {
     throw new Error("First linked reusable instance did not inherit the library section content.");
   }
-  const pageCountBeforeLinkedTest = page.locator(".studio-page-row").count();
+  await insertLinked.click();
   await page.getByRole("button", { name: /Add Page/ }).click();
   const linkedPageRows = page.locator(".studio-page-row");
   await page.waitForFunction(() => document.querySelectorAll(".studio-page-row").length >= 2);
