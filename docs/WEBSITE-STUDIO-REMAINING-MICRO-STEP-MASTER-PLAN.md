@@ -1132,3 +1132,11 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Regression suite 785/785 passed; Vite production assets built; rendered Chromium verified Ctrl-click multi-select, alignment applied to both selected sections, and exact bounded spacing input committed and restored; protected Cloudflare Preview smoke passed.
 - Last sequentially completed: `WS-MICRO-073`. Current active / next unchecked: `WS-MICRO-074` — verify linked reusable components update all intended instances.
 - No Production/main merge/deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes.
+
+
+### 2026-12-21 — WS-MICRO-074 VERIFIED COMPLETE; WS-MICRO-075 ACTIVE
+- Exact feature-branch test correction commit: `b1004425040a1faeb9bd0fff376d92ddc33ded59`. GitHub Actions run #3284 / `50718931843`, job `156506437799`, completed SUCCESS.
+- Regression tests and Vite production build passed. Rendered Chromium verified linked reusable-component creation, insertion, cross-page propagation, and linked-status exposure after selecting the updated instance. Protected Cloudflare Preview smoke passed.
+- The earlier browser failure was a test sequencing issue: the status assertion ran while a different page/section was selected. The test now explicitly selects the linked instance before checking its status. No product defect was inferred from that assertion failure.
+- WS-MICRO-074 is VERIFIED COMPLETE. Last sequentially completed: `WS-MICRO-074`; current active / next unchecked: `WS-MICRO-075` — verify unlink/delete operations preserve unrelated instances.
+- No Production/main merge/deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes.
