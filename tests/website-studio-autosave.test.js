@@ -255,3 +255,24 @@ test("autosave effect cleanup cancels a pending debounce before the exit flush",
   assert.equal(scheduled.size, 0);
   assert.equal(writes, 0);
 });
+
+
+test("navigation flush persists the latest project on beforeunload and pagehide", () => {
+  const storage = createStorage();
+  const listeners = new Map();
+  const target = {
+    addEventListener(name, callback) { listeners.set(name, callback); },
+    removeEventListener(name) { listeners.delete(name); }
+  };
+  let latest = { projectId: "before-navigation", title: "Latest edit" };
+  const cleanup = attachCurrentWebsiteFlush(target, () => latest, storage);
+  assert.equal(listeners.has("beforeunload"), true);
+  assert.equal(listeners.has("pagehide"), true);
+  listeners.get("beforeunload")();
+  assert.deepEqual(JSON.parse(storage.getItem(CURRENT_WEBSITE_STORAGE_KEY)), latest);
+  latest = { ...latest, title: "Edit before pagehide" };
+  listeners.get("pagehide")();
+  assert.deepEqual(JSON.parse(storage.getItem(CURRENT_WEBSITE_STORAGE_KEY)), latest);
+  cleanup();
+  assert.equal(listeners.size, 0);
+});
