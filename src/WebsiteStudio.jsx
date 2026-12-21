@@ -28,7 +28,7 @@ import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYP
 import { getWebsitePageFileName, getWebsitePageHref, getWebsitePageSitemapPath } from "./studio/website-routing.js";
 import { reorderSectionById } from "./studio/section-reorder.js";
 import { classifyWebsiteStudioFeedback, getWebsiteStudioRecoveryGuidance } from "./studio/feedback.js";
-import { restoreCurrentWebsite, persistCurrentWebsite, attachCurrentWebsiteFlush, appendLocalVersionSnapshot } from "./studio/website-autosave.js";
+import { restoreCurrentWebsite, persistCurrentWebsite, scheduleCurrentWebsiteAutosave, attachCurrentWebsiteFlush, appendLocalVersionSnapshot } from "./studio/website-autosave.js";
 import { filterBlogPosts } from "./studio/blog-admin.js";
 import { prepareWebsiteZipImport, prepareWebsiteFolderImport } from "./studio/zip-import.js";
 import { prepareBlogPostPayload } from "./studio/blog-post-validation.js";
@@ -1923,10 +1923,10 @@ export default function WebsiteStudio({ onBack }) {
 
   // Keep the current project (including its stable Website ID and private Owner Key)
   // on this device so a reload or route remount does not silently create a new identity.
-  useEffect(() => {
-    // Debounce device autosave so rapid typing does not synchronously serialize
-    // the full project (including compressed images) on every keystroke.
-    const timeoutId = window.setTimeout(() => {
+  useEffect(() => scheduleCurrentWebsiteAutosave(
+    window.setTimeout.bind(window),
+    window.clearTimeout.bind(window),
+    () => {
       const saved = persistCurrentWebsite(
         () => window.localStorage,
         website,
@@ -1943,9 +1943,9 @@ export default function WebsiteStudio({ onBack }) {
         });
         setMessage("Device autosave failed because browser storage is full or unavailable. Your current editor content is still open, but the latest changes may not survive a reload. Download a private project backup before leaving, then free device storage and retry.", "warning");
       }
-    }, 250);
-    return () => window.clearTimeout(timeoutId);
-  }, [website]);
+    },
+    250
+  ), [website]);
 
   useEffect(() => attachCurrentWebsiteFlush(
     window,
