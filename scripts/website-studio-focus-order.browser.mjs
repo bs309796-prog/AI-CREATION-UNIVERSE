@@ -928,14 +928,14 @@ try {
   await page.locator('.studio-section-row button[aria-label="Move hero section down"]').focus();
   await page.keyboard.press("Enter");
   await assertReorderAnnouncement("Create Something Amazing moved to position 2 of 4.");
-  const sectionOrderAfterDown = await sectionNames.allTextContents();
+  const sectionOrderAfterDown = await reorderSectionNames.allTextContents();
   if (sectionOrderAfterDown[0] !== sectionOrderBefore[1] || sectionOrderAfterDown[1] !== sectionOrderBefore[0]) {
     throw new Error("Keyboard Move section down did not reorder the first two sections. Before: " + JSON.stringify(sectionOrderBefore.slice(0, 2)) + "; after: " + JSON.stringify(sectionOrderAfterDown.slice(0, 2)));
   }
   await page.locator('.studio-section-row button[aria-label="Move hero section up"]').focus();
   await page.keyboard.press("Enter");
   await assertReorderAnnouncement("Create Something Amazing moved to position 1 of 4.");
-  const sectionOrderRestored = await sectionNames.allTextContents();
+  const sectionOrderRestored = await reorderSectionNames.allTextContents();
   if (JSON.stringify(sectionOrderRestored) !== JSON.stringify(sectionOrderBefore)) {
     throw new Error("Keyboard Move section up did not restore the original section order.");
   }
