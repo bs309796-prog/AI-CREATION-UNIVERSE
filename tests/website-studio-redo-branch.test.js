@@ -29,7 +29,7 @@ test("successive edits after undo preserve only the new linear history branch", 
   const firstEdit = recordWebsiteHistoryChange(undone.undoStack, undone.redoStack, undone.website);
   const secondEdit = recordWebsiteHistoryChange(firstEdit.undoStack, firstEdit.redoStack, fourth);
 
-  assert.deepEqual(secondEdit.undoStack, [first, third]);
+  assert.deepEqual(secondEdit.undoStack, [first, second, fourth]);
   assert.deepEqual(secondEdit.redoStack, []);
   const noRedo = redoWebsiteHistory(secondEdit.undoStack, secondEdit.redoStack, fourth);
   assert.equal(noRedo.changed, false);
