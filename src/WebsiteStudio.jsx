@@ -28,7 +28,7 @@ import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYP
 import { getWebsitePageFileName, getWebsitePageHref, getWebsitePageSitemapPath } from "./studio/website-routing.js";
 import { reorderSectionById } from "./studio/section-reorder.js";
 import { classifyWebsiteStudioFeedback, getWebsiteStudioRecoveryGuidance } from "./studio/feedback.js";
-import { restoreCurrentWebsite, persistCurrentWebsite, flushCurrentWebsiteBeforeSwitch, scheduleCurrentWebsiteAutosave, attachCurrentWebsiteFlush, appendLocalVersionSnapshot } from "./studio/website-autosave.js";
+import { restoreCurrentWebsite, persistCurrentWebsite, flushCurrentWebsiteBeforeSwitch, isValidLocalWebsiteProject, scheduleCurrentWebsiteAutosave, attachCurrentWebsiteFlush, appendLocalVersionSnapshot } from "./studio/website-autosave.js";
 import { filterBlogPosts } from "./studio/blog-admin.js";
 import { prepareWebsiteZipImport, prepareWebsiteFolderImport } from "./studio/zip-import.js";
 import { prepareBlogPostPayload } from "./studio/blog-post-validation.js";
@@ -3736,6 +3736,11 @@ export default function WebsiteStudio({ onBack }) {
     const startedAt = globalThis.performance?.now?.() ?? Date.now();
     const entry = savedProjects.find(item => item.name === name);
     if (!entry) return;
+    if (!isValidLocalWebsiteProject(entry.project)) {
+      diagnosticsRef.current?.record("project_load", { area: "projects", outcome: "error", reasonCode: "validation", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+      setMessage("Could not open the saved project. Its local data is malformed; the current editor content was not replaced.");
+      return;
+    }
     if (!flushCurrentWebsiteBeforeSwitch(
       () => window.localStorage,
       currentWebsiteRef.current,
@@ -3954,6 +3959,11 @@ export default function WebsiteStudio({ onBack }) {
       }
       if (!Object.prototype.hasOwnProperty.call(saved, choice)) {
         return setMessage("Project name not found. Please choose an exact saved name.");
+      }
+      if (!isValidLocalWebsiteProject(saved[choice])) {
+        diagnosticsRef.current?.record("project_load", { area: "projects", outcome: "error", reasonCode: "validation", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+        setMessage("Could not load saved project. Its local data is malformed; the current editor content was not replaced.");
+        return;
       }
     if (!flushCurrentWebsiteBeforeSwitch(
       () => window.localStorage,
