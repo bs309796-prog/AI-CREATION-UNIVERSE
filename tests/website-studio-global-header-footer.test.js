@@ -29,7 +29,7 @@ test("global header visibility controls persist independently in shared header s
 });
 
 test("global footer text and visibility controls update shared footer state", () => {
-  const panel = between('<h4>Footer Settings</h4>', '<hr />\n          </div>');
+  const panel = between('<h4>Footer Settings</h4>', '\n          </div>}');
   assert.match(panel, /id="ws-footer-text"/);
   assert.match(panel, /website\.footer\?\.text/);
   assert.match(panel, /text:\s*e\.target\.value/);
