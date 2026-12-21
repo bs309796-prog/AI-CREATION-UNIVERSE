@@ -6,6 +6,7 @@ import {
   restoreCurrentWebsite,
   persistCurrentWebsite,
   attachCurrentWebsiteFlush,
+  flushCurrentWebsiteBeforeSwitch,
   scheduleCurrentWebsiteAutosave,
   appendLocalVersionSnapshot
 } from "../src/studio/website-autosave.js";
