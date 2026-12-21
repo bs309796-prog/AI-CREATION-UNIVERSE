@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (21 December 2026):** Last sequentially completed `WS-MICRO-076`; current active `WS-MICRO-077`; next unchecked `WS-MICRO-077`; plan branch `acu-master-audit-2026-12-14`. WS-MICRO-060 through WS-MICRO-064 remain complete and sequentially passed; do not reopen them.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (21 December 2026):** Last sequentially completed `WS-MICRO-085`; current active `WS-MICRO-086`; next unchecked `WS-MICRO-086`; plan branch `acu-master-audit-2026-12-14`. WS-MICRO-060 through WS-MICRO-064 remain complete and sequentially passed; do not reopen them.
 
 **WS-MICRO-040 progress note (17 December 2026):** Static source review recorded in `docs/WEBSITE-STUDIO-KEYBOARD-NAVIGATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk` (commit `a23f21f56a715b554a1652deaac15c0726b675dd`). Native disclosure/toolbar/form controls and keyboard alternatives were inspected; actual browser Tab/Shift+Tab traversal, focus visibility, file-picker return focus and no-trap behavior have not been tested. Keep WS-MICRO-040 IN PROGRESS and do not advance the pointer until runtime evidence exists. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
@@ -137,7 +137,7 @@
 - [ ] WS-MICRO-074 — Verify linked reusable components update all intended instances.
 - [ ] WS-MICRO-075 — Verify unlink/delete operations preserve unrelated instances.
 - [ ] WS-MICRO-076 — Verify design tokens propagate and package round-trip remains stable.
-- [ ] WS-MICRO-077 — Verify code editor HTML/CSS/JS editing and validation behavior.
+- [x] WS-MICRO-077 — Verify code editor HTML/CSS/JS editing and validation behavior. (DONE — 2026-12-21; exact tested feature-branch HEAD `fa9a629642aedaa4e172aebb3fbf051865efa554`; Actions run #3290 / `50726362972` SUCCESS.)
 - [ ] WS-MICRO-078 — Verify React starter/source output builds and runs where claimed.
 
 ## E. Undo, autosave, local projects and import
@@ -1154,7 +1154,24 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - WS-MICRO-076 is VERIFIED COMPLETE. Last sequentially completed: `WS-MICRO-076`; current active / next unchecked: `WS-MICRO-077` (read its exact canonical checklist description before starting).
 - No Production/main merge/deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes.
 
-### 2026-12-21 — WS-MICRO-077 IN PROGRESS
+
+### 2026-12-21 — WS-MICRO-078 THROUGH WS-MICRO-085 VERIFIED COMPLETE
+- WS-MICRO-078: React starter/source output build/run verification passed on exact HEAD `d92edb4e4e9b28621ce8cc9adf420e5e6346ab06`; Actions run #3292 / `50726768786` SUCCESS.
+- WS-MICRO-079: undo records each supported mutation exactly once; exact HEAD `d3bdb147ff7b729beed83645a3a5fc63a5461c24`; Actions run #3294 / `50727041525` SUCCESS.
+- WS-MICRO-080: redo restores exact prior snapshots and multi-step ordering; exact HEAD `561f4951039102fc9d45e1fd240e272c170fea89`; Actions run #3295 / `50727320584` SUCCESS.
+- WS-MICRO-081: empty undo/redo boundaries are safe no-ops; Actions run #3296 / `50727657830` SUCCESS.
+- WS-MICRO-082 and WS-MICRO-083: new edits clear redo branches and history remains bounded; combined exact tested HEAD `36d8194202ee6fa472387951f04b33309c111fea`; Actions run #3299 / `50728225277` SUCCESS.
+- WS-MICRO-084: project replacement and project switching reset independent undo/redo stacks; WS-MICRO-085: local reload restores the complete last saved project snapshot and uses a starter fallback only when no saved project exists. Exact tested HEAD `e28bd069db0aee8f227606b8154be5a94aec1c73`; Actions run #3305 / `50728578605` SUCCESS. Regression tests, Vite build, Chromium keyboard verification and protected Preview smoke all passed.
+- No Production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes. Work remained on the isolated Website Studio feature branch.
+- Last sequentially completed: `WS-MICRO-085`; current active / next unchecked: `WS-MICRO-086`.
+
+### 2026-12-21 — WS-MICRO-086 IN PROGRESS
+- Scope: verify autosave debounce and flush behavior on pagehide/unmount.
+- Added a dedicated scheduler helper so the 250 ms debounce/cancel lifecycle can be deterministically tested; wired WebsiteStudio's autosave effect through it. Added tests proving superseded edit timers are cancelled, only the latest scheduled snapshot callback runs, and effect cleanup cancels pending debounce work. Existing pagehide/unmount flush test verifies the latest project reference is persisted.
+- Feature branch commits: `c587b1afe3e575d5ed7f5a1d0519caeccb623f0d`, `3d1cbe2243072deea051d105e9f309013bafc4eb`, `3866b11c4caf394d6e889eb993ebc123f7b95ecf`. Exact-head Actions run #3308 / `50729044851` is queued; do not mark Step 086 complete until all CI jobs pass.
+- No Production/main, Production D1, secrets, DNS, paid-service or Nexus changes.
+
+### Historical record — WS-MICRO-077 IN PROGRESS
 - Exact checklist: verify Advanced Code Editor HTML/CSS/JavaScript editing and validation behavior.
 - Audited `src/WebsiteStudio.jsx`: four controlled plain-text fields (HTML, CSS, JavaScript and React JSX) update their own saved customCode field; normalization bounds HTML/CSS/React at 100,000 characters and JavaScript at 50,000; Preview sanitizes custom HTML, disables custom form submission and withholds custom JavaScript; custom CSS is applied in preview; export preserves HTML/CSS/JS source and emits React JSX in a separate Vite starter project.
 - Existing `tests/website-studio-code-editor-accessibility.test.js` covers labels and mobile text-assistance safeguards. Added `tests/website-studio-code-editor-validation.test.js` for field state updates, size limits, preview sanitization, HTML/CSS/JS preview/export behavior, and source ZIP packaging.
