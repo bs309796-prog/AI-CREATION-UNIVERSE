@@ -4,7 +4,7 @@ import { verifyAndCacheOwnerCredential } from "./studio/owner-credential-session
 import { loadCloudProjectWithSessionCredential } from "./studio/cloud-project-session-load.js";
 import { toggleWebsiteStudioSectionSelection, removeWebsiteStudioSectionFromSelection } from "./studio/section-selection.js";
 import { normalizeBoundedIntegerDraft } from "./studio/bounded-number.js";
-import { recordWebsiteHistoryChange, undoWebsiteHistory, redoWebsiteHistory, getWebsiteHistoryShortcut } from "./studio/website-history.js";
+import { recordWebsiteHistoryChange, resetWebsiteHistory, undoWebsiteHistory, redoWebsiteHistory, getWebsiteHistoryShortcut } from "./studio/website-history.js";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import JSZip from "jszip";
@@ -1658,10 +1658,11 @@ export default function WebsiteStudio({ onBack }) {
     historyProjectIdRef.current = nextWebsite.projectId;
     previousWebsiteRef.current = nextWebsite;
     skipHistoryRef.current = true;
-    undoStackRef.current = [];
-    redoStackRef.current = [];
-    setUndoStack([]);
-    setRedoStack([]);
+    const resetHistory = resetWebsiteHistory();
+    undoStackRef.current = resetHistory.undoStack;
+    redoStackRef.current = resetHistory.redoStack;
+    setUndoStack(resetHistory.undoStack);
+    setRedoStack(resetHistory.redoStack);
     // A project replacement also invalidates editor selection, even when the
     // replacement reuses the same page/section IDs (for example cloud copies).
     setActiveSectionId(null);
@@ -1847,10 +1848,11 @@ export default function WebsiteStudio({ onBack }) {
       historyProjectIdRef.current = website.projectId;
       previousWebsiteRef.current = website;
       skipHistoryRef.current = false;
-      undoStackRef.current = [];
-      redoStackRef.current = [];
-      setUndoStack([]);
-      setRedoStack([]);
+      const resetHistory = resetWebsiteHistory();
+      undoStackRef.current = resetHistory.undoStack;
+      redoStackRef.current = resetHistory.redoStack;
+      setUndoStack(resetHistory.undoStack);
+      setRedoStack(resetHistory.redoStack);
       setActivePageId(website.pages[0]?.id || null);
       setActiveSectionId(null);
       return;
