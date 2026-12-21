@@ -38,6 +38,32 @@ try {
   const toolbar = page.locator(".ws-studio-toolbar");
   await toolbar.waitFor({ state: "visible" });
 
+  // Responsive canvas acceptance at desktop, tablet and mobile viewport widths.
+  const previewPanel = page.locator(".studio-preview-panel");
+  await page.getByRole("button", { name: "Rendered Website" }).click();
+  for (const viewport of [
+    { width: 1280, height: 900, device: "desktop", minimum: 760 },
+    { width: 768, height: 900, device: "tablet", minimum: 580 },
+    { width: 390, height: 844, device: "mobile", minimum: 250 }
+  ]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.getByRole("button", { name: viewport.device, exact: true }).click();
+    const frame = page.getByTitle("Rendered website preview");
+    await frame.waitFor({ state: "visible" });
+    const geometry = await frame.evaluate(element => ({
+      width: element.getBoundingClientRect().width,
+      panelWidth: element.closest(".studio-preview-panel").getBoundingClientRect().width,
+      workspaceRight: document.querySelector(".website-studio-workspace").getBoundingClientRect().right
+    }));
+    if (geometry.width < viewport.minimum || geometry.width > geometry.panelWidth + 1 ||
+        geometry.workspaceRight > viewport.width + 1) {
+      throw new Error("Responsive " + viewport.device + " canvas did not fit its viewport: " + JSON.stringify({ viewport, geometry }));
+    }
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
+  console.log("PASS: rendered canvas desktop/tablet/mobile device presets fit their available preview panel and viewport.");
+
+
   // Rendered Pages Manager acceptance: exercise the actual UI, not source-text assertions.
   const pageRows = page.locator(".studio-page-row");
   const initialPageCount = await pageRows.count();
