@@ -1165,12 +1165,14 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - No Production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes. Work remained on the isolated Website Studio feature branch.
 - Last sequentially completed: `WS-MICRO-085`; current active / next unchecked: `WS-MICRO-086`.
 
-### 2026-12-21 — WS-MICRO-086 VERIFIED COMPLETE; WS-MICRO-087 ACTIVE
-- Scope: autosave debounce and flush behavior on pagehide/unmount.
-- Dedicated scheduler helper verifies the 250 ms debounce/cancel lifecycle; WebsiteStudio's autosave effect uses the helper. Tests prove superseded edit timers are cancelled, only the latest scheduled snapshot callback runs, and effect cleanup cancels pending debounce work. Existing pagehide/unmount flush test verifies the latest project reference is persisted.
-- Feature branch commits: `c587b1afe3e575d5ed7f5a1d0519caeccb623f0d`, `3d1cbe2243072deea051d105e9f309013bafc4eb`, `3866b11c4caf394d6e889eb993ebc123f7b95ecf`. Exact tested HEAD `3866b11c4caf394d6e889eb993ebc123f7b95ecf`; GitHub Actions run #3308 / `50729044851`, job `156538448668`, completed SUCCESS. All 11 job steps passed, including regression tests, Vite production build, Chromium rendered keyboard focus order, and protected Cloudflare Preview smoke test.
-- Last sequentially completed: `WS-MICRO-086`; current active / next unchecked: `WS-MICRO-087` — verify unsaved-change protection for navigation and project switch.
-- No Production/main, Production D1, secrets, DNS, paid-service or Nexus changes.
+### 2026-12-21 — WS-MICRO-089 VERIFIED COMPLETE; WS-MICRO-090 NEXT
+
+- **WS-MICRO-087 — Navigation and project-switch protection:** Browser `beforeunload` and `pagehide` listeners flush the latest current project and are removed during cleanup. Local project open/switch flushes the outgoing project first; if storage fails, the switch is cancelled. Tests verify event listener cleanup, latest-snapshot persistence, successful switch flush, and failure blocking. Exact tested feature-branch HEAD `0b9cac1c9064355d953152d988d942496d759710`; Actions run #3316 / `50729513304`, SUCCESS.
+- **WS-MICRO-088 — Storage quota/error recovery:** Added regression coverage proving quota and serialization failures do not overwrite the previous valid local snapshot; recovery after reload still returns the last valid project. Exact tested feature-branch HEAD `f9d60c03975a433c8992199c3ae9f36e2487a830`; Actions run #3317 / `50729782273`, SUCCESS.
+- **WS-MICRO-089 — Local project lifecycle:** Added six focused checks for device-local project listing/sorting, opening after protecting outgoing edits, rename collision/history-copy ordering, duplicate identity and publication reset, confirmed local-only deletion, and save/overwrite confirmation. Exact tested feature-branch HEAD `a78ffeb3548e7cdf6746969cf00115fa60ca6e80`; Actions run #3319 / `50730030235`, SUCCESS.
+- **Last sequentially completed:** `WS-MICRO-089`. **Next active step:** `WS-MICRO-090` — verify malformed local project data is rejected without replacing the active project.
+- All three exact-head CI runs passed regression tests, production build, Chromium rendered keyboard focus-order verification, and protected Cloudflare Preview smoke test.
+- Work remained on isolated feature branch `website-studio-step1-editor-accessibility`; no Production/main, Production D1, secrets, DNS, paid-service or Nexus eSports changes.
 
 ### Historical record — WS-MICRO-077 IN PROGRESS
 - Exact checklist: verify Advanced Code Editor HTML/CSS/JavaScript editing and validation behavior.
