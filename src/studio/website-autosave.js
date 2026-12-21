@@ -94,3 +94,22 @@ export function appendLocalVersionSnapshot(history, project, savedAt = new Date(
     skippedCount: source.length - valid.length
   };
 }
+
+export function isValidLocalWebsiteProject(project) {
+  return Boolean(
+    project &&
+    typeof project === "object" &&
+    !Array.isArray(project) &&
+    Array.isArray(project.pages) &&
+    project.pages.length > 0 &&
+    project.pages.every(page =>
+      page &&
+      typeof page === "object" &&
+      !Array.isArray(page) &&
+      Array.isArray(page.sections) &&
+      page.sections.every(section =>
+        section && typeof section === "object" && !Array.isArray(section)
+      )
+    )
+  );
+}
