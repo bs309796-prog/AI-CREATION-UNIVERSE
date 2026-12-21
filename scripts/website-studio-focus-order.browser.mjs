@@ -38,6 +38,48 @@ try {
   const toolbar = page.locator(".ws-studio-toolbar");
   await toolbar.waitFor({ state: "visible" });
 
+  // Linked reusable-component acceptance across two pages.
+  const sectionNames = page.locator(".studio-section-name");
+  const originalSectionCount = await sectionNames.count();
+  if (originalSectionCount < 1) throw new Error("Reusable-component test needs an initial section.");
+  const originalSectionLabel = (await sectionNames.first().innerText()).trim();
+  await sectionNames.first().click();
+  await page.locator("#ws-reusable-component-name").fill("CI Shared Component");
+  await page.getByRole("button", { name: "Save Selected Section as Component" }).click();
+  const insertLinked = page.getByRole("button", { name: "Insert Linked", exact: true });
+  await insertLinked.waitFor({ state: "visible" });
+  await insertLinked.click();
+  const firstLinkedLabel = (await sectionNames.last().innerText()).trim();
+  if (!firstLinkedLabel.includes(originalSectionLabel.split(": ").slice(1).join(": "))) {
+    throw new Error("First linked reusable instance did not inherit the library section content.");
+  }
+  const pageCountBeforeLinkedTest = page.locator(".studio-page-row").count();
+  await page.getByRole("button", { name: /Add Page/ }).click();
+  const linkedPageRows = page.locator(".studio-page-row");
+  await page.waitForFunction(() => document.querySelectorAll(".studio-page-row").length >= 2);
+  await page.getByRole("button", { name: "Insert Linked", exact: true }).click();
+  await page.locator("#ws-section-title").fill("CI Linked Update Propagated");
+  const secondPageLinked = page.locator(".studio-section-name").filter({ hasText: "CI Linked Update Propagated" });
+  if (await secondPageLinked.count() !== 1) {
+    throw new Error("Editing the linked instance on the second page did not update its visible title.");
+  }
+  await linkedPageRows.first().locator(".studio-page-name, button").first().click();
+  const firstPageLinked = page.locator(".studio-section-name").filter({ hasText: "CI Linked Update Propagated" });
+  if (await firstPageLinked.count() !== 2) {
+    throw new Error("Editing one linked instance did not propagate to both linked instances on the first page.");
+  }
+  const linkedStatus = page.getByRole("status").filter({ hasText: "Linked to: CI Shared Component" });
+  if (await linkedStatus.count() !== 1) {
+    throw new Error("Linked component status was not exposed for the selected instance.");
+  }
+  // Remove only the temporary page and library entry; content on the first page remains available for the later step-075 safety test.
+  const temporaryPageRow = linkedPageRows.nth(1);
+  const deleteTemporaryPage = temporaryPageRow.getByRole("button", { name: /^Delete page / });
+  page.once("dialog", dialog => dialog.accept());
+  await deleteTemporaryPage.click();
+  await page.getByRole("button", { name: "Delete reusable component CI Shared Component" }).click();
+  console.log("PASS: linked reusable-component edits propagate across two pages and expose linked status; temporary page/library entry cleaned up.");
+
   // Responsive canvas acceptance at desktop, tablet and mobile viewport widths.
   await page.getByRole("button", { name: "Rendered Website" }).click();
   for (const viewport of [
