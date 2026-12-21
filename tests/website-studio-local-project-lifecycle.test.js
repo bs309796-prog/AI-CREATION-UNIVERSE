@@ -16,7 +16,7 @@ test("local project list reads device storage, normalizes entries and sorts by n
   const source = await sourcePromise;
   const refresh = handler(source, "const refreshSavedProjects =", "const openSavedProject =");
   assert.match(refresh, /localStorage\.getItem\("acu-website-projects"\)/);
-  assert.match(refresh, /Object\.entries\(saved\)\.map\(\(\[name, project\]\) => \(\{ name, project \}\)\)\)/);
+  assert.ok(refresh.includes("Object.entries(saved).map(([name, project]) => ({ name, project }))"));
   assert.match(refresh, /entries\.sort\(\(a, b\) => a\.name\.localeCompare\(b\.name\)\)/);
   assert.match(refresh, /setSavedProjects\(\[\]\)/);
   assert.match(refresh, /Could not read saved projects on this device\./);
