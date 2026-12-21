@@ -78,7 +78,12 @@ try {
   page.once("dialog", dialog => dialog.accept());
   await deleteTemporaryPage.click();
   await page.getByRole("button", { name: "Delete reusable component CI Shared Component" }).click();
-  console.log("PASS: linked reusable-component edits propagate across two pages and expose linked status; temporary page/library entry cleaned up.");
+  const temporaryLinkedSections = page.locator(".studio-section-row").filter({ hasText: "CI Linked Update Propagated" });
+  while (await temporaryLinkedSections.count()) {
+    page.once("dialog", dialog => dialog.accept());
+    await temporaryLinkedSections.first().getByRole("button", { name: /^Delete .* section$/ }).click();
+  }
+  console.log("PASS: linked reusable-component edits propagate across two pages and expose linked status; temporary page, library entry and sections cleaned up.");
 
   // Responsive canvas acceptance at desktop, tablet and mobile viewport widths.
   await page.getByRole("button", { name: "Rendered Website" }).click();
