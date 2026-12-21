@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (21 December 2026):** Last sequentially completed `WS-MICRO-073`; current active `WS-MICRO-074`; next unchecked `WS-MICRO-074`; plan branch `acu-master-audit-2026-12-14`. WS-MICRO-060 through WS-MICRO-064 remain complete and sequentially passed; do not reopen them.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (21 December 2026):** Last sequentially completed `WS-MICRO-075`; current active `WS-MICRO-076`; next unchecked `WS-MICRO-076`; plan branch `acu-master-audit-2026-12-14`. WS-MICRO-060 through WS-MICRO-064 remain complete and sequentially passed; do not reopen them.
 
 **WS-MICRO-040 progress note (17 December 2026):** Static source review recorded in `docs/WEBSITE-STUDIO-KEYBOARD-NAVIGATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk` (commit `a23f21f56a715b554a1652deaac15c0726b675dd`). Native disclosure/toolbar/form controls and keyboard alternatives were inspected; actual browser Tab/Shift+Tab traversal, focus visibility, file-picker return focus and no-trap behavior have not been tested. Keep WS-MICRO-040 IN PROGRESS and do not advance the pointer until runtime evidence exists. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
@@ -997,7 +997,6 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Scope limitation: this verifies the active entry-point import/render path and the known V2 file's disconnected status; it is not a runtime end-to-end navigation test.
 - WS-MICRO-060 is complete out of order. Current sequential pointer remains last sequentially completed `WS-MICRO-057`; current/next `WS-MICRO-058`. WS-MICRO-058 and WS-MICRO-059 remain IN PROGRESS. No production/main changes, merge, deployment, D1 writes, paid services, or Nexus changes.
 
-
 ## WS-MICRO-061 page-manager verification — 2026-12-19 (in progress)
 - Inspected the active editor source `src/WebsiteStudio.jsx` on feature branch `website-studio-step1-editor-accessibility`. The Pages Manager has handlers for add, rename, duplicate, delete, and reorder, plus labelled Move up/down controls and drag/drop wiring.
 - Source review confirms: an eight-page cap for create/duplicate; unique page IDs and slugs on create/duplicate; duplicated pages receive fresh section IDs and clear linked-component identity; rename protects the first page's `index` slug; delete protects the final remaining page and requires confirmation; reorder guards invalid bounds and reserves `index` for the first page.
@@ -1142,8 +1141,10 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - No Production/main merge/deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes.
 
 
-### 2026-12-21 — WS-MICRO-075 IN PROGRESS
-- Audited `detachActiveReusableComponent`, `detachReusableComponentInstance`, and `removeReusableComponentAndDetach`. The intended contract is to detach only the selected instance on unlink; deleting a library definition detaches all of that component's instances while preserving section content and unrelated components/sections.
-- Added rendered Chromium acceptance to `scripts/website-studio-focus-order.browser.mjs` in feature-branch commit `aa16c90dae5dec7000241f2de00a5c1b1e5c2dcd`: unlink one of two linked instances, edit it independently, verify the remaining link still updates, delete the library definition, and verify both sections' content plus an unrelated original section remain intact.
-- Exact-head CI, regression/build, browser acceptance and protected Preview smoke are pending. WS-MICRO-075 remains IN PROGRESS until all required checks pass.
-- No Production/main merge/deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes.
+### 2026-12-21 — WS-MICRO-075 VERIFIED COMPLETE
+- Exact feature-branch test commit: `aa16c90dae5dec7000241f2de00a5c1b1e5c2dcd`. GitHub Actions run #3285 / `50721592748`, job `156514880751`, completed SUCCESS.
+- All 11 job steps passed, including dependency installation, Preview provisioner syntax, regression tests, Vite production build, browser automation and Chromium installation, rendered Website Studio keyboard/interaction acceptance, and protected Cloudflare Preview smoke test.
+- Rendered Chromium verified that unlinking one reusable instance leaves another instance linked; the unlinked instance can be edited independently; deleting the reusable-library definition detaches remaining linked instances while preserving their current section content; unrelated original section content remains intact.
+- WS-MICRO-075 is VERIFIED COMPLETE. Last sequentially completed: `WS-MICRO-075`; current active / next unchecked: `WS-MICRO-076` (read its exact canonical checklist description before starting).
+- No Production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes. Website Studio work remains exclusively in `bs309796-prog/AI-CREATION-UNIVERSE`.
+
