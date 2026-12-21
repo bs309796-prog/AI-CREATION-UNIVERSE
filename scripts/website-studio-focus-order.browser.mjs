@@ -199,6 +199,38 @@ try {
   }
   console.log("PASS: preview internal navigation selects each page; exported ZIP nav links resolve to HTML files and sitemap routes.");
 
+  // WS-MICRO-072: verify the Layers tree, Section Manager and rendered preview share selection state.
+  const layerSectionButtons = page.getByRole("button", { name: /^Select .* section .* on / });
+  if (await layerSectionButtons.count() < 1) throw new Error("Layers & Structure did not render a selectable section.");
+  const firstLayerButton = layerSectionButtons.first();
+  const firstLayerLabel = await firstLayerButton.getAttribute("aria-label");
+  const firstLayerTitle = firstLayerLabel.match(/^Select .* section (.*) on /)?.[1];
+  await firstLayerButton.click();
+  if (await firstLayerButton.getAttribute("aria-pressed") !== "true") {
+    throw new Error("Selecting a section in Layers did not update its pressed/selected state.");
+  }
+  if (await page.locator(".studio-section-name[aria-pressed='true']").count() !== 1) {
+    throw new Error("Layers selection did not synchronize to exactly one Section Manager selection.");
+  }
+  if (firstLayerTitle && (await page.locator("#ws-section-title").inputValue()) !== firstLayerTitle) {
+    throw new Error("Layers selection did not load the matching section into the editor controls.");
+  }
+  const previewSection = page.frameLocator('iframe[title="Rendered website preview"]').locator("main#studio-preview-main > section").first();
+  await previewSection.click();
+  const previewLabel = await previewSection.getAttribute("aria-label");
+  const previewTitle = previewLabel.match(/^Select (.*) section in Preview$/)?.[1];
+  const selectedLayerAfterPreview = page.locator(".studio-layers-tree button[aria-pressed='true']");
+  if (await selectedLayerAfterPreview.count() !== 1) {
+    throw new Error("Preview selection did not synchronize to exactly one selected Layers item.");
+  }
+  if (previewTitle && !(await selectedLayerAfterPreview.getAttribute("aria-label")).includes(previewTitle)) {
+    throw new Error("Preview selection and Layers selected section refer to different sections.");
+  }
+  if (await page.locator(".studio-section-name[aria-pressed='true']").count() !== 1) {
+    throw new Error("Preview selection did not synchronize to the Section Manager.");
+  }
+  console.log("PASS: Layers and rendered Preview selection synchronize with Section Manager and selected-section editor controls.");
+
   // Exercise real Section Manager create, edit, duplicate, reorder and confirmed-delete flows.
   const sectionRows = page.locator(".studio-section-row");
   const initialSectionCount = await sectionRows.count();
