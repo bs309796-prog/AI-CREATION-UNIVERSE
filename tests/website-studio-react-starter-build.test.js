@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -40,12 +40,14 @@ test("representative exported React starter builds with Vite and renders its App
   const vite = process.platform === "win32"
     ? path.join(root, "node_modules", ".bin", "vite.cmd")
     : path.join(root, "node_modules", ".bin", "vite");
-  const result = spawnSync(vite, ["build", "--config", path.join(root, "vite.config.js"), "--root", root], {
+  const result = spawnSync(vite, ["build", "--config", path.join(root, "vite.config.js")], {
     cwd: root, encoding: "utf8", timeout: 120000
   });
   assert.equal(result.status, 0, result.stderr || result.stdout || "Vite build failed");
   const html = await readFile(path.join(root, "dist", "index.html"), "utf8");
   assert.match(html, /assets\/index-[^"]+\.js/);
-  const bundleFiles = await readFile(path.join(root, "dist", "assets", (await import("node:fs/promises")).readdir ? (await (await import("node:fs/promises")).readdir(path.join(root, "dist", "assets"))).find(name => name.endsWith(".js")) : ""), "utf8");
-  assert.match(bundleFiles, /React starter build check/);
+  const jsFile = (await readdir(path.join(root, "dist", "assets"))).find(name => name.endsWith(".js"));
+  assert.ok(jsFile, "Vite did not emit a JavaScript bundle");
+  const bundle = await readFile(path.join(root, "dist", "assets", jsFile), "utf8");
+  assert.match(bundle, /React starter build check/);
 });
