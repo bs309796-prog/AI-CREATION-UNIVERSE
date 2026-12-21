@@ -53,8 +53,10 @@ export function attachCurrentWebsiteFlush(target, getWebsite, storage, onError) 
   }
   const flush = () => persistCurrentWebsite(storage, getWebsite(), onError);
   target.addEventListener("pagehide", flush);
+  target.addEventListener("beforeunload", flush);
   return () => {
     target.removeEventListener("pagehide", flush);
+    target.removeEventListener("beforeunload", flush);
     return flush();
   };
 }
