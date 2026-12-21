@@ -7,10 +7,10 @@ import {
   parseReusableComponentPackage
 } from "../src/studio/reusable-component-package.js";
 
-const makeOptions = tokens => ({
+const makeOptions = () => ({
   nextId: (() => { let id = 0; return () => "package-test-" + (++id); })(),
   slugify: value => String(value || "page").toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-  normalizeSectionDesign: section => normalizeSectionDesign(section, tokens)
+  normalizeSectionDesign
 });
 
 test("semantic design tokens normalize idempotently and preserve valid legacy theme values", () => {
@@ -70,7 +70,7 @@ test("reusable component package export/import round-trip preserves token-backed
     radius: { card: 16 },
     typography: { bodySize: 20 }
   });
-  const options = makeOptions(tokens);
+  const options = makeOptions();
   const original = {
     id: "original-section",
     type: "hero",
@@ -95,8 +95,9 @@ test("reusable component package export/import round-trip preserves token-backed
   assert.equal(imported.section.title, original.title);
   assert.equal(imported.section.backgroundToken, "surface");
   assert.equal(imported.section.textToken, "accent");
-  assert.equal(imported.section.backgroundColor, "#223344");
-  assert.equal(imported.section.textColor, "#445566");
+  const resolvedDesign = normalizeSectionDesign(imported.section, tokens);
+  assert.equal(resolvedDesign.backgroundColor, "#223344");
+  assert.equal(resolvedDesign.textColor, "#445566");
   assert.equal(imported.section.paddingY, 88);
   assert.equal(imported.section.cornerRadius, 18);
   assert.equal(imported.section.textAlign, "left");
@@ -104,7 +105,7 @@ test("reusable component package export/import round-trip preserves token-backed
 });
 
 test("reusable component package parser rejects unsupported versions and section types", () => {
-  const options = makeOptions(normalizeWebsiteDesignTokens());
+  const options = makeOptions();
   const valid = createReusableComponentPackage({
     name: "Safe component",
     section: { type: "hero", title: "Safe" }
