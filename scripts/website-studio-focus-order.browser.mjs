@@ -1137,6 +1137,7 @@ try {
   if (await firstPageLinked.count() !== 2) {
     throw new Error("Editing one linked instance did not propagate to both linked instances on the first page.");
   }
+  await firstPageLinked.first().click();
   const linkedStatus = page.getByRole("status").filter({ hasText: "Linked to: CI Shared Component" });
   if (await linkedStatus.count() !== 1) {
     throw new Error("Linked component status was not exposed for the selected instance.");
