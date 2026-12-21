@@ -1,5 +1,9 @@
 export const WEBSITE_HISTORY_LIMIT = 50;
 
+export function resetWebsiteHistory() {
+  return { undoStack: [], redoStack: [] };
+}
+
 export function recordWebsiteHistoryChange(undoStack, redoStack, previousWebsite) {
   return {
     undoStack: [...(Array.isArray(undoStack) ? undoStack : []), previousWebsite]
