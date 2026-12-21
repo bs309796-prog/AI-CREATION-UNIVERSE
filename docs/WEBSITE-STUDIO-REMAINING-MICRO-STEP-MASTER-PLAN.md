@@ -150,9 +150,9 @@
 - [ ] WS-MICRO-084 — Verify project switching does not leak undo/redo history.
 - [ ] WS-MICRO-085 — Verify reload restores expected local project state.
 - [x] WS-MICRO-086 — Verify autosave debounce and flush behavior on pagehide/unmount.
-- [ ] WS-MICRO-087 — Verify unsaved-change protection for navigation and project switch.
-- [ ] WS-MICRO-088 — Verify storage quota/error handling preserves the last valid project.
-- [ ] WS-MICRO-089 — Verify local project list/open/rename/duplicate/delete behavior.
+- [x] WS-MICRO-087 — Verify unsaved-change protection for navigation and project switch. (DONE — 2026-12-21; exact tested feature-branch HEAD `0b9cac1c9064355d953152d988d942496d759710`; Actions run #3316 / `50729513304` SUCCESS.)
+- [x] WS-MICRO-088 — Verify storage quota/error handling preserves the last valid project. (DONE — 2026-12-21; exact tested feature-branch HEAD `f9d60c03975a433c8992199c3ae9f36e2487a830`; Actions run #3317 / `50729782273` SUCCESS.)
+- [x] WS-MICRO-089 — Verify local project list/open/rename/duplicate/delete behavior. (DONE — 2026-12-21; exact tested feature-branch HEAD `a78ffeb3548e7cdf6746969cf00115fa60ca6e80`; Actions run #3319 / `50730030235` SUCCESS.)
 - [ ] WS-MICRO-090 — Verify malformed local project data is rejected without replacing active project.
 - [ ] WS-MICRO-091 — Verify JSON export/import full-schema round-trip fidelity.
 - [ ] WS-MICRO-092 — Verify malformed JSON, oversized files and unsupported schema versions fail safely.
