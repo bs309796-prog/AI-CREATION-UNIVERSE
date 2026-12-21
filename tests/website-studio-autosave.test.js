@@ -182,3 +182,26 @@ test("local version snapshot append rejects an invalid project without mutating 
   assert.equal(history.length, 1);
   assert.equal(history[0].version, 1);
 });
+
+test("a reload restores the last fully persisted project snapshot without losing nested data", () => {
+  const storage = createStorage();
+  const saved = {
+    projectId: "reload-project",
+    name: "Saved before reload",
+    pages: [{ id: "home", sections: [{ id: "hero", content: { title: "Persisted title" } }] }],
+    theme: { colors: { primary: "#123456" } }
+  };
+  assert.equal(persistCurrentWebsite(storage, saved), true);
+
+  // A new editor instance reads the same device storage after reload.
+  const restored = restoreCurrentWebsite(storage, value => structuredClone(value), () => ({ projectId: "fallback" }));
+  assert.deepEqual(restored, saved);
+  assert.notStrictEqual(restored, saved);
+  assert.notStrictEqual(restored.pages, saved.pages);
+});
+
+test("reload with no saved project uses the supplied starter project", () => {
+  const fallback = { projectId: "starter-after-reload", pages: [] };
+  const restored = restoreCurrentWebsite(createStorage(), value => value, () => fallback);
+  assert.strictEqual(restored, fallback);
+});
