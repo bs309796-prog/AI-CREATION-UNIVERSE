@@ -294,3 +294,38 @@ test("project switch is blocked when the outgoing project cannot be flushed", ()
   assert.equal(errors.length, 1);
   assert.match(errors[0].message, /storage quota/);
 });
+
+test("storage quota and serialization failures preserve the last valid recoverable project", () => {
+  const previous = {
+    projectId: "last-valid-project",
+    revision: 7,
+    pages: [{ id: "home", title: "Previously saved content" }]
+  };
+  const storage = createStorage({ [CURRENT_WEBSITE_STORAGE_KEY]: JSON.stringify(previous) });
+  const originalSerialized = storage.getItem(CURRENT_WEBSITE_STORAGE_KEY);
+  const originalSetItem = storage.setItem.bind(storage);
+  storage.setItem = (key, value) => {
+    if (key === CURRENT_WEBSITE_STORAGE_KEY && String(value).includes("new unsaved content")) {
+      throw new DOMException("Quota exceeded", "QuotaExceededError");
+    }
+    originalSetItem(key, value);
+  };
+
+  const errors = [];
+  const attempted = { projectId: "last-valid-project", revision: 8, title: "new unsaved content" };
+  assert.equal(persistCurrentWebsite(storage, attempted, error => errors.push(error)), false);
+  assert.equal(storage.getItem(CURRENT_WEBSITE_STORAGE_KEY), originalSerialized);
+  assert.deepEqual(
+    restoreCurrentWebsite(storage, value => value, () => ({ projectId: "fallback" })),
+    previous
+  );
+
+  assert.equal(persistCurrentWebsite(storage, { projectId: "invalid", value: 1n }, error => errors.push(error)), false);
+  assert.equal(storage.getItem(CURRENT_WEBSITE_STORAGE_KEY), originalSerialized);
+  assert.deepEqual(
+    restoreCurrentWebsite(storage, value => value, () => ({ projectId: "fallback" })),
+    previous
+  );
+  assert.equal(errors.length, 2);
+  assert.equal(errors[0].name, "QuotaExceededError");
+});
