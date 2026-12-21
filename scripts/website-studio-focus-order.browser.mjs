@@ -923,8 +923,8 @@ try {
     throw new Error("Keyboard Move page up did not restore the original page order.");
   }
 
-  const sectionNames = page.locator(".studio-section-row .studio-section-name");
-  const sectionOrderBefore = await sectionNames.allTextContents();
+  const reorderSectionNames = page.locator(".studio-section-row .studio-section-name");
+  const sectionOrderBefore = await reorderSectionNames.allTextContents();
   await page.locator('.studio-section-row button[aria-label="Move hero section down"]').focus();
   await page.keyboard.press("Enter");
   await assertReorderAnnouncement("Create Something Amazing moved to position 2 of 4.");
