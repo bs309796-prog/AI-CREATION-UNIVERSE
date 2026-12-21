@@ -2331,3 +2331,9 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Initial Chromium drag attempts did not reorder, exposing a real handle-wiring issue. Moved native drag-start payloads onto the visible page-name and section-name buttons while keeping drop handling on row containers.
 - Exact latest feature-branch commit `f8e94a7d22ed67e9fdadc1276104cc594524e5bd`; Actions run #3243 / `50472778896` remains pending with no job allocated. Keep Step 066 IN PROGRESS until exact-head rendered drag/drop, build and Preview smoke pass.
 - Last completed `WS-MICRO-065`; active/next unchecked `WS-MICRO-066`. No production/main merge/deploy, Production D1 writes, secrets/DNS changes, paid services or Nexus changes.
+
+## WS-MICRO-086 VERIFIED COMPLETE — 2026-12-21
+- Verified the 250 ms autosave debounce/cancel lifecycle using the dedicated scheduler helper wired into WebsiteStudio. Tests confirm superseded timers are cancelled, only the latest scheduled save callback runs, and cleanup cancels pending debounce work. The pagehide/unmount flush test confirms the latest project reference is persisted.
+- Exact tested feature-branch HEAD: `3866b11c4caf394d6e889eb993ebc123f7b95ecf`; GitHub Actions run #3308 / `50729044851`, job `156538448668`, completed SUCCESS. All 11 job steps passed: dependency install, Preview provisioner syntax, regression suite, Vite production build, browser automation/Chromium setup, rendered keyboard focus-order verification, and protected Cloudflare Preview smoke test.
+- Last sequentially completed: `WS-MICRO-086`; current active / next unchecked: `WS-MICRO-087` — verify unsaved-change protection for navigation and project switch. Read the canonical plan's exact acceptance scope before implementation.
+- Feature branch only. No Production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes.
