@@ -515,6 +515,8 @@ test("published storefront cart exposes accessible quantity controls, stock limi
   assert.match(bootstrap, /Decrease \+item\.product\.name\+ quantity/);
   assert.match(bootstrap, /Increase \+item\.product\.name\+ quantity/);
   assert.match(bootstrap, /current\.quantity\+=1/);
+  assert.match(bootstrap, /current\.quantity>=20/);
+  assert.match(bootstrap, /quantity>20/);
   assert.match(bootstrap, /current\.quantity-=1/);
   assert.match(bootstrap, /item\.product\.inventoryQuantity!=null&&item\.quantity>=item\.product\.inventoryQuantity/);
   assert.match(bootstrap, /Remove \+item\.product\.name\+ from cart/);
