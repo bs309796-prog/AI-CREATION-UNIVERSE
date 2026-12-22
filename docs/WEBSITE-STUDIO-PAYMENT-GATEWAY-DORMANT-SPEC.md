@@ -58,3 +58,13 @@ The adapter must not accept a client-supplied amount as authoritative. It must l
 ## 6. Current decision
 
 **Do not activate a gateway.** Provider choice, account setup, credentials, fees and production payment processing remain pending explicit owner approval. This document is a design boundary only, not permission to connect or enable a payment provider.
+
+
+## 7. Dormant webhook verification and replay test contract
+
+- A future provider adapter must verify the provider's exact raw request body before JSON parsing. The isolated reference helper currently tests a normalized HMAC-SHA256 envelope `t=<unix-seconds>,v1=<hex>`; the signature input is `<timestamp>.<rawBody>`, compared in constant time, with a default five-minute timestamp tolerance.
+- Provider-specific signature headers must be mapped into this normalized contract only inside a future server-side adapter. Do not assume that this generic test envelope is the wire format of any selected provider.
+- The dormant replay ledger migration stores project ID, provider, event ID/type, SHA-256 payload digest and timestamps only. It does not store raw webhook bodies or card/payment credentials. A unique `(provider,event_id)` constraint prevents duplicate event insertion.
+- A future handler must verify signature and timestamp first, then use the event ID as an idempotency key. On a duplicate ID, it must compare the stored payload digest and treat a different digest as a security anomaly; it must never repeat a payment/order transition.
+- A future handler must coordinate event recording and the corresponding order/payment state transition atomically. It must not mark an event processed before the payment state change is durably committed. Failed/unknown events must remain auditable and retry-safe.
+- Current code contains only dormant verification/statement-building helpers and tests. They are not imported by the storefront API; no webhook route, provider, secret, payment intent or real charge exists. The migration is not applied to Production.
