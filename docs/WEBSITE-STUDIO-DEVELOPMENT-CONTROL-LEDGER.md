@@ -3891,3 +3891,10 @@ At the end of every session append:
 - Added regression coverage for tenant isolation, active-only listing, search, category filter, empty results and storefront UI wiring/accessibility states.
 - Exact tested code HEAD `d08422c2a143d8c27e8772c2c927b414fe612041`; Actions #3470 / `50994540916`, SUCCESS; 909/909 regression tests passed, Vite build passed, rendered Chromium keyboard/focus/accessibility checks passed, and protected Preview smoke passed with isolated Preview D1 health HTTP 200. Storefront source wiring was source-asserted; no real customer order/payment was performed.
 - **Last sequentially completed:** `WS-MICRO-118`; **next active:** `WS-MICRO-119` — cart add/remove/quantity and server-calculated totals. No Production/main or Nexus changes.
+
+
+## WS-MICRO-119 VERIFIED COMPLETE — 2026-12-22
+- Added accessible cart decrease/increase/remove controls, live quantity display and stock-aware disabled states; enforced the API's 20-unit per-product quantity limit in the cart. Client totals are labelled estimates, while checkout success displays the server-returned total.
+- Checkout sends product IDs and quantities only. Regression coverage supplies deliberately incorrect client price/line-total values and verifies the order total still uses database prices and server shipping/tax rules.
+- Exact tested code HEAD `630dd12c5279eaa95e14aee1de0e9a636a8cb235`; Actions #3477 / `50995206324`, SUCCESS; 910/910 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. Cart wiring was source-asserted and server pricing was regression-tested; no real customer order/payment was performed.
+- **Last sequentially completed:** `WS-MICRO-119`; **next active:** `WS-MICRO-120` — checkout validation and order creation with isolated test data. No Production/main or Nexus changes.
