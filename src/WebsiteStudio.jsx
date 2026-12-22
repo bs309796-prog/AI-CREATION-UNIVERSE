@@ -5735,7 +5735,7 @@ export default function WebsiteStudio({ onBack }) {
                   if (event.target.value && !safeUrl) setMessage("Use an HTTPS video URL ending in .mp4, .webm, .ogv, .mov or .m4v without credentials.", "warning");
                 }} />
               {activeSection.videoUrl && <>
-                <video controls playsInline preload="none" poster={safeImageSource(activeSection.image || activeSection.heroBackgroundImage) || undefined}
+                <video controls playsInline preload="none" referrerPolicy="no-referrer" poster={safeImageSource(activeSection.image || activeSection.heroBackgroundImage) || undefined}
                   aria-label={activeSection.videoCaption || activeSection.title || "Section video"}
                   style={{ display: "block", width: "100%", maxHeight: 240, margin: "8px 0", borderRadius: 8 }}>
                   <source src={activeSection.videoUrl} />
@@ -5768,7 +5768,7 @@ export default function WebsiteStudio({ onBack }) {
                   if (event.target.value && !safeUrl) setMessage("Use an HTTPS audio URL ending in .mp3, .m4a, .aac, .wav, .ogg, .oga, .opus or .flac without credentials.", "warning");
                 }} />
               {activeSection.audioUrl && <>
-                <audio controls preload="none" src={activeSection.audioUrl} aria-label={activeSection.audioCaption || activeSection.title || "Section audio"}
+                <audio controls preload="none" referrerPolicy="no-referrer" src={activeSection.audioUrl} aria-label={activeSection.audioCaption || activeSection.title || "Section audio"}
                   style={{ display: "block", width: "100%", margin: "8px 0" }}>
                   Your browser does not support HTML audio.
                 </audio>
