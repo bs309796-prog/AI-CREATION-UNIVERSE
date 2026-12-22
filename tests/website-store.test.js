@@ -1042,6 +1042,14 @@ test("Checkout stores optional marketing consent separately and never claims an 
   const invalid = await onRequestPost({ request: req({ ...base, marketingEmailConsent: "yes" }), env: { DB: db } });
   assert.equal(invalid.status, 400);
   assert.equal(db.orders.length, 2);
+  const listed = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "list_orders" }), env: { DB: db } });
+  assert.equal(listed.status, 200);
+  const listedOrders = (await listed.json()).orders;
+  const consentedOrder = listedOrders.find(order => order.marketingEmailConsent);
+  assert.ok(consentedOrder);
+  assert.equal(consentedOrder.emailPreview.deliveryStatus, "not_configured");
+  assert.equal(consentedOrder.emailPreview.marketingContentIncluded, false);
+  assert.equal(consentedOrder.statusEmailPreview.deliveryStatus, "not_configured");
 });
 
 test("Owner order list exposes plain-text transactional confirmation and status previews without marketing content", async () => {
