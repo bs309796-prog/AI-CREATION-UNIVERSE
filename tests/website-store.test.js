@@ -602,3 +602,63 @@ test("Store checkout fails closed when COD is disabled or product currency diffe
   assert.equal(mismatch.orders.length, 0);
   assert.equal(mismatch.products[0].inventory_quantity, 5);
 });
+
+
+test("Store order-item snapshots remain unchanged after product edits and archiving", async () => {
+  const db = mock(await hash(OWNER));
+  const created = await onRequestPost({ request: req({
+    projectId: PROJECT, ownerKey: OWNER, action: "create_product",
+    name: "Original Mouse", sku: "MOUSE-OLD", slug: "original-mouse",
+    priceMinor: 10000, currency: "INR", inventoryQuantity: 5, isActive: true
+  }), env: { DB: db } });
+  assert.equal(created.status, 201);
+  const product = (await created.json()).product;
+  const checkout = await onRequestPost({ request: req({
+    projectId: PROJECT, action: "place_order", paymentMethod: "cash_on_delivery",
+    customer: { name: "Buyer", email: "buyer@example.com", phone: "+919876543210" },
+    shippingAddress: { line1: "12 Main Road", city: "Jaipur", postalCode: "302001", country: "India" },
+    items: [{ productId: product.id, quantity: 2 }]
+  }), env: { DB: db } });
+  assert.equal(checkout.status, 201);
+  const order = (await checkout.json()).order;
+  assert.equal(db.orderItems.length, 1);
+  const snapshot = { ...db.orderItems[0] };
+  assert.equal(snapshot.product_name_snapshot, "Original Mouse");
+  assert.equal(snapshot.sku_snapshot, "MOUSE-OLD");
+  assert.equal(snapshot.unit_price_minor, 10000);
+  assert.equal(snapshot.quantity, 2);
+  assert.equal(snapshot.line_total_minor, 20000);
+
+  const updated = await onRequestPost({ request: req({
+    projectId: PROJECT, ownerKey: OWNER, action: "update_product", id: product.id,
+    name: "Wireless Mouse Pro", sku: "MOUSE-NEW", slug: "wireless-mouse-pro",
+    priceMinor: 19900, description: "Updated catalog description", inventoryQuantity: 3,
+    currency: "INR", isActive: true
+  }), env: { DB: db } });
+  assert.equal(updated.status, 200);
+  assert.equal((await updated.json()).product.name, "Wireless Mouse Pro");
+  assert.equal(db.products[0].price_minor, 19900);
+  assert.equal(db.products[0].sku, "MOUSE-NEW");
+  assert.deepEqual(db.orderItems[0], snapshot);
+
+  const archived = await onRequestPost({ request: req({
+    projectId: PROJECT, ownerKey: OWNER, action: "archive_product", id: product.id
+  }), env: { DB: db } });
+  assert.equal(archived.status, 200);
+  assert.deepEqual(db.orderItems[0], snapshot);
+
+  const listed = await onRequestPost({ request: req({
+    projectId: PROJECT, ownerKey: OWNER, action: "list_orders"
+  }), env: { DB: db } });
+  assert.equal(listed.status, 200);
+  const listedOrder = (await listed.json()).orders.find(item => item.id === order.id);
+  assert.ok(listedOrder);
+  assert.deepEqual(listedOrder.items[0], {
+    product_name_snapshot: "Original Mouse",
+    sku_snapshot: "MOUSE-OLD",
+    unit_price_minor: 10000,
+    quantity: 2,
+    line_total_minor: 20000
+  });
+  assert.equal(listedOrder.totalMinor, 20500);
+});
