@@ -20,7 +20,7 @@ import { auditCustomHtmlAccessibility } from "./studio/accessibility-audit.js";
 import { countUnbundledAssetReferences, countUnbundledNavigationReferences, countUnbundledStylesheetReferences, countUnbundledCssReferences, countRemovedSrcsetReferences, sanitizeImportedHtmlDocument, buildStandaloneHtmlImportWarnings } from "./studio/html-import.js";
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
-import { safeImageSource, validateImageUploadFile } from "./studio/website-images.js";
+import { safeImageSource, validateImageUploadFile, getScaledImageDimensions } from "./studio/website-images.js";
 import { renderWebsiteMediaMarkup } from "./studio/website-media-markup.js";
 import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, stableMediaId, restoreImportedMediaRights, safeVideoUrl, safeAudioUrl, safeVideoCaptionsUrl, canReuseEmbeddedImage, getEmbeddedImagePayloadSize, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite, pruneMediaFolderAssignments, pruneMediaMetadataAssignments, buildMediaRightsManifest, buildExportedMediaRightsManifest, normalizeImportedMediaRightsManifest } from "./studio/media-library.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
@@ -1161,7 +1161,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
     const title = section.title ? `<h2>${escapeHTML(section.title)}</h2>` : "";
     const content = section.content ? `<p>${escapeHTML(section.content).replace(/\n/g, "<br>")}</p>` : "";
     const imageSource = safeImageSource(section.image);
-    const image = imageSource ? `<img class="section-image" src="${escapeHTML(imageSource)}" alt="${escapeHTML(section.imageAlt || section.title || "")}">` : "";
+    const image = imageSource ? `<img class="section-image" src="${escapeHTML(imageSource)}" alt="${escapeHTML(section.imageAlt || section.title || "")}" loading="lazy" decoding="async">` : "";
     const iconSource = safeImageSource(section.iconImage);
     const icon = iconSource ? `<img class="section-icon" src="${escapeHTML(iconSource)}" alt="" aria-hidden="true">` : "";
     const media = renderWebsiteMediaMarkup(section);
@@ -1307,7 +1307,7 @@ p{font-size:18px;line-height:1.7}.cta-button,button{display:inline-block;backgro
 .article-card{border-left:4px solid ${theme.accent || "#6c5ce7"}}
 .catalog-compare-price{display:block;color:#64748b;font-size:13px;margin-top:3px}
 .catalog-action{display:inline-block;margin-top:14px;padding:9px 14px;border-radius:8px;background:${theme.accent || "#6c5ce7"};color:#fff;text-decoration:none;font-weight:700}
-.section-image{max-width:100%;max-height:420px;object-fit:cover;border-radius:12px}.section-icon{display:block;width:56px;height:56px;object-fit:contain;margin:0 auto 16px}
+.section-image{display:block;width:auto;max-width:100%;height:auto;max-height:420px;object-fit:contain;border-radius:12px}.section-icon{display:block;width:56px;height:56px;object-fit:contain;margin:0 auto 16px}
 .contact-form,.auth-form{max-width:500px;margin:25px auto;display:grid;gap:12px;text-align:left}
 .contact-form label,.auth-form label{display:grid;gap:6px;text-align:left}
 .contact-form button:disabled,.auth-form button:disabled{opacity:.6;cursor:not-allowed}
@@ -4326,10 +4326,11 @@ export default function WebsiteStudio({ onBack }) {
         });
         image.src = objectUrl;
         await loaded;
-        const scale = Math.min(1, 1400 / Math.max(image.naturalWidth, image.naturalHeight));
+        const dimensions = getScaledImageDimensions(image.naturalWidth, image.naturalHeight, 1400);
+        if (!dimensions) throw new Error("Image dimensions could not be read.");
         const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        canvas.width = dimensions.width;
+        canvas.height = dimensions.height;
         const context = canvas.getContext("2d");
         if (!context) throw new Error("Image optimization is unavailable in this browser.");
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
@@ -4417,10 +4418,11 @@ export default function WebsiteStudio({ onBack }) {
           image.src = objectUrl;
           await imageLoaded;
           const drawScaled = (maxDimension) => {
-            const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
+            const dimensions = getScaledImageDimensions(image.naturalWidth, image.naturalHeight, maxDimension);
+            if (!dimensions) throw new Error("Image dimensions could not be read.");
             const canvas = document.createElement("canvas");
-            canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-            canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+            canvas.width = dimensions.width;
+            canvas.height = dimensions.height;
             const context = canvas.getContext("2d");
             if (!context) throw new Error("Image optimization is unavailable in this browser.");
             context.drawImage(image, 0, 0, canvas.width, canvas.height);
