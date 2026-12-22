@@ -67,7 +67,7 @@ export async function onRequestPost({request,env}){
  if(!await owner(env.DB,p,clean(b.ownerKey,80),platformUser?.id||null))return send({success:false,error:"Website owner authentication failed."},401);
  if(a==="get_settings"){
   const settings=await env.DB.prepare("SELECT store_name,currency,cod_enabled,shipping_fee_minor,tax_rate_bps,tax_label,tax_shipping_enabled,low_stock_threshold FROM website_store_settings WHERE project_id=? LIMIT 1").bind(p).first();
-  return send({success:true,settings:settings||{store_name:"",currency:"INR",cod_enabled:1,shipping_fee_minor:0,tax_rate_bps:0,tax_label:"Tax",tax_shipping_enabled:0}});
+  return send({success:true,settings:settings||{store_name:"",currency:"INR",cod_enabled:1,shipping_fee_minor:0,tax_rate_bps:0,tax_label:"Tax",tax_shipping_enabled:0,low_stock_threshold:5}});
  }
  if(a==="update_settings"){
   const storeName=clean(b.storeName,120),currency=clean(b.currency||"INR",3).toUpperCase();
