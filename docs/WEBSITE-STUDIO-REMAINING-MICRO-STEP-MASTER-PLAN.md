@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (22 December 2026):** Last sequentially completed `WS-MICRO-118`; current active `WS-MICRO-119`; next unchecked `WS-MICRO-119`; plan branch `acu-master-audit-2026-12-14`. The active Website Studio feature branch is `website-studio-step1-editor-accessibility`; exact tested code HEAD `d08422c2a143d8c27e8772c2c927b414fe612041` (Actions run #3470 / `50994540916`, SUCCESS). WS-MICRO-060 through WS-MICRO-064 remain complete and sequentially passed; do not reopen them.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (22 December 2026):** Last sequentially completed `WS-MICRO-119`; current active `WS-MICRO-120`; next unchecked `WS-MICRO-120`; plan branch `acu-master-audit-2026-12-14`. The active Website Studio feature branch is `website-studio-step1-editor-accessibility`; exact tested code HEAD `630dd12c5279eaa95e14aee1de0e9a636a8cb235` (Actions run #3477 / `50995206324`, SUCCESS). WS-MICRO-060 through WS-MICRO-064 remain complete and sequentially passed; do not reopen them.
 
 **WS-MICRO-040 progress note (17 December 2026):** Static source review recorded in `docs/WEBSITE-STUDIO-KEYBOARD-NAVIGATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk` (commit `a23f21f56a715b554a1652deaac15c0726b675dd`). Native disclosure/toolbar/form controls and keyboard alternatives were inspected; actual browser Tab/Shift+Tab traversal, focus visibility, file-picker return focus and no-trap behavior have not been tested. Keep WS-MICRO-040 IN PROGRESS and do not advance the pointer until runtime evidence exists. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
@@ -188,7 +188,7 @@
 
 - [x] WS-MICRO-117 — Verify product/category create, edit, delete and image lifecycle.
 - [x] WS-MICRO-118 — Verify storefront listing, search, category filter and empty states.
-- [ ] WS-MICRO-119 — Verify cart add/remove/quantity and server-calculated totals.
+- [x] WS-MICRO-119 — Verify cart add/remove/quantity and server-calculated totals.
 - [ ] WS-MICRO-120 — Verify checkout validation and order creation with isolated test data.
 - [ ] WS-MICRO-121 — Verify order-item snapshots remain immutable after catalog edits.
 - [ ] WS-MICRO-122 — Verify COD order state transitions and authorization.
@@ -1227,3 +1227,11 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Exact tested feature-branch HEAD `d08422c2a143d8c27e8772c2c927b414fe612041`; GitHub Actions run #3470 / `50994540916`, SUCCESS; **909/909 regression tests passed**, Vite production build passed, rendered Chromium keyboard/focus/accessibility checks passed, and protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200. UI storefront wiring was source-asserted; no separate live customer storefront transaction was performed.
 - Work remained on isolated feature branch `website-studio-step1-editor-accessibility`. No Production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus eSports changes.
 - **Last sequentially completed:** `WS-MICRO-118`; **next active / unchecked:** `WS-MICRO-119` — verify cart add/remove/quantity and server-calculated totals.
+
+
+### 2026-12-22 — WS-MICRO-119 VERIFIED COMPLETE; WS-MICRO-120 NEXT
+
+- **WS-MICRO-119 — Cart add/remove/quantity and server-calculated totals:** Added accessible per-item decrease/increase/remove controls and live quantity text to the published storefront cart. Quantity cannot decrease below one through the decrement control, cannot exceed available inventory or the API's 20-item per-product limit, and cart totals are explicitly labelled estimates. Checkout sends only product IDs and quantities; regression coverage proves client-supplied price/line-total values do not override database prices, shipping/tax rules or the server-calculated order total. Success feedback displays the authoritative total returned by the server.
+- Exact tested feature-branch HEAD `630dd12c5279eaa95e14aee1de0e9a636a8cb235`; GitHub Actions run #3477 / `50995206324`, SUCCESS; **910/910 regression tests passed**, Vite production build passed, rendered Chromium keyboard/focus/accessibility checks passed, and protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200. Cart UI wiring was source-asserted and server pricing was regression-tested; no real customer order/payment was performed.
+- Work remained on isolated feature branch `website-studio-step1-editor-accessibility`. No Production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus eSports changes.
+- **Last sequentially completed:** `WS-MICRO-119`; **next active / unchecked:** `WS-MICRO-120` — verify checkout validation and order creation with isolated test data.
