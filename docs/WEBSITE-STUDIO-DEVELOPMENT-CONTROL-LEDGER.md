@@ -3779,3 +3779,10 @@ At the end of every session append:
 - Tests cover landscape/portrait scaling, small images, 1,000/400 px variants, invalid dimensions and responsive preview markup.
 - Exact tested feature-branch HEAD `6c75e094a2770859c8394388dac2bb1af1dd9e20`; GitHub Actions run #3372 / `50982083480`, job `157392327374`, completed SUCCESS. 854/854 regression tests passed; Vite production build, rendered Chromium keyboard focus-order verification and protected Cloudflare Preview smoke all passed.
 - Last sequentially completed: `WS-MICRO-099`; current active / next unchecked: `WS-MICRO-100` — verify alt text is editable, preserved and surfaced in quality checks. Feature branch only; no Production/main merge/deployment, Production D1 writes, paid services, secrets/DNS or Nexus changes.
+
+
+## WS-MICRO-100 VERIFIED COMPLETE — 2026-12-22
+- Section image alt text remains editable in the Section Editor (300-character bound), persisted through section updates and Media Library metadata synchronization, and emitted in rendered section image markup. Added `findSectionsMissingImageAltText` to centralize quality warnings for informative non-hero content images with empty/whitespace alt; decorative hero backgrounds and icon-only artwork are excluded.
+- Custom HTML image-alt findings now come only from `auditCustomHtmlAccessibility`; removed duplicate manual warning generation. Regression tests cover missing/present alt text, decorative exclusions, editor wiring and the single quality-audit path.
+- Exact tested feature-branch HEAD `ab7bd6dff8a2bc2ceb740dfad4ff0082cced0f30`; GitHub Actions run #3378 / `50982535694`, job `157393802952`, completed SUCCESS. 856/856 regression tests passed; Vite production build, rendered Chromium keyboard focus-order verification and protected Cloudflare Preview smoke all passed.
+- Last sequentially completed: `WS-MICRO-100`; current active / next unchecked: `WS-MICRO-101` — verify icon upload/URL and rendering across export. Feature branch only; no Production/main merge/deployment, Production D1 writes, paid services, secrets/DNS or Nexus changes.
