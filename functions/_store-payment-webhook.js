@@ -58,10 +58,10 @@ export async function preparePaymentWebhookEventInsert(db, {
   if (!db?.prepare || !cryptoProvider?.subtle || !cryptoProvider?.randomUUID ||
       typeof projectId !== "string" || !/^[A-Za-z0-9_-]{8,80}$/.test(projectId) ||
       typeof provider !== "string" || !/^[a-z0-9_-]{1,60}$/.test(provider) ||
-      typeof eventId !== "string" || !eventId.trim() || eventId.length > 200 ||
+      typeof eventId !== "string" || !eventId.trim() || eventId.length > 200 || /[\u0000-\u001f\u007f]/.test(eventId) ||
       typeof eventType !== "string" || !/^[a-z0-9_.-]{1,120}$/i.test(eventType) ||
       typeof rawBody !== "string" || !rawBody || rawBody.length > 1000000 ||
-      typeof receivedAt !== "string" || !receivedAt) {
+      typeof receivedAt !== "string" || !Number.isFinite(Date.parse(receivedAt))) {
     throw new TypeError("Invalid payment webhook event fixture.");
   }
   const digest = await cryptoProvider.subtle.digest("SHA-256", new TextEncoder().encode(rawBody));
