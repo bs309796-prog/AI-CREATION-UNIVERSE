@@ -709,3 +709,63 @@ test("ZIP importer removes CSS comment-obfuscated remote @import and normalizes 
   assert.ok(result.css.includes("data:image/webp;base64,"));
   assert.ok(result.warnings.some(warning => warning.includes("Remote CSS @import references were removed")));
 });
+
+
+test("ZIP validation checks the original untrusted entry name before accepting a normalized archive name", () => {
+  assert.throws(
+    () => validateWebsiteZipEntries([entry("safe.html", 10, { unsafeOriginalName: "../outside.html" })]),
+    /unsafe|traversal/i
+  );
+});
+
+test("ZIP validation accepts one .htm entry and rejects invalid size metadata", () => {
+  const result = validateWebsiteZipEntries([entry("pages/start.htm", 24)]);
+  assert.equal(result.htmlPath, "pages/start.htm");
+  assert.throws(
+    () => validateWebsiteZipEntries([entry("index.html", Number.NaN)]),
+    /missing or invalid size metadata/i
+  );
+});
+
+test("Folder import enforces per-file and aggregate size limits before reading any bytes", async () => {
+  let reads = 0;
+  const oversized = fakeFolderFile("site/index.html", "tiny");
+  oversized.size = 5 * 1024 * 1024 + 1;
+  oversized.arrayBuffer = async () => { reads += 1; return new ArrayBuffer(0); };
+  await assert.rejects(
+    () => prepareWebsiteFolderImport([oversized], { DOMParserCtor: class {} }),
+    /per-file limit/i
+  );
+  assert.equal(reads, 0);
+
+  const html = fakeFolderFile("site/index.html", "tiny");
+  const css = fakeFolderFile("site/site.css", "tiny");
+  const image = fakeFolderFile("site/hero.webp", "tiny");
+  html.size = 4 * 1024 * 1024;
+  css.size = 4 * 1024 * 1024;
+  image.size = 4 * 1024 * 1024;
+  for (const file of [html, css, image]) {
+    file.arrayBuffer = async () => { reads += 1; return new ArrayBuffer(0); };
+  }
+  await assert.rejects(
+    () => prepareWebsiteFolderImport([html, css, image], { DOMParserCtor: class {} }),
+    /10 MB safety limit/i
+  );
+  assert.equal(reads, 0);
+});
+
+test("Folder import enforces the entry-count limit before reading any bytes", async () => {
+  let reads = 0;
+  const files = [fakeFolderFile("site/index.html", "<html></html>")];
+  for (let index = 0; index < 100; index += 1) {
+    files.push(fakeFolderFile("site/assets/" + index + ".png", "x"));
+  }
+  for (const file of files) {
+    file.arrayBuffer = async () => { reads += 1; return new ArrayBuffer(0); };
+  }
+  await assert.rejects(
+    () => prepareWebsiteFolderImport(files, { DOMParserCtor: class {} }),
+    /more than 100 entries/i
+  );
+  assert.equal(reads, 0);
+});
