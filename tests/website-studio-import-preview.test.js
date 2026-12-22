@@ -80,3 +80,49 @@ test("failed standalone HTML import preserves the current project and its histor
   assert.match(catchBlock, /setMessage\(error\.message \|\| \"Could not import this HTML file\.\"\)/);
   assert.doesNotMatch(catchBlock, /replaceWebsiteAndResetHistory\(|setWebsite\(|setProjectName\(|setActivePageId\(/);
 });
+
+
+test("failed standalone HTML import records an error without replacing active project or history", () => {
+  const start = source.indexOf("const importExistingHTML = async");
+  const end = source.indexOf("const applyImportedWebsite", start);
+  const handler = source.slice(start, end);
+  const catchStart = handler.indexOf("} catch (error) {");
+  const catchEnd = handler.indexOf('event.target.value = "";', catchStart);
+  const catchBlock = handler.slice(catchStart, catchEnd);
+  assert.match(catchBlock, /diagnosticsRef\.current\?\.record\("website_import", \{ area: "import", outcome: "error"/);
+  assert.doesNotMatch(catchBlock, /replaceWebsiteAndResetHistory\(|setWebsite\(|setProjectName\(|setActivePageId\(/);
+});
+
+test("failed ZIP and folder imports record errors and never replace the active project", () => {
+  for (const [startMarker, endMarker] of [
+    ["const importExistingWebsiteZip = async", "const importExistingWebsiteFolder"],
+    ["const importExistingWebsiteFolder = async", "const exportWebsite"]
+  ]) {
+    const start = source.indexOf(startMarker);
+    const end = source.indexOf(endMarker, start + 1);
+    assert.ok(start >= 0 && end > start, startMarker + " handler must exist");
+    const handler = source.slice(start, end);
+    const catchStart = handler.indexOf("} catch (error) {");
+    const catchEnd = handler.indexOf("} finally {", catchStart);
+    const catchBlock = handler.slice(catchStart, catchEnd);
+    assert.match(catchBlock, /diagnosticsRef\.current\?\.record\("website_import", \{ area: "import", outcome: "error"/);
+    assert.doesNotMatch(catchBlock, /replaceWebsiteAndResetHistory\(|applyImportedWebsite\(|setWebsite\(/);
+  }
+});
+
+test("cancelled JSON, HTML, ZIP and folder file pickers record cancellation and preserve the active project", () => {
+  const helperStart = source.indexOf("const recordWebsiteImportCancelled");
+  const helperEnd = source.indexOf("const importProject", helperStart);
+  assert.ok(helperStart >= 0 && helperEnd > helperStart, "shared import cancellation recorder must exist");
+  const helper = source.slice(helperStart, helperEnd);
+  assert.match(helper, /record\("website_import", \{ area: "import", outcome: "cancelled"/);
+  assert.doesNotMatch(helper, /replaceWebsiteAndResetHistory\(|setWebsite\(|setProjectName\(/);
+
+  for (const buttonName of ["importProjectButtonRef", "importHtmlButtonRef", "importZipButtonRef", "importFolderButtonRef"]) {
+    const inputLine = source.split("\\n").find(line => line.includes("ref={" + buttonName.replace("ButtonRef", "Ref") + "}"));
+    assert.ok(source.includes("recordWebsiteImportCancelled();") &&
+      source.includes("onCancel={() => { recordWebsiteImportCancelled(); " + buttonName + ".current?.focus"),
+      "cancel handler must record cancellation and restore focus for " + buttonName);
+    assert.ok(inputLine || source.includes(buttonName), "picker control must remain present");
+  }
+});
