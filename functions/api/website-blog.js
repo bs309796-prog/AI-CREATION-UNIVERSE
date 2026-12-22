@@ -35,7 +35,17 @@ function safeImage(value) {
 
 function parseTags(value) {
   if (!Array.isArray(value)) return [];
-  return [...new Set(value.map(item => text(item, 40)).filter(Boolean))].slice(0, 12);
+  const seen = new Set();
+  const tags = [];
+  for (const item of value) {
+    const tag = text(item, 40);
+    const key = tag.toLocaleLowerCase();
+    if (!tag || seen.has(key)) continue;
+    seen.add(key);
+    tags.push(tag);
+    if (tags.length === 12) break;
+  }
+  return tags;
 }
 
 async function readBody(request) {
