@@ -2337,3 +2337,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Exact tested feature-branch HEAD: `3866b11c4caf394d6e889eb993ebc123f7b95ecf`; GitHub Actions run #3308 / `50729044851`, job `156538448668`, completed SUCCESS. All 11 job steps passed: dependency install, Preview provisioner syntax, regression suite, Vite production build, browser automation/Chromium setup, rendered keyboard focus-order verification, and protected Cloudflare Preview smoke test.
 - Last sequentially completed: `WS-MICRO-086`; current active / next unchecked: `WS-MICRO-087` — verify unsaved-change protection for navigation and project switch. Read the canonical plan's exact acceptance scope before implementation.
 - Feature branch only. No Production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus changes.
+
+
+## WS-MICRO-092 VERIFIED COMPLETE — 2026-12-22
+- Verified safe rejection of malformed JSON, non-object roots, oversized imports and unsupported explicit schema versions. Legacy backups without `schemaVersion` remain accepted as version 1; explicit version 1 is accepted; 0, 2, -1, string and null versions are rejected.
+- `src/studio/website-project-backup.js` centralizes schema version 1 and the 10 MiB maximum; `src/WebsiteStudio.jsx` checks file size before reading and parses before replacing editor state. Focused tests cover parser boundaries, size guard ordering and failure non-destructiveness.
+- Exact tested feature-branch HEAD `856b273f45f45c78bd22efc34fe8f884f56a45f1`; GitHub Actions run #3333 / `50976585754`, job `157374428887`, completed SUCCESS. All 11 workflow steps passed, including regression tests, production build, rendered Chromium keyboard focus order and protected Cloudflare Preview smoke.
+- Last sequentially completed: `WS-MICRO-092`; current active / next unchecked: `WS-MICRO-093` — verify standalone HTML import sanitizes scripts, frames, actions and unsafe URLs. Work remains on the isolated Website Studio feature branch; no Production/main, Production D1, paid services, secrets/DNS or Nexus changes.
