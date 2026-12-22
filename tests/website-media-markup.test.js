@@ -13,8 +13,8 @@ test("video and audio markup uses validated HTTPS sources and user-controlled pl
     videoCaptionsLanguage: "en-US",
     audioCaption: "Listen to the audio guide"
   });
-  assert.match(html, /<video controls playsinline preload="none"/);
-  assert.match(html, /<audio controls preload="none"/);
+  assert.match(html, /<video controls playsinline preload="none" referrerpolicy="no-referrer"/);
+  assert.match(html, /<audio controls preload="none" referrerpolicy="no-referrer"/);
   assert.match(html, /src="https:\/\/cdn\.example\.test\/demo\.mp4"/);
   assert.match(html, /src="https:\/\/cdn\.example\.test\/guide\.mp3"/);
   assert.match(html, /poster="https:\/\/cdn\.example\.test\/poster\.webp"/);
@@ -22,6 +22,8 @@ test("video and audio markup uses validated HTTPS sources and user-controlled pl
   assert.match(html, /<figcaption>Watch the product demo<\/figcaption>/);
   assert.match(html, /<figcaption>Listen to the audio guide<\/figcaption>/);
   assert.doesNotMatch(html, /\bautoplay\b/i);
+  assert.match(html, /preload="none"/g);
+  assert.equal((html.match(/referrerpolicy="no-referrer"/g) || []).length, 2);
 });
 
 test("video and audio markup escapes captions and rejects unsafe sources", () => {
@@ -60,4 +62,13 @@ test("video and audio markup rejects HTTP, protocol-relative and malformed URLs"
     assert.equal(renderWebsiteMediaMarkup({ videoUrl: source }), "");
     assert.equal(renderWebsiteMediaMarkup({ audioUrl: source }), "");
   }
+});
+
+
+test("editor video/audio previews also disable eager preload and referrer disclosure", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  assert.match(source, /<video controls playsInline preload="none" referrerPolicy="no-referrer"/);
+  assert.match(source, /<audio controls preload="none" referrerPolicy="no-referrer"/);
+  assert.doesNotMatch(source, /autoPlay=/);
 });
