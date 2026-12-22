@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (22 December 2026):** Last sequentially completed `WS-MICRO-128`; current active `WS-MICRO-129`; next unchecked `WS-MICRO-129`; plan branch `acu-master-audit-2026-12-14`. The active Website Studio feature branch is `website-studio-step1-editor-accessibility`; exact tested code HEAD `ea5e292ea5712b0287d073485ed48be4961f59b6` (Actions run #3549 / `51004086467`, SUCCESS). WS-MICRO-060 through WS-MICRO-064 remain complete and sequentially passed; do not reopen them.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (22 December 2026):** Last sequentially completed `WS-MICRO-129`; current active `WS-MICRO-130`; next unchecked `WS-MICRO-130`; plan branch `acu-master-audit-2026-12-14`. The active Website Studio feature branch is `website-studio-step1-editor-accessibility`; exact tested code HEAD `bba0f95c8910fc1fac1d9e4f67372161f125f72a` (Actions run #3553 / `51004517910`, SUCCESS). WS-MICRO-060 through WS-MICRO-064 remain complete and sequentially passed; do not reopen them.
 
 **WS-MICRO-040 progress note (17 December 2026):** Static source review recorded in `docs/WEBSITE-STUDIO-KEYBOARD-NAVIGATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk` (commit `a23f21f56a715b554a1652deaac15c0726b675dd`). Native disclosure/toolbar/form controls and keyboard alternatives were inspected; actual browser Tab/Shift+Tab traversal, focus visibility, file-picker return focus and no-trap behavior have not been tested. Keep WS-MICRO-040 IN PROGRESS and do not advance the pointer until runtime evidence exists. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
@@ -198,7 +198,7 @@
 - [x] WS-MICRO-126 — Verify order notifications and email content/consent behavior.
 - [x] WS-MICRO-127 — Specify gateway integration only as dormant until owner approval.
 - [x] WS-MICRO-128 — Design signed webhook verification and replay/idempotency tests without real charges.
-- [ ] WS-MICRO-129 — Specify refund/cancellation/dispute state machine without money movement.
+- [x] WS-MICRO-129 — Specify refund/cancellation/dispute state machine without money movement.
 - [ ] WS-MICRO-130 — Specify shipping/carrier integration contract and failure states.
 - [ ] WS-MICRO-131 — Specify jurisdiction-aware tax and invoice requirements; manual tax is not tax-engine completion.
 - [ ] WS-MICRO-132 — Verify Store API origin allowlist across GET/POST/OPTIONS/contact routes.
@@ -1321,3 +1321,11 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Exact tested feature-branch HEAD `ea5e292ea5712b0287d073485ed48be4961f59b6`; GitHub Actions run #3549 / `51004086467`, SUCCESS; **935/935 regression tests passed**, Vite production build passed, rendered Chromium keyboard/focus verification passed, and protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200. No gateway/provider connection, credentials, real charge/refund, production migration or payment activation occurred.
 - Work remained on isolated feature branch `website-studio-step1-editor-accessibility`. No Production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus eSports changes.
 - **Last sequentially completed:** `WS-MICRO-128`; **next active / unchecked:** `WS-MICRO-129` — specify refund/cancellation/dispute state machine without money movement.
+
+
+### 2026-12-22 — WS-MICRO-129 VERIFIED COMPLETE; WS-MICRO-130 NEXT
+
+- **WS-MICRO-129 — Refund/cancellation/dispute state machine without money movement:** Added a provider-neutral dormant design defining independent fulfilment, payment, refund and dispute states; allowed transitions and terminal states; cancellation-before/after-capture rules; partial/full refund limits and remaining refundable balance; dispute outcomes; COD-specific stock release and collection behavior; project-scoped authorization, idempotency and audit requirements. Added regression guard tests confirming these are specification-only and that no refund/dispute/payment API or money movement was introduced.
+- Exact tested feature-branch HEAD `bba0f95c8910fc1fac1d9e4f67372161f125f72a`; GitHub Actions run #3553 / `51004517910`, SUCCESS; **936/936 regression tests passed**, Vite production build passed, rendered Chromium keyboard/focus verification passed, and protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200. No payment/refund/dispute route, schema migration, provider connection, credentials or real/test-mode money movement was added.
+- Work remained on isolated feature branch `website-studio-step1-editor-accessibility`. No Production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus eSports changes.
+- **Last sequentially completed:** `WS-MICRO-129`; **next active / unchecked:** `WS-MICRO-130` — verify owner-authorized COD order cancellation/refund messaging boundaries.
