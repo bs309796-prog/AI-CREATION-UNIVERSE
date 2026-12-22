@@ -27,7 +27,11 @@ import {
   updateMediaAssetMetadataInWebsite,
   getEmbeddedImagePayloadSize,
   canReuseEmbeddedImage,
-  removeMediaAssetFromWebsite
+  removeMediaAssetFromWebsite,
+  safeMediaUrl,
+  safeVideoUrl,
+  safeAudioUrl,
+  safeVideoCaptionsUrl
 } from "../src/studio/media-library.js";
 
 const websiteStudioSource = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
