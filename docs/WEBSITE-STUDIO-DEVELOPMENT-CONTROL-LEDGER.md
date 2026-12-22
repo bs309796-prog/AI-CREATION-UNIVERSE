@@ -3931,3 +3931,10 @@ At the end of every session append:
 - Alert delivery is in-app only. UI explicitly states that no email/external notification is sent; no external provider or paid service was added.
 - Exact tested code HEAD `a4ad2453a78d0bdff371e0d7b6db38c155cd256e`; Actions #3503 / `50998270431`, SUCCESS; 923/923 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. Migration was not applied to Production.
 - **Last sequentially completed:** `WS-MICRO-124`; **next active:** `WS-MICRO-125` — store settings and tax configuration boundaries. No Production/main, external email or Nexus changes.
+
+
+## WS-MICRO-125 VERIFIED COMPLETE — 2026-12-22
+- Verified shipping fee safe-integer bounds, tax 0–10000 bps and low-stock threshold 0–100000; invalid negative, fractional, over-limit and unsafe settings are rejected. Added tax-exclusive shipping, zero-rate and 100% tax calculation cases; tax-inclusive shipping snapshot coverage remains passing.
+- Fixed Store Manager save fallback so changing another setting preserves stored shipping and tax values instead of resetting untouched fields to zero.
+- Exact tested code HEAD `103bc859ef5a8f504f430a39fd730009b702adbb`; Actions #3507 / `50998797640`, SUCCESS; 926/926 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. No Production migration/settings write.
+- **Last sequentially completed:** `WS-MICRO-125`; **next active:** `WS-MICRO-126` — order export and data privacy controls. No Production/main or Nexus changes.
