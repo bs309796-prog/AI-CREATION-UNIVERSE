@@ -3956,3 +3956,10 @@ At the end of every session append:
 - Added plain-text transactional order-confirmation and status-update email templates. Owner order list shows previews containing order/item/amount/shipping/payment details and no promotional content. Checkout and previews clearly say email delivery is not configured; **no email is sent** and no provider/paid service was added.
 - Exact tested code HEAD `91337c402bb23281b4721943d9b6362a18d507b5`; Actions #3533 / `51002126071`, SUCCESS; 931/931 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. Migration not applied to Production; no real customer order/email was sent.
 - **Last sequentially completed:** `WS-MICRO-126`; **next active:** `WS-MICRO-127` — specify gateway integration only as dormant until owner approval. No Production/main, paid email or Nexus changes.
+
+
+## WS-MICRO-127 VERIFIED COMPLETE — 2026-12-22
+- Added `docs/WEBSITE-STUDIO-PAYMENT-GATEWAY-DORMANT-SPEC.md`: provider-neutral future adapter contract, server-only secrets, hosted-checkout/PCI rules, webhook/idempotency/refund/reconciliation requirements and explicit owner-approval gates. No provider is selected or enabled.
+- Verified current checkout remains COD-only and rejects non-COD with HTTP 400. No SDK, provider account, payment-intent route, webhook route, secret, charge or refund was added.
+- Exact tested code HEAD `3a103daa5358de7e9f787136391f15036a174c3f`; Actions #3537 / `51002723461`, SUCCESS; 932/932 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. No payment provider connected or charge made.
+- **Last sequentially completed:** `WS-MICRO-127`; **next active:** `WS-MICRO-128` — signed webhook verification and replay/idempotency tests without real charges. No Production/main, paid services, gateway activation or Nexus changes.
