@@ -2442,3 +2442,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - `canReuseEmbeddedImage` exact-boundary tests cover project-wide embedded-image quota. Upload and URL intake distinguish duplicate/full-library/invalid cases; upload reports the 900 KB quota separately. The Media Library UI displays live `/50` and `/900 KB` usage.
 - Exact tested feature-branch HEAD `7a3e5bced27c922796eb7212ad4f2b4d8d65d360`; GitHub Actions run #3411 / `50985585222`, job `157403706747`, completed SUCCESS. 873/873 regression tests passed; Vite production build, rendered Chromium keyboard focus-order verification and protected Cloudflare Preview smoke all passed.
 - Last sequentially completed: `WS-MICRO-106`; current active / next unchecked: `WS-MICRO-107` — verify video/audio URL validation and supported format matrix. Feature branch only; no Production/main merge/deployment, Production D1 writes, paid services, secrets/DNS or Nexus changes.
+
+
+## WS-MICRO-107 VERIFIED COMPLETE — 2026-12-22
+- `safeVideoUrl` supports HTTPS `.mp4`, `.webm`, `.ogv`, `.mov`, `.m4v`; `safeAudioUrl` supports HTTPS `.mp3`, `.m4a`, `.aac`, `.wav`, `.ogg`, `.oga`, `.opus`, `.flac`. Both reject non-HTTPS, credentialed, unsupported/extensionless and overlong URLs. `.vtt` captions are separately validated.
+- HTML import now uses video/audio-specific validators for `<video>`, `<audio>` and nested `<source>` elements; safe posters remain image URLs, unsupported media sources are stripped and counted for import warnings. UI messages list supported extensions.
+- Exact tested feature-branch HEAD `0a05a0ddfda227569f0ada087fc7e0f086e5ce3a`; GitHub Actions run #3420 / `50986269306`, job `157405880926`, completed SUCCESS. 878/878 regression tests passed; Vite production build, rendered Chromium keyboard focus-order verification and protected Cloudflare Preview smoke all passed.
+- Last sequentially completed: `WS-MICRO-107`; current active / next unchecked: `WS-MICRO-108` — verify media playback controls, preload behavior and referrer privacy. Feature branch only; no Production/main merge/deployment, Production D1 writes, paid services, secrets/DNS or Nexus changes.
