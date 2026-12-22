@@ -72,7 +72,14 @@ function mock(ownerHash, verifiedOrigin = "") {
                 const order = orders.find(item => item.id === id && item.project_id === project_id && item.status === expected_status);
                 if (!order) return { meta: { changes: 0 } };
                 if (db.forceOrderStatusConflict) { db.forceOrderStatusConflict = false; Object.assign(order, { status: "processing" }); return { meta: { changes: 0 } }; }
+                const previousStatus = order.status;
                 Object.assign(order, { status, updated_at });
+                if (status === "cancelled" && previousStatus !== "cancelled") {
+                  for (const line of orderItems.filter(item => item.order_id === id && item.project_id === project_id)) {
+                    const product = products.find(item => item.id === line.product_id && item.project_id === project_id);
+                    if (product && product.inventory_quantity != null) product.inventory_quantity += line.quantity;
+                  }
+                }
                 return { meta: { changes: 1 } };
               }
               if (query.startsWith("UPDATE website_store_orders SET payment_status=")) {
@@ -774,4 +781,57 @@ test("COD order compare-and-set conflicts return 409 instead of overwriting conc
   const retry = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "mark_order_paid", id: "order-race-02" }), env: { DB: db } });
   assert.equal(retry.status, 200);
   assert.equal((await retry.json()).alreadyPaid, true);
+});
+
+
+test("concurrent COD checkouts cannot oversell stock and failed atomic batches leave no partial order", async () => {
+  const db = mock(null);
+  db.products.push({ id: "product-stock-01", project_id: PROJECT, sku: "STOCK-1", name: "Limited Mouse", price_minor: 10000, currency: "INR", inventory_quantity: 3, is_active: 1 });
+  db.holdCheckoutReads(2);
+  const payload = {
+    projectId: PROJECT, action: "place_order", paymentMethod: "cash_on_delivery",
+    customer: { name: "Buyer", email: "buyer@example.com", phone: "+919876543210" },
+    shippingAddress: { line1: "12 Main Road", city: "Jaipur", postalCode: "302001", country: "India" },
+    items: [{ productId: "product-stock-01", quantity: 2 }]
+  };
+  const [first, second] = await Promise.all([
+    onRequestPost({ request: req(payload), env: { DB: db } }),
+    onRequestPost({ request: req(payload), env: { DB: db } })
+  ]);
+  assert.deepEqual([first.status, second.status].sort((a, b) => a - b), [201, 409]);
+  assert.equal(db.products[0].inventory_quantity, 1);
+  assert.equal(db.orders.length, 1);
+  assert.equal(db.orderItems.length, 1);
+  assert.equal(db.orders[0].total_minor, 20500);
+});
+
+test("cancelling a placed COD order releases its reserved stock exactly once", async () => {
+  const db = mock(await hash(OWNER));
+  db.products.push({ id: "product-stock-02", project_id: PROJECT, sku: "STOCK-2", name: "Stocked Mouse", price_minor: 10000, currency: "INR", inventory_quantity: 5, is_active: 1 });
+  const checkout = await onRequestPost({ request: req({
+    projectId: PROJECT, action: "place_order", paymentMethod: "cash_on_delivery",
+    customer: { name: "Buyer", email: "buyer@example.com", phone: "+919876543210" },
+    shippingAddress: { line1: "12 Main Road", city: "Jaipur", postalCode: "302001", country: "India" },
+    items: [{ productId: "product-stock-02", quantity: 2 }]
+  }), env: { DB: db } });
+  assert.equal(checkout.status, 201);
+  const orderId = (await checkout.json()).order.id;
+  assert.equal(db.products[0].inventory_quantity, 3);
+  const cancelled = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "update_order_status", id: orderId, status: "cancelled" }), env: { DB: db } });
+  assert.equal(cancelled.status, 200);
+  assert.equal(db.products[0].inventory_quantity, 5);
+  const repeated = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "update_order_status", id: orderId, status: "cancelled" }), env: { DB: db } });
+  assert.equal(repeated.status, 409);
+  assert.equal(db.products[0].inventory_quantity, 5);
+});
+
+test("Store migration defines atomic stock guard, reservation and one-time cancellation release triggers", async () => {
+  const migration = await readFile(new URL("../migrations/0013_website_storefront.sql", import.meta.url), "utf8");
+  assert.match(migration, /website_store_order_item_stock_guard BEFORE INSERT/);
+  assert.match(migration, /inventory_quantity>=NEW\\.quantity/);
+  assert.match(migration, /website_store_order_item_reserve_stock AFTER INSERT/);
+  assert.match(migration, /inventory_quantity=inventory_quantity-NEW\\.quantity/);
+  assert.match(migration, /website_store_order_cancel_restock AFTER UPDATE OF status/);
+  assert.match(migration, /NEW\\.status='cancelled' AND OLD\\.status<>'cancelled'/);
+  assert.match(migration, /inventory_quantity=inventory_quantity\\+\\(SELECT COALESCE\\(SUM\\(oi\\.quantity\\)/);
 });
