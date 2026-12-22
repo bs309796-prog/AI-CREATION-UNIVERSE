@@ -111,5 +111,6 @@ test("embedded font payload byte calculation enforces the raw per-font limit", (
   assert.equal(getEmbeddedFontByteLength(makeUrl(120 * 1024)), 120 * 1024);
   assert.equal(getEmbeddedFontByteLength(makeUrl(120 * 1024 + 1)), 120 * 1024 + 1);
   assert.equal(getEmbeddedFontByteLength("data:font/woff2;base64,%%%"), null);
+  assert.equal(getEmbeddedFontByteLength("data:font/woff2;base64,AAAAA"), null);
   assert.equal(getEmbeddedFontByteLength("https://cdn.example.test/font.woff2"), null);
 });
