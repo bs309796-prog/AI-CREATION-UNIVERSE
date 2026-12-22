@@ -6,7 +6,7 @@ test("slug generation normalizes Unicode, punctuation and repeated separators", 
   assert.equal(createBlogSlug("  Café & AI: 2026! "), "cafe-ai-2026");
   assert.equal(createBlogSlug("नमस्ते"), "");
   assert.equal(createBlogSlug("A---B___C"), "a-b-c");
-  assert.equal(createBlogSlug("x".repeat(220)).length, 180);
+  assert.equal(createBlogSlug("x".repeat(220)).length, 100);
 });
 
 test("post payload requires a title and creates a slug when omitted", () => {
@@ -30,5 +30,21 @@ test("post payload trims metadata and caps tag count", () => {
   assert.equal(result.payload.title, "Hello");
   assert.equal(result.payload.authorName, "Author");
   assert.equal(result.payload.excerpt, "Summary");
-  assert.equal(result.payload.tags.length, 20);
+  assert.equal(result.payload.tags.length, 12);
+});
+
+
+test("post payload deduplicates tags case-insensitively and matches the API tag limit", () => {
+  const result = prepareBlogPostPayload({
+    title: "Tag Test",
+    tags: [" News ", "news", "Guides", "NEWS", "Updates", "Web", "Design", "AI", "Tips", "Jobs", "Career", "Studio", "Extra"]
+  });
+  assert.deepEqual(result.payload.tags, [
+    "News", "Guides", "Updates", "Web", "Design", "AI", "Tips", "Jobs", "Career", "Studio", "Extra"
+  ]);
+});
+
+test("post slug normalization matches the API 100-character boundary", () => {
+  const result = prepareBlogPostPayload({ title: "Valid title", slug: "x".repeat(140) });
+  assert.equal(result.payload.slug.length, 100);
 });
