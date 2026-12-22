@@ -61,9 +61,9 @@ Append one record per independently completed substep with: permanent WS task ID
 
 ## 6. Current resume pointer
 
-**Resume from:** `website-studio-step1-editor-accessibility`, after `WS-MICRO-119` VERIFIED COMPLETE. Keep Website Studio Step 1 ACTIVE.  
-**Latest sequentially completed:** `WS-MICRO-119`; exact tested code HEAD `630dd12c5279eaa95e14aee1de0e9a636a8cb235`; Actions run #3477 / `50995206324`, SUCCESS; 910/910 tests passed, Vite production build passed, rendered Chromium keyboard/focus/accessibility checks passed, protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200.  
-**Next:** `WS-MICRO-120` — verify checkout validation and order creation with isolated test data.  
+**Resume from:** `website-studio-step1-editor-accessibility`, after `WS-MICRO-120` VERIFIED COMPLETE. Keep Website Studio Step 1 ACTIVE.  
+**Latest sequentially completed:** `WS-MICRO-120`; exact tested code HEAD `78eff191b88ec35be209e4f9de8f037642509c0e`; Actions run #3480 / `50995586890`, SUCCESS; 913/913 tests passed, Vite production build passed, rendered Chromium keyboard/focus/accessibility checks passed, protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200.  
+**Next:** `WS-MICRO-121` — verify order-item snapshots remain immutable after catalog edits.  
 **Safety:** no Production/main merge or deployment, no Production D1 writes, no secrets/DNS changes, no paid services or billable resource activation, and no Nexus eSports changes.  
 **Never restart from 0 or mislabel historical 437/437 as current progress.**
 
@@ -2508,3 +2508,9 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Published cart has accessible decrease/increase/remove controls and live quantity display. Per-product quantity is capped by stock and 20; estimated client totals are clearly labelled. Checkout sends product IDs/quantities only; tests verify deliberately falsified client prices are ignored and database price, shipping and tax rules determine the final order total. Success feedback uses the server-returned total.
 - Exact tested code HEAD `630dd12c5279eaa95e14aee1de0e9a636a8cb235`; Actions #3477 / `50995206324`, SUCCESS; 910/910 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. No real customer order/payment was performed.
 - Last sequentially completed: `WS-MICRO-119`; next: `WS-MICRO-120` — checkout validation and order creation with isolated test data. No Production/main or Nexus changes.
+
+
+## WS-MICRO-120 VERIFIED COMPLETE — 2026-12-22
+- Checkout regression coverage includes invalid customer/address/payment fields, empty or oversized item arrays, malformed/duplicate products, invalid/over-limit quantities, unavailable/out-of-stock products, disabled COD and currency mismatch. Failure responses do not create orders/items or decrement stock. Existing valid COD/tax tests verify successful order creation and server-calculated totals.
+- Exact tested code HEAD `78eff191b88ec35be209e4f9de8f037642509c0e`; Actions #3480 / `50995586890`, SUCCESS; 913/913 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. Tests use isolated fixtures; no real customer order/payment was performed.
+- Last sequentially completed: `WS-MICRO-120`; next: `WS-MICRO-121` — order-item snapshots remain immutable after catalog edits. No Production/main or Nexus changes.
