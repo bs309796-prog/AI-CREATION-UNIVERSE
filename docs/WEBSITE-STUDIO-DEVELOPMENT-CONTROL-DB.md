@@ -2449,3 +2449,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - HTML import now uses video/audio-specific validators for `<video>`, `<audio>` and nested `<source>` elements; safe posters remain image URLs, unsupported media sources are stripped and counted for import warnings. UI messages list supported extensions.
 - Exact tested feature-branch HEAD `0a05a0ddfda227569f0ada087fc7e0f086e5ce3a`; GitHub Actions run #3420 / `50986269306`, job `157405880926`, completed SUCCESS. 878/878 regression tests passed; Vite production build, rendered Chromium keyboard focus-order verification and protected Cloudflare Preview smoke all passed.
 - Last sequentially completed: `WS-MICRO-107`; current active / next unchecked: `WS-MICRO-108` — verify media playback controls, preload behavior and referrer privacy. Feature branch only; no Production/main merge/deployment, Production D1 writes, paid services, secrets/DNS or Nexus changes.
+
+
+## WS-MICRO-108 VERIFIED COMPLETE — 2026-12-22
+- Media Library and section editor video/audio previews use explicit user controls, `preload="none"`, no autoplay and `referrerPolicy="no-referrer"`. Generated/exported HTML video/audio markup also uses controls, no eager preload, no-referrer policy, accessible labels/captions and responsive sizing.
+- Regression tests verify both editor preview privacy/playback attributes and exported HTML media markup.
+- Exact tested feature-branch HEAD `bbac7ea003ca767e4f1ed037e5384a373d853869`; GitHub Actions run #3425 / `50986731504`, job `157407411916`, completed SUCCESS. 879/879 regression tests passed; Vite production build, rendered Chromium keyboard focus-order verification and protected Cloudflare Preview smoke all passed.
+- Last sequentially completed: `WS-MICRO-108`; current active / next unchecked: `WS-MICRO-109` — verify captions/transcripts and accessibility guidance for audio/video. Feature branch only; no Production/main merge/deployment, Production D1 writes, paid services, secrets/DNS or Nexus changes.
