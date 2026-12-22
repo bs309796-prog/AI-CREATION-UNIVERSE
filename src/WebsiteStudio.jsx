@@ -2228,7 +2228,7 @@ export default function WebsiteStudio({ onBack }) {
     finally { setStoreLoading(false); }
   };
   const saveStoreSettings = async () => {
-    const fee = Number(storeSettings.shipping_fee_major || 0);
+    const fee = Number(storeSettings.shipping_fee_major ?? (Number(storeSettings.shipping_fee_minor || 0) / 100));
     const taxRate = Number(storeSettings.tax_rate_percent ?? (Number(storeSettings.tax_rate_bps || 0) / 100));
     const lowStockThreshold = Number(storeSettings.low_stock_threshold ?? 5);
     if (!Number.isFinite(fee) || fee < 0 || !Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100 || !Number.isInteger(lowStockThreshold) || lowStockThreshold < 0 || lowStockThreshold > 100000) { setMessage("Enter a valid shipping fee, tax rate and whole-number low-stock threshold from 0 to 100000."); return; }
@@ -2239,7 +2239,7 @@ export default function WebsiteStudio({ onBack }) {
         currency: storeSettings.currency || "INR",
         codEnabled: !!storeSettings.cod_enabled,
         shippingFeeMinor: Math.round(fee * 100),
-        taxRateBps: Math.round(Number(storeSettings.tax_rate_percent || 0) * 100),
+        taxRateBps: Math.round(taxRate * 100),
         taxLabel: storeSettings.tax_label || "Tax",
         taxShippingEnabled: !!storeSettings.tax_shipping_enabled,
         lowStockThreshold
