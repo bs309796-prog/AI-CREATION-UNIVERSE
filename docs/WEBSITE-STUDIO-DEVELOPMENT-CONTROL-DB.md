@@ -61,9 +61,9 @@ Append one record per independently completed substep with: permanent WS task ID
 
 ## 6. Current resume pointer
 
-**Resume from:** `website-studio-step1-editor-accessibility`, after `WS-MICRO-128` VERIFIED COMPLETE. Keep Website Studio Step 1 ACTIVE.  
-**Latest sequentially completed:** `WS-MICRO-128`; exact tested code HEAD `ea5e292ea5712b0287d073485ed48be4961f59b6`; Actions run #3549 / `51004086467`, SUCCESS; 935/935 tests passed, Vite production build passed, rendered Chromium keyboard/focus verification passed, protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200.  
-**Next:** `WS-MICRO-129` — specify refund/cancellation/dispute state machine without money movement.  
+**Resume from:** `website-studio-step1-editor-accessibility`, after `WS-MICRO-129` VERIFIED COMPLETE. Keep Website Studio Step 1 ACTIVE.  
+**Latest sequentially completed:** `WS-MICRO-129`; exact tested code HEAD `bba0f95c8910fc1fac1d9e4f67372161f125f72a`; Actions run #3553 / `51004517910`, SUCCESS; 936/936 tests passed, Vite production build passed, rendered Chromium keyboard/focus verification passed, protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200.  
+**Next:** `WS-MICRO-130` — specify shipping/carrier integration contract and failure states.  
 **Safety:** no Production/main merge or deployment, no Production D1 writes, no secrets/DNS changes, no paid services or billable resource activation, and no Nexus eSports changes.  
 **Never restart from 0 or mislabel historical 437/437 as current progress.**
 
@@ -2574,3 +2574,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - No active webhook route, gateway/provider connection or credentials; COD remains the only enabled payment method.
 - Exact tested code HEAD `ea5e292ea5712b0287d073485ed48be4961f59b6`; Actions #3549 / `51004086467`, SUCCESS; 935/935 tests, Vite build, Chromium keyboard/focus verification and protected Preview smoke passed; isolated Preview D1 health HTTP 200. No real charges/refunds, provider connection or Production migration occurred.
 - Last sequentially completed: `WS-MICRO-128`; next: `WS-MICRO-129` — specify refund/cancellation/dispute state machine without money movement. No Production/main or Nexus changes.
+
+
+## WS-MICRO-129 VERIFIED COMPLETE — 2026-12-22
+- Added dormant provider-neutral refund/cancellation/dispute state machine design: independent fulfilment/payment/refund/dispute states, allowed transitions, capture/cancellation/refund limits, dispute outcomes, COD stock/collection boundaries, project authorization, idempotency and audit rules.
+- Regression guard confirms no refund/dispute/payment API, schema migration or money movement was introduced.
+- Exact tested code HEAD `bba0f95c8910fc1fac1d9e4f67372161f125f72a`; Actions #3553 / `51004517910`, SUCCESS; 936/936 tests, Vite build, Chromium keyboard/focus verification and protected Preview smoke passed; isolated Preview D1 health HTTP 200. No provider connection, credentials or transactions.
+- Last sequentially completed: `WS-MICRO-129`; next: `WS-MICRO-130` — specify shipping/carrier integration contract and failure states. No Production/main or Nexus changes.
