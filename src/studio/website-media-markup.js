@@ -20,6 +20,10 @@ export function renderWebsiteMediaMarkup(section = {}) {
   const captionsLanguage = /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$/.test(captionsLanguageCandidate) ? captionsLanguageCandidate : "en";
   const videoCaption = escapeHTML(section.videoCaption || "");
   const audioCaption = escapeHTML(section.audioCaption || "");
+  const videoTranscript = String(section.videoTranscript || "").trim().slice(0, 10000);
+  const audioTranscript = String(section.audioTranscript || "").trim().slice(0, 10000);
+  const videoTranscriptHTML = videoTranscript ? '<details class="media-transcript"><summary>Read video transcript</summary><p>' + escapeHTML(videoTranscript).replace(/\\r\\n?/g, "\\n").replace(/\\n/g, "<br>") + "</p></details>" : "";
+  const audioTranscriptHTML = audioTranscript ? '<details class="media-transcript"><summary>Read audio transcript</summary><p>' + escapeHTML(audioTranscript).replace(/\\r\\n?/g, "\\n").replace(/\\n/g, "<br>") + "</p></details>" : "";
   const videoLabel = escapeHTML(section.videoCaption || section.title || "Video");
   const audioLabel = escapeHTML(section.audioCaption || section.title || "Audio");
   const video = videoSource
@@ -36,5 +40,5 @@ export function renderWebsiteMediaMarkup(section = {}) {
       audioLabel + '" style="display:block;width:100%"><source src="' + escapeHTML(audioSource) + '"></audio>' +
       (audioCaption ? "<figcaption>" + audioCaption + "</figcaption>" : "") + "</figure>"
     : "";
-  return video + audio;
+  return video + videoTranscriptHTML + audio + audioTranscriptHTML;
 }
