@@ -231,3 +231,72 @@ test("Blog GET and OPTIONS block Preview access to shared D1 without isolated bi
   const options = await onRequestOptions({ request: new Request(url, { method: "OPTIONS" }), env: { DB: {} } });
   assert.equal(options.status, 503);
 });
+
+
+test("Blog article lifecycle creates, edits, publishes, archives, republishes and deletes safely", async () => {
+  const db = fakeDb(await hash(OWNER));
+  const create = await onRequestPost({ request: postRequest({
+    projectId: PROJECT, ownerKey: OWNER, action: "create_post",
+    title: "Lifecycle Draft", excerpt: "First excerpt", contentMarkdown: "# Draft",
+    authorName: "Author One", tags: ["first"], status: "draft"
+  }), env: { DB: db } });
+  assert.equal(create.status, 201);
+  const draft = (await create.json()).post;
+  assert.equal(draft.status, "draft");
+  assert.equal(draft.publishedAt, null);
+
+  const adminList = await onRequestPost({ request: postRequest({
+    projectId: PROJECT, ownerKey: OWNER, action: "list"
+  }), env: { DB: db } });
+  assert.equal(adminList.status, 200);
+  assert.equal((await adminList.json()).posts[0].id, draft.id);
+
+  const edit = await onRequestPost({ request: postRequest({
+    projectId: PROJECT, ownerKey: OWNER, action: "update_post", id: draft.id,
+    title: "Edited Lifecycle Article", excerpt: "Updated excerpt",
+    contentMarkdown: "# Updated", authorName: "Author Two", tags: ["updated"]
+  }), env: { DB: db } });
+  assert.equal(edit.status, 200);
+  const edited = (await edit.json()).post;
+  assert.equal(edited.title, "Edited Lifecycle Article");
+  assert.equal(edited.contentMarkdown, "# Updated");
+  assert.equal(edited.status, "draft");
+
+  const publish = await onRequestPost({ request: postRequest({
+    projectId: PROJECT, ownerKey: OWNER, action: "update_post", id: draft.id, status: "published"
+  }), env: { DB: db } });
+  assert.equal(publish.status, 200);
+  const publishedAt = (await publish.json()).post.publishedAt;
+  assert.ok(publishedAt);
+  const publicList = await onRequestGet({
+    request: new Request("https://site.test/api/website-blog?projectId=" + PROJECT),
+    env: { DB: db }
+  });
+  assert.equal((await publicList.json()).posts.length, 1);
+
+  const archive = await onRequestPost({ request: postRequest({
+    projectId: PROJECT, ownerKey: OWNER, action: "update_post", id: draft.id, status: "archived"
+  }), env: { DB: db } });
+  assert.equal(archive.status, 200);
+  assert.equal((await archive.json()).post.publishedAt, null);
+  const hidden = await onRequestGet({
+    request: new Request("https://site.test/api/website-blog?projectId=" + PROJECT),
+    env: { DB: db }
+  });
+  assert.equal((await hidden.json()).posts.length, 0);
+
+  const republish = await onRequestPost({ request: postRequest({
+    projectId: PROJECT, ownerKey: OWNER, action: "update_post", id: draft.id, status: "published"
+  }), env: { DB: db } });
+  assert.equal(republish.status, 200);
+  assert.ok((await republish.json()).post.publishedAt);
+
+  const remove = await onRequestPost({ request: postRequest({
+    projectId: PROJECT, ownerKey: OWNER, action: "delete_post", id: draft.id
+  }), env: { DB: db } });
+  assert.equal(remove.status, 200);
+  const gone = await onRequestPost({ request: postRequest({
+    projectId: PROJECT, ownerKey: OWNER, action: "update_post", id: draft.id, title: "Missing"
+  }), env: { DB: db } });
+  assert.equal(gone.status, 404);
+});
