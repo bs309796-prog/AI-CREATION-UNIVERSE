@@ -482,3 +482,25 @@ test("Store Manager exposes product image editing, update, archive and category 
   assert.ok(source.includes('storeRequest("delete_category", { id })'), "category deletion should use the owner API");
   assert.ok(source.includes("Products in it will remain in the store but become uncategorized."), "category deletion should preserve products");
 });
+
+test("published storefront exposes accessible search, category filtering, server refresh and explicit empty/error states", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  const start = source.indexOf("function buildPublicCatalogBootstrap(");
+  const end = source.indexOf("function ", start + 10);
+  assert.ok(start >= 0 && end > start, "public catalog bootstrap should exist as a separate renderer helper");
+  const bootstrap = source.slice(start, end);
+  assert.match(bootstrap, /data-acu-catalog="products"/);
+  assert.match(bootstrap, /isPreviewDocument \|\| !page\.sections\.some/);
+  assert.match(bootstrap, /setAttribute\("aria-label","Search products"\)/);
+  assert.match(bootstrap, /setAttribute\("aria-label","Filter products by category"\)/);
+  assert.match(bootstrap, /params\.set\("search",search\.value\.trim\(\)\)/);
+  assert.match(bootstrap, /params\.set\("categoryId",category\.value\)/);
+  assert.match(bootstrap, /No products are currently available\./);
+  assert.match(bootstrap, /No products match your filters\./);
+  assert.match(bootstrap, /setAttribute\("aria-live","polite"\)/);
+  assert.match(bootstrap, /data-acu-catalog-error/);
+  assert.match(bootstrap, /requestVersion/);
+  assert.match(bootstrap, /!settings\.cod_enabled/);
+  assert.doesNotMatch(bootstrap, /!storeSettings\.cod_enabled/);
+  assert.match(bootstrap, /img\.loading="lazy"/);
+});
