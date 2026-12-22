@@ -1111,3 +1111,79 @@ test("rights status and metadata controls expose all supported license choices a
   assert.match(ui, /aria-label="Media license URL"/);
   assert.match(ui, /aria-label="Original media source URL"/);
 });
+
+
+test("orphan cleanup retains every media asset still referenced by pages, sections, favicon, fonts and library", () => {
+  const hero = "https://cdn.example.test/hero.webp";
+  const social = "https://cdn.example.test/social.webp";
+  const icon = "https://cdn.example.test/icon.webp";
+  const video = "https://cdn.example.test/demo.mp4";
+  const audio = "https://cdn.example.test/demo.mp3";
+  const favicon = "https://cdn.example.test/favicon.webp";
+  const fontData = "data:font/woff2;base64,AA==";
+  const website = {
+    name: "Lifecycle fixture",
+    pages: [{ id: "home", title: "Home", socialImageUrl: social, sections: [
+      { id: "hero", title: "Hero", image: hero, iconImage: icon, videoUrl: video, audioUrl: audio }
+    ] }],
+    seo: { faviconUrl: favicon },
+    customFonts: [{ id: "font-1", name: "Brand font", dataUrl: fontData }],
+    mediaLibraryAssets: [image("library-1", "Library image")],
+    mediaFolders: {}, mediaMetadata: {}, theme: {}
+  };
+  const catalog = collectWebsiteMediaAssets(website);
+  const liveIds = new Set(catalog.map(asset => asset.id));
+  assert.equal(catalog.length, 7);
+  for (const source of [hero, social, icon, video, audio, favicon, fontData, website.mediaLibraryAssets[0].source]) {
+    assert.ok(catalog.some(asset => asset.source === source), "retained referenced source: " + source);
+  }
+  const heroId = stableMediaId("image", hero);
+  const staleId = "orphan-metadata";
+  const folders = { [heroId]: "Campaigns", [staleId]: "Old folder" };
+  const metadata = {
+    [heroId]: { rightsStatus: "owned", attribution: "Owner" },
+    [staleId]: { rightsStatus: "cc-by", attribution: "Old creator" }
+  };
+  assert.deepEqual(pruneMediaFolderAssignments(folders, catalog), { [heroId]: "Campaigns" });
+  assert.deepEqual(pruneMediaMetadataAssignments(metadata, catalog), {
+    [heroId]: { rightsStatus: "owned", attribution: "Owner" }
+  });
+  assert.equal(collectWebsiteMediaAssets(website).length, 7);
+});
+
+test("private backup round-trip preserves referenced media, rights metadata and original manifest before orphan pruning", async () => {
+  const { serializeWebsiteProjectBackup, parseWebsiteProjectBackup } =
+    await import("../src/studio/website-project-backup.js");
+  const source = "data:image/webp;base64,AQID";
+  const id = stableMediaId("image", source);
+  const manifest = [
+    "MEDIA RIGHTS & ATTRIBUTION RECORD", "",
+    "Asset ID: " + id, "Asset: Backup hero", "Type: image",
+    "Rights status: cc-by", "Attribution: Backup creator",
+    "License terms: https://creativecommons.org/licenses/by/4.0/", ""
+  ].join("\n");
+  const project = {
+    projectId: "project-backup-1",
+    pages: [{ id: "home", title: "Home", sections: [{ id: "hero", image: source }] }],
+    mediaLibraryAssets: [{ id, name: "Backup hero", type: "image", source, folder: "Brand", alt: "Hero" }],
+    mediaFolders: { [id]: "Brand", orphan: "Stale" },
+    mediaMetadata: {
+      [id]: { rightsStatus: "cc-by", attribution: "Backup creator", licenseUrl: "https://creativecommons.org/licenses/by/4.0/" },
+      orphan: { rightsStatus: "owned" }
+    },
+    importedMediaRightsManifest: manifest,
+    seo: {}, customFonts: [], theme: {}
+  };
+  const restored = parseWebsiteProjectBackup(serializeWebsiteProjectBackup(project));
+  assert.deepEqual(restored, project);
+  const normalizedAssets = normalizeMediaLibraryAssets(restored.mediaLibraryAssets);
+  const catalog = collectWebsiteMediaAssets({ ...restored, mediaLibraryAssets: normalizedAssets });
+  const liveFolders = pruneMediaFolderAssignments(restored.mediaFolders, catalog);
+  const liveMetadata = pruneMediaMetadataAssignments(restored.mediaMetadata, catalog);
+  assert.equal(catalog.some(asset => asset.source === source), true);
+  assert.deepEqual(liveFolders, { [id]: "Brand" });
+  assert.deepEqual(liveMetadata, {
+    [id]: { rightsStatus: "cc-by", attribution: "Backup creator", licenseUrl: "https://creativecommons.org/licenses/by/4.0/" }
+  });
+  assert.equal(restored.importedMediaRightsManifest, manifest);
+});
