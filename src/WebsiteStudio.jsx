@@ -1,4 +1,5 @@
 import { getPlatformAuthHeaders } from "./platform-auth-client.js";
+import { serializeWebsiteProjectBackup, parseWebsiteProjectBackup } from "./studio/website-project-backup.js";
 import { getOwnerCredential, hasOwnerCredential } from "./studio/owner-credential-vault.js";
 import { verifyAndCacheOwnerCredential } from "./studio/owner-credential-session.js";
 import { loadCloudProjectWithSessionCredential } from "./studio/cloud-project-session-load.js";
@@ -3708,7 +3709,7 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const downloadPrivateBackup = () => {
-    const blob = new Blob([JSON.stringify(website, null, 2)], { type: "application/json" });
+    const blob = new Blob([serializeWebsiteProjectBackup(website)], { type: "application/json" });
     triggerBlobDownload(blob, `${slugify(website.name)}-PRIVATE-project-backup.json`, {
       documentRef: document,
       urlApi: URL,
@@ -4016,7 +4017,7 @@ export default function WebsiteStudio({ onBack }) {
       if (file.size > 10 * 1024 * 1024) {
         throw new Error("Project file is larger than 10 MB.");
       }
-      const rawProject = JSON.parse(await file.text());
+      const rawProject = parseWebsiteProjectBackup(await file.text());
       if (!rawProject || typeof rawProject !== "object" ||
           typeof rawProject.projectId !== "string" ||
           !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(rawProject.projectId) ||
