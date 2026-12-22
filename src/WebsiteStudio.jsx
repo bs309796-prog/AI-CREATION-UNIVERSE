@@ -823,8 +823,8 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
    const decrease=node("button","−");decrease.type="button";decrease.setAttribute("aria-label","Decrease "+item.product.name+" quantity");decrease.disabled=item.quantity<=1;
    decrease.addEventListener("click",()=>{const current=cart.get(id);if(!current||current.quantity<=1)return;current.quantity-=1;renderCart();});
    const quantity=node("span",String(item.quantity),"cart-quantity");quantity.setAttribute("aria-live","polite");
-   const increase=node("button","+");increase.type="button";increase.setAttribute("aria-label","Increase "+item.product.name+" quantity");increase.disabled=item.product.inventoryQuantity!=null&&item.quantity>=item.product.inventoryQuantity;
-   increase.addEventListener("click",()=>{const current=cart.get(id);if(!current)return;if(current.product.inventoryQuantity!=null&&current.quantity>=current.product.inventoryQuantity){statusNode.textContent="Not enough stock.";return;}current.quantity+=1;renderCart();});
+   const increase=node("button","+");increase.type="button";increase.setAttribute("aria-label","Increase "+item.product.name+" quantity");increase.disabled=item.quantity>=20||(item.product.inventoryQuantity!=null&&item.quantity>=item.product.inventoryQuantity);
+   increase.addEventListener("click",()=>{const current=cart.get(id);if(!current)return;if(current.quantity>=20){statusNode.textContent="Maximum quantity per product is 20.";return;}if(current.product.inventoryQuantity!=null&&current.quantity>=current.product.inventoryQuantity){statusNode.textContent="Not enough stock.";return;}current.quantity+=1;renderCart();});
    const remove=node("button","Remove");remove.type="button";remove.setAttribute("aria-label","Remove "+item.product.name+" from cart");remove.addEventListener("click",()=>{cart.delete(id);renderCart();});
    const price=node("strong",money(item.product.priceMinor*item.quantity,item.product.currency)+" ");
    const actions=document.createElement("span");actions.append(decrease,quantity,increase,price,remove);row.append(actions);itemsNode.append(row);
@@ -895,7 +895,7 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
        if(product.description)card.append(node("p",product.description));
        if(product.inventoryQuantity!=null)card.append(node("small",product.inventoryQuantity+" in stock"));
        const add=node("button","Add to Cart","catalog-action");add.type="button";add.disabled=product.inventoryQuantity===0;
-       add.addEventListener("click",()=>{const current=cart.get(product.id),quantity=(current?.quantity||0)+1;if(product.inventoryQuantity!=null&&quantity>product.inventoryQuantity){ensureCart();statusNode.textContent="Not enough stock.";return;}cart.set(product.id,{product,quantity});ensureCart();renderCart();});
+       add.addEventListener("click",()=>{const current=cart.get(product.id),quantity=(current?.quantity||0)+1;if(quantity>20){ensureCart();statusNode.textContent="Maximum quantity per product is 20.";return;}if(product.inventoryQuantity!=null&&quantity>product.inventoryQuantity){ensureCart();statusNode.textContent="Not enough stock.";return;}cart.set(product.id,{product,quantity});ensureCart();renderCart();});
        card.append(add);grid.append(card);
       }
      }catch(error){if(version!==requestVersion)return;grid.replaceChildren();status.textContent=error.message||"Store catalog unavailable.";root.setAttribute("data-acu-catalog-error",status.textContent);}
