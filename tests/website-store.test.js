@@ -1194,7 +1194,7 @@ test("Dormant webhook event insert is replay-idempotent and stores only a payloa
   const otherProvider = await preparePaymentWebhookEventInsert(db, { ...args, provider: "another-test-provider" });
   assert.equal((await otherProvider.run()).meta.changes, 1);
   await assert.rejects(() => preparePaymentWebhookEventInsert(db, { ...args, eventId: "" }), TypeError);
-  await assert.rejects(() => preparePaymentWebhookEventInsert(db, { ...args, eventId: "evt\\ninvalid" }), TypeError);
+  await assert.rejects(() => preparePaymentWebhookEventInsert(db, { ...args, eventId: "evt\ninvalid" }), TypeError);
 });
 
 test("Webhook replay ledger migration is dormant and payment API has no active webhook route", async () => {
