@@ -61,9 +61,9 @@ Append one record per independently completed substep with: permanent WS task ID
 
 ## 6. Current resume pointer
 
-**Resume from:** `website-studio-step1-editor-accessibility`, after `WS-MICRO-121` VERIFIED COMPLETE. Keep Website Studio Step 1 ACTIVE.  
-**Latest sequentially completed:** `WS-MICRO-121`; exact tested code HEAD `e711eb21fa5ab38ccff1715b79ff548e780cef73`; Actions run #3484 / `50996246644`, SUCCESS; 914/914 tests passed, Vite production build passed, rendered Chromium keyboard/focus/accessibility checks passed, protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200.  
-**Next:** `WS-MICRO-122` — verify COD order state transitions and authorization.  
+**Resume from:** `website-studio-step1-editor-accessibility`, after `WS-MICRO-122` VERIFIED COMPLETE. Keep Website Studio Step 1 ACTIVE.  
+**Latest sequentially completed:** `WS-MICRO-122`; exact tested code HEAD `1151ca9b04fbd4e6f4a9bdb536572de495295ef0`; Actions run #3488 / `50996767959`, SUCCESS; 918/918 tests passed, Vite production build passed, rendered Chromium keyboard/focus/accessibility checks passed, protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200.  
+**Next:** `WS-MICRO-123` — verify stock reservation/release behavior under concurrent checkout.  
 **Safety:** no Production/main merge or deployment, no Production D1 writes, no secrets/DNS changes, no paid services or billable resource activation, and no Nexus eSports changes.  
 **Never restart from 0 or mislabel historical 437/437 as current progress.**
 
@@ -2520,3 +2520,9 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Order lifecycle regression test creates a product and order, edits the catalog name/SKU/slug/description/price/inventory and archives the product. The original order-item name/SKU/price/quantity/line-total snapshots and original order total remain unchanged in owner order listing.
 - Exact tested code HEAD `e711eb21fa5ab38ccff1715b79ff548e780cef73`; Actions #3484 / `50996246644`, SUCCESS; 914/914 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. No real customer order/payment was performed.
 - Last sequentially completed: `WS-MICRO-121`; next: `WS-MICRO-122` — COD order state transitions and authorization. No Production/main or Nexus changes.
+
+
+## WS-MICRO-122 VERIFIED COMPLETE — 2026-12-22
+- COD state-machine tests cover valid forward transitions, cancellation before delivery, terminal-state rejection, payment remaining unpaid on delivery, post-delivery collection confirmation and idempotent repeats. Wrong Owner Key/foreign project/invalid ID/status are rejected; simulated status/payment compare-and-set races return 409 without overwriting the competing update.
+- Exact tested code HEAD `1151ca9b04fbd4e6f4a9bdb536572de495295ef0`; Actions #3488 / `50996767959`, SUCCESS; 918/918 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. No real COD collection/payment was performed.
+- Last sequentially completed: `WS-MICRO-122`; next: `WS-MICRO-123` — stock reservation/release under concurrent checkout. No Production/main or Nexus changes.
