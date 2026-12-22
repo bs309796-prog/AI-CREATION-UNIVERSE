@@ -53,23 +53,35 @@ function fakeDb(ownerHash) {
           async run() {
             if (query.startsWith("INSERT INTO website_blog_categories")) {
               const [id, project_id, name, slug, created_at, updated_at] = values;
+              if (categories.some(row => row.project_id === project_id && (row.slug === slug || row.name === name))) {
+                throw new Error("UNIQUE constraint failed: website_blog_categories.project_id, slug/name");
+              }
               categories.push({ id, project_id, name, slug, created_at, updated_at });
               return { meta: { changes: 1 } };
             }
             if (query.startsWith("UPDATE website_blog_categories")) {
               const [name, slug, updated_at, id, project_id] = values;
               const row = categories.find(x => x.id === id && x.project_id === project_id);
+              if (categories.some(item => item.id !== id && item.project_id === project_id && (item.slug === slug || item.name === name))) {
+                throw new Error("UNIQUE constraint failed: website_blog_categories.project_id, slug/name");
+              }
               if (row) Object.assign(row, { name, slug, updated_at });
               return { meta: { changes: row ? 1 : 0 } };
             }
             if (query.startsWith("INSERT INTO website_blog_posts")) {
               const [id, project_id, category_id, slug, title, excerpt, content_markdown, author_name, cover_image_url, tags_json, status, seo_title, seo_description, published_at, created_at, updated_at] = values;
+              if (posts.some(row => row.project_id === project_id && row.slug === slug)) {
+                throw new Error("UNIQUE constraint failed: website_blog_posts.project_id, slug");
+              }
               posts.push({ id, project_id, category_id, slug, title, excerpt, content_markdown, author_name, cover_image_url, tags_json, status, seo_title, seo_description, published_at, created_at, updated_at });
               return { meta: { changes: 1 } };
             }
             if (query.startsWith("UPDATE website_blog_posts")) {
               const [category_id, slug, title, excerpt, content_markdown, author_name, cover_image_url, tags_json, status, seo_title, seo_description, published_at, updated_at, id, project_id] = values;
               const row = posts.find(x => x.id === id && x.project_id === project_id);
+              if (posts.some(item => item.id !== id && item.project_id === project_id && item.slug === slug)) {
+                throw new Error("UNIQUE constraint failed: website_blog_posts.project_id, slug");
+              }
               if (row) Object.assign(row, { category_id, slug, title, excerpt, content_markdown, author_name, cover_image_url, tags_json, status, seo_title, seo_description, published_at, updated_at });
               return { meta: { changes: row ? 1 : 0 } };
             }
@@ -299,4 +311,65 @@ test("Blog article lifecycle creates, edits, publishes, archives, republishes an
     projectId: PROJECT, ownerKey: OWNER, action: "update_post", id: draft.id, title: "Missing"
   }), env: { DB: db } });
   assert.equal(gone.status, 404);
+});
+
+
+test("Blog tag normalization removes case-insensitive duplicates and respects the server limit", async () => {
+  const db = fakeDb(await hash(OWNER));
+  const response = await onRequestPost({ request: postRequest({
+    projectId: PROJECT, ownerKey: OWNER, action: "create_post", title: "Tagged Article",
+    tags: [" News ", "news", "Guides", "NEWS", "Updates", "Web", "Design", "AI", "Tips", "Jobs", "Career", "Studio", "Extra"]
+  }), env: { DB: db } });
+  assert.equal(response.status, 201);
+  assert.deepEqual((await response.json()).post.tags, [
+    "News", "Guides", "Updates", "Web", "Design", "AI", "Tips", "Jobs", "Career", "Studio", "Extra"
+  ]);
+});
+
+test("Blog category and article slugs reject duplicates within a tenant but allow another tenant", async () => {
+  const db = fakeDb(await hash(OWNER));
+  const category = await onRequestPost({ request: postRequest({
+    projectId: PROJECT, ownerKey: OWNER, action: "create_category", name: "Guides", slug: "guides"
+  }), env: { DB: db } });
+  assert.equal(category.status, 201);
+  const duplicateCategorySlug = await onRequestPost({ request: postRequest({
+    projectId: PROJECT, ownerKey: OWNER, action: "create_category", name: "How To", slug: "guides"
+  }), env: { DB: db } });
+  assert.equal(duplicateCategorySlug.status, 409);
+  const duplicateCategoryName = await onRequestPost({ request: postRequest({
+    projectId: PROJECT, ownerKey: OWNER, action: "create_category", name: "Guides", slug: "guides-two"
+  }), env: { DB: db } });
+  assert.equal(duplicateCategoryName.status, 409);
+
+  const first = await onRequestPost({ request: postRequest({
+    projectId: PROJECT, ownerKey: OWNER, action: "create_post", title: "First", slug: "shared-slug"
+  }), env: { DB: db } });
+  assert.equal(first.status, 201);
+  const duplicatePostSlug = await onRequestPost({ request: postRequest({
+    projectId: PROJECT, ownerKey: OWNER, action: "create_post", title: "Second", slug: "shared-slug"
+  }), env: { DB: db } });
+  assert.equal(duplicatePostSlug.status, 409);
+
+  const otherProject = "223e4567-e89b-42d3-a456-426614174000";
+  const otherTenantSameSlug = await onRequestPost({ request: postRequest({
+    projectId: otherProject, ownerKey: OWNER, action: "create_post", title: "Other tenant", slug: "shared-slug"
+  }), env: { DB: db } });
+  assert.equal(otherTenantSameSlug.status, 401);
+});
+
+test("Blog slug updates reject collisions without changing the existing article", async () => {
+  const db = fakeDb(await hash(OWNER));
+  const first = await onRequestPost({ request: postRequest({
+    projectId: PROJECT, ownerKey: OWNER, action: "create_post", title: "Alpha Article"
+  }), env: { DB: db } });
+  const second = await onRequestPost({ request: postRequest({
+    projectId: PROJECT, ownerKey: OWNER, action: "create_post", title: "Beta Article"
+  }), env: { DB: db } });
+  const firstPost = (await first.json()).post;
+  const secondPost = (await second.json()).post;
+  const collision = await onRequestPost({ request: postRequest({
+    projectId: PROJECT, ownerKey: OWNER, action: "update_post", id: secondPost.id, slug: firstPost.slug
+  }), env: { DB: db } });
+  assert.equal(collision.status, 409);
+  assert.equal(db.posts.find(post => post.id === secondPost.id).slug, "beta-article");
 });
