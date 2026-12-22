@@ -1022,3 +1022,38 @@ test("normalizing a project media library never retains more than 50 standalone 
   assert.equal(normalized[0].id, "stored-0");
   assert.equal(normalized[49].id, "stored-49");
 });
+
+
+test("video/audio URL validators enforce the supported HTTPS extension matrix", () => {
+  for (const extension of ["mp4", "webm", "ogv", "mov", "m4v"]) {
+    assert.ok(safeVideoUrl("https://cdn.example.test/video." + extension + "?token=ok"), extension);
+  }
+  for (const extension of ["mp3", "m4a", "aac", "wav", "ogg", "oga", "opus", "flac"]) {
+    assert.ok(safeAudioUrl("https://cdn.example.test/audio." + extension + "#play"), extension);
+  }
+  assert.equal(safeVideoUrl("https://cdn.example.test/video.avi"), "");
+  assert.equal(safeVideoUrl("https://cdn.example.test/video.mkv"), "");
+  assert.equal(safeVideoUrl("https://cdn.example.test/video"), "");
+  assert.equal(safeAudioUrl("https://cdn.example.test/audio.wma"), "");
+  assert.equal(safeAudioUrl("https://cdn.example.test/audio.aiff"), "");
+  assert.equal(safeAudioUrl("https://cdn.example.test/audio"), "");
+  for (const unsafe of [
+    "http://cdn.example.test/video.mp4",
+    "javascript:alert(1)",
+    "https://user:pass@cdn.example.test/video.mp4",
+    "https://" + "a".repeat(2050) + ".mp4"
+  ]) {
+    assert.equal(safeVideoUrl(unsafe), "");
+    assert.equal(safeAudioUrl(unsafe), "");
+  }
+  assert.equal(safeMediaUrl("https://cdn.example.test/media"), "https://cdn.example.test/media");
+  assert.ok(safeVideoCaptionsUrl("https://cdn.example.test/captions.vtt"));
+  assert.equal(safeVideoCaptionsUrl("https://cdn.example.test/captions.srt"), "");
+});
+
+test("Media Library rejects unsupported video/audio assets before catalog insertion", () => {
+  assert.equal(normalizeMediaAsset({ id: "bad-video", name: "Bad", type: "video", source: "https://cdn.example.test/movie.mkv" }), null);
+  assert.equal(normalizeMediaAsset({ id: "bad-audio", name: "Bad", type: "audio", source: "https://cdn.example.test/song.wma" }), null);
+  assert.equal(normalizeMediaAsset({ id: "good-video", name: "Good", type: "video", source: "https://cdn.example.test/movie.webm" })?.type, "video");
+  assert.equal(normalizeMediaAsset({ id: "good-audio", name: "Good", type: "audio", source: "https://cdn.example.test/song.flac" })?.type, "audio");
+});
