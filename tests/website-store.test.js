@@ -486,7 +486,7 @@ test("Store Manager exposes product image editing, update, archive and category 
 test("published storefront exposes accessible search, category filtering, server refresh and explicit empty/error states", async () => {
   const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
   const start = source.indexOf("function buildPublicCatalogBootstrap(");
-  const end = source.indexOf("\nfunction appendInline(parent,source){", start);
+  const end = source.indexOf("\n function appendInline(parent,source){", start);
   assert.ok(start >= 0 && end > start, "public catalog bootstrap should exist as a separate renderer helper");
   const bootstrap = source.slice(start, end);
   assert.match(bootstrap, /data-acu-catalog="products"/);
