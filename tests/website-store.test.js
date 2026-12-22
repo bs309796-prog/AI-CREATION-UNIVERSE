@@ -865,17 +865,16 @@ test("Store low-stock threshold settings default, persist and reject invalid val
 
 test("Store Manager delivers accessible in-app low-stock alerts and refreshes after stock-restoring order changes", async () => {
   const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
-  assert.match(source, /lowStockProducts = storeProducts\\.filter/);
-  assert.match(source, /product\\.isActive && product\\.inventoryQuantity != null/);
-  assert.match(source, /Number\\(product\\.inventoryQuantity\\) <= Number\\(storeSettings\\.low_stock_threshold \\?\\? 5\\)/);
-  assert.match(source, /ws-store-low-stock-threshold/);
-  assert.match(source, /Low-stock alerts \\(/);
-  assert.match(source, /data-low-stock-alert-count=\\{lowStockProducts\\.length\\}/);
-  assert.match(source, /aria-live="polite" aria-atomic="true"/);
-  assert.match(source, /No active products are at or below the low-stock threshold/);
-  assert.match(source, /No email or external notification is sent\\./);
-  assert.match(source, /storeRequest\\("list_orders"\\), storeRequest\\("list_products"\\)/);
+  assert.ok(source.includes("const lowStockProducts = storeProducts.filter(product => product.isActive && product.inventoryQuantity != null"));
+  assert.ok(source.includes("Number(product.inventoryQuantity) <= Number(storeSettings.low_stock_threshold ?? 5)"));
+  assert.ok(source.includes('id="ws-store-low-stock-threshold"'));
+  assert.ok(source.includes("Low-stock alerts ("));
+  assert.ok(source.includes("data-low-stock-alert-count={lowStockProducts.length}"));
+  assert.ok(source.includes('aria-live="polite" aria-atomic="true"'));
+  assert.ok(source.includes("No active products are at or below the low-stock threshold"));
+  assert.ok(source.includes("No email or external notification is sent."));
+  assert.ok(source.includes('storeRequest("list_orders"), storeRequest("list_products")'));
   const migration = await readFile(new URL("../migrations/0018_website_store_low_stock_threshold.sql", import.meta.url), "utf8");
-  assert.match(migration, /ADD COLUMN low_stock_threshold INTEGER NOT NULL DEFAULT 5/);
-  assert.match(migration, /CHECK\\(low_stock_threshold BETWEEN 0 AND 100000\\)/);
+  assert.ok(migration.includes("ADD COLUMN low_stock_threshold INTEGER NOT NULL DEFAULT 5"));
+  assert.ok(migration.includes("CHECK(low_stock_threshold BETWEEN 0 AND 100000)"));
 });
