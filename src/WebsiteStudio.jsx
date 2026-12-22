@@ -2236,7 +2236,7 @@ export default function WebsiteStudio({ onBack }) {
     setStoreLoading(true);
     try {
       const [p, cats, orders, settings] = await Promise.all([storeRequest("list_products"), storeRequest("list_categories"), storeRequest("list_orders"), storeRequest("get_settings")]);
-      setStoreProducts(p.products || []); setStoreCategories(cats.categories || []); setStoreOrders(orders.orders || []); setStoreSettings(settings.settings || { store_name: "", currency: "INR", cod_enabled: 1, shipping_fee_minor: 0, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0, low_stock_threshold: 5 });
+      setStoreProducts(p.products || []); setStoreCategories(cats.categories || []); setStoreOrders(orders.orders || []); setStoreSettings(settings.settings || { store_name: "", currency: "INR", cod_enabled: 1, shipping_fee_minor: 0, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0, low_stock_threshold: 5, terms_url: "", privacy_policy_url: "", shipping_policy_url: "", returns_policy_url: "" });
       setMessage("Store catalog and orders loaded for this website.");
     } catch (error) { setMessage(error.message || "Could not load Store Manager."); }
     finally { setStoreLoading(false); }
