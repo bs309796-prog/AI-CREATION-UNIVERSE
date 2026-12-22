@@ -57,6 +57,7 @@ function mock(ownerHash, verifiedOrigin = "") {
               }
               if (query.includes("SELECT id FROM website_store_categories")) return categories.find(item => item.id === values[0] && item.project_id === values[1]) || null;
               if (query.includes("SELECT status,payment_status FROM website_store_orders")) return orders.find(item => item.id === values[0] && item.project_id === values[1]) || null;
+              if (query.includes("SELECT * FROM website_store_orders WHERE id")) return orders.find(item => item.id === values[0] && item.project_id === values[1]) || null;
               if (query.includes("SELECT status FROM website_store_orders")) return orders.find(item => item.id === values[0] && item.project_id === values[1]) || null;
               if (query.includes("SELECT * FROM website_store_products WHERE id")) return products.find(item => item.id === values[0] && item.project_id === values[1]) || null;
               return null;
@@ -137,8 +138,8 @@ function mock(ownerHash, verifiedOrigin = "") {
                 return { meta: { changes: 1 } };
               }
               if (query.startsWith("INSERT INTO website_store_orders")) {
-                const [id, project_id, order_number, customer_name, customer_email, customer_phone, shipping_address_json, currency, subtotal_minor, shipping_minor, tax_minor, tax_rate_bps, tax_label, total_minor, customer_note, created_at, updated_at] = values;
-                orders.push({ id, project_id, order_number, customer_name, customer_email, customer_phone, shipping_address_json, currency, subtotal_minor, shipping_minor, tax_minor, tax_rate_bps, tax_label, total_minor, payment_method: "cash_on_delivery", payment_status: "unpaid", status: "placed", customer_note, created_at, updated_at });
+                const [id, project_id, order_number, customer_name, customer_email, customer_phone, shipping_address_json, currency, subtotal_minor, shipping_minor, tax_minor, tax_rate_bps, tax_label, total_minor, customer_note, marketing_email_consent, marketing_email_consent_at, created_at, updated_at] = values;
+                orders.push({ id, project_id, order_number, customer_name, customer_email, customer_phone, shipping_address_json, currency, subtotal_minor, shipping_minor, tax_minor, tax_rate_bps, tax_label, total_minor, payment_method: "cash_on_delivery", payment_status: "unpaid", status: "placed", customer_note, marketing_email_consent, marketing_email_consent_at, created_at, updated_at });
                 return { meta: { changes: 1 } };
               }
               if (query.startsWith("INSERT INTO website_store_order_items")) {
