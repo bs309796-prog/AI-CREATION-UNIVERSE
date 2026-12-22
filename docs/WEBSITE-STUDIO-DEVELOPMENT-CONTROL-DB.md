@@ -2399,3 +2399,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Custom HTML image-alt findings now come only from `auditCustomHtmlAccessibility`; removed duplicate manual warning generation. Regression tests cover missing/present alt text, decorative exclusions, editor wiring and the single quality-audit path.
 - Exact tested feature-branch HEAD `ab7bd6dff8a2bc2ceb740dfad4ff0082cced0f30`; GitHub Actions run #3378 / `50982535694`, job `157393802952`, completed SUCCESS. 856/856 regression tests passed; Vite production build, rendered Chromium keyboard focus-order verification and protected Cloudflare Preview smoke all passed.
 - Last sequentially completed: `WS-MICRO-100`; current active / next unchecked: `WS-MICRO-101` — verify icon upload/URL and rendering across export. Feature branch only; no Production/main merge/deployment, Production D1 writes, paid services, secrets/DNS or Nexus changes.
+
+
+## WS-MICRO-101 VERIFIED COMPLETE — 2026-12-22
+- Icon uploads use shared raster MIME/signature validation for PNG/JPEG/WebP/GIF and a 120 KiB maximum. HTTPS icon URLs pass `safeImageSource` before updating the active section. Live preview and generated page HTML render icons as decorative images (`alt=""`, `aria-hidden="true"`) with contain sizing; website ZIP export uses the same `makePageHTML` renderer.
+- Added tests for icon upload MIME/size cap, safe URL intake, upload wiring, decorative preview markup and export rendering path.
+- Exact tested feature-branch HEAD `23f777486eef29e6d85ec6a783cd6a05a2b8944b`; GitHub Actions run #3382 / `50982844356`, job `157394831735`, completed SUCCESS. 858/858 regression tests passed; Vite production build, rendered Chromium keyboard focus-order verification and protected Cloudflare Preview smoke all passed.
+- Last sequentially completed: `WS-MICRO-101`; current active / next unchecked: `WS-MICRO-102` — verify font upload/embed formats and file-size restrictions. Feature branch only; no Production/main merge/deployment, Production D1 writes, paid services, secrets/DNS or Nexus changes.
