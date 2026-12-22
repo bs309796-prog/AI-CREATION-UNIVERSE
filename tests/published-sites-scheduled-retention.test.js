@@ -18,27 +18,30 @@ function makeEnv({
   const deletedKeys = [];
   const DB = {
     prepare(sql) {
-      const statement = { sql, values: [], bind(...values) { return { ...statement, values }; } };
       return {
-        ...statement,
-        async first() {
-          calls.push({ type: "first", sql, values: this.values });
-          if (sql.includes("SELECT locked_at FROM website_site_release_cleanup")) return existingLock;
-          return null;
-        },
-        async all() {
-          calls.push({ type: "all", sql, values: this.values });
-          if (sql.includes("SELECT r.project_id, r.release_id")) return { results: candidates };
-          return { results: [] };
-        },
-        async run() {
-          calls.push({ type: "run", sql, values: this.values });
-          if (sql.includes("DELETE FROM website_contact_messages")) return { meta: { changes: contactChanges } };
-          if (sql.includes("INSERT OR IGNORE INTO website_site_release_cleanup") ||
-              sql.includes("UPDATE website_site_release_cleanup SET locked_at")) {
-            return { meta: { changes: lockChanges } };
-          }
-          return { meta: { changes: 1 } };
+        bind(...values) {
+          return {
+            values,
+            async first() {
+              calls.push({ type: "first", sql, values });
+              if (sql.includes("SELECT locked_at FROM website_site_release_cleanup")) return existingLock;
+              return null;
+            },
+            async all() {
+              calls.push({ type: "all", sql, values });
+              if (sql.includes("SELECT r.project_id, r.release_id")) return { results: candidates };
+              return { results: [] };
+            },
+            async run() {
+              calls.push({ type: "run", sql, values });
+              if (sql.includes("DELETE FROM website_contact_messages")) return { meta: { changes: contactChanges } };
+              if (sql.includes("INSERT OR IGNORE INTO website_site_release_cleanup") ||
+                  sql.includes("UPDATE website_site_release_cleanup SET locked_at")) {
+                return { meta: { changes: lockChanges } };
+              }
+              return { meta: { changes: 1 } };
+            }
+          };
         }
       };
     },
@@ -74,13 +77,13 @@ test("daily retention scheduler deletes only validated archived and stale failed
   const result = await scheduled({}, env);
   assert.deepEqual(result, { contactMessagesDeleted: 3, releasesDeleted: 2 });
   assert.deepEqual(deletedKeys, [
-    `sites/${PROJECT}/releases/archived-1/index.html`,
-    `sites/${PROJECT}/releases/archived-1/assets/site.css`,
-    `sites/${PROJECT}/releases/failed-1/index.html`
+    "sites/" + PROJECT + "/releases/archived-1/index.html",
+    "sites/" + PROJECT + "/releases/archived-1/assets/site.css",
+    "sites/" + PROJECT + "/releases/failed-1/index.html"
   ]);
   const candidateQuery = calls.find(call => call.type === "all").sql;
-  assert.match(candidateQuery, /archived_at < .*'-30 days'/);
-  assert.match(candidateQuery, /created_at < .*'-1 day'/);
+  assert.match(candidateQuery, /archived_at < strftime\([\s\S]*'-30 days'/);
+  assert.match(candidateQuery, /created_at < strftime\([\s\S]*'-1 day'/);
   assert.match(candidateQuery, /NOT EXISTS \(\s*SELECT 1 FROM website_site_settings/);
   assert.equal(calls.filter(call => call.type === "batch").length, 2);
 });
@@ -118,7 +121,7 @@ test("retention scheduler renews stale cleanup locks before resuming an interrup
   });
   const result = await scheduled({}, env);
   assert.equal(result.releasesDeleted, 1);
-  assert.deepEqual(deletedKeys, [`sites/${PROJECT}/releases/stale-lock/index.html`]);
+  assert.deepEqual(deletedKeys, ["sites/" + PROJECT + "/releases/stale-lock/index.html"]);
   const renewal = calls.find(call => call.type === "run" && call.sql.includes("UPDATE website_site_release_cleanup SET locked_at"));
   assert.ok(renewal);
   assert.match(renewal.sql, /locked_at < \?/);
