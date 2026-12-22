@@ -259,7 +259,7 @@ test("Blog article lifecycle creates, edits, publishes, archives, republishes an
   assert.equal(edit.status, 200);
   const edited = (await edit.json()).post;
   assert.equal(edited.title, "Edited Lifecycle Article");
-  assert.equal(edited.contentMarkdown, "# Updated");
+  assert.equal(edited.content, "# Updated");
   assert.equal(edited.status, "draft");
 
   const publish = await onRequestPost({ request: postRequest({
