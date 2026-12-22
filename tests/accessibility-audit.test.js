@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { auditCustomHtmlAccessibility } from "../src/studio/accessibility-audit.js";
+import { auditCustomHtmlAccessibility, findSectionsMissingImageAltText } from "../src/studio/accessibility-audit.js";
 
 test("accepts named links and buttons", () => {
   assert.deepEqual(
@@ -211,4 +211,24 @@ test("accepts named custom ARIA menu, option, scrollbar and tree item controls",
     '<div role="treeitem" aria-label="Documents"></div>'
   );
   assert.equal(findings.some(item => item.code === "unnamed-custom-role-controls"), false);
+});
+
+
+test("section image alt audit reports only informative content images without descriptive alt text", () => {
+  const findings = findSectionsMissingImageAltText([
+    { id: "home", title: "Home", sections: [
+      { id: "hero", type: "hero", image: "hero-bg.webp", imageAlt: "" },
+      { id: "feature-missing", type: "features", title: "Feature image", image: "feature.webp", imageAlt: "  " },
+      { id: "feature-described", type: "features", title: "Described", image: "described.webp", imageAlt: "A product on a wooden table" },
+      { id: "icon-only", type: "features", iconImage: "icon.webp", imageAlt: "" }
+    ] },
+    { id: "about", title: "About", sections: [
+      { id: "team", type: "gallery", image: "team.webp" }
+    ] }
+  ]);
+  assert.deepEqual(findings, [
+    { pageId: "home", sectionId: "feature-missing", location: "Feature image" },
+    { pageId: "about", sectionId: "team", location: "About" }
+  ]);
+  assert.deepEqual(findSectionsMissingImageAltText(null), []);
 });
