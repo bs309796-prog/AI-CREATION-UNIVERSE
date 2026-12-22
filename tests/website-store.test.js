@@ -944,3 +944,69 @@ test("Store Manager preserves saved shipping and tax values when another setting
   assert.ok(source.includes("shippingFeeMinor: Math.round(fee * 100)"));
   assert.ok(source.includes("taxRateBps: Math.round(taxRate * 100)"));
 });
+
+
+test("Storefront policy links persist safely and are exposed to verified customer origins", async () => {
+  const db = mock(await hash(OWNER), "store.example");
+  const base = {
+    projectId: PROJECT, ownerKey: OWNER, action: "update_settings", storeName: "Policy Store",
+    currency: "INR", codEnabled: true, shippingFeeMinor: 500, taxRateBps: 0,
+    taxLabel: "Tax", taxShippingEnabled: false, lowStockThreshold: 5
+  };
+  const saved = await onRequestPost({ request: req({
+    ...base, termsUrl: "/terms-and-conditions", privacyPolicyUrl: "https://example.com/privacy",
+    shippingPolicyUrl: "https://example.com/shipping", returnsPolicyUrl: "/returns-and-refunds"
+  }), env: { DB: db } });
+  assert.equal(saved.status, 200);
+  const savedSettings = (await saved.json()).settings;
+  assert.equal(savedSettings.terms_url, "/terms-and-conditions");
+  assert.equal(savedSettings.privacy_policy_url, "https://example.com/privacy");
+  assert.equal(savedSettings.shipping_policy_url, "https://example.com/shipping");
+  assert.equal(savedSettings.returns_policy_url, "/returns-and-refunds");
+
+  const preserved = await onRequestPost({ request: req(base), env: { DB: db } });
+  assert.equal(preserved.status, 200);
+  assert.equal(db.settings.terms_url, "/terms-and-conditions");
+  assert.equal(db.settings.privacy_policy_url, "https://example.com/privacy");
+
+  const unsafe = [
+    { termsUrl: "javascript:alert(1)" },
+    { privacyPolicyUrl: "http://example.com/privacy" },
+    { shippingPolicyUrl: "//evil.example/shipping" },
+    { returnsPolicyUrl: "https://user:pass@example.com/returns" }
+  ];
+  for (const fields of unsafe) {
+    const response = await onRequestPost({ request: req({ ...base, ...fields }), env: { DB: db } });
+    assert.equal(response.status, 400);
+  }
+  assert.equal(db.settings.terms_url, "/terms-and-conditions");
+
+  const publicResponse = await onRequestGet({
+    request: new Request("https://builder.example/api/website-store?projectId=" + PROJECT, { headers: { Origin: "https://store.example" } }),
+    env: { DB: db }
+  });
+  assert.equal(publicResponse.status, 200);
+  const publicSettings = (await publicResponse.json()).settings;
+  assert.equal(publicSettings.terms_url, "/terms-and-conditions");
+  assert.equal(publicSettings.privacy_policy_url, "https://example.com/privacy");
+});
+
+test("Published checkout renders configured policy links as safe accessible anchors", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  for (const id of ["ws-store-terms-url", "ws-store-privacy-url", "ws-store-shipping-policy-url", "ws-store-returns-policy-url"]) {
+    assert.ok(source.includes('id="' + id + '"'));
+  }
+  assert.ok(source.includes('data-cart-policies role="group" aria-label="Store policies"'));
+  assert.ok(source.includes('["Terms & Conditions",settings.terms_url]'));
+  assert.ok(source.includes('["Privacy Policy",settings.privacy_policy_url]'));
+  assert.ok(source.includes('["Shipping Policy",settings.shipping_policy_url]'));
+  assert.ok(source.includes('["Returns & Refunds",settings.returns_policy_url]'));
+  assert.ok(source.includes('link.href=href'));
+  assert.ok(source.includes('link.target="_blank";link.rel="noopener noreferrer"'));
+  assert.ok(source.includes("Review the store policies before placing your order."));
+  assert.ok(source.includes("Store policies have not been configured by the owner."));
+  const migration = await readFile(new URL("../migrations/0019_website_store_policy_links.sql", import.meta.url), "utf8");
+  for (const column of ["terms_url", "privacy_policy_url", "shipping_policy_url", "returns_policy_url"]) {
+    assert.ok(migration.includes("ADD COLUMN " + column + " TEXT NOT NULL DEFAULT ''"));
+  }
+});
