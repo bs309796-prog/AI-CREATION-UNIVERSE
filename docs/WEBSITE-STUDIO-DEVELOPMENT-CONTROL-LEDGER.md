@@ -3917,3 +3917,10 @@ At the end of every session append:
 - Added wrong Owner Key, foreign-project order, invalid ID/status and simulated compare-and-set race checks for order status and payment updates; stale concurrent updates return 409 without overwriting the concurrent state.
 - Exact tested code HEAD `1151ca9b04fbd4e6f4a9bdb536572de495295ef0`; Actions #3488 / `50996767959`, SUCCESS; 918/918 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. No real COD collection/payment was performed.
 - **Last sequentially completed:** `WS-MICRO-122`; **next active:** `WS-MICRO-123` — stock reservation/release under concurrent checkout. No Production/main or Nexus changes.
+
+
+## WS-MICRO-123 VERIFIED COMPLETE — 2026-12-22
+- Added deterministic concurrent-checkout coverage where two requests read the same limited stock before serialized atomic D1 batches: one succeeds, one returns 409, stock never becomes negative, and failed batch rollback leaves no partial order/item. Test mock now serializes batches and rolls back failed batches.
+- Verified migration stock guard/reservation/cancellation-restock triggers. Cancellation restores reserved stock once; a repeated cancellation cannot restock twice.
+- Exact tested code HEAD `3067d2522b67d4505f8bfd4d3b36d7edefd5cc1d`; Actions #3494 / `50997337322`, SUCCESS; 921/921 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. Concurrency is deterministic test-fixture/mock D1 coverage; no real Production checkout or customer order was performed.
+- **Last sequentially completed:** `WS-MICRO-123`; **next active:** `WS-MICRO-124` — low-stock thresholds and alert delivery behavior. No Production/main or Nexus changes.
