@@ -184,8 +184,8 @@ test("hidden import and media file pickers restore focus to their invoking butto
     const inputTagEnd = source.indexOf("/>", inputStart);
     assert.notEqual(inputTagEnd, -1, `picker ${inputRef} tag must be complete`);
     const inputTag = source.slice(inputTagStart, inputTagEnd + 2);
-    assert.match(inputTag, new RegExp(`onChange={[\\s\\S]*?${handler}\\(event\\)[\\s\\S]*?${buttonRef}\\.current\\?\\.focus\\(\\{ preventScroll: true \\}\\)\\}`));
-    assert.match(inputTag, new RegExp(`onCancel={[\\s\\S]*?${buttonRef}\\.current\\?\\.focus\\(\\{ preventScroll: true \\}\\)\\}`));
+    assert.match(inputTag, new RegExp(`onChange={[\\s\\S]*?${handler}\\(event\\)[\\s\\S]*?${buttonRef}\\.current\\?\\.focus\\(\\{ preventScroll: true \\}\\);?\\s*\\}`));
+    assert.match(inputTag, new RegExp(`onCancel={[\\s\\S]*?${buttonRef}\\.current\\?\\.focus\\(\\{ preventScroll: true \\}\\);?\\s*\\}`));
   }
 });
 
