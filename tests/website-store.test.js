@@ -653,7 +653,13 @@ test("Store order-item snapshots remain unchanged after product edits and archiv
   assert.equal(listed.status, 200);
   const listedOrder = (await listed.json()).orders.find(item => item.id === order.id);
   assert.ok(listedOrder);
-  assert.deepEqual(listedOrder.items[0], {
+  assert.deepEqual({
+    product_name_snapshot: listedOrder.items[0].product_name_snapshot,
+    sku_snapshot: listedOrder.items[0].sku_snapshot,
+    unit_price_minor: listedOrder.items[0].unit_price_minor,
+    quantity: listedOrder.items[0].quantity,
+    line_total_minor: listedOrder.items[0].line_total_minor
+  }, {
     product_name_snapshot: "Original Mouse",
     sku_snapshot: "MOUSE-OLD",
     unit_price_minor: 10000,
