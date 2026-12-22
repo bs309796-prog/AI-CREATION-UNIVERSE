@@ -1,5 +1,5 @@
 import { getPlatformAuthHeaders } from "./platform-auth-client.js";
-import { serializeWebsiteProjectBackup, parseWebsiteProjectBackup } from "./studio/website-project-backup.js";
+import { serializeWebsiteProjectBackup, parseWebsiteProjectBackup, MAX_WEBSITE_PROJECT_BACKUP_BYTES } from "./studio/website-project-backup.js";
 import { getOwnerCredential, hasOwnerCredential } from "./studio/owner-credential-vault.js";
 import { verifyAndCacheOwnerCredential } from "./studio/owner-credential-session.js";
 import { loadCloudProjectWithSessionCredential } from "./studio/cloud-project-session-load.js";
@@ -4014,7 +4014,7 @@ export default function WebsiteStudio({ onBack }) {
       return;
     }
     try {
-      if (file.size > 10 * 1024 * 1024) {
+      if (file.size > MAX_WEBSITE_PROJECT_BACKUP_BYTES) {
         throw new Error("Project file is larger than 10 MB.");
       }
       const rawProject = parseWebsiteProjectBackup(await file.text());
