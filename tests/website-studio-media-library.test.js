@@ -827,3 +827,59 @@ test("custom font upload, normalization and export enforce format and embedded b
   assert.ok(websiteStudioSource.includes("font-display:swap"));
   assert.ok(websiteStudioSource.includes("zip.file(`react-source/public/fonts/${fileName}`, base64, { base64: true })"));
 });
+
+
+test("media folder normalization removes unsafe separators, controls and reserved Unsorted assignments", () => {
+  const normalized = normalizeMediaFolderAssignments({
+    imageA: "  Campaign\\Photos/ Summer  ",
+    imageB: "Unsorted",
+    imageC: "   ",
+    imageD: "x".repeat(80),
+    imageE: "Brand\u0000 Assets"
+  });
+  assert.equal(normalized.imageA, "Campaign-Photos- Summer");
+  assert.equal(normalized.imageB, undefined);
+  assert.equal(normalized.imageC, undefined);
+  assert.equal(normalized.imageD.length, 32);
+  assert.equal(normalized.imageE, "Brand Assets");
+  assert.deepEqual(normalizeMediaFolderAssignments([]), {});
+});
+
+test("folder moves are immutable, bounded and return assets to Unsorted when cleared", () => {
+  const original = { one: "Brand" };
+  const moved = updateMediaFolderAssignment(original, "two", "  Campaign   2026  ");
+  assert.deepEqual(original, { one: "Brand" });
+  assert.deepEqual(moved, { one: "Brand", two: "Campaign 2026" });
+  const bounded = updateMediaFolderAssignment(moved, "two", "A".repeat(80));
+  assert.equal(bounded.two.length, 32);
+  assert.deepEqual(updateMediaFolderAssignment(bounded, "two", "Unsorted"), { one: "Brand" });
+  assert.deepEqual(updateMediaFolderAssignment(bounded, "two", ""), { one: "Brand" });
+});
+
+test("media search matches alt text, source and usage labels with combined filters", () => {
+  const assets = [
+    { ...image("hero", "Campaign banner", "Brand"), alt: "Sunset over the mountains", usages: [{ label: "Home · Hero image" }] },
+    { ...image("product", "Product shot", "Shop"), alt: "Ceramic mug", usages: [{ label: "Store · Product image" }] },
+    { id: "video", name: "Demo", type: "video", source: "https://cdn.example.test/demo.mp4", folder: "Brand", alt: "", usages: [] }
+  ];
+  assert.deepEqual(searchMediaAssets(assets, { query: "SUNSET" }).map(asset => asset.id), ["hero"]);
+  assert.deepEqual(searchMediaAssets(assets, { query: "hero" }).map(asset => asset.id), ["hero"]);
+  assert.deepEqual(searchMediaAssets(assets, { query: "demo.mp4" }).map(asset => asset.id), ["video"]);
+  assert.deepEqual(searchMediaAssets(assets, { type: "image", folder: "Brand" }).map(asset => asset.id), ["hero"]);
+  assert.deepEqual(searchMediaAssets(assets, { type: "video", folder: "Shop" }), []);
+  assert.deepEqual(listMediaFolders(assets), ["Brand", "Shop"]);
+});
+
+test("Media Library search, type/folder filters and folder moves are connected to controlled UI state", () => {
+  assert.ok(websiteStudioSource.includes('value={mediaSearch} onChange={event => setMediaSearch(event.target.value)}'));
+  assert.ok(websiteStudioSource.includes('value={mediaTypeFilter} onChange={event => setMediaTypeFilter(event.target.value)}'));
+  assert.ok(websiteStudioSource.includes('value={mediaFolderFilter} onChange={event => setMediaFolderFilter(event.target.value)}'));
+  assert.ok(websiteStudioSource.includes("const mediaFolders = useMemo(() => listMediaFolders(mediaAssets), [mediaAssets])"));
+  assert.ok(websiteStudioSource.includes("searchMediaAssets(mediaAssets, {"));
+  assert.ok(websiteStudioSource.includes("updateMediaFolderAssignment(website.mediaFolders, selectedMediaAsset.id, mediaFolderDraft)"));
+  assert.ok(websiteStudioSource.includes("updateWebsite({ mediaFolders: nextFolders })"));
+  assert.ok(websiteStudioSource.includes('aria-label="Search media library"'));
+  assert.ok(websiteStudioSource.includes('aria-label="Filter media type"'));
+  assert.ok(websiteStudioSource.includes('aria-label="Filter media folder"'));
+  assert.ok(websiteStudioSource.includes('aria-label="Selected media folder name"'));
+});
