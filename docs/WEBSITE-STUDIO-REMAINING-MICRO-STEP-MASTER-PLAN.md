@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (22 December 2026):** Last sequentially completed `WS-MICRO-123`; current active `WS-MICRO-124`; next unchecked `WS-MICRO-124`; plan branch `acu-master-audit-2026-12-14`. The active Website Studio feature branch is `website-studio-step1-editor-accessibility`; exact tested code HEAD `3067d2522b67d4505f8bfd4d3b36d7edefd5cc1d` (Actions run #3494 / `50997337322`, SUCCESS). WS-MICRO-060 through WS-MICRO-064 remain complete and sequentially passed; do not reopen them.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (22 December 2026):** Last sequentially completed `WS-MICRO-124`; current active `WS-MICRO-125`; next unchecked `WS-MICRO-125`; plan branch `acu-master-audit-2026-12-14`. The active Website Studio feature branch is `website-studio-step1-editor-accessibility`; exact tested code HEAD `a4ad2453a78d0bdff371e0d7b6db38c155cd256e` (Actions run #3503 / `50998270431`, SUCCESS). WS-MICRO-060 through WS-MICRO-064 remain complete and sequentially passed; do not reopen them.
 
 **WS-MICRO-040 progress note (17 December 2026):** Static source review recorded in `docs/WEBSITE-STUDIO-KEYBOARD-NAVIGATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk` (commit `a23f21f56a715b554a1652deaac15c0726b675dd`). Native disclosure/toolbar/form controls and keyboard alternatives were inspected; actual browser Tab/Shift+Tab traversal, focus visibility, file-picker return focus and no-trap behavior have not been tested. Keep WS-MICRO-040 IN PROGRESS and do not advance the pointer until runtime evidence exists. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
@@ -193,7 +193,7 @@
 - [x] WS-MICRO-121 — Verify order-item snapshots remain immutable after catalog edits.
 - [x] WS-MICRO-122 — Verify COD order state transitions and authorization.
 - [x] WS-MICRO-123 — Verify stock reservation/release behavior under concurrent checkout.
-- [ ] WS-MICRO-124 — Verify low-stock thresholds and alert delivery behavior.
+- [x] WS-MICRO-124 — Verify low-stock thresholds and alert delivery behavior.
 - [ ] WS-MICRO-125 — Verify storefront policies and customer-facing policy links.
 - [ ] WS-MICRO-126 — Verify order notifications and email content/consent behavior.
 - [ ] WS-MICRO-127 — Specify gateway integration only as dormant until owner approval.
@@ -1267,3 +1267,11 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Exact tested feature-branch HEAD `3067d2522b67d4505f8bfd4d3b36d7edefd5cc1d`; GitHub Actions run #3494 / `50997337322`, SUCCESS; **921/921 regression tests passed**, Vite production build passed, rendered Chromium keyboard/focus/accessibility checks passed, and protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200. Concurrency behavior was exercised using deterministic test fixtures and mocked D1 batch serialization; no real Production checkout or customer order was performed.
 - Work remained on isolated feature branch `website-studio-step1-editor-accessibility`. No Production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus eSports changes.
 - **Last sequentially completed:** `WS-MICRO-123`; **next active / unchecked:** `WS-MICRO-124` — verify low-stock thresholds and alert delivery behavior.
+
+
+### 2026-12-22 — WS-MICRO-124 VERIFIED COMPLETE; WS-MICRO-125 NEXT
+
+- **WS-MICRO-124 — Low-stock thresholds and alert delivery:** Added migration `0018_website_store_low_stock_threshold.sql` with a per-store threshold default of 5 and a database check range of 0–100000. Owner settings API returns, persists and validates whole-number thresholds. Store Manager exposes the threshold setting and an accessible in-app low-stock alert panel for active products with finite inventory at or below the threshold; unlimited-stock and archived products are excluded. Alerts refresh with Store Manager data and after order-status changes that can restore stock. The UI explicitly states that no email or external notification is sent; this is an in-app owner alert only.
+- Exact tested feature-branch HEAD `a4ad2453a78d0bdff371e0d7b6db38c155cd256e`; GitHub Actions run #3503 / `50998270431`, SUCCESS; **923/923 regression tests passed**, Vite production build passed, rendered Chromium keyboard/focus/accessibility checks passed, and protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200. Migration was added to the isolated feature branch and was not applied to Production.
+- Work remained on isolated feature branch `website-studio-step1-editor-accessibility`. No Production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, external email sending, or Nexus eSports changes.
+- **Last sequentially completed:** `WS-MICRO-124`; **next active / unchecked:** `WS-MICRO-125` — verify store settings and tax configuration boundaries.
