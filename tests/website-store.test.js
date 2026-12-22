@@ -18,7 +18,7 @@ function req(body, origin = "") {
 }
 function mock(ownerHash, verifiedOrigin = "") {
   const products = [], categories = [], orders = [], orderItems = [];
-  let settings = { store_name: "Demo Store", currency: "INR", cod_enabled: 1, shipping_fee_minor: 500, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 };
+  let settings = { store_name: "Demo Store", currency: "INR", cod_enabled: 1, shipping_fee_minor: 500, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0, low_stock_threshold: 5 };
   let batchQueue = Promise.resolve();
   const db = {
     products, categories, orders, orderItems, forceOrderStatusConflict: false, forcePaymentStatusConflict: false,
@@ -131,8 +131,8 @@ function mock(ownerHash, verifiedOrigin = "") {
                 return { meta: { changes: 1 } };
               }
               if (query.startsWith("INSERT INTO website_store_settings")) {
-                const [project_id, store_name, currency, cod_enabled, shipping_fee_minor, tax_rate_bps, tax_label, tax_shipping_enabled] = values;
-                settings = { project_id, store_name, currency, cod_enabled, shipping_fee_minor, tax_rate_bps, tax_label, tax_shipping_enabled };
+                const [project_id, store_name, currency, cod_enabled, shipping_fee_minor, tax_rate_bps, tax_label, tax_shipping_enabled, low_stock_threshold] = values;
+                settings = { project_id, store_name, currency, cod_enabled, shipping_fee_minor, tax_rate_bps, tax_label, tax_shipping_enabled, low_stock_threshold };
                 return { meta: { changes: 1 } };
               }
               if (query.startsWith("INSERT INTO website_store_orders")) {
