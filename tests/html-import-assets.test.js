@@ -163,3 +163,14 @@ test("standalone HTML import warnings omit zero-count notices and reject invalid
     "JavaScript and embedded frames were removed for safety. Review and add trusted scripts manually in Advanced Code Editor."
   ]);
 });
+
+
+test("imported video/audio sources use supported format validators while posters remain images", () => {
+  const video = element("VIDEO", { src: "https://cdn.example.test/clip.mkv", poster: "https://cdn.example.test/poster.webp" });
+  const audio = element("AUDIO", { src: "https://cdn.example.test/track.wma" });
+  const videoSource = element("SOURCE", { src: "https://cdn.example.test/clip.mp4" });
+  videoSource.parentElement = { tagName: "VIDEO" };
+  const audioSource = element("SOURCE", { src: "https://cdn.example.test/track.m4a" });
+  audioSource.parentElement = { tagName: "AUDIO" };
+  assert.equal(countUnbundledAssetReferences([video, audio, videoSource, audioSource]), 2);
+});
