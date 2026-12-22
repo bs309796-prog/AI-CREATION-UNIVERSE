@@ -20,7 +20,7 @@ import { auditCustomHtmlAccessibility } from "./studio/accessibility-audit.js";
 import { countUnbundledAssetReferences, countUnbundledNavigationReferences, countUnbundledStylesheetReferences, countUnbundledCssReferences, countRemovedSrcsetReferences, sanitizeImportedHtmlDocument, buildStandaloneHtmlImportWarnings } from "./studio/html-import.js";
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
-import { safeImageSource } from "./studio/website-images.js";
+import { safeImageSource, validateImageUploadFile } from "./studio/website-images.js";
 import { renderWebsiteMediaMarkup } from "./studio/website-media-markup.js";
 import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, stableMediaId, restoreImportedMediaRights, safeVideoUrl, safeAudioUrl, safeVideoCaptionsUrl, canReuseEmbeddedImage, getEmbeddedImagePayloadSize, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite, pruneMediaFolderAssignments, pruneMediaMetadataAssignments, buildMediaRightsManifest, buildExportedMediaRightsManifest, normalizeImportedMediaRightsManifest } from "./studio/media-library.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
@@ -4305,11 +4305,16 @@ export default function WebsiteStudio({ onBack }) {
     const file = event.target.files?.[0];
     if (!file) return;
     try {
-      if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
-        throw new Error("Choose a PNG, JPG or WebP image for the Media Library.");
-      }
-      if (file.size <= 0 || file.size > 5 * 1024 * 1024) {
-        throw new Error("Media Library images must be smaller than 5 MB before optimization.");
+      const fileValidation = await validateImageUploadFile(file, {
+        allowedTypes: ["image/png", "image/jpeg", "image/webp"],
+        maxBytes: 5 * 1024 * 1024
+      });
+      if (!fileValidation.valid) {
+        if (fileValidation.reason === "mime") throw new Error("Choose a PNG, JPG or WebP image for the Media Library.");
+        if (fileValidation.reason === "signature") throw new Error("The file content does not match its image MIME type.");
+        if (fileValidation.reason === "size") throw new Error("Media Library images must be smaller than 5 MB before optimization.");
+        if (fileValidation.reason === "empty") throw new Error("Choose a non-empty image file.");
+        throw new Error("The selected image file could not be read safely.");
       }
       const objectUrl = URL.createObjectURL(file);
       let outputBlob;
@@ -4386,13 +4391,16 @@ export default function WebsiteStudio({ onBack }) {
   const uploadImage = async (event) => {
     const file = event.target.files?.[0];
     if (!file || !activeSection) return;
-    if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type)) {
+    const fileValidation = await validateImageUploadFile(file, {
+      allowedTypes: ["image/png", "image/jpeg", "image/webp", "image/gif"],
+      maxBytes: 5 * 1024 * 1024
+    });
+    if (!fileValidation.valid) {
       event.target.value = "";
-      return setMessage("Choose a PNG, JPG, WebP or GIF image.");
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      event.target.value = "";
-      return setMessage("Original image must be smaller than 5 MB.");
+      if (fileValidation.reason === "mime") return setMessage("Choose a PNG, JPG, WebP or GIF image.");
+      if (fileValidation.reason === "signature") return setMessage("The file content does not match its image MIME type.");
+      if (fileValidation.reason === "size") return setMessage("Original image must be smaller than 5 MB.");
+      return setMessage("Choose a readable, non-empty image file.");
     }
 
     setMessage("Optimizing image for fast loading and cloud storage...");
@@ -4463,10 +4471,16 @@ export default function WebsiteStudio({ onBack }) {
     const file = event.target.files?.[0];
     if (!file || !activeSection) return;
     try {
-      if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type)) {
-        throw new Error("Choose a PNG, JPG, WebP or GIF icon.");
+      const fileValidation = await validateImageUploadFile(file, {
+        allowedTypes: ["image/png", "image/jpeg", "image/webp", "image/gif"],
+        maxBytes: 120 * 1024
+      });
+      if (!fileValidation.valid) {
+        if (fileValidation.reason === "mime") throw new Error("Choose a PNG, JPG, WebP or GIF icon.");
+        if (fileValidation.reason === "signature") throw new Error("The file content does not match its image MIME type.");
+        if (fileValidation.reason === "size") throw new Error("Icon files must be smaller than 120 KB.");
+        throw new Error("Choose a readable, non-empty icon file.");
       }
-      if (file.size > 120 * 1024) throw new Error("Icon files must be smaller than 120 KB.");
       const reader = new FileReader();
       const dataUrl = await new Promise((resolve, reject) => {
         reader.onload = () => resolve(reader.result);
