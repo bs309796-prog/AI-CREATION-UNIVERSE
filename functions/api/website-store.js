@@ -66,16 +66,16 @@ export async function onRequestPost({request,env}){
  let platformUser=null;try{platformUser=await getPlatformUser(request,env);}catch(authError){return send({success:false,error:authError?.message||"Platform account session is invalid."},authError?.status||401);}
  if(!await owner(env.DB,p,clean(b.ownerKey,80),platformUser?.id||null))return send({success:false,error:"Website owner authentication failed."},401);
  if(a==="get_settings"){
-  const settings=await env.DB.prepare("SELECT store_name,currency,cod_enabled,shipping_fee_minor,tax_rate_bps,tax_label,tax_shipping_enabled FROM website_store_settings WHERE project_id=? LIMIT 1").bind(p).first();
+  const settings=await env.DB.prepare("SELECT store_name,currency,cod_enabled,shipping_fee_minor,tax_rate_bps,tax_label,tax_shipping_enabled,low_stock_threshold FROM website_store_settings WHERE project_id=? LIMIT 1").bind(p).first();
   return send({success:true,settings:settings||{store_name:"",currency:"INR",cod_enabled:1,shipping_fee_minor:0,tax_rate_bps:0,tax_label:"Tax",tax_shipping_enabled:0}});
  }
  if(a==="update_settings"){
   const storeName=clean(b.storeName,120),currency=clean(b.currency||"INR",3).toUpperCase();
   const shipping=money(Number(b.shippingFeeMinor)),taxRateBps=Number(b.taxRateBps??0),taxLabel=clean(b.taxLabel||"Tax",40)||"Tax",taxShipping=b.taxShippingEnabled===true?1:0;
-  const cod=b.codEnabled===false?0:1;
-  if(!/^[A-Z]{3}$/.test(currency)||shipping===null||!Number.isInteger(taxRateBps)||taxRateBps<0||taxRateBps>10000)return send({success:false,error:"Enter a valid currency, shipping fee and tax rate from 0% to 100%."},400);
-  await env.DB.prepare("INSERT INTO website_store_settings (project_id,store_name,currency,cod_enabled,shipping_fee_minor,tax_rate_bps,tax_label,tax_shipping_enabled,updated_at) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(project_id) DO UPDATE SET store_name=excluded.store_name,currency=excluded.currency,cod_enabled=excluded.cod_enabled,shipping_fee_minor=excluded.shipping_fee_minor,tax_rate_bps=excluded.tax_rate_bps,tax_label=excluded.tax_label,tax_shipping_enabled=excluded.tax_shipping_enabled,updated_at=excluded.updated_at").bind(p,storeName,currency,cod,shipping,taxRateBps,taxLabel,taxShipping,now).run();
-  return send({success:true,settings:{store_name:storeName,currency,cod_enabled:cod,shipping_fee_minor:shipping,tax_rate_bps:taxRateBps,tax_label:taxLabel,tax_shipping_enabled:taxShipping}});
+  const cod=b.codEnabled===false?0:1,lowStockThreshold=Number(b.lowStockThreshold??5);
+  if(!/^[A-Z]{3}$/.test(currency)||shipping===null||!Number.isInteger(taxRateBps)||taxRateBps<0||taxRateBps>10000||!Number.isInteger(lowStockThreshold)||lowStockThreshold<0||lowStockThreshold>100000)return send({success:false,error:"Enter valid currency, shipping, tax and a whole-number low-stock threshold from 0 to 100000."},400);
+  await env.DB.prepare("INSERT INTO website_store_settings (project_id,store_name,currency,cod_enabled,shipping_fee_minor,tax_rate_bps,tax_label,tax_shipping_enabled,low_stock_threshold,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(project_id) DO UPDATE SET store_name=excluded.store_name,currency=excluded.currency,cod_enabled=excluded.cod_enabled,shipping_fee_minor=excluded.shipping_fee_minor,tax_rate_bps=excluded.tax_rate_bps,tax_label=excluded.tax_label,tax_shipping_enabled=excluded.tax_shipping_enabled,low_stock_threshold=excluded.low_stock_threshold,updated_at=excluded.updated_at").bind(p,storeName,currency,cod,shipping,taxRateBps,taxLabel,taxShipping,lowStockThreshold,now).run();
+  return send({success:true,settings:{store_name:storeName,currency,cod_enabled:cod,shipping_fee_minor:shipping,tax_rate_bps:taxRateBps,tax_label:taxLabel,tax_shipping_enabled:taxShipping,low_stock_threshold:lowStockThreshold}});
  }
  if(a==="list_products")return send({success:true,products:await products(env.DB,p,false)});
  if(a==="list_categories"){const r=await env.DB.prepare("SELECT id,name,slug FROM website_store_categories WHERE project_id=? ORDER BY name LIMIT 100").bind(p).all();return send({success:true,categories:r.results||[]});}
