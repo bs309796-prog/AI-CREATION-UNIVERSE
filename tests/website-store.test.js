@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { onRequestGet, onRequestPost, onRequestOptions } from "../functions/api/website-store.js";
+import { buildStoreOrderConfirmationEmail, buildStoreOrderStatusEmail } from "../functions/_store-order-email.js";
 
 const PROJECT = "123e4567-e89b-42d3-a456-426614174000";
 const OWNER = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijk";
@@ -1010,4 +1011,76 @@ test("Published checkout renders configured policy links as safe accessible anch
   for (const column of ["terms_url", "privacy_policy_url", "shipping_policy_url", "returns_policy_url"]) {
     assert.ok(migration.includes("ADD COLUMN " + column + " TEXT NOT NULL DEFAULT ''"));
   }
+});
+
+
+test("Checkout stores optional marketing consent separately and never claims an email was sent", async () => {
+  const db = mock(await hash(OWNER));
+  db.products.push({ id: "product-email-01", project_id: PROJECT, sku: "EMAIL-1", name: "Email Test Item", price_minor: 12000, currency: "INR", inventory_quantity: 10, is_active: 1 });
+  const base = {
+    projectId: PROJECT, action: "place_order", paymentMethod: "cash_on_delivery",
+    customer: { name: "Buyer", email: "buyer@example.com", phone: "+919876543210" },
+    shippingAddress: { line1: "12 Main Road", city: "Jaipur", postalCode: "302001", country: "India" },
+    items: [{ productId: "product-email-01", quantity: 1 }]
+  };
+  const noConsent = await onRequestPost({ request: req(base), env: { DB: db } });
+  assert.equal(noConsent.status, 201);
+  const noConsentData = await noConsent.json();
+  assert.equal(noConsentData.order.marketingEmailConsent, false);
+  assert.equal(noConsentData.emailDeliveryStatus, "not_configured");
+  assert.match(noConsentData.emailMessage, /no email was sent/i);
+  assert.equal(db.orders[0].marketing_email_consent, 0);
+  assert.equal(db.orders[0].marketing_email_consent_at, null);
+
+  const consent = await onRequestPost({ request: req({ ...base, marketingEmailConsent: true }), env: { DB: db } });
+  assert.equal(consent.status, 201);
+  const consentData = await consent.json();
+  assert.equal(consentData.order.marketingEmailConsent, true);
+  assert.equal(db.orders[1].marketing_email_consent, 1);
+  assert.ok(db.orders[1].marketing_email_consent_at);
+
+  const invalid = await onRequestPost({ request: req({ ...base, marketingEmailConsent: "yes" }), env: { DB: db } });
+  assert.equal(invalid.status, 400);
+  assert.equal(db.orders.length, 2);
+});
+
+test("Owner order list exposes plain-text transactional confirmation and status previews without marketing content", async () => {
+  const order = {
+    orderNumber: "ACU-TEST-123", customerName: "A Buyer", currency: "INR",
+    subtotalMinor: 24000, shippingMinor: 500, taxMinor: 1800, taxLabel: "GST",
+    totalMinor: 26300, paymentStatus: "unpaid", status: "placed",
+    shippingAddress: { line1: "12 Main Road", city: "Jaipur", postalCode: "302001", country: "India" }
+  };
+  const items = [{ product_name_snapshot: "Mouse", sku_snapshot: "MOUSE-1", quantity: 2, line_total_minor: 24000 }];
+  const confirmation = buildStoreOrderConfirmationEmail(order, items);
+  assert.equal(confirmation.kind, "transactional");
+  assert.equal(confirmation.deliveryStatus, "not_configured");
+  assert.equal(confirmation.marketingContentIncluded, false);
+  assert.match(confirmation.subject, /ACU-TEST-123/);
+  assert.match(confirmation.text, /Mouse/);
+  assert.match(confirmation.text, /INR/);
+  assert.match(confirmation.text, /12 Main Road/);
+  assert.match(confirmation.text, /no promotional content/i);
+  assert.doesNotMatch(confirmation.text, /special offer|discount code|subscribe now/i);
+
+  const status = buildStoreOrderStatusEmail(order, "shipped");
+  assert.equal(status.deliveryStatus, "not_configured");
+  assert.equal(status.marketingContentIncluded, false);
+  assert.match(status.subject, /ACU-TEST-123/);
+  assert.match(status.text, /Current order status: shipped/);
+  assert.match(status.text, /Payment status: unpaid/);
+});
+
+test("Store checkout consent and email preview UI stays optional and clearly marks undelivered previews", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  assert.ok(source.includes('name="marketingEmailConsent" type="checkbox"'));
+  assert.ok(source.includes('marketingEmailConsent:f.get("marketingEmailConsent")==="on"'));
+  assert.ok(source.includes("This is not required to place an order."));
+  assert.ok(source.includes("Email confirmation is not sent because email delivery is not configured."));
+  assert.ok(source.includes("Transactional order email preview (not sent)"));
+  assert.ok(source.includes("Status update email preview (not sent)"));
+  assert.ok(source.includes("Marketing email consent:"));
+  const migration = await readFile(new URL("../migrations/0020_website_store_email_consent.sql", import.meta.url), "utf8");
+  assert.ok(migration.includes("marketing_email_consent INTEGER NOT NULL DEFAULT 0"));
+  assert.ok(migration.includes("marketing_email_consent_at TEXT"));
 });
