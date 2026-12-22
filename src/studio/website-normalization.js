@@ -103,7 +103,9 @@ export function normalizeWebsitePages(inputPages, {
         videoCaptionsLanguage: /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$/.test(String(section.videoCaptionsLanguage || "en").trim().slice(0, 12))
           ? String(section.videoCaptionsLanguage || "en").trim().slice(0, 12) : "en",
         videoCaption: String(section.videoCaption || "").slice(0, 300),
+        videoTranscript: String(section.videoTranscript || "").slice(0, 10000),
         audioCaption: String(section.audioCaption || "").slice(0, 300),
+        audioTranscript: String(section.audioTranscript || "").slice(0, 10000),
         ...(typeof normalizeSectionDesign === "function" ? normalizeSectionDesign(section) : {}),
         backgroundToken: ["background", "surface", "text", "accent"].includes(section.backgroundToken) ? section.backgroundToken : "",
         textToken: ["background", "surface", "text", "accent"].includes(section.textToken) ? section.textToken : "",
