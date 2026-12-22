@@ -157,3 +157,22 @@ export function auditCustomHtmlAccessibility(source = "") {
 
   return findings;
 }
+
+
+export function findSectionsMissingImageAltText(pages) {
+  const findings = [];
+  for (const page of (Array.isArray(pages) ? pages : [])) {
+    for (const section of (Array.isArray(page?.sections) ? page.sections : [])) {
+      // Hero artwork is a decorative CSS background; section content images
+      // need explicit descriptive alt text to be meaningful to screen readers.
+      if (section?.image && section.type !== "hero" && !String(section.imageAlt || "").trim()) {
+        findings.push({
+          pageId: String(page?.id || ""),
+          sectionId: String(section?.id || ""),
+          location: String(section?.title || page?.title || "Section")
+        });
+      }
+    }
+  }
+  return findings;
+}
