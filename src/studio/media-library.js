@@ -70,14 +70,23 @@ export function normalizeMediaAsset(asset) {
 
 export function addMediaAsset(assets, asset) {
   const normalized = normalizeMediaAsset(asset);
-  if (!normalized) return { assets: Array.isArray(assets) ? assets : [], added: false };
   const current = Array.isArray(assets) ? assets : [];
-  const totalSourceChars = current.reduce((sum, item) => sum + (String(item?.source || "").startsWith("data:") ? String(item.source).length : 0), 0);
-  if (current.length >= 50 || current.some(item => item?.id === normalized.id || (item?.source === normalized.source && (item?.type === normalized.type || ((item?.type === "image" || item?.type === "icon") && (normalized.type === "image" || normalized.type === "icon"))))) ||
-      (normalized.source.startsWith("data:") && totalSourceChars + normalized.source.length > 900000)) {
-    return { assets: current, added: false };
+  if (!normalized) return { assets: current, added: false, reason: "invalid" };
+  const duplicate = current.some(item =>
+    item?.id === normalized.id ||
+    (item?.source === normalized.source &&
+      (item?.type === normalized.type ||
+        ((item?.type === "image" || item?.type === "icon") &&
+          (normalized.type === "image" || normalized.type === "icon"))))
+  );
+  if (duplicate) return { assets: current, added: false, reason: "duplicate" };
+  if (current.length >= 50) return { assets: current, added: false, reason: "limit" };
+  const totalSourceChars = current.reduce((sum, item) =>
+    sum + (String(item?.source || "").startsWith("data:") ? String(item.source).length : 0), 0);
+  if (normalized.source.startsWith("data:") && totalSourceChars + normalized.source.length > 900000) {
+    return { assets: current, added: false, reason: "quota" };
   }
-  return { assets: [...current, normalized], added: true };
+  return { assets: [...current, normalized], added: true, reason: "" };
 }
 
 export function getEmbeddedImagePayloadSize(website, excludeLibraryAssetId = "") {
