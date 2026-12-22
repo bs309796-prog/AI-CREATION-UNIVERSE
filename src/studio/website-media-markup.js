@@ -23,7 +23,7 @@ export function renderWebsiteMediaMarkup(section = {}) {
   const videoLabel = escapeHTML(section.videoCaption || section.title || "Video");
   const audioLabel = escapeHTML(section.audioCaption || section.title || "Audio");
   const video = videoSource
-    ? '<figure class="section-media" style="margin:16px 0;max-width:100%"><video controls playsinline preload="none" aria-label="' +
+    ? '<figure class="section-media" style="margin:16px 0;max-width:100%"><video controls playsinline preload="none" referrerpolicy="no-referrer" aria-label="' +
       videoLabel + '" style="display:block;width:100%;max-height:480px;border-radius:12px;object-fit:contain"' +
       (poster ? ' poster="' + escapeHTML(poster) + '"' : "") +
       '><source src="' + escapeHTML(videoSource) + '">' +
@@ -32,7 +32,7 @@ export function renderWebsiteMediaMarkup(section = {}) {
       (videoCaption ? "<figcaption>" + videoCaption + "</figcaption>" : "") + "</figure>"
     : "";
   const audio = audioSource
-    ? '<figure class="section-media" style="margin:16px 0;max-width:100%"><audio controls preload="none" aria-label="' +
+    ? '<figure class="section-media" style="margin:16px 0;max-width:100%"><audio controls preload="none" referrerpolicy="no-referrer" aria-label="' +
       audioLabel + '" style="display:block;width:100%"><source src="' + escapeHTML(audioSource) + '"></audio>' +
       (audioCaption ? "<figcaption>" + audioCaption + "</figcaption>" : "") + "</figure>"
     : "";
