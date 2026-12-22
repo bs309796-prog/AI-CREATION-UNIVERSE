@@ -19,6 +19,7 @@ function req(body, origin = "") {
 function mock(ownerHash, verifiedOrigin = "") {
   const products = [], categories = [], orders = [], orderItems = [];
   let settings = { store_name: "Demo Store", currency: "INR", cod_enabled: 1, shipping_fee_minor: 500, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 };
+  let batchQueue = Promise.resolve();
   const db = {
     products, categories, orders, orderItems, forceOrderStatusConflict: false, forcePaymentStatusConflict: false,
     checkoutReadBarrier: null, checkoutReadCount: 0, checkoutReadTarget: 0, releaseCheckoutReads: null,
@@ -154,17 +155,21 @@ function mock(ownerHash, verifiedOrigin = "") {
       };
     },
     async batch(statements) {
-      const productSnapshot = products.map(product => ({ ...product }));
-      const orderCount = orders.length, itemCount = orderItems.length;
-      try {
-        for (const statement of statements) await statement.run();
-        return [];
-      } catch (error) {
-        products.forEach((product, index) => Object.assign(product, productSnapshot[index]));
-        orders.length = orderCount;
-        orderItems.length = itemCount;
-        throw error;
-      }
+      const execute = batchQueue.then(async () => {
+        const productSnapshot = products.map(product => ({ ...product }));
+        const orderCount = orders.length, itemCount = orderItems.length;
+        try {
+          for (const statement of statements) await statement.run();
+          return [];
+        } catch (error) {
+          products.forEach((product, index) => Object.assign(product, productSnapshot[index]));
+          orders.length = orderCount;
+          orderItems.length = itemCount;
+          throw error;
+        }
+      });
+      batchQueue = execute.catch(() => {});
+      return execute;
     }
   };
   return db;
