@@ -825,5 +825,5 @@ test("custom font upload, normalization and export enforce format and embedded b
   assert.ok(websiteStudioSource.includes("buildCustomFontFaceCSS(website.customFonts)"));
   assert.ok(websiteStudioSource.includes("@font-face{font-family:"));
   assert.ok(websiteStudioSource.includes("font-display:swap"));
-  assert.ok(websiteStudioSource.includes('zip.file("fonts/" + fileName, font.dataUrl.split(",")[1], { base64: true })'));
+  assert.ok(websiteStudioSource.includes("zip.file(`react-source/public/fonts/${fileName}`, base64, { base64: true })"));
 });
