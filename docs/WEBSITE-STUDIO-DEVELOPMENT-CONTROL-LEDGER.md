@@ -3801,3 +3801,10 @@ At the end of every session append:
 - Regression tests cover supported formats/signatures, extension mismatch, spoofed signature, empty/oversized files, malformed base64, raw byte limit and export path.
 - Exact tested feature-branch HEAD `ada7ebdc8bc29570e56aaed527ed892820ed696b`; GitHub Actions run #3391 / `50983671700`, job `157397504624`, completed SUCCESS. 861/861 regression tests passed; Vite production build, rendered Chromium keyboard focus-order verification and protected Cloudflare Preview smoke all passed.
 - Last sequentially completed: `WS-MICRO-102`; current active / next unchecked: `WS-MICRO-103` — verify Media Library folders, search and filters. Feature branch only; no Production/main merge/deployment, Production D1 writes, paid services, secrets/DNS or Nexus changes.
+
+
+## WS-MICRO-103 VERIFIED COMPLETE — 2026-12-22
+- Folder assignments have regression coverage for whitespace/control/path-separator sanitization, 32-character cap, reserved `Unsorted` behavior and stale-ID pruning. Moves are immutable and clearing a folder returns the asset to Unsorted.
+- Search is case-insensitive across asset name, alt text, folder, type, source and usage labels; type and folder filters compose; folder list is sorted and deduplicated. Added source-integration tests for controlled search/type/folder UI inputs and move-to-folder wiring.
+- Exact tested feature-branch HEAD `d8a4173c15ff312b18a7583556a02db6e53474a2`; GitHub Actions run #3396 / `50984164399`, job `157399182107`, completed SUCCESS. 865/865 regression tests passed; Vite production build, rendered Chromium keyboard focus-order verification and protected Cloudflare Preview smoke all passed.
+- Last sequentially completed: `WS-MICRO-103`; current active / next unchecked: `WS-MICRO-104` — verify media reuse in sections and deduplication behavior. Feature branch only; no Production/main merge/deployment, Production D1 writes, paid services, secrets/DNS or Nexus changes.
