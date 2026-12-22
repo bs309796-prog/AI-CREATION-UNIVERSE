@@ -1102,3 +1102,22 @@ test("Store checkout consent and email preview UI stays optional and clearly mar
   assert.ok(migration.includes("marketing_email_consent INTEGER NOT NULL DEFAULT 0"));
   assert.ok(migration.includes("marketing_email_consent_at TEXT"));
 });
+
+
+test("Payment gateway remains dormant until explicit owner approval", async () => {
+  const api = await readFile(new URL("../functions/api/website-store.js", import.meta.url), "utf8");
+  const ui = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  const spec = await readFile(new URL("../docs/WEBSITE-STUDIO-PAYMENT-GATEWAY-DORMANT-SPEC.md", import.meta.url), "utf8");
+  assert.ok(spec.includes("**Status:** DORMANT"));
+  assert.ok(spec.includes("Explicit owner approval is required"));
+  assert.ok(spec.includes("No gateway package"));
+  assert.ok(spec.includes("COD is the only enabled checkout method"));
+  assert.ok(api.includes('if(b.paymentMethod!=="cash_on_delivery")'));
+  assert.ok(api.includes("Online payments are not enabled."));
+  assert.doesNotMatch(api, /razorpay|stripe|payu|paypal/i);
+  assert.doesNotMatch(ui, /razorpay|stripe|payu|paypal/i);
+  const db = mock(null);
+  const rejected = await onRequestPost({ request: req({ projectId: PROJECT, action: "place_order", paymentMethod: "card" }), env: { DB: db } });
+  assert.equal(rejected.status, 400);
+  assert.equal(db.orders.length, 0);
+});
