@@ -793,3 +793,24 @@ test("image alt text editor persists bounded descriptions and quality audit is w
   assert.ok(websiteStudioSource.includes("auditCustomHtmlAccessibility(customHTML)"));
   assert.equal(websiteStudioSource.includes("missingCustomAlt"), false);
 });
+
+
+test("section icon upload and HTTPS URL intake validate, preview and export decorative icon markup", () => {
+  const handlerStart = websiteStudioSource.indexOf("const uploadIcon = async");
+  const handlerEnd = websiteStudioSource.indexOf("const updateItem", handlerStart);
+  assert.ok(handlerStart >= 0 && handlerEnd > handlerStart);
+  const handler = websiteStudioSource.slice(handlerStart, handlerEnd);
+  assert.ok(handler.includes("validateImageUploadFile(file"));
+  assert.ok(handler.includes('allowedTypes: ["image/png", "image/jpeg", "image/webp", "image/gif"]'));
+  assert.ok(handler.includes("maxBytes: 120 * 1024"));
+  assert.ok(handler.includes("safeImageSource(dataUrl)"));
+  assert.ok(handler.includes('canReuseEmbeddedImage(website, activeSection.id, "iconImage", dataUrl)'));
+  assert.ok(handler.includes("updateSection(activeSection.id, { iconImage: dataUrl })"));
+
+  assert.ok(websiteStudioSource.includes("const iconSource = safeImageSource(section.iconImage)"));
+  assert.ok(websiteStudioSource.includes('class="section-icon"'));
+  assert.ok(websiteStudioSource.includes('alt="" aria-hidden="true"'));
+  assert.ok(websiteStudioSource.includes("makePageHTML(website, website.pages[0], \"\", { mode: \"export\" })"));
+  assert.ok(websiteStudioSource.includes('updateSection(activeSection.id, { iconImage: safeUrl })'));
+  assert.ok(websiteStudioSource.includes('alt="Selected icon preview"'));
+});
