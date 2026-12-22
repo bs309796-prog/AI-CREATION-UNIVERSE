@@ -360,7 +360,10 @@ test("owner can confirm COD collection only after delivery", async () => {
   db.orders[0].status = "delivered";
   const paid = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "mark_order_paid", id: "order-0003" }), env: { DB: db } });
   assert.equal(paid.status, 200);
-  assert.equal((await paid.json()).paymentStatus, "paid");
+  const paidData = await paid.json();
+  assert.equal(paidData.paymentStatus, "paid");
+  assert.equal(paidData.emailDeliveryStatus, "not_configured");
+  assert.equal(paidData.statusEmailPreview.kind, "transactional");
   assert.equal(db.orders[0].payment_status, "paid");
 });
 
@@ -726,6 +729,8 @@ test("COD order state machine permits only documented transitions and keeps paym
     assert.equal(response.status, 200);
     assert.equal(data.status, status);
     assert.equal(data.paymentStatus, "unpaid");
+    assert.equal(data.emailDeliveryStatus, "not_configured");
+    assert.equal(data.statusEmailPreview.kind, "transactional");
   }
   assert.equal(db.orders[0].status, "delivered");
   assert.equal(db.orders[0].payment_status, "unpaid");
@@ -1082,6 +1087,10 @@ test("Owner order list exposes plain-text transactional confirmation and status 
 test("Store checkout consent and email preview UI stays optional and clearly marks undelivered previews", async () => {
   const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
   assert.ok(source.includes('name="marketingEmailConsent" type="checkbox"'));
+  const policyPosition = source.indexOf('data-cart-policies role="group" aria-label="Store policies"');
+  const consentPosition = source.indexOf('name="marketingEmailConsent"');
+  const submitPosition = source.indexOf('data-cart-submit');
+  assert.ok(policyPosition >= 0 && policyPosition < consentPosition && consentPosition < submitPosition);
   assert.ok(source.includes('marketingEmailConsent:f.get("marketingEmailConsent")==="on"'));
   assert.ok(source.includes("This is not required to place an order."));
   assert.ok(source.includes("Email confirmation is not sent because email delivery is not configured."));
