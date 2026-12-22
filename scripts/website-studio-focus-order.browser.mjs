@@ -23,6 +23,9 @@ try {
 
   browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
   const page = await browser.newPage();
+  const pageErrors = [], consoleErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
   page.setDefaultTimeout(15000);
   await page.addInitScript(() => {
     localStorage.setItem("acu-website-cloud-project-index", JSON.stringify([{
@@ -36,7 +39,7 @@ try {
   await page.goto(origin, { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Website Studio" }).click();
   const toolbar = page.locator(".ws-studio-toolbar");
-  await toolbar.waitFor({ state: "visible" });
+  try { await toolbar.waitFor({ state: "visible" }); } catch (error) { console.error("Website Studio toolbar diagnostic:", JSON.stringify({ url: page.url(), title: await page.title(), body: (await page.locator("body").innerText()).slice(0, 5000), pageErrors, consoleErrors })); throw error; }
 
   // Responsive canvas acceptance at desktop, tablet and mobile viewport widths.
   await page.getByRole("button", { name: "Rendered Website" }).click();
