@@ -3938,3 +3938,8 @@ At the end of every session append:
 - Fixed Store Manager save fallback so changing another setting preserves stored shipping and tax values instead of resetting untouched fields to zero.
 - Exact tested code HEAD `103bc859ef5a8f504f430a39fd730009b702adbb`; Actions #3507 / `50998797640`, SUCCESS; 926/926 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. No Production migration/settings write.
 - **Last sequentially completed:** `WS-MICRO-125`; **next active:** `WS-MICRO-126` — order export and data privacy controls. No Production/main or Nexus changes.
+
+
+## AUTHORITATIVE POINTER CORRECTION — 2026-12-22
+- Canonical master plan defines `WS-MICRO-125` as **storefront policies and customer-facing policy links**, and `WS-MICRO-126` as **order notifications and email content/consent behavior**. The earlier Step 125 ledger entry about store settings/tax boundaries was supplemental work and did not meet Step 125's canonical outcome; its completion label is superseded.
+- Last sequentially completed remains `WS-MICRO-124`; active/next unchecked remains `WS-MICRO-125`. Preserve the tax/settings changes and tests as supplemental work for the later tax/settings tasks; do not discard them.
