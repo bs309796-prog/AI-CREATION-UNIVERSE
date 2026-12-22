@@ -61,9 +61,9 @@ Append one record per independently completed substep with: permanent WS task ID
 
 ## 6. Current resume pointer
 
-**Resume from:** `website-studio-step1-editor-accessibility`, after `WS-MICRO-124` VERIFIED COMPLETE. Keep Website Studio Step 1 ACTIVE.  
-**Latest sequentially completed:** `WS-MICRO-124`; exact tested code HEAD `a4ad2453a78d0bdff371e0d7b6db38c155cd256e`; Actions run #3503 / `50998270431`, SUCCESS; 923/923 tests passed, Vite production build passed, rendered Chromium keyboard/focus/accessibility checks passed, protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200.  
-**Next:** `WS-MICRO-125` — verify store settings and tax configuration boundaries.  
+**Resume from:** `website-studio-step1-editor-accessibility`, after `WS-MICRO-125` VERIFIED COMPLETE. Keep Website Studio Step 1 ACTIVE.  
+**Latest sequentially completed:** `WS-MICRO-125`; exact tested code HEAD `103bc859ef5a8f504f430a39fd730009b702adbb`; Actions run #3507 / `50998797640`, SUCCESS; 926/926 tests passed, Vite production build passed, rendered Chromium keyboard/focus/accessibility checks passed, protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200.  
+**Next:** `WS-MICRO-126` — verify order export and data privacy controls.  
 **Safety:** no Production/main merge or deployment, no Production D1 writes, no secrets/DNS changes, no paid services or billable resource activation, and no Nexus eSports changes.  
 **Never restart from 0 or mislabel historical 437/437 as current progress.**
 
@@ -2538,3 +2538,9 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Added per-store low-stock threshold (default 5, range 0–100000) in migration 0018, owner settings API and Store Manager UI. Accessible in-app alerts show active finite-stock products at or below threshold, exclude unlimited/archived products and refresh after store/order updates. No email/external notification is sent.
 - Exact tested code HEAD `a4ad2453a78d0bdff371e0d7b6db38c155cd256e`; Actions #3503 / `50998270431`, SUCCESS; 923/923 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. Migration not applied to Production.
 - Last sequentially completed: `WS-MICRO-124`; next: `WS-MICRO-125` — store settings and tax configuration boundaries. No Production/main, external email or Nexus changes.
+
+
+## WS-MICRO-125 VERIFIED COMPLETE — 2026-12-22
+- Store settings tests cover shipping safe-integer bounds, tax 0–10000 bps, low-stock threshold 0–100000, rejection of invalid values, tax-exclusive shipping, zero rate and 100% tax. Fixed settings UI save fallback so untouched persisted shipping/tax values are preserved.
+- Exact tested code HEAD `103bc859ef5a8f504f430a39fd730009b702adbb`; Actions #3507 / `50998797640`, SUCCESS; 926/926 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. No Production migration/settings write.
+- Last sequentially completed: `WS-MICRO-125`; next: `WS-MICRO-126` — order export and data privacy controls. No Production/main or Nexus changes.
