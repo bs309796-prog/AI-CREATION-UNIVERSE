@@ -754,3 +754,21 @@ test("cloud version restore validates stored JSON and project identity before an
   assert.ok(restore.indexOf("restoredProject = JSON.parse") < restore.indexOf("await env.DB.batch"));
   assert.match(websiteStudioSource, /data\.project\.projectId !== website\.projectId[\s\S]*?Array\.isArray\(data\.project\.pages\)/);
 });
+
+
+test("HTTPS image URL intake accepts only safe bounded URL values and preserves linked-source semantics", () => {
+  assert.equal(normalizeMediaAsset({
+    id: "remote-image", name: "Remote", type: "image", source: "https://cdn.example.test/images/hero.webp"
+  })?.source, "https://cdn.example.test/images/hero.webp");
+  for (const source of [
+    "http://cdn.example.test/hero.webp",
+    "javascript:alert(1)",
+    "https://user:pass@cdn.example.test/hero.webp",
+    "https://" + "a".repeat(2050)
+  ]) {
+    assert.equal(normalizeMediaAsset({ id: "unsafe-url", name: "Unsafe", type: "image", source }), null, source.slice(0, 80));
+  }
+  assert.match(websiteStudioSource, /const addMediaUrlToLibrary = \\(\\) =>/);
+  assert.match(websiteStudioSource, /addMediaAsset\\(website\\.mediaLibraryAssets, \\{[\\s\\S]*?id: makeId\\(\\), name, type, source/);
+  assert.match(websiteStudioSource, /Enter a valid HTTPS media URL without username or password credentials/);
+});
