@@ -16,33 +16,33 @@ function makeEnv({
 } = {}) {
   const calls = [];
   const deletedKeys = [];
+  const makeStatement = (sql, values = []) => ({
+    values,
+    async first() {
+      calls.push({ type: "first", sql, values });
+      if (sql.includes("SELECT locked_at FROM website_site_release_cleanup")) return existingLock;
+      return null;
+    },
+    async all() {
+      calls.push({ type: "all", sql, values });
+      if (sql.includes("SELECT r.project_id, r.release_id")) return { results: candidates };
+      return { results: [] };
+    },
+    async run() {
+      calls.push({ type: "run", sql, values });
+      if (sql.includes("DELETE FROM website_contact_messages")) return { meta: { changes: contactChanges } };
+      if (sql.includes("INSERT OR IGNORE INTO website_site_release_cleanup") ||
+          sql.includes("UPDATE website_site_release_cleanup SET locked_at")) {
+        return { meta: { changes: lockChanges } };
+      }
+      return { meta: { changes: 1 } };
+    }
+  });
   const DB = {
     prepare(sql) {
       return {
-        bind(...values) {
-          return {
-            values,
-            async first() {
-              calls.push({ type: "first", sql, values });
-              if (sql.includes("SELECT locked_at FROM website_site_release_cleanup")) return existingLock;
-              return null;
-            },
-            async all() {
-              calls.push({ type: "all", sql, values });
-              if (sql.includes("SELECT r.project_id, r.release_id")) return { results: candidates };
-              return { results: [] };
-            },
-            async run() {
-              calls.push({ type: "run", sql, values });
-              if (sql.includes("DELETE FROM website_contact_messages")) return { meta: { changes: contactChanges } };
-              if (sql.includes("INSERT OR IGNORE INTO website_site_release_cleanup") ||
-                  sql.includes("UPDATE website_site_release_cleanup SET locked_at")) {
-                return { meta: { changes: lockChanges } };
-              }
-              return { meta: { changes: 1 } };
-            }
-          };
-        }
+        ...makeStatement(sql),
+        bind(...values) { return makeStatement(sql, values); }
       };
     },
     async batch(statements) {
