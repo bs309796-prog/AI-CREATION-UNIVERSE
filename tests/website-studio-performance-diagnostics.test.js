@@ -120,12 +120,16 @@ test("local load and file-import picker cancellations are recorded without file 
   const { readFile } = await import("node:fs/promises");
   const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
   assert.match(source, /if \(!choice\) \{\s*diagnosticsRef\.current\?\.record\("project_load", \{ area: "projects", outcome: "cancelled"/);
+  const cancellationRecorderStart = source.indexOf("const recordWebsiteImportCancelled");
+  const cancellationRecorderEnd = source.indexOf("\n  };", cancellationRecorderStart);
+  const cancellationRecorder = source.slice(cancellationRecorderStart, cancellationRecorderEnd);
+  assert.match(cancellationRecorder, /outcome: "cancelled"/);
   for (const handler of ["importProject", "importExistingHTML", "importExistingWebsiteZip", "importExistingWebsiteFolder"]) {
-    const start = source.indexOf(`const ${handler} =`);
-    assert.notEqual(start, -1, `missing handler ${handler}`);
+    const start = source.indexOf("const " + handler + " =");
+    assert.notEqual(start, -1, "missing handler " + handler);
     const end = source.indexOf("\n  };", start);
     const body = source.slice(start, end);
-    assert.match(body, /outcome: "cancelled"/, `${handler} should record picker cancellation`);
+    assert.match(body, /recordWebsiteImportCancelled\(\)/, handler + " should record picker cancellation");
   }
 });
 
@@ -340,9 +344,12 @@ test("HTML, ZIP and folder imports plus website ZIP export expose complete diagn
   };
 
   const htmlImport = extractHandler("importExistingHTML");
-  for (const outcome of ['outcome: "cancelled"', 'outcome: "success"', 'outcome: "error"']) {
-    assert.ok(htmlImport.includes(outcome), `HTML import missing ${outcome}`);
+  assert.ok(htmlImport.includes("recordWebsiteImportCancelled()"), "HTML import should record picker cancellation");
+  for (const outcome of ['outcome: "success"', 'outcome: "error"']) {
+    assert.ok(htmlImport.includes(outcome), "HTML import missing " + outcome);
   }
+  const cancellationRecorder = extractHandler("recordWebsiteImportCancelled");
+  assert.ok(cancellationRecorder.includes('outcome: "cancelled"'));
   assert.ok(htmlImport.includes('event.target.value = ""'));
 
   const sharedApply = extractHandler("applyImportedWebsite");
@@ -353,7 +360,7 @@ test("HTML, ZIP and folder imports plus website ZIP export expose complete diagn
     ["importExistingWebsiteFolder", "Website folder"]
   ]) {
     const handler = extractHandler(name);
-    assert.ok(handler.includes('outcome: "cancelled"'), `${name} should record picker cancellation`);
+    assert.ok(handler.includes("recordWebsiteImportCancelled()"), name + " should record picker cancellation");
     assert.ok(handler.includes("applyImportedWebsite(imported, "), `${name} should use shared success instrumentation`);
     assert.ok(handler.includes('outcome: "error"'), `${name} should record failed imports`);
     assert.ok(handler.includes("finally {"));
