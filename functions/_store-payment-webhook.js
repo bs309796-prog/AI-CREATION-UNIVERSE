@@ -1,4 +1,4 @@
-const SIGNATURE_PATTERN = /^t=(\\d+),v1=([a-f0-9]{64})$/i;
+const SIGNATURE_PATTERN = /^t=(\d+),v1=([a-f0-9]{64})$/i;
 
 function toHex(bytes) {
   return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, "0")).join("");
