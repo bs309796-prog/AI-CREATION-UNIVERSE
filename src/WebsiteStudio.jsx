@@ -819,13 +819,18 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
   for(const [id,item] of cart){
    subtotal+=item.product.priceMinor*item.quantity;
    const row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #ddd";
-   row.append(node("span",item.product.name+" × "+item.quantity));
-   const remove=node("button","Remove");remove.type="button";remove.addEventListener("click",()=>{cart.delete(id);renderCart();});
+   row.append(node("span",item.product.name));
+   const decrease=node("button","−");decrease.type="button";decrease.setAttribute("aria-label","Decrease "+item.product.name+" quantity");decrease.disabled=item.quantity<=1;
+   decrease.addEventListener("click",()=>{const current=cart.get(id);if(!current||current.quantity<=1)return;current.quantity-=1;renderCart();});
+   const quantity=node("span",String(item.quantity),"cart-quantity");quantity.setAttribute("aria-live","polite");
+   const increase=node("button","+");increase.type="button";increase.setAttribute("aria-label","Increase "+item.product.name+" quantity");increase.disabled=item.product.inventoryQuantity!=null&&item.quantity>=item.product.inventoryQuantity;
+   increase.addEventListener("click",()=>{const current=cart.get(id);if(!current)return;if(current.product.inventoryQuantity!=null&&current.quantity>=current.product.inventoryQuantity){statusNode.textContent="Not enough stock.";return;}current.quantity+=1;renderCart();});
+   const remove=node("button","Remove");remove.type="button";remove.setAttribute("aria-label","Remove "+item.product.name+" from cart");remove.addEventListener("click",()=>{cart.delete(id);renderCart();});
    const price=node("strong",money(item.product.priceMinor*item.quantity,item.product.currency)+" ");
-   const actions=document.createElement("span");actions.append(price,remove);row.append(actions);itemsNode.append(row);
+   const actions=document.createElement("span");actions.append(decrease,quantity,increase,price,remove);row.append(actions);itemsNode.append(row);
   }
   const shipping=Number(settings.shipping_fee_minor)||0,taxRate=Number(settings.tax_rate_bps)||0,taxBase=subtotal+(settings.tax_shipping_enabled?shipping:0),tax=Math.round(taxBase*taxRate/10000);
-  totalNode.textContent="Subtotal "+money(subtotal,settings.currency)+" · Shipping "+money(shipping,settings.currency)+" · "+(settings.tax_label||"Tax")+" "+money(tax,settings.currency)+" · Total "+money(subtotal+shipping+tax,settings.currency);
+  totalNode.textContent="Estimated subtotal "+money(subtotal,settings.currency)+" · Shipping "+money(shipping,settings.currency)+" · "+(settings.tax_label||"Tax")+" "+money(tax,settings.currency)+" · Estimated total "+money(subtotal+shipping+tax,settings.currency)+". Final total is calculated by the server at checkout.";
  }
  function ensureCart(){
   if(panel)return;
@@ -844,7 +849,7 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
    try{
     const response=await fetch(apiURL("/api/website-store?projectId="+encodeURIComponent(projectId)),{method:"POST",mode:"cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({projectId,action:"place_order",paymentMethod:"cash_on_delivery",customer,shippingAddress,customerNote:f.get("note"),items:orderItems})});
     const data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.error||"Checkout could not be completed.");
-    cart.clear();form.reset();statusNode.textContent="Order placed: "+data.order.orderNumber+". Payment is due on delivery.";renderCart();
+    cart.clear();form.reset();statusNode.textContent="Order placed: "+data.order.orderNumber+". Server-calculated total: "+money(data.order.totalMinor,data.order.currency)+". Payment is due on delivery.";renderCart();
    }catch(error){statusNode.textContent=error.message||"Checkout could not be completed.";}
    finally{button.disabled=false;}
   });
