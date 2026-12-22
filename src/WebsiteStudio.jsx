@@ -813,7 +813,7 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
  function renderCart(){
   if(!panel)return;
   const submitButton=form?.querySelector("[data-cart-submit]");
-  if(submitButton)submitButton.disabled=!cart.size||!storeSettings.cod_enabled;
+  if(submitButton)submitButton.disabled=!cart.size||!settings.cod_enabled;
   toggle.textContent="Cart ("+[...cart.values()].reduce((n,x)=>n+x.quantity,0)+")";
   itemsNode.replaceChildren(); let subtotal=0;
   for(const [id,item] of cart){
@@ -865,32 +865,39 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
     for(const item of data.categories||[]){const option=node("option",item.name);option.value=item.id;category.append(option);}
     toolbar.append(search,category);root.append(toolbar);
     const grid=node("div","","storefront-product-grid");root.append(grid);
-    const status=node("p","","storefront-catalog-status");status.setAttribute("aria-live","polite");root.append(status);
-    const render=()=>{
-     const term=search.value.trim().toLocaleLowerCase(),categoryId=category.value;
-     const filtered=(data.products||[]).filter(product=>
-      (!categoryId||product.categoryId===categoryId)&&
-      (!term||[product.name,product.description,product.sku].some(value=>String(value||"").toLocaleLowerCase().includes(term)))
-     );
-     grid.replaceChildren();
-     if(!filtered.length){status.textContent=data.products?.length?"No products match your filters.":"No products are currently available.";return;}
-     status.textContent=filtered.length+" product"+(filtered.length===1?"":"s");
-     for(const product of filtered){
-      const card=node("article","","product-card");
-      if(product.imageUrl){const img=node("img");img.src=product.imageUrl;img.alt=product.name;img.loading="lazy";img.className="product-image";card.append(img);}
-      const categoryName=(data.categories||[]).find(item=>item.id===product.categoryId)?.name;
-      card.append(node("span",categoryName||"PRODUCT","catalog-label"),node("h3",product.name),node("strong",money(product.priceMinor,product.currency),"catalog-price"));
-      if(product.compareAtMinor!=null)card.append(node("del",money(product.compareAtMinor,product.currency),"catalog-compare-price"));
-      if(product.description)card.append(node("p",product.description));
-      if(product.inventoryQuantity!=null)card.append(node("small",product.inventoryQuantity+" in stock"));
-      const add=node("button","Add to Cart","catalog-action");add.type="button";add.disabled=product.inventoryQuantity===0;
-      add.addEventListener("click",()=>{const current=cart.get(product.id),quantity=(current?.quantity||0)+1;if(product.inventoryQuantity!=null&&quantity>product.inventoryQuantity){ensureCart();statusNode.textContent="Not enough stock.";return;}cart.set(product.id,{product,quantity});ensureCart();renderCart();});
-      card.append(add);grid.append(card);
-     }
+    const status=node("p","","storefront-catalog-status");status.setAttribute("aria-live","polite");status.setAttribute("role","status");root.append(status);
+    let requestVersion=0;
+    const render=async()=>{
+     const version=++requestVersion,params=new URLSearchParams({projectId});
+     if(search.value.trim())params.set("search",search.value.trim());
+     if(category.value)params.set("categoryId",category.value);
+     status.textContent="Loading products...";
+     try{
+      const result=await fetch(apiURL("/api/website-store?"+params.toString()),{mode:"cors",credentials:"omit"});
+      const catalog=await result.json();if(!result.ok||!catalog.success)throw new Error(catalog.error||"Store catalog unavailable.");
+      if(version!==requestVersion)return;
+      settings=catalog.settings||settings;
+      const products=Array.isArray(catalog.products)?catalog.products:[];
+      grid.replaceChildren();
+      if(!products.length){status.textContent=(search.value.trim()||category.value)?"No products match your filters.":"No products are currently available.";return;}
+      status.textContent=products.length+" product"+(products.length===1?"":"s");
+      for(const product of products){
+       const card=node("article","","product-card");
+       if(product.imageUrl){const img=node("img");img.src=product.imageUrl;img.alt=product.name;img.loading="lazy";img.decoding="async";img.className="product-image";card.append(img);}
+       const categoryName=(catalog.categories||data.categories||[]).find(item=>item.id===product.categoryId)?.name;
+       card.append(node("span",categoryName||"PRODUCT","catalog-label"),node("h3",product.name),node("strong",money(product.priceMinor,product.currency),"catalog-price"));
+       if(product.compareAtMinor!=null)card.append(node("del",money(product.compareAtMinor,product.currency),"catalog-compare-price"));
+       if(product.description)card.append(node("p",product.description));
+       if(product.inventoryQuantity!=null)card.append(node("small",product.inventoryQuantity+" in stock"));
+       const add=node("button","Add to Cart","catalog-action");add.type="button";add.disabled=product.inventoryQuantity===0;
+       add.addEventListener("click",()=>{const current=cart.get(product.id),quantity=(current?.quantity||0)+1;if(product.inventoryQuantity!=null&&quantity>product.inventoryQuantity){ensureCart();statusNode.textContent="Not enough stock.";return;}cart.set(product.id,{product,quantity});ensureCart();renderCart();});
+       card.append(add);grid.append(card);
+      }
+     }catch(error){if(version!==requestVersion)return;grid.replaceChildren();status.textContent=error.message||"Store catalog unavailable.";root.setAttribute("data-acu-catalog-error",status.textContent);}
     };
     search.addEventListener("input",render);category.addEventListener("change",render);render();
    }
-  }catch(error){roots.forEach(root=>root.setAttribute("data-acu-catalog-error",error.message||"Store unavailable"));}
+  }catch(error){roots.forEach(root=>{root.setAttribute("data-acu-catalog-error",error.message||"Store unavailable");const status=node("p",error.message||"Store catalog unavailable.","storefront-catalog-status");status.setAttribute("role","status");status.setAttribute("aria-live","polite");root.append(status);});}
  }
  function appendInline(parent,source){
   const value=String(source||""),pattern=/(\\*\\*.+?\\*\\*|\\*[^*]+?\\*|!\\[[^\\]]*\\]\\([^)]+\\)|\\[[^\\]]+\\]\\([^)]+\\))/g;
@@ -2223,7 +2230,7 @@ export default function WebsiteStudio({ onBack }) {
       const data = await storeRequest("update_settings", {
         storeName: storeSettings.store_name || "",
         currency: storeSettings.currency || "INR",
-        codEnabled: !!storeSettings.cod_enabled,
+        codEnabled: !!settings.cod_enabled,
         shippingFeeMinor: Math.round(fee * 100),
         taxRateBps: Math.round(Number(storeSettings.tax_rate_percent || 0) * 100),
         taxLabel: storeSettings.tax_label || "Tax",
@@ -5132,7 +5139,7 @@ export default function WebsiteStudio({ onBack }) {
             <div><label htmlFor="ws-store-shipping-fee">Shipping fee ({storeSettings.currency})</label><input id="ws-store-shipping-fee" style={inputStyle} inputMode="decimal" value={storeSettings.shipping_fee_major ?? (Number(storeSettings.shipping_fee_minor || 0) / 100).toFixed(2)} onChange={event => setStoreSettings(old => ({ ...old, shipping_fee_major: event.target.value }))} placeholder="0.00" /></div>
             <div><label htmlFor="ws-store-tax-label">Tax label</label><input id="ws-store-tax-label" style={inputStyle} maxLength={40} value={storeSettings.tax_label || "Tax"} onChange={event => setStoreSettings(old => ({ ...old, tax_label: event.target.value }))} placeholder="GST / VAT / Sales tax" /></div>
             <div><label htmlFor="ws-store-tax-rate">Tax rate (%)</label><input id="ws-store-tax-rate" style={inputStyle} type="number" min="0" max="100" step="0.01" inputMode="decimal" value={storeSettings.tax_rate_percent ?? (Number(storeSettings.tax_rate_bps || 0) / 100).toFixed(2)} onChange={event => setStoreSettings(old => ({ ...old, tax_rate_percent: event.target.value }))} placeholder="0.00" /></div>
-            <div><label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={!!storeSettings.tax_shipping_enabled} onChange={event => setStoreSettings(old => ({ ...old, tax_shipping_enabled: event.target.checked ? 1 : 0 }))} /> Apply tax to shipping</label><label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={!!storeSettings.cod_enabled} onChange={event => setStoreSettings(old => ({ ...old, cod_enabled: event.target.checked ? 1 : 0 }))} /> Enable Cash on Delivery</label><button style={{ ...buttonStyle, marginTop: 8 }} onClick={saveStoreSettings} disabled={storeLoading}>Save Store Settings</button></div>
+            <div><label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={!!storeSettings.tax_shipping_enabled} onChange={event => setStoreSettings(old => ({ ...old, tax_shipping_enabled: event.target.checked ? 1 : 0 }))} /> Apply tax to shipping</label><label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={!!settings.cod_enabled} onChange={event => setStoreSettings(old => ({ ...old, cod_enabled: event.target.checked ? 1 : 0 }))} /> Enable Cash on Delivery</label><button style={{ ...buttonStyle, marginTop: 8 }} onClick={saveStoreSettings} disabled={storeLoading}>Save Store Settings</button></div>
           </div>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 10, marginTop: 12 }}>
