@@ -61,10 +61,10 @@ Append one record per independently completed substep with: permanent WS task ID
 
 ## 6. Current resume pointer
 
-**Resume from:** `website-studio-step1-editor-accessibility`, after `WS-MICRO-127` VERIFIED COMPLETE. Keep Website Studio Step 1 ACTIVE.  
-**Latest sequentially completed:** `WS-MICRO-127`; exact tested code HEAD `3a103daa5358de7e9f787136391f15036a174c3f`; Actions #3537 / `51002723461`, SUCCESS; 932/932 tests passed, Vite production build passed, rendered Chromium keyboard/focus/accessibility checks passed, protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200.  
-**Next:** `WS-MICRO-128` — design signed webhook verification and replay/idempotency tests without real charges.  
-**Safety:** no Production/main merge or deployment, no Production D1 writes, no secrets/DNS changes, no paid services or billable resource activation, no external email sending, no payment gateway activation, and no Nexus eSports changes.  
+**Resume from:** `website-studio-step1-editor-accessibility`, after `WS-MICRO-128` VERIFIED COMPLETE. Keep Website Studio Step 1 ACTIVE.  
+**Latest sequentially completed:** `WS-MICRO-128`; exact tested code HEAD `ea5e292ea5712b0287d073485ed48be4961f59b6`; Actions run #3549 / `51004086467`, SUCCESS; 935/935 tests passed, Vite production build passed, rendered Chromium keyboard/focus verification passed, protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200.  
+**Next:** `WS-MICRO-129` — specify refund/cancellation/dispute state machine without money movement.  
+**Safety:** no Production/main merge or deployment, no Production D1 writes, no secrets/DNS changes, no paid services or billable resource activation, and no Nexus eSports changes.  
 **Never restart from 0 or mislabel historical 437/437 as current progress.**
 
 ## 7. Reconciliation record — 2026-12-04
@@ -2567,3 +2567,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Added dormant provider-neutral payment gateway specification with security, secret storage, hosted checkout, webhook/idempotency, refund/reconciliation and owner-approval gates. Current checkout remains COD-only; all online methods return 400. No provider/SDK/account/secret/route/charge/refund was activated.
 - Exact tested code HEAD `3a103daa5358de7e9f787136391f15036a174c3f`; Actions #3537 / `51002723461`, SUCCESS; 932/932 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200.
 - Last sequentially completed: `WS-MICRO-127`; next: `WS-MICRO-128` — signed webhook verification and replay/idempotency tests without real charges. No Production/main, paid gateway or Nexus changes.
+
+
+## WS-MICRO-128 VERIFIED COMPLETE — 2026-12-22
+- Dormant webhook verification and replay design covers exact raw-body HMAC-SHA256, timestamp tolerance, constant-time comparison, unique provider/event ledger key, SHA-256 payload digest, changed-payload anomaly and atomic future processing requirement. Tests cover tampering, invalid secrets/signatures/timestamps, malformed event IDs, duplicate replay and provider-scoped uniqueness.
+- No active webhook route, gateway/provider connection or credentials; COD remains the only enabled payment method.
+- Exact tested code HEAD `ea5e292ea5712b0287d073485ed48be4961f59b6`; Actions #3549 / `51004086467`, SUCCESS; 935/935 tests, Vite build, Chromium keyboard/focus verification and protected Preview smoke passed; isolated Preview D1 health HTTP 200. No real charges/refunds, provider connection or Production migration occurred.
+- Last sequentially completed: `WS-MICRO-128`; next: `WS-MICRO-129` — specify refund/cancellation/dispute state machine without money movement. No Production/main or Nexus changes.
