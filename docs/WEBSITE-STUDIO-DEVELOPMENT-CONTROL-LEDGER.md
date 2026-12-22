@@ -3943,3 +3943,9 @@ At the end of every session append:
 ## AUTHORITATIVE POINTER CORRECTION — 2026-12-22
 - Canonical master plan defines `WS-MICRO-125` as **storefront policies and customer-facing policy links**, and `WS-MICRO-126` as **order notifications and email content/consent behavior**. The earlier Step 125 ledger entry about store settings/tax boundaries was supplemental work and did not meet Step 125's canonical outcome; its completion label is superseded.
 - Last sequentially completed remains `WS-MICRO-124`; active/next unchecked remains `WS-MICRO-125`. Preserve the tax/settings changes and tests as supplemental work for the later tax/settings tasks; do not discard them.
+
+
+## WS-MICRO-125 VERIFIED COMPLETE — 2026-12-22
+- Added optional Terms & Conditions, Privacy Policy, Shipping Policy and Returns & Refunds URL settings with migration 0019. Store Manager saves same-site paths or HTTPS URLs; API rejects unsafe schemes, protocol-relative URLs and embedded credentials, preserves omitted saved links, and only returns policy URLs through the verified public store response. Published checkout renders accessible policy links; external HTTPS links use `noopener noreferrer`, and unconfigured policies show a clear message.
+- Exact tested code HEAD `a3e5c3250f74443ba62a91eb5ddf2fc7481d0d28`; Actions #3517 / `50999842579`, SUCCESS; 928/928 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. Migration not applied to Production. Earlier tax/settings work remains supplemental for later matching tasks.
+- **Last sequentially completed:** `WS-MICRO-125`; **next active:** `WS-MICRO-126` — order notifications and email content/consent behavior. No Production/main, external email or Nexus changes.
