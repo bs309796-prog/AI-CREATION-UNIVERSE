@@ -380,3 +380,47 @@ test("Blog slug updates reject collisions without changing the existing article"
   assert.equal(collision.status, 409);
   assert.equal(db.posts.find(post => post.id === secondPost.id).slug, "beta-article");
 });
+
+
+test("Blog API validates HTTPS cover images and preserves SEO metadata on public detail reads", async () => {
+  const db = fakeDb(await hash(OWNER));
+  const invalid = await onRequestPost({ request: postRequest({
+    projectId: PROJECT, ownerKey: OWNER, action: "create_post",
+    title: "Unsafe Cover", coverImageUrl: "java" + "script:blocked"
+  }), env: { DB: db } });
+  assert.equal(invalid.status, 400);
+
+  const created = await onRequestPost({ request: postRequest({
+    projectId: PROJECT, ownerKey: OWNER, action: "create_post",
+    title: "SEO Article", slug: "seo-article", status: "published",
+    coverImageUrl: "https://cdn.example/cover.webp",
+    seoTitle: "SEO title for article", seoDescription: "A useful SEO description."
+  }), env: { DB: db } });
+  assert.equal(created.status, 201);
+  const detail = await onRequestGet({
+    request: new Request("https://site.test/api/website-blog?projectId=" + PROJECT + "&slug=seo-article"),
+    env: { DB: db }
+  });
+  const post = (await detail.json()).post;
+  assert.equal(post.coverImageUrl, "https://cdn.example/cover.webp");
+  assert.equal(post.seoTitle, "SEO title for article");
+  assert.equal(post.seoDescription, "A useful SEO description.");
+});
+
+test("public Blog API suppresses unsafe legacy cover image URLs from stored rows", async () => {
+  const db = fakeDb(await hash(OWNER));
+  db.posts.push({
+    id: "legacy-post-0001", project_id: PROJECT, category_id: null,
+    slug: "legacy-cover", title: "Legacy article", excerpt: "", content_markdown: "Body",
+    author_name: "", cover_image_url: "java" + "script:blocked", tags_json: "[]",
+    status: "published", seo_title: "", seo_description: "",
+    published_at: "2026-12-22T00:00:00.000Z", created_at: "2026-12-22T00:00:00.000Z",
+    updated_at: "2026-12-22T00:00:00.000Z"
+  });
+  const response = await onRequestGet({
+    request: new Request("https://site.test/api/website-blog?projectId=" + PROJECT + "&slug=legacy-cover"),
+    env: { DB: db }
+  });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).post.coverImageUrl, "");
+});
