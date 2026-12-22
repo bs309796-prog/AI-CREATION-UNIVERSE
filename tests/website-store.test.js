@@ -670,3 +670,85 @@ test("Store order-item snapshots remain unchanged after product edits and archiv
   });
   assert.equal(listedOrder.totalMinor, 20500);
 });
+
+
+test("COD order state machine permits only documented transitions and keeps payment separate", async () => {
+  const db = mock(await hash(OWNER));
+  db.orders.push({ id: "order-0010", project_id: PROJECT, status: "placed", payment_status: "unpaid" });
+  const transition = async (id, status) => onRequestPost({
+    request: req({ projectId: PROJECT, ownerKey: OWNER, action: "update_order_status", id, status }),
+    env: { DB: db }
+  });
+  const invalidFirst = await transition("order-0010", "shipped");
+  assert.equal(invalidFirst.status, 409);
+  assert.equal(db.orders[0].status, "placed");
+  for (const status of ["confirmed", "processing", "shipped", "delivered"]) {
+    const response = await transition("order-0010", status);
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.status, status);
+    assert.equal(data.paymentStatus, "unpaid");
+  }
+  assert.equal(db.orders[0].status, "delivered");
+  assert.equal(db.orders[0].payment_status, "unpaid");
+  const paid = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "mark_order_paid", id: "order-0010" }), env: { DB: db } });
+  assert.equal(paid.status, 200);
+  assert.equal((await paid.json()).paymentStatus, "paid");
+  const repeated = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "mark_order_paid", id: "order-0010" }), env: { DB: db } });
+  assert.equal(repeated.status, 200);
+  assert.equal((await repeated.json()).alreadyPaid, true);
+  const afterDeliveryCancel = await transition("order-0010", "cancelled");
+  assert.equal(afterDeliveryCancel.status, 409);
+  assert.equal(db.orders[0].status, "delivered");
+});
+
+test("COD order cancellation is allowed only before delivery and terminal states cannot reopen", async () => {
+  const db = mock(await hash(OWNER));
+  for (const status of ["placed", "confirmed", "processing", "shipped"]) {
+    const id = "order-cancel-" + status;
+    db.orders.push({ id, project_id: PROJECT, status, payment_status: "unpaid" });
+    const response = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "update_order_status", id, status: "cancelled" }), env: { DB: db } });
+    assert.equal(response.status, 200);
+    assert.equal(db.orders.find(order => order.id === id).status, "cancelled");
+  }
+  db.orders.push({ id: "order-terminal", project_id: PROJECT, status: "cancelled", payment_status: "unpaid" });
+  const reopen = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "update_order_status", id: "order-terminal", status: "confirmed" }), env: { DB: db } });
+  assert.equal(reopen.status, 409);
+  assert.equal(db.orders.find(order => order.id === "order-terminal").status, "cancelled");
+});
+
+test("COD order state and payment mutations require owner authorization and remain tenant-scoped", async () => {
+  const db = mock(await hash(OWNER));
+  db.orders.push({ id: "order-auth-01", project_id: PROJECT, status: "placed", payment_status: "unpaid" });
+  const unauthorized = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: "wrong-owner-key", action: "update_order_status", id: "order-auth-01", status: "confirmed" }), env: { DB: db } });
+  assert.equal(unauthorized.status, 401);
+  assert.equal(db.orders[0].status, "placed");
+  const invalidStatus = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "update_order_status", id: "order-auth-01", status: "paid" }), env: { DB: db } });
+  assert.equal(invalidStatus.status, 400);
+  const invalidId = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "update_order_status", id: "bad", status: "confirmed" }), env: { DB: db } });
+  assert.equal(invalidId.status, 400);
+  const foreign = await onRequestPost({ request: req({ projectId: "223e4567-e89b-42d3-a456-426614174000", ownerKey: OWNER, action: "update_order_status", id: "order-auth-01", status: "confirmed" }), env: { DB: db } });
+  assert.equal(foreign.status, 404);
+  const unauthorizedPayment = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: "wrong-owner-key", action: "mark_order_paid", id: "order-auth-01" }), env: { DB: db } });
+  assert.equal(unauthorizedPayment.status, 401);
+  assert.equal(db.orders[0].status, "placed");
+  assert.equal(db.orders[0].payment_status, "unpaid");
+});
+
+test("COD order compare-and-set conflicts return 409 instead of overwriting concurrent changes", async () => {
+  const db = mock(await hash(OWNER));
+  db.orders.push({ id: "order-race-01", project_id: PROJECT, status: "placed", payment_status: "unpaid" });
+  db.forceOrderStatusConflict = true;
+  const statusConflict = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "update_order_status", id: "order-race-01", status: "confirmed" }), env: { DB: db } });
+  assert.equal(statusConflict.status, 409);
+  assert.equal(db.orders[0].status, "processing");
+
+  db.orders.push({ id: "order-race-02", project_id: PROJECT, status: "delivered", payment_status: "unpaid" });
+  db.forcePaymentStatusConflict = true;
+  const paymentConflict = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "mark_order_paid", id: "order-race-02" }), env: { DB: db } });
+  assert.equal(paymentConflict.status, 409);
+  assert.equal(db.orders.find(order => order.id === "order-race-02").payment_status, "paid");
+  const retry = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "mark_order_paid", id: "order-race-02" }), env: { DB: db } });
+  assert.equal(retry.status, 200);
+  assert.equal((await retry.json()).alreadyPaid, true);
+});
