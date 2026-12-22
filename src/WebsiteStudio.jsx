@@ -21,6 +21,7 @@ import { countUnbundledAssetReferences, countUnbundledNavigationReferences, coun
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
 import { safeImageSource, validateImageUploadFile, getScaledImageDimensions } from "./studio/website-images.js";
+import { MAX_CUSTOM_FONT_FILE_BYTES, MAX_CUSTOM_FONT_COUNT, MAX_CUSTOM_FONT_TOTAL_DATA_URL_CHARS, getEmbeddedFontByteLength, validateCustomFontFile } from "./studio/website-fonts.js";
 import { renderWebsiteMediaMarkup } from "./studio/website-media-markup.js";
 import { normalizeMediaFolders, normalizeMediaMetadataAssignments, normalizeMediaLibraryAssets, addMediaAsset, stableMediaId, restoreImportedMediaRights, safeVideoUrl, safeAudioUrl, safeVideoCaptionsUrl, canReuseEmbeddedImage, getEmbeddedImagePayloadSize, collectWebsiteMediaAssets, searchMediaAssets, listMediaFolders, updateMediaFolderAssignment, updateMediaAssetMetadataInWebsite, removeMediaAssetFromWebsite, pruneMediaFolderAssignments, pruneMediaMetadataAssignments, buildMediaRightsManifest, buildExportedMediaRightsManifest, normalizeImportedMediaRightsManifest } from "./studio/media-library.js";
 import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-language.js";
@@ -150,10 +151,13 @@ function normalizeCustomFonts(value) {
   const usedIds = new Set();
   const usedNames = new Set();
   let totalBytes = 0;
-  for (const font of value.slice(0, 4)) {
+  for (const font of value.slice(0, MAX_CUSTOM_FONT_COUNT)) {
     if (!font || typeof font !== "object" || typeof font.dataUrl !== "string") continue;
     const match = font.dataUrl.match(/^data:font\/(woff2|woff|ttf|otf);base64,([A-Za-z0-9+/]+={0,2})$/);
-    if (!match || font.dataUrl.length > 260000 || totalBytes + font.dataUrl.length > 360000) continue;
+    const embeddedBytes = getEmbeddedFontByteLength(font.dataUrl);
+    if (!match || embeddedBytes === null || embeddedBytes > MAX_CUSTOM_FONT_FILE_BYTES ||
+        font.dataUrl.length > MAX_CUSTOM_FONT_TOTAL_DATA_URL_CHARS ||
+        totalBytes + font.dataUrl.length > MAX_CUSTOM_FONT_TOTAL_DATA_URL_CHARS) continue;
     const name = String(font.name || "Custom Font").replace(/[^A-Za-z0-9 _-]/g, "").trim().replace(/\s+/g, " ").slice(0, 48);
     if (!name || usedNames.has(name.toLowerCase())) continue;
     let id = /^[A-Za-z0-9_-]{1,80}$/.test(String(font.id || "")) && !usedIds.has(String(font.id))
@@ -4505,32 +4509,23 @@ export default function WebsiteStudio({ onBack }) {
     const file = event.target.files?.[0];
     if (!file) return;
     try {
-      const extension = String(file.name || "").split(".").pop().toLowerCase();
-      const formats = { woff2: ["font/woff2", "woff2"], woff: ["font/woff", "woff"], ttf: ["font/ttf", "truetype"], otf: ["font/otf", "opentype"] };
-      const format = formats[extension];
-      if (!format) throw new Error("Choose a .woff2, .woff, .ttf or .otf font file.");
-      if (file.size > 120 * 1024) throw new Error("Each custom font file must be smaller than 120 KB.");
-      if ((website.customFonts || []).length >= 4) throw new Error("You can upload up to 4 custom fonts.");
+      const validation = await validateCustomFontFile(file);
+      if (!validation.valid) throw new Error(validation.message);
+      const format = validation.format;
+      if ((website.customFonts || []).length >= MAX_CUSTOM_FONT_COUNT) throw new Error("You can upload up to 4 custom fonts.");
       const fontName = String(file.name || "Custom Font").replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9 _-]/g, "").trim().replace(/\s+/g, " ").slice(0, 48) || "Custom Font";
       if ((website.customFonts || []).some(font => font.name.toLowerCase() === fontName.toLowerCase())) {
         throw new Error("A font with this name is already uploaded. Rename the file and try again.");
       }
       const bytes = new Uint8Array(await file.arrayBuffer());
-      const signature = String.fromCharCode(...bytes.slice(0, 4));
-      const validSignature = extension === "woff2" ? signature === "wOF2"
-        : extension === "woff" ? signature === "wOFF"
-          : extension === "otf" ? signature === "OTTO"
-            : extension === "ttf" ? (signature === "true" || (bytes[0] === 0 && bytes[1] === 1 && bytes[2] === 0 && bytes[3] === 0))
-              : false;
-      if (!validSignature) throw new Error("The file content does not match its font extension. Choose a valid font file.");
       let binary = "";
       for (let offset = 0; offset < bytes.length; offset += 0x8000) {
         binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
       }
-      const dataUrl = `data:${format[0]};base64,${btoa(binary)}`;
+      const dataUrl = `data:${format.mime};base64,${btoa(binary)}`;
       const total = (website.customFonts || []).reduce((sum, font) => sum + font.dataUrl.length, 0);
-      if (total + dataUrl.length > 360000) throw new Error("Total embedded custom font data must stay under 360 KB.");
-      const font = { id: makeId(), name: fontName, format: format[1], dataUrl };
+      if (total + dataUrl.length > MAX_CUSTOM_FONT_TOTAL_DATA_URL_CHARS) throw new Error("Total embedded custom font data must stay under 360 KB.");
+      const font = { id: makeId(), name: fontName, format: format.cssFormat, dataUrl };
       const customFonts = [...(website.customFonts || []), font];
       updateWebsite({ customFonts, theme: { ...website.theme, font: `"${fontName}", sans-serif` } });
       setMessage(`Custom font "${fontName}" uploaded and applied to the website.`);
