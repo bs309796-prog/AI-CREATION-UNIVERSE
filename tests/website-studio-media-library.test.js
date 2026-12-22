@@ -975,3 +975,32 @@ test("deleting an unknown media ID is a non-mutating no-op and UI requires confi
   assert.ok(websiteStudioSource.includes("removeMediaAssetFromWebsite(current, selectedMediaAsset)"));
   assert.ok(websiteStudioSource.includes("setSelectedMediaId(\"\")"));
 });
+
+
+test("Media Library enforces exact 50-item and 900 KB embedded-data boundaries with reason codes", () => {
+  const fifty = Array.from({ length: 50 }, (_, index) =>
+    image("asset-" + index, "Asset " + index, "Unsorted", "https://cdn.example.test/" + index + ".webp")
+  );
+  const atLimit = addMediaAsset(fifty, image("asset-50", "Asset 50", "Unsorted", "https://cdn.example.test/50.webp"));
+  assert.equal(atLimit.added, false);
+  assert.equal(atLimit.reason, "limit");
+  assert.equal(atLimit.assets.length, 50);
+
+  const prefix = "data:image/png;base64,";
+  const exactSource = prefix + "A".repeat(900000 - prefix.length);
+  const exact = addMediaAsset([], image("exact", "Exact", "Unsorted", exactSource));
+  assert.equal(exact.added, true);
+  const over = addMediaAsset(exact.assets, image("over", "Over", "Unsorted", "data:image/png;base64,AA=="));
+  assert.equal(over.added, false);
+  assert.equal(over.reason, "quota");
+  const duplicate = addMediaAsset(exact.assets, image("exact", "Duplicate", "Unsorted", exactSource));
+  assert.equal(duplicate.reason, "duplicate");
+});
+
+test("Media Library gives distinct actionable quota and item-limit messages", () => {
+  assert.ok(websiteStudioSource.includes("The Project Media Library is full (50 assets). Remove an asset before adding another."));
+  assert.ok(websiteStudioSource.includes("Keep all embedded project images and Media Library assets under 900 KB for reliable Cloud Save."));
+  assert.ok(websiteStudioSource.includes("The selected image could not be added to the Project Media Library."));
+  assert.ok(websiteStudioSource.includes("Standalone assets: {website.mediaLibraryAssets?.length || 0}/50"));
+  assert.ok(websiteStudioSource.includes("/ 900 KB"));
+});
