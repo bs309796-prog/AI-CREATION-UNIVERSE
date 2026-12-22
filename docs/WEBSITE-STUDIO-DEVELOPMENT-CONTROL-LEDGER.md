@@ -3970,3 +3970,10 @@ At the end of every session append:
 - Confirmed no active webhook route, provider connection, credential or gateway is present; COD remains the only enabled payment method.
 - Exact tested code HEAD `ea5e292ea5712b0287d073485ed48be4961f59b6`; Actions #3549 / `51004086467`, SUCCESS; 935/935 tests, Vite build, Chromium keyboard/focus verification and protected Preview smoke passed; isolated Preview D1 health HTTP 200. No real charge/refund, provider connection or Production migration occurred.
 - **Last sequentially completed:** `WS-MICRO-128`; **next active:** `WS-MICRO-129` — specify refund/cancellation/dispute state machine without money movement. No Production/main or Nexus changes.
+
+
+## WS-MICRO-129 VERIFIED COMPLETE — 2026-12-22
+- Added a provider-neutral dormant refund/cancellation/dispute state machine design with independent fulfilment, payment, refund and dispute statuses; transition rules; cancellation before/after capture; partial/full refund bounds; dispute outcomes; COD-specific stock release/collection rules; project authorization, idempotency and audit requirements.
+- Added regression guard tests ensuring the specification remains dormant: no refund/dispute/payment API, schema or money movement was introduced.
+- Exact tested code HEAD `bba0f95c8910fc1fac1d9e4f67372161f125f72a`; Actions #3553 / `51004517910`, SUCCESS; 936/936 tests, Vite build, Chromium keyboard/focus verification and protected Preview smoke passed; isolated Preview D1 health HTTP 200. No provider, credentials or transactions.
+- **Last sequentially completed:** `WS-MICRO-129`; **next active:** `WS-MICRO-130` — specify shipping/carrier integration contract and failure states. No Production/main or Nexus changes.
