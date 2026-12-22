@@ -7,7 +7,8 @@ import {
   countUnbundledStylesheetReferences,
   countUnbundledCssReferences,
   countRemovedSrcsetReferences,
-  buildStandaloneHtmlImportWarnings
+  buildStandaloneHtmlImportWarnings,
+  sanitizeImportedHtmlDocument
 } from "../src/studio/html-import.js";
 
 const editorSource = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
@@ -173,4 +174,42 @@ test("imported video/audio sources use supported format validators while posters
   const audioSource = element("SOURCE", { src: "https://cdn.example.test/track.m4a" });
   audioSource.parentElement = { tagName: "AUDIO" };
   assert.equal(countUnbundledAssetReferences([video, audio, videoSource, audioSource]), 2);
+});
+
+
+test("HTML sanitizer strips unsupported video/audio URLs but keeps supported sources and safe posters", () => {
+  class Node {
+    constructor(tagName, attributes = {}, parentElement = null) {
+      this.tagName = tagName.toUpperCase();
+      this.parentElement = parentElement;
+      this.values = { ...attributes };
+      this.attributes = Object.entries(this.values).map(([name, value]) => ({ name, value }));
+    }
+    getAttribute(name) { return Object.prototype.hasOwnProperty.call(this.values, name) ? this.values[name] : null; }
+    setAttribute(name, value) {
+      this.values[name] = String(value);
+      this.attributes = Object.entries(this.values).map(([key, item]) => ({ name: key, value: item }));
+    }
+    removeAttribute(name) {
+      delete this.values[name];
+      this.attributes = Object.entries(this.values).map(([key, item]) => ({ name: key, value: item }));
+    }
+  }
+  const video = new Node("VIDEO", {
+    src: "https://cdn.example.test/movie.mkv",
+    poster: "https://cdn.example.test/poster.webp"
+  });
+  const audio = new Node("AUDIO", { src: "https://cdn.example.test/song.wma" });
+  const videoSource = new Node("SOURCE", { src: "https://cdn.example.test/clip.mp4" }, video);
+  const audioSource = new Node("SOURCE", { src: "https://cdn.example.test/track.flac" }, audio);
+  const document = {
+    body: { querySelectorAll: () => [video, audio, videoSource, audioSource] },
+    querySelectorAll: selector => selector === "form" ? [] : []
+  };
+  sanitizeImportedHtmlDocument(document);
+  assert.equal(video.getAttribute("src"), null);
+  assert.equal(video.getAttribute("poster"), "https://cdn.example.test/poster.webp");
+  assert.equal(audio.getAttribute("src"), null);
+  assert.equal(videoSource.getAttribute("src"), "https://cdn.example.test/clip.mp4");
+  assert.equal(audioSource.getAttribute("src"), "https://cdn.example.test/track.flac");
 });
