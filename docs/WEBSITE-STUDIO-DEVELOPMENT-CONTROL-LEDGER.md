@@ -3963,3 +3963,10 @@ At the end of every session append:
 - Verified current checkout remains COD-only and rejects non-COD with HTTP 400. No SDK, provider account, payment-intent route, webhook route, secret, charge or refund was added.
 - Exact tested code HEAD `3a103daa5358de7e9f787136391f15036a174c3f`; Actions #3537 / `51002723461`, SUCCESS; 932/932 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. No payment provider connected or charge made.
 - **Last sequentially completed:** `WS-MICRO-127`; **next active:** `WS-MICRO-128` — signed webhook verification and replay/idempotency tests without real charges. No Production/main, paid services, gateway activation or Nexus changes.
+
+
+## WS-MICRO-128 VERIFIED COMPLETE — 2026-12-22
+- Dormant payment-webhook contract covers exact raw-body HMAC-SHA256, timestamp tolerance, constant-time comparison, replay ledger uniqueness and payload digest, changed-body anomaly detection, duplicate-event behavior and future atomic processing requirement. Regression tests cover valid/tampered body, wrong/short secret, malformed signature, timestamp boundaries, invalid tolerance, malformed event ID, duplicate replay, changed payload digest and provider-scoped uniqueness.
+- Confirmed no active webhook route, provider connection, credential or gateway is present; COD remains the only enabled payment method.
+- Exact tested code HEAD `ea5e292ea5712b0287d073485ed48be4961f59b6`; Actions #3549 / `51004086467`, SUCCESS; 935/935 tests, Vite build, Chromium keyboard/focus verification and protected Preview smoke passed; isolated Preview D1 health HTTP 200. No real charge/refund, provider connection or Production migration occurred.
+- **Last sequentially completed:** `WS-MICRO-128`; **next active:** `WS-MICRO-129` — specify refund/cancellation/dispute state machine without money movement. No Production/main or Nexus changes.
