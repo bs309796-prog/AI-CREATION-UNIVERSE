@@ -1133,7 +1133,7 @@ test("orphan cleanup retains every media asset still referenced by pages, sectio
   };
   const catalog = collectWebsiteMediaAssets(website);
   const liveIds = new Set(catalog.map(asset => asset.id));
-  assert.equal(catalog.length, 7);
+  assert.equal(catalog.length, 8);
   for (const source of [hero, social, icon, video, audio, favicon, fontData, website.mediaLibraryAssets[0].source]) {
     assert.ok(catalog.some(asset => asset.source === source), "retained referenced source: " + source);
   }
@@ -1148,7 +1148,7 @@ test("orphan cleanup retains every media asset still referenced by pages, sectio
   assert.deepEqual(pruneMediaMetadataAssignments(metadata, catalog), {
     [heroId]: { rightsStatus: "owned", attribution: "Owner" }
   });
-  assert.equal(collectWebsiteMediaAssets(website).length, 7);
+  assert.equal(collectWebsiteMediaAssets(website).length, 8);
 });
 
 test("private backup round-trip preserves referenced media, rights metadata and original manifest before orphan pruning", async () => {
