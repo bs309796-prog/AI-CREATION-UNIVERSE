@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (22 December 2026):** Last sequentially completed `WS-MICRO-124`; current active `WS-MICRO-125`; next unchecked `WS-MICRO-125`; plan branch `acu-master-audit-2026-12-14`. The active Website Studio feature branch is `website-studio-step1-editor-accessibility`; latest tested feature HEAD `103bc859ef5a8f504f430a39fd730009b702adbb` (Actions run #3507 / `50998797640`, SUCCESS); the additional tax/settings work in that commit is supplemental and does not complete WS-MICRO-125. WS-MICRO-060 through WS-MICRO-064 remain complete and sequentially passed; do not reopen them.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (22 December 2026):** Last sequentially completed `WS-MICRO-125`; current active `WS-MICRO-126`; next unchecked `WS-MICRO-126`; plan branch `acu-master-audit-2026-12-14`. The active Website Studio feature branch is `website-studio-step1-editor-accessibility`; exact tested code HEAD `a3e5c3250f74443ba62a91eb5ddf2fc7481d0d28` (Actions run #3517 / `50999842579`, SUCCESS). WS-MICRO-060 through WS-MICRO-064 remain complete and sequentially passed; do not reopen them.
 
 **WS-MICRO-040 progress note (17 December 2026):** Static source review recorded in `docs/WEBSITE-STUDIO-KEYBOARD-NAVIGATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk` (commit `a23f21f56a715b554a1652deaac15c0726b675dd`). Native disclosure/toolbar/form controls and keyboard alternatives were inspected; actual browser Tab/Shift+Tab traversal, focus visibility, file-picker return focus and no-trap behavior have not been tested. Keep WS-MICRO-040 IN PROGRESS and do not advance the pointer until runtime evidence exists. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
@@ -194,7 +194,7 @@
 - [x] WS-MICRO-122 — Verify COD order state transitions and authorization.
 - [x] WS-MICRO-123 — Verify stock reservation/release behavior under concurrent checkout.
 - [x] WS-MICRO-124 — Verify low-stock thresholds and alert delivery behavior.
-- [ ] WS-MICRO-125 — Verify storefront policies and customer-facing policy links.
+- [x] WS-MICRO-125 — Verify storefront policies and customer-facing policy links.
 - [ ] WS-MICRO-126 — Verify order notifications and email content/consent behavior.
 - [ ] WS-MICRO-127 — Specify gateway integration only as dormant until owner approval.
 - [ ] WS-MICRO-128 — Design signed webhook verification and replay/idempotency tests without real charges.
@@ -1289,3 +1289,11 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 
 - The canonical checklist defines **WS-MICRO-125 as “Verify storefront policies and customer-facing policy links”** and **WS-MICRO-126 as “Verify order notifications and email content/consent behavior.”** The previous appended WS-MICRO-125 note about store settings/tax boundaries described useful supplemental work but did not match the authoritative Step 125 outcome; that earlier “VERIFIED COMPLETE” label is superseded and must not advance the sequential pointer.
 - **Last sequentially completed remains:** `WS-MICRO-124`. **Current active / next unchecked:** `WS-MICRO-125` — storefront policies and customer-facing policy links. The Step 125 checkbox remains unchecked. Store settings/tax boundary tests and the fix to preserve untouched shipping/tax settings remain in the feature branch as supplemental work for later tax/settings tasks; do not discard or misattribute them.
+
+
+### 2026-12-22 — WS-MICRO-125 VERIFIED COMPLETE; WS-MICRO-126 NEXT
+
+- **WS-MICRO-125 — Storefront policies and customer-facing policy links:** Added migration `0019_website_store_policy_links.sql` for optional Terms & Conditions, Privacy Policy, Shipping Policy and Returns & Refunds URLs. Store Manager can save same-site paths or HTTPS links. API rejects JavaScript/HTTP/protocol-relative URLs and HTTPS URLs with embedded credentials, preserves saved links when omitted, and exposes policy URLs only in the verified public store response. Published checkout renders accessible policy anchors, opens external HTTPS links with `noopener noreferrer`, and displays a clear message when policies are not configured.
+- Exact tested feature-branch HEAD `a3e5c3250f74443ba62a91eb5ddf2fc7481d0d28`; GitHub Actions run #3517 / `50999842579`, SUCCESS; **928/928 regression tests passed**, Vite production build passed, rendered Chromium keyboard/focus/accessibility checks passed, and protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200. Migration was not applied to Production. Earlier store settings/tax-boundary changes remain supplemental work for later matching tasks, not a substitute for this step.
+- Work remained on isolated feature branch `website-studio-step1-editor-accessibility`. No Production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, external email sending, or Nexus eSports changes.
+- **Last sequentially completed:** `WS-MICRO-125`; **next active / unchecked:** `WS-MICRO-126` — order notifications and email content/consent behavior.
