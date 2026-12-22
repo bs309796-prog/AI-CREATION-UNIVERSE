@@ -768,7 +768,7 @@ test("HTTPS image URL intake accepts only safe bounded URL values and preserves 
   ]) {
     assert.equal(normalizeMediaAsset({ id: "unsafe-url", name: "Unsafe", type: "image", source }), null, source.slice(0, 80));
   }
-  assert.match(websiteStudioSource, /const addMediaUrlToLibrary = \\(\\) =>/);
-  assert.match(websiteStudioSource, /addMediaAsset\\(website\\.mediaLibraryAssets, \\{[\\s\\S]*?id: makeId\\(\\), name, type, source/);
+  assert.match(websiteStudioSource, /const addMediaUrlToLibrary = \(\) =>/);
+  assert.match(websiteStudioSource, /addMediaAsset\(website\.mediaLibraryAssets, \{[\s\S]*?id: makeId\(\), name, type, source/);
   assert.match(websiteStudioSource, /Enter a valid HTTPS media URL without username or password credentials/);
 });
