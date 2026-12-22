@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { onRequestGet, onRequestPost, onRequestOptions } from "../functions/api/website-store.js";
 
 const PROJECT = "123e4567-e89b-42d3-a456-426614174000";
@@ -84,6 +85,20 @@ function mock(ownerHash, verifiedOrigin = "") {
                 if (index < 0) return { meta: { changes: 0 } };
                 categories.splice(index, 1);
                 products.forEach(product => { if (product.category_id === id) product.category_id = null; });
+                return { meta: { changes: 1 } };
+              }
+              if (query.startsWith("UPDATE website_store_products SET category_id=")) {
+                const [category_id, sku, slug, name, description, image_url, price_minor, compare_at_minor, currency, inventory_quantity, is_active, updated_at, id, project_id] = values;
+                const product = products.find(item => item.id === id && item.project_id === project_id);
+                if (!product) return { meta: { changes: 0 } };
+                Object.assign(product, { category_id, sku, slug, name, description, image_url, price_minor, compare_at_minor, currency, inventory_quantity, is_active, updated_at });
+                return { meta: { changes: 1 } };
+              }
+              if (query.startsWith("UPDATE website_store_products SET is_active=0")) {
+                const [updated_at, id, project_id] = values;
+                const product = products.find(item => item.id === id && item.project_id === project_id);
+                if (!product) return { meta: { changes: 0 } };
+                Object.assign(product, { is_active: 0, updated_at });
                 return { meta: { changes: 1 } };
               }
               if (query.startsWith("INSERT INTO website_store_products")) {
@@ -354,4 +369,95 @@ test("Store OPTIONS blocks branch Preview database access unless isolated D1 is 
   const request = new Request(`https://website-studio-step1-editor.ai-creation-universe.pages.dev/api/website-store?projectId=${PROJECT}`, { method: "OPTIONS" });
   const blocked = await onRequestOptions({ request, env: { DB: mock(null) } });
   assert.equal(blocked.status, 503);
+});
+
+
+test("Store product update validates and replaces HTTPS images, permits clearing, and archive hides it publicly", async () => {
+  const db = mock(await hash(OWNER));
+  const categoryResponse = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "create_category", name: "Accessories" }), env: { DB: db } });
+  const category = (await categoryResponse.json()).category;
+  const created = await onRequestPost({ request: req({
+    projectId: PROJECT, ownerKey: OWNER, action: "create_product", name: "Gaming Mouse",
+    priceMinor: 129900, currency: "INR", inventoryQuantity: 12, isActive: true,
+    categoryId: category.id, imageUrl: "https://images.example/mouse-old.webp"
+  }), env: { DB: db } });
+  assert.equal(created.status, 201);
+  const product = (await created.json()).product;
+
+  const updated = await onRequestPost({ request: req({
+    projectId: PROJECT, ownerKey: OWNER, action: "update_product", id: product.id,
+    name: "Gaming Mouse Pro", categoryId: category.id, priceMinor: 149900,
+    imageUrl: "https://cdn.example/mouse-pro.webp"
+  }), env: { DB: db } });
+  assert.equal(updated.status, 200);
+  assert.equal((await updated.json()).product.imageUrl, "https://cdn.example/mouse-pro.webp");
+  assert.equal(db.products[0].name, "Gaming Mouse Pro");
+  assert.equal(db.products[0].image_url, "https://cdn.example/mouse-pro.webp");
+  assert.equal(db.products[0].price_minor, 149900);
+
+  const unsafeUpdate = await onRequestPost({ request: req({
+    projectId: PROJECT, ownerKey: OWNER, action: "update_product", id: product.id,
+    imageUrl: "http://insecure.example/image.png"
+  }), env: { DB: db } });
+  assert.equal(unsafeUpdate.status, 400);
+  assert.equal(db.products[0].image_url, "https://cdn.example/mouse-pro.webp");
+
+  const cleared = await onRequestPost({ request: req({
+    projectId: PROJECT, ownerKey: OWNER, action: "update_product", id: product.id, imageUrl: ""
+  }), env: { DB: db } });
+  assert.equal(cleared.status, 200);
+  assert.equal(db.products[0].image_url, "");
+
+  const restoredImage = await onRequestPost({ request: req({
+    projectId: PROJECT, ownerKey: OWNER, action: "update_product", id: product.id,
+    imageUrl: "https://cdn.example/mouse-final.webp"
+  }), env: { DB: db } });
+  assert.equal(restoredImage.status, 200);
+  const publicList = await onRequestGet({
+    request: new Request("https://store.example/api/website-store?projectId=" + PROJECT),
+    env: { DB: db }
+  });
+  assert.equal(publicList.status, 200);
+  assert.equal((await publicList.json()).products[0].imageUrl, "https://cdn.example/mouse-final.webp");
+
+  const archived = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "archive_product", id: product.id }), env: { DB: db } });
+  assert.equal(archived.status, 200);
+  assert.equal(db.products[0].is_active, 0);
+  const hidden = await onRequestGet({
+    request: new Request("https://store.example/api/website-store?projectId=" + PROJECT),
+    env: { DB: db }
+  });
+  assert.equal(hidden.status, 200);
+  assert.deepEqual((await hidden.json()).products, []);
+  const detail = await onRequestGet({
+    request: new Request("https://store.example/api/website-store?projectId=" + PROJECT + "&productSlug=gaming-mouse-pro"),
+    env: { DB: db }
+  });
+  assert.equal(detail.status, 404);
+});
+
+test("deleting a Store category leaves its products and clears their category assignment", async () => {
+  const db = mock(await hash(OWNER));
+  const createdCategory = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "create_category", name: "Accessories" }), env: { DB: db } });
+  const category = (await createdCategory.json()).category;
+  const createdProduct = await onRequestPost({ request: req({
+    projectId: PROJECT, ownerKey: OWNER, action: "create_product", name: "Mouse",
+    priceMinor: 5000, categoryId: category.id, imageUrl: "https://cdn.example/mouse.png"
+  }), env: { DB: db } });
+  assert.equal(createdProduct.status, 201);
+  const deleted = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "delete_category", id: category.id }), env: { DB: db } });
+  assert.equal(deleted.status, 200);
+  assert.equal(db.products.length, 1);
+  assert.equal(db.products[0].category_id, null);
+});
+
+test("Store Manager exposes product image editing, update, archive and category delete safeguards", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  assert.ok(source.includes('id="ws-store-product-image"'), "product image URL input should be labelled");
+  assert.ok(source.includes('value={storeDraft.imageUrl}'), "image URL input should stay connected to the product draft");
+  assert.ok(source.includes('storeDraft.id ? "update_product" : "create_product"'), "save should create or update the selected product");
+  assert.ok(source.includes('storeRequest("archive_product", { id })'), "product removal should use safe archive behavior");
+  assert.ok(source.includes('window.confirm("Archive this product?'), "archive requires explicit confirmation");
+  assert.ok(source.includes('storeRequest("delete_category", { id })'), "category deletion should use the owner API");
+  assert.ok(source.includes("Products in it will remain in the store but become uncategorized."), "category deletion should preserve products");
 });
