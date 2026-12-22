@@ -1,5 +1,5 @@
 function line(value, max = 180) {
-  return String(value ?? "").replace(/[\\r\\n\\t]+/g, " ").trim().slice(0, max);
+  return String(value ?? "").replace(/[\r\n\t]+/g, " ").trim().slice(0, max);
 }
 
 function formatMoney(minor, currency) {
@@ -41,7 +41,7 @@ export function buildStoreOrderConfirmationEmail(order, items = []) {
     [address.city, address.state, address.postalCode, address.country].map(value => line(value, 80)).filter(Boolean).join(", "),
     "",
     "This is a transactional order message. It contains no promotional content."
-  ].filter(Boolean).join("\\n");
+  ].filter(Boolean).join("\n");
   return {
     kind: "transactional",
     subject: "Order " + orderNumber + " received",
@@ -64,7 +64,7 @@ export function buildStoreOrderStatusEmail(order, status) {
     "Cash-on-Delivery payment is recorded as collected only after delivery is confirmed.",
     "",
     "This is a transactional order message. It contains no promotional content."
-  ].join("\\n");
+  ].join("\n");
   return {
     kind: "transactional",
     subject: "Update for order " + orderNumber,
