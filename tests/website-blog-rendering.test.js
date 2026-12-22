@@ -49,3 +49,69 @@ test("public Blog category archives expose filtering and preserve article naviga
   assert.match(source, /categoryUrl\.searchParams\.set\("categoryId",post\.categoryId\)/);
   assert.match(source, /initialCategoryId/);
 });
+
+
+test("published Blog Markdown renderer creates safe DOM nodes for hostile and valid Markdown", async () => {
+  const { runInNewContext } = await import("node:vm");
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  const start = source.indexOf(" function appendInline(parent,source){");
+  const end = source.indexOf(" function setArticleMeta(post){", start);
+  assert.ok(start >= 0 && end > start);
+  const elements = [];
+  const makeElement = tag => {
+    const node = {
+      nodeType: 1, tagName: String(tag).toUpperCase(), children: [], style: {},
+      append(...items) { this.children.push(...items); },
+      replaceChildren(...items) { this.children = [...items]; }
+    };
+    Object.defineProperty(node, "textContent", {
+      get() { return this.children.map(child => child.textContent || "").join(""); },
+      set(value) { this.children = [{ nodeType: 3, textContent: String(value) }]; }
+    });
+    elements.push(node);
+    return node;
+  };
+  const document = {
+    createElement: makeElement,
+    createTextNode: value => ({ nodeType: 3, textContent: String(value) })
+  };
+  const window = { location: { href: "https://site.example/blog", origin: "https://site.example" } };
+  const renderer = runInNewContext(source.slice(start, end) + ";({ appendInline, renderMarkdown })", { document, window, URL });
+  const root = makeElement("div");
+  renderer.renderMarkdown(root, [
+    "# Safe heading",
+    "<script>globalThis.pwned=true</script>",
+    "<img src=x onerror=alert(1)>",
+    "[javascript](javascript:alert(1))",
+    "[data](data:text/html,evil)",
+    "![unsafe](data:image/svg+xml,<svg onload=alert(1)>)",
+    "![credentials](https://user:pass@safe.example/image.png)",
+    "[external](https://outside.example/article)",
+    "![safe image](https://cdn.example/image.webp)",
+    "```html",
+    "<iframe src=javascript:alert(1)>",
+    "```"
+  ].join("\n"));
+  const visit = node => [node, ...(node.children || []).flatMap(visit)];
+  const rendered = visit(root);
+  const tags = rendered.filter(node => node.nodeType === 1).map(node => node.tagName);
+  assert.equal(tags.includes("SCRIPT"), false);
+  assert.equal(tags.includes("IFRAME"), false);
+  assert.equal(tags.includes("IMG"), true);
+  const images = rendered.filter(node => node.tagName === "IMG");
+  assert.equal(images.length, 1);
+  assert.equal(images[0].src, "https://cdn.example/image.webp");
+  assert.equal(images[0].referrerPolicy, "no-referrer");
+  const links = rendered.filter(node => node.tagName === "A");
+  assert.equal(links.length, 1);
+  assert.equal(links[0].href, "https://outside.example/article");
+  assert.equal(links[0].rel, "noopener noreferrer");
+  const textContent = rendered.filter(node => node.nodeType === 3).map(node => node.textContent).join("\n");
+  assert.match(textContent, /<script>/);
+  assert.match(textContent, /onerror=alert/);
+  assert.match(textContent, /javascript:alert/);
+  assert.match(textContent, /data:text\/html/);
+  assert.match(textContent, /unsafe/);
+  assert.match(textContent, /credentials/);
+  assert.match(textContent, /<iframe/);
+});
