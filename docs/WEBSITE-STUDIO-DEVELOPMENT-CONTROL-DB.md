@@ -61,10 +61,10 @@ Append one record per independently completed substep with: permanent WS task ID
 
 ## 6. Current resume pointer
 
-**Resume from:** `website-studio-step1-editor-accessibility`, after `WS-MICRO-126` VERIFIED COMPLETE. Keep Website Studio Step 1 ACTIVE.  
-**Latest sequentially completed:** `WS-MICRO-126`; exact tested code HEAD `91337c402bb23281b4721943d9b6362a18d507b5`; Actions #3533 / `51002126071`, SUCCESS; 931/931 tests passed, Vite production build passed, rendered Chromium keyboard/focus/accessibility checks passed, protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200.  
-**Next:** `WS-MICRO-127` — specify gateway integration only as dormant until owner approval.  
-**Safety:** no Production/main merge or deployment, no Production D1 writes, no secrets/DNS changes, no paid services or billable resource activation, no external email sending, and no Nexus eSports changes.  
+**Resume from:** `website-studio-step1-editor-accessibility`, after `WS-MICRO-127` VERIFIED COMPLETE. Keep Website Studio Step 1 ACTIVE.  
+**Latest sequentially completed:** `WS-MICRO-127`; exact tested code HEAD `3a103daa5358de7e9f787136391f15036a174c3f`; Actions #3537 / `51002723461`, SUCCESS; 932/932 tests passed, Vite production build passed, rendered Chromium keyboard/focus/accessibility checks passed, protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200.  
+**Next:** `WS-MICRO-128` — design signed webhook verification and replay/idempotency tests without real charges.  
+**Safety:** no Production/main merge or deployment, no Production D1 writes, no secrets/DNS changes, no paid services or billable resource activation, no external email sending, no payment gateway activation, and no Nexus eSports changes.  
 **Never restart from 0 or mislabel historical 437/437 as current progress.**
 
 ## 7. Reconciliation record — 2026-12-04
@@ -2561,3 +2561,9 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Added optional marketing email consent (default false, timestamp on explicit opt-in) and plain-text transactional confirmation/status email templates. Owner order list displays content previews; no promotional content is included. Email delivery is explicitly `not_configured`; no email is sent or provider enabled.
 - Exact tested code HEAD `91337c402bb23281b4721943d9b6362a18d507b5`; Actions #3533 / `51002126071`, SUCCESS; 931/931 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. Migration not applied to Production.
 - Last sequentially completed: `WS-MICRO-126`; next: `WS-MICRO-127` — gateway integration specification remains dormant until owner approval. No Production/main, paid email or Nexus changes.
+
+
+## WS-MICRO-127 VERIFIED COMPLETE — 2026-12-22
+- Added dormant provider-neutral payment gateway specification with security, secret storage, hosted checkout, webhook/idempotency, refund/reconciliation and owner-approval gates. Current checkout remains COD-only; all online methods return 400. No provider/SDK/account/secret/route/charge/refund was activated.
+- Exact tested code HEAD `3a103daa5358de7e9f787136391f15036a174c3f`; Actions #3537 / `51002723461`, SUCCESS; 932/932 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200.
+- Last sequentially completed: `WS-MICRO-127`; next: `WS-MICRO-128` — signed webhook verification and replay/idempotency tests without real charges. No Production/main, paid gateway or Nexus changes.
