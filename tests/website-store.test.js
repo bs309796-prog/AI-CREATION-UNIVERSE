@@ -21,6 +21,11 @@ function mock(ownerHash, verifiedOrigin = "") {
   let settings = { store_name: "Demo Store", currency: "INR", cod_enabled: 1, shipping_fee_minor: 500, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 };
   const db = {
     products, categories, orders, orderItems, forceOrderStatusConflict: false, forcePaymentStatusConflict: false,
+    checkoutReadBarrier: null, checkoutReadCount: 0, checkoutReadTarget: 0, releaseCheckoutReads: null,
+    holdCheckoutReads(count = 2) {
+      this.checkoutReadCount = 0; this.checkoutReadTarget = count;
+      this.checkoutReadBarrier = new Promise(resolve => { this.releaseCheckoutReads = resolve; });
+    },
     get settings() { return settings; },
     set settings(value) { settings = value; },
     prepare(sql) {
@@ -38,7 +43,16 @@ function mock(ownerHash, verifiedOrigin = "") {
               if (query.includes("SELECT currency,cod_enabled")) return settings;
               if (query.includes("SELECT store_name,currency")) return settings;
               if (query.includes("INSERT INTO website_store_order_rate_limits")) return { attempt_count: 1 };
-              if (query.includes("SELECT id,project_id,sku,name,price_minor")) return products.find(item => item.id === values[0] && item.project_id === values[1] && item.is_active === 1) || null;
+              if (query.includes("SELECT id,project_id,sku,name,price_minor")) {
+                const product = products.find(item => item.id === values[0] && item.project_id === values[1] && item.is_active === 1) || null;
+                const barrier = db.checkoutReadBarrier;
+                if (barrier) {
+                  db.checkoutReadCount += 1;
+                  if (db.checkoutReadCount >= db.checkoutReadTarget) db.releaseCheckoutReads?.();
+                  await barrier;
+                }
+                return product;
+              }
               if (query.includes("SELECT id FROM website_store_categories")) return categories.find(item => item.id === values[0] && item.project_id === values[1]) || null;
               if (query.includes("SELECT status,payment_status FROM website_store_orders")) return orders.find(item => item.id === values[0] && item.project_id === values[1]) || null;
               if (query.includes("SELECT status FROM website_store_orders")) return orders.find(item => item.id === values[0] && item.project_id === values[1]) || null;
@@ -133,8 +147,17 @@ function mock(ownerHash, verifiedOrigin = "") {
       };
     },
     async batch(statements) {
-      for (const statement of statements) await statement.run();
-      return [];
+      const productSnapshot = products.map(product => ({ ...product }));
+      const orderCount = orders.length, itemCount = orderItems.length;
+      try {
+        for (const statement of statements) await statement.run();
+        return [];
+      } catch (error) {
+        products.forEach((product, index) => Object.assign(product, productSnapshot[index]));
+        orders.length = orderCount;
+        orderItems.length = itemCount;
+        throw error;
+      }
     }
   };
   return db;
