@@ -76,7 +76,7 @@ test("published Blog Markdown renderer creates safe DOM nodes for hostile and va
     createTextNode: value => ({ nodeType: 3, textContent: String(value) })
   };
   const window = { location: { href: "https://site.example/blog", origin: "https://site.example" } };
-  const renderer = runInNewContext(source.slice(start, end) + ";({ appendInline, renderMarkdown })", { document, window, URL });
+  const renderer = runInNewContext(source.slice(start, end).replaceAll("\\\\", "\\") + ";({ appendInline, renderMarkdown })", { document, window, URL });
   const root = makeElement("div");
   renderer.renderMarkdown(root, [
     "# Safe heading",
