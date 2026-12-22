@@ -840,3 +840,42 @@ test("Store migration defines atomic stock guard, reservation and one-time cance
   assert.ok(migration.includes("NEW.status='cancelled' AND OLD.status<>'cancelled'"));
   assert.ok(migration.includes("inventory_quantity=inventory_quantity+(SELECT COALESCE(SUM(oi.quantity)"));
 });
+
+
+test("Store low-stock threshold settings default, persist and reject invalid values", async () => {
+  const db = mock(await hash(OWNER));
+  const defaults = await onRequestPost({ request: req({ projectId: PROJECT, ownerKey: OWNER, action: "get_settings" }), env: { DB: db } });
+  assert.equal(defaults.status, 200);
+  assert.equal((await defaults.json()).settings.low_stock_threshold, 5);
+  const payload = {
+    projectId: PROJECT, ownerKey: OWNER, action: "update_settings", storeName: "Demo Store",
+    currency: "INR", codEnabled: true, shippingFeeMinor: 500, taxRateBps: 0,
+    taxLabel: "Tax", taxShippingEnabled: false, lowStockThreshold: 2
+  };
+  const saved = await onRequestPost({ request: req(payload), env: { DB: db } });
+  assert.equal(saved.status, 200);
+  assert.equal((await saved.json()).settings.low_stock_threshold, 2);
+  assert.equal(db.settings.low_stock_threshold, 2);
+  for (const lowStockThreshold of [-1, 1.5, 100001, "not-a-number"]) {
+    const invalid = await onRequestPost({ request: req({ ...payload, lowStockThreshold }), env: { DB: db } });
+    assert.equal(invalid.status, 400);
+  }
+  assert.equal(db.settings.low_stock_threshold, 2);
+});
+
+test("Store Manager delivers accessible in-app low-stock alerts and refreshes after stock-restoring order changes", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  assert.match(source, /lowStockProducts = storeProducts\\.filter/);
+  assert.match(source, /product\\.isActive && product\\.inventoryQuantity != null/);
+  assert.match(source, /Number\\(product\\.inventoryQuantity\\) <= Number\\(storeSettings\\.low_stock_threshold \\?\\? 5\\)/);
+  assert.match(source, /ws-store-low-stock-threshold/);
+  assert.match(source, /Low-stock alerts \\(/);
+  assert.match(source, /data-low-stock-alert-count=\\{lowStockProducts\\.length\\}/);
+  assert.match(source, /aria-live="polite" aria-atomic="true"/);
+  assert.match(source, /No active products are at or below the low-stock threshold/);
+  assert.match(source, /No email or external notification is sent\\./);
+  assert.match(source, /storeRequest\\("list_orders"\\), storeRequest\\("list_products"\\)/);
+  const migration = await readFile(new URL("../migrations/0018_website_store_low_stock_threshold.sql", import.meta.url), "utf8");
+  assert.match(migration, /ADD COLUMN low_stock_threshold INTEGER NOT NULL DEFAULT 5/);
+  assert.match(migration, /CHECK\\(low_stock_threshold BETWEEN 0 AND 100000\\)/);
+});
