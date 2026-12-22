@@ -22,8 +22,8 @@ export function renderWebsiteMediaMarkup(section = {}) {
   const audioCaption = escapeHTML(section.audioCaption || "");
   const videoTranscript = String(section.videoTranscript || "").trim().slice(0, 10000);
   const audioTranscript = String(section.audioTranscript || "").trim().slice(0, 10000);
-  const videoTranscriptHTML = videoTranscript ? '<details class="media-transcript"><summary>Read video transcript</summary><p>' + escapeHTML(videoTranscript).replace(/\\r\\n?/g, "\\n").replace(/\\n/g, "<br>") + "</p></details>" : "";
-  const audioTranscriptHTML = audioTranscript ? '<details class="media-transcript"><summary>Read audio transcript</summary><p>' + escapeHTML(audioTranscript).replace(/\\r\\n?/g, "\\n").replace(/\\n/g, "<br>") + "</p></details>" : "";
+  const videoTranscriptHTML = videoTranscript ? '<details class="media-transcript"><summary>Read video transcript</summary><p>' + escapeHTML(videoTranscript).replace(/\r\n?/g, "\n").replace(/\n/g, "<br>") + "</p></details>" : "";
+  const audioTranscriptHTML = audioTranscript ? '<details class="media-transcript"><summary>Read audio transcript</summary><p>' + escapeHTML(audioTranscript).replace(/\r\n?/g, "\n").replace(/\n/g, "<br>") + "</p></details>" : "";
   const videoLabel = escapeHTML(section.videoCaption || section.title || "Video");
   const audioLabel = escapeHTML(section.audioCaption || section.title || "Audio");
   const video = videoSource
