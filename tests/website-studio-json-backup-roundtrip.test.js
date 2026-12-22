@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import {
   serializeWebsiteProjectBackup,
-  parseWebsiteProjectBackup
+  parseWebsiteProjectBackup,
+  MAX_WEBSITE_PROJECT_BACKUP_BYTES,
+  WEBSITE_PROJECT_BACKUP_SCHEMA_VERSION
 } from "../src/studio/website-project-backup.js";
 
 const completeProject = {
@@ -50,6 +52,21 @@ test("backup parser rejects non-text, malformed JSON and non-project roots", () 
   for (const value of ["{", "null", "[]", '"project"']) assert.throws(() => parseWebsiteProjectBackup(value));
 });
 
+test("parser accepts legacy and current schema versions but rejects unsupported versions", () => {
+  assert.equal(parseWebsiteProjectBackup(JSON.stringify({ name: "Legacy" })).name, "Legacy");
+  assert.equal(parseWebsiteProjectBackup(JSON.stringify({
+    schemaVersion: WEBSITE_PROJECT_BACKUP_SCHEMA_VERSION,
+    name: "Current"
+  })).name, "Current");
+  for (const version of [0, 2, -1, "1", null]) {
+    assert.throws(() => parseWebsiteProjectBackup(JSON.stringify({ schemaVersion: version })), /unsupported schema version/);
+  }
+});
+
+test("private backup size limit is exactly 10 MiB", () => {
+  assert.equal(MAX_WEBSITE_PROJECT_BACKUP_BYTES, 10 * 1024 * 1024);
+});
+
 test("Website Studio export and import handlers use the shared full-object backup helpers", async () => {
   const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
   assert.match(source, /import \{ serializeWebsiteProjectBackup, parseWebsiteProjectBackup \}/);
@@ -63,4 +80,9 @@ test("Website Studio export and import handlers use the shared full-object backu
   assert.match(importHandler, /parseWebsiteProjectBackup\(await file\.text\(\)\)/);
   assert.match(importHandler, /\.\.\.rawProject/);
   assert.match(importHandler, /trustedCloudProject/);
+  assert.match(importHandler, /file\.size > MAX_WEBSITE_PROJECT_BACKUP_BYTES/);
+  assert.ok(importHandler.indexOf("file.size > MAX_WEBSITE_PROJECT_BACKUP_BYTES") < importHandler.indexOf("parseWebsiteProjectBackup(await file.text())"));
+  assert.ok(importHandler.indexOf("parseWebsiteProjectBackup(await file.text())") < importHandler.indexOf("replaceWebsiteAndResetHistory(imported)"));
+  assert.match(importHandler, /catch \(error\)/);
+
 });
