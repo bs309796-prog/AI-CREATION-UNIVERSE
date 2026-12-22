@@ -1071,7 +1071,7 @@ test("Owner order list exposes plain-text transactional confirmation and status 
   assert.equal(confirmation.marketingContentIncluded, false);
   assert.match(confirmation.subject, /ACU-TEST-123/);
   assert.match(confirmation.text, /Mouse/);
-  assert.match(confirmation.text, /INR/);
+  assert.match(confirmation.text, /₹240\\.00/);
   assert.match(confirmation.text, /12 Main Road/);
   assert.match(confirmation.text, /no promotional content/i);
   assert.doesNotMatch(confirmation.text, /special offer|discount code|subscribe now/i);
@@ -1087,10 +1087,11 @@ test("Owner order list exposes plain-text transactional confirmation and status 
 test("Store checkout consent and email preview UI stays optional and clearly marks undelivered previews", async () => {
   const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
   assert.ok(source.includes('name="marketingEmailConsent" type="checkbox"'));
-  const policyPosition = source.indexOf('data-cart-policies role="group" aria-label="Store policies"');
-  const consentPosition = source.indexOf('name="marketingEmailConsent"');
-  const submitPosition = source.indexOf('data-cart-submit');
-  assert.ok(policyPosition >= 0 && policyPosition < consentPosition && consentPosition < submitPosition);
+  const checkoutMarkupStart = source.indexOf("panel.innerHTML=");
+  const policyPosition = source.indexOf('data-cart-policies role="group" aria-label="Store policies"', checkoutMarkupStart);
+  const consentPosition = source.indexOf('name="marketingEmailConsent"', checkoutMarkupStart);
+  const submitPosition = source.indexOf('data-cart-submit', checkoutMarkupStart);
+  assert.ok(checkoutMarkupStart >= 0 && policyPosition > checkoutMarkupStart && policyPosition < consentPosition && consentPosition < submitPosition);
   assert.ok(source.includes('marketingEmailConsent:f.get("marketingEmailConsent")==="on"'));
   assert.ok(source.includes("This is not required to place an order."));
   assert.ok(source.includes("Email confirmation is not sent because email delivery is not configured."));
