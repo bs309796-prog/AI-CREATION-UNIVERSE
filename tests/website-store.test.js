@@ -512,14 +512,14 @@ test("published storefront cart exposes accessible quantity controls, stock limi
   const end = source.indexOf("\n function appendInline(parent,source){", start);
   assert.ok(start >= 0 && end > start, "public catalog bootstrap should be available for inspection");
   const bootstrap = source.slice(start, end);
-  assert.match(bootstrap, /Decrease \+item\.product\.name\+ quantity/);
-  assert.match(bootstrap, /Increase \+item\.product\.name\+ quantity/);
+  assert.match(bootstrap, /Decrease "\+item\.product\.name\+" quantity/);
+  assert.match(bootstrap, /Increase "\+item\.product\.name\+" quantity/);
   assert.match(bootstrap, /current\.quantity\+=1/);
   assert.match(bootstrap, /current\.quantity>=20/);
   assert.match(bootstrap, /quantity>20/);
   assert.match(bootstrap, /current\.quantity-=1/);
   assert.match(bootstrap, /item\.product\.inventoryQuantity!=null&&item\.quantity>=item\.product\.inventoryQuantity/);
-  assert.match(bootstrap, /Remove \+item\.product\.name\+ from cart/);
+  assert.match(bootstrap, /Remove "\+item\.product\.name\+" from cart/);
   assert.match(bootstrap, /Final total is calculated by the server at checkout/);
   assert.match(bootstrap, /Server-calculated total:/);
 });
