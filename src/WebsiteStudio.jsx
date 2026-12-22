@@ -5757,7 +5757,12 @@ export default function WebsiteStudio({ onBack }) {
                 <input id="ws-section-video-captions-language" style={inputStyle} maxLength={12}
                   value={activeSection.videoCaptionsLanguage || "en"}
                   onChange={event => updateSection(activeSection.id, { videoCaptionsLanguage: event.target.value.slice(0, 12) })} />
-                <button type="button" style={buttonStyle} onClick={() => updateSection(activeSection.id, { videoUrl: "", videoCaption: "", videoCaptionsUrl: "", videoCaptionsLanguage: "en" })}>Remove Video</button>
+                <label htmlFor="ws-section-video-transcript">Video transcript (optional)</label>
+                <textarea id="ws-section-video-transcript" rows={5} maxLength={10000} style={inputStyle}
+                  value={activeSection.videoTranscript || ""}
+                  onChange={event => updateSection(activeSection.id, { videoTranscript: event.target.value.slice(0, 10000) })}
+                  placeholder="Add a text transcript of the spoken video content." />
+                <button type="button" style={buttonStyle} onClick={() => updateSection(activeSection.id, { videoUrl: "", videoCaption: "", videoTranscript: "", videoCaptionsUrl: "", videoCaptionsLanguage: "en" })}>Remove Video</button>
               </>}
               <label htmlFor="ws-section-audio-url">Audio URL (HTTPS)</label>
               <input id="ws-section-audio-url" type="url" style={inputStyle} key={activeSection.id + "-audio-url-" + (activeSection.audioUrl || "")}
@@ -5775,9 +5780,14 @@ export default function WebsiteStudio({ onBack }) {
                 <label htmlFor="ws-section-audio-caption">Audio caption / description</label>
                 <input id="ws-section-audio-caption" style={inputStyle} maxLength={300} value={activeSection.audioCaption || ""}
                   onChange={event => updateSection(activeSection.id, { audioCaption: event.target.value.slice(0, 300) })} />
-                <button type="button" style={buttonStyle} onClick={() => updateSection(activeSection.id, { audioUrl: "", audioCaption: "" })}>Remove Audio</button>
+                <label htmlFor="ws-section-audio-transcript">Audio transcript (recommended)</label>
+                <textarea id="ws-section-audio-transcript" rows={5} maxLength={10000} style={inputStyle}
+                  value={activeSection.audioTranscript || ""}
+                  onChange={event => updateSection(activeSection.id, { audioTranscript: event.target.value.slice(0, 10000) })}
+                  placeholder="Add a text transcript so visitors can read the audio content." />
+                <button type="button" style={buttonStyle} onClick={() => updateSection(activeSection.id, { audioUrl: "", audioCaption: "", audioTranscript: "" })}>Remove Audio</button>
               </>}
-              <small>HTTPS media only. Playback is user-controlled; the generated website uses controls and does not autoplay media.</small>
+              <small>HTTPS media only. Playback is user-controlled and does not autoplay. Add WebVTT captions for spoken video and a readable transcript for video/audio so visitors who cannot hear the media can still access its content.</small>
             </div>
             <h4>{activeSection.type === "products" ? "Products (Name | Price | Description | Compare-at Price | CTA URL | CTA Label | Image URL)" : activeSection.type === "blog" ? "Articles (Title | Summary | Optional details)" : "Items / Cards"}</h4>
             {["products", "blog"].includes(activeSection.type) && <small style={{ display: "block", marginBottom: 10, color: "#64748b" }}>{activeSection.type === "products" ? "Example: Classic T-Shirt | ₹799 | Soft cotton, available in multiple sizes | ₹999 | https://example.com/product | Buy Now | https://example.com/product.jpg — use an HTTPS image URL." : "Example: How to Start a Blog | A beginner-friendly guide to publishing your first article."}</small>}
