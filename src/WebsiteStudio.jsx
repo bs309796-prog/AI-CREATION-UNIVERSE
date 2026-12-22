@@ -17,7 +17,7 @@ import { normalizeWebsiteDesignTokens } from "./studio/design-tokens.js";
 import { createReusableComponentPackage, parseReusableComponentPackage } from "./studio/reusable-component-package.js";
 import { attachReusableComponentLink, updateWebsiteLinkedComponent, removeReusableComponentAndDetach, detachReusableComponentInstance, createUniqueReusableComponentId, createUniqueSectionId, createUniquePageId } from "./studio/reusable-component-links.js";
 import { auditCustomHtmlAccessibility } from "./studio/accessibility-audit.js";
-import { countUnbundledAssetReferences, countUnbundledNavigationReferences, countUnbundledStylesheetReferences, countUnbundledCssReferences, countRemovedSrcsetReferences, disableImportedFormSubmission } from "./studio/html-import.js";
+import { countUnbundledAssetReferences, countUnbundledNavigationReferences, countUnbundledStylesheetReferences, countUnbundledCssReferences, countRemovedSrcsetReferences, sanitizeImportedHtmlDocument } from "./studio/html-import.js";
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
 import { safeImageSource } from "./studio/website-images.js";
@@ -1354,7 +1354,7 @@ function parseImportedExistingHTML(source, fileName) {
     throw new Error("This browser does not support HTML import.");
   }
   const document = new DOMParser().parseFromString(source, "text/html");
-  document.querySelectorAll("script, iframe, object, embed, base, meta[http-equiv]").forEach(node => node.remove());
+
 
   const inlineStyles = Array.from(document.querySelectorAll("style"))
     .map(node => node.textContent || "")
@@ -1364,7 +1364,7 @@ function parseImportedExistingHTML(source, fileName) {
   const unbundledStylesheetCount = countUnbundledStylesheetReferences(document.querySelectorAll('link[rel~="stylesheet"]'));
   const unbundledCssReferenceCount = countUnbundledCssReferences(inlineStyles);
   const removedSrcsetCount = countRemovedSrcsetReferences(document.querySelectorAll("[srcset]"));
-  let removedFormCount = 0;
+
   const linkedStyles = Array.from(document.querySelectorAll('link[rel~="stylesheet"]'))
     .map(node => node.getAttribute("href") || "")
     .map(href => {
@@ -1376,35 +1376,8 @@ function parseImportedExistingHTML(source, fileName) {
       }
     })
     .filter(Boolean);
+  const { removedFormCount } = sanitizeImportedHtmlDocument(document);
   document.querySelectorAll("style, link[rel~=\"stylesheet\"]").forEach(node => node.remove());
-
-  document.body.querySelectorAll("*").forEach(element => {
-    Array.from(element.attributes).forEach(attribute => {
-      const name = attribute.name.toLowerCase();
-      if (name.startsWith("on") || name === "srcset" || name === "srcdoc") {
-        element.removeAttribute(attribute.name);
-        return;
-      }
-      if (name === "href") {
-        const safe = safeLinkTarget(attribute.value, "");
-        if (safe) element.setAttribute("href", safe);
-        else element.removeAttribute("href");
-      }
-      if (name === "src" || name === "poster") {
-        const safe = safeImageSource(attribute.value);
-        if (safe) element.setAttribute(name, safe);
-        else element.removeAttribute(name);
-      }
-      if (name === "action" || name === "formaction") {
-        element.removeAttribute(attribute.name);
-      }
-    });
-    if (element.tagName === "A" && element.getAttribute("target") === "_blank") {
-      element.setAttribute("rel", "noopener noreferrer");
-    }
-  });
-
-  removedFormCount = disableImportedFormSubmission(document);
 
   const bodyHTML = document.body.innerHTML.trim();
   const css = [
