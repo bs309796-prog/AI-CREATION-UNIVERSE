@@ -57,7 +57,8 @@ test("Website Studio export and import handlers use the shared full-object backu
   const importStart = source.indexOf("const importProject =");
   assert.ok(exportStart >= 0 && importStart > exportStart);
   const exportHandler = source.slice(exportStart, importStart);
-  const importHandler = source.slice(importStart, source.indexOf("const ", importStart + 20));
+  const importEnd = source.indexOf("const importExistingHTML =", importStart);
+  const importHandler = source.slice(importStart, importEnd);
   assert.match(exportHandler, /serializeWebsiteProjectBackup\(website\)/);
   assert.match(importHandler, /parseWebsiteProjectBackup\(await file\.text\(\)\)/);
   assert.match(importHandler, /\.\.\.rawProject/);
