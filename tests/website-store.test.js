@@ -1197,6 +1197,18 @@ test("Dormant webhook event insert is replay-idempotent and stores only a payloa
   await assert.rejects(() => preparePaymentWebhookEventInsert(db, { ...args, eventId: "evt\ninvalid" }), TypeError);
 });
 
+test("Dormant payment specification defines refund, cancellation and dispute states without money movement", async () => {
+  const spec = await readFile(new URL("../docs/WEBSITE-STUDIO-PAYMENT-GATEWAY-DORMANT-SPEC.md", import.meta.url), "utf8");
+  const api = await readFile(new URL("../functions/api/website-store.js", import.meta.url), "utf8");
+  assert.match(spec, /Fulfilment\/order status[\s\S]*?Payment status[\s\S]*?Refund status[\s\S]*?Dispute status/);
+  assert.match(spec, /cumulative successful refund amount[\s\S]*?never exceed the captured amount/);
+  assert.match(spec, /Cancellation after capture requires a separately tracked refund request/);
+  assert.match(spec, /COD remains distinct[\s\S]*?releases reserved stock exactly once/);
+  assert.match(spec, /no payment\/refund\/dispute API, no schema migration, no provider connection and no live\/test-mode money movement/);
+  assert.doesNotMatch(api, /refund_payment|create_refund|payment_dispute|gateway_webhook/);
+  assert.match(spec, /separate explicit owner approval/);
+});
+
 test("Webhook replay ledger migration is dormant and payment API has no active webhook route", async () => {
   const migration = await readFile(new URL("../migrations/0021_website_store_payment_webhook_events.sql", import.meta.url), "utf8");
   const api = await readFile(new URL("../functions/api/website-store.js", import.meta.url), "utf8");
