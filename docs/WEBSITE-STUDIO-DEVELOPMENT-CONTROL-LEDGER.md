@@ -3904,3 +3904,9 @@ At the end of every session append:
 - Added checkout validation regression coverage for invalid customer/address/payment data, empty or oversized cart arrays, malformed/duplicate product lines, invalid and over-limit quantities, unavailable/out-of-stock products, disabled COD and store/product currency mismatch. Invalid cases return safe 400/409 responses without order/order-item creation or stock mutation. Existing valid COD/tax tests verify order creation and server-side totals.
 - Exact tested code HEAD `78eff191b88ec35be209e4f9de8f037642509c0e`; Actions #3480 / `50995586890`, SUCCESS; 913/913 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. Checkout tests use isolated fixtures; no real customer order/payment was performed.
 - **Last sequentially completed:** `WS-MICRO-120`; **next active:** `WS-MICRO-121` — order-item snapshots remain immutable after catalog edits. No Production/main or Nexus changes.
+
+
+## WS-MICRO-121 VERIFIED COMPLETE — 2026-12-22
+- Added an order lifecycle regression test: create a product, place a COD order, then change the product name/SKU/slug/description/price/inventory and archive it. The original order-item name, SKU, unit-price, quantity and line-total snapshots remain unchanged, and owner order listing still returns those original values and the original order total.
+- Exact tested code HEAD `e711eb21fa5ab38ccff1715b79ff548e780cef73`; Actions #3484 / `50996246644`, SUCCESS; 914/914 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. No real customer order/payment was performed.
+- **Last sequentially completed:** `WS-MICRO-121`; **next active:** `WS-MICRO-122` — COD order state transitions and authorization. No Production/main or Nexus changes.
