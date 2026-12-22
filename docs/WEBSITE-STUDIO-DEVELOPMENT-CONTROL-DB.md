@@ -2406,3 +2406,11 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Added tests for icon upload MIME/size cap, safe URL intake, upload wiring, decorative preview markup and export rendering path.
 - Exact tested feature-branch HEAD `23f777486eef29e6d85ec6a783cd6a05a2b8944b`; GitHub Actions run #3382 / `50982844356`, job `157394831735`, completed SUCCESS. 858/858 regression tests passed; Vite production build, rendered Chromium keyboard focus-order verification and protected Cloudflare Preview smoke all passed.
 - Last sequentially completed: `WS-MICRO-101`; current active / next unchecked: `WS-MICRO-102` — verify font upload/embed formats and file-size restrictions. Feature branch only; no Production/main merge/deployment, Production D1 writes, paid services, secrets/DNS or Nexus changes.
+
+
+## WS-MICRO-102 VERIFIED COMPLETE — 2026-12-22
+- Added `src/studio/website-fonts.js` to validate WOFF2/WOFF/TTF/OTF extensions, signatures and the 120 KiB per-file limit; TTF accepts both `true` and binary sfnt signatures. `getEmbeddedFontByteLength` calculates decoded base64 byte length and rejects malformed payload lengths.
+- `normalizeCustomFonts` now enforces the 120 KiB raw per-font cap for imported/restored project data, four-font count and 360,000-character aggregate embedded budget. Font CSS uses `@font-face` with `font-display:swap`; React source export writes font bytes under `react-source/public/fonts/`.
+- Regression tests cover supported formats/signatures, extension mismatch, spoofed signature, empty/oversized files, malformed base64, raw byte limit and export path.
+- Exact tested feature-branch HEAD `ada7ebdc8bc29570e56aaed527ed892820ed696b`; GitHub Actions run #3391 / `50983671700`, job `157397504624`, completed SUCCESS. 861/861 regression tests passed; Vite production build, rendered Chromium keyboard focus-order verification and protected Cloudflare Preview smoke all passed.
+- Last sequentially completed: `WS-MICRO-102`; current active / next unchecked: `WS-MICRO-103` — verify video/audio upload and URL restrictions. Feature branch only; no Production/main merge/deployment, Production D1 writes, paid services, secrets/DNS or Nexus changes.
