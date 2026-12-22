@@ -772,3 +772,13 @@ test("HTTPS image URL intake accepts only safe bounded URL values and preserves 
   assert.match(websiteStudioSource, /addMediaAsset\(website\.mediaLibraryAssets, \{[\s\S]*?id: makeId\(\), name, type, source/);
   assert.match(websiteStudioSource, /Enter a valid HTTPS media URL without username or password credentials/);
 });
+
+
+test("Website Studio image processing and preview preserve responsive dimensions and aspect ratio", () => {
+  assert.match(websiteStudioSource, /getScaledImageDimensions\\(image\\.naturalWidth, image\\.naturalHeight, 1400\\)/);
+  assert.match(websiteStudioSource, /getScaledImageDimensions\\(image\\.naturalWidth, image\\.naturalHeight, maxDimension\\)/);
+  assert.match(websiteStudioSource, /<img className="section-image" src=/);
+  assert.match(websiteStudioSource, /class="section-image" src="\\$\\{escapeHTML\\(imageSource\\)\\}" alt="\\$\\{escapeHTML\\(section\\.imageAlt \\|\\| section\\.title \\|\\| ""\\)\\}" loading="lazy" decoding="async"/);
+  assert.match(websiteStudioSource, /\\.section-image\\{display:block;width:auto;max-width:100%;height:auto;max-height:420px;object-fit:contain/);
+  assert.match(websiteStudioSource, /\\.product-image\\{display:block;width:100%;aspect-ratio:4\\/3;object-fit:cover/);
+});
