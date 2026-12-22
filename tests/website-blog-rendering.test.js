@@ -119,17 +119,17 @@ test("published Blog Markdown renderer creates safe DOM nodes for hostile and va
 
 test("public Blog detail, category archive, cover images and SEO metadata stay connected safely", async () => {
   const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
-  assert.match(source, /params.get("article")/, "article query parameter should load a detail page");
+  assert.ok(source.includes('params.get("article")'), "article query parameter should load a detail page");
   assert.ok(source.includes('apiURL("/api/website-blog?projectId="+encodeURIComponent(projectId)+"&slug="+encodeURIComponent(articleSlug))'), "detail pages should resolve the published article by slug");
-  assert.match(source, /backUrl.searchParams.delete("article")/, "detail back navigation should return to the listing");
-  assert.match(source, /categoryUrl.searchParams.set("categoryId",post.categoryId)/, "detail and listing category links should open the matching archive");
-  assert.match(source, /query.set("categoryId",categoryId)/, "category archive selection should filter the API request");
-  assert.match(source, /document.title=(post.seoTitle||post.title)/, "article SEO title should update the document title");
-  assert.match(source, /setMeta("name","description",post.seoDescription||post.excerpt/, "SEO description should update the document description");
-  assert.match(source, /setMeta("property","og:title",post.seoTitle||post.title)/, "Open Graph title should be populated");
-  assert.match(source, /setMeta("property","og:description",post.seoDescription||post.excerpt/, "Open Graph description should be populated");
-  assert.match(source, /canonical.href=window.location.href/, "article canonical URL should match the current detail URL");
-  assert.equal((source.match(/img.referrerPolicy="no-referrer"/g) || []).length >= 2, true, "detail and listing cover images should suppress referrers");
-  assert.match(source, /img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer"/, "listing cover images should load lazily and asynchronously");
-  assert.match(source, /url.protocol==="https:"&&url.hostname&&!url.username&&!url.password/, "cover images should be restricted to credential-free HTTPS URLs");
+  assert.ok(source.includes('backUrl.searchParams.delete("article")'), "detail back navigation should return to the listing");
+  assert.ok(source.includes('categoryUrl.searchParams.set("categoryId",post.categoryId)'), "detail and listing category links should open the matching archive");
+  assert.ok(source.includes('query.set("categoryId",categoryId)'), "category archive selection should filter the API request");
+  assert.ok(source.includes('document.title=(post.seoTitle||post.title)'), "article SEO title should update the document title");
+  assert.ok(source.includes('setMeta("name","description",post.seoDescription||post.excerpt||"")'), "SEO description should update the document description");
+  assert.ok(source.includes('setMeta("property","og:title",post.seoTitle||post.title)'), "Open Graph title should be populated");
+  assert.ok(source.includes('setMeta("property","og:description",post.seoDescription||post.excerpt||"")'), "Open Graph description should be populated");
+  assert.ok(source.includes("canonical.href=window.location.href"), "article canonical URL should match the current detail URL");
+  assert.ok(source.split('img.referrerPolicy="no-referrer"').length - 1 >= 2, "detail and listing cover images should suppress referrers");
+  assert.ok(source.includes('img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer"'), "listing cover images should load lazily and asynchronously");
+  assert.ok(source.includes('url.protocol==="https:"&&url.hostname&&!url.username&&!url.password'), "cover images should be restricted to credential-free HTTPS URLs");
 });
