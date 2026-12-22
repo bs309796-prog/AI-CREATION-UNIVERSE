@@ -1057,3 +1057,10 @@ test("Media Library rejects unsupported video/audio assets before catalog insert
   assert.equal(normalizeMediaAsset({ id: "good-video", name: "Good", type: "video", source: "https://cdn.example.test/movie.webm" })?.type, "video");
   assert.equal(normalizeMediaAsset({ id: "good-audio", name: "Good", type: "audio", source: "https://cdn.example.test/song.flac" })?.type, "audio");
 });
+
+
+test("video and audio URL fields explain the accepted HTTPS format matrix", () => {
+  assert.ok(websiteStudioSource.includes("Use an HTTPS video URL ending in .mp4, .webm, .ogv, .mov or .m4v without credentials."));
+  assert.ok(websiteStudioSource.includes("Use an HTTPS audio URL ending in .mp3, .m4a, .aac, .wav, .ogg, .oga, .opus or .flac without credentials."));
+  assert.ok(websiteStudioSource.includes("Use a valid HTTPS WebVTT (.vtt) captions URL."));
+});
