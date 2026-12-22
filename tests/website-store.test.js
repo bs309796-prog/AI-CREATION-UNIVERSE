@@ -878,3 +878,68 @@ test("Store Manager delivers accessible in-app low-stock alerts and refreshes af
   assert.ok(migration.includes("ADD COLUMN low_stock_threshold INTEGER NOT NULL DEFAULT 5"));
   assert.ok(migration.includes("CHECK(low_stock_threshold BETWEEN 0 AND 100000)"));
 });
+
+
+test("Store settings accept documented tax and shipping boundaries and reject unsafe values", async () => {
+  const db = mock(await hash(OWNER));
+  const base = {
+    projectId: PROJECT, ownerKey: OWNER, action: "update_settings", storeName: "Boundary Store",
+    currency: "INR", codEnabled: true, shippingFeeMinor: 0, taxRateBps: 0,
+    taxLabel: "GST", taxShippingEnabled: false, lowStockThreshold: 0
+  };
+  const zero = await onRequestPost({ request: req(base), env: { DB: db } });
+  assert.equal(zero.status, 200);
+  assert.equal((await zero.json()).settings.tax_rate_bps, 0);
+  assert.equal(db.settings.shipping_fee_minor, 0);
+  const maximum = await onRequestPost({ request: req({ ...base, shippingFeeMinor: Number.MAX_SAFE_INTEGER, taxRateBps: 10000, taxShippingEnabled: true, lowStockThreshold: 100000 }), env: { DB: db } });
+  assert.equal(maximum.status, 200);
+  assert.equal(db.settings.tax_rate_bps, 10000);
+  assert.equal(db.settings.low_stock_threshold, 100000);
+  for (const invalid of [
+    { shippingFeeMinor: -1 }, { shippingFeeMinor: Number.MAX_SAFE_INTEGER + 1 },
+    { taxRateBps: -1 }, { taxRateBps: 10001 }, { taxRateBps: 12.5 },
+    { lowStockThreshold: -1 }, { lowStockThreshold: 100001 }, { lowStockThreshold: 1.5 }
+  ]) {
+    const response = await onRequestPost({ request: req({ ...base, ...invalid }), env: { DB: db } });
+    assert.equal(response.status, 400);
+  }
+  assert.equal(db.settings.tax_rate_bps, 10000);
+});
+
+test("Store tax calculation handles tax-exclusive shipping, zero rate and 100-percent boundary", async () => {
+  const place = async settings => {
+    const db = mock(null);
+    db.products.push({ id: "product-tax-01", project_id: PROJECT, sku: "TAX-1", name: "Tax Test", price_minor: 10000, currency: "INR", inventory_quantity: 5, is_active: 1 });
+    db.settings = { store_name: "Tax Store", currency: "INR", cod_enabled: 1, shipping_fee_minor: 500, tax_rate_bps: 0, tax_label: "GST", tax_shipping_enabled: 0, low_stock_threshold: 5, ...settings };
+    const response = await onRequestPost({ request: req({
+      projectId: PROJECT, action: "place_order", paymentMethod: "cash_on_delivery",
+      customer: { name: "Buyer", email: "buyer@example.com", phone: "+919876543210" },
+      shippingAddress: { line1: "12 Main Road", city: "Jaipur", postalCode: "302001", country: "India" },
+      items: [{ productId: "product-tax-01", quantity: 2 }]
+    }), env: { DB: db } });
+    return { response, db };
+  };
+  const exclusive = await place({ tax_rate_bps: 750, tax_shipping_enabled: 0 });
+  const exclusiveOrder = (await exclusive.response.json()).order;
+  assert.equal(exclusive.response.status, 201);
+  assert.equal(exclusiveOrder.taxMinor, 1500);
+  assert.equal(exclusiveOrder.totalMinor, 22000);
+
+  const zero = await place({ tax_rate_bps: 0, tax_shipping_enabled: 1 });
+  const zeroOrder = (await zero.response.json()).order;
+  assert.equal(zeroOrder.taxMinor, 0);
+  assert.equal(zeroOrder.totalMinor, 20500);
+
+  const maximum = await place({ tax_rate_bps: 10000, tax_shipping_enabled: 1 });
+  const maximumOrder = (await maximum.response.json()).order;
+  assert.equal(maximumOrder.taxMinor, 20500);
+  assert.equal(maximumOrder.totalMinor, 41000);
+});
+
+test("Store Manager preserves saved shipping and tax values when another setting is changed", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  assert.ok(source.includes("const fee = Number(storeSettings.shipping_fee_major ?? (Number(storeSettings.shipping_fee_minor || 0) / 100));"));
+  assert.ok(source.includes("const taxRate = Number(storeSettings.tax_rate_percent ?? (Number(storeSettings.tax_rate_bps || 0) / 100));"));
+  assert.ok(source.includes("shippingFeeMinor: Math.round(fee * 100)"));
+  assert.ok(source.includes("taxRateBps: Math.round(taxRate * 100)"));
+});
