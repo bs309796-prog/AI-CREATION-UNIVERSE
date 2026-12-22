@@ -145,3 +145,33 @@ export function sanitizeImportedHtmlDocument(document) {
   const removedFormCount = disableImportedFormSubmission(document);
   return { removedNodeCount: blockedNodes.length, removedAttributeCount, removedFormCount };
 }
+
+
+export function buildStandaloneHtmlImportWarnings({
+  unbundledAssetCount = 0,
+  unbundledNavigationCount = 0,
+  unbundledStylesheetCount = 0,
+  unbundledCssReferenceCount = 0,
+  removedSrcsetCount = 0,
+  removedFormCount = 0,
+  retainedExternalStylesheetCount = 0
+} = {}) {
+  const count = value => Number.isSafeInteger(value) && value > 0 ? value : 0;
+  const assets = count(unbundledAssetCount);
+  const navigation = count(unbundledNavigationCount);
+  const stylesheets = count(unbundledStylesheetCount);
+  const cssReferences = count(unbundledCssReferenceCount);
+  const srcsets = count(removedSrcsetCount);
+  const forms = count(removedFormCount);
+  const externalStylesheets = count(retainedExternalStylesheetCount);
+  return [
+    "JavaScript and embedded frames were removed for safety. Review and add trusted scripts manually in Advanced Code Editor.",
+    externalStylesheets ? "External HTTPS stylesheets were retained as CSS imports; review their sources before publishing." : "",
+    assets ? assets + " local or non-HTTPS image or media reference(s) were found. A single HTML import cannot copy those files; upload the assets separately and update their paths before publishing." : "",
+    navigation ? navigation + " local or unsupported page link(s) were found. Single HTML import does not bring in linked pages; recreate the pages and update navigation before publishing." : "",
+    stylesheets ? stylesheets + " local or non-HTTPS stylesheet link(s) could not be bundled. Add the CSS manually or use a multi-file import workflow." : "",
+    cssReferences ? cssReferences + " local or non-HTTPS CSS asset reference(s) were found. Those assets are not copied by single HTML import; add them separately and update the CSS paths." : "",
+    srcsets ? srcsets + " responsive image source set(s) were removed. Add optimized image variants manually after import." : "",
+    forms ? forms + " form(s) were imported without their original submit actions or scripts for safety. Configure each form to use Website Studio Owner Inbox or a trusted endpoint before publishing." : ""
+  ].filter(Boolean);
+}
