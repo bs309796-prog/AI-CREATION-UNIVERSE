@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { onRequestGet, onRequestPost, onRequestOptions } from "../functions/api/website-store.js";
 import { buildStoreOrderConfirmationEmail, buildStoreOrderStatusEmail } from "../functions/_store-order-email.js";
+import { preparePaymentWebhookEventInsert, verifyPaymentWebhookSignature } from "../functions/_store-payment-webhook.js";
 
 const PROJECT = "123e4567-e89b-42d3-a456-426614174000";
 const OWNER = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijk";
@@ -1120,4 +1121,77 @@ test("Payment gateway remains dormant until explicit owner approval", async () =
   const rejected = await onRequestPost({ request: req({ projectId: PROJECT, action: "place_order", paymentMethod: "card" }), env: { DB: db } });
   assert.equal(rejected.status, 400);
   assert.equal(db.orders.length, 0);
+});
+
+
+test("Dormant payment webhook signatures verify exact raw body, HMAC and timestamp tolerance", async () => {
+  const rawBody = JSON.stringify({ id: "evt_test_001", type: "payment.succeeded", amount: 2500, currency: "INR" });
+  const secret = "test-webhook-secret-with-at-least-32-characters";
+  const timestamp = 1800000000;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signed = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(timestamp + "." + rawBody));
+  const hex = Array.from(new Uint8Array(signed), byte => byte.toString(16).padStart(2, "0")).join("");
+  const signatureHeader = "t=" + timestamp + ",v1=" + hex;
+  const valid = await verifyPaymentWebhookSignature({ rawBody, signatureHeader, secret, nowSeconds: timestamp });
+  assert.equal(valid, true);
+  assert.equal(await verifyPaymentWebhookSignature({ rawBody: rawBody + " ", signatureHeader, secret, nowSeconds: timestamp }), false);
+  assert.equal(await verifyPaymentWebhookSignature({ rawBody, signatureHeader, secret: "wrong-secret-with-more-than-32-characters", nowSeconds: timestamp }), false);
+  assert.equal(await verifyPaymentWebhookSignature({ rawBody, signatureHeader, secret, nowSeconds: timestamp + 301 }), false);
+  assert.equal(await verifyPaymentWebhookSignature({ rawBody, signatureHeader: "not-a-signature", secret, nowSeconds: timestamp }), false);
+  assert.equal(await verifyPaymentWebhookSignature({ rawBody, signatureHeader, secret: "short", nowSeconds: timestamp }), false);
+});
+
+test("Dormant webhook event insert is replay-idempotent and stores only a payload hash", async () => {
+  const seen = new Map();
+  const db = {
+    prepare(sql) {
+      assert.match(sql, /ON CONFLICT\\(provider,event_id\\) DO NOTHING/);
+      return {
+        bind(...values) {
+          return {
+            values,
+            async run() {
+              const key = values[2] + ":" + values[3];
+              if (seen.has(key)) return { meta: { changes: 0 } };
+              seen.set(key, values);
+              return { meta: { changes: 1 } };
+            }
+          };
+        }
+      };
+    }
+  };
+  const args = {
+    projectId: PROJECT, provider: "test-provider", eventId: "evt_replay_001",
+    eventType: "payment.succeeded", rawBody: '{"id":"evt_replay_001","amount":2500}'
+  };
+  const first = await preparePaymentWebhookEventInsert(db, args);
+  const firstResult = await first.run();
+  assert.equal(firstResult.meta.changes, 1);
+  const second = await preparePaymentWebhookEventInsert(db, { ...args, receivedAt: "2026-12-22T00:00:00.000Z" });
+  const secondResult = await second.run();
+  assert.equal(secondResult.meta.changes, 0);
+  assert.equal(seen.size, 1);
+  const stored = [...seen.values()][0];
+  assert.equal(stored[1], PROJECT);
+  assert.equal(stored[2], "test-provider");
+  assert.equal(stored[3], "evt_replay_001");
+  assert.match(stored[5], /^[a-f0-9]{64}$/);
+  assert.equal(stored.includes(args.rawBody), false);
+
+  const otherProvider = await preparePaymentWebhookEventInsert(db, { ...args, provider: "another-test-provider" });
+  assert.equal((await otherProvider.run()).meta.changes, 1);
+  await assert.rejects(() => preparePaymentWebhookEventInsert(db, { ...args, eventId: "" }), TypeError);
+});
+
+test("Webhook replay ledger migration is dormant and payment API has no active webhook route", async () => {
+  const migration = await readFile(new URL("../migrations/0021_website_store_payment_webhook_events.sql", import.meta.url), "utf8");
+  const api = await readFile(new URL("../functions/api/website-store.js", import.meta.url), "utf8");
+  const spec = await readFile(new URL("../docs/WEBSITE-STUDIO-PAYMENT-GATEWAY-DORMANT-SPEC.md", import.meta.url), "utf8");
+  assert.ok(migration.includes("UNIQUE(provider, event_id)"));
+  assert.ok(migration.includes("payload_sha256"));
+  assert.ok(!migration.includes("raw_payload"));
+  assert.ok(!api.includes("verifyPaymentWebhookSignature"));
+  assert.ok(spec.includes("No gateway package, provider binding, payment-intent route, webhook route"));
+  assert.ok(spec.includes("DORMANT"));
 });
