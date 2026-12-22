@@ -2395,8 +2395,10 @@ export default function WebsiteStudio({ onBack }) {
     const pageId = activePage.id;
     const sectionId = activeSection.id;
     const libraryAssetId = selectedMediaAsset.libraryAssetId;
+    const changes = { [field]: selectedMediaAsset.source };
+    if (field === "image") changes.imageAlt = selectedMediaAsset.alt || "";
     setWebsite(current => {
-      const updated = updateWebsiteLinkedComponent(current, pageId, sectionId, { [field]: selectedMediaAsset.source });
+      const updated = updateWebsiteLinkedComponent(current, pageId, sectionId, changes);
       return libraryAssetId
         ? { ...updated, mediaLibraryAssets: (updated.mediaLibraryAssets || []).filter(asset => asset.id !== libraryAssetId) }
         : updated;
