@@ -3910,3 +3910,10 @@ At the end of every session append:
 - Added an order lifecycle regression test: create a product, place a COD order, then change the product name/SKU/slug/description/price/inventory and archive it. The original order-item name, SKU, unit-price, quantity and line-total snapshots remain unchanged, and owner order listing still returns those original values and the original order total.
 - Exact tested code HEAD `e711eb21fa5ab38ccff1715b79ff548e780cef73`; Actions #3484 / `50996246644`, SUCCESS; 914/914 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. No real customer order/payment was performed.
 - **Last sequentially completed:** `WS-MICRO-121`; **next active:** `WS-MICRO-122` — COD order state transitions and authorization. No Production/main or Nexus changes.
+
+
+## WS-MICRO-122 VERIFIED COMPLETE — 2026-12-22
+- Added COD state-machine coverage for the valid placed → confirmed → processing → shipped → delivered path, cancellation from each pre-delivery state, and rejection of invalid/terminal transitions. Delivery leaves payment unpaid; collection can be marked only after delivery and repeat confirmation is idempotent.
+- Added wrong Owner Key, foreign-project order, invalid ID/status and simulated compare-and-set race checks for order status and payment updates; stale concurrent updates return 409 without overwriting the concurrent state.
+- Exact tested code HEAD `1151ca9b04fbd4e6f4a9bdb536572de495295ef0`; Actions #3488 / `50996767959`, SUCCESS; 918/918 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. No real COD collection/payment was performed.
+- **Last sequentially completed:** `WS-MICRO-122`; **next active:** `WS-MICRO-123` — stock reservation/release under concurrent checkout. No Production/main or Nexus changes.
