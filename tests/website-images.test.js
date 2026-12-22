@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { safeImageSource, detectRasterImageMime, validateImageUploadFile, getScaledImageDimensions } from "../src/studio/website-images.js";
+import { MAX_CUSTOM_FONT_FILE_BYTES, getEmbeddedFontByteLength, validateCustomFontFile } from "../src/studio/website-fonts.js";
 
 test("Website Studio image validation allows HTTPS and bounded raster uploads", () => {
   assert.equal(safeImageSource("https://cdn.example.com/image.webp"), "https://cdn.example.com/image.webp");
@@ -75,4 +76,40 @@ test("icon upload byte cap rejects files above the configured 120 KiB limit", as
     allowedTypes: ["image/png", "image/jpeg", "image/webp", "image/gif"],
     maxBytes: 120 * 1024
   })).reason, "size");
+});
+
+
+test("font upload helper validates WOFF2, WOFF, TTF and OTF signatures and 120 KiB cap", async () => {
+  const makeFile = (name, signature, size = 4) => {
+    const bytes = new Uint8Array(size);
+    bytes.set(new TextEncoder().encode(signature).subarray(0, 4));
+    return { name, size, slice: (start, end) => new Blob([bytes.slice(start, end)]) };
+  };
+  for (const [name, signature, mime, cssFormat] of [
+    ["brand.woff2", "wOF2", "font/woff2", "woff2"],
+    ["brand.woff", "wOFF", "font/woff", "woff"],
+    ["brand.ttf", "true", "font/ttf", "truetype"],
+    ["brand.otf", "OTTO", "font/otf", "opentype"]
+  ]) {
+    const result = await validateCustomFontFile(makeFile(name, signature));
+    assert.equal(result.valid, true, name);
+    assert.equal(result.format.mime, mime);
+    assert.equal(result.format.cssFormat, cssFormat);
+  }
+  const ttfBinarySignature = new Uint8Array([0, 1, 0, 0]);
+  const ttfBinary = { name: "binary.ttf", size: 4, slice: (start, end) => new Blob([ttfBinarySignature.slice(start, end)]) };
+  assert.equal((await validateCustomFontFile(ttfBinary)).valid, true);
+  assert.equal((await validateCustomFontFile(makeFile("bad.svg", "<svg"))).reason, "format");
+  assert.equal((await validateCustomFontFile(makeFile("bad.woff2", "wOFF"))).reason, "signature");
+  assert.equal((await validateCustomFontFile({ name: "empty.woff2", size: 0, slice: () => new Blob([]) })).reason, "empty");
+  assert.equal((await validateCustomFontFile(makeFile("large.woff2", "wOF2", MAX_CUSTOM_FONT_FILE_BYTES + 1))).reason, "size");
+  assert.equal((await validateCustomFontFile(null)).reason, "missing");
+});
+
+test("embedded font payload byte calculation enforces the raw per-font limit", () => {
+  const makeUrl = byteLength => "data:font/woff2;base64," + btoa("x".repeat(byteLength));
+  assert.equal(getEmbeddedFontByteLength(makeUrl(120 * 1024)), 120 * 1024);
+  assert.equal(getEmbeddedFontByteLength(makeUrl(120 * 1024 + 1)), 120 * 1024 + 1);
+  assert.equal(getEmbeddedFontByteLength("data:font/woff2;base64,%%%"), null);
+  assert.equal(getEmbeddedFontByteLength("https://cdn.example.test/font.woff2"), null);
 });
