@@ -351,7 +351,8 @@ export async function scheduled(_controller, env) {
     let manifestValidated = false;
     try {
       const manifest = JSON.parse(release.manifest_json);
-      if (!Array.isArray(manifest) || manifest.length > 100 ||
+      if (!Array.isArray(manifest) || manifest.length < 1 || manifest.length > 100 ||
+          !manifest.some(file => file?.path === "index.html") ||
           manifest.some(file => typeof file?.path !== "string" ||
             !/^[A-Za-z0-9._/-]{1,200}$/.test(file.path) ||
             file.path.startsWith("/") ||
