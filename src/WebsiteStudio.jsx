@@ -974,7 +974,7 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
     for(const root of roots){
      root.replaceChildren();const article=node("article","","blog-article-detail");
      const back=node("a","← All articles");const backUrl=new URL(window.location.href);backUrl.searchParams.delete("article");back.href=backUrl.pathname+backUrl.search+backUrl.hash;article.append(back);
-     if(post.coverImageUrl){const img=node("img");img.src=post.coverImageUrl;img.alt=post.title;img.className="product-image";article.append(img);}
+     if(post.coverImageUrl){try{const url=new URL(post.coverImageUrl,window.location.href);if(url.protocol==="https:"&&url.hostname&&!url.username&&!url.password){const img=node("img");img.src=url.href;img.alt=post.title;img.decoding="async";img.referrerPolicy="no-referrer";img.className="product-image";article.append(img);}}catch{}}
      const categoryLink=node("a",post.categoryName||"ARTICLE","catalog-label");
      if(post.categoryId){const categoryUrl=new URL(window.location.href);categoryUrl.searchParams.delete("article");categoryUrl.searchParams.set("categoryId",post.categoryId);categoryLink.href=categoryUrl.pathname+categoryUrl.search+categoryUrl.hash;}
      article.append(categoryLink,node("h1",post.title),node("p",post.excerpt));
@@ -1016,7 +1016,7 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
       else status.textContent="";
       for(const post of data.posts){
        const card=node("article","","article-card");
-       if(post.coverImageUrl){const img=node("img");img.src=post.coverImageUrl;img.alt=post.title;img.loading="lazy";img.className="product-image";card.append(img);}
+       if(post.coverImageUrl){try{const url=new URL(post.coverImageUrl,window.location.href);if(url.protocol==="https:"&&url.hostname&&!url.username&&!url.password){const img=node("img");img.src=url.href;img.alt=post.title;img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";img.className="product-image";card.append(img);}}catch{}}
        const categoryLink=node("a",post.categoryName||"ARTICLE","catalog-label");
        if(post.categoryId){const categoryUrl=new URL(window.location.href);categoryUrl.searchParams.delete("article");categoryUrl.searchParams.set("categoryId",post.categoryId);categoryLink.href=categoryUrl.pathname+categoryUrl.search+categoryUrl.hash;}
        card.append(categoryLink,node("h3",post.title),node("p",post.excerpt));
