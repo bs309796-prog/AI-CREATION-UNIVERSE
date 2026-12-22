@@ -178,7 +178,7 @@ test("Cash-on-delivery checkout calculates the server-side total and reserves st
     projectId: PROJECT, action: "place_order", paymentMethod: "cash_on_delivery",
     customer: { name: "Buyer", email: "buyer@example.com", phone: "+919876543210" },
     shippingAddress: { line1: "12 Main Road", city: "Jaipur", postalCode: "302001", country: "India" },
-    items: [{ productId: "product-0001", quantity: 2 }]
+    items: [{ productId: "product-0001", quantity: 2, priceMinor: 1, lineTotalMinor: 1 }]
   }), env: { DB: db } });
   const data = await response.json();
   assert.equal(response.status, 201);
@@ -503,4 +503,21 @@ test("published storefront exposes accessible search, category filtering, server
   assert.match(bootstrap, /!settings\.cod_enabled/);
   assert.doesNotMatch(bootstrap, /!storeSettings\.cod_enabled/);
   assert.match(bootstrap, /img\.loading="lazy"/);
+});
+
+
+test("published storefront cart exposes accessible quantity controls, stock limits and server-authoritative totals", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  const start = source.indexOf("function buildPublicCatalogBootstrap(");
+  const end = source.indexOf("\n function appendInline(parent,source){", start);
+  assert.ok(start >= 0 && end > start, "public catalog bootstrap should be available for inspection");
+  const bootstrap = source.slice(start, end);
+  assert.match(bootstrap, /Decrease \+item\.product\.name\+ quantity/);
+  assert.match(bootstrap, /Increase \+item\.product\.name\+ quantity/);
+  assert.match(bootstrap, /current\.quantity\+=1/);
+  assert.match(bootstrap, /current\.quantity-=1/);
+  assert.match(bootstrap, /item\.product\.inventoryQuantity!=null&&item\.quantity>=item\.product\.inventoryQuantity/);
+  assert.match(bootstrap, /Remove \+item\.product\.name\+ from cart/);
+  assert.match(bootstrap, /Final total is calculated by the server at checkout/);
+  assert.match(bootstrap, /Server-calculated total:/);
 });
