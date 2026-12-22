@@ -1004,3 +1004,21 @@ test("Media Library gives distinct actionable quota and item-limit messages", ()
   assert.ok(websiteStudioSource.includes("Standalone assets: {website.mediaLibraryAssets?.length || 0}/50"));
   assert.ok(websiteStudioSource.includes("/ 900 KB"));
 });
+
+
+test("project embedded-image quota accepts exactly 900 KB and rejects one extra character", () => {
+  const source = "data:image/png;base64," + "A".repeat(900000 - "data:image/png;base64,".length);
+  assert.equal(getEmbeddedImagePayloadSize({ pages: [{ sections: [{ image: source }] }] }), 900000);
+  assert.equal(canReuseEmbeddedImage({ pages: [] }, "missing", "image", source, 900000), true);
+  assert.equal(canReuseEmbeddedImage({ pages: [] }, "missing", "image", source, 899999), false);
+});
+
+test("normalizing a project media library never retains more than 50 standalone assets", () => {
+  const raw = Array.from({ length: 55 }, (_, index) =>
+    image("stored-" + index, "Stored " + index, "Unsorted", "https://cdn.example.test/stored-" + index + ".webp")
+  );
+  const normalized = normalizeMediaLibraryAssets(raw);
+  assert.equal(normalized.length, 50);
+  assert.equal(normalized[0].id, "stored-0");
+  assert.equal(normalized[49].id, "stored-49");
+});
