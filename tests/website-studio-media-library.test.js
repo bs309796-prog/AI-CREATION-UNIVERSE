@@ -988,12 +988,12 @@ test("Media Library enforces exact 50-item and 900 KB embedded-data boundaries w
 
   const prefix = "data:image/png;base64,";
   const exactSource = prefix + "A".repeat(900000 - prefix.length);
-  const exact = addMediaAsset([], image("exact", "Exact", "Unsorted", exactSource));
+  const exact = addMediaAsset([], image("exact", "Exact", "Unsorted", { source: exactSource }));
   assert.equal(exact.added, true);
-  const over = addMediaAsset(exact.assets, image("over", "Over", "Unsorted", "data:image/png;base64,AA=="));
+  const over = addMediaAsset(exact.assets, image("over", "Over", "Unsorted", { source: "data:image/png;base64,AA==" }));
   assert.equal(over.added, false);
   assert.equal(over.reason, "quota");
-  const duplicate = addMediaAsset(exact.assets, image("exact", "Duplicate", "Unsorted", exactSource));
+  const duplicate = addMediaAsset(exact.assets, image("exact", "Duplicate", "Unsorted", { source: exactSource }));
   assert.equal(duplicate.reason, "duplicate");
 });
 
