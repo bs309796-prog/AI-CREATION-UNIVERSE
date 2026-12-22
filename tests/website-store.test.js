@@ -1071,7 +1071,7 @@ test("Owner order list exposes plain-text transactional confirmation and status 
   assert.equal(confirmation.marketingContentIncluded, false);
   assert.match(confirmation.subject, /ACU-TEST-123/);
   assert.match(confirmation.text, /Mouse/);
-  assert.match(confirmation.text, /₹240\\.00/);
+  assert.ok(confirmation.text.includes("₹240.00"));
   assert.match(confirmation.text, /12 Main Road/);
   assert.match(confirmation.text, /no promotional content/i);
   assert.doesNotMatch(confirmation.text, /special offer|discount code|subscribe now/i);
