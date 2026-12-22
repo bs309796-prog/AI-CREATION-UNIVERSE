@@ -383,9 +383,12 @@ export function removeMediaAssetReferences(website, assetId) {
         nextPage = { ...nextPage, [usage.field]: "" };
       }
       if (usage.kind === "section" && usage.pageId === page.id) {
-        const sections = (Array.isArray(nextPage.sections) ? nextPage.sections : []).map(section =>
-          section.id === usage.sectionId ? { ...section, [usage.field]: "" } : section
-        );
+        const sections = (Array.isArray(nextPage.sections) ? nextPage.sections : []).map(section => {
+          if (section.id !== usage.sectionId) return section;
+          const cleared = { ...section, [usage.field]: "" };
+          if (usage.field === "image") cleared.imageAlt = "";
+          return cleared;
+        });
         nextPage = { ...nextPage, sections };
       }
     }
