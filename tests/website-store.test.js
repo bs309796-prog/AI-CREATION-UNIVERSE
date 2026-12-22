@@ -46,7 +46,7 @@ function mock(ownerHash, verifiedOrigin = "") {
               return null;
             },
             async all() {
-              if (query.includes("website_store_products")) return { results: products.filter(item => item.project_id === values[0] && (!query.includes("is_active=1") || item.is_active === 1)) };
+              if (query.includes("website_store_products")) { let rows=products.filter(item => item.project_id === values[0] && (!query.includes("is_active=1") || item.is_active === 1)); let offset=1;if(query.includes("category_id=?")){rows=rows.filter(item=>item.category_id===values[offset]);offset++;}if(query.includes("instr(lower(name),?)")){const q=String(values[offset]||"");rows=rows.filter(item=>[item.name,item.slug,item.sku,item.description].some(value=>String(value||"").toLowerCase().includes(q)));}return {results:rows}; }
               if (query.includes("website_store_categories")) return { results: categories.filter(item => item.project_id === values[0]) };
               if (query.includes("website_store_orders")) return { results: orders.filter(item => item.project_id === values[0]) };
               if (query.includes("website_store_order_items")) return { results: orderItems.filter(item => item.order_id === values[0]) };
@@ -220,6 +220,27 @@ test("Store checkout refuses to proceed without trusted Cloudflare client IP", a
   assert.equal(response.status, 503);
 });
 
+
+test("public Store listing supports tenant-scoped search and category filters", async () => {
+  const db = mock(null);
+  db.categories.push({ id: "category-1", project_id: PROJECT, name: "Accessories", slug: "accessories" });
+  db.products.push(
+    { id: "product-0001", project_id: PROJECT, category_id: "category-1", sku: "MOUSE-1", slug: "gaming-mouse", name: "Gaming Mouse", description: "Wireless RGB", image_url: "https://cdn.example/mouse.png", price_minor: 129900, currency: "INR", inventory_quantity: 5, is_active: 1 },
+    { id: "product-0002", project_id: PROJECT, category_id: null, sku: "MUG-1", slug: "coffee-mug", name: "Coffee Mug", description: "Ceramic cup", image_url: "", price_minor: 25000, currency: "INR", inventory_quantity: 8, is_active: 1 },
+    { id: "product-0003", project_id: PROJECT, category_id: "category-1", sku: "MOUSE-2", slug: "archived-mouse", name: "Archived Mouse", description: "Old item", image_url: "", price_minor: 10000, currency: "INR", inventory_quantity: 0, is_active: 0 },
+    { id: "product-foreign", project_id: "223e4567-e89b-42d3-a456-426614174000", category_id: "category-1", sku: "FOREIGN", slug: "foreign-mouse", name: "Foreign Mouse", description: "", image_url: "", price_minor: 10000, currency: "INR", inventory_quantity: 1, is_active: 1 }
+  );
+  const listing = await onRequestGet({ request: new Request("https://store.example/api/website-store?projectId=" + PROJECT), env: { DB: db } });
+  assert.equal(listing.status, 200);
+  assert.deepEqual((await listing.json()).products.map(item => item.id), ["product-0001", "product-0002"]);
+  const search = await onRequestGet({ request: new Request("https://store.example/api/website-store?projectId=" + PROJECT + "&search=RGB"), env: { DB: db } });
+  assert.deepEqual((await search.json()).products.map(item => item.id), ["product-0001"]);
+  const category = await onRequestGet({ request: new Request("https://store.example/api/website-store?projectId=" + PROJECT + "&categoryId=category-1"), env: { DB: db } });
+  assert.deepEqual((await category.json()).products.map(item => item.id), ["product-0001"]);
+  const noMatch = await onRequestGet({ request: new Request("https://store.example/api/website-store?projectId=" + PROJECT + "&search=not-found"), env: { DB: db } });
+  assert.equal(noMatch.status, 200);
+  assert.deepEqual((await noMatch.json()).products, []);
+});
 
 test("public Store product detail responses include verified-origin CORS headers", async () => {
   const db = mock(null);
