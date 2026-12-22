@@ -20,7 +20,7 @@ function mock(ownerHash, verifiedOrigin = "") {
   const products = [], categories = [], orders = [], orderItems = [];
   let settings = { store_name: "Demo Store", currency: "INR", cod_enabled: 1, shipping_fee_minor: 500, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 };
   const db = {
-    products, categories, orders, orderItems,
+    products, categories, orders, orderItems, forceOrderStatusConflict: false, forcePaymentStatusConflict: false,
     get settings() { return settings; },
     set settings(value) { settings = value; },
     prepare(sql) {
@@ -57,6 +57,7 @@ function mock(ownerHash, verifiedOrigin = "") {
                 const [status, updated_at, id, project_id, expected_status] = values;
                 const order = orders.find(item => item.id === id && item.project_id === project_id && item.status === expected_status);
                 if (!order) return { meta: { changes: 0 } };
+                if (db.forceOrderStatusConflict) { db.forceOrderStatusConflict = false; Object.assign(order, { status: "processing" }); return { meta: { changes: 0 } }; }
                 Object.assign(order, { status, updated_at });
                 return { meta: { changes: 1 } };
               }
@@ -64,6 +65,7 @@ function mock(ownerHash, verifiedOrigin = "") {
                 const [payment_status, updated_at, id, project_id, expected_status, expected_payment_status] = values;
                 const order = orders.find(item => item.id === id && item.project_id === project_id && item.status === expected_status && item.payment_status === expected_payment_status);
                 if (!order) return { meta: { changes: 0 } };
+                if (db.forcePaymentStatusConflict) { db.forcePaymentStatusConflict = false; Object.assign(order, { payment_status: "paid" }); return { meta: { changes: 0 } }; }
                 Object.assign(order, { payment_status, updated_at });
                 return { meta: { changes: 1 } };
               }
