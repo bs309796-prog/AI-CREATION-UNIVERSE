@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { safeImageSource } from "../src/studio/website-images.js";
+import { safeImageSource, detectRasterImageMime, validateImageUploadFile } from "../src/studio/website-images.js";
 
 test("Website Studio image validation allows HTTPS and bounded raster uploads", () => {
   assert.equal(safeImageSource("https://cdn.example.com/image.webp"), "https://cdn.example.com/image.webp");
@@ -26,4 +26,30 @@ test("Website Studio image validation rejects oversized values and control chara
   assert.equal(safeImageSource("https://cdn.example.com/" + "a".repeat(2050)), "");
   assert.equal(safeImageSource("data:image/png;base64," + "A".repeat(1_000_001)), "");
   assert.equal(safeImageSource("https://cdn.example.com/\nimage.webp"), "");
+});
+
+
+test("raster image upload validation enforces allowed MIME types, positive size and byte limits", async () => {
+  const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+  const png = new Blob([pngBytes], { type: "image/png" });
+  assert.deepEqual(await validateImageUploadFile(png, { allowedTypes: ["image/png"], maxBytes: 12 }), {
+    valid: true, reason: "", detectedType: "image/png"
+  });
+  assert.deepEqual(await validateImageUploadFile(new Blob([pngBytes], { type: "image/svg+xml" })), {
+    valid: false, reason: "mime"
+  });
+  assert.equal((await validateImageUploadFile(new Blob([], { type: "image/png" }))).reason, "empty");
+  assert.equal((await validateImageUploadFile(new Blob([pngBytes], { type: "image/png" }), { maxBytes: 11 })).reason, "size");
+  assert.equal((await validateImageUploadFile(null)).reason, "missing");
+});
+
+test("raster image upload validation rejects MIME spoofing and unsupported byte signatures", async () => {
+  const gifBytes = new TextEncoder().encode("GIF89a");
+  const spoofedPng = new Blob([gifBytes], { type: "image/png" });
+  assert.equal((await validateImageUploadFile(spoofedPng)).reason, "signature");
+  const fakeSvg = new Blob([new TextEncoder().encode("<svg onload='alert(1)'></svg>")], { type: "image/png" });
+  assert.equal((await validateImageUploadFile(fakeSvg)).reason, "signature");
+  assert.equal(detectRasterImageMime(gifBytes), "image/gif");
+  assert.equal(detectRasterImageMime(new Uint8Array([0xff, 0xd8, 0xff, 0xe0])), "image/jpeg");
+  assert.equal(detectRasterImageMime(new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50])), "image/webp");
 });
