@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (22 December 2026):** Last sequentially completed `WS-MICRO-126`; current active `WS-MICRO-127`; next unchecked `WS-MICRO-127`; plan branch `acu-master-audit-2026-12-14`. The active Website Studio feature branch is `website-studio-step1-editor-accessibility`; exact tested code HEAD `91337c402bb23281b4721943d9b6362a18d507b5` (Actions run #3533 / `51002126071`, SUCCESS). WS-MICRO-060 through WS-MICRO-064 remain complete and sequentially passed; do not reopen them.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (22 December 2026):** Last sequentially completed `WS-MICRO-127`; current active `WS-MICRO-128`; next unchecked `WS-MICRO-128`; plan branch `acu-master-audit-2026-12-14`. The active Website Studio feature branch is `website-studio-step1-editor-accessibility`; exact tested code HEAD `3a103daa5358de7e9f787136391f15036a174c3f` (Actions run #3537 / `51002723461`, SUCCESS). WS-MICRO-060 through WS-MICRO-064 remain complete and sequentially passed; do not reopen them.
 
 **WS-MICRO-040 progress note (17 December 2026):** Static source review recorded in `docs/WEBSITE-STUDIO-KEYBOARD-NAVIGATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk` (commit `a23f21f56a715b554a1652deaac15c0726b675dd`). Native disclosure/toolbar/form controls and keyboard alternatives were inspected; actual browser Tab/Shift+Tab traversal, focus visibility, file-picker return focus and no-trap behavior have not been tested. Keep WS-MICRO-040 IN PROGRESS and do not advance the pointer until runtime evidence exists. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
@@ -196,7 +196,7 @@
 - [x] WS-MICRO-124 — Verify low-stock thresholds and alert delivery behavior.
 - [x] WS-MICRO-125 — Verify storefront policies and customer-facing policy links.
 - [x] WS-MICRO-126 — Verify order notifications and email content/consent behavior.
-- [ ] WS-MICRO-127 — Specify gateway integration only as dormant until owner approval.
+- [x] WS-MICRO-127 — Specify gateway integration only as dormant until owner approval.
 - [ ] WS-MICRO-128 — Design signed webhook verification and replay/idempotency tests without real charges.
 - [ ] WS-MICRO-129 — Specify refund/cancellation/dispute state machine without money movement.
 - [ ] WS-MICRO-130 — Specify shipping/carrier integration contract and failure states.
@@ -1305,3 +1305,11 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Exact tested feature-branch HEAD `91337c402bb23281b4721943d9b6362a18d507b5`; GitHub Actions run #3533 / `51002126071`, SUCCESS; **931/931 regression tests passed**, Vite production build passed, rendered Chromium keyboard/focus/accessibility checks passed, and protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200. Migration was not applied to Production; no real email or customer order was sent.
 - Work remained on isolated feature branch `website-studio-step1-editor-accessibility`. No Production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, external email sending, or Nexus eSports changes.
 - **Last sequentially completed:** `WS-MICRO-126`; **next active / unchecked:** `WS-MICRO-127` — specify gateway integration only as dormant until owner approval.
+
+
+### 2026-12-22 — WS-MICRO-127 VERIFIED COMPLETE; WS-MICRO-128 NEXT
+
+- **WS-MICRO-127 — Dormant payment gateway specification:** Added `docs/WEBSITE-STUDIO-PAYMENT-GATEWAY-DORMANT-SPEC.md` defining a provider-neutral future adapter contract, server-side credential rules, hosted-checkout/PCI boundaries, webhook/idempotency expectations, refunds/reconciliation and explicit activation gates. The document states that no provider is selected or enabled and that explicit owner approval is required before any account connection, secret, fee or production activation. Current code remains COD-only; non-COD checkout is rejected with HTTP 400. No gateway SDK, account, payment-intent endpoint, webhook route, secret or real charge was added.
+- Exact tested feature-branch HEAD `3a103daa5358de7e9f787136391f15036a174c3f`; GitHub Actions run #3537 / `51002723461`, SUCCESS; **932/932 regression tests passed**, Vite production build passed, rendered Chromium keyboard/focus/accessibility checks passed, and protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200. No payment provider was connected and no charge/refund was made.
+- Work remained on isolated feature branch `website-studio-step1-editor-accessibility`. No Production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, external email sending, gateway activation, or Nexus eSports changes.
+- **Last sequentially completed:** `WS-MICRO-127`; **next active / unchecked:** `WS-MICRO-128` — design signed webhook verification and replay/idempotency tests without real charges.
