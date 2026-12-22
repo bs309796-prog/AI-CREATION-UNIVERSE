@@ -69,7 +69,7 @@ test("private backup size limit is exactly 10 MiB", () => {
 
 test("Website Studio export and import handlers use the shared full-object backup helpers", async () => {
   const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
-  assert.match(source, /import \{ serializeWebsiteProjectBackup, parseWebsiteProjectBackup \}/);
+  assert.match(source, /import \{ serializeWebsiteProjectBackup, parseWebsiteProjectBackup, MAX_WEBSITE_PROJECT_BACKUP_BYTES \}/);
   const exportStart = source.indexOf("const downloadProjectJSON =");
   const importStart = source.indexOf("const importProject =");
   assert.ok(exportStart >= 0 && importStart > exportStart);
