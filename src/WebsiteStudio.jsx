@@ -17,7 +17,7 @@ import { normalizeWebsiteDesignTokens } from "./studio/design-tokens.js";
 import { createReusableComponentPackage, parseReusableComponentPackage } from "./studio/reusable-component-package.js";
 import { attachReusableComponentLink, updateWebsiteLinkedComponent, removeReusableComponentAndDetach, detachReusableComponentInstance, createUniqueReusableComponentId, createUniqueSectionId, createUniquePageId } from "./studio/reusable-component-links.js";
 import { auditCustomHtmlAccessibility } from "./studio/accessibility-audit.js";
-import { countUnbundledAssetReferences, countUnbundledNavigationReferences, countUnbundledStylesheetReferences, countUnbundledCssReferences, countRemovedSrcsetReferences, sanitizeImportedHtmlDocument } from "./studio/html-import.js";
+import { countUnbundledAssetReferences, countUnbundledNavigationReferences, countUnbundledStylesheetReferences, countUnbundledCssReferences, countRemovedSrcsetReferences, sanitizeImportedHtmlDocument, buildStandaloneHtmlImportWarnings } from "./studio/html-import.js";
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
 import { safeImageSource } from "./studio/website-images.js";
@@ -1397,16 +1397,15 @@ function parseImportedExistingHTML(source, fileName) {
       : "en",
     html: bodyHTML,
     css,
-    warnings: [
-      "JavaScript and embedded frames were removed for safety. Review and add trusted scripts manually in Advanced Code Editor.",
-      linkedStyles.length ? "External HTTPS stylesheets were retained as CSS imports; review their sources before publishing." : "",
-      unbundledAssetCount ? `${unbundledAssetCount} local or non-HTTPS image or media reference(s) were found. A single HTML import cannot copy those files; upload the assets separately and update their paths before publishing.` : "",
-      unbundledNavigationCount ? `${unbundledNavigationCount} local or unsupported page link(s) were found. Single HTML import does not bring in linked pages; recreate the pages and update navigation before publishing.` : "",
-      unbundledStylesheetCount ? `${unbundledStylesheetCount} local or non-HTTPS stylesheet link(s) could not be bundled. Add the CSS manually or use a multi-file import workflow.` : "",
-      unbundledCssReferenceCount ? `${unbundledCssReferenceCount} local or non-HTTPS CSS asset reference(s) were found. Those assets are not copied by single HTML import; add them separately and update the CSS paths.` : "",
-      removedSrcsetCount ? `${removedSrcsetCount} responsive image source set(s) were removed. Add optimized image variants manually after import.` : "",
-      removedFormCount ? `${removedFormCount} form(s) were imported without their original submit actions or scripts for safety. Configure each form to use Website Studio Owner Inbox or a trusted endpoint before publishing.` : ""
-    ].filter(Boolean)
+    warnings: buildStandaloneHtmlImportWarnings({
+      unbundledAssetCount,
+      unbundledNavigationCount,
+      unbundledStylesheetCount,
+      unbundledCssReferenceCount,
+      removedSrcsetCount,
+      removedFormCount,
+      retainedExternalStylesheetCount: linkedStyles.length
+    })
   };
 }
 
