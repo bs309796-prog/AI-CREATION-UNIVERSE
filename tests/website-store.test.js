@@ -18,7 +18,7 @@ function req(body, origin = "") {
 }
 function mock(ownerHash, verifiedOrigin = "") {
   const products = [], categories = [], orders = [], orderItems = [];
-  let settings = { store_name: "Demo Store", currency: "INR", cod_enabled: 1, shipping_fee_minor: 500, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0, low_stock_threshold: 5 };
+  let settings = { store_name: "Demo Store", currency: "INR", cod_enabled: 1, shipping_fee_minor: 500, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0, low_stock_threshold: 5, terms_url: "", privacy_policy_url: "", shipping_policy_url: "", returns_policy_url: "" };
   let batchQueue = Promise.resolve();
   const db = {
     products, categories, orders, orderItems, forceOrderStatusConflict: false, forcePaymentStatusConflict: false,
@@ -43,6 +43,7 @@ function mock(ownerHash, verifiedOrigin = "") {
               if (query.includes("SELECT * FROM website_store_products WHERE project_id=? AND slug=?")) return products.find(item => item.project_id === values[0] && item.slug === values[1] && item.is_active === 1) || null;
               if (query.includes("SELECT currency,cod_enabled")) return settings;
               if (query.includes("SELECT store_name,currency")) return settings;
+              if (query.includes("SELECT low_stock_threshold,terms_url")) return settings;
               if (query.includes("INSERT INTO website_store_order_rate_limits")) return { attempt_count: 1 };
               if (query.includes("SELECT id,project_id,sku,name,price_minor")) {
                 const product = products.find(item => item.id === values[0] && item.project_id === values[1] && item.is_active === 1) || null;
@@ -131,8 +132,8 @@ function mock(ownerHash, verifiedOrigin = "") {
                 return { meta: { changes: 1 } };
               }
               if (query.startsWith("INSERT INTO website_store_settings")) {
-                const [project_id, store_name, currency, cod_enabled, shipping_fee_minor, tax_rate_bps, tax_label, tax_shipping_enabled, low_stock_threshold] = values;
-                settings = { project_id, store_name, currency, cod_enabled, shipping_fee_minor, tax_rate_bps, tax_label, tax_shipping_enabled, low_stock_threshold };
+                const [project_id, store_name, currency, cod_enabled, shipping_fee_minor, tax_rate_bps, tax_label, tax_shipping_enabled, low_stock_threshold, terms_url, privacy_policy_url, shipping_policy_url, returns_policy_url] = values;
+                settings = { project_id, store_name, currency, cod_enabled, shipping_fee_minor, tax_rate_bps, tax_label, tax_shipping_enabled, low_stock_threshold, terms_url, privacy_policy_url, shipping_policy_url, returns_policy_url };
                 return { meta: { changes: 1 } };
               }
               if (query.startsWith("INSERT INTO website_store_orders")) {
