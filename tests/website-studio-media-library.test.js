@@ -918,3 +918,60 @@ test("the same image and icon source is represented once with all section usages
   assert.deepEqual(assets[0].usages.map(item => item.field).sort(), ["iconImage", "image"]);
   assert.equal(stableMediaId("image", source), stableMediaId("icon", source));
 });
+
+
+test("media deletion clears image alt, video/audio, favicon and font references safely", () => {
+  const shared = "https://cdn.example.test/shared.webp";
+  const video = "https://cdn.example.test/demo.mp4";
+  const audio = "https://cdn.example.test/demo.mp3";
+  const favicon = "https://cdn.example.test/favicon.webp";
+  const fontData = "data:font/woff2;base64,AA==";
+  const website = {
+    name: "Media cleanup",
+    mediaFolders: {},
+    mediaMetadata: {},
+    seo: { faviconUrl: favicon },
+    customFonts: [{ id: "font-1", name: "Inter", dataUrl: fontData }],
+    theme: { font: '"Inter", sans-serif', headingFont: '"Inter", sans-serif' },
+    pages: [{
+      id: "home", title: "Home", socialImageUrl: shared,
+      sections: [
+        { id: "hero", type: "hero", image: shared, imageAlt: "Old shared alt", heroBackgroundImage: shared },
+        { id: "features", type: "features", iconImage: shared },
+        { id: "video", type: "video", videoUrl: video },
+        { id: "audio", type: "audio", audioUrl: audio }
+      ]
+    }]
+  };
+  const all = collectWebsiteMediaAssets(website);
+  const sharedAsset = all.find(asset => asset.source === shared);
+  let next = removeMediaAssetReferences(website, sharedAsset.id);
+  assert.equal(next.pages[0].socialImageUrl, "");
+  assert.equal(next.pages[0].sections[0].image, "");
+  assert.equal(next.pages[0].sections[0].imageAlt, "");
+  assert.equal(next.pages[0].sections[0].heroBackgroundImage, "");
+  assert.equal(next.pages[0].sections[1].iconImage, "");
+
+  const videoAsset = collectWebsiteMediaAssets(next).find(asset => asset.type === "video");
+  next = removeMediaAssetReferences(next, videoAsset.id);
+  assert.equal(next.pages[0].sections[2].videoUrl, "");
+  const audioAsset = collectWebsiteMediaAssets(next).find(asset => asset.type === "audio");
+  next = removeMediaAssetReferences(next, audioAsset.id);
+  assert.equal(next.pages[0].sections[3].audioUrl, "");
+  const faviconAsset = collectWebsiteMediaAssets(next).find(asset => asset.source === favicon);
+  next = removeMediaAssetReferences(next, faviconAsset.id);
+  assert.equal(next.seo.faviconUrl, "");
+  const fontAsset = collectWebsiteMediaAssets(next).find(asset => asset.type === "font");
+  next = removeMediaAssetReferences(next, fontAsset.id);
+  assert.deepEqual(next.customFonts, []);
+  assert.equal(next.theme.font, "Arial, sans-serif");
+  assert.equal(next.theme.headingFont, "Arial, sans-serif");
+});
+
+test("deleting an unknown media ID is a non-mutating no-op and UI requires confirmation", () => {
+  const website = { pages: [], seo: {}, theme: {}, customFonts: [], mediaLibraryAssets: [] };
+  assert.equal(removeMediaAssetReferences(website, "missing"), website);
+  assert.ok(websiteStudioSource.includes("if (!window.confirm(detail)) return;"));
+  assert.ok(websiteStudioSource.includes("removeMediaAssetFromWebsite(current, selectedMediaAsset)"));
+  assert.ok(websiteStudioSource.includes("setSelectedMediaId(\"\")"));
+});
