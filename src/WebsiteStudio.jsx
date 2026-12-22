@@ -1996,7 +1996,11 @@ export default function WebsiteStudio({ onBack }) {
         ? "The Project Media Library is full (50 assets). Remove an asset before adding another."
         : result.reason === "duplicate"
           ? "This media URL is already in the Project Media Library."
-          : "Enter a valid supported HTTPS media URL.";
+          : type === "video"
+            ? "Use an HTTPS video URL ending in .mp4, .webm, .ogv, .mov or .m4v without credentials."
+            : type === "audio"
+              ? "Use an HTTPS audio URL ending in .mp3, .m4a, .aac, .wav, .ogg, .oga, .opus or .flac without credentials."
+              : "Enter a valid supported HTTPS media URL.";
       setMessage(message, "warning");
       return;
     }
@@ -5728,7 +5732,7 @@ export default function WebsiteStudio({ onBack }) {
                 onBlur={event => {
                   const safeUrl = safeVideoUrl(event.target.value);
                   updateSection(activeSection.id, { videoUrl: safeUrl });
-                  if (event.target.value && !safeUrl) setMessage("Use a valid HTTPS video URL without credentials.", "warning");
+                  if (event.target.value && !safeUrl) setMessage("Use an HTTPS video URL ending in .mp4, .webm, .ogv, .mov or .m4v without credentials.", "warning");
                 }} />
               {activeSection.videoUrl && <>
                 <video controls playsInline preload="none" poster={safeImageSource(activeSection.image || activeSection.heroBackgroundImage) || undefined}
@@ -5761,7 +5765,7 @@ export default function WebsiteStudio({ onBack }) {
                 onBlur={event => {
                   const safeUrl = safeAudioUrl(event.target.value);
                   updateSection(activeSection.id, { audioUrl: safeUrl });
-                  if (event.target.value && !safeUrl) setMessage("Use a valid HTTPS audio URL without credentials.", "warning");
+                  if (event.target.value && !safeUrl) setMessage("Use an HTTPS audio URL ending in .mp3, .m4a, .aac, .wav, .ogg, .oga, .opus or .flac without credentials.", "warning");
                 }} />
               {activeSection.audioUrl && <>
                 <audio controls preload="none" src={activeSection.audioUrl} aria-label={activeSection.audioCaption || activeSection.title || "Section audio"}
