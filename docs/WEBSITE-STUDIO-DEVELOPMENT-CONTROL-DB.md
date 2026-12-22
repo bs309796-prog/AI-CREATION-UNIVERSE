@@ -2421,3 +2421,10 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Search is case-insensitive across asset name, alt text, folder, type, source and usage labels; type and folder filters compose; folder list is sorted and deduplicated. Added source-integration tests for controlled search/type/folder UI inputs and move-to-folder wiring.
 - Exact tested feature-branch HEAD `d8a4173c15ff312b18a7583556a02db6e53474a2`; GitHub Actions run #3396 / `50984164399`, job `157399182107`, completed SUCCESS. 865/865 regression tests passed; Vite production build, rendered Chromium keyboard focus-order verification and protected Cloudflare Preview smoke all passed.
 - Last sequentially completed: `WS-MICRO-103`; current active / next unchecked: `WS-MICRO-104` — verify media reuse in sections and deduplication behavior. Feature branch only; no Production/main merge/deployment, Production D1 writes, paid services, secrets/DNS or Nexus changes.
+
+
+## WS-MICRO-104 VERIFIED COMPLETE — 2026-12-22
+- Reusing a selected Media Library image validates the embedded budget before updating section/component state, copies the asset's alt description into the new section image, and removes the consumed standalone library entry while preserving stable source identity and metadata.
+- `collectWebsiteMediaAssets` deduplicates a shared source across image/icon references and retains all section usage locations. Added regression coverage for alt propagation, reuse ordering, stable IDs and cross-type deduplication.
+- Exact tested feature-branch HEAD `dde4bfed0f5d3b6fd1efa9ccec7376a1c61d4600`; GitHub Actions run #3400 / `50984562940`, job `157400399679`, completed SUCCESS. 867/867 regression tests passed; Vite production build, rendered Chromium keyboard focus-order verification and protected Cloudflare Preview smoke all passed.
+- Last sequentially completed: `WS-MICRO-104`; current active / next unchecked: `WS-MICRO-105` — verify deleting media safely handles all references. Feature branch only; no Production/main merge/deployment, Production D1 writes, paid services, secrets/DNS or Nexus changes.
