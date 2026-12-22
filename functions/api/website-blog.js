@@ -135,7 +135,7 @@ function mapPost(row) {
     id: row.id, projectId: row.project_id, categoryId: row.category_id,
     slug: row.slug, title: row.title, excerpt: row.excerpt,
     contentMarkdown: row.content_markdown, authorName: row.author_name,
-    coverImageUrl: row.cover_image_url, tags,
+    coverImageUrl: safeImage(row.cover_image_url), tags,
     status: row.status, seoTitle: row.seo_title,
     seoDescription: row.seo_description, categoryName: row.category_name || "", publishedAt: row.published_at,
     createdAt: row.created_at, updatedAt: row.updated_at
