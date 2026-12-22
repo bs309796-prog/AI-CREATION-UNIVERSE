@@ -782,3 +782,14 @@ test("Website Studio image processing and preview preserve responsive dimensions
   assert.ok(websiteStudioSource.includes(".section-image{display:block;width:auto;max-width:100%;height:auto;max-height:420px;object-fit:contain"));
   assert.ok(websiteStudioSource.includes(".product-image{display:block;width:100%;aspect-ratio:4/3;object-fit:cover"));
 });
+
+
+test("image alt text editor persists bounded descriptions and quality audit is wired to section metadata", () => {
+  assert.ok(websiteStudioSource.includes('id="ws-section-image-alt"'));
+  assert.ok(websiteStudioSource.includes('value={activeSection.imageAlt || ""}'));
+  assert.ok(websiteStudioSource.includes("updateSection(activeSection.id, { imageAlt: e.target.value.slice(0, 300) })"));
+  assert.ok(websiteStudioSource.includes("findSectionsMissingImageAltText(website.pages)"));
+  assert.ok(websiteStudioSource.includes("Add descriptive alt text to this image."));
+  assert.ok(websiteStudioSource.includes("auditCustomHtmlAccessibility(customHTML)"));
+  assert.equal(websiteStudioSource.includes("missingCustomAlt"), false);
+});
