@@ -161,7 +161,9 @@ test("public Blog API supports bounded search and cursor pagination", async () =
   for (const title of ["Guide Alpha", "Guide Beta", "News Gamma"]) {
     const response = await onRequestPost({ request: postRequest({
       projectId: PROJECT, ownerKey: OWNER, action: "create_post",
-      title, excerpt: "Useful article", contentMarkdown: "Body", status: "published"
+      title, excerpt: "Useful article", contentMarkdown: "Body",
+      tags: title === "Guide Alpha" ? ["Beginner", "Launch"] : ["Updates"],
+      status: "published"
     }), env: { DB: db } });
     assert.equal(response.status, 201);
   }
@@ -179,6 +181,11 @@ test("public Blog API supports bounded search and cursor pagination", async () =
   assert.equal(next.posts.length, 1);
   assert.notEqual(next.posts[0].id, first.posts[0].id);
   assert.equal(next.hasMore, false);
+
+  const tagSearch = await onRequestGet({ request: new Request("https://site.test/api/website-blog?projectId=" + PROJECT + "&q=beginner"), env: { DB: db } });
+  assert.deepEqual((await tagSearch.json()).posts.map(post => post.title), ["Guide Alpha"]);
+  const excerptSearch = await onRequestGet({ request: new Request("https://site.test/api/website-blog?projectId=" + PROJECT + "&q=useful"), env: { DB: db } });
+  assert.equal((await excerptSearch.json()).posts.length, 2);
 
   const emptyResponse = await onRequestGet({ request: new Request("https://site.test/api/website-blog?projectId=" + PROJECT + "&q=missing"), env: { DB: db } });
   assert.equal((await emptyResponse.json()).posts.length, 0);
