@@ -8,7 +8,7 @@ export function createBlogSlug(value) {
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
-    .slice(0, 180)
+    .slice(0, 100)
     .replace(/-+$/g, "");
 }
 
@@ -17,8 +17,16 @@ export function prepareBlogPostPayload(draft) {
   const title = String(source.title ?? "").trim();
   const slug = createBlogSlug(source.slug || title);
   const status = String(source.status || "draft").toLowerCase();
-  const tags = (Array.isArray(source.tags) ? source.tags : String(source.tags ?? "").split(","))
-    .map(tag => String(tag).trim()).filter(Boolean).slice(0, 20);
+  const seenTags = new Set();
+  const tags = [];
+  for (const item of (Array.isArray(source.tags) ? source.tags : String(source.tags ?? "").split(","))) {
+    const tag = String(item ?? "").trim().slice(0, 40);
+    const key = tag.toLocaleLowerCase();
+    if (!tag || seenTags.has(key)) continue;
+    seenTags.add(key);
+    tags.push(tag);
+    if (tags.length === 12) break;
+  }
   const errors = [];
   if (!title) errors.push("Article title is required.");
   if (!slug) errors.push("Add a title or a valid URL slug using letters and numbers.");
