@@ -814,3 +814,16 @@ test("section icon upload and HTTPS URL intake validate, preview and export deco
   assert.ok(websiteStudioSource.includes('updateSection(activeSection.id, { iconImage: safeUrl })'));
   assert.ok(websiteStudioSource.includes('alt="Selected icon preview"'));
 });
+
+
+test("custom font upload, normalization and export enforce format and embedded byte limits", () => {
+  assert.ok(websiteStudioSource.includes("validateCustomFontFile(file)"));
+  assert.ok(websiteStudioSource.includes("MAX_CUSTOM_FONT_COUNT"));
+  assert.ok(websiteStudioSource.includes("MAX_CUSTOM_FONT_FILE_BYTES"));
+  assert.ok(websiteStudioSource.includes("getEmbeddedFontByteLength(font.dataUrl)"));
+  assert.ok(websiteStudioSource.includes("MAX_CUSTOM_FONT_TOTAL_DATA_URL_CHARS"));
+  assert.ok(websiteStudioSource.includes("buildCustomFontFaceCSS(website.customFonts)"));
+  assert.ok(websiteStudioSource.includes("@font-face{font-family:"));
+  assert.ok(websiteStudioSource.includes("font-display:swap"));
+  assert.ok(websiteStudioSource.includes('zip.file("fonts/" + fileName, font.dataUrl.split(",")[1], { base64: true })'));
+});
