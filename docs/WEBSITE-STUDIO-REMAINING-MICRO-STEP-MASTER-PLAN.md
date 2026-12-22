@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (22 December 2026):** Last sequentially completed `WS-MICRO-122`; current active `WS-MICRO-123`; next unchecked `WS-MICRO-123`; plan branch `acu-master-audit-2026-12-14`. The active Website Studio feature branch is `website-studio-step1-editor-accessibility`; exact tested code HEAD `1151ca9b04fbd4e6f4a9bdb536572de495295ef0` (Actions run #3488 / `50996767959`, SUCCESS). WS-MICRO-060 through WS-MICRO-064 remain complete and sequentially passed; do not reopen them.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (22 December 2026):** Last sequentially completed `WS-MICRO-123`; current active `WS-MICRO-124`; next unchecked `WS-MICRO-124`; plan branch `acu-master-audit-2026-12-14`. The active Website Studio feature branch is `website-studio-step1-editor-accessibility`; exact tested code HEAD `3067d2522b67d4505f8bfd4d3b36d7edefd5cc1d` (Actions run #3494 / `50997337322`, SUCCESS). WS-MICRO-060 through WS-MICRO-064 remain complete and sequentially passed; do not reopen them.
 
 **WS-MICRO-040 progress note (17 December 2026):** Static source review recorded in `docs/WEBSITE-STUDIO-KEYBOARD-NAVIGATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk` (commit `a23f21f56a715b554a1652deaac15c0726b675dd`). Native disclosure/toolbar/form controls and keyboard alternatives were inspected; actual browser Tab/Shift+Tab traversal, focus visibility, file-picker return focus and no-trap behavior have not been tested. Keep WS-MICRO-040 IN PROGRESS and do not advance the pointer until runtime evidence exists. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
@@ -192,7 +192,7 @@
 - [x] WS-MICRO-120 — Verify checkout validation and order creation with isolated test data.
 - [x] WS-MICRO-121 — Verify order-item snapshots remain immutable after catalog edits.
 - [x] WS-MICRO-122 — Verify COD order state transitions and authorization.
-- [ ] WS-MICRO-123 — Verify stock reservation/release behavior under concurrent checkout.
+- [x] WS-MICRO-123 — Verify stock reservation/release behavior under concurrent checkout.
 - [ ] WS-MICRO-124 — Verify low-stock thresholds and alert delivery behavior.
 - [ ] WS-MICRO-125 — Verify storefront policies and customer-facing policy links.
 - [ ] WS-MICRO-126 — Verify order notifications and email content/consent behavior.
@@ -1259,3 +1259,11 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Exact tested feature-branch HEAD `1151ca9b04fbd4e6f4a9bdb536572de495295ef0`; GitHub Actions run #3488 / `50996767959`, SUCCESS; **918/918 regression tests passed**, Vite production build passed, rendered Chromium keyboard/focus/accessibility checks passed, and protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200. No real COD collection or customer payment was performed.
 - Work remained on isolated feature branch `website-studio-step1-editor-accessibility`. No Production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus eSports changes.
 - **Last sequentially completed:** `WS-MICRO-122`; **next active / unchecked:** `WS-MICRO-123` — verify stock reservation/release behavior under concurrent checkout.
+
+
+### 2026-12-22 — WS-MICRO-123 VERIFIED COMPLETE; WS-MICRO-124 NEXT
+
+- **WS-MICRO-123 — Stock reservation/release under concurrent checkout:** Added a deterministic concurrent-checkout test barrier so two requests read the same limited stock before serialized atomic D1 batches. Exactly one checkout succeeds and the other receives 409; stock never goes below zero and the failed batch leaves no partial order/order-item. Updated the D1 test mock to serialize batches and roll back failed batches atomically. Verified migration triggers: a pre-insert stock guard, after-insert stock reservation, and one-time restock only on transition to cancelled. Added cancellation test proving reserved stock is restored once and repeated cancellation cannot restock twice.
+- Exact tested feature-branch HEAD `3067d2522b67d4505f8bfd4d3b36d7edefd5cc1d`; GitHub Actions run #3494 / `50997337322`, SUCCESS; **921/921 regression tests passed**, Vite production build passed, rendered Chromium keyboard/focus/accessibility checks passed, and protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200. Concurrency behavior was exercised using deterministic test fixtures and mocked D1 batch serialization; no real Production checkout or customer order was performed.
+- Work remained on isolated feature branch `website-studio-step1-editor-accessibility`. No Production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, or Nexus eSports changes.
+- **Last sequentially completed:** `WS-MICRO-123`; **next active / unchecked:** `WS-MICRO-124` — verify low-stock thresholds and alert delivery behavior.
