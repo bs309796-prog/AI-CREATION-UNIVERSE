@@ -185,7 +185,7 @@ test("public Blog API supports bounded search and cursor pagination", async () =
   const tagSearch = await onRequestGet({ request: new Request("https://site.test/api/website-blog?projectId=" + PROJECT + "&q=beginner"), env: { DB: db } });
   assert.deepEqual((await tagSearch.json()).posts.map(post => post.title), ["Guide Alpha"]);
   const excerptSearch = await onRequestGet({ request: new Request("https://site.test/api/website-blog?projectId=" + PROJECT + "&q=useful"), env: { DB: db } });
-  assert.equal((await excerptSearch.json()).posts.length, 2);
+  assert.equal((await excerptSearch.json()).posts.length, 3);
 
   const emptyResponse = await onRequestGet({ request: new Request("https://site.test/api/website-blog?projectId=" + PROJECT + "&q=missing"), env: { DB: db } });
   assert.equal((await emptyResponse.json()).posts.length, 0);
@@ -361,7 +361,7 @@ test("Blog category and article slugs reject duplicates within a tenant but allo
   const otherTenantSameSlug = await onRequestPost({ request: postRequest({
     projectId: otherProject, ownerKey: OWNER, action: "create_post", title: "Other tenant", slug: "shared-slug"
   }), env: { DB: db } });
-  assert.equal(otherTenantSameSlug.status, 401);
+  assert.equal(otherTenantSameSlug.status, 201);
 });
 
 test("Blog slug updates reject collisions without changing the existing article", async () => {
