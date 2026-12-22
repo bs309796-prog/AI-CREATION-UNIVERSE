@@ -2546,7 +2546,7 @@ export default function WebsiteStudio({ onBack }) {
       if ((website.reusableComponents || []).length >= 30) {
         throw new Error("Maximum 30 reusable components reached. Delete one before importing another.");
       }
-      const parsed = JSON.parse(await file.text());
+      const parsed = parseWebsiteProjectBackup(await file.text());
       const component = parseReusableComponentPackage(parsed, {
         nextId: makeId, slugify, safeLinkTarget, safeImageSource, normalizeSectionDesign
       });
@@ -3991,7 +3991,7 @@ export default function WebsiteStudio({ onBack }) {
   const downloadProjectJSON = () => {
     const startedAt = globalThis.performance?.now?.() ?? Date.now();
     try {
-      const blob = new Blob([JSON.stringify(website, null, 2)], { type: "application/json" });
+      const blob = new Blob([serializeWebsiteProjectBackup(website)], { type: "application/json" });
       triggerBlobDownload(blob, `${slugify(website.name)}-PRIVATE-project-backup.json`, {
         documentRef: document,
         urlApi: URL,
