@@ -61,11 +61,11 @@ Append one record per independently completed substep with: permanent WS task ID
 
 ## 6. Current resume pointer
 
-**Resume from:** `website-studio-step1-editor-accessibility`, after the `WS-ED-008` 44px mobile touch-target automated validation milestone. Keep Step 1 ACTIVE.  
-**Latest full-suite evidence:** 437/437 passed at run `47285942590`; latest-head run `47286048243` confirms tests/build steps succeeded but Preview smoke failed HTTP 403.  
-**Next:** continue Step 1 source/interaction audit and Media Library implementation audit, with every completed substep recorded immediately in all control records.  
-**Never restart from 0 or mislabel 379/379 as the latest progress.**
-
+**Resume from:** `website-studio-step1-editor-accessibility`, after `WS-MICRO-118` VERIFIED COMPLETE. Keep Website Studio Step 1 ACTIVE.  
+**Latest sequentially completed:** `WS-MICRO-118`; exact tested code HEAD `d08422c2a143d8c27e8772c2c927b414fe612041`; Actions run #3470 / `50994540916`, SUCCESS; 909/909 tests passed, Vite production build passed, rendered Chromium keyboard/focus/accessibility checks passed, protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200.  
+**Next:** `WS-MICRO-119` — verify cart add/remove/quantity and server-calculated totals.  
+**Safety:** no Production/main merge or deployment, no Production D1 writes, no secrets/DNS changes, no paid services or billable resource activation, and no Nexus eSports changes.  
+**Never restart from 0 or mislabel historical 437/437 as current progress.**
 
 ## 7. Reconciliation record — 2026-12-04
 
@@ -2490,3 +2490,15 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Cloud revision history is capped at 20; version rows are validated/deduplicated; atomic concurrent saves/restores and safe snapshot restore create a new version. Immutable shared publishing, owner-authenticated release history, complete-manifest/R2 checks, cleanup-lock protection and primary-D1 rollback activation are covered; preview rendering/import flows are tested.
 - Exact tested HEAD `0372b4a7f3ee16624428e0a121ea0e5731d7e408`; Actions #3457 / `50992490518`, SUCCESS; 904/904 tests, production build, Chromium keyboard focus-order verification and protected Cloudflare Preview smoke passed. Daily cron is retention cleanup, not timed content publishing. No Production/main or Nexus changes.
 - **Last sequentially completed:** `WS-MICRO-116`; **next active:** `WS-MICRO-117` — product/category create, edit, delete and image lifecycle. Work remains on isolated Website Studio feature branch.
+
+
+## WS-MICRO-117 VERIFIED COMPLETE — 2026-12-22
+- Product/category lifecycle coverage verifies create/edit, category assignment, credential-free HTTPS image validation/replacement/clearing, preserving prior images on rejected unsafe updates, safe product archiving, public hiding of archived products, and category deletion without deleting products.
+- Exact tested code HEAD `9ed3cdb5c3a4361cd1ac7203f3ea9e7b37cc76c9`; Actions #3460 / `50992994606`, SUCCESS; 907/907 tests, Vite build, Chromium keyboard/focus checks and protected Preview smoke passed.
+- Last sequentially completed: `WS-MICRO-117`; next: `WS-MICRO-118`.
+
+## WS-MICRO-118 VERIFIED COMPLETE — 2026-12-22
+- Public Store API supports tenant-scoped active-product listing, search across name/slug/SKU/description and category filtering through bound SQL parameters. Published storefront uses server-filtered results with accessible search/category controls, loading/no-products/no-match/error states, stale-response protection and lazy images. Corrected the storefront COD settings reference while retaining Store Manager settings references.
+- Added API regression coverage for tenant isolation, active-only listing, search, category filtering and empty results, plus source-level storefront accessibility/empty-state wiring assertions.
+- Exact tested code HEAD `d08422c2a143d8c27e8772c2c927b414fe612041`; Actions #3470 / `50994540916`, SUCCESS; 909/909 tests, Vite build, rendered Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. No real customer order/payment was performed.
+- Last sequentially completed: `WS-MICRO-118`; next: `WS-MICRO-119` — cart add/remove/quantity and server-calculated totals. No Production/main or Nexus changes.
