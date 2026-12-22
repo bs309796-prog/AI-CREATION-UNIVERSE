@@ -3843,3 +3843,37 @@ At the end of every session append:
 - Regression tests verify both editor preview privacy/playback attributes and exported HTML media markup.
 - Exact tested feature-branch HEAD `bbac7ea003ca767e4f1ed037e5384a373d853869`; GitHub Actions run #3425 / `50986731504`, job `157407411916`, completed SUCCESS. 879/879 regression tests passed; Vite production build, rendered Chromium keyboard focus-order verification and protected Cloudflare Preview smoke all passed.
 - Last sequentially completed: `WS-MICRO-108`; current active / next unchecked: `WS-MICRO-109` — verify captions/transcripts and accessibility guidance for audio/video. Feature branch only; no Production/main merge/deployment, Production D1 writes, paid services, secrets/DNS or Nexus changes.
+
+## WS-MICRO-109 VERIFIED COMPLETE — 2026-12-22
+- Video captions use validated HTTPS WebVTT and BCP 47 language; video/audio transcripts render in accessible expandable sections with escaped text and preserved line breaks. Tests cover fallback language, optional transcripts, escaping and editor guidance.
+- Exact tested HEAD `46e8797279762a0dc039242b475ff32d950b9242`; Actions #3432 / `50987538662`, SUCCESS; 882/882 tests, build, Chromium accessibility and protected Preview smoke passed.
+
+## WS-MICRO-110 VERIFIED COMPLETE — 2026-12-22
+- Media rights states, attribution/source/license metadata, CC-BY attribution and licensed-asset URL requirements, pre-publish warnings and media-rights manifest export verified. Tests cover warning matrix, incomplete metadata rejection and UI controls.
+- Exact tested HEAD `b4823c938dfe14714c1427f7ab86892729376458`; Actions #3433 / `50987863835`, SUCCESS; 886/886 tests, build, Chromium accessibility and protected Preview smoke passed.
+
+## WS-MICRO-111 VERIFIED COMPLETE — 2026-12-22
+- Orphan cleanup preserves all eight referenced media types and prunes only stale folder/rights assignments; private backup round-trip preserves referenced media, rights metadata and manifest before pruning.
+- Exact tested HEAD `a2a7622f2c8059c4aa2c1d4e32a20e04d83c2242`; Actions #3435 / `50989162282`, SUCCESS; 888/888 tests, build, Chromium accessibility and protected Preview smoke passed.
+
+## WS-MICRO-112 VERIFIED COMPLETE — 2026-12-22
+- Blog API lifecycle tests cover draft creation, owner/admin listing, editing, publishing/public visibility, archive/hide, republish, delete and 404 after deletion.
+- Exact tested HEAD `b21be7673dc83c87caa1371d6500356bc895ad6e`; Actions #3436 / `50989652750`, SUCCESS; 889/889 tests, build, Chromium and protected Preview smoke passed.
+
+## WS-MICRO-113 VERIFIED COMPLETE — 2026-12-22
+- Blog category/article uniqueness is tenant-scoped; duplicate conflicts, tenant isolation, collision-safe slug updates, case-insensitive unique tags, tag/slug caps, search and cursor pagination are covered.
+- Exact tested HEAD `4e54dad698fbbeafca8ff1d5ee4a3d6e6ed692d1`; Actions #3439 / `50990366896`, SUCCESS; 894/894 tests, build, Chromium and protected Preview smoke passed.
+
+## WS-MICRO-114 VERIFIED COMPLETE — 2026-12-22
+- Public Markdown rendering uses text nodes and explicit safe elements, blocks executable/data/credentialed URLs and hostile markup, and applies safe external-link attributes and privacy-safe HTTPS images.
+- Exact tested HEAD `b97669e8164b263d07c1636e2ffa4780af6aa587`; Actions #3441 / `50990788475`, SUCCESS; 895/895 tests, build, Chromium and protected Preview smoke passed.
+
+## WS-MICRO-115 VERIFIED COMPLETE — 2026-12-22
+- Blog cover images are revalidated on API reads and restricted to credential-free HTTPS in public rendering; SEO title/description, Open Graph/canonical metadata, article detail routes, category archives and return navigation are tested.
+- Exact tested HEAD `c0a8ac34d831aeb04c9839e0e6de16be88943c9b`; Actions #3445 / `50991432672`, SUCCESS; 898/898 tests, build, Chromium and protected Preview smoke passed.
+
+## WS-MICRO-116 VERIFIED COMPLETE — 2026-12-22
+- Preview published-sites Worker daily `17 3 * * *` UTC retention trigger only prunes stale contact messages and inactive releases; current releases are protected, manifests validated before R2 deletion, and cleanup locks support safe stale-lock renewal/retry. Tests cover invalid manifests, lock release/renewal, R2 deletion failure and current-release protection.
+- Cloud revision history is capped at 20; version rows are validated/deduplicated; atomic concurrent saves/restores and safe snapshot restore create a new version. Immutable shared publishing, owner-authenticated release history, complete-manifest/R2 checks, cleanup-lock protection and primary-D1 rollback activation are covered; preview rendering/import flows are tested.
+- Exact tested HEAD `0372b4a7f3ee16624428e0a121ea0e5731d7e408`; Actions #3457 / `50992490518`, SUCCESS; 904/904 tests, production build, Chromium keyboard focus-order verification and protected Cloudflare Preview smoke passed. Daily cron is retention cleanup, not timed content publishing. No Production/main or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-116`; **next active:** `WS-MICRO-117` — product/category create, edit, delete and image lifecycle. Work remains on isolated Website Studio feature branch.
