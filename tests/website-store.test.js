@@ -828,10 +828,10 @@ test("cancelling a placed COD order releases its reserved stock exactly once", a
 test("Store migration defines atomic stock guard, reservation and one-time cancellation release triggers", async () => {
   const migration = await readFile(new URL("../migrations/0013_website_storefront.sql", import.meta.url), "utf8");
   assert.match(migration, /website_store_order_item_stock_guard BEFORE INSERT/);
-  assert.match(migration, /inventory_quantity>=NEW\\.quantity/);
+  assert.ok(migration.includes("inventory_quantity>=NEW.quantity"));
   assert.match(migration, /website_store_order_item_reserve_stock AFTER INSERT/);
-  assert.match(migration, /inventory_quantity=inventory_quantity-NEW\\.quantity/);
+  assert.ok(migration.includes("inventory_quantity=inventory_quantity-NEW.quantity"));
   assert.match(migration, /website_store_order_cancel_restock AFTER UPDATE OF status/);
-  assert.match(migration, /NEW\\.status='cancelled' AND OLD\\.status<>'cancelled'/);
-  assert.match(migration, /inventory_quantity=inventory_quantity\\+\\(SELECT COALESCE\\(SUM\\(oi\\.quantity\\)/);
+  assert.ok(migration.includes("NEW.status='cancelled' AND OLD.status<>'cancelled'"));
+  assert.ok(migration.includes("inventory_quantity=inventory_quantity+(SELECT COALESCE(SUM(oi.quantity)"));
 });
