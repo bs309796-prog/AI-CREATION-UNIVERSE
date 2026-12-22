@@ -1,4 +1,5 @@
 import { safeImageSource } from "./website-images.js";
+import { safeLinkTarget } from "./website-links.js";
 import { normalizeCssReferenceTokens } from "./css-reference-normalization.js";
 
 function getAttribute(element, name) {
@@ -89,4 +90,58 @@ export function disableImportedFormSubmission(document) {
     for (const control of controls) control.setAttribute("disabled", "");
   }
   return forms.length;
+}
+
+
+// Sanitize a parsed, standalone HTML document before its markup enters the editor.
+// The caller collects import warnings before invoking this helper.
+export function sanitizeImportedHtmlDocument(document) {
+  if (!document || typeof document.querySelectorAll !== "function" || !document.body) {
+    throw new TypeError("A parsed HTML document is required.");
+  }
+  const blockedNodes = Array.from(document.querySelectorAll(
+    "script, iframe, frame, frameset, object, embed, applet, portal, base, meta[http-equiv]"
+  ));
+  for (const node of blockedNodes) node.remove();
+
+  let removedAttributeCount = 0;
+  for (const element of Array.from(document.body.querySelectorAll("*"))) {
+    for (const attribute of Array.from(element.attributes || [])) {
+      const name = String(attribute.name || "").toLowerCase();
+      if (name.startsWith("on") || [
+        "srcdoc", "srcset", "ping", "xlink:href", "action", "formaction", "nonce", "integrity"
+      ].includes(name)) {
+        element.removeAttribute(attribute.name);
+        removedAttributeCount += 1;
+        continue;
+      }
+      if (name === "href") {
+        const safe = safeLinkTarget(attribute.value, "");
+        if (safe) {
+          if (safe !== attribute.value) element.setAttribute("href", safe);
+        } else {
+          element.removeAttribute(attribute.name);
+          removedAttributeCount += 1;
+        }
+        continue;
+      }
+      if (name === "src" || name === "poster") {
+        const safe = safeImageSource(attribute.value);
+        if (safe) {
+          if (safe !== attribute.value) element.setAttribute(name, safe);
+        } else {
+          element.removeAttribute(attribute.name);
+          removedAttributeCount += 1;
+        }
+      }
+    }
+    if (element.tagName === "A" && element.getAttribute("target") === "_blank") {
+      const rel = new Set(String(element.getAttribute("rel") || "").split(/\s+/).filter(Boolean));
+      rel.add("noopener");
+      rel.add("noreferrer");
+      element.setAttribute("rel", Array.from(rel).join(" "));
+    }
+  }
+  const removedFormCount = disableImportedFormSubmission(document);
+  return { removedNodeCount: blockedNodes.length, removedAttributeCount, removedFormCount };
 }
