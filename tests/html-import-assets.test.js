@@ -6,7 +6,8 @@ import {
   countUnbundledNavigationReferences,
   countUnbundledStylesheetReferences,
   countUnbundledCssReferences,
-  countRemovedSrcsetReferences
+  countRemovedSrcsetReferences,
+  buildStandaloneHtmlImportWarnings
 } from "../src/studio/html-import.js";
 
 const editorSource = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
@@ -124,4 +125,40 @@ test("counts CSS-escaped url() and @import references after token normalization"
     "@\\69mport 'theme.css';"
   ];
   assert.equal(countUnbundledCssReferences(css), 2);
+});
+
+
+test("standalone HTML import warnings report each stripped or unbundled reference count accurately", () => {
+  const warnings = buildStandaloneHtmlImportWarnings({
+    unbundledAssetCount: 2,
+    unbundledNavigationCount: 3,
+    unbundledStylesheetCount: 4,
+    unbundledCssReferenceCount: 5,
+    removedSrcsetCount: 6,
+    removedFormCount: 7,
+    retainedExternalStylesheetCount: 1
+  });
+  assert.equal(warnings.length, 8);
+  assert.ok(warnings.some(warning => warning.startsWith("2 local or non-HTTPS image or media reference(s)")));
+  assert.ok(warnings.some(warning => warning.startsWith("3 local or unsupported page link(s)")));
+  assert.ok(warnings.some(warning => warning.startsWith("4 local or non-HTTPS stylesheet link(s)")));
+  assert.ok(warnings.some(warning => warning.startsWith("5 local or non-HTTPS CSS asset reference(s)")));
+  assert.ok(warnings.some(warning => warning.startsWith("6 responsive image source set(s)")));
+  assert.ok(warnings.some(warning => warning.startsWith("7 form(s)")));
+  assert.ok(warnings.some(warning => warning.includes("External HTTPS stylesheets were retained")));
+});
+
+test("standalone HTML import warnings omit zero-count notices and reject invalid counts", () => {
+  const warnings = buildStandaloneHtmlImportWarnings({
+    unbundledAssetCount: 0,
+    unbundledNavigationCount: -2,
+    unbundledStylesheetCount: 1.5,
+    unbundledCssReferenceCount: Number.NaN,
+    removedSrcsetCount: 0,
+    removedFormCount: 0,
+    retainedExternalStylesheetCount: 0
+  });
+  assert.deepEqual(warnings, [
+    "JavaScript and embedded frames were removed for safety. Review and add trusted scripts manually in Advanced Code Editor."
+  ]);
 });
