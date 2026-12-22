@@ -14,6 +14,7 @@ export function getEmbeddedFontByteLength(dataUrl) {
   const match = dataUrl.match(/^data:font\/(?:woff2|woff|ttf|otf);base64,([A-Za-z0-9+/]+={0,2})$/i);
   if (!match) return null;
   const payload = match[1];
+  if (payload.length % 4 === 1) return null;
   const padding = payload.endsWith("==") ? 2 : payload.endsWith("=") ? 1 : 0;
   const byteLength = Math.floor(payload.length * 3 / 4) - padding;
   return byteLength > 0 ? byteLength : null;
