@@ -61,3 +61,16 @@ export async function validateImageUploadFile(file, {
     return { valid: false, reason: "unreadable" };
   }
 }
+
+
+export function getScaledImageDimensions(naturalWidth, naturalHeight, maxDimension = 1400) {
+  const width = Number(naturalWidth);
+  const height = Number(naturalHeight);
+  if (!Number.isFinite(width) || !Number.isFinite(height) ||
+      !Number.isSafeInteger(maxDimension) || width <= 0 || height <= 0 || maxDimension <= 0) return null;
+  const scale = Math.min(1, maxDimension / Math.max(width, height));
+  return {
+    width: Math.max(1, Math.round(width * scale)),
+    height: Math.max(1, Math.round(height * scale))
+  };
+}
