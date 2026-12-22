@@ -72,3 +72,45 @@ test("editor video/audio previews also disable eager preload and referrer disclo
   assert.match(source, /<audio controls preload="none" referrerPolicy="no-referrer"/);
   assert.doesNotMatch(source, /autoPlay=/);
 });
+
+test("video captions and audio/video transcripts are rendered with accessible labels and readable line breaks", () => {
+  const html = renderWebsiteMediaMarkup({
+    title: "Lesson one",
+    videoUrl: "https://cdn.example.test/lesson.mp4",
+    videoCaption: "Lesson video",
+    videoCaptionsUrl: "https://cdn.example.test/lesson.vtt",
+    videoCaptionsLanguage: "hi-IN",
+    videoTranscript: "Opening line\r\n<script>alert(1)</script>\nClosing line",
+    audioUrl: "https://cdn.example.test/lesson.mp3",
+    audioCaption: "Lesson audio",
+    audioTranscript: "Audio introduction\nSecond paragraph"
+  });
+  assert.match(html, /<track kind="captions"[^>]*srclang="hi-IN"[^>]*label="Captions" default>/);
+  assert.match(html, /<details class="media-transcript"><summary>Read video transcript<\/summary>/);
+  assert.match(html, /Opening line<br>&lt;script&gt;alert\(1\)&lt;\/script&gt;<br>Closing line/);
+  assert.match(html, /<details class="media-transcript"><summary>Read audio transcript<\/summary>/);
+  assert.match(html, /Audio introduction<br>Second paragraph/);
+  assert.doesNotMatch(html, /<script>/);
+});
+
+test("invalid captions language falls back safely and transcripts remain optional", () => {
+  const html = renderWebsiteMediaMarkup({
+    title: "Short clip",
+    videoUrl: "https://cdn.example.test/clip.mp4",
+    videoCaptionsUrl: "https://cdn.example.test/clip.vtt",
+    videoCaptionsLanguage: "<script>"
+  });
+  assert.match(html, /srclang="en"/);
+  assert.doesNotMatch(html, /media-transcript/);
+});
+
+test("Website Studio exposes labelled caption and transcript fields with accessibility guidance", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  assert.match(source, /htmlFor="ws-section-video-captions-url"/);
+  assert.match(source, /htmlFor="ws-section-video-captions-language"/);
+  assert.match(source, /htmlFor="ws-section-video-transcript"/);
+  assert.match(source, /htmlFor="ws-section-audio-transcript"/);
+  assert.match(source, /Add WebVTT captions for spoken video and a readable transcript for video\/audio/);
+  assert.match(source, /maxLength=\{10000\}/);
+});
