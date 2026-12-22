@@ -3978,11 +3978,15 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
+  const recordWebsiteImportCancelled = () => {
+    diagnosticsRef.current?.record("website_import", { area: "import", outcome: "cancelled", durationMs: 0 });
+  };
+
   const importProject = async (event) => {
     const startedAt = globalThis.performance?.now?.() ?? Date.now();
     const file = event.target.files?.[0];
     if (!file) {
-      diagnosticsRef.current?.record("website_import", { area: "import", outcome: "cancelled", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+      recordWebsiteImportCancelled();
       return;
     }
     try {
@@ -4058,7 +4062,7 @@ export default function WebsiteStudio({ onBack }) {
     const startedAt = globalThis.performance?.now?.() ?? Date.now();
     const file = event.target.files?.[0];
     if (!file) {
-      diagnosticsRef.current?.record("website_import", { area: "import", outcome: "cancelled", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+      recordWebsiteImportCancelled();
       return;
     }
     try {
@@ -4168,7 +4172,7 @@ export default function WebsiteStudio({ onBack }) {
     const startedAt = globalThis.performance?.now?.() ?? Date.now();
     const file = event.target.files?.[0];
     if (!file) {
-      diagnosticsRef.current?.record("website_import", { area: "import", outcome: "cancelled", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+      recordWebsiteImportCancelled();
       return;
     }
     try {
@@ -4188,7 +4192,7 @@ export default function WebsiteStudio({ onBack }) {
     const startedAt = globalThis.performance?.now?.() ?? Date.now();
     const files = event.target.files;
     if (!files?.length) {
-      diagnosticsRef.current?.record("website_import", { area: "import", outcome: "cancelled", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
+      recordWebsiteImportCancelled();
       return;
     }
     try {
@@ -4815,10 +4819,10 @@ export default function WebsiteStudio({ onBack }) {
         <button style={{ ...buttonStyle, background: "#0f766e", color: "#fff" }} onClick={publishWebsite} disabled={cloudLoading}>{cloudLoading ? "Publishing..." : "Publish / Update Website"}</button>
         {website.hostingProvider === "shared" && <button style={buttonStyle} onClick={loadSharedReleases} disabled={sharedReleaseLoading || cloudLoading}>{sharedReleaseLoading ? "Loading releases..." : "Shared Release History"}</button>}
         <button style={buttonStyle} onClick={runWebsiteAudit}>Pre-publish Quality Check</button>
-        <input ref={importRef} type="file" accept=".json,application/json" hidden onChange={event => { importProject(event); importProjectButtonRef.current?.focus({ preventScroll: true }); }} onCancel={() => importProjectButtonRef.current?.focus({ preventScroll: true })} />
-        <input ref={existingHtmlImportRef} type="file" accept=".html,.htm,text/html" hidden onChange={event => { importExistingHTML(event); importHtmlButtonRef.current?.focus({ preventScroll: true }); }} onCancel={() => importHtmlButtonRef.current?.focus({ preventScroll: true })} />
-        <input ref={existingZipImportRef} type="file" accept=".zip,application/zip" hidden onChange={event => { importExistingWebsiteZip(event); importZipButtonRef.current?.focus({ preventScroll: true }); }} onCancel={() => importZipButtonRef.current?.focus({ preventScroll: true })} />
-        <input ref={existingFolderImportRef} type="file" accept=".html,.htm,.css,.png,.jpg,.jpeg,.gif,.webp,.woff,.woff2,.ttf,.otf" webkitdirectory="" directory="" multiple hidden onChange={event => { importExistingWebsiteFolder(event); importFolderButtonRef.current?.focus({ preventScroll: true }); }} onCancel={() => importFolderButtonRef.current?.focus({ preventScroll: true })} />
+        <input ref={importRef} type="file" accept=".json,application/json" hidden onChange={event => { importProject(event); importProjectButtonRef.current?.focus({ preventScroll: true }); }} onCancel={() => { recordWebsiteImportCancelled(); importProjectButtonRef.current?.focus({ preventScroll: true }); }} />
+        <input ref={existingHtmlImportRef} type="file" accept=".html,.htm,text/html" hidden onChange={event => { importExistingHTML(event); importHtmlButtonRef.current?.focus({ preventScroll: true }); }} onCancel={() => { recordWebsiteImportCancelled(); importHtmlButtonRef.current?.focus({ preventScroll: true }); }} />
+        <input ref={existingZipImportRef} type="file" accept=".zip,application/zip" hidden onChange={event => { importExistingWebsiteZip(event); importZipButtonRef.current?.focus({ preventScroll: true }); }} onCancel={() => { recordWebsiteImportCancelled(); importZipButtonRef.current?.focus({ preventScroll: true }); }} />
+        <input ref={existingFolderImportRef} type="file" accept=".html,.htm,.css,.png,.jpg,.jpeg,.gif,.webp,.woff,.woff2,.ttf,.otf" webkitdirectory="" directory="" multiple hidden onChange={event => { importExistingWebsiteFolder(event); importFolderButtonRef.current?.focus({ preventScroll: true }); }} onCancel={() => { recordWebsiteImportCancelled(); importFolderButtonRef.current?.focus({ preventScroll: true }); }} />
         <input ref={mediaAssetRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={event => { uploadMediaLibraryAsset(event); uploadMediaButtonRef.current?.focus({ preventScroll: true }); }} onCancel={() => uploadMediaButtonRef.current?.focus({ preventScroll: true })} />
       </div>
 
