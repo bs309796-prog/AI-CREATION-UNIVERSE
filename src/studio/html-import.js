@@ -1,5 +1,6 @@
 import { safeImageSource } from "./website-images.js";
 import { safeLinkTarget } from "./website-links.js";
+import { safeVideoUrl, safeAudioUrl } from "./media-library.js";
 import { normalizeCssReferenceTokens } from "./css-reference-normalization.js";
 
 function getAttribute(element, name) {
@@ -23,6 +24,20 @@ function isPortableCssReference(value) {
   return /^data:(?:image\/(?:png|jpeg|gif|webp)|font\/(?:woff2?|ttf|otf));base64,[a-z0-9+/=]+$/i.test(reference);
 }
 
+
+function safeImportedMediaSource(element, attributeName, value) {
+  const tag = String(element?.tagName || "").toUpperCase();
+  if (attributeName === "poster") return safeImageSource(value);
+  if (tag === "VIDEO") return safeVideoUrl(value);
+  if (tag === "AUDIO") return safeAudioUrl(value);
+  if (tag === "SOURCE") {
+    const parentTag = String(element?.parentElement?.tagName || "").toUpperCase();
+    if (parentTag === "VIDEO") return safeVideoUrl(value);
+    if (parentTag === "AUDIO") return safeAudioUrl(value);
+  }
+  return safeImageSource(value);
+}
+
 export function countUnbundledAssetReferences(elements) {
   return Array.from(elements || []).reduce((count, element) => {
     const tag = String(element?.tagName || "").toUpperCase();
@@ -30,7 +45,7 @@ export function countUnbundledAssetReferences(elements) {
     const attributes = tag === "VIDEO" ? ["src", "poster"] : ["src"];
     return count + attributes.filter(name => {
       const value = getAttribute(element, name);
-      return Boolean(value) && !safeImageSource(value);
+      return Boolean(value) && !safeImportedMediaSource(element, name, value);
     }).length;
   }, 0);
 }
@@ -126,7 +141,7 @@ export function sanitizeImportedHtmlDocument(document) {
         continue;
       }
       if (name === "src" || name === "poster") {
-        const safe = safeImageSource(attribute.value);
+        const safe = safeImportedMediaSource(element, name, attribute.value);
         if (safe) {
           if (safe !== attribute.value) element.setAttribute(name, safe);
         } else {
