@@ -523,3 +523,82 @@ test("published storefront cart exposes accessible quantity controls, stock limi
   assert.match(bootstrap, /Final total is calculated by the server at checkout/);
   assert.match(bootstrap, /Server-calculated total:/);
 });
+
+
+test("Store checkout validates customer, address, payment method and cart shape before creating orders", async () => {
+  const db = mock(null);
+  db.products.push({ id: "product-0001", project_id: PROJECT, sku: "SKU-1", name: "Mouse", price_minor: 10000, currency: "INR", inventory_quantity: 5, is_active: 1 });
+  const valid = {
+    projectId: PROJECT, action: "place_order", paymentMethod: "cash_on_delivery",
+    customer: { name: "Buyer", email: "buyer@example.com", phone: "+919876543210" },
+    shippingAddress: { line1: "12 Main Road", city: "Jaipur", postalCode: "302001", country: "India" },
+    items: [{ productId: "product-0001", quantity: 2 }]
+  };
+  const invalid = [
+    { ...valid, customer: { ...valid.customer, name: " " } },
+    { ...valid, customer: { ...valid.customer, email: "not-an-email" } },
+    { ...valid, customer: { ...valid.customer, phone: "123" } },
+    { ...valid, shippingAddress: { ...valid.shippingAddress, line1: "" } },
+    { ...valid, shippingAddress: { ...valid.shippingAddress, city: "" } },
+    { ...valid, shippingAddress: { ...valid.shippingAddress, postalCode: "" } },
+    { ...valid, shippingAddress: { ...valid.shippingAddress, country: "" } },
+    { ...valid, paymentMethod: "card" },
+    { ...valid, items: [] },
+    { ...valid, items: Array.from({ length: 21 }, (_, index) => ({ productId: "product-" + String(index).padStart(4, "0"), quantity: 1 })) }
+  ];
+  for (const payload of invalid) {
+    const response = await onRequestPost({ request: req(payload), env: { DB: db } });
+    assert.equal(response.status, 400);
+  }
+  assert.equal(db.orders.length, 0);
+  assert.equal(db.orderItems.length, 0);
+  assert.equal(db.products[0].inventory_quantity, 5);
+});
+
+test("Store checkout rejects invalid, duplicate, over-limit and unavailable product quantities without mutations", async () => {
+  const db = mock(null);
+  db.products.push({ id: "product-0001", project_id: PROJECT, sku: "SKU-1", name: "Mouse", price_minor: 10000, currency: "INR", inventory_quantity: 1, is_active: 1 });
+  const valid = {
+    projectId: PROJECT, action: "place_order", paymentMethod: "cash_on_delivery",
+    customer: { name: "Buyer", email: "buyer@example.com", phone: "+919876543210" },
+    shippingAddress: { line1: "12 Main Road", city: "Jaipur", postalCode: "302001", country: "India" }
+  };
+  const invalidLines = [
+    [{ productId: "product-0001", quantity: 0 }],
+    [{ productId: "product-0001", quantity: 21 }],
+    [{ productId: "bad", quantity: 1 }],
+    [{ productId: "product-0001", quantity: 1 }, { productId: "product-0001", quantity: 1 }],
+    [{ productId: "product-0001", quantity: 2 }],
+    [{ productId: "product-9999", quantity: 1 }]
+  ];
+  for (const items of invalidLines) {
+    const response = await onRequestPost({ request: req({ ...valid, items }), env: { DB: db } });
+    assert.ok([400, 409].includes(response.status));
+  }
+  assert.equal(db.orders.length, 0);
+  assert.equal(db.orderItems.length, 0);
+  assert.equal(db.products[0].inventory_quantity, 1);
+});
+
+test("Store checkout fails closed when COD is disabled or product currency differs from store currency", async () => {
+  const disabled = mock(null);
+  disabled.products.push({ id: "product-0001", project_id: PROJECT, sku: "SKU-1", name: "Mouse", price_minor: 10000, currency: "INR", inventory_quantity: 5, is_active: 1 });
+  disabled.settings = { ...disabled.settings, cod_enabled: 0 };
+  const base = {
+    projectId: PROJECT, action: "place_order", paymentMethod: "cash_on_delivery",
+    customer: { name: "Buyer", email: "buyer@example.com", phone: "+919876543210" },
+    shippingAddress: { line1: "12 Main Road", city: "Jaipur", postalCode: "302001", country: "India" },
+    items: [{ productId: "product-0001", quantity: 1 }]
+  };
+  const disabledResponse = await onRequestPost({ request: req(base), env: { DB: disabled } });
+  assert.equal(disabledResponse.status, 409);
+  assert.equal(disabled.orders.length, 0);
+  assert.equal(disabled.products[0].inventory_quantity, 5);
+
+  const mismatch = mock(null);
+  mismatch.products.push({ id: "product-0001", project_id: PROJECT, sku: "SKU-1", name: "Mouse", price_minor: 10000, currency: "USD", inventory_quantity: 5, is_active: 1 });
+  const mismatchResponse = await onRequestPost({ request: req(base), env: { DB: mismatch } });
+  assert.equal(mismatchResponse.status, 409);
+  assert.equal(mismatch.orders.length, 0);
+  assert.equal(mismatch.products[0].inventory_quantity, 5);
+});
