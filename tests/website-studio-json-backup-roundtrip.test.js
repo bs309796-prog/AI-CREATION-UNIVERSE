@@ -1,0 +1,65 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import {
+  serializeWebsiteProjectBackup,
+  parseWebsiteProjectBackup
+} from "../src/studio/website-project-backup.js";
+
+const completeProject = {
+  projectId: "7a7b7c7d-7e7f-4a80-9182-838485868788",
+  ownerKey: "A".repeat(43),
+  name: "Round-trip Studio Project",
+  header: { brandText: "ACU", showBrand: true, showNavigation: false, sticky: true },
+  footer: { text: "Footer metadata", show: true },
+  integrations: { supabase: { url: "https://example.supabase.co", anonKey: "public-anon-key" }, rest: { baseUrl: "https://api.example.com/v1" } },
+  theme: { background: "#ffffff", surface: "#f3f4f6", text: "#172033", accent: "#6c5ce7", designTokens: { colors: { background: "#ffffff" }, spacing: { section: 65 } } },
+  customFonts: [{ id: "font-1", name: "Studio Font", format: "woff2", dataUrl: "data:font/woff2;base64,AAAA" }],
+  mediaLibraryAssets: [{ id: "asset-1", type: "image", url: "https://example.com/image.webp", alt: "Studio asset", rightsStatus: "licensed" }],
+  mediaFolders: { "asset-1": "Brand" },
+  mediaMetadata: { "asset-1": { alt: "Studio asset", attribution: "Owner" } },
+  importedMediaRightsManifest: "Original import rights record",
+  reusableComponents: [{ id: "component-1", name: "Shared Hero", section: { id: "hero-1", type: "hero", title: "Reusable" } }],
+  seo: { title: "SEO title", description: "SEO description", language: "en", faviconUrl: "https://example.com/favicon.png" },
+  customCode: { html: "<main>Hi</main>", css: "main{color:#123456}", js: "console.log('private')", react: "export default function App(){return null}" },
+  publishedUrl: "https://example.pages.dev",
+  hostingProvider: "pages",
+  customDomain: { domain: "example.com", status: "verified", providerMetadata: { zone: "zone-1" } },
+  sharedDomain: { domain: "site.example.pages.dev", status: "active" },
+  pages: [{
+    id: "page-1", title: "Home", slug: "index", seoTitle: "Home SEO", seoDescription: "Home page description",
+    noIndex: false,
+    sections: [{ id: "section-1", type: "hero", title: "Hello", subtitle: "Nested content", items: ["one", "two"], design: { paddingY: 72, radius: 16 }, customData: { nested: { enabled: true } } }]
+  }]
+};
+
+test("private JSON backup preserves the complete nested project schema exactly", () => {
+  const serialized = serializeWebsiteProjectBackup(completeProject);
+  assert.equal(typeof serialized, "string");
+  assert.deepEqual(parseWebsiteProjectBackup(serialized), completeProject);
+});
+
+test("backup serializer does not mutate the editor project", () => {
+  const before = structuredClone(completeProject);
+  serializeWebsiteProjectBackup(completeProject);
+  assert.deepEqual(completeProject, before);
+});
+
+test("backup parser rejects non-text, malformed JSON and non-project roots", () => {
+  for (const value of [null, {}, 4]) assert.throws(() => parseWebsiteProjectBackup(value));
+  for (const value of ["{", "null", "[]", '"project"']) assert.throws(() => parseWebsiteProjectBackup(value));
+});
+
+test("Website Studio export and import handlers use the shared full-object backup helpers", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  assert.match(source, /import \{ serializeWebsiteProjectBackup, parseWebsiteProjectBackup \}/);
+  const exportStart = source.indexOf("const downloadProjectJSON =");
+  const importStart = source.indexOf("const importProject =");
+  assert.ok(exportStart >= 0 && importStart > exportStart);
+  const exportHandler = source.slice(exportStart, importStart);
+  const importHandler = source.slice(importStart, source.indexOf("const ", importStart + 20));
+  assert.match(exportHandler, /serializeWebsiteProjectBackup\(website\)/);
+  assert.match(importHandler, /parseWebsiteProjectBackup\(await file\.text\(\)\)/);
+  assert.match(importHandler, /\.\.\.rawProject/);
+  assert.match(importHandler, /trustedCloudProject/);
+});
