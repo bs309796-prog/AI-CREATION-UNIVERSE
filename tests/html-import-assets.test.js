@@ -82,11 +82,12 @@ test("HTML import records missing local references before sanitizing their attri
   const countIndex = parser.indexOf("countUnbundledAssetReferences");
   const sanitizeIndex = parser.indexOf("sanitizeImportedHtmlDocument");
   assert.ok(countIndex >= 0 && sanitizeIndex > countIndex, "asset references must be counted before the shared sanitizer removes unsafe or relative paths");
-  assert.match(parser, /unbundledNavigationCount \?/);
-  assert.match(parser, /unbundledStylesheetCount \?/);
-  assert.match(parser, /unbundledCssReferenceCount \?/);
-  assert.match(parser, /removedSrcsetCount \?/);
-  assert.match(parser, /removedFormCount \?/);
+  assert.match(parser, /buildStandaloneHtmlImportWarnings\(/);
+  for (const field of [
+    "unbundledAssetCount", "unbundledNavigationCount", "unbundledStylesheetCount",
+    "unbundledCssReferenceCount", "removedSrcsetCount", "removedFormCount",
+    "retainedExternalStylesheetCount"
+  ]) assert.match(parser, new RegExp(field));
 });
 
 test("counts responsive srcset attributes that single-file import removes", () => {
