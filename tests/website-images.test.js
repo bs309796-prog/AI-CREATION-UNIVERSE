@@ -65,3 +65,14 @@ test("responsive image scaling preserves aspect ratio, never upscales and respec
   assert.equal(getScaledImageDimensions(4000, Number.NaN, 1400), null);
   assert.equal(getScaledImageDimensions(4000, 2000, 0), null);
 });
+
+
+test("icon upload byte cap rejects files above the configured 120 KiB limit", async () => {
+  const bytes = new Uint8Array(120 * 1024 + 1);
+  bytes.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const file = new Blob([bytes], { type: "image/png" });
+  assert.equal((await validateImageUploadFile(file, {
+    allowedTypes: ["image/png", "image/jpeg", "image/webp", "image/gif"],
+    maxBytes: 120 * 1024
+  })).reason, "size");
+});
