@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { safeImageSource, detectRasterImageMime, validateImageUploadFile } from "../src/studio/website-images.js";
+import { safeImageSource, detectRasterImageMime, validateImageUploadFile, getScaledImageDimensions } from "../src/studio/website-images.js";
 
 test("Website Studio image validation allows HTTPS and bounded raster uploads", () => {
   assert.equal(safeImageSource("https://cdn.example.com/image.webp"), "https://cdn.example.com/image.webp");
@@ -52,4 +52,16 @@ test("raster image upload validation rejects MIME spoofing and unsupported byte 
   assert.equal(detectRasterImageMime(gifBytes), "image/gif");
   assert.equal(detectRasterImageMime(new Uint8Array([0xff, 0xd8, 0xff, 0xe0])), "image/jpeg");
   assert.equal(detectRasterImageMime(new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50])), "image/webp");
+});
+
+
+test("responsive image scaling preserves aspect ratio, never upscales and respects size variants", () => {
+  assert.deepEqual(getScaledImageDimensions(4000, 2000, 1400), { width: 1400, height: 700 });
+  assert.deepEqual(getScaledImageDimensions(2000, 4000, 1400), { width: 700, height: 1400 });
+  assert.deepEqual(getScaledImageDimensions(640, 480, 1400), { width: 640, height: 480 });
+  assert.deepEqual(getScaledImageDimensions(4000, 2000, 1000), { width: 1000, height: 500 });
+  assert.deepEqual(getScaledImageDimensions(4000, 2000, 400), { width: 400, height: 200 });
+  assert.equal(getScaledImageDimensions(0, 2000, 1400), null);
+  assert.equal(getScaledImageDimensions(4000, Number.NaN, 1400), null);
+  assert.equal(getScaledImageDimensions(4000, 2000, 0), null);
 });
