@@ -769,3 +769,44 @@ test("Folder import enforces the entry-count limit before reading any bytes", as
   );
   assert.equal(reads, 0);
 });
+
+
+test("Folder import resolves nested CSS, images and web fonts relative to each selected file", async () => {
+  const link = new FakeImportElement("link", { rel: "stylesheet", href: "css/site.css" });
+  link.remove = () => { link.removed = true; };
+  const image = new FakeImportElement("img", { src: "images/content.png", alt: "Folder content" });
+  const fakeDocument = new FakeImportDocument();
+  fakeDocument.querySelectorAll = selector => {
+    if (selector === "style") return [];
+    if (selector === 'link[rel~="stylesheet"]') return [link];
+    return [];
+  };
+  fakeDocument.body.querySelectorAll = selector => selector === "*" ? [image] : [];
+  Object.defineProperty(fakeDocument.body, "innerHTML", {
+    configurable: true,
+    get: () => '<main><img src="' + image.getAttribute("src") + '" alt="Folder content"></main>'
+  });
+  class Parser { parseFromString() { return fakeDocument; } }
+
+  const result = await prepareWebsiteFolderImport([
+    fakeFolderFile("site/index.html", '<html><head><link rel="stylesheet" href="css/site.css"></head><body><img src="images/content.png"></body></html>'),
+    fakeFolderFile("site/css/site.css", '@import "../themes/colors.css"; .hero{background:url("../images/hero.webp")}'),
+    fakeFolderFile("site/themes/colors.css", '.brand{src:url("../fonts/brand.woff2")}'),
+    fakeFolderFile("site/images/content.png", new Uint8Array([1, 2, 3])),
+    fakeFolderFile("site/images/hero.webp", new Uint8Array([4, 5, 6])),
+    fakeFolderFile("site/fonts/brand.woff2", new Uint8Array([7, 8, 9]))
+  ], {
+    DOMParserCtor: Parser,
+    safeLinkTarget: value => value,
+    safeImageSource: value => value
+  });
+
+  assert.equal(link.removed, true);
+  assert.match(image.getAttribute("src"), /^data:image\/png;base64,/);
+  assert.match(result.css, /data:image\/webp;base64,/);
+  assert.match(result.css, /data:font\/woff2;base64,/);
+  assert.equal(result.importedAssetCount, 3);
+  assert.deepEqual(result.mediaAssets.map(asset => asset.name).sort(), ["brand.woff2", "content.png", "hero.webp"]);
+  assert.deepEqual(result.mediaAssets.map(asset => asset.type).sort(), ["font", "image", "image"]);
+  assert.equal(result.warnings.some(warning => warning.includes("missing") || warning.includes("unsupported")), false);
+});
