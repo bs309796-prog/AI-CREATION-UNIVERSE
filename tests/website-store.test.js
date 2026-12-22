@@ -1140,15 +1140,23 @@ test("Dormant payment webhook signatures verify exact raw body, HMAC and timesta
   assert.equal(await verifyPaymentWebhookSignature({ rawBody, signatureHeader, secret, nowSeconds: timestamp + 301 }), false);
   assert.equal(await verifyPaymentWebhookSignature({ rawBody, signatureHeader: "not-a-signature", secret, nowSeconds: timestamp }), false);
   assert.equal(await verifyPaymentWebhookSignature({ rawBody, signatureHeader, secret: "short", nowSeconds: timestamp }), false);
+  assert.equal(await verifyPaymentWebhookSignature({ rawBody: "", signatureHeader, secret, nowSeconds: timestamp }), false);
+  assert.equal(await verifyPaymentWebhookSignature({ rawBody, signatureHeader, secret, nowSeconds: timestamp - 301 }), false);
+  assert.equal(await verifyPaymentWebhookSignature({ rawBody, signatureHeader, secret, nowSeconds: timestamp, toleranceSeconds: 0 }), false);
+  assert.equal(await verifyPaymentWebhookSignature({ rawBody, signatureHeader, secret, nowSeconds: timestamp, toleranceSeconds: 901 }), false);
+  assert.equal(await verifyPaymentWebhookSignature({ rawBody, signatureHeader, secret, nowSeconds: timestamp + 1.5 }), false);
+  assert.equal(await verifyPaymentWebhookSignature({ rawBody, signatureHeader: "t=" + timestamp + ",v1=" + "0".repeat(64), secret, nowSeconds: timestamp }), false);
 });
 
 test("Dormant webhook event insert is replay-idempotent and stores only a payload hash", async () => {
   const seen = new Map();
+  const attempted = [];
   const db = {
     prepare(sql) {
       assert.ok(sql.includes("ON CONFLICT(provider,event_id) DO NOTHING"));
       return {
         bind(...values) {
+          attempted.push(values);
           return {
             values,
             async run() {
@@ -1174,6 +1182,7 @@ test("Dormant webhook event insert is replay-idempotent and stores only a payloa
   assert.equal(secondResult.meta.changes, 0);
   const changedPayload = await preparePaymentWebhookEventInsert(db, { ...args, rawBody: '{"id":"evt_replay_001","amount":9999}' });
   assert.equal((await changedPayload.run()).meta.changes, 0);
+  assert.notEqual(attempted[0][5], attempted[2][5], "same event ID with changed raw body must produce a different digest for anomaly detection");
   assert.equal(seen.size, 1);
   const stored = [...seen.values()][0];
   assert.equal(stored[1], PROJECT);
