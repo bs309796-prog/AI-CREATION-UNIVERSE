@@ -3898,3 +3898,9 @@ At the end of every session append:
 - Checkout sends product IDs and quantities only. Regression coverage supplies deliberately incorrect client price/line-total values and verifies the order total still uses database prices and server shipping/tax rules.
 - Exact tested code HEAD `630dd12c5279eaa95e14aee1de0e9a636a8cb235`; Actions #3477 / `50995206324`, SUCCESS; 910/910 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. Cart wiring was source-asserted and server pricing was regression-tested; no real customer order/payment was performed.
 - **Last sequentially completed:** `WS-MICRO-119`; **next active:** `WS-MICRO-120` — checkout validation and order creation with isolated test data. No Production/main or Nexus changes.
+
+
+## WS-MICRO-120 VERIFIED COMPLETE — 2026-12-22
+- Added checkout validation regression coverage for invalid customer/address/payment data, empty or oversized cart arrays, malformed/duplicate product lines, invalid and over-limit quantities, unavailable/out-of-stock products, disabled COD and store/product currency mismatch. Invalid cases return safe 400/409 responses without order/order-item creation or stock mutation. Existing valid COD/tax tests verify order creation and server-side totals.
+- Exact tested code HEAD `78eff191b88ec35be209e4f9de8f037642509c0e`; Actions #3480 / `50995586890`, SUCCESS; 913/913 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. Checkout tests use isolated fixtures; no real customer order/payment was performed.
+- **Last sequentially completed:** `WS-MICRO-120`; **next active:** `WS-MICRO-121` — order-item snapshots remain immutable after catalog edits. No Production/main or Nexus changes.
