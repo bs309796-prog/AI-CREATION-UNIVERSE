@@ -1068,3 +1068,46 @@ test("video and audio URL fields explain the accepted HTTPS format matrix", () =
   assert.ok(websiteStudioSource.includes("Use an HTTPS audio URL ending in .mp3, .m4a, .aac, .wav, .ogg, .oga, .opus or .flac without credentials."));
   assert.ok(websiteStudioSource.includes("Use a valid HTTPS WebVTT (.vtt) captions URL."));
 });
+
+test("media rights warning matrix covers unknown, pending and client-provided assets", () => {
+  const auditStart = websiteStudioSource.indexOf("const unverifiedRights = mediaAssets.filter");
+  assert.notEqual(auditStart, -1);
+  const audit = websiteStudioSource.slice(auditStart, auditStart + 1800);
+  assert.match(audit, /\["unknown", "permission-pending", "client-provided"\]/);
+  assert.match(audit, /unverified or pending usage rights/);
+  assert.match(audit, /Confirm ownership\/permission and record required attribution/);
+  assert.match(audit, /"Media Rights"/);
+});
+
+test("media rights audit requires attribution for all CC-BY variants and license terms for licensed assets", () => {
+  const auditStart = websiteStudioSource.indexOf("const missingAttribution = mediaAssets.filter");
+  assert.notEqual(auditStart, -1);
+  const audit = websiteStudioSource.slice(auditStart, auditStart + 1100);
+  assert.match(audit, /asset\.rightsStatus\.startsWith\("cc-by"\) && !asset\.attribution/);
+  assert.match(audit, /Creative Commons BY asset\(s\) are missing required creator attribution/);
+  assert.match(audit, /asset\.rightsStatus === "licensed" && !asset\.licenseUrl/);
+  assert.match(audit, /licensed asset\(s\) have no license terms URL recorded/);
+});
+
+test("rights metadata save blocks incomplete CC-BY and licensed records before project mutation", () => {
+  const saveStart = websiteStudioSource.indexOf("const saveSelectedMediaMetadata = () =>");
+  const saveEnd = websiteStudioSource.indexOf("const deleteSelectedMediaAsset", saveStart);
+  assert.ok(saveStart >= 0 && saveEnd > saveStart);
+  const save = websiteStudioSource.slice(saveStart, saveEnd);
+  assert.ok(save.indexOf('mediaRightsDraft.startsWith("cc-by")') < save.indexOf("updateMediaAssetMetadataInWebsite"));
+  assert.ok(save.indexOf('mediaRightsDraft === "licensed"') < save.indexOf("updateMediaAssetMetadataInWebsite"));
+  assert.match(save, /setMessage\("Media ownership, license and attribution details saved to this project\."/);
+});
+
+test("rights status and metadata controls expose all supported license choices and bounded fields", () => {
+  const uiStart = websiteStudioSource.indexOf('aria-label="Media rights status"');
+  const uiEnd = websiteStudioSource.indexOf("saveSelectedMediaMetadata", uiStart);
+  assert.ok(uiStart >= 0 && uiEnd > uiStart);
+  const ui = websiteStudioSource.slice(uiStart, uiEnd);
+  for (const status of ["unknown", "original", "owned", "public-domain", "cc0", "cc-by", "cc-by-sa", "cc-by-nc", "cc-by-nd", "cc-by-nc-sa", "cc-by-nc-nd", "licensed", "client-provided", "permission-pending"]) {
+    assert.ok(ui.includes('value="' + status + '"'), "missing rights status option: " + status);
+  }
+  assert.match(ui, /aria-label="Media attribution"/);
+  assert.match(ui, /aria-label="Media license URL"/);
+  assert.match(ui, /aria-label="Original media source URL"/);
+});
