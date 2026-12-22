@@ -1570,7 +1570,7 @@ export default function WebsiteStudio({ onBack }) {
   const [storeProductSearch, setStoreProductSearch] = useState("");
   const [storeProductStatus, setStoreProductStatus] = useState("all");
   const [storeCategorySearch, setStoreCategorySearch] = useState("");
-  const [storeSettings, setStoreSettings] = useState({ store_name: "", currency: "INR", cod_enabled: 1, shipping_fee_minor: 0, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 });
+  const [storeSettings, setStoreSettings] = useState({ store_name: "", currency: "INR", cod_enabled: 1, shipping_fee_minor: 0, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0, low_stock_threshold: 5 });
   const [storeOrders, setStoreOrders] = useState([]);
   const [storeOrderSearch, setStoreOrderSearch] = useState("");
   const [storeOrderStatus, setStoreOrderStatus] = useState("all");
@@ -1580,6 +1580,7 @@ export default function WebsiteStudio({ onBack }) {
   const filteredStoreOrders = filterStoreOrders(storeOrders, storeOrderSearch, storeOrderStatus);
   const filteredStoreProducts = filterStoreProducts(storeProducts, storeProductSearch, storeProductStatus);
   const filteredStoreCategories = filterStoreCategories(storeCategories, storeCategorySearch);
+  const lowStockProducts = storeProducts.filter(product => product.isActive && product.inventoryQuantity != null && Number(product.inventoryQuantity) <= Number(storeSettings.low_stock_threshold ?? 5));
   const [inboxActivated, setInboxActivated] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [versionHistory, setVersionHistory] = useState([]);
@@ -2221,7 +2222,7 @@ export default function WebsiteStudio({ onBack }) {
     setStoreLoading(true);
     try {
       const [p, cats, orders, settings] = await Promise.all([storeRequest("list_products"), storeRequest("list_categories"), storeRequest("list_orders"), storeRequest("get_settings")]);
-      setStoreProducts(p.products || []); setStoreCategories(cats.categories || []); setStoreOrders(orders.orders || []); setStoreSettings(settings.settings || { store_name: "", currency: "INR", cod_enabled: 1, shipping_fee_minor: 0, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0 });
+      setStoreProducts(p.products || []); setStoreCategories(cats.categories || []); setStoreOrders(orders.orders || []); setStoreSettings(settings.settings || { store_name: "", currency: "INR", cod_enabled: 1, shipping_fee_minor: 0, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0, low_stock_threshold: 5 });
       setMessage("Store catalog and orders loaded for this website.");
     } catch (error) { setMessage(error.message || "Could not load Store Manager."); }
     finally { setStoreLoading(false); }
@@ -2229,7 +2230,8 @@ export default function WebsiteStudio({ onBack }) {
   const saveStoreSettings = async () => {
     const fee = Number(storeSettings.shipping_fee_major || 0);
     const taxRate = Number(storeSettings.tax_rate_percent ?? (Number(storeSettings.tax_rate_bps || 0) / 100));
-    if (!Number.isFinite(fee) || fee < 0 || !Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100) { setMessage("Enter a valid shipping fee and tax rate between 0% and 100%."); return; }
+    const lowStockThreshold = Number(storeSettings.low_stock_threshold ?? 5);
+    if (!Number.isFinite(fee) || fee < 0 || !Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100 || !Number.isInteger(lowStockThreshold) || lowStockThreshold < 0 || lowStockThreshold > 100000) { setMessage("Enter a valid shipping fee, tax rate and whole-number low-stock threshold from 0 to 100000."); return; }
     setStoreLoading(true);
     try {
       const data = await storeRequest("update_settings", {
@@ -2239,7 +2241,8 @@ export default function WebsiteStudio({ onBack }) {
         shippingFeeMinor: Math.round(fee * 100),
         taxRateBps: Math.round(Number(storeSettings.tax_rate_percent || 0) * 100),
         taxLabel: storeSettings.tax_label || "Tax",
-        taxShippingEnabled: !!storeSettings.tax_shipping_enabled
+        taxShippingEnabled: !!storeSettings.tax_shipping_enabled,
+        lowStockThreshold
       });
       setStoreSettings(data.settings);
       setStoreDraft(old => ({ ...old, currency: data.settings.currency }));
@@ -2335,7 +2338,7 @@ export default function WebsiteStudio({ onBack }) {
   };
   const updateStoreOrderStatus = async (id, status) => {
     setStoreLoading(true);
-    try { await storeRequest("update_order_status", { id, status }); const data = await storeRequest("list_orders"); setStoreOrders(data.orders || []); setMessage("Order status updated."); }
+    try { await storeRequest("update_order_status", { id, status }); const [data, products] = await Promise.all([storeRequest("list_orders"), storeRequest("list_products")]); setStoreOrders(data.orders || []); setStoreProducts(products.products || []); setMessage("Order status updated."); }
     catch (error) { setMessage(error.message || "Could not update order."); }
     finally { setStoreLoading(false); }
   };
@@ -5144,6 +5147,7 @@ export default function WebsiteStudio({ onBack }) {
             <div><label htmlFor="ws-store-shipping-fee">Shipping fee ({storeSettings.currency})</label><input id="ws-store-shipping-fee" style={inputStyle} inputMode="decimal" value={storeSettings.shipping_fee_major ?? (Number(storeSettings.shipping_fee_minor || 0) / 100).toFixed(2)} onChange={event => setStoreSettings(old => ({ ...old, shipping_fee_major: event.target.value }))} placeholder="0.00" /></div>
             <div><label htmlFor="ws-store-tax-label">Tax label</label><input id="ws-store-tax-label" style={inputStyle} maxLength={40} value={storeSettings.tax_label || "Tax"} onChange={event => setStoreSettings(old => ({ ...old, tax_label: event.target.value }))} placeholder="GST / VAT / Sales tax" /></div>
             <div><label htmlFor="ws-store-tax-rate">Tax rate (%)</label><input id="ws-store-tax-rate" style={inputStyle} type="number" min="0" max="100" step="0.01" inputMode="decimal" value={storeSettings.tax_rate_percent ?? (Number(storeSettings.tax_rate_bps || 0) / 100).toFixed(2)} onChange={event => setStoreSettings(old => ({ ...old, tax_rate_percent: event.target.value }))} placeholder="0.00" /></div>
+            <div><label htmlFor="ws-store-low-stock-threshold">Low-stock alert threshold (units)</label><input id="ws-store-low-stock-threshold" style={inputStyle} type="number" min="0" max="100000" step="1" inputMode="numeric" value={storeSettings.low_stock_threshold ?? 5} onChange={event => setStoreSettings(old => ({ ...old, low_stock_threshold: event.target.value }))} /></div>
             <div><label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={!!storeSettings.tax_shipping_enabled} onChange={event => setStoreSettings(old => ({ ...old, tax_shipping_enabled: event.target.checked ? 1 : 0 }))} /> Apply tax to shipping</label><label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={!!storeSettings.cod_enabled} onChange={event => setStoreSettings(old => ({ ...old, cod_enabled: event.target.checked ? 1 : 0 }))} /> Enable Cash on Delivery</label><button style={{ ...buttonStyle, marginTop: 8 }} onClick={saveStoreSettings} disabled={storeLoading}>Save Store Settings</button></div>
           </div>
         </div>
@@ -5270,6 +5274,11 @@ export default function WebsiteStudio({ onBack }) {
         <div style={{ marginTop: 16 }}><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}><strong>Catalog Products ({filteredStoreProducts.length} of {storeProducts.length})</strong>{storeLoading && <span role="status" aria-live="polite" style={{ fontSize: 12 }}>Loading store data…</span>}<button style={buttonStyle} onClick={downloadStoreProductsCsv} disabled={!filteredStoreProducts.length || storeLoading}>Export Filtered Products CSV</button></div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 8, marginTop: 9 }}><div><label htmlFor="store-product-search">Search products</label><input id="store-product-search" style={inputStyle} value={storeProductSearch} onChange={event => setStoreProductSearch(event.target.value)} placeholder="Name, slug, SKU, description..." /></div><div><label htmlFor="store-product-status">Filter catalog</label><select id="store-product-status" style={inputStyle} value={storeProductStatus} onChange={event => setStoreProductStatus(event.target.value)}>{STORE_PRODUCT_FILTER_STATUSES.map(status => <option key={status} value={status}>{status === "all" ? "All products" : status === "active" ? "Active products" : "Archived products"}</option>)}</select></div></div>
           {filteredStoreProducts.length ? filteredStoreProducts.map(product => <div key={product.id} style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", padding: 10, borderBottom: "1px solid #475569" }}><span><strong>{product.name}</strong><small style={{ display: "block" }}>{product.sku} · {product.currency} {(product.priceMinor / 100).toFixed(2)} · {product.inventoryQuantity == null ? "Unlimited stock" : product.inventoryQuantity + " in stock"} · {product.isActive ? "Active" : "Archived"}</small></span><span style={{ display: "flex", gap: 6 }}><button style={buttonStyle} onClick={() => editStoreProduct(product)}>Edit</button><button style={{ ...buttonStyle, background: "#991b1b", color: "#fff" }} onClick={() => archiveStoreProduct(product.id)} disabled={storeLoading || !product.isActive}>Archive</button></span></div>) : <p style={{ fontSize: 13 }}>{storeProducts.length ? "No products match the current search or catalog filter." : "No catalog products loaded. Save the website to Cloud, then refresh Store Manager."}</p>}
+        </div>
+        <div role="status" aria-live="polite" aria-atomic="true" data-low-stock-alert-count={lowStockProducts.length} style={{ marginTop: 14, padding: 12, border: "1px solid #b45309", borderRadius: 9 }}>
+          <strong>Low-stock alerts ({lowStockProducts.length})</strong>
+          {lowStockProducts.length ? lowStockProducts.map(product => <p key={product.id} style={{ margin: "6px 0 0", fontSize: 13 }}>{product.inventoryQuantity === 0 ? "Out of stock" : "Low stock"}: {product.name} — {product.inventoryQuantity} remaining (threshold {storeSettings.low_stock_threshold ?? 5}).</p>) : <p style={{ margin: "6px 0 0", fontSize: 13 }}>No active products are at or below the low-stock threshold. Unlimited-stock products are excluded.</p>}
+          <p style={{ margin: "6px 0 0", fontSize: 11, opacity: .8 }}>In-app owner alert; refresh Store Manager to check the latest stock. No email or external notification is sent.</p>
         </div>
         <div style={{ marginTop: 18 }}><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}><strong>Customer Orders ({filteredStoreOrders.length} of {storeOrders.length})</strong><button style={buttonStyle} onClick={downloadStoreOrdersCsv} disabled={!filteredStoreOrders.length || storeLoading}>Export Filtered Orders CSV</button></div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 8, marginTop: 9 }}><div><label htmlFor="store-order-search">Search orders</label><input id="store-order-search" style={inputStyle} value={storeOrderSearch} onChange={event => setStoreOrderSearch(event.target.value)} placeholder="Order number, customer, email, phone..." /></div><div><label htmlFor="store-order-status">Filter by status</label><select id="store-order-status" style={inputStyle} value={storeOrderStatus} onChange={event => setStoreOrderStatus(event.target.value)}>{STORE_ORDER_FILTER_STATUSES.map(status => <option key={status} value={status}>{status === "all" ? "All statuses" : status.charAt(0).toUpperCase() + status.slice(1)}</option>)}</select></div></div>
