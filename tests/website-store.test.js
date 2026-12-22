@@ -1134,6 +1134,7 @@ test("Dormant payment webhook signatures verify exact raw body, HMAC and timesta
   const signatureHeader = "t=" + timestamp + ",v1=" + hex;
   const valid = await verifyPaymentWebhookSignature({ rawBody, signatureHeader, secret, nowSeconds: timestamp });
   assert.equal(valid, true);
+  assert.equal(await verifyPaymentWebhookSignature({ rawBody, signatureHeader, secret, nowSeconds: timestamp + 300 }), true);
   assert.equal(await verifyPaymentWebhookSignature({ rawBody: rawBody + " ", signatureHeader, secret, nowSeconds: timestamp }), false);
   assert.equal(await verifyPaymentWebhookSignature({ rawBody, signatureHeader, secret: "wrong-secret-with-more-than-32-characters", nowSeconds: timestamp }), false);
   assert.equal(await verifyPaymentWebhookSignature({ rawBody, signatureHeader, secret, nowSeconds: timestamp + 301 }), false);
@@ -1171,6 +1172,8 @@ test("Dormant webhook event insert is replay-idempotent and stores only a payloa
   const second = await preparePaymentWebhookEventInsert(db, { ...args, receivedAt: "2026-12-22T00:00:00.000Z" });
   const secondResult = await second.run();
   assert.equal(secondResult.meta.changes, 0);
+  const changedPayload = await preparePaymentWebhookEventInsert(db, { ...args, rawBody: '{"id":"evt_replay_001","amount":9999}' });
+  assert.equal((await changedPayload.run()).meta.changes, 0);
   assert.equal(seen.size, 1);
   const stored = [...seen.values()][0];
   assert.equal(stored[1], PROJECT);
@@ -1182,6 +1185,7 @@ test("Dormant webhook event insert is replay-idempotent and stores only a payloa
   const otherProvider = await preparePaymentWebhookEventInsert(db, { ...args, provider: "another-test-provider" });
   assert.equal((await otherProvider.run()).meta.changes, 1);
   await assert.rejects(() => preparePaymentWebhookEventInsert(db, { ...args, eventId: "" }), TypeError);
+  await assert.rejects(() => preparePaymentWebhookEventInsert(db, { ...args, eventId: "evt\\ninvalid" }), TypeError);
 });
 
 test("Webhook replay ledger migration is dormant and payment API has no active webhook route", async () => {
@@ -1194,4 +1198,7 @@ test("Webhook replay ledger migration is dormant and payment API has no active w
   assert.ok(!api.includes("verifyPaymentWebhookSignature"));
   assert.ok(spec.includes("No gateway package, provider binding, payment-intent route, webhook route"));
   assert.ok(spec.includes("DORMANT"));
+  assert.ok(spec.includes("five-minute timestamp tolerance"));
+  assert.ok(spec.includes("different digest as a security anomaly"));
+  assert.ok(spec.includes("atomically"));
 });
