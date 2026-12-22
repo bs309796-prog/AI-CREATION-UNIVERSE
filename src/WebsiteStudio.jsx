@@ -1992,7 +1992,12 @@ export default function WebsiteStudio({ onBack }) {
       id: makeId(), name, type, source, folder: "Unsorted", alt: ""
     });
     if (!result.added) {
-      setMessage("This media URL is invalid, duplicated, or the project media library has reached its 50-item limit.", "warning");
+      const message = result.reason === "limit"
+        ? "The Project Media Library is full (50 assets). Remove an asset before adding another."
+        : result.reason === "duplicate"
+          ? "This media URL is already in the Project Media Library."
+          : "Enter a valid supported HTTPS media URL.";
+      setMessage(message, "warning");
       return;
     }
     updateWebsite({ mediaLibraryAssets: result.assets });
@@ -4376,7 +4381,12 @@ export default function WebsiteStudio({ onBack }) {
         folder: "Unsorted",
         alt: ""
       });
-      if (!result.added) throw new Error("This asset is already in the library or the project asset limit has been reached.");
+      if (!result.added) {
+        if (result.reason === "limit") throw new Error("The Project Media Library is full (50 assets). Remove an asset before adding another.");
+        if (result.reason === "duplicate") throw new Error("This image is already in the Project Media Library.");
+        if (result.reason === "quota") throw new Error("Keep all embedded project images and Media Library assets under 900 KB for reliable Cloud Save.");
+        throw new Error("The selected image could not be added to the Project Media Library.");
+      }
       updateWebsite({ mediaLibraryAssets: result.assets });
       setSelectedMediaId(stableMediaId("image", dataUrl));
       setMediaNameDraft(String(file.name || "Uploaded image").replace(/\.[^.]+$/, "").slice(0, 120));
