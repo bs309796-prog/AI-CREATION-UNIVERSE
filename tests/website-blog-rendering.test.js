@@ -120,7 +120,7 @@ test("published Blog Markdown renderer creates safe DOM nodes for hostile and va
 test("public Blog detail, category archive, cover images and SEO metadata stay connected safely", async () => {
   const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
   assert.match(source, /params.get("article")/, "article query parameter should load a detail page");
-  assert.match(source, /apiURL("/api/website-blog?projectId="+encodeURIComponent(projectId)+"&slug="/, "detail pages should resolve the published article by slug");
+  assert.ok(source.includes('apiURL("/api/website-blog?projectId="+encodeURIComponent(projectId)+"&slug="+encodeURIComponent(articleSlug))'), "detail pages should resolve the published article by slug");
   assert.match(source, /backUrl.searchParams.delete("article")/, "detail back navigation should return to the listing");
   assert.match(source, /categoryUrl.searchParams.set("categoryId",post.categoryId)/, "detail and listing category links should open the matching archive");
   assert.match(source, /query.set("categoryId",categoryId)/, "category archive selection should filter the API request");
