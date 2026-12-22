@@ -3822,3 +3822,10 @@ At the end of every session append:
 - Unknown asset IDs return the original website unchanged; UI requires explicit confirmation before deleting. Added regression coverage for all reference types, alt cleanup, cross-type deduplication and confirmation wiring.
 - Exact tested feature-branch HEAD `d445f5dbbd6fc7ee06c38131ffdb8408e2c2695d`; GitHub Actions run #3404 / `50984934422`, job `157401623484`, completed SUCCESS. 869/869 regression tests passed; Vite production build, rendered Chromium keyboard focus-order verification and protected Cloudflare Preview smoke all passed.
 - Last sequentially completed: `WS-MICRO-105`; current active / next unchecked: `WS-MICRO-106` — verify 50-item and 900 KB quota enforcement and user messaging. Feature branch only; no Production/main merge/deployment, Production D1 writes, paid services, secrets/DNS or Nexus changes.
+
+
+## WS-MICRO-106 VERIFIED COMPLETE — 2026-12-22
+- `addMediaAsset` now returns explicit `invalid`, `duplicate`, `limit` and `quota` reason codes. Standalone Media Library storage is capped at 50 assets; embedded data sources are capped at 900,000 characters. Exact-limit acceptance, one-character overflow, 50-item refusal and 50-item normalization are covered by tests.
+- `canReuseEmbeddedImage` exact-boundary tests cover project-wide embedded-image quota. Upload and URL intake distinguish duplicate/full-library/invalid cases; upload reports the 900 KB quota separately. The Media Library UI displays live `/50` and `/900 KB` usage.
+- Exact tested feature-branch HEAD `7a3e5bced27c922796eb7212ad4f2b4d8d65d360`; GitHub Actions run #3411 / `50985585222`, job `157403706747`, completed SUCCESS. 873/873 regression tests passed; Vite production build, rendered Chromium keyboard focus-order verification and protected Cloudflare Preview smoke all passed.
+- Last sequentially completed: `WS-MICRO-106`; current active / next unchecked: `WS-MICRO-107` — verify video/audio URL validation and supported format matrix. Feature branch only; no Production/main merge/deployment, Production D1 writes, paid services, secrets/DNS or Nexus changes.
