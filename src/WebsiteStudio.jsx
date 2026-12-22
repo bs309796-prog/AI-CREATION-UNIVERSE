@@ -16,7 +16,7 @@ import { normalizeSectionDesign } from "./studio/section-design.js";
 import { normalizeWebsiteDesignTokens } from "./studio/design-tokens.js";
 import { createReusableComponentPackage, parseReusableComponentPackage } from "./studio/reusable-component-package.js";
 import { attachReusableComponentLink, updateWebsiteLinkedComponent, removeReusableComponentAndDetach, detachReusableComponentInstance, createUniqueReusableComponentId, createUniqueSectionId, createUniquePageId } from "./studio/reusable-component-links.js";
-import { auditCustomHtmlAccessibility } from "./studio/accessibility-audit.js";
+import { auditCustomHtmlAccessibility, findSectionsMissingImageAltText } from "./studio/accessibility-audit.js";
 import { countUnbundledAssetReferences, countUnbundledNavigationReferences, countUnbundledStylesheetReferences, countUnbundledCssReferences, countRemovedSrcsetReferences, sanitizeImportedHtmlDocument, buildStandaloneHtmlImportWarnings } from "./studio/html-import.js";
 import { buildWebsiteStructuredData } from "./studio/structured-data.js";
 import { REDUCED_MOTION_CSS, KEYBOARD_FOCUS_CSS } from "./studio/accessibility-css.js";
@@ -630,9 +630,6 @@ function auditWebsite(website, { inboxActivated = false } = {}) {
       if (!["contact", "form", "login", "register", "footer"].includes(section.type) && section.buttonText?.trim() && !safeButtonUrl && !hasContactSection) {
         add("warning", "This button defaults to #contact, but this page has no contact section. Add a contact section or set a supported button link.", section.title || page.title);
       }
-      if (section.image && section.type !== "hero" && !section.imageAlt?.trim()) {
-        add("warning", "Add descriptive alt text to this image.", section.title || page.title);
-      }
       if (section.backgroundColor && section.textColor) {
         const sectionContrast = contrastRatio(section.textColor, section.backgroundColor);
         if (sectionContrast !== null && sectionContrast < 4.5) {
@@ -640,6 +637,10 @@ function auditWebsite(website, { inboxActivated = false } = {}) {
         }
       }
     });
+  });
+
+  findSectionsMissingImageAltText(website.pages).forEach(finding => {
+    add("warning", "Add descriptive alt text to this image.", finding.location);
   });
 
   if (hasContactForms && !inboxActivated) {
@@ -656,12 +657,10 @@ function auditWebsite(website, { inboxActivated = false } = {}) {
   const customCSS = website.customCode?.css || "";
   const customJS = website.customCode?.js || "";
   const customReact = website.customCode?.react || "";
-  const missingCustomAlt = customHTML.match(/<img\b(?![^>]*\balt\s*=)[^>]*>/gi) || [];
   const customAccessibilityFindings = auditCustomHtmlAccessibility(customHTML);
   customAccessibilityFindings.forEach(finding => {
     add("warning", finding.message, "Accessibility / Custom HTML");
   });
-  if (missingCustomAlt.length) add("warning", `${missingCustomAlt.length} custom HTML image(s) are missing alt attributes.`, "Custom HTML");
 
   const customAnchors = [...customHTML.matchAll(/<a\b([^>]*)>/gi)];
   let invalidCustomLinks = 0;
