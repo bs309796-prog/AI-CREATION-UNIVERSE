@@ -61,9 +61,9 @@ Append one record per independently completed substep with: permanent WS task ID
 
 ## 6. Current resume pointer
 
-**Resume from:** `website-studio-step1-editor-accessibility`, after `WS-MICRO-123` VERIFIED COMPLETE. Keep Website Studio Step 1 ACTIVE.  
-**Latest sequentially completed:** `WS-MICRO-123`; exact tested code HEAD `3067d2522b67d4505f8bfd4d3b36d7edefd5cc1d`; Actions run #3494 / `50997337322`, SUCCESS; 921/921 tests passed, Vite production build passed, rendered Chromium keyboard/focus/accessibility checks passed, protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200.  
-**Next:** `WS-MICRO-124` — verify low-stock thresholds and alert delivery behavior.  
+**Resume from:** `website-studio-step1-editor-accessibility`, after `WS-MICRO-124` VERIFIED COMPLETE. Keep Website Studio Step 1 ACTIVE.  
+**Latest sequentially completed:** `WS-MICRO-124`; exact tested code HEAD `a4ad2453a78d0bdff371e0d7b6db38c155cd256e`; Actions run #3503 / `50998270431`, SUCCESS; 923/923 tests passed, Vite production build passed, rendered Chromium keyboard/focus/accessibility checks passed, protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200.  
+**Next:** `WS-MICRO-125` — verify store settings and tax configuration boundaries.  
 **Safety:** no Production/main merge or deployment, no Production D1 writes, no secrets/DNS changes, no paid services or billable resource activation, and no Nexus eSports changes.  
 **Never restart from 0 or mislabel historical 437/437 as current progress.**
 
@@ -2532,3 +2532,9 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Deterministic concurrent checkout tests force two reads against the same limited stock and serialize atomic batches: exactly one succeeds, the other receives 409, stock remains nonnegative and the failed batch leaves no partial order/item. Mock D1 batch rollback and migration guard/reserve/restock triggers are covered. Cancellation restores reserved stock once; repeated cancellation does not restock twice.
 - Exact tested code HEAD `3067d2522b67d4505f8bfd4d3b36d7edefd5cc1d`; Actions #3494 / `50997337322`, SUCCESS; 921/921 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. Concurrency coverage uses deterministic mock D1 fixtures; no real Production checkout/customer order was performed.
 - Last sequentially completed: `WS-MICRO-123`; next: `WS-MICRO-124` — low-stock thresholds and alert delivery behavior. No Production/main or Nexus changes.
+
+
+## WS-MICRO-124 VERIFIED COMPLETE — 2026-12-22
+- Added per-store low-stock threshold (default 5, range 0–100000) in migration 0018, owner settings API and Store Manager UI. Accessible in-app alerts show active finite-stock products at or below threshold, exclude unlimited/archived products and refresh after store/order updates. No email/external notification is sent.
+- Exact tested code HEAD `a4ad2453a78d0bdff371e0d7b6db38c155cd256e`; Actions #3503 / `50998270431`, SUCCESS; 923/923 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. Migration not applied to Production.
+- Last sequentially completed: `WS-MICRO-124`; next: `WS-MICRO-125` — store settings and tax configuration boundaries. No Production/main, external email or Nexus changes.
