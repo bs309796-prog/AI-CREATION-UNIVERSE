@@ -883,3 +883,38 @@ test("Media Library search, type/folder filters and folder moves are connected t
   assert.ok(websiteStudioSource.includes('aria-label="Filter media folder"'));
   assert.ok(websiteStudioSource.includes('aria-label="Selected media folder name"'));
 });
+
+
+test("reusing a library image carries its alt description into the section and preserves stable identity", () => {
+  const start = websiteStudioSource.indexOf("const useSelectedMediaAsset =");
+  const end = websiteStudioSource.indexOf("\n  const addPage =", start);
+  assert.ok(start >= 0 && end > start);
+  const handler = websiteStudioSource.slice(start, end);
+  assert.ok(handler.includes("const changes = { [field]: selectedMediaAsset.source }"));
+  assert.ok(handler.includes('if (field === "image") changes.imageAlt = selectedMediaAsset.alt || ""'));
+  assert.ok(handler.includes("updateWebsiteLinkedComponent(current, pageId, sectionId, changes)"));
+  assert.ok(handler.includes("asset.id !== libraryAssetId"));
+  assert.ok(handler.includes("canReuseEmbeddedImage(website, activeSection.id, field, selectedMediaAsset.source"));
+});
+
+test("the same image and icon source is represented once with all section usages", () => {
+  const source = "https://cdn.example.test/shared.webp";
+  const website = {
+    name: "Shared",
+    mediaFolders: {},
+    mediaLibraryAssets: [
+      { id: "image-library", name: "Shared image", type: "image", source, folder: "Brand" },
+      { id: "icon-library", name: "Shared icon", type: "icon", source, folder: "Icons" }
+    ],
+    pages: [{ id: "home", title: "Home", sections: [
+      { id: "photo", type: "features", title: "Photo", image: source, imageAlt: "Shared image" },
+      { id: "symbol", type: "features", title: "Symbol", iconImage: source }
+    ] }]
+  };
+  const assets = collectWebsiteMediaAssets(website);
+  assert.equal(assets.length, 1);
+  assert.equal(assets[0].type, "image");
+  assert.equal(assets[0].usages.length, 2);
+  assert.deepEqual(assets[0].usages.map(item => item.field).sort(), ["iconImage", "image"]);
+  assert.equal(stableMediaId("image", source), stableMediaId("icon", source));
+});
