@@ -32,7 +32,7 @@ function makeEnv({
       calls.push({ type: "run", sql, values });
       if (sql.includes("DELETE FROM website_contact_messages")) return { meta: { changes: contactChanges } };
       if (sql.includes("INSERT OR IGNORE INTO website_site_release_cleanup") ||
-          sql.includes("UPDATE website_site_release_cleanup SET locked_at")) {
+          /UPDATE\\s+website_site_release_cleanup\\s+SET locked_at/.test(sql)) {
         return { meta: { changes: lockChanges } };
       }
       return { meta: { changes: 1 } };
@@ -106,7 +106,7 @@ test("retention scheduler releases its lock and preserves assets for empty or in
       const result = await scheduled({}, env);
       assert.deepEqual(result, { contactMessagesDeleted: 3, releasesDeleted: 0 });
       assert.deepEqual(deletedKeys, []);
-      assert.equal(calls.some(call => call.type === "run" && call.sql.startsWith("DELETE FROM website_site_release_cleanup")), true);
+      assert.equal(calls.some(call => call.type === "run" && /^\\s*DELETE\\s+FROM website_site_release_cleanup/.test(call.sql)), true);
       assert.equal(calls.some(call => call.type === "batch"), false);
     }
   } finally {
