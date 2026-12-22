@@ -79,8 +79,8 @@ test("HTML import records missing local references before sanitizing their attri
   assert.ok(start >= 0 && end > start, "HTML import parser must exist");
   const parser = editorSource.slice(start, end);
   const countIndex = parser.indexOf("countUnbundledAssetReferences");
-  const sanitizeIndex = parser.indexOf('if (name === "src" || name === "poster")');
-  assert.ok(countIndex >= 0 && sanitizeIndex > countIndex, "asset references must be counted before unsafe or relative paths are removed");
+  const sanitizeIndex = parser.indexOf("sanitizeImportedHtmlDocument");
+  assert.ok(countIndex >= 0 && sanitizeIndex > countIndex, "asset references must be counted before the shared sanitizer removes unsafe or relative paths");
   assert.match(parser, /unbundledNavigationCount \?/);
   assert.match(parser, /unbundledStylesheetCount \?/);
   assert.match(parser, /unbundledCssReferenceCount \?/);
