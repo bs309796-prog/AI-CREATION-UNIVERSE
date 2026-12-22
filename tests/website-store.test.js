@@ -1145,7 +1145,7 @@ test("Dormant webhook event insert is replay-idempotent and stores only a payloa
   const seen = new Map();
   const db = {
     prepare(sql) {
-      assert.match(sql, /ON CONFLICT\\(provider,event_id\\) DO NOTHING/);
+      assert.ok(sql.includes("ON CONFLICT(provider,event_id) DO NOTHING"));
       return {
         bind(...values) {
           return {
