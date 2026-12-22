@@ -6,7 +6,7 @@
 **Purpose:** Single sequential, restart-safe execution register for all remaining Website Studio work.  
 **Total micro-steps:** 271 (249 original + 22 append-only reconciliation steps)  
 **Initial pointer:** `WS-MICRO-001` (scope/baseline reconciliation; not yet started by this plan).  
-**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (22 December 2026):** Last sequentially completed `WS-MICRO-125`; current active `WS-MICRO-126`; next unchecked `WS-MICRO-126`; plan branch `acu-master-audit-2026-12-14`. The active Website Studio feature branch is `website-studio-step1-editor-accessibility`; exact tested code HEAD `a3e5c3250f74443ba62a91eb5ddf2fc7481d0d28` (Actions run #3517 / `50999842579`, SUCCESS). WS-MICRO-060 through WS-MICRO-064 remain complete and sequentially passed; do not reopen them.
+**Status:** Sequential plan in progress; only evidence-backed micro-step deliverables are checked complete.\n\n**Authoritative pointer (22 December 2026):** Last sequentially completed `WS-MICRO-126`; current active `WS-MICRO-127`; next unchecked `WS-MICRO-127`; plan branch `acu-master-audit-2026-12-14`. The active Website Studio feature branch is `website-studio-step1-editor-accessibility`; exact tested code HEAD `91337c402bb23281b4721943d9b6362a18d507b5` (Actions run #3533 / `51002126071`, SUCCESS). WS-MICRO-060 through WS-MICRO-064 remain complete and sequentially passed; do not reopen them.
 
 **WS-MICRO-040 progress note (17 December 2026):** Static source review recorded in `docs/WEBSITE-STUDIO-KEYBOARD-NAVIGATION-AUDIT.md` on `ws-micro-016-defect-origin-crosswalk` (commit `a23f21f56a715b554a1652deaac15c0726b675dd`). Native disclosure/toolbar/form controls and keyboard alternatives were inspected; actual browser Tab/Shift+Tab traversal, focus visibility, file-picker return focus and no-trap behavior have not been tested. Keep WS-MICRO-040 IN PROGRESS and do not advance the pointer until runtime evidence exists. This pointer supersedes older checkpoint-pointer lines retained below as historical records. `WS-MICRO-010` is checked complete above; it is not the current pointer.
 
@@ -195,7 +195,7 @@
 - [x] WS-MICRO-123 — Verify stock reservation/release behavior under concurrent checkout.
 - [x] WS-MICRO-124 — Verify low-stock thresholds and alert delivery behavior.
 - [x] WS-MICRO-125 — Verify storefront policies and customer-facing policy links.
-- [ ] WS-MICRO-126 — Verify order notifications and email content/consent behavior.
+- [x] WS-MICRO-126 — Verify order notifications and email content/consent behavior.
 - [ ] WS-MICRO-127 — Specify gateway integration only as dormant until owner approval.
 - [ ] WS-MICRO-128 — Design signed webhook verification and replay/idempotency tests without real charges.
 - [ ] WS-MICRO-129 — Specify refund/cancellation/dispute state machine without money movement.
@@ -1297,3 +1297,11 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Exact tested feature-branch HEAD `a3e5c3250f74443ba62a91eb5ddf2fc7481d0d28`; GitHub Actions run #3517 / `50999842579`, SUCCESS; **928/928 regression tests passed**, Vite production build passed, rendered Chromium keyboard/focus/accessibility checks passed, and protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200. Migration was not applied to Production. Earlier store settings/tax-boundary changes remain supplemental work for later matching tasks, not a substitute for this step.
 - Work remained on isolated feature branch `website-studio-step1-editor-accessibility`. No Production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, external email sending, or Nexus eSports changes.
 - **Last sequentially completed:** `WS-MICRO-125`; **next active / unchecked:** `WS-MICRO-126` — order notifications and email content/consent behavior.
+
+
+### 2026-12-22 — WS-MICRO-126 VERIFIED COMPLETE; WS-MICRO-127 NEXT
+
+- **WS-MICRO-126 — Order notifications and email content/consent behavior:** Added migration `0020_website_store_email_consent.sql` to store optional marketing-email consent separately from transactional order messages, defaulting to not opted in and recording a timestamp only for explicit opt-in. Checkout checkbox is optional and not required to place an order; API rejects non-boolean consent values. Added plain-text transactional order-confirmation and status-update templates with order items, amounts, COD/payment state and shipping address; owner order listing shows previews. Templates contain no promotional copy. Checkout and owner previews explicitly report `not_configured`; **no email is sent** because no provider is configured and no paid/external email service was enabled.
+- Exact tested feature-branch HEAD `91337c402bb23281b4721943d9b6362a18d507b5`; GitHub Actions run #3533 / `51002126071`, SUCCESS; **931/931 regression tests passed**, Vite production build passed, rendered Chromium keyboard/focus/accessibility checks passed, and protected Cloudflare Preview smoke passed with isolated Preview D1 health HTTP 200. Migration was not applied to Production; no real email or customer order was sent.
+- Work remained on isolated feature branch `website-studio-step1-editor-accessibility`. No Production/main merge or deployment, Production D1 writes, secrets/DNS changes, paid services, external email sending, or Nexus eSports changes.
+- **Last sequentially completed:** `WS-MICRO-126`; **next active / unchecked:** `WS-MICRO-127` — specify gateway integration only as dormant until owner approval.
