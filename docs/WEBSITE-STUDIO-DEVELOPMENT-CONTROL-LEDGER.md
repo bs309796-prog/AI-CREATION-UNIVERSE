@@ -3924,3 +3924,10 @@ At the end of every session append:
 - Verified migration stock guard/reservation/cancellation-restock triggers. Cancellation restores reserved stock once; a repeated cancellation cannot restock twice.
 - Exact tested code HEAD `3067d2522b67d4505f8bfd4d3b36d7edefd5cc1d`; Actions #3494 / `50997337322`, SUCCESS; 921/921 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. Concurrency is deterministic test-fixture/mock D1 coverage; no real Production checkout or customer order was performed.
 - **Last sequentially completed:** `WS-MICRO-123`; **next active:** `WS-MICRO-124` — low-stock thresholds and alert delivery behavior. No Production/main or Nexus changes.
+
+
+## WS-MICRO-124 VERIFIED COMPLETE — 2026-12-22
+- Added migration `0018_website_store_low_stock_threshold.sql` with a per-store low-stock threshold defaulting to 5 and constrained to 0–100000. Owner settings API validates and persists the whole-number threshold; Store Manager exposes it and an accessible in-app alert panel for active finite-stock products at or below the threshold. Unlimited-stock and archived products are excluded; store refresh and order-status refresh update alert state.
+- Alert delivery is in-app only. UI explicitly states that no email/external notification is sent; no external provider or paid service was added.
+- Exact tested code HEAD `a4ad2453a78d0bdff371e0d7b6db38c155cd256e`; Actions #3503 / `50998270431`, SUCCESS; 923/923 tests, Vite build, Chromium keyboard/focus/accessibility checks and protected Preview smoke passed; isolated Preview D1 health HTTP 200. Migration was not applied to Production.
+- **Last sequentially completed:** `WS-MICRO-124`; **next active:** `WS-MICRO-125` — store settings and tax configuration boundaries. No Production/main, external email or Nexus changes.
