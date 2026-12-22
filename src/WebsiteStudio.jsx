@@ -808,7 +808,7 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
  const apiURL = path => new URL(path, apiBase).toString();
  const money = (minor, currency) => new Intl.NumberFormat(undefined, {style:"currency",currency:currency||"INR"}).format((Number(minor)||0)/100);
  const node = (tag, value, cls) => { const el=document.createElement(tag); if(cls)el.className=cls; el.textContent=value==null?"":String(value); return el; };
- const cart = new Map(); let settings={currency:"INR",shipping_fee_minor:0,cod_enabled:1,tax_rate_bps:0,tax_label:"Tax",tax_shipping_enabled:0};
+ const cart = new Map(); let settings={currency:"INR",shipping_fee_minor:0,cod_enabled:1,tax_rate_bps:0,tax_label:"Tax",tax_shipping_enabled:0,terms_url:"",privacy_policy_url:"",shipping_policy_url:"",returns_policy_url:""};
  let panel,toggle,itemsNode,totalNode,statusNode,form;
  function renderCart(){
   if(!panel)return;
@@ -832,12 +832,25 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
   const shipping=Number(settings.shipping_fee_minor)||0,taxRate=Number(settings.tax_rate_bps)||0,taxBase=subtotal+(settings.tax_shipping_enabled?shipping:0),tax=Math.round(taxBase*taxRate/10000);
   totalNode.textContent="Estimated subtotal "+money(subtotal,settings.currency)+" · Shipping "+money(shipping,settings.currency)+" · "+(settings.tax_label||"Tax")+" "+money(tax,settings.currency)+" · Estimated total "+money(subtotal+shipping+tax,settings.currency)+". Final total is calculated by the server at checkout.";
  }
+ function renderPolicyLinks(){
+  if(!panel)return;
+  const container=panel.querySelector("[data-cart-policies]");if(!container)return;
+  container.replaceChildren();
+  const links=[["Terms & Conditions",settings.terms_url],["Privacy Policy",settings.privacy_policy_url],["Shipping Policy",settings.shipping_policy_url],["Returns & Refunds",settings.returns_policy_url]].filter(([,href])=>typeof href==="string"&&href.trim());
+  container.append(node("strong","Store policies"));
+  if(!links.length){container.append(node("p","Store policies have not been configured by the owner."));return;}
+  const list=document.createElement("div");list.style.cssText="display:flex;gap:10px;flex-wrap:wrap;margin:7px 0";
+  for(const [label,href] of links){
+   try{const url=new URL(href,window.location.href);if(url.protocol!=="https:"&&url.origin!==window.location.origin)continue;const link=node("a",label);link.href=href;if(url.origin!==window.location.origin){link.target="_blank";link.rel="noopener noreferrer";}list.append(link);}catch{}
+  }
+  container.append(list,node("p","Review the store policies before placing your order."));
+ }
  function ensureCart(){
   if(panel)return;
   toggle=node("button","Cart (0)");toggle.type="button";toggle.style.cssText="position:fixed;right:18px;bottom:18px;z-index:9998;padding:13px 18px;border:0;border-radius:999px;background:#111827;color:#fff;font-weight:800;box-shadow:0 8px 28px #0003;cursor:pointer";
   panel=document.createElement("aside");panel.hidden=true;panel.style.cssText="position:fixed;right:16px;bottom:76px;z-index:9999;width:min(440px,calc(100vw - 32px));max-height:78vh;overflow:auto;padding:18px;background:#fff;color:#111827;border:1px solid #cbd5e1;border-radius:16px;box-shadow:0 18px 55px #0004;text-align:left";
-  panel.innerHTML='<h2 style="margin:0 0 12px;color:#111827">Your Cart & Checkout</h2><div data-cart-items></div><p data-cart-total style="font-weight:800"></p><form data-cart-form style="display:grid;gap:9px"><label>Name<input name="name" required maxlength="120"></label><label>Email<input name="email" type="email" required maxlength="254"></label><label>Phone<input name="phone" type="tel" required maxlength="32"></label><label>Address<input name="line1" required maxlength="180"></label><label>City<input name="city" required maxlength="80"></label><label>State<input name="state" maxlength="80"></label><label>Postal code<input name="postalCode" required maxlength="20"></label><label>Country<input name="country" required maxlength="80"></label><label>Order note<textarea name="note" maxlength="500"></textarea></label><button type="submit" data-cart-submit>Place Cash-on-Delivery Order</button></form><p data-cart-status role="status" aria-live="polite"></p>';
-  itemsNode=panel.querySelector("[data-cart-items]");totalNode=panel.querySelector("[data-cart-total]");statusNode=panel.querySelector("[data-cart-status]");form=panel.querySelector("[data-cart-form]");
+  panel.innerHTML='<h2 style="margin:0 0 12px;color:#111827">Your Cart & Checkout</h2><div data-cart-items></div><p data-cart-total style="font-weight:800"></p><form data-cart-form style="display:grid;gap:9px"><label>Name<input name="name" required maxlength="120"></label><label>Email<input name="email" type="email" required maxlength="254"></label><label>Phone<input name="phone" type="tel" required maxlength="32"></label><label>Address<input name="line1" required maxlength="180"></label><label>City<input name="city" required maxlength="80"></label><label>State<input name="state" maxlength="80"></label><label>Postal code<input name="postalCode" required maxlength="20"></label><label>Country<input name="country" required maxlength="80"></label><label>Order note<textarea name="note" maxlength="500"></textarea></label><button type="submit" data-cart-submit>Place Cash-on-Delivery Order</button></form><div data-cart-policies role="group" aria-label="Store policies"></div><p data-cart-status role="status" aria-live="polite"></p>';
+  itemsNode=panel.querySelector("[data-cart-items]");totalNode=panel.querySelector("[data-cart-total]");statusNode=panel.querySelector("[data-cart-status]");form=panel.querySelector("[data-cart-form]");renderPolicyLinks();
   toggle.addEventListener("click",()=>{panel.hidden=!panel.hidden;toggle.setAttribute("aria-expanded",String(!panel.hidden));});
   form.addEventListener("submit",async event=>{
    event.preventDefault();if(!cart.size){statusNode.textContent="Your cart is empty.";return;}
@@ -861,6 +874,7 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
    const response=await fetch(apiURL("/api/website-store?projectId="+encodeURIComponent(projectId)),{mode:"cors",credentials:"omit"});
    const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||"Store catalog unavailable.");
    settings=data.settings||settings;
+   if(panel)renderPolicyLinks();
    for(const root of roots){
     root.replaceChildren();
     const toolbar=node("div","","storefront-toolbar");
@@ -881,7 +895,7 @@ function buildPublicCatalogBootstrap(website, page, isPreviewDocument) {
       const result=await fetch(apiURL("/api/website-store?"+params.toString()),{mode:"cors",credentials:"omit"});
       const catalog=await result.json();if(!result.ok||!catalog.success)throw new Error(catalog.error||"Store catalog unavailable.");
       if(version!==requestVersion)return;
-      settings=catalog.settings||settings;
+      settings=catalog.settings||settings;renderPolicyLinks();
       const products=Array.isArray(catalog.products)?catalog.products:[];
       grid.replaceChildren();
       if(!products.length){status.textContent=(search.value.trim()||category.value)?"No products match your filters.":"No products are currently available.";return;}
@@ -1570,7 +1584,7 @@ export default function WebsiteStudio({ onBack }) {
   const [storeProductSearch, setStoreProductSearch] = useState("");
   const [storeProductStatus, setStoreProductStatus] = useState("all");
   const [storeCategorySearch, setStoreCategorySearch] = useState("");
-  const [storeSettings, setStoreSettings] = useState({ store_name: "", currency: "INR", cod_enabled: 1, shipping_fee_minor: 0, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0, low_stock_threshold: 5 });
+  const [storeSettings, setStoreSettings] = useState({ store_name: "", currency: "INR", cod_enabled: 1, shipping_fee_minor: 0, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0, low_stock_threshold: 5, terms_url: "", privacy_policy_url: "", shipping_policy_url: "", returns_policy_url: "" });
   const [storeOrders, setStoreOrders] = useState([]);
   const [storeOrderSearch, setStoreOrderSearch] = useState("");
   const [storeOrderStatus, setStoreOrderStatus] = useState("all");
@@ -2242,7 +2256,11 @@ export default function WebsiteStudio({ onBack }) {
         taxRateBps: Math.round(taxRate * 100),
         taxLabel: storeSettings.tax_label || "Tax",
         taxShippingEnabled: !!storeSettings.tax_shipping_enabled,
-        lowStockThreshold
+        lowStockThreshold,
+        termsUrl: storeSettings.terms_url || "",
+        privacyPolicyUrl: storeSettings.privacy_policy_url || "",
+        shippingPolicyUrl: storeSettings.shipping_policy_url || "",
+        returnsPolicyUrl: storeSettings.returns_policy_url || ""
       });
       setStoreSettings(data.settings);
       setStoreDraft(old => ({ ...old, currency: data.settings.currency }));
@@ -5148,6 +5166,10 @@ export default function WebsiteStudio({ onBack }) {
             <div><label htmlFor="ws-store-tax-label">Tax label</label><input id="ws-store-tax-label" style={inputStyle} maxLength={40} value={storeSettings.tax_label || "Tax"} onChange={event => setStoreSettings(old => ({ ...old, tax_label: event.target.value }))} placeholder="GST / VAT / Sales tax" /></div>
             <div><label htmlFor="ws-store-tax-rate">Tax rate (%)</label><input id="ws-store-tax-rate" style={inputStyle} type="number" min="0" max="100" step="0.01" inputMode="decimal" value={storeSettings.tax_rate_percent ?? (Number(storeSettings.tax_rate_bps || 0) / 100).toFixed(2)} onChange={event => setStoreSettings(old => ({ ...old, tax_rate_percent: event.target.value }))} placeholder="0.00" /></div>
             <div><label htmlFor="ws-store-low-stock-threshold">Low-stock alert threshold (units)</label><input id="ws-store-low-stock-threshold" style={inputStyle} type="number" min="0" max="100000" step="1" inputMode="numeric" value={storeSettings.low_stock_threshold ?? 5} onChange={event => setStoreSettings(old => ({ ...old, low_stock_threshold: event.target.value }))} /></div>
+            <div><label htmlFor="ws-store-terms-url">Terms &amp; Conditions URL</label><input id="ws-store-terms-url" style={inputStyle} maxLength={2048} value={storeSettings.terms_url || ""} onChange={event => setStoreSettings(old => ({ ...old, terms_url: event.target.value }))} placeholder="https://... or /terms" /></div>
+            <div><label htmlFor="ws-store-privacy-url">Privacy Policy URL</label><input id="ws-store-privacy-url" style={inputStyle} maxLength={2048} value={storeSettings.privacy_policy_url || ""} onChange={event => setStoreSettings(old => ({ ...old, privacy_policy_url: event.target.value }))} placeholder="https://... or /privacy" /></div>
+            <div><label htmlFor="ws-store-shipping-policy-url">Shipping Policy URL</label><input id="ws-store-shipping-policy-url" style={inputStyle} maxLength={2048} value={storeSettings.shipping_policy_url || ""} onChange={event => setStoreSettings(old => ({ ...old, shipping_policy_url: event.target.value }))} placeholder="https://... or /shipping" /></div>
+            <div><label htmlFor="ws-store-returns-policy-url">Returns &amp; Refunds Policy URL</label><input id="ws-store-returns-policy-url" style={inputStyle} maxLength={2048} value={storeSettings.returns_policy_url || ""} onChange={event => setStoreSettings(old => ({ ...old, returns_policy_url: event.target.value }))} placeholder="https://... or /returns" /></div>
             <div><label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={!!storeSettings.tax_shipping_enabled} onChange={event => setStoreSettings(old => ({ ...old, tax_shipping_enabled: event.target.checked ? 1 : 0 }))} /> Apply tax to shipping</label><label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={!!storeSettings.cod_enabled} onChange={event => setStoreSettings(old => ({ ...old, cod_enabled: event.target.checked ? 1 : 0 }))} /> Enable Cash on Delivery</label><button style={{ ...buttonStyle, marginTop: 8 }} onClick={saveStoreSettings} disabled={storeLoading}>Save Store Settings</button></div>
           </div>
         </div>
