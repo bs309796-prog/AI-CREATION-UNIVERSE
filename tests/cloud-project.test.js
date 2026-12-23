@@ -1079,3 +1079,52 @@ test("Cloud project readiness probe blocks Preview access to shared D1", async (
   const response = await onRequestGet({ request, env: { DB: {} } });
   assert.equal(response.status, 503);
 });
+
+
+test("cloud save/load round-trip requires the exact Owner Key and rejects an unauthorized overwrite without mutation", async () => {
+  const { db, projects, versions, contactOwners } = makeDatabase();
+  const initialProject = {
+    ...PROJECT,
+    name: "Owner-key round-trip original",
+    pages: [{ id: "home", title: "Home", slug: "index", sections: [{ id: "hero", content: { title: "Original private content" } }] }]
+  };
+
+  const save = await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, projectName: initialProject.name, project: initialProject }),
+    env: { DB: db }
+  });
+  const saved = await save.json();
+  assert.equal(save.status, 201);
+  assert.equal(saved.version, 1);
+
+  const load = await onRequestPost({
+    request: makeRequest({ action: "load", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db }
+  });
+  const loaded = await load.json();
+  assert.equal(load.status, 200);
+  assert.equal(loaded.success, true);
+  assert.equal(loaded.project.pages[0].sections[0].content.title, "Original private content");
+  assert.equal(loaded.project.ownerKey, undefined);
+  assert.equal(loaded.projectId, PROJECT_ID);
+
+  const beforeProject = structuredClone(projects.get(PROJECT_ID));
+  const beforeVersions = structuredClone(versions.get(PROJECT_ID));
+  const beforeInboxOwner = structuredClone(contactOwners.get(PROJECT_ID));
+  const unauthorized = await onRequestPost({
+    request: makeRequest({
+      action: "save",
+      projectId: PROJECT_ID,
+      ownerKey: "Z".repeat(48),
+      projectName: "Unauthorized overwrite",
+      project: { ...initialProject, name: "Unauthorized overwrite", pages: [{ id: "home", title: "Changed", slug: "index", sections: [] }] }
+    }),
+    env: { DB: db }
+  });
+  const denied = await unauthorized.json();
+  assert.equal(unauthorized.status, 401);
+  assert.equal(denied.success, false);
+  assert.deepEqual(projects.get(PROJECT_ID), beforeProject);
+  assert.deepEqual(versions.get(PROJECT_ID), beforeVersions);
+  assert.deepEqual(contactOwners.get(PROJECT_ID), beforeInboxOwner);
+});
