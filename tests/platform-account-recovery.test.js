@@ -99,7 +99,7 @@ test("server verifies real HS256 session signatures and trusted Supabase claims"
   await assert.rejects(() => verifySupabaseAccessToken(expiredToken, env), /claims are invalid or expired/);
   await assert.rejects(() => verifySupabaseAccessToken(wrongAudienceToken, env), /claims are invalid or expired/);
   await assert.rejects(() => verifySupabaseAccessToken(wrongIssuerToken, env), /claims are invalid or expired/);
-  await assert.rejects(() => verifySupabaseAccessToken(await makeToken(), { ...env, SUPABASE_JWT_SECRET: "wrong-secret" }), /signature is invalid/);
+  await assert.rejects(() => verifySupabaseAccessToken(token, { ...env, SUPABASE_JWT_SECRET: "wrong-secret" }), /signature is invalid/);
   await assert.rejects(() => verifySupabaseAccessToken("not-a-jwt", env), /Invalid platform session token/);
 });
 
