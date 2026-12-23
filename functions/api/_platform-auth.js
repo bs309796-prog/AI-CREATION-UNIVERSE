@@ -1,5 +1,4 @@
-let cachedJwks = null;
-let cachedJwksAt = 0;
+const jwksCache = new Map();
 
 function authError(message, status = 401) {
   return Object.assign(new Error(message), { status });
@@ -18,7 +17,8 @@ function encodePart(value) {
   return new TextEncoder().encode(value);
 }
 async function loadJwks(supabaseUrl) {
-  if (cachedJwks && Date.now() - cachedJwksAt < 5 * 60 * 1000) return cachedJwks;
+  const cached = jwksCache.get(supabaseUrl);
+  if (cached && Date.now() - cached.cachedAt < 5 * 60 * 1000) return cached.keys;
   const response = await fetch(supabaseUrl.replace(/\/$/, "") + "/auth/v1/.well-known/jwks.json", {
     headers: { Accept: "application/json" },
     cf: { cacheTtl: 300, cacheEverything: true }
@@ -26,9 +26,8 @@ async function loadJwks(supabaseUrl) {
   if (!response.ok) throw authError("Platform identity provider is unavailable.", 503);
   const data = await response.json();
   if (!Array.isArray(data.keys) || !data.keys.length) throw authError("Platform identity keys are unavailable.", 503);
-  cachedJwks = data.keys;
-  cachedJwksAt = Date.now();
-  return cachedJwks;
+  jwksCache.set(supabaseUrl, { keys: data.keys, cachedAt: Date.now() });
+  return data.keys;
 }
 
 export async function verifySupabaseAccessToken(token, env) {
@@ -73,13 +72,14 @@ export async function verifySupabaseAccessToken(token, env) {
   const now = Math.floor(Date.now() / 1000);
   if (claims.iss !== expectedIssuer || !audience.includes("authenticated") ||
       claims.role !== "authenticated" || !Number.isFinite(claims.exp) || claims.exp <= now ||
-      !/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(claims.sub || ""))) {
+      (claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > now)) ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(claims.sub || ""))) {
     throw authError("Platform session claims are invalid or expired.", 401);
   }
   return {
     id: claims.sub,
     email: typeof claims.email === "string" ? claims.email.slice(0, 254).toLowerCase() : "",
-    emailVerified: Boolean(claims.email_confirmed_at || claims.email_verified),
+    emailVerified: Boolean(claims.email_confirmed_at) || claims.email_verified === true,
     role: claims.role,
     userMetadata: claims.user_metadata && typeof claims.user_metadata === "object" ? claims.user_metadata : {}
   };
