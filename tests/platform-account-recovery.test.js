@@ -96,9 +96,15 @@ test("server verifies real HS256 session signatures and trusted Supabase claims"
   const expiredToken = await makeToken({ exp: Math.floor(Date.now() / 1000) - 1 });
   const wrongAudienceToken = await makeToken({ aud: "anon" });
   const wrongIssuerToken = await makeToken({ iss: "https://attacker.invalid/auth/v1" });
+  const notYetValidToken = await makeToken({ nbf: Math.floor(Date.now() / 1000) + 600 });
+  const malformedSubjectToken = await makeToken({ sub: "not-a-uuid-but-long-enough-to-look-valid" });
+  const unverifiedEmailToken = await makeToken({ email_verified: "false", email_confirmed_at: null });
   await assert.rejects(() => verifySupabaseAccessToken(expiredToken, env), /claims are invalid or expired/);
   await assert.rejects(() => verifySupabaseAccessToken(wrongAudienceToken, env), /claims are invalid or expired/);
   await assert.rejects(() => verifySupabaseAccessToken(wrongIssuerToken, env), /claims are invalid or expired/);
+  await assert.rejects(() => verifySupabaseAccessToken(notYetValidToken, env), /claims are invalid or expired/);
+  await assert.rejects(() => verifySupabaseAccessToken(malformedSubjectToken, env), /claims are invalid or expired/);
+  assert.equal((await verifySupabaseAccessToken(unverifiedEmailToken, env)).emailVerified, false);
   await assert.rejects(() => verifySupabaseAccessToken(token, { ...env, SUPABASE_JWT_SECRET: "wrong-secret" }), /signature is invalid/);
   await assert.rejects(() => verifySupabaseAccessToken("not-a-jwt", env), /Invalid platform session token/);
 });
