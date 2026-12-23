@@ -327,3 +327,27 @@ test("owner inbox rejects invalid pagination cursors", async () => {
     assert.equal(response.status, 400);
   }
 });
+
+test("Owner Inbox routes expose no cross-origin CORS and still require owner authentication", async () => {
+  const { db, owners, messages } = makeDb();
+  const claim = await claimInbox({
+    request: request("https://example.test/api/contact-inbox/claim", { projectId: PROJECT_ID, siteName: "Demo" }, {
+      Origin: "https://attacker.example"
+    }),
+    env: { DB: db }
+  });
+  assert.equal(claim.status, 400);
+  assert.equal(claim.headers.get("Access-Control-Allow-Origin"), null);
+
+  const inbox = await loadInbox({
+    request: request("https://example.test/api/contact-inbox/messages", { projectId: PROJECT_ID }, {
+      Origin: "https://attacker.example",
+      Authorization: "Bearer invalid-owner-key"
+    }),
+    env: { DB: db }
+  });
+  assert.equal(inbox.status, 401);
+  assert.equal(inbox.headers.get("Access-Control-Allow-Origin"), null);
+  assert.equal(owners.size, 0);
+  assert.equal(messages.size, 0);
+});
