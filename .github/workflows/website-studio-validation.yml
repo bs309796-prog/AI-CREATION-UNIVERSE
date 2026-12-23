@@ -11,12 +11,14 @@ on:
       - ws-micro-132-store-origin-allowlist
       - ws-micro-133-origin-mutation-guard
       - ws-micro-134-store-tenant-read-isolation
+      - ws-micro-139-cloud-directory-identity
       - ws-micro-135-store-owner-auth-guard
       - ws-micro-136-local-recovery-roundtrip
       - ws-micro-135-store-owner-auth-guard
       - ws-micro-136-local-recovery-roundtrip
       - ws-micro-137-cloud-save-load-owner-key
       - ws-micro-138-cloud-lifecycle-owner-guard
+      - ws-micro-139-cloud-directory-identity
   pull_request:
     branches:
       - main
