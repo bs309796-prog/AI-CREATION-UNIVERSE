@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { Buffer } from "node:buffer";
 import { onRequestGet, onRequestPost, onRequestOptions } from "../functions/api/website-store.js";
 import { buildStoreOrderConfirmationEmail, buildStoreOrderStatusEmail } from "../functions/_store-order-email.js";
 import { preparePaymentWebhookEventInsert, verifyPaymentWebhookSignature } from "../functions/_store-payment-webhook.js";
@@ -11,14 +12,34 @@ async function hash(value) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
 }
-function req(body, origin = "") {
+function req(body, origin = "", authorization = "") {
   const headers = { "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.10" };
   if (origin) headers.Origin = origin;
+  if (authorization) headers.Authorization = authorization;
   return new Request("https://builder.example/api/website-store", {
     method: "POST", headers, body: JSON.stringify(body)
   });
 }
-function mock(ownerHash, verifiedOrigin = "") {
+
+async function platformToken(userId, secret, issuerBase = "https://auth.example") {
+  const encode = value => Buffer.from(value).toString("base64url");
+  const header = encode(JSON.stringify({ alg: "HS256", typ: "JWT" }));
+  const claims = encode(JSON.stringify({
+    iss: issuerBase + "/auth/v1",
+    aud: "authenticated",
+    role: "authenticated",
+    sub: userId,
+    email: "owner@example.com",
+    email_verified: true,
+    exp: Math.floor(Date.now() / 1000) + 300
+  }));
+  const signingInput = header + "." + claims;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(signingInput));
+  return signingInput + "." + Buffer.from(signature).toString("base64url");
+}
+
+function mock(ownerHash, verifiedOrigin = "", ownerUserId = null) {
   const products = [], categories = [], orders = [], orderItems = [], settingsByProject = {}, queries = [];
   let settings = { store_name: "Demo Store", currency: "INR", cod_enabled: 1, shipping_fee_minor: 500, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0, low_stock_threshold: 5, terms_url: "", privacy_policy_url: "", shipping_policy_url: "", returns_policy_url: "" };
   let batchQueue = Promise.resolve();
@@ -44,7 +65,7 @@ function mock(ownerHash, verifiedOrigin = "") {
                 return verifiedOrigin && verifiedOrigin === values[1] ? { hostname: verifiedOrigin } : null;
               }
               if (query.includes("FROM website_site_domains")) return null;
-              if (query.includes("SELECT owner_key_hash")) return { owner_key_hash: ownerHash };
+              if (query.includes("SELECT owner_key_hash")) return { owner_key_hash: ownerHash, owner_user_id: ownerUserId };
               if (query.includes("SELECT * FROM website_store_products WHERE project_id=? AND slug=?")) return products.find(item => item.project_id === values[0] && item.slug === values[1] && item.is_active === 1) || null;
               if (query.includes("SELECT currency,cod_enabled")) return settings;
               if (query.includes("SELECT store_name,currency")) return settingsByProject[values[0]] || settings;
@@ -1412,4 +1433,41 @@ test("public Store reads isolate products, categories, product detail and settin
   });
   assert.equal(foreignProduct.status, 404);
   assert.equal((await foreignProduct.json()).success, false);
+});
+
+
+test("every owner-only Store action rejects requests without Owner Key or platform owner session", async () => {
+  const ownerActions = [
+    "get_settings", "update_settings", "list_products", "list_categories",
+    "create_category", "update_category", "delete_category", "create_product",
+    "update_product", "archive_product", "list_orders", "update_order_status",
+    "mark_order_paid"
+  ];
+  for (const action of ownerActions) {
+    const db = mock(null);
+    const beforeSettings = structuredClone(db.settings);
+    const response = await onRequestPost({
+      request: req({ projectId: PROJECT, action }),
+      env: { DB: db }
+    });
+    assert.equal(response.status, 401, action);
+    assert.deepEqual(db.products, [], action);
+    assert.deepEqual(db.categories, [], action);
+    assert.deepEqual(db.orders, [], action);
+    assert.deepEqual(db.orderItems, [], action);
+    assert.deepEqual(db.settings, beforeSettings, action);
+  }
+});
+
+test("a verified platform account linked as the website owner can use owner Store actions without an Owner Key", async () => {
+  const userId = "423e4567-e89b-42d3-a456-426614174000";
+  const secret = "test-only-platform-jwt-secret-with-sufficient-entropy";
+  const token = await platformToken(userId, secret);
+  const db = mock(null, "", userId);
+  const response = await onRequestPost({
+    request: req({ projectId: PROJECT, action: "list_products" }, "", "Bearer " + token),
+    env: { DB: db, SUPABASE_URL: "https://auth.example", SUPABASE_JWT_SECRET: secret }
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual((await response.json()).products, []);
 });
