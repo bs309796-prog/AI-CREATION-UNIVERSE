@@ -3993,3 +3993,10 @@ At the end of every session append:
 - Exact tested code HEAD `6b7a7dedd459a657dc5bc9871d14cb9af1b784e6`; GitHub Actions runs `51367717743` and `51367753700`, SUCCESS; regression tests, Vite production build and Chromium keyboard/focus-order verification passed. Cloudflare Pages Preview deployment SUCCESS: https://3cafe9f4.ai-creation-universe.pages.dev (branch preview https://ws-micro-131-tax-invoice-con.ai-creation-universe.pages.dev). Workflow Preview smoke-test step was skipped, so it is not claimed as passed.
 - No tax provider, API, invoice, paid service, legal-compliance claim, Production merge/deploy, or Nexus change.
 - **Last sequentially completed:** `WS-MICRO-131`; **next active:** `WS-MICRO-132` — next unchecked item in the canonical master plan.
+
+## WS-MICRO-135 VERIFIED COMPLETE — 2026-12-23
+- Verified all 13 owner-only Store actions reject requests without a valid Owner Key or linked platform-owner session; regression fixtures confirm no product/category/order/order-item/settings mutation on rejection.
+- Verified an unrelated signed platform account is rejected and the project-linked owner account is accepted without an Owner Key. Public customer checkout remains a separate public action.
+- Exact tested code HEAD 34d038b132cc7313d242987da59a92d5bd0215de; Actions runs 51372958941 and 51372933290, SUCCESS; regression tests, Vite production build and Chromium keyboard/focus-order checks passed. Cloudflare Pages Preview deployed at https://c78cc9bc.ai-creation-universe.pages.dev; optional Preview smoke was skipped and is not claimed as passed.
+- PR #25 remains OPEN/DRAFT/UNMERGED. No Production/main merge/deploy, D1 write, paid service or Nexus change.
+- **Last sequentially completed:** WS-MICRO-135; **next active:** WS-MICRO-136 — verify local save/load/recovery and JSON backup restore.
