@@ -19,7 +19,7 @@ function req(body, origin = "") {
   });
 }
 function mock(ownerHash, verifiedOrigin = "") {
-  const products = [], categories = [], orders = [], orderItems = [];
+  const products = [], categories = [], orders = [], orderItems = [], settingsByProject = {}, queries = [];
   let settings = { store_name: "Demo Store", currency: "INR", cod_enabled: 1, shipping_fee_minor: 500, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0, low_stock_threshold: 5, terms_url: "", privacy_policy_url: "", shipping_policy_url: "", returns_policy_url: "" };
   let batchQueue = Promise.resolve();
   const db = {
@@ -31,8 +31,11 @@ function mock(ownerHash, verifiedOrigin = "") {
     },
     get settings() { return settings; },
     set settings(value) { settings = value; },
+    settingsByProject,
+    queries,
     prepare(sql) {
       const query = sql.replace(/\s+/g, " ").trim();
+      queries.push(query);
       return {
         bind(...values) {
           return {
@@ -44,7 +47,7 @@ function mock(ownerHash, verifiedOrigin = "") {
               if (query.includes("SELECT owner_key_hash")) return { owner_key_hash: ownerHash };
               if (query.includes("SELECT * FROM website_store_products WHERE project_id=? AND slug=?")) return products.find(item => item.project_id === values[0] && item.slug === values[1] && item.is_active === 1) || null;
               if (query.includes("SELECT currency,cod_enabled")) return settings;
-              if (query.includes("SELECT store_name,currency")) return settings;
+              if (query.includes("SELECT store_name,currency")) return settingsByProject[values[0]] || settings;
               if (query.includes("SELECT low_stock_threshold,terms_url")) return settings;
               if (query.includes("INSERT INTO website_store_order_rate_limits")) return { attempt_count: 1 };
               if (query.includes("SELECT id,project_id,sku,name,price_minor")) {
@@ -1346,4 +1349,67 @@ test("unregistered external origins fail closed before order creation or stock m
     assert.equal(db.orderItems.length, 0, origin);
     assert.equal(db.products[0].inventory_quantity, 4, origin);
   }
+});
+
+
+test("public Store reads isolate products, categories, product detail and settings by tenant", async () => {
+  const otherProject = "223e4567-e89b-42d3-a456-426614174000";
+  const db = mock(null);
+  db.settingsByProject[PROJECT] = {
+    store_name: "Tenant A Public Store",
+    currency: "INR",
+    cod_enabled: 1,
+    shipping_fee_minor: 250,
+    tax_rate_bps: 0,
+    tax_label: "Tax A",
+    tax_shipping_enabled: 0,
+    terms_url: "",
+    privacy_policy_url: "",
+    shipping_policy_url: "",
+    returns_policy_url: ""
+  };
+  db.settingsByProject[otherProject] = {
+    store_name: "TENANT B PRIVATE STORE",
+    currency: "USD",
+    cod_enabled: 0,
+    shipping_fee_minor: 99999,
+    tax_rate_bps: 850,
+    tax_label: "PRIVATE TAX B",
+    tax_shipping_enabled: 1,
+    terms_url: "https://tenant-b.example/terms",
+    privacy_policy_url: "https://tenant-b.example/privacy",
+    shipping_policy_url: "",
+    returns_policy_url: ""
+  };
+  db.categories.push(
+    { id: "category-a", project_id: PROJECT, name: "Tenant A Category", slug: "tenant-a" },
+    { id: "category-b", project_id: otherProject, name: "TENANT B SECRET CATEGORY", slug: "tenant-b" }
+  );
+  db.products.push(
+    { id: "product-a-001", project_id: PROJECT, category_id: "category-a", sku: "A-001", slug: "tenant-a-item", name: "Tenant A Product", description: "Public A", image_url: "", price_minor: 1500, currency: "INR", inventory_quantity: 3, is_active: 1 },
+    { id: "product-b-001", project_id: otherProject, category_id: "category-b", sku: "B-SECRET", slug: "tenant-b-secret-item", name: "TENANT B PRIVATE PRODUCT", description: "Confidential B data", image_url: "", price_minor: 999999, currency: "USD", inventory_quantity: 77, is_active: 1 }
+  );
+
+  const listing = await onRequestGet({
+    request: new Request("https://builder.example/api/website-store?projectId=" + PROJECT),
+    env: { DB: db }
+  });
+  assert.equal(listing.status, 200);
+  const publicData = await listing.json();
+  assert.deepEqual(publicData.products.map(item => item.id), ["product-a-001"]);
+  assert.deepEqual(publicData.categories.map(item => item.id), ["category-a"]);
+  assert.equal(publicData.settings.store_name, "Tenant A Public Store");
+  assert.equal(publicData.settings.currency, "INR");
+  assert.doesNotMatch(JSON.stringify(publicData), /TENANT B|PRIVATE|tenant-b\.example|product-b-001|category-b/);
+  assert.ok(db.queries.some(query => query === "SELECT * FROM website_store_products WHERE project_id=? AND is_active=1 ORDER BY updated_at DESC LIMIT 100"));
+  assert.ok(db.queries.some(query => query === "SELECT id,name,slug,created_at FROM website_store_categories WHERE project_id=? ORDER BY name LIMIT 100"));
+  assert.ok(db.queries.some(query => query.includes("FROM website_store_settings WHERE project_id=? LIMIT 1")));
+  assert.ok(db.queries.every(query => !/FROM website_store_(?:products|categories|settings)/.test(query) || query.includes("WHERE project_id=?")));
+
+  const foreignProduct = await onRequestGet({
+    request: new Request("https://builder.example/api/website-store?projectId=" + PROJECT + "&productSlug=tenant-b-secret-item"),
+    env: { DB: db }
+  });
+  assert.equal(foreignProduct.status, 404);
+  assert.equal((await foreignProduct.json()).success, false);
 });
