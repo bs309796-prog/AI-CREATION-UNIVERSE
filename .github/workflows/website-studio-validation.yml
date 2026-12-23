@@ -7,12 +7,14 @@ on:
       - website-studio-generation-quotas
       - website-studio-step1-editor-accessibility
       - ws-micro-130-shipping-carrier-contract
+      - ws-micro-131-tax-invoice-contract
   pull_request:
     branches:
       - main
       - website-studio-completion
       - website-studio-generation-quotas
       - website-studio-step1-editor-accessibility
+      - ws-micro-130-shipping-carrier-contract
 
 permissions:
   contents: read

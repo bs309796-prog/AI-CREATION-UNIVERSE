@@ -1240,3 +1240,27 @@ test("Dormant carrier specification defines provider, idempotency, failure, trac
   assert.match(spec, /separate explicit owner approval/);
   assert.doesNotMatch(api, /createShipment|quoteShipment|carrier_webhook|book_carrier_label/);
 });
+
+
+test("Tax and invoice contract defines jurisdiction, GST, immutable documents and dormant failure boundaries", async () => {
+  const spec = await readFile(new URL("../docs/WEBSITE-STUDIO-PAYMENT-GATEWAY-DORMANT-SPEC.md", import.meta.url), "utf8");
+  const api = await readFile(new URL("../functions/api/website-store.js", import.meta.url), "utf8");
+  const migration = await readFile(new URL("../migrations/0017_website_store_tax_settings.sql", import.meta.url), "utf8");
+  assert.match(spec, /Jurisdiction-aware tax and invoice contract — design only/);
+  assert.match(spec, /validated transaction facts and effective-dated rules/);
+  assert.match(spec, /HSN\/SAC/);
+  assert.match(spec, /CGST\/SGST\/IGST/);
+  assert.match(spec, /Intra-State versus inter-State treatment/);
+  assert.match(spec, /unique, non-reusable number/);
+  assert.match(spec, /immutable order-time snapshot/);
+  assert.match(spec, /credit notes, debit notes/);
+  assert.match(spec, /currency-aware/);
+  assert.match(spec, /calculation_mismatch/);
+  assert.match(spec, /invoice_number_conflict/);
+  assert.match(spec, /reconciliation_required/);
+  assert.match(spec, /not promoted to a verified tax engine/);
+  assert.match(spec, /No new migration, D1 write, provider account/);
+  assert.doesNotMatch(api, /resolveJurisdiction|calculateTax|issueTaxInvoice|createTaxInvoice|tax_invoice/);
+  assert.match(api, /tax_rate_bps/);
+  assert.doesNotMatch(migration, /GSTIN|invoice_number|jurisdiction_id/i);
+});

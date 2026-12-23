@@ -2581,3 +2581,19 @@ Source commit 426abde7bcd74bab15037fabb9724c77175b7af3; test commit 3677afa9bdc7
 - Regression guard confirms no refund/dispute/payment API, schema migration or money movement was introduced.
 - Exact tested code HEAD `bba0f95c8910fc1fac1d9e4f67372161f125f72a`; Actions #3553 / `51004517910`, SUCCESS; 936/936 tests, Vite build, Chromium keyboard/focus verification and protected Preview smoke passed; isolated Preview D1 health HTTP 200. No provider connection, credentials or transactions.
 - Last sequentially completed: `WS-MICRO-129`; next: `WS-MICRO-130` — specify shipping/carrier integration contract and failure states. No Production/main or Nexus changes.
+
+
+## WS-MICRO-130 VERIFIED COMPLETE — 2026-12-23
+- Added section 9 to the dormant payment-gateway specification defining the provider-neutral shipping/carrier adapter boundary, normalized quote/shipment records, order/COD/stock invariants, idempotency, bounded retries, timeout reconciliation, failure states, tracking-webhook verification/replay protection, privacy and explicit owner-approval gates.
+- Added regression coverage proving the carrier contract remains design-only and no active carrier function/route is present. No carrier was selected or connected; no API/webhook, label, pickup, shipping charge, paid service or external carrier request was activated.
+- Exact validated branch head `8309533fe72922a5cc89346ce3957185c8e1d02a`; Actions #3558 / `51367717743` and #3559 / `51367753700` on the stacked Step 131 head `6b7a7dedd459a657dc5bc9871d14cb9af1b784e6`, SUCCESS; 938/938 tests, Vite build and Chromium keyboard/focus verification passed. The earlier Step 130 Pages Preview deployment `036b72d1-b7b8-4100-85e4-8f5ed435df36` completed successfully. The Step 131 workflow's Preview smoke step is skipped by its branch condition; no new runtime claim is made.
+- PR #19 remains OPEN/DRAFT/UNMERGED; Step 131 is stacked in PR #20. No Production/main merge/deploy, carrier activation, billable service or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-130`; **next active:** `WS-MICRO-131` — jurisdiction-aware tax and invoice requirements.
+
+
+## WS-MICRO-131 VERIFIED COMPLETE — 2026-12-23
+- Added section 10 to the dormant integration specification defining jurisdiction/effective-dated tax determination, product tax classification, India GST data requirements (GSTIN, place of supply, HSN/SAC and CGST/SGST/IGST components), immutable order-time tax/invoice snapshots, concurrency-safe invoice numbering, credit/debit-note adjustments, currency-aware precision, reconciliation, privacy and normalized failure states.
+- Explicitly distinguished current configurable flat-rate tax settings from a verified tax engine. No legal-compliance claim or tax rate was prescribed. No tax provider, jurisdiction resolver, invoice generator, tax API, migration, D1 write, credential, account, invoice issuance, filing or live/sandbox tax request was added.
+- Added regression assertions proving the requirements are documented and remain dormant; current COD/manual tax behavior is unchanged. Exact validated head `6b7a7dedd459a657dc5bc9871d14cb9af1b784e6`; Actions #3558 / `51367717743` and #3559 / `51367753700`, SUCCESS; 938/938 tests, 0 failures, 0 skipped; Vite production build passed; Chromium browser acceptance passed including real Tab traversal, keyboard focus order, mobile/touch and responsive checks. Cloudflare Pages Preview build was still in progress at checkpoint; Preview smoke is not required for this documentation-only step and was skipped by the workflow condition.
+- PR #20 `[Draft] WS-MICRO-131: dormant jurisdiction-aware tax and invoice contract` is OPEN/DRAFT/UNMERGED, stacked on Step 130 branch. No Production/main merge/deploy, paid service, tax activation or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-131`; **next active:** `WS-MICRO-132` — verify Store API origin allowlist across GET/POST/OPTIONS/contact routes.
