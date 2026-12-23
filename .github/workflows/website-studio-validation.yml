@@ -19,6 +19,7 @@ on:
       - ws-micro-137-cloud-save-load-owner-key
       - ws-micro-138-cloud-lifecycle-owner-guard
       - ws-micro-139-cloud-directory-identity
+      - ws-micro-140-account-session-recovery
   pull_request:
     branches:
       - main
