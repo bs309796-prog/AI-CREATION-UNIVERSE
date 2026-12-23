@@ -5091,7 +5091,7 @@ export default function WebsiteStudio({ onBack }) {
           <h3 style={{ margin: 0 }}>My Cloud Projects on This Device</h3>
           <button style={buttonStyle} onClick={() => setShowCloudProjects(false)}>Close</button>
         </div>
-        <p style={{ fontSize: 13 }}>This private device-only list remembers the cloud projects and Owner Keys available in this browser. It is not an account-wide list and does not sync to other devices. Keep your private JSON backups safe.</p>
+        <p style={{ fontSize: 13 }}>This private device-only list remembers cloud project IDs and display details only. Owner Keys are never stored in this directory; verify the original key again after a new browser session. This is not an account-wide list and does not sync to other devices. Keep your private JSON backups safe.</p>
         {cloudProjects.length ? cloudProjects.map(entry => (
           <div key={entry.projectId} style={{ padding: 10, marginTop: 8, border: "1px solid #64748b", borderRadius: 9 }}>
             <strong>{entry.projectName}</strong>
