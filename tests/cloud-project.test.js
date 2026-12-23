@@ -1129,3 +1129,82 @@ test("cloud save/load round-trip requires the exact Owner Key and rejects an una
   assert.deepEqual(versions.get(PROJECT_ID), beforeVersions);
   assert.deepEqual(contactOwners.get(PROJECT_ID), beforeInboxOwner);
 });
+
+
+test("cloud lifecycle rename, history, restore and delete require the matching project's Owner Key", async () => {
+  const { db, projects, versions, contactOwners } = makeDatabase();
+  const duplicateId = "323e4567-e89b-42d3-a456-426614174000";
+  const duplicateOwnerKey = "ABCDEFGH1234567890ZYXWVUTSRQPONMLKJIHGFEDCBA";
+  const firstProject = { ...PROJECT, name: "Original cloud project" };
+  const firstSave = await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, projectName: firstProject.name, project: firstProject }),
+    env: { DB: db }
+  });
+  assert.equal(firstSave.status, 201);
+  const secondProject = { ...PROJECT, name: "Second cloud version" };
+  const secondSave = await onRequestPost({
+    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: secondProject }),
+    env: { DB: db }
+  });
+  assert.equal(secondSave.status, 200);
+
+  const duplicateProject = {
+    ...PROJECT,
+    projectId: duplicateId,
+    ownerKey: duplicateOwnerKey,
+    name: "Independent duplicate"
+  };
+  const duplicateSave = await onRequestPost({
+    request: makeRequest({ action: "save", projectId: duplicateId, ownerKey: duplicateOwnerKey, project: duplicateProject }),
+    env: { DB: db }
+  });
+  assert.equal(duplicateSave.status, 201);
+  assert.notEqual(projects.get(PROJECT_ID).owner_key_hash, projects.get(duplicateId).owner_key_hash);
+  assert.equal(versions.get(duplicateId).length, 1);
+  assert.equal(contactOwners.has(duplicateId), true);
+
+  const originalBefore = structuredClone(projects.get(PROJECT_ID));
+  const originalVersionsBefore = structuredClone(versions.get(PROJECT_ID));
+  const originalOwnerBefore = structuredClone(contactOwners.get(PROJECT_ID));
+  const duplicateBefore = structuredClone(projects.get(duplicateId));
+  const duplicateVersionsBefore = structuredClone(versions.get(duplicateId));
+  const duplicateOwnerBefore = structuredClone(contactOwners.get(duplicateId));
+
+  for (const payload of [
+    { action: "history", projectId: PROJECT_ID },
+    { action: "restore", projectId: PROJECT_ID, version: 1 },
+    { action: "rename", projectId: PROJECT_ID, projectName: "Unauthorized rename" },
+    { action: "delete", projectId: PROJECT_ID },
+    { action: "rename", projectId: duplicateId, projectName: "Cross-project rename" },
+    { action: "delete", projectId: duplicateId }
+  ]) {
+    const response = await onRequestPost({
+      request: makeRequest({ ...payload, ownerKey: "Z".repeat(48) }),
+      env: { DB: db }
+    });
+    assert.equal(response.status, 401, `${payload.action} for ${payload.projectId} must reject an incorrect Owner Key`);
+    assert.equal((await response.json()).success, false);
+  }
+
+  assert.deepEqual(projects.get(PROJECT_ID), originalBefore);
+  assert.deepEqual(versions.get(PROJECT_ID), originalVersionsBefore);
+  assert.deepEqual(contactOwners.get(PROJECT_ID), originalOwnerBefore);
+  assert.deepEqual(projects.get(duplicateId), duplicateBefore);
+  assert.deepEqual(versions.get(duplicateId), duplicateVersionsBefore);
+  assert.deepEqual(contactOwners.get(duplicateId), duplicateOwnerBefore);
+
+  const renamed = await onRequestPost({
+    request: makeRequest({ action: "rename", projectId: duplicateId, ownerKey: duplicateOwnerKey, projectName: "Owner renamed duplicate" }),
+    env: { DB: db }
+  });
+  assert.equal(renamed.status, 200);
+  assert.equal(projects.get(duplicateId).project_name, "Owner renamed duplicate");
+
+  const restored = await onRequestPost({
+    request: makeRequest({ action: "restore", projectId: PROJECT_ID, ownerKey: OWNER_KEY, version: 1 }),
+    env: { DB: db }
+  });
+  assert.equal(restored.status, 200);
+  assert.equal((await restored.json()).version, 3);
+  assert.equal(projects.get(PROJECT_ID).current_version, 3);
+});
