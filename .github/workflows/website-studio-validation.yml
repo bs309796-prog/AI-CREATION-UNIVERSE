@@ -11,6 +11,7 @@ on:
       - ws-micro-132-store-origin-allowlist
       - ws-micro-133-origin-mutation-guard
       - ws-micro-134-store-tenant-read-isolation
+      - ws-micro-135-store-owner-auth-guard
   pull_request:
     branches:
       - main
@@ -21,6 +22,7 @@ on:
       - ws-micro-131-tax-invoice-contract
       - ws-micro-132-store-origin-allowlist
       - ws-micro-133-origin-mutation-guard
+      - ws-micro-134-store-tenant-read-isolation
 
 permissions:
   contents: read
