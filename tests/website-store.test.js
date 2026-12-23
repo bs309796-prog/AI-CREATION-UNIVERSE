@@ -1223,3 +1223,20 @@ test("Webhook replay ledger migration is dormant and payment API has no active w
   assert.ok(spec.includes("different digest as a security anomaly"));
   assert.ok(spec.includes("atomically"));
 });
+
+
+test("Dormant carrier specification defines provider, idempotency, failure, tracking and privacy boundaries without activation", async () => {
+  const spec = await readFile(new URL("../docs/WEBSITE-STUDIO-PAYMENT-GATEWAY-DORMANT-SPEC.md", import.meta.url), "utf8");
+  const api = await readFile(new URL("../functions/api/website-store.js", import.meta.url), "utf8");
+  assert.match(spec, /Future shipping and carrier integration contract — design only/);
+  assert.match(spec, /quoteShipment\(input\)[\s\S]*?createShipment\(input, idempotencyKey\)[\s\S]*?getShipment\(providerShipmentId\)[\s\S]*?cancelShipment\(providerShipmentId, idempotencyKey\)/);
+  assert.match(spec, /stable idempotency key scoped to project, order, operation/);
+  assert.match(spec, /unknown outcome, not as failure/);
+  assert.match(spec, /bounded exponential backoff with jitter/);
+  assert.match(spec, /reconciliation_required/);
+  assert.match(spec, /verify the exact raw request body[\s\S]*?signature/);
+  assert.match(spec, /redact them from routine logs and diagnostics/);
+  assert.match(spec, /no carrier adapter, carrier API route, carrier webhook route, carrier account, credential/);
+  assert.match(spec, /separate explicit owner approval/);
+  assert.doesNotMatch(api, /createShipment|quoteShipment|carrier_webhook|book_carrier_label/);
+});
