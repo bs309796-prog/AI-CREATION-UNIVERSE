@@ -16,6 +16,7 @@ on:
       - ws-micro-135-store-owner-auth-guard
       - ws-micro-136-local-recovery-roundtrip
       - ws-micro-137-cloud-save-load-owner-key
+      - ws-micro-138-cloud-lifecycle-owner-guard
   pull_request:
     branches:
       - main
