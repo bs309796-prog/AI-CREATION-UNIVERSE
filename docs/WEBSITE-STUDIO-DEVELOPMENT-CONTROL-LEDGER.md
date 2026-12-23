@@ -4021,3 +4021,10 @@ At the end of every session append:
 - Vite production build and Chromium keyboard/focus-order verification passed. Cloudflare Pages Preview deployed at `https://b3b2fd38.ai-creation-universe.pages.dev`; branch Preview `https://ws-micro-138-cloud-lifecycle.ai-creation-universe.pages.dev`. Optional Preview smoke skipped; no live D1/customer writes claimed.
 - PR #28 OPEN/DRAFT/UNMERGED; no Production/main merge/deploy, paid service or Nexus change.
 - **Last sequentially completed:** WS-MICRO-138; **next active:** WS-MICRO-139.
+
+
+## WS-MICRO-139 VERIFIED COMPLETE — 2026-12-23
+- Exact tested HEAD `6ca7ac7e9e499dc53316a7bac94bb14cfe416ce0`; Actions run `51378038713` SUCCESS. Cloud project directory normalization/upsert tests passed, including legacy Owner Key stripping, malformed/duplicate Website ID rejection, safe URL filtering and 50-entry cap.
+- Directory persistence now stores only non-secret metadata; Owner Keys remain in the in-memory session vault. Production build and Chromium keyboard/focus-order verification passed. Cloudflare Preview `https://ee0bee0b.ai-creation-universe.pages.dev`; branch Preview `https://ws-micro-139-cloud-directory.ai-creation-universe.pages.dev`. Optional Preview smoke skipped; no live D1/customer writes.
+- PR #31 OPEN/DRAFT/UNMERGED; no Production/main merge/deploy, paid service or Nexus changes.
+- **Last sequentially completed:** WS-MICRO-139; **next active:** WS-MICRO-140.
