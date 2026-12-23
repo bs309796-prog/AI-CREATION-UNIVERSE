@@ -204,7 +204,7 @@
 - [x] WS-MICRO-132 — Verify Store API origin allowlist across GET/POST/OPTIONS/contact routes.
 - [x] WS-MICRO-133 — Verify external unregistered origins fail closed without order/stock mutation.
 - [x] WS-MICRO-134 — Verify public Store reads do not expose another tenant's data.
-- [ ] WS-MICRO-135 — Verify Owner Key/platform account is required for all owner-only Store actions.
+- [x] WS-MICRO-135 — Verify Owner Key/platform account is required for all owner-only Store actions.
 
 ## H. Accounts, cloud projects and credential safety
 
@@ -1362,3 +1362,11 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - Exact tested HEAD `a59532f9649d1cfbfdc4b7873a7a3177e9b9614e`; GitHub Actions runs `51372308308` (push) and `51372323113` (PR), SUCCESS. Regression tests, Vite production build and Chromium keyboard/focus-order verification passed. Cloudflare Pages Preview deployment succeeded at https://e93101bb.ai-creation-universe.pages.dev. Optional Preview smoke step skipped by workflow condition; no live D1/customer data test is claimed.
 - PR #24 `[Draft] WS-MICRO-134: isolate public Store reads by tenant` remains OPEN/DRAFT/UNMERGED, stacked on WS-MICRO-133. No Production/main merge/deploy, D1 write, paid service or Nexus change.
 - **Last sequentially completed:** `WS-MICRO-134`; **next active / unchecked:** `WS-MICRO-135` — verify Owner Key/platform account is required for all owner-only Store actions.
+
+
+### 2026-12-23 — WS-MICRO-135 VERIFIED COMPLETE; WS-MICRO-136 NEXT
+
+- **WS-MICRO-135 — Verify Owner Key/platform account is required for all owner-only Store actions:** Added regression coverage across all 13 owner-only Store actions (settings read/update, product/category CRUD and listing, order listing/status update and mark-paid). Requests with neither a valid Owner Key nor a linked platform-owner session return HTTP 401 and leave products, categories, orders, order items and settings unchanged. A valid signed platform JWT for an unrelated user is rejected; a signed session whose user ID matches the project's owner_user_id is accepted without an Owner Key. Public customer checkout remains a separate unauthenticated action.
+- Exact tested feature-branch HEAD 34d038b132cc7313d242987da59a92d5bd0215de; GitHub Actions runs 51372958941 and 51372933290, SUCCESS; regression tests, Vite production build and Chromium keyboard/focus-order verification passed. Cloudflare Pages Preview deployed successfully at https://c78cc9bc.ai-creation-universe.pages.dev. Optional Preview smoke step skipped by workflow branch condition; no live D1/customer data smoke is claimed.
+- PR #25 [Draft] WS-MICRO-135 remains OPEN/DRAFT/UNMERGED, stacked on WS-MICRO-134. No Production/main merge/deploy, D1 write, paid service or Nexus change.
+- **Last sequentially completed:** WS-MICRO-135; **next active / unchecked:** WS-MICRO-136 — verify local save/load/recovery and JSON backup restore.
