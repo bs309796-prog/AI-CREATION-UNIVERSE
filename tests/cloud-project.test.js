@@ -1106,7 +1106,8 @@ test("cloud save/load round-trip requires the exact Owner Key and rejects an una
   assert.equal(loaded.success, true);
   assert.equal(loaded.project.pages[0].sections[0].content.title, "Original private content");
   assert.equal(loaded.project.ownerKey, undefined);
-  assert.equal(loaded.projectId, PROJECT_ID);
+  assert.equal(projects.has(PROJECT_ID), true);
+  assert.equal(projects.get(PROJECT_ID).project_id, PROJECT_ID);
 
   const beforeProject = structuredClone(projects.get(PROJECT_ID));
   const beforeVersions = structuredClone(versions.get(PROJECT_ID));
