@@ -93,9 +93,12 @@ test("server verifies real HS256 session signatures and trusted Supabase claims"
   assert.equal(user.emailVerified, true);
   assert.equal(user.role, "authenticated");
 
-  await assert.rejects(() => verifySupabaseAccessToken(await makeToken({ exp: Math.floor(Date.now() / 1000) - 1 }), env), /claims are invalid or expired/);
-  await assert.rejects(() => verifySupabaseAccessToken(await makeToken({ aud: "anon" }), env), /claims are invalid or expired/);
-  await assert.rejects(() => verifySupabaseAccessToken(await makeToken({ iss: "https://attacker.invalid/auth/v1" }), env), /claims are invalid or expired/);
+  const expiredToken = await makeToken({ exp: Math.floor(Date.now() / 1000) - 1 });
+  const wrongAudienceToken = await makeToken({ aud: "anon" });
+  const wrongIssuerToken = await makeToken({ iss: "https://attacker.invalid/auth/v1" });
+  await assert.rejects(() => verifySupabaseAccessToken(expiredToken, env), /claims are invalid or expired/);
+  await assert.rejects(() => verifySupabaseAccessToken(wrongAudienceToken, env), /claims are invalid or expired/);
+  await assert.rejects(() => verifySupabaseAccessToken(wrongIssuerToken, env), /claims are invalid or expired/);
   await assert.rejects(() => verifySupabaseAccessToken(await makeToken(), { ...env, SUPABASE_JWT_SECRET: "wrong-secret" }), /signature is invalid/);
   await assert.rejects(() => verifySupabaseAccessToken("not-a-jwt", env), /Invalid platform session token/);
 });
