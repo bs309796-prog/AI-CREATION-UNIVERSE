@@ -1463,6 +1463,13 @@ test("a verified platform account linked as the website owner can use owner Stor
   const userId = "423e4567-e89b-42d3-a456-426614174000";
   const secret = "test-only-platform-jwt-secret-with-sufficient-entropy";
   const token = await platformToken(userId, secret);
+  const unrelatedOwnerDb = mock(null, "", "523e4567-e89b-42d3-a456-426614174000");
+  const unrelatedOwnerResponse = await onRequestPost({
+    request: req({ projectId: PROJECT, action: "list_products" }, "", "Bearer " + token),
+    env: { DB: unrelatedOwnerDb, SUPABASE_URL: "https://auth.example", SUPABASE_JWT_SECRET: secret }
+  });
+  assert.equal(unrelatedOwnerResponse.status, 401);
+
   const db = mock(null, "", userId);
   const response = await onRequestPost({
     request: req({ projectId: PROJECT, action: "list_products" }, "", "Bearer " + token),
