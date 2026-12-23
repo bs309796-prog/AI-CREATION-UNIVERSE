@@ -4000,3 +4000,10 @@ At the end of every session append:
 - Added route matrix/security rationale in `docs/WEBSITE-STUDIO-STORE-ORIGIN-ALLOWLIST-AUDIT.md` and regression tests. Exact tested HEAD `8176aa005a595cbdaad29feaf7f8c14d539da035`; Actions runs `51369271829` and `51369254742`, SUCCESS; regression tests, Vite build and Chromium keyboard/focus checks passed. Cloudflare Pages Preview deployed successfully at https://4b808954.ai-creation-universe.pages.dev. Optional Preview smoke step was skipped by its branch condition.
 - PR #21 remains OPEN/DRAFT/UNMERGED. No Production/main merge/deploy, D1 write, real contact submission, inbox mutation, paid service or Nexus change.
 - **Last sequentially completed:** `WS-MICRO-132`; **next active:** `WS-MICRO-133` — verify external unregistered origins fail closed without order/stock mutation.
+
+
+## WS-MICRO-133 VERIFIED COMPLETE — 2026-12-23
+- Added regression coverage for unregistered HTTPS hostname, HTTP origin and non-standard HTTPS port against public Store COD checkout. Every request is rejected with HTTP 403 before any order/order-item insert or inventory decrement; isolated synthetic product stock remains 4. No live order or production data is used.
+- Audit: `docs/WEBSITE-STUDIO-UNREGISTERED-ORIGIN-MUTATION-GUARD.md`. Exact tested code HEAD `9299f7ed97c29d37cad71c4f71b841d673bf5472`; GitHub Actions runs `51370444257` (push) and `51370601437` (PR), SUCCESS; regression tests, Vite production build and Chromium keyboard/focus verification passed. Cloudflare Pages Preview deployed successfully: https://c85b8c6e.ai-creation-universe.pages.dev. Optional Preview smoke step was skipped by workflow branch condition.
+- PR #22 remains OPEN/DRAFT/UNMERGED, stacked on WS-MICRO-132. No Production/main merge/deploy, D1 write, real order, stock mutation, external service call, paid service or Nexus change.
+- **Last sequentially completed:** `WS-MICRO-133`; **next active:** `WS-MICRO-134` — verify public Store reads do not expose another tenant's data.
