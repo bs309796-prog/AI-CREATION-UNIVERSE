@@ -9,6 +9,11 @@ export async function verifyWebsitePublicOrigin(request, env, projectId) {
   try {
     if (parsed.origin === new URL(request.url).origin) return { allowed: true, origin: parsed.origin };
   } catch { return { allowed: false, origin: "" }; }
+  // Cross-origin website access is HTTPS-only and must use the standard HTTPS port.
+  // Same-origin HTTP remains available for local development and same-origin tooling.
+  if (parsed.protocol !== "https:" || (parsed.port && parsed.port !== "443")) {
+    return { allowed: false, origin: "" };
+  }
   if (!env?.DB || !/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(String(projectId || ""))) {
     return { allowed: false, origin: "" };
   }
