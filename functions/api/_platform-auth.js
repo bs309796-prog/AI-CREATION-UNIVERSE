@@ -98,6 +98,8 @@ export function publicPlatformAuthConfig(env) {
   const anonKey = String(env?.SUPABASE_ANON_KEY || "");
   return {
     configured: Boolean(url && anonKey),
+    hasSupabaseUrl: Boolean(url),
+    hasSupabaseAnonKey: Boolean(anonKey),
     supabaseUrl: url && anonKey ? url : "",
     supabaseAnonKey: url && anonKey ? anonKey : ""
   };
