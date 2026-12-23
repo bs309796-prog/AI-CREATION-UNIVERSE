@@ -330,3 +330,17 @@ test("POST enforces the contact body limit while streaming without Content-Lengt
   assert.equal(response.status, 413);
   assert.equal(calls.length, 0);
 });
+
+test("contact health GET and OPTIONS expose only public metadata without credentialed CORS", async () => {
+  const health = await onRequestGet();
+  const data = await health.json();
+  assert.deepEqual(Object.keys(data).sort(), ["message", "status", "success"]);
+  assert.equal(health.headers.get("Access-Control-Allow-Origin"), "*");
+  assert.equal(health.headers.get("Access-Control-Allow-Credentials"), null);
+
+  const preflight = await onRequestOptions();
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get("Access-Control-Allow-Origin"), "*");
+  assert.match(preflight.headers.get("Access-Control-Allow-Methods"), /POST/);
+  assert.equal(preflight.headers.get("Access-Control-Allow-Credentials"), null);
+});

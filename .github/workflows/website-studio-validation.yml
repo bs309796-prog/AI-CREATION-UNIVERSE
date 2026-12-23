@@ -8,6 +8,7 @@ on:
       - website-studio-step1-editor-accessibility
       - ws-micro-130-shipping-carrier-contract
       - ws-micro-131-tax-invoice-contract
+      - ws-micro-132-store-origin-allowlist
   pull_request:
     branches:
       - main
@@ -15,6 +16,7 @@ on:
       - website-studio-generation-quotas
       - website-studio-step1-editor-accessibility
       - ws-micro-130-shipping-carrier-contract
+      - ws-micro-131-tax-invoice-contract
 
 permissions:
   contents: read
