@@ -1347,3 +1347,86 @@ test("unregistered external origins fail closed before order creation or stock m
     assert.equal(db.products[0].inventory_quantity, 4, origin);
   }
 });
+
+
+test("public Store reads isolate products, categories, settings and detail lookups by tenant", async () => {
+  const tenantA = PROJECT;
+  const tenantB = "223e4567-e89b-42d3-a456-426614174000";
+  const origins = new Map([[tenantA, "tenant-a.example"], [tenantB, "tenant-b.example"]]);
+  const productRows = [
+    { id: "tenant-a-product", project_id: tenantA, category_id: "tenant-a-category", sku: "A-1", slug: "a-product", name: "Tenant A Product", description: "A only", image_url: "https://cdn.example/a.png", price_minor: 1000, compare_at_minor: null, currency: "INR", inventory_quantity: 3, is_active: 1, private_owner_key_hash: "TENANT-A-SECRET" },
+    { id: "tenant-b-product", project_id: tenantB, category_id: "tenant-b-category", sku: "B-1", slug: "b-product", name: "Tenant B Product", description: "B only", image_url: "https://cdn.example/b.png", price_minor: 2000, compare_at_minor: null, currency: "USD", inventory_quantity: 9, is_active: 1, private_owner_key_hash: "TENANT-B-SECRET" }
+  ];
+  const categoryRows = [
+    { id: "tenant-a-category", project_id: tenantA, name: "A Category", slug: "a-category", created_at: "2026-01-01" },
+    { id: "tenant-b-category", project_id: tenantB, name: "B Category", slug: "b-category", created_at: "2026-01-02" }
+  ];
+  const settingsRows = new Map([
+    [tenantA, { store_name: "Tenant A Store", currency: "INR", cod_enabled: 1, shipping_fee_minor: 100, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0, terms_url: "/a-terms", privacy_policy_url: "", shipping_policy_url: "", returns_policy_url: "" }],
+    [tenantB, { store_name: "Tenant B Store", currency: "USD", cod_enabled: 0, shipping_fee_minor: 900, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0, terms_url: "/b-terms", privacy_policy_url: "", shipping_policy_url: "", returns_policy_url: "" }]
+  ]);
+  const db = {
+    prepare(sql) {
+      const query = sql.replace(/\\s+/g, " ").trim();
+      return {
+        bind(...values) {
+          return {
+            async first() {
+              if (query.includes("FROM website_published_origins")) {
+                const [projectId, hostname] = values;
+                return origins.get(projectId) === hostname ? { hostname } : null;
+              }
+              if (query.includes("FROM website_site_domains")) return null;
+              if (query.includes("SELECT * FROM website_store_products WHERE project_id=? AND slug=? AND is_active=1")) {
+                return productRows.find(row => row.project_id === values[0] && row.slug === values[1] && row.is_active === 1) || null;
+              }
+              if (query.includes("SELECT store_name,currency,cod_enabled")) return settingsRows.get(values[0]) || null;
+              return null;
+            },
+            async all() {
+              if (query.includes("FROM website_store_products")) {
+                return { results: productRows.filter(row => row.project_id === values[0] && (!query.includes("AND is_active=1") || row.is_active === 1)) };
+              }
+              if (query.includes("FROM website_store_categories")) {
+                return { results: categoryRows.filter(row => row.project_id === values[0]) };
+              }
+              return { results: [] };
+            }
+          };
+        }
+      };
+    }
+  };
+  const get = (projectId, origin, extra = "") => onRequestGet({
+    request: new Request("https://builder.example/api/website-store?projectId=" + projectId + extra, { headers: { Origin: origin } }),
+    env: { DB: db }
+  });
+
+  const responseA = await get(tenantA, "https://tenant-a.example");
+  assert.equal(responseA.status, 200);
+  const dataA = await responseA.json();
+  assert.deepEqual(dataA.products.map(row => row.id), ["tenant-a-product"]);
+  assert.deepEqual(dataA.categories.map(row => row.id), ["tenant-a-category"]);
+  assert.equal(dataA.settings.store_name, "Tenant A Store");
+  assert.equal(dataA.settings.currency, "INR");
+  assert.equal(JSON.stringify(dataA).includes("Tenant B"), false);
+  assert.equal(JSON.stringify(dataA).includes("TENANT-B-SECRET"), false);
+
+  const responseB = await get(tenantB, "https://tenant-b.example");
+  assert.equal(responseB.status, 200);
+  const dataB = await responseB.json();
+  assert.deepEqual(dataB.products.map(row => row.id), ["tenant-b-product"]);
+  assert.deepEqual(dataB.categories.map(row => row.id), ["tenant-b-category"]);
+  assert.equal(dataB.settings.store_name, "Tenant B Store");
+  assert.equal(dataB.settings.currency, "USD");
+  assert.equal(JSON.stringify(dataB).includes("Tenant A"), false);
+  assert.equal(JSON.stringify(dataB).includes("TENANT-A-SECRET"), false);
+
+  const wrongOrigin = await get(tenantA, "https://tenant-b.example");
+  assert.equal(wrongOrigin.status, 403);
+  assert.equal(wrongOrigin.headers.get("Access-Control-Allow-Origin"), null);
+
+  const foreignDetail = await get(tenantA, "https://tenant-a.example", "&productSlug=b-product");
+  assert.equal(foreignDetail.status, 404);
+  assert.equal(foreignDetail.headers.get("Access-Control-Allow-Origin"), "https://tenant-a.example");
+});
