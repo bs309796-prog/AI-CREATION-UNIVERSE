@@ -19,25 +19,25 @@ test("account registration and login stay unavailable until both public provider
 
 test("browser auth client persists and refreshes sessions without embedding provider secrets", async () => {
   const source = await readFile(new URL("../src/platform-auth-client.js", import.meta.url), "utf8");
-  assert.match(source, /persistSession:\\s*true/);
-  assert.match(source, /autoRefreshToken:\\s*true/);
-  assert.match(source, /detectSessionInUrl:\\s*true/);
-  assert.match(source, /storageKey:\\s*"acu-platform-auth"/);
-  assert.match(source, /fetch\\("\\/api\\/account\\/config"/);
+  assert.match(source, /persistSession:\s*true/);
+  assert.match(source, /autoRefreshToken:\s*true/);
+  assert.match(source, /detectSessionInUrl:\s*true/);
+  assert.match(source, /storageKey:\s*"acu-platform-auth"/);
+  assert.match(source, /fetch\("\/api\/account\/config"/);
   assert.doesNotMatch(source, /SUPABASE_JWT_SECRET/);
 });
 
 test("account UI implements registration, password login, email verification, reset and recovery callbacks", async () => {
   const source = await readFile(new URL("../src/PlatformAccount.jsx", import.meta.url), "utf8");
   for (const pattern of [
-    /client\\.auth\\.signUp\\(/,
-    /client\\.auth\\.signInWithPassword\\(/,
-    /client\\.auth\\.resetPasswordForEmail\\(/,
-    /client\\.auth\\.updateUser\\(/,
-    /client\\.auth\\.resend\\(/,
-    /supabase\\.auth\\.onAuthStateChange\\(/,
+    /client\.auth\.signUp\(/,
+    /client\.auth\.signInWithPassword\(/,
+    /client\.auth\.resetPasswordForEmail\(/,
+    /client\.auth\.updateUser\(/,
+    /client\.auth\.resend\(/,
+    /supabase\.auth\.onAuthStateChange\(/,
     /event==="PASSWORD_RECOVERY"/,
-    /client\\.auth\\.signOut\\(/
+    /client\.auth\.signOut\(/
   ]) assert.match(source, pattern);
 });
 
@@ -48,14 +48,14 @@ test("account endpoints use bearer sessions and disable caching for private acco
     readFile(new URL("../functions/api/account/claim-project.js", import.meta.url), "utf8")
   ]);
   for (const source of [me, projects, claim]) {
-    assert.match(source, /getPlatformUser\\(/);
+    assert.match(source, /getPlatformUser\(/);
     assert.match(source, /Cache-Control.*no-store/);
-    assert.match(source, /previewDatabaseIsolated\\(/);
+    assert.match(source, /previewDatabaseIsolated\(/);
   }
-  assert.match(projects, /WHERE owner_user_id=\\?/);
+  assert.match(projects, /WHERE owner_user_id=\?/);
   assert.match(claim, /ownerKey/);
-  assert.match(claim, /const update=await env\\.DB\\.prepare/);
-  assert.match(claim, /update\\?\\.meta\\?\\.changes/);
+  assert.match(claim, /const update=await env\.DB\.prepare/);
+  assert.match(claim, /update\?\.meta\?\.changes/);
   assert.match(claim, /This website was linked to another account before your request completed/);
 });
 
