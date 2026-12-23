@@ -19,7 +19,7 @@ function req(body, origin = "") {
   });
 }
 function mock(ownerHash, verifiedOrigin = "") {
-  const products = [], categories = [], orders = [], orderItems = [], settingsByProject = {};
+  const products = [], categories = [], orders = [], orderItems = [], settingsByProject = {}, queries = [];
   let settings = { store_name: "Demo Store", currency: "INR", cod_enabled: 1, shipping_fee_minor: 500, tax_rate_bps: 0, tax_label: "Tax", tax_shipping_enabled: 0, low_stock_threshold: 5, terms_url: "", privacy_policy_url: "", shipping_policy_url: "", returns_policy_url: "" };
   let batchQueue = Promise.resolve();
   const db = {
@@ -32,8 +32,10 @@ function mock(ownerHash, verifiedOrigin = "") {
     get settings() { return settings; },
     set settings(value) { settings = value; },
     settingsByProject,
+    queries,
     prepare(sql) {
       const query = sql.replace(/\s+/g, " ").trim();
+      queries.push(query);
       return {
         bind(...values) {
           return {
@@ -1399,6 +1401,10 @@ test("public Store reads isolate products, categories, product detail and settin
   assert.equal(publicData.settings.store_name, "Tenant A Public Store");
   assert.equal(publicData.settings.currency, "INR");
   assert.doesNotMatch(JSON.stringify(publicData), /TENANT B|PRIVATE|tenant-b\.example|product-b-001|category-b/);
+  assert.ok(db.queries.some(query => query === "SELECT * FROM website_store_products WHERE project_id=? AND is_active=1 ORDER BY updated_at DESC LIMIT 100"));
+  assert.ok(db.queries.some(query => query === "SELECT id,name,slug,created_at FROM website_store_categories WHERE project_id=? ORDER BY name LIMIT 100"));
+  assert.ok(db.queries.some(query => query.includes("FROM website_store_settings WHERE project_id=? LIMIT 1")));
+  assert.ok(db.queries.every(query => !/FROM website_store_(?:products|categories|settings)/.test(query) || query.includes("WHERE project_id=?")));
 
   const foreignProduct = await onRequestGet({
     request: new Request("https://builder.example/api/website-store?projectId=" + PROJECT + "&productSlug=tenant-b-secret-item"),
