@@ -47,7 +47,7 @@ const LINKED_OWNER_KEY = "A".repeat(48);
 
 function base64Url(bytes) {
  const binary = typeof bytes === "string" ? bytes : String.fromCharCode(...new Uint8Array(bytes));
- return btoa(binary).replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_");
+ return btoa(binary).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
 }
 async function makePlatformToken(userId=TEST_USER_ID) {
  const header=base64Url(JSON.stringify({alg:"HS256",typ:"JWT"}));
@@ -74,10 +74,10 @@ test("claiming an existing cloud project preserves its Website ID in the account
   [LINKED_PROJECT_ID,{project_id:LINKED_PROJECT_ID,owner_key_hash:ownerHash,owner_user_id:null,project_name:"Continuity Website",current_version:7,created_at:"2026-12-01T00:00:00.000Z",updated_at:"2026-12-22T00:00:00.000Z"}],
   ["223e4567-e89b-42d3-a456-426614174000",{project_id:"223e4567-e89b-42d3-a456-426614174000",owner_key_hash:"unused",owner_user_id:OTHER_USER_ID,project_name:"Another user's website",current_version:2,created_at:"2026-12-02T00:00:00.000Z",updated_at:"2026-12-21T00:00:00.000Z"}]
  ]);
- const db={prepare(sql){const query=sql.replace(/\\s+/g," ").trim();return{bind(...values){return{
+ const db={prepare(sql){const query=sql.replace(/\s+/g," ").trim();return{bind(...values){return{
   async first(){if(query.includes("FROM website_cloud_projects")&&query.startsWith("SELECT owner_key_hash"))return rows.get(values[0])||null;return null;},
   async run(){if(query.startsWith("UPDATE website_cloud_projects SET owner_user_id=")){const [userId,updatedAt,projectId,allowedUserId]=values;const row=rows.get(projectId);if(row&&(!row.owner_user_id||row.owner_user_id===allowedUserId)){row.owner_user_id=userId;row.updated_at=updatedAt;return{success:true,meta:{changes:1}};}return{success:true,meta:{changes:0}};}throw new Error("Unexpected account API SQL: "+query);},
-  async all(){assert.match(query,/WHERE owner_user_id=\\? ORDER BY updated_at DESC LIMIT 100/);const [userId]=values;return{results:[...rows.values()].filter(row=>row.owner_user_id===userId)};}
+  async all(){assert.match(query,/WHERE owner_user_id=\? ORDER BY updated_at DESC LIMIT 100/);const [userId]=values;return{results:[...rows.values()].filter(row=>row.owner_user_id===userId)};}
  };}};}};
  const token=await makePlatformToken();
  const env={DB:db,SUPABASE_URL:TEST_SUPABASE_URL,SUPABASE_JWT_SECRET:TEST_JWT_SECRET};
@@ -104,10 +104,10 @@ test("a different signed-in account cannot claim or list another owner's cloud p
  const { sha256Hex } = await import("../functions/api/_contact.js");
  const ownerHash=await sha256Hex(LINKED_OWNER_KEY);
  const row={project_id:LINKED_PROJECT_ID,owner_key_hash:ownerHash,owner_user_id:OTHER_USER_ID,project_name:"Private website",current_version:4,created_at:"2026-12-01T00:00:00.000Z",updated_at:"2026-12-22T00:00:00.000Z"};
- const db={prepare(sql){const query=sql.replace(/\\s+/g," ").trim();return{bind(...values){return{
+ const db={prepare(sql){const query=sql.replace(/\s+/g," ").trim();return{bind(...values){return{
   async first(){return query.includes("FROM website_cloud_projects")?row:null;},
   async run(){throw new Error("A foreign project must not be relinked.");},
-  async all(){assert.match(query,/WHERE owner_user_id=\\? ORDER BY updated_at DESC LIMIT 100/);return{results:row.owner_user_id===values[0]?[row]:[]};}
+  async all(){assert.match(query,/WHERE owner_user_id=\? ORDER BY updated_at DESC LIMIT 100/);return{results:row.owner_user_id===values[0]?[row]:[]};}
  };}};}};
  const token=await makePlatformToken(TEST_USER_ID);
  const env={DB:db,SUPABASE_URL:TEST_SUPABASE_URL,SUPABASE_JWT_SECRET:TEST_JWT_SECRET};
