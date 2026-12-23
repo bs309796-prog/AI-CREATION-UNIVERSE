@@ -4000,3 +4000,10 @@ At the end of every session append:
 - Exact tested code HEAD 34d038b132cc7313d242987da59a92d5bd0215de; Actions runs 51372958941 and 51372933290, SUCCESS; regression tests, Vite production build and Chromium keyboard/focus-order checks passed. Cloudflare Pages Preview deployed at https://c78cc9bc.ai-creation-universe.pages.dev; optional Preview smoke was skipped and is not claimed as passed.
 - PR #25 remains OPEN/DRAFT/UNMERGED. No Production/main merge/deploy, D1 write, paid service or Nexus change.
 - **Last sequentially completed:** WS-MICRO-135; **next active:** WS-MICRO-136 — verify local save/load/recovery and JSON backup restore.
+
+
+## WS-MICRO-136 VERIFIED COMPLETE — 2026-12-23
+- Regression coverage verifies local persistence/reload recovery and private JSON backup round-trip preserve nested project content, Website ID and Owner Key; corrupt local JSON falls back without overwriting source; unsupported schema and oversized import are rejected; current editor is protected before project replacement.
+- Exact tested feature HEAD 09d1c3280633d536bbb3f2e4362980a5ddfb55f6; Actions run 51374414115 SUCCESS; regression tests, Vite production build and Chromium keyboard/focus checks passed. Cloudflare Preview https://19a97048.ai-creation-universe.pages.dev; branch Preview https://ws-micro-136-local-recovery.ai-creation-universe.pages.dev. Optional Preview smoke skipped; no live D1/customer smoke claimed.
+- PR #26 remains OPEN/DRAFT/UNMERGED. No Production/main merge/deploy, D1 write, paid service or Nexus change.
+- **Last sequentially completed:** WS-MICRO-136; **next active:** WS-MICRO-137 — verify cloud save/load with Owner Key authorization in isolated Preview.
