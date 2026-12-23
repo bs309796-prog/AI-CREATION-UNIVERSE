@@ -4014,3 +4014,11 @@ At the end of every session append:
 - Exact tested feature-branch HEAD `00c7ce27e55aa5ef6c4cf591eca39c0abfdc44d4`; Actions runs `51370964983` and `51370951745` SUCCESS; regression tests, Vite production build, Chromium keyboard/focus-order checks and Cloudflare Pages Preview deployment passed. Preview: https://af484366.ai-creation-universe.pages.dev. Optional workflow Preview smoke step skipped by its branch condition.
 - PR #22 OPEN/DRAFT/UNMERGED, stacked on WS-MICRO-132. No Production/main merge/deploy, D1 write, real order, stock mutation, paid service or Nexus changes.
 - **Last sequentially completed:** `WS-MICRO-133`; **next active:** `WS-MICRO-134` — verify public Store reads do not expose another tenant's data.
+
+
+## WS-MICRO-134 VERIFIED COMPLETE — 2026-12-23
+- Added a two-tenant public Store fixture. Tenant A listing returns only tenant A's active products, categories and store settings; no tenant B private sentinel values appear. Tenant B product slug requested under tenant A returns 404.
+- Regression asserts captured SQL for products/categories/settings includes `WHERE project_id=?`; product detail query is also project scoped. This guards against fixture-only false positives.
+- Exact tested HEAD `a59532f9649d1cfbfdc4b7873a7a3177e9b9614e`; Actions runs `51372308308` and `51372323113` SUCCESS; regression tests, Vite build, Chromium keyboard/focus checks and Cloudflare Pages Preview passed at https://e93101bb.ai-creation-universe.pages.dev. Optional workflow Preview smoke step skipped.
+- PR #24 OPEN/DRAFT/UNMERGED, stacked on WS-MICRO-133. No Production/main merge/deploy, D1 write, paid service or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-134`; **next active:** `WS-MICRO-135` — verify Owner Key/platform account is required for all owner-only Store actions.
