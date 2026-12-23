@@ -208,7 +208,7 @@
 
 ## H. Accounts, cloud projects and credential safety
 
-- [ ] WS-MICRO-136 — Verify local save/load/recovery and JSON backup restore.
+- [x] WS-MICRO-136 — Verify local save/load/recovery and JSON backup restore.
 - [ ] WS-MICRO-137 — Verify cloud save/load with Owner Key authorization in isolated Preview.
 - [ ] WS-MICRO-138 — Verify cloud rename/duplicate/delete/version restore with ownership checks.
 - [ ] WS-MICRO-139 — Verify cloud project identity continuity and directory behavior.
@@ -1369,4 +1369,12 @@ Design-system mapping checkpoint 2026-12-16: WS-XREF-004 / WS-004 mapped at deve
 - **WS-MICRO-135 — Verify Owner Key/platform account is required for all owner-only Store actions:** Added regression coverage across all 13 owner-only Store actions (settings read/update, product/category CRUD and listing, order listing/status update and mark-paid). Requests with neither a valid Owner Key nor a linked platform-owner session return HTTP 401 and leave products, categories, orders, order items and settings unchanged. A valid signed platform JWT for an unrelated user is rejected; a signed session whose user ID matches the project's owner_user_id is accepted without an Owner Key. Public customer checkout remains a separate unauthenticated action.
 - Exact tested feature-branch HEAD 34d038b132cc7313d242987da59a92d5bd0215de; GitHub Actions runs 51372958941 and 51372933290, SUCCESS; regression tests, Vite production build and Chromium keyboard/focus-order verification passed. Cloudflare Pages Preview deployed successfully at https://c78cc9bc.ai-creation-universe.pages.dev. Optional Preview smoke step skipped by workflow branch condition; no live D1/customer data smoke is claimed.
 - PR #25 [Draft] WS-MICRO-135 remains OPEN/DRAFT/UNMERGED, stacked on WS-MICRO-134. No Production/main merge/deploy, D1 write, paid service or Nexus change.
-- **Last sequentially completed:** WS-MICRO-135; **next active / unchecked:** WS-MICRO-136 — verify local save/load/recovery and JSON backup restore.
+- **Last sequentially completed:** WS-MICRO-136; **next active / unchecked:** WS-MICRO-137 — verify cloud save/load with Owner Key authorization in isolated Preview.
+
+
+### 2026-12-23 — WS-MICRO-136 VERIFIED COMPLETE; WS-MICRO-137 NEXT
+
+- **WS-MICRO-136 — Verify local save/load/recovery and JSON backup restore:** Added regression coverage for local persistence/reload recovery and complete private JSON backup round-trip, including nested project data, Website ID and Owner Key. Corrupt local JSON falls back without overwriting the damaged source; unsupported backup schema and oversized import guards are verified; project load validates and protects current editor state before replacement.
+- Exact feature-branch HEAD `09d1c3280633d536bbb3f2e4362980a5ddfb55f6`; GitHub Actions run `51374414115` SUCCESS. Regression tests, Vite production build and Chromium keyboard/focus-order verification passed. Cloudflare Pages Preview deployed successfully at https://19a97048.ai-creation-universe.pages.dev (branch preview https://ws-micro-136-local-recovery.ai-creation-universe.pages.dev). Optional Preview smoke step skipped; no live D1/customer data smoke is claimed.
+- PR #26 remains OPEN/DRAFT/UNMERGED, stacked on WS-MICRO-135. Synthetic local fixtures only; no Production/main merge/deploy, D1 write, paid service or Nexus change.
+- **Last sequentially completed:** WS-MICRO-136; **next active / unchecked:** WS-MICRO-137 — verify cloud save/load with Owner Key authorization in isolated Preview.
