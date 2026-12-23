@@ -2,7 +2,7 @@
 
 **Micro-step:** WS-MICRO-132 — verify Store API origin allowlist across GET/POST/OPTIONS/contact routes  
 **Date:** 2026-12-23  
-**Status:** IMPLEMENTED — automated verification pending on this isolated feature branch  
+**Status:** VERIFIED COMPLETE — isolated CI and Preview deployment succeeded  
 **Scope:** Read-only security audit plus focused regression coverage. No Production data or credentials are used.
 
 ## 1. Store API route matrix
@@ -44,3 +44,12 @@
 - This step does not change Production/main, D1 data, DNS, secrets, account settings or any unrelated project.
 - No public contact submission, owner inbox claim, real order, stock mutation or external service request is performed by these tests.
 - This audit verifies application-level origin and CORS boundaries. It does not claim that CORS is a substitute for authentication, authorization, CSRF protection, rate limiting or tenant-scoped database checks.
+
+
+## 6. Verification evidence — 2026-12-23
+
+- Exact tested feature-branch HEAD: `8176aa005a595cbdaad29feaf7f8c14d539da035`.
+- GitHub Actions runs `51369271829` and `51369254742`: SUCCESS. Regression tests, Vite production build and rendered Chromium keyboard/focus-order checks all passed.
+- Cloudflare Pages Preview deployment succeeded: https://4b808954.ai-creation-universe.pages.dev (branch Preview: https://ws-micro-132-store-origin-al.ai-creation-universe.pages.dev).
+- The optional workflow Preview smoke step was skipped by its configured branch condition; no successful smoke-test claim is made. Preview deployment success is recorded separately.
+- PR #21 remains OPEN/DRAFT/UNMERGED, based on `ws-micro-131-tax-invoice-contract`. No Production/main merge/deploy, production D1 write, external contact submission, owner inbox mutation, paid service or Nexus change.
