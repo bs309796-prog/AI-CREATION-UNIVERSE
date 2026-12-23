@@ -6,11 +6,13 @@ on:
     branches:
       - website-studio-generation-quotas
       - website-studio-step1-editor-accessibility
+      - ws-micro-130-shipping-carrier-contract
   pull_request:
     branches:
       - main
       - website-studio-completion
       - website-studio-generation-quotas
+      - website-studio-step1-editor-accessibility
 
 permissions:
   contents: read
