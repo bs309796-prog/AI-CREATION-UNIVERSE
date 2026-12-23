@@ -12,6 +12,8 @@ on:
       - ws-micro-133-origin-mutation-guard
       - ws-micro-134-store-tenant-read-isolation
       - ws-micro-135-store-owner-auth-guard
+      - ws-micro-135-store-owner-auth-guard
+      - ws-micro-136-local-recovery-roundtrip
   pull_request:
     branches:
       - main
