@@ -1310,3 +1310,40 @@ test("Store POST echoes the exact verified origin without enabling credentialed 
   assert.equal(response.headers.get("Access-Control-Allow-Credentials"), null);
   assert.match(response.headers.get("Vary") || "", /Origin/);
 });
+
+
+test("unregistered external origins fail closed before order creation or stock mutation", async () => {
+  const origins = [
+    "https://attacker.example",
+    "http://shop.example.com",
+    "https://shop.example.com:8443"
+  ];
+  for (const origin of origins) {
+    const db = mock(null);
+    db.products.push({
+      id: "product-guard-001",
+      project_id: PROJECT,
+      sku: "GUARD-001",
+      name: "Guarded Mouse",
+      price_minor: 12500,
+      currency: "INR",
+      inventory_quantity: 4,
+      is_active: 1
+    });
+    const response = await onRequestPost({
+      request: req({
+        projectId: PROJECT,
+        action: "place_order",
+        paymentMethod: "cash_on_delivery",
+        customer: { name: "Test Buyer", email: "buyer@example.com", phone: "+919876543210" },
+        shippingAddress: { line1: "12 Test Road", city: "Jaipur", postalCode: "302001", country: "India" },
+        items: [{ productId: "product-guard-001", quantity: 2 }]
+      }, origin),
+      env: { DB: db }
+    });
+    assert.equal(response.status, 403, origin);
+    assert.equal(db.orders.length, 0, origin);
+    assert.equal(db.orderItems.length, 0, origin);
+    assert.equal(db.products[0].inventory_quantity, 4, origin);
+  }
+});
