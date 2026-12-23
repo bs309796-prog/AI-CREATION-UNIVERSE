@@ -1297,3 +1297,16 @@ test("Store OPTIONS echoes only a verified HTTPS origin and rejects unregistered
   assert.equal(insecure.status, 403);
   assert.equal(insecure.headers.get("Access-Control-Allow-Origin"), null);
 });
+
+
+test("Store POST echoes the exact verified origin without enabling credentialed CORS", async () => {
+  const db = mock(await hash(OWNER), "shop.example.com");
+  const response = await onRequestPost({
+    request: req({ projectId: PROJECT, ownerKey: OWNER, action: "get_settings" }, "https://shop.example.com"),
+    env: { DB: db }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), "https://shop.example.com");
+  assert.equal(response.headers.get("Access-Control-Allow-Credentials"), null);
+  assert.match(response.headers.get("Vary") || "", /Origin/);
+});
