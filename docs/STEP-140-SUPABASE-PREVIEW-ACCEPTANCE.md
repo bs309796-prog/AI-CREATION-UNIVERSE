@@ -1,0 +1,45 @@
+# Step 140 — Supabase Preview acceptance setup
+
+This checklist is for the isolated Website Studio account/session recovery preview only.
+It does not authorize a Production deployment, merge, paid upgrade, or changes to another project.
+
+## Preview-only configuration
+
+In the Cloudflare Pages project `ai-creation-universe`, configure the **Preview** environment only:
+
+- `SUPABASE_URL`: the Supabase project URL for the isolated Preview auth project.
+- `SUPABASE_ANON_KEY`: that project's publishable/anon client key.
+- `SUPABASE_JWT_SECRET`: only when the project issues HS256 access tokens and the verifier needs the legacy signing secret. Keep it as a secret. For ES256/RS256, the verifier reads the public JWKS endpoint and this value is not required.
+- Keep the Website Studio Preview D1 binding pointed at `acu-website-studio-preview-db` with `PREVIEW_DB_ISOLATED=true`.
+
+Never put a Supabase secret, JWT secret, service-role key, or Cloudflare Access token in source code, a commit, an issue, or chat. The browser receives only `SUPABASE_URL` and `SUPABASE_ANON_KEY` from `/api/account/config`. Do not expose a service-role key; it is not required by this browser-auth flow.
+
+If Cloudflare Access protects the Preview hostname, configure the GitHub Actions repository secrets `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` together. These are used only by the Preview smoke script. A missing pair means the script cannot authenticate through Access; it must not be reported as an app/API smoke pass.
+
+## Supabase Auth settings
+
+In the isolated Supabase project's Auth URL configuration:
+
+1. Set the Site URL to the exact Website Studio Preview origin.
+2. Add the exact Preview origin and the app's password-recovery callback URL to the allowed redirect URLs.
+3. Confirm email delivery is configured and can deliver signup verification and password-recovery messages.
+4. Keep this provider project separate from any Production user database/provider until the owner explicitly approves a production migration.
+
+## Required end-to-end acceptance evidence
+
+Use a dedicated test account and non-sensitive test data. Do not use a real customer's account or project.
+
+- Sign up; receive and complete the email verification link.
+- Sign in with the verified account; confirm the account endpoint reports the correct user and verified status.
+- Request password recovery; receive the email, open the allowed callback, set a new password, and sign in with it.
+- Sign out; confirm protected account endpoints reject the old session.
+- Confirm unverified users cannot claim/link a cloud website.
+- Link a test website using its own Website ID and Owner Key; confirm only that account sees it in My Projects.
+- Confirm another account cannot see or claim that project.
+- Confirm all test writes stay in the isolated Preview D1 database.
+
+Record only pass/fail, timestamps, and redacted test identifiers in the PR. Never record passwords, tokens, full recovery links, Owner Keys, or secret values.
+
+## Completion gate
+
+Step 140 remains **IN PROGRESS** until the provider-backed signup, verification, login, password-recovery, and account/project-isolation checks above have actual evidence. Unit/regression tests and a successful Pages build do not replace this provider E2E gate. Do not merge or deploy Production as part of this acceptance.
