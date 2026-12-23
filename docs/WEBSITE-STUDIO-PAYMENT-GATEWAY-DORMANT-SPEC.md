@@ -96,3 +96,45 @@ This section is a provider-neutral design contract for a future, owner-approved 
 - Every future transition must be server-authorized, project-scoped, conditional on the expected current state and idempotent. Provider events must pass signature/replay checks and amount/currency/order ownership validation before any state update.
 - Store only minimal audit facts: normalized state, amount/currency, provider reference, event/idempotency key, actor/source and timestamps. Do not store card numbers, CVV, PINs or banking credentials.
 - This specification defines no payment/refund/dispute API, no schema migration, no provider connection and no live/test-mode money movement. Implementing any adapter, invoking a refund, connecting an account, or activating paid/billable infrastructure requires separate explicit owner approval.
+
+
+## 9. Future shipping and carrier integration contract — design only (WS-MICRO-130)
+
+This section defines a provider-neutral boundary for a future shipping integration. It does not select a carrier, create an account, call a carrier API, buy a label, book a pickup, or change the current COD/storefront order flow. Manual owner-managed fulfilment remains the only active shipping workflow until a separate owner-approved implementation is completed.
+
+### 9.1 Provider-neutral adapter boundary
+
+- A future carrier adapter must be server-side and project-scoped. Browser code must never receive carrier credentials, private API tokens, webhook secrets, or privileged provider responses.
+- Normalize provider-specific behavior behind a narrow adapter contract: `quoteShipment(input)`, `createShipment(input, idempotencyKey)`, `getShipment(providerShipmentId)`, `cancelShipment(providerShipmentId, idempotencyKey)`, and `verifyTrackingEvent(rawBody, headers)`. These are design names only; no functions or routes are implemented by this specification.
+- Normalize a quote to carrier/service identifier, currency, amount in minor units, estimated delivery window when supplied, quote expiry and any disclosed restrictions. Never silently convert currencies or treat an estimate as a guarantee.
+- Normalize a shipment to provider, provider shipment ID, merchant order ID, tracking number/URL when available, service level, normalized status, created/updated timestamps and a provider-neutral error code. Keep provider-specific payloads out of public storefront responses.
+- Provider selection, service availability, credentials, contract terms, data residency and fees require explicit owner review before implementation. No carrier is selected or enabled here.
+
+### 9.2 Order, charge and inventory invariants
+
+- Creating or retrying a shipment must not create a second order, decrement stock again, change the order total, or mark a COD order as paid/collected. Shipping charges must be calculated and snapshotted before order placement under a separately approved pricing rule; a carrier quote arriving later must not silently change a placed order's total.
+- A shipment may be created only for an existing project-owned order in an eligible fulfilment state and only after required recipient/address fields are validated. Order ownership and expected current status must be checked server-side on every mutation.
+- A successful carrier booking is not proof of pickup, delivery, COD collection, or payment. Keep fulfilment, tracking, COD collection and payment states separate. Only an owner-authorized existing payment flow may mark delivered COD as collected.
+- Cancellation is not assumed successful until confirmed by the carrier. If cancellation fails or is unknown, preserve the shipment reference and show a reconciliation-required state; do not release or re-reserve stock based only on an unconfirmed carrier response.
+
+### 9.3 Idempotency, retries and failure states
+
+- Every create/cancel mutation must use a stable idempotency key scoped to project, order, operation and intended attempt. Repeating the same request must return the recorded outcome or reconcile the provider reference; it must never create a duplicate label, booking, pickup or cancellation.
+- Retry only transient network errors, rate limits and provider 5xx responses, using bounded exponential backoff with jitter and a maximum attempt/time budget. Respect provider `Retry-After` when present. Do not automatically retry validation, authentication, authorization, unsupported-service or other deterministic 4xx failures.
+- Treat timeouts after a create/cancel request as an unknown outcome, not as failure. Query/reconcile by idempotency key or provider reference before attempting another mutation.
+- Normalize operational states including `not_created`, `pending`, `booked`, `pickup_pending`, `in_transit`, `out_for_delivery`, `delivered`, `delivery_failed`, `return_to_origin`, `cancel_pending`, `cancelled`, `provider_error` and `reconciliation_required`. Preserve the raw provider status only in restricted diagnostic records; unknown future statuses map to `provider_error`/review, never to delivered.
+- Record safe error categories such as `invalid_address`, `service_unavailable`, `rate_limited`, `authentication_failed`, `provider_timeout`, `booking_rejected`, `cancel_rejected` and `unknown_provider_status`. Do not expose secrets, raw authorization headers or unnecessary provider payloads in user-visible errors.
+
+### 9.4 Tracking events, privacy and webhook safety
+
+- Future tracking webhooks must verify the exact raw request body and provider-specific signature before parsing or mutating order state. Apply timestamp/replay protection, provider-scoped event-ID uniqueness, payload-digest anomaly detection and atomic event/state persistence, reusing the security principles in the dormant payment webhook contract without assuming identical carrier signature formats.
+- Events must be project/order scoped, deduplicated and processed in a safe order. Stale, duplicate, contradictory or unknown events must be retained for audit/reconciliation and must not move a terminal order backwards or mark it delivered without a verified carrier event.
+- Store only the minimum shipment and tracking data needed for fulfilment. Restrict recipient name, phone and address to authorized owner/order workflows; redact them from routine logs and diagnostics. Do not store payment-card data or carrier credentials in order records.
+- Public tracking, if later approved, must expose only an unguessable, narrowly scoped tracking reference and minimal status information; it must not reveal another project's orders, full recipient address, phone number, owner keys or internal provider response.
+
+### 9.5 Dormant acceptance and activation gates
+
+- Current storefront behavior remains unchanged: no carrier adapter, carrier API route, carrier webhook route, carrier account, credential, label purchase, pickup booking or paid shipping service is active.
+- No live or sandbox carrier request is made by this specification. No shipping fee, order total, inventory, COD or payment state is changed.
+- Before future activation, require an owner-approved provider and cost review, documented data/privacy terms, isolated test credentials, project-isolation and idempotency tests, signature/replay tests, failure/reconciliation tests, owner-visible cancellation behavior and explicit production approval.
+- Production activation, paid labels, account connection, secret creation, external carrier communication or any billable service always requires separate explicit owner approval. This document is a design boundary, not permission to activate shipping integration.
