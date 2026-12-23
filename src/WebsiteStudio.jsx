@@ -1,6 +1,7 @@
 import { getPlatformAuthHeaders } from "./platform-auth-client.js";
 import { serializeWebsiteProjectBackup, parseWebsiteProjectBackup, MAX_WEBSITE_PROJECT_BACKUP_BYTES } from "./studio/website-project-backup.js";
 import { getOwnerCredential, hasOwnerCredential } from "./studio/owner-credential-vault.js";
+import { normalizeCloudProjectDirectory, upsertCloudProjectDirectory } from "./studio/cloud-project-directory.js";
 import { verifyAndCacheOwnerCredential } from "./studio/owner-credential-session.js";
 import { loadCloudProjectWithSessionCredential } from "./studio/cloud-project-session-load.js";
 import { toggleWebsiteStudioSectionSelection, removeWebsiteStudioSectionFromSelection } from "./studio/section-selection.js";
@@ -1604,20 +1605,7 @@ export default function WebsiteStudio({ onBack }) {
   const [cloudProjects, setCloudProjects] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("acu-website-cloud-project-index") || "[]");
-      return Array.isArray(saved) ? saved.filter(item =>
-        item && typeof item.projectId === "string" &&
-        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.projectId) &&
-        typeof item.ownerKey === "string" && /^[A-Za-z0-9_-]{40,64}$/.test(item.ownerKey)
-      ).slice(0, 50).map(item => ({
-        projectId: item.projectId,
-        ownerKey: item.ownerKey,
-        projectName: typeof item.projectName === "string" ? item.projectName.slice(0, 80) : "Website Project",
-        websiteName: typeof item.websiteName === "string" ? item.websiteName.slice(0, 100) : "Website",
-        publishedUrl: safePublishedUrl(item.publishedUrl || ""),
-        updatedAt: typeof item.updatedAt === "string" && Number.isFinite(Date.parse(item.updatedAt))
-          ? item.updatedAt
-          : new Date(0).toISOString()
-      })) : [];
+      return normalizeCloudProjectDirectory(saved, safePublishedUrl);
     } catch {
       return [];
     }
@@ -1914,11 +1902,13 @@ export default function WebsiteStudio({ onBack }) {
     return () => window.removeEventListener("keydown", handleHistoryShortcut);
   }, [website, undoStack, redoStack]);
 
-  // A device-local directory remembers which Owner-Key-protected cloud projects
-  // this browser can reopen. It is not an account-wide or cross-device project list.
+  // A device-local directory stores project metadata only. Owner Keys remain
+  // in the in-memory credential vault and are never written to browser storage.
   useEffect(() => {
     try {
-      localStorage.setItem("acu-website-cloud-project-index", JSON.stringify(cloudProjects.slice(0, 50)));
+      localStorage.setItem("acu-website-cloud-project-index", JSON.stringify(
+        normalizeCloudProjectDirectory(cloudProjects, safePublishedUrl)
+      ));
     } catch (error) {
       console.warn("Could not save the local cloud-project directory:", error?.message || error);
     }
@@ -3191,16 +3181,14 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const rememberCloudProject = (project, name = projectName) => {
-    if (!project?.projectId || !/^[A-Za-z0-9_-]{40,64}$/.test(String(project.ownerKey || ""))) return;
-    const entry = {
-      projectId: project.projectId,
-      ownerKey: project.ownerKey,
-      projectName: String(name || project.name || "Website Project").slice(0, 80),
-      websiteName: String(project.name || "Website").slice(0, 100),
-      publishedUrl: safePublishedUrl(project.publishedUrl || ""),
-      updatedAt: new Date().toISOString()
-    };
-    setCloudProjects(current => [entry, ...current.filter(item => item.projectId !== entry.projectId)].slice(0, 50));
+    if (!project?.projectId) return;
+    try {
+      setCloudProjects(current => upsertCloudProjectDirectory(
+        current, project, name, safePublishedUrl
+      ));
+    } catch {
+      setMessage("Cloud project was saved, but its local directory shortcut could not be updated.");
+    }
   };
 
   const forgetCloudProject = (projectId) => {
@@ -5103,7 +5091,7 @@ export default function WebsiteStudio({ onBack }) {
           <h3 style={{ margin: 0 }}>My Cloud Projects on This Device</h3>
           <button style={buttonStyle} onClick={() => setShowCloudProjects(false)}>Close</button>
         </div>
-        <p style={{ fontSize: 13 }}>This private device-only list remembers the cloud projects and Owner Keys available in this browser. It is not an account-wide list and does not sync to other devices. Keep your private JSON backups safe.</p>
+        <p style={{ fontSize: 13 }}>This private device-only list remembers cloud project IDs and display details only. Owner Keys are never stored in this directory; verify the original key again after a new browser session. This is not an account-wide list and does not sync to other devices. Keep your private JSON backups safe.</p>
         {cloudProjects.length ? cloudProjects.map(entry => (
           <div key={entry.projectId} style={{ padding: 10, marginTop: 8, border: "1px solid #64748b", borderRadius: 9 }}>
             <strong>{entry.projectName}</strong>
