@@ -11,7 +11,11 @@ export async function onRequestPost({request,env}){
   const row=await env.DB.prepare("SELECT owner_key_hash,owner_user_id FROM website_cloud_projects WHERE project_id=? LIMIT 1").bind(projectId).first();
   if(!row||!constantTimeEqual(row.owner_key_hash,await sha256Hex(ownerKey)))return reply({success:false,error:"Website owner verification failed."},401);
   if(row.owner_user_id&&row.owner_user_id!==user.id)return reply({success:false,error:"This website is already linked to another account."},409);
-  await env.DB.prepare("UPDATE website_cloud_projects SET owner_user_id=?,updated_at=? WHERE project_id=? AND (owner_user_id IS NULL OR owner_user_id=?)").bind(user.id,new Date().toISOString(),projectId,user.id).run();
+  const update=await env.DB.prepare("UPDATE website_cloud_projects SET owner_user_id=?,updated_at=? WHERE project_id=? AND (owner_user_id IS NULL OR owner_user_id=?)").bind(user.id,new Date().toISOString(),projectId,user.id).run();
+  if(Number(update?.meta?.changes||0)===0){
+   const current=await env.DB.prepare("SELECT owner_user_id FROM website_cloud_projects WHERE project_id=? LIMIT 1").bind(projectId).first();
+   if(current?.owner_user_id!==user.id)return reply({success:false,error:"This website was linked to another account before your request completed."},409);
+  }
   return reply({success:true,message:"Website linked to your account. It will appear in My Projects."});
  }catch(error){return reply({success:false,error:error?.message||"Could not link this website."},error?.status||500);}
 }
