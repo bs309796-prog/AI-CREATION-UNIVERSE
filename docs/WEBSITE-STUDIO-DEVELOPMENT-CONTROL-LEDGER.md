@@ -4007,3 +4007,10 @@ At the end of every session append:
 - Audit: `docs/WEBSITE-STUDIO-UNREGISTERED-ORIGIN-MUTATION-GUARD.md`. Exact tested code HEAD `9299f7ed97c29d37cad71c4f71b841d673bf5472`; GitHub Actions runs `51370444257` (push) and `51370601437` (PR), SUCCESS; regression tests, Vite production build and Chromium keyboard/focus verification passed. Cloudflare Pages Preview deployed successfully: https://c85b8c6e.ai-creation-universe.pages.dev. Optional Preview smoke step was skipped by workflow branch condition.
 - PR #22 remains OPEN/DRAFT/UNMERGED, stacked on WS-MICRO-132. No Production/main merge/deploy, D1 write, real order, stock mutation, external service call, paid service or Nexus change.
 - **Last sequentially completed:** `WS-MICRO-133`; **next active:** `WS-MICRO-134` — verify public Store reads do not expose another tenant's data.
+
+
+## WS-MICRO-133 VERIFIED COMPLETE — 2026-12-23
+- Added isolated checkout regression coverage for unregistered HTTPS hostname, HTTP origin and non-standard HTTPS port. Each attempt must return HTTP 403 before order/order-item insertion or inventory decrement; synthetic product stock remains 4.
+- Exact tested feature-branch HEAD `00c7ce27e55aa5ef6c4cf591eca39c0abfdc44d4`; Actions runs `51370964983` and `51370951745` SUCCESS; regression tests, Vite production build, Chromium keyboard/focus-order checks and Cloudflare Pages Preview deployment passed. Preview: https://af484366.ai-creation-universe.pages.dev. Optional workflow Preview smoke step skipped by its branch condition.
+- PR #22 OPEN/DRAFT/UNMERGED, stacked on WS-MICRO-132. No Production/main merge/deploy, D1 write, real order, stock mutation, paid service or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-133`; **next active:** `WS-MICRO-134` — verify public Store reads do not expose another tenant's data.
