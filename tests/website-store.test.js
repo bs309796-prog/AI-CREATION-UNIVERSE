@@ -1264,3 +1264,36 @@ test("Tax and invoice contract defines jurisdiction, GST, immutable documents an
   assert.match(api, /tax_rate_bps/);
   assert.doesNotMatch(migration, /GSTIN|invoice_number|jurisdiction_id/i);
 });
+
+
+test("Store OPTIONS echoes only a verified HTTPS origin and rejects unregistered or insecure origins", async () => {
+  const verified = await onRequestOptions({
+    request: new Request("https://builder.example/api/website-store?projectId=" + PROJECT, {
+      method: "OPTIONS", headers: { Origin: "https://shop.example.com" }
+    }),
+    env: { DB: mock(null, "shop.example.com") }
+  });
+  assert.equal(verified.status, 204);
+  assert.equal(verified.headers.get("Access-Control-Allow-Origin"), "https://shop.example.com");
+  assert.match(verified.headers.get("Access-Control-Allow-Methods"), /GET/);
+  assert.match(verified.headers.get("Access-Control-Allow-Methods"), /POST/);
+  assert.equal(verified.headers.get("Access-Control-Allow-Credentials"), null);
+
+  const unverified = await onRequestOptions({
+    request: new Request("https://builder.example/api/website-store?projectId=" + PROJECT, {
+      method: "OPTIONS", headers: { Origin: "https://attacker.example" }
+    }),
+    env: { DB: mock(null) }
+  });
+  assert.equal(unverified.status, 403);
+  assert.equal(unverified.headers.get("Access-Control-Allow-Origin"), null);
+
+  const insecure = await onRequestOptions({
+    request: new Request("https://builder.example/api/website-store?projectId=" + PROJECT, {
+      method: "OPTIONS", headers: { Origin: "http://shop.example.com" }
+    }),
+    env: { DB: mock(null, "shop.example.com") }
+  });
+  assert.equal(insecure.status, 403);
+  assert.equal(insecure.headers.get("Access-Control-Allow-Origin"), null);
+});
