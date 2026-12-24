@@ -63,7 +63,7 @@ test("account endpoints use bearer sessions and disable caching for private acco
   for (const source of [me, projects, claim]) {
     assert.match(source, /getPlatformUser\(/);
     assert.match(source, /Cache-Control.*no-store/);
-    assert.match(source, /previewDatabaseIsolated\(/);
+    assert.match(source, /accountPreviewOnly\(/);
   }
   assert.match(projects, /WHERE owner_user_id=\?/);
   assert.match(claim, /ownerKey/);
