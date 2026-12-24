@@ -93,3 +93,13 @@ The Preview deployment result validates the build/deployment pipeline only; it d
 - [x] The latest deployment includes the updated Step 140 acceptance evidence and the previously validated Preview-only account API guard.
 - [ ] Password recovery, old-session rejection after sign-out, project claim/cross-account isolation, and Google OAuth still require real provider-backed acceptance evidence.
 - Step 140 remains **IN PROGRESS**. PR #32 remains open and draft. No Production merge, deployment, or configuration change was made.
+
+
+## Supabase Preview security review — 2026-12-24
+
+- [x] Confirmed the isolated Supabase Preview project is ACTIVE_HEALTHY.
+- [x] Reviewed Supabase security findings. The project had a public-executable SECURITY DEFINER event-trigger function, `public.rls_auto_enable()`, attached to the `ensure_rls` event trigger.
+- [x] Revoked EXECUTE from PUBLIC, anon, and authenticated on that function in the Preview project only. Verified its ACL is now `{postgres=X/postgres}`; the `ensure_rls` event trigger remains enabled.
+- [x] Re-ran the security check: the public-executable SECURITY DEFINER findings cleared.
+- [ ] Supabase still reports leaked-password protection disabled. The available connected project tools do not expose the Auth password-security setting, so it remains a dashboard configuration item.
+- No Production Supabase project or Production database was changed.
