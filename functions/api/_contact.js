@@ -19,6 +19,17 @@ export function previewDatabaseIsolated(request, env) {
   return true;
 }
 
+export function accountPreviewOnly(request, env) {
+  let url;
+  try { url = new URL(request.url); } catch { return false; }
+  const hostname = url.hostname.toLowerCase();
+  const local = hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]" || hostname === "::1";
+  const branchPreview = hostname.endsWith(".ai-creation-universe.pages.dev") && hostname !== "ai-creation-universe.pages.dev";
+  if (!local && !branchPreview) return false;
+  if (!local && url.protocol !== "https:") return false;
+  return env?.PREVIEW_DB_ISOLATED === "true";
+}
+
 export function previewDatabaseIsolationError() {
   return {
     success: false,
