@@ -91,7 +91,7 @@ export async function verifySupabaseAccessToken(token, env) {
   return {
     id: claims.sub,
     email: typeof currentUser.email === "string" ? currentUser.email.slice(0, 254).toLowerCase() : (typeof claims.email === "string" ? claims.email.slice(0, 254).toLowerCase() : ""),
-    emailVerified: Boolean(currentUser.email_confirmed_at || currentUser.confirmed_at) || claims.email_verified === true,
+    emailVerified: Boolean(currentUser.email_confirmed_at || currentUser.confirmed_at),
     role: claims.role,
     userMetadata: currentUser.user_metadata && typeof currentUser.user_metadata === "object" ? currentUser.user_metadata : (claims.user_metadata && typeof claims.user_metadata === "object" ? claims.user_metadata : {})
   };
