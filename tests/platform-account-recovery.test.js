@@ -2,6 +2,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { publicPlatformAuthConfig } from "../functions/api/_platform-auth.js";
+import { accountPreviewOnly } from "../functions/api/_contact.js";
+
+test("account data APIs are isolated to opted-in branch Preview hosts, never Production", () => {
+  const isolated = { PREVIEW_DB_ISOLATED: "true" };
+  assert.equal(accountPreviewOnly(new Request("https://ws-micro-140-account-session.ai-creation-universe.pages.dev/api/account/me"), isolated), true);
+  assert.equal(accountPreviewOnly(new Request("https://ai-creation-universe.pages.dev/api/account/me"), isolated), false);
+  assert.equal(accountPreviewOnly(new Request("https://example.com/api/account/me"), isolated), false);
+  assert.equal(accountPreviewOnly(new Request("https://ws-micro-140-account-session.ai-creation-universe.pages.dev/api/account/me"), {}), false);
+  assert.equal(accountPreviewOnly(new Request("http://ws-micro-140-account-session.ai-creation-universe.pages.dev/api/account/me"), isolated), false);
+});
 
 test("account registration and login stay unavailable until both public provider settings exist", () => {
   const missing = publicPlatformAuthConfig({ SUPABASE_URL: "https://example.supabase.co" });
