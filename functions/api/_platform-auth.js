@@ -76,12 +76,24 @@ export async function verifySupabaseAccessToken(token, env) {
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(claims.sub || ""))) {
     throw authError("Platform session claims are invalid or expired.", 401);
   }
+  // JWT claims can predate an email-confirmation event. After signature and
+  // claim validation, ask Supabase Auth for the current user record so the
+  // account UI does not keep showing a stale "verification pending" state.
+  const anonKey = String(env?.SUPABASE_ANON_KEY || "");
+  if (!anonKey) throw authError("Platform account authentication is not configured yet.", 503);
+  const userResponse = await fetch(supabaseUrl + "/auth/v1/user", {
+    headers: { apikey: anonKey, Authorization: "Bearer " + token, Accept: "application/json" },
+    cf: { cacheTtl: 0, cacheEverything: false }
+  });
+  if (!userResponse.ok) throw authError("The current platform user could not be verified.", userResponse.status === 401 ? 401 : 503);
+  const currentUser = await userResponse.json();
+  if (!currentUser || currentUser.id !== claims.sub) throw authError("Platform user identity does not match the session.", 401);
   return {
     id: claims.sub,
-    email: typeof claims.email === "string" ? claims.email.slice(0, 254).toLowerCase() : "",
-    emailVerified: Boolean(claims.email_confirmed_at) || claims.email_verified === true,
+    email: typeof currentUser.email === "string" ? currentUser.email.slice(0, 254).toLowerCase() : (typeof claims.email === "string" ? claims.email.slice(0, 254).toLowerCase() : ""),
+    emailVerified: Boolean(currentUser.email_confirmed_at || currentUser.confirmed_at) || claims.email_verified === true,
     role: claims.role,
-    userMetadata: claims.user_metadata && typeof claims.user_metadata === "object" ? claims.user_metadata : {}
+    userMetadata: currentUser.user_metadata && typeof currentUser.user_metadata === "object" ? currentUser.user_metadata : (claims.user_metadata && typeof claims.user_metadata === "object" ? claims.user_metadata : {})
   };
 }
 
