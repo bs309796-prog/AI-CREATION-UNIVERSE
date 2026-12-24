@@ -37,6 +37,7 @@ test("account UI implements registration, password login, email verification, re
     /client\.auth\.resetPasswordForEmail\(/,
     /client\.auth\.updateUser\(/,
     /client\.auth\.resend\(/,
+    /client\.auth\.refreshSession\(/,
     /supabase\.auth\.onAuthStateChange\(/,
     /event==="PASSWORD_RECOVERY"/,
     /client\.auth\.signOut\(/
