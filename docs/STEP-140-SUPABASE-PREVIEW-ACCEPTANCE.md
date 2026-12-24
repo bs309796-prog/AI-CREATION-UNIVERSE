@@ -61,3 +61,14 @@ The owner completed a real Preview account flow and supplied the visible My Acco
 Automated CI and Preview deployment passed for commit `1d065b7246630ca40efea502076de48c5ff94769`. A follow-up hardening change now makes live Supabase user confirmation state authoritative over stale JWT confirmation claims; its regression test is included in the current branch and must pass CI before this follow-up is considered validated.
 
 Step 140 remains **IN PROGRESS** until the remaining unchecked provider-backed and project-isolation checks have actual evidence. No Production changes are authorized by this record.
+
+
+## Additional isolation hardening — 2026-12-24
+
+Account profile, project listing, and project-claim API routes now require both:
+- an HTTPS branch Preview hostname ending in `.ai-creation-universe.pages.dev` (not the production `ai-creation-universe.pages.dev` hostname), and
+- `PREVIEW_DB_ISOLATED=true`.
+
+Local development is permitted only with the explicit isolation flag. A regression test asserts that the Production hostname, unrelated domains, missing isolation flag, and HTTP branch Preview origin are rejected. This is intentionally stricter than the shared Website Studio database helper because Step 140 account data must remain Preview-only.
+
+The new guard and route changes are committed on the Step 140 branch. CI and Preview deployment must pass on the latest head before this hardening is validated.
