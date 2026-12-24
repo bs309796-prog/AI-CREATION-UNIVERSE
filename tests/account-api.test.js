@@ -20,7 +20,7 @@ test("Account-wide project listing requires a platform session",async()=>{
 });
 test("Existing project claim requires sign-in before reading Owner Key data",async()=>{
  const request=new Request("https://branch-preview.ai-creation-universe.pages.dev/api/account/claim-project",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({projectId:"123e4567-e89b-42d3-a456-426614174000",ownerKey:"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijk"})});
- const response=await claimProject({request,env:{DB:{}}});assert.equal(response.status,401);
+ const response=await claimProject({request,env:{DB:{},PREVIEW_DB_ISOLATED:"true"}});assert.equal(response.status,401);
 });
 
 test("Account profile, project listing and project claim block Preview access to shared D1", async () => {
