@@ -1475,7 +1475,7 @@ test("a verified platform account linked as the website owner can use owner Stor
   const db = mock(null, "", userId);
   const response = await onRequestPost({
     request: req({ projectId: PROJECT, action: "list_products" }, "", "Bearer " + token),
-    env: { DB: db, SUPABASE_URL: "https://auth.example", SUPABASE_JWT_SECRET: secret }
+    env: { DB: db, SUPABASE_URL: "https://auth.example", SUPABASE_JWT_SECRET: secret, SUPABASE_ANON_KEY: "test-publishable-key" }
   });
   assert.equal(response.status, 200);
   assert.deepEqual((await response.json()).products, []);
