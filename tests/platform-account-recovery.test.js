@@ -90,7 +90,18 @@ test("server verifies real HS256 session signatures and trusted Supabase claims"
     const signature = await webcrypto.subtle.sign("HMAC", key, new TextEncoder().encode(unsigned));
     return unsigned + "." + Buffer.from(signature).toString("base64url");
   };
-  const env = { SUPABASE_URL: "https://example.supabase.co", SUPABASE_JWT_SECRET: secret };
+  const env = { SUPABASE_URL: "https://example.supabase.co", SUPABASE_JWT_SECRET: secret, SUPABASE_ANON_KEY: "test-publishable-key" };
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (_url, options) => {
+    const bearer = options?.headers?.Authorization || "";
+    const payload = JSON.parse(Buffer.from(bearer.replace(/^Bearer /, "").split(".")[1], "base64url").toString("utf8"));
+    return Response.json({
+      id: payload.sub,
+      email: payload.email,
+      email_confirmed_at: payload.email_confirmed_at,
+      user_metadata: payload.user_metadata || {}
+    });
+  };
   const token = await makeToken();
   const user = await verifySupabaseAccessToken(token, env);
   assert.equal(user.id, "6f1d68c0-1234-4567-8901-123456789abc");
@@ -110,13 +121,14 @@ test("server verifies real HS256 session signatures and trusted Supabase claims"
   await assert.rejects(() => verifySupabaseAccessToken(notYetValidToken, env), /claims are invalid or expired/);
   await assert.rejects(() => verifySupabaseAccessToken(malformedSubjectToken, env), /claims are invalid or expired/);
   assert.equal((await verifySupabaseAccessToken(unverifiedEmailToken, env)).emailVerified, false);
+  globalThis.fetch = originalFetch;
   await assert.rejects(() => verifySupabaseAccessToken(token, { ...env, SUPABASE_JWT_SECRET: "wrong-secret" }), /signature is invalid/);
   await assert.rejects(() => verifySupabaseAccessToken("not-a-jwt", env), /Invalid platform session token/);
 });
 
 test("account API rejects absent and malformed bearer authorization before account access", async () => {
   const { getPlatformUser } = await import("../functions/api/_platform-auth.js");
-  const env = { SUPABASE_URL: "https://example.supabase.co" };
+  const env = { SUPABASE_URL: "https://example.supabase.co", SUPABASE_ANON_KEY: "test-publishable-key" };
   assert.equal(await getPlatformUser(new Request("https://acu.test/api/account/me"), env), null);
   await assert.rejects(
     () => getPlatformUser(new Request("https://acu.test/api/account/me", { headers: { Authorization: "Basic abc" } }), env),
