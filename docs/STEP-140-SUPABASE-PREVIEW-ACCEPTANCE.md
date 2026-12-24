@@ -83,3 +83,13 @@ The new guard and route changes are committed on the Step 140 branch. CI and Pre
 - [ ] Provider-backed password recovery, session revocation, project claim/cross-account isolation, and Google OAuth remain outstanding as listed above.
 
 The Preview deployment result validates the build/deployment pipeline only; it does not substitute for the remaining interactive provider-backed acceptance tests. Step 140 remains **IN PROGRESS**. Production remains unchanged; PR #32 remains open and draft.
+
+
+## Latest CI and Preview deployment — 2026-12-24 (follow-up)
+
+- [x] Both GitHub `test-and-build` checks passed for commit `674167fd926be6f4ae031ca16a59fba7028d737c`.
+- [x] Cloudflare Pages Preview build and deploy stages completed successfully for the same commit.
+- Preview deployment: https://06895425.ai-creation-universe.pages.dev
+- [x] The latest deployment includes the updated Step 140 acceptance evidence and the previously validated Preview-only account API guard.
+- [ ] Password recovery, old-session rejection after sign-out, project claim/cross-account isolation, and Google OAuth still require real provider-backed acceptance evidence.
+- Step 140 remains **IN PROGRESS**. PR #32 remains open and draft. No Production merge, deployment, or configuration change was made.
