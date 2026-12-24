@@ -31,6 +31,8 @@ test("account UI implements registration, password login, email verification, re
   const source = await readFile(new URL("../src/PlatformAccount.jsx", import.meta.url), "utf8");
   for (const pattern of [
     /client\.auth\.signUp\(/,
+    /client\.auth\.signInWithOAuth\(\{provider:"google"/,
+    /prompt:"select_account"/,
     /client\.auth\.signInWithPassword\(/,
     /client\.auth\.resetPasswordForEmail\(/,
     /client\.auth\.updateUser\(/,
