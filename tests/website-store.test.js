@@ -1461,12 +1461,14 @@ test("every owner-only Store action rejects requests without Owner Key or platfo
 
 test("a verified platform account linked as the website owner can use owner Store actions without an Owner Key", async () => {
   const userId = "423e4567-e89b-42d3-a456-426614174000";
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({ id: userId, email: "owner@example.com", email_confirmed_at: "2026-12-24T00:00:00Z" });
   const secret = "test-only-platform-jwt-secret-with-sufficient-entropy";
   const token = await platformToken(userId, secret);
   const unrelatedOwnerDb = mock(null, "", "523e4567-e89b-42d3-a456-426614174000");
   const unrelatedOwnerResponse = await onRequestPost({
     request: req({ projectId: PROJECT, action: "list_products" }, "", "Bearer " + token),
-    env: { DB: unrelatedOwnerDb, SUPABASE_URL: "https://auth.example", SUPABASE_JWT_SECRET: secret }
+    env: { DB: unrelatedOwnerDb, SUPABASE_URL: "https://auth.example", SUPABASE_JWT_SECRET: secret, SUPABASE_ANON_KEY: "test-publishable-key" }
   });
   assert.equal(unrelatedOwnerResponse.status, 401);
 
@@ -1477,4 +1479,5 @@ test("a verified platform account linked as the website owner can use owner Stor
   });
   assert.equal(response.status, 200);
   assert.deepEqual((await response.json()).products, []);
+  globalThis.fetch = originalFetch;
 });
