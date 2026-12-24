@@ -43,3 +43,21 @@ Record only pass/fail, timestamps, and redacted test identifiers in the PR. Neve
 ## Completion gate
 
 Step 140 remains **IN PROGRESS** until the provider-backed signup, verification, login, password-recovery, and account/project-isolation checks above have actual evidence. Unit/regression tests and a successful Pages build do not replace this provider E2E gate. Do not merge or deploy Production as part of this acceptance.
+
+
+## Manual Preview evidence — 2026-12-24
+
+The owner completed a real Preview account flow and supplied the visible My Account result. Record only the following redacted evidence:
+
+- [x] Signup and email verification completed in the isolated Preview Supabase Auth project (account email redacted).
+- [x] Sign-in succeeded; the account screen displayed **Email verified**.
+- [x] Account profile, Free plan, daily generation allowance, and credit balance loaded successfully.
+- [x] Account-wide project listing endpoint loaded and correctly showed no linked projects for this test account.
+- [ ] Password-reset email delivery, recovery callback, password update, and subsequent sign-in.
+- [ ] Sign-out followed by rejection of the previous access token on protected endpoints.
+- [ ] Existing test website claim using its Website ID and Owner Key; cross-account isolation check.
+- [ ] Google OAuth provider credentials and real Google sign-in. The UI/code path exists, but the isolated Supabase Google provider is not configured; OAuth Client ID/Secret must be created and entered privately in the provider dashboard. Do not paste them into chat or source.
+
+Automated CI and Preview deployment passed for commit `1d065b7246630ca40efea502076de48c5ff94769`. A follow-up hardening change now makes live Supabase user confirmation state authoritative over stale JWT confirmation claims; its regression test is included in the current branch and must pass CI before this follow-up is considered validated.
+
+Step 140 remains **IN PROGRESS** until the remaining unchecked provider-backed and project-isolation checks have actual evidence. No Production changes are authorized by this record.
