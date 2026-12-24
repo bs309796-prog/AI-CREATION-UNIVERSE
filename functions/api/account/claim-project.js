@@ -1,8 +1,8 @@
 import { getPlatformUser } from "../_platform-auth.js";
-import { validProjectId, sha256Hex, constantTimeEqual, previewDatabaseIsolated, previewDatabaseIsolationError } from "../_contact.js";
+import { validProjectId, sha256Hex, constantTimeEqual, accountPreviewOnly, previewDatabaseIsolationError } from "../_contact.js";
 function reply(data,status=200){return Response.json(data,{status,headers:{"Cache-Control":"no-store"}});}
 export async function onRequestPost({request,env}){
- if(!previewDatabaseIsolated(request,env))return reply(previewDatabaseIsolationError(),503);
+ if(!accountPreviewOnly(request,env))return reply(previewDatabaseIsolationError(),503);
  if(!env?.DB)return reply({success:false,error:"Project database is unavailable."},503);
  try{
   const user=await getPlatformUser(request,env);if(!user)return reply({success:false,error:"Please sign in first."},401);if(!user.emailVerified)return reply({success:false,error:"Verify your account email before linking cloud projects."},403);
