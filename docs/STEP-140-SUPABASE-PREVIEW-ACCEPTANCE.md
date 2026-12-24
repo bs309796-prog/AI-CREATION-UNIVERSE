@@ -72,3 +72,14 @@ Account profile, project listing, and project-claim API routes now require both:
 Local development is permitted only with the explicit isolation flag. A regression test asserts that the Production hostname, unrelated domains, missing isolation flag, and HTTP branch Preview origin are rejected. This is intentionally stricter than the shared Website Studio database helper because Step 140 account data must remain Preview-only.
 
 The new guard and route changes are committed on the Step 140 branch. CI and Preview deployment must pass on the latest head before this hardening is validated.
+
+
+## Latest CI and Preview deployment — 2026-12-24
+
+- [x] GitHub test-and-build checks passed for commit `8cca851240748bb79da17115bbba2b05e31663f3` (both check runs completed successfully).
+- [x] Cloudflare Pages Preview build and deployment completed successfully for the same commit.
+- Preview deployment: https://e4883125.ai-creation-universe.pages.dev
+- [x] Account API Preview-only isolation guard and its regression tests are included in the validated commit.
+- [ ] Provider-backed password recovery, session revocation, project claim/cross-account isolation, and Google OAuth remain outstanding as listed above.
+
+The Preview deployment result validates the build/deployment pipeline only; it does not substitute for the remaining interactive provider-backed acceptance tests. Step 140 remains **IN PROGRESS**. Production remains unchanged; PR #32 remains open and draft.
