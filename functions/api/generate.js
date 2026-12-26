@@ -734,17 +734,18 @@ export async function onRequestPost({ request, env }) {
           !Array.isArray(input.pages) || input.pages.length < 1 || input.pages.length > 8) {
         return jsonError("A valid current website with 1–8 pages is required for AI editing.", 400);
       }
+      const revisionCustomFontNames = Array.isArray(input.customFontNames)
+        ? input.customFontNames.slice(0, 4).map(name => cleanText(name, "", 48).replace(/[^A-Za-z0-9 _-]/g, "").trim())
+        : [];
       revisionSource = {
         name: cleanText(input.name, "My Website", 100),
-        customFontNames: Array.isArray(input.customFontNames)
-          ? input.customFontNames.slice(0, 4).map(name => cleanText(name, "", 48).replace(/[^A-Za-z0-9 _-]/g, "").trim())
-          : [],
+        customFontNames: revisionCustomFontNames,
         theme: input.theme && typeof input.theme === "object" ? {
           background: validColor(input.theme.background, "#ffffff"),
           surface: validColor(input.theme.surface, "#f3f4f6"),
           text: validColor(input.theme.text, "#172033"),
           accent: validColor(input.theme.accent, "#6c5ce7"),
-          font: validFont(input.theme.font)
+          font: validFont(input.theme.font, revisionCustomFontNames)
         } : {},
         seo: input.seo && typeof input.seo === "object" ? {
           title: cleanText(input.seo.title, "", 150),
@@ -878,7 +879,7 @@ export async function onRequestPost({ request, env }) {
     if (fullWebsiteMode || reviseWebsiteMode) {
       let website;
       try {
-        website = buildWebsiteSchema(aiData, reviseWebsiteMode, revisionSource?.customFontNames || []);
+        website = buildWebsiteSchema(aiData, reviseWebsiteMode, revisionSource?.customFontNames || [], revisionSource);
       } catch (error) {
         await refundReservedCredit();
         return jsonError(
