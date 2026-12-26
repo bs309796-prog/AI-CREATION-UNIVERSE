@@ -2922,6 +2922,118 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
+  const reviseSelectedWithAI = async (scope, target = null) => {
+    if (!prompt.trim()) return setMessage("पहले बताइए कि चुने हुए page या section में क्या बदलाव चाहिए।");
+    const current = currentWebsiteRef.current;
+    const pageId = target?.pageId || activePageId;
+    const selectedPage = current.pages.find(page => page.id === pageId) || current.pages[0];
+    if (!selectedPage) return setMessage("AI editing के लिए पहले एक वेबसाइट बनाइए।");
+    const sectionId = target?.sectionId || activeSectionId;
+    const selectedSection = scope === "section"
+      ? selectedPage.sections.find(section => section.id === sectionId)
+      : null;
+    if (scope === "section" && !selectedSection) {
+      return setMessage("पहले Layers या page editor में एक section चुनिए।");
+    }
+
+    const selection = { scope, pageId: selectedPage.id, ...(scope === "section" ? { sectionId: selectedSection.id } : {}) };
+    setLastGenerationMode(scope === "section" ? "selection-section" : "selection-page");
+    setLastGenerationSelection(selection);
+    setPendingAIRevision(null);
+    setGenerationError("");
+    setLoading(true);
+    const controller = new AbortController();
+    generationAbortControllerRef.current = controller;
+    setMessage(scope === "section"
+      ? "AI चुने हुए section के लिए बदलाव तैयार कर रहा है..."
+      : "AI चुने हुए page के लिए बदलाव तैयार कर रहा है...");
+    try {
+      const revisionWebsite = createAIRevisionPayload(current);
+      if (JSON.stringify(revisionWebsite).length > 40000) {
+        throw new Error("यह वेबसाइट AI Update के लिए बहुत बड़ी है। बदलाव को छोटा करें या कुछ content कम करके फिर कोशिश करें।");
+      }
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(await getPlatformAuthHeaders()) },
+        body: JSON.stringify({
+          prompt: prompt.trim(),
+          mode: "reviseSelection",
+          website: revisionWebsite,
+          selection
+        }),
+        signal: controller.signal
+      });
+      const contentType = response.headers.get("content-type") || "";
+      const data = contentType.includes("application/json") ? await response.json() : null;
+      if (!data) {
+        throw new Error(response.ok
+          ? "AI server returned an unexpected response. Please try again."
+          : `AI server request failed (HTTP ${response.status}).`);
+      }
+      if (!response.ok || !data.success || data.mode !== "reviseSelection" || !data.patch?.value) {
+        throw new Error(data.error || `Selected AI edit failed (HTTP ${response.status}).`);
+      }
+      if (data.patch.scope !== scope || data.patch.pageId !== selection.pageId ||
+          (scope === "section" && data.patch.sectionId !== selection.sectionId)) {
+        throw new Error("AI returned a patch for a different selection. Nothing was applied.");
+      }
+      const before = scope === "section" ? selectedSection : selectedPage;
+      setPendingAIRevision({
+        scope,
+        pageId: selection.pageId,
+        sectionId: selection.sectionId || null,
+        before: JSON.parse(JSON.stringify(before)),
+        after: JSON.parse(JSON.stringify(data.patch.value))
+      });
+      setGenerationError("");
+      setMessage("AI suggestion ready. Review the differences below; nothing has been applied yet.");
+    } catch (error) {
+      const errorMessage = generationErrorMessage(error, "Selected AI edit failed. Please try again.");
+      setGenerationError(errorMessage);
+      setMessage(errorMessage);
+    } finally {
+      if (generationAbortControllerRef.current === controller) generationAbortControllerRef.current = null;
+      setLoading(false);
+    }
+  };
+
+  const applyPendingAIRevision = () => {
+    if (!pendingAIRevision) return;
+    const current = currentWebsiteRef.current;
+    let pageFound = false;
+    let sectionFound = pendingAIRevision.scope !== "section";
+    const pages = current.pages.map(page => {
+      if (page.id !== pendingAIRevision.pageId) return page;
+      pageFound = true;
+      if (pendingAIRevision.scope === "page") {
+        return { ...page, ...pendingAIRevision.after, id: page.id };
+      }
+      const sections = page.sections.map(section => {
+        if (section.id !== pendingAIRevision.sectionId) return section;
+        sectionFound = true;
+        return { ...section, ...pendingAIRevision.after, id: section.id };
+      });
+      return { ...page, sections };
+    });
+    if (!pageFound || !sectionFound) {
+      setPendingAIRevision(null);
+      setMessage("The selected page or section changed before confirmation. Review the current website and try again.", "warning");
+      return;
+    }
+    const revised = normalizeWebsite({ ...current, pages }, current);
+    replaceWebsiteAndResetHistory(revised);
+    setActivePageId(pendingAIRevision.pageId);
+    if (pendingAIRevision.scope === "section") setActiveSectionId(pendingAIRevision.sectionId);
+    setPendingAIRevision(null);
+    setGenerationError("");
+    setMessage("AI changes applied after your confirmation.");
+  };
+
+  const discardPendingAIRevision = () => {
+    setPendingAIRevision(null);
+    setMessage("AI suggestion discarded. Your website was not changed.");
+  };
+
   const generateCodeWebsite = async () => {
     if (!prompt.trim()) return setMessage("पहले अपनी website का idea लिखें।");
     setLastGenerationMode("code");
