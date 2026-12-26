@@ -217,7 +217,7 @@
 - [x] WS-MICRO-144 — Specify project trash, restore, export/delete and retention lifecycle. (Specification complete 2026-12-26; proposed retention duration is unapproved pending owner confirmation: docs/STEP-144-PROJECT-TRASH-RETENTION-SPEC.md.)
 - [x] WS-MICRO-145 — Verify backup retention limits and perform isolated restore drill. (Completed 2026-12-26: 20-version cloud snapshot cap and isolated application restore drill; live D1 Time Travel not run to preserve existing Preview data. Evidence: docs/STEP-145-BACKUP-RETENTION-RESTORE-ACCEPTANCE.md.)
 - [x] WS-MICRO-146 — Verify duplicate projects receive fresh Website ID and Owner Key lineage. (Completed 2026-12-26; Owner Keys now remain session-memory-only and legacy local copies are migrated: docs/STEP-146-DUPLICATE-IDENTITY-OWNER-KEY-ACCEPTANCE.md.)
-- [ ] WS-MICRO-147 — Verify duplicate project inbox ownership is isolated from original.
+- [x] WS-MICRO-147 — Verify duplicate project inbox ownership is isolated from original. (Completed 2026-12-26; account-link continuity and project-scoped inbox boundaries also verified: docs/STEP-147-CONTACT-INBOX-OWNERSHIP-ACCEPTANCE.md.)
 - [ ] WS-MICRO-148 — Verify failed cloud save leaves project, inbox owner and version records consistent.
 - [ ] WS-MICRO-149 — Verify failed cloud restore rolls back project/inbox/version changes consistently.
 - [ ] WS-MICRO-150 — Verify deletion is blocked while active custom hostname is attached.
