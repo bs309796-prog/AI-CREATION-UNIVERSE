@@ -109,7 +109,7 @@ function validColor(value, fallback) {
     : fallback;
 }
 
-function validFont(value, customFontNames = []) {
+function validFont(value, customFontNames = [], fallback = "Arial, sans-serif") {
   const allowed = [
     "Arial, sans-serif",
     "Georgia, serif",
@@ -118,7 +118,7 @@ function validFont(value, customFontNames = []) {
   ];
   if (allowed.includes(value)) return value;
   const customMatch = customFontNames.some(name => value === `"${name}", sans-serif`);
-  return customMatch ? value : "Arial, sans-serif";
+  return customMatch ? value : fallback;
 }
 
 function parseAIJSON(text) {
@@ -160,18 +160,23 @@ function safeRevisionId(value, usedIds) {
   return id;
 }
 
-function buildWebsiteSchema(data, preserveIds = false, customFontNames = []) {
+function buildWebsiteSchema(data, preserveIds = false, customFontNames = [], revisionDefaults = null) {
   if (!data || typeof data !== "object" || Array.isArray(data)) {
     throw new Error("AI returned an invalid website structure.");
   }
 
-  const defaultTheme = {
+  const baseTheme = {
     background: "#ffffff",
     surface: "#f3f4f6",
     text: "#172033",
     accent: "#6c5ce7",
     font: "Arial, sans-serif"
   };
+  const defaultTheme = preserveIds && revisionDefaults?.theme
+    ? { ...baseTheme, ...revisionDefaults.theme }
+    : baseTheme;
+  const defaultSeo = preserveIds && revisionDefaults?.seo ? revisionDefaults.seo : {};
+  const hasOwn = (value, key) => Object.prototype.hasOwnProperty.call(value || {}, key);
 
   const rawPages = Array.isArray(data.pages)
     ? data.pages.filter(page => page && typeof page === "object" && !Array.isArray(page))
@@ -180,71 +185,111 @@ function buildWebsiteSchema(data, preserveIds = false, customFontNames = []) {
   const usedRevisionIds = new Set();
 
   const pages = rawPages.slice(0, 8).map((page, pageIndex) => {
+    const previousPage = preserveIds
+      ? revisionDefaults?.pages?.find(previous =>
+          (page.id && previous.id === page.id) || (page.slug && previous.slug === page.slug)
+        ) || revisionDefaults?.pages?.[pageIndex] || {}
+      : {};
     const rawSections = Array.isArray(page.sections)
       ? page.sections.filter(section => section && typeof section === "object" && !Array.isArray(section))
       : [];
 
-    const sections = rawSections.slice(0, 20).map(section => {
+    const sections = rawSections.slice(0, 20).map((section, sectionIndex) => {
+      const previousSection = preserveIds
+        ? previousPage.sections?.find(previous => section.id && previous.id === section.id) ||
+          previousPage.sections?.find(previous =>
+            section.title &&
+            previous.type === section.type &&
+            String(previous.title || "").trim().toLowerCase() === String(section.title || "").trim().toLowerCase()
+          ) ||
+          previousPage.sections?.[sectionIndex] ||
+          {}
+        : {};
       const type = SECTION_TYPES.includes(section.type)
         ? section.type
-        : "about";
+        : (preserveIds && previousSection.type ? previousSection.type : "about");
+      const normalizedSection = preserveIds ? { ...previousSection } : {};
 
-      const normalizedSection = {
-        id: preserveIds ? safeRevisionId(section.id, usedRevisionIds) : crypto.randomUUID(),
-        type,
-        title: cleanText(section.title, "Section", 150),
-        subtitle: cleanText(section.subtitle, "", 500),
-        content: cleanText(section.content, "", 3000),
-        buttonText: cleanText(section.buttonText, "", 80),
-        buttonUrl: safeWebsiteLink(section.buttonUrl),
-        image: safeImageUrl(section.image),
-        iconImage: safeImageUrl(section.iconImage),
-        heroBackgroundImage: safeImageUrl(section.heroBackgroundImage),
-        items: Array.isArray(section.items)
+      normalizedSection.id = preserveIds
+        ? safeRevisionId(section.id || previousSection.id, usedRevisionIds)
+        : crypto.randomUUID();
+      normalizedSection.type = type;
+
+      if (!preserveIds || hasOwn(section, "title")) {
+        normalizedSection.title = cleanText(section.title, previousSection.title || "Section", 150);
+      } else if (!normalizedSection.title) {
+        normalizedSection.title = "Section";
+      }
+      if (!preserveIds || hasOwn(section, "subtitle")) {
+        normalizedSection.subtitle = cleanText(section.subtitle, previousSection.subtitle || "", 500);
+      }
+      if (!preserveIds || hasOwn(section, "content")) {
+        normalizedSection.content = cleanText(section.content, previousSection.content || "", 3000);
+      }
+      if (!preserveIds || hasOwn(section, "buttonText")) {
+        normalizedSection.buttonText = cleanText(section.buttonText, previousSection.buttonText || "", 80);
+      }
+      if (!preserveIds || hasOwn(section, "buttonUrl")) {
+        const safeLink = safeWebsiteLink(section.buttonUrl);
+        normalizedSection.buttonUrl = safeLink ||
+          (section.buttonUrl === "" ? "" : (previousSection.buttonUrl || ""));
+      }
+      if (!preserveIds || hasOwn(section, "image")) {
+        normalizedSection.image = safeImageUrl(section.image) || (previousSection.image || "");
+      }
+      if (!preserveIds || hasOwn(section, "iconImage")) {
+        normalizedSection.iconImage = safeImageUrl(section.iconImage) || (previousSection.iconImage || "");
+      }
+      if (!preserveIds || hasOwn(section, "heroBackgroundImage")) {
+        normalizedSection.heroBackgroundImage = safeImageUrl(section.heroBackgroundImage) || (previousSection.heroBackgroundImage || "");
+      }
+      if (!preserveIds || hasOwn(section, "items")) {
+        normalizedSection.items = Array.isArray(section.items)
           ? section.items.slice(0, 12)
               .filter(item => typeof item === "string" || typeof item === "number")
               .map(item => cleanText(String(item), "", 300))
-          : []
-      };
-      if (preserveIds && typeof section.imageAlt === "string") {
-        normalizedSection.imageAlt = cleanText(section.imageAlt, "", 300);
+          : [];
+      } else if (!Array.isArray(normalizedSection.items)) {
+        normalizedSection.items = [];
       }
+
       if (preserveIds) {
-        normalizedSection.cornerRadius = Number.isFinite(Number(section.cornerRadius))
-          ? Math.min(40, Math.max(0, Math.round(Number(section.cornerRadius))))
-          : 0;
-        normalizedSection.shadow = ["none", "soft", "lifted"].includes(section.shadow) ? section.shadow : "none";
-        normalizedSection.heroOverlayOpacity = Number.isFinite(Number(section.heroOverlayOpacity))
-          ? Math.min(90, Math.max(0, Math.round(Number(section.heroOverlayOpacity))))
-          : 62;
-        normalizedSection.heroBackgroundPosition = ["center", "center top", "center bottom", "left center", "right center", "left top", "right top", "left bottom", "right bottom"].includes(section.heroBackgroundPosition)
-          ? section.heroBackgroundPosition
-          : "center";
+        if (hasOwn(section, "imageAlt")) normalizedSection.imageAlt = cleanText(section.imageAlt, "", 300);
+        if (hasOwn(section, "cornerRadius") && Number.isFinite(Number(section.cornerRadius))) {
+          normalizedSection.cornerRadius = Math.min(40, Math.max(0, Math.round(Number(section.cornerRadius))));
+        }
+        if (hasOwn(section, "shadow") && ["none", "soft", "lifted"].includes(section.shadow)) {
+          normalizedSection.shadow = section.shadow;
+        }
+        if (hasOwn(section, "heroOverlayOpacity") && Number.isFinite(Number(section.heroOverlayOpacity))) {
+          normalizedSection.heroOverlayOpacity = Math.min(90, Math.max(0, Math.round(Number(section.heroOverlayOpacity))));
+        }
+        if (hasOwn(section, "heroBackgroundPosition") && ["center", "center top", "center bottom", "left center", "right center", "left top", "right top", "left bottom", "right bottom"].includes(section.heroBackgroundPosition)) {
+          normalizedSection.heroBackgroundPosition = section.heroBackgroundPosition;
+        }
+        if (hasOwn(section, "removeImage")) normalizedSection.removeImage = section.removeImage === true;
+        if (hasOwn(section, "removeHeroBackgroundImage")) normalizedSection.removeHeroBackgroundImage = section.removeHeroBackgroundImage === true;
+        if (hasOwn(section, "removeIconImage")) normalizedSection.removeIconImage = section.removeIconImage === true;
+        if (hasOwn(section, "backgroundColor") && /^#[0-9a-fA-F]{6}$/.test(String(section.backgroundColor || ""))) {
+          normalizedSection.backgroundColor = section.backgroundColor;
+        }
+        if (hasOwn(section, "textColor") && /^#[0-9a-fA-F]{6}$/.test(String(section.textColor || ""))) {
+          normalizedSection.textColor = section.textColor;
+        }
+        if (hasOwn(section, "textAlign") && ["left", "center", "right"].includes(section.textAlign)) {
+          normalizedSection.textAlign = section.textAlign;
+        }
+        if (hasOwn(section, "paddingY") && section.paddingY !== null && section.paddingY !== "" && Number.isFinite(Number(section.paddingY))) {
+          const paddingY = Number(section.paddingY);
+          normalizedSection.paddingY = Math.min(160, Math.max(24, Math.round(paddingY)));
+        }
       }
-      if (preserveIds) {
-        normalizedSection.removeImage = section.removeImage === true;
-        normalizedSection.removeHeroBackgroundImage = section.removeHeroBackgroundImage === true;
-        normalizedSection.removeIconImage = section.removeIconImage === true;
-      }
-      if (preserveIds && /^#[0-9a-fA-F]{6}$/.test(String(section.backgroundColor || ""))) {
-        normalizedSection.backgroundColor = section.backgroundColor;
-      }
-      if (preserveIds && /^#[0-9a-fA-F]{6}$/.test(String(section.textColor || ""))) {
-        normalizedSection.textColor = section.textColor;
-      }
-      if (preserveIds && ["left", "center", "right"].includes(section.textAlign)) {
-        normalizedSection.textAlign = section.textAlign;
-      }
-      if (preserveIds && section.paddingY !== null && section.paddingY !== "" && Number.isFinite(Number(section.paddingY))) {
-        const paddingY = Number(section.paddingY);
-        normalizedSection.paddingY = Math.min(160, Math.max(24, Math.round(paddingY)));
-      }
+
       return normalizedSection;
     });
 
-    const title = cleanText(page.title, `Page ${pageIndex + 1}`, 100);
-
-    let slug = pageIndex === 0 ? "index" : slugify(page.slug || title);
+    const title = cleanText(page.title, previousPage.title || `Page ${pageIndex + 1}`, 100);
+    let slug = pageIndex === 0 ? "index" : slugify(page.slug || previousPage.slug || title);
     if (pageIndex > 0 && slug === "index") slug = "page";
     const baseSlug = slug;
     let suffix = 2;
@@ -252,20 +297,28 @@ function buildWebsiteSchema(data, preserveIds = false, customFontNames = []) {
     usedSlugs.add(slug);
 
     const normalizedPage = {
-      id: preserveIds ? safeRevisionId(page.id, usedRevisionIds) : crypto.randomUUID(),
+      id: preserveIds ? safeRevisionId(page.id || previousPage.id, usedRevisionIds) : crypto.randomUUID(),
       title,
       slug,
       sections
     };
-    if (Object.prototype.hasOwnProperty.call(page, "seoTitle")) {
+    if (hasOwn(page, "seoTitle")) {
       normalizedPage.seoTitle = cleanText(page.seoTitle, "", 150);
+    } else if (preserveIds && previousPage.seoTitle) {
+      normalizedPage.seoTitle = cleanText(previousPage.seoTitle, "", 150);
     }
-    if (Object.prototype.hasOwnProperty.call(page, "seoDescription")) {
+    if (hasOwn(page, "seoDescription")) {
       normalizedPage.seoDescription = cleanText(page.seoDescription, "", 300);
+    } else if (preserveIds && previousPage.seoDescription) {
+      normalizedPage.seoDescription = cleanText(previousPage.seoDescription, "", 300);
     }
     if (preserveIds) {
-      normalizedPage.socialImageUrl = safeImageUrl(page.socialImageUrl);
-      normalizedPage.noIndex = page.noIndex === true;
+      normalizedPage.socialImageUrl = hasOwn(page, "socialImageUrl")
+        ? safeImageUrl(page.socialImageUrl)
+        : safeImageUrl(previousPage.socialImageUrl);
+      normalizedPage.noIndex = hasOwn(page, "noIndex")
+        ? page.noIndex === true
+        : previousPage.noIndex === true;
     }
     return normalizedPage;
   });
@@ -285,18 +338,21 @@ function buildWebsiteSchema(data, preserveIds = false, customFontNames = []) {
     : {};
 
   return {
-    name: cleanText(data.name, "My Website", 100),
+    name: cleanText(data.name, preserveIds ? (revisionDefaults?.name || "My Website") : "My Website", 100),
     theme: {
       background: validColor(theme.background, defaultTheme.background),
       surface: validColor(theme.surface, defaultTheme.surface),
       text: validColor(theme.text, defaultTheme.text),
       accent: validColor(theme.accent, defaultTheme.accent),
-      font: validFont(theme.font, preserveIds ? customFontNames : [])
+      font: validFont(theme.font, preserveIds ? customFontNames : [], defaultTheme.font)
     },
     seo: {
-      title: cleanText(seo.title, data.name || "My Website", 150),
-      description: cleanText(seo.description, "", 300),
-      ...(preserveIds ? { faviconUrl: safeImageUrl(seo.faviconUrl), language: normalizeWebsiteLanguage(seo.language) } : { language: "en" })
+      title: cleanText(seo.title, defaultSeo.title || data.name || "My Website", 150),
+      description: cleanText(seo.description, defaultSeo.description || "", 300),
+      ...(preserveIds ? {
+        faviconUrl: hasOwn(seo, "faviconUrl") ? safeImageUrl(seo.faviconUrl) : safeImageUrl(defaultSeo.faviconUrl),
+        language: normalizeWebsiteLanguage(hasOwn(seo, "language") ? seo.language : defaultSeo.language)
+      } : { language: "en" })
     },
     pages
   };
