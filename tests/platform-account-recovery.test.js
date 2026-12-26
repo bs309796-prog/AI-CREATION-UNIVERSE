@@ -87,6 +87,7 @@ test("server verifies real HS256 session signatures and trusted Supabase claims"
       iss: issuer,
       aud: "authenticated",
       role: "authenticated",
+      session_id: "223e4567-e89b-42d3-a456-426614174001",
       sub: "6f1d68c0-1234-4567-8901-123456789abc",
       email: "creator@example.test",
       email_confirmed_at: "2026-12-23T00:00:00.000Z",
@@ -104,7 +105,8 @@ test("server verifies real HS256 session signatures and trusted Supabase claims"
   };
   const env = { SUPABASE_URL: "https://example.supabase.co", SUPABASE_JWT_SECRET: secret, SUPABASE_ANON_KEY: "test-publishable-key" };
   const originalFetch = globalThis.fetch;
-  globalThis.fetch = async (_url, options) => {
+  globalThis.fetch = async (url, options) => {
+    if (String(url).includes("/rpc/acu_is_current_auth_session")) return Response.json(true);
     const bearer = options?.headers?.Authorization || "";
     const payload = JSON.parse(Buffer.from(bearer.replace(/^Bearer /, "").split(".")[1], "base64url").toString("utf8"));
     return Response.json({
