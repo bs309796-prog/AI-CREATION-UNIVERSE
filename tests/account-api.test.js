@@ -8,7 +8,7 @@ import { previewDatabaseIsolated } from "../functions/api/_contact.js";
 
 
 const SUPABASE_URL="https://example.supabase.co",JWT_SECRET="account-api-test-secret-with-enough-entropy";
-function base64url(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_");}
+function base64url(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");}
 async function signedToken(claims){
  const header=base64url(new TextEncoder().encode(JSON.stringify({alg:"HS256",typ:"JWT"})));
  const payload=base64url(new TextEncoder().encode(JSON.stringify(claims)));
