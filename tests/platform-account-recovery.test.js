@@ -66,6 +66,14 @@ test("live sign-out replay helper is restricted to the Step 140 Preview and neve
   assert.match(source, /Preview rejected the previous access token after sign-out \(HTTP 401\)/);
 });
 
+test("account sign-out clears the memory-only Owner Key vault", async () => {
+  const source = await readFile(new URL("../src/PlatformAccount.jsx", import.meta.url), "utf8");
+  assert.match(source, /import \{ clearAllOwnerCredentials \} from "\.\/studio\/owner-credential-vault\.js"/);
+  assert.match(source, /else if\(!next\)\{clearAllOwnerCredentials\(\);/);
+  assert.match(source, /auth\.signOut\(\);if\(error\)throw error;clearAllOwnerCredentials\(\)/);
+  assert.match(source, /if\(error\)throw error;\s*clearAllOwnerCredentials\(\);\s*setSession\(null\)/);
+});
+
 test("account endpoints use bearer sessions and disable caching for private account data", async () => {
   const [me, projects, claim] = await Promise.all([
     readFile(new URL("../functions/api/account/me.js", import.meta.url), "utf8"),
