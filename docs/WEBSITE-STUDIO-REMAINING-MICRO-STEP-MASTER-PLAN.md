@@ -236,7 +236,7 @@
 - [x] WS-MICRO-160 — Verify schema normalization and request/message size bounds. (Completed 2026-12-26; 64 KiB request boundary, 5,000 Unicode-codepoint prompt limit, per-field code caps, 8-page/20-section/12-item normalization, URL safety, 999/999 CI tests: docs/STEP-160-SCHEMA-AND-SIZE-BOUNDS-ACCEPTANCE.md.)
 - [x] WS-MICRO-161 — Verify quotas/rate limits and idempotent credit/refund logic with test doubles. (Completed 2026-12-26; 10/day IP limit under 30 concurrent requests, user entitlements, credit fallback, 12-way idempotent refund, 1003/1003 CI tests: docs/STEP-161-QUOTA-AND-IDEMPOTENT-REFUND-ACCEPTANCE.md.)
 - [x] WS-MICRO-162 — Verify generated project edits preserve project identity and user settings. (Completed 2026-12-26; private IDs/Owner Key excluded from AI prompt/output, project hosting identity retained, omitted theme/SEO/page/section settings preserved, 1005/1005 CI tests: docs/STEP-162-AI-REVISION-IDENTITY-PRESERVATION-ACCEPTANCE.md.)
-- [ ] WS-MICRO-163 — Specify and implement provider-neutral contract for supported providers.
+- [x] WS-MICRO-163 — Specify and implement provider-neutral contract for supported providers. (Completed 2026-12-26; versioned JSON request contract, server-only credentials, strict Gemini allow-list, unsupported-provider fail-closed behavior, 1012/1012 PR CI tests: docs/STEP-163-PROVIDER-NEUTRAL-CONTRACT-ACCEPTANCE.md.)
 - [ ] WS-MICRO-164 — Specify additional providers and fallback behavior; do not add paid API usage.
 - [ ] WS-MICRO-165 — Implement natural-language edit of selected page/section with diff/confirmation.
 - [ ] WS-MICRO-166 — Implement AI quality/accessibility review suggestions and safe repair flow.
