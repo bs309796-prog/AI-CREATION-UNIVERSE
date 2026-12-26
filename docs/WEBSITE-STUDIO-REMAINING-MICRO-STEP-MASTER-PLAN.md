@@ -220,10 +220,10 @@
 - [x] WS-MICRO-147 — Verify duplicate project inbox ownership is isolated from original. (Completed 2026-12-26; account-link continuity and project-scoped inbox boundaries also verified: docs/STEP-147-CONTACT-INBOX-OWNERSHIP-ACCEPTANCE.md.)
 - [x] WS-MICRO-148 — Verify failed cloud save leaves project, inbox owner and version records consistent. (Completed 2026-12-26; failure injection proved atomic rollback: docs/STEP-148-CLOUD-SAVE-ATOMICITY-ACCEPTANCE.md.)
 - [x] WS-MICRO-149 — Verify failed cloud restore rolls back project/inbox/version changes consistently. (Completed 2026-12-26; failure injection after project UPDATE proved atomic rollback: docs/STEP-149-CLOUD-RESTORE-ATOMICITY-ACCEPTANCE.md.)
-- [ ] WS-MICRO-150 — Verify deletion is blocked while active custom hostname is attached.
-- [ ] WS-MICRO-151 — Verify deletion fails closed when custom-domain schema is unavailable.
-- [ ] WS-MICRO-152 — Verify R2 deletion pagination logic using test doubles only; no live R2 activation.
-- [ ] WS-MICRO-153 — Verify malformed/truncated/repeated R2 cursors fail closed and remain retryable.
+- [x] WS-MICRO-150 — Verify deletion is blocked while active custom hostname is attached. (Completed 2026-12-26 using isolated R2/D1 test doubles: docs/STEP-150-CUSTOM-HOSTNAME-DELETE-GUARD-ACCEPTANCE.md.)
+- [x] WS-MICRO-151 — Verify deletion fails closed when custom-domain schema is unavailable. (Completed 2026-12-26 using schema-failure test double: docs/STEP-151-CUSTOM-DOMAIN-SCHEMA-FAIL-CLOSED-ACCEPTANCE.md.)
+- [x] WS-MICRO-152 — Verify R2 deletion pagination logic using test doubles only; no live R2 activation. (Completed 2026-12-26: >1,000 synthetic objects paginated safely: docs/STEP-152-R2-PAGINATION-TEST-DOUBLE-ACCEPTANCE.md.)
+- [x] WS-MICRO-153 — Verify malformed/truncated/repeated R2 cursors fail closed and remain retryable. (Completed 2026-12-26 using R2/D1 test doubles: docs/STEP-153-R2-CURSOR-FAIL-CLOSED-ACCEPTANCE.md.)
 - [ ] WS-MICRO-154 — Design backward-compatible Owner Key migration from localStorage to safer session-scoped vault; preserve recovery.
 
 ## I. AI generation and editing
