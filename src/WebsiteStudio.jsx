@@ -3706,6 +3706,7 @@ export default function WebsiteStudio({ onBack }) {
         customDomain: null,
         sharedDomain: null
       };
+      setOwnerCredential(duplicate.projectId, duplicate.ownerKey);
       const duplicateName = `${projectName.trim() || "Website Project"} Copy`.slice(0, 80);
       const data = await cloudProjectAction("save", {
         projectName: duplicateName,
@@ -3724,8 +3725,16 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
+  const getPrivateBackupProject = () => {
+    const ownerKey = getOwnerCredential(website.projectId) || website.ownerKey || "";
+    if (!/^[A-Za-z0-9_-]{40,64}$/.test(ownerKey)) {
+      throw new Error("Verify this Website's original Owner Key before exporting its private recovery backup.");
+    }
+    return { ...website, ownerKey };
+  };
+
   const downloadPrivateBackup = () => {
-    const blob = new Blob([serializeWebsiteProjectBackup(website)], { type: "application/json" });
+    const blob = new Blob([serializeWebsiteProjectBackup(getPrivateBackupProject())], { type: "application/json" });
     triggerBlobDownload(blob, `${slugify(website.name)}-PRIVATE-project-backup.json`, {
       documentRef: document,
       urlApi: URL,
@@ -4051,7 +4060,7 @@ export default function WebsiteStudio({ onBack }) {
   const downloadProjectJSON = () => {
     const startedAt = globalThis.performance?.now?.() ?? Date.now();
     try {
-      const blob = new Blob([serializeWebsiteProjectBackup(website)], { type: "application/json" });
+      const blob = new Blob([serializeWebsiteProjectBackup(getPrivateBackupProject())], { type: "application/json" });
       triggerBlobDownload(blob, `${slugify(website.name)}-PRIVATE-project-backup.json`, {
         documentRef: document,
         urlApi: URL,
