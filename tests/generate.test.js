@@ -935,3 +935,46 @@ test("AI revision preserves omitted project theme SEO page and section settings 
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("unsupported provider selection fails closed before quota or provider execution", async () => {
+  const originalFetch = globalThis.fetch;
+  let providerCalled = false;
+  globalThis.fetch = async () => { providerCalled = true; throw new Error("Provider must not be called"); };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a website", mode: "fullWebsite" }),
+      env: {
+        WEBSITE_AI_PROVIDER: "not-implemented",
+        GEMINI_API_KEY: "test-only-key",
+        DB: makeQuotaDb()
+      }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 503);
+    assert.match(data.error, /not supported/i);
+    assert.equal(providerCalled, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("provider error messages redact the configured API key", async () => {
+  const originalFetch = globalThis.fetch;
+  const apiKey = "test-provider-key-that-must-not-leak";
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    error: { message: "Provider rejected credential " + apiKey }
+  }), { status: 401, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a website", mode: "fullWebsite" }),
+      env: { GEMINI_API_KEY: apiKey, DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 502);
+    assert.match(data.error, /\[redacted\]/);
+    assert.equal(data.error.includes(apiKey), false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
