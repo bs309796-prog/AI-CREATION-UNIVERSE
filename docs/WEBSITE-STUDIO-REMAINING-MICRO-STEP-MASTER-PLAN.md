@@ -237,7 +237,7 @@
 - [x] WS-MICRO-161 — Verify quotas/rate limits and idempotent credit/refund logic with test doubles. (Completed 2026-12-26; 10/day IP limit under 30 concurrent requests, user entitlements, credit fallback, 12-way idempotent refund, 1003/1003 CI tests: docs/STEP-161-QUOTA-AND-IDEMPOTENT-REFUND-ACCEPTANCE.md.)
 - [x] WS-MICRO-162 — Verify generated project edits preserve project identity and user settings. (Completed 2026-12-26; private IDs/Owner Key excluded from AI prompt/output, project hosting identity retained, omitted theme/SEO/page/section settings preserved, 1005/1005 CI tests: docs/STEP-162-AI-REVISION-IDENTITY-PRESERVATION-ACCEPTANCE.md.)
 - [x] WS-MICRO-163 — Specify and implement provider-neutral contract for supported providers. (Completed 2026-12-26; versioned JSON request contract, server-only credentials, strict Gemini allow-list, unsupported-provider fail-closed behavior, 1012/1012 PR CI tests: docs/STEP-163-PROVIDER-NEUTRAL-CONTRACT-ACCEPTANCE.md.)
-- [ ] WS-MICRO-164 — Specify additional providers and fallback behavior; do not add paid API usage.
+- [x] WS-MICRO-164 — Specify additional providers and fallback behavior; do not add paid API usage. (Specification complete 2026-12-26; no automatic provider failover or paid fallback, explicit Preview-only free-tier approval required: docs/STEP-164-ADDITIONAL-PROVIDER-FALLBACK-POLICY.md.)
 - [ ] WS-MICRO-165 — Implement natural-language edit of selected page/section with diff/confirmation.
 - [ ] WS-MICRO-166 — Implement AI quality/accessibility review suggestions and safe repair flow.
 - [ ] WS-MICRO-167 — Implement prompt history and reusable prompts with privacy/retention controls.
