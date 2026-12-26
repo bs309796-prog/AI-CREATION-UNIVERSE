@@ -3775,6 +3775,43 @@ export default function WebsiteStudio({ onBack }) {
     return stripOwnerKeysFromLocalVersionHistory(source);
   };
 
+  // One-time migration removes credentials written by older builds from all
+  // device-persistent project and history records while retaining valid keys
+  // only in the module-scoped session vault for this browser session.
+  useEffect(() => {
+    let migrated = false;
+    try {
+      const rawProjects = localStorage.getItem("acu-website-projects");
+      if (rawProjects) {
+        const parsed = JSON.parse(rawProjects);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          const { safe, migrated: projectMigration } = sanitizeLocalProjectMap(parsed);
+          if (projectMigration) {
+            localStorage.setItem("acu-website-projects", JSON.stringify(safe));
+            migrated = true;
+          }
+        }
+      }
+      for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index);
+        if (!key?.startsWith("acu-website-history-")) continue;
+        const rawHistory = localStorage.getItem(key);
+        if (!rawHistory) continue;
+        const parsedHistory = JSON.parse(rawHistory);
+        const safeHistory = sanitizeLocalHistory(parsedHistory);
+        if (JSON.stringify(safeHistory) !== JSON.stringify(parsedHistory)) {
+          localStorage.setItem(key, JSON.stringify(safeHistory));
+          migrated = true;
+        }
+      }
+    } catch (error) {
+      console.warn("Could not complete the legacy local Owner Key migration:", error?.message || error);
+    }
+    if (migrated) {
+      setMessage("Legacy Owner Keys were moved into this browser session and removed from device storage. Download Private JSON Backup before closing this session.");
+    }
+  }, []);
+
   const refreshSavedProjects = () => {
     try {
       const raw = localStorage.getItem("acu-website-projects");
