@@ -125,3 +125,17 @@ Still outstanding:
 - [ ] Dedicated test website claim, unverified-user claim rejection, and cross-account project isolation evidence.
 
 The Google OAuth provider-backed acceptance item is now complete. Step 140 remains **IN PROGRESS** until the remaining recovery and project-isolation evidence is collected. PR #32 remains open and draft; no Production merge or deployment is authorized.
+
+
+## Password recovery manual acceptance — 2026-12-26
+
+- [x] Owner requested a password reset from the current isolated ACU Preview.
+- [x] Reset email was received.
+- [x] Recovery link opened the dedicated password-update flow after the recovery callback fix.
+- [x] Owner successfully set a new password.
+- [x] Owner successfully signed in again using the new password.
+- [x] This confirms the end-to-end password reset and subsequent sign-in path in Preview.
+
+Still outstanding:
+- [ ] Verify that signing out invalidates/rejects the previous session for protected API requests (do not assume JWT revocation from client sign-out).
+- [ ] Dedicated test website claim, unverified-user claim rejection, and cross-account project isolation evidence.
