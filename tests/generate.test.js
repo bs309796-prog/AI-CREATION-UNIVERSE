@@ -493,3 +493,52 @@ export default function App() {
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("generation client cancellation aborts the upstream Gemini request", async () => {
+  const originalFetch = globalThis.fetch;
+  const clientController = new AbortController();
+  let providerAborted = false;
+  let providerStartedResolve;
+  const providerStarted = new Promise(resolve => { providerStartedResolve = resolve; });
+
+  globalThis.fetch = async (_url, options) => {
+    const providerSignal = options.signal;
+    providerStartedResolve();
+    return new Promise((_resolve, reject) => {
+      if (providerSignal.aborted) {
+        providerAborted = true;
+        const error = new Error("Aborted");
+        error.name = "AbortError";
+        reject(error);
+        return;
+      }
+      providerSignal.addEventListener("abort", () => {
+        providerAborted = true;
+        const error = new Error("Aborted");
+        error.name = "AbortError";
+        reject(error);
+      }, { once: true });
+    });
+  };
+
+  try {
+    const request = new Request("https://example.test/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: "Create a website", mode: "fullCode" }),
+      signal: clientController.signal
+    });
+    const pendingResponse = onRequestPost({
+      request,
+      env: { GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test", DB: makeQuotaDb() }
+    });
+    await providerStarted;
+    clientController.abort();
+    const response = await pendingResponse;
+    assert.equal(providerAborted, true, "the upstream Gemini fetch must receive the abort");
+    assert.equal(response.status, 499, "the Worker should stop processing a client-cancelled request");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
