@@ -105,7 +105,7 @@ test("local project rename copies history before committing and reports cleanup 
   const start = source.indexOf("const renameSavedProject =");
   const end = source.indexOf("\\n  };", start);
   const handler = source.slice(start, end);
-  const historyRead = handler.indexOf("const oldHistory = localStorage.getItem(oldHistoryKey)");
+  const historyRead = handler.indexOf("const oldHistoryRaw = localStorage.getItem(oldHistoryKey)");
   const historyCopy = handler.indexOf("localStorage.setItem(newHistoryKey, oldHistory)");
   const projectCommit = handler.indexOf('localStorage.setItem("acu-website-projects", JSON.stringify(saved))');
   const oldHistoryDelete = handler.indexOf("localStorage.removeItem(oldHistoryKey)");
@@ -152,7 +152,7 @@ test("local version history filters malformed entries and caps displayed history
   const handler = source.slice(start, end);
   assert.match(handler, /Number\.isSafeInteger\(entry\.version\) && entry\.version > 0/);
   assert.match(handler, /entry\.project && typeof entry\.project === "object" && !Array\.isArray\(entry\.project\)/);
-  assert.match(handler, /validHistory\.slice\(-5\)\.reverse\(\)/);
+  assert.match(handler, /safeHistory\.slice\(-5\)\.reverse\(\)/);
   assert.match(handler, /Some damaged local version-history entries were skipped\. Your current project was not changed\./);
 });
 
