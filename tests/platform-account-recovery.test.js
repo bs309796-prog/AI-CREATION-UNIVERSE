@@ -56,6 +56,16 @@ test("account UI implements registration, password login, email verification, re
   ]) assert.match(source, pattern);
 });
 
+test("live sign-out replay helper is restricted to the Step 140 Preview and never exposes its token", async () => {
+  const source = await readFile(new URL("../src/PlatformAccount.jsx", import.meta.url), "utf8");
+  assert.match(source, /window\.location\.hostname==="ws-micro-140-account-session\.ai-creation-universe\.pages\.dev"/);
+  assert.match(source, /const previousAccessToken=session\.access_token/);
+  assert.match(source, /client\.auth\.signOut\(\)/);
+  assert.match(source, /fetch\("\/api\/account\/projects",\{headers:\{Authorization:"Bearer "\+previousAccessToken\},cache:"no-store"\}\)/);
+  assert.match(source, /This platform session has been signed out or revoked\./);
+  assert.match(source, /Preview rejected the previous access token after sign-out \(HTTP 401\)/);
+});
+
 test("account endpoints use bearer sessions and disable caching for private account data", async () => {
   const [me, projects, claim] = await Promise.all([
     readFile(new URL("../functions/api/account/me.js", import.meta.url), "utf8"),
