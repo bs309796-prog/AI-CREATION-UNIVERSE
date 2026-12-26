@@ -166,3 +166,14 @@ This evidence confirms the successful owner-initiated claim and account listing 
 - [ ] Verify that the previous access token itself is rejected by a protected API after sign-out; signing out in the UI alone is not evidence of token revocation.
 
 This confirms cross-account project listing and claim isolation for the tested Preview accounts. Step 140 remains **IN PROGRESS** until the unverified-account and previous-token rejection checks are evidenced. PR #32 remains open and draft; Production remains unchanged.
+
+
+## Unverified signup manual observation — 2026-12-26
+
+- [x] Created a fresh email/password signup in the isolated ACU Preview using the email signup path (not Google OAuth).
+- [x] Preview sent an email-verification message to the new test account.
+- [x] Before opening the verification link, attempted to sign in; ACU displayed the exact message **Email not confirmed**.
+- [x] Left the test account unverified and did not open its verification link.
+- [ ] The unverified account has not yet reached the project-claim form, because sign-in is blocked. Therefore this is evidence that unverified sign-in is blocked, not direct evidence that the project-claim API rejects an unverified JWT. Keep the unverified project-claim acceptance item open pending a safe API-level test.
+
+Step 140 remains **IN PROGRESS**. The previous-session-token rejection check also remains outstanding. PR #32 remains open and draft; Production remains unchanged.
