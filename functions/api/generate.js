@@ -1,4 +1,5 @@
 import { getPlatformUser } from "./_platform-auth.js";
+import { createAIProviderRequest, resolveAIProviderConfig, DEFAULT_GEMINI_MODEL } from "./_ai-provider-contract.js";
 
 import { consumeGenerationQuota, refundGenerationCredit } from "./_generation-quota.js";
 import { previewDatabaseIsolated, previewDatabaseIsolationError } from "./_contact.js";
@@ -358,13 +359,8 @@ function buildWebsiteSchema(data, preserveIds = false, customFontNames = [], rev
   };
 }
 
-async function callGemini(apiKey, prompt, env, maxOutputTokens = 8192, requestSignal = null) {
-  const model = cleanText(
-    env.GEMINI_MODEL,
-    "gemini-3.5-flash-lite",
-    100
-  );
-
+async function callGemini(apiKey, providerRequest) {
+  const { model, prompt, maxOutputTokens, signal: requestSignal } = providerRequest;
   const endpoint =
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
@@ -393,7 +389,7 @@ async function callGemini(apiKey, prompt, env, maxOutputTokens = 8192, requestSi
         }],
         generationConfig: {
           temperature: 0.7,
-          responseMimeType: "application/json",
+          responseMimeType: providerRequest.responseFormat === "json" ? "application/json" : "text/plain",
           maxOutputTokens
         }
       })
@@ -412,9 +408,11 @@ async function callGemini(apiKey, prompt, env, maxOutputTokens = 8192, requestSi
     }
 
     if (!response.ok) {
-      const message = result?.error?.message ||
-        `Gemini API request failed (${response.status}).`;
-      throw new Error(message);
+      const providerMessage = cleanText(result?.error?.message, "", 300);
+      const safeMessage = providerMessage && apiKey
+        ? providerMessage.split(apiKey).join("[redacted]")
+        : providerMessage;
+      throw new Error(safeMessage || `AI provider request failed (${response.status}).`);
     }
 
     const text = result?.candidates?.[0]?.content?.parts
@@ -426,7 +424,7 @@ async function callGemini(apiKey, prompt, env, maxOutputTokens = 8192, requestSi
       throw new Error(
         reason
           ? `AI did not return usable content. Finish reason: ${reason}`
-          : "Gemini returned an empty response."
+          : "AI provider returned an empty response."
       );
     }
 
@@ -447,12 +445,18 @@ async function callGemini(apiKey, prompt, env, maxOutputTokens = 8192, requestSi
   }
 }
 
-async function callAIProvider({ provider, apiKey, prompt, env, maxOutputTokens, signal }) {
-  switch (provider) {
+async function callAIProvider({ providerConfig, prompt, maxOutputTokens, signal }) {
+  const providerRequest = createAIProviderRequest({
+    prompt,
+    model: providerConfig.model,
+    maxOutputTokens,
+    signal
+  });
+  switch (providerConfig.provider) {
     case "gemini":
-      return callGemini(apiKey, prompt, env, maxOutputTokens, signal);
+      return callGemini(providerConfig.apiKey, providerRequest);
     default:
-      throw new Error(`Website AI provider "${provider}" is not implemented yet.`);
+      throw new Error(`Website AI provider "${providerConfig.provider}" is not implemented yet.`);
   }
 }
 
@@ -682,16 +686,15 @@ export async function onRequestPost({ request, env }) {
     }
   };
   try {
-    const provider = cleanText(env.WEBSITE_AI_PROVIDER, "gemini", 32).toLowerCase();
-    const apiKey = provider === "gemini" ? env.GEMINI_API_KEY : "";
-
-    if (!apiKey) {
+    const providerConfig = resolveAIProviderConfig(env);
+    if (!providerConfig.supported) {
       return jsonError(
-        provider === "gemini"
-          ? "GEMINI_API_KEY is missing. Add it in Cloudflare environment variables."
-          : `Website AI provider "${provider}" is not configured. Gemini is the currently available provider.`,
+        `Website AI provider "${providerConfig.provider}" is not supported. Gemini is currently the only implemented provider.`,
         503
       );
+    }
+    if (!providerConfig.configured) {
+      return jsonError("GEMINI_API_KEY is missing. Add it in the isolated Preview environment variables.", 503);
     }
 
     const parsedBody = await readRequestBody(request);
@@ -841,10 +844,8 @@ export async function onRequestPost({ request, env }) {
     };
 
     const aiData = await callAIProvider({
-      provider,
-      apiKey,
+      providerConfig,
       prompt,
-      env,
       maxOutputTokens: fullWebsiteMode || fullCodeMode || reviseWebsiteMode ? 16384 : 2048,
       signal: request.signal
     });
