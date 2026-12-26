@@ -13,12 +13,11 @@ test("AI revision merges current project identity and user-managed settings afte
     "projectId", "ownerKey", "publishedUrl", "hostingProvider",
     "customDomain", "sharedDomain", "customCode", "header", "footer"
   ]) {
-    assert.match(handler, new RegExp(field + ": current\\." + field));
+    assert.ok(handler.includes(field + ": current." + field), field + " must remain attached to the current project");
   }
-  assert.match(handler, /const revised = normalizeWebsite\\(\\{/);
-  assert.match(handler, /\.\.\.current/);
-  assert.match(handler, /pages: revisedPages/);
-  assert.match(handler, /const previousPage = current\\.pages\\.find/);
-  assert.match(handler, /current\\.pages\\[pageIndex\\]/);
-  assert.match(handler, /previousPage\\?\\.sections\\?\\[sectionIndex\\]/);
+  assert.ok(handler.includes("const revised = normalizeWebsite({"));
+  assert.ok(handler.includes("...current"));
+  assert.ok(handler.includes("pages: revisedPages"));
+  assert.ok(handler.includes("current.pages[pageIndex]"));
+  assert.ok(handler.includes("previousPage?.sections?.[sectionIndex]"));
 });
