@@ -1,4 +1,5 @@
 import { getPlatformAuthHeaders } from "./platform-auth-client.js";
+import { createWebsiteProjectId, createWebsiteOwnerKey } from "./studio/website-project-identity.js";
 import { serializeWebsiteProjectBackup, parseWebsiteProjectBackup, MAX_WEBSITE_PROJECT_BACKUP_BYTES } from "./studio/website-project-backup.js";
 import { getOwnerCredential, hasOwnerCredential } from "./studio/owner-credential-vault.js";
 import { normalizeCloudProjectDirectory, upsertCloudProjectDirectory } from "./studio/cloud-project-directory.js";
@@ -41,18 +42,8 @@ import { createWebsiteStudioDiagnostics, observeWebsiteStudioPerformance, buildW
 const SECTION_TYPES = WEBSITE_SECTION_TYPES;
 
 const makeId = () => Math.random().toString(36).slice(2, 10);
-const makeProjectId = () => {
-  if (!globalThis.crypto?.randomUUID) throw new Error("Secure ID generation is unavailable in this browser.");
-  return globalThis.crypto.randomUUID();
-};
-const makeOwnerKey = () => {
-  if (!globalThis.crypto?.getRandomValues) throw new Error("Secure key generation is unavailable in this browser.");
-  const bytes = new Uint8Array(32);
-  globalThis.crypto.getRandomValues(bytes);
-  let binary = "";
-  bytes.forEach(byte => { binary += String.fromCharCode(byte); });
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-};
+const makeProjectId = createWebsiteProjectId;
+const makeOwnerKey = createWebsiteOwnerKey;
 
 function renderBlogInlinePreview(source) {
   const value = String(source || "");
