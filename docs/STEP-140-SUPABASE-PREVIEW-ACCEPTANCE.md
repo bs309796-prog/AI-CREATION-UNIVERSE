@@ -199,3 +199,13 @@ This is code-path and mocked-response test coverage, not yet a live Preview obse
 - [ ] Perform the live Preview logout/replay test with the old access token held privately in the browser; do not expose or log the token.
 
 The earlier mocked test that simulated a 401 from `/auth/v1/user` is not evidence of real session revocation and is superseded by the session-table check above. Step 140 remains **IN PROGRESS** until CI and the live Preview replay test pass. PR #32 remains open and draft; Production remains unchanged.
+
+## Unverified project-claim API regression coverage — 2026-12-26
+
+- [x] Added an integration-style automated test that presents a valid signed-in JWT for an unverified user to the Preview project-claim handler.
+- [x] The test verifies the handler returns HTTP 403 with **Verify your account email before linking cloud projects.**
+- [x] The test also verifies the project database is not queried for that unverified account.
+- [ ] Run and verify GitHub Actions for the latest branch head.
+- [ ] Complete the live Preview old-token replay test after sign-out.
+
+This automated test covers the API rejection path; the earlier manual observation still only proves that the email/password login UI blocks an unverified account. Step 140 remains **IN PROGRESS** pending CI and the live revoked-token replay. PR #32 remains open and draft; Production remains unchanged.
