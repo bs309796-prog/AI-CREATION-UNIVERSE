@@ -9,10 +9,46 @@ function reportError(onError, error) {
   try { onError(error); } catch { /* Diagnostics must not break recovery. */ }
 }
 
-export function restoreCurrentWebsite(storage, normalizeWebsite, createFallback, onError) {
+/** Remove the private credential from any device-persistent project snapshot. */
+export function stripOwnerKeyFromPersistedProject(project) {
+  if (!project || typeof project !== "object" || Array.isArray(project)) return project;
+  const { ownerKey: _privateOwnerKey, ...safeProject } = project;
+  return safeProject;
+}
+
+/** Sanitize every project snapshot in a local history without changing other metadata. */
+export function stripOwnerKeysFromLocalVersionHistory(history) {
+  if (!Array.isArray(history)) return [];
+  return history.map(entry => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry) ||
+        !entry.project || typeof entry.project !== "object" || Array.isArray(entry.project)) return entry;
+    return { ...entry, project: stripOwnerKeyFromPersistedProject(entry.project) };
+  });
+}
+
+export function restoreCurrentWebsite(storage, normalizeWebsite, createFallback, onError, onLegacyOwnerKey) {
   try {
-    const serialized = resolveStorage(storage)?.getItem(CURRENT_WEBSITE_STORAGE_KEY);
-    if (serialized) return normalizeWebsite(JSON.parse(serialized));
+    const target = resolveStorage(storage);
+    const serialized = target?.getItem(CURRENT_WEBSITE_STORAGE_KEY);
+    if (serialized) {
+      const parsed = JSON.parse(serialized);
+      if (typeof parsed?.ownerKey === "string" && parsed.ownerKey && typeof onLegacyOwnerKey === "function") {
+        onLegacyOwnerKey(parsed.projectId, parsed.ownerKey);
+      }
+      const safeProject = stripOwnerKeyFromPersistedProject(parsed);
+      if (safeProject !== parsed) {
+        const safeSerialized = JSON.stringify(safeProject);
+        try {
+          target.setItem(CURRENT_WEBSITE_STORAGE_KEY, safeSerialized);
+        } catch (writeError) {
+          // Free the old credential-bearing value before retrying the smaller safe snapshot.
+          target.removeItem?.(CURRENT_WEBSITE_STORAGE_KEY);
+          target.setItem(CURRENT_WEBSITE_STORAGE_KEY, safeSerialized);
+          reportError(onError, writeError);
+        }
+      }
+      return normalizeWebsite(safeProject);
+    }
   } catch (error) {
     reportError(onError, error);
   }
@@ -25,7 +61,7 @@ export function persistCurrentWebsite(storage, website, onError) {
     if (!target || typeof target.setItem !== "function") {
       throw new Error("Local storage is unavailable.");
     }
-    const serialized = JSON.stringify(website);
+    const serialized = JSON.stringify(stripOwnerKeyFromPersistedProject(website));
     if (typeof serialized !== "string") throw new TypeError("The current website could not be serialized.");
     target.setItem(CURRENT_WEBSITE_STORAGE_KEY, serialized);
     return true;
@@ -72,7 +108,8 @@ export function attachCurrentWebsiteFlush(target, getWebsite, storage, onError) 
  * the next version, so malformed tail records cannot poison future snapshots.
  */
 export function appendLocalVersionSnapshot(history, project, savedAt = new Date().toISOString()) {
-  const source = Array.isArray(history) ? history : [];
+  const source = stripOwnerKeysFromLocalVersionHistory(Array.isArray(history) ? history : []);
+  const safeProject = stripOwnerKeyFromPersistedProject(project);
   const byVersion = new Map();
   for (const entry of source) {
     if (!entry || typeof entry !== "object" || Array.isArray(entry) ||
@@ -85,10 +122,10 @@ export function appendLocalVersionSnapshot(history, project, savedAt = new Date(
   if (latestVersion >= Number.MAX_SAFE_INTEGER) {
     throw new RangeError("Local version history has reached its safe version limit.");
   }
-  if (!project || typeof project !== "object" || Array.isArray(project)) {
+  if (!safeProject || typeof safeProject !== "object" || Array.isArray(safeProject)) {
     throw new TypeError("A valid project snapshot is required.");
   }
-  const snapshot = { version: latestVersion + 1, savedAt, project };
+  const snapshot = { version: latestVersion + 1, savedAt, project: safeProject };
   return {
     history: [...valid.slice(-4), snapshot],
     skippedCount: source.length - valid.length
