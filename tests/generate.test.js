@@ -778,3 +778,36 @@ test("fullCode mode rejects oversized source fields instead of returning truncat
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("generation API accepts a valid request body at the exact 64 KiB boundary", async () => {
+  const originalFetch = globalThis.fetch;
+  const generated = {
+    html: "<main>ok</main>",
+    css: "main{display:block}",
+    js: "window.generated=true;",
+    react: "export default function App(){return <main>ok</main>}"
+  };
+  const body = { prompt: "Create a site", mode: "fullCode", padding: "" };
+  const baseLength = new TextEncoder().encode(JSON.stringify(body)).length;
+  body.padding = "p".repeat(64 * 1024 - baseLength);
+  const serialized = JSON.stringify(body);
+  assert.equal(new TextEncoder().encode(serialized).length, 64 * 1024);
+
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: new Request("https://example.test/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Content-Length": String(64 * 1024) },
+        body: serialized
+      }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    assert.equal(response.status, 200);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
