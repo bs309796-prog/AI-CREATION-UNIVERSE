@@ -3798,6 +3798,7 @@ export default function WebsiteStudio({ onBack }) {
         const rawHistory = localStorage.getItem(key);
         if (!rawHistory) continue;
         const parsedHistory = JSON.parse(rawHistory);
+        if (!Array.isArray(parsedHistory)) continue;
         const safeHistory = sanitizeLocalHistory(parsedHistory);
         if (JSON.stringify(safeHistory) !== JSON.stringify(parsedHistory)) {
           localStorage.setItem(key, JSON.stringify(safeHistory));
@@ -3959,7 +3960,7 @@ export default function WebsiteStudio({ onBack }) {
           entry.project && typeof entry.project === "object" && !Array.isArray(entry.project))
         : [];
       const safeHistory = sanitizeLocalHistory(validHistory);
-      if (JSON.stringify(safeHistory) !== JSON.stringify(history)) {
+      if (Array.isArray(history) && JSON.stringify(safeHistory) !== JSON.stringify(history)) {
         localStorage.setItem(historyKey, JSON.stringify(safeHistory));
       }
       setVersionHistory(safeHistory.slice(-5).reverse());
