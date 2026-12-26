@@ -896,6 +896,7 @@ test("duplicated cloud projects keep independent IDs, Owner Keys, inbox ownershi
     env: { DB: db }
   });
   assert.equal(originalSave.status, 201);
+  const originalOwnerHash = projects.get(PROJECT_ID).owner_key_hash;
 
   const duplicateProject = {
     ...PROJECT,
@@ -923,6 +924,9 @@ test("duplicated cloud projects keep independent IDs, Owner Keys, inbox ownershi
   assert.equal(projects.size, 2);
   assert.equal(projects.get(PROJECT_ID).current_version, 1);
   assert.equal(projects.get(duplicateId).current_version, 1);
+  assert.equal(projects.get(PROJECT_ID).owner_key_hash, originalOwnerHash);
+  assert.notEqual(projects.get(duplicateId).owner_key_hash, originalOwnerHash);
+  assert.notEqual(projects.get(PROJECT_ID).project_id, projects.get(duplicateId).project_id);
   assert.equal(versions.get(PROJECT_ID).length, 1);
   assert.equal(versions.get(duplicateId).length, 1);
   assert.notEqual(contactOwners.get(PROJECT_ID).owner_key_hash, contactOwners.get(duplicateId).owner_key_hash);
