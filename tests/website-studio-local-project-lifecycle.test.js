@@ -12,6 +12,16 @@ function handler(source, declaration, nextDeclaration) {
   return source.slice(start, end);
 }
 
+test("startup migration strips legacy Owner Keys from saved projects and local history", async () => {
+  const source = await sourcePromise;
+  assert.match(source, /const sanitizeLocalProjectMap = source =>/);
+  assert.match(source, /stripOwnerKeyFromPersistedProject\(project\)/);
+  assert.match(source, /for \(let index = 0; index < localStorage\.length; index \+= 1\)/);
+  assert.match(source, /key\?\.startsWith\("acu-website-history-"\)/);
+  assert.match(source, /sanitizeLocalHistory\(parsedHistory\)/);
+  assert.match(source, /Legacy Owner Keys were moved into this browser session and removed from device storage/);
+});
+
 test("local project list reads device storage, normalizes entries and sorts by name", async () => {
   const source = await sourcePromise;
   const refresh = handler(source, "const refreshSavedProjects =", "const openSavedProject =");
