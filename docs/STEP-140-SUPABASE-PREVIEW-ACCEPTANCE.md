@@ -205,7 +205,8 @@ The earlier mocked test that simulated a 401 from `/auth/v1/user` is not evidenc
 - [x] Added an integration-style automated test that presents a valid signed-in JWT for an unverified user to the Preview project-claim handler.
 - [x] The test verifies the handler returns HTTP 403 with **Verify your account email before linking cloud projects.**
 - [x] The test also verifies the project database is not queried for that unverified account.
-- [x] GitHub Actions passed for branch head `3b9cc12ba964f49ef5a3a896e57b888ec1e2f060` (run `51982329253`): all 970 regression tests passed, build passed, and rendered Website Studio keyboard focus-order check passed.
-- [ ] Complete the live Preview old-token replay test after sign-out. The CI job's authenticated Cloudflare Preview smoke step was skipped because its optional Access credentials were not configured in this run.
+- [x] GitHub Actions passed for branch head `4bcf604c750852ad9193c878ecd6dc20703ed606` (run `51982733518`): all 971 regression tests passed, build passed, rendered Website Studio keyboard focus-order check passed, and the Cloudflare Preview smoke step passed.
+- [x] Added a temporary, Preview-alias-only **Test Sign-out Security** control in My Account. It keeps the access token only in browser memory, signs out, then replays the old token against the protected account-projects API and requires the exact revocation response (HTTP 401). The token is never displayed, stored, or logged.
+- [ ] User must run this final live replay check once in the ACU Step 140 Preview; after that, sign in again normally if continued Preview use is needed.
 
-This automated test covers the API rejection path; the earlier manual observation still only proves that the email/password login UI blocks an unverified account. Step 140 remains **IN PROGRESS** pending CI and the live revoked-token replay. PR #32 remains open and draft; Production remains unchanged.
+This automated test covers the API rejection path; the earlier manual observation still only proves that the email/password login UI blocks an unverified account. Step 140 remains **IN PROGRESS** pending the live revoked-token replay. PR #32 remains open and draft; Production remains unchanged.
