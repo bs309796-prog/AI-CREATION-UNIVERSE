@@ -4,7 +4,8 @@ import { onRequestGet as getConfig } from "../functions/api/account/config.js";
 import { onRequestGet as getAccount } from "../functions/api/account/me.js";
 import { onRequestGet as getProjects } from "../functions/api/account/projects.js";
 import { onRequestPost as claimProject } from "../functions/api/account/claim-project.js";
-import { previewDatabaseIsolated } from "../functions/api/_contact.js";
+import { onRequestPost as loadInbox } from "../functions/api/contact-inbox/messages.js";
+import { previewDatabaseIsolated, sha256Hex } from "../functions/api/_contact.js";
 
 
 const SUPABASE_URL="https://example.supabase.co",JWT_SECRET="account-api-test-secret-with-enough-entropy";
@@ -59,6 +60,40 @@ test("Project claim rejects a signed-in but unverified account before touching p
  }finally{globalThis.fetch=originalFetch;}
 });
 
+
+test("Linking a project to an account preserves its separate inbox Owner Key boundary",async()=>{
+ const ownerId="823e4567-e89b-42d3-a456-426614174007",projectId="923e4567-e89b-42d3-a456-426614174008";
+ const ownerKey="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijk",ownerHash=await sha256Hex(ownerKey);
+ const token=await signedToken({iss:SUPABASE_URL+"/auth/v1",aud:"authenticated",role:"authenticated",session_id:"223e4567-e89b-42d3-a456-426614174001",sub:ownerId,email:"inbox-owner@example.com",exp:Math.floor(Date.now()/1000)+3600});
+ const projectRow={owner_key_hash:ownerHash,owner_user_id:null};
+ const inboxOwner={project_id:projectId,site_name:"Linked Inbox Site",owner_key_hash:ownerHash};
+ const inboxMessages=[{id:1,sender_name:"Visitor",sender_email:"visitor@example.com",message:"Still owner-scoped",is_read:0,created_at:"2026-12-26T00:00:00.000Z"}];
+ const DB={prepare(sql){const query=sql.replace(/\s+/g," ").trim();return{bind(...values){return{
+  first:async()=>{
+   if(query.startsWith("SELECT owner_key_hash,owner_user_id FROM website_cloud_projects"))return projectRow;
+   if(query.includes("FROM website_contact_owners"))return inboxOwner;
+   if(query.includes("FROM website_contact_retention"))return null;
+   return null;
+  },
+  run:async()=>{
+   if(query.startsWith("UPDATE website_cloud_projects SET owner_user_id")){projectRow.owner_user_id=values[0];return{meta:{changes:1}};}
+   if(query.startsWith("DELETE FROM website_contact_messages"))return{meta:{changes:0}};
+   return{meta:{changes:0}};
+  },
+  all:async()=>query.includes("FROM website_contact_messages")?{results:inboxMessages}:{results:[]}
+ };}};}};
+ const originalFetch=globalThis.fetch;
+ globalThis.fetch=async url=>String(url).includes("/rpc/acu_is_current_auth_session")?Response.json(true):Response.json({id:ownerId,email:"inbox-owner@example.com",email_confirmed_at:"2026-12-26T00:00:00Z"});
+ try{
+  const linkRequest=new Request("https://ws-micro-140-account-session.ai-creation-universe.pages.dev/api/account/claim-project",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({projectId,ownerKey})});
+  const linked=await claimProject({request:linkRequest,env:{PREVIEW_DB_ISOLATED:"true",SUPABASE_URL,SUPABASE_JWT_SECRET:JWT_SECRET,SUPABASE_ANON_KEY:"test-publishable-key",DB}});
+  assert.equal(linked.status,200);assert.equal(projectRow.owner_user_id,ownerId);assert.equal(inboxOwner.owner_key_hash,ownerHash);
+  const inbox=await loadInbox({request:new Request("https://branch-preview.ai-creation-universe.pages.dev/api/contact-inbox/messages",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+ownerKey},body:JSON.stringify({projectId})}),env:{PREVIEW_DB_ISOLATED:"true",DB}});
+  const data=await inbox.json();assert.equal(inbox.status,200);assert.equal(data.messages[0].message,"Still owner-scoped");
+  const wrong=await loadInbox({request:new Request("https://branch-preview.ai-creation-universe.pages.dev/api/contact-inbox/messages",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+ownerKey+"wrong"},body:JSON.stringify({projectId})}),env:{PREVIEW_DB_ISOLATED:"true",DB}});
+  assert.equal(wrong.status,401);
+ }finally{globalThis.fetch=originalFetch;}
+});
 
 test("Account project listing is scoped to the verified JWT subject, not a caller-supplied userId",async()=>{
  const ownerId="323e4567-e89b-42d3-a456-426614174002";
