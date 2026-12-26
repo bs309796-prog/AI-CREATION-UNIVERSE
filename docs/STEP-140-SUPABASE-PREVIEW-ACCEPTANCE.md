@@ -152,3 +152,17 @@ Still outstanding:
 - [ ] Verify sign-out followed by rejection of the previous access token on protected endpoints.
 
 This evidence confirms the successful owner-initiated claim and account listing only; it does not claim the outstanding negative/cross-account tests passed. Step 140 remains **IN PROGRESS**. PR #32 remains open and draft; Production remains unchanged.
+
+
+## Cross-account project isolation manual acceptance — 2026-12-26
+
+- [x] Signed out of the original owner account and signed in with a separate verified Google account in the isolated ACU Preview.
+- [x] The second account's **My Cloud Projects** list displayed **No account-linked cloud projects yet**; the original owner's test project was not listed.
+- [x] Attempted to claim the original owner's project from the second account using the project ID and its private Owner Key entered only in the app.
+- [x] ACU Preview rejected the claim with the exact message: **This website is already linked to another account.**
+- [x] Signed out of the second account after the test.
+- [x] GitHub Actions Website Studio feature branch validation completed successfully for commit 081ff0d0c524dcc6a468d28953d30256bce51c8c (run 51979977981).
+- [ ] Verify an unverified account is rejected when attempting to claim a project.
+- [ ] Verify that the previous access token itself is rejected by a protected API after sign-out; signing out in the UI alone is not evidence of token revocation.
+
+This confirms cross-account project listing and claim isolation for the tested Preview accounts. Step 140 remains **IN PROGRESS** until the unverified-account and previous-token rejection checks are evidenced. PR #32 remains open and draft; Production remains unchanged.
