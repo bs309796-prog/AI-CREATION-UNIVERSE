@@ -224,7 +224,7 @@
 - [x] WS-MICRO-151 — Verify deletion fails closed when custom-domain schema is unavailable. (Completed 2026-12-26 using schema-failure test double: docs/STEP-151-CUSTOM-DOMAIN-SCHEMA-FAIL-CLOSED-ACCEPTANCE.md.)
 - [x] WS-MICRO-152 — Verify R2 deletion pagination logic using test doubles only; no live R2 activation. (Completed 2026-12-26: >1,000 synthetic objects paginated safely: docs/STEP-152-R2-PAGINATION-TEST-DOUBLE-ACCEPTANCE.md.)
 - [x] WS-MICRO-153 — Verify malformed/truncated/repeated R2 cursors fail closed and remain retryable. (Completed 2026-12-26 using R2/D1 test doubles: docs/STEP-153-R2-CURSOR-FAIL-CLOSED-ACCEPTANCE.md.)
-- [ ] WS-MICRO-154 — Design backward-compatible Owner Key migration from localStorage to safer session-scoped vault; preserve recovery.
+- [x] WS-MICRO-154 — Design backward-compatible Owner Key migration from localStorage to safer session-scoped vault; preserve recovery. (Design complete 2026-12-26; normal-path persistence integration exists, but staged crash-safe migration and runtime/device gates remain open in WS-SEC-001: docs/WS-SEC-001-OWNER-CREDENTIAL-MIGRATION-DESIGN.md.)
 
 ## I. AI generation and editing
 
