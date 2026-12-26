@@ -947,29 +947,46 @@ test("duplicated cloud projects keep independent IDs, Owner Keys, inbox ownershi
 });
 
 
-test("cloud save batch failure rolls back project, inbox owner and version snapshot together", async () => {
-  const { db, projects, versions, contactOwners } = makeDatabase();
-  const first = await onRequestPost({
-    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
-    env: { DB: db }
-  });
-  assert.equal(first.status, 201);
+test("cloud save creation batch failures roll back project, inbox owner and version records at every transaction boundary", async () => {
+  for (const failBatchAt of [1, 2, 3]) {
+    const { db, projects, versions, contactOwners } = makeDatabase();
+    db.failBatchAt = failBatchAt;
+    const failed = await onRequestPost({
+      request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+      env: { DB: db }
+    });
+    assert.equal(failed.status, 500, `create batch failure at statement ${failBatchAt}`);
+    assert.equal(projects.has(PROJECT_ID), false, `project row rolled back at statement ${failBatchAt}`);
+    assert.equal(contactOwners.has(PROJECT_ID), false, `inbox owner rolled back at statement ${failBatchAt}`);
+    assert.equal(versions.has(PROJECT_ID), false, `version rows rolled back at statement ${failBatchAt}`);
+  }
+});
 
-  const beforeProject = structuredClone(projects.get(PROJECT_ID));
-  const beforeVersion = structuredClone(versions.get(PROJECT_ID));
-  const beforeOwner = structuredClone(contactOwners.get(PROJECT_ID));
+test("cloud save update batch failures roll back project, inbox owner and version snapshot at every transaction boundary", async () => {
+  for (const failBatchAt of [1, 2, 3]) {
+    const { db, projects, versions, contactOwners } = makeDatabase();
+    const first = await onRequestPost({
+      request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+      env: { DB: db }
+    });
+    assert.equal(first.status, 201);
 
-  db.failBatchAt = 1;
-  const changedProject = { ...PROJECT, name: "Partially Updated Site" };
-  const failed = await onRequestPost({
-    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: changedProject }),
-    env: { DB: db }
-  });
+    const beforeProject = structuredClone(projects.get(PROJECT_ID));
+    const beforeVersions = structuredClone(versions.get(PROJECT_ID));
+    const beforeOwner = structuredClone(contactOwners.get(PROJECT_ID));
+    db.failBatchAt = failBatchAt;
 
-  assert.equal(failed.status, 500);
-  assert.deepEqual(projects.get(PROJECT_ID), beforeProject);
-  assert.deepEqual(versions.get(PROJECT_ID), beforeVersion);
-  assert.deepEqual(contactOwners.get(PROJECT_ID), beforeOwner);
+    const changedProject = { ...PROJECT, name: "Partially Updated Site" };
+    const failed = await onRequestPost({
+      request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: changedProject }),
+      env: { DB: db }
+    });
+
+    assert.equal(failed.status, 500, `update batch failure at statement ${failBatchAt}`);
+    assert.deepEqual(projects.get(PROJECT_ID), beforeProject);
+    assert.deepEqual(versions.get(PROJECT_ID), beforeVersions);
+    assert.deepEqual(contactOwners.get(PROJECT_ID), beforeOwner);
+  }
 });
 
 test("cloud restore batch failure rolls back project, inbox owner and version snapshot together", async () => {
