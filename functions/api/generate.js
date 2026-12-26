@@ -943,6 +943,80 @@ export async function onRequestPost({ request, env }) {
       });
     }
 
+    if (reviseSelectionMode) {
+      try {
+        let patchValue;
+        if (selectionTarget.scope === "section") {
+          if (!aiData?.section || typeof aiData.section !== "object" || Array.isArray(aiData.section)) {
+            throw new Error("AI returned an invalid selected-section edit.");
+          }
+          const mergedSection = {
+            ...selectionTarget.section,
+            ...aiData.section,
+            id: selectionTarget.section.id
+          };
+          const normalized = buildWebsiteSchema({
+            name: revisionSource.name,
+            theme: revisionSource.theme,
+            seo: revisionSource.seo,
+            pages: [{ ...selectionTarget.page, sections: [mergedSection] }]
+          }, true, revisionSource.customFontNames, {
+            ...revisionSource,
+            pages: [selectionTarget.page]
+          });
+          patchValue = normalized.pages[0].sections.find(section => section.id === selectionTarget.section.id);
+        } else {
+          if (!aiData?.page || typeof aiData.page !== "object" || Array.isArray(aiData.page)) {
+            throw new Error("AI returned an invalid selected-page edit.");
+          }
+          const mergedPage = {
+            ...selectionTarget.page,
+            ...aiData.page,
+            id: selectionTarget.page.id
+          };
+          if (Array.isArray(aiData.page.sections)) {
+            const usedSectionIds = new Set();
+            const returnedSections = aiData.page.sections.slice(0, 20).map((section, sectionIndex) => {
+              const previous = selectionTarget.page.sections.find(candidate => candidate.id === section?.id) ||
+                selectionTarget.page.sections[sectionIndex];
+              if (previous?.id) usedSectionIds.add(previous.id);
+              return { ...(previous || {}), ...(section || {}), ...(previous?.id ? { id: previous.id } : {}) };
+            });
+            const untouchedSections = selectionTarget.page.sections.filter(section => !usedSectionIds.has(section.id));
+            mergedPage.sections = [...returnedSections, ...untouchedSections].slice(0, 20);
+          } else {
+            mergedPage.sections = selectionTarget.page.sections;
+          }
+          const normalized = buildWebsiteSchema({
+            name: revisionSource.name,
+            theme: revisionSource.theme,
+            seo: revisionSource.seo,
+            pages: [mergedPage]
+          }, true, revisionSource.customFontNames, {
+            ...revisionSource,
+            pages: [selectionTarget.page]
+          });
+          patchValue = normalized.pages[0];
+        }
+
+        if (!patchValue) throw new Error("AI did not return a usable edit for the selected target.");
+        return Response.json({
+          success: true,
+          mode: "reviseSelection",
+          patch: {
+            scope: selectionTarget.scope,
+            pageId: selectionTarget.page.id,
+            ...(selectionTarget.scope === "section" ? { sectionId: selectionTarget.section.id } : {}),
+            value: patchValue
+          },
+          usage
+        });
+      } catch (error) {
+        await refundReservedCredit();
+        return jsonError(error?.message || "AI returned an invalid selected edit. Please try again.", 502);
+      }
+    }
+
     if (fullWebsiteMode || reviseWebsiteMode) {
       let website;
       try {
