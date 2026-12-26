@@ -1,5 +1,6 @@
 import React from "react";
 import { getPlatformSupabaseClient } from "./platform-auth-client.js";
+import { clearAllOwnerCredentials } from "./studio/owner-credential-vault.js";
 import { UserCircle, LogIn, UserPlus, LogOut, RefreshCw, ShieldCheck, FolderOpen, Coins, Zap, Link2 } from "lucide-react";
 export default function PlatformAccount() {
   const [client,setClient]=React.useState(null),[configured,setConfigured]=React.useState(null),[session,setSession]=React.useState(null),[account,setAccount]=React.useState(null),[projects,setProjects]=React.useState([]),[mode,setMode]=React.useState("login"),[form,setForm]=React.useState({displayName:"",email:"",password:""}),[claim,setClaim]=React.useState({projectId:"",ownerKey:""}),[loading,setLoading]=React.useState(false),[error,setError]=React.useState(""),[notice,setNotice]=React.useState("");
@@ -19,7 +20,7 @@ export default function PlatformAccount() {
       // Detect the recovery marker in the callback URL before relying on auth-state events.
       const callbackParams=new URLSearchParams(window.location.hash.replace(/^#/,""));
       if(callbackParams.get("type")==="recovery")setMode("recovery");
-      const result=supabase.auth.onAuthStateChange((event,next)=>{if(!alive)return;if(event==="PASSWORD_RECOVERY")setMode("recovery");setSession(next);if(next&&event!=="PASSWORD_RECOVERY"){setLoading(true);loadAccountData(next).catch(e=>setError(e.message)).finally(()=>setLoading(false));}else if(!next){setAccount(null);setProjects([]);}});
+      const result=supabase.auth.onAuthStateChange((event,next)=>{if(!alive)return;if(event==="PASSWORD_RECOVERY")setMode("recovery");setSession(next);if(next&&event!=="PASSWORD_RECOVERY"){setLoading(true);loadAccountData(next).catch(e=>setError(e.message)).finally(()=>setLoading(false));}else if(!next){clearAllOwnerCredentials();setAccount(null);setProjects([]);}});
       subscription=result.data.subscription;
       const {data,error:sessionError}=await supabase.auth.getSession();if(sessionError)throw sessionError;
       if(alive&&data?.session){setSession(data.session);if(callbackParams.get("type")!=="recovery")await loadAccountData(data.session);}
@@ -35,7 +36,7 @@ export default function PlatformAccount() {
   }catch(e){setError(e.message||"Authentication failed.");}finally{setLoading(false);}};
   const forgotPassword=async()=>{if(!client||!form.email.trim()){setError("Enter your account email first.");return;}setLoading(true);setError("");setNotice("");try{const {error}=await client.auth.resetPasswordForEmail(form.email.trim(),{redirectTo:window.location.origin});if(error)throw error;setNotice("Password reset email sent. Open the link in that email to set a new password.");}catch(e){setError(e.message||"Could not send password reset email.");}finally{setLoading(false);}};
   const resendVerification=async()=>{if(!client||!session?.user?.email)return;setLoading(true);setError("");setNotice("");try{const {error}=await client.auth.resend({type:"signup",email:session.user.email});if(error)throw error;setNotice("Verification email sent again.");}catch(e){setError(e.message||"Could not resend verification email.");}finally{setLoading(false);}};
-  const logout=async()=>{if(!client)return;setLoading(true);setError("");try{const {error}=await client.auth.signOut();if(error)throw error;setSession(null);setAccount(null);setProjects([]);setNotice("You have signed out.");}catch(e){setError(e.message||"Sign out failed.");}finally{setLoading(false);}};
+  const logout=async()=>{if(!client)return;setLoading(true);setError("");try{const {error}=await client.auth.signOut();if(error)throw error;clearAllOwnerCredentials();setSession(null);setAccount(null);setProjects([]);setNotice("You have signed out.");}catch(e){setError(e.message||"Sign out failed.");}finally{setLoading(false);}};
   const testPreviousSessionRevocation=async()=>{
     if(!client||!session?.access_token)return;
     const previousAccessToken=session.access_token;
@@ -43,6 +44,7 @@ export default function PlatformAccount() {
     try{
       const {error}=await client.auth.signOut();
       if(error)throw error;
+      clearAllOwnerCredentials();
       setSession(null);setAccount(null);setProjects([]);
       const response=await fetch("/api/account/projects",{headers:{Authorization:"Bearer "+previousAccessToken},cache:"no-store"});
       const result=await response.json().catch(()=>({}));
