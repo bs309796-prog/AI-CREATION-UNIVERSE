@@ -34,14 +34,23 @@ const completeProject = {
   pages: [{ id: "home", title: "Home", sections: [{ id: "hero", type: "hero", content: { title: "Nested saved title" } }] }]
 };
 
-test("local persistence, reload recovery and private JSON backup preserve one complete project", () => {
+test("local persistence strips Owner Key while session migration preserves private JSON recovery", () => {
   const device = storage();
+  let migratedCredential = null;
   assert.equal(persistCurrentWebsite(device, completeProject), true);
-  const restored = restoreCurrentWebsite(device, value => structuredClone(value), () => ({ projectId: "fallback" }));
-  assert.deepEqual(restored, completeProject);
+  assert.equal(JSON.parse(device.getItem(CURRENT_WEBSITE_STORAGE_KEY)).ownerKey, undefined);
+  const restored = restoreCurrentWebsite(
+    device,
+    value => structuredClone(value),
+    () => ({ projectId: "fallback" }),
+    undefined,
+    (projectId, ownerKey) => { migratedCredential = { projectId, ownerKey }; }
+  );
+  assert.deepEqual(restored, { ...completeProject, ownerKey: undefined });
+  assert.equal(migratedCredential, null, "new sanitized autosaves do not need a legacy migration");
   assert.notStrictEqual(restored, completeProject);
 
-  const backupText = serializeWebsiteProjectBackup(restored);
+  const backupText = serializeWebsiteProjectBackup({ ...restored, ownerKey: completeProject.ownerKey });
   const imported = parseWebsiteProjectBackup(backupText);
   assert.deepEqual(imported, completeProject);
   assert.equal(imported.projectId, completeProject.projectId);
