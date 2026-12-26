@@ -230,7 +230,7 @@
 
 - [ ] WS-MICRO-155 — Verify Gemini prompt-to-multipage generation in protected Preview when access/binding gates permit. (BLOCKED 2026-12-26: Preview-only GEMINI_API_KEY is not configured; no Production key reuse. Owner action: docs/STEP-155-GEMINI-MULTIPAGE-PREVIEW-GATE.md.)
 - [x] WS-MICRO-156 — Verify full generated HTML/CSS/JS output parses and runs. (Completed 2026-12-26 using a deterministic Gemini response fixture and real Chromium runtime: docs/STEP-156-FULL-CODE-HTML-CSS-JS-RUNTIME-ACCEPTANCE.md; live provider remains gated by Step 155.)
-- [ ] WS-MICRO-157 — Verify supported React starter output builds successfully.
+- [x] WS-MICRO-157 — Verify supported React starter output builds successfully. (Completed 2026-12-26; fullCode React starter JSX bundled with React runtime, 988/988 CI tests: docs/STEP-157-REACT-STARTER-BUILD-ACCEPTANCE.md; live provider remains gated by Step 155.)
 - [ ] WS-MICRO-158 — Verify generation progress, cancellation and retry behavior.
 - [ ] WS-MICRO-159 — Verify provider timeout, malformed output and unusable output handling.
 - [ ] WS-MICRO-160 — Verify schema normalization and request/message size bounds.
