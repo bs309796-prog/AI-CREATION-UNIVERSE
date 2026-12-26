@@ -42,7 +42,7 @@ test("identity helpers fail closed when secure browser crypto APIs are unavailab
 test("cloud and local duplicate actions assign fresh identities and clear publication bindings", async () => {
   const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
   const cloudStart = source.indexOf("const duplicateCloudProject = async () =>");
-  const cloudEnd = source.indexOf("const ", cloudStart + 12);
+  const cloudEnd = source.indexOf("const downloadPrivateBackup =", cloudStart);
   assert.ok(cloudStart >= 0 && cloudEnd > cloudStart);
   const cloudHandler = source.slice(cloudStart, cloudEnd);
   assert.match(cloudHandler, /projectId:\s*makeProjectId\(\)/);
