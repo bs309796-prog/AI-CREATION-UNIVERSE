@@ -177,3 +177,13 @@ This confirms cross-account project listing and claim isolation for the tested P
 - [ ] The unverified account has not yet reached the project-claim form, because sign-in is blocked. Therefore this is evidence that unverified sign-in is blocked, not direct evidence that the project-claim API rejects an unverified JWT. Keep the unverified project-claim acceptance item open pending a safe API-level test.
 
 Step 140 remains **IN PROGRESS**. The previous-session-token rejection check also remains outstanding. PR #32 remains open and draft; Production remains unchanged.
+
+## Previous-session-token security review — 2026-12-26
+
+- [x] Reviewed Supabase's current session guidance: sign-out revokes refresh tokens/session records, but a JWT can remain cryptographically valid until expiry; Supabase recommends checking the current user/session server-side when immediate revocation detection matters.
+- [x] Confirmed ACU's protected API authentication calls the live Supabase `/auth/v1/user` endpoint with the presented Bearer token and rejects non-success responses before authorizing account/project operations.
+- [x] Added an automated unit test proving that when this live Supabase user lookup returns HTTP 401 for a revoked/missing session, ACU authentication rejects the request with 401.
+- [ ] Run and verify GitHub Actions for the test commit.
+- [ ] Complete a live Preview test with a previously used access token after sign-out, without exposing the token in chat, logs, screenshots, or committed files.
+
+This is code-path and mocked-response test coverage, not yet a live Preview observation of a real revoked token. Step 140 remains **IN PROGRESS**. PR #32 remains open and draft; Production remains unchanged.
