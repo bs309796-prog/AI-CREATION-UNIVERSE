@@ -234,7 +234,7 @@
 - [x] WS-MICRO-158 — Verify generation progress, cancellation and retry behavior. (Completed 2026-12-26; accessible progress, AbortController cancellation propagated to Gemini fetch, HTTP 499 handling and successful retry, 989/989 CI tests: docs/STEP-158-GENERATION-CANCEL-RETRY-ACCEPTANCE.md.)
 - [x] WS-MICRO-159 — Verify provider timeout, malformed output and unusable output handling. (Completed 2026-12-26; 45-second timeout→HTTP 504, malformed/empty/unusable output→HTTP 502, client abort→HTTP 499, 993/993 CI tests: docs/STEP-159-GEMINI-FAILURE-HANDLING-ACCEPTANCE.md.)
 - [x] WS-MICRO-160 — Verify schema normalization and request/message size bounds. (Completed 2026-12-26; 64 KiB request boundary, 5,000 Unicode-codepoint prompt limit, per-field code caps, 8-page/20-section/12-item normalization, URL safety, 999/999 CI tests: docs/STEP-160-SCHEMA-AND-SIZE-BOUNDS-ACCEPTANCE.md.)
-- [ ] WS-MICRO-161 — Verify quotas/rate limits and idempotent credit/refund logic with test doubles.
+- [x] WS-MICRO-161 — Verify quotas/rate limits and idempotent credit/refund logic with test doubles. (Completed 2026-12-26; 10/day IP limit under 30 concurrent requests, user entitlements, credit fallback, 12-way idempotent refund, 1003/1003 CI tests: docs/STEP-161-QUOTA-AND-IDEMPOTENT-REFUND-ACCEPTANCE.md.)
 - [ ] WS-MICRO-162 — Verify generated project edits preserve project identity and user settings.
 - [ ] WS-MICRO-163 — Specify and implement provider-neutral contract for supported providers.
 - [ ] WS-MICRO-164 — Specify additional providers and fallback behavior; do not add paid API usage.
