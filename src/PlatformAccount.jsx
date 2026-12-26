@@ -15,10 +15,14 @@ export default function PlatformAccount() {
     let alive=true,subscription=null;
     (async()=>{try{
       const supabase=await getPlatformSupabaseClient();if(!alive)return;setClient(supabase);setConfigured(Boolean(supabase));if(!supabase)return;
-      const {data,error:sessionError}=await supabase.auth.getSession();if(sessionError)throw sessionError;
-      if(alive&&data?.session){setSession(data.session);await loadAccountData(data.session);}
-      const result=supabase.auth.onAuthStateChange((event,next)=>{if(!alive)return;if(event==="PASSWORD_RECOVERY")setMode("recovery");setSession(next);if(next&&event!=="PASSWORD_RECOVERY"){setLoading(true);loadAccountData(next).catch(e=>setError(e.message)).finally(()=>setLoading(false));}else{setAccount(null);setProjects([]);}});
+      // Supabase may finish processing the recovery callback while the client initializes.
+      // Detect the recovery marker in the callback URL before relying on auth-state events.
+      const callbackParams=new URLSearchParams(window.location.hash.replace(/^#/,""));
+      if(callbackParams.get("type")==="recovery")setMode("recovery");
+      const result=supabase.auth.onAuthStateChange((event,next)=>{if(!alive)return;if(event==="PASSWORD_RECOVERY")setMode("recovery");setSession(next);if(next&&event!=="PASSWORD_RECOVERY"){setLoading(true);loadAccountData(next).catch(e=>setError(e.message)).finally(()=>setLoading(false));}else if(!next){setAccount(null);setProjects([]);}});
       subscription=result.data.subscription;
+      const {data,error:sessionError}=await supabase.auth.getSession();if(sessionError)throw sessionError;
+      if(alive&&data?.session){setSession(data.session);if(callbackParams.get("type")!=="recovery")await loadAccountData(data.session);}
     }catch(e){if(alive)setError(e.message||"Account setup failed.");}})();
     return()=>{alive=false;subscription?.unsubscribe();};
   },[loadAccountData]);
