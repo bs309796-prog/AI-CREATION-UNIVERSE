@@ -232,7 +232,7 @@
 - [x] WS-MICRO-156 — Verify full generated HTML/CSS/JS output parses and runs. (Completed 2026-12-26 using a deterministic Gemini response fixture and real Chromium runtime: docs/STEP-156-FULL-CODE-HTML-CSS-JS-RUNTIME-ACCEPTANCE.md; live provider remains gated by Step 155.)
 - [x] WS-MICRO-157 — Verify supported React starter output builds successfully. (Completed 2026-12-26; fullCode React starter JSX bundled with React runtime, 988/988 CI tests: docs/STEP-157-REACT-STARTER-BUILD-ACCEPTANCE.md; live provider remains gated by Step 155.)
 - [x] WS-MICRO-158 — Verify generation progress, cancellation and retry behavior. (Completed 2026-12-26; accessible progress, AbortController cancellation propagated to Gemini fetch, HTTP 499 handling and successful retry, 989/989 CI tests: docs/STEP-158-GENERATION-CANCEL-RETRY-ACCEPTANCE.md.)
-- [ ] WS-MICRO-159 — Verify provider timeout, malformed output and unusable output handling.
+- [x] WS-MICRO-159 — Verify provider timeout, malformed output and unusable output handling. (Completed 2026-12-26; 45-second timeout→HTTP 504, malformed/empty/unusable output→HTTP 502, client abort→HTTP 499, 993/993 CI tests: docs/STEP-159-GEMINI-FAILURE-HANDLING-ACCEPTANCE.md.)
 - [ ] WS-MICRO-160 — Verify schema normalization and request/message size bounds.
 - [ ] WS-MICRO-161 — Verify quotas/rate limits and idempotent credit/refund logic with test doubles.
 - [ ] WS-MICRO-162 — Verify generated project edits preserve project identity and user settings.
