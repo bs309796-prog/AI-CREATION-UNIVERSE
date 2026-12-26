@@ -58,3 +58,33 @@ test("Project claim rejects a signed-in but unverified account before touching p
   const data=await response.json();assert.equal(response.status,403);assert.equal(data.error,"Verify your account email before linking cloud projects.");
  }finally{globalThis.fetch=originalFetch;}
 });
+
+
+test("Account project listing is scoped to the verified JWT subject, not a caller-supplied userId",async()=>{
+ const ownerId="323e4567-e89b-42d3-a456-426614174002";
+ const token=await signedToken({iss:SUPABASE_URL+"/auth/v1",aud:"authenticated",role:"authenticated",session_id:"223e4567-e89b-42d3-a456-426614174001",sub:ownerId,email:"owner@example.com",exp:Math.floor(Date.now()/1000)+3600});
+ const originalFetch=globalThis.fetch;let query="",bound=[];
+ globalThis.fetch=async url=>String(url).includes("/rpc/acu_is_current_auth_session")?Response.json(true):Response.json({id:ownerId,email:"owner@example.com",email_confirmed_at:"2026-12-26T00:00:00Z"});
+ const DB={prepare(sql){query=sql;return{bind(...values){bound=values;return{all:async()=>({results:[]})};}};}};
+ try{
+  const request=new Request("https://ws-micro-140-account-session.ai-creation-universe.pages.dev/api/account/projects?userId=423e4567-e89b-42d3-a456-426614174003",{headers:{Authorization:"Bearer "+token}});
+  const response=await getProjects({request,env:{PREVIEW_DB_ISOLATED:"true",SUPABASE_URL,SUPABASE_JWT_SECRET:JWT_SECRET,SUPABASE_ANON_KEY:"test-publishable-key",DB}});
+  assert.equal(response.status,200);assert.match(query,/WHERE owner_user_id=\?/);assert.deepEqual(bound,[ownerId]);
+ }finally{globalThis.fetch=originalFetch;}
+});
+
+test("Project claim refuses to transfer a project already owned by another verified account",async()=>{
+ const ownerId="523e4567-e89b-42d3-a456-426614174004",otherOwnerId="623e4567-e89b-42d3-a456-426614174005";
+ const ownerKey="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijk";
+ const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ownerKey));
+ const ownerKeyHash=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
+ const token=await signedToken({iss:SUPABASE_URL+"/auth/v1",aud:"authenticated",role:"authenticated",session_id:"223e4567-e89b-42d3-a456-426614174001",sub:ownerId,email:"second@example.com",exp:Math.floor(Date.now()/1000)+3600});
+ const originalFetch=globalThis.fetch;let updateAttempted=false;
+ globalThis.fetch=async url=>String(url).includes("/rpc/acu_is_current_auth_session")?Response.json(true):Response.json({id:ownerId,email:"second@example.com",email_confirmed_at:"2026-12-26T00:00:00Z"});
+ const DB={prepare(sql){return{bind(){return{first:async()=>sql.startsWith("SELECT owner_key_hash,owner_user_id")?{owner_key_hash:ownerKeyHash,owner_user_id:otherOwnerId}:null,run:async()=>{updateAttempted=true;return{meta:{changes:1}};}};}};}};
+ try{
+  const request=new Request("https://ws-micro-140-account-session.ai-creation-universe.pages.dev/api/account/claim-project",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({projectId:"723e4567-e89b-42d3-a456-426614174006",ownerKey})});
+  const response=await claimProject({request,env:{PREVIEW_DB_ISOLATED:"true",SUPABASE_URL,SUPABASE_JWT_SECRET:JWT_SECRET,SUPABASE_ANON_KEY:"test-publishable-key",DB}});
+  const data=await response.json();assert.equal(response.status,409);assert.equal(data.error,"This website is already linked to another account.");assert.equal(updateAttempted,false);
+ }finally{globalThis.fetch=originalFetch;}
+});
