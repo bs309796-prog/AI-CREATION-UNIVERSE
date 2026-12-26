@@ -52,6 +52,7 @@ test("provider request contract freezes JSON prompt, model, token budget and abo
   assert.equal(request.responseFormat, "json");
   assert.equal(request.maxOutputTokens, 2048);
   assert.equal(request.signal, controller.signal);
+  assert.equal(Object.hasOwn(request, "apiKey"), false, "provider credentials must stay outside the provider-neutral request payload");
   assert.equal(Object.isFrozen(request), true);
 });
 
