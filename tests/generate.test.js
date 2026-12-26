@@ -633,3 +633,148 @@ test("fullWebsite mode rejects a page set with no usable sections", async () => 
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("generation API rejects a declared request body larger than 64 KiB", async () => {
+  const response = await onRequestPost({
+    request: new Request("https://example.test/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Content-Length": String(64 * 1024 + 1) },
+      body: JSON.stringify({ prompt: "Create a site" })
+    }),
+    env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 413);
+  assert.match(data.error, /request is too large/i);
+});
+
+test("generation API rejects prompts over 5000 Unicode characters instead of truncating them", async () => {
+  const originalFetch = globalThis.fetch;
+  let providerCalled = false;
+  globalThis.fetch = async () => { providerCalled = true; throw new Error("Provider must not be called"); };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "😀".repeat(5001), mode: "fullCode" }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 413);
+    assert.match(data.error, /5,000 characters or fewer/);
+    assert.equal(providerCalled, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("generation API accepts the exact 5000 Unicode-character prompt boundary", async () => {
+  const originalFetch = globalThis.fetch;
+  const prompt = "😀".repeat(5000);
+  const generated = {
+    html: "<main>ok</main>",
+    css: "main{display:block}",
+    js: "window.generated=true;",
+    react: "export default function App(){return <main>ok</main>}"
+  };
+  globalThis.fetch = async (_url, options) => {
+    const body = JSON.parse(options.body);
+    assert.ok(body.contents[0].parts[0].text.includes(prompt));
+    return new Response(JSON.stringify({
+      candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt, mode: "fullCode" }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    assert.equal(response.status, 200);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("fullWebsite schema normalization enforces page, section, item, text, URL and ID bounds", async () => {
+  const originalFetch = globalThis.fetch;
+  const longUnsafeLink = "https://example.test/" + "a".repeat(2050);
+  const longUnsafeImage = "https://cdn.example.test/" + "b".repeat(1500);
+  const generated = {
+    name: "N".repeat(200),
+    theme: { background: "not-a-color", font: "expression(alert(1))" },
+    seo: { title: "T".repeat(200), description: "D".repeat(400) },
+    pages: Array.from({ length: 10 }, (_, pageIndex) => ({
+      title: "P".repeat(140),
+      slug: "duplicate",
+      sections: Array.from({ length: 25 }, (_, sectionIndex) => ({
+        type: "hero",
+        title: "S".repeat(200),
+        subtitle: "U".repeat(600),
+        content: "C".repeat(3500),
+        buttonText: "B".repeat(100),
+        buttonUrl: longUnsafeLink,
+        image: longUnsafeImage,
+        items: [...Array.from({ length: 13 }, (_, item) => "I".repeat(350)), { unsafe: true }]
+      }))
+    }))
+  };
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a multi-page website", mode: "fullWebsite" }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    const website = data.website;
+    assert.equal(website.pages.length, 8);
+    assert.equal(website.theme.background, "#ffffff");
+    assert.equal(website.theme.font, "Arial, sans-serif");
+    assert.equal(website.seo.title.length, 150);
+    assert.equal(website.seo.description.length, 300);
+    assert.equal(new Set(website.pages.map(page => page.slug)).size, 8);
+    for (const page of website.pages) {
+      assert.ok(page.title.length <= 100);
+      assert.equal(page.sections.length, 20);
+      for (const section of page.sections) {
+        assert.ok(section.title.length <= 150);
+        assert.ok(section.subtitle.length <= 500);
+        assert.ok(section.content.length <= 3000);
+        assert.ok(section.buttonText.length <= 80);
+        assert.equal(section.buttonUrl, "");
+        assert.equal(section.image, "");
+        assert.equal(section.items.length, 12);
+        assert.ok(section.items.every(item => item.length <= 300));
+      }
+    }
+    const ids = website.pages.flatMap(page => [page.id, ...page.sections.map(section => section.id)]);
+    assert.equal(new Set(ids).size, ids.length);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("fullCode mode rejects oversized source fields instead of returning truncated code", async () => {
+  const originalFetch = globalThis.fetch;
+  const generated = {
+    html: "H".repeat(100001),
+    css: "body{}",
+    js: "window.ready=true;",
+    react: "export default function App(){return <main/>}"
+  };
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a site", mode: "fullCode" }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 502);
+    assert.match(data.error, /oversized HTML source code/i);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
