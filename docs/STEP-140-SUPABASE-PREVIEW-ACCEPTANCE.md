@@ -210,3 +210,15 @@ The earlier mocked test that simulated a 401 from `/auth/v1/user` is not evidenc
 - [ ] User must run this final live replay check once in the ACU Step 140 Preview; after that, sign in again normally if continued Preview use is needed.
 
 This automated test covers the API rejection path; the earlier manual observation still only proves that the email/password login UI blocks an unverified account. Step 140 remains **IN PROGRESS** pending the live revoked-token replay. PR #32 remains open and draft; Production remains unchanged.
+
+
+## Step 140 final live acceptance — 2026-12-26
+
+- [x] Owner ran the Preview-only **Test Sign-out Security** control on the dedicated branch alias.
+- [x] The control signed out the active Preview account, then replayed the previous access token against the protected account-projects endpoint from browser memory only.
+- [x] The protected endpoint rejected the previous token with HTTP 401 and the exact message: **This platform session has been signed out or revoked.**
+- [x] The Preview UI displayed: **PASS: Preview rejected the previous access token after sign-out (HTTP 401). You are now signed out.**
+- [x] The owner-confirmed live replay completes the session-revocation acceptance item; the earlier pending checkboxes in the historical sections above are superseded by this result.
+- [x] Combined with the recorded Google OAuth, email verification, password recovery, verified/unverified account enforcement, project claim, and cross-account isolation evidence, all Step 140 acceptance items are now complete.
+
+**Step 140 status: COMPLETE (Preview acceptance).** This does not authorize merging PR #32, deploying to Production, changing Production Supabase/Cloudflare configuration, or modifying any other project. PR #32 must remain open and draft until separately authorized.
