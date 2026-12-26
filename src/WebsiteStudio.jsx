@@ -3956,10 +3956,11 @@ export default function WebsiteStudio({ onBack }) {
     try {
       const key = "acu-website-projects";
       const raw = localStorage.getItem(key);
-      const saved = raw ? JSON.parse(raw) : {};
-      if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
+      const parsedSaved = raw ? JSON.parse(raw) : {};
+      if (!parsedSaved || typeof parsedSaved !== "object" || Array.isArray(parsedSaved)) {
         throw new Error("Saved project list is invalid.");
       }
+      const { safe: saved } = sanitizeLocalProjectMap(parsedSaved);
       const alreadyExists = Object.prototype.hasOwnProperty.call(saved, name);
       if (alreadyExists && !window.confirm(`A project named "${name}" already exists. Overwrite its saved version?`)) {
         diagnosticsRef.current?.record("project_save", { area: "projects", outcome: "cancelled", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
@@ -3967,7 +3968,7 @@ export default function WebsiteStudio({ onBack }) {
       }
       const previousVersion = alreadyExists ? saved[name] : website;
       Object.defineProperty(saved, name, {
-        value: website,
+        value: stripOwnerKeyFromPersistedProject(website),
         enumerable: true,
         configurable: true,
         writable: true
@@ -3978,7 +3979,7 @@ export default function WebsiteStudio({ onBack }) {
       try {
         const historyKey = `acu-website-history-${slugify(name)}`;
         const rawHistory = localStorage.getItem(historyKey);
-        const history = rawHistory ? JSON.parse(rawHistory) : [];
+        const history = sanitizeLocalHistory(rawHistory ? JSON.parse(rawHistory) : []);
         const appended = appendLocalVersionSnapshot(history, previousVersion, new Date().toISOString());
         localStorage.setItem(historyKey, JSON.stringify(appended.history));
         historyMessage = appended.skippedCount
