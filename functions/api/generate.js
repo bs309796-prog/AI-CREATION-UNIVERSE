@@ -1,5 +1,5 @@
 import { getPlatformUser } from "./_platform-auth.js";
-import { createAIProviderRequest, resolveAIProviderConfig, DEFAULT_GEMINI_MODEL } from "./_ai-provider-contract.js";
+import { createAIProviderRequest, resolveAIProviderConfig } from "./_ai-provider-contract.js";
 
 import { consumeGenerationQuota, refundGenerationCredit } from "./_generation-quota.js";
 import { previewDatabaseIsolated, previewDatabaseIsolationError } from "./_contact.js";
