@@ -978,3 +978,146 @@ test("provider error messages redact the configured API key", async () => {
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("reviseSelection returns only the selected section patch and preserves omitted section settings", async () => {
+  const originalFetch = globalThis.fetch;
+  const ownerKey = "SELECTED-EDIT-OWNER-KEY-PRIVATE";
+  const projectId = "selected-edit-project-private";
+  const website = {
+    name: "Selection Test Site",
+    projectId,
+    ownerKey,
+    publishedUrl: "https://published.private.example",
+    customDomain: "private.example.test",
+    theme: { background: "#101010", surface: "#202020", text: "#fefefe", accent: "#ff5500", font: "Georgia, serif" },
+    seo: { title: "Site SEO", description: "Site description", faviconUrl: "https://cdn.example.test/favicon.png", language: "hi-IN" },
+    pages: [
+      {
+        id: "page-home", title: "Home", slug: "index",
+        sections: [{
+          id: "section-hero", type: "hero", title: "Old hero", subtitle: "Keep subtitle",
+          content: "Keep body", buttonText: "Keep CTA", buttonUrl: "https://example.test/cta",
+          image: "https://cdn.example.test/hero.png", imageAlt: "Keep alt",
+          backgroundColor: "#334455", textColor: "#ffffff", textAlign: "left",
+          paddingY: 88, cornerRadius: 26, shadow: "lifted",
+          heroOverlayOpacity: 77, heroBackgroundPosition: "right top", items: ["Keep item"]
+        }]
+      },
+      {
+        id: "page-about", title: "About", slug: "about",
+        sections: [{ id: "section-about", type: "about", title: "Private unrelated page content" }]
+      }
+    ]
+  };
+  globalThis.fetch = async (_url, options) => {
+    const prompt = JSON.parse(options.body).contents[0].parts[0].text;
+    assert.match(prompt, /Old hero/);
+    assert.doesNotMatch(prompt, /Private unrelated page content/);
+    assert.doesNotMatch(prompt, new RegExp(ownerKey));
+    assert.doesNotMatch(prompt, new RegExp(projectId));
+    assert.doesNotMatch(prompt, /published\.private\.example|private\.example\.test/);
+    return new Response(JSON.stringify({
+      candidates: [{ content: { parts: [{ text: JSON.stringify({
+        section: { id: "section-hero", title: "New selected hero" }
+      }) }] } }]
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({
+        prompt: "Improve only the hero heading",
+        mode: "reviseSelection",
+        website,
+        selection: { scope: "section", pageId: "page-home", sectionId: "section-hero" }
+      }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.mode, "reviseSelection");
+    assert.equal(data.patch.scope, "section");
+    assert.equal(data.patch.pageId, "page-home");
+    assert.equal(data.patch.sectionId, "section-hero");
+    assert.equal(data.patch.value.title, "New selected hero");
+    assert.equal(data.patch.value.subtitle, "Keep subtitle");
+    assert.equal(data.patch.value.content, "Keep body");
+    assert.equal(data.patch.value.buttonUrl, "https://example.test/cta");
+    assert.equal(data.patch.value.paddingY, 88);
+    assert.equal(data.patch.value.cornerRadius, 26);
+    assert.equal(data.patch.value.shadow, "lifted");
+    assert.equal(data.patch.value.heroOverlayOpacity, 77);
+    assert.equal(data.patch.value.heroBackgroundPosition, "right top");
+    assert.deepEqual(data.patch.value.items, ["Keep item"]);
+    assert.equal(Object.hasOwn(data.patch, "website"), false);
+    assert.equal(JSON.stringify(data).includes(ownerKey), false);
+    assert.equal(JSON.stringify(data).includes(projectId), false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("reviseSelection page scope returns the selected page and preserves its sections when omitted", async () => {
+  const originalFetch = globalThis.fetch;
+  const website = {
+    name: "Page Selection Test",
+    theme: { background: "#ffffff", surface: "#f3f4f6", text: "#172033", accent: "#6c5ce7", font: "Arial, sans-serif" },
+    seo: { title: "Page SEO", description: "Description", language: "en" },
+    pages: [{
+      id: "page-services", title: "Services", slug: "services",
+      sections: [
+        { id: "section-services-hero", type: "hero", title: "Services hero", content: "Existing service copy" },
+        { id: "section-services-list", type: "features", title: "Service list", items: ["A", "B"] }
+      ]
+    }]
+  };
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: JSON.stringify({
+      page: { id: "page-services", title: "Our Services" }
+    }) }] } }]
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({
+        prompt: "Rename this page",
+        mode: "reviseSelection",
+        website,
+        selection: { scope: "page", pageId: "page-services" }
+      }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.patch.scope, "page");
+    assert.equal(data.patch.value.id, "page-services");
+    assert.equal(data.patch.value.slug, "services");
+    assert.equal(data.patch.value.title, "Our Services");
+    assert.equal(data.patch.value.sections.length, 2);
+    assert.equal(data.patch.value.sections[0].title, "Services hero");
+    assert.deepEqual(data.patch.value.sections[1].items, ["A", "B"]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("reviseSelection rejects missing or stale page and section targets before provider execution", async () => {
+  const originalFetch = globalThis.fetch;
+  let providerCalled = false;
+  globalThis.fetch = async () => { providerCalled = true; throw new Error("Provider must not be called"); };
+  const website = { name: "Selection", pages: [{ id: "page-one", title: "One", slug: "index", sections: [{ id: "section-one", type: "hero", title: "Hero" }] }] };
+  try {
+    const missingPage = await onRequestPost({
+      request: makeRequest({ prompt: "Edit", mode: "reviseSelection", website, selection: { scope: "page", pageId: "missing" } }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    assert.equal(missingPage.status, 404);
+    const missingSection = await onRequestPost({
+      request: makeRequest({ prompt: "Edit", mode: "reviseSelection", website, selection: { scope: "section", pageId: "page-one", sectionId: "missing" } }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    assert.equal(missingSection.status, 404);
+    assert.equal(providerCalled, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
