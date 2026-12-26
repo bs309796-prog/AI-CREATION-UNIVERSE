@@ -103,3 +103,25 @@ The Preview deployment result validates the build/deployment pipeline only; it d
 - [x] Re-ran the security check: the public-executable SECURITY DEFINER findings cleared.
 - [ ] Supabase still reports leaked-password protection disabled. The available connected project tools do not expose the Auth password-security setting, so it remains a dashboard configuration item.
 - No Production Supabase project or Production database was changed.
+
+
+## Google OAuth and latest branch validation — 2026-12-26
+
+This section supersedes the earlier 2026-12-24 statements that Google OAuth was still unconfigured.
+
+- [x] Created a dedicated Google Cloud OAuth 2.0 Web application client for ACU Preview.
+- [x] Registered the branch Preview origin as an authorized JavaScript origin.
+- [x] Registered the isolated Supabase Auth callback `https://krjcprxgdvzdptlrabtb.supabase.co/auth/v1/callback` as an authorized redirect URI.
+- [x] Configured the Google Client ID and Client Secret privately in the isolated Supabase Preview Google provider; provider shows **ENABLED**. No OAuth secret is recorded in source, documentation, or chat.
+- [x] Added the owner's Google account as a Google OAuth test user.
+- [x] Owner completed the Google sign-in flow from the ACU Preview. Supabase Auth database verification confirms the account has both `email` and `google` identities linked, email confirmation is present, and a recent sign-in timestamp was recorded. Email address and tokens are intentionally omitted.
+- [x] GitHub Actions validation passed for current branch head `8931ea0f47c89cb10a6c4044415fe6fbe1ab7eef` (workflow run `51619727320`).
+- [x] Cloudflare Pages Preview deployment succeeded for that same head: https://467f9355.ai-creation-universe.pages.dev ; branch alias: https://ws-micro-140-account-session.ai-creation-universe.pages.dev
+- [x] Cloudflare Preview environment was rechecked: `PREVIEW_DB_ISOLATED=true`, isolated Preview D1 binding, and isolated Supabase Preview URL are configured. Production configuration remains untouched.
+
+Still outstanding:
+- [ ] Password-reset email delivery, recovery callback, password update, and subsequent sign-in.
+- [ ] Sign-out followed by rejection of the previous access token on protected endpoints.
+- [ ] Dedicated test website claim, unverified-user claim rejection, and cross-account project isolation evidence.
+
+The Google OAuth provider-backed acceptance item is now complete. Step 140 remains **IN PROGRESS** until the remaining recovery and project-isolation evidence is collected. PR #32 remains open and draft; no Production merge or deployment is authorized.
