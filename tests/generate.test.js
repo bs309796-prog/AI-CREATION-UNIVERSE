@@ -362,3 +362,73 @@ test("AI website revisions preserve favicon, page share image and hero design co
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("fullWebsite mode generates and normalizes a multi-page website response", async () => {
+  const originalFetch = globalThis.fetch;
+  const generated = {
+    name: "Three Page Studio",
+    theme: { background: "#ffffff", surface: "#f3f4f6", text: "#172033", accent: "#123456" },
+    seo: { title: "Three Page Studio", description: "A complete multi-page website." },
+    pages: [
+      {
+        title: "Home",
+        slug: "index",
+        sections: [
+          { type: "hero", title: "Welcome", buttonText: "Explore services", buttonUrl: "#services" },
+          { type: "about", title: "About the studio", content: "A short introduction." }
+        ]
+      },
+      {
+        title: "Services",
+        slug: "services",
+        sections: [
+          { type: "services", title: "What we do", items: ["Design", "Development"] },
+          { type: "cta", title: "Start a project", buttonText: "Contact us", buttonUrl: "./contact.html" }
+        ]
+      },
+      {
+        title: "Contact",
+        slug: "contact",
+        sections: [
+          { type: "contact", title: "Get in touch", content: "Send us a message." }
+        ]
+      }
+    ]
+  };
+  globalThis.fetch = async (_url, options) => {
+    const requestBody = JSON.parse(options.body);
+    assert.equal(requestBody.generationConfig.responseMimeType, "application/json");
+    assert.equal(requestBody.generationConfig.maxOutputTokens, 16384);
+    assert.match(requestBody.contents[0].parts[0].text, /Create between 1 and 5 useful pages/);
+    assert.match(requestBody.contents[0].parts[0].text, /First page must be Home with slug "index"/);
+    return new Response(JSON.stringify({
+      candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({
+        prompt: "Create a responsive design studio website with separate Home, Services and Contact pages.",
+        mode: "fullWebsite"
+      }),
+      env: { GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.success, true);
+    assert.equal(data.mode, "fullWebsite");
+    assert.equal(data.website.pages.length, 3);
+    assert.deepEqual(data.website.pages.map(page => page.slug), ["index", "services", "contact"]);
+    assert.equal(data.website.pages[0].sections.length, 2);
+    assert.equal(data.website.pages[1].sections.length, 2);
+    assert.equal(data.website.pages[2].sections.length, 1);
+    assert.equal(data.website.pages[0].sections[0].buttonUrl, "#services");
+    assert.equal(data.website.pages[1].sections[1].buttonUrl, "./contact.html");
+    const ids = data.website.pages.flatMap(page => [page.id, ...page.sections.map(section => section.id)]);
+    assert.equal(new Set(ids).size, ids.length, "normalized page and section IDs must be unique");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
