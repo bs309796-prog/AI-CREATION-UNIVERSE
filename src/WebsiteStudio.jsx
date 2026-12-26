@@ -1548,6 +1548,8 @@ export default function WebsiteStudio({ onBack }) {
   const generationAbortControllerRef = useRef(null);
   const [generationError, setGenerationError] = useState("");
   const [lastGenerationMode, setLastGenerationMode] = useState("");
+  const [lastGenerationSelection, setLastGenerationSelection] = useState(null);
+  const [pendingAIRevision, setPendingAIRevision] = useState(null);
   const [message, setMessageText] = useState("");
   const [messageSeverity, setMessageSeverity] = useState("info");
   const setMessage = (nextMessage, severity) => {
@@ -2767,6 +2769,47 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
+  const createAIRevisionPayload = current => ({
+    name: current.name,
+    theme: current.theme,
+    seo: current.seo,
+    customFontNames: (current.customFonts || []).map(font => font.name),
+    pages: current.pages.map(page => ({
+      id: page.id,
+      title: page.title,
+      slug: page.slug,
+      seoTitle: page.seoTitle || "",
+      seoDescription: page.seoDescription || "",
+      socialImageUrl: page.socialImageUrl || "",
+      noIndex: page.noIndex === true,
+      sections: page.sections.map(section => ({
+        id: section.id,
+        type: section.type,
+        title: String(section.title || "").slice(0, 150),
+        subtitle: String(section.subtitle || "").slice(0, 500),
+        content: String(section.content || "").slice(0, 3000),
+        buttonText: String(section.buttonText || "").slice(0, 80),
+        buttonUrl: String(section.buttonUrl || "").slice(0, 2048),
+        image: /^https:\/\//i.test(section.image || "") ? section.image : "",
+        iconImage: /^https:\/\//i.test(section.iconImage || "") ? section.iconImage : "",
+        heroBackgroundImage: /^https:\/\//i.test(section.heroBackgroundImage || "") ? section.heroBackgroundImage : "",
+        hasLocalImage: String(section.image || "").startsWith("data:image/"),
+        hasLocalHeroBackgroundImage: String(section.heroBackgroundImage || "").startsWith("data:image/"),
+        hasLocalIconImage: String(section.iconImage || "").startsWith("data:image/"),
+        imageAlt: String(section.imageAlt || "").slice(0, 300),
+        backgroundColor: section.backgroundColor || "",
+        textColor: section.textColor || "",
+        textAlign: section.textAlign || "center",
+        paddingY: section.paddingY,
+        cornerRadius: section.cornerRadius,
+        shadow: section.shadow,
+        heroOverlayOpacity: section.heroOverlayOpacity,
+        heroBackgroundPosition: section.heroBackgroundPosition,
+        items: Array.isArray(section.items) ? section.items.slice(0, 12).map(item => String(item).slice(0, 300)) : []
+      }))
+    }))
+  });
+
   const reviseWebsiteWithAI = async () => {
     if (!prompt.trim()) return setMessage("पहले बताइए कि मौजूदा वेबसाइट में क्या बदलाव चाहिए।");
     if (!website.pages?.length) return setMessage("AI editing के लिए पहले एक वेबसाइट बनाइए।");
@@ -2777,40 +2820,7 @@ export default function WebsiteStudio({ onBack }) {
     generationAbortControllerRef.current = controller;
     setMessage("AI आपकी मौजूदा वेबसाइट में बताए गए बदलाव कर रहा है...");
     try {
-      const revisionWebsite = {
-        name: website.name,
-        theme: website.theme,
-        seo: website.seo,
-        customFontNames: (website.customFonts || []).map(font => font.name),
-        pages: website.pages.map(page => ({
-          id: page.id,
-          title: page.title,
-          slug: page.slug,
-          seoTitle: page.seoTitle || "",
-          seoDescription: page.seoDescription || "",
-          sections: page.sections.map(section => ({
-            id: section.id,
-            type: section.type,
-            title: String(section.title || "").slice(0, 150),
-            subtitle: String(section.subtitle || "").slice(0, 500),
-            content: String(section.content || "").slice(0, 3000),
-            buttonText: String(section.buttonText || "").slice(0, 80),
-            buttonUrl: String(section.buttonUrl || "").slice(0, 2048),
-            image: /^https:\/\//i.test(section.image || "") ? section.image : "",
-            iconImage: /^https:\/\//i.test(section.iconImage || "") ? section.iconImage : "",
-            heroBackgroundImage: /^https:\/\//i.test(section.heroBackgroundImage || "") ? section.heroBackgroundImage : "",
-            hasLocalImage: String(section.image || "").startsWith("data:image/"),
-            hasLocalHeroBackgroundImage: String(section.heroBackgroundImage || "").startsWith("data:image/"),
-            hasLocalIconImage: String(section.iconImage || "").startsWith("data:image/"),
-            imageAlt: String(section.imageAlt || "").slice(0, 300),
-            backgroundColor: section.backgroundColor || "",
-            textColor: section.textColor || "",
-            textAlign: section.textAlign || "center",
-            paddingY: section.paddingY,
-            items: Array.isArray(section.items) ? section.items.slice(0, 12).map(item => String(item).slice(0, 300)) : []
-          }))
-        }))
-      };
+      const revisionWebsite = createAIRevisionPayload(currentWebsiteRef.current);
       if (JSON.stringify(revisionWebsite).length > 40000) {
         throw new Error("यह वेबसाइट AI Update के लिए बहुत बड़ी है। बदलाव को छोटा करें या कुछ content कम करके फिर कोशिश करें।");
       }
