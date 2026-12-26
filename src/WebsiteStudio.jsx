@@ -2835,9 +2835,10 @@ export default function WebsiteStudio({ onBack }) {
       const revisedPages = data.website.pages.map((page, pageIndex) => {
         const previousPage = current.pages.find(item => item.id === page.id) ||
           current.pages.find(item => item.slug === page.slug) ||
-          (pageIndex === 0 ? current.pages[0] : null);
+          current.pages[pageIndex] ||
+          null;
         const claimedSectionIds = new Set();
-        const revisedSections = page.sections.map(section => {
+        const revisedSections = page.sections.map((section, sectionIndex) => {
           const sectionTitle = String(section.title || "").trim().toLowerCase();
           let previousSection = previousPage?.sections?.find(item =>
             item.id === section.id && !claimedSectionIds.has(item.id)
@@ -2848,6 +2849,10 @@ export default function WebsiteStudio({ onBack }) {
               item.type === section.type &&
               String(item.title || "").trim().toLowerCase() === sectionTitle
             );
+          }
+          if (!previousSection) {
+            const indexedSection = previousPage?.sections?.[sectionIndex];
+            if (indexedSection && !claimedSectionIds.has(indexedSection.id)) previousSection = indexedSection;
           }
           if (previousSection?.id) claimedSectionIds.add(previousSection.id);
           const removeSectionImage = section.removeImage === true ||
