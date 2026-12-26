@@ -80,6 +80,9 @@ jobs:
       - name: Verify generated HTML, CSS and JavaScript in Chromium
         run: node scripts/full-code-output.browser.mjs
 
+      - name: Verify generation progress, cancellation and retry in Chromium
+        run: node scripts/generation-cancel-retry.browser.mjs
+
       - name: Smoke test deployed Cloudflare Preview
         if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && (github.ref == 'refs/heads/website-studio-step1-editor-accessibility' || github.ref == 'refs/heads/ws-micro-140-account-session-recovery')
         env:
