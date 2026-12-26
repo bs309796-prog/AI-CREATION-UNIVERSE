@@ -139,3 +139,16 @@ The Google OAuth provider-backed acceptance item is now complete. Step 140 remai
 Still outstanding:
 - [ ] Verify that signing out invalidates/rejects the previous session for protected API requests (do not assume JWT revocation from client sign-out).
 - [ ] Dedicated test website claim, unverified-user claim rejection, and cross-account project isolation evidence.
+
+
+## Project claim manual acceptance — 2026-12-26
+
+- [x] Owner created/saved a dedicated Website Studio test project in the isolated Preview environment.
+- [x] Owner entered that project's Website ID and private Owner Key directly into the ACU Preview account-link form; no Owner Key was shared in chat or recorded here.
+- [x] ACU Preview displayed **Website linked to your account. It will appear in My Projects.**
+- [x] The account-wide **My Cloud Projects** list displayed the linked test project and its project ID (redacted from this record).
+- [ ] Verify an unverified account is rejected when attempting to claim a project.
+- [ ] Verify a separate account cannot list or claim this already-linked project.
+- [ ] Verify sign-out followed by rejection of the previous access token on protected endpoints.
+
+This evidence confirms the successful owner-initiated claim and account listing only; it does not claim the outstanding negative/cross-account tests passed. Step 140 remains **IN PROGRESS**. PR #32 remains open and draft; Production remains unchanged.
