@@ -435,7 +435,7 @@ test("fullWebsite mode generates and normalizes a multi-page website response", 
 });
 
 
-test("fullCode mode React starter output bundles successfully with React kept external", async () => {
+test("fullCode mode React starter output bundles with the React runtime", async () => {
   const originalFetch = globalThis.fetch;
   const generated = {
     html: "<div id='root'></div>",
@@ -480,8 +480,7 @@ export default function App() {
       platform: "browser",
       format: "esm",
       target: "es2022",
-      jsx: "automatic",
-      external: ["react", "react-dom", "react/jsx-runtime", "react/jsx-dev-runtime"]
+      jsx: "automatic"
     });
     assert.equal(result.errors.length, 0);
     assert.equal(result.outputFiles.length, 1);
