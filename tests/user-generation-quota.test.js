@@ -89,3 +89,32 @@ test("Failed generation credits can be refunded exactly once",async()=>{
  const balance=db.ledger.filter(row=>row.user_id===userId).reduce((sum,row)=>sum+row.delta_credits,0);
  assert.equal(balance,1);
 });
+
+
+test("concurrent authenticated quota reservations consume daily allowance and credits exactly once", async () => {
+ const userId="123e4567-e89b-42d3-a456-426614174000",db=userDb(2),request=new Request("https://site.test/api/generate");
+ db.ledger.push({id:"seed-credit",user_id:userId,delta_credits:3,idempotency_key:"purchase:concurrent",source_type:"purchase"});
+ const results=await Promise.all(Array.from({length:8},(_,index)=>consumeGenerationQuota({
+  db,request,userId,now:new Date("2026-12-02T10:00:"+String(index).padStart(2,"0")+"Z")
+ })));
+ assert.equal(results.filter(result=>result.allowed&&!result.creditUsed).length,2);
+ assert.equal(results.filter(result=>result.allowed&&result.creditUsed).length,3);
+ assert.equal(results.filter(result=>!result.allowed).length,3);
+ assert.equal(db.count,2);
+ assert.equal(db.ledger.filter(row=>row.delta_credits===-1&&row.source_type==="usage").length,3);
+ assert.equal(db.ledger.filter(row=>row.delta_credits>0).reduce((sum,row)=>sum+row.delta_credits,0),3);
+});
+
+test("concurrent refunds for the same reserved credit are idempotent", async () => {
+ const userId="123e4567-e89b-42d3-a456-426614174000",db=userDb(1),request=new Request("https://site.test/api/generate");
+ db.ledger.push({id:"seed-credit",user_id:userId,delta_credits:1,idempotency_key:"purchase:concurrent-refund",source_type:"purchase"});
+ await consumeGenerationQuota({db,request,userId,now:new Date("2026-12-02T10:00:00Z")});
+ const reserved=await consumeGenerationQuota({db,request,userId,now:new Date("2026-12-02T10:01:00Z")});
+ assert.equal(reserved.creditUsed,true);
+ const refunds=await Promise.all(Array.from({length:12},()=>refundGenerationCredit({
+  db,userId,creditId:reserved.creditId,now:new Date("2026-12-02T10:02:00Z")
+ })));
+ assert.equal(refunds.filter(Boolean).length,1);
+ const balance=db.ledger.filter(row=>row.user_id===userId).reduce((sum,row)=>sum+row.delta_credits,0);
+ assert.equal(balance,1);
+});
