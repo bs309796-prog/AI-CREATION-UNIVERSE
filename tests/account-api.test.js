@@ -6,6 +6,17 @@ import { onRequestGet as getProjects } from "../functions/api/account/projects.j
 import { onRequestPost as claimProject } from "../functions/api/account/claim-project.js";
 import { previewDatabaseIsolated } from "../functions/api/_contact.js";
 
+
+const SUPABASE_URL="https://example.supabase.co",JWT_SECRET="account-api-test-secret-with-enough-entropy";
+function base64url(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_");}
+async function signedToken(claims){
+ const header=base64url(new TextEncoder().encode(JSON.stringify({alg:"HS256",typ:"JWT"})));
+ const payload=base64url(new TextEncoder().encode(JSON.stringify(claims)));
+ const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(JWT_SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+ const signature=await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(header+"."+payload));
+ return header+"."+payload+"."+base64url(signature);
+}
+
 test("Platform auth configuration exposes no readiness without both public Supabase settings",async()=>{
  const response=await getConfig({env:{SUPABASE_URL:"https://example.supabase.co"}});
  const data=await response.json();assert.equal(response.status,200);assert.equal(data.configured,false);assert.equal(data.supabaseAnonKey,"");
@@ -35,4 +46,15 @@ test("Account profile, project listing and project claim block Preview access to
  assert.equal(me.status, 503);
  assert.equal(projects.status, 503);
  assert.equal(claim.status, 503);
+});
+
+test("Project claim rejects a signed-in but unverified account before touching project data",async()=>{
+ const token=await signedToken({iss:SUPABASE_URL+"/auth/v1",aud:"authenticated",role:"authenticated",session_id:"223e4567-e89b-42d3-a456-426614174001",sub:"123e4567-e89b-42d3-a456-426614174000",email:"unverified@example.com",exp:Math.floor(Date.now()/1000)+3600});
+ const originalFetch=globalThis.fetch;
+ globalThis.fetch=async url=>String(url).includes("/rpc/acu_is_current_auth_session")?Response.json(true):Response.json({id:"123e4567-e89b-42d3-a456-426614174000",email:"unverified@example.com",email_confirmed_at:null,confirmed_at:null});
+ try{
+  const request=new Request("https://ws-micro-140-account-session.ai-creation-universe.pages.dev/api/account/claim-project",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({projectId:"123e4567-e89b-42d3-a456-426614174000",ownerKey:"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijk"})});
+  const response=await claimProject({request,env:{PREVIEW_DB_ISOLATED:"true",SUPABASE_URL,SUPABASE_JWT_SECRET:JWT_SECRET,SUPABASE_ANON_KEY:"test-publishable-key",DB:{prepare(){throw new Error("Project database must not be queried for an unverified account.");}}}});
+  const data=await response.json();assert.equal(response.status,403);assert.equal(data.error,"Verify your account email before linking cloud projects.");
+ }finally{globalThis.fetch=originalFetch;}
 });
