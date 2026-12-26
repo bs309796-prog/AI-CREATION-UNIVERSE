@@ -1208,3 +1208,24 @@ test("cloud lifecycle rename, history, restore and delete require the matching p
   assert.equal((await restored.json()).version, 3);
   assert.equal(projects.get(PROJECT_ID).current_version, 3);
 });
+
+
+test("isolated backup restore drill preserves project identity and Owner Key while restoring a snapshot as a new version",async()=>{
+ const {db,projects,versions}=makeDatabase();
+ const first={...PROJECT,name:"Restore drill original"};
+ const second={...PROJECT,name:"Restore drill newer"};
+ const firstSave=await onRequestPost({request:makeRequest({action:"save",projectId:PROJECT_ID,ownerKey:OWNER_KEY,project:first}),env:{DB:db}});
+ const secondSave=await onRequestPost({request:makeRequest({action:"save",projectId:PROJECT_ID,ownerKey:OWNER_KEY,project:second}),env:{DB:db}});
+ assert.equal(firstSave.status,201);assert.equal(secondSave.status,200);
+ const originalOwnerHash=projects.get(PROJECT_ID).owner_key_hash;
+ const response=await onRequestPost({request:makeRequest({action:"restore",projectId:PROJECT_ID,ownerKey:OWNER_KEY,version:1}),env:{DB:db}});
+ const data=await response.json();
+ assert.equal(response.status,200);assert.equal(data.version,3);assert.equal(data.restoredFrom,1);
+ assert.equal(data.project.name,"Restore drill original");
+ assert.equal(data.project.ownerKey,undefined);
+ assert.equal(JSON.stringify(data).includes(OWNER_KEY),false);
+ assert.equal(projects.get(PROJECT_ID).owner_key_hash,originalOwnerHash);
+ assert.equal(projects.get(PROJECT_ID).current_version,3);
+ assert.equal(JSON.parse(projects.get(PROJECT_ID).project_json).name,"Restore drill original");
+ assert.deepEqual(versions.get(PROJECT_ID).map(item=>item.version),[1,2,3]);
+});
