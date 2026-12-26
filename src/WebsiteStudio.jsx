@@ -1553,6 +1553,17 @@ export default function WebsiteStudio({ onBack }) {
     setMessageText(nextMessage);
     setMessageSeverity(severity || classifyWebsiteStudioFeedback(nextMessage));
   };
+  useEffect(() => {
+    if (website?.projectId && website?.ownerKey) {
+      try { setOwnerCredential(website.projectId, website.ownerKey); }
+      catch { /* Invalid credentials are never persisted or regenerated. */ }
+    }
+  }, [website?.projectId, website?.ownerKey]);
+  useEffect(() => {
+    if (!legacyOwnerKeyMigratedRef.current) return;
+    legacyOwnerKeyMigratedRef.current = false;
+    setMessage("A legacy Owner Key was moved into this browser session and removed from device storage. Download a Private JSON Backup before closing this session.");
+  }, []);
   const [device, setDevice] = useState("desktop");
   const [imageStatus, setImageStatus] = useState("");
   const [showSEO, setShowSEO] = useState(false);
