@@ -61,6 +61,7 @@ async function readRequestBody(request, maxBytes = 64 * 1024) {
 }
 
 function safeWebsiteLink(value) {
+  if (typeof value !== "string" || value.length > 2048) return "";
   const candidate = cleanText(value, "", 2048);
   if (!candidate || candidate.includes(String.fromCharCode(92)) ||
       /[\u0000-\u001f\u007f]/.test(candidate) || candidate.startsWith("//")) return "";
@@ -89,6 +90,7 @@ function safeWebsiteLink(value) {
 }
 
 function safeImageUrl(value) {
+  if (typeof value !== "string" || value.length > 1500) return "";
   const candidate = cleanText(value, "", 1500);
   if (!candidate) return "";
   try {
@@ -650,14 +652,14 @@ export async function onRequestPost({ request, env }) {
       return jsonError("Request body must be a JSON object.", 400);
     }
 
-    const userIdea = cleanText(
-      body.prompt || body.idea,
-      "",
-      5000
-    );
+    const rawIdea = body.prompt || body.idea;
+    const userIdea = typeof rawIdea === "string" ? rawIdea.trim() : "";
 
     if (!userIdea) {
       return jsonError("Please enter your website idea.", 400);
+    }
+    if (Array.from(userIdea).length > 5000) {
+      return jsonError("Website idea must be 5,000 characters or fewer.", 413);
     }
 
     try { platformUser = await getPlatformUser(request, env); }
@@ -791,16 +793,24 @@ export async function onRequestPost({ request, env }) {
     });
 
     if (fullCodeMode) {
-      const customCode = {
-        html: cleanText(aiData.html, "", 100000),
-        css: cleanText(aiData.css, "", 100000),
-        js: cleanText(aiData.js, "", 50000),
-        react: cleanText(aiData.react, "", 100000)
-      };
-      if (!customCode.html || !customCode.css || !customCode.js || !customCode.react) {
-        await refundReservedCredit();
-        return jsonError("AI returned incomplete website source code. Please try again.", 502);
+      const sourceLimits = { html: 100000, css: 100000, js: 50000, react: 100000 };
+      for (const [field, limit] of Object.entries(sourceLimits)) {
+        const value = aiData?.[field];
+        if (typeof value !== "string" || !value.trim()) {
+          await refundReservedCredit();
+          return jsonError("AI returned incomplete website source code. Please try again.", 502);
+        }
+        if (value.length > limit) {
+          await refundReservedCredit();
+          return jsonError(`AI returned oversized ${field.toUpperCase()} source code. Please try again.`, 502);
+        }
       }
+      const customCode = {
+        html: aiData.html,
+        css: aiData.css,
+        js: aiData.js,
+        react: aiData.react
+      };
       return Response.json({
         success: true,
         mode: "fullCode",
