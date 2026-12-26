@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { build as esbuild } from "esbuild";
 import { onRequestPost } from "../functions/api/generate.js";
 
 function makeQuotaDb() {
@@ -428,6 +429,67 @@ test("fullWebsite mode generates and normalizes a multi-page website response", 
     assert.equal(data.website.pages[1].sections[1].buttonUrl, "./contact.html");
     const ids = data.website.pages.flatMap(page => [page.id, ...page.sections.map(section => section.id)]);
     assert.equal(new Set(ids).size, ids.length, "normalized page and section IDs must be unique");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+
+test("fullCode mode React starter output bundles successfully with React kept external", async () => {
+  const originalFetch = globalThis.fetch;
+  const generated = {
+    html: "<div id='root'></div>",
+    css: "#root{min-height:100vh}",
+    js: "console.log('React starter ready');",
+    react: `import React, { useState } from "react";
+export default function App() {
+  const [count, setCount] = useState(0);
+  return <main className="acu-react-starter">
+    <h1>Generated React Starter</h1>
+    <button type="button" onClick={() => setCount(value => value + 1)}>Clicks: {count}</button>
+  </main>;
+}`
+  };
+  globalThis.fetch = async (_url, options) => {
+    const body = JSON.parse(options.body);
+    assert.equal(body.generationConfig.responseMimeType, "application/json");
+    return new Response(JSON.stringify({
+      candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a React starter app with a counter", mode: "fullCode" }),
+      env: { GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.mode, "fullCode");
+    assert.equal(data.customCode.react, generated.react);
+
+    const result = await esbuild({
+      stdin: {
+        contents: data.customCode.react,
+        sourcefile: "GeneratedApp.jsx",
+        resolveDir: process.cwd(),
+        loader: "jsx"
+      },
+      bundle: true,
+      write: false,
+      platform: "browser",
+      format: "esm",
+      target: "es2022",
+      jsx: "automatic",
+      external: ["react", "react-dom", "react/jsx-runtime", "react/jsx-dev-runtime"]
+    });
+    assert.equal(result.errors.length, 0);
+    assert.equal(result.outputFiles.length, 1);
+    const output = result.outputFiles[0].text;
+    assert.match(output, /Generated React Starter/);
+    assert.match(output, /Clicks:/);
+    assert.match(output, /react\/jsx-runtime/);
+    assert.doesNotMatch(output, /<main className=/, "JSX must be compiled out of the browser bundle");
   } finally {
     globalThis.fetch = originalFetch;
   }
