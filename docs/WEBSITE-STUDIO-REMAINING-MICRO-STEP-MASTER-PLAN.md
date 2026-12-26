@@ -210,8 +210,8 @@
 - [ ] WS-MICRO-137 — Verify cloud save/load with Owner Key authorization in isolated Preview.
 - [x] WS-MICRO-138 — Verify cloud rename/duplicate/delete/version restore with ownership checks.
 - [x] WS-MICRO-139 — Verify cloud project identity continuity and directory behavior.
-- [ ] WS-MICRO-140 — Verify account registration/login/session recovery in isolated Preview.
-- [ ] WS-MICRO-141 — Verify RLS and server-side account/project authorization.
+- [x] WS-MICRO-140 — Verify account registration/login/session recovery in isolated Preview. (Completed 2026-12-26; isolated Preview acceptance record: docs/STEP-140-SUPABASE-PREVIEW-ACCEPTANCE.md.)
+- [x] WS-MICRO-141 — Verify RLS and server-side account/project authorization. (Completed 2026-12-26; isolated Preview audit: docs/STEP-141-RLS-ACCOUNT-AUTHORIZATION-ACCEPTANCE.md.)
 - [ ] WS-MICRO-142 — Specify cross-device account-wide project sync beyond device-local index.
 - [ ] WS-MICRO-143 — Specify team roles, permissions, sharing and revocation lifecycle.
 - [ ] WS-MICRO-144 — Specify project trash, restore, export/delete and retention lifecycle.
