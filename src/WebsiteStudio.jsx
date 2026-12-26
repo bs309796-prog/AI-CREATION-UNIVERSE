@@ -3734,14 +3734,18 @@ export default function WebsiteStudio({ onBack }) {
   };
 
   const downloadPrivateBackup = () => {
-    const blob = new Blob([serializeWebsiteProjectBackup(getPrivateBackupProject())], { type: "application/json" });
-    triggerBlobDownload(blob, `${slugify(website.name)}-PRIVATE-project-backup.json`, {
-      documentRef: document,
-      urlApi: URL,
-      schedule: window.setTimeout.bind(window),
-      revokeDelayMs: 60000
-    });
-    setMessage("Private backup downloaded. इसमें Owner Key है—इसे public website/ZIP में upload न करें।");
+    try {
+      const blob = new Blob([serializeWebsiteProjectBackup(getPrivateBackupProject())], { type: "application/json" });
+      triggerBlobDownload(blob, `${slugify(website.name)}-PRIVATE-project-backup.json`, {
+        documentRef: document,
+        urlApi: URL,
+        schedule: window.setTimeout.bind(window),
+        revokeDelayMs: 60000
+      });
+      setMessage("Private backup downloaded. इसमें Owner Key है—इसे public website/ZIP में upload न करें।");
+    } catch (error) {
+      setMessage(error.message || "Verify the original Owner Key before downloading a private backup.");
+    }
   };
 
   const sanitizeLocalProjectMap = source => {
@@ -4069,9 +4073,9 @@ export default function WebsiteStudio({ onBack }) {
       });
       diagnosticsRef.current?.record("website_export", { area: "export", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage("Private JSON backup exported. इसमें Owner Key है—इसे public website/ZIP या किसी के साथ share न करें।");
-    } catch {
+    } catch (error) {
       diagnosticsRef.current?.record("website_export", { area: "export", outcome: "error", reasonCode: "unknown", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
-      setMessage("JSON backup export failed. Check available device storage and try again.");
+      setMessage(error.message || "JSON backup export failed. Check available device storage and try again.");
     }
   };
 
