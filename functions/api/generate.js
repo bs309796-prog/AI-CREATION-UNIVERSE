@@ -193,7 +193,7 @@ function buildWebsiteSchema(data, preserveIds = false, customFontNames = [], rev
       : {};
     const rawSections = Array.isArray(page.sections)
       ? page.sections.filter(section => section && typeof section === "object" && !Array.isArray(section))
-      : [];
+      : (preserveIds && Array.isArray(previousPage.sections) ? previousPage.sections : []);
 
     const sections = rawSections.slice(0, 20).map((section, sectionIndex) => {
       const previousSection = preserveIds
@@ -290,8 +290,10 @@ function buildWebsiteSchema(data, preserveIds = false, customFontNames = [], rev
     });
 
     const title = cleanText(page.title, previousPage.title || `Page ${pageIndex + 1}`, 100);
-    let slug = pageIndex === 0 ? "index" : slugify(page.slug || previousPage.slug || title);
-    if (pageIndex > 0 && slug === "index") slug = "page";
+    let slug = preserveIds
+      ? slugify(page.slug || previousPage.slug || title)
+      : (pageIndex === 0 ? "index" : slugify(page.slug || title));
+    if (!preserveIds && pageIndex > 0 && slug === "index") slug = "page";
     const baseSlug = slug;
     let suffix = 2;
     while (usedSlugs.has(slug)) slug = baseSlug + "-" + suffix++;
