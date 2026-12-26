@@ -1545,6 +1545,7 @@ export default function WebsiteStudio({ onBack }) {
   const [reusableComponentName, setReusableComponentName] = useState("");
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
+  const generationAbortControllerRef = useRef(null);
   const [generationError, setGenerationError] = useState("");
   const [lastGenerationMode, setLastGenerationMode] = useState("");
   const [message, setMessageText] = useState("");
@@ -2704,17 +2705,29 @@ export default function WebsiteStudio({ onBack }) {
     setMessage(`${reordered.movedSection.title || reordered.movedSection.type} moved to position ${targetIndex + 1} of ${reordered.sections.length}.`);
   };
 
+  const cancelGeneration = () => {
+    generationAbortControllerRef.current?.abort();
+  };
+
+  const generationErrorMessage = (error, fallback) =>
+    error?.name === "AbortError"
+      ? "Generation cancelled. You can retry the same request."
+      : (error?.message || fallback);
+
   const generateWebsite = async () => {
     if (!prompt.trim()) return setMessage("पहले अपनी website का idea लिखें।");
     setLastGenerationMode("website");
     setGenerationError("");
     setLoading(true);
+    const controller = new AbortController();
+    generationAbortControllerRef.current = controller;
     setMessage("AI आपकी पूरी वेबसाइट बना रहा है...");
     try {
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(await getPlatformAuthHeaders()) },
-        body: JSON.stringify({ prompt: prompt.trim(), mode: "fullWebsite" })
+        body: JSON.stringify({ prompt: prompt.trim(), mode: "fullWebsite" }),
+        signal: controller.signal
       });
       const contentType = response.headers.get("content-type") || "";
       const data = contentType.includes("application/json")
@@ -2745,10 +2758,11 @@ export default function WebsiteStudio({ onBack }) {
       setGenerationError("");
       setMessage("AI Website successfully generated!" + (data.usage?.creditUsed ? " Daily limit पूरी होने पर 1 credit इस्तेमाल हुआ; शेष credits: " + data.usage.creditsRemaining + "." : ""));
     } catch (error) {
-      const errorMessage = error.message || "AI generation failed. Please try again.";
+      const errorMessage = generationErrorMessage(error, "AI generation failed. Please try again.");
       setGenerationError(errorMessage);
       setMessage(errorMessage);
     } finally {
+      if (generationAbortControllerRef.current === controller) generationAbortControllerRef.current = null;
       setLoading(false);
     }
   };
@@ -2759,6 +2773,8 @@ export default function WebsiteStudio({ onBack }) {
     setLastGenerationMode("revise");
     setGenerationError("");
     setLoading(true);
+    const controller = new AbortController();
+    generationAbortControllerRef.current = controller;
     setMessage("AI आपकी मौजूदा वेबसाइट में बताए गए बदलाव कर रहा है...");
     try {
       const revisionWebsite = {
@@ -2801,7 +2817,8 @@ export default function WebsiteStudio({ onBack }) {
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(await getPlatformAuthHeaders()) },
-        body: JSON.stringify({ prompt: prompt.trim(), mode: "reviseWebsite", website: revisionWebsite })
+        body: JSON.stringify({ prompt: prompt.trim(), mode: "reviseWebsite", website: revisionWebsite }),
+        signal: controller.signal
       });
       const contentType = response.headers.get("content-type") || "";
       const data = contentType.includes("application/json") ? await response.json() : null;
@@ -2881,10 +2898,11 @@ export default function WebsiteStudio({ onBack }) {
       setGenerationError("");
       setMessage("AI ने आपकी मौजूदा वेबसाइट में बदलाव लागू कर दिए हैं। बाकी content और project identity सुरक्षित रखी गई है।" + (data.usage?.creditUsed ? " Daily limit पूरी होने पर 1 credit इस्तेमाल हुआ; शेष credits: " + data.usage.creditsRemaining + "." : ""));
     } catch (error) {
-      const errorMessage = error.message || "AI website revision failed. Please try again.";
+      const errorMessage = generationErrorMessage(error, "AI website revision failed. Please try again.");
       setGenerationError(errorMessage);
       setMessage(errorMessage);
     } finally {
+      if (generationAbortControllerRef.current === controller) generationAbortControllerRef.current = null;
       setLoading(false);
     }
   };
@@ -2894,12 +2912,15 @@ export default function WebsiteStudio({ onBack }) {
     setLastGenerationMode("code");
     setGenerationError("");
     setLoading(true);
+    const controller = new AbortController();
+    generationAbortControllerRef.current = controller;
     setMessage("AI HTML, CSS, JavaScript और React source तैयार कर रहा है...");
     try {
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(await getPlatformAuthHeaders()) },
-        body: JSON.stringify({ prompt: prompt.trim(), mode: "fullCode" })
+        body: JSON.stringify({ prompt: prompt.trim(), mode: "fullCode" }),
+        signal: controller.signal
       });
       const contentType = response.headers.get("content-type") || "";
       const data = contentType.includes("application/json") ? await response.json() : null;
@@ -2920,10 +2941,11 @@ export default function WebsiteStudio({ onBack }) {
       setGenerationError("");
       setMessage("AI ने HTML, CSS, JavaScript और React source तैयार कर दिया है। Preview जाँचें और ZIP export करें।" + (data.usage?.creditUsed ? " Daily limit पूरी होने पर 1 credit इस्तेमाल हुआ; शेष credits: " + data.usage.creditsRemaining + "." : ""));
     } catch (error) {
-      const errorMessage = error.message || "AI code generation failed. Please try again.";
+      const errorMessage = generationErrorMessage(error, "AI code generation failed. Please try again.");
       setGenerationError(errorMessage);
       setMessage(errorMessage);
     } finally {
+      if (generationAbortControllerRef.current === controller) generationAbortControllerRef.current = null;
       setLoading(false);
     }
   };
@@ -5477,10 +5499,15 @@ export default function WebsiteStudio({ onBack }) {
           <small style={{ display: "block", marginTop: 4 }}>ऊपर बदलाव लिखें — जैसे नया section जोड़ें, रंग बदलें, Home page सुधारें या Contact page अपडेट करें। AI मौजूदा वेबसाइट को बदलेगा, नई वेबसाइट शुरू नहीं करेगा।</small>
           <button disabled={loading} style={{ ...buttonStyle, width: "100%", marginTop: 8, opacity: loading ? .6 : 1 }}
             onClick={generateCodeWebsite}>{loading ? "Generating..." : "</> Generate HTML / CSS / JS / React Code"}</button>
-          {loading && <div className="ws-generation-status" role="status" aria-live="polite" aria-busy="true">
-            <div className="ws-generation-track"><div className="ws-generation-bar" /></div>
-            <p>AI is generating and validating your website/code. No fixed percentage is shown because generation time depends on the request and provider. Keep this tab open.</p>
-          </div>}
+          {loading && <>
+            <div className="ws-generation-status" role="status" aria-live="polite" aria-busy="true">
+              <div className="ws-generation-track" role="progressbar" aria-label="Website generation progress" aria-valuetext="Generation in progress; no fixed percentage is available">
+                <div className="ws-generation-bar" />
+              </div>
+              <p>AI is generating and validating your website/code. No fixed percentage is shown because generation time depends on the request and provider.</p>
+            </div>
+            <button type="button" style={{ ...buttonStyle, width: "100%", marginTop: 8 }} onClick={cancelGeneration}>Cancel Generation</button>
+          </>}
           {generationError && <div role="alert" style={{ margin: "10px 0", padding: 10, border: "1px solid #b45309", borderRadius: 8 }}>
             <p style={{ margin: "0 0 8px", fontSize: 12 }}>Generation failed. You can retry the same request.</p>
             <button type="button" style={buttonStyle} onClick={() =>
