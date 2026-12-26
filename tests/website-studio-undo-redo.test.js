@@ -108,7 +108,7 @@ test("replacing local, imported, cloud or restored projects clears both history 
   assert.match(source, /setUndoStack\(resetHistory\.undoStack\)/);
   assert.match(source, /setRedoStack\(resetHistory\.redoStack\)/);
   assert.match(source, /setActiveSectionId\(null\);[\s\S]*?setSelectedSectionIds\(\[\]\);[\s\S]*?setWebsite\(nextWebsite\)/);
-  assert.equal((source.match(/replaceWebsiteAndResetHistory\(/g) || []).length, 14);
+  assert.equal((source.match(/replaceWebsiteAndResetHistory\(/g) || []).length, 15);
 });
 
 
