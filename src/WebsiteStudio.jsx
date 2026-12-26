@@ -4044,7 +4044,8 @@ export default function WebsiteStudio({ onBack }) {
       diagnosticsRef.current?.record("project_save", { area: "projects", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage((alreadyExists
         ? "Existing project updated on this device. It is not cloud-synced."
-        : "New project saved on this device. It is not cloud-synced.") + historyMessage);
+        : "New project saved on this device. It is not cloud-synced.") +
+        " The Owner Key stays only in this browser session; download a Private JSON Backup before closing." + historyMessage);
     } catch (error) {
       diagnosticsRef.current?.record("project_save", { area: "projects", outcome: "error", reasonCode: error?.name === "QuotaExceededError" ? "quota" : "unknown", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage(error?.name === "QuotaExceededError"
@@ -5148,7 +5149,7 @@ export default function WebsiteStudio({ onBack }) {
           <h3 style={{ margin: 0 }}>My Saved Projects</h3>
           <button style={buttonStyle} onClick={() => setShowProjects(false)}>Close</button>
         </div>
-        <p style={{ fontSize: 13 }}>These are saved on this device. Each project can also be saved to Cloud using its private Owner Key.</p>
+        <p style={{ fontSize: 13 }}>These are saved on this device. Owner Keys are kept only in this browser session, never in local storage; download a Private JSON Backup before closing. Each project can also be saved to Cloud after its original Owner Key is verified.</p>
         {savedProjects.length ? savedProjects.map(entry => (
           <div key={entry.name} style={{ padding: 10, marginTop: 8, border: "1px solid #64748b", borderRadius: 9 }}>
             <strong>{entry.name}</strong>
