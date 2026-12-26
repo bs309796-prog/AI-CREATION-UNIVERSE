@@ -46,7 +46,9 @@ test("local persistence strips Owner Key while session migration preserves priva
     undefined,
     (projectId, ownerKey) => { migratedCredential = { projectId, ownerKey }; }
   );
-  assert.deepEqual(restored, { ...completeProject, ownerKey: undefined });
+  const expectedLocalProject = { ...completeProject };
+  delete expectedLocalProject.ownerKey;
+  assert.deepEqual(restored, expectedLocalProject);
   assert.equal(migratedCredential, null, "new sanitized autosaves do not need a legacy migration");
   assert.notStrictEqual(restored, completeProject);
 
