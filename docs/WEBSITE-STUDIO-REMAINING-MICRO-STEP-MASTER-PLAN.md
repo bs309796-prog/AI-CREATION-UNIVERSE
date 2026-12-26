@@ -228,8 +228,8 @@
 
 ## I. AI generation and editing
 
-- [ ] WS-MICRO-155 — Verify Gemini prompt-to-multipage generation in protected Preview when access/binding gates permit. (BLOCKED 2026-12-26: Preview-only GEMINI_API_KEY is not configured; no Production key reuse. Owner action: docs/STEP-155-GEMINI-PREVIEW-GATE-BLOCKER.md.)
-- [ ] WS-MICRO-156 — Verify full generated HTML/CSS/JS output parses and runs.
+- [ ] WS-MICRO-155 — Verify Gemini prompt-to-multipage generation in protected Preview when access/binding gates permit. (BLOCKED 2026-12-26: Preview-only GEMINI_API_KEY is not configured; no Production key reuse. Owner action: docs/STEP-155-GEMINI-MULTIPAGE-PREVIEW-GATE.md.)
+- [x] WS-MICRO-156 — Verify full generated HTML/CSS/JS output parses and runs. (Completed 2026-12-26 using a deterministic Gemini response fixture and real Chromium runtime: docs/STEP-156-FULL-CODE-HTML-CSS-JS-RUNTIME-ACCEPTANCE.md; live provider remains gated by Step 155.)
 - [ ] WS-MICRO-157 — Verify supported React starter output builds successfully.
 - [ ] WS-MICRO-158 — Verify generation progress, cancellation and retry behavior.
 - [ ] WS-MICRO-159 — Verify provider timeout, malformed output and unusable output handling.
