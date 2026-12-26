@@ -755,25 +755,34 @@ test("fullWebsite schema normalization enforces page, section, item, text, URL a
   }
 });
 
-test("fullCode mode rejects oversized source fields instead of returning truncated code", async () => {
+test("fullCode mode rejects every oversized source field instead of returning truncated code", async () => {
   const originalFetch = globalThis.fetch;
-  const generated = {
-    html: "H".repeat(100001),
-    css: "body{}",
-    js: "window.ready=true;",
-    react: "export default function App(){return <main/>}"
-  };
-  globalThis.fetch = async () => new Response(JSON.stringify({
-    candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
-  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  const cases = [
+    ["html", 100000],
+    ["css", 100000],
+    ["js", 50000],
+    ["react", 100000]
+  ];
   try {
-    const response = await onRequestPost({
-      request: makeRequest({ prompt: "Create a site", mode: "fullCode" }),
-      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
-    });
-    const data = await response.json();
-    assert.equal(response.status, 502);
-    assert.match(data.error, /oversized HTML source code/i);
+    for (const [field, limit] of cases) {
+      const generated = {
+        html: "<main>ok</main>",
+        css: "body{}",
+        js: "window.ready=true;",
+        react: "export default function App(){return <main/>}"
+      };
+      generated[field] = "X".repeat(limit + 1);
+      globalThis.fetch = async () => new Response(JSON.stringify({
+        candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+      const response = await onRequestPost({
+        request: makeRequest({ prompt: "Create a site", mode: "fullCode" }),
+        env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+      });
+      const data = await response.json();
+      assert.equal(response.status, 502, field + " must reject an oversized source");
+      assert.match(data.error, new RegExp("oversized " + field.toUpperCase() + " source code", "i"));
+    }
   } finally {
     globalThis.fetch = originalFetch;
   }
