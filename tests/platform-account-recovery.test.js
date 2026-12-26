@@ -49,6 +49,8 @@ test("account UI implements registration, password login, email verification, re
     /client\.auth\.resend\(/,
     /client\.auth\.refreshSession\(/,
     /supabase\.auth\.onAuthStateChange\(/,
+    /new URLSearchParams\(window\.location\.hash\.replace\(\/\^#\/, ""\)\)/,
+    /callbackParams\.get\("type"\)==="recovery"/,
     /event==="PASSWORD_RECOVERY"/,
     /client\.auth\.signOut\(/
   ]) assert.match(source, pattern);
