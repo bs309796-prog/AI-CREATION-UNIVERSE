@@ -618,6 +618,48 @@ EDITING RULES:
 `;
 }
 
+
+function buildSelectionRevisionPrompt(userIdea, revisionSource, selectionTarget) {
+  const isSection = selectionTarget.scope === "section";
+  const selectedContext = isSection
+    ? {
+        page: {
+          title: selectionTarget.page.title,
+          slug: selectionTarget.page.slug
+        },
+        section: selectionTarget.section
+      }
+    : { page: selectionTarget.page };
+
+  return `
+You are editing only one selected target inside an existing visual website builder.
+
+USER REQUEST:
+${userIdea}
+
+SCOPE:
+${selectionTarget.scope === "section" ? "Only the selected section" : "Only the selected page"}.
+
+SITE DESIGN CONTEXT:
+${JSON.stringify({ theme: revisionSource.theme, seo: revisionSource.seo })}
+
+SELECTED CURRENT CONTENT:
+${JSON.stringify(selectedContext)}
+
+Return ONLY a valid JSON object with exactly one top-level key:
+- For section scope: {"section": { ...the updated selected section... }}
+- For page scope: {"page": { ...the updated selected page... }}
+
+RULES:
+1. Edit only the selected target. Do not return or rewrite unrelated pages or sections.
+2. Preserve the selected page ID, section ID, slug and all existing settings unless the user's request explicitly changes them.
+3. Omit fields that do not need to change. The server merges omitted fields from the existing selected target.
+4. Do not include Website ID, Owner Key, published URL, custom domain, account identity, provider credentials or hosting identity.
+5. Keep URLs safe and use only HTTPS for remote images. Do not invent tracking pixels or external scripts.
+6. Do not return Markdown, code fences, commentary or multiple alternatives.
+`;
+}
+
 function buildCodeWebsitePrompt(userIdea) {
   return `
 You are an expert web developer. Create production-quality website source code from this idea:
@@ -731,9 +773,11 @@ export async function onRequestPost({ request, env }) {
     const fullWebsiteMode = body.mode === "fullWebsite";
     const fullCodeMode = body.mode === "fullCode";
     const reviseWebsiteMode = body.mode === "reviseWebsite";
+    const reviseSelectionMode = body.mode === "reviseSelection";
     let revisionSource = null;
+    let selectionTarget = null;
 
-    if (reviseWebsiteMode) {
+    if (reviseWebsiteMode || reviseSelectionMode) {
       const input = body.website;
       if (!input || typeof input !== "object" || Array.isArray(input) ||
           !Array.isArray(input.pages) || input.pages.length < 1 || input.pages.length > 8) {
@@ -796,11 +840,31 @@ export async function onRequestPost({ request, env }) {
       if (JSON.stringify(revisionSource).length > 42000) {
         return jsonError("The current website is too large for an AI revision request. Reduce its content or images and try again.", 413);
       }
+      if (reviseSelectionMode) {
+        const selection = body.selection;
+        const scope = selection?.scope;
+        const pageId = cleanText(selection?.pageId, "", 80);
+        const sectionId = cleanText(selection?.sectionId, "", 80);
+        if (!["page", "section"].includes(scope) || !pageId || (scope === "section" && !sectionId)) {
+          return jsonError("Choose a valid page or section before requesting an AI edit.", 400);
+        }
+        const page = revisionSource.pages.find(candidate => candidate.id === pageId);
+        if (!page) return jsonError("The selected page no longer exists. Refresh the editor and try again.", 404);
+        if (scope === "section") {
+          const section = page.sections.find(candidate => candidate.id === sectionId);
+          if (!section) return jsonError("The selected section no longer exists. Refresh the editor and try again.", 404);
+          selectionTarget = { scope, page, section };
+        } else {
+          selectionTarget = { scope, page };
+        }
+      }
     }
 
-    const prompt = reviseWebsiteMode
-      ? buildWebsiteRevisionPrompt(userIdea, revisionSource)
-      : fullWebsiteMode
+    const prompt = reviseSelectionMode
+      ? buildSelectionRevisionPrompt(userIdea, revisionSource, selectionTarget)
+      : reviseWebsiteMode
+        ? buildWebsiteRevisionPrompt(userIdea, revisionSource)
+        : fullWebsiteMode
         ? buildFullWebsitePrompt(userIdea)
         : fullCodeMode
           ? buildCodeWebsitePrompt(userIdea)
@@ -848,7 +912,7 @@ export async function onRequestPost({ request, env }) {
     const aiData = await callAIProvider({
       providerConfig,
       prompt,
-      maxOutputTokens: fullWebsiteMode || fullCodeMode || reviseWebsiteMode ? 16384 : 2048,
+      maxOutputTokens: fullWebsiteMode || fullCodeMode || reviseWebsiteMode || reviseSelectionMode ? 16384 : 2048,
       signal: request.signal
     });
 
