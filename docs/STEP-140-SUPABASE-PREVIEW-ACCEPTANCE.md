@@ -187,3 +187,15 @@ Step 140 remains **IN PROGRESS**. The previous-session-token rejection check als
 - [ ] Complete a live Preview test with a previously used access token after sign-out, without exposing the token in chat, logs, screenshots, or committed files.
 
 This is code-path and mocked-response test coverage, not yet a live Preview observation of a real revoked token. Step 140 remains **IN PROGRESS**. PR #32 remains open and draft; Production remains unchanged.
+
+## Immediate session revocation hardening — 2026-12-26
+
+- [x] Corrected the earlier assumption: Supabase's `/auth/v1/user` validates the user/token but does not by itself prove that a previously issued access JWT is rejected immediately after sign-out. Supabase documents checking JWT `session_id` against `auth.sessions` for this stronger guarantee.
+- [x] Applied the isolated Preview Supabase migration `acu_active_auth_session_check` to create `public.acu_is_current_auth_session()`; it returns only a boolean, runs with a fixed empty search path, and grants EXECUTE to `authenticated` while denying `anon`.
+- [x] Verified the Preview database function exists, is SECURITY DEFINER, is executable by `authenticated`, and is not executable by `anon`.
+- [x] Updated the Preview API authentication path to require a valid JWT `session_id` and a positive response from the active-session RPC before continuing.
+- [x] Added automated tests for active session acceptance, revoked session rejection, and fail-closed behavior when the session check is unavailable.
+- [ ] Run and verify GitHub Actions for the updated code.
+- [ ] Perform the live Preview logout/replay test with the old access token held privately in the browser; do not expose or log the token.
+
+The earlier mocked test that simulated a 401 from `/auth/v1/user` is not evidence of real session revocation and is superseded by the session-table check above. Step 140 remains **IN PROGRESS** until CI and the live Preview replay test pass. PR #32 remains open and draft; Production remains unchanged.
