@@ -91,3 +91,30 @@ test("daily generation quota fails closed when D1 is unavailable", async () => {
   assert.equal(result.allowed, false);
   assert.equal(result.unavailable, true);
 });
+
+
+test("concurrent IP quota reservations never exceed the configured daily limit", async () => {
+  const db = makeDb();
+  const now = new Date("2026-12-26T10:00:00.000Z");
+  const results = await Promise.all(Array.from({ length: 30 }, () =>
+    consumeGenerationQuota({ db, request: makeRequest("203.0.113.30"), salt: "concurrency-test", now })
+  ));
+  assert.equal(results.filter(result => result.allowed).length, 10);
+  assert.equal(results.filter(result => !result.allowed).length, 20);
+  assert.equal([...db.rows.values()][0].request_count, 10);
+});
+
+test("client-controlled X-Forwarded-For cannot rotate an IP quota identity", async () => {
+  const db = makeDb();
+  const now = new Date("2026-12-26T10:00:00.000Z");
+  const firstRequest = new Request("https://example.test/api/generate", {
+    headers: { "CF-Connecting-IP": "203.0.113.31", "X-Forwarded-For": "198.51.100.1" }
+  });
+  const secondRequest = new Request("https://example.test/api/generate", {
+    headers: { "CF-Connecting-IP": "203.0.113.31", "X-Forwarded-For": "198.51.100.99" }
+  });
+  await consumeGenerationQuota({ db, request: firstRequest, salt: "concurrency-test", now });
+  await consumeGenerationQuota({ db, request: secondRequest, salt: "concurrency-test", now });
+  assert.equal(db.rows.size, 1);
+  assert.equal([...db.rows.values()][0].request_count, 2);
+});
