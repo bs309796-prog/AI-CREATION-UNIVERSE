@@ -28,7 +28,7 @@ test("local project list reads device storage, normalizes entries and sorts by n
   assert.match(refresh, /localStorage\.getItem\("acu-website-projects"\)/);
   assert.match(refresh, /sanitizeLocalProjectMap\(source\)/);
   assert.match(refresh, /localStorage\.setItem\("acu-website-projects", JSON\.stringify\(safe\)\)/);
-  assert.ok(refresh.includes("Object.entries(saved).map(([name, project]) => ({ name, project }))"));
+  assert.ok(refresh.includes("Object.entries(safe).map(([name, project]) => ({ name, project }))"));
   assert.match(refresh, /entries\.sort\(\(a, b\) => a\.name\.localeCompare\(b\.name\)\)/);
   assert.match(refresh, /setSavedProjects\(\[\]\)/);
   assert.match(refresh, /Could not read saved projects on this device\./);
