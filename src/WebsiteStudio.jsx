@@ -3735,13 +3735,44 @@ export default function WebsiteStudio({ onBack }) {
     setMessage("Private backup downloaded. इसमें Owner Key है—इसे public website/ZIP में upload न करें।");
   };
 
+  const sanitizeLocalProjectMap = source => {
+    const safe = {};
+    let migrated = false;
+    for (const [name, project] of Object.entries(source || {})) {
+      if (project?.ownerKey && project?.projectId) {
+        try { setOwnerCredential(project.projectId, project.ownerKey); }
+        catch { /* Invalid legacy credentials are discarded. */ }
+        migrated = true;
+      }
+      const clean = stripOwnerKeyFromPersistedProject(project);
+      if (clean !== project) migrated = true;
+      Object.defineProperty(safe, name, { value: clean, enumerable: true, configurable: true, writable: true });
+    }
+    return { safe, migrated };
+  };
+
+  const sanitizeLocalHistory = history => {
+    const source = Array.isArray(history) ? history : [];
+    for (const entry of source) {
+      if (entry?.project?.ownerKey && entry.project.projectId) {
+        try { setOwnerCredential(entry.project.projectId, entry.project.ownerKey); }
+        catch { /* Invalid legacy credentials are discarded. */ }
+      }
+    }
+    return stripOwnerKeysFromLocalVersionHistory(source);
+  };
+
   const refreshSavedProjects = () => {
     try {
       const raw = localStorage.getItem("acu-website-projects");
-      const saved = raw ? JSON.parse(raw) : {};
-      const entries = saved && typeof saved === "object" && !Array.isArray(saved)
-        ? Object.entries(saved).map(([name, project]) => ({ name, project }))
-        : [];
+      const parsed = raw ? JSON.parse(raw) : {};
+      const source = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+      const { safe, migrated } = sanitizeLocalProjectMap(source);
+      if (migrated) {
+        localStorage.setItem("acu-website-projects", JSON.stringify(safe));
+        setMessage("Legacy Owner Keys were moved to this browser session and removed from device storage. Download Private JSON Backup before closing this session.");
+      }
+      const entries = Object.entries(safe).map(([name, project]) => ({ name, project }));
       setSavedProjects(entries.sort((a, b) => a.name.localeCompare(b.name)));
     } catch {
       setSavedProjects([]);
@@ -3786,13 +3817,16 @@ export default function WebsiteStudio({ onBack }) {
     const nextName = window.prompt("Enter a new project name:", name)?.trim().slice(0, 80);
     if (!nextName || nextName === name) return;
     try {
-      const saved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      const parsedSaved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      const { safe: saved } = sanitizeLocalProjectMap(parsedSaved);
       if (Object.prototype.hasOwnProperty.call(saved, nextName)) return setMessage("A project with that name already exists.");
       const oldHistoryKey = `acu-website-history-${slugify(name)}`;
       const newHistoryKey = `acu-website-history-${slugify(nextName)}`;
-      const oldHistory = localStorage.getItem(oldHistoryKey);
-      // Copy history before committing the project-list rename. If storage is
-      // full, the original project and its history remain available unchanged.
+      const oldHistoryRaw = localStorage.getItem(oldHistoryKey);
+      const oldHistory = oldHistoryRaw
+        ? JSON.stringify(sanitizeLocalHistory(JSON.parse(oldHistoryRaw)))
+        : "";
+      // Copy sanitized history before committing the project-list rename.
       if (oldHistory) localStorage.setItem(newHistoryKey, oldHistory);
       Object.defineProperty(saved, nextName, { value: saved[name], enumerable: true, configurable: true, writable: true });
       delete saved[name];
@@ -3815,7 +3849,8 @@ export default function WebsiteStudio({ onBack }) {
 
   const duplicateSavedProject = (name) => {
     try {
-      const saved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      const parsedSaved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      const { safe: saved } = sanitizeLocalProjectMap(parsedSaved);
       const original = saved[name];
       if (!original) return;
       let nextName = `${name} Copy`.slice(0, 80);
@@ -3833,10 +3868,11 @@ export default function WebsiteStudio({ onBack }) {
         customDomain: null,
         sharedDomain: null
       }, website);
-      Object.defineProperty(saved, nextName, { value: duplicate, enumerable: true, configurable: true, writable: true });
+      setOwnerCredential(duplicate.projectId, duplicate.ownerKey);
+      Object.defineProperty(saved, nextName, { value: stripOwnerKeyFromPersistedProject(duplicate), enumerable: true, configurable: true, writable: true });
       localStorage.setItem("acu-website-projects", JSON.stringify(saved));
       refreshSavedProjects();
-      setMessage(`Created local copy "${nextName}". Save it to Cloud separately if needed.`);
+      setMessage(`Created local copy "${nextName}". Its new Owner Key is only in this browser session; open it and download a Private JSON Backup before closing.`);
     } catch {
       setMessage("Could not duplicate the local project. Device storage may be full.");
     }
@@ -3845,7 +3881,8 @@ export default function WebsiteStudio({ onBack }) {
   const deleteSavedProject = (name) => {
     if (!window.confirm(`Delete the local saved copy "${name}"? This does not delete its cloud copy or published website.`)) return;
     try {
-      const saved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      const parsedSaved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      const { safe: saved } = sanitizeLocalProjectMap(parsedSaved);
       delete saved[name];
       localStorage.setItem("acu-website-projects", JSON.stringify(saved));
       let historyCleanupWarning = "";
@@ -3871,9 +3908,15 @@ export default function WebsiteStudio({ onBack }) {
           Number.isSafeInteger(entry.version) && entry.version > 0 &&
           entry.project && typeof entry.project === "object" && !Array.isArray(entry.project))
         : [];
-      setVersionHistory(validHistory.slice(-5).reverse());
+      const safeHistory = sanitizeLocalHistory(validHistory);
+      if (JSON.stringify(safeHistory) !== JSON.stringify(history)) {
+        localStorage.setItem(historyKey, JSON.stringify(safeHistory));
+      }
+      setVersionHistory(safeHistory.slice(-5).reverse());
       if (!Array.isArray(history) || validHistory.length !== history.length) {
         setMessage("Some damaged local version-history entries were skipped. Your current project was not changed.");
+      } else if (safeHistory.some((entry, index) => JSON.stringify(entry) !== JSON.stringify(validHistory[index]))) {
+        setMessage("Legacy Owner Keys were moved to this browser session and removed from local version history. Download a Private JSON Backup before closing.");
       }
     } catch {
       setVersionHistory([]);
