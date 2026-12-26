@@ -1063,13 +1063,16 @@ test("reviseSelection page scope returns the selected page and preserves its sec
     name: "Page Selection Test",
     theme: { background: "#ffffff", surface: "#f3f4f6", text: "#172033", accent: "#6c5ce7", font: "Arial, sans-serif" },
     seo: { title: "Page SEO", description: "Description", language: "en" },
-    pages: [{
-      id: "page-services", title: "Services", slug: "services",
-      sections: [
-        { id: "section-services-hero", type: "hero", title: "Services hero", content: "Existing service copy" },
-        { id: "section-services-list", type: "features", title: "Service list", items: ["A", "B"] }
-      ]
-    }]
+    pages: [
+      { id: "page-home", title: "Home", slug: "index", sections: [{ id: "section-home", type: "hero", title: "Home hero" }] },
+      {
+        id: "page-services", title: "Services", slug: "services",
+        sections: [
+          { id: "section-services-hero", type: "hero", title: "Services hero", content: "Existing service copy" },
+          { id: "section-services-list", type: "features", title: "Service list", items: ["A", "B"] }
+        ]
+      }
+    ]
   };
   globalThis.fetch = async () => new Response(JSON.stringify({
     candidates: [{ content: { parts: [{ text: JSON.stringify({
