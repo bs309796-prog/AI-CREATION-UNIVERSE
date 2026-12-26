@@ -1,7 +1,7 @@
 import { getPlatformAuthHeaders } from "./platform-auth-client.js";
 import { createWebsiteProjectId, createWebsiteOwnerKey } from "./studio/website-project-identity.js";
 import { serializeWebsiteProjectBackup, parseWebsiteProjectBackup, MAX_WEBSITE_PROJECT_BACKUP_BYTES } from "./studio/website-project-backup.js";
-import { getOwnerCredential, hasOwnerCredential } from "./studio/owner-credential-vault.js";
+import { getOwnerCredential, hasOwnerCredential, setOwnerCredential } from "./studio/owner-credential-vault.js";
 import { normalizeCloudProjectDirectory, upsertCloudProjectDirectory } from "./studio/cloud-project-directory.js";
 import { verifyAndCacheOwnerCredential } from "./studio/owner-credential-session.js";
 import { loadCloudProjectWithSessionCredential } from "./studio/cloud-project-session-load.js";
@@ -32,7 +32,7 @@ import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYP
 import { getWebsitePageFileName, getWebsitePageHref, getWebsitePageSitemapPath } from "./studio/website-routing.js";
 import { reorderSectionById } from "./studio/section-reorder.js";
 import { classifyWebsiteStudioFeedback, getWebsiteStudioRecoveryGuidance } from "./studio/feedback.js";
-import { restoreCurrentWebsite, persistCurrentWebsite, flushCurrentWebsiteBeforeSwitch, isValidLocalWebsiteProject, scheduleCurrentWebsiteAutosave, attachCurrentWebsiteFlush, appendLocalVersionSnapshot } from "./studio/website-autosave.js";
+import { restoreCurrentWebsite, persistCurrentWebsite, flushCurrentWebsiteBeforeSwitch, isValidLocalWebsiteProject, scheduleCurrentWebsiteAutosave, attachCurrentWebsiteFlush, appendLocalVersionSnapshot, stripOwnerKeyFromPersistedProject, stripOwnerKeysFromLocalVersionHistory } from "./studio/website-autosave.js";
 import { filterBlogPosts } from "./studio/blog-admin.js";
 import { prepareWebsiteZipImport, prepareWebsiteFolderImport } from "./studio/zip-import.js";
 import { prepareBlogPostPayload } from "./studio/blog-post-validation.js";
@@ -1465,6 +1465,7 @@ export default function WebsiteStudio({ onBack }) {
   const [diagnosticsNotice, setDiagnosticsNotice] = useState("");
   const diagnosticsRef = useRef(null);
   const localAutosaveFailureNotifiedRef = useRef(false);
+  const legacyOwnerKeyMigratedRef = useRef(false);
   const editorMountedAtRef = useRef(globalThis.performance?.now?.() ?? Date.now());
   if (!diagnosticsRef.current) diagnosticsRef.current = createWebsiteStudioDiagnostics();
   useEffect(() => {
@@ -1497,7 +1498,13 @@ export default function WebsiteStudio({ onBack }) {
     () => window.localStorage,
     normalizeWebsite,
     starterWebsite,
-    error => console.warn("Could not restore the current Website Studio project:", error?.message || error)
+    error => console.warn("Could not restore the current Website Studio project:", error?.message || error),
+    (projectId, ownerKey) => {
+      try {
+        setOwnerCredential(projectId, ownerKey);
+        legacyOwnerKeyMigratedRef.current = true;
+      } catch { /* Invalid legacy credentials are discarded and must be re-verified. */ }
+    }
   ));
   const currentWebsiteRef = useRef(website);
   currentWebsiteRef.current = website;
