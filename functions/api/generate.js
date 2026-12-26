@@ -297,7 +297,7 @@ function buildWebsiteSchema(data, preserveIds = false, customFontNames = []) {
   };
 }
 
-async function callGemini(apiKey, prompt, env, maxOutputTokens = 8192) {
+async function callGemini(apiKey, prompt, env, maxOutputTokens = 8192, requestSignal = null) {
   const model = cleanText(
     env.GEMINI_MODEL,
     "gemini-3.5-flash-lite",
@@ -308,12 +308,17 @@ async function callGemini(apiKey, prompt, env, maxOutputTokens = 8192) {
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 45000);
-  let response;
-  let result;
+  let timedOut = false;
+  const abortFromRequest = () => controller.abort();
+  if (requestSignal?.aborted) controller.abort();
+  else requestSignal?.addEventListener("abort", abortFromRequest, { once: true });
+  const timeoutId = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, 45000);
 
   try {
-    response = await fetch(endpoint, {
+    const response = await fetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -332,50 +337,59 @@ async function callGemini(apiKey, prompt, env, maxOutputTokens = 8192) {
         }
       })
     });
+
+    let result;
+    try {
+      result = await response.json();
+    } catch {
+      if (requestSignal?.aborted) {
+        const cancelled = new Error("Generation cancelled by client.");
+        cancelled.name = "AbortError";
+        throw cancelled;
+      }
+      throw new Error("AI provider returned an invalid response. Please try again.");
+    }
+
+    if (!response.ok) {
+      const message = result?.error?.message ||
+        `Gemini API request failed (${response.status}).`;
+      throw new Error(message);
+    }
+
+    const text = result?.candidates?.[0]?.content?.parts
+      ?.map(part => part.text || "")
+      .join("");
+
+    if (!text) {
+      const reason = result?.candidates?.[0]?.finishReason;
+      throw new Error(
+        reason
+          ? `AI did not return usable content. Finish reason: ${reason}`
+          : "Gemini returned an empty response."
+      );
+    }
+
+    return parseAIJSON(text);
   } catch (error) {
-    if (error?.name === "AbortError") {
+    if (requestSignal?.aborted) {
+      const cancelled = new Error("Generation cancelled by client.");
+      cancelled.name = "AbortError";
+      throw cancelled;
+    }
+    if (timedOut || error?.name === "AbortError") {
       throw new Error("AI request timed out after 45 seconds. Please try again.");
     }
     throw error;
   } finally {
     clearTimeout(timeoutId);
+    requestSignal?.removeEventListener("abort", abortFromRequest);
   }
-
-  try {
-    result = await response.json();
-  } catch {
-    throw new Error("AI provider returned an invalid response. Please try again.");
-  }
-
-  if (!response.ok) {
-    const message = result?.error?.message ||
-      `Gemini API request failed (${response.status}).`;
-    throw new Error(message);
-  }
-
-  const text = result?.candidates?.[0]?.content?.parts
-    ?.map(part => part.text || "")
-    .join("");
-
-  if (!text) {
-    const reason = result?.candidates?.[0]?.finishReason;
-    throw new Error(
-      reason
-        ? `AI did not return usable content. Finish reason: ${reason}`
-        : "Gemini returned an empty response."
-    );
-  }
-
-  return parseAIJSON(text);
 }
 
-// Provider-neutral boundary for Website Studio generation.
-// Gemini is the currently configured adapter; future providers can implement
-// this same contract without changing quota, prompt, or response-normalization logic.
-async function callAIProvider({ provider, apiKey, prompt, env, maxOutputTokens }) {
+async function callAIProvider({ provider, apiKey, prompt, env, maxOutputTokens, signal }) {
   switch (provider) {
     case "gemini":
-      return callGemini(apiKey, prompt, env, maxOutputTokens);
+      return callGemini(apiKey, prompt, env, maxOutputTokens, signal);
     default:
       throw new Error(`Website AI provider "${provider}" is not implemented yet.`);
   }
@@ -769,7 +783,8 @@ export async function onRequestPost({ request, env }) {
       apiKey,
       prompt,
       env,
-      maxOutputTokens: fullWebsiteMode || fullCodeMode || reviseWebsiteMode ? 16384 : 2048
+      maxOutputTokens: fullWebsiteMode || fullCodeMode || reviseWebsiteMode ? 16384 : 2048,
+      signal: request.signal
     });
 
     if (fullCodeMode) {
@@ -824,6 +839,7 @@ export async function onRequestPost({ request, env }) {
 
   } catch (error) {
     await refundReservedCredit();
+    if (error?.name === "AbortError") return new Response(null, { status: 499 });
     return jsonError(
       error.message || "Website generation failed.",
       500
