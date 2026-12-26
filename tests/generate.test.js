@@ -820,3 +820,118 @@ test("generation API accepts a valid request body at the exact 64 KiB boundary",
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("AI revision preserves omitted project theme SEO page and section settings without exposing identity secrets", async () => {
+  const originalFetch = globalThis.fetch;
+  const ownerKey = "PRIVATE-REVISION-OWNER-KEY-MUST-NOT-LEAK";
+  const projectId = "revision-project-id-must-not-leak";
+  const currentWebsite = {
+    name: "Existing Custom Site",
+    projectId,
+    ownerKey,
+    publishedUrl: "https://published.example.test",
+    customDomain: "www.custom.example.test",
+    sharedDomain: "custom-shared.example.test",
+    hostingProvider: "cloudflare-pages",
+    header: { enabled: true, title: "Existing header" },
+    footer: { enabled: true, text: "Existing footer" },
+    customCode: { html: "<aside>Keep this</aside>", css: ".keep{display:block}", js: "window.keep=true;" },
+    customFontNames: ["Acme Display"],
+    theme: {
+      background: "#101820", surface: "#202830", text: "#f0f0f0",
+      accent: "#ff6600", font: '"Acme Display", sans-serif'
+    },
+    seo: {
+      title: "Existing SEO title", description: "Existing SEO description",
+      faviconUrl: "https://cdn.example.test/existing-favicon.png", language: "ja"
+    },
+    pages: [{
+      id: "existing-page-home",
+      title: "Home",
+      slug: "index",
+      seoTitle: "Existing page SEO title",
+      seoDescription: "Existing page SEO description",
+      socialImageUrl: "https://cdn.example.test/existing-share.png",
+      noIndex: true,
+      sections: [{
+        id: "existing-hero-id",
+        type: "hero",
+        title: "Old hero title",
+        subtitle: "Keep this subtitle",
+        content: "Keep this body",
+        buttonText: "Existing CTA",
+        buttonUrl: "https://example.test/existing-cta",
+        image: "https://cdn.example.test/existing-hero.png",
+        heroBackgroundImage: "https://cdn.example.test/existing-bg.png",
+        imageAlt: "Existing landscape",
+        backgroundColor: "#334455",
+        textColor: "#ffffff",
+        textAlign: "left",
+        paddingY: 92,
+        cornerRadius: 24,
+        shadow: "lifted",
+        heroOverlayOpacity: 78,
+        heroBackgroundPosition: "right top",
+        items: ["Existing item"]
+      }]
+    }]
+  };
+  const generated = {
+    pages: [{
+      id: "existing-page-home",
+      sections: [{ id: "existing-hero-id", type: "hero", title: "Improved hero title" }]
+    }]
+  };
+  globalThis.fetch = async (_url, options) => {
+    const prompt = JSON.parse(options.body).contents[0].parts[0].text;
+    assert.match(prompt, /Existing Custom Site/);
+    assert.doesNotMatch(prompt, new RegExp(ownerKey));
+    assert.doesNotMatch(prompt, new RegExp(projectId));
+    assert.doesNotMatch(prompt, /published\.example\.test|custom\.example\.test/);
+    return new Response(JSON.stringify({
+      candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Only improve the hero title", mode: "reviseWebsite", website: currentWebsite }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.website.name, currentWebsite.name);
+    assert.deepEqual(data.website.theme, currentWebsite.theme);
+    assert.deepEqual(data.website.seo, currentWebsite.seo);
+    assert.equal(data.website.pages[0].id, currentWebsite.pages[0].id);
+    assert.equal(data.website.pages[0].slug, currentWebsite.pages[0].slug);
+    assert.equal(data.website.pages[0].seoTitle, currentWebsite.pages[0].seoTitle);
+    assert.equal(data.website.pages[0].seoDescription, currentWebsite.pages[0].seoDescription);
+    assert.equal(data.website.pages[0].socialImageUrl, currentWebsite.pages[0].socialImageUrl);
+    assert.equal(data.website.pages[0].noIndex, true);
+    const section = data.website.pages[0].sections[0];
+    assert.equal(section.id, "existing-hero-id");
+    assert.equal(section.title, "Improved hero title");
+    assert.equal(section.subtitle, "Keep this subtitle");
+    assert.equal(section.content, "Keep this body");
+    assert.equal(section.buttonText, "Existing CTA");
+    assert.equal(section.buttonUrl, "https://example.test/existing-cta");
+    assert.equal(section.image, "https://cdn.example.test/existing-hero.png");
+    assert.equal(section.heroBackgroundImage, "https://cdn.example.test/existing-bg.png");
+    assert.equal(section.imageAlt, "Existing landscape");
+    assert.equal(section.backgroundColor, "#334455");
+    assert.equal(section.textColor, "#ffffff");
+    assert.equal(section.textAlign, "left");
+    assert.equal(section.paddingY, 92);
+    assert.equal(section.cornerRadius, 24);
+    assert.equal(section.shadow, "lifted");
+    assert.equal(section.heroOverlayOpacity, 78);
+    assert.equal(section.heroBackgroundPosition, "right top");
+    assert.deepEqual(section.items, ["Existing item"]);
+    assert.equal(Object.hasOwn(data.website, "projectId"), false);
+    assert.equal(Object.hasOwn(data.website, "ownerKey"), false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
