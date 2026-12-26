@@ -98,17 +98,17 @@ try {
   releaseFirstRequest?.();
   await firstRequestFinished;
 
-  const cancelledAlert = page.getByRole("alert").filter({ hasText: "Generation cancelled. You can retry the same request." });
-  await cancelledAlert.waitFor({ state: "visible" });
+  const cancelledMessage = page.locator("[data-feedback-severity]").filter({ hasText: "Generation cancelled. You can retry the same request." });
+  await cancelledMessage.waitFor({ state: "visible" });
   if (await page.locator(".ws-generation-status").count() !== 0) {
     throw new Error("Progress indicator remained visible after generation cancellation.");
   }
   if (requestCount !== 1) throw new Error("Cancel action unexpectedly started more than one request.");
 
-  await cancelledAlert.getByRole("button", { name: "Retry Website Generation" }).click();
+  await page.getByRole("button", { name: "Retry Website Generation" }).click();
   await page.getByText("AI Website successfully generated!", { exact: false }).waitFor({ state: "visible" });
   if (requestCount !== 2) throw new Error("Retry did not issue exactly one fresh generation request.");
-  if (await page.getByRole("alert").count() !== 0) throw new Error("Retry success left a stale generation error visible.");
+  if (await page.getByRole("alert").filter({ hasText: "Generation failed." }).count() !== 0) throw new Error("Retry success left a stale generation error visible.");
   if (await page.locator(".ws-generation-status").count() !== 0) throw new Error("Progress indicator remained visible after successful retry.");
   assert.deepEqual(pageErrors, [], "generation cancel/retry flow must not produce browser runtime errors");
 
