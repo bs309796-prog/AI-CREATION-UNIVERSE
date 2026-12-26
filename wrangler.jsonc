@@ -27,7 +27,13 @@
         "binding": "AI"
       },
       "vars": {
-        "PREVIEW_DB_ISOLATED": "true"
+        "PREVIEW_DB_ISOLATED": "true",
+        "SUPABASE_URL": "https://krjcprxgdvzdptlrabtb.supabase.co"
+      },
+      "secrets": {
+        "required": [
+          "SUPABASE_ANON_KEY"
+        ]
       }
     }
   }

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { build as esbuild } from "esbuild";
 import { onRequestPost } from "../functions/api/generate.js";
 
 function makeQuotaDb() {
@@ -358,6 +359,767 @@ test("AI website revisions preserve favicon, page share image and hero design co
     assert.equal(section.heroOverlayOpacity, 78);
     assert.equal(section.heroBackgroundPosition, "right top");
     assert.equal(section.title, "Updated hero");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+
+test("fullWebsite mode generates and normalizes a multi-page website response", async () => {
+  const originalFetch = globalThis.fetch;
+  const generated = {
+    name: "Three Page Studio",
+    theme: { background: "#ffffff", surface: "#f3f4f6", text: "#172033", accent: "#123456" },
+    seo: { title: "Three Page Studio", description: "A complete multi-page website." },
+    pages: [
+      {
+        title: "Home",
+        slug: "index",
+        sections: [
+          { type: "hero", title: "Welcome", buttonText: "Explore services", buttonUrl: "#services" },
+          { type: "about", title: "About the studio", content: "A short introduction." }
+        ]
+      },
+      {
+        title: "Services",
+        slug: "services",
+        sections: [
+          { type: "services", title: "What we do", items: ["Design", "Development"] },
+          { type: "cta", title: "Start a project", buttonText: "Contact us", buttonUrl: "./contact.html" }
+        ]
+      },
+      {
+        title: "Contact",
+        slug: "contact",
+        sections: [
+          { type: "contact", title: "Get in touch", content: "Send us a message." }
+        ]
+      }
+    ]
+  };
+  globalThis.fetch = async (_url, options) => {
+    const requestBody = JSON.parse(options.body);
+    assert.equal(requestBody.generationConfig.responseMimeType, "application/json");
+    assert.equal(requestBody.generationConfig.maxOutputTokens, 16384);
+    assert.match(requestBody.contents[0].parts[0].text, /Create between 1 and 5 useful pages/);
+    assert.match(requestBody.contents[0].parts[0].text, /First page must be Home with slug "index"/);
+    return new Response(JSON.stringify({
+      candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({
+        prompt: "Create a responsive design studio website with separate Home, Services and Contact pages.",
+        mode: "fullWebsite"
+      }),
+      env: { GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.success, true);
+    assert.equal(data.mode, "fullWebsite");
+    assert.equal(data.website.pages.length, 3);
+    assert.deepEqual(data.website.pages.map(page => page.slug), ["index", "services", "contact"]);
+    assert.equal(data.website.pages[0].sections.length, 2);
+    assert.equal(data.website.pages[1].sections.length, 2);
+    assert.equal(data.website.pages[2].sections.length, 1);
+    assert.equal(data.website.pages[0].sections[0].buttonUrl, "#services");
+    assert.equal(data.website.pages[1].sections[1].buttonUrl, "./contact.html");
+    const ids = data.website.pages.flatMap(page => [page.id, ...page.sections.map(section => section.id)]);
+    assert.equal(new Set(ids).size, ids.length, "normalized page and section IDs must be unique");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+
+test("fullCode mode React starter output bundles with the React runtime", async () => {
+  const originalFetch = globalThis.fetch;
+  const generated = {
+    html: "<div id='root'></div>",
+    css: "#root{min-height:100vh}",
+    js: "console.log('React starter ready');",
+    react: `import React, { useState } from "react";
+export default function App() {
+  const [count, setCount] = useState(0);
+  return <main className="acu-react-starter">
+    <h1>Generated React Starter</h1>
+    <button type="button" onClick={() => setCount(value => value + 1)}>Clicks: {count}</button>
+  </main>;
+}`
+  };
+  globalThis.fetch = async (_url, options) => {
+    const body = JSON.parse(options.body);
+    assert.equal(body.generationConfig.responseMimeType, "application/json");
+    return new Response(JSON.stringify({
+      candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a React starter app with a counter", mode: "fullCode" }),
+      env: { GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.mode, "fullCode");
+    assert.equal(data.customCode.react, generated.react);
+
+    const result = await esbuild({
+      stdin: {
+        contents: data.customCode.react,
+        sourcefile: "GeneratedApp.jsx",
+        resolveDir: process.cwd(),
+        loader: "jsx"
+      },
+      bundle: true,
+      write: false,
+      platform: "browser",
+      format: "esm",
+      target: "es2022",
+      jsx: "automatic"
+    });
+    assert.equal(result.errors.length, 0);
+    assert.equal(result.outputFiles.length, 1);
+    const output = result.outputFiles[0].text;
+    assert.match(output, /Generated React Starter/);
+    assert.match(output, /Clicks:/);
+    assert.match(output, /react\/jsx-runtime/);
+    assert.doesNotMatch(output, /<main className=/, "JSX must be compiled out of the browser bundle");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+
+test("generation client cancellation aborts the upstream Gemini request", async () => {
+  const originalFetch = globalThis.fetch;
+  const clientController = new AbortController();
+  let providerAborted = false;
+  let providerStartedResolve;
+  const providerStarted = new Promise(resolve => { providerStartedResolve = resolve; });
+
+  globalThis.fetch = async (_url, options) => {
+    const providerSignal = options.signal;
+    providerStartedResolve();
+    return new Promise((_resolve, reject) => {
+      if (providerSignal.aborted) {
+        providerAborted = true;
+        const error = new Error("Aborted");
+        error.name = "AbortError";
+        reject(error);
+        return;
+      }
+      providerSignal.addEventListener("abort", () => {
+        providerAborted = true;
+        const error = new Error("Aborted");
+        error.name = "AbortError";
+        reject(error);
+      }, { once: true });
+    });
+  };
+
+  try {
+    const request = new Request("https://example.test/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: "Create a website", mode: "fullCode" }),
+      signal: clientController.signal
+    });
+    const pendingResponse = onRequestPost({
+      request,
+      env: { GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test", DB: makeQuotaDb() }
+    });
+    await providerStarted;
+    clientController.abort();
+    const response = await pendingResponse;
+    assert.equal(providerAborted, true, "the upstream Gemini fetch must receive the abort");
+    assert.equal(response.status, 499, "the Worker should stop processing a client-cancelled request");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+
+test("Gemini provider timeout aborts the upstream request and returns HTTP 504", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalSetTimeout = globalThis.setTimeout;
+  let upstreamAborted = false;
+  globalThis.setTimeout = (callback, delay, ...args) =>
+    originalSetTimeout(callback, delay === 45000 ? 0 : delay, ...args);
+  globalThis.fetch = async (_url, options) => new Promise((_resolve, reject) => {
+    options.signal.addEventListener("abort", () => {
+      upstreamAborted = true;
+      const error = new Error("Aborted");
+      error.name = "AbortError";
+      reject(error);
+    }, { once: true });
+  });
+
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a website", mode: "fullWebsite" }),
+      env: { GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(upstreamAborted, true);
+    assert.equal(response.status, 504);
+    assert.match(data.error, /timed out after 45 seconds/i);
+  } finally {
+    globalThis.fetch = originalFetch;
+    globalThis.setTimeout = originalSetTimeout;
+  }
+});
+
+test("malformed Gemini JSON is rejected as an upstream bad-gateway response", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: "{ this is not valid JSON" }] } }]
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a website", mode: "fullWebsite" }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 502);
+    assert.match(data.error, /not valid JSON/i);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("Gemini empty candidate output is rejected with its finish reason", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    candidates: [{ finishReason: "MAX_TOKENS", content: { parts: [] } }]
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a website", mode: "fullWebsite" }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 502);
+    assert.match(data.error, /did not return usable content.*MAX_TOKENS/i);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("fullWebsite mode rejects a page set with no usable sections", async () => {
+  const originalFetch = globalThis.fetch;
+  const generated = {
+    name: "Empty Site",
+    theme: {},
+    seo: { title: "Empty Site", description: "No usable sections." },
+    pages: [{ title: "Home", slug: "index", sections: [null, "invalid"] }]
+  };
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a website", mode: "fullWebsite" }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 502);
+    assert.match(data.error, /usable website sections/i);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+
+test("generation API rejects a declared request body larger than 64 KiB", async () => {
+  const response = await onRequestPost({
+    request: new Request("https://example.test/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Content-Length": String(64 * 1024 + 1) },
+      body: JSON.stringify({ prompt: "Create a site" })
+    }),
+    env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+  });
+  const data = await response.json();
+  assert.equal(response.status, 413);
+  assert.match(data.error, /request is too large/i);
+});
+
+test("generation API rejects prompts over 5000 Unicode characters instead of truncating them", async () => {
+  const originalFetch = globalThis.fetch;
+  let providerCalled = false;
+  globalThis.fetch = async () => { providerCalled = true; throw new Error("Provider must not be called"); };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "😀".repeat(5001), mode: "fullCode" }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 413);
+    assert.match(data.error, /5,000 characters or fewer/);
+    assert.equal(providerCalled, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("generation API accepts the exact 5000 Unicode-character prompt boundary", async () => {
+  const originalFetch = globalThis.fetch;
+  const prompt = "😀".repeat(5000);
+  const generated = {
+    html: "<main>ok</main>",
+    css: "main{display:block}",
+    js: "window.generated=true;",
+    react: "export default function App(){return <main>ok</main>}"
+  };
+  globalThis.fetch = async (_url, options) => {
+    const body = JSON.parse(options.body);
+    assert.ok(body.contents[0].parts[0].text.includes(prompt));
+    return new Response(JSON.stringify({
+      candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt, mode: "fullCode" }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    assert.equal(response.status, 200);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("fullWebsite schema normalization enforces page, section, item, text, URL and ID bounds", async () => {
+  const originalFetch = globalThis.fetch;
+  const longUnsafeLink = "https://example.test/" + "a".repeat(2050);
+  const longUnsafeImage = "https://cdn.example.test/" + "b".repeat(1500);
+  const generated = {
+    name: "N".repeat(200),
+    theme: { background: "not-a-color", font: "expression(alert(1))" },
+    seo: { title: "T".repeat(200), description: "D".repeat(400) },
+    pages: Array.from({ length: 10 }, (_, pageIndex) => ({
+      title: "P".repeat(140),
+      slug: "duplicate",
+      sections: Array.from({ length: 25 }, (_, sectionIndex) => ({
+        type: "hero",
+        title: "S".repeat(200),
+        subtitle: "U".repeat(600),
+        content: "C".repeat(3500),
+        buttonText: "B".repeat(100),
+        buttonUrl: longUnsafeLink,
+        image: longUnsafeImage,
+        items: [...Array.from({ length: 13 }, (_, item) => "I".repeat(350)), { unsafe: true }]
+      }))
+    }))
+  };
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a multi-page website", mode: "fullWebsite" }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    const website = data.website;
+    assert.equal(website.pages.length, 8);
+    assert.equal(website.theme.background, "#ffffff");
+    assert.equal(website.theme.font, "Arial, sans-serif");
+    assert.equal(website.seo.title.length, 150);
+    assert.equal(website.seo.description.length, 300);
+    assert.equal(new Set(website.pages.map(page => page.slug)).size, 8);
+    for (const page of website.pages) {
+      assert.ok(page.title.length <= 100);
+      assert.equal(page.sections.length, 20);
+      for (const section of page.sections) {
+        assert.ok(section.title.length <= 150);
+        assert.ok(section.subtitle.length <= 500);
+        assert.ok(section.content.length <= 3000);
+        assert.ok(section.buttonText.length <= 80);
+        assert.equal(section.buttonUrl, "");
+        assert.equal(section.image, "");
+        assert.equal(section.items.length, 12);
+        assert.ok(section.items.every(item => item.length <= 300));
+      }
+    }
+    const ids = website.pages.flatMap(page => [page.id, ...page.sections.map(section => section.id)]);
+    assert.equal(new Set(ids).size, ids.length);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("fullCode mode rejects every oversized source field instead of returning truncated code", async () => {
+  const originalFetch = globalThis.fetch;
+  const cases = [
+    ["html", 100000],
+    ["css", 100000],
+    ["js", 50000],
+    ["react", 100000]
+  ];
+  try {
+    for (const [field, limit] of cases) {
+      const generated = {
+        html: "<main>ok</main>",
+        css: "body{}",
+        js: "window.ready=true;",
+        react: "export default function App(){return <main/>}"
+      };
+      generated[field] = "X".repeat(limit + 1);
+      globalThis.fetch = async () => new Response(JSON.stringify({
+        candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+      const response = await onRequestPost({
+        request: makeRequest({ prompt: "Create a site", mode: "fullCode" }),
+        env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+      });
+      const data = await response.json();
+      assert.equal(response.status, 502, field + " must reject an oversized source");
+      assert.match(data.error, new RegExp("oversized " + field.toUpperCase() + " source code", "i"));
+    }
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+
+test("generation API accepts a valid request body at the exact 64 KiB boundary", async () => {
+  const originalFetch = globalThis.fetch;
+  const generated = {
+    html: "<main>ok</main>",
+    css: "main{display:block}",
+    js: "window.generated=true;",
+    react: "export default function App(){return <main>ok</main>}"
+  };
+  const body = { prompt: "Create a site", mode: "fullCode", padding: "" };
+  const baseLength = new TextEncoder().encode(JSON.stringify(body)).length;
+  body.padding = "p".repeat(64 * 1024 - baseLength);
+  const serialized = JSON.stringify(body);
+  assert.equal(new TextEncoder().encode(serialized).length, 64 * 1024);
+
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: new Request("https://example.test/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Content-Length": String(64 * 1024) },
+        body: serialized
+      }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    assert.equal(response.status, 200);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+
+test("AI revision preserves omitted project theme SEO page and section settings without exposing identity secrets", async () => {
+  const originalFetch = globalThis.fetch;
+  const ownerKey = "PRIVATE-REVISION-OWNER-KEY-MUST-NOT-LEAK";
+  const projectId = "revision-project-id-must-not-leak";
+  const currentWebsite = {
+    name: "Existing Custom Site",
+    projectId,
+    ownerKey,
+    publishedUrl: "https://published.example.test",
+    customDomain: "www.custom.example.test",
+    sharedDomain: "custom-shared.example.test",
+    hostingProvider: "cloudflare-pages",
+    header: { enabled: true, title: "Existing header" },
+    footer: { enabled: true, text: "Existing footer" },
+    customCode: { html: "<aside>Keep this</aside>", css: ".keep{display:block}", js: "window.keep=true;" },
+    customFontNames: ["Acme Display"],
+    theme: {
+      background: "#101820", surface: "#202830", text: "#f0f0f0",
+      accent: "#ff6600", font: '"Acme Display", sans-serif'
+    },
+    seo: {
+      title: "Existing SEO title", description: "Existing SEO description",
+      faviconUrl: "https://cdn.example.test/existing-favicon.png", language: "ja"
+    },
+    pages: [{
+      id: "existing-page-home",
+      title: "Home",
+      slug: "index",
+      seoTitle: "Existing page SEO title",
+      seoDescription: "Existing page SEO description",
+      socialImageUrl: "https://cdn.example.test/existing-share.png",
+      noIndex: true,
+      sections: [{
+        id: "existing-hero-id",
+        type: "hero",
+        title: "Old hero title",
+        subtitle: "Keep this subtitle",
+        content: "Keep this body",
+        buttonText: "Existing CTA",
+        buttonUrl: "https://example.test/existing-cta",
+        image: "https://cdn.example.test/existing-hero.png",
+        heroBackgroundImage: "https://cdn.example.test/existing-bg.png",
+        imageAlt: "Existing landscape",
+        backgroundColor: "#334455",
+        textColor: "#ffffff",
+        textAlign: "left",
+        paddingY: 92,
+        cornerRadius: 24,
+        shadow: "lifted",
+        heroOverlayOpacity: 78,
+        heroBackgroundPosition: "right top",
+        items: ["Existing item"]
+      }]
+    }]
+  };
+  const generated = {
+    pages: [{
+      id: "existing-page-home",
+      sections: [{ id: "existing-hero-id", type: "hero", title: "Improved hero title" }]
+    }]
+  };
+  globalThis.fetch = async (_url, options) => {
+    const prompt = JSON.parse(options.body).contents[0].parts[0].text;
+    assert.match(prompt, /Existing Custom Site/);
+    assert.doesNotMatch(prompt, new RegExp(ownerKey));
+    assert.doesNotMatch(prompt, new RegExp(projectId));
+    assert.doesNotMatch(prompt, /published\.example\.test|custom\.example\.test/);
+    return new Response(JSON.stringify({
+      candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Only improve the hero title", mode: "reviseWebsite", website: currentWebsite }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.website.name, currentWebsite.name);
+    assert.deepEqual(data.website.theme, currentWebsite.theme);
+    assert.deepEqual(data.website.seo, currentWebsite.seo);
+    assert.equal(data.website.pages[0].id, currentWebsite.pages[0].id);
+    assert.equal(data.website.pages[0].slug, currentWebsite.pages[0].slug);
+    assert.equal(data.website.pages[0].seoTitle, currentWebsite.pages[0].seoTitle);
+    assert.equal(data.website.pages[0].seoDescription, currentWebsite.pages[0].seoDescription);
+    assert.equal(data.website.pages[0].socialImageUrl, currentWebsite.pages[0].socialImageUrl);
+    assert.equal(data.website.pages[0].noIndex, true);
+    const section = data.website.pages[0].sections[0];
+    assert.equal(section.id, "existing-hero-id");
+    assert.equal(section.title, "Improved hero title");
+    assert.equal(section.subtitle, "Keep this subtitle");
+    assert.equal(section.content, "Keep this body");
+    assert.equal(section.buttonText, "Existing CTA");
+    assert.equal(section.buttonUrl, "https://example.test/existing-cta");
+    assert.equal(section.image, "https://cdn.example.test/existing-hero.png");
+    assert.equal(section.heroBackgroundImage, "https://cdn.example.test/existing-bg.png");
+    assert.equal(section.imageAlt, "Existing landscape");
+    assert.equal(section.backgroundColor, "#334455");
+    assert.equal(section.textColor, "#ffffff");
+    assert.equal(section.textAlign, "left");
+    assert.equal(section.paddingY, 92);
+    assert.equal(section.cornerRadius, 24);
+    assert.equal(section.shadow, "lifted");
+    assert.equal(section.heroOverlayOpacity, 78);
+    assert.equal(section.heroBackgroundPosition, "right top");
+    assert.deepEqual(section.items, ["Existing item"]);
+    assert.equal(Object.hasOwn(data.website, "projectId"), false);
+    assert.equal(Object.hasOwn(data.website, "ownerKey"), false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+
+test("unsupported provider selection fails closed before quota or provider execution", async () => {
+  const originalFetch = globalThis.fetch;
+  let providerCalled = false;
+  globalThis.fetch = async () => { providerCalled = true; throw new Error("Provider must not be called"); };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a website", mode: "fullWebsite" }),
+      env: {
+        WEBSITE_AI_PROVIDER: "not-implemented",
+        GEMINI_API_KEY: "test-only-key",
+        DB: makeQuotaDb()
+      }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 503);
+    assert.match(data.error, /not supported/i);
+    assert.equal(providerCalled, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("provider error messages redact the configured API key", async () => {
+  const originalFetch = globalThis.fetch;
+  const apiKey = "test-provider-key-that-must-not-leak";
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    error: { message: "Provider rejected credential " + apiKey }
+  }), { status: 401, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a website", mode: "fullWebsite" }),
+      env: { GEMINI_API_KEY: apiKey, DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 502);
+    assert.match(data.error, /\[redacted\]/);
+    assert.equal(data.error.includes(apiKey), false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+
+test("reviseSelection returns only the selected section patch and preserves omitted section settings", async () => {
+  const originalFetch = globalThis.fetch;
+  const ownerKey = "SELECTED-EDIT-OWNER-KEY-PRIVATE";
+  const projectId = "selected-edit-project-private";
+  const website = {
+    name: "Selection Test Site",
+    projectId,
+    ownerKey,
+    publishedUrl: "https://published.private.example",
+    customDomain: "private.example.test",
+    theme: { background: "#101010", surface: "#202020", text: "#fefefe", accent: "#ff5500", font: "Georgia, serif" },
+    seo: { title: "Site SEO", description: "Site description", faviconUrl: "https://cdn.example.test/favicon.png", language: "hi-IN" },
+    pages: [
+      {
+        id: "page-home", title: "Home", slug: "index",
+        sections: [{
+          id: "section-hero", type: "hero", title: "Old hero", subtitle: "Keep subtitle",
+          content: "Keep body", buttonText: "Keep CTA", buttonUrl: "https://example.test/cta",
+          image: "https://cdn.example.test/hero.png", imageAlt: "Keep alt",
+          backgroundColor: "#334455", textColor: "#ffffff", textAlign: "left",
+          paddingY: 88, cornerRadius: 26, shadow: "lifted",
+          heroOverlayOpacity: 77, heroBackgroundPosition: "right top", items: ["Keep item"]
+        }]
+      },
+      {
+        id: "page-about", title: "About", slug: "about",
+        sections: [{ id: "section-about", type: "about", title: "Private unrelated page content" }]
+      }
+    ]
+  };
+  globalThis.fetch = async (_url, options) => {
+    const prompt = JSON.parse(options.body).contents[0].parts[0].text;
+    assert.match(prompt, /Old hero/);
+    assert.doesNotMatch(prompt, /Private unrelated page content/);
+    assert.doesNotMatch(prompt, new RegExp(ownerKey));
+    assert.doesNotMatch(prompt, new RegExp(projectId));
+    assert.doesNotMatch(prompt, /published\.private\.example|private\.example\.test/);
+    return new Response(JSON.stringify({
+      candidates: [{ content: { parts: [{ text: JSON.stringify({
+        section: { id: "section-hero", title: "New selected hero" }
+      }) }] } }]
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({
+        prompt: "Improve only the hero heading",
+        mode: "reviseSelection",
+        website,
+        selection: { scope: "section", pageId: "page-home", sectionId: "section-hero" }
+      }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.mode, "reviseSelection");
+    assert.equal(data.patch.scope, "section");
+    assert.equal(data.patch.pageId, "page-home");
+    assert.equal(data.patch.sectionId, "section-hero");
+    assert.equal(data.patch.value.title, "New selected hero");
+    assert.equal(data.patch.value.subtitle, "Keep subtitle");
+    assert.equal(data.patch.value.content, "Keep body");
+    assert.equal(data.patch.value.buttonUrl, "https://example.test/cta");
+    assert.equal(data.patch.value.paddingY, 88);
+    assert.equal(data.patch.value.cornerRadius, 26);
+    assert.equal(data.patch.value.shadow, "lifted");
+    assert.equal(data.patch.value.heroOverlayOpacity, 77);
+    assert.equal(data.patch.value.heroBackgroundPosition, "right top");
+    assert.deepEqual(data.patch.value.items, ["Keep item"]);
+    assert.equal(Object.hasOwn(data.patch, "website"), false);
+    assert.equal(JSON.stringify(data).includes(ownerKey), false);
+    assert.equal(JSON.stringify(data).includes(projectId), false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("reviseSelection page scope returns the selected page and preserves its sections when omitted", async () => {
+  const originalFetch = globalThis.fetch;
+  const website = {
+    name: "Page Selection Test",
+    theme: { background: "#ffffff", surface: "#f3f4f6", text: "#172033", accent: "#6c5ce7", font: "Arial, sans-serif" },
+    seo: { title: "Page SEO", description: "Description", language: "en" },
+    pages: [
+      { id: "page-home", title: "Home", slug: "index", sections: [{ id: "section-home", type: "hero", title: "Home hero" }] },
+      {
+        id: "page-services", title: "Services", slug: "services",
+        sections: [
+          { id: "section-services-hero", type: "hero", title: "Services hero", content: "Existing service copy" },
+          { id: "section-services-list", type: "features", title: "Service list", items: ["A", "B"] }
+        ]
+      }
+    ]
+  };
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: JSON.stringify({
+      page: { id: "page-services", title: "Our Services" }
+    }) }] } }]
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({
+        prompt: "Rename this page",
+        mode: "reviseSelection",
+        website,
+        selection: { scope: "page", pageId: "page-services" }
+      }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.patch.scope, "page");
+    assert.equal(data.patch.value.id, "page-services");
+    assert.equal(data.patch.value.slug, "services");
+    assert.equal(data.patch.value.title, "Our Services");
+    assert.equal(data.patch.value.sections.length, 2);
+    assert.equal(data.patch.value.sections[0].title, "Services hero");
+    assert.deepEqual(data.patch.value.sections[1].items, ["A", "B"]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("reviseSelection rejects missing or stale page and section targets before provider execution", async () => {
+  const originalFetch = globalThis.fetch;
+  let providerCalled = false;
+  globalThis.fetch = async () => { providerCalled = true; throw new Error("Provider must not be called"); };
+  const website = { name: "Selection", pages: [{ id: "page-one", title: "One", slug: "index", sections: [{ id: "section-one", type: "hero", title: "Hero" }] }] };
+  try {
+    const missingPage = await onRequestPost({
+      request: makeRequest({ prompt: "Edit", mode: "reviseSelection", website, selection: { scope: "page", pageId: "missing" } }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    assert.equal(missingPage.status, 404);
+    const missingSection = await onRequestPost({
+      request: makeRequest({ prompt: "Edit", mode: "reviseSelection", website, selection: { scope: "section", pageId: "page-one", sectionId: "missing" } }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    assert.equal(missingSection.status, 404);
+    assert.equal(providerCalled, false);
   } finally {
     globalThis.fetch = originalFetch;
   }

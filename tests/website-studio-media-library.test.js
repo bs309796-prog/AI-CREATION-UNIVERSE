@@ -634,7 +634,7 @@ test("private project JSON round-trip retains restored media rights and unmatche
 
 test("private project backup export and import normalize media rights fields", () => {
   assert.match(websiteStudioSource, /const downloadProjectJSON = \(\) =>/);
-  assert.match(websiteStudioSource, /serializeWebsiteProjectBackup\(website\)/);
+  assert.match(websiteStudioSource, /serializeWebsiteProjectBackup\(getPrivateBackupProject\(\)\)/);
   assert.match(websiteStudioSource, /const rawProject = parseWebsiteProjectBackup\(await file\.text\(\)\)/);
   assert.match(websiteStudioSource, /normalizeWebsite\(\{\s*\.\.\.rawProject/);
   assert.match(websiteStudioSource, /const mediaLibraryAssets = normalizeMediaLibraryAssets\(input\.mediaLibraryAssets\)/);

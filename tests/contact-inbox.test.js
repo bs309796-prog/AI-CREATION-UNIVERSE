@@ -204,6 +204,46 @@ test("owner can mark a contact message as read", async () => {
   assert.equal(messages.get(PROJECT_ID)[0].is_read, 1);
 });
 
+test("duplicate project inboxes remain isolated by fresh project IDs and Owner Keys", async () => {
+  const { db, owners, messages } = makeDb();
+  const secondProjectId = "223e4567-e89b-42d3-a456-426614174001";
+  const secondOwnerKey = "9876543210ZYXWVUTSRQPONMLKJIHGFEDCBAzyxwvutsr";
+  owners.set(PROJECT_ID, {
+    project_id: PROJECT_ID, site_name: "Original Website",
+    owner_key_hash: await sha256Hex(OWNER_KEY)
+  });
+  owners.set(secondProjectId, {
+    project_id: secondProjectId, site_name: "Duplicated Website",
+    owner_key_hash: await sha256Hex(secondOwnerKey)
+  });
+  messages.set(PROJECT_ID, [{ id: 1, sender_name: "Original visitor", sender_email: "original@example.com", message: "Original inbox", is_read: 0, created_at: "2026-12-26T00:00:00.000Z" }]);
+  messages.set(secondProjectId, [{ id: 2, sender_name: "Copy visitor", sender_email: "copy@example.com", message: "Copy inbox", is_read: 0, created_at: "2026-12-26T00:01:00.000Z" }]);
+
+  const originalInbox = await loadInbox({
+    request: request("https://example.test/api/contact-inbox/messages", { projectId: PROJECT_ID }, { Authorization: `Bearer ${OWNER_KEY}` }),
+    env: { DB: db }
+  });
+  const duplicateInbox = await loadInbox({
+    request: request("https://example.test/api/contact-inbox/messages", { projectId: secondProjectId }, { Authorization: `Bearer ${secondOwnerKey}` }),
+    env: { DB: db }
+  });
+  assert.equal(originalInbox.status, 200);
+  assert.equal(duplicateInbox.status, 200);
+  assert.equal((await originalInbox.json()).messages[0].message, "Original inbox");
+  assert.equal((await duplicateInbox.json()).messages[0].message, "Copy inbox");
+
+  const wrongOriginal = await loadInbox({
+    request: request("https://example.test/api/contact-inbox/messages", { projectId: PROJECT_ID }, { Authorization: `Bearer ${secondOwnerKey}` }),
+    env: { DB: db }
+  });
+  const wrongDuplicate = await loadInbox({
+    request: request("https://example.test/api/contact-inbox/messages", { projectId: secondProjectId }, { Authorization: `Bearer ${OWNER_KEY}` }),
+    env: { DB: db }
+  });
+  assert.equal(wrongOriginal.status, 401);
+  assert.equal(wrongDuplicate.status, 401);
+});
+
 test("owner inbox rejects an incorrect private key", async () => {
   const { db, owners } = makeDb();
   owners.set(PROJECT_ID, {
@@ -350,4 +390,79 @@ test("Owner Inbox routes expose no cross-origin CORS and still require owner aut
   assert.equal(inbox.headers.get("Access-Control-Allow-Origin"), null);
   assert.equal(owners.size, 0);
   assert.equal(messages.size, 0);
+});
+
+
+test("duplicated project inboxes remain isolated for reads and message mutations", async () => {
+  const { db, owners, messages } = makeDb();
+  const originalProjectId = PROJECT_ID;
+  const duplicateProjectId = "223e4567-e89b-42d3-a456-426614174000";
+  const originalOwnerKey = OWNER_KEY;
+  const duplicateOwnerKey = "B".repeat(43);
+
+  owners.set(originalProjectId, {
+    project_id: originalProjectId,
+    site_name: "Original Website",
+    owner_key_hash: await sha256Hex(originalOwnerKey)
+  });
+  owners.set(duplicateProjectId, {
+    project_id: duplicateProjectId,
+    site_name: "Duplicated Website",
+    owner_key_hash: await sha256Hex(duplicateOwnerKey)
+  });
+  messages.set(originalProjectId, [{
+    id: 7, sender_name: "Original visitor", sender_email: "original@example.test",
+    message: "Original inbox message", is_read: 0, created_at: "2026-12-26T00:00:00.000Z"
+  }]);
+  messages.set(duplicateProjectId, [{
+    id: 7, sender_name: "Duplicate visitor", sender_email: "duplicate@example.test",
+    message: "Duplicate inbox message", is_read: 0, created_at: "2026-12-26T00:01:00.000Z"
+  }]);
+
+  const originalRead = await loadInbox({
+    request: request("https://example.test/api/contact-inbox/messages", { projectId: originalProjectId }, {
+      Authorization: `Bearer ${originalOwnerKey}`
+    }),
+    env: { DB: db }
+  });
+  const duplicateRead = await loadInbox({
+    request: request("https://example.test/api/contact-inbox/messages", { projectId: duplicateProjectId }, {
+      Authorization: `Bearer ${duplicateOwnerKey}`
+    }),
+    env: { DB: db }
+  });
+  const originalData = await originalRead.json();
+  const duplicateData = await duplicateRead.json();
+  assert.equal(originalRead.status, 200);
+  assert.equal(duplicateRead.status, 200);
+  assert.equal(originalData.siteName, "Original Website");
+  assert.equal(duplicateData.siteName, "Duplicated Website");
+  assert.deepEqual(originalData.messages.map(item => item.message), ["Original inbox message"]);
+  assert.deepEqual(duplicateData.messages.map(item => item.message), ["Duplicate inbox message"]);
+
+  const crossRead = await loadInbox({
+    request: request("https://example.test/api/contact-inbox/messages", { projectId: duplicateProjectId }, {
+      Authorization: `Bearer ${originalOwnerKey}`
+    }),
+    env: { DB: db }
+  });
+  const crossMutation = await loadInbox({
+    request: request("https://example.test/api/contact-inbox/messages", {
+      projectId: duplicateProjectId, action: "markRead", messageId: 7
+    }, { Authorization: `Bearer ${originalOwnerKey}` }),
+    env: { DB: db }
+  });
+  assert.equal(crossRead.status, 401);
+  assert.equal(crossMutation.status, 401);
+  assert.equal(messages.get(duplicateProjectId)[0].is_read, 0);
+
+  const ownMutation = await loadInbox({
+    request: request("https://example.test/api/contact-inbox/messages", {
+      projectId: originalProjectId, action: "markRead", messageId: 7
+    }, { Authorization: `Bearer ${originalOwnerKey}` }),
+    env: { DB: db }
+  });
+  assert.equal(ownMutation.status, 200);
+  assert.equal(messages.get(originalProjectId)[0].is_read, 1);
+  assert.equal(messages.get(duplicateProjectId)[0].is_read, 0);
 });

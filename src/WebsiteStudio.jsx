@@ -1,6 +1,7 @@
 import { getPlatformAuthHeaders } from "./platform-auth-client.js";
+import { createWebsiteProjectId, createWebsiteOwnerKey } from "./studio/website-project-identity.js";
 import { serializeWebsiteProjectBackup, parseWebsiteProjectBackup, MAX_WEBSITE_PROJECT_BACKUP_BYTES } from "./studio/website-project-backup.js";
-import { getOwnerCredential, hasOwnerCredential } from "./studio/owner-credential-vault.js";
+import { getOwnerCredential, hasOwnerCredential, setOwnerCredential } from "./studio/owner-credential-vault.js";
 import { normalizeCloudProjectDirectory, upsertCloudProjectDirectory } from "./studio/cloud-project-directory.js";
 import { verifyAndCacheOwnerCredential } from "./studio/owner-credential-session.js";
 import { loadCloudProjectWithSessionCredential } from "./studio/cloud-project-session-load.js";
@@ -31,7 +32,7 @@ import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYP
 import { getWebsitePageFileName, getWebsitePageHref, getWebsitePageSitemapPath } from "./studio/website-routing.js";
 import { reorderSectionById } from "./studio/section-reorder.js";
 import { classifyWebsiteStudioFeedback, getWebsiteStudioRecoveryGuidance } from "./studio/feedback.js";
-import { restoreCurrentWebsite, persistCurrentWebsite, flushCurrentWebsiteBeforeSwitch, isValidLocalWebsiteProject, scheduleCurrentWebsiteAutosave, attachCurrentWebsiteFlush, appendLocalVersionSnapshot } from "./studio/website-autosave.js";
+import { restoreCurrentWebsite, persistCurrentWebsite, flushCurrentWebsiteBeforeSwitch, isValidLocalWebsiteProject, scheduleCurrentWebsiteAutosave, attachCurrentWebsiteFlush, appendLocalVersionSnapshot, stripOwnerKeyFromPersistedProject, stripOwnerKeysFromLocalVersionHistory } from "./studio/website-autosave.js";
 import { filterBlogPosts } from "./studio/blog-admin.js";
 import { prepareWebsiteZipImport, prepareWebsiteFolderImport } from "./studio/zip-import.js";
 import { prepareBlogPostPayload } from "./studio/blog-post-validation.js";
@@ -41,18 +42,8 @@ import { createWebsiteStudioDiagnostics, observeWebsiteStudioPerformance, buildW
 const SECTION_TYPES = WEBSITE_SECTION_TYPES;
 
 const makeId = () => Math.random().toString(36).slice(2, 10);
-const makeProjectId = () => {
-  if (!globalThis.crypto?.randomUUID) throw new Error("Secure ID generation is unavailable in this browser.");
-  return globalThis.crypto.randomUUID();
-};
-const makeOwnerKey = () => {
-  if (!globalThis.crypto?.getRandomValues) throw new Error("Secure key generation is unavailable in this browser.");
-  const bytes = new Uint8Array(32);
-  globalThis.crypto.getRandomValues(bytes);
-  let binary = "";
-  bytes.forEach(byte => { binary += String.fromCharCode(byte); });
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-};
+const makeProjectId = createWebsiteProjectId;
+const makeOwnerKey = createWebsiteOwnerKey;
 
 function renderBlogInlinePreview(source) {
   const value = String(source || "");
@@ -1474,6 +1465,7 @@ export default function WebsiteStudio({ onBack }) {
   const [diagnosticsNotice, setDiagnosticsNotice] = useState("");
   const diagnosticsRef = useRef(null);
   const localAutosaveFailureNotifiedRef = useRef(false);
+  const legacyOwnerKeyMigratedRef = useRef(false);
   const editorMountedAtRef = useRef(globalThis.performance?.now?.() ?? Date.now());
   if (!diagnosticsRef.current) diagnosticsRef.current = createWebsiteStudioDiagnostics();
   useEffect(() => {
@@ -1506,7 +1498,13 @@ export default function WebsiteStudio({ onBack }) {
     () => window.localStorage,
     normalizeWebsite,
     starterWebsite,
-    error => console.warn("Could not restore the current Website Studio project:", error?.message || error)
+    error => console.warn("Could not restore the current Website Studio project:", error?.message || error),
+    (projectId, ownerKey) => {
+      try {
+        setOwnerCredential(projectId, ownerKey);
+        legacyOwnerKeyMigratedRef.current = true;
+      } catch { /* Invalid legacy credentials are discarded and must be re-verified. */ }
+    }
   ));
   const currentWebsiteRef = useRef(website);
   currentWebsiteRef.current = website;
@@ -1547,14 +1545,28 @@ export default function WebsiteStudio({ onBack }) {
   const [reusableComponentName, setReusableComponentName] = useState("");
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
+  const generationAbortControllerRef = useRef(null);
   const [generationError, setGenerationError] = useState("");
   const [lastGenerationMode, setLastGenerationMode] = useState("");
+  const [lastGenerationSelection, setLastGenerationSelection] = useState(null);
+  const [pendingAIRevision, setPendingAIRevision] = useState(null);
   const [message, setMessageText] = useState("");
   const [messageSeverity, setMessageSeverity] = useState("info");
   const setMessage = (nextMessage, severity) => {
     setMessageText(nextMessage);
     setMessageSeverity(severity || classifyWebsiteStudioFeedback(nextMessage));
   };
+  useEffect(() => {
+    if (website?.projectId && website?.ownerKey) {
+      try { setOwnerCredential(website.projectId, website.ownerKey); }
+      catch { /* Invalid credentials are never persisted or regenerated. */ }
+    }
+  }, [website?.projectId, website?.ownerKey]);
+  useEffect(() => {
+    if (!legacyOwnerKeyMigratedRef.current) return;
+    legacyOwnerKeyMigratedRef.current = false;
+    setMessage("A legacy Owner Key was moved into this browser session and removed from device storage. Download a Private JSON Backup before closing this session.");
+  }, []);
   const [device, setDevice] = useState("desktop");
   const [imageStatus, setImageStatus] = useState("");
   const [showSEO, setShowSEO] = useState(false);
@@ -1914,8 +1926,8 @@ export default function WebsiteStudio({ onBack }) {
     }
   }, [cloudProjects]);
 
-  // Keep the current project (including its stable Website ID and private Owner Key)
-  // on this device so a reload or route remount does not silently create a new identity.
+  // Keep project content and its stable Website ID on this device. The private
+  // Owner Key is stripped by persistCurrentWebsite and stays in the memory-only vault.
   useEffect(() => scheduleCurrentWebsiteAutosave(
     window.setTimeout.bind(window),
     window.clearTimeout.bind(window),
@@ -2695,17 +2707,29 @@ export default function WebsiteStudio({ onBack }) {
     setMessage(`${reordered.movedSection.title || reordered.movedSection.type} moved to position ${targetIndex + 1} of ${reordered.sections.length}.`);
   };
 
+  const cancelGeneration = () => {
+    generationAbortControllerRef.current?.abort();
+  };
+
+  const generationErrorMessage = (error, fallback) =>
+    error?.name === "AbortError"
+      ? "Generation cancelled. You can retry the same request."
+      : (error?.message || fallback);
+
   const generateWebsite = async () => {
     if (!prompt.trim()) return setMessage("पहले अपनी website का idea लिखें।");
     setLastGenerationMode("website");
     setGenerationError("");
     setLoading(true);
+    const controller = new AbortController();
+    generationAbortControllerRef.current = controller;
     setMessage("AI आपकी पूरी वेबसाइट बना रहा है...");
     try {
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(await getPlatformAuthHeaders()) },
-        body: JSON.stringify({ prompt: prompt.trim(), mode: "fullWebsite" })
+        body: JSON.stringify({ prompt: prompt.trim(), mode: "fullWebsite" }),
+        signal: controller.signal
       });
       const contentType = response.headers.get("content-type") || "";
       const data = contentType.includes("application/json")
@@ -2736,13 +2760,55 @@ export default function WebsiteStudio({ onBack }) {
       setGenerationError("");
       setMessage("AI Website successfully generated!" + (data.usage?.creditUsed ? " Daily limit पूरी होने पर 1 credit इस्तेमाल हुआ; शेष credits: " + data.usage.creditsRemaining + "." : ""));
     } catch (error) {
-      const errorMessage = error.message || "AI generation failed. Please try again.";
+      const errorMessage = generationErrorMessage(error, "AI generation failed. Please try again.");
       setGenerationError(errorMessage);
       setMessage(errorMessage);
     } finally {
+      if (generationAbortControllerRef.current === controller) generationAbortControllerRef.current = null;
       setLoading(false);
     }
   };
+
+  const createAIRevisionPayload = current => ({
+    name: current.name,
+    theme: current.theme,
+    seo: current.seo,
+    customFontNames: (current.customFonts || []).map(font => font.name),
+    pages: current.pages.map(page => ({
+      id: page.id,
+      title: page.title,
+      slug: page.slug,
+      seoTitle: page.seoTitle || "",
+      seoDescription: page.seoDescription || "",
+      socialImageUrl: page.socialImageUrl || "",
+      noIndex: page.noIndex === true,
+      sections: page.sections.map(section => ({
+        id: section.id,
+        type: section.type,
+        title: String(section.title || "").slice(0, 150),
+        subtitle: String(section.subtitle || "").slice(0, 500),
+        content: String(section.content || "").slice(0, 3000),
+        buttonText: String(section.buttonText || "").slice(0, 80),
+        buttonUrl: String(section.buttonUrl || "").slice(0, 2048),
+        image: /^https:\/\//i.test(section.image || "") ? section.image : "",
+        iconImage: /^https:\/\//i.test(section.iconImage || "") ? section.iconImage : "",
+        heroBackgroundImage: /^https:\/\//i.test(section.heroBackgroundImage || "") ? section.heroBackgroundImage : "",
+        hasLocalImage: String(section.image || "").startsWith("data:image/"),
+        hasLocalHeroBackgroundImage: String(section.heroBackgroundImage || "").startsWith("data:image/"),
+        hasLocalIconImage: String(section.iconImage || "").startsWith("data:image/"),
+        imageAlt: String(section.imageAlt || "").slice(0, 300),
+        backgroundColor: section.backgroundColor || "",
+        textColor: section.textColor || "",
+        textAlign: section.textAlign || "center",
+        paddingY: section.paddingY,
+        cornerRadius: section.cornerRadius,
+        shadow: section.shadow,
+        heroOverlayOpacity: section.heroOverlayOpacity,
+        heroBackgroundPosition: section.heroBackgroundPosition,
+        items: Array.isArray(section.items) ? section.items.slice(0, 12).map(item => String(item).slice(0, 300)) : []
+      }))
+    }))
+  });
 
   const reviseWebsiteWithAI = async () => {
     if (!prompt.trim()) return setMessage("पहले बताइए कि मौजूदा वेबसाइट में क्या बदलाव चाहिए।");
@@ -2750,49 +2816,19 @@ export default function WebsiteStudio({ onBack }) {
     setLastGenerationMode("revise");
     setGenerationError("");
     setLoading(true);
+    const controller = new AbortController();
+    generationAbortControllerRef.current = controller;
     setMessage("AI आपकी मौजूदा वेबसाइट में बताए गए बदलाव कर रहा है...");
     try {
-      const revisionWebsite = {
-        name: website.name,
-        theme: website.theme,
-        seo: website.seo,
-        customFontNames: (website.customFonts || []).map(font => font.name),
-        pages: website.pages.map(page => ({
-          id: page.id,
-          title: page.title,
-          slug: page.slug,
-          seoTitle: page.seoTitle || "",
-          seoDescription: page.seoDescription || "",
-          sections: page.sections.map(section => ({
-            id: section.id,
-            type: section.type,
-            title: String(section.title || "").slice(0, 150),
-            subtitle: String(section.subtitle || "").slice(0, 500),
-            content: String(section.content || "").slice(0, 3000),
-            buttonText: String(section.buttonText || "").slice(0, 80),
-            buttonUrl: String(section.buttonUrl || "").slice(0, 2048),
-            image: /^https:\/\//i.test(section.image || "") ? section.image : "",
-            iconImage: /^https:\/\//i.test(section.iconImage || "") ? section.iconImage : "",
-            heroBackgroundImage: /^https:\/\//i.test(section.heroBackgroundImage || "") ? section.heroBackgroundImage : "",
-            hasLocalImage: String(section.image || "").startsWith("data:image/"),
-            hasLocalHeroBackgroundImage: String(section.heroBackgroundImage || "").startsWith("data:image/"),
-            hasLocalIconImage: String(section.iconImage || "").startsWith("data:image/"),
-            imageAlt: String(section.imageAlt || "").slice(0, 300),
-            backgroundColor: section.backgroundColor || "",
-            textColor: section.textColor || "",
-            textAlign: section.textAlign || "center",
-            paddingY: section.paddingY,
-            items: Array.isArray(section.items) ? section.items.slice(0, 12).map(item => String(item).slice(0, 300)) : []
-          }))
-        }))
-      };
+      const revisionWebsite = createAIRevisionPayload(currentWebsiteRef.current);
       if (JSON.stringify(revisionWebsite).length > 40000) {
         throw new Error("यह वेबसाइट AI Update के लिए बहुत बड़ी है। बदलाव को छोटा करें या कुछ content कम करके फिर कोशिश करें।");
       }
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(await getPlatformAuthHeaders()) },
-        body: JSON.stringify({ prompt: prompt.trim(), mode: "reviseWebsite", website: revisionWebsite })
+        body: JSON.stringify({ prompt: prompt.trim(), mode: "reviseWebsite", website: revisionWebsite }),
+        signal: controller.signal
       });
       const contentType = response.headers.get("content-type") || "";
       const data = contentType.includes("application/json") ? await response.json() : null;
@@ -2809,9 +2845,10 @@ export default function WebsiteStudio({ onBack }) {
       const revisedPages = data.website.pages.map((page, pageIndex) => {
         const previousPage = current.pages.find(item => item.id === page.id) ||
           current.pages.find(item => item.slug === page.slug) ||
-          (pageIndex === 0 ? current.pages[0] : null);
+          current.pages[pageIndex] ||
+          null;
         const claimedSectionIds = new Set();
-        const revisedSections = page.sections.map(section => {
+        const revisedSections = page.sections.map((section, sectionIndex) => {
           const sectionTitle = String(section.title || "").trim().toLowerCase();
           let previousSection = previousPage?.sections?.find(item =>
             item.id === section.id && !claimedSectionIds.has(item.id)
@@ -2822,6 +2859,10 @@ export default function WebsiteStudio({ onBack }) {
               item.type === section.type &&
               String(item.title || "").trim().toLowerCase() === sectionTitle
             );
+          }
+          if (!previousSection) {
+            const indexedSection = previousPage?.sections?.[sectionIndex];
+            if (indexedSection && !claimedSectionIds.has(indexedSection.id)) previousSection = indexedSection;
           }
           if (previousSection?.id) claimedSectionIds.add(previousSection.id);
           const removeSectionImage = section.removeImage === true ||
@@ -2872,12 +2913,125 @@ export default function WebsiteStudio({ onBack }) {
       setGenerationError("");
       setMessage("AI ने आपकी मौजूदा वेबसाइट में बदलाव लागू कर दिए हैं। बाकी content और project identity सुरक्षित रखी गई है।" + (data.usage?.creditUsed ? " Daily limit पूरी होने पर 1 credit इस्तेमाल हुआ; शेष credits: " + data.usage.creditsRemaining + "." : ""));
     } catch (error) {
-      const errorMessage = error.message || "AI website revision failed. Please try again.";
+      const errorMessage = generationErrorMessage(error, "AI website revision failed. Please try again.");
       setGenerationError(errorMessage);
       setMessage(errorMessage);
     } finally {
+      if (generationAbortControllerRef.current === controller) generationAbortControllerRef.current = null;
       setLoading(false);
     }
+  };
+
+  const reviseSelectedWithAI = async (scope, target = null) => {
+    if (!prompt.trim()) return setMessage("पहले बताइए कि चुने हुए page या section में क्या बदलाव चाहिए।");
+    const current = currentWebsiteRef.current;
+    const pageId = target?.pageId || activePageId;
+    const selectedPage = current.pages.find(page => page.id === pageId) || current.pages[0];
+    if (!selectedPage) return setMessage("AI editing के लिए पहले एक वेबसाइट बनाइए।");
+    const sectionId = target?.sectionId || activeSectionId;
+    const selectedSection = scope === "section"
+      ? selectedPage.sections.find(section => section.id === sectionId)
+      : null;
+    if (scope === "section" && !selectedSection) {
+      return setMessage("पहले Layers या page editor में एक section चुनिए।");
+    }
+
+    const selection = { scope, pageId: selectedPage.id, ...(scope === "section" ? { sectionId: selectedSection.id } : {}) };
+    setLastGenerationMode(scope === "section" ? "selection-section" : "selection-page");
+    setLastGenerationSelection(selection);
+    setPendingAIRevision(null);
+    setGenerationError("");
+    setLoading(true);
+    const controller = new AbortController();
+    generationAbortControllerRef.current = controller;
+    setMessage(scope === "section"
+      ? "AI चुने हुए section के लिए बदलाव तैयार कर रहा है..."
+      : "AI चुने हुए page के लिए बदलाव तैयार कर रहा है...");
+    try {
+      const revisionWebsite = createAIRevisionPayload(current);
+      if (JSON.stringify(revisionWebsite).length > 40000) {
+        throw new Error("यह वेबसाइट AI Update के लिए बहुत बड़ी है। बदलाव को छोटा करें या कुछ content कम करके फिर कोशिश करें।");
+      }
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(await getPlatformAuthHeaders()) },
+        body: JSON.stringify({
+          prompt: prompt.trim(),
+          mode: "reviseSelection",
+          website: revisionWebsite,
+          selection
+        }),
+        signal: controller.signal
+      });
+      const contentType = response.headers.get("content-type") || "";
+      const data = contentType.includes("application/json") ? await response.json() : null;
+      if (!data) {
+        throw new Error(response.ok
+          ? "AI server returned an unexpected response. Please try again."
+          : `AI server request failed (HTTP ${response.status}).`);
+      }
+      if (!response.ok || !data.success || data.mode !== "reviseSelection" || !data.patch?.value) {
+        throw new Error(data.error || `Selected AI edit failed (HTTP ${response.status}).`);
+      }
+      if (data.patch.scope !== scope || data.patch.pageId !== selection.pageId ||
+          (scope === "section" && data.patch.sectionId !== selection.sectionId)) {
+        throw new Error("AI returned a patch for a different selection. Nothing was applied.");
+      }
+      const before = scope === "section" ? selectedSection : selectedPage;
+      setPendingAIRevision({
+        scope,
+        pageId: selection.pageId,
+        sectionId: selection.sectionId || null,
+        before: JSON.parse(JSON.stringify(before)),
+        after: JSON.parse(JSON.stringify(data.patch.value))
+      });
+      setGenerationError("");
+      setMessage("AI suggestion ready. Review the differences below; nothing has been applied yet.");
+    } catch (error) {
+      const errorMessage = generationErrorMessage(error, "Selected AI edit failed. Please try again.");
+      setGenerationError(errorMessage);
+      setMessage(errorMessage);
+    } finally {
+      if (generationAbortControllerRef.current === controller) generationAbortControllerRef.current = null;
+      setLoading(false);
+    }
+  };
+
+  const applyPendingAIRevision = () => {
+    if (!pendingAIRevision) return;
+    const current = currentWebsiteRef.current;
+    let pageFound = false;
+    let sectionFound = pendingAIRevision.scope !== "section";
+    const pages = current.pages.map(page => {
+      if (page.id !== pendingAIRevision.pageId) return page;
+      pageFound = true;
+      if (pendingAIRevision.scope === "page") {
+        return { ...page, ...pendingAIRevision.after, id: page.id };
+      }
+      const sections = page.sections.map(section => {
+        if (section.id !== pendingAIRevision.sectionId) return section;
+        sectionFound = true;
+        return { ...section, ...pendingAIRevision.after, id: section.id };
+      });
+      return { ...page, sections };
+    });
+    if (!pageFound || !sectionFound) {
+      setPendingAIRevision(null);
+      setMessage("The selected page or section changed before confirmation. Review the current website and try again.", "warning");
+      return;
+    }
+    const revised = normalizeWebsite({ ...current, pages }, current);
+    replaceWebsiteAndResetHistory(revised);
+    setActivePageId(pendingAIRevision.pageId);
+    if (pendingAIRevision.scope === "section") setActiveSectionId(pendingAIRevision.sectionId);
+    setPendingAIRevision(null);
+    setGenerationError("");
+    setMessage("AI changes applied after your confirmation.");
+  };
+
+  const discardPendingAIRevision = () => {
+    setPendingAIRevision(null);
+    setMessage("AI suggestion discarded. Your website was not changed.");
   };
 
   const generateCodeWebsite = async () => {
@@ -2885,12 +3039,15 @@ export default function WebsiteStudio({ onBack }) {
     setLastGenerationMode("code");
     setGenerationError("");
     setLoading(true);
+    const controller = new AbortController();
+    generationAbortControllerRef.current = controller;
     setMessage("AI HTML, CSS, JavaScript और React source तैयार कर रहा है...");
     try {
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(await getPlatformAuthHeaders()) },
-        body: JSON.stringify({ prompt: prompt.trim(), mode: "fullCode" })
+        body: JSON.stringify({ prompt: prompt.trim(), mode: "fullCode" }),
+        signal: controller.signal
       });
       const contentType = response.headers.get("content-type") || "";
       const data = contentType.includes("application/json") ? await response.json() : null;
@@ -2911,10 +3068,11 @@ export default function WebsiteStudio({ onBack }) {
       setGenerationError("");
       setMessage("AI ने HTML, CSS, JavaScript और React source तैयार कर दिया है। Preview जाँचें और ZIP export करें।" + (data.usage?.creditUsed ? " Daily limit पूरी होने पर 1 credit इस्तेमाल हुआ; शेष credits: " + data.usage.creditsRemaining + "." : ""));
     } catch (error) {
-      const errorMessage = error.message || "AI code generation failed. Please try again.";
+      const errorMessage = generationErrorMessage(error, "AI code generation failed. Please try again.");
       setGenerationError(errorMessage);
       setMessage(errorMessage);
     } finally {
+      if (generationAbortControllerRef.current === controller) generationAbortControllerRef.current = null;
       setLoading(false);
     }
   };
@@ -3697,6 +3855,7 @@ export default function WebsiteStudio({ onBack }) {
         customDomain: null,
         sharedDomain: null
       };
+      setOwnerCredential(duplicate.projectId, duplicate.ownerKey);
       const duplicateName = `${projectName.trim() || "Website Project"} Copy`.slice(0, 80);
       const data = await cloudProjectAction("save", {
         projectName: duplicateName,
@@ -3715,24 +3874,105 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
-  const downloadPrivateBackup = () => {
-    const blob = new Blob([serializeWebsiteProjectBackup(website)], { type: "application/json" });
-    triggerBlobDownload(blob, `${slugify(website.name)}-PRIVATE-project-backup.json`, {
-      documentRef: document,
-      urlApi: URL,
-      schedule: window.setTimeout.bind(window),
-      revokeDelayMs: 60000
-    });
-    setMessage("Private backup downloaded. इसमें Owner Key है—इसे public website/ZIP में upload न करें।");
+  const getPrivateBackupProject = () => {
+    const ownerKey = getOwnerCredential(website.projectId) || website.ownerKey || "";
+    if (!/^[A-Za-z0-9_-]{40,64}$/.test(ownerKey)) {
+      throw new Error("Verify this Website's original Owner Key before exporting its private recovery backup.");
+    }
+    return { ...website, ownerKey };
   };
+
+  const downloadPrivateBackup = () => {
+    try {
+      const blob = new Blob([serializeWebsiteProjectBackup(getPrivateBackupProject())], { type: "application/json" });
+      triggerBlobDownload(blob, `${slugify(website.name)}-PRIVATE-project-backup.json`, {
+        documentRef: document,
+        urlApi: URL,
+        schedule: window.setTimeout.bind(window),
+        revokeDelayMs: 60000
+      });
+      setMessage("Private backup downloaded. इसमें Owner Key है—इसे public website/ZIP में upload न करें।");
+    } catch (error) {
+      setMessage(error.message || "Verify the original Owner Key before downloading a private backup.");
+    }
+  };
+
+  const sanitizeLocalProjectMap = source => {
+    const safe = {};
+    let migrated = false;
+    for (const [name, project] of Object.entries(source || {})) {
+      if (project?.ownerKey && project?.projectId) {
+        try { setOwnerCredential(project.projectId, project.ownerKey); }
+        catch { /* Invalid legacy credentials are discarded. */ }
+        migrated = true;
+      }
+      const clean = stripOwnerKeyFromPersistedProject(project);
+      if (clean !== project) migrated = true;
+      Object.defineProperty(safe, name, { value: clean, enumerable: true, configurable: true, writable: true });
+    }
+    return { safe, migrated };
+  };
+
+  const sanitizeLocalHistory = history => {
+    const source = Array.isArray(history) ? history : [];
+    for (const entry of source) {
+      if (entry?.project?.ownerKey && entry.project.projectId) {
+        try { setOwnerCredential(entry.project.projectId, entry.project.ownerKey); }
+        catch { /* Invalid legacy credentials are discarded. */ }
+      }
+    }
+    return stripOwnerKeysFromLocalVersionHistory(source);
+  };
+
+  // One-time migration removes credentials written by older builds from all
+  // device-persistent project and history records while retaining valid keys
+  // only in the module-scoped session vault for this browser session.
+  useEffect(() => {
+    let migrated = false;
+    try {
+      const rawProjects = localStorage.getItem("acu-website-projects");
+      if (rawProjects) {
+        const parsed = JSON.parse(rawProjects);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          const { safe, migrated: projectMigration } = sanitizeLocalProjectMap(parsed);
+          if (projectMigration) {
+            localStorage.setItem("acu-website-projects", JSON.stringify(safe));
+            migrated = true;
+          }
+        }
+      }
+      for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index);
+        if (!key?.startsWith("acu-website-history-")) continue;
+        const rawHistory = localStorage.getItem(key);
+        if (!rawHistory) continue;
+        const parsedHistory = JSON.parse(rawHistory);
+        if (!Array.isArray(parsedHistory)) continue;
+        const safeHistory = sanitizeLocalHistory(parsedHistory);
+        if (JSON.stringify(safeHistory) !== JSON.stringify(parsedHistory)) {
+          localStorage.setItem(key, JSON.stringify(safeHistory));
+          migrated = true;
+        }
+      }
+    } catch (error) {
+      console.warn("Could not complete the legacy local Owner Key migration:", error?.message || error);
+    }
+    if (migrated) {
+      setMessage("Legacy Owner Keys were moved into this browser session and removed from device storage. Download Private JSON Backup before closing this session.");
+    }
+  }, []);
 
   const refreshSavedProjects = () => {
     try {
       const raw = localStorage.getItem("acu-website-projects");
-      const saved = raw ? JSON.parse(raw) : {};
-      const entries = saved && typeof saved === "object" && !Array.isArray(saved)
-        ? Object.entries(saved).map(([name, project]) => ({ name, project }))
-        : [];
+      const parsed = raw ? JSON.parse(raw) : {};
+      const source = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+      const { safe, migrated } = sanitizeLocalProjectMap(source);
+      if (migrated) {
+        localStorage.setItem("acu-website-projects", JSON.stringify(safe));
+        setMessage("Legacy Owner Keys were moved to this browser session and removed from device storage. Download Private JSON Backup before closing this session.");
+      }
+      const entries = Object.entries(safe).map(([name, project]) => ({ name, project }));
       setSavedProjects(entries.sort((a, b) => a.name.localeCompare(b.name)));
     } catch {
       setSavedProjects([]);
@@ -3777,13 +4017,16 @@ export default function WebsiteStudio({ onBack }) {
     const nextName = window.prompt("Enter a new project name:", name)?.trim().slice(0, 80);
     if (!nextName || nextName === name) return;
     try {
-      const saved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      const parsedSaved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      const { safe: saved } = sanitizeLocalProjectMap(parsedSaved);
       if (Object.prototype.hasOwnProperty.call(saved, nextName)) return setMessage("A project with that name already exists.");
       const oldHistoryKey = `acu-website-history-${slugify(name)}`;
       const newHistoryKey = `acu-website-history-${slugify(nextName)}`;
-      const oldHistory = localStorage.getItem(oldHistoryKey);
-      // Copy history before committing the project-list rename. If storage is
-      // full, the original project and its history remain available unchanged.
+      const oldHistoryRaw = localStorage.getItem(oldHistoryKey);
+      const oldHistory = oldHistoryRaw
+        ? JSON.stringify(sanitizeLocalHistory(JSON.parse(oldHistoryRaw)))
+        : "";
+      // Copy sanitized history before committing the project-list rename.
       if (oldHistory) localStorage.setItem(newHistoryKey, oldHistory);
       Object.defineProperty(saved, nextName, { value: saved[name], enumerable: true, configurable: true, writable: true });
       delete saved[name];
@@ -3806,7 +4049,8 @@ export default function WebsiteStudio({ onBack }) {
 
   const duplicateSavedProject = (name) => {
     try {
-      const saved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      const parsedSaved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      const { safe: saved } = sanitizeLocalProjectMap(parsedSaved);
       const original = saved[name];
       if (!original) return;
       let nextName = `${name} Copy`.slice(0, 80);
@@ -3824,10 +4068,11 @@ export default function WebsiteStudio({ onBack }) {
         customDomain: null,
         sharedDomain: null
       }, website);
-      Object.defineProperty(saved, nextName, { value: duplicate, enumerable: true, configurable: true, writable: true });
+      setOwnerCredential(duplicate.projectId, duplicate.ownerKey);
+      Object.defineProperty(saved, nextName, { value: stripOwnerKeyFromPersistedProject(duplicate), enumerable: true, configurable: true, writable: true });
       localStorage.setItem("acu-website-projects", JSON.stringify(saved));
       refreshSavedProjects();
-      setMessage(`Created local copy "${nextName}". Save it to Cloud separately if needed.`);
+      setMessage(`Created local copy "${nextName}". Its new Owner Key is only in this browser session; open it and download a Private JSON Backup before closing.`);
     } catch {
       setMessage("Could not duplicate the local project. Device storage may be full.");
     }
@@ -3836,7 +4081,8 @@ export default function WebsiteStudio({ onBack }) {
   const deleteSavedProject = (name) => {
     if (!window.confirm(`Delete the local saved copy "${name}"? This does not delete its cloud copy or published website.`)) return;
     try {
-      const saved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      const parsedSaved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      const { safe: saved } = sanitizeLocalProjectMap(parsedSaved);
       delete saved[name];
       localStorage.setItem("acu-website-projects", JSON.stringify(saved));
       let historyCleanupWarning = "";
@@ -3862,9 +4108,15 @@ export default function WebsiteStudio({ onBack }) {
           Number.isSafeInteger(entry.version) && entry.version > 0 &&
           entry.project && typeof entry.project === "object" && !Array.isArray(entry.project))
         : [];
-      setVersionHistory(validHistory.slice(-5).reverse());
+      const safeHistory = sanitizeLocalHistory(validHistory);
+      if (Array.isArray(history) && JSON.stringify(safeHistory) !== JSON.stringify(history)) {
+        localStorage.setItem(historyKey, JSON.stringify(safeHistory));
+      }
+      setVersionHistory(safeHistory.slice(-5).reverse());
       if (!Array.isArray(history) || validHistory.length !== history.length) {
         setMessage("Some damaged local version-history entries were skipped. Your current project was not changed.");
+      } else if (safeHistory.some((entry, index) => JSON.stringify(entry) !== JSON.stringify(validHistory[index]))) {
+        setMessage("Legacy Owner Keys were moved to this browser session and removed from local version history. Download a Private JSON Backup before closing.");
       }
     } catch {
       setVersionHistory([]);
@@ -3904,10 +4156,11 @@ export default function WebsiteStudio({ onBack }) {
     try {
       const key = "acu-website-projects";
       const raw = localStorage.getItem(key);
-      const saved = raw ? JSON.parse(raw) : {};
-      if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
+      const parsedSaved = raw ? JSON.parse(raw) : {};
+      if (!parsedSaved || typeof parsedSaved !== "object" || Array.isArray(parsedSaved)) {
         throw new Error("Saved project list is invalid.");
       }
+      const { safe: saved } = sanitizeLocalProjectMap(parsedSaved);
       const alreadyExists = Object.prototype.hasOwnProperty.call(saved, name);
       if (alreadyExists && !window.confirm(`A project named "${name}" already exists. Overwrite its saved version?`)) {
         diagnosticsRef.current?.record("project_save", { area: "projects", outcome: "cancelled", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
@@ -3915,7 +4168,7 @@ export default function WebsiteStudio({ onBack }) {
       }
       const previousVersion = alreadyExists ? saved[name] : website;
       Object.defineProperty(saved, name, {
-        value: website,
+        value: stripOwnerKeyFromPersistedProject(website),
         enumerable: true,
         configurable: true,
         writable: true
@@ -3926,7 +4179,7 @@ export default function WebsiteStudio({ onBack }) {
       try {
         const historyKey = `acu-website-history-${slugify(name)}`;
         const rawHistory = localStorage.getItem(historyKey);
-        const history = rawHistory ? JSON.parse(rawHistory) : [];
+        const history = sanitizeLocalHistory(rawHistory ? JSON.parse(rawHistory) : []);
         const appended = appendLocalVersionSnapshot(history, previousVersion, new Date().toISOString());
         localStorage.setItem(historyKey, JSON.stringify(appended.history));
         historyMessage = appended.skippedCount
@@ -3941,7 +4194,8 @@ export default function WebsiteStudio({ onBack }) {
       diagnosticsRef.current?.record("project_save", { area: "projects", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage((alreadyExists
         ? "Existing project updated on this device. It is not cloud-synced."
-        : "New project saved on this device. It is not cloud-synced.") + historyMessage);
+        : "New project saved on this device. It is not cloud-synced.") +
+        " The Owner Key stays only in this browser session; download a Private JSON Backup before closing." + historyMessage);
     } catch (error) {
       diagnosticsRef.current?.record("project_save", { area: "projects", outcome: "error", reasonCode: error?.name === "QuotaExceededError" ? "quota" : "unknown", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage(error?.name === "QuotaExceededError"
@@ -3998,7 +4252,7 @@ export default function WebsiteStudio({ onBack }) {
   const downloadProjectJSON = () => {
     const startedAt = globalThis.performance?.now?.() ?? Date.now();
     try {
-      const blob = new Blob([serializeWebsiteProjectBackup(website)], { type: "application/json" });
+      const blob = new Blob([serializeWebsiteProjectBackup(getPrivateBackupProject())], { type: "application/json" });
       triggerBlobDownload(blob, `${slugify(website.name)}-PRIVATE-project-backup.json`, {
         documentRef: document,
         urlApi: URL,
@@ -4007,9 +4261,9 @@ export default function WebsiteStudio({ onBack }) {
       });
       diagnosticsRef.current?.record("website_export", { area: "export", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage("Private JSON backup exported. इसमें Owner Key है—इसे public website/ZIP या किसी के साथ share न करें।");
-    } catch {
+    } catch (error) {
       diagnosticsRef.current?.record("website_export", { area: "export", outcome: "error", reasonCode: "unknown", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
-      setMessage("JSON backup export failed. Check available device storage and try again.");
+      setMessage(error.message || "JSON backup export failed. Check available device storage and try again.");
     }
   };
 
@@ -5045,7 +5299,7 @@ export default function WebsiteStudio({ onBack }) {
           <h3 style={{ margin: 0 }}>My Saved Projects</h3>
           <button style={buttonStyle} onClick={() => setShowProjects(false)}>Close</button>
         </div>
-        <p style={{ fontSize: 13 }}>These are saved on this device. Each project can also be saved to Cloud using its private Owner Key.</p>
+        <p style={{ fontSize: 13 }}>These are saved on this device. Owner Keys are kept only in this browser session, never in local storage; download a Private JSON Backup before closing. Each project can also be saved to Cloud after its original Owner Key is verified.</p>
         {savedProjects.length ? savedProjects.map(entry => (
           <div key={entry.name} style={{ padding: 10, marginTop: 8, border: "1px solid #64748b", borderRadius: 9 }}>
             <strong>{entry.name}</strong>
@@ -5372,10 +5626,15 @@ export default function WebsiteStudio({ onBack }) {
           <small style={{ display: "block", marginTop: 4 }}>ऊपर बदलाव लिखें — जैसे नया section जोड़ें, रंग बदलें, Home page सुधारें या Contact page अपडेट करें। AI मौजूदा वेबसाइट को बदलेगा, नई वेबसाइट शुरू नहीं करेगा।</small>
           <button disabled={loading} style={{ ...buttonStyle, width: "100%", marginTop: 8, opacity: loading ? .6 : 1 }}
             onClick={generateCodeWebsite}>{loading ? "Generating..." : "</> Generate HTML / CSS / JS / React Code"}</button>
-          {loading && <div className="ws-generation-status" role="status" aria-live="polite" aria-busy="true">
-            <div className="ws-generation-track"><div className="ws-generation-bar" /></div>
-            <p>AI is generating and validating your website/code. No fixed percentage is shown because generation time depends on the request and provider. Keep this tab open.</p>
-          </div>}
+          {loading && <>
+            <div className="ws-generation-status" role="status" aria-live="polite" aria-busy="true">
+              <div className="ws-generation-track" role="progressbar" aria-label="Website generation progress" aria-valuetext="Generation in progress; no fixed percentage is available">
+                <div className="ws-generation-bar" />
+              </div>
+              <p>AI is generating and validating your website/code. No fixed percentage is shown because generation time depends on the request and provider.</p>
+            </div>
+            <button type="button" style={{ ...buttonStyle, width: "100%", marginTop: 8 }} onClick={cancelGeneration}>Cancel Generation</button>
+          </>}
           {generationError && <div role="alert" style={{ margin: "10px 0", padding: 10, border: "1px solid #b45309", borderRadius: 8 }}>
             <p style={{ margin: "0 0 8px", fontSize: 12 }}>Generation failed. You can retry the same request.</p>
             <button type="button" style={buttonStyle} onClick={() =>

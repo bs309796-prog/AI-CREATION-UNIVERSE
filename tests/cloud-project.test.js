@@ -896,6 +896,7 @@ test("duplicated cloud projects keep independent IDs, Owner Keys, inbox ownershi
     env: { DB: db }
   });
   assert.equal(originalSave.status, 201);
+  const originalOwnerHash = projects.get(PROJECT_ID).owner_key_hash;
 
   const duplicateProject = {
     ...PROJECT,
@@ -923,6 +924,9 @@ test("duplicated cloud projects keep independent IDs, Owner Keys, inbox ownershi
   assert.equal(projects.size, 2);
   assert.equal(projects.get(PROJECT_ID).current_version, 1);
   assert.equal(projects.get(duplicateId).current_version, 1);
+  assert.equal(projects.get(PROJECT_ID).owner_key_hash, originalOwnerHash);
+  assert.notEqual(projects.get(duplicateId).owner_key_hash, originalOwnerHash);
+  assert.notEqual(projects.get(PROJECT_ID).project_id, projects.get(duplicateId).project_id);
   assert.equal(versions.get(PROJECT_ID).length, 1);
   assert.equal(versions.get(duplicateId).length, 1);
   assert.notEqual(contactOwners.get(PROJECT_ID).owner_key_hash, contactOwners.get(duplicateId).owner_key_hash);
@@ -943,29 +947,46 @@ test("duplicated cloud projects keep independent IDs, Owner Keys, inbox ownershi
 });
 
 
-test("cloud save batch failure rolls back project, inbox owner and version snapshot together", async () => {
-  const { db, projects, versions, contactOwners } = makeDatabase();
-  const first = await onRequestPost({
-    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
-    env: { DB: db }
-  });
-  assert.equal(first.status, 201);
+test("cloud save creation batch failures roll back project, inbox owner and version records at every transaction boundary", async () => {
+  for (const failBatchAt of [1, 2, 3]) {
+    const { db, projects, versions, contactOwners } = makeDatabase();
+    db.failBatchAt = failBatchAt;
+    const failed = await onRequestPost({
+      request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+      env: { DB: db }
+    });
+    assert.equal(failed.status, 500, `create batch failure at statement ${failBatchAt}`);
+    assert.equal(projects.has(PROJECT_ID), false, `project row rolled back at statement ${failBatchAt}`);
+    assert.equal(contactOwners.has(PROJECT_ID), false, `inbox owner rolled back at statement ${failBatchAt}`);
+    assert.equal(versions.has(PROJECT_ID), false, `version rows rolled back at statement ${failBatchAt}`);
+  }
+});
 
-  const beforeProject = structuredClone(projects.get(PROJECT_ID));
-  const beforeVersion = structuredClone(versions.get(PROJECT_ID));
-  const beforeOwner = structuredClone(contactOwners.get(PROJECT_ID));
+test("cloud save update batch failures roll back project, inbox owner and version snapshot at every transaction boundary", async () => {
+  for (const failBatchAt of [1, 2, 3]) {
+    const { db, projects, versions, contactOwners } = makeDatabase();
+    const first = await onRequestPost({
+      request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: PROJECT }),
+      env: { DB: db }
+    });
+    assert.equal(first.status, 201);
 
-  db.failBatchAt = 1;
-  const changedProject = { ...PROJECT, name: "Partially Updated Site" };
-  const failed = await onRequestPost({
-    request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: changedProject }),
-    env: { DB: db }
-  });
+    const beforeProject = structuredClone(projects.get(PROJECT_ID));
+    const beforeVersions = structuredClone(versions.get(PROJECT_ID));
+    const beforeOwner = structuredClone(contactOwners.get(PROJECT_ID));
+    db.failBatchAt = failBatchAt;
 
-  assert.equal(failed.status, 500);
-  assert.deepEqual(projects.get(PROJECT_ID), beforeProject);
-  assert.deepEqual(versions.get(PROJECT_ID), beforeVersion);
-  assert.deepEqual(contactOwners.get(PROJECT_ID), beforeOwner);
+    const changedProject = { ...PROJECT, name: "Partially Updated Site" };
+    const failed = await onRequestPost({
+      request: makeRequest({ action: "save", projectId: PROJECT_ID, ownerKey: OWNER_KEY, project: changedProject }),
+      env: { DB: db }
+    });
+
+    assert.equal(failed.status, 500, `update batch failure at statement ${failBatchAt}`);
+    assert.deepEqual(projects.get(PROJECT_ID), beforeProject);
+    assert.deepEqual(versions.get(PROJECT_ID), beforeVersions);
+    assert.deepEqual(contactOwners.get(PROJECT_ID), beforeOwner);
+  }
 });
 
 test("cloud restore batch failure rolls back project, inbox owner and version snapshot together", async () => {
@@ -1207,4 +1228,25 @@ test("cloud lifecycle rename, history, restore and delete require the matching p
   assert.equal(restored.status, 200);
   assert.equal((await restored.json()).version, 3);
   assert.equal(projects.get(PROJECT_ID).current_version, 3);
+});
+
+
+test("isolated backup restore drill preserves project identity and Owner Key while restoring a snapshot as a new version",async()=>{
+ const {db,projects,versions}=makeDatabase();
+ const first={...PROJECT,name:"Restore drill original"};
+ const second={...PROJECT,name:"Restore drill newer"};
+ const firstSave=await onRequestPost({request:makeRequest({action:"save",projectId:PROJECT_ID,ownerKey:OWNER_KEY,project:first}),env:{DB:db}});
+ const secondSave=await onRequestPost({request:makeRequest({action:"save",projectId:PROJECT_ID,ownerKey:OWNER_KEY,project:second}),env:{DB:db}});
+ assert.equal(firstSave.status,201);assert.equal(secondSave.status,200);
+ const originalOwnerHash=projects.get(PROJECT_ID).owner_key_hash;
+ const response=await onRequestPost({request:makeRequest({action:"restore",projectId:PROJECT_ID,ownerKey:OWNER_KEY,version:1}),env:{DB:db}});
+ const data=await response.json();
+ assert.equal(response.status,200);assert.equal(data.version,3);assert.equal(data.restoredFrom,1);
+ assert.equal(data.project.name,"Restore drill original");
+ assert.equal(data.project.ownerKey,undefined);
+ assert.equal(JSON.stringify(data).includes(OWNER_KEY),false);
+ assert.equal(projects.get(PROJECT_ID).owner_key_hash,originalOwnerHash);
+ assert.equal(projects.get(PROJECT_ID).current_version,3);
+ assert.equal(JSON.parse(projects.get(PROJECT_ID).project_json).name,"Restore drill original");
+ assert.deepEqual(versions.get(PROJECT_ID).map(item=>item.version),[1,2,3]);
 });

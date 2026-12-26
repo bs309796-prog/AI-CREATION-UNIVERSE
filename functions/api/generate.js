@@ -1,4 +1,5 @@
 import { getPlatformUser } from "./_platform-auth.js";
+import { createAIProviderRequest, resolveAIProviderConfig } from "./_ai-provider-contract.js";
 
 import { consumeGenerationQuota, refundGenerationCredit } from "./_generation-quota.js";
 import { previewDatabaseIsolated, previewDatabaseIsolationError } from "./_contact.js";
@@ -61,6 +62,7 @@ async function readRequestBody(request, maxBytes = 64 * 1024) {
 }
 
 function safeWebsiteLink(value) {
+  if (typeof value !== "string" || value.length > 2048) return "";
   const candidate = cleanText(value, "", 2048);
   if (!candidate || candidate.includes(String.fromCharCode(92)) ||
       /[\u0000-\u001f\u007f]/.test(candidate) || candidate.startsWith("//")) return "";
@@ -89,6 +91,7 @@ function safeWebsiteLink(value) {
 }
 
 function safeImageUrl(value) {
+  if (typeof value !== "string" || value.length > 1500) return "";
   const candidate = cleanText(value, "", 1500);
   if (!candidate) return "";
   try {
@@ -107,7 +110,7 @@ function validColor(value, fallback) {
     : fallback;
 }
 
-function validFont(value, customFontNames = []) {
+function validFont(value, customFontNames = [], fallback = "Arial, sans-serif") {
   const allowed = [
     "Arial, sans-serif",
     "Georgia, serif",
@@ -116,7 +119,7 @@ function validFont(value, customFontNames = []) {
   ];
   if (allowed.includes(value)) return value;
   const customMatch = customFontNames.some(name => value === `"${name}", sans-serif`);
-  return customMatch ? value : "Arial, sans-serif";
+  return customMatch ? value : fallback;
 }
 
 function parseAIJSON(text) {
@@ -158,18 +161,23 @@ function safeRevisionId(value, usedIds) {
   return id;
 }
 
-function buildWebsiteSchema(data, preserveIds = false, customFontNames = []) {
+function buildWebsiteSchema(data, preserveIds = false, customFontNames = [], revisionDefaults = null) {
   if (!data || typeof data !== "object" || Array.isArray(data)) {
     throw new Error("AI returned an invalid website structure.");
   }
 
-  const defaultTheme = {
+  const baseTheme = {
     background: "#ffffff",
     surface: "#f3f4f6",
     text: "#172033",
     accent: "#6c5ce7",
     font: "Arial, sans-serif"
   };
+  const defaultTheme = preserveIds && revisionDefaults?.theme
+    ? { ...baseTheme, ...revisionDefaults.theme }
+    : baseTheme;
+  const defaultSeo = preserveIds && revisionDefaults?.seo ? revisionDefaults.seo : {};
+  const hasOwn = (value, key) => Object.prototype.hasOwnProperty.call(value || {}, key);
 
   const rawPages = Array.isArray(data.pages)
     ? data.pages.filter(page => page && typeof page === "object" && !Array.isArray(page))
@@ -178,98 +186,151 @@ function buildWebsiteSchema(data, preserveIds = false, customFontNames = []) {
   const usedRevisionIds = new Set();
 
   const pages = rawPages.slice(0, 8).map((page, pageIndex) => {
+    const previousPage = preserveIds
+      ? revisionDefaults?.pages?.find(previous =>
+          (page.id && previous.id === page.id) || (page.slug && previous.slug === page.slug)
+        ) || revisionDefaults?.pages?.[pageIndex] || {}
+      : {};
     const rawSections = Array.isArray(page.sections)
       ? page.sections.filter(section => section && typeof section === "object" && !Array.isArray(section))
-      : [];
+      : (preserveIds && Array.isArray(previousPage.sections) ? previousPage.sections : []);
 
-    const sections = rawSections.slice(0, 20).map(section => {
+    const sections = rawSections.slice(0, 20).map((section, sectionIndex) => {
+      const previousSection = preserveIds
+        ? previousPage.sections?.find(previous => section.id && previous.id === section.id) ||
+          previousPage.sections?.find(previous =>
+            section.title &&
+            previous.type === section.type &&
+            String(previous.title || "").trim().toLowerCase() === String(section.title || "").trim().toLowerCase()
+          ) ||
+          previousPage.sections?.[sectionIndex] ||
+          {}
+        : {};
       const type = SECTION_TYPES.includes(section.type)
         ? section.type
-        : "about";
+        : (preserveIds && previousSection.type ? previousSection.type : "about");
+      const normalizedSection = preserveIds ? { ...previousSection } : {};
 
-      const normalizedSection = {
-        id: preserveIds ? safeRevisionId(section.id, usedRevisionIds) : crypto.randomUUID(),
-        type,
-        title: cleanText(section.title, "Section", 150),
-        subtitle: cleanText(section.subtitle, "", 500),
-        content: cleanText(section.content, "", 3000),
-        buttonText: cleanText(section.buttonText, "", 80),
-        buttonUrl: safeWebsiteLink(section.buttonUrl),
-        image: safeImageUrl(section.image),
-        iconImage: safeImageUrl(section.iconImage),
-        heroBackgroundImage: safeImageUrl(section.heroBackgroundImage),
-        items: Array.isArray(section.items)
+      normalizedSection.id = preserveIds
+        ? safeRevisionId(section.id || previousSection.id, usedRevisionIds)
+        : crypto.randomUUID();
+      normalizedSection.type = type;
+
+      if (!preserveIds || hasOwn(section, "title")) {
+        normalizedSection.title = cleanText(section.title, previousSection.title || "Section", 150);
+      } else if (!normalizedSection.title) {
+        normalizedSection.title = "Section";
+      }
+      if (!preserveIds || hasOwn(section, "subtitle")) {
+        normalizedSection.subtitle = cleanText(section.subtitle, previousSection.subtitle || "", 500);
+      }
+      if (!preserveIds || hasOwn(section, "content")) {
+        normalizedSection.content = cleanText(section.content, previousSection.content || "", 3000);
+      }
+      if (!preserveIds || hasOwn(section, "buttonText")) {
+        normalizedSection.buttonText = cleanText(section.buttonText, previousSection.buttonText || "", 80);
+      }
+      if (!preserveIds || hasOwn(section, "buttonUrl")) {
+        const safeLink = safeWebsiteLink(section.buttonUrl);
+        normalizedSection.buttonUrl = safeLink ||
+          (section.buttonUrl === "" ? "" : (previousSection.buttonUrl || ""));
+      }
+      if (!preserveIds || hasOwn(section, "image")) {
+        normalizedSection.image = safeImageUrl(section.image) || (previousSection.image || "");
+      }
+      if (!preserveIds || hasOwn(section, "iconImage")) {
+        normalizedSection.iconImage = safeImageUrl(section.iconImage) || (previousSection.iconImage || "");
+      }
+      if (!preserveIds || hasOwn(section, "heroBackgroundImage")) {
+        normalizedSection.heroBackgroundImage = safeImageUrl(section.heroBackgroundImage) || (previousSection.heroBackgroundImage || "");
+      }
+      if (!preserveIds || hasOwn(section, "items")) {
+        normalizedSection.items = Array.isArray(section.items)
           ? section.items.slice(0, 12)
               .filter(item => typeof item === "string" || typeof item === "number")
               .map(item => cleanText(String(item), "", 300))
-          : []
-      };
-      if (preserveIds && typeof section.imageAlt === "string") {
-        normalizedSection.imageAlt = cleanText(section.imageAlt, "", 300);
+          : [];
+      } else if (!Array.isArray(normalizedSection.items)) {
+        normalizedSection.items = [];
       }
+
       if (preserveIds) {
-        normalizedSection.cornerRadius = Number.isFinite(Number(section.cornerRadius))
-          ? Math.min(40, Math.max(0, Math.round(Number(section.cornerRadius))))
-          : 0;
-        normalizedSection.shadow = ["none", "soft", "lifted"].includes(section.shadow) ? section.shadow : "none";
-        normalizedSection.heroOverlayOpacity = Number.isFinite(Number(section.heroOverlayOpacity))
-          ? Math.min(90, Math.max(0, Math.round(Number(section.heroOverlayOpacity))))
-          : 62;
-        normalizedSection.heroBackgroundPosition = ["center", "center top", "center bottom", "left center", "right center", "left top", "right top", "left bottom", "right bottom"].includes(section.heroBackgroundPosition)
-          ? section.heroBackgroundPosition
-          : "center";
+        if (hasOwn(section, "imageAlt")) normalizedSection.imageAlt = cleanText(section.imageAlt, "", 300);
+        if (hasOwn(section, "cornerRadius") && Number.isFinite(Number(section.cornerRadius))) {
+          normalizedSection.cornerRadius = Math.min(40, Math.max(0, Math.round(Number(section.cornerRadius))));
+        }
+        if (hasOwn(section, "shadow") && ["none", "soft", "lifted"].includes(section.shadow)) {
+          normalizedSection.shadow = section.shadow;
+        }
+        if (hasOwn(section, "heroOverlayOpacity") && Number.isFinite(Number(section.heroOverlayOpacity))) {
+          normalizedSection.heroOverlayOpacity = Math.min(90, Math.max(0, Math.round(Number(section.heroOverlayOpacity))));
+        }
+        if (hasOwn(section, "heroBackgroundPosition") && ["center", "center top", "center bottom", "left center", "right center", "left top", "right top", "left bottom", "right bottom"].includes(section.heroBackgroundPosition)) {
+          normalizedSection.heroBackgroundPosition = section.heroBackgroundPosition;
+        }
+        if (hasOwn(section, "removeImage")) normalizedSection.removeImage = section.removeImage === true;
+        if (hasOwn(section, "removeHeroBackgroundImage")) normalizedSection.removeHeroBackgroundImage = section.removeHeroBackgroundImage === true;
+        if (hasOwn(section, "removeIconImage")) normalizedSection.removeIconImage = section.removeIconImage === true;
+        if (hasOwn(section, "backgroundColor") && /^#[0-9a-fA-F]{6}$/.test(String(section.backgroundColor || ""))) {
+          normalizedSection.backgroundColor = section.backgroundColor;
+        }
+        if (hasOwn(section, "textColor") && /^#[0-9a-fA-F]{6}$/.test(String(section.textColor || ""))) {
+          normalizedSection.textColor = section.textColor;
+        }
+        if (hasOwn(section, "textAlign") && ["left", "center", "right"].includes(section.textAlign)) {
+          normalizedSection.textAlign = section.textAlign;
+        }
+        if (hasOwn(section, "paddingY") && section.paddingY !== null && section.paddingY !== "" && Number.isFinite(Number(section.paddingY))) {
+          const paddingY = Number(section.paddingY);
+          normalizedSection.paddingY = Math.min(160, Math.max(24, Math.round(paddingY)));
+        }
       }
-      if (preserveIds) {
-        normalizedSection.removeImage = section.removeImage === true;
-        normalizedSection.removeHeroBackgroundImage = section.removeHeroBackgroundImage === true;
-        normalizedSection.removeIconImage = section.removeIconImage === true;
-      }
-      if (preserveIds && /^#[0-9a-fA-F]{6}$/.test(String(section.backgroundColor || ""))) {
-        normalizedSection.backgroundColor = section.backgroundColor;
-      }
-      if (preserveIds && /^#[0-9a-fA-F]{6}$/.test(String(section.textColor || ""))) {
-        normalizedSection.textColor = section.textColor;
-      }
-      if (preserveIds && ["left", "center", "right"].includes(section.textAlign)) {
-        normalizedSection.textAlign = section.textAlign;
-      }
-      if (preserveIds && section.paddingY !== null && section.paddingY !== "" && Number.isFinite(Number(section.paddingY))) {
-        const paddingY = Number(section.paddingY);
-        normalizedSection.paddingY = Math.min(160, Math.max(24, Math.round(paddingY)));
-      }
+
       return normalizedSection;
     });
 
-    const title = cleanText(page.title, `Page ${pageIndex + 1}`, 100);
-
-    let slug = pageIndex === 0 ? "index" : slugify(page.slug || title);
-    if (pageIndex > 0 && slug === "index") slug = "page";
+    const title = cleanText(page.title, previousPage.title || `Page ${pageIndex + 1}`, 100);
+    let slug = preserveIds
+      ? slugify(page.slug || previousPage.slug || title)
+      : (pageIndex === 0 ? "index" : slugify(page.slug || title));
+    if (!preserveIds && pageIndex > 0 && slug === "index") slug = "page";
     const baseSlug = slug;
     let suffix = 2;
     while (usedSlugs.has(slug)) slug = baseSlug + "-" + suffix++;
     usedSlugs.add(slug);
 
     const normalizedPage = {
-      id: preserveIds ? safeRevisionId(page.id, usedRevisionIds) : crypto.randomUUID(),
+      id: preserveIds ? safeRevisionId(page.id || previousPage.id, usedRevisionIds) : crypto.randomUUID(),
       title,
       slug,
       sections
     };
-    if (Object.prototype.hasOwnProperty.call(page, "seoTitle")) {
+    if (hasOwn(page, "seoTitle")) {
       normalizedPage.seoTitle = cleanText(page.seoTitle, "", 150);
+    } else if (preserveIds && previousPage.seoTitle) {
+      normalizedPage.seoTitle = cleanText(previousPage.seoTitle, "", 150);
     }
-    if (Object.prototype.hasOwnProperty.call(page, "seoDescription")) {
+    if (hasOwn(page, "seoDescription")) {
       normalizedPage.seoDescription = cleanText(page.seoDescription, "", 300);
+    } else if (preserveIds && previousPage.seoDescription) {
+      normalizedPage.seoDescription = cleanText(previousPage.seoDescription, "", 300);
     }
     if (preserveIds) {
-      normalizedPage.socialImageUrl = safeImageUrl(page.socialImageUrl);
-      normalizedPage.noIndex = page.noIndex === true;
+      normalizedPage.socialImageUrl = hasOwn(page, "socialImageUrl")
+        ? safeImageUrl(page.socialImageUrl)
+        : safeImageUrl(previousPage.socialImageUrl);
+      normalizedPage.noIndex = hasOwn(page, "noIndex")
+        ? page.noIndex === true
+        : previousPage.noIndex === true;
     }
     return normalizedPage;
   });
 
   if (!pages.length) {
     throw new Error("AI did not create any website pages.");
+  }
+  if (!preserveIds && pages.every(page => page.sections.length === 0)) {
+    throw new Error("AI did not create any usable website sections.");
   }
 
   const theme = data.theme && typeof data.theme === "object" && !Array.isArray(data.theme)
@@ -280,40 +341,43 @@ function buildWebsiteSchema(data, preserveIds = false, customFontNames = []) {
     : {};
 
   return {
-    name: cleanText(data.name, "My Website", 100),
+    name: cleanText(data.name, preserveIds ? (revisionDefaults?.name || "My Website") : "My Website", 100),
     theme: {
       background: validColor(theme.background, defaultTheme.background),
       surface: validColor(theme.surface, defaultTheme.surface),
       text: validColor(theme.text, defaultTheme.text),
       accent: validColor(theme.accent, defaultTheme.accent),
-      font: validFont(theme.font, preserveIds ? customFontNames : [])
+      font: validFont(theme.font, preserveIds ? customFontNames : [], defaultTheme.font)
     },
     seo: {
-      title: cleanText(seo.title, data.name || "My Website", 150),
-      description: cleanText(seo.description, "", 300),
-      ...(preserveIds ? { faviconUrl: safeImageUrl(seo.faviconUrl), language: normalizeWebsiteLanguage(seo.language) } : { language: "en" })
+      title: cleanText(seo.title, defaultSeo.title || data.name || "My Website", 150),
+      description: cleanText(seo.description, defaultSeo.description || "", 300),
+      ...(preserveIds ? {
+        faviconUrl: hasOwn(seo, "faviconUrl") ? safeImageUrl(seo.faviconUrl) : safeImageUrl(defaultSeo.faviconUrl),
+        language: normalizeWebsiteLanguage(hasOwn(seo, "language") ? seo.language : defaultSeo.language)
+      } : { language: "en" })
     },
     pages
   };
 }
 
-async function callGemini(apiKey, prompt, env, maxOutputTokens = 8192) {
-  const model = cleanText(
-    env.GEMINI_MODEL,
-    "gemini-3.5-flash-lite",
-    100
-  );
-
+async function callGemini(apiKey, providerRequest) {
+  const { model, prompt, maxOutputTokens, signal: requestSignal } = providerRequest;
   const endpoint =
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 45000);
-  let response;
-  let result;
+  let timedOut = false;
+  const abortFromRequest = () => controller.abort();
+  if (requestSignal?.aborted) controller.abort();
+  else requestSignal?.addEventListener("abort", abortFromRequest, { once: true });
+  const timeoutId = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, 45000);
 
   try {
-    response = await fetch(endpoint, {
+    const response = await fetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -327,57 +391,74 @@ async function callGemini(apiKey, prompt, env, maxOutputTokens = 8192) {
         }],
         generationConfig: {
           temperature: 0.7,
-          responseMimeType: "application/json",
+          responseMimeType: providerRequest.responseFormat === "json" ? "application/json" : "text/plain",
           maxOutputTokens
         }
       })
     });
+
+    let result;
+    try {
+      result = await response.json();
+    } catch {
+      if (requestSignal?.aborted) {
+        const cancelled = new Error("Generation cancelled by client.");
+        cancelled.name = "AbortError";
+        throw cancelled;
+      }
+      throw new Error("AI provider returned an invalid response. Please try again.");
+    }
+
+    if (!response.ok) {
+      const providerMessage = cleanText(result?.error?.message, "", 300);
+      const safeMessage = providerMessage && apiKey
+        ? providerMessage.split(apiKey).join("[redacted]")
+        : providerMessage;
+      throw new Error(safeMessage || `AI provider request failed (${response.status}).`);
+    }
+
+    const text = result?.candidates?.[0]?.content?.parts
+      ?.map(part => part.text || "")
+      .join("");
+
+    if (!text) {
+      const reason = result?.candidates?.[0]?.finishReason;
+      throw new Error(
+        reason
+          ? `AI did not return usable content. Finish reason: ${reason}`
+          : "AI provider returned an empty response."
+      );
+    }
+
+    return parseAIJSON(text);
   } catch (error) {
-    if (error?.name === "AbortError") {
+    if (requestSignal?.aborted) {
+      const cancelled = new Error("Generation cancelled by client.");
+      cancelled.name = "AbortError";
+      throw cancelled;
+    }
+    if (timedOut || error?.name === "AbortError") {
       throw new Error("AI request timed out after 45 seconds. Please try again.");
     }
     throw error;
   } finally {
     clearTimeout(timeoutId);
+    requestSignal?.removeEventListener("abort", abortFromRequest);
   }
-
-  try {
-    result = await response.json();
-  } catch {
-    throw new Error("AI provider returned an invalid response. Please try again.");
-  }
-
-  if (!response.ok) {
-    const message = result?.error?.message ||
-      `Gemini API request failed (${response.status}).`;
-    throw new Error(message);
-  }
-
-  const text = result?.candidates?.[0]?.content?.parts
-    ?.map(part => part.text || "")
-    .join("");
-
-  if (!text) {
-    const reason = result?.candidates?.[0]?.finishReason;
-    throw new Error(
-      reason
-        ? `AI did not return usable content. Finish reason: ${reason}`
-        : "Gemini returned an empty response."
-    );
-  }
-
-  return parseAIJSON(text);
 }
 
-// Provider-neutral boundary for Website Studio generation.
-// Gemini is the currently configured adapter; future providers can implement
-// this same contract without changing quota, prompt, or response-normalization logic.
-async function callAIProvider({ provider, apiKey, prompt, env, maxOutputTokens }) {
-  switch (provider) {
+async function callAIProvider({ providerConfig, prompt, maxOutputTokens, signal }) {
+  const providerRequest = createAIProviderRequest({
+    prompt,
+    model: providerConfig.model,
+    maxOutputTokens,
+    signal
+  });
+  switch (providerConfig.provider) {
     case "gemini":
-      return callGemini(apiKey, prompt, env, maxOutputTokens);
+      return callGemini(providerConfig.apiKey, providerRequest);
     default:
-      throw new Error(`Website AI provider "${provider}" is not implemented yet.`);
+      throw new Error(`Website AI provider "${providerConfig.provider}" is not implemented yet.`);
   }
 }
 
@@ -537,6 +618,48 @@ EDITING RULES:
 `;
 }
 
+
+function buildSelectionRevisionPrompt(userIdea, revisionSource, selectionTarget) {
+  const isSection = selectionTarget.scope === "section";
+  const selectedContext = isSection
+    ? {
+        page: {
+          title: selectionTarget.page.title,
+          slug: selectionTarget.page.slug
+        },
+        section: selectionTarget.section
+      }
+    : { page: selectionTarget.page };
+
+  return `
+You are editing only one selected target inside an existing visual website builder.
+
+USER REQUEST:
+${userIdea}
+
+SCOPE:
+${selectionTarget.scope === "section" ? "Only the selected section" : "Only the selected page"}.
+
+SITE DESIGN CONTEXT:
+${JSON.stringify({ theme: revisionSource.theme, seo: revisionSource.seo })}
+
+SELECTED CURRENT CONTENT:
+${JSON.stringify(selectedContext)}
+
+Return ONLY a valid JSON object with exactly one top-level key:
+- For section scope: {"section": { ...the updated selected section... }}
+- For page scope: {"page": { ...the updated selected page... }}
+
+RULES:
+1. Edit only the selected target. Do not return or rewrite unrelated pages or sections.
+2. Preserve the selected page ID, section ID, slug and all existing settings unless the user's request explicitly changes them.
+3. Omit fields that do not need to change. The server merges omitted fields from the existing selected target.
+4. Do not include Website ID, Owner Key, published URL, custom domain, account identity, provider credentials or hosting identity.
+5. Keep URLs safe and use only HTTPS for remote images. Do not invent tracking pixels or external scripts.
+6. Do not return Markdown, code fences, commentary or multiple alternatives.
+`;
+}
+
 function buildCodeWebsitePrompt(userIdea) {
   return `
 You are an expert web developer. Create production-quality website source code from this idea:
@@ -607,16 +730,15 @@ export async function onRequestPost({ request, env }) {
     }
   };
   try {
-    const provider = cleanText(env.WEBSITE_AI_PROVIDER, "gemini", 32).toLowerCase();
-    const apiKey = provider === "gemini" ? env.GEMINI_API_KEY : "";
-
-    if (!apiKey) {
+    const providerConfig = resolveAIProviderConfig(env);
+    if (!providerConfig.supported) {
       return jsonError(
-        provider === "gemini"
-          ? "GEMINI_API_KEY is missing. Add it in Cloudflare environment variables."
-          : `Website AI provider "${provider}" is not configured. Gemini is the currently available provider.`,
+        `Website AI provider "${providerConfig.provider}" is not supported. Gemini is currently the only implemented provider.`,
         503
       );
+    }
+    if (!providerConfig.configured) {
+      return jsonError("GEMINI_API_KEY is missing. Add it in the isolated Preview environment variables.", 503);
     }
 
     const parsedBody = await readRequestBody(request);
@@ -633,14 +755,14 @@ export async function onRequestPost({ request, env }) {
       return jsonError("Request body must be a JSON object.", 400);
     }
 
-    const userIdea = cleanText(
-      body.prompt || body.idea,
-      "",
-      5000
-    );
+    const rawIdea = body.prompt || body.idea;
+    const userIdea = typeof rawIdea === "string" ? rawIdea.trim() : "";
 
     if (!userIdea) {
       return jsonError("Please enter your website idea.", 400);
+    }
+    if (Array.from(userIdea).length > 5000) {
+      return jsonError("Website idea must be 5,000 characters or fewer.", 413);
     }
 
     try { platformUser = await getPlatformUser(request, env); }
@@ -651,25 +773,28 @@ export async function onRequestPost({ request, env }) {
     const fullWebsiteMode = body.mode === "fullWebsite";
     const fullCodeMode = body.mode === "fullCode";
     const reviseWebsiteMode = body.mode === "reviseWebsite";
+    const reviseSelectionMode = body.mode === "reviseSelection";
     let revisionSource = null;
+    let selectionTarget = null;
 
-    if (reviseWebsiteMode) {
+    if (reviseWebsiteMode || reviseSelectionMode) {
       const input = body.website;
       if (!input || typeof input !== "object" || Array.isArray(input) ||
           !Array.isArray(input.pages) || input.pages.length < 1 || input.pages.length > 8) {
         return jsonError("A valid current website with 1–8 pages is required for AI editing.", 400);
       }
+      const revisionCustomFontNames = Array.isArray(input.customFontNames)
+        ? input.customFontNames.slice(0, 4).map(name => cleanText(name, "", 48).replace(/[^A-Za-z0-9 _-]/g, "").trim())
+        : [];
       revisionSource = {
         name: cleanText(input.name, "My Website", 100),
-        customFontNames: Array.isArray(input.customFontNames)
-          ? input.customFontNames.slice(0, 4).map(name => cleanText(name, "", 48).replace(/[^A-Za-z0-9 _-]/g, "").trim())
-          : [],
+        customFontNames: revisionCustomFontNames,
         theme: input.theme && typeof input.theme === "object" ? {
           background: validColor(input.theme.background, "#ffffff"),
           surface: validColor(input.theme.surface, "#f3f4f6"),
           text: validColor(input.theme.text, "#172033"),
           accent: validColor(input.theme.accent, "#6c5ce7"),
-          font: validFont(input.theme.font)
+          font: validFont(input.theme.font, revisionCustomFontNames)
         } : {},
         seo: input.seo && typeof input.seo === "object" ? {
           title: cleanText(input.seo.title, "", 150),
@@ -715,11 +840,31 @@ export async function onRequestPost({ request, env }) {
       if (JSON.stringify(revisionSource).length > 42000) {
         return jsonError("The current website is too large for an AI revision request. Reduce its content or images and try again.", 413);
       }
+      if (reviseSelectionMode) {
+        const selection = body.selection;
+        const scope = selection?.scope;
+        const pageId = cleanText(selection?.pageId, "", 80);
+        const sectionId = cleanText(selection?.sectionId, "", 80);
+        if (!["page", "section"].includes(scope) || !pageId || (scope === "section" && !sectionId)) {
+          return jsonError("Choose a valid page or section before requesting an AI edit.", 400);
+        }
+        const page = revisionSource.pages.find(candidate => candidate.id === pageId);
+        if (!page) return jsonError("The selected page no longer exists. Refresh the editor and try again.", 404);
+        if (scope === "section") {
+          const section = page.sections.find(candidate => candidate.id === sectionId);
+          if (!section) return jsonError("The selected section no longer exists. Refresh the editor and try again.", 404);
+          selectionTarget = { scope, page, section };
+        } else {
+          selectionTarget = { scope, page };
+        }
+      }
     }
 
-    const prompt = reviseWebsiteMode
-      ? buildWebsiteRevisionPrompt(userIdea, revisionSource)
-      : fullWebsiteMode
+    const prompt = reviseSelectionMode
+      ? buildSelectionRevisionPrompt(userIdea, revisionSource, selectionTarget)
+      : reviseWebsiteMode
+        ? buildWebsiteRevisionPrompt(userIdea, revisionSource)
+        : fullWebsiteMode
         ? buildFullWebsitePrompt(userIdea)
         : fullCodeMode
           ? buildCodeWebsitePrompt(userIdea)
@@ -765,24 +910,31 @@ export async function onRequestPost({ request, env }) {
     };
 
     const aiData = await callAIProvider({
-      provider,
-      apiKey,
+      providerConfig,
       prompt,
-      env,
-      maxOutputTokens: fullWebsiteMode || fullCodeMode || reviseWebsiteMode ? 16384 : 2048
+      maxOutputTokens: fullWebsiteMode || fullCodeMode || reviseWebsiteMode || reviseSelectionMode ? 16384 : 2048,
+      signal: request.signal
     });
 
     if (fullCodeMode) {
-      const customCode = {
-        html: cleanText(aiData.html, "", 100000),
-        css: cleanText(aiData.css, "", 100000),
-        js: cleanText(aiData.js, "", 50000),
-        react: cleanText(aiData.react, "", 100000)
-      };
-      if (!customCode.html || !customCode.css || !customCode.js || !customCode.react) {
-        await refundReservedCredit();
-        return jsonError("AI returned incomplete website source code. Please try again.", 502);
+      const sourceLimits = { html: 100000, css: 100000, js: 50000, react: 100000 };
+      for (const [field, limit] of Object.entries(sourceLimits)) {
+        const value = aiData?.[field];
+        if (typeof value !== "string" || !value.trim()) {
+          await refundReservedCredit();
+          return jsonError("AI returned incomplete website source code. Please try again.", 502);
+        }
+        if (value.length > limit) {
+          await refundReservedCredit();
+          return jsonError(`AI returned oversized ${field.toUpperCase()} source code. Please try again.`, 502);
+        }
       }
+      const customCode = {
+        html: aiData.html,
+        css: aiData.css,
+        js: aiData.js,
+        react: aiData.react
+      };
       return Response.json({
         success: true,
         mode: "fullCode",
@@ -791,10 +943,84 @@ export async function onRequestPost({ request, env }) {
       });
     }
 
+    if (reviseSelectionMode) {
+      try {
+        let patchValue;
+        if (selectionTarget.scope === "section") {
+          if (!aiData?.section || typeof aiData.section !== "object" || Array.isArray(aiData.section)) {
+            throw new Error("AI returned an invalid selected-section edit.");
+          }
+          const mergedSection = {
+            ...selectionTarget.section,
+            ...aiData.section,
+            id: selectionTarget.section.id
+          };
+          const normalized = buildWebsiteSchema({
+            name: revisionSource.name,
+            theme: revisionSource.theme,
+            seo: revisionSource.seo,
+            pages: [{ ...selectionTarget.page, sections: [mergedSection] }]
+          }, true, revisionSource.customFontNames, {
+            ...revisionSource,
+            pages: [selectionTarget.page]
+          });
+          patchValue = normalized.pages[0].sections.find(section => section.id === selectionTarget.section.id);
+        } else {
+          if (!aiData?.page || typeof aiData.page !== "object" || Array.isArray(aiData.page)) {
+            throw new Error("AI returned an invalid selected-page edit.");
+          }
+          const mergedPage = {
+            ...selectionTarget.page,
+            ...aiData.page,
+            id: selectionTarget.page.id
+          };
+          if (Array.isArray(aiData.page.sections)) {
+            const usedSectionIds = new Set();
+            const returnedSections = aiData.page.sections.slice(0, 20).map((section, sectionIndex) => {
+              const previous = selectionTarget.page.sections.find(candidate => candidate.id === section?.id) ||
+                selectionTarget.page.sections[sectionIndex];
+              if (previous?.id) usedSectionIds.add(previous.id);
+              return { ...(previous || {}), ...(section || {}), ...(previous?.id ? { id: previous.id } : {}) };
+            });
+            const untouchedSections = selectionTarget.page.sections.filter(section => !usedSectionIds.has(section.id));
+            mergedPage.sections = [...returnedSections, ...untouchedSections].slice(0, 20);
+          } else {
+            mergedPage.sections = selectionTarget.page.sections;
+          }
+          const normalized = buildWebsiteSchema({
+            name: revisionSource.name,
+            theme: revisionSource.theme,
+            seo: revisionSource.seo,
+            pages: [mergedPage]
+          }, true, revisionSource.customFontNames, {
+            ...revisionSource,
+            pages: [selectionTarget.page]
+          });
+          patchValue = { ...normalized.pages[0], slug: slugify(mergedPage.slug || mergedPage.title) };
+        }
+
+        if (!patchValue) throw new Error("AI did not return a usable edit for the selected target.");
+        return Response.json({
+          success: true,
+          mode: "reviseSelection",
+          patch: {
+            scope: selectionTarget.scope,
+            pageId: selectionTarget.page.id,
+            ...(selectionTarget.scope === "section" ? { sectionId: selectionTarget.section.id } : {}),
+            value: patchValue
+          },
+          usage
+        });
+      } catch (error) {
+        await refundReservedCredit();
+        return jsonError(error?.message || "AI returned an invalid selected edit. Please try again.", 502);
+      }
+    }
+
     if (fullWebsiteMode || reviseWebsiteMode) {
       let website;
       try {
-        website = buildWebsiteSchema(aiData, reviseWebsiteMode, revisionSource?.customFontNames || []);
+        website = buildWebsiteSchema(aiData, reviseWebsiteMode, revisionSource?.customFontNames || [], revisionSource);
       } catch (error) {
         await refundReservedCredit();
         return jsonError(
@@ -824,9 +1050,9 @@ export async function onRequestPost({ request, env }) {
 
   } catch (error) {
     await refundReservedCredit();
-    return jsonError(
-      error.message || "Website generation failed.",
-      500
-    );
+    if (error?.name === "AbortError") return new Response(null, { status: 499 });
+    const message = error?.message || "Website generation failed.";
+    const status = /timed out after 45 seconds/i.test(message) ? 504 : 502;
+    return jsonError(message, status);
   }
 }

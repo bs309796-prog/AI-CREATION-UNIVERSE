@@ -76,7 +76,10 @@ test("Website Studio export and import handlers use the shared full-object backu
   const exportHandler = source.slice(exportStart, importStart);
   const importEnd = source.indexOf("const importExistingHTML =", importStart);
   const importHandler = source.slice(importStart, importEnd);
-  assert.match(exportHandler, /serializeWebsiteProjectBackup\(website\)/);
+  assert.match(source, /const getPrivateBackupProject = \(\) => \{/);
+  assert.match(source, /getOwnerCredential\(website\.projectId\) \|\| website\.ownerKey/);
+  assert.match(exportHandler, /serializeWebsiteProjectBackup\(getPrivateBackupProject\(\)\)/);
+  assert.match(source, /Verify this Website's original Owner Key before exporting its private recovery backup/);
   assert.match(importHandler, /parseWebsiteProjectBackup\(await file\.text\(\)\)/);
   assert.match(importHandler, /\.\.\.rawProject/);
   assert.match(importHandler, /trustedCloudProject/);

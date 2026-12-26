@@ -19,6 +19,7 @@ on:
       - ws-micro-137-cloud-save-load-owner-key
       - ws-micro-138-cloud-lifecycle-owner-guard
       - ws-micro-139-cloud-directory-identity
+      - ws-micro-140-account-session-recovery
   pull_request:
     branches:
       - main
@@ -76,10 +77,16 @@ jobs:
       - name: Verify rendered Website Studio keyboard focus order
         run: node scripts/website-studio-focus-order.browser.mjs
 
+      - name: Verify generated HTML, CSS and JavaScript in Chromium
+        run: node scripts/full-code-output.browser.mjs
+
+      - name: Verify generation progress, cancellation and retry in Chromium
+        run: node scripts/generation-cancel-retry.browser.mjs
+
       - name: Smoke test deployed Cloudflare Preview
-        if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/website-studio-step1-editor-accessibility'
+        if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && (github.ref == 'refs/heads/website-studio-step1-editor-accessibility' || github.ref == 'refs/heads/ws-micro-140-account-session-recovery')
         env:
-          PREVIEW_BASE_URL: https://website-studio-step1-editor.ai-creation-universe.pages.dev
+          PREVIEW_BASE_URL: https://ws-micro-140-account-session.ai-creation-universe.pages.dev
           CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
           CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: node scripts/preview-smoke.mjs
