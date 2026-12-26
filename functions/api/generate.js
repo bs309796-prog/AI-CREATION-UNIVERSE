@@ -271,6 +271,9 @@ function buildWebsiteSchema(data, preserveIds = false, customFontNames = []) {
   if (!pages.length) {
     throw new Error("AI did not create any website pages.");
   }
+  if (!preserveIds && pages.every(page => page.sections.length === 0)) {
+    throw new Error("AI did not create any usable website sections.");
+  }
 
   const theme = data.theme && typeof data.theme === "object" && !Array.isArray(data.theme)
     ? data.theme
@@ -840,9 +843,8 @@ export async function onRequestPost({ request, env }) {
   } catch (error) {
     await refundReservedCredit();
     if (error?.name === "AbortError") return new Response(null, { status: 499 });
-    return jsonError(
-      error.message || "Website generation failed.",
-      500
-    );
+    const message = error?.message || "Website generation failed.";
+    const status = /timed out after 45 seconds/i.test(message) ? 504 : 502;
+    return jsonError(message, status);
   }
 }
