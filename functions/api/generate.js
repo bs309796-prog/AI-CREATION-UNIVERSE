@@ -996,7 +996,7 @@ export async function onRequestPost({ request, env }) {
             ...revisionSource,
             pages: [selectionTarget.page]
           });
-          patchValue = normalized.pages[0];
+          patchValue = { ...normalized.pages[0], slug: slugify(mergedPage.slug || mergedPage.title) };
         }
 
         if (!patchValue) throw new Error("AI did not return a usable edit for the selected target.");
