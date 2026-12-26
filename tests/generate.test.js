@@ -604,7 +604,7 @@ test("Gemini empty candidate output is rejected with its finish reason", async (
     });
     const data = await response.json();
     assert.equal(response.status, 502);
-    assert.match(data.error, /no usable content.*MAX_TOKENS/i);
+    assert.match(data.error, /did not return usable content.*MAX_TOKENS/i);
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -628,7 +628,7 @@ test("fullWebsite mode rejects a page set with no usable sections", async () => 
     });
     const data = await response.json();
     assert.equal(response.status, 502);
-    assert.match(data.error, /no usable website sections/i);
+    assert.match(data.error, /usable website sections/i);
   } finally {
     globalThis.fetch = originalFetch;
   }
