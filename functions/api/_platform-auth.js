@@ -76,11 +76,25 @@ export async function verifySupabaseAccessToken(token, env) {
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(claims.sub || ""))) {
     throw authError("Platform session claims are invalid or expired.", 401);
   }
-  // JWT claims can predate an email-confirmation event. After signature and
-  // claim validation, ask Supabase Auth for the current user record so the
-  // account UI does not keep showing a stale "verification pending" state.
+  // Supabase access JWTs remain cryptographically valid until expiry after
+  // sign-out. For immediate revocation, validate session_id against auth.sessions
+  // through a narrowly scoped RPC that returns only a boolean.
   const anonKey = String(env?.SUPABASE_ANON_KEY || "");
   if (!anonKey) throw authError("Platform account authentication is not configured yet.", 503);
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(claims.session_id || ""))) {
+    throw authError("Platform session identifier is missing or invalid.", 401);
+  }
+  const sessionResponse = await fetch(supabaseUrl + "/rest/v1/rpc/acu_is_current_auth_session", {
+    method: "POST",
+    headers: { apikey: anonKey, Authorization: "Bearer " + token, "Content-Type": "application/json", Accept: "application/json" },
+    body: "{}",
+    cf: { cacheTtl: 0, cacheEverything: false }
+  });
+  if (!sessionResponse.ok) throw authError("The current platform session could not be verified.", sessionResponse.status === 401 || sessionResponse.status === 403 ? 401 : 503);
+  const sessionActive = await sessionResponse.json();
+  if (sessionActive !== true) throw authError("This platform session has been signed out or revoked.", 401);
+  // JWT claims can predate an email-confirmation event. Fetch the current user
+  // record so the account UI does not keep showing a stale verification state.
   const userResponse = await fetch(supabaseUrl + "/auth/v1/user", {
     headers: { apikey: anonKey, Authorization: "Bearer " + token, Accept: "application/json" },
     cf: { cacheTtl: 0, cacheEverything: false }
