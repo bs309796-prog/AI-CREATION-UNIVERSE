@@ -11,11 +11,12 @@ test("AI revision merges current project identity and user-managed settings afte
   assert.ok(start >= 0 && end > start, "revision handler must be present");
   for (const field of [
     "projectId", "ownerKey", "publishedUrl", "hostingProvider",
-    "customDomain", "sharedDomain", "customCode", "header", "footer", "customFonts"
+    "customDomain", "sharedDomain", "customCode", "header", "footer"
   ]) {
     assert.match(handler, new RegExp(field + ": current\\." + field));
   }
   assert.match(handler, /const revised = normalizeWebsite\\(\\{/);
+  assert.match(handler, /\.\.\.current/);
   assert.match(handler, /pages: revisedPages/);
   assert.match(handler, /const previousPage = current\\.pages\\.find/);
   assert.match(handler, /current\\.pages\\[pageIndex\\]/);
