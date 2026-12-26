@@ -1923,8 +1923,8 @@ export default function WebsiteStudio({ onBack }) {
     }
   }, [cloudProjects]);
 
-  // Keep the current project (including its stable Website ID and private Owner Key)
-  // on this device so a reload or route remount does not silently create a new identity.
+  // Keep project content and its stable Website ID on this device. The private
+  // Owner Key is stripped by persistCurrentWebsite and stays in the memory-only vault.
   useEffect(() => scheduleCurrentWebsiteAutosave(
     window.setTimeout.bind(window),
     window.clearTimeout.bind(window),
