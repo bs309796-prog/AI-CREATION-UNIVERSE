@@ -542,3 +542,94 @@ test("generation client cancellation aborts the upstream Gemini request", async 
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("Gemini provider timeout aborts the upstream request and returns HTTP 504", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalSetTimeout = globalThis.setTimeout;
+  let upstreamAborted = false;
+  globalThis.setTimeout = (callback, delay, ...args) =>
+    originalSetTimeout(callback, delay === 45000 ? 0 : delay, ...args);
+  globalThis.fetch = async (_url, options) => new Promise((_resolve, reject) => {
+    options.signal.addEventListener("abort", () => {
+      upstreamAborted = true;
+      const error = new Error("Aborted");
+      error.name = "AbortError";
+      reject(error);
+    }, { once: true });
+  });
+
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a website", mode: "fullWebsite" }),
+      env: { GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(upstreamAborted, true);
+    assert.equal(response.status, 504);
+    assert.match(data.error, /timed out after 45 seconds/i);
+  } finally {
+    globalThis.fetch = originalFetch;
+    globalThis.setTimeout = originalSetTimeout;
+  }
+});
+
+test("malformed Gemini JSON is rejected as an upstream bad-gateway response", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: "{ this is not valid JSON" }] } }]
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a website", mode: "fullWebsite" }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 502);
+    assert.match(data.error, /not valid JSON/i);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("Gemini empty candidate output is rejected with its finish reason", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    candidates: [{ finishReason: "MAX_TOKENS", content: { parts: [] } }]
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a website", mode: "fullWebsite" }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 502);
+    assert.match(data.error, /no usable content.*MAX_TOKENS/i);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("fullWebsite mode rejects a page set with no usable sections", async () => {
+  const originalFetch = globalThis.fetch;
+  const generated = {
+    name: "Empty Site",
+    theme: {},
+    seo: { title: "Empty Site", description: "No usable sections." },
+    pages: [{ title: "Home", slug: "index", sections: [null, "invalid"] }]
+  };
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: JSON.stringify(generated) }] } }]
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a website", mode: "fullWebsite" }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 502);
+    assert.match(data.error, /no usable website sections/i);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
