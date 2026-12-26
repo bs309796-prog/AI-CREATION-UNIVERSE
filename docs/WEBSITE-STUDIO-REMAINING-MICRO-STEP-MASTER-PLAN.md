@@ -213,7 +213,7 @@
 - [x] WS-MICRO-140 — Verify account registration/login/session recovery in isolated Preview. (Completed 2026-12-26; isolated Preview acceptance record: docs/STEP-140-SUPABASE-PREVIEW-ACCEPTANCE.md.)
 - [x] WS-MICRO-141 — Verify RLS and server-side account/project authorization. (Completed 2026-12-26; isolated Preview audit: docs/STEP-141-RLS-ACCOUNT-AUTHORIZATION-ACCEPTANCE.md.)
 - [x] WS-MICRO-142 — Specify cross-device account-wide project sync beyond device-local index. (Specification complete 2026-12-26; implementation checklist remains open: docs/STEP-142-CROSS-DEVICE-PROJECT-SYNC-SPEC.md.)
-- [ ] WS-MICRO-143 — Specify team roles, permissions, sharing and revocation lifecycle.
+- [x] WS-MICRO-143 — Specify team roles, permissions, sharing and revocation lifecycle. (Specification complete 2026-12-26; implementation checklist remains open: docs/STEP-143-TEAM-ROLES-SHARING-REVOCATION-SPEC.md.)
 - [ ] WS-MICRO-144 — Specify project trash, restore, export/delete and retention lifecycle.
 - [ ] WS-MICRO-145 — Verify backup retention limits and perform isolated restore drill.
 - [ ] WS-MICRO-146 — Verify duplicate projects receive fresh Website ID and Owner Key lineage.
