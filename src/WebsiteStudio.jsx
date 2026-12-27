@@ -5624,6 +5624,30 @@ export default function WebsiteStudio({ onBack }) {
           <button disabled={loading} style={{ ...buttonStyle, width: "100%", marginTop: 8, opacity: loading ? .6 : 1 }}
             onClick={reviseWebsiteWithAI}>{loading ? "Updating..." : "✏️ Update Existing Website with AI"}</button>
           <small style={{ display: "block", marginTop: 4 }}>ऊपर बदलाव लिखें — जैसे नया section जोड़ें, रंग बदलें, Home page सुधारें या Contact page अपडेट करें। AI मौजूदा वेबसाइट को बदलेगा, नई वेबसाइट शुरू नहीं करेगा।</small>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 8, marginTop: 8 }}>
+            <button type="button" disabled={loading || !website.pages?.length} style={{ ...buttonStyle, width: "100%", opacity: loading ? .6 : 1 }}
+              onClick={() => reviseSelectedWithAI("page", { pageId: activePageId })}>✏️ AI Edit Selected Page</button>
+            <button type="button" disabled={loading || !website.pages?.length || !activeSectionId} style={{ ...buttonStyle, width: "100%", opacity: loading || !activeSectionId ? .55 : 1 }}
+              onClick={() => reviseSelectedWithAI("section", { pageId: activePageId, sectionId: activeSectionId })}>✏️ AI Edit Selected Section</button>
+          </div>
+          <small style={{ display: "block", marginTop: 4 }}>पहले Pages Manager में page और Layers &amp; Structure में section चुनें। AI सुझाव पहले दिखाएगा; आपकी पुष्टि के बिना वेबसाइट नहीं बदलेगा।</small>
+          {pendingAIRevision && <section aria-label="Review selected AI changes" style={{ marginTop: 12, padding: 12, border: "1px solid #0f766e", borderRadius: 10, background: "#f0fdfa", color: "#111827" }}>
+            <h4 style={{ margin: "0 0 6px" }}>Review AI Changes — {pendingAIRevision.scope === "page" ? "Selected Page" : "Selected Section"}</h4>
+            <p style={{ margin: "0 0 10px", fontSize: 13 }}>नीचे बदलाव देखें। अभी तक आपकी वेबसाइट में कुछ लागू नहीं हुआ है।</p>
+            {Object.keys({ ...pendingAIRevision.before, ...pendingAIRevision.after }).filter(key =>
+              JSON.stringify(pendingAIRevision.before[key]) !== JSON.stringify(pendingAIRevision.after[key])
+            ).map(key => <details key={key} style={{ margin: "8px 0", padding: 8, background: "#fff", borderRadius: 6 }}>
+              <summary><strong>{key}</strong> — changed</summary>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 8, marginTop: 8 }}>
+                <div><strong>Before</strong><pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: 11, maxHeight: 220, overflow: "auto" }}>{JSON.stringify(pendingAIRevision.before[key] ?? null, null, 2)}</pre></div>
+                <div><strong>After</strong><pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: 11, maxHeight: 220, overflow: "auto" }}>{JSON.stringify(pendingAIRevision.after[key] ?? null, null, 2)}</pre></div>
+              </div>
+            </details>)}
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+              <button type="button" style={{ ...buttonStyle, background: "#0f766e", color: "#fff" }} onClick={applyPendingAIRevision}>Confirm &amp; Apply Changes</button>
+              <button type="button" style={{ ...buttonStyle, background: "#991b1b", color: "#fff" }} onClick={discardPendingAIRevision}>Discard Suggestion</button>
+            </div>
+          </section>}
           <button disabled={loading} style={{ ...buttonStyle, width: "100%", marginTop: 8, opacity: loading ? .6 : 1 }}
             onClick={generateCodeWebsite}>{loading ? "Generating..." : "</> Generate HTML / CSS / JS / React Code"}</button>
           {loading && <>
@@ -5639,9 +5663,11 @@ export default function WebsiteStudio({ onBack }) {
             <p style={{ margin: "0 0 8px", fontSize: 12 }}>Generation failed. You can retry the same request.</p>
             <button type="button" style={buttonStyle} onClick={() =>
               lastGenerationMode === "code" ? generateCodeWebsite() :
-              lastGenerationMode === "revise" ? reviseWebsiteWithAI() : generateWebsite()
+              lastGenerationMode === "revise" ? reviseWebsiteWithAI() :
+              lastGenerationMode === "selection-page" ? reviseSelectedWithAI("page", lastGenerationSelection) :
+              lastGenerationMode === "selection-section" ? reviseSelectedWithAI("section", lastGenerationSelection) : generateWebsite()
             } disabled={loading}>
-              Retry {lastGenerationMode === "code" ? "Code Generation" : lastGenerationMode === "revise" ? "Website Update" : "Website Generation"}
+              Retry {lastGenerationMode === "code" ? "Code Generation" : lastGenerationMode === "revise" ? "Website Update" : lastGenerationMode.startsWith("selection-") ? "Selected AI Edit" : "Website Generation"}
             </button>
           </div>}
 
