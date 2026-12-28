@@ -288,3 +288,73 @@ test("published-site Worker error logs never include provider or request excepti
     console.error = originalError;
   }
 });
+
+
+test("contact forms from two published hostnames reach only their matching tenant Owner Inbox", async () => {
+  const projectA = PROJECT_ID;
+  const projectB = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const hostA = "tenant-a.sites.example.test";
+  const hostB = "tenant-b.sites.example.test";
+  const domains = new Map([
+    [hostA, { project_id: projectA }],
+    [hostB, { project_id: projectB }]
+  ]);
+  const projects = new Map([
+    [projectA, { project_json: JSON.stringify({ publishedUrl: `https://${hostA}` }) }],
+    [projectB, { project_json: JSON.stringify({ publishedUrl: `https://${hostB}` }) }]
+  ]);
+  const owners = new Set([projectA, projectB]);
+  const inboxWrites = [];
+  const DB = {
+    prepare(sql) {
+      const query = sql.replace(/\\s+/g, " ").trim();
+      return {
+        bind(...values) {
+          return {
+            async first() {
+              if (query.includes("FROM website_site_domains")) return domains.get(values[0]) || null;
+              if (query.includes("FROM website_contact_owners")) {
+                return owners.has(values[0]) ? { project_id: values[0] } : null;
+              }
+              if (query.includes("FROM website_cloud_projects")) return projects.get(values[0]) || null;
+              if (query.includes("INSERT INTO website_contact_rate_limits")) return { request_count: 1 };
+              return null;
+            },
+            async all() { return { results: [] }; },
+            async run() {
+              if (query.includes("INSERT INTO website_contact_messages")) inboxWrites.push(values);
+              return { success: true };
+            }
+          };
+        }
+      };
+    }
+  };
+  const env = { DB, SITE_ASSETS: { async get() { return null; } }, SHARED_HOSTING_ENABLED: "true" };
+  for (const [host, actualProject, spoofedProject, email] of [
+    [hostA, projectA, projectB, "a@example.test"],
+    [hostB, projectB, projectA, "b@example.test"]
+  ]) {
+    const request = new Request(`https://${host}/api/contact-submit`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: `https://${host}`,
+        "CF-Connecting-IP": "203.0.113.44"
+      },
+      body: JSON.stringify({
+        projectId: spoofedProject,
+        name: "Visitor",
+        email,
+        message: `Message for ${actualProject}`
+      })
+    });
+    const response = await handlePublishedSiteRequest(request, env);
+    assert.equal(response.status, 201);
+  }
+  assert.equal(inboxWrites.length, 2);
+  assert.equal(inboxWrites[0][0], projectA);
+  assert.equal(inboxWrites[0][2], "a@example.test");
+  assert.equal(inboxWrites[1][0], projectB);
+  assert.equal(inboxWrites[1][2], "b@example.test");
+});
