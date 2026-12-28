@@ -84,8 +84,8 @@ try {
   if (await publishButton.isDisabled() || (await publishButton.innerText()).trim() !== "Publish / Update Website") {
     throw new Error("A blocked publish attempt must restore the idle publish button state.");
   }
-  const qualityPanel = publishPage.locator(".studio-panel").filter({ has: publishPage.getByRole("heading", { name: "Pre-publish Quality Check" }) });
-  if (!(await qualityPanel.innerText()).includes("ERROR")) {
+  const publishQualityPanel = publishPage.locator(".studio-panel").filter({ has: publishPage.getByRole("heading", { name: "Pre-publish Quality Check" }) });
+  if (!(await publishQualityPanel.innerText()).includes("ERROR")) {
     throw new Error("Blocked publish must display the pre-publish report with its blocking errors.");
   }
   console.log("PASS: Preview publish gate blocks SEO errors before any cloud-save or publish API request and restores the idle button state.");
@@ -131,7 +131,7 @@ try {
     releaseMockPublish();
     throw new Error("Publish button must show Publishing... and be disabled while the mocked Preview request is pending.");
   }
-  if (!(await qualityPanel.innerText()).includes("WARNING")) {
+  if (!(await publishQualityPanel.innerText()).includes("WARNING")) {
     releaseMockPublish();
     throw new Error("Warning-only pre-publish findings must remain visible while publishing proceeds.");
   }
