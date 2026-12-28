@@ -4174,3 +4174,13 @@ At the end of every session append:
 - Exact tested HEAD `d1ffd99c9610a7302bd147a7ec80ab78fc8fb98c`. GitHub Actions push run `52365563161` and PR run `52365572413` both SUCCESS; **1058/1058 regression tests passed**, Vite build and Chromium keyboard/focus, generated-code runtime, generation progress/cancellation/retry checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
 - No live DNS, nameserver, zone, domain, Production/main, Production D1, paid resource, credential or Nexus eSports changes. Live DNS validation remains unavailable because the connected Cloudflare account has zero zones.
 - **Last sequentially completed:** `WS-MICRO-180`; **next:** `WS-MICRO-181` — specify SSL issuance, renewal, failure and domain-removal lifecycle.
+
+
+## WS-MICRO-181 VERIFIED COMPLETE — 2026-12-29
+
+- SSL issuance, renewal, failure and domain-removal lifecycle specification: `docs/STEP-181-SSL-CERTIFICATE-LIFECYCLE-SPECIFICATION.md`.
+- Acceptance record: `docs/STEP-181-SSL-CERTIFICATE-LIFECYCLE-ACCEPTANCE.md`.
+- Existing code review confirms hostname and TLS status remain separate, primary-domain selection requires both hostname verification and TLS active, and removal only detaches the hostname from the Pages project without deleting DNS.
+- GitHub Actions run `52365926151` completed SUCCESS on exact tested HEAD `5a4cc87b138a03a760293d8fc79656583b1c1a8d` (documentation-only commit; no new runtime tests claimed).
+- Live issuance/renewal/failure could not be exercised because connected Cloudflare account has zero zones. No live domain/certificate, DNS, nameserver, Production/main, D1, paid resource, credential or Nexus eSports changes.
+- **Last sequentially completed:** `WS-MICRO-181`; **next:** `WS-MICRO-182` — verify tenant isolation and hosting quota enforcement.
