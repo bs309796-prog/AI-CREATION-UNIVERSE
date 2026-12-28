@@ -998,6 +998,7 @@ export async function onRequestPost({ request, env }) {
         if (!page) continue;
         const target = scope === "page" ? page : page.sections.find(section => section.id === sectionId);
         if (!target || (scope === "section" && !sectionId)) continue;
+        if (field === "imageAlt" && !(target.image || target.heroBackgroundImage || target.iconImage)) continue;
         const currentValue = typeof target[field] === "string" ? target[field] : "";
         const suggestedValue = cleanText(item?.suggestedValue, "", limits[field]);
         if (!suggestedValue || suggestedValue === currentValue) continue;
