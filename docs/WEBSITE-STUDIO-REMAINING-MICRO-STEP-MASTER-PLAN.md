@@ -250,7 +250,7 @@
 
 ## J. Publishing, hosting, domains and integrations
 
-- [ ] WS-MICRO-174 — Verify publish/update UI state and pre-publish gate behavior in Preview only.
+- [x] WS-MICRO-174 — Verify publish/update UI state and pre-publish gate behavior in Preview only. (Verified 2026-12-28; see `docs/STEP-174-PUBLISH-UI-PREPUBLISH-GATE-PREVIEW-ACCEPTANCE.md`.)
 - [ ] WS-MICRO-175 — Verify Pages publish API using an authorized non-production test target.
 - [ ] WS-MICRO-176 — Verify publish failure does not report success or corrupt previous release.
 - [ ] WS-MICRO-177 — Verify immutable release history and rollback behavior in isolated Preview.
