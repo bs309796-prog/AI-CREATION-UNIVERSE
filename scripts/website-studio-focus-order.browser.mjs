@@ -56,7 +56,7 @@ try {
   await publishPage.goto(origin, { waitUntil: "networkidle" });
   await publishPage.getByRole("button", { name: "Website Studio" }).click();
   await publishPage.locator(".ws-studio-toolbar").waitFor({ state: "visible" });
-  const publishButton = publishPage.getByRole("button", { name: "Publish / Update Website", exact: true });
+  const publishButton = publishPage.locator(".ws-studio-toolbar button").filter({ hasText: /Publish/ });
   if (await publishButton.isDisabled() || (await publishButton.innerText()).trim() !== "Publish / Update Website") {
     throw new Error("Publish / Update Website must be enabled with its idle label before a publish attempt.");
   }
