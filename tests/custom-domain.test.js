@@ -80,8 +80,12 @@ test("custom domain API attaches a domain to the published Pages project", async
     const data = await response.json();
     assert.equal(response.status, 200);
     assert.equal(data.domain, "www.example.com");
+    assert.equal(data.status, "pending");
+    assert.deepEqual(data.validation, { method: "http", status: "pending" });
+    assert.deepEqual(data.verification, { status: "pending" });
     assert.equal(data.cnameTarget, "acu-site-123e4567.pages.dev");
     assert.ok(calledUrl.endsWith("/pages/projects/acu-site-123e4567/domains"));
+    assert.doesNotMatch(calledUrl, /dns_records/i, "custom-domain setup must not mutate DNS records automatically");
   } finally {
     globalThis.fetch = originalFetch;
   }
