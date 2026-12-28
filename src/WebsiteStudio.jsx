@@ -762,9 +762,11 @@ function sanitizePreviewCustomHTML(source) {
       .replace(/<iframe\b[^>]*>[\s\S]*?<\/iframe\s*>/gi, "")
       .replace(/<(object|embed)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
       .replace(/<(?:object|embed)\b[^>]*\/?>/gi, "")
+      .replace(/<meta\b[^>]*\bhttp-equiv\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)[^>]*>/gi, "")
       .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
       .replace(/\s+(srcdoc|formaction|action|method|target)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-      .replace(/(?:href|src)\s*=\s*(["'])\s*(?:javascript:|data:text\/html|vbscript:|file:)[\s\S]*?\1/gi, "");
+      .replace(/href\s*=\s*(["'])\s*(?:javascript:|data:|vbscript:|file:|blob:)[\s\S]*?\1/gi, "")
+      .replace(/(?:src|xlink:href)\s*=\s*(["'])\s*(?:javascript:|data:text\/html|vbscript:|file:)[\s\S]*?\1/gi, "");
   }
   const parsed = new DOMParser().parseFromString(html, "text/html");
   parsed.querySelectorAll("script, iframe, object, embed, base, meta[http-equiv]").forEach(node => node.remove());
@@ -782,7 +784,8 @@ function sanitizePreviewCustomHTML(source) {
       const name = attribute.name.toLowerCase();
       const value = attribute.value.trim();
       if (name.startsWith("on") || name === "srcdoc" || name === "formaction" ||
-          ((name === "href" || name === "src" || name === "xlink:href") && /^(?:javascript:|data:text\/html|vbscript:|file:)/i.test(value))) {
+          (name === "href" && /^(?:javascript:|data:|vbscript:|file:|blob:)/i.test(value)) ||
+          ((name === "src" || name === "xlink:href") && /^(?:javascript:|data:text\/html|vbscript:|file:)/i.test(value))) {
         node.removeAttribute(attribute.name);
       }
     }
