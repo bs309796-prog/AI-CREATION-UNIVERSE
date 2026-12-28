@@ -140,8 +140,33 @@ try {
   if (await publishButton.isDisabled() || (await publishButton.innerText()).trim() !== "Publish / Update Website") {
     throw new Error("Publish button must return to its idle state after the mocked Preview response.");
   }
+  const previousPublishedUrl = "https://preview-only.example.pages.dev";
+  const previousPublishedLink = publishPage.getByRole("link", { name: previousPublishedUrl, exact: true });
+  await previousPublishedLink.waitFor({ state: "visible" });
+
+  // A later failed update must leave the last known-good published URL intact.
+  await publishPage.unroute("**/api/publish-website");
+  await publishPage.route("**/api/publish-website", async route => {
+    await route.fulfill({
+      status: 502,
+      contentType: "application/json",
+      body: JSON.stringify({ success: false, error: "Mock deployment failed before promotion." })
+    });
+  });
+  await publishButton.click();
+  const failedPublishFeedback = publishPage.locator('[data-feedback-severity="error"]');
+  await failedPublishFeedback.waitFor({ state: "visible" });
+  if (!(await failedPublishFeedback.innerText()).includes("Mock deployment failed before promotion.")) {
+    throw new Error("A failed update must expose its failure, not a success message.");
+  }
+  if (await previousPublishedLink.getAttribute("href") !== previousPublishedUrl) {
+    throw new Error("A failed update must preserve the previous published URL.");
+  }
+  if (await publishButton.isDisabled() || (await publishButton.innerText()).trim() !== "Publish / Update Website") {
+    throw new Error("Publish button must return to its idle state after a failed Preview update.");
+  }
   await publishPage.close();
-  console.log("PASS: warning-only report permits Preview-mocked publishing; loading and completion button states are accurate and no live publish service is called.");
+  console.log("PASS: warning-only report permits mocked Preview publish; loading/completion states are accurate, and a failed update preserves the previous published URL without reporting success.");
 
   // Responsive canvas acceptance at desktop, tablet and mobile viewport widths.
   await page.getByRole("button", { name: "Rendered Website" }).click();
