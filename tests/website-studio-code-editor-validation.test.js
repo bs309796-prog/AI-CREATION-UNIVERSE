@@ -97,6 +97,21 @@ test("code generation UI discloses unsupported capabilities and actual preview b
   assert.doesNotMatch(source, /Custom HTML, CSS and JavaScript are included in the live HTML preview and exported website/);
 });
 
+test("shared release history UI keeps the current release distinct and confirms rollback", () => {
+  const actions = between("const sharedReleaseAction = async", "const publishWebsite = async");
+  assert.match(actions, /fetch\("\/api\/rollback-shared-website"/);
+  assert.match(actions, /method: "POST"/);
+  assert.match(actions, /setCurrentSharedReleaseId\(data\.currentReleaseId \|\| ""\)/);
+  assert.match(actions, /window\.confirm\("Restore this website release\?/);
+  assert.match(actions, /sharedReleaseAction\("rollback", releaseId\)/);
+  assert.match(actions, /await loadSharedReleases\(\)/);
+
+  const panel = between("{showSharedReleases &&", "{showQualityReport &&");
+  assert.match(panel, /"Active release" : "Previous release"/);
+  assert.match(panel, /"Currently Live" : "Restore"/);
+  assert.match(panel, /disabled=\{cloudLoading \|\| release\.releaseId === currentSharedReleaseId\}/);
+});
+
 test("website ZIP export preserves source files and separates React JSX starter source", () => {
   const exportBlock = between('const exportWebsite = async () => {', 'const uploadMediaLibraryAsset = async (event) => {');
   assert.match(exportBlock, /zip\.file\("source\/custom\.html", customCode\.html \|\| ""\)/);
