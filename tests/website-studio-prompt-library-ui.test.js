@@ -1,1 +1,2 @@
-    assert.ok(source.slice(start, start + 180).includes(`trackPromptHistory("${mode}")`), handler + " must record its prompt mode");
+    const expectedCall = mode === "quality" ? 'trackPromptHistory("quality",' : `trackPromptHistory("${mode}")`;
+    assert.ok(source.slice(start, start + 240).includes(expectedCall), handler + " must record its prompt mode");
