@@ -105,6 +105,7 @@ test("owner atomically restores an archived release without modifying immutable 
   assert.ok(batch.statements[1].sql.includes("SET status = 'published'"));
   assert.ok(batch.statements[2].sql.includes("current_release_id = ?"));
   assert.ok(batch.statements.every(statement => !statement.sql.includes("manifest_json")), "rollback must not mutate the immutable release manifest");
+  assert.ok(batch.statements.every(statement => !statement.sql.includes("website_site_domains")), "rollback must keep the stable platform hostname unchanged");
 });
 
 test("rollback rejects an incorrect Owner Key", async () => {
