@@ -858,6 +858,17 @@ export async function onRequestPost({ request, env }) {
     }
   };
   try {
+    // Public generation must be tied to a verified platform account. The explicit
+    // test-only escape hatch keeps isolated unit fixtures deterministic and is not
+    // a production configuration option.
+    try { platformUser = await getPlatformUser(request, env); }
+    catch (authError) {
+      return jsonError(authError?.message || "Platform account session could not be verified.", authError?.status || 401);
+    }
+    if (!platformUser && env?.ACU_TEST_ALLOW_ANONYMOUS_GENERATION !== "true") {
+      return jsonError("Sign in to your ACU account before using AI generation.", 401);
+    }
+
     const providerConfig = resolveAIProviderConfig(env);
     if (!providerConfig.supported) {
       return jsonError(
@@ -891,11 +902,6 @@ export async function onRequestPost({ request, env }) {
     }
     if (Array.from(userIdea).length > 5000) {
       return jsonError("Website idea must be 5,000 characters or fewer.", 413);
-    }
-
-    try { platformUser = await getPlatformUser(request, env); }
-    catch (authError) {
-      return jsonError(authError?.message || "Platform account session could not be verified.", authError?.status || 401);
     }
 
     const fullWebsiteMode = body.mode === "fullWebsite";
