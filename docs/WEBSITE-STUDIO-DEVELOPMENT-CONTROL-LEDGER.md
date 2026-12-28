@@ -4203,3 +4203,14 @@ At the end of every session append:
 - Exact tested feature-branch HEAD: `8b49edf931a8dd141085d5f118e1a8be682f57a7`. GitHub Actions push run `52366945060` and PR run `52366949059` both SUCCESS; **1063/1063 regression tests passed**, Vite production build passed, Chromium keyboard-focus/generated-code/generation-progress checks passed. Push Preview smoke passed (app shell and isolated Preview D1 health HTTP 200); PR Preview smoke skipped by workflow condition.
 - No live customer/Production logs were accessed. Preview health is a readiness check, not a full database query or external uptime-monitoring service. No Production/main merge/deploy, Production D1 writes, DNS/zones/certificates, paid resources, credentials or Nexus changes.
 - **Last sequentially completed:** `WS-MICRO-183`; **next:** `WS-MICRO-184` — verify backup and customer deletion behavior.
+
+
+## WS-MICRO-184 VERIFIED COMPLETE — 2026-12-29
+
+- Acceptance record: `docs/STEP-184-BACKUP-CUSTOMER-DELETION-ACCEPTANCE.md`.
+- Verified private JSON backup round-trip preserves complete nested project data, Website ID and original Owner Key without mutating editor state; malformed JSON, invalid roots and unsupported schema versions are rejected; backup size is capped at 10 MiB.
+- Verified project deletion requires matching project ownership, blocks connected custom hostnames, suspends shared-hosted delivery, deletes only project-prefix R2 objects, and removes project/version/Owner Inbox D1 records only after hosting cleanup succeeds. Failure paths remain fail-closed and retryable.
+- Added a two-tenant deletion regression proving tenant A's project, snapshots and private inbox are removed while tenant B's project, snapshots, owner record and private inbox remain intact.
+- Exact tested feature-branch HEAD: `aa07250ea8a9144e9bd44efd99ed207fb6748812`. GitHub Actions push run `52367513745` and PR run `52367521915` both SUCCESS; **1064/1064 regression tests passed**, Vite build and Chromium focus/generated-code/progress-cancel-retry checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- Test doubles only; no real customer project or live R2 object was deleted. No Production/main merge/deploy, Production D1 writes, DNS/zones/certificates, paid resources, credentials or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-184`; **next:** `WS-MICRO-185` — shared-hosting architecture and operational boundaries.
