@@ -42,7 +42,7 @@ let customCode;
 try {
   const response = await onRequestPost({
     request,
-    env: { GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test", DB: makeQuotaDb() }
+    env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test", DB: makeQuotaDb() }
   });
   const data = await response.json();
   assert.equal(response.status, 200);
