@@ -395,6 +395,48 @@ function waitForProviderRetry(delayMs, signal) {
   });
 }
 
+function safeTokenCount(value) {
+  return Number.isSafeInteger(value) && value >= 0 && value <= 1_000_000_000 ? value : null;
+}
+
+function configuredTokenRate(value) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  const rate = Number(value);
+  return Number.isFinite(rate) && rate >= 0 && rate <= 1_000_000
+    ? rate
+    : null;
+}
+
+function buildProviderCostTelemetry(usageMetadata, env = {}) {
+  const inputTokens = safeTokenCount(usageMetadata?.promptTokenCount);
+  const candidateTokens = safeTokenCount(usageMetadata?.candidatesTokenCount);
+  const thoughtsTokens = safeTokenCount(usageMetadata?.thoughtsTokenCount) ?? 0;
+  const outputTokens = candidateTokens === null ? null : candidateTokens + thoughtsTokens;
+  const totalTokens = safeTokenCount(usageMetadata?.totalTokenCount);
+  const cachedInputTokens = safeTokenCount(usageMetadata?.cachedContentTokenCount);
+  const inputRate = configuredTokenRate(env.GEMINI_INPUT_USD_PER_MILLION_TOKENS);
+  const outputRate = configuredTokenRate(env.GEMINI_OUTPUT_USD_PER_MILLION_TOKENS);
+  const pricingConfigured = inputRate !== null && outputRate !== null;
+  const tokensAvailable = inputTokens !== null && outputTokens !== null;
+  const estimatedCostUsd = pricingConfigured && tokensAvailable
+    ? Number(((inputTokens * inputRate + outputTokens * outputRate) / 1_000_000).toFixed(8))
+    : null;
+
+  return {
+    inputTokens,
+    outputTokens,
+    totalTokens,
+    cachedInputTokens,
+    thoughtsTokens: safeTokenCount(usageMetadata?.thoughtsTokenCount),
+    estimatedCostUsd,
+    costEstimateStatus: !tokensAvailable
+      ? "token_usage_unavailable"
+      : pricingConfigured
+        ? "estimated_from_configured_rates"
+        : "pricing_not_configured"
+  };
+}
+
 async function callGemini(apiKey, providerRequest) {
   const { model, prompt, maxOutputTokens, signal: requestSignal } = providerRequest;
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
@@ -462,7 +504,7 @@ async function callGemini(apiKey, providerRequest) {
           ? `AI did not return usable content. Finish reason: ${reason}`
           : "AI provider returned an empty response.");
       }
-      return { data: parseAIJSON(text), retries };
+      return { data: parseAIJSON(text), retries, usageMetadata: result?.usageMetadata || null };
     } catch (error) {
       if (timedOut) throw new Error("AI request timed out after 45 seconds. Please try again.");
       if (requestSignal?.aborted || error?.name === "AbortError") {
@@ -488,6 +530,7 @@ async function callAIProvider({ providerConfig, prompt, maxOutputTokens, signal 
       const result = await callGemini(providerConfig.apiKey, providerRequest);
       return {
         data: result.data,
+        usageMetadata: result.usageMetadata,
         health: {
           provider: providerConfig.provider,
           model: providerConfig.model,
@@ -1004,7 +1047,18 @@ export async function onRequestPost({ request, env }) {
       signal: request.signal
     });
     const aiData = providerResult.data;
-    usage.provider = providerResult.health;
+    const costTelemetry = buildProviderCostTelemetry(providerResult.usageMetadata, env);
+    usage.provider = {
+      ...providerResult.health,
+      costTelemetry
+    };
+    // Aggregate operational telemetry only: never log prompts, generated content,
+    // account/project identifiers, credentials, cookies or request headers.
+    console.info("Website Studio AI cost telemetry", JSON.stringify({
+      provider: providerResult.health.provider,
+      model: providerResult.health.model,
+      ...costTelemetry
+    }));
 
     if (fullCodeMode) {
       const sourceLimits = { html: 100000, css: 100000, js: 50000, react: 100000 };
