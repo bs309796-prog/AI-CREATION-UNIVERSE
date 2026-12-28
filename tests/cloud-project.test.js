@@ -1250,3 +1250,45 @@ test("isolated backup restore drill preserves project identity and Owner Key whi
  assert.equal(JSON.parse(projects.get(PROJECT_ID).project_json).name,"Restore drill original");
  assert.deepEqual(versions.get(PROJECT_ID).map(item=>item.version),[1,2,3]);
 });
+
+
+test("deleting one customer's cloud project removes only that tenant's private data", async () => {
+  const { db, projects, versions, contactOwners, inboxRows } = makeDatabase();
+  const otherProjectId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const otherOwnerKey = "ZYXWVUTSRQPONMLKJIHGFEDCBA9876543210_abcdef";
+  const otherProject = {
+    ...PROJECT,
+    projectId: otherProjectId,
+    ownerKey: otherOwnerKey,
+    name: "Other Tenant Site"
+  };
+  for (const project of [PROJECT, otherProject]) {
+    const saved = await onRequestPost({
+      request: makeRequest({
+        action: "save",
+        projectId: project.projectId,
+        ownerKey: project.ownerKey,
+        project
+      }),
+      env: { DB: db }
+    });
+    assert.equal(saved.status, 200);
+  }
+  inboxRows.set(PROJECT_ID, [{ id: "customer-a-private-message" }]);
+  inboxRows.set(otherProjectId, [{ id: "customer-b-private-message" }]);
+
+  const deleted = await onRequestPost({
+    request: makeRequest({ action: "delete", projectId: PROJECT_ID, ownerKey: OWNER_KEY }),
+    env: { DB: db }
+  });
+  assert.equal(deleted.status, 200);
+  assert.equal(projects.has(PROJECT_ID), false);
+  assert.equal(versions.has(PROJECT_ID), false);
+  assert.equal(contactOwners.has(PROJECT_ID), false);
+  assert.equal(inboxRows.has(PROJECT_ID), false);
+
+  assert.equal(projects.has(otherProjectId), true);
+  assert.equal(versions.has(otherProjectId), true);
+  assert.equal(contactOwners.has(otherProjectId), true);
+  assert.deepEqual(inboxRows.get(otherProjectId), [{ id: "customer-b-private-message" }]);
+});
