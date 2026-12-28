@@ -249,7 +249,7 @@ export default {
     try {
       return await handlePublishedSiteRequest(request, env);
     } catch (error) {
-      console.error("PUBLISHED_SITE_REQUEST_ERROR:", error?.message || "Unknown error");
+      console.error("PUBLISHED_SITE_REQUEST_ERROR: request failed");
       return json({ success: false, error: "Published website is temporarily unavailable." }, 503);
     }
   }
@@ -394,7 +394,7 @@ export async function scheduled(_controller, env) {
       }
       // If R2 deletion or D1 finalization failed, keep the lock. The next daily
       // run renews it and retries idempotent object deletion before allowing rollback.
-      console.error("SHARED_RELEASE_RETENTION_ERROR:", error?.message || "Unknown error");
+      console.error("SHARED_RELEASE_RETENTION_ERROR: cleanup failed");
     }
   }
 
