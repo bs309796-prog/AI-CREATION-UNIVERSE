@@ -149,7 +149,7 @@ test("publish API creates a Pages project, uploads assets and deploys the site",
     if (requestPath.startsWith("/accounts/")) {
       assert.ok(requestPath.startsWith(`/accounts/${testAccountId}/pages/`), "account-scoped requests must stay within the fake non-production test account");
     } else {
-      assert.match(requestPath, /^\\/pages\\/assets\\/(?:check-missing|upload|upsert-hashes)$/);
+      assert.ok(["/pages/assets/check-missing", "/pages/assets/upload", "/pages/assets/upsert-hashes"].includes(requestPath), "only the expected asset API routes are allowed");
     }
     calls.push({ url: target, method: options.method || "GET", headers: options.headers || {}, body: options.body });
     if (target.endsWith("/pages/projects/acu-site-123e4567")) {
