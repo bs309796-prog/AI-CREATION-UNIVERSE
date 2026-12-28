@@ -24,7 +24,7 @@ async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.e
         },
         async first() {
           calls.push({ type: "first", sql, values: this.values });
-          if (sql.includes("website_cloud_projects")) return values[0] === ownerProjectId ? { owner_key_hash: ownerKeyHash } : null;
+          if (sql.includes("website_cloud_projects")) return this.values[0] === ownerProjectId ? { owner_key_hash: ownerKeyHash } : null;
           if (sql.includes("SELECT project_id") && sql.includes("website_site_domains") && sql.includes("WHERE hostname = ?")) {
             return domainOwnedByOther ? { project_id: "another-project" } : null;
           }
