@@ -660,6 +660,40 @@ RULES:
 `;
 }
 
+function buildQualityReviewPrompt(revisionSource) {
+  const safeWebsite = {
+    name: revisionSource.name,
+    seo: { title: revisionSource.seo.title, description: revisionSource.seo.description, language: revisionSource.seo.language },
+    pages: revisionSource.pages.map(page => ({
+      id: page.id, title: page.title, slug: page.slug,
+      seoTitle: page.seoTitle, seoDescription: page.seoDescription,
+      sections: page.sections.map(section => ({
+        id: section.id, type: section.type, title: section.title,
+        subtitle: section.subtitle, content: section.content,
+        buttonText: section.buttonText, imageAlt: section.imageAlt,
+        hasImage: Boolean(section.image || section.heroBackgroundImage || section.iconImage)
+      }))
+    }))
+  };
+  return `
+You are an expert website quality and accessibility reviewer. Review the supplied website content for specific, actionable SEO, clarity, semantic-content and accessibility improvements.
+Return ONLY JSON: {"findings":[{"scope":"page|section","pageId":"existing page id","sectionId":"existing section id for section scope","field":"one allowed field","suggestedValue":"replacement text","severity":"high|medium|low","reason":"short explanation"}]}.
+Allowed page fields: seoTitle, seoDescription.
+Allowed section fields: title, subtitle, content, buttonText, imageAlt.
+Rules:
+1. Suggest only concrete, low-risk text improvements supported by the supplied content. Do not invent facts, addresses, phone numbers, certifications, guarantees, statistics or claims.
+2. Never change URLs, code, scripts, styles, colors, forms, IDs, slugs, project identity, authentication, payments or hosting settings.
+3. For imageAlt, describe only the visible subject if the supplied text identifies it; otherwise do not guess.
+4. Keep suggestions concise and preserve the website's language and intended meaning.
+5. Do not return a finding if no safe improvement is clear. Return at most 20 findings.
+6. Every pageId and sectionId must exactly match an existing item. Do not include private credentials or add fields outside the schema.
+7. Return valid JSON only, without Markdown or commentary.
+
+WEBSITE CONTENT:
+${JSON.stringify(safeWebsite)}
+`;
+}
+
 function buildCodeWebsitePrompt(userIdea) {
   return `
 You are an expert web developer. Create production-quality website source code from this idea:
@@ -774,10 +808,11 @@ export async function onRequestPost({ request, env }) {
     const fullCodeMode = body.mode === "fullCode";
     const reviseWebsiteMode = body.mode === "reviseWebsite";
     const reviseSelectionMode = body.mode === "reviseSelection";
+    const qualityReviewMode = body.mode === "qualityReview";
     let revisionSource = null;
     let selectionTarget = null;
 
-    if (reviseWebsiteMode || reviseSelectionMode) {
+    if (reviseWebsiteMode || reviseSelectionMode || qualityReviewMode) {
       const input = body.website;
       if (!input || typeof input !== "object" || Array.isArray(input) ||
           !Array.isArray(input.pages) || input.pages.length < 1 || input.pages.length > 8) {
@@ -860,7 +895,9 @@ export async function onRequestPost({ request, env }) {
       }
     }
 
-    const prompt = reviseSelectionMode
+    const prompt = qualityReviewMode
+      ? buildQualityReviewPrompt(revisionSource)
+      : reviseSelectionMode
       ? buildSelectionRevisionPrompt(userIdea, revisionSource, selectionTarget)
       : reviseWebsiteMode
         ? buildWebsiteRevisionPrompt(userIdea, revisionSource)
@@ -912,7 +949,7 @@ export async function onRequestPost({ request, env }) {
     const aiData = await callAIProvider({
       providerConfig,
       prompt,
-      maxOutputTokens: fullWebsiteMode || fullCodeMode || reviseWebsiteMode || reviseSelectionMode ? 16384 : 2048,
+      maxOutputTokens: fullWebsiteMode || fullCodeMode || reviseWebsiteMode || reviseSelectionMode ? 16384 : qualityReviewMode ? 4096 : 2048,
       signal: request.signal
     });
 
@@ -941,6 +978,38 @@ export async function onRequestPost({ request, env }) {
         customCode,
         usage
       });
+    }
+
+    if (qualityReviewMode) {
+      const allowedFields = {
+        page: new Set(["seoTitle", "seoDescription"]),
+        section: new Set(["title", "subtitle", "content", "buttonText", "imageAlt"])
+      };
+      const limits = { seoTitle: 150, seoDescription: 300, title: 150, subtitle: 500, content: 3000, buttonText: 80, imageAlt: 300 };
+      const findings = [];
+      const rawFindings = Array.isArray(aiData?.findings) ? aiData.findings.slice(0, 20) : [];
+      for (const item of rawFindings) {
+        const scope = item?.scope;
+        const pageId = cleanText(item?.pageId, "", 80);
+        const sectionId = cleanText(item?.sectionId, "", 80);
+        const field = cleanText(item?.field, "", 32);
+        if (!["page", "section"].includes(scope) || !pageId || !allowedFields[scope].has(field)) continue;
+        const page = revisionSource.pages.find(candidate => candidate.id === pageId);
+        if (!page) continue;
+        const target = scope === "page" ? page : page.sections.find(section => section.id === sectionId);
+        if (!target || (scope === "section" && !sectionId)) continue;
+        const currentValue = typeof target[field] === "string" ? target[field] : "";
+        const suggestedValue = cleanText(item?.suggestedValue, "", limits[field]);
+        if (!suggestedValue || suggestedValue === currentValue) continue;
+        findings.push({
+          scope, pageId,
+          ...(scope === "section" ? { sectionId } : {}),
+          field, currentValue, suggestedValue,
+          severity: ["high", "medium", "low"].includes(item?.severity) ? item.severity : "low",
+          reason: cleanText(item?.reason, "Suggested text improvement.", 240)
+        });
+      }
+      return Response.json({ success: true, mode: "qualityReview", findings, usage });
     }
 
     if (reviseSelectionMode) {
