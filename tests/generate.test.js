@@ -1252,13 +1252,26 @@ test("Gemini retries transient 503 responses at most twice and reports retry cou
     return new Response(JSON.stringify({
       candidates: [{ content: { parts: [{ text: JSON.stringify({
         siteName: "Retry Site", heading: "Ready", description: "Recovered", buttonText: "Go"
-      }) }] } }]
+      }) }] } }],
+      usageMetadata: {
+        promptTokenCount: 120,
+        candidatesTokenCount: 80,
+        thoughtsTokenCount: 20,
+        totalTokenCount: 220,
+        cachedContentTokenCount: 10
+      }
     }), { status: 200, headers: { "Content-Type": "application/json" } });
   };
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Create a retry test site" }),
-      env: { GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test", DB: makeQuotaDb() }
+      env: {
+        GEMINI_API_KEY: "test-only-key",
+        GEMINI_MODEL: "gemini-test",
+        GEMINI_INPUT_USD_PER_MILLION_TOKENS: "0.5",
+        GEMINI_OUTPUT_USD_PER_MILLION_TOKENS: "1.5",
+        DB: makeQuotaDb()
+      }
     });
     const data = await response.json();
     assert.equal(response.status, 200);
@@ -1266,6 +1279,76 @@ test("Gemini retries transient 503 responses at most twice and reports retry cou
     assert.equal(data.usage.provider.provider, "gemini");
     assert.equal(data.usage.provider.status, "healthy");
     assert.equal(data.usage.provider.retries, 2);
+    assert.deepEqual(data.usage.provider.costTelemetry, {
+      inputTokens: 120,
+      outputTokens: 100,
+      totalTokens: 220,
+      cachedInputTokens: 10,
+      thoughtsTokens: 20,
+      estimatedCostUsd: 0.00021,
+      costEstimateStatus: "estimated_from_configured_rates"
+    });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("cost telemetry omits price estimates when rates are not configured", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalInfo = console.info;
+  const logs = [];
+  console.info = (...args) => logs.push(args.join(" "));
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: JSON.stringify({
+      siteName: "Telemetry Site", heading: "Hello", description: "Safe", buttonText: "Open"
+    }) }] } }],
+    usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5, totalTokenCount: 15 }
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "private prompt text that must not appear in logs" }),
+      env: { GEMINI_API_KEY: "never-log-this-api-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.usage.provider.costTelemetry.inputTokens, 10);
+    assert.equal(data.usage.provider.costTelemetry.outputTokens, 5);
+    assert.equal(data.usage.provider.costTelemetry.estimatedCostUsd, null);
+    assert.equal(data.usage.provider.costTelemetry.costEstimateStatus, "pricing_not_configured");
+    assert.equal(logs.length, 1);
+    assert.doesNotMatch(logs.join(" "), /private prompt text|never-log-this-api-key|Owner Key|projectId/i);
+    assert.match(logs.join(" "), /"inputTokens":10/);
+  } finally {
+    globalThis.fetch = originalFetch;
+    console.info = originalInfo;
+  }
+});
+
+test("cost telemetry rejects invalid token counts and invalid pricing rates", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: JSON.stringify({
+      siteName: "Telemetry Site", heading: "Hello", description: "Safe", buttonText: "Open"
+    }) }] } }],
+    usageMetadata: { promptTokenCount: -5, candidatesTokenCount: "not-a-number", totalTokenCount: 1.5 }
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Cost telemetry invalid input test" }),
+      env: {
+        GEMINI_API_KEY: "test-only-key",
+        GEMINI_INPUT_USD_PER_MILLION_TOKENS: "NaN",
+        GEMINI_OUTPUT_USD_PER_MILLION_TOKENS: "-1",
+        DB: makeQuotaDb()
+      }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.usage.provider.costTelemetry.inputTokens, null);
+    assert.equal(data.usage.provider.costTelemetry.outputTokens, null);
+    assert.equal(data.usage.provider.costTelemetry.totalTokens, null);
+    assert.equal(data.usage.provider.costTelemetry.estimatedCostUsd, null);
+    assert.equal(data.usage.provider.costTelemetry.costEstimateStatus, "token_usage_unavailable");
   } finally {
     globalThis.fetch = originalFetch;
   }
