@@ -264,3 +264,19 @@ No R2 bucket, database migration, DNS record, or Worker deployment has been crea
 - Migration `0010_shared_release_archive_timestamps.sql` records when a release is archived; existing archived rows receive a new 30-day grace period on migration.
 - Publishing and rollback set/clear `archived_at`; scheduled retention deletes archived releases only after 30 days from that timestamp, while failed/uploading releases still use their creation time for the 24-hour cleanup window.
 - Publish readiness and rollback history require migration 0010. No migration has been applied in Preview or Production.
+
+
+## 15. Architecture and operational boundary review — 2026-12-29
+
+The current implementation and test evidence were reconciled against the target design:
+
+- **Tenant boundary:** D1 routing, release metadata, publish quota and R2 object keys are project-scoped. Owner authentication is checked against the target project before publish; cross-tenant publish and quota-isolation regressions are covered.
+- **Delivery boundary:** the published-sites Worker serves only verified hostnames with active TLS and published releases. It resolves the active release through D1 and reads only the matching `sites/<project-id>/releases/<release-id>/...` R2 prefix. The bucket must remain private.
+- **Release lifecycle:** publish creates immutable release objects and atomically updates D1 active-release metadata; rollback switches the pointer; retention cleanup excludes the active release and uses a per-release lock.
+- **Customer data:** contact messages are routed from the trusted hostname mapping. Owner Inbox data is project-scoped and is removed during verified project deletion after hosting cleanup.
+- **Abuse and privacy:** shared publish quota is project-scoped and fail-closed; diagnostic logs use fixed messages rather than raw exception text; health responses expose only coarse readiness flags.
+- **Compatibility:** the existing per-site Cloudflare Pages publisher remains the default while shared hosting is disabled. Incomplete shared-hosting configuration must not silently switch backends.
+- **Operational prerequisites:** the Preview Worker configuration remains a placeholder template. A real Preview D1 database, private R2 bucket, bindings, Worker deployment/route, platform hostname zone, wildcard DNS/TLS and applied Preview migrations are separate prerequisites. No values or entitlements are inferred.
+- **Rollout boundary:** no shared-hosting infrastructure is considered production-ready from mock-backed tests or source presence. Provisioning, live domain/TLS verification, real R2/D1 runtime checks, migration and any Production rollout require a separately approved isolated Preview plan and explicit owner approval for Production.
+
+This is an architecture/control review only. It does not provision infrastructure, apply migrations, enable shared hosting, change DNS, deploy a Worker, or alter the existing Pages publisher.
