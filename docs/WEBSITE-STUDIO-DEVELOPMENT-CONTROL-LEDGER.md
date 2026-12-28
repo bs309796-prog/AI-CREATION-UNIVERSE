@@ -4214,3 +4214,12 @@ At the end of every session append:
 - Exact tested feature-branch HEAD: `aa07250ea8a9144e9bd44efd99ed207fb6748812`. GitHub Actions push run `52367513745` and PR run `52367521915` both SUCCESS; **1064/1064 regression tests passed**, Vite build and Chromium focus/generated-code/progress-cancel-retry checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
 - Test doubles only; no real customer project or live R2 object was deleted. No Production/main merge/deploy, Production D1 writes, DNS/zones/certificates, paid resources, credentials or Nexus changes.
 - **Last sequentially completed:** `WS-MICRO-184`; **next:** `WS-MICRO-185` — shared-hosting architecture and operational boundaries.
+
+
+## WS-MICRO-185 VERIFIED COMPLETE — 2026-12-29
+
+- Acceptance record: `docs/STEP-185-SHARED-HOSTING-ARCHITECTURE-ACCEPTANCE.md`.
+- Reconciled the shared-hosting target architecture against current source: private R2, project-scoped D1 routing/releases/quota, immutable release keys, atomic active-release pointer, rollback, verified-hostname/TLS delivery, trusted-host contact routing, fail-closed quota and retry-safe cleanup.
+- Confirmed existing Pages publishing remains default while shared hosting is disabled. Preview Worker configuration is a placeholder; no real D1/R2 binding, Worker route, wildcard DNS/TLS or applied migration is claimed. Source and mock tests do not prove live infrastructure readiness.
+- Architecture/control review only; no runtime source, migration, D1/R2 resource, Worker, route, DNS, certificate, secret, paid resource or Production deployment changed.
+- **Last sequentially completed:** `WS-MICRO-185`; **next:** `WS-MICRO-186` — retrieve and follow the exact next requirement from the authoritative 271-step checklist; do not infer scope from the architecture review.
