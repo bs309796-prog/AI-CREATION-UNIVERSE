@@ -4130,3 +4130,12 @@ At the end of every session append:
 - Acceptance record: `docs/STEP-177-IMMUTABLE-RELEASE-HISTORY-ROLLBACK-ACCEPTANCE.md`. Exact tested HEAD `e922e8105b108ef096b08a5c6539f5be240f77dc`; GitHub Actions push run `52284535390` and PR run `52284542887` both SUCCESS; **1053/1053 regression tests passed**, Vite build passed, Chromium keyboard focus, generated-code runtime, generation progress/cancellation/retry and push Preview smoke passed. PR Preview smoke skipped by workflow condition.
 - Release history and storage were verified with isolated mock fixtures only. No live shared-hosting activation, real R2 mutation, Production/main merge/deploy, Production D1/customer writes, paid resources, real credentials or Nexus changes.
 - **Last sequentially completed:** `WS-MICRO-177`; **next:** `WS-MICRO-178` — verify stable public URL lifecycle for a test project without Production changes.
+
+
+## WS-MICRO-178 VERIFIED COMPLETE — 2026-12-28
+- Added a two-release publish test proving the same test project hostname remains stable while release IDs and R2 object prefixes change. The active release pointer updates without changing the public URL.
+- Added a published-sites Worker lifecycle test: the same hostname serves release A, then release B after publish pointer change, then release A after rollback pointer change. The rollback API keeps the domain row unchanged, and public-origin verification accepts the stable platform hostname for the published test project.
+- Verified cache policy: HTML browser cache max-age 0 / edge s-maxage 60; assets max-age 300 / edge s-maxage 300, without immutable. Existing asset cache may remain valid for up to five minutes.
+- Acceptance record: `docs/STEP-178-STABLE-PUBLIC-URL-LIFECYCLE-ACCEPTANCE.md`. Exact tested HEAD `3fe5afc274cd1808243ff3c5099901ae38139ee6`; GitHub Actions push run `52285289507` and PR run `52285297083` both SUCCESS; **1056/1056 regression tests passed**, Vite build passed, Chromium keyboard/focus, generated-code runtime and generation progress/cancellation/retry checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- All URL, D1, R2 and DNS behavior used isolated mocks and `sites.example.test`; no real domain, DNS or deployment, Production/main merge, Production D1/customer writes, paid resources, real credentials or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-178`; **next:** `WS-MICRO-179` — verify custom-domain ownership verification and safe activation in isolated Preview.
