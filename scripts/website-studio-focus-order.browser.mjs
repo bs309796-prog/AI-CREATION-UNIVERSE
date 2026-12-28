@@ -93,7 +93,7 @@ try {
   // Warnings are review guidance, not blockers. Hold the mocked publish request
   // to verify the loading label/disabled state without touching any live API.
   await publishPage.locator("#ws-site-seo-title").fill("Preview Publish Gate");
-  await publishPage.locator("#ws-site-seo-description").fill("Short description used to verify a warning-only pre-publish report.");
+  await publishPage.locator("#ws-site-seo-description").fill("Short SEO description for gate test.");
   let releaseMockPublish;
   const mockPublishGate = new Promise(resolve => { releaseMockPublish = resolve; });
   let resolveMockPublishStarted;
