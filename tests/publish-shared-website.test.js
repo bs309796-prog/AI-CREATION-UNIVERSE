@@ -6,9 +6,9 @@ import { sha256Hex } from "../functions/api/_contact.js";
 const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
 const OWNER_KEY = "A".repeat(48);
 
-async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.example.test", quotaBlocked = false, quotaUnavailable = false, quotaSchemaMissing = false, contactSchemaMissing = false, activationRace = false, activationReadError = false, domainOwnedByOther = false, domainRace = false } = {}) {
+async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.example.test", quotaBlocked = false, quotaUnavailable = false, quotaSchemaMissing = false, contactSchemaMissing = false, activationRace = false, activationReadError = false, domainOwnedByOther = false, domainRace = false, existingReleaseId = null } = {}) {
   const calls = [];
-  let activeReleaseId = null;
+  const state = { activeReleaseId: existingReleaseId };
   const ownerKeyHash = await sha256Hex(OWNER_KEY);
   const DB = {
     withSession(consistency) {
@@ -30,7 +30,7 @@ async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.e
           }
           if (sql.includes("SELECT current_release_id") && sql.includes("website_site_settings")) {
             if (activationReadError) throw new Error("activation verification unavailable");
-            return activeReleaseId ? { current_release_id: activeReleaseId } : null;
+            return state.activeReleaseId ? { current_release_id: state.activeReleaseId } : null;
           }
           if (sql.includes("INSERT INTO website_shared_publish_limits")) {
             if (quotaUnavailable) throw new Error("quota table unavailable");
@@ -69,11 +69,14 @@ async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.e
     async batch(statements) {
       calls.push({ type: "batch", statements });
       if (domainRace) throw new Error("NOT NULL constraint failed: website_site_domains.project_id");
-      if (!activationRace) activeReleaseId = statements[2].values[1];
+      if (!activationRace) state.activeReleaseId = statements[2].values[1];
       return [];
     }
   };
-  const objects = [];
+  const objects = existingReleaseId ? [
+    { key: `sites/${PROJECT_ID}/releases/${existingReleaseId}/index.html`, value: new TextEncoder().encode("<h1>Previous release</h1>"), options: { httpMetadata: { contentType: "text/html; charset=utf-8" } } },
+    { key: `sites/${PROJECT_ID}/releases/${existingReleaseId}/assets/site.css`, value: new TextEncoder().encode("body{color:#111}"), options: { httpMetadata: { contentType: "text/css; charset=utf-8" } } }
+  ] : [];
   const deletedKeys = [];
   const SITE_ASSETS = {
     async put(key, value, options) {
@@ -84,7 +87,7 @@ async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.e
       deletedKeys.push(key);
     }
   };
-  return { env: { DB, SITE_ASSETS, SHARED_HOSTING_ENABLED: enabled ? "true" : "false", SHARED_HOSTING_DOMAIN: baseDomain }, calls, objects, deletedKeys };
+  return { env: { DB, SITE_ASSETS, SHARED_HOSTING_ENABLED: enabled ? "true" : "false", SHARED_HOSTING_DOMAIN: baseDomain }, calls, objects, deletedKeys, state };
 }
 
 function makeRequest(body) {
@@ -163,6 +166,30 @@ test("POST stores immutable R2 objects and atomically activates the new release"
   assert.equal(batch.statements.length, 4);
   assert.ok(batch.statements[2].sql.includes("website_site_settings"));
   assert.ok(batch.statements[3].sql.includes("website_site_domains"));
+});
+
+test("publishing a new release archives the prior release and never overwrites its immutable R2 objects", async () => {
+  const previousReleaseId = "223e4567-e89b-42d3-a456-426614174000";
+  const { env, calls, objects, state } = await makeEnv({ existingReleaseId: previousReleaseId });
+  const previousObjects = objects.map(item => ({ ...item }));
+  const response = await onRequestPost({ request: makeRequest(validBody()), env });
+  const data = await response.json();
+
+  assert.equal(response.status, 201);
+  assert.equal(data.success, true);
+  assert.notEqual(data.releaseId, previousReleaseId);
+  assert.equal(state.activeReleaseId, data.releaseId);
+  assert.deepEqual(objects.slice(0, previousObjects.length), previousObjects);
+  const newObjects = objects.slice(previousObjects.length);
+  assert.equal(newObjects.length, 2);
+  assert.ok(newObjects.every(item => item.key.includes(`/releases/${data.releaseId}/`)));
+  assert.ok(newObjects.every(item => !item.key.includes(`/releases/${previousReleaseId}/`)));
+
+  const batch = calls.find(call => call.type === "batch");
+  assert.ok(batch);
+  assert.match(batch.statements[0].sql, /SET status = 'archived'/);
+  assert.match(batch.statements[1].sql, /SET status = 'published'/);
+  assert.equal(batch.statements[1].values[1], data.releaseId);
 });
 
 test("POST preserves release objects and returns a conflict when another update wins activation", async () => {
