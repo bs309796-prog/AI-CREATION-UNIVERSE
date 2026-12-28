@@ -6,7 +6,7 @@ import { sha256Hex } from "../functions/api/_contact.js";
 const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
 const OWNER_KEY = "A".repeat(48);
 
-async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.example.test", quotaBlocked = false, quotaUnavailable = false, quotaSchemaMissing = false, contactSchemaMissing = false, activationRace = false, activationReadError = false, domainOwnedByOther = false, domainRace = false, existingReleaseId = null } = {}) {
+async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.example.test", quotaBlocked = false, quotaUnavailable = false, quotaSchemaMissing = false, contactSchemaMissing = false, activationRace = false, activationReadError = false, domainOwnedByOther = false, domainRace = false, existingReleaseId = null, ownerProjectId = PROJECT_ID } = {}) {
   const calls = [];
   const state = { activeReleaseId: existingReleaseId };
   const ownerKeyHash = await sha256Hex(OWNER_KEY);
@@ -24,7 +24,7 @@ async function makeEnv({ putError = false, enabled = true, baseDomain = "sites.e
         },
         async first() {
           calls.push({ type: "first", sql, values: this.values });
-          if (sql.includes("website_cloud_projects")) return { owner_key_hash: ownerKeyHash };
+          if (sql.includes("website_cloud_projects")) return values[0] === ownerProjectId ? { owner_key_hash: ownerKeyHash } : null;
           if (sql.includes("SELECT project_id") && sql.includes("website_site_domains") && sql.includes("WHERE hostname = ?")) {
             return domainOwnedByOther ? { project_id: "another-project" } : null;
           }
@@ -256,6 +256,20 @@ test("POST rejects an incorrect Owner Key before writing any objects", async () 
   });
   assert.equal(response.status, 401);
   assert.equal(objects.length, 0);
+});
+
+test("POST cannot publish another tenant project with a different tenant's Owner Key", async () => {
+  const otherProjectId = "123e4567-e89b-42d3-a456-426614174099";
+  const { env, objects, calls } = await makeEnv({ ownerProjectId: PROJECT_ID });
+  const response = await onRequestPost({
+    request: makeRequest(validBody({ projectId: otherProjectId })),
+    env
+  });
+  assert.equal(response.status, 404);
+  assert.equal(objects.length, 0);
+  assert.equal(calls.some(call => call.type === "batch"), false);
+  const ownerLookup = calls.find(call => call.type === "first" && call.sql.includes("FROM website_cloud_projects"));
+  assert.deepEqual(ownerLookup.values, [otherProjectId]);
 });
 
 test("POST rejects traversal and reserved API paths", async () => {
