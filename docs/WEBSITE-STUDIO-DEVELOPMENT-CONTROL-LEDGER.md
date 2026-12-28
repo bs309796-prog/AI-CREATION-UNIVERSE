@@ -4258,3 +4258,13 @@ At the end of every session append:
 - Exact tested HEAD `bb976eb19ef68632f8285b70473bf7ffd44ff0b1`; push run `52368942475` and PR run `52368950079` both SUCCESS; **1074/1074 regression tests passed**, Vite build and Chromium checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
 - Synthetic sentinel values only; no real credentials, service-role key, Production config, customer data, paid service, DNS or Nexus changes.
 - **Last sequentially completed:** `WS-MICRO-187`; **next:** `WS-MICRO-188` — verify contact forms submit to the correct isolated Owner Inbox.
+
+
+## WS-MICRO-188 VERIFIED COMPLETE — 2026-12-29
+
+- Acceptance record: `docs/STEP-188-CONTACT-FORM-OWNER-INBOX-ROUTING-ACCEPTANCE.md`.
+- Shared Worker resolves verified hostname to project ID and overrides visitor-supplied projectId. Contact API requires activated Owner Inbox and a published/verified request Origin before rate-limit or message writes.
+- Added two-tenant spoofing regression: tenant A and B submit from their own verified hostnames while each deliberately supplies the other tenant's project ID; both messages are stored only under the hostname-derived tenant ID.
+- Exact tested HEAD `6758629b384aa85b07e727437c858710d87c0fee`; push run `52369316561` and PR run `52369326610` both SUCCESS; **1075/1075 regression tests passed**, Vite build and Chromium checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- Mock D1/Worker fixtures only; no live shared Worker/R2, Production D1, customer messages, paid resources, DNS or Nexus changes. Shared hosting remains blocked under Step 186.
+- **Last sequentially completed:** `WS-MICRO-188`; **next:** `WS-MICRO-189` — verify Inbox message privacy, per-message delete/export and retention.
