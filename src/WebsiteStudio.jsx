@@ -5871,7 +5871,7 @@ export default function WebsiteStudio({ onBack }) {
           <button type="button" disabled={loading} aria-describedby="ws-code-generation-limits" style={{ ...buttonStyle, width: "100%", marginTop: 8, opacity: loading ? .6 : 1 }}
             onClick={generateCodeWebsite}>{loading ? "Generating..." : "</> Generate HTML / CSS / JS / React Code"}</button>
           <p id="ws-code-generation-limits" style={{ fontSize: 12, lineHeight: 1.5, margin: "6px 0 0" }}>
-            **Code generation limits:** AI returns starter source, not a guaranteed production-ready app. It does not automatically create or configure a backend, database, payment gateway, email or WhatsApp service. Rendered preview blocks custom JavaScript, external scripts, form submissions and live API/auth calls. React JSX is exported separately as a Vite starter project. Review and test generated code before publishing.
+            <strong>Code generation limits:</strong> AI returns starter source, not a guaranteed production-ready app. It does not automatically create or configure a backend, database, payment gateway, email or WhatsApp service. Rendered preview blocks custom JavaScript, external scripts, form submissions and live API/auth calls. React JSX is exported separately as a Vite starter project. Review and test generated code before publishing.
           </p>
           {loading && <>
             <div className="ws-generation-status" role="status" aria-live="polite" aria-busy="true">
