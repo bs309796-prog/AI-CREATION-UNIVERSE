@@ -464,10 +464,10 @@ async function callGemini(apiKey, providerRequest) {
       }
       return { data: parseAIJSON(text), retries };
     } catch (error) {
+      if (timedOut) throw new Error("AI request timed out after 45 seconds. Please try again.");
       if (requestSignal?.aborted || error?.name === "AbortError") {
         throw Object.assign(new Error("Generation cancelled by client."), { name: "AbortError" });
       }
-      if (timedOut) throw new Error("AI request timed out after 45 seconds. Please try again.");
       throw error;
     } finally {
       clearTimeout(timeoutId);
