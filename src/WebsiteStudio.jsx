@@ -5751,7 +5751,7 @@ export default function WebsiteStudio({ onBack }) {
           <button style={buttonStyle} onClick={saveOwnerInboxRetention}
             disabled={!inboxActivated || inboxLoading}>Save Retention</button>
         </div>
-        <p style={{ fontSize: 12, opacity: 0.8 }}>Expired messages are removed automatically every day. You can export messages before their retention period ends.</p>
+        <p style={{ fontSize: 12, opacity: 0.8 }}>Expired messages are removed when the inbox is refreshed or retention is saved. Daily scheduled cleanup requires the shared-hosting Worker, which is not active in the current free-tier setup. You can export messages before their retention period ends.</p>
         <p style={{ fontSize: 12, color: "#fbbf24" }}>महत्वपूर्ण: Owner Key खोने पर Inbox access वापस पाना संभव नहीं हो सकता। इसे private रखें। Cloud Save या Inbox activation के लिए D1 migration और binding सही होना जरूरी है।</p>
         {inboxMessages.length > 0 ? <>{inboxMessages.map(item => (
           <div key={item.id} style={{ marginTop: 10, padding: 12, border: "1px solid #64748b", borderRadius: 8 }}>
