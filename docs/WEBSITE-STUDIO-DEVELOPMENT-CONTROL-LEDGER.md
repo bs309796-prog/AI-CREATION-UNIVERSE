@@ -4152,3 +4152,15 @@ At the end of every session append:
 - No DNS, nameserver, live custom-domain, Production/main, Production D1, paid resource, credential or Nexus eSports changes.
 - **Last sequentially completed:** `WS-MICRO-179` (conditional); **next:** `WS-MICRO-180` — specify DNS validation and safe retry behavior; no DNS changes without approval.
 
+
+
+## WS-MICRO-180 IN PROGRESS — 2026-12-29
+
+- Task: specify DNS validation and safe retry behavior; no DNS changes without approval.
+- Reviewed Cloudflare Pages custom-domain documentation and current ACU implementation. The Pages API attaches the hostname but does not create DNS records; subdomains require an owner-managed CNAME to the exact Pages project target, while apex domains require a Cloudflare zone/nameserver setup. No automatic DNS or nameserver changes are allowed.
+- Recorded the DNS validation, pending/active/TLS distinction, owner-managed DNS, removal behavior and safe retry contract in `docs/STEP-180-DNS-VALIDATION-SAFE-RETRY-SPECIFICATION.md`.
+- Added two regression tests in `tests/custom-domain.test.js`: retry 429 preserves Retry-After and performs exactly one PATCH without DNS mutation; retry 503 performs exactly one PATCH and does not report success.
+- Test implementation commit: `e27c4c83c6e3b065faa53331b1e51825276f015d`. Current branch HEAD after spec docs: `e6763c8e3c69a4d05e04b2f0e96df0b8fea3b1a3`.
+- CI for the latest test commit was cancelled when the following documentation commit superseded it; the current-head push validation run `52365505084` is pending at handover. Do not mark Step 180 DONE until current-head regression/build/browser checks pass.
+- No DNS records, nameservers, live domains, Production/main, Production D1, paid resources, credentials or Nexus eSports changes.
+- **Next action:** inspect the current-head CI run `52365505084`; if it passes, verify the PR run and record exact test count/evidence. If it fails, fix only the failing regression on this feature branch.
