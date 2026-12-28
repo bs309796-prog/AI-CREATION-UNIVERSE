@@ -145,7 +145,7 @@ test("publish API creates a Pages project, uploads assets and deploys the site",
   globalThis.fetch = async (url, options = {}) => {
     const target = String(url);
     assert.ok(target.startsWith("https://api.cloudflare.com/client/v4/"), "all provider requests must use the Cloudflare API host");
-    const requestPath = new URL(target).pathname;
+    const requestPath = new URL(target).pathname.slice("/client/v4".length);
     if (requestPath.startsWith("/accounts/")) {
       assert.ok(requestPath.startsWith(`/accounts/${testAccountId}/pages/`), "account-scoped requests must stay within the fake non-production test account");
     } else {
