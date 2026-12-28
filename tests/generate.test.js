@@ -1263,9 +1263,9 @@ test("Gemini retries transient 503 responses at most twice and reports retry cou
     const data = await response.json();
     assert.equal(response.status, 200);
     assert.equal(calls, 3);
-    assert.equal(data.provider.provider, "gemini");
-    assert.equal(data.provider.status, "healthy");
-    assert.equal(data.provider.retries, 2);
+    assert.equal(data.usage.provider.provider, "gemini");
+    assert.equal(data.usage.provider.status, "healthy");
+    assert.equal(data.usage.provider.retries, 2);
   } finally {
     globalThis.fetch = originalFetch;
   }
