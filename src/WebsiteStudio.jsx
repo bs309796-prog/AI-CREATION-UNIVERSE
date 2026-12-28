@@ -761,7 +761,7 @@ function sanitizePreviewCustomHTML(source) {
       .replace(/<script\b[^>]*>[\s\S]*?(?:<\/script\s*>|$)/gi, "")
       .replace(/<iframe\b[^>]*>[\s\S]*?<\/iframe\s*>/gi, "")
       .replace(/<(object|embed)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
-      .replace(/<(?:object|embed)\b[^>]*\/?>/gi, "")
+      .replace(/<(?:object|embed|base)\b[^>]*\/?>/gi, "")
       .replace(/<meta\b[^>]*\bhttp-equiv\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)[^>]*>/gi, "")
       .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
       .replace(/\s+(srcdoc|formaction|action|method|target)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
