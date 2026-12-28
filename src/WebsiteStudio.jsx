@@ -3110,7 +3110,7 @@ export default function WebsiteStudio({ onBack }) {
       setShowCode(true);
       setPreviewMode("rendered");
       setGenerationError("");
-      setMessage("AI ने HTML, CSS, JavaScript और React source तैयार कर दिया है। Preview जाँचें और ZIP export करें।" + (data.usage?.creditUsed ? " Daily limit पूरी होने पर 1 credit इस्तेमाल हुआ; शेष credits: " + data.usage.creditsRemaining + "." : ""));
+      setMessage("AI ने HTML, CSS, JavaScript और React source तैयार कर दिया है। Preview में HTML/CSS और सुरक्षित assets देखें; custom JavaScript, forms और API/auth calls preview में बंद हैं। React JSX अलग Vite starter source के रूप में export होता है।" + (data.usage?.creditUsed ? " Daily limit पूरी होने पर 1 credit इस्तेमाल हुआ; शेष credits: " + data.usage.creditsRemaining + "." : ""));
     } catch (error) {
       const errorMessage = generationErrorMessage(error, "AI code generation failed. Please try again.");
       setGenerationError(errorMessage);
@@ -5868,8 +5868,11 @@ export default function WebsiteStudio({ onBack }) {
               <button type="button" style={{ ...buttonStyle, background: "#991b1b", color: "#fff" }} onClick={discardPendingAIRevision}>Discard Suggestion</button>
             </div>
           </section>}
-          <button disabled={loading} style={{ ...buttonStyle, width: "100%", marginTop: 8, opacity: loading ? .6 : 1 }}
+          <button type="button" disabled={loading} aria-describedby="ws-code-generation-limits" style={{ ...buttonStyle, width: "100%", marginTop: 8, opacity: loading ? .6 : 1 }}
             onClick={generateCodeWebsite}>{loading ? "Generating..." : "</> Generate HTML / CSS / JS / React Code"}</button>
+          <p id="ws-code-generation-limits" style={{ fontSize: 12, lineHeight: 1.5, margin: "6px 0 0" }}>
+            **Code generation limits:** AI returns starter source, not a guaranteed production-ready app. It does not automatically create or configure a backend, database, payment gateway, email or WhatsApp service. Rendered preview blocks custom JavaScript, external scripts, form submissions and live API/auth calls. React JSX is exported separately as a Vite starter project. Review and test generated code before publishing.
+          </p>
           {loading && <>
             <div className="ws-generation-status" role="status" aria-live="polite" aria-busy="true">
               <div className="ws-generation-track" role="progressbar" aria-label="Website generation progress" aria-valuetext="Generation in progress; no fixed percentage is available">
@@ -6477,7 +6480,7 @@ export default function WebsiteStudio({ onBack }) {
           <hr />
           <button style={buttonStyle} onClick={() => setShowCode(!showCode)}>{"</>"} Advanced Code Editor</button>
           {showCode && <div style={{ marginTop: 12 }}>
-            <p id="ws-code-editor-help" style={{ fontSize: 13 }}>Custom HTML, CSS and JavaScript are included in the live HTML preview and exported website. React component code is exported separately as a Vite starter source file. These fields are plain-text code editors; use a desktop code editor for advanced syntax tooling.</p>
+            <p id="ws-code-editor-help" style={{ fontSize: 13 }}>Custom HTML is safety-filtered and custom CSS is shown in the rendered preview. Custom JavaScript is included in the published/exported website but is not executed in preview. React JSX is exported separately as Vite starter source and is not rendered in this preview. These are plain-text code editors; advanced syntax tooling is not included.</p>
             <label htmlFor="ws-custom-html">Custom HTML</label>
             <textarea id="ws-custom-html" aria-describedby="ws-code-editor-help" spellCheck={false}
               autoCapitalize="off" autoCorrect="off"
@@ -6550,7 +6553,7 @@ export default function WebsiteStudio({ onBack }) {
           />
         )}
         <p style={{ fontSize: 12, opacity: .7 }}>
-          Preview mode: select a page or section to edit. Rendered preview disables form submissions, custom JavaScript and live API/auth integrations. External images, fonts and CSS resources may still load. Published/exported sites use configured integrations. Export ZIP creates standalone HTML pages and shared navigation.
+          Preview mode: select a page or section to edit. Rendered preview safety-filters custom HTML and disables form submissions, custom JavaScript, external scripts and live API/auth integrations. External images, fonts and CSS resources may still load. Published/exported sites may run reviewed custom code and use configured integrations. Export ZIP creates standalone HTML pages and shared navigation.
         </p>
       </div>
     </div>
