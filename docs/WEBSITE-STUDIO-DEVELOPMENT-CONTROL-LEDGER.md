@@ -4022,3 +4022,11 @@ At the end of every session append:
 - Exact tested HEAD `a59532f9649d1cfbfdc4b7873a7a3177e9b9614e`; Actions runs `51372308308` and `51372323113` SUCCESS; regression tests, Vite build, Chromium keyboard/focus checks and Cloudflare Pages Preview passed at https://e93101bb.ai-creation-universe.pages.dev. Optional workflow Preview smoke step skipped.
 - PR #24 OPEN/DRAFT/UNMERGED, stacked on WS-MICRO-133. No Production/main merge/deploy, D1 write, paid service or Nexus changes.
 - **Last sequentially completed:** `WS-MICRO-134`; **next active:** `WS-MICRO-135` — verify Owner Key/platform account is required for all owner-only Store actions.
+
+
+## WS-MICRO-165 VERIFIED COMPLETE — 2026-12-28
+- Implemented selected-page and selected-section natural-language AI edit controls. Suggestions are staged without mutating the current website; the review panel displays changed fields Before/After and requires explicit Confirm & Apply or Discard. Retry preserves the selected scope.
+- Added four regression tests for control wiring, staged patch behavior, diff/confirmation/discard and scoped retry. Acceptance record: `docs/STEP-165-SELECTED-AI-EDIT-ACCEPTANCE.md`.
+- Exact tested HEAD `c0eee9593cff74eb3c874a0105a52aeb83dfffc8`; GitHub Actions push run `52073720584` and PR run `52073725439` both SUCCESS; regression test step and Vite production build passed.
+- Full manual/device/end-to-end acceptance remains intentionally deferred until all 271 micro-steps are implemented, per user decision. WS-MICRO-155 remains BLOCKED pending Preview-only `GEMINI_API_KEY`; no Production key reuse or paid API. No Production/main merge/deploy, Production D1/customer writes, paid resources, or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-165`; **next active:** `WS-MICRO-166` — implement AI quality/accessibility review suggestions and safe repair flow.
