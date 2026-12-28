@@ -5800,7 +5800,7 @@ export default function WebsiteStudio({ onBack }) {
               <input type="checkbox" checked={promptLibrary.historyEnabled} onChange={event => setPromptLibrary(current => setPromptHistoryEnabled(current, event.target.checked))} />
               Save prompt history on this device (opt-in)
             </label>
-            <p style={{ fontSize: 12, margin: "6px 0" }}>History is off by default. When enabled, only prompt text and date are saved in this browser; it is not uploaded to ACU servers. Turning it off clears saved history. Do not put passwords, API keys or customer secrets in prompts.</p>
+            <p style={{ fontSize: 12, margin: "6px 0" }}>History is off by default. When enabled, prompt text, mode and date are saved in this browser only; they are not uploaded to ACU servers. Turning it off clears saved history. Do not put passwords, API keys or customer secrets in prompts.</p>
             <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
               <label htmlFor="ws-prompt-retention" style={{ fontSize: 13 }}>History retention</label>
               <select id="ws-prompt-retention" style={{ ...inputStyle, width: 130, margin: 0 }} value={promptLibrary.retentionDays} disabled={!promptLibrary.historyEnabled}
@@ -5829,6 +5829,7 @@ export default function WebsiteStudio({ onBack }) {
                 setPromptLibraryNotice("Reusable prompt saved on this device.");
               }}>Save Current Prompt</button>
             <h4 style={{ margin: "14px 0 6px" }}>Reusable Prompts ({promptLibrary.reusablePrompts.length}/20)</h4>
+            <p style={{ fontSize: 12, margin: "0 0 6px" }}>Reusable prompts are saved only when you press Save Current Prompt and remain until you delete them.</p>
             {promptLibrary.reusablePrompts.length ? promptLibrary.reusablePrompts.map(item => <div key={item.id} style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", padding: 7, borderTop: "1px solid #64748b" }}>
               <div style={{ minWidth: 0, flex: "1 1 220px" }}><strong style={{ fontSize: 13 }}>{item.name}</strong><p style={{ margin: "3px 0", fontSize: 12, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{item.text}</p></div>
               <div style={{ display: "flex", gap: 6 }}><button type="button" style={buttonStyle} onClick={() => setPrompt(item.text)}>Use</button><button type="button" style={buttonStyle} onClick={() => setPromptLibrary(current => removeReusablePrompt(current, item.id))}>Delete</button></div>
