@@ -192,6 +192,38 @@ test("publishing a new release archives the prior release and never overwrites i
   assert.equal(batch.statements[1].values[1], data.releaseId);
 });
 
+test("a test project's public platform URL remains stable across multiple published releases", async () => {
+  const { env, objects, state, calls } = await makeEnv();
+  const firstResponse = await onRequestPost({ request: makeRequest(validBody()), env });
+  const first = await firstResponse.json();
+  assert.equal(firstResponse.status, 201);
+  assert.equal(first.success, true);
+
+  const secondResponse = await onRequestPost({
+    request: makeRequest(validBody({
+      files: [
+        { path: "index.html", content: "<h1>Updated test release</h1>" },
+        { path: "assets/site.css", content: "body{margin:1rem}" }
+      ]
+    })),
+    env
+  });
+  const second = await secondResponse.json();
+  const stableUrl = `https://site-${PROJECT_ID}.sites.example.test`;
+
+  assert.equal(secondResponse.status, 201);
+  assert.equal(second.success, true);
+  assert.equal(first.url, stableUrl);
+  assert.equal(second.url, stableUrl);
+  assert.equal(first.hostname, second.hostname);
+  assert.notEqual(first.releaseId, second.releaseId);
+  assert.equal(state.activeReleaseId, second.releaseId);
+  assert.equal(objects.length, 4);
+  assert.ok(objects.slice(0, 2).every(item => item.key.includes(`/releases/${first.releaseId}/`)));
+  assert.ok(objects.slice(2).every(item => item.key.includes(`/releases/${second.releaseId}/`)));
+  assert.equal(calls.filter(call => call.type === "batch").length, 2);
+});
+
 test("POST preserves release objects and returns a conflict when another update wins activation", async () => {
   const { env, calls, objects, deletedKeys } = await makeEnv({ activationRace: true });
   const response = await onRequestPost({ request: makeRequest(validBody()), env });
