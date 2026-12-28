@@ -4139,3 +4139,16 @@ At the end of every session append:
 - Acceptance record: `docs/STEP-178-STABLE-PUBLIC-URL-LIFECYCLE-ACCEPTANCE.md`. Exact tested HEAD `3fe5afc274cd1808243ff3c5099901ae38139ee6`; GitHub Actions push run `52285289507` and PR run `52285297083` both SUCCESS; **1056/1056 regression tests passed**, Vite build passed, Chromium keyboard/focus, generated-code runtime and generation progress/cancellation/retry checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
 - All URL, D1, R2 and DNS behavior used isolated mocks and `sites.example.test`; no real domain, DNS or deployment, Production/main merge, Production D1/customer writes, paid resources, real credentials or Nexus changes.
 - **Last sequentially completed:** `WS-MICRO-178`; **next:** `WS-MICRO-179` — verify custom-domain ownership verification and safe activation in isolated Preview.
+
+
+## WS-MICRO-179 VERIFIED COMPLETE CONDITIONALLY — 2026-12-29
+
+- Task: verify custom-domain ownership verification in a non-production test zone only if available.
+- Checked the connected Cloudflare account with a read-only zone-list request; it returned zero zones. No non-production zone was available, so no real domain challenge, DNS record or nameserver change was attempted.
+- Existing isolated API tests use synthetic project/Owner Key fixtures and mocked Cloudflare Pages responses. They verify pending HTTP validation and ownership metadata, status lookup, retry, removal, fail-closed malformed/mismatched/unknown records, authorization, rate limiting and upstream failures. The latest test commit explicitly asserts that domain addition does not call a DNS-record endpoint.
+- Acceptance record: `docs/STEP-179-CUSTOM-DOMAIN-OWNERSHIP-VERIFICATION-ACCEPTANCE.md`.
+- Exact tested feature HEAD: `6c0f5754f9b3d170556c675b292d4e00cdfef67b`. GitHub Actions PR run `52285747281` SUCCESS; **1056/1056 regression tests passed**, Vite build and Chromium keyboard/focus, Website Studio runtime, generated-code sandbox and generation progress/cancel/retry checks passed. Cloudflare Preview smoke was skipped by workflow condition and is not claimed as passed.
+- This is conditional completion only: the mocked Preview API path is verified; live ownership challenge remains untested because no non-production zone was available. Reopen only if an authorized test zone becomes available and live verification is required.
+- No DNS, nameserver, live custom-domain, Production/main, Production D1, paid resource, credential or Nexus eSports changes.
+- **Last sequentially completed:** `WS-MICRO-179` (conditional); **next:** `WS-MICRO-180` — specify DNS validation and safe retry behavior; no DNS changes without approval.
+
