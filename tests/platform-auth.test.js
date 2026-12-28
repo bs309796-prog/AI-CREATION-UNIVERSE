@@ -18,3 +18,21 @@ test("Expired Supabase access tokens are rejected",async()=>{const jwt=await tok
 test("Public auth config never reports ready without both public settings",()=>{assert.equal(publicPlatformAuthConfig({SUPABASE_URL:URL}).configured,false);assert.equal(publicPlatformAuthConfig({SUPABASE_URL:URL,SUPABASE_ANON_KEY:"public-key"}).configured,true);});
 test("A revoked Supabase session is rejected by the active-session RPC",async()=>{const jwt=await token(claims);const originalFetch=globalThis.fetch;let requestedUrl="";globalThis.fetch=async(url)=>{requestedUrl=String(url);return new Response("false",{status:200,headers:{"Content-Type":"application/json"}});};try{await assert.rejects(()=>verifySupabaseAccessToken(jwt,{SUPABASE_URL:URL,SUPABASE_JWT_SECRET:SECRET,SUPABASE_ANON_KEY:"test-publishable-key"}),error=>error.status===401&&/signed out or revoked/.test(error.message));assert.equal(requestedUrl,URL+"/rest/v1/rpc/acu_is_current_auth_session");}finally{globalThis.fetch=originalFetch;}});
 test("A Supabase session RPC outage fails closed",async()=>{const jwt=await token(claims);const originalFetch=globalThis.fetch;globalThis.fetch=async()=>new Response("unavailable",{status:503});try{await assert.rejects(()=>verifySupabaseAccessToken(jwt,{SUPABASE_URL:URL,SUPABASE_JWT_SECRET:SECRET,SUPABASE_ANON_KEY:"test-publishable-key"}),error=>error.status===503);}finally{globalThis.fetch=originalFetch;}});
+
+
+test("public account config exposes only Supabase URL and anon key, never server secrets", () => {
+ const config = publicPlatformAuthConfig({
+  SUPABASE_URL: URL,
+  SUPABASE_ANON_KEY: "public-anon-key",
+  SUPABASE_JWT_SECRET: "private-jwt-secret",
+  SUPABASE_SERVICE_ROLE_KEY: "private-service-role-key"
+ });
+ assert.deepEqual(config, {
+  configured: true,
+  hasSupabaseUrl: true,
+  hasSupabaseAnonKey: true,
+  supabaseUrl: URL,
+  supabaseAnonKey: "public-anon-key"
+ });
+ assert.doesNotMatch(JSON.stringify(config), /private-jwt-secret|private-service-role-key/);
+});
