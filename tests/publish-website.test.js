@@ -144,7 +144,13 @@ test("publish API creates a Pages project, uploads assets and deploys the site",
   const testAccountId = "94fbf9113e64d6d3c5f6aa4a6d9bb511";
   globalThis.fetch = async (url, options = {}) => {
     const target = String(url);
-    assert.ok(target.startsWith(`https://api.cloudflare.com/client/v4/accounts/${testAccountId}/`), "all provider requests must stay within the fake non-production test account");
+    assert.ok(target.startsWith("https://api.cloudflare.com/client/v4/"), "all provider requests must use the Cloudflare API host");
+    const requestPath = new URL(target).pathname;
+    if (requestPath.startsWith("/accounts/")) {
+      assert.ok(requestPath.startsWith(`/accounts/${testAccountId}/pages/`), "account-scoped requests must stay within the fake non-production test account");
+    } else {
+      assert.match(requestPath, /^\\/pages\\/assets\\/(?:check-missing|upload|upsert-hashes)$/);
+    }
     calls.push({ url: target, method: options.method || "GET", headers: options.headers || {}, body: options.body });
     if (target.endsWith("/pages/projects/acu-site-123e4567")) {
       return cfResponse(null, 404, false);
