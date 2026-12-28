@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { safeSupabasePublicKey } from "../src/studio/website-api-integrations.js";
 
 function base64url(value) {
-  return btoa(value).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+  return btoa(value).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 }
 
 function legacyKey(role) {
