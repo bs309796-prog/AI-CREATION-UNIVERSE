@@ -1637,6 +1637,9 @@ export default function WebsiteStudio({ onBack }) {
   const [sharedReleaseLoading, setSharedReleaseLoading] = useState(false);
   const [qualityReport, setQualityReport] = useState([]);
   const [showQualityReport, setShowQualityReport] = useState(false);
+  const [aiQualityFindings, setAIQualityFindings] = useState([]);
+  const [showAIQualityReview, setShowAIQualityReview] = useState(false);
+  const [pendingQualityFix, setPendingQualityFix] = useState(null);
   const [publishedUrl, setPublishedUrl] = useState(website.publishedUrl || "");
   const [customDomainInput, setCustomDomainInput] = useState("");
   const [customDomainResult, setCustomDomainResult] = useState(website.customDomain || null);
@@ -3234,6 +3237,111 @@ export default function WebsiteStudio({ onBack }) {
       setOwnerKeyVisible(true);
       setMessage("Copy unavailable. Owner Key को manually copy करें और सुरक्षित रखें।");
     }
+  };
+
+  const requestAIQualityReview = async () => {
+    const current = currentWebsiteRef.current;
+    if (!current.pages?.length) return setMessage("AI quality review के लिए पहले एक website बनाइए।");
+    setLoading(true);
+    setGenerationError("");
+    setPendingQualityFix(null);
+    setAIQualityFindings([]);
+    setShowAIQualityReview(true);
+    const controller = new AbortController();
+    generationAbortControllerRef.current = controller;
+    setMessage("AI आपकी website के SEO और accessibility सुधारों की समीक्षा कर रहा है...");
+    try {
+      const revisionWebsite = createAIRevisionPayload(current);
+      if (JSON.stringify(revisionWebsite).length > 40000) {
+        throw new Error("यह website AI review के लिए बहुत बड़ी है। पहले कुछ content कम करके फिर कोशिश करें।");
+      }
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(await getPlatformAuthHeaders()) },
+        body: JSON.stringify({
+          prompt: "Review this website for safe, specific SEO, clarity and accessibility improvements.",
+          mode: "qualityReview",
+          website: revisionWebsite
+        }),
+        signal: controller.signal
+      });
+      const contentType = response.headers.get("content-type") || "";
+      const data = contentType.includes("application/json") ? await response.json() : null;
+      if (!data) throw new Error(response.ok ? "AI review returned an unexpected response." : `AI review failed (HTTP ${response.status}).`);
+      if (!response.ok || !data.success || data.mode !== "qualityReview" || !Array.isArray(data.findings)) {
+        throw new Error(data.error || `AI quality review failed (HTTP ${response.status}).`);
+      }
+      const pageFields = new Set(["seoTitle", "seoDescription"]);
+      const sectionFields = new Set(["title", "subtitle", "content", "buttonText", "imageAlt"]);
+      const safeFindings = data.findings.slice(0, 20).flatMap((finding, index) => {
+        const page = current.pages.find(item => item.id === finding.pageId);
+        const allowed = finding.scope === "page" ? pageFields : finding.scope === "section" ? sectionFields : null;
+        if (!page || !allowed?.has(finding.field)) return [];
+        const target = finding.scope === "page" ? page : page.sections.find(item => item.id === finding.sectionId);
+        if (!target || (target[finding.field] || "") !== finding.currentValue ||
+            typeof finding.suggestedValue !== "string" || !finding.suggestedValue.trim() ||
+            finding.suggestedValue === finding.currentValue) return [];
+        return [{
+          ...finding,
+          id: `${finding.scope}:${finding.pageId}:${finding.sectionId || ""}:${finding.field}:${index}`
+        }];
+      });
+      setAIQualityFindings(safeFindings);
+      setMessage(safeFindings.length
+        ? `AI review तैयार है: ${safeFindings.length} safe suggestion(s). किसी भी बदलाव को लागू करने से पहले आपकी पुष्टि जरूरी है।`
+        : "AI review पूरा हुआ। कोई सुरक्षित text सुधार सुझाव नहीं मिला।");
+    } catch (error) {
+      const errorMessage = generationErrorMessage(error, "AI quality review failed. Your website was not changed.");
+      setGenerationError(errorMessage);
+      setMessage(errorMessage);
+    } finally {
+      if (generationAbortControllerRef.current === controller) generationAbortControllerRef.current = null;
+      setLoading(false);
+    }
+  };
+
+  const applyPendingQualityFix = () => {
+    if (!pendingQualityFix) return;
+    const pageFields = new Set(["seoTitle", "seoDescription"]);
+    const sectionFields = new Set(["title", "subtitle", "content", "buttonText", "imageAlt"]);
+    const allowed = pendingQualityFix.scope === "page" ? pageFields : sectionFields;
+    if (!allowed.has(pendingQualityFix.field) || typeof pendingQualityFix.suggestedValue !== "string") {
+      setPendingQualityFix(null);
+      setMessage("यह AI सुझाव सुरक्षित रूप से लागू नहीं किया जा सकता। Website में कोई बदलाव नहीं हुआ।", "warning");
+      return;
+    }
+    const current = currentWebsiteRef.current;
+    let targetFound = false;
+    const pages = current.pages.map(page => {
+      if (page.id !== pendingQualityFix.pageId) return page;
+      if (pendingQualityFix.scope === "page") {
+        if ((page[pendingQualityFix.field] || "") !== pendingQualityFix.currentValue) return page;
+        targetFound = true;
+        return { ...page, [pendingQualityFix.field]: pendingQualityFix.suggestedValue };
+      }
+      const sections = page.sections.map(section => {
+        if (section.id !== pendingQualityFix.sectionId) return section;
+        if ((section[pendingQualityFix.field] || "") !== pendingQualityFix.currentValue) return section;
+        targetFound = true;
+        return { ...section, [pendingQualityFix.field]: pendingQualityFix.suggestedValue };
+      });
+      return { ...page, sections };
+    });
+    if (!targetFound) {
+      setPendingQualityFix(null);
+      setMessage("Website इस सुझाव के बाद बदल चुकी है। पुराना सुझाव लागू नहीं किया गया।", "warning");
+      return;
+    }
+    const revised = normalizeWebsite({ ...current, pages }, current);
+    replaceWebsiteAndResetHistory(revised);
+    setAIQualityFindings(items => items.filter(item => item.id !== pendingQualityFix.id));
+    setPendingQualityFix(null);
+    setMessage("आपकी पुष्टि के बाद चुना हुआ AI quality सुधार लागू कर दिया गया।");
+  };
+
+  const discardPendingQualityFix = () => {
+    setPendingQualityFix(null);
+    setMessage("AI quality suggestion छोड़ दिया गया। Website में कोई बदलाव नहीं हुआ।");
   };
 
   const runWebsiteAudit = () => {
@@ -5120,6 +5228,7 @@ export default function WebsiteStudio({ onBack }) {
         <button style={{ ...buttonStyle, background: "#0f766e", color: "#fff" }} onClick={publishWebsite} disabled={cloudLoading}>{cloudLoading ? "Publishing..." : "Publish / Update Website"}</button>
         {website.hostingProvider === "shared" && <button style={buttonStyle} onClick={loadSharedReleases} disabled={sharedReleaseLoading || cloudLoading}>{sharedReleaseLoading ? "Loading releases..." : "Shared Release History"}</button>}
         <button style={buttonStyle} onClick={runWebsiteAudit}>Pre-publish Quality Check</button>
+        <button type="button" style={buttonStyle} onClick={requestAIQualityReview} disabled={loading || !website.pages?.length}>{loading ? "Reviewing..." : "AI Quality & Accessibility Review"}</button>
         <input ref={importRef} type="file" accept=".json,application/json" hidden onChange={event => { importProject(event); importProjectButtonRef.current?.focus({ preventScroll: true }); }} onCancel={() => { recordWebsiteImportCancelled(); importProjectButtonRef.current?.focus({ preventScroll: true }); }} />
         <input ref={existingHtmlImportRef} type="file" accept=".html,.htm,text/html" hidden onChange={event => { importExistingHTML(event); importHtmlButtonRef.current?.focus({ preventScroll: true }); }} onCancel={() => { recordWebsiteImportCancelled(); importHtmlButtonRef.current?.focus({ preventScroll: true }); }} />
         <input ref={existingZipImportRef} type="file" accept=".zip,application/zip" hidden onChange={event => { importExistingWebsiteZip(event); importZipButtonRef.current?.focus({ preventScroll: true }); }} onCancel={() => { recordWebsiteImportCancelled(); importZipButtonRef.current?.focus({ preventScroll: true }); }} />
@@ -5226,6 +5335,30 @@ export default function WebsiteStudio({ onBack }) {
           </div>
         ))}
       </div>}
+      {showAIQualityReview && <section className="studio-panel" aria-label="AI quality and accessibility suggestions" style={{ marginBottom: 14 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+          <h3 style={{ margin: 0 }}>AI Quality &amp; Accessibility Review</h3>
+          <button type="button" style={buttonStyle} onClick={() => { setShowAIQualityReview(false); setPendingQualityFix(null); }}>Close</button>
+        </div>
+        <p style={{ fontSize: 13 }}>AI suggestions are limited to safe text fields. URLs, code, styles, forms, IDs and account settings cannot be changed by this repair flow. Review every suggestion before applying it.</p>
+        {aiQualityFindings.length ? aiQualityFindings.map(item => <article key={item.id} style={{ marginTop: 9, padding: 10, border: "1px solid #64748b", borderRadius: 8 }}>
+          <strong>{String(item.severity || "low").toUpperCase()} · {item.scope === "page" ? "Page" : "Section"} · {item.field}</strong>
+          <p style={{ margin: "5px 0" }}>{item.reason}</p>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 8 }}>
+            <div><strong>Current</strong><pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: 12, margin: "4px 0" }}>{item.currentValue || "(empty)"}</pre></div>
+            <div><strong>Suggestion</strong><pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: 12, margin: "4px 0" }}>{item.suggestedValue}</pre></div>
+          </div>
+          <button type="button" style={buttonStyle} onClick={() => setPendingQualityFix(item)}>Review &amp; choose this fix</button>
+        </article>) : <p role="status" aria-live="polite" style={{ marginTop: 10 }}>No safe AI text suggestions are currently available.</p>}
+        {pendingQualityFix && <div role="group" aria-label="Confirm selected AI quality repair" style={{ marginTop: 12, padding: 12, border: "2px solid #0f766e", borderRadius: 9 }}>
+          <strong>Confirm this repair?</strong>
+          <p style={{ fontSize: 13 }}>Only <strong>{pendingQualityFix.field}</strong> will change. Your other page, section, design and account settings remain untouched.</p>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button type="button" style={{ ...buttonStyle, background: "#0f766e", color: "#fff" }} onClick={applyPendingQualityFix}>Confirm &amp; Apply Fix</button>
+            <button type="button" style={buttonStyle} onClick={discardPendingQualityFix}>Cancel / Discard</button>
+          </div>
+        </div>}
+      </section>}
       {publishedUrl && <div className="studio-panel" style={{ marginBottom: 14 }}>
         <p style={{ margin: "0 0 12px", overflowWrap: "anywhere" }}>Published website: <a href={publishedUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#7dd3fc" }}>{publishedUrl}</a></p>
         {website.hostingProvider === "shared" ? (
