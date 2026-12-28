@@ -3333,7 +3333,7 @@ export default function WebsiteStudio({ onBack }) {
       return;
     }
     const revised = normalizeWebsite({ ...current, pages }, current);
-    replaceWebsiteAndResetHistory(revised);
+    updateWebsite(revised);
     setAIQualityFindings(items => items.filter(item => item.id !== pendingQualityFix.id));
     setPendingQualityFix(null);
     setMessage("आपकी पुष्टि के बाद चुना हुआ AI quality सुधार लागू कर दिया गया।");
