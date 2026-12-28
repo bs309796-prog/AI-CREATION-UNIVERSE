@@ -4164,3 +4164,13 @@ At the end of every session append:
 - CI for the latest test commit was cancelled when the following documentation commit superseded it; the current-head push validation run `52365505084` is pending at handover. Do not mark Step 180 DONE until current-head regression/build/browser checks pass.
 - No DNS records, nameservers, live domains, Production/main, Production D1, paid resources, credentials or Nexus eSports changes.
 - **Next action:** inspect the current-head CI run `52365505084`; if it passes, verify the PR run and record exact test count/evidence. If it fails, fix only the failing regression on this feature branch.
+
+
+## WS-MICRO-180 VERIFIED COMPLETE — 2026-12-29
+
+- DNS validation and safe retry contract documented in `docs/STEP-180-DNS-VALIDATION-SAFE-RETRY-SPECIFICATION.md`; acceptance evidence in `docs/STEP-180-DNS-VALIDATION-SAFE-RETRY-ACCEPTANCE.md`.
+- Owner-managed CNAME/apex nameserver guidance, provider-reported ownership versus TLS states, no DNS mutation, safe removal, and manual retry behavior are specified. 429 preserves Retry-After; 5xx does not trigger an automatic retry.
+- Added regression tests proving 429 and 503 retry outcomes each make exactly one upstream PATCH and never call DNS-record endpoints.
+- Exact tested HEAD `d1ffd99c9610a7302bd147a7ec80ab78fc8fb98c`. GitHub Actions push run `52365563161` and PR run `52365572413` both SUCCESS; **1058/1058 regression tests passed**, Vite build and Chromium keyboard/focus, generated-code runtime, generation progress/cancellation/retry checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- No live DNS, nameserver, zone, domain, Production/main, Production D1, paid resource, credential or Nexus eSports changes. Live DNS validation remains unavailable because the connected Cloudflare account has zero zones.
+- **Last sequentially completed:** `WS-MICRO-180`; **next:** `WS-MICRO-181` — specify SSL issuance, renewal, failure and domain-removal lifecycle.
