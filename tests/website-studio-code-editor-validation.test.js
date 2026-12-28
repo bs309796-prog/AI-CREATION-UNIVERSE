@@ -85,6 +85,17 @@ test("preview sanitizer removes base and refresh redirects and blocks unsafe lin
   assert.ok(sanitizer.includes(".replace(/<meta\\b"));
 });
 
+test("code generation UI discloses unsupported capabilities and actual preview behavior", () => {
+  assert.match(source, /id="ws-code-generation-limits"/);
+  assert.match(source, /AI returns starter source, not a guaranteed production-ready app/);
+  assert.match(source, /does not automatically create or configure a backend, database, payment gateway, email or WhatsApp service/);
+  assert.match(source, /blocks custom JavaScript, external scripts, form submissions and live API\/auth calls/);
+  assert.match(source, /React JSX is exported separately as a Vite starter project/);
+  assert.match(source, /Custom JavaScript is included in the published\/exported website but is not executed in preview/);
+  assert.match(source, /Rendered preview safety-filters custom HTML and disables form submissions, custom JavaScript, external scripts and live API\/auth integrations/);
+  assert.doesNotMatch(source, /Custom HTML, CSS and JavaScript are included in the live HTML preview and exported website/);
+});
+
 test("website ZIP export preserves source files and separates React JSX starter source", () => {
   const exportBlock = between('const exportWebsite = async () => {', 'const uploadMediaLibraryAsset = async (event) => {');
   assert.match(exportBlock, /zip\.file\("source\/custom\.html", customCode\.html \|\| ""\)/);
