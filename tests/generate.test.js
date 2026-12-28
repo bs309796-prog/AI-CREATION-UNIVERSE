@@ -1124,3 +1124,88 @@ test("reviseSelection rejects missing or stale page and section targets before p
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("qualityReview returns only allowlisted text suggestions for existing targets", async () => {
+  const originalFetch = globalThis.fetch;
+  const ownerKey = "QUALITY-REVIEW-OWNER-KEY-PRIVATE";
+  const projectId = "quality-review-project-private";
+  const website = {
+    name: "Quality Review Site",
+    projectId, ownerKey,
+    publishedUrl: "https://private-published.example.test",
+    customDomain: "private-domain.example.test",
+    seo: { title: "Site title", description: "Site description", language: "en" },
+    pages: [{
+      id: "page-home", title: "Home", slug: "index", seoTitle: "Home", seoDescription: "Home page",
+      sections: [{
+        id: "section-hero", type: "hero", title: "Welcome", subtitle: "Hello",
+        content: "We offer useful services.", buttonText: "Contact",
+        image: "https://private-cdn.example.test/image.png", imageAlt: ""
+      }]
+    }]
+  };
+  globalThis.fetch = async (_url, options) => {
+    const providerBody = JSON.parse(options.body);
+    const prompt = providerBody.contents[0].parts[0].text;
+    assert.match(prompt, /quality and accessibility reviewer/i);
+    assert.match(prompt, /page-home/);
+    assert.doesNotMatch(prompt, new RegExp(ownerKey));
+    assert.doesNotMatch(prompt, new RegExp(projectId));
+    assert.doesNotMatch(prompt, /private-published|private-domain|private-cdn/);
+    return new Response(JSON.stringify({
+      candidates: [{ content: { parts: [{ text: JSON.stringify({ findings: [
+        { scope: "page", pageId: "page-home", field: "seoTitle", suggestedValue: "Welcome | Quality Review Site", severity: "medium", reason: "Make the page topic clearer." },
+        { scope: "section", pageId: "page-home", sectionId: "section-hero", field: "imageAlt", suggestedValue: "A welcoming hero image", severity: "low", reason: "Provide a text alternative." },
+        { scope: "section", pageId: "page-home", sectionId: "section-hero", field: "buttonUrl", suggestedValue: "https://attacker.example", severity: "high", reason: "Unsafe field." },
+        { scope: "page", pageId: "not-a-real-page", field: "seoTitle", suggestedValue: "Wrong target" },
+        { scope: "section", pageId: "page-home", sectionId: "missing-section", field: "title", suggestedValue: "Wrong section" }
+      ] }) }] } }]
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Review website quality and accessibility.", mode: "qualityReview", website }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.mode, "qualityReview");
+    assert.equal(data.findings.length, 2);
+    assert.deepEqual(data.findings.map(item => item.field), ["seoTitle", "imageAlt"]);
+    assert.equal(data.findings[0].currentValue, "Home");
+    assert.equal(data.findings[1].currentValue, "");
+    assert.equal(JSON.stringify(data).includes(ownerKey), false);
+    assert.equal(JSON.stringify(data).includes(projectId), false);
+    assert.equal(data.findings.some(item => item.field === "buttonUrl"), false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("qualityReview drops unknown targets and disallowed fields and caps returned findings", async () => {
+  const originalFetch = globalThis.fetch;
+  const website = {
+    name: "Bounded Review",
+    pages: [{ id: "page-one", title: "One", slug: "index", sections: [{ id: "section-one", type: "hero", title: "Title" }] }]
+  };
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: JSON.stringify({ findings: [
+      { scope: "page", pageId: "page-one", field: "seoDescription", suggestedValue: "A clearer description" },
+      { scope: "page", pageId: "page-one", field: "ownerKey", suggestedValue: "overwrite" },
+      { scope: "section", pageId: "page-one", sectionId: "unknown", field: "title", suggestedValue: "Unknown" }
+    ] }) }] } }]
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Review", mode: "qualityReview", website }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.findings.length, 1);
+    assert.equal(data.findings[0].field, "seoDescription");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
