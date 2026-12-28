@@ -246,7 +246,7 @@
 - [x] WS-MICRO-170 — Verify abuse controls and public API authentication before public multi-user use. (Verified 2026-12-28; see `docs/STEP-170-ABUSE-CONTROLS-PUBLIC-API-AUTHENTICATION-ACCEPTANCE.md`.)
 - [x] WS-MICRO-171 — Verify generated code security validation and sandbox boundary. (Verified 2026-12-28; see `docs/STEP-171-GENERATED-CODE-SECURITY-PREVIEW-SANDBOX-ACCEPTANCE.md`.)
 - [x] WS-MICRO-172 — Verify generated-code runtime tests cover links/forms/navigation/assets. (Verified 2026-12-28; see `docs/STEP-172-GENERATED-CODE-RUNTIME-LINKS-FORMS-NAVIGATION-ASSETS-ACCEPTANCE.md`.)
-- [ ] WS-MICRO-173 — Document unsupported generation capabilities honestly in the UI.
+- [x] WS-MICRO-173 — Document unsupported generation capabilities honestly in the UI. (Verified 2026-12-28; see `docs/STEP-173-UNSUPPORTED-GENERATION-CAPABILITIES-UI-DISCLOSURE-ACCEPTANCE.md`.)
 
 ## J. Publishing, hosting, domains and integrations
 
