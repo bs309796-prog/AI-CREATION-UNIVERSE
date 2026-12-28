@@ -38,6 +38,7 @@ import { prepareWebsiteZipImport, prepareWebsiteFolderImport } from "./studio/zi
 import { prepareBlogPostPayload } from "./studio/blog-post-validation.js";
 import { filterStoreOrders, STORE_ORDER_FILTER_STATUSES, buildStoreOrdersCsv, buildStoreProductsCsv, filterStoreProducts, STORE_PRODUCT_FILTER_STATUSES, filterStoreCategories, buildStoreCategoriesCsv } from "./studio/store-admin.js";
 import { createWebsiteStudioDiagnostics, observeWebsiteStudioPerformance, buildWebsiteStudioDiagnosticReport, WEBSITE_STUDIO_PERFORMANCE_BUDGETS, getWebsiteStudioPerformanceBudgetStatus } from "./studio/performance-diagnostics.js";
+import { PROMPT_LIBRARY_STORAGE_KEY, PROMPT_HISTORY_RETENTION_OPTIONS, createEmptyPromptLibrary, normalizePromptLibrary, recordPromptHistoryEntry, setPromptHistoryEnabled, setPromptHistoryRetention, clearPromptHistory, saveReusablePrompt, removeReusablePrompt } from "./studio/prompt-library.js";
 
 const SECTION_TYPES = WEBSITE_SECTION_TYPES;
 
@@ -1544,6 +1545,11 @@ export default function WebsiteStudio({ onBack }) {
   const [collapsedLayerPageIds, setCollapsedLayerPageIds] = useState([]);
   const [reusableComponentName, setReusableComponentName] = useState("");
   const [prompt, setPrompt] = useState("");
+  const [promptLibrary, setPromptLibrary] = useState(createEmptyPromptLibrary);
+  const [promptLibraryLoaded, setPromptLibraryLoaded] = useState(false);
+  const [promptLibraryNotice, setPromptLibraryNotice] = useState("");
+  const [reusablePromptName, setReusablePromptName] = useState("");
+  const [showPromptLibrary, setShowPromptLibrary] = useState(false);
   const [loading, setLoading] = useState(false);
   const generationAbortControllerRef = useRef(null);
   const [generationError, setGenerationError] = useState("");
@@ -1982,6 +1988,33 @@ export default function WebsiteStudio({ onBack }) {
       probe.onerror = null;
     };
   }, [activeSection?.id, activeSection?.heroBackgroundImage, activeSection?.image]);
+
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(PROMPT_LIBRARY_STORAGE_KEY);
+      setPromptLibrary(normalizePromptLibrary(stored ? JSON.parse(stored) : null));
+    } catch {
+      setPromptLibrary(createEmptyPromptLibrary());
+      setPromptLibraryNotice("Local prompt storage is unavailable. Prompts will remain only in this open session.");
+    }
+    setPromptLibraryLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!promptLibraryLoaded) return;
+    try {
+      window.localStorage.setItem(PROMPT_LIBRARY_STORAGE_KEY, JSON.stringify(normalizePromptLibrary(promptLibrary)));
+    } catch {
+      setPromptLibraryNotice("Could not save the prompt library on this device. Your current prompt remains in the editor.");
+    }
+  }, [promptLibrary, promptLibraryLoaded]);
+
+  const trackPromptHistory = mode => {
+    if (!promptLibrary.historyEnabled || !prompt.trim()) return;
+    setPromptLibrary(current => recordPromptHistoryEntry(current, {
+      id: makeId(), text: prompt, mode, now: Date.now()
+    }));
+  };
 
   const updateWebsite = (changes) => setWebsite(current => ({ ...current, ...changes }));
 
@@ -2719,7 +2752,8 @@ export default function WebsiteStudio({ onBack }) {
       ? "Generation cancelled. You can retry the same request."
       : (error?.message || fallback);
 
-  const generateWebsite = async () => {
+    const generateWebsite = async () => {
+    trackPromptHistory("website");
     if (!prompt.trim()) return setMessage("पहले अपनी website का idea लिखें।");
     setLastGenerationMode("website");
     setGenerationError("");
@@ -2813,7 +2847,8 @@ export default function WebsiteStudio({ onBack }) {
     }))
   });
 
-  const reviseWebsiteWithAI = async () => {
+    const reviseWebsiteWithAI = async () => {
+    trackPromptHistory("revision");
     if (!prompt.trim()) return setMessage("पहले बताइए कि मौजूदा वेबसाइट में क्या बदलाव चाहिए।");
     if (!website.pages?.length) return setMessage("AI editing के लिए पहले एक वेबसाइट बनाइए।");
     setLastGenerationMode("revise");
@@ -2925,7 +2960,8 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
-  const reviseSelectedWithAI = async (scope, target = null) => {
+    const reviseSelectedWithAI = async (scope, target = null) => {
+    trackPromptHistory("selection");
     if (!prompt.trim()) return setMessage("पहले बताइए कि चुने हुए page या section में क्या बदलाव चाहिए।");
     const current = currentWebsiteRef.current;
     const pageId = target?.pageId || activePageId;
@@ -3037,7 +3073,8 @@ export default function WebsiteStudio({ onBack }) {
     setMessage("AI suggestion discarded. Your website was not changed.");
   };
 
-  const generateCodeWebsite = async () => {
+    const generateCodeWebsite = async () => {
+    trackPromptHistory("code");
     if (!prompt.trim()) return setMessage("पहले अपनी website का idea लिखें।");
     setLastGenerationMode("code");
     setGenerationError("");
@@ -3239,7 +3276,8 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
-  const requestAIQualityReview = async () => {
+    const requestAIQualityReview = async () => {
+    trackPromptHistory("quality");
     const current = currentWebsiteRef.current;
     if (!current.pages?.length) return setMessage("AI quality review के लिए पहले एक website बनाइए।");
     setLoading(true);
@@ -5752,6 +5790,50 @@ export default function WebsiteStudio({ onBack }) {
             onChange={e => { setPrompt(e.target.value); setGenerationError(""); }}
             placeholder="Describe your website. Example: Create a modern gaming website with Home, About, Services, Gallery and Contact pages..." />
           <small style={{ display: "block", textAlign: "right", opacity: .75 }}>{prompt.length.toLocaleString()} / 5,000 characters</small>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
+            <button type="button" style={buttonStyle} onClick={() => setShowPromptLibrary(value => !value)} aria-expanded={showPromptLibrary}>Prompt History &amp; Reusable Prompts</button>
+          </div>
+          {showPromptLibrary && <section aria-label="Prompt history and reusable prompts" style={{ marginTop: 10, padding: 12, border: "1px solid #64748b", borderRadius: 9 }}>
+            <h4 style={{ margin: "0 0 8px" }}>Privacy &amp; Retention</h4>
+            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
+              <input type="checkbox" checked={promptLibrary.historyEnabled} onChange={event => setPromptLibrary(current => setPromptHistoryEnabled(current, event.target.checked))} />
+              Save prompt history on this device (opt-in)
+            </label>
+            <p style={{ fontSize: 12, margin: "6px 0" }}>History is off by default. When enabled, only prompt text and date are saved in this browser; it is not uploaded to ACU servers. Turning it off clears saved history. Do not put passwords, API keys or customer secrets in prompts.</p>
+            <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+              <label htmlFor="ws-prompt-retention" style={{ fontSize: 13 }}>History retention</label>
+              <select id="ws-prompt-retention" style={{ ...inputStyle, width: 130, margin: 0 }} value={promptLibrary.retentionDays} disabled={!promptLibrary.historyEnabled}
+                onChange={event => setPromptLibrary(current => setPromptHistoryRetention(current, event.target.value))}>
+                {PROMPT_HISTORY_RETENTION_OPTIONS.map(days => <option key={days} value={days}>{days} days</option>)}
+              </select>
+              <button type="button" style={buttonStyle} disabled={!promptLibrary.history.length} onClick={() => setPromptLibrary(current => clearPromptHistory(current))}>Clear History</button>
+            </div>
+            <h4 style={{ margin: "14px 0 6px" }}>Recent Prompts ({promptLibrary.history.length})</h4>
+            {promptLibrary.history.length ? promptLibrary.history.map(item => <div key={item.id} style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", padding: 7, borderTop: "1px solid #64748b" }}>
+              <div style={{ minWidth: 0, flex: "1 1 220px" }}><strong style={{ fontSize: 12 }}>{item.mode}</strong><p style={{ margin: "3px 0", fontSize: 12, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{item.text}</p><small>{new Date(item.createdAt).toLocaleString()}</small></div>
+              <button type="button" style={buttonStyle} onClick={() => setPrompt(item.text)}>Use prompt</button>
+            </div>) : <p style={{ fontSize: 12 }}>No saved prompt history. Turn on the opt-in above to record future prompts.</p>}
+            <divider />
+            <h4 style={{ margin: "10px 0 6px" }}>Save a Reusable Prompt</h4>
+            <input aria-label="Reusable prompt name" style={inputStyle} maxLength={60} value={reusablePromptName} onChange={event => setReusablePromptName(event.target.value)} placeholder="Name this reusable prompt" />
+            <button type="button" style={buttonStyle} disabled={!prompt.trim() || !reusablePromptName.trim() || promptLibrary.reusablePrompts.length >= 20}
+              onClick={() => {
+                const next = saveReusablePrompt(promptLibrary, { id: makeId(), name: reusablePromptName, text: prompt, now: Date.now() });
+                if (next.reusablePrompts.length === promptLibrary.reusablePrompts.length) {
+                  setPromptLibraryNotice("Reusable prompt needs a name and text; the library limit is 20.");
+                  return;
+                }
+                setPromptLibrary(next);
+                setReusablePromptName("");
+                setPromptLibraryNotice("Reusable prompt saved on this device.");
+              }}>Save Current Prompt</button>
+            <h4 style={{ margin: "14px 0 6px" }}>Reusable Prompts ({promptLibrary.reusablePrompts.length}/20)</h4>
+            {promptLibrary.reusablePrompts.length ? promptLibrary.reusablePrompts.map(item => <div key={item.id} style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", padding: 7, borderTop: "1px solid #64748b" }}>
+              <div style={{ minWidth: 0, flex: "1 1 220px" }}><strong style={{ fontSize: 13 }}>{item.name}</strong><p style={{ margin: "3px 0", fontSize: 12, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{item.text}</p></div>
+              <div style={{ display: "flex", gap: 6 }}><button type="button" style={buttonStyle} onClick={() => setPrompt(item.text)}>Use</button><button type="button" style={buttonStyle} onClick={() => setPromptLibrary(current => removeReusablePrompt(current, item.id))}>Delete</button></div>
+            </div>) : <p style={{ fontSize: 12 }}>No reusable prompts saved yet.</p>}
+            <p role="status" aria-live="polite" style={{ fontSize: 12, marginBottom: 0 }}>{promptLibraryNotice}</p>
+          </section>}
           <button disabled={loading} style={{ ...buttonStyle, background: "#6c5ce7", color: "#fff", width: "100%", opacity: loading ? .6 : 1 }}
             onClick={generateWebsite}>{loading ? "Generating..." : "✨ Generate Full Website with AI"}</button>
           <button disabled={loading} style={{ ...buttonStyle, width: "100%", marginTop: 8, opacity: loading ? .6 : 1 }}
