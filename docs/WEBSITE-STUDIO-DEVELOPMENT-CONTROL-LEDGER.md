@@ -4237,3 +4237,13 @@ At the end of every session append:
 - Exact canonical requirement: **Keep shared hosting R2 path explicitly BLOCKED under strict ₹0 until owner approval.**
 - Do not provision or enable R2, create a bucket, bind a paid resource, or activate shared hosting. Existing shared-hosting implementation remains disabled; continue only safe documentation/source verification until explicit owner approval.
 - **Next active task:** WS-MICRO-186 (BLOCKED by explicit owner approval for any R2/shared-hosting activation). Do not skip it or silently treat it as DONE.
+
+
+## WS-MICRO-186 VERIFIED COMPLETE — 2026-12-29 (R2 path remains BLOCKED)
+
+- Acceptance record: `docs/STEP-186-SHARED-HOSTING-R2-STRICT-FREE-TIER-BLOCK-ACCEPTANCE.md`.
+- Root Pages `wrangler.jsonc` has no R2/SITE_ASSETS binding. The separate Worker config is only a placeholder template, has `workers_dev=false`, and `SHARED_HOSTING_ENABLED=false`. Shared publish API rejects requests with HTTP 404 and writes no R2 objects while disabled.
+- Added a regression guard that verifies the root config has no R2 binding, the template contains only the placeholder bucket name, and the feature flag remains false.
+- Exact tested HEAD: `4ed6b813c314c3cc682fa9d94e809d978e829e5b`; push run `52368419308` and PR run `52368430650` both SUCCESS; **1068/1068 regression tests passed**, Vite build and Chromium checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- No R2 bucket, binding, Worker route/deployment, DNS, certificate, migration, paid resource or Production change was created. **The R2 path remains BLOCKED until explicit owner approval**; completion means the block is verified, not that hosting was activated.
+- **Last sequentially completed:** `WS-MICRO-186`; **next:** `WS-MICRO-187` — verify external database/API configuration distinguishes public values from server secrets.
