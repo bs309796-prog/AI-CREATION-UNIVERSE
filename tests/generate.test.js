@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { build as esbuild } from "esbuild";
-import { onRequestPost } from "../functions/api/generate.js";
+import { onRequestGet, onRequestPost } from "../functions/api/generate.js";
 
 function makeQuotaDb() {
   return {
@@ -1205,6 +1205,118 @@ test("qualityReview drops unknown targets and disallowed fields and caps returne
     assert.equal(response.status, 200);
     assert.equal(data.findings.length, 1);
     assert.equal(data.findings[0].field, "seoDescription");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+
+test("provider health endpoint reports configuration only without exposing secrets or calling Gemini", async () => {
+  const originalFetch = globalThis.fetch;
+  let providerCalled = false;
+  globalThis.fetch = async () => { providerCalled = true; throw new Error("Health check must not call provider"); };
+  try {
+    const ready = await onRequestGet({ env: {
+      GEMINI_API_KEY: "health-test-secret",
+      GEMINI_MODEL: "gemini-test"
+    } });
+    const readyData = await ready.json();
+    assert.equal(ready.status, 200);
+    assert.equal(readyData.providerStatus, "configured");
+    assert.equal(readyData.providerHealth, "configuration_only");
+    assert.equal(readyData.model, "gemini-test");
+    assert.equal(readyData.retryPolicy.maxRetries, 2);
+    assert.equal(readyData.retryPolicy.rateLimitAutoRetry, false);
+    assert.equal(readyData.automaticProviderFallback, false);
+    assert.doesNotMatch(JSON.stringify(readyData), /health-test-secret/);
+
+    const missing = await onRequestGet({ env: {} });
+    assert.equal((await missing.json()).providerStatus, "unconfigured");
+    assert.equal(providerCalled, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("Gemini retries transient 503 responses at most twice and reports retry count", async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls += 1;
+    if (calls < 3) {
+      return new Response(JSON.stringify({ error: { message: "Temporary provider outage" } }), {
+        status: 503,
+        headers: { "Content-Type": "application/json" }
+      });
+    }
+    return new Response(JSON.stringify({
+      candidates: [{ content: { parts: [{ text: JSON.stringify({
+        siteName: "Retry Site", heading: "Ready", description: "Recovered", buttonText: "Go"
+      }) }] } }]
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a retry test site" }),
+      env: { GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(calls, 3);
+    assert.equal(data.provider.provider, "gemini");
+    assert.equal(data.provider.status, "healthy");
+    assert.equal(data.provider.retries, 2);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("Gemini does not automatically retry rate limits and preserves Retry-After", async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls += 1;
+    return new Response(JSON.stringify({ error: { message: "Gemini rate limit reached" } }), {
+      status: 429,
+      headers: { "Content-Type": "application/json", "Retry-After": "30" }
+    });
+  };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a rate limit test site" }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 429);
+    assert.equal(calls, 1);
+    assert.match(data.error, /rate limit/i);
+    assert.equal(data.details.providerStatus, 429);
+    assert.equal(response.headers.get("Retry-After"), "30");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("Gemini transient provider errors expose a bounded retry count and safe status", async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls += 1;
+    return new Response(JSON.stringify({ error: { message: "Service unavailable" } }), {
+      status: 503,
+      headers: { "Content-Type": "application/json" }
+    });
+  };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create an unavailable provider test" }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 503);
+    assert.equal(calls, 3);
+    assert.equal(data.details.providerStatus, 503);
+    assert.equal(data.details.retryCount, 2);
   } finally {
     globalThis.fetch = originalFetch;
   }
