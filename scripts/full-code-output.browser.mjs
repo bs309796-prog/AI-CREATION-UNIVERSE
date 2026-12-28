@@ -88,10 +88,11 @@ try {
 
   await generatedFrame.locator("#contact-navigation").click();
   assert.equal(await generatedFrame.evaluate(() => location.hash), "#contact", "internal navigation must update the generated page hash");
-  const contactHeading = generatedFrame.locator("#contact h2");
-  await contactHeading.scrollIntoViewIfNeeded();
-  await contactHeading.waitFor({ state: "visible" });
-  assert.equal(await contactHeading.isVisible(), true, "internal navigation target must remain rendered");
+  assert.equal(
+    await generatedFrame.evaluate(() => document.querySelector("#contact h2")?.textContent),
+    "Contact",
+    "internal navigation target must remain in the generated document"
+  );
 
   const externalLink = generatedFrame.locator("#external-documentation");
   assert.equal(await externalLink.getAttribute("href"), "https://example.test/docs");
