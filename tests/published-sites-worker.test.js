@@ -264,3 +264,27 @@ test("rejects non-object JSON shared-site contact payloads", async () => {
   assert.equal(response.status, 400);
   assert.equal(calls.some(call => call.sql.includes("INSERT INTO website_contact_messages")), false);
 });
+
+
+test("published-site Worker error logs never include provider or request exception details", async () => {
+  const originalError = console.error;
+  const logged = [];
+  console.error = (...args) => logged.push(args.join(" "));
+  try {
+    const env = {
+      SHARED_HOSTING_ENABLED: "true",
+      DB: { prepare() { throw new Error("PRIVATE_SQL_HOSTNAME_AND_CUSTOMER_DATA"); } },
+      SITE_ASSETS: { async get() { return null; } }
+    };
+    const response = await (await import("../workers/published-sites/index.js")).default.fetch(
+      new Request("https://shop.example.com/"),
+      env
+    );
+    assert.equal(response.status, 503);
+    assert.equal(logged.length, 1);
+    assert.equal(logged[0], "PUBLISHED_SITE_REQUEST_ERROR: request failed");
+    assert.doesNotMatch(logged.join(" "), /PRIVATE_SQL_HOSTNAME_AND_CUSTOMER_DATA/);
+  } finally {
+    console.error = originalError;
+  }
+});
