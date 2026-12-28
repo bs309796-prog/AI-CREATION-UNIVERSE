@@ -365,6 +365,82 @@ test("publish API does not report success when Cloudflare skips a deployment", a
   }
 });
 
+test("failed Pages deployment preserves the previous published origin and never deletes a release", async () => {
+  const owner_key_hash = await sha256Hex(OWNER_KEY);
+  const previousOrigin = {
+    hostname: "previous-release.acu-site-123e4567.pages.dev",
+    project_id: PROJECT_ID,
+    provider: "pages",
+    is_active: 1,
+    verified_at: "2026-12-01T00:00:00.000Z",
+    created_at: "2026-12-01T00:00:00.000Z",
+    updated_at: "2026-12-01T00:00:00.000Z"
+  };
+  const state = { origin: { ...previousOrigin }, originWrites: 0 };
+  const DB = {
+    prepare(sql) {
+      return {
+        bind() {
+          return {
+            first: async () => ({ owner_key_hash }),
+            run: async () => {
+              if (sql.includes("INSERT INTO website_published_origins")) {
+                state.originWrites += 1;
+                state.origin = { hostname: "new-release.acu-site-123e4567.pages.dev", project_id: PROJECT_ID, provider: "pages", is_active: 1 };
+              }
+              return { success: true };
+            }
+          };
+        }
+      };
+    }
+  };
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url, options = {}) => {
+    const target = String(url);
+    const method = options.method || "GET";
+    calls.push({ target, method });
+    if (target.endsWith("/pages/projects/acu-site-123e4567")) return cfResponse({ name: "acu-site-123e4567" });
+    if (target.endsWith("/upload-token")) return cfResponse({ jwt: "mock-upload-token" });
+    if (target.endsWith("/pages/assets/check-missing")) return cfResponse([]);
+    if (target.endsWith("/pages/assets/upsert-hashes")) return cfResponse({});
+    if (target.endsWith("/deployments")) {
+      return cfResponse({
+        id: "deployment-failed",
+        latest_stage: { name: "deploy", status: "failure" }
+      });
+    }
+    throw new Error("Unexpected Cloudflare API request: " + target);
+  };
+  try {
+    const request = new Request("https://publish-test.ai-creation-universe.pages.dev/api/publish-website", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(validBody)
+    });
+    const response = await onRequestPost({
+      request,
+      env: {
+        PREVIEW_DB_ISOLATED: "true",
+        DB,
+        CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
+        CLOUDFLARE_API_TOKEN: "fake-non-production-test-token"
+      }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 502);
+    assert.equal(data.success, false);
+    assert.match(data.error, /deployment ended with status: failure/i);
+    assert.equal(Object.hasOwn(data, "url"), false);
+    assert.equal(state.originWrites, 0, "failed deployment must not replace the previous published-origin registry row");
+    assert.deepEqual(state.origin, previousOrigin);
+    assert.equal(calls.some(call => call.method === "DELETE"), false, "failed deployment must not delete an existing release");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("publish API fails closed for an unrecognized Cloudflare deployment status", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url) => {
