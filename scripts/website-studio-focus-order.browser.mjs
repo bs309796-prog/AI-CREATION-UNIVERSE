@@ -41,6 +41,108 @@ try {
   const toolbar = page.locator(".ws-studio-toolbar");
   try { await toolbar.waitFor({ state: "visible" }); } catch (error) { console.error("Website Studio toolbar diagnostic:", JSON.stringify({ url: page.url(), title: await page.title(), body: (await page.locator("body").innerText()).slice(0, 5000), pageErrors, consoleErrors })); throw error; }
 
+  // WS-MICRO-174: verify publish gate and loading UI using local-only intercepted Preview requests.
+  const publishPage = await browser.newPage();
+  publishPage.setDefaultTimeout(15000);
+  await publishPage.addInitScript(() => {
+    localStorage.setItem("acu-website-cloud-project-index", JSON.stringify([{
+      projectId: "00000000-0000-4000-8000-000000000174",
+      ownerKey: "B".repeat(43),
+      projectName: "CI-only publish gate",
+      websiteName: "Preview Publish Gate",
+      updatedAt: new Date().toISOString()
+    }]));
+  });
+  await publishPage.goto(origin, { waitUntil: "networkidle" });
+  await publishPage.getByRole("button", { name: "Website Studio" }).click();
+  await publishPage.locator(".ws-studio-toolbar").waitFor({ state: "visible" });
+  const publishButton = publishPage.getByRole("button", { name: "Publish / Update Website", exact: true });
+  if (await publishButton.isDisabled() || (await publishButton.innerText()).trim() !== "Publish / Update Website") {
+    throw new Error("Publish / Update Website must be enabled with its idle label before a publish attempt.");
+  }
+
+  await publishPage.getByRole("button", { name: /SEO Settings/ }).click();
+  await publishPage.locator("#ws-site-seo-title").fill("");
+  await publishPage.locator("#ws-site-seo-description").fill("");
+  const publishApiCalls = [];
+  publishPage.on("request", request => {
+    const path = new URL(request.url()).pathname;
+    if (["/api/cloud-project", "/api/publish-shared-website", "/api/publish-website"].includes(path)) {
+      publishApiCalls.push({ path, method: request.method() });
+    }
+  });
+  await publishButton.click();
+  const blockedFeedback = publishPage.locator('[data-feedback-severity="error"]');
+  await blockedFeedback.waitFor({ state: "visible" });
+  const blockedMessage = await blockedFeedback.innerText();
+  if (!/Publishing blocked: fix \d+ error\(s\) in the pre-publish report first\./.test(blockedMessage)) {
+    throw new Error("Blocking pre-publish errors did not produce the expected accessible publish-blocked message: " + blockedMessage);
+  }
+  if (publishApiCalls.length !== 0) {
+    throw new Error("Pre-publish errors must stop before Cloud Save or publish API requests: " + JSON.stringify(publishApiCalls));
+  }
+  if (await publishButton.isDisabled() || (await publishButton.innerText()).trim() !== "Publish / Update Website") {
+    throw new Error("A blocked publish attempt must restore the idle publish button state.");
+  }
+  const qualityPanel = publishPage.locator(".studio-panel").filter({ has: publishPage.getByRole("heading", { name: "Pre-publish Quality Check" }) });
+  if (!(await qualityPanel.innerText()).includes("ERROR")) {
+    throw new Error("Blocked publish must display the pre-publish report with its blocking errors.");
+  }
+  console.log("PASS: Preview publish gate blocks SEO errors before any cloud-save or publish API request and restores the idle button state.");
+
+  // Warnings are review guidance, not blockers. Hold the mocked publish request
+  // to verify the loading label/disabled state without touching any live API.
+  await publishPage.locator("#ws-site-seo-title").fill("Preview Publish Gate");
+  await publishPage.locator("#ws-site-seo-description").fill("Short description used to verify a warning-only pre-publish report.");
+  let releaseMockPublish;
+  const mockPublishGate = new Promise(resolve => { releaseMockPublish = resolve; });
+  let resolveMockPublishStarted;
+  const mockPublishStarted = new Promise(resolve => { resolveMockPublishStarted = resolve; });
+  await publishPage.route("**/api/cloud-project", async route => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ success: true, project: { projectId: "00000000-0000-4000-8000-000000000174" } })
+    });
+  });
+  await publishPage.route("**/api/publish-shared-website", async route => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ enabled: false, ready: false })
+    });
+  });
+  await publishPage.route("**/api/publish-website", async route => {
+    resolveMockPublishStarted();
+    await mockPublishGate;
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        success: true,
+        url: "https://preview-only.example.pages.dev",
+        message: "Preview-only mocked publish succeeded."
+      })
+    });
+  });
+  await publishButton.click();
+  await mockPublishStarted;
+  if (!await publishButton.isDisabled() || (await publishButton.innerText()).trim() !== "Publishing...") {
+    releaseMockPublish();
+    throw new Error("Publish button must show Publishing... and be disabled while the mocked Preview request is pending.");
+  }
+  if (!(await qualityPanel.innerText()).includes("WARNING")) {
+    releaseMockPublish();
+    throw new Error("Warning-only pre-publish findings must remain visible while publishing proceeds.");
+  }
+  releaseMockPublish();
+  await publishPage.getByText("Preview-only mocked publish succeeded.", { exact: true }).waitFor({ state: "visible" });
+  if (await publishButton.isDisabled() || (await publishButton.innerText()).trim() !== "Publish / Update Website") {
+    throw new Error("Publish button must return to its idle state after the mocked Preview response.");
+  }
+  await publishPage.close();
+  console.log("PASS: warning-only report permits Preview-mocked publishing; loading and completion button states are accurate and no live publish service is called.");
+
   // Responsive canvas acceptance at desktop, tablet and mobile viewport widths.
   await page.getByRole("button", { name: "Rendered Website" }).click();
   for (const viewport of [
