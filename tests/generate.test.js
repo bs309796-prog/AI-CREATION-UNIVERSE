@@ -30,7 +30,7 @@ test("AI generation does not consume Production D1 quota from a Preview hostname
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ prompt: "Create a portfolio website" })
     }),
-    env: {}
+    env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true",}
   });
   const data = await response.json();
   assert.equal(response.status, 503);
@@ -59,7 +59,7 @@ test("fullCode mode returns bounded HTML, CSS, JavaScript and React source", asy
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Create a portfolio website", mode: "fullCode" }),
-      env: { GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 200);
@@ -74,17 +74,54 @@ test("fullCode mode returns bounded HTML, CSS, JavaScript and React source", asy
 test("generation API rejects requests when the Gemini key is missing", async () => {
   const response = await onRequestPost({
     request: makeRequest({ prompt: "Create a portfolio", mode: "fullCode" }),
-    env: {}
+    env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true",}
   });
   assert.equal(response.status, 503);
   const data = await response.json();
   assert.match(data.error, /GEMINI_API_KEY is missing/);
 });
 
+test("public AI generation rejects unauthenticated requests before quota or provider use", async () => {
+  let providerCalled = false;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => {
+    providerCalled = true;
+    throw new Error("Provider must not be called for anonymous requests.");
+  };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ prompt: "Create a portfolio", mode: "fullCode" }),
+      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 401);
+    assert.equal(data.success, false);
+    assert.match(data.error, /sign in/i);
+    assert.equal(providerCalled, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("public AI generation rejects malformed bearer tokens even in anonymous test mode", async () => {
+  const request = new Request("https://example.test/api/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer not-a-valid-token" },
+    body: JSON.stringify({ prompt: "Create a portfolio", mode: "fullCode" })
+  });
+  const response = await onRequestPost({
+    request,
+    env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+  });
+  assert.equal(response.status, 401);
+  const data = await response.json();
+  assert.match(data.error, /invalid platform session token/i);
+});
+
 test("generation API rejects an empty website prompt", async () => {
   const response = await onRequestPost({
     request: makeRequest({ prompt: "   ", mode: "fullCode" }),
-    env: { GEMINI_API_KEY: "test-only-key" }
+    env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key" }
   });
   assert.equal(response.status, 400);
 });
@@ -98,7 +135,7 @@ test("fullCode mode rejects incomplete AI source instead of returning an unusabl
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Create a business website", mode: "fullCode" }),
-      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 502);
@@ -131,7 +168,7 @@ test("fullWebsite mode preserves a generated CTA link", async () => {
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Create a portfolio website", mode: "fullWebsite" }),
-      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 200);
@@ -165,7 +202,7 @@ test("fullWebsite mode ignores malformed nested AI page and section entries", as
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Create a resilient website", mode: "fullWebsite" }),
-      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 200);
@@ -185,7 +222,7 @@ test("fullWebsite mode rejects a non-object AI website response", async () => {
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Create a website", mode: "fullWebsite" }),
-      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
     });
     assert.equal(response.status, 502);
     const data = await response.json();
@@ -198,7 +235,7 @@ test("fullWebsite mode rejects a non-object AI website response", async () => {
 test("generation API fails closed when the quota database is not configured", async () => {
   const response = await onRequestPost({
     request: makeRequest({ prompt: "Create a portfolio website", mode: "fullWebsite" }),
-    env: { GEMINI_API_KEY: "test-only-key" }
+    env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key" }
   });
   assert.equal(response.status, 503);
   const data = await response.json();
@@ -246,7 +283,7 @@ test("fullWebsite mode removes unsafe AI-generated links and non-HTTPS images", 
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Create a portfolio website", mode: "fullWebsite" }),
-      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 200);
@@ -278,7 +315,7 @@ test("generation API rejects oversized streamed requests without Content-Length"
   });
   const response = await onRequestPost({
     request,
-    env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
   });
   assert.equal(response.status, 413);
   const data = await response.json();
@@ -344,7 +381,7 @@ test("AI website revisions preserve favicon, page share image and hero design co
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Only improve the hero title", mode: "reviseWebsite", website: currentWebsite }),
-      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 200);
@@ -414,7 +451,7 @@ test("fullWebsite mode generates and normalizes a multi-page website response", 
         prompt: "Create a responsive design studio website with separate Home, Services and Contact pages.",
         mode: "fullWebsite"
       }),
-      env: { GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 200);
@@ -461,7 +498,7 @@ export default function App() {
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Create a React starter app with a counter", mode: "fullCode" }),
-      env: { GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 200);
@@ -531,7 +568,7 @@ test("generation client cancellation aborts the upstream Gemini request", async 
     });
     const pendingResponse = onRequestPost({
       request,
-      env: { GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test", DB: makeQuotaDb() }
     });
     await providerStarted;
     clientController.abort();
@@ -562,7 +599,7 @@ test("Gemini provider timeout aborts the upstream request and returns HTTP 504",
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Create a website", mode: "fullWebsite" }),
-      env: { GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", GEMINI_MODEL: "gemini-test", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(upstreamAborted, true);
@@ -582,7 +619,7 @@ test("malformed Gemini JSON is rejected as an upstream bad-gateway response", as
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Create a website", mode: "fullWebsite" }),
-      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 502);
@@ -600,7 +637,7 @@ test("Gemini empty candidate output is rejected with its finish reason", async (
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Create a website", mode: "fullWebsite" }),
-      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 502);
@@ -624,7 +661,7 @@ test("fullWebsite mode rejects a page set with no usable sections", async () => 
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Create a website", mode: "fullWebsite" }),
-      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 502);
@@ -642,7 +679,7 @@ test("generation API rejects a declared request body larger than 64 KiB", async 
       headers: { "Content-Type": "application/json", "Content-Length": String(64 * 1024 + 1) },
       body: JSON.stringify({ prompt: "Create a site" })
     }),
-    env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+    env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
   });
   const data = await response.json();
   assert.equal(response.status, 413);
@@ -656,7 +693,7 @@ test("generation API rejects prompts over 5000 Unicode characters instead of tru
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "😀".repeat(5001), mode: "fullCode" }),
-      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 413);
@@ -686,7 +723,7 @@ test("generation API accepts the exact 5000 Unicode-character prompt boundary", 
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt, mode: "fullCode" }),
-      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
     });
     assert.equal(response.status, 200);
   } finally {
@@ -723,7 +760,7 @@ test("fullWebsite schema normalization enforces page, section, item, text, URL a
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Create a multi-page website", mode: "fullWebsite" }),
-      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 200);
@@ -777,7 +814,7 @@ test("fullCode mode rejects every oversized source field instead of returning tr
       }), { status: 200, headers: { "Content-Type": "application/json" } });
       const response = await onRequestPost({
         request: makeRequest({ prompt: "Create a site", mode: "fullCode" }),
-        env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+        env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
       });
       const data = await response.json();
       assert.equal(response.status, 502, field + " must reject an oversized source");
@@ -813,7 +850,7 @@ test("generation API accepts a valid request body at the exact 64 KiB boundary",
         headers: { "Content-Type": "application/json", "Content-Length": String(64 * 1024) },
         body: serialized
       }),
-      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
     });
     assert.equal(response.status, 200);
   } finally {
@@ -897,7 +934,7 @@ test("AI revision preserves omitted project theme SEO page and section settings 
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Only improve the hero title", mode: "reviseWebsite", website: currentWebsite }),
-      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 200);
@@ -944,7 +981,7 @@ test("unsupported provider selection fails closed before quota or provider execu
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Create a website", mode: "fullWebsite" }),
-      env: {
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true",
         WEBSITE_AI_PROVIDER: "not-implemented",
         GEMINI_API_KEY: "test-only-key",
         DB: makeQuotaDb()
@@ -968,7 +1005,7 @@ test("provider error messages redact the configured API key", async () => {
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Create a website", mode: "fullWebsite" }),
-      env: { GEMINI_API_KEY: apiKey, DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: apiKey, DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 502);
@@ -1031,7 +1068,7 @@ test("reviseSelection returns only the selected section patch and preserves omit
         website,
         selection: { scope: "section", pageId: "page-home", sectionId: "section-hero" }
       }),
-      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 200);
@@ -1087,7 +1124,7 @@ test("reviseSelection page scope returns the selected page and preserves its sec
         website,
         selection: { scope: "page", pageId: "page-services" }
       }),
-      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 200);
@@ -1111,12 +1148,12 @@ test("reviseSelection rejects missing or stale page and section targets before p
   try {
     const missingPage = await onRequestPost({
       request: makeRequest({ prompt: "Edit", mode: "reviseSelection", website, selection: { scope: "page", pageId: "missing" } }),
-      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
     });
     assert.equal(missingPage.status, 404);
     const missingSection = await onRequestPost({
       request: makeRequest({ prompt: "Edit", mode: "reviseSelection", website, selection: { scope: "section", pageId: "page-one", sectionId: "missing" } }),
-      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
     });
     assert.equal(missingSection.status, 404);
     assert.equal(providerCalled, false);
@@ -1166,7 +1203,7 @@ test("qualityReview returns only allowlisted text suggestions for existing targe
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Review website quality and accessibility.", mode: "qualityReview", website }),
-      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 200);
@@ -1199,7 +1236,7 @@ test("qualityReview drops unknown targets and disallowed fields and caps returne
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Review", mode: "qualityReview", website }),
-      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 200);
@@ -1216,7 +1253,7 @@ test("provider health endpoint reports configuration only without exposing secre
   let providerCalled = false;
   globalThis.fetch = async () => { providerCalled = true; throw new Error("Health check must not call provider"); };
   try {
-    const ready = await onRequestGet({ env: {
+    const ready = await onRequestGet({ env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true",
       GEMINI_API_KEY: "health-test-secret",
       GEMINI_MODEL: "gemini-test"
     } });
@@ -1230,7 +1267,7 @@ test("provider health endpoint reports configuration only without exposing secre
     assert.equal(readyData.automaticProviderFallback, false);
     assert.doesNotMatch(JSON.stringify(readyData), /health-test-secret/);
 
-    const missing = await onRequestGet({ env: {} });
+    const missing = await onRequestGet({ env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true",} });
     assert.equal((await missing.json()).providerStatus, "unconfigured");
     assert.equal(providerCalled, false);
   } finally {
@@ -1265,7 +1302,7 @@ test("Gemini retries transient 503 responses at most twice and reports retry cou
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Create a retry test site" }),
-      env: {
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true",
         GEMINI_API_KEY: "test-only-key",
         GEMINI_MODEL: "gemini-test",
         GEMINI_INPUT_USD_PER_MILLION_TOKENS: "0.5",
@@ -1307,7 +1344,7 @@ test("cost telemetry omits price estimates when rates are not configured", async
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "private prompt text that must not appear in logs" }),
-      env: { GEMINI_API_KEY: "never-log-this-api-key", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "never-log-this-api-key", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 200);
@@ -1335,7 +1372,7 @@ test("cost telemetry rejects invalid token counts and invalid pricing rates", as
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Cost telemetry invalid input test" }),
-      env: {
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true",
         GEMINI_API_KEY: "test-only-key",
         GEMINI_INPUT_USD_PER_MILLION_TOKENS: "NaN",
         GEMINI_OUTPUT_USD_PER_MILLION_TOKENS: "-1",
@@ -1367,7 +1404,7 @@ test("Gemini does not automatically retry rate limits and preserves Retry-After"
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Create a rate limit test site" }),
-      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 429);
@@ -1393,7 +1430,7 @@ test("Gemini transient provider errors expose a bounded retry count and safe sta
   try {
     const response = await onRequestPost({
       request: makeRequest({ prompt: "Create an unavailable provider test" }),
-      env: { GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
+      env: { ACU_TEST_ALLOW_ANONYMOUS_GENERATION: "true", GEMINI_API_KEY: "test-only-key", DB: makeQuotaDb() }
     });
     const data = await response.json();
     assert.equal(response.status, 503);
