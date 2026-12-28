@@ -767,7 +767,7 @@ function sanitizePreviewCustomHTML(source) {
       .replace(/(?:href|src)\s*=\s*(["'])\s*(?:javascript:|data:text\/html|vbscript:|file:)[\s\S]*?\1/gi, "");
   }
   const parsed = new DOMParser().parseFromString(html, "text/html");
-  parsed.querySelectorAll("script, iframe, object, embed").forEach(node => node.remove());
+  parsed.querySelectorAll("script, iframe, object, embed, base, meta[http-equiv]").forEach(node => node.remove());
   parsed.querySelectorAll("form").forEach(form => {
     form.removeAttribute("action");
     form.removeAttribute("method");
@@ -1286,7 +1286,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-${isPreviewDocument ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https: data:; img-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'">` : ""}
+${isPreviewDocument ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline' https: data:; img-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'">` : ""}
 <title>${escapeHTML(pageSeoTitle)}</title>
 <meta name="description" content="${escapeHTML(pageSeoDescription)}">
 
