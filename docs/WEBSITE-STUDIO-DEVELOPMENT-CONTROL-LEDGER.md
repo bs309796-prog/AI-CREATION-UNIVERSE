@@ -4184,3 +4184,12 @@ At the end of every session append:
 - GitHub Actions run `52365926151` completed SUCCESS on exact tested HEAD `5a4cc87b138a03a760293d8fc79656583b1c1a8d` (documentation-only commit; no new runtime tests claimed).
 - Live issuance/renewal/failure could not be exercised because connected Cloudflare account has zero zones. No live domain/certificate, DNS, nameserver, Production/main, D1, paid resource, credential or Nexus eSports changes.
 - **Last sequentially completed:** `WS-MICRO-181`; **next:** `WS-MICRO-182` — verify tenant isolation and hosting quota enforcement.
+
+
+## WS-MICRO-182 VERIFIED COMPLETE — 2026-12-29
+
+- Acceptance record: `docs/STEP-182-TENANT-ISOLATION-HOSTING-QUOTA-ACCEPTANCE.md`.
+- Cross-tenant Owner Key publish is rejected (404) with no R2 object or D1 batch write. Per-project quota isolation is verified: exhausting one project's five-publishes-per-project-per-UTC-hour allowance does not consume another project's quota. Quota DB failure remains fail-closed; object keys are project-scoped.
+- Exact tested feature-branch HEAD: `af7423b95fe6707162d9892deab1ab1683d739f8`. GitHub Actions push run `52366547640` and PR run `52366556798` both SUCCESS. Regression tests, Vite production build, Chromium keyboard-focus order, generated HTML/CSS/JS runtime and generation progress/cancel/retry checks passed. Push Preview smoke passed; PR Preview smoke was skipped by workflow condition. No unverified numeric test count is asserted.
+- Automated tests use isolated mock-backed fixtures; no live multi-tenant Production test is claimed. No Production/main merge/deploy, Production D1/customer writes, DNS/zones/certificates, paid resources, credentials or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-182`; **next:** `WS-MICRO-183` — verify hosting health/log/uptime diagnostics avoid exposing private data.
