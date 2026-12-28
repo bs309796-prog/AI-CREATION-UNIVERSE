@@ -361,89 +361,118 @@ function buildWebsiteSchema(data, preserveIds = false, customFontNames = [], rev
   };
 }
 
+const GEMINI_MAX_RETRIES = 2;
+const GEMINI_RETRY_DELAYS_MS = [250, 750];
+const GEMINI_RETRYABLE_STATUSES = new Set([500, 502, 503, 504]);
+
+function createProviderHttpError(response, result, apiKey, retries) {
+  const providerMessage = cleanText(result?.error?.message, "", 300);
+  const safeMessage = providerMessage && apiKey
+    ? providerMessage.split(apiKey).join("[redacted]")
+    : providerMessage;
+  const error = new Error(safeMessage || `AI provider request failed (${response.status}).`);
+  error.providerStatus = response.status;
+  error.retryAfter = cleanText(response.headers.get("Retry-After"), "", 32);
+  error.retryCount = retries;
+  error.retryable = GEMINI_RETRYABLE_STATUSES.has(response.status);
+  return error;
+}
+
+function waitForProviderRetry(delayMs, signal) {
+  if (signal?.aborted) return Promise.reject(Object.assign(new Error("Generation cancelled by client."), { name: "AbortError" }));
+  return new Promise((resolve, reject) => {
+    const finish = () => {
+      signal?.removeEventListener("abort", abort);
+      resolve();
+    };
+    const timer = setTimeout(finish, delayMs);
+    const abort = () => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", abort);
+      reject(Object.assign(new Error("Generation cancelled by client."), { name: "AbortError" }));
+    };
+    signal?.addEventListener("abort", abort, { once: true });
+  });
+}
+
 async function callGemini(apiKey, providerRequest) {
   const { model, prompt, maxOutputTokens, signal: requestSignal } = providerRequest;
-  const endpoint =
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  let retries = 0;
 
-  const controller = new AbortController();
-  let timedOut = false;
-  const abortFromRequest = () => controller.abort();
-  if (requestSignal?.aborted) controller.abort();
-  else requestSignal?.addEventListener("abort", abortFromRequest, { once: true });
-  const timeoutId = setTimeout(() => {
-    timedOut = true;
-    controller.abort();
-  }, 45000);
-
-  try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey
-      },
-      signal: controller.signal,
-      body: JSON.stringify({
-        contents: [{
-          role: "user",
-          parts: [{ text: prompt }]
-        }],
-        generationConfig: {
-          temperature: 0.7,
-          responseMimeType: providerRequest.responseFormat === "json" ? "application/json" : "text/plain",
-          maxOutputTokens
-        }
-      })
-    });
-
-    let result;
-    try {
-      result = await response.json();
-    } catch {
-      if (requestSignal?.aborted) {
-        const cancelled = new Error("Generation cancelled by client.");
-        cancelled.name = "AbortError";
-        throw cancelled;
-      }
-      throw new Error("AI provider returned an invalid response. Please try again.");
-    }
-
-    if (!response.ok) {
-      const providerMessage = cleanText(result?.error?.message, "", 300);
-      const safeMessage = providerMessage && apiKey
-        ? providerMessage.split(apiKey).join("[redacted]")
-        : providerMessage;
-      throw new Error(safeMessage || `AI provider request failed (${response.status}).`);
-    }
-
-    const text = result?.candidates?.[0]?.content?.parts
-      ?.map(part => part.text || "")
-      .join("");
-
-    if (!text) {
-      const reason = result?.candidates?.[0]?.finishReason;
-      throw new Error(
-        reason
-          ? `AI did not return usable content. Finish reason: ${reason}`
-          : "AI provider returned an empty response."
-      );
-    }
-
-    return parseAIJSON(text);
-  } catch (error) {
+  while (true) {
     if (requestSignal?.aborted) {
-      const cancelled = new Error("Generation cancelled by client.");
-      cancelled.name = "AbortError";
-      throw cancelled;
+      throw Object.assign(new Error("Generation cancelled by client."), { name: "AbortError" });
     }
-    if (timedOut || error?.name === "AbortError") {
-      throw new Error("AI request timed out after 45 seconds. Please try again.");
+    const controller = new AbortController();
+    let timedOut = false;
+    const abortFromRequest = () => controller.abort();
+    requestSignal?.addEventListener("abort", abortFromRequest, { once: true });
+    const timeoutId = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, 45000);
+
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+        signal: controller.signal,
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.7,
+            responseMimeType: providerRequest.responseFormat === "json" ? "application/json" : "text/plain",
+            maxOutputTokens
+          }
+        })
+      });
+
+      let result;
+      try {
+        result = await response.json();
+      } catch {
+        if (requestSignal?.aborted) {
+          throw Object.assign(new Error("Generation cancelled by client."), { name: "AbortError" });
+        }
+        throw new Error("AI provider returned an invalid response. Please try again.");
+      }
+
+      if (!response.ok) {
+        const error = createProviderHttpError(response, result, apiKey, retries);
+        if (error.retryable && retries < GEMINI_MAX_RETRIES) {
+          const delay = GEMINI_RETRY_DELAYS_MS[retries];
+          retries += 1;
+          await waitForProviderRetry(delay, requestSignal);
+          continue;
+        }
+        error.retryCount = retries;
+        throw error;
+      }
+
+      const text = result?.candidates?.[0]?.content?.parts
+        ?.map(part => part.text || "")
+        .join("");
+      if (!text) {
+        const reason = result?.candidates?.[0]?.finishReason;
+        throw new Error(reason
+          ? `AI did not return usable content. Finish reason: ${reason}`
+          : "AI provider returned an empty response.");
+      }
+      return { data: parseAIJSON(text), retries };
+    } catch (error) {
+      if (requestSignal?.aborted || error?.name === "AbortError") {
+        throw Object.assign(new Error("Generation cancelled by client."), { name: "AbortError" });
+      }
+      if (timedOut) throw new Error("AI request timed out after 45 seconds. Please try again.");
+      throw error;
+    } finally {
+      clearTimeout(timeoutId);
+      requestSignal?.removeEventListener("abort", abortFromRequest);
     }
-    throw error;
-  } finally {
-    clearTimeout(timeoutId);
-    requestSignal?.removeEventListener("abort", abortFromRequest);
   }
 }
 
@@ -455,8 +484,18 @@ async function callAIProvider({ providerConfig, prompt, maxOutputTokens, signal 
     signal
   });
   switch (providerConfig.provider) {
-    case "gemini":
-      return callGemini(providerConfig.apiKey, providerRequest);
+    case "gemini": {
+      const result = await callGemini(providerConfig.apiKey, providerRequest);
+      return {
+        data: result.data,
+        health: {
+          provider: providerConfig.provider,
+          model: providerConfig.model,
+          status: "healthy",
+          retries: result.retries
+        }
+      };
+    }
     default:
       throw new Error(`Website AI provider "${providerConfig.provider}" is not implemented yet.`);
   }
@@ -742,11 +781,23 @@ Do not return HTML or Markdown.
 `;
 }
 
-export async function onRequestGet() {
+export async function onRequestGet({ env = {} } = {}) {
+  const providerConfig = resolveAIProviderConfig(env);
+  const providerStatus = !providerConfig.supported
+    ? "unsupported"
+    : providerConfig.configured
+      ? "configured"
+      : "unconfigured";
   return Response.json({
     success: true,
     status: "API Connected",
-    message: "AI Creation Universe Generate API चालू है"
+    provider: providerConfig.provider,
+    model: providerConfig.model,
+    providerStatus,
+    providerHealth: "configuration_only",
+    retryPolicy: { maxRetries: 2, retryableStatuses: [500, 502, 503, 504], rateLimitAutoRetry: false },
+    automaticProviderFallback: false,
+    message: "AI provider configuration status only; no live provider request was made."
   });
 }
 
@@ -946,12 +997,14 @@ export async function onRequestPost({ request, env }) {
       ...(typeof quota.creditsRemaining === "number" ? { creditsRemaining: quota.creditsRemaining } : {})
     };
 
-    const aiData = await callAIProvider({
+    const providerResult = await callAIProvider({
       providerConfig,
       prompt,
       maxOutputTokens: fullWebsiteMode || fullCodeMode || reviseWebsiteMode || reviseSelectionMode ? 16384 : qualityReviewMode ? 4096 : 2048,
       signal: request.signal
     });
+    const aiData = providerResult.data;
+    usage.provider = providerResult.health;
 
     if (fullCodeMode) {
       const sourceLimits = { html: 100000, css: 100000, js: 50000, react: 100000 };
@@ -1122,7 +1175,18 @@ export async function onRequestPost({ request, env }) {
     await refundReservedCredit();
     if (error?.name === "AbortError") return new Response(null, { status: 499 });
     const message = error?.message || "Website generation failed.";
-    const status = /timed out after 45 seconds/i.test(message) ? 504 : 502;
-    return jsonError(message, status);
+    const providerStatus = Number(error?.providerStatus);
+    const status = providerStatus === 429
+      ? 429
+      : [500, 502, 503, 504].includes(providerStatus)
+        ? providerStatus
+        : /timed out after 45 seconds/i.test(message) ? 504 : 502;
+    const details = providerStatus
+      ? { providerStatus, retryCount: Number(error?.retryCount) || 0, retryAfter: error?.retryAfter || null }
+      : undefined;
+    const headers = providerStatus === 429 && error?.retryAfter
+      ? { "Retry-After": error.retryAfter }
+      : {};
+    return jsonError(message, status, details, headers);
   }
 }
