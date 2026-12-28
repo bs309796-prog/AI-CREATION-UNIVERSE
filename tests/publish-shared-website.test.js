@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { onRequestGet, onRequestPost } from "../functions/api/publish-shared-website.js";
 import { sha256Hex } from "../functions/api/_contact.js";
 
@@ -425,4 +426,14 @@ test("Shared publisher readiness probe blocks Preview access to shared D1", asyn
   const request = new Request("https://website-studio-step1-editor.ai-creation-universe.pages.dev/api/publish-shared-website");
   const response = await onRequestGet({ request, env: { DB: {}, SHARED_HOSTING_ENABLED: "true", SITE_ASSETS: {} } });
   assert.equal(response.status, 503);
+});
+
+
+test("shared-hosting R2 remains an unprovisioned Preview-only placeholder under the strict free-tier gate", async () => {
+  const rootConfig = await readFile(new URL("../wrangler.jsonc", import.meta.url), "utf8");
+  const previewTemplate = await readFile(new URL("../workers/published-sites/wrangler.preview.example.jsonc", import.meta.url), "utf8");
+  assert.doesNotMatch(rootConfig, /r2_buckets|SITE_ASSETS/);
+  assert.match(previewTemplate, /REPLACE_WITH_PREVIEW_R2_BUCKET_NAME/);
+  assert.match(previewTemplate, /"SHARED_HOSTING_ENABLED":\s*"false"/);
+  assert.match(previewTemplate, /"workers_dev":\s*false/);
 });
