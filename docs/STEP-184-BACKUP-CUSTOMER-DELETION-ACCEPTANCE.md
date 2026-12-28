@@ -8,6 +8,8 @@
 - The private backup round-trip preserves the complete nested project object, including the original Website ID and Owner Key; serialization does not mutate editor state.
 - Import rejects malformed JSON, non-project roots and unsupported schema versions. The private JSON backup limit is 10 MiB.
 - The private JSON backup is distinct from public website ZIP export; it is not represented as a server-side backup archive.
+- Owner Inbox retention supports 30, 90, 180 or 365 days; the default is 90 days. Retention changes and inbox reads remove expired messages only within the authenticated project. Added route-level regression tests for allowed values, invalid values, tenant-scoped expiry and default behavior.
+- Shared release retention is also covered by the scheduled cleanup tests: archived releases are eligible after 30 days, failed/uploading releases after 24 hours, and active releases are excluded; cleanup uses per-release locks and retry-safe object deletion.
 
 ## Customer/project deletion behavior verified
 - Cloud deletion requires the matching project's Owner Key or the linked platform account owner; Website ID alone is insufficient.
@@ -17,10 +19,10 @@
 - Added a two-tenant regression proving deletion of tenant A's cloud project, snapshots and private inbox does not delete tenant B's project, snapshots, owner record or inbox message.
 
 ## CI and browser evidence
-- Exact tested feature-branch HEAD: `aa07250ea8a9144e9bd44efd99ed207fb6748812`.
-- GitHub Actions push run `52367513745`: SUCCESS.
-- GitHub Actions PR run `52367521915`: SUCCESS.
-- Regression tests: **1064 passed, 0 failed, 0 skipped**.
+- Exact tested feature-branch HEAD: `49cce5e35ae9a3e47183c82b06d8f16e317a692a`.
+- GitHub Actions push run `52368047990`: SUCCESS.
+- GitHub Actions PR run `52368059179`: SUCCESS.
+- Regression tests: **1067 passed, 0 failed, 0 skipped**.
 - Vite production build: SUCCESS.
 - Chromium keyboard-focus order, generated HTML/CSS/JavaScript runtime and generation progress/cancellation/retry checks: SUCCESS.
 - Push Cloudflare Preview smoke: SUCCESS; PR Preview smoke: SKIPPED by workflow condition.
