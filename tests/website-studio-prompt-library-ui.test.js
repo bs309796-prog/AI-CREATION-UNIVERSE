@@ -42,10 +42,11 @@ test("reusable prompts require explicit save and can be used or deleted", () => 
   assert.match(source, /Save Current Prompt/);
   assert.match(source, /onClick=\{\(\) => setPrompt\(item\.text\)\}/);
   assert.match(source, /removeReusablePrompt\(current, item\.id\)/);
+  assert.match(source, /remain until you delete them/);
   assert.match(source, /Reusable Prompts \(/);
 });
 
 test("prompt library warns users not to store passwords, API keys or customer secrets", () => {
   assert.match(source, /Do not put passwords, API keys or customer secrets in prompts/);
-  assert.match(source, /it is not uploaded to ACU servers/);
+  assert.match(source, /they are not uploaded to ACU servers/);
 });
