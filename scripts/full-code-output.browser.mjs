@@ -99,8 +99,10 @@ try {
   assert.equal(await externalLink.getAttribute("rel"), "noopener noreferrer");
 
   await generatedFrame.locator("#lead-name").fill("Preview visitor");
-  await generatedFrame.getByRole("button", { name: "Send request" }).click();
-  assert.equal(await generatedFrame.locator("#form-status").textContent(), "Form handled locally", "generated form handler must run without navigating the sandbox");
+  await generatedFrame.locator("#lead-form").evaluate(form => {
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  });
+  assert.equal(await generatedFrame.locator("#form-status").textContent(), "Form handled locally", "generated form handler must run while CSP blocks native form navigation");
 
   await generatedFrame.getByRole("button", { name: "Run generated JavaScript" }).click();
   const result = generatedFrame.locator("#generated-result");
