@@ -4247,3 +4247,14 @@ At the end of every session append:
 - Exact tested HEAD: `4ed6b813c314c3cc682fa9d94e809d978e829e5b`; push run `52368419308` and PR run `52368430650` both SUCCESS; **1068/1068 regression tests passed**, Vite build and Chromium checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
 - No R2 bucket, binding, Worker route/deployment, DNS, certificate, migration, paid resource or Production change was created. **The R2 path remains BLOCKED until explicit owner approval**; completion means the block is verified, not that hosting was activated.
 - **Last sequentially completed:** `WS-MICRO-186`; **next:** `WS-MICRO-187` — verify external database/API configuration distinguishes public values from server secrets.
+
+
+## WS-MICRO-187 VERIFIED COMPLETE — 2026-12-29
+
+- Acceptance record: `docs/STEP-187-EXTERNAL-API-PUBLIC-SECRET-BOUNDARY-ACCEPTANCE.md`.
+- Public browser config returns only Supabase URL and publishable/anon key; JWT signing secret and service-role key remain server-only. Public REST configuration stores only an HTTPS base URL; private credentials must be held in a narrowly scoped server-side Worker secret.
+- Added `safeSupabasePublicKey`: accepts new `sb_publishable_` keys and legacy JWTs only when role is `anon`; rejects `sb_secret_`, legacy `service_role`, unknown roles, malformed and oversized values from Website Studio storage and public generated-site output.
+- Added tests for the public account config endpoint's exact response shape and secret omission, key validation, sanitizer and generated output.
+- Exact tested HEAD `bb976eb19ef68632f8285b70473bf7ffd44ff0b1`; push run `52368942475` and PR run `52368950079` both SUCCESS; **1074/1074 regression tests passed**, Vite build and Chromium checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- Synthetic sentinel values only; no real credentials, service-role key, Production config, customer data, paid service, DNS or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-187`; **next:** `WS-MICRO-188` — verify contact forms submit to the correct isolated Owner Inbox.
