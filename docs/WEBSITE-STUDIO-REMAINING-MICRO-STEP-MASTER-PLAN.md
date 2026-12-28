@@ -255,7 +255,7 @@
 - [x] WS-MICRO-176 — Verify publish failure does not report success or corrupt previous release. (Verified with isolated Preview API/UI failure tests and mocked deployments; see `docs/STEP-176-PUBLISH-FAILURE-PREVIOUS-RELEASE-PRESERVATION-ACCEPTANCE.md`.)
 - [x] WS-MICRO-177 — Verify immutable release history and rollback behavior in isolated Preview. (Verified with isolated mock D1/R2 release and rollback tests; see `docs/STEP-177-IMMUTABLE-RELEASE-HISTORY-ROLLBACK-ACCEPTANCE.md`.)
 - [x] WS-MICRO-178 — Verify stable public URL lifecycle for a test project without Production changes. (Verified with isolated publish/rollback/worker tests; see `docs/STEP-178-STABLE-PUBLIC-URL-LIFECYCLE-ACCEPTANCE.md`.)
-- [ ] WS-MICRO-179 — Verify custom-domain ownership verification flow in a non-production test zone only if available.
+- [x] WS-MICRO-179 — Verify custom-domain ownership verification flow in a non-production test zone only if available. (Conditionally verified 2026-12-29: connected Cloudflare account had zero zones, so no live non-production ownership challenge was possible or attempted; isolated mocked Pages API tests verified pending HTTP validation/ownership metadata, status, retry, removal, authorization and fail-closed behavior. GitHub Actions PR run `52285747281` SUCCESS, 1056/1056 tests and Vite/Chromium checks passed; Preview smoke skipped by workflow condition. No DNS or Production changes. See `docs/STEP-179-CUSTOM-DOMAIN-OWNERSHIP-VERIFICATION-ACCEPTANCE.md`.)
 - [ ] WS-MICRO-180 — Specify DNS validation and safe retry behavior; no DNS changes without approval.
 - [ ] WS-MICRO-181 — Specify SSL issuance, renewal, failure and domain-removal lifecycle.
 - [ ] WS-MICRO-182 — Verify tenant isolation and hosting quota enforcement.
