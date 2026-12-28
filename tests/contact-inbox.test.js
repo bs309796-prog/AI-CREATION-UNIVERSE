@@ -466,3 +466,48 @@ test("duplicated project inboxes remain isolated for reads and message mutations
   assert.equal(messages.get(originalProjectId)[0].is_read, 1);
   assert.equal(messages.get(duplicateProjectId)[0].is_read, 0);
 });
+
+
+test("Owner Inbox read failures never log private exception details", async () => {
+  const owner = {
+    project_id: PROJECT_ID,
+    site_name: "Private Test Inbox",
+    owner_key_hash: await sha256Hex(OWNER_KEY)
+  };
+  const db = {
+    prepare(sql) {
+      const query = sql.replace(/\\s+/g, " ").trim();
+      return {
+        bind() {
+          return {
+            async first() {
+              if (query.includes("FROM website_contact_owners")) return owner;
+              if (query.includes("FROM website_contact_retention")) return null;
+              return null;
+            },
+            async run() { return { success: true, meta: { changes: 0 } }; },
+            async all() { throw new Error("PRIVATE_INBOX_MESSAGE_AND_CUSTOMER_EMAIL_SENTINEL"); }
+          };
+        }
+      };
+    }
+  };
+  const originalError = console.error;
+  const logged = [];
+  console.error = (...args) => logged.push(args.join(" "));
+  try {
+    const response = await loadInbox({
+      request: request("https://example.test/api/contact-inbox/messages", { projectId: PROJECT_ID }, {
+        Authorization: `Bearer ${OWNER_KEY}`
+      }),
+      env: { DB: db }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 500);
+    assert.equal(data.error, "Could not load the contact inbox.");
+    assert.deepEqual(logged, ["WEBSITE_CONTACT_INBOX_ERROR: request failed"]);
+    assert.doesNotMatch(logged.join(" "), /PRIVATE_INBOX_MESSAGE_AND_CUSTOMER_EMAIL_SENTINEL/);
+  } finally {
+    console.error = originalError;
+  }
+});
