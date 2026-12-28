@@ -149,3 +149,26 @@ test("Preview published-sites Worker schedules the retention engine daily at 03:
   const config = await readFile(new URL("../workers/published-sites/wrangler.preview.example.jsonc", import.meta.url), "utf8");
   assert.match(config, /"crons":\s*\[\s*"17 3 \* \* \*"\s*\]/);
 });
+
+
+test("retention cleanup logs a fixed diagnostic and never exposes private storage errors", async () => {
+  const originalError = console.error;
+  const logged = [];
+  console.error = (...args) => logged.push(args.join(" "));
+  try {
+    const { env } = makeEnv({
+      deleteError: true,
+      candidates: [release("private-error-release", "archived", [{ path: "index.html" }])]
+    });
+    // Replace the fixture's generic failure with a provider-style error containing a sentinel.
+    env.SITE_ASSETS.delete = async () => {
+      throw new Error("PRIVATE_BUCKET_ACCOUNT_TOKEN_AND_CUSTOMER_PATH");
+    };
+    const result = await scheduled({}, env);
+    assert.equal(result.releasesDeleted, 0);
+    assert.deepEqual(logged, ["SHARED_RELEASE_RETENTION_ERROR: cleanup failed"]);
+    assert.doesNotMatch(logged.join(" "), /PRIVATE_BUCKET_ACCOUNT_TOKEN_AND_CUSTOMER_PATH/);
+  } finally {
+    console.error = originalError;
+  }
+});
