@@ -254,7 +254,7 @@
 - [x] WS-MICRO-175 — Verify Pages publish API using an authorized non-production test target. (Verified with isolated Preview test fixture and fully mocked Cloudflare API; no live deployment. See `docs/STEP-175-PAGES-PUBLISH-API-ISOLATED-PREVIEW-ACCEPTANCE.md`.)
 - [x] WS-MICRO-176 — Verify publish failure does not report success or corrupt previous release. (Verified with isolated Preview API/UI failure tests and mocked deployments; see `docs/STEP-176-PUBLISH-FAILURE-PREVIOUS-RELEASE-PRESERVATION-ACCEPTANCE.md`.)
 - [x] WS-MICRO-177 — Verify immutable release history and rollback behavior in isolated Preview. (Verified with isolated mock D1/R2 release and rollback tests; see `docs/STEP-177-IMMUTABLE-RELEASE-HISTORY-ROLLBACK-ACCEPTANCE.md`.)
-- [ ] WS-MICRO-178 — Verify stable public URL lifecycle for a test project without Production changes.
+- [x] WS-MICRO-178 — Verify stable public URL lifecycle for a test project without Production changes. (Verified with isolated publish/rollback/worker tests; see `docs/STEP-178-STABLE-PUBLIC-URL-LIFECYCLE-ACCEPTANCE.md`.)
 - [ ] WS-MICRO-179 — Verify custom-domain ownership verification flow in a non-production test zone only if available.
 - [ ] WS-MICRO-180 — Specify DNS validation and safe retry behavior; no DNS changes without approval.
 - [ ] WS-MICRO-181 — Specify SSL issuance, renewal, failure and domain-removal lifecycle.
