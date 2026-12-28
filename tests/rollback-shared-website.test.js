@@ -10,7 +10,8 @@ const RELEASE_ID = "223e4567-e89b-42d3-a456-426614174000";
 async function makeEnv({ ownerHash = null, releaseStatus = "archived", currentReleaseId = "323e4567-e89b-42d3-a456-426614174000", domain = "site.example.test", missingAsset = false, batchDoesNotActivate = false } = {}) {
   const calls = [];
   const expectedHash = ownerHash || await sha256Hex(OWNER_KEY);
-  let activeReleaseId = currentReleaseId;
+  const state = { activeReleaseId: currentReleaseId };
+  const assetOperations = [];
   const DB = {
     withSession(consistency) {
       calls.push({ type: "session", consistency });
@@ -28,7 +29,7 @@ async function makeEnv({ ownerHash = null, releaseStatus = "archived", currentRe
           if (sql.includes("SELECT archived_at FROM website_site_releases")) return { archived_at: null };
           if (sql.includes("website_site_release_cleanup")) return null;
           if (sql.includes("website_cloud_projects")) return { owner_key_hash: expectedHash };
-          if (sql.includes("SELECT current_release_id")) return { current_release_id: activeReleaseId };
+          if (sql.includes("SELECT current_release_id")) return { current_release_id: state.activeReleaseId };
           if (sql.includes("website_site_releases")) return { status: releaseStatus, manifest_json: JSON.stringify([{ path: "index.html" }, { path: "assets/site.css" }]) };
           if (sql.includes("website_site_domains")) return domain ? { hostname: domain } : null;
           if (sql.includes("website_site_settings")) return { current_release_id: currentReleaseId };
@@ -38,7 +39,7 @@ async function makeEnv({ ownerHash = null, releaseStatus = "archived", currentRe
           calls.push({ type: "all", sql, values: this.values });
           return { results: [
             { release_id: "323e4567-e89b-42d3-a456-426614174000", status: "published", created_at: "2026-11-30T11:00:00.000Z" },
-            { release_id: RELEASE_ID, status: "archived", created_at: "2026-11-30T10:00:00.000Z" }
+            { release_id: RELEASE_ID, status: "archived", created_at: "2026-11-30T10:00:00.000Z", archived_at: "2026-11-30T12:00:00.000Z" }
           ] };
         }
       };
@@ -46,17 +47,18 @@ async function makeEnv({ ownerHash = null, releaseStatus = "archived", currentRe
     },
     async batch(statements) {
       calls.push({ type: "batch", statements });
-      if (!batchDoesNotActivate) activeReleaseId = statements[2].values[0];
+      if (!batchDoesNotActivate) state.activeReleaseId = statements[2].values[0];
       return [];
     }
   };
   const SITE_ASSETS = {
     async head(key) {
+      assetOperations.push({ type: "head", key });
       if (missingAsset && key.endsWith("/assets/site.css")) return null;
       return { key };
     }
   };
-  return { env: { DB, SITE_ASSETS, SHARED_HOSTING_ENABLED: "true" }, calls };
+  return { env: { DB, SITE_ASSETS, SHARED_HOSTING_ENABLED: "true" }, calls, state, assetOperations };
 }
 
 function request(body) {
@@ -85,8 +87,8 @@ test("shared rollback mutations are blocked on Preview without isolated D1", asy
   assert.match((await response.json()).error, /isolated Preview D1/);
 });
 
-test("owner can atomically restore an archived release", async () => {
-  const { env, calls } = await makeEnv();
+test("owner atomically restores an archived release without modifying immutable R2 assets or its manifest", async () => {
+  const { env, calls, state, assetOperations } = await makeEnv();
   const response = await onRequestPost({ request: request(body()), env });
   const data = await response.json();
   assert.equal(response.status, 200);
@@ -94,11 +96,15 @@ test("owner can atomically restore an archived release", async () => {
   assert.ok(calls.some(call => call.type === "session" && call.consistency === "first-primary"));
   assert.equal(data.releaseId, RELEASE_ID);
   assert.equal(data.url, "https://site.example.test");
+  assert.equal(state.activeReleaseId, RELEASE_ID);
+  assert.equal(assetOperations.length, 2);
+  assert.ok(assetOperations.every(operation => operation.type === "head"));
   const batch = calls.find(call => call.type === "batch");
   assert.equal(batch.statements.length, 3);
   assert.ok(batch.statements[0].sql.includes("SET status = 'archived'"));
   assert.ok(batch.statements[1].sql.includes("SET status = 'published'"));
   assert.ok(batch.statements[2].sql.includes("current_release_id = ?"));
+  assert.ok(batch.statements.every(statement => !statement.sql.includes("manifest_json")), "rollback must not mutate the immutable release manifest");
 });
 
 test("rollback rejects an incorrect Owner Key", async () => {
@@ -156,9 +162,13 @@ test("owner can list published and archived shared releases without exposing the
   const data = await response.json();
   assert.equal(response.status, 200);
   assert.equal(data.success, true);
+  assert.equal(data.currentReleaseId, "323e4567-e89b-42d3-a456-426614174000");
   assert.equal(data.releases.length, 2);
+  assert.equal(data.releases[0].releaseId, data.currentReleaseId);
   assert.equal(data.releases[0].status, "published");
   assert.equal(data.releases[1].releaseId, RELEASE_ID);
+  assert.equal(data.releases[1].status, "archived");
+  assert.equal(data.releases[1].archivedAt, "2026-11-30T12:00:00.000Z");
 });
 
 test("release history rejects a wrong Owner Key", async () => {
