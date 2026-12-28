@@ -13,6 +13,7 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import JSZip from "jszip";
 import { getContactSubmitUrl, safeLinkTarget } from "./studio/website-links.js";
 import { safePublishedUrl } from "./studio/website-urls.js";
+import { safeSupabasePublicKey } from "./studio/website-api-integrations.js";
 import { csvCell } from "./studio/csv.js";
 import { normalizeSectionDesign } from "./studio/section-design.js";
 import { normalizeWebsiteDesignTokens } from "./studio/design-tokens.js";
@@ -451,9 +452,7 @@ function normalizeWebsite(input, identityFallback = null) {
     integrations: {
       supabase: {
         url: safePublicHttpsOrigin(input.integrations?.supabase?.url),
-        anonKey: typeof input.integrations?.supabase?.anonKey === "string"
-          ? input.integrations.supabase.anonKey.trim().slice(0, 1200)
-          : ""
+        anonKey: safeSupabasePublicKey(input.integrations?.supabase?.anonKey)
       },
       rest: { baseUrl: safePublicHttpsBase(input.integrations?.rest?.baseUrl) }
     },
@@ -1073,9 +1072,7 @@ function makePageHTML(website, page, canonicalOverride = "", publishContext = {}
   const customJS = !isPreviewDocument && typeof customCode.js === "string" ? customCode.js : "";
   const customFontCSS = buildCustomFontFaceCSS(website.customFonts);
   const supabaseUrl = safePublicHttpsOrigin(website.integrations?.supabase?.url);
-  const supabaseAnonKey = typeof website.integrations?.supabase?.anonKey === "string"
-    ? website.integrations.supabase.anonKey.trim()
-    : "";
+  const supabaseAnonKey = safeSupabasePublicKey(website.integrations?.supabase?.anonKey);
   const supabaseBootstrap = !isPreviewDocument && supabaseUrl && supabaseAnonKey
     ? `<script>window.acuSupabaseReady=import("https://esm.sh/@supabase/supabase-js@2").then(({createClient})=>{window.acuSupabase=createClient(${safeScriptJSON(supabaseUrl)},${safeScriptJSON(supabaseAnonKey)});return window.acuSupabase;}).catch(error=>{console.error("Supabase integration could not initialize:",error);throw error;});</script>`
     : "";
