@@ -1272,7 +1272,7 @@ test("deleting one customer's cloud project removes only that tenant's private d
       }),
       env: { DB: db }
     });
-    assert.equal(saved.status, 200);
+    assert.equal(saved.status, 201);
   }
   inboxRows.set(PROJECT_ID, [{ id: "customer-a-private-message" }]);
   inboxRows.set(otherProjectId, [{ id: "customer-b-private-message" }]);
