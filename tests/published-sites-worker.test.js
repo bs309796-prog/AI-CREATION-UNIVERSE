@@ -5,8 +5,9 @@ import { handlePublishedSiteRequest } from "../workers/published-sites/index.js"
 const PROJECT_ID = "123e4567-e89b-42d3-a456-426614174000";
 const RELEASE_ID = "release-2026-11-30-a1";
 
-function makeEnv({ domain = { project_id: PROJECT_ID, current_release_id: RELEASE_ID, site_status: "published" }, release = { status: "published" }, object = { body: "<h1>Live site</h1>", httpMetadata: { contentType: "text/html; charset=utf-8" }, httpEtag: '"abc123"' } } = {}) {
+function makeEnv({ domain = { project_id: PROJECT_ID, current_release_id: RELEASE_ID, site_status: "published" }, release = { status: "published" }, object = { body: "<h1>Live site</h1>", httpMetadata: { contentType: "text/html; charset=utf-8" }, httpEtag: '"abc123"' }, releaseObjects = null, releaseStatuses = null } = {}) {
   const calls = [];
+  const state = { currentReleaseId: domain?.current_release_id || null };
   const DB = {
     prepare(sql) {
       return {
@@ -14,8 +15,8 @@ function makeEnv({ domain = { project_id: PROJECT_ID, current_release_id: RELEAS
           return {
             async first() {
               calls.push({ type: "first", sql, values });
-              if (sql.includes("website_site_domains")) return domain;
-              if (sql.includes("website_site_releases")) return release;
+              if (sql.includes("website_site_domains")) return domain ? { ...domain, current_release_id: state.currentReleaseId } : null;
+              if (sql.includes("website_site_releases")) return releaseStatuses?.get(values[1]) || release;
               if (sql.includes("website_cloud_projects")) {
                 return { project_json: JSON.stringify({ publishedUrl: "https://shop.example.com" }) };
               }
@@ -41,10 +42,10 @@ function makeEnv({ domain = { project_id: PROJECT_ID, current_release_id: RELEAS
   const SITE_ASSETS = {
     async get(key) {
       R2Calls.push(key);
-      return object;
+      return releaseObjects?.get(key) || object;
     }
   };
-  return { env: { DB, SITE_ASSETS, SHARED_HOSTING_ENABLED: "true" }, calls, R2Calls };
+  return { env: { DB, SITE_ASSETS, SHARED_HOSTING_ENABLED: "true" }, calls, R2Calls, state };
 }
 
 test("serves the current published release from private R2 storage", async () => {
@@ -59,6 +60,48 @@ test("serves the current published release from private R2 storage", async () =>
   assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
   assert.equal(response.headers.get("Cache-Control"), "public, max-age=0, s-maxage=60");
   assert.deepEqual(R2Calls, [`sites/${PROJECT_ID}/releases/${RELEASE_ID}/index.html`]);
+});
+
+test("the same public URL serves the new release after publish and the prior release after rollback", async () => {
+  const firstReleaseId = "release-test-v1";
+  const secondReleaseId = "release-test-v2";
+  const hostname = `site-${PROJECT_ID}.sites.example.test`;
+  const firstKey = `sites/${PROJECT_ID}/releases/${firstReleaseId}/index.html`;
+  const secondKey = `sites/${PROJECT_ID}/releases/${secondReleaseId}/index.html`;
+  const releaseObjects = new Map([
+    [firstKey, { body: "<h1>First release</h1>", httpMetadata: { contentType: "text/html; charset=utf-8" }, httpEtag: '"first-release"' }],
+    [secondKey, { body: "<h1>Second release</h1>", httpMetadata: { contentType: "text/html; charset=utf-8" }, httpEtag: '"second-release"' }]
+  ]);
+  const releaseStatuses = new Map([
+    [firstReleaseId, { status: "published" }],
+    [secondReleaseId, { status: "published" }]
+  ]);
+  const { env, state, R2Calls } = makeEnv({
+    domain: { project_id: PROJECT_ID, current_release_id: firstReleaseId, site_status: "published" },
+    releaseObjects,
+    releaseStatuses
+  });
+  const stableRequest = () => new Request(`https://${hostname}/`);
+
+  const firstResponse = await handlePublishedSiteRequest(stableRequest(), env);
+  assert.equal(firstResponse.status, 200);
+  assert.equal(await firstResponse.text(), "<h1>First release</h1>");
+  assert.equal(firstResponse.headers.get("Cache-Control"), "public, max-age=0, s-maxage=60");
+
+  // Publishing changes only the D1 current-release pointer, not the public URL.
+  state.currentReleaseId = secondReleaseId;
+  const secondResponse = await handlePublishedSiteRequest(stableRequest(), env);
+  assert.equal(secondResponse.status, 200);
+  assert.equal(await secondResponse.text(), "<h1>Second release</h1>");
+  assert.equal(secondResponse.headers.get("Cache-Control"), "public, max-age=0, s-maxage=60");
+
+  // Rollback points the same hostname back to the prior immutable release.
+  state.currentReleaseId = firstReleaseId;
+  const rollbackResponse = await handlePublishedSiteRequest(stableRequest(), env);
+  assert.equal(rollbackResponse.status, 200);
+  assert.equal(await rollbackResponse.text(), "<h1>First release</h1>");
+  assert.equal(rollbackResponse.headers.get("Cache-Control"), "public, max-age=0, s-maxage=60");
+  assert.deepEqual(R2Calls, [firstKey, secondKey, firstKey]);
 });
 
 test("does not mark stable public asset paths immutable across website releases", async () => {
