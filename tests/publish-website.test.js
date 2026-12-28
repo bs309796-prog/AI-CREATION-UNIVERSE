@@ -62,6 +62,69 @@ test("Pages publishing is blocked from Preview until D1 isolation is enabled", a
   assert.match(data.error, /isolated Preview D1/);
 });
 
+test("branch Preview publish is blocked before network access when D1 isolation is not explicitly enabled", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async url => {
+    calls.push(String(url));
+    throw new Error("Cloudflare API must not be called for an unisolated Preview.");
+  };
+  try {
+    const request = new Request("https://publish-test.ai-creation-universe.pages.dev/api/publish-website", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(validBody)
+    });
+    const response = await onRequestPost({
+      request,
+      env: {
+        DB: await makeDb(),
+        CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
+        CLOUDFLARE_API_TOKEN: "fake-non-production-token"
+      }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 503);
+    assert.equal(data.success, false);
+    assert.match(data.error, /isolated Preview D1/);
+    assert.equal(calls.length, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("isolated branch Preview rejects an invalid Owner Key before any Cloudflare API request", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async url => {
+    calls.push(String(url));
+    throw new Error("Cloudflare API must not be called for an unauthorized owner.");
+  };
+  try {
+    const request = new Request("https://publish-test.ai-creation-universe.pages.dev/api/publish-website", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...validBody, ownerKey: "wrong-owner-key-that-is-not-valid-1234567890" })
+    });
+    const response = await onRequestPost({
+      request,
+      env: {
+        PREVIEW_DB_ISOLATED: "true",
+        DB: await makeDb(),
+        CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
+        CLOUDFLARE_API_TOKEN: "fake-non-production-token"
+      }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 401);
+    assert.equal(data.success, false);
+    assert.match(data.error, /Owner authentication failed/);
+    assert.equal(calls.length, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("Pages publish API rejects null, arrays and primitive JSON before database access", async () => {
   const env = {
     DB: await makeDb(),
@@ -78,15 +141,21 @@ test("Pages publish API rejects null, arrays and primitive JSON before database 
 test("publish API creates a Pages project, uploads assets and deploys the site", async () => {
   const originalFetch = globalThis.fetch;
   const calls = [];
+  const testAccountId = "94fbf9113e64d6d3c5f6aa4a6d9bb511";
   globalThis.fetch = async (url, options = {}) => {
-    calls.push({ url: String(url), method: options.method || "GET", headers: options.headers || {}, body: options.body });
-    if (String(url).endsWith("/pages/projects/acu-site-123e4567")) {
+    const target = String(url);
+    assert.ok(target.startsWith(`https://api.cloudflare.com/client/v4/accounts/${testAccountId}/`), "all provider requests must stay within the fake non-production test account");
+    calls.push({ url: target, method: options.method || "GET", headers: options.headers || {}, body: options.body });
+    if (target.endsWith("/pages/projects/acu-site-123e4567")) {
       return cfResponse(null, 404, false);
     }
-    if (String(url).endsWith("/pages/projects?per_page=100")) {
+    if (target.endsWith("/pages/projects?per_page=100")) {
       return cfResponse([]);
     }
-    if (String(url).endsWith("/pages/projects")) {
+    if (target.endsWith("/pages/projects")) {
+      const project = JSON.parse(options.body);
+      assert.equal(project.name, "acu-site-123e4567");
+      assert.equal(project.production_branch, "main");
       return cfResponse({ name: "acu-site-123e4567" });
     }
     if (String(url).endsWith("/upload-token")) {
@@ -130,11 +199,16 @@ test("publish API creates a Pages project, uploads assets and deploys the site",
 
   try {
     const response = await onRequestPost({
-      request: makeRequest(validBody),
+      request: new Request("https://publish-test.ai-creation-universe.pages.dev/api/publish-website", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(validBody)
+      }),
       env: {
+        PREVIEW_DB_ISOLATED: "true",
         DB: await makeDb(),
-        CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
-        CLOUDFLARE_API_TOKEN: "test-pages-write-token"
+        CLOUDFLARE_ACCOUNT_ID: testAccountId,
+        CLOUDFLARE_API_TOKEN: "fake-non-production-test-token"
       }
     });
     const data = await response.json();
