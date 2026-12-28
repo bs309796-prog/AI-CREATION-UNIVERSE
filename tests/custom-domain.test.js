@@ -178,6 +178,75 @@ test("custom domain API preserves Cloudflare rate limits and safe retry guidance
   }
 });
 
+test("custom domain verification retry respects Retry-After and never retries automatically", async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  let calledUrl = "";
+  globalThis.fetch = async (url, options) => {
+    calls += 1;
+    calledUrl = String(url);
+    assert.equal(options.method, "PATCH");
+    assert.equal(options.body, undefined);
+    return new Response(JSON.stringify({
+      success: false,
+      errors: [{ message: "Rate limit exceeded" }]
+    }), {
+      status: 429,
+      headers: { "Content-Type": "application/json", "Retry-After": "45" }
+    });
+  };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ ...validBody, action: "retry" }),
+      env: {
+        DB: await makeDb(),
+        CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
+        CLOUDFLARE_API_TOKEN: "test-pages-token"
+      }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 429);
+    assert.equal(response.headers.get("Retry-After"), "45");
+    assert.equal(data.success, false);
+    assert.match(data.error, /rate limit/i);
+    assert.equal(calls, 1, "the API must not repeat a rate-limited retry request");
+    assert.ok(calledUrl.endsWith("/domains/www.example.com"));
+    assert.doesNotMatch(calledUrl, /dns_records/i, "verification retry must not mutate DNS records");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("custom domain verification retry maps upstream failures without hidden retries", async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async (_url, options) => {
+    calls += 1;
+    assert.equal(options.method, "PATCH");
+    return new Response(JSON.stringify({
+      success: false,
+      errors: [{ message: "Upstream unavailable" }]
+    }), { status: 503, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    const response = await onRequestPost({
+      request: makeRequest({ ...validBody, action: "retry" }),
+      env: {
+        DB: await makeDb(),
+        CLOUDFLARE_ACCOUNT_ID: "94fbf9113e64d6d3c5f6aa4a6d9bb511",
+        CLOUDFLARE_API_TOKEN: "test-pages-token"
+      }
+    });
+    const data = await response.json();
+    assert.equal(response.status, 503);
+    assert.equal(data.success, false);
+    assert.match(data.error, /temporarily unavailable/i);
+    assert.equal(calls, 1, "the API must not repeat an upstream-failed retry request");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("custom domain API maps temporary Cloudflare outages to service unavailable", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => new Response(JSON.stringify({
