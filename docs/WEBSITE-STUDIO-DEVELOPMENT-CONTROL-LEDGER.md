@@ -4193,3 +4193,13 @@ At the end of every session append:
 - Exact tested feature-branch HEAD: `af7423b95fe6707162d9892deab1ab1683d739f8`. GitHub Actions push run `52366547640` and PR run `52366556798` both SUCCESS. Regression tests, Vite production build, Chromium keyboard-focus order, generated HTML/CSS/JS runtime and generation progress/cancel/retry checks passed. Push Preview smoke passed; PR Preview smoke was skipped by workflow condition. No unverified numeric test count is asserted.
 - Automated tests use isolated mock-backed fixtures; no live multi-tenant Production test is claimed. No Production/main merge/deploy, Production D1/customer writes, DNS/zones/certificates, paid resources, credentials or Nexus changes.
 - **Last sequentially completed:** `WS-MICRO-182`; **next:** `WS-MICRO-183` — verify hosting health/log/uptime diagnostics avoid exposing private data.
+
+
+## WS-MICRO-183 VERIFIED COMPLETE — 2026-12-29
+
+- Acceptance record: `docs/STEP-183-HOSTING-DIAGNOSTICS-PRIVACY-ACCEPTANCE.md`.
+- Published-site Worker request and scheduled retention logs now emit fixed generic diagnostic messages instead of raw exception messages. Preview health returns only four coarse readiness flags and uses `Cache-Control: no-store`; it does not echo hostname, tenant identifiers, environment values, connection strings or secrets.
+- Added sentinel-based regression tests for request-error logging, scheduled-retention logging and Preview health response shape/privacy.
+- Exact tested feature-branch HEAD: `8b49edf931a8dd141085d5f118e1a8be682f57a7`. GitHub Actions push run `52366945060` and PR run `52366949059` both SUCCESS; **1063/1063 regression tests passed**, Vite production build passed, Chromium keyboard-focus/generated-code/generation-progress checks passed. Push Preview smoke passed (app shell and isolated Preview D1 health HTTP 200); PR Preview smoke skipped by workflow condition.
+- No live customer/Production logs were accessed. Preview health is a readiness check, not a full database query or external uptime-monitoring service. No Production/main merge/deploy, Production D1 writes, DNS/zones/certificates, paid resources, credentials or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-183`; **next:** `WS-MICRO-184` — verify backup and customer deletion behavior.
