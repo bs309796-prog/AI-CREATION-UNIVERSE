@@ -4223,3 +4223,17 @@ At the end of every session append:
 - Confirmed existing Pages publishing remains default while shared hosting is disabled. Preview Worker configuration is a placeholder; no real D1/R2 binding, Worker route, wildcard DNS/TLS or applied migration is claimed. Source and mock tests do not prove live infrastructure readiness.
 - Architecture/control review only; no runtime source, migration, D1/R2 resource, Worker, route, DNS, certificate, secret, paid resource or Production deployment changed.
 - **Last sequentially completed:** `WS-MICRO-185`; **next:** `WS-MICRO-186` — retrieve and follow the exact next requirement from the authoritative 271-step checklist; do not infer scope from the architecture review.
+
+
+## WS-MICRO-184 retention evidence refinement — 2026-12-29
+
+- Added `tests/contact-inbox-retention.test.js` covering accepted retention values (30/90/180/365), invalid values, per-project expired-message cleanup and the 90-day default. This closes the dedicated route-level retention regression gap noted in the earlier traceability audit.
+- Shared release retention tests also confirm archived releases are eligible after 30 days, failed/uploading releases after 24 hours, active releases are excluded, and cleanup locks/retries are safe.
+- Latest exact tested HEAD: `49cce5e35ae9a3e47183c82b06d8f16e317a692a`; GitHub Actions push run `52368047990` and PR run `52368059179` both SUCCESS; **1067/1067 tests passed**, Vite build and Chromium checks passed; push Preview smoke passed, PR Preview smoke skipped.
+- Updated acceptance record: `docs/STEP-184-BACKUP-CUSTOMER-DELETION-ACCEPTANCE.md`.
+
+## WS-MICRO-186 BLOCKED — 2026-12-29
+
+- Exact canonical requirement: **Keep shared hosting R2 path explicitly BLOCKED under strict ₹0 until owner approval.**
+- Do not provision or enable R2, create a bucket, bind a paid resource, or activate shared hosting. Existing shared-hosting implementation remains disabled; continue only safe documentation/source verification until explicit owner approval.
+- **Next active task:** WS-MICRO-186 (BLOCKED by explicit owner approval for any R2/shared-hosting activation). Do not skip it or silently treat it as DONE.
