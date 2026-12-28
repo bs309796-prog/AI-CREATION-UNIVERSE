@@ -183,7 +183,7 @@ test("publish API creates a Pages project, uploads assets and deploys the site",
       return cfResponse({});
     }
     if (String(url).endsWith("/deployments")) {
-      assert.equal(options.headers.Authorization, "Bearer test-pages-write-token");
+      assert.equal(options.headers.Authorization, "Bearer fake-non-production-test-token");
       assert.ok(options.body instanceof FormData);
       const manifest = JSON.parse(options.body.get("manifest"));
       assert.ok(manifest["index.html"]);
