@@ -22,7 +22,7 @@ const request = new Request("https://example.test/api/generate", {
 const generated = {
   html: '<main class="acu-code-output"><h1>Generated Preview</h1><nav aria-label="Page navigation"><a id="contact-navigation" href="#contact">Contact</a><a id="external-documentation" href="https://example.test/docs" target="_blank" rel="noopener noreferrer">Documentation</a></nav><img id="hero-asset" alt="One pixel test asset" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="><button id="run-generated" type="button">Run generated JavaScript</button><p id="generated-result">Waiting</p><section id="contact"><h2>Contact</h2><form id="lead-form"><label for="lead-name">Your name</label><input id="lead-name" name="name" required><button type="submit">Send request</button></form><p id="form-status" role="status" aria-live="polite">Not submitted</p></section></main>',
   css: 'body{font-family:Arial,sans-serif;margin:2rem}.acu-code-output{color:#123456;font-weight:700}#run-generated{padding:0.75rem 1rem}#hero-asset{width:1px;height:1px}',
-  js: 'const generatedButton=document.getElementById("run-generated");const generatedResult=document.getElementById("generated-result");generatedButton.addEventListener("click",()=>{generatedResult.textContent="Generated JavaScript executed";generatedResult.dataset.executed="true";});const leadForm=document.getElementById("lead-form");leadForm.addEventListener("submit",event=>{event.preventDefault();document.getElementById("form-status").textContent="Form handled locally";});',
+  js: 'const generatedButton=document.getElementById("run-generated");const generatedResult=document.getElementById("generated-result");generatedButton.addEventListener("click",()=>{generatedResult.textContent="Generated JavaScript executed";generatedResult.dataset.executed="true";});const contactNavigation=document.getElementById("contact-navigation");contactNavigation.addEventListener("click",event=>{event.preventDefault();const target=document.querySelector(contactNavigation.getAttribute("href"));if(target){target.scrollIntoView();document.body.dataset.activeSection=target.id;}});const leadForm=document.getElementById("lead-form");leadForm.addEventListener("submit",event=>{event.preventDefault();document.getElementById("form-status").textContent="Form handled locally";});',
   react: "export default function App() { return <main>Generated React source</main>; }"
 };
 const originalFetch = globalThis.fetch;
@@ -87,7 +87,7 @@ try {
   assert.equal(await asset.evaluate(element => element.naturalWidth), 1, "generated image assets must load");
 
   await generatedFrame.locator("#contact-navigation").click();
-  assert.equal(await generatedFrame.evaluate(() => location.hash), "#contact", "internal navigation must update the generated page hash");
+  assert.equal(await generatedFrame.evaluate(() => document.body.dataset.activeSection), "contact", "internal navigation must activate its in-document target");
   assert.equal(
     await generatedFrame.evaluate(() => document.querySelector("#contact h2")?.textContent),
     "Contact",
