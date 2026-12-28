@@ -140,7 +140,7 @@ export async function onRequestPost({ request, env }) {
   } catch (error) {
     const status = error?.message === "REQUEST_TOO_LARGE" ? 413 :
       error?.message === "INVALID_JSON" ? 400 : 500;
-    if (status === 500) console.error("WEBSITE_CONTACT_INBOX_ERROR:", error?.message || "Unknown error");
+    if (status === 500) console.error("WEBSITE_CONTACT_INBOX_ERROR: request failed");
     return contactJson({
       success: false,
       error: status === 413 ? "Request is too large." :
