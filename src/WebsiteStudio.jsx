@@ -2009,11 +2009,12 @@ export default function WebsiteStudio({ onBack }) {
     }
   }, [promptLibrary, promptLibraryLoaded]);
 
-  const trackPromptHistory = mode => {
-    if (!promptLibrary.historyEnabled || !prompt.trim()) return;
-    setPromptLibrary(current => recordPromptHistoryEntry(current, {
-      id: makeId(), text: prompt, mode, now: Date.now()
-    }));
+  const trackPromptHistory = (mode, value = prompt) => {
+    const text = String(value || "").trim();
+    if (!text) return;
+    setPromptLibrary(current => current.historyEnabled
+      ? recordPromptHistoryEntry(current, { id: makeId(), text, mode, now: Date.now() })
+      : current);
   };
 
   const updateWebsite = (changes) => setWebsite(current => ({ ...current, ...changes }));
@@ -3277,7 +3278,7 @@ export default function WebsiteStudio({ onBack }) {
   };
 
     const requestAIQualityReview = async () => {
-    trackPromptHistory("quality");
+    trackPromptHistory("quality", "Review this website for safe, specific SEO, clarity and accessibility improvements.");
     const current = currentWebsiteRef.current;
     if (!current.pages?.length) return setMessage("AI quality review के लिए पहले एक website बनाइए।");
     setLoading(true);
