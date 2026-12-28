@@ -87,6 +87,7 @@ test("preview sanitizer removes base and refresh redirects and blocks unsafe lin
 
 test("code generation UI discloses unsupported capabilities and actual preview behavior", () => {
   assert.match(source, /id="ws-code-generation-limits"/);
+  assert.match(source, /<strong>Code generation limits:<\\/strong>/);
   assert.match(source, /AI returns starter source, not a guaranteed production-ready app/);
   assert.match(source, /does not automatically create or configure a backend, database, payment gateway, email or WhatsApp service/);
   assert.match(source, /blocks custom JavaScript, external scripts, form submissions and live API\/auth calls/);
