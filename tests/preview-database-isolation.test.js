@@ -43,3 +43,27 @@ test("Preview D1 isolation error is explicit and safe for clients", () => {
     error: "Preview writes are disabled until an isolated Preview D1 database is configured."
   });
 });
+
+
+test("only genuine Pages Preview hostname suffixes receive the Preview isolation override", () => {
+  for (const hostname of [
+    "branch.ai-creation-universe.pages.dev.attacker.example",
+    "ai-creation-universe.pages.dev.attacker.example",
+    "evil-ai-creation-universe.pages.dev.attacker.example"
+  ]) {
+    const request = new Request(`https://${hostname}/api/health`);
+    assert.equal(previewDatabaseIsolated(request, { PREVIEW_DB_ISOLATED: "true" }), false, hostname);
+  }
+});
+
+test("all legitimate branch and hash Pages Preview hostname forms require explicit isolation", () => {
+  for (const hostname of [
+    "ws-micro-140-account-session.ai-creation-universe.pages.dev",
+    "d611244f.ai-creation-universe.pages.dev",
+    "pr-32.ai-creation-universe.pages.dev"
+  ]) {
+    const request = new Request(`https://${hostname}/api/health`);
+    assert.equal(previewDatabaseIsolated(request, {}), false, hostname);
+    assert.equal(previewDatabaseIsolated(request, { PREVIEW_DB_ISOLATED: "true" }), true, hostname);
+  }
+});
