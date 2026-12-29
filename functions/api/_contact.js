@@ -7,8 +7,12 @@ export function previewDatabaseIsolated(request, env) {
   // Hash and branch Preview hosts must opt in only after a separate Preview D1
   // binding has been provisioned and verified by the operator.
   if (hostname === "ai-creation-universe.pages.dev") return true;
+  const isPagesPreview = hostname.endsWith(".ai-creation-universe.pages.dev");
+  // Reject lookalike hostnames that merely contain the Pages suffix but are
+  // actually controlled by another domain (for example, *.pages.dev.attacker.tld).
+  if (hostname.includes("ai-creation-universe.pages.dev") && !isPagesPreview) return false;
   if (
-    hostname.endsWith(".ai-creation-universe.pages.dev") ||
+    isPagesPreview ||
     hostname === "localhost" ||
     hostname === "127.0.0.1" ||
     hostname === "[::1]" ||
