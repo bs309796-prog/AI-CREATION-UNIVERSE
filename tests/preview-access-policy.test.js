@@ -103,3 +103,13 @@ test("Access provisioning uses a distinct Service Token resource ID secret", asy
   assert.match(workflow, /CF_ACCESS_CLIENT_ID: \$\{\{ secrets\.CF_ACCESS_CLIENT_ID \}\}/);
   assert.match(workflow, /CF_ACCESS_CLIENT_SECRET: \$\{\{ secrets\.CF_ACCESS_CLIENT_SECRET \}\}/);
 });
+
+
+test("Preview Access provisioning preserves the exact Production D1 binding across environment override", async () => {
+  const script = await readFile(new URL("../scripts/provision-preview-access.mjs", import.meta.url), "utf8");
+  assert.match(script, /const productionDbId = beforeProduction\.d1_databases\?\.DB\?\.id/);
+  assert.match(script, /if \(!productionDbId \|\| productionDbId === previewDatabase\.uuid\)/);
+  assert.match(script, /deployment_configs:\s*\{\s*preview:\s*\{\s*env_vars:\s*previewVars\s*\}\s*\}/);
+  assert.match(script, /afterPreview\.d1_databases\?\.DB\?\.id !== previewDatabase\.uuid/);
+  assert.match(script, /afterProduction\.d1_databases\?\.DB\?\.id !== productionDbId/);
+});
