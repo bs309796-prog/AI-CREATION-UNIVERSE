@@ -43,7 +43,7 @@ test("React source export includes the app entry point, package manifest, Vite c
     'zip.file("react-source/README.txt"'
   ]) assert.ok(exportHandler.includes(path), path);
   assert.match(exportHandler, /react-source\/public\/fonts\/\$\{fileName\}/);
-  assert.match(exportHandler, /base64,\(\[A-Za-z0-9\+\/\]\+={0,2}\)/);
+  assert.ok(exportHandler.includes("base64,([A-Za-z0-9+/]+={0,2})"));
 });
 
 test("page HTML embeds custom font data and renders image, video, audio and captions markup", () => {
