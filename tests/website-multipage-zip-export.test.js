@@ -1,0 +1,63 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { getWebsitePageFileName, getWebsitePageHref } from "../src/studio/website-routing.js";
+import { safeImageSource } from "../src/studio/website-images.js";
+
+const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+const exportStart = source.indexOf("const exportWebsite = async () =>");
+const exportEnd = source.indexOf("const uploadMediaLibraryAsset =", exportStart);
+assert.ok(exportStart >= 0 && exportEnd > exportStart);
+const exportHandler = source.slice(exportStart, exportEnd);
+
+test("every website page is added to the ZIP using the same filename as exported navigation", () => {
+  assert.equal(getWebsitePageFileName("index"), "index.html");
+  assert.equal(getWebsitePageHref("index"), "./index.html");
+  assert.equal(getWebsitePageFileName("about-us"), "about-us.html");
+  assert.equal(getWebsitePageHref("about-us"), "./about-us.html");
+  assert.match(source, /const targetHref = getWebsitePageHref\(p\.slug\)/);
+  assert.match(exportHandler, /zip\.file\(getWebsitePageFileName\(website\.pages\[0\]\.slug\), makePageHTML\(website, website\.pages\[0\]/);
+  assert.match(exportHandler, /website\.pages\.slice\(1\)\.forEach\(page =>\s*\{\s*zip\.file\(getWebsitePageFileName\(page\.slug\), makePageHTML\(website, page/);
+});
+
+test("ZIP contains sitemap, robots, editable custom source and a usage README", () => {
+  for (const path of [
+    'zip.file("sitemap.xml", seoFiles.sitemap)',
+    'zip.file("robots.txt", seoFiles.robots)',
+    'zip.file("source/custom.html", customCode.html || "")',
+    'zip.file("source/styles.css", customCode.css || "")',
+    'zip.file("source/script.js", customCode.js || "")',
+    'zip.file("README.txt"'
+  ]) assert.ok(exportHandler.includes(path), path);
+  assert.match(exportHandler, /First extract the entire ZIP into one folder, then open the extracted index\.html/);
+});
+
+test("React source export includes the app entry point, package manifest, Vite config and embedded font assets", () => {
+  for (const path of [
+    'zip.file("react-source/src/App.jsx"',
+    'zip.file("react-source/src/main.jsx"',
+    'zip.file("react-source/src/style.css"',
+    'zip.file("react-source/index.html"',
+    'zip.file("react-source/package.json"',
+    'zip.file("react-source/vite.config.js"',
+    'zip.file("react-source/README.txt"'
+  ]) assert.ok(exportHandler.includes(path), path);
+  assert.match(exportHandler, /react-source\/public\/fonts\/\$\{fileName\}/);
+  assert.match(exportHandler, /base64,\(\[A-Za-z0-9\+\/\]\+={0,2}\)/);
+});
+
+test("page HTML embeds custom font data and renders image, video, audio and captions markup", () => {
+  assert.match(source, /const customFontCSS = buildCustomFontFaceCSS\(website\.customFonts\)/);
+  assert.match(source, /\$\{customFontCSS\}/);
+  assert.match(source, /const media = renderWebsiteMediaMarkup\(section\)/);
+  assert.match(source, /safeImageSource\(section\.image\)/);
+  const embeddedImage = "data:image/png;base64,iVBORw0KGgo=";
+  assert.equal(safeImageSource(embeddedImage), embeddedImage);
+});
+
+test("export records media rights and blocks private credentials before ZIP generation", () => {
+  assert.match(exportHandler, /securityErrors\.length/);
+  assert.match(exportHandler, /ZIP export blocked: remove the private Website Owner Key or exposed private credentials/);
+  assert.match(exportHandler, /buildExportedMediaRightsManifest\(collectWebsiteMediaAssets\(website\), website\.importedMediaRightsManifest\)/);
+  assert.match(exportHandler, /if \(mediaRightsManifest\) zip\.file\("MEDIA-RIGHTS\.txt", mediaRightsManifest\)/);
+});
