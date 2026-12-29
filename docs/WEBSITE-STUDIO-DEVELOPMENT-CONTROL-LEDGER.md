@@ -4300,3 +4300,14 @@ At the end of every session append:
 - Exact tested HEAD `2160b8097827cc513b10a14b20bcd14a5062291c`; push run `52535675906` and PR run `52535686481` both SUCCESS; **1086/1086 regression tests passed**, Vite build and Chromium checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
 - No Production D1 migration, schema/record write or binding change occurred. Production changes require a separately reviewed and explicitly approved operation. No paid resource, R2, DNS or Nexus changes.
 - **Last sequentially completed:** `WS-MICRO-191`; **next:** `WS-MICRO-192` — verify migration rollback and recovery procedures are documented and safely scoped.
+
+
+## WS-MICRO-192 VERIFIED COMPLETE — 2026-12-29
+
+- Acceptance record: `docs/STEP-192-PAGES-PREVIEW-ENVIRONMENT-ROUTING-ACCEPTANCE.md`.
+- Preview overrides root DB with dedicated Preview D1 and enables isolation only in Preview vars. Preview Access provisioner writes only Preview env vars and now requires/read-backs the exact Production D1 ID unchanged.
+- Middleware gates every `/api/` path; static assets remain available. Preview health/smoke accept the Pages hostname suffix; wildcard Access is guarded by owner allow + specific CI service-token policies, with bypass/broad Service Auth rejected.
+- Hardened `previewDatabaseIsolated` to reject Pages-suffix lookalike domains outside the genuine Pages hostname suffix. Added tests for branch/hash/PR aliases, lookalike suffixes, env overrides, all API paths, Access and exact Production/Preview D1 read-back.
+- Exact tested HEAD `f18b50267feb3d75d48a45b8b59cfbd147e7e08d`; push run `52536413149` and PR run `52536421295` both SUCCESS; **1095/1095 regression tests passed**, Vite build and Chromium checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- No manual Access provisioning or new Preview deployment was performed. No Production binding/D1/env/Access policy, DNS, secret, customer data, paid resource, R2 or Nexus change.
+- **Last sequentially completed:** `WS-MICRO-192`; **next:** `WS-MICRO-193` — verify multipage HTML/CSS/JS ZIP includes all required pages and assets.
