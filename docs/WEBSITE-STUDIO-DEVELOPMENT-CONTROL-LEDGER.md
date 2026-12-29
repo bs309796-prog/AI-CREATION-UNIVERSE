@@ -4278,3 +4278,14 @@ At the end of every session append:
 - Exact tested HEAD `0383bdab64282fe4fe53270480555b8b9f82bc52`; push run `52369840252` and PR run `52369852280` both SUCCESS; **1080/1080 regression tests passed**, Vite build and Chromium checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
 - Isolated tests only; no live customer or Production D1 data. Scheduled daily retention remains unavailable while Step 186 shared hosting is blocked. No production, paid, DNS, R2 or Nexus changes.
 - **Last sequentially completed:** `WS-MICRO-189`; **next:** `WS-MICRO-190` — verify contact spam controls and abuse protection.
+
+
+## WS-MICRO-190 VERIFIED COMPLETE — 2026-12-29
+
+- Acceptance record: `docs/STEP-190-CONTACT-SPAM-ABUSE-PROTECTION-ACCEPTANCE.md`.
+- Honeypot submissions produce no DB writes; Origin must match a published/active verified domain; rate limit identity uses edge CF-Connecting-IP, ignores X-Forwarded-For, and hashes tenant ID + IP. Missing edge IP uses a shared fail-safe bucket.
+- Atomic per-project/per-IP UTC-hour counter enforces five messages; sixth returns 429. Counter storage failures fail closed with 503 and no message write.
+- Added regression tests for per-tenant/per-IP counter isolation and missing-edge-IP fail-safe. Existing tests cover spoofed XFF, honeypot, invalid Origin, hourly cap, atomic UPSERT and fail-closed storage.
+- Exact tested HEAD `93d53bdf2db9e1df2d3aedfec0254982b7e2705e`; push run `52535191286` and PR run `52535200762` both SUCCESS; **1082/1082 regression tests passed**, Vite build and Chromium checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- Mock D1 tests only; no Production/customer data, paid resources, DNS, R2 or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-190`; **next:** `WS-MICRO-191` — verify contact form accessibility and success/error feedback.
