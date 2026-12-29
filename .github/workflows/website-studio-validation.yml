@@ -74,13 +74,16 @@ jobs:
       - name: Install Chromium
         run: npx playwright install chromium
 
+      - name: Install Google Chrome for desktop ZIP verification
+        run: npx playwright install chrome
+
       - name: Verify rendered Website Studio keyboard focus order
         run: node scripts/website-studio-focus-order.browser.mjs
 
       - name: Verify generated HTML, CSS and JavaScript in Chromium
         run: node scripts/full-code-output.browser.mjs
 
-      - name: Verify extracted Website ZIP and relative navigation in desktop Chromium
+      - name: Verify extracted Website ZIP and relative navigation in desktop Chrome
         run: node scripts/website-zip-local-open.browser.mjs
 
       - name: Verify generation progress, cancellation and retry in Chromium
