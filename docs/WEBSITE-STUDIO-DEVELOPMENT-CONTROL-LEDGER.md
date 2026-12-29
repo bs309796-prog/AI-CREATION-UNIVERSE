@@ -4289,3 +4289,14 @@ At the end of every session append:
 - Exact tested HEAD `93d53bdf2db9e1df2d3aedfec0254982b7e2705e`; push run `52535191286` and PR run `52535200762` both SUCCESS; **1082/1082 regression tests passed**, Vite build and Chromium checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
 - Mock D1 tests only; no Production/customer data, paid resources, DNS, R2 or Nexus changes.
 - **Last sequentially completed:** `WS-MICRO-190`; **next:** `WS-MICRO-191` — verify contact form accessibility and success/error feedback.
+
+
+## WS-MICRO-191 VERIFIED COMPLETE — 2026-12-29
+
+- Acceptance record: `docs/STEP-191-PREVIEW-PRODUCTION-D1-MIGRATION-SEPARATION-ACCEPTANCE.md`.
+- Wrangler has separate Production `acu-main-db` and Preview `acu-website-studio-preview-db` IDs. Preview provisioning uses a temporary Wrangler config targeting only Preview, checks identity mismatch before migration, verifies Preview migration records, and updates only the Pages Preview binding while checking Production ID remains unchanged.
+- Preview provisioning workflow is restricted to push on `website-studio-completion` and requires Cloudflare account/token secrets; current feature branch CI does not provision or mutate D1.
+- Added regression tests for separate IDs/names, Preview isolation flag, migration identity guards, temporary Preview-only config, workflow gating, and ordered unique migration versions.
+- Exact tested HEAD `2160b8097827cc513b10a14b20bcd14a5062291c`; push run `52535675906` and PR run `52535686481` both SUCCESS; **1086/1086 regression tests passed**, Vite build and Chromium checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- No Production D1 migration, schema/record write or binding change occurred. Production changes require a separately reviewed and explicitly approved operation. No paid resource, R2, DNS or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-191`; **next:** `WS-MICRO-192` — verify migration rollback and recovery procedures are documented and safely scoped.
