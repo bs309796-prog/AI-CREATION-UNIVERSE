@@ -4330,3 +4330,12 @@ At the end of every session append:
 - CI installs Chrome for Testing and runs the local ZIP check. Exact tested HEAD `ee2ee07e7cd2d6475585bd00d7640836a0de74ab`; push run `52537990735` and PR run `52538002909` both SUCCESS; **1100/1100 regression tests passed**, Vite build, Chromium checks and desktop Chrome ZIP local-open passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
 - Automated CI desktop Chrome for Testing only; owner's personal computer not tested. Android remains Step 195. No Production, paid, customer-data, DNS or Nexus changes.
 - **Last sequentially completed:** `WS-MICRO-194`; **next:** `WS-MICRO-195` — verify ZIP extraction and local-open behavior on Android Chrome.
+
+
+## WS-MICRO-195 IN PROGRESS — 2026-12-29 (physical Android acceptance required)
+
+- Test procedure: `docs/STEP-195-ANDROID-CHROME-ZIP-LOCAL-OPEN-TEST-PROCEDURE.md`.
+- Desktop Chrome for Testing completed Step 194. Android Files/Downloads extraction and local-file navigation cannot be truthfully certified by desktop browser emulation; physical Android Chrome acceptance is required.
+- Exact user test: open Step 140 Preview URL `https://ws-micro-140-account-session.ai-creation-universe.pages.dev`, export a small two-page website ZIP, use Android Files → Downloads → ZIP → Extract, then open extracted `index.html` in Chrome and test Home → About → Home plus styling/image display. Do not open HTML from inside the ZIP viewer.
+- **Status remains IN PROGRESS** pending user-reported physical-device result. No production or paid resource change.
+- **Last sequentially completed:** `WS-MICRO-194`; **current:** `WS-MICRO-195` — physical Android Chrome extraction/local-open acceptance.
