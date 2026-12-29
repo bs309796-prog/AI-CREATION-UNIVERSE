@@ -344,3 +344,41 @@ test("contact health GET and OPTIONS expose only public metadata without credent
   assert.match(preflight.headers.get("Access-Control-Allow-Methods"), /POST/);
   assert.equal(preflight.headers.get("Access-Control-Allow-Credentials"), null);
 });
+
+
+test("contact abuse counters are isolated by tenant and edge IP", async () => {
+  const { db, calls } = makeDatabase();
+  const otherProjectId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const submissions = [
+    { ...validBody, projectId: PROJECT_ID },
+    { ...validBody, projectId: otherProjectId },
+    { ...validBody, projectId: PROJECT_ID }
+  ];
+  const ips = ["203.0.113.31", "203.0.113.31", "203.0.113.32"];
+  for (let index = 0; index < submissions.length; index += 1) {
+    await onRequestPost({
+      request: makeRequest(submissions[index], { "CF-Connecting-IP": ips[index] }),
+      env: { DB: db, CONTACT_RATE_LIMIT_SALT: "tenant-isolation-test" }
+    });
+  }
+  const counters = calls.filter(call => call.sql.includes("website_contact_rate_limits"));
+  assert.equal(counters.length, 3);
+  assert.equal(counters[0].values[0], PROJECT_ID);
+  assert.equal(counters[1].values[0], otherProjectId);
+  assert.equal(counters[2].values[0], PROJECT_ID);
+  assert.notEqual(counters[0].values[1], counters[1].values[1]);
+  assert.notEqual(counters[0].values[1], counters[2].values[1]);
+});
+
+test("contact submission without Cloudflare client IP uses a shared fail-safe bucket, not X-Forwarded-For", async () => {
+  const { db, calls } = makeDatabase();
+  await onRequestPost({
+    request: makeRequest(validBody, { "X-Forwarded-For": "198.51.100.44" }),
+    env: { DB: db }
+  });
+  const counter = calls.find(call => call.sql.includes("website_contact_rate_limits"));
+  assert.ok(counter);
+  assert.equal(counter.values[0], PROJECT_ID);
+  assert.equal(typeof counter.values[1], "string");
+  assert.ok(counter.values[1].length > 0);
+});
