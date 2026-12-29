@@ -4311,3 +4311,13 @@ At the end of every session append:
 - Exact tested HEAD `f18b50267feb3d75d48a45b8b59cfbd147e7e08d`; push run `52536413149` and PR run `52536421295` both SUCCESS; **1095/1095 regression tests passed**, Vite build and Chromium checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
 - No manual Access provisioning or new Preview deployment was performed. No Production binding/D1/env/Access policy, DNS, secret, customer data, paid resource, R2 or Nexus change.
 - **Last sequentially completed:** `WS-MICRO-192`; **next:** `WS-MICRO-193` — verify multipage HTML/CSS/JS ZIP includes all required pages and assets.
+
+
+## WS-MICRO-193 VERIFIED COMPLETE — 2026-12-29
+
+- Acceptance record: `docs/STEP-193-MULTIPAGE-WEBSITE-ZIP-COMPLETENESS-ACCEPTANCE.md`.
+- ZIP builder adds every website page via `getWebsitePageFileName`; exported navigation uses matching relative hrefs. Archive includes sitemap/robots, editable HTML/CSS/JS source, README, optional React Vite starter and validated fonts, optional media-rights manifest. HTML includes embedded font CSS and generated media markup; export blocks private Owner Key/secret exposure.
+- Added `tests/website-multipage-zip-export.test.js` for page mapping, navigation, required ZIP entries, React source/font assets, media/font embedding and security/rights checks.
+- Exact tested HEAD `479bc6081d0b67af2a62148bb5b0515e764f6a53`; push run `52537239426` and PR run `52537251074` both SUCCESS; **1100/1100 regression tests passed**, Vite build and Chromium checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- ZIP extraction/local-open acceptance on desktop/Android remains a separate task and is not claimed complete. No Production, paid, DNS, customer-data or Nexus change.
+- **Last sequentially completed:** `WS-MICRO-193`; **next:** `WS-MICRO-194` — verify ZIP relative paths and local-open behavior on desktop Chrome.
