@@ -4321,3 +4321,12 @@ At the end of every session append:
 - Exact tested HEAD `479bc6081d0b67af2a62148bb5b0515e764f6a53`; push run `52537239426` and PR run `52537251074` both SUCCESS; **1100/1100 regression tests passed**, Vite build and Chromium checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
 - ZIP extraction/local-open acceptance on desktop/Android remains a separate task and is not claimed complete. No Production, paid, DNS, customer-data or Nexus change.
 - **Last sequentially completed:** `WS-MICRO-193`; **next:** `WS-MICRO-194` — verify ZIP relative paths and local-open behavior on desktop Chrome.
+
+
+## WS-MICRO-194 VERIFIED COMPLETE — 2026-12-29
+
+- Acceptance record: `docs/STEP-194-DESKTOP-CHROME-ZIP-LOCAL-OPEN-ACCEPTANCE.md`.
+- Added `scripts/website-zip-local-open.browser.mjs`: builds/extracts a multipage ZIP using Website Studio's page filename/href helpers, opens extracted index.html through file:// in desktop Google Chrome for Testing, checks inline CSS, embedded image, JS execution, Home → About → Home relative navigation, and removes temp files.
+- CI installs Chrome for Testing and runs the local ZIP check. Exact tested HEAD `ee2ee07e7cd2d6475585bd00d7640836a0de74ab`; push run `52537990735` and PR run `52538002909` both SUCCESS; **1100/1100 regression tests passed**, Vite build, Chromium checks and desktop Chrome ZIP local-open passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- Automated CI desktop Chrome for Testing only; owner's personal computer not tested. Android remains Step 195. No Production, paid, customer-data, DNS or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-194`; **next:** `WS-MICRO-195` — verify ZIP extraction and local-open behavior on Android Chrome.
