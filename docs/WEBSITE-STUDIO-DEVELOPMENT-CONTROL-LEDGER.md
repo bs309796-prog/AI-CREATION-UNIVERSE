@@ -4268,3 +4268,13 @@ At the end of every session append:
 - Exact tested HEAD `6758629b384aa85b07e727437c858710d87c0fee`; push run `52369316561` and PR run `52369326610` both SUCCESS; **1075/1075 regression tests passed**, Vite build and Chromium checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
 - Mock D1/Worker fixtures only; no live shared Worker/R2, Production D1, customer messages, paid resources, DNS or Nexus changes. Shared hosting remains blocked under Step 186.
 - **Last sequentially completed:** `WS-MICRO-188`; **next:** `WS-MICRO-189` — verify Inbox message privacy, per-message delete/export and retention.
+
+
+## WS-MICRO-189 VERIFIED COMPLETE — 2026-12-29
+
+- Acceptance record: `docs/STEP-189-OWNER-INBOX-PRIVACY-EXPORT-RETENTION-ACCEPTANCE.md`.
+- Owner Inbox list/delete operations require owner authentication and project-scoped queries. CSV export contains only Name, Email, Message and Received At; it paginates and uses CSV-cell safety escaping without exporting credentials or Website ID.
+- Inbox/contact failure logs use fixed messages rather than exception details; a sentinel regression proves private exception text is not logged. Retention UI now accurately states cleanup occurs on inbox refresh or retention save, not daily while shared hosting is inactive.
+- Exact tested HEAD `0383bdab64282fe4fe53270480555b8b9f82bc52`; push run `52369840252` and PR run `52369852280` both SUCCESS; **1080/1080 regression tests passed**, Vite build and Chromium checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- Isolated tests only; no live customer or Production D1 data. Scheduled daily retention remains unavailable while Step 186 shared hosting is blocked. No production, paid, DNS, R2 or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-189`; **next:** `WS-MICRO-190` — verify contact spam controls and abuse protection.
