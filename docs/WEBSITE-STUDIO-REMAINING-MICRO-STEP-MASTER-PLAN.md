@@ -273,7 +273,7 @@
 ## K. Export, SEO and pre-publish quality
 
 - [x] WS-MICRO-193 — Verify multipage HTML/CSS/JS ZIP includes all required pages and assets. (Verified 2026-12-29; all pages and matching navigation paths, sitemap/robots, editable HTML/CSS/JS, optional React starter/fonts, embedded media/font markup and media-rights/security checks; 1100/1100 tests. Evidence: `docs/STEP-193-MULTIPAGE-WEBSITE-ZIP-COMPLETENESS-ACCEPTANCE.md`. Device extraction/local-open remains Step 194/195.)
-- [ ] WS-MICRO-194 — Verify ZIP relative paths and local-open behavior on desktop Chrome.
+- [x] WS-MICRO-194 — Verify ZIP relative paths and local-open behavior on desktop Chrome. (Verified 2026-12-29; extracted multipage ZIP opened through file:// in desktop Google Chrome for Testing; CSS, embedded image, JavaScript and relative Home/About navigation passed; 1100/1100 tests. Evidence: `docs/STEP-194-DESKTOP-CHROME-ZIP-LOCAL-OPEN-ACCEPTANCE.md`. Android remains Step 195.)
 - [ ] WS-MICRO-195 — Verify ZIP extraction and local-open behavior on Android Chrome.
 - [ ] WS-MICRO-196 — Reproduce and resolve historical Android ERR_FILE_NOT_FOUND if still present.
 - [ ] WS-MICRO-197 — Verify ZIP export preserves nested CSS, images, fonts and navigation.
