@@ -53,7 +53,7 @@ try {
   await fs.access(path.join(tempDir, "source", "styles.css"));
   await fs.access(path.join(tempDir, "source", "script.js"));
 
-  browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
+  browser = await chromium.launch({ headless: true, channel: "chrome", args: ["--no-sandbox"] });
   const page = await browser.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
