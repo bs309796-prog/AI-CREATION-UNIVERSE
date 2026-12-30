@@ -4724,16 +4724,22 @@ export default function WebsiteStudio({ onBack }) {
           private: true,
           type: "module",
           scripts: { dev: "vite", build: "vite build", preview: "vite preview" },
-          dependencies: { "@vitejs/plugin-react": "^4.3.4", vite: "^6.0.5", react: "^19.0.0", "react-dom": "^19.0.0" },
-          devDependencies: {}
+          dependencies: { react: "^19.0.0", "react-dom": "^19.0.0" },
+          devDependencies: { "@vitejs/plugin-react": "^4.3.4", vite: "^6.0.5" }
         }, null, 2));
         zip.file("react-source/vite.config.js",
           'import { defineConfig } from "vite";\nimport react from "@vitejs/plugin-react";\nexport default defineConfig({ plugins: [react()] });\n'
         );
-        zip.file("react-source/README.txt",
-          "React source starter. Install Node.js, run npm install, then npm run dev. Edit src/App.jsx to customize your React website.\n"
-        );
-      }
+        zip.file("react-source/README.md",
+          "# React website source\\n\\n" +
+          "Standalone Vite + React project.\\n\\n" +
+          "## Requirements\\n\\nNode.js 20 or newer (LTS recommended) and npm.\\n\\n" +
+          "## Install and run\\n\\nRun these commands in this folder:\\n\\n" +
+          "```sh\\nnpm install\\nnpm run dev\\n```\\n\\n" +
+          "Open the local URL printed by Vite. Edit src/App.jsx to customize your website.\\n\\n" +
+          "## Production build\\n\\n```sh\\nnpm run build\\nnpm run preview\\n```\\n\\n" +
+          "The optimized production files are written to dist/.\\n"
+        );      }
 
       const mediaRightsManifest = buildExportedMediaRightsManifest(collectWebsiteMediaAssets(website), website.importedMediaRightsManifest);
       if (mediaRightsManifest) zip.file("MEDIA-RIGHTS.txt", mediaRightsManifest);
