@@ -69,7 +69,7 @@ test("ZIP export keeps nested styles, embedded images/fonts, and every offline n
   assert.ok(exportHandler.includes('zip.file("source/styles.css", customCode.css || "")'));
   assert.ok(exportHandler.includes('zip.file("react-source/src/style.css"'));
   assert.match(exportHandler, /react-source\/public\/fonts\/\$\{fileName\}/);
-  assert.match(exportHandler, /src\(\"\/fonts\/\$\{fileName\}\"\)/);
+  assert.match(exportHandler, /src:url\("\/fonts\/\$\{fileName\}"\)/);
   assert.match(source, /const customFontCSS = buildCustomFontFaceCSS\(website\.customFonts\)/);
   assert.match(source, /\$\{customFontCSS\}[\s\S]*?\$\{customCSS\}/);
   assert.match(source, /safeImageSource\(section\.image\)/);
