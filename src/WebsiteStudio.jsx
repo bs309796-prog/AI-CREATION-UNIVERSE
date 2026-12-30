@@ -1067,9 +1067,9 @@ function makePageHTML(website, page, canonicalOverride = "", publishContext = {}
   const isPreviewDocument = !["publish", "export"].includes(publishContext.mode);
   const theme = website.theme || {};
   const customCode = website.customCode || {};
-  const rawCustomHTML = typeof customCode.html === "string" ? customCode.html : "";
+  const rawCustomHTML = typeof page.customHTML === "string" && page.customHTML ? page.customHTML : (typeof customCode.html === "string" ? customCode.html : "");
   const customHTML = isPreviewDocument ? sanitizePreviewCustomHTML(rawCustomHTML) : rawCustomHTML;
-  const customCSS = typeof customCode.css === "string" ? customCode.css : "";
+  const customCSS = `${typeof customCode.css === "string" ? customCode.css : ""}\\n${typeof page.customCSS === "string" ? page.customCSS : ""}`;
   const customJS = !isPreviewDocument && typeof customCode.js === "string" ? customCode.js : "";
   const customFontCSS = buildCustomFontFaceCSS(website.customFonts);
   const supabaseUrl = safePublicHttpsOrigin(website.integrations?.supabase?.url);
@@ -4573,7 +4573,7 @@ export default function WebsiteStudio({ onBack }) {
         description: imported.description || `Welcome to ${imported.name}.`,
         language: imported.language
       },
-      customCode: {
+      customCode: imported.pages ? { html: "", css: "", js: "", react: "" } : {
         html: imported.html,
         css: imported.css,
         js: "",
@@ -4582,7 +4582,16 @@ export default function WebsiteStudio({ onBack }) {
       mediaLibraryAssets: restoredMedia.mediaLibraryAssets,
       mediaMetadata: restoredMedia.mediaMetadata,
       importedMediaRightsManifest: normalizeImportedMediaRightsManifest(imported.mediaRightsManifest),
-      pages: [{
+      pages: imported.pages?.length ? imported.pages.map((page, index) => ({
+        id: makeId(),
+        title: page.title,
+        slug: index === 0 ? "index" : page.slug,
+        seoTitle: page.title,
+        seoDescription: index === 0 ? imported.description : "",
+        customHTML: page.html,
+        customCSS: page.css || imported.css,
+        sections: []
+      })) : [{
         id: makeId(),
         title: "Home",
         slug: "index",
@@ -4608,7 +4617,7 @@ export default function WebsiteStudio({ onBack }) {
       ? ` MEDIA-RIGHTS.txt: safely restored ${restoredMedia.restoredCount} exact asset-ID match(es) from ${restoredMedia.manifestRecordCount} record(s); ${restoredMedia.unmatchedCount} unmatched record(s) remain retained for manual review. No name-based or approximate matching was used.`
       : "";
     diagnosticsRef.current?.record("website_import", { area: "import", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
-    setMessage(`${sourceLabel} imported as a new project. ${imported.importedAssetCount} local asset(s) were embedded.${rightsManifestNotice} ${imported.warnings.join(" ")}`);
+    setMessage(`${sourceLabel} imported as a new project with ${imported.pages?.length || 1} page(s). ${imported.importedAssetCount} local asset(s) were embedded.${rightsManifestNotice} ${imported.warnings.join(" ")}`);
   };
 
   const importExistingWebsiteZip = async event => {
