@@ -29,7 +29,7 @@ test("offline export escapes script-closing markup inside embedded page content"
   ];
   const output = buildOfflineWebsitePageHTML(pages[0].html, pages, "index");
   assert.ok(output.includes("\\u003c/script>"));
-  assert.ok(output.indexOf('id="acu-offline-pages"') < output.indexOf("<script>"));
+  assert.ok(output.indexOf('id="acu-offline-pages"') < output.indexOf("<script>\n(function"));
 });
 
 test("offline export rejects missing pages, unsafe slugs and malformed HTML", () => {
