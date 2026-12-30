@@ -29,3 +29,23 @@ test("each page uses its own SEO title and description with website-level fallba
   assert.match(source, /<meta name="description" content="\$\{escapeHTML\(pageSeoDescription\)\}">/);
   assert.match(source, /<meta property="og:url" content="\$\{escapeHTML\(canonicalUrl\)\}">/);
 });
+
+test("Open Graph and Twitter cards use page-specific social metadata and safe HTTPS image URLs", () => {
+  assert.match(source, /const socialImageCandidate = page\\.socialImageUrl \\|\\| socialImageSection\\?\\.heroBackgroundImage \\|\\| socialImageSection\\?\\.image \\|\\| ""/);
+  assert.match(source, /const socialImage = \/\\^https:\\\\/\\\\\/i\\.test\\(socialImageCandidate\\)/);
+  assert.match(source, /<meta property="og:type" content="website">/);
+  assert.match(source, /<meta property="og:title" content="\\$\\{escapeHTML\\(pageSeoTitle\\)\\}">/);
+  assert.match(source, /<meta property="og:description" content="\\$\\{escapeHTML\\(pageSeoDescription\\)\\}">/);
+  assert.match(source, /<meta property="og:image" content="\\$\\{escapeHTML\\(socialImage\\)\\}">/);
+  assert.match(source, /<meta name="twitter:card" content="\\$\\{socialImage \\? "summary_large_image" : "summary"\\}">/);
+  assert.match(source, /<meta name="twitter:title" content="\\$\\{escapeHTML\\(pageSeoTitle\\)\\}">/);
+  assert.match(source, /<meta name="twitter:description" content="\\$\\{escapeHTML\\(pageSeoDescription\\)\\}">/);
+});
+
+test("sitemap includes only indexable page URLs and robots.txt points to the public sitemap", () => {
+  assert.match(source, /website\\.pages\\.filter\\(page => page\\.noIndex !== true\\)\\.map\\(page =>/);
+  assert.match(source, /const path = getWebsitePageSitemapPath\\(page\\.slug\\)/);
+  assert.match(source, /escapeHTML\\(baseUrl \\+ path\\)/);
+  assert.match(source, /Sitemap: \\$\\{baseUrl\\}\\/sitemap\\.xml/);
+  assert.match(source, /sitemap: `<?xml version="1\\.0" encoding="UTF-8"\\?>/);
+});
