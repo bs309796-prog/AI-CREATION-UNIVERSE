@@ -814,7 +814,7 @@ test("section icon upload and HTTPS URL intake validate, preview and export deco
   assert.ok(websiteStudioSource.includes("const iconSource = safeImageSource(section.iconImage)"));
   assert.ok(websiteStudioSource.includes('class="section-icon"'));
   assert.ok(websiteStudioSource.includes('alt="" aria-hidden="true"'));
-  assert.ok(websiteStudioSource.includes("makePageHTML(website, website.pages[0], \"\", { mode: \"export\" })"));
+  assert.ok(websiteStudioSource.includes('html: makePageHTML(website, page, "", { mode: "export" })'));
   assert.ok(websiteStudioSource.includes('updateSection(activeSection.id, { iconImage: safeUrl })'));
   assert.ok(websiteStudioSource.includes('alt="Selected icon preview"'));
 });
