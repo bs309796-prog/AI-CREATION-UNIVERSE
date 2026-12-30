@@ -304,7 +304,7 @@ try {
   for (const fileName of [...expectedPageFiles, "sitemap.xml"]) {
     if (!exportedZip.file(fileName)) throw new Error("Exported ZIP is missing generated route file: " + fileName);
   }
-  const expectedPageSlugs = ["home", "about-us", "contact-us"];
+  const expectedPageSlugs = ["index", "about-us", "contact-us"];
   for (const fileName of expectedPageFiles) {
     const html = await exportedZip.file(fileName).async("string");
     const targets = Array.from(html.matchAll(/<a\\b[^>]*data-acu-offline-page="([^"]+)"[^>]*href="#acu-page-([^"]+)"/g))
