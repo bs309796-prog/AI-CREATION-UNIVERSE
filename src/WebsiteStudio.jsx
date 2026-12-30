@@ -31,6 +31,7 @@ import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-la
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify, uniqueWebsitePageSlug as uniquePageSlug } from "./studio/website-normalization.js";
 import { getWebsitePageFileName, getWebsitePageHref, getWebsitePageSitemapPath } from "./studio/website-routing.js";
+import { buildOfflineWebsitePageHTML } from "./studio/offline-website-navigation.js";
 import { reorderSectionById } from "./studio/section-reorder.js";
 import { classifyWebsiteStudioFeedback, getWebsiteStudioRecoveryGuidance } from "./studio/feedback.js";
 import { restoreCurrentWebsite, persistCurrentWebsite, flushCurrentWebsiteBeforeSwitch, isValidLocalWebsiteProject, scheduleCurrentWebsiteAutosave, attachCurrentWebsiteFlush, appendLocalVersionSnapshot, stripOwnerKeyFromPersistedProject, stripOwnerKeysFromLocalVersionHistory } from "./studio/website-autosave.js";
@@ -1168,7 +1169,13 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
     if (isPreviewDocument) {
       return `<a href="#acu-preview-${escapeHTML(p.id)}" data-acu-preview-page="${escapeHTML(p.id)}">${escapeHTML(p.title)}</a>`;
     }
-    // Keep published/exported navigation targets identical to the ZIP filenames.
+    // Exported ZIP navigation stays inside the current document so Android file/content
+    // URI providers do not need to grant access to sibling HTML files.
+    if (publishContext.mode === "export") {
+      const targetSlug = slugify(p.slug);
+      return `<a href="#acu-page-${escapeHTML(targetSlug)}" data-acu-offline-page="${escapeHTML(targetSlug)}">${escapeHTML(p.title)}</a>`;
+    }
+    // Published navigation targets remain ordinary page URLs.
     const targetHref = getWebsitePageHref(p.slug);
     return `<a href="${escapeHTML(targetHref)}">${escapeHTML(p.title)}</a>`;
   }).join("");
@@ -4656,9 +4663,14 @@ export default function WebsiteStudio({ onBack }) {
         return;
       }
       const zip = new JSZip();
-      zip.file(getWebsitePageFileName(website.pages[0].slug), makePageHTML(website, website.pages[0], "", { mode: "export" }));
-      website.pages.slice(1).forEach(page => {
-        zip.file(getWebsitePageFileName(page.slug), makePageHTML(website, page, "", { mode: "export" }));
+      const offlinePages = website.pages.map(page => ({
+        slug: slugify(page.slug),
+        title: page.seoTitle?.trim() || page.title || website.name,
+        html: makePageHTML(website, page, "", { mode: "export" })
+      }));
+      offlinePages.forEach(page => {
+        const offlineHTML = buildOfflineWebsitePageHTML(page.html, offlinePages, page.slug);
+        zip.file(getWebsitePageFileName(page.slug), offlineHTML);
       });
       const activeSharedDomain = website.sharedDomain?.status === "verified" &&
         website.sharedDomain?.tlsStatus === "active" && website.sharedDomain?.isPrimary &&
