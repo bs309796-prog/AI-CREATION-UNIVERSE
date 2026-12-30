@@ -304,14 +304,23 @@ try {
   for (const fileName of [...expectedPageFiles, "sitemap.xml"]) {
     if (!exportedZip.file(fileName)) throw new Error("Exported ZIP is missing generated route file: " + fileName);
   }
+  const expectedPageSlugs = ["home", "about-us", "contact-us"];
   for (const fileName of expectedPageFiles) {
     const html = await exportedZip.file(fileName).async("string");
-    const targets = Array.from(html.matchAll(/<a\b[^>]*href="\.\/([^"]+)"/g)).map(match => match[1]);
+    const targets = Array.from(html.matchAll(/<a\\b[^>]*data-acu-offline-page="([^"]+)"[^>]*href="#acu-page-([^"]+)"/g))
+      .map(match => ({ attributeSlug: match[1], hashSlug: match[2] }));
     for (const target of targets) {
-      if (!exportedZip.file(target)) throw new Error(fileName + " contains a navigation link with no matching ZIP file: " + target);
+      if (target.attributeSlug !== target.hashSlug || !expectedPageSlugs.includes(target.hashSlug)) {
+        throw new Error(fileName + " contains an invalid same-document offline navigation target: " + JSON.stringify(target));
+      }
     }
-    for (const target of expectedPageFiles) {
-      if (!targets.includes(target)) throw new Error(fileName + " navigation is missing expected target " + target);
+    for (const slug of expectedPageSlugs) {
+      if (!targets.some(target => target.hashSlug === slug)) {
+        throw new Error(fileName + " navigation is missing expected offline page target " + slug);
+      }
+    }
+    if (!html.includes('id="acu-offline-pages"')) {
+      throw new Error(fileName + " is missing the embedded offline page content needed for same-document navigation.");
     }
   }
   const sitemap = await exportedZip.file("sitemap.xml").async("string");
