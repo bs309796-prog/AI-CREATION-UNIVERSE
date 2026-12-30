@@ -1069,7 +1069,8 @@ function makePageHTML(website, page, canonicalOverride = "", publishContext = {}
   const customCode = website.customCode || {};
   const rawCustomHTML = typeof page.customHTML === "string" && page.customHTML ? page.customHTML : (typeof customCode.html === "string" ? customCode.html : "");
   const customHTML = isPreviewDocument ? sanitizePreviewCustomHTML(rawCustomHTML) : rawCustomHTML;
-  const customCSS = `${typeof customCode.css === "string" ? customCode.css : ""}\\n${typeof page.customCSS === "string" ? page.customCSS : ""}`;
+  const customCSS = `${typeof customCode.css === "string" ? customCode.css : ""}
+${typeof page.customCSS === "string" ? page.customCSS : ""}`;
   const customJS = !isPreviewDocument && typeof customCode.js === "string" ? customCode.js : "";
   const customFontCSS = buildCustomFontFaceCSS(website.customFonts);
   const supabaseUrl = safePublicHttpsOrigin(website.integrations?.supabase?.url);
