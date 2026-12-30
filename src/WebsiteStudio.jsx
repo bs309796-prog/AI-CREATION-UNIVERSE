@@ -4739,6 +4739,16 @@ export default function WebsiteStudio({ onBack }) {
           "Open the local URL printed by Vite. Edit src/App.jsx to customize your website.\\n\\n" +
           "## Production build\\n\\n```sh\\nnpm run build\\nnpm run preview\\n```\\n\\n" +
           "The optimized production files are written to dist/.\\n"
+        ); 
+        zip.file("react-source/README.txt",
+          "# React website source\\n\\n" +
+          "Standalone Vite + React project.\\n\\n" +
+          "## Requirements\\n\\nNode.js 20 or newer (LTS recommended) and npm.\\n\\n" +
+          "## Install and run\\n\\nRun these commands in this folder:\\n\\n" +
+          "```sh\\nnpm install\\nnpm run dev\\n```\\n\\n" +
+          "Open the local URL printed by Vite. Edit src/App.jsx to customize your website.\\n\\n" +
+          "## Production build\\n\\n```sh\\nnpm run build\\nnpm run preview\\n```\\n\\n" +
+          "The optimized production files are written to dist/.\\n"
         );      }
 
       const mediaRightsManifest = buildExportedMediaRightsManifest(collectWebsiteMediaAssets(website), website.importedMediaRightsManifest);
