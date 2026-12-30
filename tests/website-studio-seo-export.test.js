@@ -13,3 +13,19 @@ test("exported and published pages emit one robots directive that respects page 
   );
   assert.match(source, /filter\(page => page\.noIndex !== true\)/, "noindex pages must remain excluded from sitemap.xml");
 });
+
+
+test("each exported page gets a canonical URL derived from the selected public base and its own slug", () => {
+  assert.match(source, /const canonicalPath = page\.slug === "index" \? "\/" : `\/\$\{slugify\(page\.slug\)\}\.html`/);
+  assert.match(source, /const canonicalUrl = `\$\{canonicalOrigin\}\$\{canonicalPath\}`/);
+  assert.match(source, /<link rel="canonical" href="\$\{escapeHTML\(canonicalUrl\)\}">/);
+  assert.match(source, /canonicalOverride \|\|/);
+});
+
+test("each page uses its own SEO title and description with website-level fallbacks", () => {
+  assert.match(source, /const pageSeoTitle = page\.seoTitle\?\.trim\(\) \|\|/);
+  assert.match(source, /const pageSeoDescription = page\.seoDescription\?\.trim\(\) \|\| website\.seo\?\.description \|\| ""/);
+  assert.match(source, /<title>\$\{escapeHTML\(pageSeoTitle\)\}<\/title>/);
+  assert.match(source, /<meta name="description" content="\$\{escapeHTML\(pageSeoDescription\)\}">/);
+  assert.match(source, /<meta property="og:url" content="\$\{escapeHTML\(canonicalUrl\)\}">/);
+});
