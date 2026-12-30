@@ -308,7 +308,7 @@ try {
   const allNavigationTargets = [];
   for (const fileName of expectedPageFiles) {
     const html = await exportedZip.file(fileName).async("string");
-    const targets = Array.from(html.matchAll(/<a\\b[^>]*data-acu-offline-page="([^"]+)"[^>]*href="#acu-page-([^"]+)"/g))
+    const targets = Array.from(html.matchAll(/<a\\b(?=[^>]*\\bdata-acu-offline-page="([^"]+)")(?=[^>]*\\bhref="#acu-page-([^"]+)")[^>]*>/g))
       .map(match => ({ attributeSlug: match[1], hashSlug: match[2] }));
     for (const target of targets) {
       if (target.attributeSlug !== target.hashSlug || !expectedPageSlugs.includes(target.hashSlug)) {
@@ -320,8 +320,6 @@ try {
       throw new Error(fileName + " is missing the embedded offline page content needed for same-document navigation.");
     }
   }
-  // The active page need not link to itself; validate the union of navigation links
-  // across all exported pages instead of requiring every target in every file.
   for (const slug of expectedPageSlugs) {
     if (!allNavigationTargets.some(target => target.hashSlug === slug)) {
       throw new Error("Exported website navigation is missing expected offline page target " + slug);
