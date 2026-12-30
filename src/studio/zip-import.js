@@ -364,7 +364,7 @@ export async function prepareWebsiteZipImport(file, {
   const htmlSource = await readText(htmlPath);
   if (!htmlSource) throw new TypeError("The ZIP entry HTML file is empty.");
   let offlinePages = null;
-  const manifestMatch = htmlSource.match(/<script\\b[^>]*id=["']acu-offline-pages["'][^>]*>([\\s\\S]*?)<\\/script>/i);
+  const manifestMatch = htmlSource.match(/<script\b[^>]*id=["\']acu-offline-pages["\'][^>]*>([\s\S]*?)<\/script>/i);
   if (manifestMatch) {
     try {
       const parsed = JSON.parse(manifestMatch[1]);
