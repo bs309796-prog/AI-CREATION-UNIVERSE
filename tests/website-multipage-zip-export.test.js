@@ -16,8 +16,10 @@ test("every website page is added to the ZIP using the same filename as exported
   assert.equal(getWebsitePageFileName("about-us"), "about-us.html");
   assert.equal(getWebsitePageHref("about-us"), "./about-us.html");
   assert.match(source, /const targetHref = getWebsitePageHref\(p\.slug\)/);
-  assert.match(exportHandler, /zip\.file\(getWebsitePageFileName\(website\.pages\[0\]\.slug\), makePageHTML\(website, website\.pages\[0\]/);
-  assert.match(exportHandler, /website\.pages\.slice\(1\)\.forEach\(page =>\s*\{\s*zip\.file\(getWebsitePageFileName\(page\.slug\), makePageHTML\(website, page/);
+  assert.match(exportHandler, /const offlinePages = website\.pages\.map\(page =>/);
+  assert.match(exportHandler, /html: makePageHTML\(website, page, "", \{ mode: "export" \}\)/);
+  assert.match(exportHandler, /buildOfflineWebsitePageHTML\(page\.html, offlinePages, page\.slug\)/);
+  assert.match(exportHandler, /zip\.file\(getWebsitePageFileName\(page\.slug\), offlineHTML\)/);
 });
 
 test("ZIP contains sitemap, robots, editable custom source and a usage README", () => {
