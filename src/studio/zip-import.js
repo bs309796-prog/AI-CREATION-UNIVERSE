@@ -124,7 +124,7 @@ export function validateWebsiteZipEntries(entries, options = {}) {
     }
   }
   const htmlFiles = files.filter(file => file.extension === ".html" || file.extension === ".htm");
-  if (htmlFiles.length !== 1) {
+  if (htmlFiles.length !== 1 && options.allowMultipleHtmlEntries !== true) {
     throw new TypeError(htmlFiles.length
       ? "This import currently supports one entry HTML file per ZIP. Import separate pages individually."
       : "The ZIP must contain one HTML entry file.");
@@ -132,7 +132,8 @@ export function validateWebsiteZipEntries(entries, options = {}) {
   return {
     files,
     mediaRightsManifest,
-    htmlPath: htmlFiles[0].path,
+    htmlPaths: htmlFiles.map(file => file.path),
+    htmlPath: htmlFiles.find(file => file.path.toLowerCase() === "index.html")?.path || htmlFiles[0]?.path || "",
     totalUncompressedBytes: totalBytes
   };
 }
@@ -204,7 +205,7 @@ export async function prepareWebsiteZipImport(file, {
     dir: entry.dir,
     unixPermissions: entry.unixPermissions,
     uncompressedSize: entry._data?.uncompressedSize
-  })));
+  })), { allowMultipleHtmlEntries: true });
   const validatedEntries = [...validated.files, ...(validated.mediaRightsManifest ? [validated.mediaRightsManifest] : [])];
   const entryMap = new Map(validatedEntries.map(item => [item.path, archive.files[item.path]]));
   const decoder = new TextDecoder("utf-8", { fatal: false });
@@ -362,6 +363,34 @@ export async function prepareWebsiteZipImport(file, {
     : "";
   const htmlSource = await readText(htmlPath);
   if (!htmlSource) throw new TypeError("The ZIP entry HTML file is empty.");
+  let offlinePages = null;
+  const manifestMatch = htmlSource.match(/<script\\b[^>]*id=["']acu-offline-pages["'][^>]*>([\\s\\S]*?)<\\/script>/i);
+  if (manifestMatch) {
+    try {
+      const parsed = JSON.parse(manifestMatch[1]);
+      if (!Array.isArray(parsed) || parsed.length < 1 || parsed.length > 8) throw new Error("invalid page count");
+      const used = new Set();
+      offlinePages = parsed.map((page, index) => {
+        const slug = String(page?.slug || "");
+        const title = String(page?.title || "");
+        const content = String(page?.content || "");
+        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || used.has(slug) ||
+            !title.trim() || title.length > 150 || !content.trim() ||
+            content.length > WEBSITE_ZIP_IMPORT_LIMITS.htmlBytes) throw new Error("invalid page record");
+        used.add(slug);
+        return { slug, title: title.trim(), content };
+      });
+      const htmlNames = validated.htmlPaths.map(path => path.toLowerCase()).sort();
+      const expectedNames = offlinePages.map(page => (page.slug === "index" ? "index.html" : page.slug + ".html")).sort();
+      if (htmlNames.length !== expectedNames.length || htmlNames.some((path, i) => path !== expectedNames[i])) {
+        throw new Error("page files do not match manifest");
+      }
+    } catch {
+      throw new TypeError("The ACU multi-page ZIP manifest is invalid or does not match its HTML files.");
+    }
+  } else if (validated.htmlPaths.length > 1) {
+    throw new TypeError("Multiple HTML files are accepted only when a valid AI Creation Universe multi-page manifest is included.");
+  }
   const document = new DOMParserCtor().parseFromString(htmlSource, "text/html");
   document.querySelectorAll("script, iframe, object, embed, base, meta[http-equiv], link[rel~=\"import\"]").forEach(node => node.remove());
 
@@ -448,13 +477,45 @@ export async function prepareWebsiteZipImport(file, {
   const description = String(document.querySelector('meta[name="description"]')?.getAttribute("content") || "").trim().slice(0, 300);
   const language = ["en", "hi", "en-IN", "hi-IN"].includes(document.documentElement.lang) ? document.documentElement.lang : "en";
   warnings.add("Scripts, embedded frames and original form actions were removed for safety. Review the imported page before publishing.");
-  warnings.add("This ZIP import creates one custom-code page. Other HTML pages and their local navigation are not imported in this version.");
+  const importedPages = offlinePages ? offlinePages.map(page => {
+    const pageDocument = new DOMParserCtor().parseFromString("<!doctype html><html><body>" + page.content + "</body></html>", "text/html");
+    pageDocument.querySelectorAll("script, iframe, object, embed, base, form, meta, link").forEach(node => node.remove());
+    for (const element of Array.from(pageDocument.body.querySelectorAll("*"))) {
+      for (const attribute of Array.from(element.attributes)) {
+        const attr = attribute.name.toLowerCase();
+        const value = attribute.value || "";
+        if (attr.startsWith("on") || ["srcdoc", "srcset", "action", "formaction", "xlink:href", "ping"].includes(attr)) {
+          element.removeAttribute(attribute.name);
+        } else if (attr === "href") {
+          const safe = safeLinkTarget(value, "");
+          if (safe && (/^https:\\/\\//i.test(safe) || /^(?:mailto:|tel:|#)/i.test(safe))) {
+            element.setAttribute("href", safe);
+            if (safe.startsWith("https://")) element.setAttribute("rel", "noopener noreferrer");
+          } else element.removeAttribute("href");
+        } else if (attr === "src" || attr === "poster") {
+          const safe = /^data:image\\/(?:png|jpeg|gif|webp);base64,/i.test(value) || /^https:\\/\\//i.test(value)
+            ? safeImageSource(value) : "";
+          if (safe) element.setAttribute(attr, safe);
+          else element.removeAttribute(attr);
+        }
+      }
+    }
+    if (disableImportedFormSubmission(pageDocument)) warnings.add("Imported form controls are disabled. Reconnect forms to a trusted endpoint before publishing.");
+    const content = pageDocument.body.innerHTML.trim();
+    if (!content || content.length > WEBSITE_ZIP_IMPORT_LIMITS.htmlBytes) {
+      throw new TypeError("An imported page is empty or exceeds the 100 KB page content limit.");
+    }
+    return { title: page.title, slug: page.slug, html: content, css };
+  }) : null;
+  if (importedPages) warnings.add("ACU multi-page structure was restored. Scripts, embedded frames and original form actions were removed for safety.");
+  else warnings.add("This ZIP import creates one custom-code page. Other HTML pages and their local navigation are not imported in this version.");
   return {
     name,
     description,
     language,
     html: bodyHTML,
     css,
+    pages: importedPages,
     warnings: Array.from(warnings),
     htmlPath,
     importedAssetCount: assetCache.size,
