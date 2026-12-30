@@ -16,7 +16,7 @@ test("offline export embeds every page and uses same-document navigation", () =>
   const output = buildOfflineWebsitePageHTML(pages[0].html, pages, "index");
   assert.match(output, /id="acu-offline-pages"/);
   assert.match(output, /"slug":"about"/);
-  assert.match(output, /"content":"<h1>About content<\/h1>"/);
+  assert.ok(output.includes(String.raw`"content":"\u003ch1>About content\u003c/h1>"`));
   assert.match(output, /location\.hash="acu-page-"/);
   assert.match(output, /data-acu-offline-page/);
   assert.match(output, /<main id="main-content"><h1>Home content<\/h1><\/main>/);
