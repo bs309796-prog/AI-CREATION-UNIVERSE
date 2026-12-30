@@ -488,12 +488,12 @@ export async function prepareWebsiteZipImport(file, {
           element.removeAttribute(attribute.name);
         } else if (attr === "href") {
           const safe = safeLinkTarget(value, "");
-          if (safe && (/^https:\\/\\//i.test(safe) || /^(?:mailto:|tel:|#)/i.test(safe))) {
+          if (safe && (/^https:\/\//i.test(safe) || /^(?:mailto:|tel:|#)/i.test(safe))) {
             element.setAttribute("href", safe);
             if (safe.startsWith("https://")) element.setAttribute("rel", "noopener noreferrer");
           } else element.removeAttribute("href");
         } else if (attr === "src" || attr === "poster") {
-          const safe = /^data:image\\/(?:png|jpeg|gif|webp);base64,/i.test(value) || /^https:\\/\\//i.test(value)
+          const safe = /^data:image\/(?:png|jpeg|gif|webp);base64,/i.test(value) || /^https:\/\//i.test(value)
             ? safeImageSource(value) : "";
           if (safe) element.setAttribute(attr, safe);
           else element.removeAttribute(attr);
