@@ -308,7 +308,7 @@ try {
   const allNavigationTargets = [];
   for (const fileName of expectedPageFiles) {
     const html = await exportedZip.file(fileName).async("string");
-    const targets = Array.from(html.matchAll(/<a\\b(?=[^>]*\\bdata-acu-offline-page="([^"]+)")(?=[^>]*\\bhref="#acu-page-([^"]+)")[^>]*>/g))
+    const targets = Array.from(html.matchAll(/<a\b(?=[^>]*\bdata-acu-offline-page="([^"]+)")(?=[^>]*\bhref="#acu-page-([^"]+)")[^>]*>/g))
       .map(match => ({ attributeSlug: match[1], hashSlug: match[2] }));
     for (const target of targets) {
       if (target.attributeSlug !== target.hashSlug || !expectedPageSlugs.includes(target.hashSlug)) {
