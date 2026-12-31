@@ -93,7 +93,7 @@ test("Website Studio export and import handlers use the shared full-object backu
 test("private JSON recovery backup is clearly separated from public ZIP export", async () => {
   const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
   const exportStart = source.indexOf("const exportWebsite = async");
-  const exportEnd = source.indexOf("const importWebsiteZip =", exportStart);
+  const exportEnd = source.indexOf("const uploadMediaLibraryAsset =", exportStart);
   assert.ok(exportStart >= 0 && exportEnd > exportStart, "public ZIP export handler must exist");
   const publicZipHandler = source.slice(exportStart, exportEnd);
   assert.match(source, /Export Private JSON/);
