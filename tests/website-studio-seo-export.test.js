@@ -32,7 +32,7 @@ test("each page uses its own SEO title and description with website-level fallba
 
 test("Open Graph and Twitter cards use page-specific social metadata and safe HTTPS image URLs", () => {
   assert.ok(source.includes("const socialImageCandidate = page.socialImageUrl || socialImageSection?.heroBackgroundImage || socialImageSection?.image || \"\""));
-  assert.ok(source.includes("const socialImage = /^https:\\\\/\\\\//i.test(socialImageCandidate)"));
+  assert.ok(source.includes("socialImageCandidate) ? safeImageSource(socialImageCandidate) : \"\""));
   assert.match(source, /<meta property="og:type" content="website">/);
   assert.match(source, /<meta property="og:title" content="\\$\\{escapeHTML\\(pageSeoTitle\\)\\}">/);
   assert.match(source, /<meta property="og:description" content="\\$\\{escapeHTML\\(pageSeoDescription\\)\\}">/);
