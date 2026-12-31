@@ -98,7 +98,7 @@ test("private JSON recovery backup is clearly separated from public ZIP export",
   const publicZipHandler = source.slice(exportStart, exportEnd);
   assert.match(source, /Export Private JSON/);
   assert.match(source, /private recovery backup/i);
-  assert.match(source, /Owner Key is included/i);
+  assert.match(source, /includes the Owner Key/i);
   assert.match(publicZipHandler, /auditWebsite\(website/);
   assert.match(publicZipHandler, /ZIP export blocked: remove the private Website Owner Key or exposed private credentials/);
   assert.match(publicZipHandler, /The exported form contains the public Website ID only; never put your private Owner Key in public files/);
