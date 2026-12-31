@@ -43,9 +43,9 @@ test("Open Graph and Twitter cards use page-specific social metadata and safe HT
 });
 
 test("sitemap includes only indexable page URLs and robots.txt points to the public sitemap", () => {
-  assert.match(source, /website\\.pages\\.filter\\(page => page\\.noIndex !== true\\)\\.map\\(page =>/);
-  assert.match(source, /const path = getWebsitePageSitemapPath\\(page\\.slug\\)/);
-  assert.match(source, /escapeHTML\\(baseUrl \\+ path\\)/);
-  assert.match(source, /Sitemap: \\$\\{baseUrl\\}\\/sitemap\\.xml/);
-  assert.match(source, /sitemap: `<?xml version="1\\.0" encoding="UTF-8"\\?>/);
+  assert.ok(source.includes("website.pages.filter(page => page.noIndex !== true).map(page =>"));
+  assert.ok(source.includes("const path = getWebsitePageSitemapPath(page.slug)"));
+  assert.ok(source.includes("escapeHTML(baseUrl + path)"));
+  assert.ok(source.includes("Sitemap: ${baseUrl}/sitemap.xml"));
+  assert.ok(source.includes('sitemap: `<?xml version="1.0" encoding="UTF-8"?>'));
 });
