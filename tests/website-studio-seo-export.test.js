@@ -35,12 +35,12 @@ test("Open Graph and Twitter cards use page-specific social metadata and safe HT
   assert.ok(source.includes("safeImageSource(socialImageCandidate)"), "social image URLs must pass through the safe image URL validator");
   assert.ok(source.includes("socialImageCandidate"), "social image candidate must be selected from page metadata");
   assert.match(source, /<meta property="og:type" content="website">/);
-  assert.match(source, /<meta property="og:title" content="\\$\\{escapeHTML\\(pageSeoTitle\\)\\}">/);
-  assert.match(source, /<meta property="og:description" content="\\$\\{escapeHTML\\(pageSeoDescription\\)\\}">/);
-  assert.match(source, /<meta property="og:image" content="\\$\\{escapeHTML\\(socialImage\\)\\}">/);
-  assert.match(source, /<meta name="twitter:card" content="\\$\\{socialImage \\? "summary_large_image" : "summary"\\}">/);
-  assert.match(source, /<meta name="twitter:title" content="\\$\\{escapeHTML\\(pageSeoTitle\\)\\}">/);
-  assert.match(source, /<meta name="twitter:description" content="\\$\\{escapeHTML\\(pageSeoDescription\\)\\}">/);
+  assert.ok(source.includes('<meta property="og:title" content="${escapeHTML(pageSeoTitle)}">'));
+  assert.ok(source.includes('<meta property="og:description" content="${escapeHTML(pageSeoDescription)}">'));
+  assert.ok(source.includes('<meta property="og:image" content="${escapeHTML(socialImage)}">'));
+  assert.ok(source.includes('<meta name="twitter:card" content="${socialImage ? "summary_large_image" : "summary"}">'));
+  assert.ok(source.includes('<meta name="twitter:title" content="${escapeHTML(pageSeoTitle)}">'));
+  assert.ok(source.includes('<meta name="twitter:description" content="${escapeHTML(pageSeoDescription)}">'));
 });
 
 test("sitemap includes only indexable page URLs and robots.txt points to the public sitemap", () => {
