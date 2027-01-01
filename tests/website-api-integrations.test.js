@@ -63,3 +63,30 @@ test("account config endpoint returns browser-public auth values and omits serve
     "configured", "hasSupabaseAnonKey", "hasSupabaseUrl", "success", "supabaseAnonKey", "supabaseUrl"
   ]);
 });
+
+test("integration UI explains public Supabase keys, RLS and server-only REST credentials", async () => {
+  const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.url), "utf8");
+  assert.ok(source.includes("This key is public by design and will be included in exported website code."));
+  assert.ok(source.includes("Enable Supabase Row Level Security (RLS) and write strict policies for every exposed table."));
+  assert.ok(source.includes("Never enter a service_role key or database password here."));
+  assert.ok(source.includes("Configure private API credentials on your own server/Worker; do not put secret keys in Website Studio or custom JavaScript."));
+  assert.ok(source.includes("safeSupabasePublicKey(input.integrations?.supabase?.anonKey)"));
+  assert.ok(source.includes("safeSupabasePublicKey(website.integrations?.supabase?.anonKey)"));
+});
+
+test("public account configuration exposes only Supabase URL and browser-safe anon key", async () => {
+  const response = await getPublicAccountConfig({
+    env: {
+      SUPABASE_URL: "https://example.supabase.co",
+      SUPABASE_ANON_KEY: "sb_publishable_" + "A".repeat(32),
+      SUPABASE_JWT_SECRET: "DO_NOT_EXPOSE_JWT_SECRET",
+      SUPABASE_SERVICE_ROLE_KEY: "DO_NOT_EXPOSE_SERVICE_ROLE"
+    }
+  });
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.deepEqual(Object.keys(body).sort(), [
+    "configured", "hasSupabaseAnonKey", "hasSupabaseUrl", "success", "supabaseAnonKey", "supabaseUrl"
+  ]);
+  assert.doesNotMatch(JSON.stringify(body), /DO_NOT_EXPOSE_JWT_SECRET|DO_NOT_EXPOSE_SERVICE_ROLE/);
+});
