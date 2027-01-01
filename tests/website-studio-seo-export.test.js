@@ -90,3 +90,14 @@ test("pre-publish audit identifies pages without content and a main heading", ()
   assert.ok(source.includes('if (!page.sections.length) add("warning", "Add at least one content section to this page."'));
   assert.ok(source.includes('if (!hasH1) add("warning", "Add a clear main heading (H1)."'));
 });
+
+test("pre-publish report distinguishes blocking errors from advisory warnings", () => {
+  assert.ok(source.includes('const blockingErrors = report.filter(item => item.level === "error")'));
+  assert.ok(source.includes('if (blockingErrors.length)'));
+  assert.ok(source.includes('Publishing blocked: fix'));
+  assert.ok(source.includes('const errors = report.filter(item => item.level === "error").length'));
+  assert.ok(source.includes('const warnings = report.filter(item => item.level === "warning").length'));
+  assert.ok(source.includes('Pre-publish check complete: ${errors} error(s), ${warnings} warning(s).'));
+  assert.ok(source.includes('add("warning", "Keep the SEO title near 60 characters where practical.", "SEO")'));
+  assert.ok(source.includes('add("error", "Add an SEO title.", "SEO")'));
+});
