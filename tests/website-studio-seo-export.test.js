@@ -57,3 +57,11 @@ test("robots.txt allows public crawling and advertises only the selected public 
   assert.ok(source.includes("website.pages.filter(page => page.noIndex !== true).map(page =>"));
   assert.ok(!source.includes("Disallow: /"), "public exports must not accidentally block the whole website");
 });
+
+
+test("favicon metadata is emitted only for a validated safe image URL", () => {
+  assert.ok(source.includes('const faviconUrl = safeImageSource(website.seo?.faviconUrl || "");'));
+  assert.ok(source.includes('${faviconUrl ? `<link rel="icon" href="${escapeHTML(faviconUrl)}">` : ""}'));
+  assert.ok(source.includes('value={website.seo.faviconUrl || ""}'));
+  assert.ok(source.includes('onChange={e => updateWebsite({ seo: { ...website.seo, faviconUrl: e.target.value.slice(0, 2048) } })}'));
+});
