@@ -280,9 +280,9 @@
 - [ ] WS-MICRO-198 — Verify ZIP import/export round-trip preserves assets and structure.
 - [ ] WS-MICRO-199 — Verify React export includes README/setup instructions and clean install/build.
 - [ ] WS-MICRO-200 — Verify project JSON export is private and contains no secrets.
-- [ ] WS-MICRO-201 — Verify canonical URL and per-page SEO metadata.
+- [x] WS-MICRO-201 — Verify canonical URL and per-page SEO metadata.
 - [ ] WS-MICRO-202 — Verify Open Graph/social preview metadata and generated assets.
-- [ ] WS-MICRO-203 — Verify sitemap.xml contains valid public URLs only.
+- [x] WS-MICRO-203 — Verify sitemap.xml contains valid public URLs only.
 - [ ] WS-MICRO-204 — Verify robots.txt rules match intended publication state.
 - [ ] WS-MICRO-205 — Verify favicon and social assets exist and resolve.
 - [ ] WS-MICRO-206 — Verify broken-link, missing-alt and missing-content checks.
