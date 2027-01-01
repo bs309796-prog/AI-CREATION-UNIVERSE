@@ -101,3 +101,19 @@ test("pre-publish report distinguishes blocking errors from advisory warnings", 
   assert.ok(source.includes('add("warning", "Keep the SEO title near 60 characters where practical.", "SEO")'));
   assert.ok(source.includes('add("error", "Add an SEO title.", "SEO")'));
 });
+
+test("Website Studio responsive layout stacks editor panels and keeps touch targets usable", () => {
+  assert.ok(source.includes("@media (max-width: 900px)"));
+  assert.ok(source.includes(".website-studio-workspace .studio-columns { grid-template-columns: minmax(0,1fr) !important; }"));
+  assert.ok(source.includes(".website-studio-workspace .studio-panel { padding: 16px; }"));
+  assert.ok(source.includes(".website-studio-workspace .studio-layers-tree button,"));
+  assert.ok(source.includes(".website-studio-workspace .studio-multi-select-toolbar button { min-width: 44px; min-height: 44px; }"));
+  assert.ok(source.includes("grid-template-columns: repeat(auto-fit,minmax(220px,1fr))"));
+});
+
+test("exported websites include mobile viewport and responsive layout rules", () => {
+  assert.ok(source.includes('<meta name="viewport" content="width=device-width, initial-scale=1">'));
+  assert.ok(source.includes("@media(max-width:600px)"));
+  assert.ok(source.includes("grid-template-columns:repeat(auto-fit,minmax(180px,1fr))"));
+  assert.ok(source.includes("max-width:100%"));
+});
