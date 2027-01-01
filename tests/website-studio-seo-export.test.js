@@ -50,3 +50,10 @@ test("sitemap includes only indexable page URLs and robots.txt points to the pub
   assert.ok(source.includes("Sitemap: ${baseUrl}/sitemap.xml"));
   assert.ok(source.includes('sitemap: `<?xml version="1.0" encoding="UTF-8"?>'));
 });
+
+test("robots.txt allows public crawling and advertises only the selected public sitemap", () => {
+  assert.ok(source.includes('robots: `User-agent: *\\nAllow: /\\nSitemap: ${baseUrl}/sitemap.xml\\n`'));
+  assert.ok(source.includes('<meta name="robots" content="${page.noIndex === true ? "noindex, nofollow" : "index,follow"}">'));
+  assert.ok(source.includes("website.pages.filter(page => page.noIndex !== true).map(page =>"));
+  assert.ok(!source.includes("Disallow: /"), "public exports must not accidentally block the whole website");
+});
