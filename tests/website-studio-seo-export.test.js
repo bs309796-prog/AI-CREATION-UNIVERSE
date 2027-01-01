@@ -74,3 +74,19 @@ test("pre-publish audit reports missing image alt text and custom HTML accessibi
   assert.ok(source.includes("customAccessibilityFindings.forEach(finding =>"));
   assert.ok(source.includes('add("warning", finding.message, "Accessibility / Custom HTML")'));
 });
+
+
+test("pre-publish audit checks global and section text contrast against WCAG AA guidance", () => {
+  assert.ok(source.includes("function colorLuminance(hex)"));
+  assert.ok(source.includes("function contrastRatio(first, second)"));
+  assert.ok(source.includes("textContrast < 4.5"));
+  assert.ok(source.includes("buttonContrast < 4.5"));
+  assert.ok(source.includes("sectionContrast < 4.5"));
+  assert.ok(source.includes('add("warning", `Text/background contrast is'));
+  assert.ok(source.includes('add("warning", `Section text/background contrast is'));
+});
+
+test("pre-publish audit identifies pages without content and a main heading", () => {
+  assert.ok(source.includes('if (!page.sections.length) add("warning", "Add at least one content section to this page."'));
+  assert.ok(source.includes('if (!hasH1) add("warning", "Add a clear main heading (H1)."'));
+});
