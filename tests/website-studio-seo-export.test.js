@@ -65,3 +65,12 @@ test("favicon metadata is emitted only for a validated safe image URL", () => {
   assert.ok(source.includes('value={website.seo.faviconUrl || ""}'));
   assert.ok(source.includes('onChange={e => updateWebsite({ seo: { ...website.seo, faviconUrl: e.target.value.slice(0, 2048) } })}'));
 });
+
+
+test("pre-publish audit reports missing image alt text and custom HTML accessibility findings", () => {
+  assert.ok(source.includes("findSectionsMissingImageAltText(website.pages)"));
+  assert.ok(source.includes('add("warning", "Add descriptive alt text to this image.", finding.location)'));
+  assert.ok(source.includes("auditCustomHtmlAccessibility(customHTML)"));
+  assert.ok(source.includes("customAccessibilityFindings.forEach(finding =>"));
+  assert.ok(source.includes('add("warning", finding.message, "Accessibility / Custom HTML")'));
+});
