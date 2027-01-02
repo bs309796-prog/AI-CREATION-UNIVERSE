@@ -37,7 +37,7 @@
 
 ## Status
 
-**PARTIAL — source-level review only.** No code was changed. No tests, build, browser, Preview, Production, D1, secret, DNS, paid resource, customer-data or physical-device operation was performed. This record does not close WS-SEC-001 or WS-MICRO-248 and does not authorize Production release.
+**PARTIAL — source-level review plus test-only regression addition.** No application runtime source was changed. The new regression has not yet been executed in CI; no test/build pass is claimed. No browser, Preview, Production, D1, secret, DNS, paid resource, customer-data or physical-device operation was performed. This record does not close WS-SEC-001 or WS-MICRO-248 and does not authorize Production release.
 
 ## Follow-up regression added — 2027-01-02
 
