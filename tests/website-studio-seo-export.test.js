@@ -108,7 +108,7 @@ test("Website Studio responsive layout stacks editor panels and keeps touch targ
   assert.ok(source.includes(".website-studio-workspace .studio-panel { padding: 16px; }"));
   assert.ok(source.includes(".website-studio-workspace .studio-layers-tree button,"));
   assert.ok(source.includes(".website-studio-workspace .studio-multi-select-toolbar button { min-width: 44px; min-height: 44px; }"));
-  assert.ok(source.includes("grid-template-columns: repeat(auto-fit,minmax(220px,1fr))"));
+  assert.ok(source.includes('gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))"'));
 });
 
 test("exported websites include mobile viewport and responsive layout rules", () => {
