@@ -76,3 +76,25 @@ test("ZIP export keeps nested styles, embedded images/fonts, and every offline n
   assert.match(source, /buildOfflineWebsitePageHTML\(page\.html, offlinePages, page\.slug\)/);
   assert.match(exportHandler, /zip\.file\(getWebsitePageFileName\(page\.slug\), offlineHTML\)/);
 });
+
+
+test("exported static pages do not depend on the Website Studio preview bridge", () => {
+  assert.match(source, /if \(publishContext\.mode === "export"\)[\s\S]*?data-acu-offline-page/);
+  assert.match(exportHandler, /buildOfflineWebsitePageHTML\(page\.html, offlinePages, page\.slug\)/);
+  assert.doesNotMatch(exportHandler, /acu-website-preview:navigate/);
+  assert.match(exportHandler, /First extract the entire ZIP into one folder, then open the extracted index\.html/);
+});
+
+test("offline navigation is self-contained and does not fetch the ACU editor runtime", async () => {
+  const offlineSource = await readFile(new URL("../src/studio/offline-website-navigation.js", import.meta.url), "utf8");
+  assert.match(offlineSource, /<script type="application\/json" id="acu-offline-pages">/);
+  assert.match(offlineSource, /document\.addEventListener\("click"/);
+  assert.match(offlineSource, /window\.addEventListener\("hashchange"/);
+  assert.doesNotMatch(offlineSource, /fetch\s*\(|import\s*\(|https?:\/\//i);
+});
+
+test("export README discloses integrations that still require an online backend", () => {
+  assert.match(exportHandler, /Contact forms send messages to the AI Creation Universe contact service/);
+  assert.match(exportHandler, /If you host this ZIP on an unrelated third-party domain, configure your own backend endpoint/);
+  assert.match(exportHandler, /never put your private Owner Key in public files/);
+});
