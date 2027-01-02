@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -9,6 +9,8 @@ const source = await readFile(new URL("../src/WebsiteStudio.jsx", import.meta.ur
 
 test("React source export includes the App component and a complete Vite React entry point", () => {
   assert.ok(source.includes('zip.file("react-source/src/App.jsx", customCode.react)'));
+  assert.ok(source.includes('zip.file("react-source/README.md"'));
+  for (const instruction of ["Node.js 20 or newer", "npm install", "npm run dev", "npm run build", "npm run preview", "dist/"]) assert.ok(source.includes(instruction), "Missing React setup instruction: " + instruction);
   assert.ok(source.includes('import App from "./App.jsx";'));
   assert.ok(source.includes('createRoot(document.getElementById("root")).render(<React.StrictMode><App /></React.StrictMode>);'));
   assert.ok(source.includes('import react from "@vitejs/plugin-react";'));
@@ -36,13 +38,9 @@ test("representative exported React starter builds with Vite and renders its App
   await writeFile(path.join(root, "src", "main.jsx"), 'import React from "react";\nimport { createRoot } from "react-dom/client";\nimport App from "./App.jsx";\nimport "./style.css";\ncreateRoot(document.getElementById("root")).render(<React.StrictMode><App /></React.StrictMode>);\n');
   await writeFile(path.join(root, "src", "style.css"), "body{font-family:Arial,sans-serif}\n");
   await writeFile(path.join(root, "vite.config.js"), 'import { defineConfig } from "vite";\nimport react from "@vitejs/plugin-react";\nexport default defineConfig({ plugins: [react()] });\n');
-  await symlink(path.join(process.cwd(), "node_modules"), path.join(root, "node_modules"), "dir");
-  const vite = process.platform === "win32"
-    ? path.join(root, "node_modules", ".bin", "vite.cmd")
-    : path.join(root, "node_modules", ".bin", "vite");
-  const result = spawnSync(vite, ["build", "--config", path.join(root, "vite.config.js")], {
-    cwd: root, encoding: "utf8", timeout: 120000
-  });
+  const install = spawnSync("npm", ["install", "--no-audit", "--no-fund"], { cwd: root, encoding: "utf8", timeout: 240000 });
+  assert.equal(install.status, 0, install.stderr || install.stdout || "npm install failed");
+  const result = spawnSync("npm", ["run", "build"], { cwd: root, encoding: "utf8", timeout: 120000 });
   assert.equal(result.status, 0, result.stderr || result.stdout || "Vite build failed");
   const html = await readFile(path.join(root, "dist", "index.html"), "utf8");
   assert.match(html, /assets\/index-[^"]+\.js/);

@@ -810,3 +810,50 @@ test("Folder import resolves nested CSS, images and web fonts relative to each s
   assert.deepEqual(result.mediaAssets.map(asset => asset.type).sort(), ["font", "image", "image"]);
   assert.equal(result.warnings.some(warning => warning.includes("missing") || warning.includes("unsupported")), false);
 });
+
+
+test("ACU multi-page ZIP manifest restores matching pages while generic multi-HTML ZIPs stay rejected", async () => {
+  const pages = [
+    { slug: "index", title: "Home", content: '<h1>Home imported</h1><img src="data:image/png;base64,AQID" alt="home">' },
+    { slug: "about", title: "About", content: '<h1>About imported</h1><p>About content</p>' }
+  ];
+  const manifest = JSON.stringify(pages).replace(/</g, "\\u003c");
+  const html = '<!doctype html><html><head><title>ACU Round Trip</title></head><body><main id="main-content"><h1>Home</h1></main><script type="application/json" id="acu-offline-pages">' + manifest + '</script></body></html>';
+  class Parser { parseFromString() { return new FakeImportDocument(); } }
+  const result = await prepareWebsiteZipImport(new Blob(["fake zip"]), {
+    JSZip: makeFakeZip({ "index.html": html, "about.html": "<html><body>About file</body></html>" }),
+    DOMParserCtor: Parser,
+    safeLinkTarget: value => value,
+    safeImageSource: value => value
+  });
+  assert.equal(result.pages.length, 2);
+  assert.deepEqual(result.pages.map(page => page.slug), ["index", "about"]);
+  assert.deepEqual(result.pages.map(page => page.title), ["Home", "About"]);
+  assert.match(result.pages[0].html, /Imported/);
+  assert.match(result.pages[1].html, /Imported/);
+  assert.ok(result.warnings.some(warning => warning.includes("multi-page structure was restored")));
+
+  await assert.rejects(
+    () => prepareWebsiteZipImport(new Blob(["fake zip"]), {
+      JSZip: makeFakeZip({ "index.html": "<html></html>", "about.html": "<html></html>" }),
+      DOMParserCtor: Parser
+    }),
+    /valid AI Creation Universe multi-page manifest/i
+  );
+});
+
+test("ACU multi-page ZIP manifest rejects path mismatches and duplicate slugs", async () => {
+  const duplicate = JSON.stringify([
+    { slug: "index", title: "Home", content: "<h1>Home</h1>" },
+    { slug: "index", title: "Duplicate", content: "<h1>Duplicate</h1>" }
+  ]);
+  const html = '<script id="acu-offline-pages" type="application/json">' + duplicate + '</script>';
+  class Parser { parseFromString() { return new FakeImportDocument(); } }
+  await assert.rejects(
+    () => prepareWebsiteZipImport(new Blob(["fake zip"]), {
+      JSZip: makeFakeZip({ "index.html": html, "about.html": "<html></html>" }),
+      DOMParserCtor: Parser
+    }),
+    /manifest is invalid/i
+  );
+});

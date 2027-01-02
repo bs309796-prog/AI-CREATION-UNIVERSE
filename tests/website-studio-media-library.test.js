@@ -634,7 +634,7 @@ test("private project JSON round-trip retains restored media rights and unmatche
 
 test("private project backup export and import normalize media rights fields", () => {
   assert.match(websiteStudioSource, /const downloadProjectJSON = \(\) =>/);
-  assert.match(websiteStudioSource, /serializeWebsiteProjectBackup\(website\)/);
+  assert.match(websiteStudioSource, /serializeWebsiteProjectBackup\(getPrivateBackupProject\(\)\)/);
   assert.match(websiteStudioSource, /const rawProject = parseWebsiteProjectBackup\(await file\.text\(\)\)/);
   assert.match(websiteStudioSource, /normalizeWebsite\(\{\s*\.\.\.rawProject/);
   assert.match(websiteStudioSource, /const mediaLibraryAssets = normalizeMediaLibraryAssets\(input\.mediaLibraryAssets\)/);
@@ -814,7 +814,7 @@ test("section icon upload and HTTPS URL intake validate, preview and export deco
   assert.ok(websiteStudioSource.includes("const iconSource = safeImageSource(section.iconImage)"));
   assert.ok(websiteStudioSource.includes('class="section-icon"'));
   assert.ok(websiteStudioSource.includes('alt="" aria-hidden="true"'));
-  assert.ok(websiteStudioSource.includes("makePageHTML(website, website.pages[0], \"\", { mode: \"export\" })"));
+  assert.ok(websiteStudioSource.includes('html: makePageHTML(website, page, "", { mode: "export" })'));
   assert.ok(websiteStudioSource.includes('updateSection(activeSection.id, { iconImage: safeUrl })'));
   assert.ok(websiteStudioSource.includes('alt="Selected icon preview"'));
 });

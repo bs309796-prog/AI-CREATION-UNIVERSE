@@ -124,6 +124,8 @@ export function normalizeWebsitePages(inputPages, {
       slug,
       seoTitle: String(page.seoTitle || page.seo?.title || "").slice(0, 150),
       seoDescription: String(page.seoDescription || page.seo?.description || "").slice(0, 300),
+      customHTML: typeof page.customHTML === "string" ? page.customHTML.slice(0, 100000) : "",
+      customCSS: typeof page.customCSS === "string" ? page.customCSS.slice(0, 100000) : "",
       socialImageUrl: typeof safeImageSource === "function" ? safeImageSource(page.socialImageUrl) : "",
       noIndex: page.noIndex === true,
       sections

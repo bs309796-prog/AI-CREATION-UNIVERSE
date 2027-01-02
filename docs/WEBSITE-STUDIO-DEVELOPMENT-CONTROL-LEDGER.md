@@ -4022,3 +4022,320 @@ At the end of every session append:
 - Exact tested HEAD `a59532f9649d1cfbfdc4b7873a7a3177e9b9614e`; Actions runs `51372308308` and `51372323113` SUCCESS; regression tests, Vite build, Chromium keyboard/focus checks and Cloudflare Pages Preview passed at https://e93101bb.ai-creation-universe.pages.dev. Optional workflow Preview smoke step skipped.
 - PR #24 OPEN/DRAFT/UNMERGED, stacked on WS-MICRO-133. No Production/main merge/deploy, D1 write, paid service or Nexus changes.
 - **Last sequentially completed:** `WS-MICRO-134`; **next active:** `WS-MICRO-135` — verify Owner Key/platform account is required for all owner-only Store actions.
+
+
+## WS-MICRO-165 VERIFIED COMPLETE — 2026-12-28
+- Implemented selected-page and selected-section natural-language AI edit controls. Suggestions are staged without mutating the current website; the review panel displays changed fields Before/After and requires explicit Confirm & Apply or Discard. Retry preserves the selected scope.
+- Added four regression tests for control wiring, staged patch behavior, diff/confirmation/discard and scoped retry. Acceptance record: `docs/STEP-165-SELECTED-AI-EDIT-ACCEPTANCE.md`.
+- Exact tested HEAD `c0eee9593cff74eb3c874a0105a52aeb83dfffc8`; GitHub Actions push run `52073720584` and PR run `52073725439` both SUCCESS; regression test step and Vite production build passed.
+- Full manual/device/end-to-end acceptance remains intentionally deferred until all 271 micro-steps are implemented, per user decision. WS-MICRO-155 remains BLOCKED pending Preview-only `GEMINI_API_KEY`; no Production key reuse or paid API. No Production/main merge/deploy, Production D1/customer writes, paid resources, or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-165`; **next active:** `WS-MICRO-166` — implement AI quality/accessibility review suggestions and safe repair flow.
+
+
+## WS-MICRO-166 VERIFIED COMPLETE — 2026-12-28
+- Implemented an explicit AI Quality & Accessibility Review flow and safe, confirmation-based text repairs. The server sends a sanitized content-only website representation, restricts findings to existing page SEO title/description and section title/subtitle/content/button text/image alt text, validates target IDs and values, and drops unknown targets/disallowed fields. Image alt suggestions are only accepted for sections that contain an image.
+- The UI shows current text, suggested text, severity and reason. Each repair requires a separate confirmation; discard leaves the website unchanged. Apply revalidates that the target/current value is unchanged and uses the ordinary website update path so Undo/Redo history is preserved. URLs, scripts, styles, forms, IDs, account/hosting/payment settings are outside the repair allowlist.
+- Acceptance record: `docs/STEP-166-AI-QUALITY-ACCESSIBILITY-REVIEW-ACCEPTANCE.md`. Exact tested HEAD `dd851f8930d5e84aa9919d3e5c8392d2ad22f03a`; GitHub Actions PR run `52256592008` SUCCESS; **1025/1025 regression tests passed**, Vite production build passed, existing Chromium keyboard/focus, generated-code runtime and generation progress/cancel/retry steps passed. Preview smoke was SKIPPED and is not claimed as runtime acceptance.
+- Live provider invocation remains gated by WS-MICRO-155 (Preview-only `GEMINI_API_KEY` absent); no Production key reuse or paid API. Full manual/device/end-to-end acceptance remains deferred until all 271 steps are implemented. No Production/main merge/deploy, Production D1/customer writes, paid resources or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-166`; **next active:** `WS-MICRO-167` — implement prompt history and reusable prompts with privacy/retention controls.
+
+
+## WS-MICRO-167 VERIFIED COMPLETE — 2026-12-28
+- Added a local prompt-library model and Website Studio controls for opt-in prompt history and explicitly saved reusable prompts. History is off by default, localStorage-only, supports 7/30/90-day retention, automatic pruning, de-duplication, 20-entry cap, clear-history and clear-on-disable. Reusable prompts require an explicit name + Save action, are capped at 20, can be loaded or individually deleted, and remain local until deleted.
+- History tracks website generation, website revision, selected page/section edits, code generation and the actual fixed AI quality-review prompt only when the user opts in. No prompt history is sent to ACU servers or synchronized to the cloud. UI warns against storing passwords, API keys or customer secrets.
+- Acceptance record: `docs/STEP-167-PROMPT-HISTORY-REUSABLE-PROMPTS-ACCEPTANCE.md`. Exact tested HEAD `a31f002b9e68dc76472962173739a82c1314d8e0`; GitHub Actions push run `52257254334` and PR run `52257260344` SUCCESS; **1036/1036 regression tests passed**, Vite build passed, existing Chromium keyboard/focus, generated-code runtime and generation progress/cancel/retry checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- No Production/main merge/deploy, Production D1/customer writes, paid services, credential changes or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-169`; **next active:** `WS-MICRO-170` — verify abuse controls and public API authentication before public multi-user use.
+
+## WS-MICRO-168 VERIFIED COMPLETE — 2026-12-28
+- Added a provider configuration/health endpoint that reports configured, unconfigured or unsupported provider state and explicitly labels health as configuration-only; it does not make a live provider request and never returns the API key. Added a bounded Gemini retry policy: at most two retries for upstream HTTP 500/502/503/504 with 250 ms then 750 ms backoff. HTTP 429 is not auto-retried and preserves Retry-After. Provider HTTP errors expose sanitized status/retry count/Retry-After metadata; key text is redacted. No automatic provider fallback, timeout retry or network-error retry.
+- Added regression coverage for health/config-only behavior and secret non-disclosure, transient 503 recovery, no retry on 429 with Retry-After, and persistent 503 bounded retry. Also corrected timeout classification during abort and the usage response assertion discovered by CI.
+- Acceptance record: `docs/STEP-168-PROVIDER-HEALTH-RETRY-TRANSPARENCY-ACCEPTANCE.md`. Exact tested HEAD `31f92d25ec7f6678acea866eb03caf8f46c36614`; GitHub Actions push run `52269966756` and PR run `52269969895` both SUCCESS; **1040/1040 regression tests passed**, Vite production build passed, Chromium keyboard/focus, generated HTML/CSS/JS runtime, and generation progress/cancellation/retry checks passed. Push Cloudflare Preview smoke test passed; PR smoke test skipped by workflow condition.
+- Live provider invocation remains gated by WS-MICRO-155 (Preview-only `GEMINI_API_KEY` absent); health endpoint is configuration-only and does not claim live provider availability. Full manual/device/end-to-end acceptance remains deferred until all 271 steps are implemented. No Production/main merge/deploy, Production D1/customer writes, paid services, key changes or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-168`; **next active:** identify and verify the exact WS-MICRO-169 requirement from the authoritative 271-step master plan before implementation; do not infer or invent the next scope.
+
+
+## WS-MICRO-169 VERIFIED COMPLETE — 2026-12-28
+- Added safe Gemini usage telemetry for input/prompt, output/candidate, thoughts, total and cached input token counts. Token counts and optional pricing-rate configuration are validated before use.
+- Estimated USD cost is calculated only when both input and output per-million-token rates are explicitly configured and usage data is available. No hardcoded pricing is assumed; missing rates or usage produce a null estimate with an explicit status.
+- Logs contain aggregate provider/model/token/cost fields only; no prompts, generated content, account/project identifiers, credentials, cookies or request headers. No persistent D1 storage or new secrets were introduced.
+- Acceptance record: `docs/STEP-169-PROVIDER-COST-TELEMETRY-ACCEPTANCE.md`. Exact tested HEAD before acceptance-document commit: `18a45b38d0866c5c5958263fad143e40fc6f189e`; GitHub Actions push run `52273297557` and PR run `52273301192` both SUCCESS; **1042/1042 regression tests passed**, Vite build passed, Chromium keyboard/focus, generated HTML/CSS/JS runtime, and generation progress/cancellation/retry checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- Full manual/device/end-to-end acceptance remains deferred until all 271 steps are implemented. No Production/main merge/deploy, Production D1/customer writes, paid services, credential changes or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-169`; **next active:** `WS-MICRO-170` — verify abuse controls and public API authentication before public multi-user use.
+
+
+## WS-MICRO-170 VERIFIED COMPLETE — 2026-12-28
+- Public AI generation now requires a valid signed-in ACU platform user. Missing authentication and invalid/malformed bearer tokens return HTTP 401 before provider invocation. Anonymous access is allowed only by the explicit test-only `ACU_TEST_ALLOW_ANONYMOUS_GENERATION=true` flag; it is not configured in Production. Existing quota and request-size controls remain in place.
+- Added regression tests proving unauthenticated generation is rejected without calling the provider and malformed bearer tokens remain rejected even when the test-only bypass flag is set. The browser test fixture uses the test-only flag solely for isolated verification.
+- Acceptance record: `docs/STEP-170-ABUSE-CONTROLS-PUBLIC-API-AUTHENTICATION-ACCEPTANCE.md`. Implementation commit `a77211113af49d284167867a1e051fc9de5f7b44`; acceptance-doc commit `0131003e29db3de30f2d6c2119a2529efde1ffe2`. GitHub Actions push run `52277212069` and PR run `52277223351` both SUCCESS; **1044/1044 regression tests passed**, Vite build passed, Chromium keyboard/focus, generated HTML/CSS/JS runtime and generation progress/cancellation/retry checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- No Production/main merge/deploy, Production D1/customer writes, paid resources, credential changes or Nexus changes. Full manual/device/end-to-end acceptance remains deferred until all 271 micro-steps are implemented. WS-MICRO-155 remains deferred; no live provider request was made.
+- **Last sequentially completed:** `WS-MICRO-170`; **next:** `WS-MICRO-171` — verify generated code security validation and sandbox boundary.
+
+
+## WS-MICRO-171 VERIFIED COMPLETE — 2026-12-28
+- Strengthened the rendered Website Studio preview security boundary: the preview CSP permits only the required inline navigation script and blocks external scripts; connect-src, form-action, frame-src and object-src are none, and base-uri is none. Visual image/font/CSS resources remain permitted.
+- Preview HTML sanitization removes scripts, embedded frames/objects, base elements and meta refresh/http-equiv elements; removes event handlers, srcdoc, form-action and unsafe link schemes; disables form submission. Custom JavaScript and live API/auth integrations remain withheld from preview.
+- The iframe sandbox remains `allow-scripts` only, with no same-origin, forms, popups or top-navigation permission and no referrer. Parent navigation checks the exact iframe source and validates page IDs against the current project.
+- Acceptance record: `docs/STEP-171-GENERATED-CODE-SECURITY-PREVIEW-SANDBOX-ACCEPTANCE.md`. Exact tested HEAD `3389ba92fb342eb74dabe61cd7c536b9b916c4e4`; GitHub Actions push run `52280158204` and PR run `52280151410` both SUCCESS; **1047/1047 regression tests passed**, Vite build passed, Chromium keyboard/focus, generated HTML/CSS/JS runtime and generation progress/cancellation/retry checks passed. PR Preview smoke passed; push Preview smoke skipped by workflow condition.
+- These checks isolate the editor preview and do not certify arbitrary custom JavaScript for public publishing; site owners must review custom code. No Production/main merge/deploy, Production D1/customer writes, paid resources, credential changes or Nexus changes. Full manual/device/end-to-end acceptance remains deferred until all 271 micro-steps are implemented; WS-MICRO-155 remains deferred.
+- **Last sequentially completed:** `WS-MICRO-171`; **next:** `WS-MICRO-172` — verify generated-code runtime tests cover links/forms/navigation/assets.
+
+
+## WS-MICRO-172 VERIFIED COMPLETE — 2026-12-28
+- Expanded the fullCode Chromium runtime test to cover generated HTML, CSS, JavaScript and React source fields; generated content is rendered inside an opaque-origin iframe sandbox with restrictive CSP and no same-origin permission.
+- Runtime assertions verify parent editor DOM isolation, CSS application, a successfully decoded image asset, internal in-document navigation, external link URL plus `noopener noreferrer`, local form-submit handler behavior under `form-action 'none'`, JavaScript button interaction and zero browser page errors.
+- Acceptance record: `docs/STEP-172-GENERATED-CODE-RUNTIME-LINKS-FORMS-NAVIGATION-ASSETS-ACCEPTANCE.md`. Exact tested HEAD `57725bf1189dae3830e042723e05cedee85608ef`; GitHub Actions push run `52281425690` and PR run `52281431895` both SUCCESS; **1047/1047 regression tests passed**, Vite build passed, Chromium keyboard/focus, generated-code runtime and generation progress/cancellation/retry checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- Tests use mocked provider output and no live Gemini call. No Production/main merge/deploy, Production D1/customer writes, paid resources, credential changes or Nexus changes. Full manual/device/end-to-end acceptance remains deferred until all 271 micro-steps are implemented.
+- **Last sequentially completed:** `WS-MICRO-172`; **next:** `WS-MICRO-173` — document unsupported generation capabilities honestly in the UI.
+
+
+## WS-MICRO-173 VERIFIED COMPLETE — 2026-12-28
+- Added an accessible Code Generation Limits disclosure beside the AI HTML/CSS/JS/React generation action: generated source is not guaranteed production-ready; code generation does not automatically create/configure backend, database, payment, email or WhatsApp services; rendered preview blocks custom JavaScript, external scripts, form submissions and live API/auth calls; React JSX is exported separately as a Vite starter.
+- Corrected the Advanced Code Editor help, generation success feedback and preview footer so they accurately describe safety-filtered HTML, previewed CSS, disabled preview JavaScript/forms/integrations, separately exported React JSX and the plain-text editor limitation. Added a regression test to protect these statements and prevent the previous misleading preview description.
+- Acceptance record: `docs/STEP-173-UNSUPPORTED-GENERATION-CAPABILITIES-UI-DISCLOSURE-ACCEPTANCE.md`. Exact tested HEAD `3b8519dd252d364e72bdfc4d3c8fa544b888ceec`; GitHub Actions push run `52281886398` and PR run `52281893029` both SUCCESS; **1048/1048 regression tests passed**, Vite build passed, Chromium keyboard/focus, generated HTML/CSS/JS runtime and generation progress/cancellation/retry checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- No Production/main merge/deploy, Production D1/customer writes, paid resources, credential changes or Nexus changes. Full manual/device/end-to-end acceptance remains deferred until all 271 micro-steps are implemented.
+- **Last sequentially completed:** `WS-MICRO-173`; **next:** `WS-MICRO-174` — verify publish/update UI state and pre-publish gate behavior in Preview only.
+
+
+## WS-MICRO-174 VERIFIED COMPLETE — 2026-12-28
+- Expanded the local Preview Chromium workflow to verify idle Publish / Update Website state, blocking SEO errors, warning-only findings, and loading/completion UI.
+- Blocking SEO errors show the accessible pre-publish report and block before Cloud Save or either publish endpoint; the idle button state is restored. A warning-only report remains visible but does not block the mocked Preview flow.
+- Playwright intercepts Cloud Save, shared-hosting status and Pages publish endpoints. It verifies the button becomes disabled with `Publishing...` while the mocked publish request is pending and returns to enabled `Publish / Update Website` after mocked success. No live publish API or Cloudflare deployment is contacted.
+- Acceptance record: `docs/STEP-174-PUBLISH-UI-PREPUBLISH-GATE-PREVIEW-ACCEPTANCE.md`. Exact tested HEAD `516e0050d79b80fe41720256e99538d21614b8cf`; GitHub Actions push run `52282744753` and PR run `52282755228` both SUCCESS; **1048/1048 regression tests passed**, Vite build passed, Chromium keyboard/focus, Preview publish-gate/loading checks, generated HTML/CSS/JS runtime and generation progress/cancellation/retry checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- All publishing calls in this step were mocked/intercepted in local Preview. No Production/main merge/deploy, Production D1/customer writes, paid resources, credential changes or Nexus changes. WS-MICRO-175 remains a separate API verification step.
+- **Last sequentially completed:** `WS-MICRO-174`; **next:** `WS-MICRO-175` — verify Pages publish API using an authorized non-production test target.
+
+
+## WS-MICRO-175 VERIFIED COMPLETE — 2026-12-28
+- Extended Pages publish API tests to use a branch Preview hostname with explicit `PREVIEW_DB_ISOLATED=true`, mock D1, a valid test Owner Key, fake Cloudflare account ID/token and a fully intercepted Cloudflare API.
+- Verified the complete mocked Pages flow: project lookup/creation and derived project name, upload token, asset hash check/upload/register, deployment manifest and successful deployment response. The mock permits only the fake account's Pages endpoints and expected asset API routes.
+- Verified an unisolated branch Preview returns 503 before any Cloudflare API request, and an invalid Owner Key returns 401 before any Cloudflare API request.
+- Acceptance record: `docs/STEP-175-PAGES-PUBLISH-API-ISOLATED-PREVIEW-ACCEPTANCE.md`. Exact tested HEAD `5b265c05c6993fd0f11141cf2b66216c8464056e`; GitHub Actions push run `52283533724` and PR run `52283539045` both SUCCESS; **1050/1050 regression tests passed**, Vite build passed, Chromium keyboard/focus, Preview publish UI gate/loading, generated-code runtime and generation progress/cancellation/retry checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- This is a mocked isolated Preview test fixture, not a live Cloudflare deployment. No real Pages project creation, real deployment, Production/main merge/deploy, Production D1/customer writes, paid resources, real Cloudflare credentials or Nexus changes. A future live non-production publish needs a separately authorized test target and isolated D1.
+- **Last sequentially completed:** `WS-MICRO-175`; **next:** `WS-MICRO-176` — verify publish failure does not report success or corrupt previous release.
+
+
+## WS-MICRO-176 VERIFIED COMPLETE — 2026-12-28
+- Added a failed Pages deployment API test using an isolated Preview fixture, valid Owner Key and mocked Cloudflare API. A deployment failure returns HTTP 502 with `success:false` and no URL; no D1 published-origin registry write occurs, the previous active origin row remains unchanged, and no DELETE request is issued.
+- Extended Preview Chromium coverage: after a mocked successful publish, a later mocked HTTP 502 update failure displays error feedback, does not report success, preserves the previous published URL, and restores the Publish button to its enabled idle state.
+- Acceptance record: `docs/STEP-176-PUBLISH-FAILURE-PREVIOUS-RELEASE-PRESERVATION-ACCEPTANCE.md`. Exact tested HEAD `131e6f4b154359d00669c66569d5e3ffe898619b`; GitHub Actions push run `52283995769` and PR run `52284002236` both SUCCESS; **1051/1051 regression tests passed**, Vite build passed, Chromium keyboard/focus, publish gate/loading/failure preservation, generated-code runtime and generation progress/cancellation/retry checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- All publish/deployment requests used test fixtures and intercepted mocks. No real deployment, Production/main merge, Production D1/customer writes, paid resources, real Cloudflare credentials or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-176`; **next:** `WS-MICRO-177` — verify immutable release history and rollback behavior in isolated Preview.
+
+
+## WS-MICRO-177 VERIFIED COMPLETE — 2026-12-28
+- Added a shared-publish test with an existing release and R2 objects. New publishes receive a different release UUID and write to release-specific R2 keys; previous objects remain unchanged, the prior release is archived and the new release becomes the active D1 pointer.
+- Strengthened release-history listing assertions for currentReleaseId, published/archived statuses and archived timestamp. Rollback tests verify an archived release becomes active, only R2 head checks occur, and rollback does not mutate immutable R2 objects or manifest_json.
+- Added UI regression checks for active/previous release labels, disabled Restore on the current release, confirmation before rollback, Owner Key sent in the POST body and release-history reload after restore.
+- Acceptance record: `docs/STEP-177-IMMUTABLE-RELEASE-HISTORY-ROLLBACK-ACCEPTANCE.md`. Exact tested HEAD `e922e8105b108ef096b08a5c6539f5be240f77dc`; GitHub Actions push run `52284535390` and PR run `52284542887` both SUCCESS; **1053/1053 regression tests passed**, Vite build passed, Chromium keyboard focus, generated-code runtime, generation progress/cancellation/retry and push Preview smoke passed. PR Preview smoke skipped by workflow condition.
+- Release history and storage were verified with isolated mock fixtures only. No live shared-hosting activation, real R2 mutation, Production/main merge/deploy, Production D1/customer writes, paid resources, real credentials or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-177`; **next:** `WS-MICRO-178` — verify stable public URL lifecycle for a test project without Production changes.
+
+
+## WS-MICRO-178 VERIFIED COMPLETE — 2026-12-28
+- Added a two-release publish test proving the same test project hostname remains stable while release IDs and R2 object prefixes change. The active release pointer updates without changing the public URL.
+- Added a published-sites Worker lifecycle test: the same hostname serves release A, then release B after publish pointer change, then release A after rollback pointer change. The rollback API keeps the domain row unchanged, and public-origin verification accepts the stable platform hostname for the published test project.
+- Verified cache policy: HTML browser cache max-age 0 / edge s-maxage 60; assets max-age 300 / edge s-maxage 300, without immutable. Existing asset cache may remain valid for up to five minutes.
+- Acceptance record: `docs/STEP-178-STABLE-PUBLIC-URL-LIFECYCLE-ACCEPTANCE.md`. Exact tested HEAD `3fe5afc274cd1808243ff3c5099901ae38139ee6`; GitHub Actions push run `52285289507` and PR run `52285297083` both SUCCESS; **1056/1056 regression tests passed**, Vite build passed, Chromium keyboard/focus, generated-code runtime and generation progress/cancellation/retry checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- All URL, D1, R2 and DNS behavior used isolated mocks and `sites.example.test`; no real domain, DNS or deployment, Production/main merge, Production D1/customer writes, paid resources, real credentials or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-178`; **next:** `WS-MICRO-179` — verify custom-domain ownership verification and safe activation in isolated Preview.
+
+
+## WS-MICRO-179 VERIFIED COMPLETE CONDITIONALLY — 2026-12-29
+
+- Task: verify custom-domain ownership verification in a non-production test zone only if available.
+- Checked the connected Cloudflare account with a read-only zone-list request; it returned zero zones. No non-production zone was available, so no real domain challenge, DNS record or nameserver change was attempted.
+- Existing isolated API tests use synthetic project/Owner Key fixtures and mocked Cloudflare Pages responses. They verify pending HTTP validation and ownership metadata, status lookup, retry, removal, fail-closed malformed/mismatched/unknown records, authorization, rate limiting and upstream failures. The latest test commit explicitly asserts that domain addition does not call a DNS-record endpoint.
+- Acceptance record: `docs/STEP-179-CUSTOM-DOMAIN-OWNERSHIP-VERIFICATION-ACCEPTANCE.md`.
+- Exact tested feature HEAD: `6c0f5754f9b3d170556c675b292d4e00cdfef67b`. GitHub Actions PR run `52285747281` SUCCESS; **1056/1056 regression tests passed**, Vite build and Chromium keyboard/focus, Website Studio runtime, generated-code sandbox and generation progress/cancel/retry checks passed. Cloudflare Preview smoke was skipped by workflow condition and is not claimed as passed.
+- This is conditional completion only: the mocked Preview API path is verified; live ownership challenge remains untested because no non-production zone was available. Reopen only if an authorized test zone becomes available and live verification is required.
+- No DNS, nameserver, live custom-domain, Production/main, Production D1, paid resource, credential or Nexus eSports changes.
+- **Last sequentially completed:** `WS-MICRO-179` (conditional); **next:** `WS-MICRO-180` — specify DNS validation and safe retry behavior; no DNS changes without approval.
+
+
+
+## WS-MICRO-180 IN PROGRESS — 2026-12-29
+
+- Task: specify DNS validation and safe retry behavior; no DNS changes without approval.
+- Reviewed Cloudflare Pages custom-domain documentation and current ACU implementation. The Pages API attaches the hostname but does not create DNS records; subdomains require an owner-managed CNAME to the exact Pages project target, while apex domains require a Cloudflare zone/nameserver setup. No automatic DNS or nameserver changes are allowed.
+- Recorded the DNS validation, pending/active/TLS distinction, owner-managed DNS, removal behavior and safe retry contract in `docs/STEP-180-DNS-VALIDATION-SAFE-RETRY-SPECIFICATION.md`.
+- Added two regression tests in `tests/custom-domain.test.js`: retry 429 preserves Retry-After and performs exactly one PATCH without DNS mutation; retry 503 performs exactly one PATCH and does not report success.
+- Test implementation commit: `e27c4c83c6e3b065faa53331b1e51825276f015d`. Current branch HEAD after spec docs: `e6763c8e3c69a4d05e04b2f0e96df0b8fea3b1a3`.
+- CI for the latest test commit was cancelled when the following documentation commit superseded it; the current-head push validation run `52365505084` is pending at handover. Do not mark Step 180 DONE until current-head regression/build/browser checks pass.
+- No DNS records, nameservers, live domains, Production/main, Production D1, paid resources, credentials or Nexus eSports changes.
+- **Next action:** inspect the current-head CI run `52365505084`; if it passes, verify the PR run and record exact test count/evidence. If it fails, fix only the failing regression on this feature branch.
+
+
+## WS-MICRO-180 VERIFIED COMPLETE — 2026-12-29
+
+- DNS validation and safe retry contract documented in `docs/STEP-180-DNS-VALIDATION-SAFE-RETRY-SPECIFICATION.md`; acceptance evidence in `docs/STEP-180-DNS-VALIDATION-SAFE-RETRY-ACCEPTANCE.md`.
+- Owner-managed CNAME/apex nameserver guidance, provider-reported ownership versus TLS states, no DNS mutation, safe removal, and manual retry behavior are specified. 429 preserves Retry-After; 5xx does not trigger an automatic retry.
+- Added regression tests proving 429 and 503 retry outcomes each make exactly one upstream PATCH and never call DNS-record endpoints.
+- Exact tested HEAD `d1ffd99c9610a7302bd147a7ec80ab78fc8fb98c`. GitHub Actions push run `52365563161` and PR run `52365572413` both SUCCESS; **1058/1058 regression tests passed**, Vite build and Chromium keyboard/focus, generated-code runtime, generation progress/cancellation/retry checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- No live DNS, nameserver, zone, domain, Production/main, Production D1, paid resource, credential or Nexus eSports changes. Live DNS validation remains unavailable because the connected Cloudflare account has zero zones.
+- **Last sequentially completed:** `WS-MICRO-180`; **next:** `WS-MICRO-181` — specify SSL issuance, renewal, failure and domain-removal lifecycle.
+
+
+## WS-MICRO-181 VERIFIED COMPLETE — 2026-12-29
+
+- SSL issuance, renewal, failure and domain-removal lifecycle specification: `docs/STEP-181-SSL-CERTIFICATE-LIFECYCLE-SPECIFICATION.md`.
+- Acceptance record: `docs/STEP-181-SSL-CERTIFICATE-LIFECYCLE-ACCEPTANCE.md`.
+- Existing code review confirms hostname and TLS status remain separate, primary-domain selection requires both hostname verification and TLS active, and removal only detaches the hostname from the Pages project without deleting DNS.
+- GitHub Actions run `52365926151` completed SUCCESS on exact tested HEAD `5a4cc87b138a03a760293d8fc79656583b1c1a8d` (documentation-only commit; no new runtime tests claimed).
+- Live issuance/renewal/failure could not be exercised because connected Cloudflare account has zero zones. No live domain/certificate, DNS, nameserver, Production/main, D1, paid resource, credential or Nexus eSports changes.
+- **Last sequentially completed:** `WS-MICRO-181`; **next:** `WS-MICRO-182` — verify tenant isolation and hosting quota enforcement.
+
+
+## WS-MICRO-182 VERIFIED COMPLETE — 2026-12-29
+
+- Acceptance record: `docs/STEP-182-TENANT-ISOLATION-HOSTING-QUOTA-ACCEPTANCE.md`.
+- Cross-tenant Owner Key publish is rejected (404) with no R2 object or D1 batch write. Per-project quota isolation is verified: exhausting one project's five-publishes-per-project-per-UTC-hour allowance does not consume another project's quota. Quota DB failure remains fail-closed; object keys are project-scoped.
+- Exact tested feature-branch HEAD: `af7423b95fe6707162d9892deab1ab1683d739f8`. GitHub Actions push run `52366547640` and PR run `52366556798` both SUCCESS. Regression tests, Vite production build, Chromium keyboard-focus order, generated HTML/CSS/JS runtime and generation progress/cancel/retry checks passed. Push Preview smoke passed; PR Preview smoke was skipped by workflow condition. No unverified numeric test count is asserted.
+- Automated tests use isolated mock-backed fixtures; no live multi-tenant Production test is claimed. No Production/main merge/deploy, Production D1/customer writes, DNS/zones/certificates, paid resources, credentials or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-182`; **next:** `WS-MICRO-183` — verify hosting health/log/uptime diagnostics avoid exposing private data.
+
+
+## WS-MICRO-183 VERIFIED COMPLETE — 2026-12-29
+
+- Acceptance record: `docs/STEP-183-HOSTING-DIAGNOSTICS-PRIVACY-ACCEPTANCE.md`.
+- Published-site Worker request and scheduled retention logs now emit fixed generic diagnostic messages instead of raw exception messages. Preview health returns only four coarse readiness flags and uses `Cache-Control: no-store`; it does not echo hostname, tenant identifiers, environment values, connection strings or secrets.
+- Added sentinel-based regression tests for request-error logging, scheduled-retention logging and Preview health response shape/privacy.
+- Exact tested feature-branch HEAD: `8b49edf931a8dd141085d5f118e1a8be682f57a7`. GitHub Actions push run `52366945060` and PR run `52366949059` both SUCCESS; **1063/1063 regression tests passed**, Vite production build passed, Chromium keyboard-focus/generated-code/generation-progress checks passed. Push Preview smoke passed (app shell and isolated Preview D1 health HTTP 200); PR Preview smoke skipped by workflow condition.
+- No live customer/Production logs were accessed. Preview health is a readiness check, not a full database query or external uptime-monitoring service. No Production/main merge/deploy, Production D1 writes, DNS/zones/certificates, paid resources, credentials or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-183`; **next:** `WS-MICRO-184` — verify backup and customer deletion behavior.
+
+
+## WS-MICRO-184 VERIFIED COMPLETE — 2026-12-29
+
+- Acceptance record: `docs/STEP-184-BACKUP-CUSTOMER-DELETION-ACCEPTANCE.md`.
+- Verified private JSON backup round-trip preserves complete nested project data, Website ID and original Owner Key without mutating editor state; malformed JSON, invalid roots and unsupported schema versions are rejected; backup size is capped at 10 MiB.
+- Verified project deletion requires matching project ownership, blocks connected custom hostnames, suspends shared-hosted delivery, deletes only project-prefix R2 objects, and removes project/version/Owner Inbox D1 records only after hosting cleanup succeeds. Failure paths remain fail-closed and retryable.
+- Added a two-tenant deletion regression proving tenant A's project, snapshots and private inbox are removed while tenant B's project, snapshots, owner record and private inbox remain intact.
+- Exact tested feature-branch HEAD: `aa07250ea8a9144e9bd44efd99ed207fb6748812`. GitHub Actions push run `52367513745` and PR run `52367521915` both SUCCESS; **1064/1064 regression tests passed**, Vite build and Chromium focus/generated-code/progress-cancel-retry checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- Test doubles only; no real customer project or live R2 object was deleted. No Production/main merge/deploy, Production D1 writes, DNS/zones/certificates, paid resources, credentials or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-184`; **next:** `WS-MICRO-185` — shared-hosting architecture and operational boundaries.
+
+
+## WS-MICRO-185 VERIFIED COMPLETE — 2026-12-29
+
+- Acceptance record: `docs/STEP-185-SHARED-HOSTING-ARCHITECTURE-ACCEPTANCE.md`.
+- Reconciled the shared-hosting target architecture against current source: private R2, project-scoped D1 routing/releases/quota, immutable release keys, atomic active-release pointer, rollback, verified-hostname/TLS delivery, trusted-host contact routing, fail-closed quota and retry-safe cleanup.
+- Confirmed existing Pages publishing remains default while shared hosting is disabled. Preview Worker configuration is a placeholder; no real D1/R2 binding, Worker route, wildcard DNS/TLS or applied migration is claimed. Source and mock tests do not prove live infrastructure readiness.
+- Architecture/control review only; no runtime source, migration, D1/R2 resource, Worker, route, DNS, certificate, secret, paid resource or Production deployment changed.
+- **Last sequentially completed:** `WS-MICRO-185`; **next:** `WS-MICRO-186` — retrieve and follow the exact next requirement from the authoritative 271-step checklist; do not infer scope from the architecture review.
+
+
+## WS-MICRO-184 retention evidence refinement — 2026-12-29
+
+- Added `tests/contact-inbox-retention.test.js` covering accepted retention values (30/90/180/365), invalid values, per-project expired-message cleanup and the 90-day default. This closes the dedicated route-level retention regression gap noted in the earlier traceability audit.
+- Shared release retention tests also confirm archived releases are eligible after 30 days, failed/uploading releases after 24 hours, active releases are excluded, and cleanup locks/retries are safe.
+- Latest exact tested HEAD: `49cce5e35ae9a3e47183c82b06d8f16e317a692a`; GitHub Actions push run `52368047990` and PR run `52368059179` both SUCCESS; **1067/1067 tests passed**, Vite build and Chromium checks passed; push Preview smoke passed, PR Preview smoke skipped.
+- Updated acceptance record: `docs/STEP-184-BACKUP-CUSTOMER-DELETION-ACCEPTANCE.md`.
+
+## WS-MICRO-186 BLOCKED — 2026-12-29
+
+- Exact canonical requirement: **Keep shared hosting R2 path explicitly BLOCKED under strict ₹0 until owner approval.**
+- Do not provision or enable R2, create a bucket, bind a paid resource, or activate shared hosting. Existing shared-hosting implementation remains disabled; continue only safe documentation/source verification until explicit owner approval.
+- **Next active task:** WS-MICRO-186 (BLOCKED by explicit owner approval for any R2/shared-hosting activation). Do not skip it or silently treat it as DONE.
+
+
+## WS-MICRO-186 VERIFIED COMPLETE — 2026-12-29 (R2 path remains BLOCKED)
+
+- Acceptance record: `docs/STEP-186-SHARED-HOSTING-R2-STRICT-FREE-TIER-BLOCK-ACCEPTANCE.md`.
+- Root Pages `wrangler.jsonc` has no R2/SITE_ASSETS binding. The separate Worker config is only a placeholder template, has `workers_dev=false`, and `SHARED_HOSTING_ENABLED=false`. Shared publish API rejects requests with HTTP 404 and writes no R2 objects while disabled.
+- Added a regression guard that verifies the root config has no R2 binding, the template contains only the placeholder bucket name, and the feature flag remains false.
+- Exact tested HEAD: `4ed6b813c314c3cc682fa9d94e809d978e829e5b`; push run `52368419308` and PR run `52368430650` both SUCCESS; **1068/1068 regression tests passed**, Vite build and Chromium checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- No R2 bucket, binding, Worker route/deployment, DNS, certificate, migration, paid resource or Production change was created. **The R2 path remains BLOCKED until explicit owner approval**; completion means the block is verified, not that hosting was activated.
+- **Last sequentially completed:** `WS-MICRO-186`; **next:** `WS-MICRO-187` — verify external database/API configuration distinguishes public values from server secrets.
+
+
+## WS-MICRO-187 VERIFIED COMPLETE — 2026-12-29
+
+- Acceptance record: `docs/STEP-187-EXTERNAL-API-PUBLIC-SECRET-BOUNDARY-ACCEPTANCE.md`.
+- Public browser config returns only Supabase URL and publishable/anon key; JWT signing secret and service-role key remain server-only. Public REST configuration stores only an HTTPS base URL; private credentials must be held in a narrowly scoped server-side Worker secret.
+- Added `safeSupabasePublicKey`: accepts new `sb_publishable_` keys and legacy JWTs only when role is `anon`; rejects `sb_secret_`, legacy `service_role`, unknown roles, malformed and oversized values from Website Studio storage and public generated-site output.
+- Added tests for the public account config endpoint's exact response shape and secret omission, key validation, sanitizer and generated output.
+- Exact tested HEAD `bb976eb19ef68632f8285b70473bf7ffd44ff0b1`; push run `52368942475` and PR run `52368950079` both SUCCESS; **1074/1074 regression tests passed**, Vite build and Chromium checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- Synthetic sentinel values only; no real credentials, service-role key, Production config, customer data, paid service, DNS or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-187`; **next:** `WS-MICRO-188` — verify contact forms submit to the correct isolated Owner Inbox.
+
+
+## WS-MICRO-188 VERIFIED COMPLETE — 2026-12-29
+
+- Acceptance record: `docs/STEP-188-CONTACT-FORM-OWNER-INBOX-ROUTING-ACCEPTANCE.md`.
+- Shared Worker resolves verified hostname to project ID and overrides visitor-supplied projectId. Contact API requires activated Owner Inbox and a published/verified request Origin before rate-limit or message writes.
+- Added two-tenant spoofing regression: tenant A and B submit from their own verified hostnames while each deliberately supplies the other tenant's project ID; both messages are stored only under the hostname-derived tenant ID.
+- Exact tested HEAD `6758629b384aa85b07e727437c858710d87c0fee`; push run `52369316561` and PR run `52369326610` both SUCCESS; **1075/1075 regression tests passed**, Vite build and Chromium checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- Mock D1/Worker fixtures only; no live shared Worker/R2, Production D1, customer messages, paid resources, DNS or Nexus changes. Shared hosting remains blocked under Step 186.
+- **Last sequentially completed:** `WS-MICRO-188`; **next:** `WS-MICRO-189` — verify Inbox message privacy, per-message delete/export and retention.
+
+
+## WS-MICRO-189 VERIFIED COMPLETE — 2026-12-29
+
+- Acceptance record: `docs/STEP-189-OWNER-INBOX-PRIVACY-EXPORT-RETENTION-ACCEPTANCE.md`.
+- Owner Inbox list/delete operations require owner authentication and project-scoped queries. CSV export contains only Name, Email, Message and Received At; it paginates and uses CSV-cell safety escaping without exporting credentials or Website ID.
+- Inbox/contact failure logs use fixed messages rather than exception details; a sentinel regression proves private exception text is not logged. Retention UI now accurately states cleanup occurs on inbox refresh or retention save, not daily while shared hosting is inactive.
+- Exact tested HEAD `0383bdab64282fe4fe53270480555b8b9f82bc52`; push run `52369840252` and PR run `52369852280` both SUCCESS; **1080/1080 regression tests passed**, Vite build and Chromium checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- Isolated tests only; no live customer or Production D1 data. Scheduled daily retention remains unavailable while Step 186 shared hosting is blocked. No production, paid, DNS, R2 or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-189`; **next:** `WS-MICRO-190` — verify contact spam controls and abuse protection.
+
+
+## WS-MICRO-190 VERIFIED COMPLETE — 2026-12-29
+
+- Acceptance record: `docs/STEP-190-CONTACT-SPAM-ABUSE-PROTECTION-ACCEPTANCE.md`.
+- Honeypot submissions produce no DB writes; Origin must match a published/active verified domain; rate limit identity uses edge CF-Connecting-IP, ignores X-Forwarded-For, and hashes tenant ID + IP. Missing edge IP uses a shared fail-safe bucket.
+- Atomic per-project/per-IP UTC-hour counter enforces five messages; sixth returns 429. Counter storage failures fail closed with 503 and no message write.
+- Added regression tests for per-tenant/per-IP counter isolation and missing-edge-IP fail-safe. Existing tests cover spoofed XFF, honeypot, invalid Origin, hourly cap, atomic UPSERT and fail-closed storage.
+- Exact tested HEAD `93d53bdf2db9e1df2d3aedfec0254982b7e2705e`; push run `52535191286` and PR run `52535200762` both SUCCESS; **1082/1082 regression tests passed**, Vite build and Chromium checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- Mock D1 tests only; no Production/customer data, paid resources, DNS, R2 or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-190`; **next:** `WS-MICRO-191` — verify contact form accessibility and success/error feedback.
+
+
+## WS-MICRO-191 VERIFIED COMPLETE — 2026-12-29
+
+- Acceptance record: `docs/STEP-191-PREVIEW-PRODUCTION-D1-MIGRATION-SEPARATION-ACCEPTANCE.md`.
+- Wrangler has separate Production `acu-main-db` and Preview `acu-website-studio-preview-db` IDs. Preview provisioning uses a temporary Wrangler config targeting only Preview, checks identity mismatch before migration, verifies Preview migration records, and updates only the Pages Preview binding while checking Production ID remains unchanged.
+- Preview provisioning workflow is restricted to push on `website-studio-completion` and requires Cloudflare account/token secrets; current feature branch CI does not provision or mutate D1.
+- Added regression tests for separate IDs/names, Preview isolation flag, migration identity guards, temporary Preview-only config, workflow gating, and ordered unique migration versions.
+- Exact tested HEAD `2160b8097827cc513b10a14b20bcd14a5062291c`; push run `52535675906` and PR run `52535686481` both SUCCESS; **1086/1086 regression tests passed**, Vite build and Chromium checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- No Production D1 migration, schema/record write or binding change occurred. Production changes require a separately reviewed and explicitly approved operation. No paid resource, R2, DNS or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-191`; **next:** `WS-MICRO-192` — verify migration rollback and recovery procedures are documented and safely scoped.
+
+
+## WS-MICRO-192 VERIFIED COMPLETE — 2026-12-29
+
+- Acceptance record: `docs/STEP-192-PAGES-PREVIEW-ENVIRONMENT-ROUTING-ACCEPTANCE.md`.
+- Preview overrides root DB with dedicated Preview D1 and enables isolation only in Preview vars. Preview Access provisioner writes only Preview env vars and now requires/read-backs the exact Production D1 ID unchanged.
+- Middleware gates every `/api/` path; static assets remain available. Preview health/smoke accept the Pages hostname suffix; wildcard Access is guarded by owner allow + specific CI service-token policies, with bypass/broad Service Auth rejected.
+- Hardened `previewDatabaseIsolated` to reject Pages-suffix lookalike domains outside the genuine Pages hostname suffix. Added tests for branch/hash/PR aliases, lookalike suffixes, env overrides, all API paths, Access and exact Production/Preview D1 read-back.
+- Exact tested HEAD `f18b50267feb3d75d48a45b8b59cfbd147e7e08d`; push run `52536413149` and PR run `52536421295` both SUCCESS; **1095/1095 regression tests passed**, Vite build and Chromium checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- No manual Access provisioning or new Preview deployment was performed. No Production binding/D1/env/Access policy, DNS, secret, customer data, paid resource, R2 or Nexus change.
+- **Last sequentially completed:** `WS-MICRO-192`; **next:** `WS-MICRO-193` — verify multipage HTML/CSS/JS ZIP includes all required pages and assets.
+
+
+## WS-MICRO-193 VERIFIED COMPLETE — 2026-12-29
+
+- Acceptance record: `docs/STEP-193-MULTIPAGE-WEBSITE-ZIP-COMPLETENESS-ACCEPTANCE.md`.
+- ZIP builder adds every website page via `getWebsitePageFileName`; exported navigation uses matching relative hrefs. Archive includes sitemap/robots, editable HTML/CSS/JS source, README, optional React Vite starter and validated fonts, optional media-rights manifest. HTML includes embedded font CSS and generated media markup; export blocks private Owner Key/secret exposure.
+- Added `tests/website-multipage-zip-export.test.js` for page mapping, navigation, required ZIP entries, React source/font assets, media/font embedding and security/rights checks.
+- Exact tested HEAD `479bc6081d0b67af2a62148bb5b0515e764f6a53`; push run `52537239426` and PR run `52537251074` both SUCCESS; **1100/1100 regression tests passed**, Vite build and Chromium checks passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- ZIP extraction/local-open acceptance on desktop/Android remains a separate task and is not claimed complete. No Production, paid, DNS, customer-data or Nexus change.
+- **Last sequentially completed:** `WS-MICRO-193`; **next:** `WS-MICRO-194` — verify ZIP relative paths and local-open behavior on desktop Chrome.
+
+
+## WS-MICRO-194 VERIFIED COMPLETE — 2026-12-29
+
+- Acceptance record: `docs/STEP-194-DESKTOP-CHROME-ZIP-LOCAL-OPEN-ACCEPTANCE.md`.
+- Added `scripts/website-zip-local-open.browser.mjs`: builds/extracts a multipage ZIP using Website Studio's page filename/href helpers, opens extracted index.html through file:// in desktop Google Chrome for Testing, checks inline CSS, embedded image, JS execution, Home → About → Home relative navigation, and removes temp files.
+- CI installs Chrome for Testing and runs the local ZIP check. Exact tested HEAD `ee2ee07e7cd2d6475585bd00d7640836a0de74ab`; push run `52537990735` and PR run `52538002909` both SUCCESS; **1100/1100 regression tests passed**, Vite build, Chromium checks and desktop Chrome ZIP local-open passed. Push Preview smoke passed; PR Preview smoke skipped by workflow condition.
+- Automated CI desktop Chrome for Testing only; owner's personal computer not tested. Android remains Step 195. No Production, paid, customer-data, DNS or Nexus changes.
+- **Last sequentially completed:** `WS-MICRO-194`; **next:** `WS-MICRO-195` — verify ZIP extraction and local-open behavior on Android Chrome.
+
+
+## WS-MICRO-195 IN PROGRESS — 2026-12-29 (physical Android acceptance required)
+
+- Test procedure: `docs/STEP-195-ANDROID-CHROME-ZIP-LOCAL-OPEN-TEST-PROCEDURE.md`.
+- Desktop Chrome for Testing completed Step 194. Android Files/Downloads extraction and local-file navigation cannot be truthfully certified by desktop browser emulation; physical Android Chrome acceptance is required.
+- Exact user test: open Step 140 Preview URL `https://ws-micro-140-account-session.ai-creation-universe.pages.dev`, export a small two-page website ZIP, use Android Files → Downloads → ZIP → Extract, then open extracted `index.html` in Chrome and test Home → About → Home plus styling/image display. Do not open HTML from inside the ZIP viewer.
+- **Status remains IN PROGRESS** pending user-reported physical-device result. No production or paid resource change.
+- **Last sequentially completed:** `WS-MICRO-194`; **current:** `WS-MICRO-195` — physical Android Chrome extraction/local-open acceptance.

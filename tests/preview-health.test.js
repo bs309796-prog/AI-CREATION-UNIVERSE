@@ -55,3 +55,23 @@ test("Production health is not mislabeled as Preview", async () => {
   assert.equal(data.databaseAvailable, true);
   assert.equal(data.previewDatabaseIsolated, true);
 });
+
+
+test("Preview health response exposes only coarse readiness flags, never host or environment secrets", async () => {
+  const response = await onRequestGet({
+    request: new Request("https://private-tenant-host.ai-creation-universe.pages.dev/api/preview-health"),
+    env: {
+      DB: fakeDb,
+      PREVIEW_DB_ISOLATED: "true",
+      DATABASE_URL: "PRIVATE_DATABASE_URL_SENTINEL",
+      API_TOKEN: "PRIVATE_API_TOKEN_SENTINEL"
+    }
+  });
+  const body = await response.text();
+  assert.equal(response.status, 200);
+  assert.deepEqual(Object.keys(JSON.parse(body)).sort(), [
+    "databaseAvailable", "preview", "previewDatabaseIsolated", "success"
+  ]);
+  assert.doesNotMatch(body, /private-tenant-host|PRIVATE_DATABASE_URL_SENTINEL|PRIVATE_API_TOKEN_SENTINEL/);
+  assert.equal(response.headers.get("Cache-Control"), "no-store");
+});

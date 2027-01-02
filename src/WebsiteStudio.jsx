@@ -1,6 +1,7 @@
 import { getPlatformAuthHeaders } from "./platform-auth-client.js";
+import { createWebsiteProjectId, createWebsiteOwnerKey } from "./studio/website-project-identity.js";
 import { serializeWebsiteProjectBackup, parseWebsiteProjectBackup, MAX_WEBSITE_PROJECT_BACKUP_BYTES } from "./studio/website-project-backup.js";
-import { getOwnerCredential, hasOwnerCredential } from "./studio/owner-credential-vault.js";
+import { getOwnerCredential, hasOwnerCredential, setOwnerCredential } from "./studio/owner-credential-vault.js";
 import { normalizeCloudProjectDirectory, upsertCloudProjectDirectory } from "./studio/cloud-project-directory.js";
 import { verifyAndCacheOwnerCredential } from "./studio/owner-credential-session.js";
 import { loadCloudProjectWithSessionCredential } from "./studio/cloud-project-session-load.js";
@@ -12,6 +13,7 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import JSZip from "jszip";
 import { getContactSubmitUrl, safeLinkTarget } from "./studio/website-links.js";
 import { safePublishedUrl } from "./studio/website-urls.js";
+import { safeSupabasePublicKey } from "./studio/website-api-integrations.js";
 import { csvCell } from "./studio/csv.js";
 import { normalizeSectionDesign } from "./studio/section-design.js";
 import { normalizeWebsiteDesignTokens } from "./studio/design-tokens.js";
@@ -29,30 +31,22 @@ import { normalizeWebsiteLanguage, WEBSITE_LANGUAGES } from "./studio/website-la
 import { triggerBlobDownload } from "./studio/zip-download.js";
 import { normalizeWebsitePages, normalizeReusableComponents, WEBSITE_SECTION_TYPES, slugifyPortablePath as slugify, uniqueWebsitePageSlug as uniquePageSlug } from "./studio/website-normalization.js";
 import { getWebsitePageFileName, getWebsitePageHref, getWebsitePageSitemapPath } from "./studio/website-routing.js";
+import { buildOfflineWebsitePageHTML } from "./studio/offline-website-navigation.js";
 import { reorderSectionById } from "./studio/section-reorder.js";
 import { classifyWebsiteStudioFeedback, getWebsiteStudioRecoveryGuidance } from "./studio/feedback.js";
-import { restoreCurrentWebsite, persistCurrentWebsite, flushCurrentWebsiteBeforeSwitch, isValidLocalWebsiteProject, scheduleCurrentWebsiteAutosave, attachCurrentWebsiteFlush, appendLocalVersionSnapshot } from "./studio/website-autosave.js";
+import { restoreCurrentWebsite, persistCurrentWebsite, flushCurrentWebsiteBeforeSwitch, isValidLocalWebsiteProject, scheduleCurrentWebsiteAutosave, attachCurrentWebsiteFlush, appendLocalVersionSnapshot, stripOwnerKeyFromPersistedProject, stripOwnerKeysFromLocalVersionHistory } from "./studio/website-autosave.js";
 import { filterBlogPosts } from "./studio/blog-admin.js";
 import { prepareWebsiteZipImport, prepareWebsiteFolderImport } from "./studio/zip-import.js";
 import { prepareBlogPostPayload } from "./studio/blog-post-validation.js";
 import { filterStoreOrders, STORE_ORDER_FILTER_STATUSES, buildStoreOrdersCsv, buildStoreProductsCsv, filterStoreProducts, STORE_PRODUCT_FILTER_STATUSES, filterStoreCategories, buildStoreCategoriesCsv } from "./studio/store-admin.js";
 import { createWebsiteStudioDiagnostics, observeWebsiteStudioPerformance, buildWebsiteStudioDiagnosticReport, WEBSITE_STUDIO_PERFORMANCE_BUDGETS, getWebsiteStudioPerformanceBudgetStatus } from "./studio/performance-diagnostics.js";
+import { PROMPT_LIBRARY_STORAGE_KEY, PROMPT_HISTORY_RETENTION_OPTIONS, createEmptyPromptLibrary, normalizePromptLibrary, recordPromptHistoryEntry, setPromptHistoryEnabled, setPromptHistoryRetention, clearPromptHistory, saveReusablePrompt, removeReusablePrompt } from "./studio/prompt-library.js";
 
 const SECTION_TYPES = WEBSITE_SECTION_TYPES;
 
 const makeId = () => Math.random().toString(36).slice(2, 10);
-const makeProjectId = () => {
-  if (!globalThis.crypto?.randomUUID) throw new Error("Secure ID generation is unavailable in this browser.");
-  return globalThis.crypto.randomUUID();
-};
-const makeOwnerKey = () => {
-  if (!globalThis.crypto?.getRandomValues) throw new Error("Secure key generation is unavailable in this browser.");
-  const bytes = new Uint8Array(32);
-  globalThis.crypto.getRandomValues(bytes);
-  let binary = "";
-  bytes.forEach(byte => { binary += String.fromCharCode(byte); });
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-};
+const makeProjectId = createWebsiteProjectId;
+const makeOwnerKey = createWebsiteOwnerKey;
 
 function renderBlogInlinePreview(source) {
   const value = String(source || "");
@@ -459,9 +453,7 @@ function normalizeWebsite(input, identityFallback = null) {
     integrations: {
       supabase: {
         url: safePublicHttpsOrigin(input.integrations?.supabase?.url),
-        anonKey: typeof input.integrations?.supabase?.anonKey === "string"
-          ? input.integrations.supabase.anonKey.trim().slice(0, 1200)
-          : ""
+        anonKey: safeSupabasePublicKey(input.integrations?.supabase?.anonKey)
       },
       rest: { baseUrl: safePublicHttpsBase(input.integrations?.rest?.baseUrl) }
     },
@@ -769,13 +761,15 @@ function sanitizePreviewCustomHTML(source) {
       .replace(/<script\b[^>]*>[\s\S]*?(?:<\/script\s*>|$)/gi, "")
       .replace(/<iframe\b[^>]*>[\s\S]*?<\/iframe\s*>/gi, "")
       .replace(/<(object|embed)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
-      .replace(/<(?:object|embed)\b[^>]*\/?>/gi, "")
+      .replace(/<(?:object|embed|base)\b[^>]*\/?>/gi, "")
+      .replace(/<meta\b[^>]*\bhttp-equiv\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)[^>]*>/gi, "")
       .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
       .replace(/\s+(srcdoc|formaction|action|method|target)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-      .replace(/(?:href|src)\s*=\s*(["'])\s*(?:javascript:|data:text\/html|vbscript:|file:)[\s\S]*?\1/gi, "");
+      .replace(/href\s*=\s*(["'])\s*(?:javascript:|data:|vbscript:|file:|blob:)[\s\S]*?\1/gi, "")
+      .replace(/(?:src|xlink:href)\s*=\s*(["'])\s*(?:javascript:|data:text\/html|vbscript:|file:)[\s\S]*?\1/gi, "");
   }
   const parsed = new DOMParser().parseFromString(html, "text/html");
-  parsed.querySelectorAll("script, iframe, object, embed").forEach(node => node.remove());
+  parsed.querySelectorAll("script, iframe, object, embed, base, meta[http-equiv]").forEach(node => node.remove());
   parsed.querySelectorAll("form").forEach(form => {
     form.removeAttribute("action");
     form.removeAttribute("method");
@@ -790,7 +784,8 @@ function sanitizePreviewCustomHTML(source) {
       const name = attribute.name.toLowerCase();
       const value = attribute.value.trim();
       if (name.startsWith("on") || name === "srcdoc" || name === "formaction" ||
-          ((name === "href" || name === "src" || name === "xlink:href") && /^(?:javascript:|data:text\/html|vbscript:|file:)/i.test(value))) {
+          (name === "href" && /^(?:javascript:|data:|vbscript:|file:|blob:)/i.test(value)) ||
+          ((name === "src" || name === "xlink:href") && /^(?:javascript:|data:text\/html|vbscript:|file:)/i.test(value))) {
         node.removeAttribute(attribute.name);
       }
     }
@@ -1072,15 +1067,14 @@ function makePageHTML(website, page, canonicalOverride = "", publishContext = {}
   const isPreviewDocument = !["publish", "export"].includes(publishContext.mode);
   const theme = website.theme || {};
   const customCode = website.customCode || {};
-  const rawCustomHTML = typeof customCode.html === "string" ? customCode.html : "";
+  const rawCustomHTML = typeof page.customHTML === "string" && page.customHTML ? page.customHTML : (typeof customCode.html === "string" ? customCode.html : "");
   const customHTML = isPreviewDocument ? sanitizePreviewCustomHTML(rawCustomHTML) : rawCustomHTML;
-  const customCSS = typeof customCode.css === "string" ? customCode.css : "";
+  const customCSS = `${typeof customCode.css === "string" ? customCode.css : ""}
+${typeof page.customCSS === "string" ? page.customCSS : ""}`;
   const customJS = !isPreviewDocument && typeof customCode.js === "string" ? customCode.js : "";
   const customFontCSS = buildCustomFontFaceCSS(website.customFonts);
   const supabaseUrl = safePublicHttpsOrigin(website.integrations?.supabase?.url);
-  const supabaseAnonKey = typeof website.integrations?.supabase?.anonKey === "string"
-    ? website.integrations.supabase.anonKey.trim()
-    : "";
+  const supabaseAnonKey = safeSupabasePublicKey(website.integrations?.supabase?.anonKey);
   const supabaseBootstrap = !isPreviewDocument && supabaseUrl && supabaseAnonKey
     ? `<script>window.acuSupabaseReady=import("https://esm.sh/@supabase/supabase-js@2").then(({createClient})=>{window.acuSupabase=createClient(${safeScriptJSON(supabaseUrl)},${safeScriptJSON(supabaseAnonKey)});return window.acuSupabase;}).catch(error=>{console.error("Supabase integration could not initialize:",error);throw error;});</script>`
     : "";
@@ -1176,7 +1170,13 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
     if (isPreviewDocument) {
       return `<a href="#acu-preview-${escapeHTML(p.id)}" data-acu-preview-page="${escapeHTML(p.id)}">${escapeHTML(p.title)}</a>`;
     }
-    // Keep published/exported navigation targets identical to the ZIP filenames.
+    // Exported ZIP navigation stays inside the current document so Android file/content
+    // URI providers do not need to grant access to sibling HTML files.
+    if (publishContext.mode === "export") {
+      const targetSlug = slugify(p.slug);
+      return `<a href="#acu-page-${escapeHTML(targetSlug)}" data-acu-offline-page="${escapeHTML(targetSlug)}">${escapeHTML(p.title)}</a>`;
+    }
+    // Published navigation targets remain ordinary page URLs.
     const targetHref = getWebsitePageHref(p.slug);
     return `<a href="${escapeHTML(targetHref)}">${escapeHTML(p.title)}</a>`;
   }).join("");
@@ -1294,7 +1294,7 @@ document.querySelectorAll("[data-acu-auth-form]").forEach(form=>{
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-${isPreviewDocument ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https: data:; img-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'">` : ""}
+${isPreviewDocument ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline' https: data:; img-src 'self' https: data: blob:; font-src 'self' https: data:; connect-src 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'">` : ""}
 <title>${escapeHTML(pageSeoTitle)}</title>
 <meta name="description" content="${escapeHTML(pageSeoDescription)}">
 
@@ -1474,6 +1474,7 @@ export default function WebsiteStudio({ onBack }) {
   const [diagnosticsNotice, setDiagnosticsNotice] = useState("");
   const diagnosticsRef = useRef(null);
   const localAutosaveFailureNotifiedRef = useRef(false);
+  const legacyOwnerKeyMigratedRef = useRef(false);
   const editorMountedAtRef = useRef(globalThis.performance?.now?.() ?? Date.now());
   if (!diagnosticsRef.current) diagnosticsRef.current = createWebsiteStudioDiagnostics();
   useEffect(() => {
@@ -1506,7 +1507,13 @@ export default function WebsiteStudio({ onBack }) {
     () => window.localStorage,
     normalizeWebsite,
     starterWebsite,
-    error => console.warn("Could not restore the current Website Studio project:", error?.message || error)
+    error => console.warn("Could not restore the current Website Studio project:", error?.message || error),
+    (projectId, ownerKey) => {
+      try {
+        setOwnerCredential(projectId, ownerKey);
+        legacyOwnerKeyMigratedRef.current = true;
+      } catch { /* Invalid legacy credentials are discarded and must be re-verified. */ }
+    }
   ));
   const currentWebsiteRef = useRef(website);
   currentWebsiteRef.current = website;
@@ -1546,15 +1553,34 @@ export default function WebsiteStudio({ onBack }) {
   const [collapsedLayerPageIds, setCollapsedLayerPageIds] = useState([]);
   const [reusableComponentName, setReusableComponentName] = useState("");
   const [prompt, setPrompt] = useState("");
+  const [promptLibrary, setPromptLibrary] = useState(createEmptyPromptLibrary);
+  const [promptLibraryLoaded, setPromptLibraryLoaded] = useState(false);
+  const [promptLibraryNotice, setPromptLibraryNotice] = useState("");
+  const [reusablePromptName, setReusablePromptName] = useState("");
+  const [showPromptLibrary, setShowPromptLibrary] = useState(false);
   const [loading, setLoading] = useState(false);
+  const generationAbortControllerRef = useRef(null);
   const [generationError, setGenerationError] = useState("");
   const [lastGenerationMode, setLastGenerationMode] = useState("");
+  const [lastGenerationSelection, setLastGenerationSelection] = useState(null);
+  const [pendingAIRevision, setPendingAIRevision] = useState(null);
   const [message, setMessageText] = useState("");
   const [messageSeverity, setMessageSeverity] = useState("info");
   const setMessage = (nextMessage, severity) => {
     setMessageText(nextMessage);
     setMessageSeverity(severity || classifyWebsiteStudioFeedback(nextMessage));
   };
+  useEffect(() => {
+    if (website?.projectId && website?.ownerKey) {
+      try { setOwnerCredential(website.projectId, website.ownerKey); }
+      catch { /* Invalid credentials are never persisted or regenerated. */ }
+    }
+  }, [website?.projectId, website?.ownerKey]);
+  useEffect(() => {
+    if (!legacyOwnerKeyMigratedRef.current) return;
+    legacyOwnerKeyMigratedRef.current = false;
+    setMessage("A legacy Owner Key was moved into this browser session and removed from device storage. Download a Private JSON Backup before closing this session.");
+  }, []);
   const [device, setDevice] = useState("desktop");
   const [imageStatus, setImageStatus] = useState("");
   const [showSEO, setShowSEO] = useState(false);
@@ -1625,6 +1651,9 @@ export default function WebsiteStudio({ onBack }) {
   const [sharedReleaseLoading, setSharedReleaseLoading] = useState(false);
   const [qualityReport, setQualityReport] = useState([]);
   const [showQualityReport, setShowQualityReport] = useState(false);
+  const [aiQualityFindings, setAIQualityFindings] = useState([]);
+  const [showAIQualityReview, setShowAIQualityReview] = useState(false);
+  const [pendingQualityFix, setPendingQualityFix] = useState(null);
   const [publishedUrl, setPublishedUrl] = useState(website.publishedUrl || "");
   const [customDomainInput, setCustomDomainInput] = useState("");
   const [customDomainResult, setCustomDomainResult] = useState(website.customDomain || null);
@@ -1914,8 +1943,8 @@ export default function WebsiteStudio({ onBack }) {
     }
   }, [cloudProjects]);
 
-  // Keep the current project (including its stable Website ID and private Owner Key)
-  // on this device so a reload or route remount does not silently create a new identity.
+  // Keep project content and its stable Website ID on this device. The private
+  // Owner Key is stripped by persistCurrentWebsite and stays in the memory-only vault.
   useEffect(() => scheduleCurrentWebsiteAutosave(
     window.setTimeout.bind(window),
     window.clearTimeout.bind(window),
@@ -1967,6 +1996,34 @@ export default function WebsiteStudio({ onBack }) {
       probe.onerror = null;
     };
   }, [activeSection?.id, activeSection?.heroBackgroundImage, activeSection?.image]);
+
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(PROMPT_LIBRARY_STORAGE_KEY);
+      setPromptLibrary(normalizePromptLibrary(stored ? JSON.parse(stored) : null));
+    } catch {
+      setPromptLibrary(createEmptyPromptLibrary());
+      setPromptLibraryNotice("Local prompt storage is unavailable. Prompts will remain only in this open session.");
+    }
+    setPromptLibraryLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!promptLibraryLoaded) return;
+    try {
+      window.localStorage.setItem(PROMPT_LIBRARY_STORAGE_KEY, JSON.stringify(normalizePromptLibrary(promptLibrary)));
+    } catch {
+      setPromptLibraryNotice("Could not save the prompt library on this device. Your current prompt remains in the editor.");
+    }
+  }, [promptLibrary, promptLibraryLoaded]);
+
+  const trackPromptHistory = (mode, value = prompt) => {
+    const text = String(value || "").trim();
+    if (!text) return;
+    setPromptLibrary(current => current.historyEnabled
+      ? recordPromptHistoryEntry(current, { id: makeId(), text, mode, now: Date.now() })
+      : current);
+  };
 
   const updateWebsite = (changes) => setWebsite(current => ({ ...current, ...changes }));
 
@@ -2695,17 +2752,30 @@ export default function WebsiteStudio({ onBack }) {
     setMessage(`${reordered.movedSection.title || reordered.movedSection.type} moved to position ${targetIndex + 1} of ${reordered.sections.length}.`);
   };
 
-  const generateWebsite = async () => {
+  const cancelGeneration = () => {
+    generationAbortControllerRef.current?.abort();
+  };
+
+  const generationErrorMessage = (error, fallback) =>
+    error?.name === "AbortError"
+      ? "Generation cancelled. You can retry the same request."
+      : (error?.message || fallback);
+
+    const generateWebsite = async () => {
+    trackPromptHistory("website");
     if (!prompt.trim()) return setMessage("पहले अपनी website का idea लिखें।");
     setLastGenerationMode("website");
     setGenerationError("");
     setLoading(true);
+    const controller = new AbortController();
+    generationAbortControllerRef.current = controller;
     setMessage("AI आपकी पूरी वेबसाइट बना रहा है...");
     try {
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(await getPlatformAuthHeaders()) },
-        body: JSON.stringify({ prompt: prompt.trim(), mode: "fullWebsite" })
+        body: JSON.stringify({ prompt: prompt.trim(), mode: "fullWebsite" }),
+        signal: controller.signal
       });
       const contentType = response.headers.get("content-type") || "";
       const data = contentType.includes("application/json")
@@ -2736,63 +2806,76 @@ export default function WebsiteStudio({ onBack }) {
       setGenerationError("");
       setMessage("AI Website successfully generated!" + (data.usage?.creditUsed ? " Daily limit पूरी होने पर 1 credit इस्तेमाल हुआ; शेष credits: " + data.usage.creditsRemaining + "." : ""));
     } catch (error) {
-      const errorMessage = error.message || "AI generation failed. Please try again.";
+      const errorMessage = generationErrorMessage(error, "AI generation failed. Please try again.");
       setGenerationError(errorMessage);
       setMessage(errorMessage);
     } finally {
+      if (generationAbortControllerRef.current === controller) generationAbortControllerRef.current = null;
       setLoading(false);
     }
   };
 
-  const reviseWebsiteWithAI = async () => {
+  const createAIRevisionPayload = current => ({
+    name: current.name,
+    theme: current.theme,
+    seo: current.seo,
+    customFontNames: (current.customFonts || []).map(font => font.name),
+    pages: current.pages.map(page => ({
+      id: page.id,
+      title: page.title,
+      slug: page.slug,
+      seoTitle: page.seoTitle || "",
+      seoDescription: page.seoDescription || "",
+      socialImageUrl: page.socialImageUrl || "",
+      noIndex: page.noIndex === true,
+      sections: page.sections.map(section => ({
+        id: section.id,
+        type: section.type,
+        title: String(section.title || "").slice(0, 150),
+        subtitle: String(section.subtitle || "").slice(0, 500),
+        content: String(section.content || "").slice(0, 3000),
+        buttonText: String(section.buttonText || "").slice(0, 80),
+        buttonUrl: String(section.buttonUrl || "").slice(0, 2048),
+        image: /^https:\/\//i.test(section.image || "") ? section.image : "",
+        iconImage: /^https:\/\//i.test(section.iconImage || "") ? section.iconImage : "",
+        heroBackgroundImage: /^https:\/\//i.test(section.heroBackgroundImage || "") ? section.heroBackgroundImage : "",
+        hasLocalImage: String(section.image || "").startsWith("data:image/"),
+        hasLocalHeroBackgroundImage: String(section.heroBackgroundImage || "").startsWith("data:image/"),
+        hasLocalIconImage: String(section.iconImage || "").startsWith("data:image/"),
+        imageAlt: String(section.imageAlt || "").slice(0, 300),
+        backgroundColor: section.backgroundColor || "",
+        textColor: section.textColor || "",
+        textAlign: section.textAlign || "center",
+        paddingY: section.paddingY,
+        cornerRadius: section.cornerRadius,
+        shadow: section.shadow,
+        heroOverlayOpacity: section.heroOverlayOpacity,
+        heroBackgroundPosition: section.heroBackgroundPosition,
+        items: Array.isArray(section.items) ? section.items.slice(0, 12).map(item => String(item).slice(0, 300)) : []
+      }))
+    }))
+  });
+
+    const reviseWebsiteWithAI = async () => {
+    trackPromptHistory("revision");
     if (!prompt.trim()) return setMessage("पहले बताइए कि मौजूदा वेबसाइट में क्या बदलाव चाहिए।");
     if (!website.pages?.length) return setMessage("AI editing के लिए पहले एक वेबसाइट बनाइए।");
     setLastGenerationMode("revise");
     setGenerationError("");
     setLoading(true);
+    const controller = new AbortController();
+    generationAbortControllerRef.current = controller;
     setMessage("AI आपकी मौजूदा वेबसाइट में बताए गए बदलाव कर रहा है...");
     try {
-      const revisionWebsite = {
-        name: website.name,
-        theme: website.theme,
-        seo: website.seo,
-        customFontNames: (website.customFonts || []).map(font => font.name),
-        pages: website.pages.map(page => ({
-          id: page.id,
-          title: page.title,
-          slug: page.slug,
-          seoTitle: page.seoTitle || "",
-          seoDescription: page.seoDescription || "",
-          sections: page.sections.map(section => ({
-            id: section.id,
-            type: section.type,
-            title: String(section.title || "").slice(0, 150),
-            subtitle: String(section.subtitle || "").slice(0, 500),
-            content: String(section.content || "").slice(0, 3000),
-            buttonText: String(section.buttonText || "").slice(0, 80),
-            buttonUrl: String(section.buttonUrl || "").slice(0, 2048),
-            image: /^https:\/\//i.test(section.image || "") ? section.image : "",
-            iconImage: /^https:\/\//i.test(section.iconImage || "") ? section.iconImage : "",
-            heroBackgroundImage: /^https:\/\//i.test(section.heroBackgroundImage || "") ? section.heroBackgroundImage : "",
-            hasLocalImage: String(section.image || "").startsWith("data:image/"),
-            hasLocalHeroBackgroundImage: String(section.heroBackgroundImage || "").startsWith("data:image/"),
-            hasLocalIconImage: String(section.iconImage || "").startsWith("data:image/"),
-            imageAlt: String(section.imageAlt || "").slice(0, 300),
-            backgroundColor: section.backgroundColor || "",
-            textColor: section.textColor || "",
-            textAlign: section.textAlign || "center",
-            paddingY: section.paddingY,
-            items: Array.isArray(section.items) ? section.items.slice(0, 12).map(item => String(item).slice(0, 300)) : []
-          }))
-        }))
-      };
+      const revisionWebsite = createAIRevisionPayload(currentWebsiteRef.current);
       if (JSON.stringify(revisionWebsite).length > 40000) {
         throw new Error("यह वेबसाइट AI Update के लिए बहुत बड़ी है। बदलाव को छोटा करें या कुछ content कम करके फिर कोशिश करें।");
       }
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(await getPlatformAuthHeaders()) },
-        body: JSON.stringify({ prompt: prompt.trim(), mode: "reviseWebsite", website: revisionWebsite })
+        body: JSON.stringify({ prompt: prompt.trim(), mode: "reviseWebsite", website: revisionWebsite }),
+        signal: controller.signal
       });
       const contentType = response.headers.get("content-type") || "";
       const data = contentType.includes("application/json") ? await response.json() : null;
@@ -2809,9 +2892,10 @@ export default function WebsiteStudio({ onBack }) {
       const revisedPages = data.website.pages.map((page, pageIndex) => {
         const previousPage = current.pages.find(item => item.id === page.id) ||
           current.pages.find(item => item.slug === page.slug) ||
-          (pageIndex === 0 ? current.pages[0] : null);
+          current.pages[pageIndex] ||
+          null;
         const claimedSectionIds = new Set();
-        const revisedSections = page.sections.map(section => {
+        const revisedSections = page.sections.map((section, sectionIndex) => {
           const sectionTitle = String(section.title || "").trim().toLowerCase();
           let previousSection = previousPage?.sections?.find(item =>
             item.id === section.id && !claimedSectionIds.has(item.id)
@@ -2822,6 +2906,10 @@ export default function WebsiteStudio({ onBack }) {
               item.type === section.type &&
               String(item.title || "").trim().toLowerCase() === sectionTitle
             );
+          }
+          if (!previousSection) {
+            const indexedSection = previousPage?.sections?.[sectionIndex];
+            if (indexedSection && !claimedSectionIds.has(indexedSection.id)) previousSection = indexedSection;
           }
           if (previousSection?.id) claimedSectionIds.add(previousSection.id);
           const removeSectionImage = section.removeImage === true ||
@@ -2872,25 +2960,143 @@ export default function WebsiteStudio({ onBack }) {
       setGenerationError("");
       setMessage("AI ने आपकी मौजूदा वेबसाइट में बदलाव लागू कर दिए हैं। बाकी content और project identity सुरक्षित रखी गई है।" + (data.usage?.creditUsed ? " Daily limit पूरी होने पर 1 credit इस्तेमाल हुआ; शेष credits: " + data.usage.creditsRemaining + "." : ""));
     } catch (error) {
-      const errorMessage = error.message || "AI website revision failed. Please try again.";
+      const errorMessage = generationErrorMessage(error, "AI website revision failed. Please try again.");
       setGenerationError(errorMessage);
       setMessage(errorMessage);
     } finally {
+      if (generationAbortControllerRef.current === controller) generationAbortControllerRef.current = null;
       setLoading(false);
     }
   };
 
-  const generateCodeWebsite = async () => {
+    const reviseSelectedWithAI = async (scope, target = null) => {
+    trackPromptHistory("selection");
+    if (!prompt.trim()) return setMessage("पहले बताइए कि चुने हुए page या section में क्या बदलाव चाहिए।");
+    const current = currentWebsiteRef.current;
+    const pageId = target?.pageId || activePageId;
+    const selectedPage = current.pages.find(page => page.id === pageId) || current.pages[0];
+    if (!selectedPage) return setMessage("AI editing के लिए पहले एक वेबसाइट बनाइए।");
+    const sectionId = target?.sectionId || activeSectionId;
+    const selectedSection = scope === "section"
+      ? selectedPage.sections.find(section => section.id === sectionId)
+      : null;
+    if (scope === "section" && !selectedSection) {
+      return setMessage("पहले Layers या page editor में एक section चुनिए।");
+    }
+
+    const selection = { scope, pageId: selectedPage.id, ...(scope === "section" ? { sectionId: selectedSection.id } : {}) };
+    setLastGenerationMode(scope === "section" ? "selection-section" : "selection-page");
+    setLastGenerationSelection(selection);
+    setPendingAIRevision(null);
+    setGenerationError("");
+    setLoading(true);
+    const controller = new AbortController();
+    generationAbortControllerRef.current = controller;
+    setMessage(scope === "section"
+      ? "AI चुने हुए section के लिए बदलाव तैयार कर रहा है..."
+      : "AI चुने हुए page के लिए बदलाव तैयार कर रहा है...");
+    try {
+      const revisionWebsite = createAIRevisionPayload(current);
+      if (JSON.stringify(revisionWebsite).length > 40000) {
+        throw new Error("यह वेबसाइट AI Update के लिए बहुत बड़ी है। बदलाव को छोटा करें या कुछ content कम करके फिर कोशिश करें।");
+      }
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(await getPlatformAuthHeaders()) },
+        body: JSON.stringify({
+          prompt: prompt.trim(),
+          mode: "reviseSelection",
+          website: revisionWebsite,
+          selection
+        }),
+        signal: controller.signal
+      });
+      const contentType = response.headers.get("content-type") || "";
+      const data = contentType.includes("application/json") ? await response.json() : null;
+      if (!data) {
+        throw new Error(response.ok
+          ? "AI server returned an unexpected response. Please try again."
+          : `AI server request failed (HTTP ${response.status}).`);
+      }
+      if (!response.ok || !data.success || data.mode !== "reviseSelection" || !data.patch?.value) {
+        throw new Error(data.error || `Selected AI edit failed (HTTP ${response.status}).`);
+      }
+      if (data.patch.scope !== scope || data.patch.pageId !== selection.pageId ||
+          (scope === "section" && data.patch.sectionId !== selection.sectionId)) {
+        throw new Error("AI returned a patch for a different selection. Nothing was applied.");
+      }
+      const before = scope === "section" ? selectedSection : selectedPage;
+      setPendingAIRevision({
+        scope,
+        pageId: selection.pageId,
+        sectionId: selection.sectionId || null,
+        before: JSON.parse(JSON.stringify(before)),
+        after: JSON.parse(JSON.stringify(data.patch.value))
+      });
+      setGenerationError("");
+      setMessage("AI suggestion ready. Review the differences below; nothing has been applied yet.");
+    } catch (error) {
+      const errorMessage = generationErrorMessage(error, "Selected AI edit failed. Please try again.");
+      setGenerationError(errorMessage);
+      setMessage(errorMessage);
+    } finally {
+      if (generationAbortControllerRef.current === controller) generationAbortControllerRef.current = null;
+      setLoading(false);
+    }
+  };
+
+  const applyPendingAIRevision = () => {
+    if (!pendingAIRevision) return;
+    const current = currentWebsiteRef.current;
+    let pageFound = false;
+    let sectionFound = pendingAIRevision.scope !== "section";
+    const pages = current.pages.map(page => {
+      if (page.id !== pendingAIRevision.pageId) return page;
+      pageFound = true;
+      if (pendingAIRevision.scope === "page") {
+        return { ...page, ...pendingAIRevision.after, id: page.id };
+      }
+      const sections = page.sections.map(section => {
+        if (section.id !== pendingAIRevision.sectionId) return section;
+        sectionFound = true;
+        return { ...section, ...pendingAIRevision.after, id: section.id };
+      });
+      return { ...page, sections };
+    });
+    if (!pageFound || !sectionFound) {
+      setPendingAIRevision(null);
+      setMessage("The selected page or section changed before confirmation. Review the current website and try again.", "warning");
+      return;
+    }
+    const revised = normalizeWebsite({ ...current, pages }, current);
+    replaceWebsiteAndResetHistory(revised);
+    setActivePageId(pendingAIRevision.pageId);
+    if (pendingAIRevision.scope === "section") setActiveSectionId(pendingAIRevision.sectionId);
+    setPendingAIRevision(null);
+    setGenerationError("");
+    setMessage("AI changes applied after your confirmation.");
+  };
+
+  const discardPendingAIRevision = () => {
+    setPendingAIRevision(null);
+    setMessage("AI suggestion discarded. Your website was not changed.");
+  };
+
+    const generateCodeWebsite = async () => {
+    trackPromptHistory("code");
     if (!prompt.trim()) return setMessage("पहले अपनी website का idea लिखें।");
     setLastGenerationMode("code");
     setGenerationError("");
     setLoading(true);
+    const controller = new AbortController();
+    generationAbortControllerRef.current = controller;
     setMessage("AI HTML, CSS, JavaScript और React source तैयार कर रहा है...");
     try {
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(await getPlatformAuthHeaders()) },
-        body: JSON.stringify({ prompt: prompt.trim(), mode: "fullCode" })
+        body: JSON.stringify({ prompt: prompt.trim(), mode: "fullCode" }),
+        signal: controller.signal
       });
       const contentType = response.headers.get("content-type") || "";
       const data = contentType.includes("application/json") ? await response.json() : null;
@@ -2909,12 +3115,13 @@ export default function WebsiteStudio({ onBack }) {
       setShowCode(true);
       setPreviewMode("rendered");
       setGenerationError("");
-      setMessage("AI ने HTML, CSS, JavaScript और React source तैयार कर दिया है। Preview जाँचें और ZIP export करें।" + (data.usage?.creditUsed ? " Daily limit पूरी होने पर 1 credit इस्तेमाल हुआ; शेष credits: " + data.usage.creditsRemaining + "." : ""));
+      setMessage("AI ने HTML, CSS, JavaScript और React source तैयार कर दिया है। Preview में HTML/CSS और सुरक्षित assets देखें; custom JavaScript, forms और API/auth calls preview में बंद हैं। React JSX अलग Vite starter source के रूप में export होता है।" + (data.usage?.creditUsed ? " Daily limit पूरी होने पर 1 credit इस्तेमाल हुआ; शेष credits: " + data.usage.creditsRemaining + "." : ""));
     } catch (error) {
-      const errorMessage = error.message || "AI code generation failed. Please try again.";
+      const errorMessage = generationErrorMessage(error, "AI code generation failed. Please try again.");
       setGenerationError(errorMessage);
       setMessage(errorMessage);
     } finally {
+      if (generationAbortControllerRef.current === controller) generationAbortControllerRef.current = null;
       setLoading(false);
     }
   };
@@ -3076,6 +3283,112 @@ export default function WebsiteStudio({ onBack }) {
       setOwnerKeyVisible(true);
       setMessage("Copy unavailable. Owner Key को manually copy करें और सुरक्षित रखें।");
     }
+  };
+
+    const requestAIQualityReview = async () => {
+    trackPromptHistory("quality", "Review this website for safe, specific SEO, clarity and accessibility improvements.");
+    const current = currentWebsiteRef.current;
+    if (!current.pages?.length) return setMessage("AI quality review के लिए पहले एक website बनाइए।");
+    setLoading(true);
+    setGenerationError("");
+    setPendingQualityFix(null);
+    setAIQualityFindings([]);
+    setShowAIQualityReview(true);
+    const controller = new AbortController();
+    generationAbortControllerRef.current = controller;
+    setMessage("AI आपकी website के SEO और accessibility सुधारों की समीक्षा कर रहा है...");
+    try {
+      const revisionWebsite = createAIRevisionPayload(current);
+      if (JSON.stringify(revisionWebsite).length > 40000) {
+        throw new Error("यह website AI review के लिए बहुत बड़ी है। पहले कुछ content कम करके फिर कोशिश करें।");
+      }
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(await getPlatformAuthHeaders()) },
+        body: JSON.stringify({
+          prompt: "Review this website for safe, specific SEO, clarity and accessibility improvements.",
+          mode: "qualityReview",
+          website: revisionWebsite
+        }),
+        signal: controller.signal
+      });
+      const contentType = response.headers.get("content-type") || "";
+      const data = contentType.includes("application/json") ? await response.json() : null;
+      if (!data) throw new Error(response.ok ? "AI review returned an unexpected response." : `AI review failed (HTTP ${response.status}).`);
+      if (!response.ok || !data.success || data.mode !== "qualityReview" || !Array.isArray(data.findings)) {
+        throw new Error(data.error || `AI quality review failed (HTTP ${response.status}).`);
+      }
+      const pageFields = new Set(["seoTitle", "seoDescription"]);
+      const sectionFields = new Set(["title", "subtitle", "content", "buttonText", "imageAlt"]);
+      const safeFindings = data.findings.slice(0, 20).flatMap((finding, index) => {
+        const page = current.pages.find(item => item.id === finding.pageId);
+        const allowed = finding.scope === "page" ? pageFields : finding.scope === "section" ? sectionFields : null;
+        if (!page || !allowed?.has(finding.field)) return [];
+        const target = finding.scope === "page" ? page : page.sections.find(item => item.id === finding.sectionId);
+        if (!target || (target[finding.field] || "") !== finding.currentValue ||
+            typeof finding.suggestedValue !== "string" || !finding.suggestedValue.trim() ||
+            finding.suggestedValue === finding.currentValue) return [];
+        return [{
+          ...finding,
+          id: `${finding.scope}:${finding.pageId}:${finding.sectionId || ""}:${finding.field}:${index}`
+        }];
+      });
+      setAIQualityFindings(safeFindings);
+      setMessage(safeFindings.length
+        ? `AI review तैयार है: ${safeFindings.length} safe suggestion(s). किसी भी बदलाव को लागू करने से पहले आपकी पुष्टि जरूरी है।`
+        : "AI review पूरा हुआ। कोई सुरक्षित text सुधार सुझाव नहीं मिला।");
+    } catch (error) {
+      const errorMessage = generationErrorMessage(error, "AI quality review failed. Your website was not changed.");
+      setGenerationError(errorMessage);
+      setMessage(errorMessage);
+    } finally {
+      if (generationAbortControllerRef.current === controller) generationAbortControllerRef.current = null;
+      setLoading(false);
+    }
+  };
+
+  const applyPendingQualityFix = () => {
+    if (!pendingQualityFix) return;
+    const pageFields = new Set(["seoTitle", "seoDescription"]);
+    const sectionFields = new Set(["title", "subtitle", "content", "buttonText", "imageAlt"]);
+    const allowed = pendingQualityFix.scope === "page" ? pageFields : sectionFields;
+    if (!allowed.has(pendingQualityFix.field) || typeof pendingQualityFix.suggestedValue !== "string") {
+      setPendingQualityFix(null);
+      setMessage("यह AI सुझाव सुरक्षित रूप से लागू नहीं किया जा सकता। Website में कोई बदलाव नहीं हुआ।", "warning");
+      return;
+    }
+    const current = currentWebsiteRef.current;
+    let targetFound = false;
+    const pages = current.pages.map(page => {
+      if (page.id !== pendingQualityFix.pageId) return page;
+      if (pendingQualityFix.scope === "page") {
+        if ((page[pendingQualityFix.field] || "") !== pendingQualityFix.currentValue) return page;
+        targetFound = true;
+        return { ...page, [pendingQualityFix.field]: pendingQualityFix.suggestedValue };
+      }
+      const sections = page.sections.map(section => {
+        if (section.id !== pendingQualityFix.sectionId) return section;
+        if ((section[pendingQualityFix.field] || "") !== pendingQualityFix.currentValue) return section;
+        targetFound = true;
+        return { ...section, [pendingQualityFix.field]: pendingQualityFix.suggestedValue };
+      });
+      return { ...page, sections };
+    });
+    if (!targetFound) {
+      setPendingQualityFix(null);
+      setMessage("Website इस सुझाव के बाद बदल चुकी है। पुराना सुझाव लागू नहीं किया गया।", "warning");
+      return;
+    }
+    const revised = normalizeWebsite({ ...current, pages }, current);
+    updateWebsite(revised);
+    setAIQualityFindings(items => items.filter(item => item.id !== pendingQualityFix.id));
+    setPendingQualityFix(null);
+    setMessage("आपकी पुष्टि के बाद चुना हुआ AI quality सुधार लागू कर दिया गया।");
+  };
+
+  const discardPendingQualityFix = () => {
+    setPendingQualityFix(null);
+    setMessage("AI quality suggestion छोड़ दिया गया। Website में कोई बदलाव नहीं हुआ।");
   };
 
   const runWebsiteAudit = () => {
@@ -3697,6 +4010,7 @@ export default function WebsiteStudio({ onBack }) {
         customDomain: null,
         sharedDomain: null
       };
+      setOwnerCredential(duplicate.projectId, duplicate.ownerKey);
       const duplicateName = `${projectName.trim() || "Website Project"} Copy`.slice(0, 80);
       const data = await cloudProjectAction("save", {
         projectName: duplicateName,
@@ -3715,24 +4029,105 @@ export default function WebsiteStudio({ onBack }) {
     }
   };
 
-  const downloadPrivateBackup = () => {
-    const blob = new Blob([serializeWebsiteProjectBackup(website)], { type: "application/json" });
-    triggerBlobDownload(blob, `${slugify(website.name)}-PRIVATE-project-backup.json`, {
-      documentRef: document,
-      urlApi: URL,
-      schedule: window.setTimeout.bind(window),
-      revokeDelayMs: 60000
-    });
-    setMessage("Private backup downloaded. इसमें Owner Key है—इसे public website/ZIP में upload न करें।");
+  const getPrivateBackupProject = () => {
+    const ownerKey = getOwnerCredential(website.projectId) || website.ownerKey || "";
+    if (!/^[A-Za-z0-9_-]{40,64}$/.test(ownerKey)) {
+      throw new Error("Verify this Website's original Owner Key before exporting its private recovery backup.");
+    }
+    return { ...website, ownerKey };
   };
+
+  const downloadPrivateBackup = () => {
+    try {
+      const blob = new Blob([serializeWebsiteProjectBackup(getPrivateBackupProject())], { type: "application/json" });
+      triggerBlobDownload(blob, `${slugify(website.name)}-PRIVATE-project-backup.json`, {
+        documentRef: document,
+        urlApi: URL,
+        schedule: window.setTimeout.bind(window),
+        revokeDelayMs: 60000
+      });
+      setMessage("Private backup downloaded. इसमें Owner Key है—इसे public website/ZIP में upload न करें।");
+    } catch (error) {
+      setMessage(error.message || "Verify the original Owner Key before downloading a private backup.");
+    }
+  };
+
+  const sanitizeLocalProjectMap = source => {
+    const safe = {};
+    let migrated = false;
+    for (const [name, project] of Object.entries(source || {})) {
+      if (project?.ownerKey && project?.projectId) {
+        try { setOwnerCredential(project.projectId, project.ownerKey); }
+        catch { /* Invalid legacy credentials are discarded. */ }
+        migrated = true;
+      }
+      const clean = stripOwnerKeyFromPersistedProject(project);
+      if (clean !== project) migrated = true;
+      Object.defineProperty(safe, name, { value: clean, enumerable: true, configurable: true, writable: true });
+    }
+    return { safe, migrated };
+  };
+
+  const sanitizeLocalHistory = history => {
+    const source = Array.isArray(history) ? history : [];
+    for (const entry of source) {
+      if (entry?.project?.ownerKey && entry.project.projectId) {
+        try { setOwnerCredential(entry.project.projectId, entry.project.ownerKey); }
+        catch { /* Invalid legacy credentials are discarded. */ }
+      }
+    }
+    return stripOwnerKeysFromLocalVersionHistory(source);
+  };
+
+  // One-time migration removes credentials written by older builds from all
+  // device-persistent project and history records while retaining valid keys
+  // only in the module-scoped session vault for this browser session.
+  useEffect(() => {
+    let migrated = false;
+    try {
+      const rawProjects = localStorage.getItem("acu-website-projects");
+      if (rawProjects) {
+        const parsed = JSON.parse(rawProjects);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          const { safe, migrated: projectMigration } = sanitizeLocalProjectMap(parsed);
+          if (projectMigration) {
+            localStorage.setItem("acu-website-projects", JSON.stringify(safe));
+            migrated = true;
+          }
+        }
+      }
+      for (let index = 0; index < localStorage.length; index += 1) {
+        const key = localStorage.key(index);
+        if (!key?.startsWith("acu-website-history-")) continue;
+        const rawHistory = localStorage.getItem(key);
+        if (!rawHistory) continue;
+        const parsedHistory = JSON.parse(rawHistory);
+        if (!Array.isArray(parsedHistory)) continue;
+        const safeHistory = sanitizeLocalHistory(parsedHistory);
+        if (JSON.stringify(safeHistory) !== JSON.stringify(parsedHistory)) {
+          localStorage.setItem(key, JSON.stringify(safeHistory));
+          migrated = true;
+        }
+      }
+    } catch (error) {
+      console.warn("Could not complete the legacy local Owner Key migration:", error?.message || error);
+    }
+    if (migrated) {
+      setMessage("Legacy Owner Keys were moved into this browser session and removed from device storage. Download Private JSON Backup before closing this session.");
+    }
+  }, []);
 
   const refreshSavedProjects = () => {
     try {
       const raw = localStorage.getItem("acu-website-projects");
-      const saved = raw ? JSON.parse(raw) : {};
-      const entries = saved && typeof saved === "object" && !Array.isArray(saved)
-        ? Object.entries(saved).map(([name, project]) => ({ name, project }))
-        : [];
+      const parsed = raw ? JSON.parse(raw) : {};
+      const source = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+      const { safe, migrated } = sanitizeLocalProjectMap(source);
+      if (migrated) {
+        localStorage.setItem("acu-website-projects", JSON.stringify(safe));
+        setMessage("Legacy Owner Keys were moved to this browser session and removed from device storage. Download Private JSON Backup before closing this session.");
+      }
+      const entries = Object.entries(safe).map(([name, project]) => ({ name, project }));
       setSavedProjects(entries.sort((a, b) => a.name.localeCompare(b.name)));
     } catch {
       setSavedProjects([]);
@@ -3777,13 +4172,16 @@ export default function WebsiteStudio({ onBack }) {
     const nextName = window.prompt("Enter a new project name:", name)?.trim().slice(0, 80);
     if (!nextName || nextName === name) return;
     try {
-      const saved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      const parsedSaved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      const { safe: saved } = sanitizeLocalProjectMap(parsedSaved);
       if (Object.prototype.hasOwnProperty.call(saved, nextName)) return setMessage("A project with that name already exists.");
       const oldHistoryKey = `acu-website-history-${slugify(name)}`;
       const newHistoryKey = `acu-website-history-${slugify(nextName)}`;
-      const oldHistory = localStorage.getItem(oldHistoryKey);
-      // Copy history before committing the project-list rename. If storage is
-      // full, the original project and its history remain available unchanged.
+      const oldHistoryRaw = localStorage.getItem(oldHistoryKey);
+      const oldHistory = oldHistoryRaw
+        ? JSON.stringify(sanitizeLocalHistory(JSON.parse(oldHistoryRaw)))
+        : "";
+      // Copy sanitized history before committing the project-list rename.
       if (oldHistory) localStorage.setItem(newHistoryKey, oldHistory);
       Object.defineProperty(saved, nextName, { value: saved[name], enumerable: true, configurable: true, writable: true });
       delete saved[name];
@@ -3806,7 +4204,8 @@ export default function WebsiteStudio({ onBack }) {
 
   const duplicateSavedProject = (name) => {
     try {
-      const saved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      const parsedSaved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      const { safe: saved } = sanitizeLocalProjectMap(parsedSaved);
       const original = saved[name];
       if (!original) return;
       let nextName = `${name} Copy`.slice(0, 80);
@@ -3824,10 +4223,11 @@ export default function WebsiteStudio({ onBack }) {
         customDomain: null,
         sharedDomain: null
       }, website);
-      Object.defineProperty(saved, nextName, { value: duplicate, enumerable: true, configurable: true, writable: true });
+      setOwnerCredential(duplicate.projectId, duplicate.ownerKey);
+      Object.defineProperty(saved, nextName, { value: stripOwnerKeyFromPersistedProject(duplicate), enumerable: true, configurable: true, writable: true });
       localStorage.setItem("acu-website-projects", JSON.stringify(saved));
       refreshSavedProjects();
-      setMessage(`Created local copy "${nextName}". Save it to Cloud separately if needed.`);
+      setMessage(`Created local copy "${nextName}". Its new Owner Key is only in this browser session; open it and download a Private JSON Backup before closing.`);
     } catch {
       setMessage("Could not duplicate the local project. Device storage may be full.");
     }
@@ -3836,7 +4236,8 @@ export default function WebsiteStudio({ onBack }) {
   const deleteSavedProject = (name) => {
     if (!window.confirm(`Delete the local saved copy "${name}"? This does not delete its cloud copy or published website.`)) return;
     try {
-      const saved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      const parsedSaved = JSON.parse(localStorage.getItem("acu-website-projects") || "{}");
+      const { safe: saved } = sanitizeLocalProjectMap(parsedSaved);
       delete saved[name];
       localStorage.setItem("acu-website-projects", JSON.stringify(saved));
       let historyCleanupWarning = "";
@@ -3862,9 +4263,15 @@ export default function WebsiteStudio({ onBack }) {
           Number.isSafeInteger(entry.version) && entry.version > 0 &&
           entry.project && typeof entry.project === "object" && !Array.isArray(entry.project))
         : [];
-      setVersionHistory(validHistory.slice(-5).reverse());
+      const safeHistory = sanitizeLocalHistory(validHistory);
+      if (Array.isArray(history) && JSON.stringify(safeHistory) !== JSON.stringify(history)) {
+        localStorage.setItem(historyKey, JSON.stringify(safeHistory));
+      }
+      setVersionHistory(safeHistory.slice(-5).reverse());
       if (!Array.isArray(history) || validHistory.length !== history.length) {
         setMessage("Some damaged local version-history entries were skipped. Your current project was not changed.");
+      } else if (safeHistory.some((entry, index) => JSON.stringify(entry) !== JSON.stringify(validHistory[index]))) {
+        setMessage("Legacy Owner Keys were moved to this browser session and removed from local version history. Download a Private JSON Backup before closing.");
       }
     } catch {
       setVersionHistory([]);
@@ -3904,10 +4311,11 @@ export default function WebsiteStudio({ onBack }) {
     try {
       const key = "acu-website-projects";
       const raw = localStorage.getItem(key);
-      const saved = raw ? JSON.parse(raw) : {};
-      if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
+      const parsedSaved = raw ? JSON.parse(raw) : {};
+      if (!parsedSaved || typeof parsedSaved !== "object" || Array.isArray(parsedSaved)) {
         throw new Error("Saved project list is invalid.");
       }
+      const { safe: saved } = sanitizeLocalProjectMap(parsedSaved);
       const alreadyExists = Object.prototype.hasOwnProperty.call(saved, name);
       if (alreadyExists && !window.confirm(`A project named "${name}" already exists. Overwrite its saved version?`)) {
         diagnosticsRef.current?.record("project_save", { area: "projects", outcome: "cancelled", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
@@ -3915,7 +4323,7 @@ export default function WebsiteStudio({ onBack }) {
       }
       const previousVersion = alreadyExists ? saved[name] : website;
       Object.defineProperty(saved, name, {
-        value: website,
+        value: stripOwnerKeyFromPersistedProject(website),
         enumerable: true,
         configurable: true,
         writable: true
@@ -3926,7 +4334,7 @@ export default function WebsiteStudio({ onBack }) {
       try {
         const historyKey = `acu-website-history-${slugify(name)}`;
         const rawHistory = localStorage.getItem(historyKey);
-        const history = rawHistory ? JSON.parse(rawHistory) : [];
+        const history = sanitizeLocalHistory(rawHistory ? JSON.parse(rawHistory) : []);
         const appended = appendLocalVersionSnapshot(history, previousVersion, new Date().toISOString());
         localStorage.setItem(historyKey, JSON.stringify(appended.history));
         historyMessage = appended.skippedCount
@@ -3941,7 +4349,8 @@ export default function WebsiteStudio({ onBack }) {
       diagnosticsRef.current?.record("project_save", { area: "projects", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage((alreadyExists
         ? "Existing project updated on this device. It is not cloud-synced."
-        : "New project saved on this device. It is not cloud-synced.") + historyMessage);
+        : "New project saved on this device. It is not cloud-synced.") +
+        " The Owner Key stays only in this browser session; download a Private JSON Backup before closing." + historyMessage);
     } catch (error) {
       diagnosticsRef.current?.record("project_save", { area: "projects", outcome: "error", reasonCode: error?.name === "QuotaExceededError" ? "quota" : "unknown", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage(error?.name === "QuotaExceededError"
@@ -3998,7 +4407,7 @@ export default function WebsiteStudio({ onBack }) {
   const downloadProjectJSON = () => {
     const startedAt = globalThis.performance?.now?.() ?? Date.now();
     try {
-      const blob = new Blob([serializeWebsiteProjectBackup(website)], { type: "application/json" });
+      const blob = new Blob([serializeWebsiteProjectBackup(getPrivateBackupProject())], { type: "application/json" });
       triggerBlobDownload(blob, `${slugify(website.name)}-PRIVATE-project-backup.json`, {
         documentRef: document,
         urlApi: URL,
@@ -4007,9 +4416,9 @@ export default function WebsiteStudio({ onBack }) {
       });
       diagnosticsRef.current?.record("website_export", { area: "export", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
       setMessage("Private JSON backup exported. इसमें Owner Key है—इसे public website/ZIP या किसी के साथ share न करें।");
-    } catch {
+    } catch (error) {
       diagnosticsRef.current?.record("website_export", { area: "export", outcome: "error", reasonCode: "unknown", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
-      setMessage("JSON backup export failed. Check available device storage and try again.");
+      setMessage(error.message || "JSON backup export failed. Check available device storage and try again.");
     }
   };
 
@@ -4165,7 +4574,7 @@ export default function WebsiteStudio({ onBack }) {
         description: imported.description || `Welcome to ${imported.name}.`,
         language: imported.language
       },
-      customCode: {
+      customCode: imported.pages ? { html: "", css: "", js: "", react: "" } : {
         html: imported.html,
         css: imported.css,
         js: "",
@@ -4174,7 +4583,16 @@ export default function WebsiteStudio({ onBack }) {
       mediaLibraryAssets: restoredMedia.mediaLibraryAssets,
       mediaMetadata: restoredMedia.mediaMetadata,
       importedMediaRightsManifest: normalizeImportedMediaRightsManifest(imported.mediaRightsManifest),
-      pages: [{
+      pages: imported.pages?.length ? imported.pages.map((page, index) => ({
+        id: makeId(),
+        title: page.title,
+        slug: index === 0 ? "index" : page.slug,
+        seoTitle: page.title,
+        seoDescription: index === 0 ? imported.description : "",
+        customHTML: page.html,
+        customCSS: page.css || imported.css,
+        sections: []
+      })) : [{
         id: makeId(),
         title: "Home",
         slug: "index",
@@ -4200,7 +4618,7 @@ export default function WebsiteStudio({ onBack }) {
       ? ` MEDIA-RIGHTS.txt: safely restored ${restoredMedia.restoredCount} exact asset-ID match(es) from ${restoredMedia.manifestRecordCount} record(s); ${restoredMedia.unmatchedCount} unmatched record(s) remain retained for manual review. No name-based or approximate matching was used.`
       : "";
     diagnosticsRef.current?.record("website_import", { area: "import", outcome: "success", durationMs: (globalThis.performance?.now?.() ?? Date.now()) - startedAt });
-    setMessage(`${sourceLabel} imported as a new project. ${imported.importedAssetCount} local asset(s) were embedded.${rightsManifestNotice} ${imported.warnings.join(" ")}`);
+    setMessage(`${sourceLabel} imported as a new project with ${imported.pages?.length || 1} page(s). ${imported.importedAssetCount} local asset(s) were embedded.${rightsManifestNotice} ${imported.warnings.join(" ")}`);
   };
 
   const importExistingWebsiteZip = async event => {
@@ -4255,9 +4673,14 @@ export default function WebsiteStudio({ onBack }) {
         return;
       }
       const zip = new JSZip();
-      zip.file(getWebsitePageFileName(website.pages[0].slug), makePageHTML(website, website.pages[0], "", { mode: "export" }));
-      website.pages.slice(1).forEach(page => {
-        zip.file(getWebsitePageFileName(page.slug), makePageHTML(website, page, "", { mode: "export" }));
+      const offlinePages = website.pages.map(page => ({
+        slug: slugify(page.slug),
+        title: page.seoTitle?.trim() || page.title || website.name,
+        html: makePageHTML(website, page, "", { mode: "export" })
+      }));
+      offlinePages.forEach(page => {
+        const offlineHTML = buildOfflineWebsitePageHTML(page.html, offlinePages, page.slug);
+        zip.file(getWebsitePageFileName(page.slug), offlineHTML);
       });
       const activeSharedDomain = website.sharedDomain?.status === "verified" &&
         website.sharedDomain?.tlsStatus === "active" && website.sharedDomain?.isPrimary &&
@@ -4301,16 +4724,32 @@ export default function WebsiteStudio({ onBack }) {
           private: true,
           type: "module",
           scripts: { dev: "vite", build: "vite build", preview: "vite preview" },
-          dependencies: { "@vitejs/plugin-react": "^4.3.4", vite: "^6.0.5", react: "^19.0.0", "react-dom": "^19.0.0" },
-          devDependencies: {}
+          dependencies: { react: "^19.0.0", "react-dom": "^19.0.0" },
+          devDependencies: { "@vitejs/plugin-react": "^4.3.4", vite: "^6.0.5" }
         }, null, 2));
         zip.file("react-source/vite.config.js",
           'import { defineConfig } from "vite";\nimport react from "@vitejs/plugin-react";\nexport default defineConfig({ plugins: [react()] });\n'
         );
+        zip.file("react-source/README.md",
+          "# React website source\\n\\n" +
+          "Standalone Vite + React project.\\n\\n" +
+          "## Requirements\\n\\nNode.js 20 or newer (LTS recommended) and npm.\\n\\n" +
+          "## Install and run\\n\\nRun these commands in this folder:\\n\\n" +
+          "```sh\\nnpm install\\nnpm run dev\\n```\\n\\n" +
+          "Open the local URL printed by Vite. Edit src/App.jsx to customize your website.\\n\\n" +
+          "## Production build\\n\\n```sh\\nnpm run build\\nnpm run preview\\n```\\n\\n" +
+          "The optimized production files are written to dist/.\\n"
+        ); 
         zip.file("react-source/README.txt",
-          "React source starter. Install Node.js, run npm install, then npm run dev. Edit src/App.jsx to customize your React website.\n"
-        );
-      }
+          "# React website source\\n\\n" +
+          "Standalone Vite + React project.\\n\\n" +
+          "## Requirements\\n\\nNode.js 20 or newer (LTS recommended) and npm.\\n\\n" +
+          "## Install and run\\n\\nRun these commands in this folder:\\n\\n" +
+          "```sh\\nnpm install\\nnpm run dev\\n```\\n\\n" +
+          "Open the local URL printed by Vite. Edit src/App.jsx to customize your website.\\n\\n" +
+          "## Production build\\n\\n```sh\\nnpm run build\\nnpm run preview\\n```\\n\\n" +
+          "The optimized production files are written to dist/.\\n"
+        );      }
 
       const mediaRightsManifest = buildExportedMediaRightsManifest(collectWebsiteMediaAssets(website), website.importedMediaRightsManifest);
       if (mediaRightsManifest) zip.file("MEDIA-RIGHTS.txt", mediaRightsManifest);
@@ -4866,6 +5305,7 @@ export default function WebsiteStudio({ onBack }) {
         <button style={{ ...buttonStyle, background: "#0f766e", color: "#fff" }} onClick={publishWebsite} disabled={cloudLoading}>{cloudLoading ? "Publishing..." : "Publish / Update Website"}</button>
         {website.hostingProvider === "shared" && <button style={buttonStyle} onClick={loadSharedReleases} disabled={sharedReleaseLoading || cloudLoading}>{sharedReleaseLoading ? "Loading releases..." : "Shared Release History"}</button>}
         <button style={buttonStyle} onClick={runWebsiteAudit}>Pre-publish Quality Check</button>
+        <button type="button" style={buttonStyle} onClick={requestAIQualityReview} disabled={loading || !website.pages?.length}>{loading ? "Reviewing..." : "AI Quality & Accessibility Review"}</button>
         <input ref={importRef} type="file" accept=".json,application/json" hidden onChange={event => { importProject(event); importProjectButtonRef.current?.focus({ preventScroll: true }); }} onCancel={() => { recordWebsiteImportCancelled(); importProjectButtonRef.current?.focus({ preventScroll: true }); }} />
         <input ref={existingHtmlImportRef} type="file" accept=".html,.htm,text/html" hidden onChange={event => { importExistingHTML(event); importHtmlButtonRef.current?.focus({ preventScroll: true }); }} onCancel={() => { recordWebsiteImportCancelled(); importHtmlButtonRef.current?.focus({ preventScroll: true }); }} />
         <input ref={existingZipImportRef} type="file" accept=".zip,application/zip" hidden onChange={event => { importExistingWebsiteZip(event); importZipButtonRef.current?.focus({ preventScroll: true }); }} onCancel={() => { recordWebsiteImportCancelled(); importZipButtonRef.current?.focus({ preventScroll: true }); }} />
@@ -4972,6 +5412,30 @@ export default function WebsiteStudio({ onBack }) {
           </div>
         ))}
       </div>}
+      {showAIQualityReview && <section className="studio-panel" aria-label="AI quality and accessibility suggestions" style={{ marginBottom: 14 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+          <h3 style={{ margin: 0 }}>AI Quality &amp; Accessibility Review</h3>
+          <button type="button" style={buttonStyle} onClick={() => { setShowAIQualityReview(false); setPendingQualityFix(null); }}>Close</button>
+        </div>
+        <p style={{ fontSize: 13 }}>AI suggestions are limited to safe text fields. URLs, code, styles, forms, IDs and account settings cannot be changed by this repair flow. Review every suggestion before applying it.</p>
+        {aiQualityFindings.length ? aiQualityFindings.map(item => <article key={item.id} style={{ marginTop: 9, padding: 10, border: "1px solid #64748b", borderRadius: 8 }}>
+          <strong>{String(item.severity || "low").toUpperCase()} · {item.scope === "page" ? "Page" : "Section"} · {item.field}</strong>
+          <p style={{ margin: "5px 0" }}>{item.reason}</p>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 8 }}>
+            <div><strong>Current</strong><pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: 12, margin: "4px 0" }}>{item.currentValue || "(empty)"}</pre></div>
+            <div><strong>Suggestion</strong><pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: 12, margin: "4px 0" }}>{item.suggestedValue}</pre></div>
+          </div>
+          <button type="button" style={buttonStyle} onClick={() => setPendingQualityFix(item)}>Review &amp; choose this fix</button>
+        </article>) : <p role="status" aria-live="polite" style={{ marginTop: 10 }}>No safe AI text suggestions are currently available.</p>}
+        {pendingQualityFix && <div role="group" aria-label="Confirm selected AI quality repair" style={{ marginTop: 12, padding: 12, border: "2px solid #0f766e", borderRadius: 9 }}>
+          <strong>Confirm this repair?</strong>
+          <p style={{ fontSize: 13 }}>Only <strong>{pendingQualityFix.field}</strong> will change. Your other page, section, design and account settings remain untouched.</p>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button type="button" style={{ ...buttonStyle, background: "#0f766e", color: "#fff" }} onClick={applyPendingQualityFix}>Confirm &amp; Apply Fix</button>
+            <button type="button" style={buttonStyle} onClick={discardPendingQualityFix}>Cancel / Discard</button>
+          </div>
+        </div>}
+      </section>}
       {publishedUrl && <div className="studio-panel" style={{ marginBottom: 14 }}>
         <p style={{ margin: "0 0 12px", overflowWrap: "anywhere" }}>Published website: <a href={publishedUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#7dd3fc" }}>{publishedUrl}</a></p>
         {website.hostingProvider === "shared" ? (
@@ -5045,7 +5509,7 @@ export default function WebsiteStudio({ onBack }) {
           <h3 style={{ margin: 0 }}>My Saved Projects</h3>
           <button style={buttonStyle} onClick={() => setShowProjects(false)}>Close</button>
         </div>
-        <p style={{ fontSize: 13 }}>These are saved on this device. Each project can also be saved to Cloud using its private Owner Key.</p>
+        <p style={{ fontSize: 13 }}>These are saved on this device. Owner Keys are kept only in this browser session, never in local storage; download a Private JSON Backup before closing. Each project can also be saved to Cloud after its original Owner Key is verified.</p>
         {savedProjects.length ? savedProjects.map(entry => (
           <div key={entry.name} style={{ padding: 10, marginTop: 8, border: "1px solid #64748b", borderRadius: 9 }}>
             <strong>{entry.name}</strong>
@@ -5325,7 +5789,7 @@ export default function WebsiteStudio({ onBack }) {
           <button style={buttonStyle} onClick={saveOwnerInboxRetention}
             disabled={!inboxActivated || inboxLoading}>Save Retention</button>
         </div>
-        <p style={{ fontSize: 12, opacity: 0.8 }}>Expired messages are removed automatically every day. You can export messages before their retention period ends.</p>
+        <p style={{ fontSize: 12, opacity: 0.8 }}>Expired messages are removed when the inbox is refreshed or retention is saved. Daily scheduled cleanup requires the shared-hosting Worker, which is not active in the current free-tier setup. You can export messages before their retention period ends.</p>
         <p style={{ fontSize: 12, color: "#fbbf24" }}>महत्वपूर्ण: Owner Key खोने पर Inbox access वापस पाना संभव नहीं हो सकता। इसे private रखें। Cloud Save या Inbox activation के लिए D1 migration और binding सही होना जरूरी है।</p>
         {inboxMessages.length > 0 ? <>{inboxMessages.map(item => (
           <div key={item.id} style={{ marginTop: 10, padding: 12, border: "1px solid #64748b", borderRadius: 8 }}>
@@ -5365,24 +5829,103 @@ export default function WebsiteStudio({ onBack }) {
             onChange={e => { setPrompt(e.target.value); setGenerationError(""); }}
             placeholder="Describe your website. Example: Create a modern gaming website with Home, About, Services, Gallery and Contact pages..." />
           <small style={{ display: "block", textAlign: "right", opacity: .75 }}>{prompt.length.toLocaleString()} / 5,000 characters</small>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
+            <button type="button" style={buttonStyle} onClick={() => setShowPromptLibrary(value => !value)} aria-expanded={showPromptLibrary}>Prompt History &amp; Reusable Prompts</button>
+          </div>
+          {showPromptLibrary && <section aria-label="Prompt history and reusable prompts" style={{ marginTop: 10, padding: 12, border: "1px solid #64748b", borderRadius: 9 }}>
+            <h4 style={{ margin: "0 0 8px" }}>Privacy &amp; Retention</h4>
+            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
+              <input type="checkbox" checked={promptLibrary.historyEnabled} onChange={event => setPromptLibrary(current => setPromptHistoryEnabled(current, event.target.checked))} />
+              Save prompt history on this device (opt-in)
+            </label>
+            <p style={{ fontSize: 12, margin: "6px 0" }}>History is off by default. When enabled, prompt text, mode and date are saved in this browser only; they are not uploaded to ACU servers. Turning it off clears saved history. Do not put passwords, API keys or customer secrets in prompts.</p>
+            <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+              <label htmlFor="ws-prompt-retention" style={{ fontSize: 13 }}>History retention</label>
+              <select id="ws-prompt-retention" style={{ ...inputStyle, width: 130, margin: 0 }} value={promptLibrary.retentionDays} disabled={!promptLibrary.historyEnabled}
+                onChange={event => setPromptLibrary(current => setPromptHistoryRetention(current, event.target.value))}>
+                {PROMPT_HISTORY_RETENTION_OPTIONS.map(days => <option key={days} value={days}>{days} days</option>)}
+              </select>
+              <button type="button" style={buttonStyle} disabled={!promptLibrary.history.length} onClick={() => setPromptLibrary(current => clearPromptHistory(current))}>Clear History</button>
+            </div>
+            <h4 style={{ margin: "14px 0 6px" }}>Recent Prompts ({promptLibrary.history.length})</h4>
+            {promptLibrary.history.length ? promptLibrary.history.map(item => <div key={item.id} style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", padding: 7, borderTop: "1px solid #64748b" }}>
+              <div style={{ minWidth: 0, flex: "1 1 220px" }}><strong style={{ fontSize: 12 }}>{item.mode}</strong><p style={{ margin: "3px 0", fontSize: 12, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{item.text}</p><small>{new Date(item.createdAt).toLocaleString()}</small></div>
+              <button type="button" style={buttonStyle} onClick={() => setPrompt(item.text)}>Use prompt</button>
+            </div>) : <p style={{ fontSize: 12 }}>No saved prompt history. Turn on the opt-in above to record future prompts.</p>}
+            <divider />
+            <h4 style={{ margin: "10px 0 6px" }}>Save a Reusable Prompt</h4>
+            <input aria-label="Reusable prompt name" style={inputStyle} maxLength={60} value={reusablePromptName} onChange={event => setReusablePromptName(event.target.value)} placeholder="Name this reusable prompt" />
+            <button type="button" style={buttonStyle} disabled={!prompt.trim() || !reusablePromptName.trim() || promptLibrary.reusablePrompts.length >= 20}
+              onClick={() => {
+                const next = saveReusablePrompt(promptLibrary, { id: makeId(), name: reusablePromptName, text: prompt, now: Date.now() });
+                if (next.reusablePrompts.length === promptLibrary.reusablePrompts.length) {
+                  setPromptLibraryNotice("Reusable prompt needs a name and text; the library limit is 20.");
+                  return;
+                }
+                setPromptLibrary(next);
+                setReusablePromptName("");
+                setPromptLibraryNotice("Reusable prompt saved on this device.");
+              }}>Save Current Prompt</button>
+            <h4 style={{ margin: "14px 0 6px" }}>Reusable Prompts ({promptLibrary.reusablePrompts.length}/20)</h4>
+            <p style={{ fontSize: 12, margin: "0 0 6px" }}>Reusable prompts are saved only when you press Save Current Prompt and remain until you delete them.</p>
+            {promptLibrary.reusablePrompts.length ? promptLibrary.reusablePrompts.map(item => <div key={item.id} style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", padding: 7, borderTop: "1px solid #64748b" }}>
+              <div style={{ minWidth: 0, flex: "1 1 220px" }}><strong style={{ fontSize: 13 }}>{item.name}</strong><p style={{ margin: "3px 0", fontSize: 12, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{item.text}</p></div>
+              <div style={{ display: "flex", gap: 6 }}><button type="button" style={buttonStyle} onClick={() => setPrompt(item.text)}>Use</button><button type="button" style={buttonStyle} onClick={() => setPromptLibrary(current => removeReusablePrompt(current, item.id))}>Delete</button></div>
+            </div>) : <p style={{ fontSize: 12 }}>No reusable prompts saved yet.</p>}
+            <p role="status" aria-live="polite" style={{ fontSize: 12, marginBottom: 0 }}>{promptLibraryNotice}</p>
+          </section>}
           <button disabled={loading} style={{ ...buttonStyle, background: "#6c5ce7", color: "#fff", width: "100%", opacity: loading ? .6 : 1 }}
             onClick={generateWebsite}>{loading ? "Generating..." : "✨ Generate Full Website with AI"}</button>
           <button disabled={loading} style={{ ...buttonStyle, width: "100%", marginTop: 8, opacity: loading ? .6 : 1 }}
             onClick={reviseWebsiteWithAI}>{loading ? "Updating..." : "✏️ Update Existing Website with AI"}</button>
           <small style={{ display: "block", marginTop: 4 }}>ऊपर बदलाव लिखें — जैसे नया section जोड़ें, रंग बदलें, Home page सुधारें या Contact page अपडेट करें। AI मौजूदा वेबसाइट को बदलेगा, नई वेबसाइट शुरू नहीं करेगा।</small>
-          <button disabled={loading} style={{ ...buttonStyle, width: "100%", marginTop: 8, opacity: loading ? .6 : 1 }}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 8, marginTop: 8 }}>
+            <button type="button" disabled={loading || !website.pages?.length} style={{ ...buttonStyle, width: "100%", opacity: loading ? .6 : 1 }}
+              onClick={() => reviseSelectedWithAI("page", { pageId: activePageId })}>✏️ AI Edit Selected Page</button>
+            <button type="button" disabled={loading || !website.pages?.length || !activeSectionId} style={{ ...buttonStyle, width: "100%", opacity: loading || !activeSectionId ? .55 : 1 }}
+              onClick={() => reviseSelectedWithAI("section", { pageId: activePageId, sectionId: activeSectionId })}>✏️ AI Edit Selected Section</button>
+          </div>
+          <small style={{ display: "block", marginTop: 4 }}>पहले Pages Manager में page और Layers &amp; Structure में section चुनें। AI सुझाव पहले दिखाएगा; आपकी पुष्टि के बिना वेबसाइट नहीं बदलेगा।</small>
+          {pendingAIRevision && <section aria-label="Review selected AI changes" style={{ marginTop: 12, padding: 12, border: "1px solid #0f766e", borderRadius: 10, background: "#f0fdfa", color: "#111827" }}>
+            <h4 style={{ margin: "0 0 6px" }}>Review AI Changes — {pendingAIRevision.scope === "page" ? "Selected Page" : "Selected Section"}</h4>
+            <p style={{ margin: "0 0 10px", fontSize: 13 }}>नीचे बदलाव देखें। अभी तक आपकी वेबसाइट में कुछ लागू नहीं हुआ है।</p>
+            {Object.keys({ ...pendingAIRevision.before, ...pendingAIRevision.after }).filter(key =>
+              JSON.stringify(pendingAIRevision.before[key]) !== JSON.stringify(pendingAIRevision.after[key])
+            ).map(key => <details key={key} style={{ margin: "8px 0", padding: 8, background: "#fff", borderRadius: 6 }}>
+              <summary><strong>{key}</strong> — changed</summary>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 8, marginTop: 8 }}>
+                <div><strong>Before</strong><pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: 11, maxHeight: 220, overflow: "auto" }}>{JSON.stringify(pendingAIRevision.before[key] ?? null, null, 2)}</pre></div>
+                <div><strong>After</strong><pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: 11, maxHeight: 220, overflow: "auto" }}>{JSON.stringify(pendingAIRevision.after[key] ?? null, null, 2)}</pre></div>
+              </div>
+            </details>)}
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+              <button type="button" style={{ ...buttonStyle, background: "#0f766e", color: "#fff" }} onClick={applyPendingAIRevision}>Confirm &amp; Apply Changes</button>
+              <button type="button" style={{ ...buttonStyle, background: "#991b1b", color: "#fff" }} onClick={discardPendingAIRevision}>Discard Suggestion</button>
+            </div>
+          </section>}
+          <button type="button" disabled={loading} aria-describedby="ws-code-generation-limits" style={{ ...buttonStyle, width: "100%", marginTop: 8, opacity: loading ? .6 : 1 }}
             onClick={generateCodeWebsite}>{loading ? "Generating..." : "</> Generate HTML / CSS / JS / React Code"}</button>
-          {loading && <div className="ws-generation-status" role="status" aria-live="polite" aria-busy="true">
-            <div className="ws-generation-track"><div className="ws-generation-bar" /></div>
-            <p>AI is generating and validating your website/code. No fixed percentage is shown because generation time depends on the request and provider. Keep this tab open.</p>
-          </div>}
+          <p id="ws-code-generation-limits" style={{ fontSize: 12, lineHeight: 1.5, margin: "6px 0 0" }}>
+            <strong>Code generation limits:</strong> AI returns starter source, not a guaranteed production-ready app. It does not automatically create or configure a backend, database, payment gateway, email or WhatsApp service. Rendered preview blocks custom JavaScript, external scripts, form submissions and live API/auth calls. React JSX is exported separately as a Vite starter project. Review and test generated code before publishing.
+          </p>
+          {loading && <>
+            <div className="ws-generation-status" role="status" aria-live="polite" aria-busy="true">
+              <div className="ws-generation-track" role="progressbar" aria-label="Website generation progress" aria-valuetext="Generation in progress; no fixed percentage is available">
+                <div className="ws-generation-bar" />
+              </div>
+              <p>AI is generating and validating your website/code. No fixed percentage is shown because generation time depends on the request and provider.</p>
+            </div>
+            <button type="button" style={{ ...buttonStyle, width: "100%", marginTop: 8 }} onClick={cancelGeneration}>Cancel Generation</button>
+          </>}
           {generationError && <div role="alert" style={{ margin: "10px 0", padding: 10, border: "1px solid #b45309", borderRadius: 8 }}>
             <p style={{ margin: "0 0 8px", fontSize: 12 }}>Generation failed. You can retry the same request.</p>
             <button type="button" style={buttonStyle} onClick={() =>
               lastGenerationMode === "code" ? generateCodeWebsite() :
-              lastGenerationMode === "revise" ? reviseWebsiteWithAI() : generateWebsite()
+              lastGenerationMode === "revise" ? reviseWebsiteWithAI() :
+              lastGenerationMode === "selection-page" ? reviseSelectedWithAI("page", lastGenerationSelection) :
+              lastGenerationMode === "selection-section" ? reviseSelectedWithAI("section", lastGenerationSelection) : generateWebsite()
             } disabled={loading}>
-              Retry {lastGenerationMode === "code" ? "Code Generation" : lastGenerationMode === "revise" ? "Website Update" : "Website Generation"}
+              Retry {lastGenerationMode === "code" ? "Code Generation" : lastGenerationMode === "revise" ? "Website Update" : lastGenerationMode.startsWith("selection-") ? "Selected AI Edit" : "Website Generation"}
             </button>
           </div>}
 
@@ -5972,7 +6515,7 @@ export default function WebsiteStudio({ onBack }) {
           <hr />
           <button style={buttonStyle} onClick={() => setShowCode(!showCode)}>{"</>"} Advanced Code Editor</button>
           {showCode && <div style={{ marginTop: 12 }}>
-            <p id="ws-code-editor-help" style={{ fontSize: 13 }}>Custom HTML, CSS and JavaScript are included in the live HTML preview and exported website. React component code is exported separately as a Vite starter source file. These fields are plain-text code editors; use a desktop code editor for advanced syntax tooling.</p>
+            <p id="ws-code-editor-help" style={{ fontSize: 13 }}>Custom HTML is safety-filtered and custom CSS is shown in the rendered preview. Custom JavaScript is included in the published/exported website but is not executed in preview. React JSX is exported separately as Vite starter source and is not rendered in this preview. These are plain-text code editors; advanced syntax tooling is not included.</p>
             <label htmlFor="ws-custom-html">Custom HTML</label>
             <textarea id="ws-custom-html" aria-describedby="ws-code-editor-help" spellCheck={false}
               autoCapitalize="off" autoCorrect="off"
@@ -6045,7 +6588,7 @@ export default function WebsiteStudio({ onBack }) {
           />
         )}
         <p style={{ fontSize: 12, opacity: .7 }}>
-          Preview mode: select a page or section to edit. Rendered preview disables form submissions, custom JavaScript and live API/auth integrations. External images, fonts and CSS resources may still load. Published/exported sites use configured integrations. Export ZIP creates standalone HTML pages and shared navigation.
+          Preview mode: select a page or section to edit. Rendered preview safety-filters custom HTML and disables form submissions, custom JavaScript, external scripts and live API/auth integrations. External images, fonts and CSS resources may still load. Published/exported sites may run reviewed custom code and use configured integrations. Export ZIP creates standalone HTML pages and shared navigation.
         </p>
       </div>
     </div>

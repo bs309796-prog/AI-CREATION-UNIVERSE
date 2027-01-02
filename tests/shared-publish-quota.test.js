@@ -103,3 +103,20 @@ test("shared publish quota prunes windows older than seven days", async () => {
   assert.ok(cleanup);
   assert.deepEqual(cleanup.values, [PROJECT_ID, "2026-12-03T10"]);
 });
+
+
+test("exhausting one tenant publish quota does not consume another tenant's quota", async () => {
+  const db = makeDb();
+  const otherProjectId = "123e4567-e89b-42d3-a456-426614174099";
+  const now = new Date("2026-12-01T10:15:00.000Z");
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    assert.equal((await consumeSharedPublishQuota({ db, projectId: PROJECT_ID, now })).allowed, true);
+  }
+  const blockedTenant = await consumeSharedPublishQuota({ db, projectId: PROJECT_ID, now });
+  const otherTenant = await consumeSharedPublishQuota({ db, projectId: otherProjectId, now });
+  assert.equal(blockedTenant.allowed, false);
+  assert.equal(otherTenant.allowed, true);
+  assert.equal(otherTenant.remaining, 4);
+  assert.equal(db.rows.get(`${PROJECT_ID}:2026-12-01T10`).request_count, 5);
+  assert.equal(db.rows.get(`${otherProjectId}:2026-12-01T10`).request_count, 1);
+});

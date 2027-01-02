@@ -28,6 +28,18 @@ test("device recovery restores and normalizes the last autosaved website", () =>
   assert.deepEqual(restored, { ...website, normalized: true });
 });
 
+test("legacy autosave migrates Owner Key to session memory callback and removes it from storage", () => {
+  const legacy = { projectId: "legacy-project", ownerKey: "legacy-private-key", name: "Legacy", pages: [{ id: "home", sections: [] }] };
+  const storage = createStorage({ [CURRENT_WEBSITE_STORAGE_KEY]: JSON.stringify(legacy) });
+  let migrated = null;
+  const restored = restoreCurrentWebsite(storage, value => value, () => ({ projectId: "fallback" }), undefined,
+    (projectId, ownerKey) => { migrated = { projectId, ownerKey }; });
+  assert.deepEqual(migrated, { projectId: "legacy-project", ownerKey: "legacy-private-key" });
+  assert.equal(restored.ownerKey, undefined);
+  assert.equal(JSON.parse(storage.getItem(CURRENT_WEBSITE_STORAGE_KEY)).ownerKey, undefined);
+  assert.equal(JSON.parse(storage.getItem(CURRENT_WEBSITE_STORAGE_KEY)).projectId, "legacy-project");
+});
+
 test("device recovery uses a fresh starter project and reports corrupt saved JSON", () => {
   const storage = createStorage({ [CURRENT_WEBSITE_STORAGE_KEY]: "{broken-json" });
   const errors = [];
@@ -44,11 +56,12 @@ test("device recovery survives unavailable storage and a failing normalizer", ()
   assert.equal(restoreCurrentWebsite(createStorage({ [CURRENT_WEBSITE_STORAGE_KEY]: "{}" }), () => { throw new Error("invalid project"); }, () => fallback), fallback);
 });
 
-test("autosave writes the complete project and reports quota or serialization failures", () => {
+test("autosave strips the private Owner Key without mutating the active project", () => {
   const storage = createStorage();
   const website = { id: "stable-project", ownerKey: "private-local-key", pages: [{ title: "Home" }] };
   assert.equal(persistCurrentWebsite(storage, website), true);
-  assert.deepEqual(JSON.parse(storage.getItem(CURRENT_WEBSITE_STORAGE_KEY)), website);
+  assert.deepEqual(JSON.parse(storage.getItem(CURRENT_WEBSITE_STORAGE_KEY)), { id: "stable-project", pages: [{ title: "Home" }] });
+  assert.equal(website.ownerKey, "private-local-key");
 
   const errors = [];
   const blockedStorage = { setItem() { throw new Error("quota exceeded"); } };
@@ -92,7 +105,7 @@ test("local project rename copies history before committing and reports cleanup 
   const start = source.indexOf("const renameSavedProject =");
   const end = source.indexOf("\\n  };", start);
   const handler = source.slice(start, end);
-  const historyRead = handler.indexOf("const oldHistory = localStorage.getItem(oldHistoryKey)");
+  const historyRead = handler.indexOf("const oldHistoryRaw = localStorage.getItem(oldHistoryKey)");
   const historyCopy = handler.indexOf("localStorage.setItem(newHistoryKey, oldHistory)");
   const projectCommit = handler.indexOf('localStorage.setItem("acu-website-projects", JSON.stringify(saved))');
   const oldHistoryDelete = handler.indexOf("localStorage.removeItem(oldHistoryKey)");
@@ -139,7 +152,7 @@ test("local version history filters malformed entries and caps displayed history
   const handler = source.slice(start, end);
   assert.match(handler, /Number\.isSafeInteger\(entry\.version\) && entry\.version > 0/);
   assert.match(handler, /entry\.project && typeof entry\.project === "object" && !Array\.isArray\(entry\.project\)/);
-  assert.match(handler, /validHistory\.slice\(-5\)\.reverse\(\)/);
+  assert.match(handler, /safeHistory\.slice\(-5\)\.reverse\(\)/);
   assert.match(handler, /Some damaged local version-history entries were skipped\. Your current project was not changed\./);
 });
 
@@ -164,6 +177,15 @@ test("local version snapshots recover malformed tails and allocate the next safe
     project: { id: "current" }
   });
   assert.equal(result.skippedCount, 4);
+});
+
+test("local version snapshots strip Owner Keys from prior and new history entries", () => {
+  const history = [{ version: 1, project: { projectId: "history-project", ownerKey: "history-private-key", name: "Old" } }];
+  const result = appendLocalVersionSnapshot(history, { projectId: "history-project", ownerKey: "active-private-key", name: "Current" });
+  assert.equal(result.history[0].project.ownerKey, undefined);
+  assert.equal(result.history[1].project.ownerKey, undefined);
+  assert.equal(result.history[1].project.name, "Current");
+  assert.equal(history[0].project.ownerKey, "history-private-key");
 });
 
 test("local version snapshots retain only the latest five and reject unsafe version overflow", () => {

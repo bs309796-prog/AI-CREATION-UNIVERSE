@@ -219,3 +219,21 @@ test("duplicate long page slugs remain unique, bounded and portable after suffix
   }
   assert.deepEqual(slugs.slice(1).map(slug => slug.length), [64, 64, 64, 64]);
 });
+
+
+test("page normalization preserves bounded imported page HTML and CSS independently", () => {
+  const pages = normalizeWebsitePages([
+    { id: "home", title: "Home", slug: "index", customHTML: "<h1>Home</h1>", customCSS: "h1{color:red}", sections: [] },
+    { id: "about", title: "About", slug: "about", customHTML: "<h1>About</h1>", customCSS: "h1{color:blue}", sections: [] }
+  ], helpers);
+  assert.equal(pages[0].customHTML, "<h1>Home</h1>");
+  assert.equal(pages[0].customCSS, "h1{color:red}");
+  assert.equal(pages[1].customHTML, "<h1>About</h1>");
+  assert.equal(pages[1].customCSS, "h1{color:blue}");
+  const bounded = normalizeWebsitePages([{
+    id: "bounded", title: "Bounded", slug: "index",
+    customHTML: "x".repeat(100001), customCSS: "y".repeat(100001), sections: []
+  }], helpers)[0];
+  assert.equal(bounded.customHTML.length, 100000);
+  assert.equal(bounded.customCSS.length, 100000);
+});

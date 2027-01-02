@@ -53,6 +53,65 @@ test("generated preview includes custom HTML and CSS but withholds custom JavaSc
   assert.ok(builder.includes("<script>${customJS}</script>"));
 });
 
+
+test("rendered preview CSP blocks external scripts and network/form/frame execution", () => {
+  const builder = between("function makePageHTML(", "\nfunction parseImportedExistingHTML");
+  assert.match(builder, /script-src 'unsafe-inline';/);
+  assert.doesNotMatch(builder, /script-src[^;]*https:/);
+  assert.match(builder, /connect-src 'none'/);
+  assert.match(builder, /form-action 'none'/);
+  assert.match(builder, /frame-src 'none'/);
+  assert.match(builder, /object-src 'none'/);
+  assert.match(builder, /base-uri 'none'/);
+});
+
+test("rendered preview iframe remains an opaque-origin sandbox without privilege escalation", () => {
+  const frame = between('<iframe\n            ref={previewFrameRef}', '\n          />');
+  assert.match(frame, /sandbox="allow-scripts"/);
+  assert.doesNotMatch(frame, /allow-same-origin|allow-forms|allow-popups|allow-top-navigation/);
+  assert.match(frame, /referrerPolicy="no-referrer"/);
+
+  const navigation = between("// Keep Rendered Website preview navigation inside the editor.", "// Inbox messages and retention controls");
+  assert.match(navigation, /event\.source !== previewFrameRef\.current\?\.contentWindow/);
+  assert.match(navigation, /website\.pages\.find\(page => page\.id === event\.data\.pageId\)/);
+});
+
+test("preview sanitizer removes base and refresh redirects and blocks unsafe link schemes", () => {
+  const sanitizer = between("function sanitizePreviewCustomHTML", "\nfunction buildPublicCatalogBootstrap");
+  assert.ok(sanitizer.includes("base, meta[http-equiv]"));
+  assert.ok(sanitizer.includes('(name === "href" && /^(?:javascript:|data:|vbscript:|file:|blob:)/i.test(value))'));
+  assert.ok(sanitizer.includes("data-acu-preview-form"));
+  assert.ok(sanitizer.includes('name.startsWith("on")'));
+  assert.ok(sanitizer.includes(".replace(/<meta\\b"));
+});
+
+test("code generation UI discloses unsupported capabilities and actual preview behavior", () => {
+  assert.match(source, /id="ws-code-generation-limits"/);
+  assert.ok(source.includes("<strong>Code generation limits:</strong>"));
+  assert.match(source, /AI returns starter source, not a guaranteed production-ready app/);
+  assert.match(source, /does not automatically create or configure a backend, database, payment gateway, email or WhatsApp service/);
+  assert.match(source, /blocks custom JavaScript, external scripts, form submissions and live API\/auth calls/);
+  assert.match(source, /React JSX is exported separately as a Vite starter project/);
+  assert.match(source, /Custom JavaScript is included in the published\/exported website but is not executed in preview/);
+  assert.match(source, /Rendered preview safety-filters custom HTML and disables form submissions, custom JavaScript, external scripts and live API\/auth integrations/);
+  assert.doesNotMatch(source, /Custom HTML, CSS and JavaScript are included in the live HTML preview and exported website/);
+});
+
+test("shared release history UI keeps the current release distinct and confirms rollback", () => {
+  const actions = between("const sharedReleaseAction = async", "const publishWebsite = async");
+  assert.match(actions, /fetch\("\/api\/rollback-shared-website"/);
+  assert.match(actions, /method: "POST"/);
+  assert.match(actions, /setCurrentSharedReleaseId\(data\.currentReleaseId \|\| ""\)/);
+  assert.match(actions, /window\.confirm\("Restore this website release\?/);
+  assert.match(actions, /sharedReleaseAction\("rollback", releaseId\)/);
+  assert.match(actions, /await loadSharedReleases\(\)/);
+
+  const panel = between("{showSharedReleases &&", "{showQualityReport &&");
+  assert.match(panel, /"Active release" : "Previous release"/);
+  assert.match(panel, /"Currently Live" : "Restore"/);
+  assert.match(panel, /disabled=\{cloudLoading \|\| release\.releaseId === currentSharedReleaseId\}/);
+});
+
 test("website ZIP export preserves source files and separates React JSX starter source", () => {
   const exportBlock = between('const exportWebsite = async () => {', 'const uploadMediaLibraryAsset = async (event) => {');
   assert.match(exportBlock, /zip\.file\("source\/custom\.html", customCode\.html \|\| ""\)/);

@@ -12,11 +12,23 @@ function handler(source, declaration, nextDeclaration) {
   return source.slice(start, end);
 }
 
+test("startup migration strips legacy Owner Keys from saved projects and local history", async () => {
+  const source = await sourcePromise;
+  assert.match(source, /const sanitizeLocalProjectMap = source =>/);
+  assert.match(source, /stripOwnerKeyFromPersistedProject\(project\)/);
+  assert.match(source, /for \(let index = 0; index < localStorage\.length; index \+= 1\)/);
+  assert.match(source, /key\?\.startsWith\("acu-website-history-"\)/);
+  assert.match(source, /sanitizeLocalHistory\(parsedHistory\)/);
+  assert.match(source, /Legacy Owner Keys were moved into this browser session and removed from device storage/);
+});
+
 test("local project list reads device storage, normalizes entries and sorts by name", async () => {
   const source = await sourcePromise;
   const refresh = handler(source, "const refreshSavedProjects =", "const openSavedProject =");
   assert.match(refresh, /localStorage\.getItem\("acu-website-projects"\)/);
-  assert.ok(refresh.includes("Object.entries(saved).map(([name, project]) => ({ name, project }))"));
+  assert.match(refresh, /sanitizeLocalProjectMap\(source\)/);
+  assert.match(refresh, /localStorage\.setItem\("acu-website-projects", JSON\.stringify\(safe\)\)/);
+  assert.ok(refresh.includes("Object.entries(safe).map(([name, project]) => ({ name, project }))"));
   assert.match(refresh, /entries\.sort\(\(a, b\) => a\.name\.localeCompare\(b\.name\)\)/);
   assert.match(refresh, /setSavedProjects\(\[\]\)/);
   assert.match(refresh, /Could not read saved projects on this device\./);
@@ -56,6 +68,9 @@ test("duplicating a local project creates fresh private identity and clears publ
   assert.match(duplicate, /while \(Object\.prototype\.hasOwnProperty\.call\(saved, nextName\)\)/);
   assert.match(duplicate, /projectId: makeProjectId\(\)/);
   assert.match(duplicate, /ownerKey: makeOwnerKey\(\)/);
+  assert.match(duplicate, /setOwnerCredential\(duplicate\.projectId, duplicate\.ownerKey\)/);
+  assert.match(duplicate, /stripOwnerKeyFromPersistedProject\(duplicate\)/);
+  assert.match(duplicate, /only in this browser session/);
   assert.match(duplicate, /publishedUrl: ""/);
   assert.match(duplicate, /customDomain: null/);
   assert.match(duplicate, /sharedDomain: null/);
@@ -83,6 +98,9 @@ test("saving a local project requires a name and confirms overwrite before chang
   assert.match(save, /const name = projectName\.trim\(\)\.slice\(0, 80\)/);
   assert.ok(confirm >= 0 && write > confirm && persist > write);
   assert.match(save, /Save cancelled\. The existing saved project was kept unchanged\./);
+  assert.match(save, /value: stripOwnerKeyFromPersistedProject\(website\)/);
+  assert.match(save, /sanitizeLocalProjectMap\(parsedSaved\)/);
+  assert.match(save, /sanitizeLocalHistory\(/);
   assert.match(save, /New project saved on this device\. It is not cloud-synced\./);
   assert.match(save, /Existing project updated on this device\. It is not cloud-synced\./);
 });

@@ -22,10 +22,11 @@ test("Preview smoke fails when configured Cloudflare Access credentials are reje
   assert.ok(accessHandling.includes("process.exit(0)"), "only the no-token skip path may exit successfully");
 });
 
-test("Step 1 push validation runs the authenticated Preview smoke check", () => {
+test("Step 1 and Step 140 push validation run the authenticated Preview smoke check", () => {
   assert.ok(workflow.includes("github.event_name == 'push'"));
   assert.ok(workflow.includes("github.ref == 'refs/heads/website-studio-step1-editor-accessibility'"));
-  assert.ok(workflow.includes("PREVIEW_BASE_URL: https://website-studio-step1-editor.ai-creation-universe.pages.dev"));
+  assert.ok(workflow.includes("github.ref == 'refs/heads/ws-micro-140-account-session-recovery'"));
+  assert.ok(workflow.includes("PREVIEW_BASE_URL: https://ws-micro-140-account-session.ai-creation-universe.pages.dev"));
   assert.ok(workflow.includes("CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}"));
   assert.ok(workflow.includes("CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}"));
 });

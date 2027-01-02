@@ -110,8 +110,8 @@ async function main() {
   if (previewDbId !== previewDatabase.uuid) {
     throw new Error("Pages Preview DB binding does not match the dedicated Preview D1. PREVIEW_DB_ISOLATED remains disabled.");
   }
-  if (productionDbId === previewDatabase.uuid) {
-    throw new Error("Production is pointing at the Preview D1. Refusing to enable Preview writes.");
+  if (!productionDbId || productionDbId === previewDatabase.uuid) {
+    throw new Error("Production D1 binding is missing or points at the Preview D1. Refusing to enable Preview writes.");
   }
 
   const previewVars = { ...(beforePreview.env_vars || {}) };
@@ -126,7 +126,7 @@ async function main() {
   const afterProduction = after.deployment_configs?.production || {};
   if (afterPreview.env_vars?.PREVIEW_DB_ISOLATED?.value !== "true" ||
       afterPreview.d1_databases?.DB?.id !== previewDatabase.uuid ||
-      afterProduction.d1_databases?.DB?.id === previewDatabase.uuid) {
+      afterProduction.d1_databases?.DB?.id !== productionDbId) {
     throw new Error("Preview isolation settings failed read-back verification; check the Pages deployment configuration.");
   }
 

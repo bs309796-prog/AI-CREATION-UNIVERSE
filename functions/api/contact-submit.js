@@ -191,7 +191,7 @@ export async function onRequestPost({ request, env }) {
         RETURNING request_count
       `).bind(projectId, ipHash, windowStart, now.toISOString()).first();
     } catch (error) {
-      console.error("WEBSITE_CONTACT_RATE_LIMIT_ERROR:", error?.message || "Unknown error");
+      console.error("WEBSITE_CONTACT_RATE_LIMIT_ERROR: rate-limit storage failed");
       return contactReply(request, { success: false, error: "Contact service is temporarily unavailable." }, 503, headers);
     }
 
@@ -212,7 +212,7 @@ export async function onRequestPost({ request, env }) {
   } catch (error) {
     const status = error?.message === "REQUEST_TOO_LARGE" ? 413 :
       error?.message === "INVALID_JSON" ? 400 : 500;
-    if (status === 500) console.error("WEBSITE_CONTACT_SUBMIT_ERROR:", error?.message || "Unknown error");
+    if (status === 500) console.error("WEBSITE_CONTACT_SUBMIT_ERROR: request failed");
     return contactReply(request, {
       success: false,
       error: status === 413 ? "Request is too large." :

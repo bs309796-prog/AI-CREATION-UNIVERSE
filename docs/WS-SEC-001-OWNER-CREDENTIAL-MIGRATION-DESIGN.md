@@ -44,3 +44,18 @@ The current source also sends Owner Keys to protected cloud, Owner Inbox, Blog a
 
 ## Guardrails
 Feature branch and Preview only. PR #13 remains draft/unmerged. Production main, Production D1 acu-main-db, live deployment, DNS, secrets and customer data remain unchanged. Strict ₹0; do not activate paid resources.
+
+
+## 2026-12-26 implementation status update
+
+The design portion of WS-SEC-001 is complete and is the reference for WS-MICRO-154. The following implementation work has since landed on the isolated Website Studio Preview branch:
+
+- The module-scoped Owner Credential Vault is the only active-session credential store.
+- Current-project autosave, device-local Save/Duplicate/Rename/Delete, local version history, and cloud shortcut metadata strip the root Owner Key before browser persistence.
+- Private JSON recovery export explicitly rehydrates the Owner Key from the memory vault (or current editor memory); public ZIP export remains credential-free.
+- Account sign-out/auth-state loss clears the in-memory Owner Key vault.
+- A normal-path legacy migration moves existing current-project, saved-project and local-history keys into the in-memory vault and rewrites those records without the Owner Key.
+
+**Important remaining gate:** the current normal-path migration is not yet the full staged, crash-safe, cross-record transactional protocol specified above. Gate D remains open until staging/read-back/rollback, conflicting-credential detection, corrupt-record preservation, quota/write-failure recovery, crash/reload boundary tests, and all affected API re-authentication paths pass. Gate E remains open until protected Preview and Android/mobile runtime acceptance is complete. Do not describe WS-SEC-001 as fully implemented or claim all legacy browser records have been safely migrated until those gates pass.
+
+The current 985/985-test code validation (GitHub Actions run 51985462468) covers the memory vault, normal-path sanitization, private backup rehydration, sign-out clearing, and local migration helpers. They do not close the staged migration or device acceptance gates. Production/main, Production D1, secrets, domains, and customer data remain untouched.

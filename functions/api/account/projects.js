@@ -1,8 +1,8 @@
 import { getPlatformUser } from "../_platform-auth.js";
-import { previewDatabaseIsolated, previewDatabaseIsolationError } from "../_contact.js";
+import { accountPreviewOnly, previewDatabaseIsolationError } from "../_contact.js";
 function reply(data,status=200){return Response.json(data,{status,headers:{"Cache-Control":"no-store"}});}
 export async function onRequestGet({request,env}){
- if(!previewDatabaseIsolated(request,env))return reply(previewDatabaseIsolationError(),503);
+ if(!accountPreviewOnly(request,env))return reply(previewDatabaseIsolationError(),503);
  if(!env?.DB)return reply({success:false,error:"Project database is unavailable."},503);
  try{
   const user=await getPlatformUser(request,env);

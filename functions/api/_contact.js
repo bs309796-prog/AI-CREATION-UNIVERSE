@@ -7,8 +7,12 @@ export function previewDatabaseIsolated(request, env) {
   // Hash and branch Preview hosts must opt in only after a separate Preview D1
   // binding has been provisioned and verified by the operator.
   if (hostname === "ai-creation-universe.pages.dev") return true;
+  const isPagesPreview = hostname.endsWith(".ai-creation-universe.pages.dev");
+  // Reject lookalike hostnames that merely contain the Pages suffix but are
+  // actually controlled by another domain (for example, *.pages.dev.attacker.tld).
+  if (hostname.includes("ai-creation-universe.pages.dev") && !isPagesPreview) return false;
   if (
-    hostname.includes("ai-creation-universe.pages.dev") ||
+    isPagesPreview ||
     hostname === "localhost" ||
     hostname === "127.0.0.1" ||
     hostname === "[::1]" ||
@@ -17,6 +21,17 @@ export function previewDatabaseIsolated(request, env) {
     return env?.PREVIEW_DB_ISOLATED === "true";
   }
   return true;
+}
+
+export function accountPreviewOnly(request, env) {
+  let url;
+  try { url = new URL(request.url); } catch { return false; }
+  const hostname = url.hostname.toLowerCase();
+  const local = hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]" || hostname === "::1";
+  const branchPreview = hostname.endsWith(".ai-creation-universe.pages.dev") && hostname !== "ai-creation-universe.pages.dev";
+  if (!local && !branchPreview) return false;
+  if (!local && url.protocol !== "https:") return false;
+  return env?.PREVIEW_DB_ISOLATED === "true";
 }
 
 export function previewDatabaseIsolationError() {
