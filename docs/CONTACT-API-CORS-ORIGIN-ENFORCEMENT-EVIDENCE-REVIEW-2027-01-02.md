@@ -38,3 +38,12 @@
 ## Status
 
 **PARTIAL — source-level review only.** No code was changed. No tests, build, browser, Preview, Production, D1, secret, DNS, paid resource, customer-data or physical-device operation was performed. This record does not close WS-SEC-001 or WS-MICRO-248 and does not authorize Production release.
+
+## Follow-up regression added — 2027-01-02
+
+- Added a focused regression to `tests/contact-submit.test.js` in commit `a1f6ae14248191e69144934f3b941829640d5cd9`.
+- The test pairs a foreign-origin OPTIONS preflight with a POST from the same hostile origin.
+- It asserts that preflight remains non-credentialed and that the actual POST returns 403 before either the rate-limit counter or contact-message insert is attempted.
+- The change is test-only; no application behavior was changed.
+- Read-back of the changed test file is required before treating the test addition as recorded. GitHub Actions workflow lookup for this exact commit currently returns no run; test/build execution is therefore **PENDING / NOT CLAIMED**.
+
