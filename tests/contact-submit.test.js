@@ -382,3 +382,24 @@ test("contact submission without Cloudflare client IP uses a shared fail-safe bu
   assert.equal(typeof counter.values[1], "string");
   assert.ok(counter.values[1].length > 0);
 });
+
+test("foreign-origin preflight is non-credentialed and the matching POST is rejected before writes", async () => {
+  const hostileOrigin = "https://attacker.example";
+  const preflight = await onRequestOptions();
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get("Access-Control-Allow-Origin"), "*");
+  assert.equal(preflight.headers.get("Access-Control-Allow-Credentials"), null);
+
+  const { db, calls } = makeDatabase();
+  const response = await onRequestPost({
+    request: makeRequest(validBody, { Origin: hostileOrigin }),
+    env: { DB: db }
+  });
+  const data = await response.json();
+
+  assert.equal(response.status, 403);
+  assert.match(data.error, /published website/i);
+  assert.equal(calls.some(call => call.sql.includes("website_contact_rate_limits")), false);
+  assert.equal(calls.some(call => call.sql.includes("INSERT INTO website_contact_messages")), false);
+});
+
